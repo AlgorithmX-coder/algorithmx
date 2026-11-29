@@ -723,7 +723,9 @@ export default function SpeakerDiary({
                   maxHeight: PAGE_MAX_H,
                   overflowY: "auto",
                   borderRadius: 14,
-                  background: `repeating-linear-gradient(180deg, ${PAGE} 0px, ${PAGE} 25px, ${RULE} 25px, ${RULE} 26px)`,
+                  // The page colour sits UNDER the rules too: without it each 10%
+                  // line was a slit onto the dark board and cut through the words.
+                  background: `repeating-linear-gradient(180deg, ${PAGE} 0px, ${PAGE} 25px, ${RULE} 25px, ${RULE} 26px), ${PAGE}`,
                   border: "2px solid rgba(255,255,255,0.75)",
                   boxShadow: "0 14px 28px -16px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(42,31,24,0.08)",
                   padding: "10px 12px 12px 10px",
