@@ -1,7 +1,7 @@
 import { prisma } from "@/app/lib/prisma";
 import { MILESTONES } from "@/app/lib/certificates";
 import { resolveActiveChildProfileId } from "@/app/lib/progressService";
-import { isSchoolStaffOf } from "@/app/lib/schoolClasses";
+import { maySeeClass } from "@/app/lib/schoolClasses";
 
 /**
  * May this caller have this child's certificate for this milestone, and has
@@ -76,10 +76,9 @@ export async function certificateFor(args: {
          question now asked. */
       const pupil = await prisma.childProfile.findFirst({
         where: { id: childProfileId, class: { orgId: { not: undefined } } },
-        select: { id: true, class: { select: { orgId: true } } },
+        select: { id: true, class: { select: { orgId: true, teacherId: true } } },
       });
-      const mine =
-        pupil?.class?.orgId && (await isSchoolStaffOf(args.userId, pupil.class.orgId));
+      const mine = pupil?.class && (await maySeeClass(args.userId, pupil.class));
       if (!mine) {
         return {
           ok: false,

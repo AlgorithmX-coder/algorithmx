@@ -1,5 +1,6 @@
 import { prisma } from "@/app/lib/prisma";
 import { courseName } from "@/app/lib/schoolPlaces";
+import { classWhere, type ClassScope } from "@/app/lib/classScope";
 import { fullName } from "@/app/lib/pupilName";
 
 /**
@@ -69,6 +70,8 @@ export interface PupilProgress {
 
 export interface ClassProgress {
   className: string;
+  /** Whoever owns the class. */
+  teacherId: string;
   yearGroup: number | null;
   code: string;
   /** The course this class runs, which is what its pupils are entitled to. */
@@ -98,19 +101,19 @@ export interface ClassProgress {
 
 /**
  * Everything a teacher needs about one class, or null if that class is not
- * theirs. `orgId` must come from the caller's own membership, never from the
+ * theirs. The scope must come from the caller's own membership, never from the
  * request.
  */
-export async function getClassProgress(orgId: string, classId: string): Promise<ClassProgress | null> {
+export async function getClassProgress(scope: ClassScope, classId: string): Promise<ClassProgress | null> {
   const klass = await prisma.class.findFirst({
     /* Scoped in the query, not checked after it. Archived classes ARE
        returned: the whole reason a class is archived rather than deleted
        is that last year's progress stays attached to something, and
        refusing to read one made that promise unkeepable. The page shows
        it read-only. */
-    where: { id: classId, orgId },
+    where: { id: classId, ...classWhere(scope) },
     select: {
-      name: true, yearGroup: true, code: true, archivedAt: true, createdAt: true,
+      name: true, yearGroup: true, code: true, archivedAt: true, createdAt: true, teacherId: true,
       product: { select: { id: true, slug: true, name: true, weeksCount: true } },
       pupils: {
         orderBy: [{ name: "asc" }, { familyName: { sort: "asc", nulls: "first" } }],
@@ -152,7 +155,7 @@ export async function getClassProgress(orgId: string, classId: string): Promise<
            reach another school's rows */
         where: {
           childProfileId: { in: ids },
-          childProfile: { class: { orgId } },
+          childProfile: { class: { orgId: scope.orgId } },
           productId: klass.product.id,
         },
         select: { childProfileId: true, week: true, stars: true, completedAt: true, updatedAt: true },
@@ -230,6 +233,7 @@ export async function getClassProgress(orgId: string, classId: string): Promise<
 
   return {
     className: klass.name,
+    teacherId: klass.teacherId,
     yearGroup: klass.yearGroup,
     archivedAt: klass.archivedAt,
     startedOn: klass.createdAt,

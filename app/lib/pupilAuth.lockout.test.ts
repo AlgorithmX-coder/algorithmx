@@ -56,7 +56,7 @@ describe("authorisePupil lockout", () => {
     for (let i = 0; i < 5; i++) await authorisePupil("p1", SEQ, "1.2.3.4");
     h.compare.mockResolvedValue(true);
     expect(await authorisePupil("p1", SEQ, "1.2.3.4")).toEqual({ ok: false, reason: "locked" });
-    expect(await resetPupilPictures("org1", "p1")).toBe(true);
+    expect(await resetPupilPictures({ orgId: "org1" }, "p1")).toBe(true);
     expect(await authorisePupil("p1", SEQ, "1.2.3.4")).toEqual({ ok: true, userId: "u1", name: "Ada" });
   });
 

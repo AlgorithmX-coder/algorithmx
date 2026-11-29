@@ -10,6 +10,7 @@ import {
   addPupils,
   archiveClass,
   createClass,
+  handOverClass,
   getOpenSchoolContext,
   movePupil,
   moveWholeClass,
@@ -120,7 +121,7 @@ export async function addPupilsAction(formData: FormData): Promise<ActionResult>
 
   let res: Awaited<ReturnType<typeof addPupils>>;
   try {
-    res = await addPupils({ orgId: school.orgId, classId, pupils: names });
+    res = await addPupils({ scope: school.scope, classId, pupils: names });
   } catch (e) {
     /* A refused save must never become the crash screen. It did on
        2026-11-27: the owner pressed Add pupils on prod, the write threw, and
@@ -198,7 +199,7 @@ export async function resetPicturesAction(formData: FormData): Promise<void> {
 
   const id = String(formData.get("childProfileId") ?? "");
   const classId = String(formData.get("classId") ?? "");
-  if (id) await resetPupilPictures(school.orgId, id);
+  if (id) await resetPupilPictures(school.scope, id);
   revalidatePath(`/schools/classes/${classId}`);
 }
 
@@ -210,7 +211,7 @@ export async function removePupilAction(formData: FormData): Promise<void> {
 
   const id = String(formData.get("childProfileId") ?? "");
   const classId = String(formData.get("classId") ?? "");
-  if (id) await removePupil(school.orgId, id);
+  if (id) await removePupil(school.scope, id);
   revalidatePath(`/schools/classes/${classId}`);
 }
 
@@ -240,7 +241,7 @@ export async function movePupilAction(formData: FormData): Promise<void> {
 
   let outcome: string | null = null;
   if (childProfileId && toClassId) {
-    const res = await movePupil({ orgId: school.orgId, childProfileId, toClassId });
+    const res = await movePupil({ scope: school.scope, childProfileId, toClassId });
     if (!res.ok) {
       outcome = res.error === "seats_full" ? `full&left=${res.detail ?? 0}` : "failed";
     } else if (res.placeSpent) {
@@ -276,7 +277,7 @@ export async function archiveClassAction(formData: FormData): Promise<void> {
   if (!school) return;
 
   const classId = String(formData.get("classId") ?? "");
-  if (classId) await archiveClass({ orgId: school.orgId, classId });
+  if (classId) await archiveClass({ scope: school.scope, classId });
   revalidatePath(`/schools/classes/${classId}`);
   revalidatePath("/schools/classes");
   revalidatePath("/schools/overview");
@@ -289,7 +290,7 @@ export async function unarchiveClassAction(formData: FormData): Promise<void> {
   if (!school) return;
 
   const classId = String(formData.get("classId") ?? "");
-  if (classId) await unarchiveClass({ orgId: school.orgId, classId });
+  if (classId) await unarchiveClass({ scope: school.scope, classId });
   revalidatePath(`/schools/classes/${classId}`);
   revalidatePath("/schools/classes");
   revalidatePath("/schools/overview");
@@ -317,7 +318,7 @@ export async function moveWholeClassAction(formData: FormData): Promise<void> {
   const toClassId = String(formData.get("toClassId") ?? "");
   if (!fromClassId || !toClassId) return;
 
-  const res = await moveWholeClass({ orgId: school.orgId, fromClassId, toClassId });
+  const res = await moveWholeClass({ scope: school.scope, fromClassId, toClassId });
 
   revalidatePath(`/schools/classes/${fromClassId}`);
   revalidatePath(`/schools/classes/${toClassId}`);
@@ -329,5 +330,31 @@ export async function moveWholeClassAction(formData: FormData): Promise<void> {
     const why = res.error === "seats_full" ? `full&left=${res.detail ?? 0}` : "failed";
     redirect(`/schools/classes/${fromClassId}?bulk=${why}`);
   }
-  redirect(`/schools/classes/${toClassId}?moved=${res.moved}&spent=${res.placesSpent}`);
+  /* Sent to a colleague's class: this teacher cannot open it, so they stay
+     where they are and are told. */
+  const theirs = !school.isHead && res.toTeacherId !== session.user.id;
+  redirect(
+    theirs
+      ? `/schools/classes/${fromClassId}?sent=${res.moved}&spent=${res.placesSpent}`
+      : `/schools/classes/${toClassId}?moved=${res.moved}&spent=${res.placesSpent}`,
+  );
+}
+
+/** Hand a class to a colleague. Afterwards a teacher can no longer open it, so
+ *  they land back on their own list; a head stays on the class. */
+export async function handOverClassAction(formData: FormData): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.id) return;
+  const school = await getOpenSchoolContext(session.user.id);
+  if (!school) return;
+
+  const classId = String(formData.get("classId") ?? "");
+  const toUserId = String(formData.get("toUserId") ?? "");
+  if (!classId || !toUserId) return;
+  const res = await handOverClass({ scope: school.scope, classId, toUserId });
+
+  revalidatePath(`/schools/classes/${classId}`);
+  revalidatePath("/schools/classes");
+  revalidatePath("/schools/overview");
+  redirect(school.isHead || !res.ok ? `/schools/classes/${classId}?handed=${res.ok ? "yes" : "no"}` : "/schools/classes");
 }
