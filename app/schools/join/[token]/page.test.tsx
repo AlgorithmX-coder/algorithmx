@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const h = vi.hoisted(() => ({
-  invite: null as null | { email: string; userId: string | null; org: { name: string } },
+  invite: null as null | { email: string; userId: string | null; org: { name: string; revokedAt: Date | null; trialExpiresAt: Date | null } },
+  role: "learner",
   session: null as null | { user: { id: string; email: string } },
   target: null as null | { orgName: string; kind: "SCHOOL"; lockedTo: string | null },
   verdict: { state: "join" } as { state: string; why?: string },
@@ -15,7 +16,10 @@ vi.mock("next/font/google", () => {
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
 vi.mock("@/app/lib/auth", () => ({ auth: async () => h.session }));
-vi.mock("@/app/lib/prisma", () => ({ prisma: { teacherInvite: { findUnique: async () => h.invite } } }));
+vi.mock("@/app/lib/prisma", () => ({ prisma: {
+  teacherInvite: { findUnique: async () => h.invite },
+  user: { findUnique: async () => ({ email: h.session?.user.email ?? null, role: h.role }) },
+} }));
 vi.mock("@/app/lib/staffLink", () => ({ findStaffLink: async () => h.target, judgeStaffLink: async () => h.verdict }));
 vi.mock("@/app/schools/signOut.actions", () => ({ leaveSchoolPortal: async () => {} }));
 
@@ -32,13 +36,37 @@ async function render(token: string) {
 const count = (html: string, s: string) => html.split(s).length - 1;
 
 beforeEach(() => {
-  h.invite = { email: "new.teacher@oakwood-test.sch.uk", userId: null, org: { name: "Lindon Primary school" } };
+  h.invite = { email: "new.teacher@oakwood-test.sch.uk", userId: null, org: { name: "Lindon Primary school", revokedAt: null, trialExpiresAt: null } };
+  h.role = "learner";
   h.session = null;
   h.target = { orgName: "Lindon Primary school", kind: "SCHOOL", lockedTo: null };
   h.verdict = { state: "join" };
 });
 
 describe("/schools/join/[token]", () => {
+  it("a different account is refused, told which address, and can sign out", async () => {
+    h.session = { user: { id: "u1", email: "jones@oakwood-test.sch.uk" } };
+    const html = await render("oakwood-invite-test-1");
+    expect(html).toContain("This invite is for a different email address");
+    expect(html).toContain("new.teacher@oakwood-test.sch.uk");
+    expect(html).toContain("Sign out");
+    expect(html).not.toContain("Set up my teacher account");
+  });
+
+  it("a child's account is refused, whatever its address", async () => {
+    h.session = { user: { id: "u1", email: "new.teacher@oakwood-test.sch.uk" } };
+    h.role = "pupil";
+    const html = await render("oakwood-invite-test-1");
+    expect(html).toContain("A pupil account cannot join as a teacher");
+    expect(html).not.toContain("Set up my teacher account");
+  });
+
+  it("a closed school refuses", async () => {
+    h.session = { user: { id: "u1", email: "new.teacher@oakwood-test.sch.uk" } };
+    h.invite!.org.revokedAt = new Date();
+    expect(await render("oakwood-invite-test-1")).toContain("Access for Lindon Primary school is closed");
+  });
+
   it("signed out: the light house, the invited address once in the eyebrow, both doors back here", async () => {
     const html = await render("oakwood-invite-test-1");
     expect(html).toContain('class="r8 ');
@@ -52,6 +80,7 @@ describe("/schools/join/[token]", () => {
 
   it("signed in and claimable: the address shows once, in the strip, beside Sign out", async () => {
     h.session = { user: { id: "u1", email: "jones@oakwood-test.sch.uk" } };
+    h.invite!.email = "Jones@oakwood-test.sch.uk";
     const html = await render("oakwood-invite-test-1");
     expect(count(html, "jones@oakwood-test.sch.uk")).toBe(1);
     expect(html).toMatch(/r8-who[\s\S]*Signed in as <b>jones@oakwood-test.sch.uk<\/b>[\s\S]*Sign out/);
