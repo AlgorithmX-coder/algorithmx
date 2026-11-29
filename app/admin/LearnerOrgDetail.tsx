@@ -147,21 +147,6 @@ export default async function LearnerOrgDetail({
         ))}
       </div>
 
-      <div className="ad-actions">
-        <RevokeButton orgId={org.id} revoked={!!org.revokedAt} />
-        {/* Only once access is closed. The gate is the closed state itself,
-            not a dialog: see DeleteOrgButton. */}
-        <DeleteOrgButton
-          orgId={org.id}
-          name={org.name}
-          noun={w.Noun.toLowerCase()}
-          backTo={w.back}
-          closed={!!org.revokedAt}
-          pupils={pupilsUsed}
-          classes={classes.length}
-        />
-      </div>
-
       {staffLink && (
         <StaffLinkCard
           link={`${proto}://${host}/schools/join/${staffLink.token}`}
@@ -202,6 +187,28 @@ export default async function LearnerOrgDetail({
           </tbody>
         </table>
       </div>
+
+      {/* Both account-ending controls in one place, last on the page, so
+          neither sits next to everyday buttons. Delete is always visible
+          but only works once access is closed: the gate is the closed state
+          itself, not a dialog, and the server checks it again. See
+          DeleteOrgButton. */}
+      <section className="ad-card ad-danger-zone" aria-labelledby="ad-danger-zone-h">
+        <h2 className="ad-h2" id="ad-danger-zone-h">Danger zone</h2>
+        <p className="ad-note">Revoking access locks every teacher and pupil out and can be undone. Deleting cannot.</p>
+        <div className="ad-danger-controls">
+          <RevokeButton orgId={org.id} revoked={!!org.revokedAt} />
+          <DeleteOrgButton
+            orgId={org.id}
+            name={org.name}
+            noun={w.Noun.toLowerCase()}
+            backTo={w.back}
+            closed={!!org.revokedAt}
+            pupils={pupilsUsed}
+            classes={classes.length}
+          />
+        </div>
+      </section>
     </div>
   );
 }
