@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fullName, shownNames, splitPupilList, splitPupilName, tooLongPart } from "./pupilName";
+import { fullName, repeatedNames, shownNames, splitPupilList, splitPupilName, tooLongPart, unclearLines } from "./pupilName";
 
 describe("splitPupilName", () => {
   it("one word is a first name with no family name", () => {
@@ -22,21 +22,41 @@ describe("splitPupilName", () => {
 });
 
 describe("splitPupilList", () => {
-  it("commas, semicolons and line breaks all separate pupils", () => {
-    expect(splitPupilList("Tom Baker, Tom Reid; Priya Nair\nAda\n\n,")).toEqual([
+  it("is one pupil per line, or per semicolon", () => {
+    expect(splitPupilList("Tom Baker\r\nPriya Nair; Ada\n\n;")).toEqual([
       { name: "Tom", familyName: "Baker" },
-      { name: "Tom", familyName: "Reid" },
       { name: "Priya", familyName: "Nair" },
       { name: "Ada", familyName: null },
     ]);
   });
 
-  it("does not try to read Surname, First: the comma splits two pupils", () => {
-    expect(splitPupilList("Baker, Tom")).toEqual([
-      { name: "Baker", familyName: null },
-      { name: "Tom", familyName: null },
+  it("reads a school system's Family, First as ONE pupil", () => {
+    expect(splitPupilList("Evans, Maya\nvan Dyke, Lily Rose")).toEqual([
+      { name: "Maya", familyName: "Evans" },
+      { name: "Lily Rose", familyName: "van Dyke" },
     ]);
   });
+
+  it("ignores a trailing comma, which a copied column often has", () => {
+    expect(splitPupilList("Tom Baker,\nAda,")).toEqual([
+      { name: "Tom", familyName: "Baker" },
+      { name: "Ada", familyName: null },
+    ]);
+  });
+});
+
+describe("unclearLines", () => {
+  it("points at a line that could be several pupils", () =>
+    expect(unclearLines("Tom Baker\nTom, Sam, Ada\nEvans, Maya,")).toEqual(["Tom, Sam, Ada"]));
+});
+
+describe("repeatedNames", () => {
+  it("finds one already in the class, whatever the case", () =>
+    expect(repeatedNames([{ name: "ada", familyName: "OKAFOR" }], [{ name: "Ada", familyName: "Okafor" }])).toEqual(["ada OKAFOR"]));
+  it("finds one twice in the same paste, once", () =>
+    expect(repeatedNames(splitPupilList("Tom Baker\nBaker, Tom\nTom Baker"), [])).toEqual(["Tom Baker"]));
+  it("leaves two different children alone", () =>
+    expect(repeatedNames(splitPupilList("Tom Baker\nTom Brown"), [{ name: "Tom", familyName: null }])).toEqual([]));
 });
 
 describe("tooLongPart", () => {

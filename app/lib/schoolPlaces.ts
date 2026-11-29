@@ -1,5 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
-import type { LearnerOrgKind } from "@prisma/client";
+import type { LearnerOrgKind, Prisma } from "@prisma/client";
 
 /**
  * Places: what a school bought, what it has spent, and on which course.
@@ -147,6 +147,23 @@ export async function isSchoolCourse(
  */
 export async function placesUsed(orgId: string): Promise<number> {
   return prisma.placeRedemption.count({ where: { orgId, creditedBackAt: null } });
+}
+
+/**
+ * The licence, read and HELD until the transaction ends.
+ *
+ * The count was read first and the pupils written after, so two teachers
+ * adding at the same moment could both see the last place. Everything that
+ * spends a place takes this lock, so the second waits and then counts again.
+ * Null when the organisation does not exist.
+ */
+export async function lockPlaces(
+  tx: Prisma.TransactionClient,
+  orgId: string,
+): Promise<{ bought: number; used: number } | null> {
+  const rows = await tx.$queryRaw<{ seatsPurchased: number }[]>`SELECT "seatsPurchased" FROM "Organisation" WHERE "id" = ${orgId} FOR UPDATE`;
+  if (rows.length === 0) return null;
+  return { bought: rows[0].seatsPurchased, used: await tx.placeRedemption.count({ where: { orgId, creditedBackAt: null } }) };
 }
 
 export interface CourseUsage {
