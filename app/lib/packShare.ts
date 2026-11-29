@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { getPack } from "@/app/schools/teach/packs";
+import { closedReason } from "@/app/lib/schoolClosed";
 
 /**
  * Read-only links to one week of a teacher pack.
@@ -90,11 +91,12 @@ export async function openShareLink(token: string): Promise<
     where: { tokenHash: hash(token) },
     select: {
       id: true, week: true, expiresAt: true, revokedAt: true,
-      org: { select: { name: true } },
+      org: { select: { name: true, revokedAt: true, trialExpiresAt: true } },
     },
   });
   if (!row) return { ok: false, reason: "unknown" };
-  if (row.revokedAt) return { ok: false, reason: "revoked" };
+  /* A closed school's links close with it. */
+  if (row.revokedAt || closedReason(row.org)) return { ok: false, reason: "revoked" };
   if (row.expiresAt.getTime() < Date.now()) return { ok: false, reason: "expired" };
 
   /* Count the open but never let a counter failure cost somebody the page

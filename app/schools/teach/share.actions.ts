@@ -33,6 +33,7 @@ export async function createShareLink(formData: FormData): Promise<MintResult> {
   if (!session?.user?.id) return { ok: false, error: "Sign in first." };
   const ctx = await getTeacherContext(session.user.id);
   if (!ctx) return { ok: false, error: "Your account is not on a school licence." };
+  if (ctx.closed) return { ok: false, error: "This school's access is closed." };
 
   const week = Number(formData.get("week"));
   if (!Number.isInteger(week)) return { ok: false, error: "Pick a week." };

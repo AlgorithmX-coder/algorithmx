@@ -10,6 +10,7 @@ import { listShareLinks } from "@/app/lib/packShare";
 import { writtenWeeks } from "./packs";
 import { plain } from "./packs/text";
 import Locked from "./Locked";
+import { closedScreen } from "../closedScreen";
 import SharePanel from "./SharePanel";
 import SignOut from "../SignOut";
 
@@ -26,6 +27,8 @@ export default async function TeachIndexPage() {
   if (!session?.user?.id) redirect("/schools/login?callbackUrl=%2Fschools%2Fteach");
   const ctx = await getTeacherContext(session.user.id);
   if (!ctx) return <Locked email={session.user.email} />;
+  const closed = closedScreen(ctx);
+  if (closed) return closed;
 
   const ready = new Map(writtenWeeks().map((p) => [p.n, p]));
   const unwritten = getAvailableWeeks().filter((n) => !ready.has(n));

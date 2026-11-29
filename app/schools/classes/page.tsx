@@ -9,8 +9,7 @@ import { courseName, listSchoolCourses } from "@/app/lib/schoolPlaces";
 import { trialStatus } from "@/app/lib/orgTrial";
 import PortalShell from "@/app/components/school-portal/PortalShell";
 import Locked from "../teach/Locked";
-import TrialEnded from "../TrialEnded";
-import AccessClosed from "../AccessClosed";
+import { closedScreen } from "../closedScreen";
 import NewClass from "./NewClass";
 import SignOut from "../SignOut";
 import { wordsFor } from "../words";
@@ -42,10 +41,8 @@ export default async function ClassesPage() {
   if (!session?.user?.id) redirect("/schools/login?callbackUrl=%2Fschools%2Fclasses");
   const school = await getSchoolContext(session.user.id);
   if (!school) return <Locked email={session.user.email} />;
-  if (school.revokedAt) return <AccessClosed orgName={school.orgName} schools={school.schools} currentOrgId={school.orgId} />;
-  if (trialStatus(school.trialExpiresAt) === "expired") {
-    return <TrialEnded orgName={school.orgName} trialExpiresAt={school.trialExpiresAt!} schools={school.schools} currentOrgId={school.orgId} />;
-  }
+  const closed = closedScreen(school);
+  if (closed) return closed;
 
   const [classes, archived, courses, head] = await Promise.all([
     listClasses(school.orgId),

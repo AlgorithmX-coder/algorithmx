@@ -10,7 +10,7 @@ import {
   addPupils,
   archiveClass,
   createClass,
-  getSchoolContext,
+  getOpenSchoolContext,
   movePupil,
   moveWholeClass,
   removePupil,
@@ -64,7 +64,7 @@ function reportSaveFailure(e: unknown, action: string, extra: Record<string, str
  *  project being told its "class" belongs to another "school". */
 function saidFor(w: SchoolWords): Record<ClassFailure, string> {
   return {
-    not_a_school: `Your account is not on ${w.an} ${w.noun} licence.`,
+    not_a_school: `Your account is not on ${w.an} ${w.noun} with access open.`,
     seats_full: "That would go over your licence.",
     bad_name: `Give the ${w.group} a name, up to 40 characters.`,
     bad_year: `${w.yearLabel} should be a number between 1 and 13.`,
@@ -82,7 +82,7 @@ const NOT_A_SCHOOL = saidFor(SCHOOL_WORDS).not_a_school;
 export async function createClassAction(formData: FormData): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Sign in first." };
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return { ok: false, error: NOT_A_SCHOOL };
   const w = wordsFor(school.kind);
 
@@ -108,7 +108,7 @@ export async function createClassAction(formData: FormData): Promise<ActionResul
 export async function addPupilsAction(formData: FormData): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Sign in first." };
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return { ok: false, error: NOT_A_SCHOOL };
   const w = wordsFor(school.kind);
 
@@ -193,7 +193,7 @@ export async function addPupilsAction(formData: FormData): Promise<ActionResult>
 export async function resetPicturesAction(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) return;
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return;
 
   const id = String(formData.get("childProfileId") ?? "");
@@ -205,7 +205,7 @@ export async function resetPicturesAction(formData: FormData): Promise<void> {
 export async function removePupilAction(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) return;
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return;
 
   const id = String(formData.get("childProfileId") ?? "");
@@ -231,7 +231,7 @@ export async function removePupilAction(formData: FormData): Promise<void> {
 export async function movePupilAction(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) return;
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return;
 
   const childProfileId = String(formData.get("childProfileId") ?? "");
@@ -272,7 +272,7 @@ export async function movePupilAction(formData: FormData): Promise<void> {
 export async function archiveClassAction(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) return;
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return;
 
   const classId = String(formData.get("classId") ?? "");
@@ -285,7 +285,7 @@ export async function archiveClassAction(formData: FormData): Promise<void> {
 export async function unarchiveClassAction(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) return;
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return;
 
   const classId = String(formData.get("classId") ?? "");
@@ -310,7 +310,7 @@ export async function unarchiveClassAction(formData: FormData): Promise<void> {
 export async function moveWholeClassAction(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) return;
-  const school = await getSchoolContext(session.user.id);
+  const school = await getOpenSchoolContext(session.user.id);
   if (!school) return;
 
   const fromClassId = String(formData.get("classId") ?? "");

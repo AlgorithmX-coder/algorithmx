@@ -3,6 +3,7 @@ import { prisma } from "@/app/lib/prisma";
 import { PICTURE_KEYS, SEQUENCE_LENGTH } from "@/app/lib/pictures";
 import { shownNames } from "@/app/lib/pupilName";
 import { pupilCourseHomeFor } from "@/app/lib/courseIntent";
+import { openOrg } from "@/app/lib/schoolClosed";
 import { PUPIL_LOCK_SEC, RULES, clear, hit, lock, lockedFor, peek, rateKey } from "@/app/lib/rateLimit";
 
 /**
@@ -66,7 +67,7 @@ export async function lookupClass(rawCode: string): Promise<ClassLookup | null> 
        thing as for a wrong code, which is "ask your teacher": a child must
        never be the one told their school's access has ended, and the
        teacher is reading that on their own portal already. */
-    where: { code, archivedAt: null, org: { revokedAt: null } },
+    where: { code, archivedAt: null, org: openOrg() },
     select: {
       name: true,
       pupils: {
@@ -126,7 +127,7 @@ export async function authorisePupil(
     /* The class must still be live: an archived class is last year's, and a
        closed school's classes are nobody's. Both are also filtered in
        lookupClass, so this is the second gate on a page left open. */
-    where: { id: childProfileId, class: { archivedAt: null, org: { revokedAt: null } } },
+    where: { id: childProfileId, class: { archivedAt: null, org: openOrg() } },
     select: { name: true, classId: true, user: { select: { id: true, hashedPassword: true } } },
   });
   if (!child) return { ok: false, reason: "unknown" };

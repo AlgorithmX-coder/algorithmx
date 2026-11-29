@@ -1,5 +1,6 @@
 import { prisma } from "@/app/lib/prisma";
 import type { Entitlement, EntitlementSource } from "@prisma/client";
+import { closedOrg } from "@/app/lib/schoolClosed";
 
 /**
  * Server-side access checks for the multi-track platform.
@@ -34,7 +35,7 @@ export async function hasEntitlement(
 
 /**
  * True when this person's access came from an organisation whose access
- * staff have closed.
+ * staff have closed, or from a school whose trial has run out.
  *
  * Revoking used to stop the adults and nobody else. The teacher dashboard,
  * the head's portal and the firm console all checked `revokedAt`, so a
@@ -50,7 +51,7 @@ export async function hasEntitlement(
 export async function accessClosedFor(userId: string): Promise<boolean> {
   if (!userId) return false;
   const [pupilOfClosed, seatAtClosed] = await Promise.all([
-    prisma.childProfile.count({ where: { userId, class: { org: { revokedAt: { not: null } } } } }),
+    prisma.childProfile.count({ where: { userId, class: { org: closedOrg() } } }),
     prisma.seat.count({ where: { userId, org: { revokedAt: { not: null } } } }),
   ]);
   return pupilOfClosed > 0 || seatAtClosed > 0;
