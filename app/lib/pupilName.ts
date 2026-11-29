@@ -22,34 +22,67 @@ export const PUPIL_NAME_MAX = 30;
 export type SplitName = { name: string; familyName: string | null };
 
 /**
- * One pupil as typed: "first name, then family name".
+ * One pupil as typed: "Tom Baker", or "Baker, Tom" as a school system exports
+ * it.
  *
- * Split at the FIRST run of whitespace. The first word is the first name and
- * everything after it is the family name, so "Lily van Dyke" keeps "van
- * Dyke" whole. A one word line has no family name. "Surname, First" is not
- * attempted: commas separate pupils, because that is what a pasted register
- * uses them for.
+ * With no comma it splits at the FIRST run of whitespace, so "Lily van Dyke"
+ * keeps "van Dyke" whole, and one word is a first name alone. With one comma
+ * it is family name first. A line with more commas is not guessed at (see
+ * unclearLines).
+ *
+ * A comma used to separate pupils, so "Evans, Maya" became two children
+ * called Evans and Maya and spent two places (found 2026-11-29).
  */
 export function splitPupilName(raw: string): SplitName | null {
-  const line = raw.trim();
-  if (!line) return null;
-  const m = /^(\S+)\s+(.+)$/.exec(line);
-  if (!m) return { name: line, familyName: null };
   /* Inner runs of spaces collapse, so a stray double space in a register
      does not become part of the name a teacher reads back. */
-  const familyName = m[2].trim().replace(/\s+/g, " ");
-  return { name: m[1], familyName: familyName || null };
+  const line = raw.replace(/\s+/g, " ").replace(/^[\s,]+|[\s,]+$/g, "");
+  if (!line) return null;
+  const comma = line.indexOf(",");
+  if (comma >= 0) {
+    const family = line.slice(0, comma).trim();
+    const first = line.slice(comma + 1).trim();
+    return { name: first, familyName: family };
+  }
+  const space = line.indexOf(" ");
+  if (space < 0) return { name: line, familyName: null };
+  return { name: line.slice(0, space), familyName: line.slice(space + 1) };
+}
+
+/** The lines of a pasted register. A semicolon ends one too. */
+function registerLines(raw: string): string[] {
+  return raw.split(/[\r\n;]+/).map((l) => l.trim()).filter((l) => l.replace(/,/g, "").trim() !== "");
+}
+
+/** A whole pasted register, one pupil per line. */
+export function splitPupilList(raw: string): SplitName[] {
+  return registerLines(raw)
+    .map(splitPupilName)
+    .filter((p): p is SplitName => p !== null);
+}
+
+/** Lines with more than one comma: several names, or something else entirely. */
+export function unclearLines(raw: string): string[] {
+  return registerLines(raw).filter((l) => l.replace(/^[\s,]+|[\s,]+$/g, "").split(",").length > 2);
 }
 
 /**
- * A whole pasted register, one pupil per line. Commas and semicolons
- * separate pupils too, exactly as line breaks do.
+ * Names that are already in the class, or twice in the same paste. Adding a
+ * child again spends a second place, so it is asked about first.
  */
-export function splitPupilList(raw: string): SplitName[] {
-  return raw
-    .split(/[\n,;]+/)
-    .map(splitPupilName)
-    .filter((p): p is SplitName => p !== null);
+export function repeatedNames(
+  adding: readonly SplitName[],
+  existing: readonly { name: string; familyName?: string | null }[],
+): string[] {
+  const key = (p: { name: string; familyName?: string | null }) =>
+    fullName(p).replace(/\s+/g, " ").toLocaleLowerCase("en-GB");
+  const seen = new Set(existing.map(key));
+  const out = new Map<string, string>();
+  for (const p of adding) {
+    if (seen.has(key(p))) out.set(key(p), fullName(p));
+    seen.add(key(p));
+  }
+  return [...out.values()];
 }
 
 /**

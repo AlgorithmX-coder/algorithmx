@@ -12,11 +12,12 @@ import Locked from "../../teach/Locked";
 import { closedScreen } from "../../closedScreen";
 import AddPupils from "./AddPupils";
 import ClassStrip from "./ClassStrip";
+import RemovePupil from "./RemovePupil";
 import ClassLink from "./ClassLink";
 import SignOut from "../../SignOut";
 import { wordsFor } from "../../words";
 import { MILESTONES, getCertificateUrl } from "@/app/lib/certificates";
-import { archiveClassAction, handOverClassAction, movePupilAction, removePupilAction, resetPicturesAction, unarchiveClassAction } from "../class.actions";
+import { archiveClassAction, handOverClassAction, movePupilAction, resetPicturesAction, unarchiveClassAction } from "../class.actions";
 
 /**
  * One class: who is in it, how they are getting on, and the jobs a teacher
@@ -441,11 +442,7 @@ export default async function ClassPage({
                     </form>
                   )}
                   {!archived && (
-                    <form action={removePupilAction}>
-                      <input type="hidden" name="childProfileId" value={p.id} />
-                      <input type="hidden" name="classId" value={id} />
-                      <button type="submit" className="sp-text-err">Remove</button>
-                    </form>
+                    <RemovePupil childProfileId={p.id} classId={id} name={p.fullName} hasBeenIn={p.hasBeenIn} />
                   )}
                 </div>
               </div>
@@ -520,7 +517,7 @@ export default async function ClassPage({
         <p>
           You can see how a {w.person} is getting on. You cannot change it: progress is written by
           them playing the week. Removing a {w.person} deletes their account and their progress
-          with it, and <b>the place stays used</b>, so do it when somebody leaves the {w.noun}, not
+          with it, and <b>the place stays used</b> unless they have never signed in, so do it when somebody leaves the {w.noun}, not
           when they change {w.group} or when a name is spelled wrong.
         </p>
         <p style={{ marginTop: 6 }}>

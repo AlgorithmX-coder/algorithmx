@@ -3,7 +3,7 @@ import { sendEmail } from "@/app/lib/resend";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { newInviteToken } from "@/app/lib/aiClearedAdmin";
 import { createClass } from "@/app/lib/schoolClasses";
-import { placesUsed } from "@/app/lib/schoolPlaces";
+import { lockPlaces } from "@/app/lib/schoolPlaces";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { inviteRefusal, roleAfterInvite, type InviteRefusal } from "@/app/lib/inviteRule";
 import { closedReason } from "@/app/lib/schoolClosed";
@@ -198,7 +198,16 @@ export async function setPlaces(args: {
   });
   if (!org) return { ok: false, error: "not_found" };
 
-  const spent = await placesUsed(org.id);
+  /* Under the places lock, so a licence cannot be cut below what a teacher is
+     spending at this moment. */
+  const spent = await prisma.$transaction(async (tx) => {
+    const places = await lockPlaces(tx, org.id);
+    const used = places?.used ?? 0;
+    if (args.places >= used && args.places !== org.seatsPurchased) {
+      await tx.organisation.update({ where: { id: org.id }, data: { seatsPurchased: args.places } });
+    }
+    return used;
+  });
   if (args.places < spent) return { ok: false, error: "below_spent", spent };
 
   /* Saying the same number again is a success that changes nothing, and in
@@ -208,7 +217,6 @@ export async function setPlaces(args: {
     return { ok: true, places: args.places, spent, previous: org.seatsPurchased };
   }
 
-  await prisma.organisation.update({ where: { id: org.id }, data: { seatsPurchased: args.places } });
   await opsAlert({
     what: "Places changed",
     detail: {
