@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Delete an organisation for good. Only appears once access is closed.
+ * Delete an organisation for good. Only works once access is closed.
  *
  * The two-step gate is deliberate and is not a confirmation dialog. Closing
- * access is a separate act, done earlier, that someone had to mean; this
- * button does not exist before it. A dialog alone is something a tired
- * person clicks through at the end of a long afternoon.
+ * access is a separate act, done earlier, that someone had to mean; until
+ * then the button is shown but greyed, with the reason beside it, so staff
+ * can find it without being able to use it. A dialog alone is something a
+ * tired person clicks through at the end of a long afternoon.
  *
  * The server checks the same condition again, because a button is not a
  * gate. What is lost is spelled out in numbers before the fact, since
@@ -40,10 +41,6 @@ export default function DeleteOrgButton({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  /* No button at all until access is closed. Nothing to explain away and
-     nothing to misclick. */
-  if (!closed) return null;
-
   async function remove() {
     setBusy(true);
     setErr(null);
@@ -63,15 +60,93 @@ export default function DeleteOrgButton({
     }
   }
 
+  return (
+    <DeleteOrgView
+      name={name}
+      noun={noun}
+      closed={closed}
+      pupils={pupils}
+      classes={classes}
+      open={open}
+      typed={typed}
+      busy={busy}
+      err={err}
+      onOpen={() => setOpen(true)}
+      onType={setTyped}
+      onDelete={remove}
+      onCancel={() => {
+        setOpen(false);
+        setTyped("");
+      }}
+    />
+  );
+}
+
+/** The exact name, ignoring stray spaces at either end. Case matters. */
+export function nameMatches(typed: string, name: string): boolean {
+  return typed.trim() === name;
+}
+
+/**
+ * Everything the button draws, with no state of its own, so each step can
+ * be rendered and checked on its own.
+ */
+export function DeleteOrgView({
+  name,
+  noun,
+  closed,
+  pupils,
+  classes,
+  open,
+  typed,
+  busy,
+  err,
+  onOpen,
+  onType,
+  onDelete,
+  onCancel,
+}: {
+  name: string;
+  noun: string;
+  closed: boolean;
+  pupils: number;
+  classes: number;
+  open: boolean;
+  typed: string;
+  busy: boolean;
+  err: string | null;
+  onOpen: () => void;
+  onType: (v: string) => void;
+  onDelete: () => void;
+  onCancel: () => void;
+}) {
+  const whyId = useId();
+
+  /* Access still open: the button is there to be found, greyed, with the
+     reason beside it. aria-disabled rather than disabled, so it can still
+     be reached by keyboard and the reason is read out with it. */
+  if (!closed) {
+    return (
+      <div className="ad-danger-row">
+        <button type="button" className="ad-btn ad-btn-danger" aria-disabled="true" aria-describedby={whyId}>
+          Delete this {noun}
+        </button>
+        <p className="ad-note" id={whyId}>
+          Revoke access first. Deleting is a second, separate step, so nobody does it by mistake.
+        </p>
+      </div>
+    );
+  }
+
   if (!open) {
     return (
-      <button type="button" className="ad-btn ad-btn-danger" onClick={() => setOpen(true)}>
+      <button type="button" className="ad-btn ad-btn-danger" onClick={onOpen}>
         Delete this {noun}
       </button>
     );
   }
 
-  const matches = typed.trim() === name;
+  const matches = nameMatches(typed, name);
 
   return (
     <div className="ad-made danger">
@@ -93,17 +168,17 @@ export default function DeleteOrgButton({
         Type <b>{name}</b> to confirm
         <input
           value={typed}
-          onChange={(e) => setTyped(e.target.value)}
+          onChange={(e) => onType(e.target.value)}
           placeholder={name}
           autoComplete="off"
           aria-label={`Type ${name} to confirm deletion`}
         />
       </label>
       <span>
-        <button type="button" className="ad-btn ad-btn-danger" onClick={remove} disabled={busy || !matches}>
+        <button type="button" className="ad-btn ad-btn-danger" onClick={onDelete} disabled={busy || !matches}>
           {busy ? "Deleting…" : `Delete this ${noun}`}
         </button>
-        <button type="button" className="ad-btn" onClick={() => { setOpen(false); setTyped(""); }} disabled={busy}>
+        <button type="button" className="ad-btn" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
       </span>
