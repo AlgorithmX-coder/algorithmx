@@ -1,0 +1,156 @@
+/* The live threat globe and its analysis console, on the homepage laptop
+ * screen. Ported from landing lab round 10, screen A (r10-screen-a.html) and
+ * extended with the console the owner asked for (2026-11-29). Every rule is
+ * scoped under .tgs so nothing leaks into the homepage around it.
+ *
+ * .tgs fills the laptop's screen box. .tgs-stage is the fixed 620 x 410
+ * stage, centred in that box and scaled to fit it with --tgs-s (set from the
+ * measured box by ThreatGlobeScreen.tsx), so the layout inside never changes.
+ * Text is 12px or more on the stage; the labels the tilt squeezes most (the
+ * foot, the scan state, the bar names) are larger so none lands under about
+ * 7 real pixels on a 1366 x 768 laptop.
+ *
+ * Stage plan (px): top bar 0-30, foot 380-410. Between them, 10px gutters:
+ * left rail 10-160, globe 170-440, right column 450-610, rows 40-370. */
+
+.tgs { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; pointer-events: none; }
+
+.tgs-stage {
+  position: absolute; left: 50%; top: 50%; width: 620px; height: 410px;
+  transform: translate(-50%, -50%) scale(var(--tgs-s, .913)); transform-origin: 50% 50%;
+  overflow: hidden; border-radius: 10px; isolation: isolate; box-sizing: border-box;
+  background: #061224 linear-gradient(180deg, rgba(6,18,36,.97), rgba(6,18,36,.92));
+  color: #fff; font-family: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  font-size: 16px; line-height: normal; letter-spacing: normal; text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.tgs-stage *, .tgs-stage *::before, .tgs-stage *::after { box-sizing: border-box; }
+.tgs-globe { position: absolute; left: 0; top: 0; width: 620px; height: 410px; display: block; }
+
+.tgs-mono, .tgs-label, .tgs-bar, .tgs-foot, .tgs-state, .tgs-blabel {
+  font-family: var(--tgs-mono), "JetBrains Mono", ui-monospace, monospace; font-weight: 700;
+}
+
+/* top bar */
+.tgs-bar {
+  position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+  border-bottom: 1px solid rgba(0,229,255,.14);
+  background: linear-gradient(180deg, rgba(6,18,36,.85), rgba(6,18,36,.35));
+}
+.tgs-os { font-size: 12px; letter-spacing: .16em; color: #00e5ff; text-shadow: 0 0 10px rgba(0,229,255,.45); }
+.tgs-up { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .12em; color: #5fe0a8; }
+.tgs-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #5fe0a8; box-shadow: 0 0 8px #5fe0a8; flex: none; }
+.tgs-dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid #5fe0a8;
+  animation: tgs-ping 1.6s cubic-bezier(.2,.6,.3,1) infinite;
+}
+@keyframes tgs-ping { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+
+/* panels: one hairline style for every instrument */
+.tgs-panel {
+  position: absolute; z-index: 3; padding: 9px 10px;
+  border: 1px solid rgba(0,229,255,.18); border-radius: 6px;
+  background: linear-gradient(180deg, rgba(10,32,60,.6), rgba(6,18,36,.46));
+  box-shadow: inset 0 1px 0 rgba(160,236,255,.05);
+}
+.tgs-label {
+  display: block; font-size: 12px; line-height: 14px; letter-spacing: .12em;
+  color: rgba(160,236,255,.8); white-space: nowrap;
+}
+.tgs-panel canvas { position: absolute; left: 10px; display: block; }
+
+.tgs-traffic { left: 10px; top: 40px; width: 150px; height: 90px; }
+.tgs-traffic canvas { top: 30px; width: 128px; height: 52px; }
+
+.tgs-types { left: 10px; top: 139px; width: 150px; height: 114px; }
+.tgs-brows { position: absolute; left: 10px; right: 10px; top: 29px; display: flex; flex-direction: column; gap: 6px; }
+.tgs-brow { position: relative; }
+.tgs-blabel { display: block; font-size: 13px; line-height: 14px; letter-spacing: .08em; color: rgba(160,236,255,.62); transition: color .3s ease; }
+.tgs-track { position: relative; margin-top: 3px; height: 5px; border-radius: 3px; background: rgba(0,229,255,.1); overflow: hidden; }
+.tgs-fill {
+  position: absolute; inset: 0; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(.4);
+  background: linear-gradient(90deg, #5f8dff, #00e5ff);
+}
+.tgs-fill::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; }
+.tgs-brow[data-hot="found"] .tgs-blabel { color: #ff8a9b; }
+.tgs-brow[data-hot="found"] .tgs-fill { background: linear-gradient(90deg, #f06ab8, #ff6b81); }
+.tgs-brow[data-hot="found"] .tgs-fill::after { animation: tgs-hot .3s ease-in-out infinite alternate; }
+.tgs-brow[data-hot="cleared"] .tgs-blabel { color: #5fe0a8; }
+.tgs-brow[data-hot="cleared"] .tgs-fill { background: linear-gradient(90deg, #00e5ff, #5fe0a8); }
+@keyframes tgs-hot { from { opacity: 0; } to { opacity: .35; } }
+
+.tgs-scan { left: 10px; top: 262px; width: 150px; height: 108px; }
+.tgs-scan canvas { top: 30px; width: 128px; height: 44px; }
+.tgs-state {
+  position: absolute; left: 10px; top: 81px; font-size: 14px; line-height: 16px; letter-spacing: .08em;
+  color: #00e5ff; white-space: nowrap;
+}
+.tgs-state[data-state="found"] { color: #ff6b81; text-shadow: 0 0 10px rgba(255,107,129,.5); }
+.tgs-state[data-state="cleared"] { color: #5fe0a8; text-shadow: 0 0 10px rgba(95,224,168,.45); }
+
+/* the globe's frame: thin corner brackets round the centre instrument */
+.tgs-frame { position: absolute; left: 170px; top: 40px; width: 270px; height: 330px; z-index: 2; }
+.tgs-frame i { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(0,229,255,.5); }
+.tgs-frame i:nth-child(1) { left: 0; top: 0; border-left-width: 1.5px; border-top-width: 1.5px; }
+.tgs-frame i:nth-child(2) { right: 0; top: 0; border-right-width: 1.5px; border-top-width: 1.5px; }
+.tgs-frame i:nth-child(3) { left: 0; bottom: 0; border-left-width: 1.5px; border-bottom-width: 1.5px; }
+.tgs-frame i:nth-child(4) { right: 0; bottom: 0; border-right-width: 1.5px; border-bottom-width: 1.5px; }
+
+/* right column: the "just stopped" feed and the counter */
+.tgs-feed { left: 450px; top: 40px; width: 160px; height: 214px; }
+.tgs-rows { position: absolute; left: 10px; right: 10px; top: 32px; bottom: 6px; }
+.tgs-row {
+  position: absolute; left: 0; top: 0; height: 22px; display: flex; align-items: center; gap: 7px;
+  font-weight: 600; font-size: 14px; white-space: nowrap; color: #fff;
+  transition: transform .55s cubic-bezier(.2,.8,.3,1), opacity .55s ease;
+}
+.tgs-row svg { width: 16px; height: 16px; flex: none; display: block; }
+.tgs-row[data-i="0"] { opacity: 1; }
+.tgs-row[data-i="1"] { opacity: .7; }
+.tgs-row[data-i="2"] { opacity: .48; }
+.tgs-row[data-i="3"] { opacity: .32; }
+.tgs-row[data-i="4"] { opacity: .2; }
+.tgs-row[data-i="5"] { opacity: .1; }
+.tgs-row[data-i="6"] { opacity: 0; }
+.tgs-row[data-new="1"] { opacity: 0; transform: translateX(16px); }
+
+.tgs-count { left: 450px; top: 263px; width: 160px; height: 107px; }
+.tgs-num {
+  position: absolute; left: 10px; bottom: 14px; display: block; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: -.01em;
+  color: #fff; text-shadow: 0 0 18px rgba(0,229,255,.45); font-variant-numeric: tabular-nums;
+  transform-origin: 0 70%;
+}
+.tgs-num[data-bump="1"] { animation: tgs-bump .55s cubic-bezier(.2,.8,.3,1); }
+@keyframes tgs-bump {
+  0% { transform: scale(1.1); color: #5fe0a8; text-shadow: 0 0 22px rgba(95,224,168,.8); }
+  100% { transform: scale(1); color: #fff; text-shadow: 0 0 18px rgba(0,229,255,.45); }
+}
+
+/* foot: one status line with a sweeping progress line */
+.tgs-foot {
+  position: absolute; left: 0; right: 0; top: 380px; height: 30px; z-index: 3;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  border-top: 1px solid rgba(0,229,255,.14);
+  background: linear-gradient(0deg, rgba(6,18,36,.85), rgba(6,18,36,.35));
+  font-size: 14px; letter-spacing: .12em; color: #5fe0a8;
+}
+.tgs-foot .tgs-dot::after { animation: none; opacity: 0; }
+.tgs-ftext { white-space: nowrap; text-shadow: 0 0 10px rgba(95,224,168,.4); }
+.tgs-foot[data-state="analysing"] { color: #ffb547; }
+.tgs-foot[data-state="analysing"] .tgs-dot { background: #ffb547; box-shadow: 0 0 8px #ffb547; }
+.tgs-foot[data-state="analysing"] .tgs-ftext { text-shadow: 0 0 10px rgba(255,181,71,.45); }
+.tgs-ftrack { position: relative; flex: 1; height: 1px; background: rgba(0,229,255,.16); overflow: hidden; }
+.tgs-sweep {
+  position: absolute; left: 0; top: 0; width: 30%; height: 1px; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, currentColor 70%, #fff);
+}
+
+/* paused: hold every CSS loop too */
+.tgs[data-run="0"] .tgs-dot::after, .tgs[data-run="0"] .tgs-fill::after { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tgs-dot::after { animation: none; opacity: 0; }
+  .tgs-row, .tgs-blabel { transition: none; }
+  .tgs-num[data-bump="1"], .tgs-brow .tgs-fill::after { animation: none; }
+}
