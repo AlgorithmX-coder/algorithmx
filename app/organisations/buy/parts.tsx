@@ -17,7 +17,7 @@ export function OrgSteps() {
       <div className="odk-step">
         <div className="n">02</div>
         <b>Make your groups</b>
-        <span>Name a group, pick its course, and paste in your register of first names.</span>
+        <span>Name a group, pick its course, and paste in your register of names.</span>
       </div>
       <div className="odk-step">
         <div className="n">03</div>
