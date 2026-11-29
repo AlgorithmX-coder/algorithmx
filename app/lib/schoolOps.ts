@@ -5,6 +5,8 @@ import { newInviteToken } from "@/app/lib/aiClearedAdmin";
 import { createClass } from "@/app/lib/schoolClasses";
 import { placesUsed } from "@/app/lib/schoolPlaces";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
+import { inviteRefusal, roleAfterInvite, type InviteRefusal } from "@/app/lib/inviteRule";
+import { closedReason } from "@/app/lib/schoolClosed";
 import type { LearnerOrgKind } from "@prisma/client";
 
 /* The AlgorithmX side of schools and the other organisations that teach
@@ -221,7 +223,7 @@ export async function setPlaces(args: {
   return { ok: true, places: args.places, spent, previous: org.seatsPurchased };
 }
 
-export type ClaimInviteFailure = "not_found" | "claimed_by_other";
+export type ClaimInviteFailure = "not_found" | InviteRefusal;
 
 /* Claim a teacher invite: wires the person into the school as an
  * OrgMember, and, if nobody has claimed anything at this school yet,
@@ -232,17 +234,29 @@ export async function claimTeacherInvite(
 ): Promise<{ ok: true; orgId: string; orgName: string } | { ok: false; error: ClaimInviteFailure }> {
   const invite = await prisma.teacherInvite.findUnique({
     where: { inviteToken: token },
-    include: { org: { select: { id: true, name: true } } },
+    include: { org: { select: { id: true, name: true, revokedAt: true, trialExpiresAt: true } } },
   });
   if (!invite) return { ok: false, error: "not_found" };
-  if (invite.userId && invite.userId !== userId) return { ok: false, error: "claimed_by_other" };
+  const [user, member] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { email: true, role: true } }),
+    prisma.orgMember.findUnique({ where: { orgId_userId: { orgId: invite.orgId, userId } }, select: { role: true } }),
+  ]);
+  const refused = inviteRefusal({
+    userId,
+    userEmail: user?.email,
+    userRole: user?.role ?? "learner",
+    inviteEmail: invite.email,
+    inviteUserId: invite.userId,
+    schoolClosed: closedReason(invite.org) !== null,
+  });
+  if (refused) return { ok: false, error: refused };
 
   if (!invite.claimedAt) {
     await prisma.$transaction([
       prisma.teacherInvite.update({ where: { id: invite.id }, data: { claimedAt: new Date(), userId } }),
       prisma.orgMember.upsert({
         where: { orgId_userId: { orgId: invite.orgId, userId } },
-        update: { role: invite.role },
+        update: { role: roleAfterInvite(member?.role ?? null, invite.role) },
         create: { orgId: invite.orgId, userId, role: invite.role },
       }),
     ]);

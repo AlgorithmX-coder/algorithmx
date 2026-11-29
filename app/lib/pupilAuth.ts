@@ -181,7 +181,10 @@ export async function resetPupilPictures(orgId: string, childProfileId: string):
     select: { userId: true },
   });
   if (!child) return false;
-  await prisma.user.update({ where: { id: child.userId }, data: { hashedPassword: null } });
+  /* Stamping the change ends every session already open on the account
+     (sessionValidity.ts). Without it, a classmate who had claimed it stayed
+     signed in after the reset that was meant to put them out. */
+  await prisma.user.update({ where: { id: child.userId }, data: { hashedPassword: null, passwordChangedAt: new Date() } });
   /* "Ask your teacher" is the way out of a lock, so a reset lifts it. */
   await Promise.all([clear(rateKey("pupil-lock", childProfileId)), clear(rateKey("pupil-fail", childProfileId))]);
   return true;

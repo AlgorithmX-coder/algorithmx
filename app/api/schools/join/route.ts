@@ -40,6 +40,12 @@ export async function POST(req: NextRequest) {
   if (result.error === "claimed_by_other") {
     return Response.json({ error: "That invite has already been claimed by someone else." }, { status: 409 });
   }
+  if (result.error === "wrong_account") {
+    return Response.json({ error: "That invite is for a different email address. Sign in with the address it was sent to." }, { status: 403 });
+  }
+  if (result.error === "pupil" || result.error === "closed") {
+    return Response.json({ error: REFUSED[result.error] }, { status: 403 });
+  }
 
   /* Not a per-email invite: try it as the school's staff link. */
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "algorithmx.io";
