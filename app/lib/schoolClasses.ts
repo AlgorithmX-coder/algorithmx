@@ -293,6 +293,54 @@ export async function createClass(args: {
 }
 
 /**
+ * Correct a pupil's name.
+ *
+ * The only way to fix a spelling used to be Remove and add again, which threw
+ * away their work and spent a second place.
+ */
+export async function renamePupil(args: {
+  scope: ClassScope;
+  childProfileId: string;
+  name: string;
+  familyName: string | null;
+}): Promise<{ ok: true } | { ok: false; error: ClassFailure }> {
+  const name = args.name.replace(/\s+/g, " ").trim();
+  const familyName = args.familyName?.replace(/\s+/g, " ").trim() || null;
+  if (!name || tooLongPart([{ name, familyName }])) return { ok: false, error: "bad_pupil_name" };
+  const child = await prisma.childProfile.findFirst({
+    where: { id: args.childProfileId, class: classWhere(args.scope) },
+    select: { userId: true },
+  });
+  if (!child) return { ok: false, error: "class_not_found" };
+  /* Two rows hold the first name: the account's is the one a session greets
+     them by. The family name is on the profile alone. */
+  await prisma.$transaction([
+    prisma.childProfile.update({ where: { id: args.childProfileId }, data: { name, familyName } }),
+    prisma.user.update({ where: { id: child.userId }, data: { name } }),
+  ]);
+  return { ok: true };
+}
+
+/** Change what a class is called and its year. Not its course: every pupil in
+ *  it holds a place on that course, so that is a move, with a price. */
+export async function editClass(args: {
+  scope: ClassScope;
+  classId: string;
+  name: string;
+  yearGroup: number | null;
+}): Promise<{ ok: true } | { ok: false; error: ClassFailure }> {
+  const name = args.name.trim();
+  if (!name || name.length > 40) return { ok: false, error: "bad_name" };
+  const year = args.yearGroup;
+  if (year !== null && (!Number.isInteger(year) || year < 1 || year > 13)) return { ok: false, error: "bad_year" };
+  const done = await prisma.class.updateMany({
+    where: { id: args.classId, ...classWhere(args.scope) },
+    data: { name, yearGroup: year },
+  });
+  return done.count === 1 ? { ok: true } : { ok: false, error: "class_not_found" };
+}
+
+/**
  * Give a class to another member of staff.
  *
  * Classes belong to whoever made them, and there was no way to change that:
