@@ -9,9 +9,9 @@
  *
  * So the teacher gives a family name and sees it. A child never does: the
  * pick list and the login cards show a first name, plus the start of the
- * family name (one letter, or as few as tell them apart) only when two
- * children in the class share that first name. No more of the family name
- * than that is ever sent to a child's screen or printed on a card.
+ * family name (one letter, up to three) only when two children in the class
+ * share that first name, and a number when even that is the same. A whole
+ * family name is never sent to a child's screen or printed on a card.
  *
  * Pure on purpose, so both rules are tested without a database.
  */
@@ -69,58 +69,69 @@ export function fullName(p: { name: string; familyName?: string | null }): strin
   return `${p.name} ${p.familyName ?? ""}`.trim();
 }
 
+/** The most of a family name a child is ever shown, in letters. */
+const SHOWN_MAX = 3;
+
 /**
- * What a child sees, per pupil.
+ * What a child sees, per pupil. NEVER a whole family name: this is what an
+ * unauthenticated pick list sends and what a printed card carries.
  *
  * The first name, alone, unless at least two pupils in the list share it
  * (case-insensitively). Then each of those with a family name gets the
- * shortest start of it that sets them apart from the others of that first
- * name: "Tom B" and "Tom R", or "Tom Ba" and "Tom Br" when the initials
- * match too. One letter at a time, never beyond the full family name, no
- * full stop. A pupil with no family name stays a bare first name and is
- * left out of the comparison.
+ * shortest start of it that sets them apart, up to three letters and always
+ * at least one short of the whole name: "Tom B" and "Tom R", or "Tom Ba" and
+ * "Tom Br". Where that is not enough (two Ada Okafors, or a Li beside a Lin)
+ * they fall back to the initial and a number, "Ada O (1)" and "Ada O (2)"
+ * (owner, 2026-11-29). Two with no family name are numbered too.
+ *
+ * Numbers go by who was added first, so a number on a printed card does not
+ * change when somebody else joins.
  *
  * Pass the WHOLE class: a sheet of only the new cards must still mark the
  * Tom who joined in January apart from the Tom who was already there.
- *
- * Never more of the family name than it takes to tell two children apart.
  */
 export function shownNames(
-  pupils: readonly { id: string; name: string; familyName?: string | null }[],
+  pupils: readonly { id: string; name: string; familyName?: string | null; createdAt?: Date | null }[],
 ): Map<string, string> {
   const low = (v: string) => v.toLocaleLowerCase("en-GB");
-  const groups = new Map<string, number>();
+  const famOf = (p: { familyName?: string | null }) => p.familyName?.trim() ?? "";
+
+  const byFirst = new Map<string, (typeof pupils)[number][]>();
   for (const p of pupils) {
     const key = low(p.name.trim());
-    groups.set(key, (groups.get(key) ?? 0) + 1);
-  }
-  /* The family names of each shared first name, for comparing prefixes. */
-  const families = new Map<string, string[]>();
-  for (const p of pupils) {
-    const fam = p.familyName?.trim();
-    const key = low(p.name.trim());
-    if (!fam || (groups.get(key) ?? 0) < 2) continue;
-    families.set(key, [...(families.get(key) ?? []), low(fam)]);
+    byFirst.set(key, [...(byFirst.get(key) ?? []), p]);
   }
 
-  const out = new Map<string, string>();
-  for (const p of pupils) {
-    const first = p.name.trim();
-    const key = low(first);
-    const fam = p.familyName?.trim() ?? "";
-    if (!fam || (groups.get(key) ?? 0) < 2) {
-      out.set(p.id, first);
-      continue;
+  const labels = new Map<string, string>();
+  for (const group of byFirst.values()) {
+    for (const p of group) {
+      const first = p.name.trim();
+      const fam = famOf(p);
+      if (group.length < 2 || !fam) {
+        labels.set(p.id, first);
+        continue;
+      }
+      const others = group.filter((o) => o.id !== p.id).map((o) => low(famOf(o))).filter(Boolean);
+      const most = Math.max(1, Math.min(SHOWN_MAX, fam.length - 1));
+      const clashes = (k: number) => others.some((o) => o.slice(0, k) === low(fam).slice(0, k));
+      let k = 1;
+      while (k < most && clashes(k)) k++;
+      if (clashes(k)) k = 1;
+      labels.set(p.id, `${first} ${fam.charAt(0).toLocaleUpperCase("en-GB")}${fam.slice(1, k)}`);
     }
-    /* Everyone else of this first name with a family name. Only one of a
-       pair of identical family names is removed, so two Tom Bakers both
-       run to the full name, which is as far as it can go. */
-    const others = [...(families.get(key) ?? [])];
-    others.splice(others.indexOf(low(fam)), 1);
-    let k = 1;
-    while (k < fam.length && others.some((o) => o.slice(0, k) === low(fam).slice(0, k))) k++;
-    const part = fam.slice(0, k);
-    out.set(p.id, `${first} ${part.charAt(0).toLocaleUpperCase("en-GB")}${part.slice(1)}`);
   }
-  return out;
+
+  /* Anything still the same gets a number, oldest first. */
+  const byLabel = new Map<string, (typeof pupils)[number][]>();
+  for (const p of pupils) {
+    const key = low(labels.get(p.id)!);
+    byLabel.set(key, [...(byLabel.get(key) ?? []), p]);
+  }
+  for (const same of byLabel.values()) {
+    if (same.length < 2) continue;
+    [...same]
+      .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0) || (a.id < b.id ? -1 : 1))
+      .forEach((p, n) => labels.set(p.id, `${labels.get(p.id)} (${n + 1})`));
+  }
+  return labels;
 }

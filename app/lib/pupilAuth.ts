@@ -73,7 +73,7 @@ export async function lookupClass(rawCode: string): Promise<ClassLookup | null> 
         /* Two Toms in family-name order, so "Tom B" comes before "Tom R". */
         orderBy: [{ name: "asc" }, { familyName: { sort: "asc", nulls: "first" } }],
         select: {
-          id: true, name: true, familyName: true, favouriteColour: true,
+          id: true, name: true, familyName: true, favouriteColour: true, createdAt: true,
           user: { select: { hashedPassword: true } },
         },
       },
@@ -83,8 +83,8 @@ export async function lookupClass(rawCode: string): Promise<ClassLookup | null> 
 
   /* A first name, or "Tom B" (or "Tom Ba" beside a "Tom Br") when two
      children in this class share one. The family name is read only to take
-     that much of it and is never sent whole unless that is what it takes:
-     this answer goes to whoever holds the code. */
+     that much of it and is never sent whole: this answer goes to whoever
+     holds the code. */
   const shown = shownNames(klass.pupils);
 
   return {

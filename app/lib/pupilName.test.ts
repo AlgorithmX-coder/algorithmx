@@ -132,7 +132,7 @@ describe("shownNames", () => {
     expect([shown.get("1"), shown.get("2"), shown.get("3")]).toEqual(["Tom Ba", "Tom Br", "Tom R"]);
   });
 
-  it("runs a three-way tie on to the third letter, and leaves a bare name bare", () => {
+  it("stops at three letters and numbers what still clashes", () => {
     const shown = shownNames([
       { id: "1", name: "Sam", familyName: "Barker" },
       { id: "2", name: "Sam", familyName: "Barnes" },
@@ -140,23 +140,57 @@ describe("shownNames", () => {
       { id: "4", name: "Sam", familyName: null },
     ]);
     expect([shown.get("1"), shown.get("2"), shown.get("3"), shown.get("4")]).toEqual([
-      "Sam Bark",
-      "Sam Barn",
+      "Sam B (1)",
+      "Sam B (2)",
       "Sam Bat",
       "Sam",
     ]);
   });
 
-  it("never goes beyond the full family name", () => {
+  it("gives two children of the same full name an initial and a number, never the name", () => {
+    const at = (d: number) => new Date(2026, 0, d);
+    const shown = shownNames([
+      { id: "z", name: "Ada", familyName: "Okafor", createdAt: at(1) },
+      { id: "a", name: "Ada", familyName: "okafor", createdAt: at(2) },
+    ]);
+    expect([shown.get("z"), shown.get("a")]).toEqual(["Ada O (1)", "Ada O (2)"]);
+  });
+
+  it("keeps a number when somebody else joins later", () => {
+    const at = (d: number) => new Date(2026, 0, d);
+    const two = [
+      { id: "z", name: "Ada", familyName: "Okafor", createdAt: at(1) },
+      { id: "m", name: "Ada", familyName: "Okafor", createdAt: at(2) },
+    ];
+    const three = shownNames([{ id: "a", name: "Ada", familyName: "Okafor", createdAt: at(3) }, ...two]);
+    for (const [id, label] of shownNames(two)) expect(three.get(id)).toBe(label);
+  });
+
+  it("does not give away a short name that starts a longer one", () => {
     const shown = shownNames([
       { id: "1", name: "Tom", familyName: "Li" },
       { id: "2", name: "Tom", familyName: "Lin" },
-      { id: "3", name: "Ada", familyName: "Baker" },
-      { id: "4", name: "Ada", familyName: "baker" },
     ]);
-    expect(shown.get("1")).toBe("Tom Li");
-    expect(shown.get("2")).toBe("Tom Lin");
-    expect(shown.get("3")).toBe("Ada Baker");
-    expect(shown.get("4")).toBe("Ada Baker");
+    expect([shown.get("1"), shown.get("2")]).toEqual(["Tom L (1)", "Tom L (2)"]);
+  });
+
+  it("numbers two with no family name", () => {
+    const shown = shownNames([{ id: "1", name: "Tom" }, { id: "2", name: "Tom" }]);
+    expect([shown.get("1"), shown.get("2")]).toEqual(["Tom (1)", "Tom (2)"]);
+  });
+
+  it("is unique, and never a whole family name, over every mix of a hard set", () => {
+    const fams = ["Li", "Lin", "Ling", "Baker", "Bakers", "baker", "Ng", "Okafor", null];
+    for (let mask = 1; mask < 1 << fams.length; mask++) {
+      const set = fams
+        .filter((_, i) => mask & (1 << i))
+        .map((familyName, i) => ({ id: String(i), name: "Tom", familyName }));
+      const map = shownNames(set);
+      const shown = set.map((p) => map.get(p.id)!);
+      expect(new Set(shown).size).toBe(set.length);
+      set.forEach((p, i) => {
+        if (p.familyName) expect(shown[i].toLowerCase()).not.toContain(p.familyName.toLowerCase());
+      });
+    }
   });
 });
