@@ -972,6 +972,8 @@ export default function PasswordVault({
           statusStage={stage}
           statusWord={mirrors ? "CLEARED" : "SECURED"}
           openWord={mirrors ? "HALL CLEARED" : "VAULT OPEN"}
+          // Week 4: at 9% the "CLEARED" meter touched the hexagon's tip.
+          statusTop={mirrors ? "11.2%" : undefined}
           activeCount={activeCount}
           totalLocks={locks.length}
           charge={charge}
@@ -1133,6 +1135,7 @@ function EnergyGateway({
   intensity,
   statusWord,
   openWord,
+  statusTop,
   children,
 }: {
   open: boolean;
@@ -1146,6 +1149,8 @@ function EnergyGateway({
   /** HUD words for the idle count and the open state (skin copy). */
   statusWord?: string;
   openWord?: string;
+  /** Where the HUD readout sits while the frame is up (default 9%). */
+  statusTop?: string;
   children: React.ReactNode;
 }) {
   const accent = armed ? "#fde047" : "#00e5ff";
@@ -1205,7 +1210,7 @@ function EnergyGateway({
       )}
 
       {/* HUD status readout */}
-      <GatewayStatus statusStage={statusStage} activeCount={activeCount} totalLocks={totalLocks} statusWord={statusWord} openWord={openWord} />
+      <GatewayStatus statusStage={statusStage} activeCount={activeCount} totalLocks={totalLocks} statusWord={statusWord} openWord={openWord} top={statusTop} />
 
       {/* Sigils + beams — fade out as the gateway opens */}
       <div
@@ -1397,12 +1402,14 @@ function GatewayStatus({
   totalLocks,
   statusWord = "SECURED",
   openWord = "VAULT OPEN",
+  top = "9%",
 }: {
   statusStage: string | null;
   activeCount: number;
   totalLocks: number;
   statusWord?: string;
   openWord?: string;
+  top?: string;
 }) {
   const text =
     statusStage === "revealed" || statusStage === "master"
@@ -1429,7 +1436,8 @@ function GatewayStatus({
         position: "absolute",
         // 9%, not 13%: the sigil ring now reaches higher, so the caption moves up
         // into the empty top of the chamber to keep clear of it.
-        top: "9%",
+        // A skin may sit it lower; the reveal was laid out for 9%, so it glides back.
+        top: statusStage === "revealed" || statusStage === "master" ? "9%" : top,
         left: "50%",
         transform: "translateX(-50%)",
         zIndex: 6,
@@ -1443,7 +1451,7 @@ function GatewayStatus({
         fontWeight: 800,
         color,
         textShadow: "0 0 10px currentColor",
-        transition: "color 260ms ease",
+        transition: "color 260ms ease, top 420ms ease",
       }}
     >
       {text}
