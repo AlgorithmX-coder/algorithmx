@@ -1,22 +1,28 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { addPupilsAction } from "../class.actions";
+import { splitPupilList, unclearLines } from "@/app/lib/pupilName";
 import type { SchoolWords } from "../../words";
 
 /**
- * Put children in a class, by name: first name then family name.
+ * Put children in a class, by name.
  *
  * A textarea rather than a row of fields, because the register already exists
- * somewhere and the fastest thing a teacher can do is paste it. Commas,
- * semicolons and line breaks all split, so whatever they paste works without
- * being reformatted first.
+ * somewhere and the fastest thing a teacher can do is paste it. One pupil per
+ * line, "Tom Baker" or a school system's "Baker, Tom".
+ *
+ * What was understood is read back underneath BEFORE the button is pressed,
+ * because every name spends a place: a register pasted in the wrong shape is
+ * seen here rather than discovered afterwards in the licence. Somebody already
+ * in the class is asked about, for the same reason.
  *
  * The family name is there so a teacher can tell two children called Tom
- * apart (owner, 2026-11-27). It is shown to the teacher only: a child sees
- * a first name, plus the start of the family name when two in the class share it. See
+ * apart (owner, 2026-11-27). A child is never shown one. See
  * app/lib/pupilName.ts.
  */
+const SHOW = 40;
+
 export default function AddPupils({
   classId,
   placesLeft,
@@ -33,18 +39,31 @@ export default function AddPupils({
 }) {
   const [pending, start] = useTransition();
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
-  const [count, setCount] = useState(0);
+  const [repeats, setRepeats] = useState<string[]>([]);
+  const [text, setText] = useState("");
   const form = useRef<HTMLFormElement>(null);
 
-  const recount = (v: string) =>
-    setCount(v.split(/[\n,;]+/).map((n) => n.trim()).filter(Boolean).length);
+  const list = useMemo(() => splitPupilList(text), [text]);
+  const unclear = useMemo(() => unclearLines(text), [text]);
+  const count = list.length;
 
-  const submit = (fd: FormData) => {
+  const submit = (allowRepeats: boolean) => {
+    const fd = new FormData();
+    fd.set("classId", classId);
+    fd.set("names", text);
+    if (allowRepeats) fd.set("allowRepeats", "yes");
     setSaid(null);
+    setRepeats([]);
     start(async () => {
       const res = await addPupilsAction(fd);
-      setSaid(res.ok ? { ok: true, text: res.message ?? "Added." } : { ok: false, text: res.error });
-      if (res.ok) { form.current?.reset(); setCount(0); }
+      if (res.ok) {
+        setSaid({ ok: true, text: res.message ?? "Added." });
+        setText("");
+      } else if (res.repeats?.length) {
+        setRepeats(res.repeats);
+      } else {
+        setSaid({ ok: false, text: res.error });
+      }
     });
   };
 
@@ -58,23 +77,55 @@ export default function AddPupils({
     <div className="share">
       <h3>Add {w.people}</h3>
       <p className="sharelede">
-        One pupil per line, first name then family name, like Tom Baker. Paste your register
-        straight in: commas and line breaks both work.
+        One {w.person} on each line, like Tom Baker. Paste your register straight in: family name
+        first works too, like Baker, Tom.
       </p>
 
-      <form ref={form} action={submit}>
-        <input type="hidden" name="classId" value={classId} />
+      <form
+        ref={form}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(false);
+        }}
+      >
         <label className="pupilbox">
           <span>Names</span>
           <textarea
             name="names"
             rows={4}
+            value={text}
             placeholder={"Ada Okafor\nSam Reid\nPriya Nair\nTom Baker"}
-            onChange={(e) => recount(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              setRepeats([]);
+              setSaid(null);
+            }}
           />
         </label>
+
+        {count > 0 && unclear.length === 0 && (
+          <div className="sp-read" aria-live="polite">
+            <p>
+              <b>{count} {count === 1 ? w.person : w.people}.</b> Check these before you add them.
+            </p>
+            <ul>
+              {list.slice(0, SHOW).map((p, i) => (
+                <li key={i}>
+                  <b>{p.name}</b> {p.familyName ?? <i>no family name</i>}
+                </li>
+              ))}
+              {count > SHOW && <li>and {count - SHOW} more</li>}
+            </ul>
+          </div>
+        )}
+        {unclear.length > 0 && (
+          <p className="shareerr">
+            Put one {w.person} on each line. This line has more than one comma: &ldquo;{unclear[0].slice(0, 60)}&rdquo;.
+          </p>
+        )}
+
         <div className="sharerow" style={{ marginTop: 12 }}>
-          <button type="submit" disabled={pending || count === 0 || over || placesLeft <= 0}>
+          <button type="submit" disabled={pending || count === 0 || unclear.length > 0 || over || placesLeft <= 0}>
             {pending ? "Adding…" : count === 0 ? `Add ${w.people}` : `Add ${count} ${count === 1 ? w.person : w.people}`}
           </button>
           <span className="pupilcount">
@@ -87,6 +138,24 @@ export default function AddPupils({
         </div>
       </form>
 
+      {repeats.length > 0 && (
+        <div className="shareerr" role="alert">
+          <p>
+            <b>Nobody has been added yet.</b> {repeats.slice(0, 6).join(", ")}
+            {repeats.length > 6 ? ` and ${repeats.length - 6} more` : ""}{" "}
+            {repeats.length === 1 ? "is" : "are"} already in this {w.group}, or on your list twice. Adding a name again
+            spends another place.
+          </p>
+          <div className="sharerow" style={{ marginTop: 10 }}>
+            <button type="button" className="axbtn" disabled={pending} onClick={() => submit(true)}>
+              {repeats.length === 1 ? "It is a different child, add anyway" : "They are different children, add anyway"}
+            </button>
+            <button type="button" className="axbtn" onClick={() => setRepeats([])}>
+              Go back and change the list
+            </button>
+          </div>
+        </div>
+      )}
       {said && <p className={said.ok ? "sharedone" : "shareerr"}>{said.text}</p>}
     </div>
   );

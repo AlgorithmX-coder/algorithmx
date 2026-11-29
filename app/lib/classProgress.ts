@@ -40,6 +40,8 @@ export interface PupilProgress {
   familyName: string | null;
   /** When they were added, which is what numbers two of the same name. */
   createdAt: Date;
+  /** Has ever signed in or done any work, so removing them keeps the place. */
+  hasBeenIn: boolean;
   /** First name and family name, for the teacher's own screens. */
   fullName: string;
   /** Null until the child has chosen their pictures. */
@@ -119,7 +121,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
         orderBy: [{ name: "asc" }, { familyName: { sort: "asc", nulls: "first" } }],
         /* The user id as well as the hash, because Cyber Pro keys its
            progress on the user rather than the profile. */
-        select: { id: true, name: true, familyName: true, createdAt: true, user: { select: { id: true, hashedPassword: true } } },
+        select: { id: true, name: true, familyName: true, createdAt: true, user: { select: { id: true, hashedPassword: true, lastSignInAt: true } } },
       },
     },
   });
@@ -197,6 +199,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
       name: p.name,
       familyName: p.familyName,
       createdAt: p.createdAt,
+      hasBeenIn: Boolean(p.user.hashedPassword || p.user.lastSignInAt) || mine.size > 0,
       fullName: fullName(p),
       signedIn: Boolean(p.user.hashedPassword),
       weeksComplete,

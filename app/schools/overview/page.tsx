@@ -165,7 +165,7 @@ export default async function SchoolOverviewPage() {
           <h2 id="sxh-places-h" className="sxh-h2">Your places</h2>
           <p className="sxh-lede">
             A place is one {w.person} on one course. It is spent the moment a {w.staff} adds them,
-            and it stays spent. It follows the {w.person}, so moving them between {w.groups} on the
+            and it stays spent, unless they are removed before ever signing in. It follows the {w.person}, so moving them between {w.groups} on the
             same course costs nothing more. Starting them on a different course next year uses
             another place.
           </p>

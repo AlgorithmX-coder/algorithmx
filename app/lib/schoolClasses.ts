@@ -1,14 +1,14 @@
-import { randomInt } from "crypto";
+import { randomInt, randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/app/lib/prisma";
 import bcrypt from "bcryptjs";
-import { isSchoolCourse, placesUsed } from "@/app/lib/schoolPlaces";
+import { isSchoolCourse, lockPlaces, placesUsed } from "@/app/lib/schoolPlaces";
 import { moveSpendsAPlace, placesNeededForWholeClass } from "@/app/lib/placeRule";
 import { pickSchool, SCHOOL_CHOICE_COOKIE, type SchoolChoice } from "@/app/lib/schoolChoice";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { closedReason } from "@/app/lib/schoolClosed";
 import { classWhere, scopeFor, type ClassScope } from "@/app/lib/classScope";
-import { tooLongPart, type SplitName } from "@/app/lib/pupilName";
+import { repeatedNames, tooLongPart, type SplitName } from "@/app/lib/pupilName";
 import type { LearnerOrgKind } from "@prisma/client";
 
 /**
@@ -49,7 +49,8 @@ export type ClassFailure =
   | "bad_course"
   | "class_not_found"
   | "bad_pupil_name"
-  | "no_pupils";
+  | "no_pupils"
+  | "repeats";
 
 export interface SchoolContext {
   orgId: string;
@@ -318,30 +319,12 @@ export async function handOverClass(args: {
 /** The colours a child can pick, matching the family onboarding. */
 const COLOURS = ["cyan", "violet", "lime", "amber", "rose", "teal"] as const;
 
-/**
- * The database refused while pupils were being created.
- *
- * It carries how many children were made before it failed, because each one
- * is its own transaction and the earlier ones are real. A teacher who is
- * told "nothing happened" when four of six landed will add those four again,
- * and a school pays for the duplicates out of its own licence.
- */
-export class AddPupilsFailed extends Error {
-  /** Children created, and kept, before the failure. */
-  readonly added: number;
-  /** How many names were asked for in total. */
-  readonly asked: number;
-  constructor(added: number, asked: number, cause: unknown) {
-    super(`adding pupils failed after ${added} of ${asked}`, { cause });
-    this.name = "AddPupilsFailed";
-    this.added = added;
-    this.asked = asked;
-  }
-}
+/** Long enough for a whole year group on a slow day; a class is well under a second. */
+const SPEND_TX = { maxWait: 10_000, timeout: 20_000 };
 
 /**
  * Add pupils to a class, by name: a first name, and a family name when the
- * teacher gives one (split by splitPupilList in pupilName.ts).
+ * teacher gives one (read by splitPupilList in pupilName.ts).
  *
  * Each one gets an account they own. The address is synthetic and on a
  * reserved domain that can never receive mail, so a child's record can never
@@ -353,100 +336,82 @@ export class AddPupilsFailed extends Error {
  * a user without one, so a pupil account that has never been set up cannot be
  * signed into at all. No sentinel value of our own, which would only be one
  * more thing that has to stay in step with the provider.
+ *
+ * ALL OR NOTHING. Every account, its place on this class's course and its
+ * access to it are written together, under the places lock. A pupil with no
+ * place would be free, one with no access cannot play, and half a register
+ * saved meant a teacher adding the saved half again and paying twice.
  */
 export async function addPupils(args: {
   scope: ClassScope;
   classId: string;
   pupils: readonly SplitName[];
+  /** The teacher has seen that some of these are already here and means it. */
+  allowRepeats?: boolean;
 }): Promise<
   | { ok: true; added: number }
-  | { ok: false; error: ClassFailure; detail?: string; part?: "first" | "family" }
+  | { ok: false; error: ClassFailure; detail?: string; part?: "first" | "family"; repeats?: string[] }
 > {
-  const klass = await prisma.class.findFirst({
-    where: { id: args.classId, ...classWhere(args.scope), archivedAt: null },
-    select: { id: true, productId: true },
-  });
-  if (!klass) return { ok: false, error: "class_not_found" };
-
-  const names = args.pupils
+  const pupils = args.pupils
     .map((p) => ({ name: p.name.trim(), familyName: p.familyName?.trim() || null }))
     .filter((p) => p.name);
-  if (!names.length) return { ok: false, error: "no_pupils" };
-  const tooLong = tooLongPart(names);
-  if (tooLong) return { ok: false, error: "bad_pupil_name", detail: tooLong.text, part: tooLong.part };
+  if (!pupils.length) return { ok: false, error: "no_pupils" };
+  const long = tooLongPart(pupils);
+  if (long) return { ok: false, error: "bad_pupil_name", detail: long.text, part: long.part };
 
-  /* The place cap, enforced. `seatsPurchased` has existed since AI Cleared and
-     has never been checked anywhere: a firm can invite more people than it
-     bought. A school should not be able to. */
-  const org = await prisma.organisation.findUnique({
-    where: { id: args.scope.orgId },
-    select: { seatsPurchased: true },
-  });
-  if (!org) return { ok: false, error: "not_a_school" };
-  const used = await placesUsed(args.scope.orgId);
-  if (used + names.length > org.seatsPurchased) {
-    return { ok: false, error: "seats_full", detail: String(org.seatsPurchased - used) };
-  }
+  return prisma.$transaction(async (tx) => {
+    /* First, so that two adds to one class also see each other's names. */
+    const places = await lockPlaces(tx, args.scope.orgId);
+    if (!places) return { ok: false as const, error: "not_a_school" as const };
+    const klass = await tx.class.findFirst({
+      where: { id: args.classId, ...classWhere(args.scope), archivedAt: null },
+      select: { id: true, productId: true, pupils: { select: { name: true, familyName: true } } },
+    });
+    if (!klass) return { ok: false as const, error: "class_not_found" as const };
 
-  let added = 0;
-  for (const { name: firstName, familyName } of names) {
-    /* randomInt refuses a max above 2^48 - 1 (ERR_OUT_OF_RANGE), and at
-       exactly 2 ** 48 every add threw before a single pupil was made. */
-    const tag = randomInt(2 ** 48 - 1).toString(36) + Date.now().toString(36);
-    try {
-      await prisma.$transaction(async (tx) => {
-        const user = await tx.user.create({
-          data: {
-            name: firstName,
-            email: `pupil.${tag}@pupils.algorithmx.invalid`,
-            role: "pupil",
-          },
-          select: { id: true },
-        });
-        const child = await tx.childProfile.create({
-          data: {
-            userId: user.id,
-            name: firstName,
-            familyName,
-            favouriteColour: COLOURS[randomInt(COLOURS.length)],
-            classId: args.classId,
-          },
-          select: { id: true },
-        });
-
-        /* The place, spent, ON THIS CLASS'S COURSE. Kept for good: see
-           schoolPlaces. The course is recorded because a place is good for
-           one course only, so the ledger has to know which, or moving this
-           child up next September could not be told apart from moving them
-           between two classes of the course they are already on. */
-        await tx.placeRedemption.create({
-          data: { orgId: args.scope.orgId, childProfileId: child.id, productId: klass.productId },
-        });
-
-        /* The course, granted. Without this a pupil signs in, lands on their
-           HQ and is bounced off the first lesson they tap, because
-           `/lesson/[week]` checks for an entitlement that nothing was creating.
-           Written with `tx` rather than through `grantEntitlement` so the
-           account, the place and the access are one atomic unit: a pupil who
-           exists without a place would be free, and a pupil who exists without
-           this cannot play. */
-        await tx.entitlement.create({
-          data: { userId: user.id, productId: klass.productId, source: "BUNDLE" },
-        });
-      });
-    } catch (cause) {
-      /* The database refused. Each child is its own transaction, so the ones
-         already created are real and keep their places; only this one and the
-         names after it did not happen. Throwing on through would have taken
-         the teacher to the crash screen with the whole class page gone, which
-         is what happened to the owner on 2026-11-27: pressing Add pupils threw
-         them out of the portal with nothing said and nothing saved. The caller
-         turns this into a sentence and reports the cause. */
-      throw new AddPupilsFailed(added, names.length, cause);
+    if (!args.allowRepeats) {
+      const repeats = repeatedNames(pupils, klass.pupils);
+      if (repeats.length) return { ok: false as const, error: "repeats" as const, repeats };
     }
-    added++;
-  }
-  return { ok: true, added };
+    if (places.used + pupils.length > places.bought) {
+      return { ok: false as const, error: "seats_full" as const, detail: String(Math.max(0, places.bought - places.used)) };
+    }
+
+    const now = Date.now();
+    const rows = pupils.map((p, i) => ({
+      ...p,
+      userId: randomUUID(),
+      childId: randomUUID(),
+      /* A millisecond apart, so the order they were typed in is kept. It
+         numbers two children of the same name (pupilName.ts). */
+      at: new Date(now + i),
+    }));
+    await tx.user.createMany({
+      data: rows.map((r) => ({ id: r.userId, name: r.name, email: `pupil.${r.userId}@pupils.algorithmx.invalid`, role: "pupil" })),
+    });
+    await tx.childProfile.createMany({
+      data: rows.map((r) => ({
+        id: r.childId,
+        userId: r.userId,
+        name: r.name,
+        familyName: r.familyName,
+        favouriteColour: COLOURS[randomInt(COLOURS.length)],
+        classId: klass.id,
+        createdAt: r.at,
+      })),
+    });
+    /* The place, spent ON THIS CLASS'S COURSE and kept for good: see
+       schoolPlaces. */
+    await tx.placeRedemption.createMany({
+      data: rows.map((r) => ({ orgId: args.scope.orgId, childProfileId: r.childId, productId: klass.productId })),
+    });
+    /* The course. Without it a pupil signs in and is bounced off their first
+       lesson. */
+    await tx.entitlement.createMany({
+      data: rows.map((r) => ({ userId: r.userId, productId: klass.productId, source: "BUNDLE" as const })),
+    });
+    return { ok: true as const, added: rows.length };
+  }, SPEND_TX);
 }
 
 /** Everyone in a class, for the login card sheet and the teacher's list. */
@@ -546,23 +511,18 @@ export async function movePupil(args: {
     heldForTarget: held,
   });
 
-  if (placeSpent) {
-    /* A SECOND COURSE IS A SECOND PLACE (owner, 2026-11-09), so this is a
-       purchase and it can be refused. Checked before the move rather than
-       after, because a half-done move that leaves a child on a course the
-       school has not paid for is worse than a move that did not happen. */
-    const org = await prisma.organisation.findUnique({
-      where: { id: args.scope.orgId },
-      select: { seatsPurchased: true },
-    });
-    if (!org) return { ok: false, error: "not_a_school" };
-    const used = await placesUsed(args.scope.orgId);
-    if (used + 1 > org.seatsPurchased) {
-      return { ok: false, error: "seats_full", detail: String(Math.max(0, org.seatsPurchased - used)) };
+  const full = await prisma.$transaction(async (tx) => {
+    if (placeSpent) {
+      /* A SECOND COURSE IS A SECOND PLACE (owner, 2026-11-09), so this is a
+         purchase and it can be refused. Checked before the move, under the
+         lock, because a half-done move that leaves a child on a course the
+         school has not paid for is worse than a move that did not happen. */
+      const places = await lockPlaces(tx, args.scope.orgId);
+      if (!places) return { ok: false as const, error: "not_a_school" as const };
+      if (places.used + 1 > places.bought) {
+        return { ok: false as const, error: "seats_full" as const, detail: String(Math.max(0, places.bought - places.used)) };
+      }
     }
-  }
-
-  await prisma.$transaction(async (tx) => {
     await tx.childProfile.update({ where: { id: child.id }, data: { classId: target.id } });
     /* The new course, granted. Idempotent: a child moved back and forth
        between two courses already holds both, and the composite key makes
@@ -588,7 +548,9 @@ export async function movePupil(args: {
         });
       }
     }
-  });
+    return null;
+  }, SPEND_TX);
+  if (full) return full;
   return { ok: true, className: target.name, courseChanged, placeSpent };
 }
 
@@ -596,21 +558,40 @@ export async function movePupil(args: {
  * Removing a pupil removes the account and, with it, the progress. A school
  * that removes a child is saying that child has left.
  *
- * THE PLACE IS NOT RETURNED. Deleting the user cascades to the profile, and
- * the profile's `PlaceRedemption` row survives it with a null child, because
- * that foreign key is ON DELETE SET NULL rather than CASCADE. That is the
- * commercial rule made structural: a place spent is spent. Staff can credit
- * one back for a genuine mistake (`creditPlaceBack`), which is the only way
- * a place returns to the pool.
+ * THE PLACE comes back only when the child never once signed in (owner,
+ * 2026-11-29): that is a typing mistake, not a child who was taught. Otherwise
+ * a place spent is spent. The `PlaceRedemption` row survives the delete with a
+ * null child either way (ON DELETE SET NULL), and staff can credit one back
+ * for a genuine mistake (`creditPlaceBack`).
+ *
+ * "Never signed in" needs all three: no pictures chosen, no recorded sign-in,
+ * and no work. Pictures alone are not enough, because a teacher clears those.
  */
-export async function removePupil(scope: ClassScope, childProfileId: string): Promise<boolean> {
-  const child = await prisma.childProfile.findFirst({
-    where: { id: childProfileId, class: classWhere(scope) },
-    select: { userId: true },
-  });
-  if (!child) return false;
-  await prisma.user.delete({ where: { id: child.userId } });
-  return true;
+export async function removePupil(
+  scope: ClassScope,
+  childProfileId: string,
+): Promise<{ ok: true; placeBack: boolean } | { ok: false }> {
+  return prisma.$transaction(async (tx) => {
+    await lockPlaces(tx, scope.orgId);
+    const child = await tx.childProfile.findFirst({
+      where: { id: childProfileId, class: classWhere(scope) },
+      select: {
+        userId: true,
+        user: { select: { hashedPassword: true, lastSignInAt: true } },
+        _count: { select: { progress: true } },
+      },
+    });
+    if (!child) return { ok: false as const };
+    const placeBack = !child.user.hashedPassword && !child.user.lastSignInAt && child._count.progress === 0;
+    if (placeBack) {
+      await tx.placeRedemption.updateMany({
+        where: { childProfileId, orgId: scope.orgId, creditedBackAt: null },
+        data: { creditedBackAt: new Date(), creditedBy: "never-signed-in" },
+      });
+    }
+    await tx.user.delete({ where: { id: child.userId } });
+    return { ok: true as const, placeBack };
+  }, SPEND_TX);
 }
 
 /** Hash a picture sequence the same way a password is hashed, so a pupil can
@@ -792,26 +773,6 @@ export async function moveWholeClass(args: {
     }),
   );
 
-  if (spenders.length > 0) {
-    /* Checked once, for the whole class, BEFORE anything moves. That is the
-       difference between this and thirty separate moves: a school cannot end
-       up with nineteen children on a course it has paid for and eleven
-       stranded on one it has not. */
-    const org = await prisma.organisation.findUnique({
-      where: { id: args.scope.orgId },
-      select: { seatsPurchased: true },
-    });
-    if (!org) return { ok: false, error: "not_a_school" };
-    const used = await placesUsed(args.scope.orgId);
-    if (used + spenders.length > org.seatsPurchased) {
-      return {
-        ok: false,
-        error: "seats_full",
-        detail: String(Math.max(0, org.seatsPurchased - used)),
-      };
-    }
-  }
-
   /* Rows to revive versus rows to write, decided out here so the transaction
      is a handful of set-based statements rather than one round trip per
      child. */
@@ -820,7 +781,18 @@ export async function moveWholeClass(args: {
     .filter((p) => !heldBy.get(p.id))
     .map((p) => ({ orgId: args.scope.orgId, childProfileId: p.id, productId: target.productId }));
 
-  await prisma.$transaction(async (tx) => {
+  const full = await prisma.$transaction(async (tx) => {
+    if (spenders.length > 0) {
+      /* Checked once, for the whole class, BEFORE anything moves and under
+         the lock. That is the difference between this and thirty separate
+         moves: a school cannot end up with nineteen children on a course it
+         has paid for and eleven stranded on one it has not. */
+      const places = await lockPlaces(tx, args.scope.orgId);
+      if (!places) return { ok: false as const, error: "not_a_school" as const };
+      if (places.used + spenders.length > places.bought) {
+        return { ok: false as const, error: "seats_full" as const, detail: String(Math.max(0, places.bought - places.used)) };
+      }
+    }
     await tx.childProfile.updateMany({
       where: { id: { in: ids }, class: { orgId: args.scope.orgId } },
       data: { classId: target.id },
@@ -846,7 +818,9 @@ export async function moveWholeClass(args: {
     if (create.length) {
       await tx.placeRedemption.createMany({ data: create });
     }
-  });
+    return null;
+  }, SPEND_TX);
+  if (full) return full;
 
   return {
     ok: true,

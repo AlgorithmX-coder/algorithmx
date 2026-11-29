@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/app/lib/auth";
 import {
-  AddPupilsFailed,
   addPupils,
   archiveClass,
   createClass,
@@ -20,7 +19,7 @@ import {
 } from "@/app/lib/schoolClasses";
 import { resetPupilPictures } from "@/app/lib/pupilAuth";
 import { whoAddsPlaces } from "@/app/lib/schoolHead";
-import { fullName, splitPupilList } from "@/app/lib/pupilName";
+import { splitPupilList, unclearLines } from "@/app/lib/pupilName";
 import { SCHOOL_WORDS, wordsFor, type SchoolWords } from "@/app/schools/words";
 
 /**
@@ -33,7 +32,11 @@ import { SCHOOL_WORDS, wordsFor, type SchoolWords } from "@/app/schools/words";
  * list of children's names.
  */
 
-export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
+export type ActionResult =
+  | { ok: true; message?: string }
+  /* `repeats`: names already in the class. The screen asks before adding them
+     again, because each one spends a place. */
+  | { ok: false; error: string; repeats?: string[] };
 
 /**
  * A refused save, turned into something both people can use.
@@ -73,6 +76,7 @@ function saidFor(w: SchoolWords): Record<ClassFailure, string> {
     class_not_found: `That ${w.group} does not exist, or it belongs to another ${w.noun}.`,
     bad_pupil_name: "One of those names is too long.",
     no_pupils: "Type at least one name.",
+    repeats: "Some of those are already here.",
   };
 }
 
@@ -118,44 +122,32 @@ export async function addPupilsAction(formData: FormData): Promise<ActionResult>
      already lives and should not have to reformat it first. Each one is
      "first name, then family name", split at the first space. */
   const names = splitPupilList(String(formData.get("names") ?? ""));
+  const unclear = unclearLines(String(formData.get("names") ?? ""));
+  if (unclear.length) {
+    return { ok: false, error: `Put one ${w.person} on each line. This line has more than one comma: “${unclear[0].slice(0, 60)}”.` };
+  }
 
   let res: Awaited<ReturnType<typeof addPupils>>;
   try {
-    res = await addPupils({ scope: school.scope, classId, pupils: names });
+    res = await addPupils({ scope: school.scope, classId, pupils: names, allowRepeats: formData.get("allowRepeats") === "yes" });
   } catch (e) {
     /* A refused save must never become the crash screen. It did on
        2026-11-27: the owner pressed Add pupils on prod, the write threw, and
        the error boundary replaced the whole class page, whose only way out
        was the public homepage. A teacher mid-lesson gets a sentence and
        keeps their page. */
-    const failed = e instanceof AddPupilsFailed ? e : null;
     const ref = reportSaveFailure(e, "addPupils", {
       orgId: school.orgId,
       classId,
       asked: String(names.length),
-      made: String(failed?.added ?? 0),
     });
-    revalidatePath(`/schools/classes/${classId}`);
-    const made = failed?.added ?? 0;
-    if (made === 0) {
-      return {
-        ok: false,
-        error: `That did not save, and nobody was added, so no places have been used. Try once more. If it happens again, send AlgorithmX this reference: ${ref}.`,
-      };
-    }
-    /* Name the ones that landed. A teacher who is only told a number
-       retypes the whole register, and every name that was already saved
-       takes a SECOND place out of the licence the school paid for. The
-       list is capped so a pasted year group does not fill the screen. */
-    const saved = names.slice(0, made).map(fullName);
-    const shown = saved.slice(0, 10).join(", ");
-    const list = saved.length > 10 ? `${shown} and ${saved.length - 10} more` : shown;
     return {
       ok: false,
-      error: `It stopped part way. ${made} of ${names.length} saved: ${list}. ${made === 1 ? "That one is" : "Those are"} in the ${w.group} already, so add only the ones missing. Adding a name that saved spends a second place. Reference ${ref}.`,
+      error: `That did not save, and nobody was added, so no places have been used. Try once more. If it happens again, send AlgorithmX this reference: ${ref}.`,
     };
   }
   if (!res.ok) {
+    if (res.error === "repeats") return { ok: false, error: saidFor(w).repeats, repeats: res.repeats ?? [] };
     if (res.error === "seats_full") {
       const left = Number(res.detail ?? 0);
       /* One shared pool for every teacher (owner, 2026-11-26), so a teacher
@@ -203,16 +195,23 @@ export async function resetPicturesAction(formData: FormData): Promise<void> {
   revalidatePath(`/schools/classes/${classId}`);
 }
 
-export async function removePupilAction(formData: FormData): Promise<void> {
+export async function removePupilAction(childProfileId: string, classId: string): Promise<ActionResult> {
   const session = await auth();
-  if (!session?.user?.id) return;
+  if (!session?.user?.id) return { ok: false, error: "Sign in first." };
   const school = await getOpenSchoolContext(session.user.id);
-  if (!school) return;
+  if (!school) return { ok: false, error: NOT_A_SCHOOL };
+  const w = wordsFor(school.kind);
 
-  const id = String(formData.get("childProfileId") ?? "");
-  const classId = String(formData.get("classId") ?? "");
-  if (id) await removePupil(school.scope, id);
-  revalidatePath(`/schools/classes/${classId}`);
+  try {
+    const res = await removePupil(school.scope, String(childProfileId));
+    if (!res.ok) return { ok: false, error: `That ${w.person} is not in this ${w.group} any more.` };
+    revalidatePath(`/schools/classes/${String(classId)}`);
+    revalidatePath("/schools/classes");
+    return { ok: true, message: res.placeBack ? "Removed, and the place came back." : "Removed. The place stays used." };
+  } catch (e) {
+    const ref = reportSaveFailure(e, "removePupil", { orgId: school.orgId, classId: String(classId) });
+    return { ok: false, error: `That did not save, so nobody was removed. Reference ${ref}.` };
+  }
 }
 
 /**
