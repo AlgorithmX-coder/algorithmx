@@ -9,6 +9,7 @@ import { getClassProgress } from "@/app/lib/classProgress";
 import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
 import MoveWholeClass from "./MoveWholeClass";
 import Locked from "../../teach/Locked";
+import { closedScreen } from "../../closedScreen";
 import AddPupils from "./AddPupils";
 import ClassStrip from "./ClassStrip";
 import ClassLink from "./ClassLink";
@@ -78,6 +79,8 @@ export default async function ClassPage({
   }
   const school = await getSchoolContext(session.user.id);
   if (!school) return <Locked email={session.user.email} />;
+  const closed = closedScreen(school);
+  if (closed) return closed;
 
   /* Scoped to this teacher's own school inside the query. A class id from
      another school comes back as not found, which is safer and also true. */

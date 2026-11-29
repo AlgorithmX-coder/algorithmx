@@ -7,6 +7,7 @@ import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { getClassProgress } from "@/app/lib/classProgress";
 import { shownNames } from "@/app/lib/pupilName";
 import Locked from "../../../teach/Locked";
+import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
 import CardSheet from "./CardSheet";
 import PrintButton from "./PrintButton";
@@ -65,6 +66,8 @@ export default async function LoginCardsPage({
   }
   const school = await getSchoolContext(session.user.id);
   if (!school) return <Locked email={session.user.email} />;
+  const closed = closedScreen(school);
+  if (closed) return closed;
 
   /* Scoped to this teacher's own school inside the query, so a class id from
      another school comes back as not found. */

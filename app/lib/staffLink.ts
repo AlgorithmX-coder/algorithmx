@@ -3,6 +3,7 @@ import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { SCHOOLS_EMAIL } from "@/app/lib/schoolOps";
 import { licenceHolder } from "@/app/lib/schoolHead";
+import { closedReason } from "@/app/lib/schoolClosed";
 import {
   checkJoinConfirm,
   domainAccepts,
@@ -112,10 +113,10 @@ export async function findStaffLink(token: string): Promise<StaffLinkTarget | nu
   if (!token.startsWith("staff-")) return null;
   const p = await prisma.schoolProfile.findUnique({
     where: { staffLinkToken: token },
-    select: { orgId: true, kind: true, staffLinkDomain: true, org: { select: { name: true, revokedAt: true } } },
+    select: { orgId: true, kind: true, staffLinkDomain: true, org: { select: { name: true, revokedAt: true, trialExpiresAt: true } } },
   });
   if (!p) return null;
-  return { orgId: p.orgId, orgName: p.org.name, kind: p.kind, lockedTo: p.staffLinkDomain, closed: p.org.revokedAt !== null };
+  return { orgId: p.orgId, orgName: p.org.name, kind: p.kind, lockedTo: p.staffLinkDomain, closed: closedReason(p.org) !== null };
 }
 
 function secret(): string {

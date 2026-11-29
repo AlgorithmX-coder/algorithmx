@@ -1,4 +1,6 @@
-import { prisma } from "@/app/lib/prisma";
+import { getSchoolContext } from "@/app/lib/schoolClasses";
+import { closedReason, type ClosedReason } from "@/app/lib/schoolClosed";
+import type { SchoolChoice } from "@/app/lib/schoolChoice";
 
 /**
  * Who may open a teacher pack.
@@ -27,20 +29,27 @@ import { prisma } from "@/app/lib/prisma";
 export interface TeacherContext {
   orgId: string;
   orgName: string;
-  role: "ADMIN" | "MANAGER";
+  revokedAt: Date | null;
+  trialExpiresAt: Date | null;
+  schools: SchoolChoice[];
+  /** Set when the school is closed. Pages show why; actions refuse. */
+  closed: ClosedReason | null;
 }
 
+/**
+ * The same school every other screen is showing. This had its own query for
+ * the OLDEST membership, so somebody at two schools who switched on the
+ * classes page was still given the other school's packs and share links.
+ */
 export async function getTeacherContext(userId: string): Promise<TeacherContext | null> {
-  if (!userId) return null;
-  const member = await prisma.orgMember.findFirst({
-    where: { userId, role: { in: ["ADMIN", "MANAGER"] }, org: { school: { isNot: null } } },
-    orderBy: { createdAt: "asc" },
-    select: { role: true, org: { select: { id: true, name: true } } },
-  });
-  if (!member) return null;
+  const school = await getSchoolContext(userId);
+  if (!school) return null;
   return {
-    orgId: member.org.id,
-    orgName: member.org.name,
-    role: member.role as "ADMIN" | "MANAGER",
+    orgId: school.orgId,
+    orgName: school.orgName,
+    revokedAt: school.revokedAt,
+    trialExpiresAt: school.trialExpiresAt,
+    schools: school.schools,
+    closed: closedReason(school),
   };
 }

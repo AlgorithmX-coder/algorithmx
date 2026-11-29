@@ -6,6 +6,7 @@ import { isSchoolCourse, placesUsed } from "@/app/lib/schoolPlaces";
 import { moveSpendsAPlace, placesNeededForWholeClass } from "@/app/lib/placeRule";
 import { pickSchool, SCHOOL_CHOICE_COOKIE, type SchoolChoice } from "@/app/lib/schoolChoice";
 import { trialStatus } from "@/app/lib/orgTrial";
+import { closedReason } from "@/app/lib/schoolClosed";
 import { tooLongPart, type SplitName } from "@/app/lib/pupilName";
 import type { LearnerOrgKind } from "@prisma/client";
 
@@ -133,6 +134,16 @@ export async function getSchoolContext(userId: string): Promise<SchoolContext | 
     revokedAt: org.revokedAt,
     schools,
   };
+}
+
+/**
+ * The same school, but only while it is open. For actions: a server action is
+ * a public endpoint, so a closed school has to be refused here and not only
+ * on the page that drew the button.
+ */
+export async function getOpenSchoolContext(userId: string): Promise<SchoolContext | null> {
+  const school = await getSchoolContext(userId);
+  return school && !closedReason(school) ? school : null;
 }
 
 /**

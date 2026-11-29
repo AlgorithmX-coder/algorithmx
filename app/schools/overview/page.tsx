@@ -10,8 +10,7 @@ import { placesSummary } from "@/app/lib/schoolPlaces";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { wordsFor } from "../words";
 import Locked from "../teach/Locked";
-import TrialEnded from "../TrialEnded";
-import AccessClosed from "../AccessClosed";
+import { closedScreen } from "../closedScreen";
 import InviteStaff from "./InviteStaff";
 import StaffLink from "./StaffLink";
 import SignOut from "../SignOut";
@@ -88,10 +87,8 @@ export default async function SchoolOverviewPage() {
     if (teacher) redirect("/schools/classes");
     return <Locked email={session.user.email} />;
   }
-  if (head.revokedAt) return <AccessClosed orgName={head.orgName} schools={head.schools} currentOrgId={head.orgId} />;
-  if (trialStatus(head.trialExpiresAt) === "expired") {
-    return <TrialEnded orgName={head.orgName} trialExpiresAt={head.trialExpiresAt!} schools={head.schools} currentOrgId={head.orgId} />;
-  }
+  const closed = closedScreen(head);
+  if (closed) return closed;
 
   const [places, classes, staff, invites, split, staffLink] = await Promise.all([
     placesSummary(head.orgId, head.kind),
