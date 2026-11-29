@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/app/lib/auth";
 import { getSchoolContext, listClasses, planWholeClassMove } from "@/app/lib/schoolClasses";
-import { whoAddsPlaces } from "@/app/lib/schoolHead";
+import { listStaff, whoAddsPlaces } from "@/app/lib/schoolHead";
 import { getClassProgress } from "@/app/lib/classProgress";
 import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
 import MoveWholeClass from "./MoveWholeClass";
@@ -16,7 +16,7 @@ import ClassLink from "./ClassLink";
 import SignOut from "../../SignOut";
 import { wordsFor } from "../../words";
 import { MILESTONES, getCertificateUrl } from "@/app/lib/certificates";
-import { archiveClassAction, movePupilAction, removePupilAction, resetPicturesAction, unarchiveClassAction } from "../class.actions";
+import { archiveClassAction, handOverClassAction, movePupilAction, removePupilAction, resetPicturesAction, unarchiveClassAction } from "../class.actions";
 
 /**
  * One class: who is in it, how they are getting on, and the jobs a teacher
@@ -56,6 +56,8 @@ export default async function ClassPage({
     bulk?: string;
     moved?: string;
     spent?: string;
+    sent?: string;
+    handed?: string;
   }>;
 }) {
   const { id } = await params;
@@ -70,6 +72,8 @@ export default async function ClassPage({
     bulk,
     moved: movedHere,
     spent: placesSpentMoving,
+    sent: sentAway,
+    handed,
   } = await searchParams;
 
   // ── GATE ─────────────────────────────────────────────────────────
@@ -84,19 +88,23 @@ export default async function ClassPage({
 
   /* Scoped to this teacher's own school inside the query. A class id from
      another school comes back as not found, which is safer and also true. */
-  const klass = await getClassProgress(school.orgId, id);
+  const klass = await getClassProgress(school.scope, id);
   if (!klass) notFound();
 
   /* Somewhere to move a child TO. Every live class in the school counts,
      including another teacher's, because that is what September is: a
      whole year group moving up at once. */
-  const others = (await listClasses(school.orgId)).filter((c) => c.id !== id);
+  const others = (await listClasses({ orgId: school.orgId })).filter((c) => c.id !== id);
 
   /* The same September move, priced for the whole class at once. Worked out
      before anything is pressed, because a teacher finding out the cost of
      the twenty-ninth child after twenty-eight moves is how the one-at-a-time
      version failed. */
-  const plan = await planWholeClassMove({ orgId: school.orgId, fromClassId: id });
+  const plan = await planWholeClassMove({ scope: school.scope, fromClassId: id });
+
+  /* Who this class could be handed to: everybody on the staff but the person
+     who has it. Names only, and nobody to offer at a school of one. */
+  const colleagues = (await listStaff(school.orgId)).filter((p) => p.userId !== klass.teacherId);
 
   const w = wordsFor(school.kind);
   /* The host as the browser asked for it, so the link on the board is the
@@ -124,7 +132,7 @@ export default async function ClassPage({
   const certificateWeekFor = (done: number): number | null =>
     klass.courseSlug === "cyber-heroes" ? CERT_WEEKS.find((wk) => done >= wk) ?? null : null;
 
-  const anyBanner = Boolean(move === "full" || move === "spent" || movedHere || bulk === "full" || bulk === "failed" || move === "failed");
+  const anyBanner = Boolean(sentAway || handed || move === "full" || move === "spent" || movedHere || bulk === "full" || bulk === "failed" || move === "failed");
 
   return (
     <PortalShell
@@ -166,6 +174,26 @@ export default async function ClassPage({
 
       {anyBanner && (
         <div className="sp-banners">
+          {handed === "yes" && (
+            <p className="sp-banner" data-tone="ok" role="status">
+              <b>Handed over.</b> This {w.group} now belongs to somebody else, and the codes and cards still work.
+            </p>
+          )}
+          {handed === "no" && (
+            <p className="sp-banner" data-tone="err" role="alert">
+              <b>That {w.group} could not be handed over.</b> They may no longer be on the staff. Try again.
+            </p>
+          )}
+          {sentAway && (
+            <p className="sp-banner" data-tone="ok" role="status">
+              <b>
+                {sentAway} {Number(sentAway) === 1 ? w.person : w.people} moved to a colleague&rsquo;s {w.group}.
+              </b>{" "}
+              {Number(placesSpentMoving) > 0
+                ? `That used ${placesSpentMoving} more place${placesSpentMoving === "1" ? "" : "s"}.`
+                : "No extra places were used."}
+            </p>
+          )}
           {move === "full" && (
             <p className="sp-banner" data-tone="err" role="alert">
               <b>That move needs another place and you have {placesLeftAfterRefusal ?? 0} left.</b>{" "}
@@ -445,6 +473,28 @@ export default async function ClassPage({
       {plan && plan.pupils > 0 && plan.options.length > 0 && (
         <section className="sp-panel">
           <MoveWholeClass classId={id} plan={plan} w={w} />
+        </section>
+      )}
+
+      {colleagues.length > 0 && (
+        <section className="sp-panel">
+          <div className="moveall">
+            <h4>Hand this {w.group} to a colleague</h4>
+            <p>
+              The {w.people}, their work and the {w.group} code stay exactly as they are. Only who
+              runs it changes{school.isHead ? "" : `, and you will no longer be able to open it`}.
+            </p>
+            <form action={handOverClassAction}>
+              <input type="hidden" name="classId" value={id} />
+              <select name="toUserId" defaultValue="" required aria-label={`Hand this ${w.group} to`}>
+                <option value="" disabled>Choose who takes it&hellip;</option>
+                {colleagues.map((c) => (
+                  <option key={c.userId} value={c.userId}>{c.name}</option>
+                ))}
+              </select>
+              <button type="submit" className="axbtn">Hand over</button>
+            </form>
+          </div>
         </section>
       )}
 

@@ -7,6 +7,7 @@ import { moveSpendsAPlace, placesNeededForWholeClass } from "@/app/lib/placeRule
 import { pickSchool, SCHOOL_CHOICE_COOKIE, type SchoolChoice } from "@/app/lib/schoolChoice";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { closedReason } from "@/app/lib/schoolClosed";
+import { classWhere, scopeFor, type ClassScope } from "@/app/lib/classScope";
 import { tooLongPart, type SplitName } from "@/app/lib/pupilName";
 import type { LearnerOrgKind } from "@prisma/client";
 
@@ -52,6 +53,10 @@ export type ClassFailure =
 
 export interface SchoolContext {
   orgId: string;
+  /** The classes this person may open: see classScope.ts. */
+  scope: ClassScope;
+  /** Holds the licence, so sees every class and runs the staff list. */
+  isHead: boolean;
   orgName: string;
   /* SCHOOL or ORGANISATION. Carried so the screens under this can say
      "groups" and "young people" to a youth project rather than
@@ -102,7 +107,7 @@ export async function getSchoolContext(userId: string): Promise<SchoolContext | 
        are most likely looking for, and it is also a stable order, which
        the old query did not have at all. */
     orderBy: { createdAt: "desc" },
-    select: { org: { select: { id: true, name: true, seatsPurchased: true, trialExpiresAt: true, revokedAt: true, school: { select: { kind: true } } } } },
+    select: { role: true, org: { select: { id: true, name: true, seatsPurchased: true, trialExpiresAt: true, revokedAt: true, school: { select: { kind: true } } } } },
   });
   if (members.length === 0) return null;
 
@@ -116,7 +121,8 @@ export async function getSchoolContext(userId: string): Promise<SchoolContext | 
      the schools above, so a stale or forged cookie selects nothing. */
   const preferred = (await cookies()).get(SCHOOL_CHOICE_COOKIE)?.value ?? null;
   const chosen = pickSchool(schools, preferred);
-  const org = members.find((m) => m.org.id === chosen?.orgId)!.org;
+  const member = members.find((m) => m.org.id === chosen?.orgId)!;
+  const org = member.org;
 
   /* The ledger, not a head count of pupils in live classes. A place spent is
      spent: removing a pupil does not hand it back, and archiving a class at
@@ -124,6 +130,8 @@ export async function getSchoolContext(userId: string): Promise<SchoolContext | 
   const seatsUsed = await placesUsed(org.id);
   return {
     orgId: org.id,
+    scope: scopeFor({ orgId: org.id, role: member.role, userId }),
+    isHead: member.role === "ADMIN",
     orgName: org.name,
     /* The where clause above requires a SchoolProfile, so this is never
        null; SCHOOL is the safe reading if that ever changes. */
@@ -147,7 +155,8 @@ export async function getOpenSchoolContext(userId: string): Promise<SchoolContex
 }
 
 /**
- * Is this person staff at THAT school? Not "at the school they are
+ * May this person see THAT class? Staff at its own school, and either its
+ * teacher or the head. Not "at the school they are
  * currently looking at", which is a different question and the wrong one
  * for an authorisation check.
  *
@@ -155,18 +164,20 @@ export async function getOpenSchoolContext(userId: string): Promise<SchoolContex
  * pupil's own school. Asking about the current one quietly refuses a
  * teacher who works at two schools and is looking at the other one.
  */
-export async function isSchoolStaffOf(userId: string, orgId: string): Promise<boolean> {
-  if (!userId || !orgId) return false;
-  const n = await prisma.orgMember.count({
-    where: { userId, orgId, role: { in: ["ADMIN", "MANAGER"] }, org: { school: { isNot: null } } },
+export async function maySeeClass(userId: string, klass: { orgId: string; teacherId: string }): Promise<boolean> {
+  if (!userId || !klass.orgId) return false;
+  const m = await prisma.orgMember.findFirst({
+    where: { userId, orgId: klass.orgId, role: { in: ["ADMIN", "MANAGER"] }, org: { school: { isNot: null } } },
+    select: { role: true },
   });
-  return n > 0;
+  if (!m) return false;
+  return m.role === "ADMIN" || klass.teacherId === userId;
 }
 
-/** Every class at the school, with how many pupils are in each. */
-export async function listClasses(orgId: string) {
+/** The live classes in a scope, with how many pupils are in each. */
+export async function listClasses(scope: ClassScope) {
   return prisma.class.findMany({
-    where: { orgId, archivedAt: null },
+    where: { ...classWhere(scope), archivedAt: null },
     orderBy: [{ yearGroup: "asc" }, { name: "asc" }],
     select: {
       id: true, name: true, yearGroup: true, code: true, createdAt: true,
@@ -185,9 +196,9 @@ export async function listClasses(orgId: string) {
  * teacher's own page is about this year, and listed separately so a class
  * archived by mistake can be reopened and last year's work still read.
  */
-export async function listArchivedClasses(orgId: string) {
+export async function listArchivedClasses(scope: ClassScope) {
   return prisma.class.findMany({
-    where: { orgId, archivedAt: { not: null } },
+    where: { ...classWhere(scope), archivedAt: { not: null } },
     orderBy: [{ archivedAt: "desc" }, { name: "asc" }],
     select: {
       id: true, name: true, yearGroup: true, code: true, createdAt: true, archivedAt: true,
@@ -213,9 +224,9 @@ export async function listArchivedClasses(orgId: string) {
  * Scoped by orgId inside the update, not checked before it, so a class id
  * from another school changes nothing and reports nothing.
  */
-export async function archiveClass(args: { orgId: string; classId: string }): Promise<boolean> {
+export async function archiveClass(args: { scope: ClassScope; classId: string }): Promise<boolean> {
   const done = await prisma.class.updateMany({
-    where: { id: args.classId, orgId: args.orgId, archivedAt: null },
+    where: { id: args.classId, ...classWhere(args.scope), archivedAt: null },
     data: { archivedAt: new Date() },
   });
   return done.count === 1;
@@ -228,9 +239,9 @@ export async function archiveClass(args: { orgId: string; classId: string }): Pr
  * they already chose, on the code that is already on their cards, because
  * none of it was ever deleted.
  */
-export async function unarchiveClass(args: { orgId: string; classId: string }): Promise<boolean> {
+export async function unarchiveClass(args: { scope: ClassScope; classId: string }): Promise<boolean> {
   const done = await prisma.class.updateMany({
-    where: { id: args.classId, orgId: args.orgId, archivedAt: { not: null } },
+    where: { id: args.classId, ...classWhere(args.scope), archivedAt: { not: null } },
     data: { archivedAt: null },
   });
   return done.count === 1;
@@ -280,6 +291,30 @@ export async function createClass(args: {
   throw new Error("could not find a free class code in 8 attempts");
 }
 
+/**
+ * Give a class to another member of staff.
+ *
+ * Classes belong to whoever made them, and there was no way to change that:
+ * a head who set a school up owned every class, and a teacher who left kept
+ * theirs. Scoped, so a teacher can hand over their own and a head any.
+ */
+export async function handOverClass(args: {
+  scope: ClassScope;
+  classId: string;
+  toUserId: string;
+}): Promise<{ ok: true } | { ok: false; error: "class_not_found" | "not_staff" }> {
+  const to = await prisma.orgMember.findFirst({
+    where: { orgId: args.scope.orgId, userId: args.toUserId, role: { in: ["ADMIN", "MANAGER"] } },
+    select: { id: true },
+  });
+  if (!to) return { ok: false, error: "not_staff" };
+  const done = await prisma.class.updateMany({
+    where: { id: args.classId, ...classWhere(args.scope) },
+    data: { teacherId: args.toUserId },
+  });
+  return done.count === 1 ? { ok: true } : { ok: false, error: "class_not_found" };
+}
+
 /** The colours a child can pick, matching the family onboarding. */
 const COLOURS = ["cyan", "violet", "lime", "amber", "rose", "teal"] as const;
 
@@ -320,7 +355,7 @@ export class AddPupilsFailed extends Error {
  * more thing that has to stay in step with the provider.
  */
 export async function addPupils(args: {
-  orgId: string;
+  scope: ClassScope;
   classId: string;
   pupils: readonly SplitName[];
 }): Promise<
@@ -328,7 +363,7 @@ export async function addPupils(args: {
   | { ok: false; error: ClassFailure; detail?: string; part?: "first" | "family" }
 > {
   const klass = await prisma.class.findFirst({
-    where: { id: args.classId, orgId: args.orgId, archivedAt: null },
+    where: { id: args.classId, ...classWhere(args.scope), archivedAt: null },
     select: { id: true, productId: true },
   });
   if (!klass) return { ok: false, error: "class_not_found" };
@@ -344,11 +379,11 @@ export async function addPupils(args: {
      has never been checked anywhere: a firm can invite more people than it
      bought. A school should not be able to. */
   const org = await prisma.organisation.findUnique({
-    where: { id: args.orgId },
+    where: { id: args.scope.orgId },
     select: { seatsPurchased: true },
   });
   if (!org) return { ok: false, error: "not_a_school" };
-  const used = await placesUsed(args.orgId);
+  const used = await placesUsed(args.scope.orgId);
   if (used + names.length > org.seatsPurchased) {
     return { ok: false, error: "seats_full", detail: String(org.seatsPurchased - used) };
   }
@@ -385,7 +420,7 @@ export async function addPupils(args: {
            child up next September could not be told apart from moving them
            between two classes of the course they are already on. */
         await tx.placeRedemption.create({
-          data: { orgId: args.orgId, childProfileId: child.id, productId: klass.productId },
+          data: { orgId: args.scope.orgId, childProfileId: child.id, productId: klass.productId },
         });
 
         /* The course, granted. Without this a pupil signs in, lands on their
@@ -459,7 +494,7 @@ export async function listPupils(orgId: string, classId: string) {
  * teacher's, because that is exactly what September looks like.
  */
 export async function movePupil(args: {
-  orgId: string;
+  scope: ClassScope;
   childProfileId: string;
   toClassId: string;
 }): Promise<
@@ -470,7 +505,7 @@ export async function movePupil(args: {
      class from another school can be named by a hand-made request. */
   const [child, target] = await Promise.all([
     prisma.childProfile.findFirst({
-      where: { id: args.childProfileId, class: { orgId: args.orgId } },
+      where: { id: args.childProfileId, class: classWhere(args.scope) },
       select: {
         id: true,
         userId: true,
@@ -479,7 +514,7 @@ export async function movePupil(args: {
       },
     }),
     prisma.class.findFirst({
-      where: { id: args.toClassId, orgId: args.orgId, archivedAt: null },
+      where: { id: args.toClassId, orgId: args.scope.orgId, archivedAt: null },
       select: { id: true, name: true, productId: true },
     }),
   ]);
@@ -517,11 +552,11 @@ export async function movePupil(args: {
        after, because a half-done move that leaves a child on a course the
        school has not paid for is worse than a move that did not happen. */
     const org = await prisma.organisation.findUnique({
-      where: { id: args.orgId },
+      where: { id: args.scope.orgId },
       select: { seatsPurchased: true },
     });
     if (!org) return { ok: false, error: "not_a_school" };
-    const used = await placesUsed(args.orgId);
+    const used = await placesUsed(args.scope.orgId);
     if (used + 1 > org.seatsPurchased) {
       return { ok: false, error: "seats_full", detail: String(Math.max(0, org.seatsPurchased - used)) };
     }
@@ -549,7 +584,7 @@ export async function movePupil(args: {
         });
       } else {
         await tx.placeRedemption.create({
-          data: { orgId: args.orgId, childProfileId: child.id, productId: target.productId },
+          data: { orgId: args.scope.orgId, childProfileId: child.id, productId: target.productId },
         });
       }
     }
@@ -568,9 +603,9 @@ export async function movePupil(args: {
  * one back for a genuine mistake (`creditPlaceBack`), which is the only way
  * a place returns to the pool.
  */
-export async function removePupil(orgId: string, childProfileId: string): Promise<boolean> {
+export async function removePupil(scope: ClassScope, childProfileId: string): Promise<boolean> {
   const child = await prisma.childProfile.findFirst({
-    where: { id: childProfileId, class: { orgId } },
+    where: { id: childProfileId, class: classWhere(scope) },
     select: { userId: true },
   });
   if (!child) return false;
@@ -630,11 +665,11 @@ export interface WholeClassPlan {
  * last year's class was ended in July and its children are moving up now.
  */
 export async function planWholeClassMove(args: {
-  orgId: string;
+  scope: ClassScope;
   fromClassId: string;
 }): Promise<WholeClassPlan | null> {
   const from = await prisma.class.findFirst({
-    where: { id: args.fromClassId, orgId: args.orgId },
+    where: { id: args.fromClassId, ...classWhere(args.scope) },
     select: {
       id: true,
       name: true,
@@ -646,12 +681,12 @@ export async function planWholeClassMove(args: {
 
   const [org, used, targets] = await Promise.all([
     prisma.organisation.findUnique({
-      where: { id: args.orgId },
+      where: { id: args.scope.orgId },
       select: { seatsPurchased: true },
     }),
-    placesUsed(args.orgId),
+    placesUsed(args.scope.orgId),
     prisma.class.findMany({
-      where: { orgId: args.orgId, archivedAt: null, id: { not: from.id } },
+      where: { orgId: args.scope.orgId, archivedAt: null, id: { not: from.id } },
       orderBy: [{ yearGroup: "asc" }, { name: "asc" }],
       select: {
         id: true,
@@ -707,16 +742,18 @@ export async function planWholeClassMove(args: {
  * place behind them, or nothing moves at all.
  */
 export async function moveWholeClass(args: {
-  orgId: string;
+  scope: ClassScope;
   fromClassId: string;
   toClassId: string;
 }): Promise<
-  | { ok: true; moved: number; placesSpent: number; toClassName: string }
+  /* toTeacherId, because a teacher can send a class to a colleague's and then
+     cannot open the page they landed on. */
+  | { ok: true; moved: number; placesSpent: number; toClassName: string; toTeacherId: string }
   | { ok: false; error: ClassFailure; detail?: string }
 > {
   const [from, target] = await Promise.all([
     prisma.class.findFirst({
-      where: { id: args.fromClassId, orgId: args.orgId },
+      where: { id: args.fromClassId, ...classWhere(args.scope) },
       select: {
         id: true,
         productId: true,
@@ -727,8 +764,8 @@ export async function moveWholeClass(args: {
       /* The destination must still be running. Moving a year group INTO a
          class whose year has been ended would put thirty children somewhere
          they cannot sign in. */
-      where: { id: args.toClassId, orgId: args.orgId, archivedAt: null },
-      select: { id: true, name: true, productId: true },
+      where: { id: args.toClassId, orgId: args.scope.orgId, archivedAt: null },
+      select: { id: true, name: true, productId: true, teacherId: true },
     }),
   ]);
   if (!from || !target || from.id === target.id) return { ok: false, error: "class_not_found" };
@@ -761,11 +798,11 @@ export async function moveWholeClass(args: {
        up with nineteen children on a course it has paid for and eleven
        stranded on one it has not. */
     const org = await prisma.organisation.findUnique({
-      where: { id: args.orgId },
+      where: { id: args.scope.orgId },
       select: { seatsPurchased: true },
     });
     if (!org) return { ok: false, error: "not_a_school" };
-    const used = await placesUsed(args.orgId);
+    const used = await placesUsed(args.scope.orgId);
     if (used + spenders.length > org.seatsPurchased) {
       return {
         ok: false,
@@ -781,11 +818,11 @@ export async function moveWholeClass(args: {
   const revive = spenders.map((p) => heldBy.get(p.id)?.id).filter((id): id is string => !!id);
   const create = spenders
     .filter((p) => !heldBy.get(p.id))
-    .map((p) => ({ orgId: args.orgId, childProfileId: p.id, productId: target.productId }));
+    .map((p) => ({ orgId: args.scope.orgId, childProfileId: p.id, productId: target.productId }));
 
   await prisma.$transaction(async (tx) => {
     await tx.childProfile.updateMany({
-      where: { id: { in: ids }, class: { orgId: args.orgId } },
+      where: { id: { in: ids }, class: { orgId: args.scope.orgId } },
       data: { classId: target.id },
     });
 
@@ -816,5 +853,6 @@ export async function moveWholeClass(args: {
     moved: from.pupils.length,
     placesSpent: spenders.length,
     toClassName: target.name,
+    toTeacherId: target.teacherId,
   };
 }

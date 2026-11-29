@@ -45,7 +45,7 @@ export default async function LearnerOrgDetail({
     ? { back: "/admin/schools", backLabel: "All schools", eyebrow: "schools", Noun: "School", learners: "pupil", group: "Class", groups: "classes", lead: "teacher" }
     : { back: "/admin/organisations", backLabel: "All organisations", eyebrow: "organisations", Noun: "Organisation", learners: "", group: "Group", groups: "groups", lead: "leader" };
 
-  const classes = await listClasses(org.id);
+  const classes = await listClasses({ orgId: org.id });
   /* The ledger, not a count of pupils sitting in live classes. Those are
      different numbers the moment a class is archived or a pupil leaves,
      and the licence is counted against this one. */

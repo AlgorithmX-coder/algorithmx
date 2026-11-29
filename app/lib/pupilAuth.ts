@@ -4,6 +4,7 @@ import { PICTURE_KEYS, SEQUENCE_LENGTH } from "@/app/lib/pictures";
 import { shownNames } from "@/app/lib/pupilName";
 import { pupilCourseHomeFor } from "@/app/lib/courseIntent";
 import { openOrg } from "@/app/lib/schoolClosed";
+import { classWhere, type ClassScope } from "@/app/lib/classScope";
 import { PUPIL_LOCK_SEC, RULES, clear, hit, lock, lockedFor, peek, rateKey } from "@/app/lib/rateLimit";
 
 /**
@@ -175,9 +176,9 @@ export async function authorisePupil(
 /** A teacher clears a child's pictures so they can choose again. The only way
  *  back in for a child who has forgotten them, and it has to be one click in
  *  the middle of a lesson. */
-export async function resetPupilPictures(orgId: string, childProfileId: string): Promise<boolean> {
+export async function resetPupilPictures(scope: ClassScope, childProfileId: string): Promise<boolean> {
   const child = await prisma.childProfile.findFirst({
-    where: { id: childProfileId, class: { orgId } },
+    where: { id: childProfileId, class: classWhere(scope) },
     select: { userId: true },
   });
   if (!child) return false;

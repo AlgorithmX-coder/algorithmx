@@ -13,6 +13,7 @@ import Locked from "../teach/Locked";
 import { closedScreen } from "../closedScreen";
 import InviteStaff from "./InviteStaff";
 import StaffLink from "./StaffLink";
+import RemoveStaff from "./RemoveStaff";
 import SignOut from "../SignOut";
 import { SCHOOLS_EMAIL } from "@/app/lib/schoolOps";
 import "./head.css";
@@ -441,6 +442,7 @@ export default async function SchoolOverviewPage() {
                   <th scope="col" className="num">{w.Group === "Class" ? "Classes" : "Groups"}</th>
                   <th scope="col" className="num">{w.people === "pupils" ? "Pupils" : "People"}</th>
                   <th scope="col">Since</th>
+                  <th scope="col"><span className="sxh-dim">Remove</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -454,6 +456,11 @@ export default async function SchoolOverviewPage() {
                     <td className="num">{p.classes}</td>
                     <td className="num">{p.pupils}</td>
                     <td>{day(p.joinedAt)}</td>
+                    <td>
+                      {!p.isHead && (
+                        <RemoveStaff userId={p.userId} name={p.name} classes={p.classes} group={w.group} groups={w.groups} />
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {invites.map((i) => (
@@ -466,6 +473,7 @@ export default async function SchoolOverviewPage() {
                     <td className="num">&mdash;</td>
                     <td className="num">&mdash;</td>
                     <td>{day(i.invitedAt)}</td>
+                    <td />
                   </tr>
                 ))}
               </tbody>

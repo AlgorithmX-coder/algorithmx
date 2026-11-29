@@ -41,7 +41,7 @@ export default async function TeachIndexPage() {
      line names their courses rather than disclaiming in general. */
   const otherCourses = Array.from(
     new Set(
-      (await listClasses(ctx.orgId))
+      (await listClasses({ orgId: ctx.orgId }))
         .filter((c) => c.product.slug !== "cyber-heroes")
         .map((c) => courseName(c.product.slug, c.product.name)),
     ),
