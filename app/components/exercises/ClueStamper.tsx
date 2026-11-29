@@ -556,6 +556,9 @@ export default function ClueStamper({
                       // Roomier frame round the words (UAT 11-22, W8-5: the
                       // SAFE TO SHARE frame "is not big enough").
                       padding: "10px 20px",
+                      // Shrink-to-fit ignored the icon (images count as 0 there), so
+                      // the frame came out an icon too narrow and SHARE sat on its edge.
+                      width: "max-content",
                       borderRadius: 10,
                       border: `4px double ${isFake ? "#ffb347" : "#34d399"}`,
                       color: isFake ? "#ffd9a0" : "#a0ffb0",
