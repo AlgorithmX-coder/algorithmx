@@ -71,7 +71,7 @@ export default async function LoginCardsPage({
 
   /* Scoped to this teacher's own school inside the query, so a class id from
      another school comes back as not found. */
-  const klass = await getClassProgress(school.orgId, id);
+  const klass = await getClassProgress(school.scope, id);
   if (!klass) notFound();
 
   const w = wordsFor(school.kind);

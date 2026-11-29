@@ -45,12 +45,12 @@ export default async function ClassesPage() {
   if (closed) return closed;
 
   const [classes, archived, courses, head] = await Promise.all([
-    listClasses(school.orgId),
+    listClasses(school.scope),
     /* Last year's. Listed quietly underneath rather than hidden, so a class
        archived by mistake can be found again, and so last year's work can
        still be read: that is the whole reason a class is archived rather
        than deleted. */
-    listArchivedClasses(school.orgId),
+    listArchivedClasses(school.scope),
     listSchoolCourses(school.kind),
     /* Only to decide whether to offer the overview link below. A teacher
        bouncing off a link they were shown is worse than no link. */

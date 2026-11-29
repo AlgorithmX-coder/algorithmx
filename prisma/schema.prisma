@@ -895,7 +895,9 @@ model Class {
   updatedAt DateTime @updatedAt
 
   org     Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  teacher User           @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  /// Restrict, not Cascade: deleting a teacher's account used to delete every
+  /// class they owned and leave the pupils in none. Hand the classes over first.
+  teacher User           @relation(fields: [teacherId], references: [id], onDelete: Restrict)
   product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   pupils  ChildProfile[]
 
