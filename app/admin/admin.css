@@ -479,6 +479,18 @@
 .admin-ui .ad-confirm input { display: block; margin-top: 8px; max-width: 340px; border-color: rgba(251, 113, 133, 0.5); }
 .admin-ui .ad-confirm input:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18); }
 .admin-ui .ad-err { padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; background: var(--danger-soft); border: 1px solid rgba(251, 113, 133, 0.4); color: var(--danger); animation: ad-pop 320ms var(--ease) both; }
+/* Danger zone: revoke and delete together, last on an organisation page. */
+.admin-ui .ad-danger-zone { padding: 16px 20px; border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.admin-ui .ad-danger-zone::before { background: linear-gradient(90deg, transparent, var(--danger), transparent); opacity: 0.5; }
+.admin-ui .ad-danger-zone:hover { border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.admin-ui .ad-danger-zone .ad-h2 { margin: 0; }
+.admin-ui .ad-danger-zone > .ad-note { margin: 4px 0 12px; }
+.admin-ui .ad-danger-controls { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-sm); }
+.admin-ui .ad-danger-controls > .ad-made { margin-top: 0; align-self: stretch; }
+.admin-ui .ad-danger-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-sm); }
+.admin-ui .ad-danger-row .ad-note { margin: 0; font-size: 13.5px; }
+.admin-ui .ad-btn[aria-disabled="true"], .admin-ui .ad-btn[aria-disabled="true"]:hover { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.admin-ui .ad-btn-danger[aria-disabled="true"]:hover { background: var(--danger-soft); border-color: rgba(251, 113, 133, 0.5); color: var(--danger); }
 
 /* ── Staff sign-in (/admin-login) ───────────────────────────────── */
 .admin-ui.al-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--sp-xl); }
