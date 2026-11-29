@@ -897,7 +897,7 @@ export const WEEK_13: WeekContent = {
           icon: "🌀",
           readAloud: "The telly in the corner, blinking on standby.",
           moveOut: true,
-          why: "A blinking light in a dark room keeps catching your eye, and standby is not off. Properly off, for the night.",
+          why: "A blinking light in a dark room keeps catching your eye, and standby is not off. Ensure it is properly off for the night.",
           explanation: "",
         },
       ],

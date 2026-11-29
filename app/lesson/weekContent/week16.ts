@@ -930,9 +930,9 @@ export const WEEK_16: WeekContent = {
           from: "A door",
           icon: "🚪",
           title: "says just tap and see",
-          body: "A door with a friendly sign, a plate you half recognise, and a little voice saying just tap it and find out.",
+          body: "A door with a friendly sign, a plate you half recognize, and a little voice saying just tap it and find out.",
           isRedFlag: true,
-          whyTrick: "That little voice is the exact moment the barrier exists for. Half recognise is not recognise, and a door you never opened cannot do anything at all.",
+          whyTrick: "That little voice is the exact moment the barrier exists for. Half recognize is not recognize, and a door you never opened cannot do anything at all.",
         },
       ],
       hints: {

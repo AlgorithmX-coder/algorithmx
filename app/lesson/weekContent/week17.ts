@@ -726,9 +726,9 @@ export const WEEK_17: WeekContent = {
         },
         {
           id: "l6",
-          text: "Mum says I can get chips after. YES.",
+          text: "Mom says I can get chips after. YES.",
           safe: true,
-          readAloud: "Last line. Mum says I can get chips after. Yes.",
+          readAloud: "Last line. Mom says I can get chips after. Yes.",
           why: "Chips are not a map. That line is just a happy ending and it can go exactly as it is.",
           explanation: "Look for the where and the when in that one. There is not a single one of either. Only chips.",
         },

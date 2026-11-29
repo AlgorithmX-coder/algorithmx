@@ -901,12 +901,12 @@ export const WEEK_14: WeekContent = {
         },
         {
           id: "tellymic",
-          label: "Telly voice button",
+          label: "TV voice button",
           value: "On",
           safeValue: "Off until you want it",
           icon: "🔔",
           isRisky: true,
-          why: "The telly's voice button was switched on, sitting there waiting. Almost nobody uses the telly by talking to it. So off until the day you want it, and the telly stops listening entirely.",
+          why: "The TV's voice button was switched on, sitting there waiting. Almost nobody uses the TV by talking to it. So off until the day you want it, and the TV stops listening entirely.",
           explanation: "",
         },
         {

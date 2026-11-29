@@ -430,12 +430,12 @@ export const WEEK_19: WeekContent = {
         },
         {
           id: "case-mum-real",
-          handle: "Mum's phone",
+          handle: "Mom's phone",
           avatar: "👪",
           pitch: "Hi love, running 10 mins late for pickup, stuck behind the bin lorry on Chapel Street. See you outside the usual gate. Aunty Jo",
-          readAloud: "This one. Mum's phone, a message from Aunty Jo about running late for pickup.",
+          readAloud: "This one. Mom's phone, a message from Aunty Jo about running late for pickup.",
           clues: [
-            { id: "who", evidence: "Aunty Jo", isRedFlag: false, teach: "That is a real person Mum knows, saved in her phone under her own name." },
+            { id: "who", evidence: "Aunty Jo", isRedFlag: false, teach: "That is a real person Mom knows, saved in her phone under her own name." },
             { id: "what", evidence: "running 10 mins late for pickup", isRedFlag: false, teach: "Nothing is being asked for. It is somebody telling her a thing, which is what messages are mostly for." },
             { id: "how", evidence: "No link anywhere in it", isRedFlag: false, teach: "There is nothing to tap. A message with no door in it cannot take her anywhere." },
             { id: "when", evidence: "stuck behind the bin lorry on Chapel Street", isRedFlag: false, teach: "A detail nobody would invent, about a street they both know. That is what a real message sounds like." },
@@ -748,9 +748,9 @@ export const WEEK_19: WeekContent = {
       bricks: [
         {
           id: "b-tell",
-          text: "Tell Mum straight away, tonight",
+          text: "Tell Mom straight away, tonight",
           good: true,
-          readAloud: "Here is a brick. Tell Mum straight away, tonight, in the very first hour.",
+          readAloud: "Here is a brick. Tell Mom straight away, tonight, in the very first hour.",
           why: "The first hour is worth more than everything else put together. And Dad should not be carrying this on his own.",
           whyWrong: "Have another think about telling somebody tonight. Who else in the house could actually do something about it?",
         },
