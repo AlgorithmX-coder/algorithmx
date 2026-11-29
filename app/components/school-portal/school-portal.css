@@ -300,3 +300,10 @@
 .sp .sp-sure { flex: 1 1 100%; max-width: 420px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--err-rgb), 0.35); background: rgba(var(--err-rgb), 0.05); font-size: 13.5px; color: var(--body); text-align: left; }
 .sp .sp-sure > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .sp .sp-sure [data-tone="err"] { color: var(--err); }
+
+/* correcting a name, in the row */
+.sp .sp-text { border: 0; background: none; cursor: pointer; padding: 0 6px; min-height: 38px; font: 600 13.5px var(--sans); color: var(--muted); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.sp .sp-text:hover { color: var(--ink); text-decoration-color: currentColor; }
+.sp .sp-row .acts .sp-edit { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
+.sp .sp-edit input { min-height: 38px; width: 150px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 14px var(--sans); }
+.sp .sp-edit p { flex: 1 1 100%; color: var(--err); font-size: 13px; }

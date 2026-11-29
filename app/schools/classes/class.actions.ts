@@ -9,11 +9,13 @@ import {
   addPupils,
   archiveClass,
   createClass,
+  editClass,
   handOverClass,
   getOpenSchoolContext,
   movePupil,
   moveWholeClass,
   removePupil,
+  renamePupil,
   unarchiveClass,
   type ClassFailure,
 } from "@/app/lib/schoolClasses";
@@ -356,4 +358,53 @@ export async function handOverClassAction(formData: FormData): Promise<void> {
   revalidatePath("/schools/classes");
   revalidatePath("/schools/overview");
   redirect(school.isHead || !res.ok ? `/schools/classes/${classId}?handed=${res.ok ? "yes" : "no"}` : "/schools/classes");
+}
+
+/** Correct a pupil's name. */
+export async function renamePupilAction(formData: FormData): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false, error: "Sign in first." };
+  const school = await getOpenSchoolContext(session.user.id);
+  if (!school) return { ok: false, error: NOT_A_SCHOOL };
+  const w = wordsFor(school.kind);
+
+  const res = await renamePupil({
+    scope: school.scope,
+    childProfileId: String(formData.get("childProfileId") ?? ""),
+    name: String(formData.get("name") ?? ""),
+    familyName: String(formData.get("familyName") ?? "") || null,
+  });
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: res.error === "bad_pupil_name"
+        ? "Give a first name. Each part of a name can be up to 30 characters."
+        : `That ${w.person} is not in this ${w.group} any more.`,
+    };
+  }
+  revalidatePath(`/schools/classes/${String(formData.get("classId") ?? "")}`);
+  return { ok: true };
+}
+
+/** Change a class's name and year. */
+export async function editClassAction(formData: FormData): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false, error: "Sign in first." };
+  const school = await getOpenSchoolContext(session.user.id);
+  if (!school) return { ok: false, error: NOT_A_SCHOOL };
+  const w = wordsFor(school.kind);
+
+  const classId = String(formData.get("classId") ?? "");
+  const rawYear = String(formData.get("yearGroup") ?? "").trim();
+  const res = await editClass({
+    scope: school.scope,
+    classId,
+    name: String(formData.get("name") ?? ""),
+    yearGroup: rawYear ? Number(rawYear) : null,
+  });
+  if (!res.ok) return { ok: false, error: saidFor(w)[res.error] };
+  revalidatePath(`/schools/classes/${classId}`);
+  revalidatePath("/schools/classes");
+  revalidatePath("/schools/overview");
+  return { ok: true, message: "Saved." };
 }

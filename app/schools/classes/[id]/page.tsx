@@ -13,6 +13,9 @@ import { closedScreen } from "../../closedScreen";
 import AddPupils from "./AddPupils";
 import ClassStrip from "./ClassStrip";
 import RemovePupil from "./RemovePupil";
+import EditPupil from "./EditPupil";
+import EditClass from "./EditClass";
+import { shownNames } from "@/app/lib/pupilName";
 import ClassLink from "./ClassLink";
 import SignOut from "../../SignOut";
 import { wordsFor } from "../../words";
@@ -125,6 +128,10 @@ export default async function ClassPage({
     : null;
   const waiting = klass.pupils.filter((p) => !p.signedIn).length;
   const someone = klass.pupils.length > 0;
+  /* What each child is called on the pick list and their card. Two of one
+     name are told apart there by a number, and the teacher has to know which
+     is which. */
+  const shown = shownNames(klass.pupils);
   /* Who picks their name, in this organisation's words: "Children" for a
      school, as the brief wrote it, "Young people" for a youth project. */
   const Who = school.kind === "SCHOOL" ? "Children" : w.people.charAt(0).toUpperCase() + w.people.slice(1);
@@ -353,6 +360,7 @@ export default async function ClassPage({
               <div key={p.id} className="sp-row">
                 <div className="who">
                   <b>{p.fullName}</b>
+                  {/\(\d+\)$/.test(shown.get(p.id) ?? "") && <small>signs in as {shown.get(p.id)}</small>}
                   <small data-tone={p.signedIn ? "say" : "ask"}>
                     {!p.signedIn
                       ? "not signed in yet"
@@ -442,6 +450,9 @@ export default async function ClassPage({
                     </form>
                   )}
                   {!archived && (
+                    <EditPupil childProfileId={p.id} classId={id} name={p.name} familyName={p.familyName} />
+                  )}
+                  {!archived && (
                     <RemovePupil childProfileId={p.id} classId={id} name={p.fullName} hasBeenIn={p.hasBeenIn} />
                   )}
                 </div>
@@ -470,6 +481,12 @@ export default async function ClassPage({
       {plan && plan.pupils > 0 && plan.options.length > 0 && (
         <section className="sp-panel">
           <MoveWholeClass classId={id} plan={plan} w={w} />
+        </section>
+      )}
+
+      {!archived && (
+        <section className="sp-panel">
+          <EditClass key={`${klass.className}-${klass.yearGroup ?? ""}`} classId={id} name={klass.className} yearGroup={klass.yearGroup} w={w} />
         </section>
       )}
 
