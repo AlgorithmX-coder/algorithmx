@@ -43,104 +43,32 @@ export const AX = {
     "cta": "SCROLL TO CONTINUE",
     "screen": {
       "os": "ALGORITHMX_OS",
-      "tabs": [
-        "OVERVIEW",
-        "RANGE",
-        "THREATS",
-        "INTEL"
+      "status": "SHIELDS UP",
+      "blocked": "THREATS BLOCKED",
+      "stopped": "JUST STOPPED",
+      "threats": [
+        "Phishing",
+        "Password attack",
+        "Deepfake"
       ],
-      "clock": "23:47",
+      "traffic": "LIVE TRAFFIC",
+      "types": "ATTACK TYPES",
+      "typeBars": [
+        "PHISHING",
+        "PASSWORDS",
+        "DEEPFAKES"
+      ],
+      "scan": "DEEP SCAN",
+      "scanStates": {
+        "scanning": "SCANNING",
+        "found": "THREAT FOUND",
+        "cleared": "CLEARED"
+      },
+      "foot": {
+        "secure": "ALL SYSTEMS SECURE",
+        "analysing": "ANALYSING"
+      },
       "sys": "SYS-07 · SHIELDS UP",
-      "shield": {
-        "label": "SHIELD STATUS",
-        "value": "100%",
-        "sub": "PERIMETER SECURE"
-      },
-      "side": [
-        "RADAR",
-        "RANGE",
-        "INTEL",
-        "REPORTS"
-      ],
-      "blocked": {
-        "label": "THREATS BLOCKED",
-        "value": "312"
-      },
-      "opsTitle": "LIVE OPERATIONS",
-      "opsStatus": "● RANGE ACTIVE",
-      "ops": [
-        {
-          "name": "CYBER HEROES",
-          "meta": "AGES 6-9",
-          "status": "LIVE"
-        },
-        {
-          "name": "CYBER EXPLORERS",
-          "meta": "AGES 10-13",
-          "status": "LIVE"
-        },
-        {
-          "name": "CYBER OPS",
-          "meta": "AGES 14-17",
-          "status": "LIVE"
-        },
-        {
-          "name": "CYBER PRO",
-          "meta": "AGES 18+",
-          "status": "LIVE"
-        },
-        {
-          "name": "AI CLEARED",
-          "meta": "FOR WORK",
-          "status": "LIVE"
-        },
-        {
-          "name": "AI FLUENT",
-          "meta": "FOR WORK",
-          "status": "LIVE"
-        }
-      ],
-      "scan": {
-        "title": "PERIMETER SCAN",
-        "rows": [
-          [
-            "TRACKING",
-            "3"
-          ],
-          [
-            "BLOCKED",
-            "312"
-          ],
-          [
-            "RISK",
-            "LOW"
-          ]
-        ]
-      },
-      "log": {
-        "title": "INTERCEPT LOG",
-        "rows": [
-          [
-            "23:46:58",
-            "Port scan dropped · 203.0.113.9"
-          ],
-          [
-            "23:46:31",
-            "Phishing URL quarantined"
-          ],
-          [
-            "23:46:02",
-            "Brute force locked out"
-          ]
-        ]
-      },
-      "foot": [
-        "● SHIELDS UP",
-        "AGES 6 → ADULT",
-        "OPERATIONS 6",
-        "FORMAT HANDS-ON",
-        "CHOOSE YOUR OPERATION"
-      ],
       "deckBadge": "AlgorithmX",
       "deckModel": "MODEL AX-26 · DESIGNED BY ALGORITHMX LABS"
     }

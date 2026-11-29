@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import BrandCube from "@/app/components/BrandCube";
 import { AX } from "./content";
+import ThreatGlobeScreen from "./ThreatGlobeScreen";
 
 /* The hologram laptop as a full machine.
  *
@@ -14,7 +15,8 @@ import { AX } from "./content";
  * degree yaw, perspective 1900) wearing the hologram concept's materials:
  * a frosted glass deck with a keyboard of light and a caustic pool, a thin
  * glass lid with a lit front edge and the brand cube etched on top, and the
- * dark holographic ALGORITHMX_OS pane inside. One number drives it, 0 shut
+ * dark holographic ALGORITHMX_OS pane inside, which plays the live threat
+ * globe console (ThreatGlobeScreen). One number drives it, 0 shut
  * to 1 open and lit, on the same beats the old machine used so it reads as
  * a real laptop opening. */
 
@@ -189,11 +191,7 @@ export default function HoloMachine({ drive }: { drive: MotionValue<number> }) {
                     <motion.div aria-hidden style={{ position: "absolute", inset: 0, opacity: dormant, backgroundImage: "linear-gradient(rgba(0,229,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.08) 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
                     <span className="hm-corner tl" /><span className="hm-corner tr" /><span className="hm-corner bl" /><span className="hm-corner br" />
                     <motion.div className="os" style={{ opacity: screenT, zIndex: 2, z: 0.6 }}>
-                      <div className="bar"><span className="t">{sc.os}</span><span className="tabs">{sc.tabs.map((t) => <span key={t}>{t}</span>)}</span><span className="r"><span>{sc.clock}</span><span>{sc.sys}</span></span></div>
-                      <div className="side"><div className="lab">{sc.shield.label}</div><div className="ring" /><div className="big">{sc.shield.value}</div><div className="lab">{sc.shield.sub}</div><ul>{sc.side.map((s) => <li key={s}>{s}</li>)}</ul><div className="lab" style={{ marginTop: "auto" }}>{sc.blocked.label} <b style={{ color: "#fff" }}>{sc.blocked.value}</b></div></div>
-                      <div className="main"><div className="hd"><span>{sc.opsTitle}</span><span>{sc.opsStatus}</span></div>{sc.ops.map((o, i) => <div className="row" key={o.name} style={{ "--i": i } as React.CSSProperties}><i /><span className="nm">{o.name}</span><span className="mt">{o.meta}</span><span className="st">{o.status}</span></div>)}</div>
-                      <div className="right"><div className="box"><div className="hd">{sc.scan.title}</div>{sc.scan.rows.map((r) => <div className="kv" key={r[0]}><span>{r[0]}</span><b>{r[1]}</b></div>)}</div><div className="box log"><div className="hd">{sc.log.title}</div>{sc.log.rows.map((r) => <div key={r[0]}><span>{r[0]}</span><span>{r[1]}</span></div>)}</div></div>
-                      <div className="foot">{sc.foot.map((f) => <span key={f}>{f}</span>)}</div>
+                      <ThreatGlobeScreen lit={screenT} />
                     </motion.div>
                     <motion.div aria-hidden style={{ position: "absolute", inset: 0, opacity: screenT, zIndex: 3, z: 0.8, pointerEvents: "none", background: "radial-gradient(ellipse at 50% 40%, rgba(0,229,255,.14), transparent 70%)" }} />
                     <div className="hm-scan" aria-hidden />
