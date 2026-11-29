@@ -5,6 +5,8 @@ import { prisma } from "@/app/lib/prisma";
 import TeacherJoinButton from "./TeacherJoinButton";
 import { findStaffLink, judgeStaffLink } from "@/app/lib/staffLink";
 import { wordsFor } from "@/app/schools/words";
+import { inviteRefusal } from "@/app/lib/inviteRule";
+import { closedReason } from "@/app/lib/schoolClosed";
 import SignOut from "@/app/schools/SignOut";
 import DeadEnd, { R8_ICON, type R8Glyph } from "@/app/components/dead-end/DeadEnd";
 
@@ -117,7 +119,7 @@ export default async function SchoolJoinPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { token } = await params;
-  const invite = await prisma.teacherInvite.findUnique({ where: { inviteToken: token }, include: { org: { select: { name: true } } } });
+  const invite = await prisma.teacherInvite.findUnique({ where: { inviteToken: token }, include: { org: { select: { name: true, revokedAt: true, trialExpiresAt: true } } } });
 
   /* Not a per-email invite: the school's one staff join link, if it is one. */
   if (!invite && token.startsWith("staff-")) {
@@ -142,7 +144,33 @@ export default async function SchoolJoinPage({
     );
   }
 
-  if (invite.userId && invite.userId !== session.user.id) {
+  /* The same rule the join itself runs, so the page never offers a button
+     the server will refuse. */
+  const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, role: true } });
+  const refused = inviteRefusal({
+    userId: session.user.id,
+    userEmail: account?.email,
+    userRole: account?.role ?? "learner",
+    inviteEmail: invite.email,
+    inviteUserId: invite.userId,
+    schoolClosed: closedReason(invite.org) !== null,
+  });
+  if (refused === "pupil") {
+    return <Trouble eyebrow="Teacher invite" head="A pupil account cannot join as a teacher" body="Sign out, then open the link again and sign in with your own account." back />;
+  }
+  if (refused === "wrong_account") {
+    /* With the Sign out strip, because signing out is the next step. */
+    return (
+      <Room eyebrow="Teacher invite" err glyph="lock" title="This invite is for a different email address" email={session.user.email}>
+        <p>It was sent to {invite.email}. Sign out, open the link again and sign in with that address, or ask whoever sent it for an invite to this one.</p>
+      </Room>
+    );
+  }
+  if (refused === "closed") {
+    return <Trouble eyebrow="Teacher invite" head={`Access for ${invite.org.name} is closed`} body="Ask whoever sent you the link." back />;
+  }
+
+  if (refused === "claimed_by_other") {
     return <Trouble eyebrow="Teacher invite" head="That invite has already been claimed" body="Ask AlgorithmX for your own invite link." back ask />;
   }
 
