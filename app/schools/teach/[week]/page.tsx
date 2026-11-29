@@ -5,6 +5,7 @@ import { getTeacherContext } from "@/app/lib/schoolAccess";
 import { getPack, writtenWeeks } from "../packs";
 import { plain } from "../packs/text";
 import Locked from "../Locked";
+import { closedScreen } from "../../closedScreen";
 import Pack from "../Pack";
 
 /* Reads the session on every request, so it can never be cached as somebody
@@ -30,6 +31,8 @@ export default async function TeachWeekPage({ params }: { params: Promise<{ week
   }
   const ctx = await getTeacherContext(session.user.id);
   if (!ctx) return <Locked email={session.user.email} />;
+  const closed = closedScreen(ctx);
+  if (closed) return closed;
 
   // ── CONTENT ──────────────────────────────────────────────────────
   /* Number("11abc") is NaN but Number("") is 0, so check the shape of the

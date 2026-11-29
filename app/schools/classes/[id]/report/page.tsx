@@ -5,6 +5,7 @@ import { auth } from "@/app/lib/auth";
 import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { getClassProgress } from "@/app/lib/classProgress";
 import Locked from "../../../teach/Locked";
+import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
 import PrintReport from "./PrintReport";
 import ReportSheet from "./ReportSheet";
@@ -48,6 +49,8 @@ export default async function ClassReportPage({ params }: { params: Promise<{ id
   }
   const school = await getSchoolContext(session.user.id);
   if (!school) return <Locked email={session.user.email} />;
+  const closed = closedScreen(school);
+  if (closed) return closed;
 
   /* Scoped to this teacher's own school inside the query, so a class id
      from another school comes back as not found. */

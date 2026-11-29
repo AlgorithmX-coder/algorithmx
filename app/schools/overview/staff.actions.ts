@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/app/lib/auth";
 import { getHeadContext, inviteStaff, type InviteFailure } from "@/app/lib/schoolHead";
 import { renewStaffLink, setStaffLinkLock } from "@/app/lib/staffLink";
+import { closedReason } from "@/app/lib/schoolClosed";
 
 /**
  * Inviting a member of staff.
@@ -33,7 +34,7 @@ export async function inviteStaffAction(formData: FormData): Promise<InviteResul
 
   const head = await getHeadContext(session.user.id);
   if (!head) return { ok: false, error: "Only whoever holds the licence can add staff." };
-  if (head.revokedAt) return { ok: false, error: "This account is closed." };
+  if (closedReason(head)) return { ok: false, error: "This account is closed." };
 
   const email = String(formData.get("email") ?? "");
 
@@ -66,7 +67,7 @@ export async function renewStaffLinkAction(): Promise<StaffLinkResult> {
   if (!session?.user?.id) return { ok: false, error: "Sign in again." };
   const head = await getHeadContext(session.user.id);
   if (!head) return { ok: false, error: "Only whoever holds the licence can change the link." };
-  if (head.revokedAt) return { ok: false, error: "This account is closed." };
+  if (closedReason(head)) return { ok: false, error: "This account is closed." };
 
   const link = await renewStaffLink(head.orgId);
   if (!link) return { ok: false, error: "We could not make a new link. Try again in a moment." };
@@ -79,7 +80,7 @@ export async function setStaffLinkLockAction(locked: boolean): Promise<StaffLink
   if (!session?.user?.id) return { ok: false, error: "Sign in again." };
   const head = await getHeadContext(session.user.id);
   if (!head) return { ok: false, error: "Only whoever holds the licence can change the link." };
-  if (head.revokedAt) return { ok: false, error: "This account is closed." };
+  if (closedReason(head)) return { ok: false, error: "This account is closed." };
 
   const done = await setStaffLinkLock(head.orgId, locked === true);
   if (!done.ok) {
