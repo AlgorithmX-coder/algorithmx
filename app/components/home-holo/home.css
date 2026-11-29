@@ -88,40 +88,9 @@
 .hv4 .badge{position:absolute;right:5%;bottom:4%;font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:var(--muted)}
 .hv4 .pane{position:absolute;left:50%;top:0;width:min(520px,94%);height:282px;margin-left:min(-260px,-47%);transform:translateZ(calc(var(--open,0) * 60px)) translateY(calc((1 - var(--open,0)) * var(--lidDrop,0px))) rotateX(calc(-6deg - (1 - var(--open,0)) * var(--lidSwing,112deg)));transform-origin:50% 100%;transform-style:preserve-3d;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px rgba(0,229,255,.45),inset 0 0 60px rgba(0,229,255,.08),0 0 60px rgba(0,229,255,.25),0 30px 60px -20px rgba(20,30,60,.45);overflow:visible;opacity:1;font-family:var(--mono);color:#9ad7e6}
 @keyframes hv-paneIn{from{opacity:0;transform:translateZ(60px) rotateX(-6deg) translateY(30px) scaleY(.6);filter:brightness(2)}to{opacity:1;transform:translateZ(60px) rotateX(-6deg)}}
-.hv4 .pane .os::after{content:"";position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(to bottom,transparent,rgba(0,229,255,.22),transparent);animation:hv-scan 6s 2s linear infinite;opacity:var(--open,0);}
 @keyframes hv-scan{0%{top:-60px}40%,100%{top:110%}}
 .hv4 .pane .corner{position:absolute;width:12px;height:12px;border:1px solid var(--cyan)}
 .hv4 .pane .corner.tl{left:6px;top:6px;border-right:0;border-bottom:0}.pane .corner.tr{right:6px;top:6px;border-left:0;border-bottom:0}.pane .corner.bl{left:6px;bottom:6px;border-right:0;border-top:0}.pane .corner.br{right:6px;bottom:6px;border-left:0;border-top:0}
-.hv4 .os{position:absolute;inset:14px 16px;overflow:hidden;display:grid;grid-template-columns:84px 1fr 150px;grid-template-rows:auto 1fr auto;gap:10px 14px;font-size:9px;letter-spacing:.08em}
-.hv4 .os .bar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:1px solid rgba(0,229,255,.2)}
-.hv4 .os .bar .t{color:#fff;letter-spacing:.2em;font-weight:600}
-.hv4 .os .bar .tabs{display:flex;gap:10px;color:rgba(154,215,230,.6)}
-.hv4 .os .bar .tabs span:first-child{color:var(--cyan)}
-.hv4 .os .bar .r{margin-left:auto;display:flex;gap:12px;color:rgba(154,215,230,.7)}
-.hv4 .os .side{display:flex;flex-direction:column;gap:8px}
-.hv4 .os .side .big{color:#fff;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1}
-.hv4 .os .side .lab{color:rgba(154,215,230,.6);font-size:8px}
-.hv4 .os .side .ring{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--cyan) 0 100%,transparent 0);mask:radial-gradient(circle,transparent 15px,#000 16px);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);box-shadow:0 0 12px rgba(0,229,255,.4);animation:hv-ringSpin 8s linear infinite}
-@keyframes hv-ringSpin{to{transform:rotate(360deg)}}
-.hv4 .os .side ul li{padding:3px 0;color:rgba(154,215,230,.55)}
-.hv4 .os .side ul li:first-child{color:var(--cyan)}
-.hv4 .os .main{display:flex;flex-direction:column;gap:5px}
-.hv4 .os .main .hd{display:flex;justify-content:space-between;color:#fff;letter-spacing:.18em;margin-bottom:3px}
-.hv4 .os .main .hd span:last-child{color:#5fffa3}
-.hv4 .os .row{display:grid;grid-template-columns:8px 1fr auto auto;gap:8px;align-items:center;padding:4px 6px;border-radius:4px;background:rgba(0,229,255,.05);opacity:0;animation:hv-rowIn .5s calc(1.6s + var(--i)*.14s) forwards}
-@keyframes hv-rowIn{to{opacity:1}}
-.hv4 .os .row i{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:hv-pulse 2s calc(var(--i)*.3s) infinite}
-.hv4 .os .row .nm{color:#dff8ff}.os .row .mt{color:rgba(154,215,230,.5)}.os .row .st{color:#5fffa3;border:1px solid rgba(95,255,163,.4);padding:1px 5px;border-radius:3px;font-size:8px}
-.hv4 .os .right{display:flex;flex-direction:column;gap:8px}
-.hv4 .os .right .box{border:1px solid rgba(0,229,255,.18);border-radius:6px;padding:7px 8px}
-.hv4 .os .right .box .hd{color:#fff;letter-spacing:.18em;margin-bottom:5px;font-size:8px}
-.hv4 .os .right .kv{display:flex;justify-content:space-between;padding:2px 0;color:rgba(154,215,230,.6)}
-.hv4 .os .right .kv b{color:#dff8ff;font-weight:500}
-.hv4 .os .right .log div{display:grid;grid-template-columns:40px 1fr;gap:6px;font-size:7.5px;color:rgba(154,215,230,.7);padding:2px 0}
-.hv4 .os .right .log div span:first-child{color:var(--cyan)}
-.hv4 .os .foot{grid-column:1/-1;display:flex;gap:16px;justify-content:space-between;padding-top:6px;border-top:1px solid rgba(0,229,255,.2);color:rgba(154,215,230,.55);font-size:8px;letter-spacing:.14em}
-.hv4 .os .foot span:first-child{color:#5fffa3}
-.hv4 .os .foot span:last-child{color:var(--cyan)}
 /* sections */
 .hv4 section.s{padding:clamp(64px,7.5vw,100px) 0}
 .hv4 .kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.24em;color:var(--teal);padding:8px 14px 8px 11px;border-radius:999px;border:1px solid rgba(10,112,133,.3);background:#fff;margin-bottom:22px;box-shadow:0 0 20px rgba(0,229,255,.18)}
@@ -280,8 +249,7 @@
 
 /* closed lid: a sleek glass top with the brand mark, fading out as the lid opens */
 .hv4 .machine{--open:0}
-.hv4 .pane .os{opacity:var(--open,0);transition:none}
-.hv4 .pane .os,.hv4 .pane .corner{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hv4 .pane .corner{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .hv4 .pane .lid{position:absolute;inset:0;z-index:3;border-radius:14px;overflow:hidden;transform:rotateX(180deg) translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(228,240,255,.9) 45%,rgba(205,228,250,.92));box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 -2px 0 rgba(10,112,133,.18)}
 .hv4 .pane .lidGrid{position:absolute;inset:0;background-image:linear-gradient(rgba(10,112,133,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(10,112,133,.09) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%)}
 .hv4 .pane .lidSweep{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,rgba(0,229,255,.25) 54%,transparent 62%);animation:hv-lidSweep 5.5s ease-in-out infinite}
@@ -394,7 +362,8 @@
 .hv4 .hm-corner{position:absolute;width:12px;height:12px;border:1px solid var(--cyan);z-index:4}
 .hv4 .hm-corner.tl{left:8px;top:8px;border-right:0;border-bottom:0}.hv4 .hm-corner.tr{right:8px;top:8px;border-left:0;border-bottom:0}.hv4 .hm-corner.bl{left:8px;bottom:8px;border-right:0;border-top:0}.hv4 .hm-corner.br{right:8px;bottom:8px;border-left:0;border-top:0}
 .hv4 .hm-scan{position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(to bottom,transparent,rgba(0,229,255,.22),transparent);animation:hv-scan 6s 2s linear infinite;z-index:5;pointer-events:none}
-.hv4 .stage.holo .os{position:absolute;inset:14px 16px;overflow:visible}
+/* the screen box; ThreatGlobeScreen scales its 620 x 410 stage to fit it */
+.hv4 .stage.holo .os{position:absolute;inset:14px 16px}
 @media (max-width:1180px){.hv4 .stage.holo .hm-scale{transform:scale(.64)}}
 @media (max-width:900px){.hv4 .stage.holo{height:420px}.hv4 .stage.holo .hm-scale{transform:scale(.5)}}
 @media (max-width:640px){.hv4 .stage.holo{height:360px}.hv4 .stage.holo .hm-scale{transform:scale(.38)}}
