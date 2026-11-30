@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 const SOURCE_LABEL: Record<string, string> = { PURCHASE: "Bought", MANUAL: "Free / staff-granted", BUNDLE: "Bundle" };
 
 export default async function AdminIndividualPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await staffPage())) return null;
   const { id } = await params;
   const person = await getIndividual(id);
   if (!person) notFound();

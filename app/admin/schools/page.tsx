@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import { listLearnerOrgs, platformLearnerOrgTotals } from "@/app/lib/schoolOps";
 import { listSchoolEnquiries } from "@/app/lib/schoolEnquiries";
 import { SchoolIcon } from "../icons";
@@ -17,6 +18,7 @@ import { SCHOOL_WORDS } from "../orgWords";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSchoolsPage() {
+  if (!(await staffPage())) return null;
   const rows = await listLearnerOrgs("SCHOOL");
   const t = platformLearnerOrgTotals(rows);
   /* The schools asking to be sold to, which until now existed only as an

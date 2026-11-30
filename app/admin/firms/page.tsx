@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import { listFirms, platformTotals } from "@/app/lib/aiClearedOps";
 import { FirmIcon } from "../icons";
 import FirmsTable from "./FirmsTable";
@@ -11,6 +12,7 @@ import AdminFirmsPanel from "./AdminFirmsPanel";
 export const dynamic = "force-dynamic";
 
 export default async function AdminFirmsPage() {
+  if (!(await staffPage())) return null;
   const rows = await listFirms();
   const t = platformTotals(rows);
 

@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import { listIndividuals, platformIndividualTotals } from "@/app/lib/individualOps";
 import { IndividualsIcon } from "../icons";
 import IndividualsTable from "./IndividualsTable";
@@ -10,6 +11,7 @@ import IndividualsTable from "./IndividualsTable";
 export const dynamic = "force-dynamic";
 
 export default async function AdminIndividualsPage() {
+  if (!(await staffPage())) return null;
   const rows = await listIndividuals();
   const t = platformIndividualTotals(rows);
 
