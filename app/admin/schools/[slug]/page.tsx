@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import LearnerOrgDetail from "../../LearnerOrgDetail";
 
 /* /admin/schools/[slug]: one school, staff-wide. The screen itself is
@@ -6,6 +7,7 @@ import LearnerOrgDetail from "../../LearnerOrgDetail";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSchoolPage({ params }: { params: Promise<{ slug: string }> }) {
+  if (!(await staffPage())) return null;
   const { slug } = await params;
   return <LearnerOrgDetail slug={slug} kind="SCHOOL" />;
 }

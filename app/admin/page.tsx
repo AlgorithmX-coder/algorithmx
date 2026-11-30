@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import Link from "next/link";
 import { auth } from "@/app/lib/auth";
 import { getOverview, type Section } from "./overviewData";
@@ -33,6 +34,7 @@ function ago(d: Date, now: number): string {
 }
 
 export default async function AdminIndexPage() {
+  if (!(await staffPage())) return null;
   const [session, data] = await Promise.all([auth(), getOverview()]);
   const now = Date.now();
 

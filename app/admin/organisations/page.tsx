@@ -1,3 +1,4 @@
+import { staffPage } from "@/app/lib/staffPage";
 import { listLearnerOrgs, platformLearnerOrgTotals } from "@/app/lib/schoolOps";
 import { OrganisationIcon } from "../icons";
 import SchoolsTable from "../schools/SchoolsTable";
@@ -17,6 +18,7 @@ import { ORGANISATION_WORDS } from "../orgWords";
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrganisationsPage() {
+  if (!(await staffPage())) return null;
   const rows = await listLearnerOrgs("ORGANISATION");
   const t = platformLearnerOrgTotals(rows);
 
