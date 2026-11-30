@@ -11,6 +11,7 @@ import { SchoolIcon, OrganisationIcon } from "./icons";
 import RevokeButton from "./schools/[slug]/RevokeButton";
 import DeleteOrgButton from "./DeleteOrgButton";
 import PlacesControl from "./PlacesControl";
+import TrialControl from "./TrialControl";
 import CreditPlaces from "./CreditPlaces";
 import StaffLinkCard from "./StaffLinkCard";
 import { ensureStaffLink } from "@/app/lib/staffLink";
@@ -152,6 +153,16 @@ export default async function LearnerOrgDetail({
           link={`${proto}://${host}/schools/join/${staffLink.token}`}
           lockedTo={staffLink.lockedTo}
           staffs={isSchool ? "teachers" : "leaders"}
+        />
+      )}
+
+      {org.trialExpiresAt && (
+        <TrialControl
+          orgId={org.id}
+          noun={w.Noun.toLowerCase()}
+          ended={status === "expired"}
+          endsOn={day(org.trialExpiresAt)}
+          places={org.seatsPurchased}
         />
       )}
 
