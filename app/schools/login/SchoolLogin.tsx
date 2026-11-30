@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { PUPIL_LOCKED_CODE, PUPIL_TOO_MANY } from "@/app/lib/rateLimitWords";
 import SchoolBrand from "@/app/schools/SchoolBrand";
+import { switchDeviceOwner } from "@/app/lib/deviceOwner";
 import CampusShell, { BackLink } from "@/app/components/campus-console/CampusShell";
 import PicturePassword from "./PicturePassword";
 
@@ -125,6 +126,11 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
        server-side by /schools/play rather than hardcoded here: this used
        to be "/cyberhq", which sent an Explorers or Ops class to the Cyber
        Heroes hub. */
+    try {
+      switchDeviceOwner(window.localStorage, chosen.id);
+    } catch {
+      /* storage blocked: nothing saved here to hide */
+    }
     window.location.href = "/schools/play";
   };
 
