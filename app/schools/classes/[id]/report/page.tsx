@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { getClassProgress } from "@/app/lib/classProgress";
+import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
+import SchoolNav from "../../../SchoolNav";
 import Locked from "../../../teach/Locked";
 import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
@@ -60,17 +62,33 @@ export default async function ClassReportPage({ params }: { params: Promise<{ id
   const w = wordsFor(school.kind);
 
   return (
-    <div className="axrep">
-      <div className="wrap">
-        <div className="modes">
-          <Link href={`/schools/classes/${id}`} className="axbtn">
-            Back to the {w.group}
+    <PortalShell nav={<SchoolNav school={school} current="classes" />}>
+      {/* Thirty names to a sheet: this page's own margin. Written here and
+          not in report.css, because a stylesheet stays loaded after you
+          navigate away and @page cannot be scoped to a class. */}
+      <style>{"@page{size:A4 portrait;margin:14mm}"}</style>
+      <header className="sp-head" data-noprint="">
+        <div className="copy">
+          <Link href={`/schools/classes/${id}`} className="sp-back">
+            {SP_BACK}
+            <span>Back to the {w.group}</span>
           </Link>
-          {klass.pupils.length > 0 && <PrintReport />}
+          <span className="sp-eyebrow">
+            <i />
+            <span>{school.orgName}</span> &middot; <b>Report</b>
+          </span>
+          <h1>{klass.className}</h1>
+          <div className="sp-chips">
+            <span className="sp-chip">{klass.courseName}</span>
+            {klass.yearGroup ? <span className="sp-chip">{w.yearLabel} {klass.yearGroup}</span> : null}
+          </div>
         </div>
+        {klass.pupils.length > 0 && <PrintReport />}
+      </header>
 
+      <div className="axrep">
         {klass.pupils.length === 0 ? (
-          <p className="none">
+          <p className="sp-panel none">
             <b>Nobody is in this {w.group} yet, so there is nothing to report.</b>
             Paste your register into the {w.group} page and this fills itself in as they work.
           </p>
@@ -78,6 +96,6 @@ export default async function ClassReportPage({ params }: { params: Promise<{ id
           <ReportSheet klass={klass} orgName={school.orgName} w={w} printedOn={new Date()} />
         )}
       </div>
-    </div>
+    </PortalShell>
   );
 }

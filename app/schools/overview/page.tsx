@@ -9,12 +9,13 @@ import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { placesSummary } from "@/app/lib/schoolPlaces";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { wordsFor } from "../words";
+import PortalShell from "@/app/components/school-portal/PortalShell";
 import Locked from "../teach/Locked";
 import { closedScreen } from "../closedScreen";
 import InviteStaff from "./InviteStaff";
 import StaffLink from "./StaffLink";
 import RemoveStaff from "./RemoveStaff";
-import SignOut from "../SignOut";
+import SchoolNav from "../SchoolNav";
 import { SCHOOLS_EMAIL } from "@/app/lib/schoolOps";
 import "./head.css";
 
@@ -133,35 +134,28 @@ export default async function SchoolOverviewPage() {
   const pct = (n: number) => `${(n / scale) * 100}%`;
 
   return (
-    <div className="sxh">
-      <header className="sxh-top">
-        <div className="sxh-topin">
-          <div className="sxh-id">
-            <p className="sxh-eyebrow">
-              AlgorithmX &middot; {head.kind === "ORGANISATION" ? "For organisations" : "For schools"}
-            </p>
-            <h1 className="sxh-org">{head.orgName}</h1>
-          </div>
-          <nav className="sxh-nav" aria-label="Elsewhere">
-            <span className={`sxh-standing${onTrial ? " trial" : ""}`}>
+    <PortalShell nav={<SchoolNav school={{ kind: head.kind, scope: { orgId: head.orgId } }} current="overview" />}>
+      <header className="sp-head">
+        <div className="copy">
+          {/* The stored name exactly as the school gave it. */}
+          <span className="sp-eyebrow">
+            <i />
+            <span>{head.orgName}</span> &middot; <b>Overview</b>
+          </span>
+          <h1>Your {w.noun}</h1>
+          <div className="sp-chips">
+            <span className="sp-chip" data-kind={onTrial ? "trial" : undefined}>
               {onTrial
                 ? `Trial, ends ${day(head.trialExpiresAt!)}`
                 : `Licence, ${places.bought} place${places.bought === 1 ? "" : "s"}`}
             </span>
-            <Link href="/schools/classes" className="sxh-navlink">
-              {w.Groups}
-            </Link>
-            <Link href="/schools/teach" className="sxh-navlink">
-              {w.Staff} packs
-            </Link>
-            <SignOut className="sxh-navlink" />
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main className="sxh-main">
+      <div className="sxh">
         {/* ── 1. THE PLACES ──────────────────────────────────────── */}
-        <section className="sxh-sec" aria-labelledby="sxh-places-h">
+        <section className="sp-panel sxh-sec" aria-labelledby="sxh-places-h">
           <h2 id="sxh-places-h" className="sxh-h2">Your places</h2>
           <p className="sxh-lede">
             A place is one {w.person} on one course. It is spent the moment a {w.staff} adds them,
@@ -253,7 +247,7 @@ export default async function SchoolOverviewPage() {
                 <b>Every place is spent.</b> Your {w.staffs} can still see everything they run, and
                 cannot add another child until there are more.
               </p>
-              <a className="sxh-btn sxh-btn-go" href={`mailto:${SCHOOLS_EMAIL}?subject=${encodeURIComponent(`More places for ${head.orgName}`)}`}>
+              <a className="sp-btn" href={`mailto:${SCHOOLS_EMAIL}?subject=${encodeURIComponent(`More places for ${head.orgName}`)}`}>
                 Ask about more places
               </a>
             </div>
@@ -265,7 +259,7 @@ export default async function SchoolOverviewPage() {
             nothing is set aside for a class or a teacher, and the split a
             lead can see is the only split there is. */}
         {places.redeemed > 0 && (
-          <section className="sxh-sec" aria-labelledby="sxh-split-h">
+          <section className="sp-panel sxh-sec" aria-labelledby="sxh-split-h">
             <div className="sxh-sechead">
               <h2 id="sxh-split-h" className="sxh-h2">Who used them</h2>
               <p className="sxh-sechint">
@@ -323,7 +317,7 @@ export default async function SchoolOverviewPage() {
         )}
 
         {/* ── 2. IS IT BEING USED ────────────────────────────────── */}
-        <section className="sxh-sec" aria-labelledby="sxh-use-h">
+        <section className="sp-panel sxh-sec" aria-labelledby="sxh-use-h">
           <div className="sxh-sechead">
             <h2 id="sxh-use-h" className="sxh-h2">
               {w.Group === "Class" ? "Classes" : "Groups"}
@@ -345,7 +339,7 @@ export default async function SchoolOverviewPage() {
                 with the {w.group} code on it.
               </p>
               <p className="sxh-emptyrow">
-                <Link href="/schools/classes" className="sxh-btn sxh-btn-go">
+                <Link href="/schools/classes" className="sp-btn">
                   Make the first {w.group}
                 </Link>
                 <span className="sxh-note">
@@ -380,14 +374,14 @@ export default async function SchoolOverviewPage() {
                             </span>
                           )}
                         </th>
-                        <td>
+                        <td data-label="Course">
                           <span className="sxh-course" style={{ "--hue": COURSE_HUE[k.courseSlug] ?? "var(--c-heroes)" } as React.CSSProperties}>
                             {k.courseName}
                           </span>
                         </td>
-                        <td>{k.teacherName}</td>
-                        <td className="num">{k.pupils}</td>
-                        <td>
+                        <td data-label={w.Staff}>{k.teacherName}</td>
+                        <td data-label={w.people === "pupils" ? "Pupils" : "People"} className="num">{k.pupils}</td>
+                        <td data-label="Getting on">
                           {k.pupils === 0 ? (
                             <span className="sxh-pill flat">Nobody added yet</span>
                           ) : k.started === 0 ? (
@@ -413,7 +407,7 @@ export default async function SchoolOverviewPage() {
                             </div>
                           )}
                         </td>
-                        <td>{ago(k.lastSeen) ?? <span className="sxh-dim">never</span>}</td>
+                        <td data-label="Last played">{ago(k.lastSeen) ?? <span className="sxh-dim">never</span>}</td>
                       </tr>
                     );
                   })}
@@ -424,7 +418,7 @@ export default async function SchoolOverviewPage() {
         </section>
 
         {/* ── 3. WHO HAS ACCESS ──────────────────────────────────── */}
-        <section className="sxh-sec" aria-labelledby="sxh-staff-h">
+        <section className="sp-panel sxh-sec" aria-labelledby="sxh-staff-h">
           <div className="sxh-sechead">
             <h2 id="sxh-staff-h" className="sxh-h2">Who has access</h2>
             <p className="sxh-sechint">
@@ -438,25 +432,26 @@ export default async function SchoolOverviewPage() {
               <thead>
                 <tr>
                   <th scope="col">Name</th>
-                  <th scope="col">Email</th>
                   <th scope="col" className="num">{w.Group === "Class" ? "Classes" : "Groups"}</th>
                   <th scope="col" className="num">{w.people === "pupils" ? "Pupils" : "People"}</th>
                   <th scope="col">Since</th>
-                  <th scope="col"><span className="sxh-dim">Remove</span></th>
+                  <th scope="col"><span className="sxh-vh">Remove</span></th>
                 </tr>
               </thead>
               <tbody>
                 {staff.map((p) => (
                   <tr key={p.userId}>
                     <th scope="row">
-                      {p.name}
-                      {p.isHead && <span className="sxh-pill head">Holds the licence</span>}
+                      <span className="sxh-who">
+                        {p.name}
+                        {p.isHead && <span className="sxh-pill head">Holds the licence</span>}
+                      </span>
+                      {p.email && <span className="sxh-mail">{p.email}</span>}
                     </th>
-                    <td className="sxh-mono">{p.email ?? <span className="sxh-dim">none</span>}</td>
-                    <td className="num">{p.classes}</td>
-                    <td className="num">{p.pupils}</td>
-                    <td>{day(p.joinedAt)}</td>
-                    <td>
+                    <td data-label={w.Groups} className="num">{p.classes}</td>
+                    <td data-label={w.people === "pupils" ? "Pupils" : "People"} className="num">{p.pupils}</td>
+                    <td data-label="Since">{day(p.joinedAt)}</td>
+                    <td className="act">
                       {!p.isHead && (
                         <RemoveStaff userId={p.userId} name={p.name} classes={p.classes} group={w.group} groups={w.groups} />
                       )}
@@ -466,14 +461,16 @@ export default async function SchoolOverviewPage() {
                 {invites.map((i) => (
                   <tr key={i.id} className="sxh-pending">
                     <th scope="row">
-                      <span className="sxh-dim">Not set up yet</span>
-                      <span className="sxh-pill flat">Invited</span>
+                      <span className="sxh-who">
+                        <span className="sxh-dim">Not set up yet</span>
+                        <span className="sxh-pill flat">Invited</span>
+                      </span>
+                      <span className="sxh-mail">{i.email}</span>
                     </th>
-                    <td className="sxh-mono">{i.email}</td>
-                    <td className="num">&mdash;</td>
-                    <td className="num">&mdash;</td>
-                    <td>{day(i.invitedAt)}</td>
-                    <td />
+                    <td className="num none" />
+                    <td className="num none" />
+                    <td data-label="Invited">{day(i.invitedAt)}</td>
+                    <td className="none" />
                   </tr>
                 ))}
               </tbody>
@@ -496,7 +493,7 @@ export default async function SchoolOverviewPage() {
           )}
 
           <h3 className="sxh-h3">Or invite one {w.staff} by email</h3>
-          <InviteStaff staffWord={w.staff} />
+          <InviteStaff staffWord={w.staff} groups={w.groups} />
         </section>
 
         <footer className="sxh-foot">
@@ -505,7 +502,7 @@ export default async function SchoolOverviewPage() {
             <a href={`mailto:${SCHOOLS_EMAIL}`}>{SCHOOLS_EMAIL}</a>. A real person reads it.
           </p>
         </footer>
-      </main>
-    </div>
+      </div>
+    </PortalShell>
   );
 }

@@ -6,6 +6,9 @@ import { getPack, writtenWeeks } from "../packs";
 import { plain } from "../packs/text";
 import Locked from "../Locked";
 import { closedScreen } from "../../closedScreen";
+import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
+import SchoolNav from "../../SchoolNav";
+import Link from "next/link";
 import Pack from "../Pack";
 
 /* Reads the session on every request, so it can never be cached as somebody
@@ -43,5 +46,18 @@ export default async function TeachWeekPage({ params }: { params: Promise<{ week
      is something a teacher would only discover in front of a class. */
   if (!pack) notFound();
 
-  return <Pack pack={pack} weeks={writtenWeeks().map((p) => p.n)} />;
+  return (
+    <PortalShell wide nav={<SchoolNav school={ctx} current="teach" />}>
+      <Pack
+        pack={pack}
+        weeks={writtenWeeks().map((p) => p.n)}
+        back={
+          <Link href="/schools/teach" className="sp-back">
+            {SP_BACK}
+            <span>All packs</span>
+          </Link>
+        }
+      />
+    </PortalShell>
+  );
 }

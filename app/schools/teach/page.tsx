@@ -9,10 +9,12 @@ import { WEEK_CONTENT, getAvailableWeeks } from "@/app/lesson/weekContent";
 import { listShareLinks } from "@/app/lib/packShare";
 import { writtenWeeks } from "./packs";
 import { plain } from "./packs/text";
+import PortalShell from "@/app/components/school-portal/PortalShell";
+import { wordsFor } from "../words";
 import Locked from "./Locked";
 import { closedScreen } from "../closedScreen";
 import SharePanel from "./SharePanel";
-import SignOut from "../SignOut";
+import SchoolNav from "../SchoolNav";
 
 export const dynamic = "force-dynamic";
 
@@ -47,85 +49,89 @@ export default async function TeachIndexPage() {
     ),
   ).sort();
 
-  return (
-    <div className="axtp">
-      <div className="wrap">
-        <header className="top">
-          <div>
-            <div className="brand">Cyber <span>Heroes</span> &middot; <i>Teacher packs</i></div>
-            <div className="sub">
-              {ctx.orgName} &middot; ages 6&ndash;9 &middot; one pack per week, for the adult at the
-              front of the room
-            </div>
-          </div>
-          <div className="modes" role="group" aria-label="Elsewhere">
-            <Link href="/schools/classes" className="axbtn">Classes</Link>
-            <SignOut />
-          </div>
-        </header>
+  const w = wordsFor(ctx.kind);
 
-        <p className="whatis">
+  return (
+    <PortalShell nav={<SchoolNav school={ctx} current="teach" />}>
+      <header className="sp-head">
+        <div className="copy">
+          <span className="sp-eyebrow">
+            <i />
+            <span>{ctx.orgName}</span> &middot; <b>{w.Staff} packs</b>
+          </span>
+          <h1>Cyber Heroes packs</h1>
+          <div className="sp-chips">
+            <span className="sp-chip">Ages 6&ndash;9</span>
+            <span className="sp-chip">One pack per week</span>
+            <span className="sp-chip">For the adult at the front of the room</span>
+          </div>
+        </div>
+      </header>
+
+      <section className="sp-panel">
+        <p>
           <b>Each pack is one lesson.</b> Ten minutes with you, forty five on the computers where
           the game teaches and tests them, then ten minutes talking it through. The pack gives you
           the board to put on the screen, the script to read from, and a sheet you can print.
         </p>
+      </section>
 
-        {otherCourses.length > 0 && (
-          <p className="whatis packswarn">
-            <b>These packs are for Cyber Heroes.</b> You also run{" "}
-            {otherCourses.length === 1
-              ? otherCourses[0]
-              : `${otherCourses.slice(0, -1).join(", ")} and ${otherCourses[otherCourses.length - 1]}`}
-            , and there are no packs for{" "}
-            {otherCourses.length === 1 ? "that course" : "those courses"} yet. The weeks themselves
-            are live and the children can play them; it is the adult-facing pack that is still
-            being written.
-          </p>
-        )}
+      {otherCourses.length > 0 && (
+        <p className="sp-banner" data-tone="warn">
+          <b>These packs are for Cyber Heroes.</b> You also run{" "}
+          {otherCourses.length === 1
+            ? otherCourses[0]
+            : `${otherCourses.slice(0, -1).join(", ")} and ${otherCourses[otherCourses.length - 1]}`}
+          , and there are no packs for{" "}
+          {otherCourses.length === 1 ? "that course" : "those courses"} yet. The weeks themselves
+          are live and the children can play them; it is the adult-facing pack that is still
+          being written.
+        </p>
+      )}
 
-        <SharePanel
-          weeks={writtenWeeks().map((p) => ({ n: p.n, title: plain(p.title) }))}
-          links={links}
-        />
-
-        <div className="sheet">
-          <div className="phase">Ready to teach</div>
+      <section className="sp-panel" aria-labelledby="sp-ready-h">
+        <h2 id="sp-ready-h">Ready to teach</h2>
+        <ol className="sp-packs">
           {writtenWeeks().map((p) => (
-            <div key={p.n} className="row">
-              <span className="rn">{p.n}</span>
-              <div className="rb">
+            <li key={p.n}>
+              <span className="n">{p.n}</span>
+              <div className="what">
                 <Link href={`/schools/teach/${p.n}`}>{plain(p.title)}</Link>
-                <small className="s-say">{plain(p.sub)}</small>
+                <small>{plain(p.sub)}</small>
               </div>
-              <div className="rs">
-                <p>
-                  {p.slides.length} slides. {p.brief ? "Carries a briefing to read before you teach it. " : ""}
-                  Games: {plain(p.games)}.
-                </p>
-              </div>
-            </div>
+              <p>
+                {p.slides.length} slides. {p.brief ? "Carries a briefing to read before you teach it. " : ""}
+                Games: {plain(p.games)}.
+              </p>
+            </li>
           ))}
 
           {/* The remaining weeks, named from the course itself rather than from
               a second list here that could drift out of step with it. With
-              every week written there are none, and the heading goes too. */}
-          {unwritten.length > 0 && <div className="phase">Being written</div>}
+              every week written there are none. */}
           {unwritten.map((n) => (
-            <div key={n} className="row">
-              <span className="rn">{n}</span>
-              <div className="rb">{WEEK_CONTENT[n].title}</div>
-              <div className="rs">
-                <p>The week itself is live and the children can play it. The teacher pack for it is not written yet.</p>
+            <li key={n} data-soon="">
+              <span className="n">{n}</span>
+              <div className="what">
+                <b>{WEEK_CONTENT[n].title}</b>
+                <small>Being written</small>
               </div>
-            </div>
+              <p>The week itself is live and the children can play it. The teacher pack for it is not written yet.</p>
+            </li>
           ))}
-        </div>
-
-        <footer className="note">
+        </ol>
+        <p className="foot">
           Every pack mirrors the week the children actually play, so the words on your board are
           the words on their screens.
-        </footer>
-      </div>
-    </div>
+        </p>
+      </section>
+
+      <section className="sp-panel">
+        <SharePanel
+          weeks={writtenWeeks().map((p) => ({ n: p.n, title: plain(p.title) }))}
+          links={links}
+        />
+      </section>
+    </PortalShell>
   );
 }

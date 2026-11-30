@@ -19,48 +19,22 @@
   read off the board anyway.
 */
 .axcards {
-  --ink:#141824; --muted:#5a6273; --rule:rgba(20,24,36,.16);
-  --paper:#fffdf8; --sheet:#f4f1ea; --say:#0a7085; --cut:#b4aea2;
-  background:var(--sheet); color:var(--ink);
-  font-family:var(--font-nunito),system-ui,sans-serif;
-  min-height:100vh;
+  --ink:#0b0d12; --muted:#4b5565; --say:#0a7085; --cut:#aab4c5;
+  display:flex; flex-direction:column; gap:18px; color:var(--ink);
 }
-.axcards * {box-sizing:border-box}
 
-.axcards .wrap {max-width:1040px;margin:0 auto;padding:22px 20px 70px}
-
-/* ---- the screen-only chrome ---------------------------------------- */
-.axcards .top {display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;
-  justify-content:space-between;margin:0 0 18px}
-.axcards .brand {font:700 1.05rem var(--font-nunito),system-ui,sans-serif}
-.axcards .brand i {font-style:normal;color:var(--say)}
-.axcards .sub {margin-top:3px;font-size:.86rem;color:var(--muted)}
-.axcards .modes {display:flex;flex-wrap:wrap;gap:9px}
-
-.axcards .axbtn {font:600 .82rem var(--font-nunito),system-ui,sans-serif;padding:7px 14px;
-  border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);
-  cursor:pointer;text-decoration:none;display:inline-block}
-.axcards .axbtn:hover {border-color:rgba(20,24,36,.4)}
-.axcards .axbtn:focus-visible {outline:2px solid var(--say);outline-offset:2px}
-.axcards .axbtn.on {background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.axcards .axbtn.go {background:var(--say);color:#fff;border-color:var(--say)}
-
-.axcards .how {background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--say);
-  border-radius:12px;padding:15px 17px;margin:0 0 18px}
-.axcards .how h3 {margin:0 0 5px;font:700 1rem var(--font-nunito),system-ui,sans-serif}
-.axcards .how p {margin:0 0 7px;font-size:.88rem;line-height:1.55;color:var(--muted);max-width:74ch}
+/* ---- the screen-only chrome, on the portal's own panels -------------- */
+.axcards .how p {margin:0 0 8px;font-size:14.5px;color:var(--muted);max-width:80ch}
 .axcards .how p:last-child {margin:0}
 .axcards .how b {color:var(--ink)}
-.axcards .how code {font:700 .86rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--say)}
-
-.axcards .none {background:var(--paper);border:1px solid var(--rule);border-radius:12px;
-  padding:16px 18px;font-size:.9rem;line-height:1.6;max-width:74ch}
-.axcards .none b {display:block;margin-bottom:5px}
+.axcards .how code {font-weight:700;letter-spacing:.06em;color:var(--say)}
+.axcards .none {color:var(--muted)}
+.axcards .none b {display:block;margin-bottom:5px;color:var(--ink)}
 
 /* ---- the sheet ------------------------------------------------------ */
-.axcards .sheet {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.axcards .sheet {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 
-.axcards .card {background:#fff;border:1px dashed var(--cut);border-radius:10px;
+.axcards .card {background:#fff;border:1px dashed var(--cut);border-radius:16px;font-family:var(--font-nunito),system-ui,sans-serif;
   padding:14px 16px 12px;min-height:168px;display:flex;flex-direction:column;gap:7px}
 
 /* What the child reads first, in the face a class reads off a board. */
@@ -87,12 +61,11 @@
    277mm of usable height at an 8mm margin, so a card is 95mm by 55mm and
    the grid gap goes to nothing: the dashed borders meet and become one
    cut line. */
-@page {size:A4 portrait;margin:8mm}
+/* The page margin itself is set by cards/page.tsx. */
 
 @media print {
-  .axcards {background:#fff;min-height:0}
-  .axcards .wrap {max-width:none;padding:0}
-  .axcards .top, .axcards .how, .axcards .modes, .axcards .noprint {display:none!important}
+  .axcards {display:block}
+  .axcards .how, .axcards .none {display:none!important}
   .axcards .sheet {gap:0}
   /* 54mm by five rows is 270mm, inside the 281mm an A4 leaves at an 8mm
      margin. The type below is sized to FIT that box. The first print of

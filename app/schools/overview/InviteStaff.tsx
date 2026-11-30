@@ -15,7 +15,7 @@ import { inviteStaffAction, type InviteResult } from "./staff.actions";
  * staff email has lost nothing; a head who is told "could not send" has
  * lost the invite.
  */
-export default function InviteStaff({ staffWord }: { staffWord: string }) {
+export default function InviteStaff({ staffWord, groups }: { staffWord: string; groups: string }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<InviteResult | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -54,12 +54,12 @@ export default function InviteStaff({ staffWord }: { staffWord: string }) {
             className="sxh-input"
             aria-describedby="sxh-invite-note"
           />
-          <button type="submit" className="sxh-btn sxh-btn-go" disabled={busy}>
+          <button type="submit" className="sp-btn" disabled={busy}>
             {busy ? "Sending…" : `Invite ${staffWord}`}
           </button>
         </div>
         <p id="sxh-invite-note" className="sxh-note">
-          They get their own {staffWord} account: their own classes, and the progress of the
+          They get their own {staffWord} account: their own {groups}, and the progress of the
           children in them. Places, staff and the licence stay with you.
         </p>
       </form>

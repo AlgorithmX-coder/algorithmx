@@ -6,6 +6,8 @@ import { auth } from "@/app/lib/auth";
 import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { getClassProgress } from "@/app/lib/classProgress";
 import { shownNames } from "@/app/lib/pupilName";
+import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
+import SchoolNav from "../../../SchoolNav";
 import Locked from "../../../teach/Locked";
 import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
@@ -87,52 +89,61 @@ export default async function LoginCardsPage({
   /* Alphabetical here, unlike the class page. That page is a list of who to
      go and stand next to; this is a stack of cards to hand out down a
      register, and a register is in name order. */
-  const shown = [...(onlyNew ? everyone.filter((p) => !p.signedIn) : everyone)].sort((a, b) =>
-    a.fullName.localeCompare(b.fullName),
+  const shown = [...(onlyNew ? everyone.filter((p) => !p.signedIn) : everyone)].sort(
+    (a, b) =>
+      a.fullName.localeCompare(b.fullName) ||
+      /* two of one name: (1) before (2) */
+      (label.get(a.id) ?? "").localeCompare(label.get(b.id) ?? "", undefined, { numeric: true }),
   );
   const waiting = everyone.filter((p) => !p.signedIn).length;
   const link = `${host}/c/${klass.code}`;
 
   return (
-    <div className="axcards">
-      <div className="wrap">
-        <header className="top">
-          <div>
-            <div className="brand">
-              {school.orgName} &middot; <i>{klass.className}</i>
-            </div>
-            <div className="sub">
-              Login cards &middot; {klass.courseName}
-              {klass.yearGroup ? ` · ${w.yearLabel.toLowerCase()} ${klass.yearGroup}` : ""}
-            </div>
+    <PortalShell nav={<SchoolNav school={school} current="classes" />}>
+      {/* Ten cards to a sheet: the margin belongs to this page alone. Written
+          here and not in cards.css, because a stylesheet stays loaded after
+          you navigate away and @page cannot be scoped to a class. */}
+      <style>{"@page{size:A4 portrait;margin:8mm}"}</style>
+      <header className="sp-head" data-noprint="">
+        <div className="copy">
+          <Link href={`/schools/classes/${id}`} className="sp-back">
+            {SP_BACK}
+            <span>Back to the {w.group}</span>
+          </Link>
+          <span className="sp-eyebrow">
+            <i />
+            <span>{school.orgName}</span> &middot; <b>Login cards</b>
+          </span>
+          <h1>{klass.className}</h1>
+          <div className="sp-chips">
+            <span className="sp-chip">{klass.courseName}</span>
+            {klass.yearGroup ? <span className="sp-chip">{w.yearLabel} {klass.yearGroup}</span> : null}
           </div>
-          <div className="modes" role="group" aria-label="Elsewhere">
-            <Link href={`/schools/classes/${id}`} className="axbtn">
-              Back to the {w.group}
-            </Link>
-            {!archived && shown.length > 0 && <PrintButton />}
-          </div>
-        </header>
+        </div>
+        {!archived && shown.length > 0 && <PrintButton />}
+      </header>
+
+      <div className="axcards">
 
         {archived ? (
           /* An archived class's code is refused at both pupil gates, so a
              card printed from one would send a child to a page that turns
              them away. Better to print nothing than to hand out thirty
              dead cards. */
-          <p className="none">
+          <p className="sp-panel none">
             <b>This {w.group}&rsquo;s year has ended, so there are no cards to print.</b>
             The {w.group} code has stopped working and nobody in it can sign in, which is what
             ending a year means. Put the {w.group} back from its own page and the cards work
             again.
           </p>
         ) : everyone.length === 0 ? (
-          <p className="none">
+          <p className="sp-panel none">
             <b>Nobody is in this {w.group} yet.</b>
             Paste your register into the {w.group} page and the cards appear here.
           </p>
         ) : (
           <>
-            <div className="how">
+            <div className="sp-panel how">
               <h3>Print, cut along the dashed lines, hand them out</h3>
               <p>
                 Ten cards to a sheet. Each one has the {w.person}&rsquo;s name on it and the
@@ -150,23 +161,23 @@ export default async function LoginCardsPage({
               </p>
             </div>
 
-            <div className="modes noprint" role="group" aria-label="Which cards">
+            <div className="sp-tabs" data-noprint="" role="group" aria-label="Which cards">
               <Link
                 href={`/schools/classes/${id}/cards`}
-                className={"axbtn" + (onlyNew ? "" : " on")}
+                aria-current={onlyNew ? undefined : "true"}
               >
                 All {everyone.length}
               </Link>
               <Link
                 href={`/schools/classes/${id}/cards?who=new`}
-                className={"axbtn" + (onlyNew ? " on" : "")}
+                aria-current={onlyNew ? "true" : undefined}
               >
                 Not signed in yet ({waiting})
               </Link>
             </div>
 
             {shown.length === 0 ? (
-              <p className="none">
+              <p className="sp-panel none">
                 <b>Everybody in this {w.group} has signed in already.</b>
                 There are no new cards to print. Switch to all {everyone.length} if somebody has
                 lost theirs.
@@ -184,6 +195,6 @@ export default async function LoginCardsPage({
           </>
         )}
       </div>
-    </div>
+    </PortalShell>
   );
 }

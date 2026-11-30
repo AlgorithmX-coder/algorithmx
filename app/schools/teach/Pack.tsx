@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Board, Html } from "./Scenes";
 import type { Pack as PackData, Slide } from "./packs/types";
@@ -48,13 +48,15 @@ const WHAT_IS: Record<Mode, string> = {
 /** How far a light slide is allowed to grow into an empty board. */
 const MAX_GROW = 1.5;
 
-export default function Pack({ pack, weeks, shared = false }: {
+export default function Pack({ pack, weeks, shared = false, back }: {
   pack: PackData;
   weeks: number[];
   /** Rendered from a read-only share link, so the reader has no account and
    *  this is the only week they hold. Changes what is said, not what is shown:
    *  a school judging the product should see exactly what a teacher gets. */
   shared?: boolean;
+  /** The way back to the list of packs. A share link has none. */
+  back?: ReactNode;
 }) {
   const [mode, setMode] = useState<Mode>("teach");
   const [i, setI] = useState(0);
@@ -150,39 +152,47 @@ export default function Pack({ pack, weeks, shared = false }: {
 
   return (
     <div className={"axtp" + (mode === "board" ? " boardonly" : "")}>
+      {/* The printed lesson's margin. Here and not in pack.css: a stylesheet
+          stays loaded after you navigate away, and @page cannot be scoped. */}
+      <style>{"@page{size:A4 portrait;margin:12mm}"}</style>
       <div className="wrap">
-        <header className="top">
-          <div>
-            <div className="brand">
-              Cyber <span>Heroes</span> &middot; <i>Week {pack.n} &middot; {plain(pack.title)}</i>
-            </div>
-            <div className="sub">
+        <header className="sp-head" data-noprint="">
+          <div className="copy">
+            {back}
+            <span className="sp-eyebrow">
+              <i />
+              <span>Cyber Heroes</span> &middot; <b>Week {pack.n}</b>
+            </span>
+            <h1>{plain(pack.title)}</h1>
+            <p className="sub">
               {plain(pack.sub)} &middot; ages 6&ndash;9 &middot; you set it up, they play and are tested
               by the game, then you talk it through
-            </div>
-            {/* No picker on a share link: it names one week, and holding a
-                link to week 1 should not hand over weeks 11 and 20. */}
-            {weeks.length > 0 && (
-              <div className="weeks" role="group" aria-label="Week">
-                {/* real links, not buttons: each week is its own route, so
-                    these open in a new tab and come back through history like
-                    anything else a teacher clicks */}
-                {weeks.map((n) => (
-                  <Link key={n} href={`/schools/teach/${n}`} aria-current={n === pack.n ? "page" : undefined}>
-                    Week {n}
-                  </Link>
-                ))}
-              </div>
-            )}
+            </p>
           </div>
-          <div className="modes" role="group" aria-label="View">
-            <button aria-pressed={mode === "teach"} onClick={() => setMode("teach")}>Teacher deck</button>
-            <button aria-pressed={mode === "board"} onClick={() => setMode("board")}>Class deck</button>
-            <button onClick={fullscreen} title="Put the board on the projector">
+          <div className="sp-tabs" role="group" aria-label="View">
+            <button type="button" aria-pressed={mode === "teach"} onClick={() => setMode("teach")}>Teacher deck</button>
+            <button type="button" aria-pressed={mode === "board"} onClick={() => setMode("board")}>Class deck</button>
+            <button type="button" onClick={fullscreen} title="Put the board on the projector">
               {isFull ? "Exit full screen" : "Full screen"}
             </button>
           </div>
         </header>
+
+        {/* No picker on a share link: it names one week, and holding a
+            link to week 1 should not hand over weeks 11 and 20. */}
+        {weeks.length > 0 && (
+          <div className="weeks" role="group" aria-label="Week">
+            <span aria-hidden="true">Week</span>
+            {/* real links, not buttons: each week is its own route, so
+                these open in a new tab and come back through history like
+                anything else a teacher clicks */}
+            {weeks.map((n) => (
+              <Link key={n} href={`/schools/teach/${n}`} aria-label={`Week ${n}`} aria-current={n === pack.n ? "page" : undefined}>
+                {n}
+              </Link>
+            ))}
+          </div>
+        )}
 
         {/* a week can carry a briefing the teacher must read before slide 1 */}
         {pack.brief && (

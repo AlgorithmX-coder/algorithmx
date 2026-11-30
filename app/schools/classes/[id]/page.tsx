@@ -17,7 +17,7 @@ import EditPupil from "./EditPupil";
 import EditClass from "./EditClass";
 import { shownNames } from "@/app/lib/pupilName";
 import ClassLink from "./ClassLink";
-import SignOut from "../../SignOut";
+import SchoolNav from "../../SchoolNav";
 import { wordsFor } from "../../words";
 import { MILESTONES, getCertificateUrl } from "@/app/lib/certificates";
 import { archiveClassAction, handOverClassAction, movePupilAction, resetPicturesAction, unarchiveClassAction } from "../class.actions";
@@ -144,20 +144,7 @@ export default async function ClassPage({
 
   return (
     <PortalShell
-      nav={
-        <>
-          {/* The sheet to hand upwards. Offered even on an empty class,
-              because the page it leads to says so itself, and offered on
-              an archived one on purpose: the week after a year ends is
-              exactly when somebody asks what the children did. */}
-          <Link href={`/schools/classes/${id}/report`} className="sp-nav-a">Report</Link>
-          {someone && !archived && (
-            <Link href={`/schools/classes/${id}/cards`} className="sp-nav-a">Login cards</Link>
-          )}
-          <Link href="/schools/teach" className="sp-nav-a">{w.Staff} packs</Link>
-          <SignOut className="sp-nav-a" />
-        </>
-      }
+      nav={<SchoolNav school={school} current="classes" />}
     >
       <header className="sp-head">
         <div className="copy">
@@ -177,6 +164,16 @@ export default async function ClassPage({
             </span>
             {archived && <span className="sp-chip" data-kind="ended">Year ended</span>}
           </div>
+        </div>
+        {/* The sheet to hand upwards. Offered even on an empty class,
+            because the page it leads to says so itself, and offered on
+            an archived one on purpose: the week after a year ends is
+            exactly when somebody asks what the children did. */}
+        <div className="sp-acts">
+          {someone && !archived && (
+            <Link href={`/schools/classes/${id}/cards`} className="sp-btn" data-kind="ghost">Login cards</Link>
+          )}
+          <Link href={`/schools/classes/${id}/report`} className="sp-btn" data-kind="ghost">Report</Link>
         </div>
       </header>
 

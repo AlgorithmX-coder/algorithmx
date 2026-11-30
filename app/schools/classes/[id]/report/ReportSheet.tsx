@@ -137,8 +137,8 @@ export default function ReportSheet({
       </div>
 
       <h2>Every {w.person}, in register order</h2>
-      {/* The table scrolls inside this box on a phone rather than pushing
-          the page sideways. On paper the box does nothing. */}
+      {/* On a phone each child becomes a block of labelled lines. On paper it
+          is a table, always. */}
       <div className="tablewrap">
         {isPro ? (
           <table>
@@ -154,9 +154,9 @@ export default function ReportSheet({
               {pupils.map((p) => (
                 <tr key={p.id}>
                   <td className="name">{p.fullName}</td>
-                  <td className="n">{p.pro?.topics ?? 0}</td>
-                  <td className="n">{p.pro?.modules ?? 0}</td>
-                  <td className="n dim">{SHORT(p.lastSeen)}</td>
+                  <td className="n" data-label="Topics finished">{p.pro?.topics ?? 0}</td>
+                  <td className="n" data-label="Modules started">{p.pro?.modules ?? 0}</td>
+                  <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
                 </tr>
               ))}
             </tbody>
@@ -176,12 +176,12 @@ export default function ReportSheet({
               {pupils.map((p) => (
                 <tr key={p.id}>
                   <td className="name">{p.fullName}</td>
-                  <td className="n">
+                  <td className="n" data-label="Weeks finished">
                     {p.weeksComplete} of {klass.weeksCount}
                   </td>
-                  <td className="n dim">{p.currentWeek ?? "Not started"}</td>
-                  <td className="n dim">{SHORT(p.lastSeen)}</td>
-                  {heroes && <td className="dim">{certificateFor(p.weeksComplete) ?? ""}</td>}
+                  <td className="n dim" data-label="Furthest week">{p.currentWeek ?? "Not started"}</td>
+                  <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
+                  {heroes && <td className="dim" data-label="Certificate earned">{certificateFor(p.weeksComplete) ?? ""}</td>}
                 </tr>
               ))}
             </tbody>

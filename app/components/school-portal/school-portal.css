@@ -1,4 +1,5 @@
-/* The teacher's portal: /schools/classes and /schools/classes/[id].
+/* The school portal: every page behind the school sign-in (overview, classes,
+ * one class, login cards, report, teacher packs).
  *
  * The light Hologram house, with the values taken from
  * app/components/dead-end/dead-end.css and front-auth.css so these pages
@@ -12,9 +13,10 @@
  *   [data-full]              the licence bar with no places left
  *
  * The shared components inside (NewClass, AddPupils, MoveWholeClass,
- * ClassLink, ClassStrip) keep their own class names; they are dressed here,
- * under .sp, and the old .axtp sheet never reaches them because no .axtp
- * root is drawn on these pages.
+ * ClassLink, ClassStrip, SharePanel) keep their own class names; they are
+ * dressed here, under .sp. Pages with a lot of their own drawing bring a
+ * second sheet on the same tokens: head.css (overview), pack.css (packs),
+ * cards.css and report.css (the two that print).
  */
 
 .sp {
@@ -42,6 +44,10 @@
   --sans: var(--sp-sans, "Inter"), system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--sp-mono, "Geist Mono"), "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* what /schools/layout.tsx set: the children's faces, for a pack's board and
+     a login card, kept by name because .axtp points the originals elsewhere */
+  --kid-sans: var(--font-nunito);
+  --kid-disp: var(--font-fredoka);
   --shadow: 0 40px 90px -40px rgba(20, 30, 60, 0.32), 0 2px 6px rgba(20, 30, 60, 0.05);
   position: relative;
   isolation: isolate;
@@ -96,7 +102,11 @@
 .sp .sp-nav-a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: none; cursor: pointer; font: 600 14px var(--sans); color: var(--muted); text-decoration: none; transition: background 0.2s, color 0.2s; }
 .sp .sp-nav-a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.85); }
 
+.sp .sp-nav-a[aria-current="page"] { color: var(--acc); background: rgba(var(--acc-rgb), 0.09); }
+
 .sp-main { position: relative; z-index: 2; flex: 1; width: min(1180px, 100%); margin: 0 auto; padding: 26px clamp(16px, 4.6vw, 64px) 56px; display: flex; flex-direction: column; gap: 18px; }
+
+.sp-main[data-wide] { width: min(1760px, 100%); }
 
 /* header band */
 .sp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -104,7 +114,7 @@
 .sp .sp-back { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font: 600 14px var(--sans); color: var(--acc); text-decoration: none; }
 .sp .sp-back:hover { color: var(--ink); }
 .sp-back svg { width: 15px; height: 15px; }
-.sp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(var(--acc-rgb), 0.28); background: rgba(var(--acc-rgb), 0.06); max-width: 100%; }
+.sp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(var(--acc-rgb), 0.28); background: #edf5f8; max-width: 100%; }
 .sp-eyebrow > span { text-transform: none; letter-spacing: 0.01em; overflow-wrap: anywhere; }
 .sp-eyebrow i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0.18); }
 .sp-eyebrow b { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -113,6 +123,18 @@
 .sp-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px; border-radius: 999px; background: #fff; border: 1px solid var(--line2); font: 600 13px var(--sans); color: var(--body); white-space: nowrap; }
 .sp-chip[data-kind="code"] { font: 700 12.5px var(--mono); letter-spacing: 0.06em; color: var(--ink); background: #f2f5fa; }
 .sp-chip[data-kind="ended"] { color: var(--faint); background: #eef1f5; }
+
+.sp-chip[data-kind="trial"] { color: #7a3a0f; background: #fff4e2; border-color: rgba(166, 83, 27, 0.35); }
+/* what a page offers, opposite its title */
+.sp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* one of a few views of the same thing */
+.sp-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.86); border: 1px solid var(--line2); width: fit-content; max-width: 100%; }
+.sp .sp-tabs > a,
+.sp .sp-tabs > button { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: none; cursor: pointer; font: 600 13.5px var(--sans); color: var(--muted); text-decoration: none; white-space: nowrap; }
+.sp .sp-tabs > a:hover,
+.sp .sp-tabs > button:hover { color: var(--ink); background: #f2f5fa; }
+.sp .sp-tabs > a[aria-current="true"],
+.sp .sp-tabs > button[aria-pressed="true"] { color: #fff; background: var(--acc); }
 
 /* the licence tile */
 .sp-licence { flex: 0 0 260px; padding: 18px 20px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line2); box-shadow: var(--shadow); }
@@ -157,6 +179,7 @@
 .sp-banner { padding: 14px 18px; border-radius: 14px; border: 1px solid; font-size: 14.5px; }
 .sp-banner[data-tone="err"] { color: #7a1a12; background: rgba(var(--err-rgb), 0.06); border-color: rgba(var(--err-rgb), 0.3); }
 .sp-banner[data-tone="ok"] { color: #0b4d2d; background: rgba(var(--ok-rgb), 0.07); border-color: rgba(var(--ok-rgb), 0.3); }
+.sp-banner[data-tone="warn"] { color: #6b3d12; background: #fff7ea; border-color: rgba(166, 83, 27, 0.35); }
 .sp-banner b { color: inherit; }
 .sp-banner a { color: inherit; }
 
@@ -227,7 +250,9 @@
 
 /* the pupil list */
 .sp-list h2 { margin-bottom: 4px; }
-.sp-row { display: grid; grid-template-columns: minmax(160px, 1.1fr) minmax(200px, 1.4fr) auto; gap: 10px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+/* Fixed columns: every row is its own grid, so columns sized by what is in
+   them put each child's strip somewhere else. 317px is twenty pips. */
+.sp-row { display: grid; grid-template-columns: minmax(0, 1fr) 317px minmax(0, 2fr); gap: 10px 22px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
 .sp-row:first-of-type { margin-top: 10px; }
 .sp-row .who b { display: block; font: 700 16px/1.25 var(--disp); color: var(--ink); overflow-wrap: anywhere; }
 .sp-row .who small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; }
@@ -236,7 +261,7 @@
 .sp-row .where small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .sp-row .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .sp-row .acts form { margin: 0; display: inline-flex; align-items: center; gap: 6px; }
-.sp-row .acts select { min-height: 38px; max-width: 190px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 13.5px var(--sans); }
+.sp-row .acts select { min-height: 38px; max-width: 160px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 13.5px var(--sans); }
 .sp .strip { display: flex; gap: 3px; flex-wrap: wrap; }
 .sp .pip { width: 13px; height: 13px; border-radius: 4px; flex: none; border: 1.5px solid var(--line2); }
 .sp .pip.done { background: var(--ok); border-color: var(--ok); }
@@ -262,9 +287,13 @@
   .sp-card:hover { transform: none; }
 }
 
-@media (max-width: 900px) {
-  .sp-row { grid-template-columns: 1fr; gap: 10px; }
+@media (max-width: 1150px) {
+  .sp-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .sp-row .acts { justify-content: flex-start; }
+  .sp .sp-row .acts .sp-edit { justify-content: flex-start; }
+}
+
+@media (max-width: 900px) {
   .sp-in { grid-template-columns: 1fr; }
   .sp-in > div { padding-right: 0; }
   .sp-in > div + div { padding: 18px 0 0; margin-top: 18px; border-left: 0; border-top: 1px solid var(--line); }
@@ -272,6 +301,8 @@
 
 @media (max-width: 640px) {
   .sp-top { padding-top: 14px; }
+  .sp-nav { width: 100%; justify-content: space-between; gap: 2px; }
+  .sp .sp-nav-a { min-height: 44px; padding: 0 9px; font-size: 13.5px; }
   .sp-main { padding-top: 18px; gap: 14px; }
   .sp-head h1 { font-size: 34px; }
   .sp-head .copy { flex-basis: 100%; }
@@ -282,9 +313,13 @@
   .sp-stats[data-two] { grid-template-columns: 1fr; }
   .sp .share form.sharerow > * { flex: 1 1 100%; }
   .sp .share input[type="number"] { width: 100%; }
-  .sp .share button[type="submit"] { width: 100%; }
+  .sp .share form.sharerow > button[type="submit"],
+  .sp .share .sharerow > button[type="submit"] { width: 100%; }
   .sp .moveall select { flex-basis: 100%; }
   .sp-in .bigcode { font-size: 30px; }
+  /* move on one line, edit and remove on the next */
+  .sp-row .acts form.movebox { flex: 1 1 100%; }
+  .sp-row .acts form.movebox select { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
   .sp .strip { gap: 2px; }
   .sp .pip { width: 12px; height: 12px; }
 }
@@ -305,5 +340,64 @@
 .sp .sp-text { border: 0; background: none; cursor: pointer; padding: 0 6px; min-height: 38px; font: 600 13.5px var(--sans); color: var(--muted); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
 .sp .sp-text:hover { color: var(--ink); text-decoration-color: currentColor; }
 .sp .sp-row .acts .sp-edit { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
-.sp .sp-edit input { min-height: 38px; width: 150px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 14px var(--sans); }
+.sp .sp-edit input { min-height: 38px; width: 122px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 14px var(--sans); }
 .sp .sp-edit p { flex: 1 1 100%; color: var(--err); font-size: 13px; }
+
+/* /schools/teach: the list of packs */
+.sp-packs { list-style: none; margin: 10px 0 0; padding: 0; }
+.sp-packs li { display: grid; grid-template-columns: 44px minmax(220px, 1fr) minmax(0, 1.5fr); gap: 6px 18px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); position: relative; }
+.sp-packs .n { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 700 16px var(--disp); color: var(--acc); background: rgba(var(--acc-rgb), 0.07); border: 1px solid rgba(var(--acc-rgb), 0.22); font-variant-numeric: tabular-nums; }
+.sp .sp-packs .what a,
+.sp-packs .what b { font: 700 17px/1.25 var(--disp); color: var(--ink); text-decoration: none; }
+/* the whole row is the link */
+.sp .sp-packs .what a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.sp .sp-packs li:hover .what a { color: var(--acc); }
+.sp-packs .what small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+.sp-packs p { font-size: 14px; color: var(--muted); }
+.sp-packs li[data-soon] { opacity: 0.75; }
+
+/* SharePanel: the one-time link, and the links already sent */
+.sp .madelink { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: rgba(var(--acc-rgb), 0.06); border: 1px solid rgba(var(--acc-rgb), 0.28); }
+.sp .madelink code { flex: 1 1 240px; min-width: 0; font: 600 13.5px var(--mono); color: var(--acc); overflow-wrap: anywhere; }
+.sp .madelink small { flex: 1 1 100%; font-size: 13px; color: var(--muted); }
+.sp .sharewrap { margin-top: 20px; }
+.sp .sharelist { width: 100%; border-collapse: collapse; }
+.sp .sharelist th { text-align: left; font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+.sp .sharelist td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; overflow-wrap: anywhere; }
+.sp .sharelist td:last-child { text-align: right; padding-right: 0; }
+.sp .sharelist tr:last-child td { border-bottom: 0; }
+.sp .sharelist tr.dead td { color: var(--faint); }
+.sp .sharelist small { display: block; font-size: 12.5px; color: var(--muted); }
+.sp .sharelist .dim { color: var(--faint); }
+.sp .sharelist form { margin: 0; }
+.sp .share .sharelist button[type="submit"] { min-height: 38px; padding: 0 14px; font: 600 13.5px var(--sans); color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--line2); }
+.sp .share .sharelist button[type="submit"]:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--acc); transform: none; }
+
+@media (max-width: 900px) {
+  .sp-packs li { grid-template-columns: 44px minmax(0, 1fr); }
+  .sp-packs p { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  .sp-acts,
+  .sp-head > .sp-btn { width: 100%; }
+  .sp-acts > * { flex: 1 1 auto; }
+  .sp-tabs { width: 100%; border-radius: 20px; }
+  .sp .sp-tabs > a,
+  .sp .sp-tabs > button { flex: 1 1 auto; justify-content: center; padding: 0 10px; }
+  /* five columns do not fit a phone, so each link is a little block */
+  .sp .sharelist thead { display: none; }
+  .sp .sharelist tr { display: block; padding: 10px 0; border-top: 1px solid var(--line); }
+  .sp .sharelist td { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border: 0; text-align: right; }
+  .sp .sharelist td[data-label]::before { content: attr(data-label); color: var(--faint); text-align: left; flex: none; }
+  .sp .sharelist td:last-child:empty { display: none; }
+}
+
+/* Paper: the room goes, and a page that prints puts only its own sheet down. */
+@media print {
+  .sp { display: block; min-height: 0; background: #fff; overflow: visible; }
+  .sp-top,
+  .sp-ground,
+  .sp [data-noprint] { display: none !important; }
+  .sp-main,
+  .sp-main[data-wide] { display: block; width: auto; padding: 0; }
+}
