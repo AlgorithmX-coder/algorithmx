@@ -135,6 +135,17 @@ const PENTAGON = [
   { x: -16, y: 22 },
   { x: -26, y: -8 },
 ];
+/* Four locks (Week 20): the first four pentagon slots left a hole on the left
+ * and ran the bottom names over the frame (UAT W20). A diamond spaces them
+ * evenly and keeps every name inside. */
+const DIAMOND = [
+  { x: 0, y: -27 },
+  { x: 26, y: -3 },
+  { x: 0, y: 20.5 },
+  { x: -26, y: -3 },
+];
+const lockSlot = (id: string, index: number, total: number) =>
+  LOCK_POSITIONS[id] ?? (total === DIAMOND.length ? DIAMOND[index] : PENTAGON[index % PENTAGON.length]);
 const AUDIO_ONLY_STYLE = {
   position: "absolute",
   width: 1,
@@ -370,7 +381,7 @@ export default function PasswordVault({
   const hotspotDefs: HotspotDef[] = useMemo(
     () =>
       locks.map((l, i) => {
-        const pos = warehouse ? crateSpot(i, shelved.has(l.id)) : LOCK_POSITIONS[l.id] ?? PENTAGON[i % PENTAGON.length];
+        const pos = warehouse ? crateSpot(i, shelved.has(l.id)) : lockSlot(l.id, i, locks.length);
         return {
           id: l.id,
           x: pos.x,
@@ -566,7 +577,7 @@ export default function PasswordVault({
   // Beams charge from each sigil into the core; in the warehouse, from each
   // crate on the shelf down into the roller door.
   const beamPositions = useMemo(
-    () => locks.map((l, i) => (warehouse ? crateSpot(i, true) : LOCK_POSITIONS[l.id] ?? PENTAGON[i % PENTAGON.length])),
+    () => locks.map((l, i) => (warehouse ? crateSpot(i, true) : lockSlot(l.id, i, locks.length))),
     [locks, warehouse],
   );
   const charge = locks.length ? activeCount / locks.length : 0;
@@ -972,8 +983,8 @@ export default function PasswordVault({
           statusStage={stage}
           statusWord={mirrors ? "CLEARED" : "SECURED"}
           openWord={mirrors ? "HALL CLEARED" : "VAULT OPEN"}
-          // Week 4: at 9% the "CLEARED" meter touched the hexagon's tip.
-          statusTop={mirrors ? "11.2%" : undefined}
+          // At 9% the meter touched the hexagon's tip (UAT W4, W20).
+          statusTop="11.2%"
           activeCount={activeCount}
           totalLocks={locks.length}
           charge={charge}
@@ -988,6 +999,7 @@ export default function PasswordVault({
               key={lock.id}
               lock={lock}
               index={i}
+              total={locks.length}
               entered={established}
               active={hotspot.isActive(lock.id)}
               focused={hotspot.focusedId === lock.id}
@@ -1472,6 +1484,7 @@ function GatewayStatus({
 function HexSigil({
   lock,
   index,
+  total,
   entered,
   active,
   focused,
@@ -1483,6 +1496,8 @@ function HexSigil({
 }: {
   lock: PasswordVaultLock;
   index: number;
+  /** How many locks are on the door (picks the layout). */
+  total: number;
   entered: boolean;
   active: boolean;
   focused: boolean;
@@ -1495,7 +1510,7 @@ function HexSigil({
 }) {
   // Re-themed weeks use other ids: fall back to the pentagon slot by index
   // (the same fallback as hotspotDefs, or every sigil stacks at the centre).
-  const pos = LOCK_POSITIONS[lock.id] ?? PENTAGON[index % PENTAGON.length];
+  const pos = lockSlot(lock.id, index, total);
   const [hover, setHover] = useState(false);
   const lifted = hover && !active && !disabled && intensity > 0;
   const stroke = active ? "#7eff97" : "#00e5ff";
