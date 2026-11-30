@@ -982,10 +982,8 @@ export const WEEK_13: WeekContent = {
       pairs: [
         { term: "A day tipping over with screens", match: "Get it level, keep the fun in", colour: "#7eff97", why: "Level is the goal, never empty. Two screen blocks stayed on that see-saw and it still balanced." },
         { term: "'There's time for all of it'", match: "The jug never gets bigger", colour: "#ffd158", why: "Every hour you pour into one thing is an hour not going into another. That is just how much a jug holds." },
-        { term: "'Stop when it feels finished'", match: "Set it before you start", colour: "#c084fc", why: "A game never feels finished, because they are built that way. So you decide how long while you are still outside it." },
-        { term: "Screen yanked off mid-level", match: "Save, say bye, plug in", colour: "#ff5fb3", why: "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight." },
+        { term: "'Stop when it feels finished'", match: "Set it first, then land it", colour: "#c084fc", why: "A game never feels finished, because they are built that way. So you decide how long while you are still outside it." },
         { term: "A phone face down by your pillow", match: "Screens sleep on charge", colour: "#00e5ff", why: "Face down and silent is still one more look away. And screen light tells your brain it is daytime." },
-        { term: "'Balance means no screens'", match: "Balance means SOME, not none", colour: "#ff7a59", why: "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep." },
       ],
       narration: {
         speaker: "layla",
