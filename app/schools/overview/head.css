@@ -1,887 +1,201 @@
 /*
-  The head's portal.
+  The head's overview: what it needs on top of the school portal's own sheet
+  (school-portal.css). The room, the panels, the buttons and every colour are
+  the portal's; this adds the parts only this page has.
 
-  WHY IT LOOKS LIKE THIS. It is the second screen a head teacher sees, the
-  first being /schools/login, and the two have to read as one product. So
-  the palette, the backdrop and the cyan-to-violet gradient are lifted
-  straight from app/schools/login/auth.css: same void, same aurora, same
-  rule that nothing but the thing you press is ever a gradient.
+  This is a dashboard: it is scanned, not read, so the craft is in information
+  design. The three figures come before the detail, state is carried in shape
+  as well as in number (a pill, a bar, a colour per course) so what needs
+  attention reads without being read, and the course hues are the only
+  decorative colour. Amber means "look at this" and is never spent on
+  decoration, which is what lets it mean it.
 
-  WHAT IS DIFFERENT. The login is a poster with two doors on it. This is a
-  dashboard: it is scanned, not read, so the craft moves from type to
-  information design. The three figures come before the detail, state is
-  carried in shape as well as in number (a pill, a bar, a colour per
-  course) so what needs attention reads without being read, and the course
-  hues are the only decorative colour. Red and amber mean "look at this"
-  and are never spent on decoration, which is what lets them mean it.
-
-  Every selector is scoped under .sxh. A route-level stylesheet stays
-  loaded after you navigate away (documented Next.js behaviour), so an
-  unscoped rule here would follow a head out into the rest of the site.
+  Every selector is scoped under .sxh. A route-level stylesheet stays loaded
+  after you navigate away (documented Next.js behaviour), so an unscoped rule
+  here would follow a head out into the rest of the site.
 */
 
-.sxh,
-.sxh *,
-.sxh *::before,
-.sxh *::after {
-  box-sizing: border-box;
-}
-
 .sxh {
-  --ink: #e9edff;
-  --ink-soft: rgba(233, 237, 255, 0.76);
-  --ink-faint: rgba(233, 237, 255, 0.52);
-  --void: #05060f;
-  --cyan: #22d3ee;
-  --violet: #a78bfa;
-  --violet-deep: #7c3aed;
-  --cyan-deep: #0891b2;
-  --glass: rgba(16, 20, 42, 0.72);
-  --glass-hi: rgba(26, 32, 60, 0.74);
-  --hair: rgba(233, 237, 255, 0.13);
-  --hair-hi: rgba(233, 237, 255, 0.22);
-
-  /* One hue per course. Learned once from the key, then read off the bar
-     and the class rows without it. */
-  --c-heroes: #22d3ee;
-  --c-explorers: #a78bfa;
-  --c-ops: #ffb347;
-  --c-pro: #34d399;
-
-  /* Semantic, and kept away from the four above so that an amber pill
-     always means attention and never means Cyber Ops. */
-  --warn: #fbbf24;
-  --warn-ink: #fde68a;
-  --good: #34d399;
-
-  --display: var(--lv2-font-display, var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif);
-  --mono: var(--lv2-font-mono, var(--font-geist-mono), "Geist Mono", ui-monospace, Consolas, monospace);
-  --body: var(--font-nunito, "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif);
-
-  position: relative;
-  min-height: 100svh;
-  color: var(--ink);
-  background: var(--void);
-  font-family: var(--body);
-  overflow-x: hidden;
-}
-
-/* ── The backdrop ───────────────────────────────────────────────────
-   The login's three layers, dialled down. There it is the whole point of
-   the screen; here it sits behind numbers that have to stay legible, so
-   the blooms are weaker and the grid is not masked away in the middle
-   (nothing is centred over it for long enough to matter).            */
-.sxh::before,
-.sxh::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-.sxh::before {
-  background:
-    radial-gradient(900px 560px at 10% -12%, rgba(34, 211, 238, 0.16), transparent 62%),
-    radial-gradient(900px 580px at 92% -6%, rgba(167, 139, 250, 0.14), transparent 64%),
-    radial-gradient(760px 520px at 60% 108%, rgba(124, 58, 237, 0.12), transparent 66%);
-}
-.sxh::after {
-  background-image:
-    linear-gradient(to right, rgba(233, 237, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(233, 237, 255, 0.04) 1px, transparent 1px);
-  background-size: 58px 58px;
-  mask-image: linear-gradient(to bottom, #000, transparent 72%);
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 72%);
-}
-
-/* ── The bar across the top ────────────────────────────────────────── */
-.sxh .sxh-top {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(5, 6, 15, 0.82);
-  backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid var(--hair);
-}
-/* The one hairline of brand gradient on the whole page, under the bar, so
-   the chrome is tied to the login without competing with the data. */
-.sxh .sxh-top::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--cyan), var(--violet), transparent 85%);
-  opacity: 0.8;
-}
-.sxh .sxh-topin {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 16px 20px;
+  /* One hue per course, dark enough to read as a line on white. Learned once
+     from the key, then read off the bar and the class rows without it. */
+  --c-heroes: #0a8fa8;
+  --c-explorers: #6b55d9;
+  --c-ops: #d9761b;
+  --c-pro: #12925a;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.sxh .sxh-eyebrow {
-  margin: 0 0 4px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--cyan);
-}
-.sxh .sxh-org {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-.sxh .sxh-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.sxh .sxh-standing {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  padding: 6px 11px;
-  border-radius: 999px;
-  color: #062c33;
-  background: var(--cyan);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.sxh .sxh-standing.trial {
-  color: #3a2708;
-  background: var(--warn);
-}
-.sxh .sxh-navlink {
-  font-size: 13.5px;
-  font-weight: 700;
-  padding: 7px 13px;
-  border-radius: 999px;
-  text-decoration: none;
-  color: var(--ink-soft);
-  border: 1px solid var(--hair-hi);
-  background: rgba(233, 237, 255, 0.04);
-  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
-  white-space: nowrap;
-}
-.sxh .sxh-navlink:hover {
-  color: var(--ink);
-  border-color: var(--cyan);
-  background: rgba(34, 211, 238, 0.1);
-}
-/* Sign out is a form button, not a link, because it changes something. A
-   button brings its own font and cursor, so it needs these two to read as
-   one of the links it sits beside. */
-.sxh button.sxh-navlink {
-  font-family: inherit;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
 }
 
 /* ── Sections ─────────────────────────────────────────────────────── */
-.sxh .sxh-main {
-  position: relative;
-  z-index: 1;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding-block: 32px 64px;
-  padding-inline: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-.sxh .sxh-sec {
-  background: var(--glass);
-  border: 1px solid var(--hair);
-  border-radius: 18px;
-  padding: 24px;
-  box-shadow: 0 24px 60px -40px rgba(0, 0, 0, 0.9);
-}
-.sxh .sxh-sechead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sxh .sxh-h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.sxh .sxh-h3 {
-  margin: 26px 0 12px;
-  font-family: var(--display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-}
-.sxh .sxh-sechint {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink-faint);
-}
-.sxh .sxh-lede {
-  margin: 10px 0 0;
-  max-width: 68ch;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-.sxh .sxh-note {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-faint);
-}
-.sxh .sxh-dim {
-  color: var(--ink-faint);
-}
-.sxh .sxh-mono {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  word-break: break-all;
-}
+.sxh .sxh-sec { min-width: 0; }
+.sxh .sxh-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+.sxh .sxh-h3 { margin: 28px 0 12px; font: 700 18px/1.25 var(--disp); color: var(--ink); }
+.sxh .sxh-sechint { font-size: 13.5px; color: var(--muted); }
+.sxh .sxh-lede { max-width: 78ch; color: var(--muted); }
+.sxh .sxh-note { margin-top: 10px; font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+.sxh .sxh-dim { color: var(--faint); }
+.sxh .sxh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ── The three figures ─────────────────────────────────────────────
-   Not cards. Three figures sharing one plate, divided by hairlines, so
-   they read as one sentence about one licence rather than as three
-   unrelated tiles.                                                   */
-.sxh .sxh-figures {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 18px;
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  background: rgba(5, 6, 15, 0.45);
-  overflow: hidden;
-}
-.sxh .sxh-fig {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-left: 1px solid var(--hair);
-}
-.sxh .sxh-fig:first-child {
-  border-left: 0;
-}
-.sxh .sxh-fignum {
-  font-family: var(--display);
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.sxh .sxh-fig.warn .sxh-fignum {
-  color: var(--warn-ink);
-}
-.sxh .sxh-figlab {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
+   Three figures sharing one plate, divided by hairlines, so they read as one
+   sentence about one licence rather than as three unrelated tiles. */
+.sxh .sxh-figures { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; overflow: hidden; }
+.sxh .sxh-fig { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--line); min-width: 0; }
+.sxh .sxh-fig:first-child { border-left: 0; }
+.sxh .sxh-fignum { font: 700 36px/1 var(--disp); letter-spacing: -0.025em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sxh .sxh-fig.warn .sxh-fignum { color: var(--amber-c); }
+.sxh .sxh-figlab { font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
 
 /* ── The places bar ───────────────────────────────────────────────── */
-.sxh .sxh-bar {
-  display: flex;
-  height: 12px;
-  margin-top: 14px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(233, 237, 255, 0.07);
-  box-shadow: inset 0 0 0 1px var(--hair);
-}
-.sxh .sxh-barseg {
-  display: block;
-  min-width: 3px;
-  height: 100%;
-}
+.sxh .sxh-bar { display: flex; height: 12px; margin-top: 16px; border-radius: 999px; overflow: hidden; background: #e7ebf1; }
+.sxh .sxh-barseg { display: block; min-width: 3px; height: 100%; }
 /* Spent but not in front of a child today. Pattern rather than hue, so it
    cannot be mistaken for a fifth course. */
-.sxh .sxh-barseg.archived {
-  background: repeating-linear-gradient(135deg, rgba(233, 237, 255, 0.4) 0 3px, rgba(233, 237, 255, 0.14) 3px 7px);
-}
-.sxh .sxh-barseg.left {
-  background: repeating-linear-gradient(135deg, rgba(251, 191, 36, 0.6) 0 3px, rgba(251, 191, 36, 0.2) 3px 7px);
-}
+.sxh .sxh-barseg.archived,
+.sxh .sxh-key i.archived { background: repeating-linear-gradient(135deg, #8a96a8 0 3px, #c6cedb 3px 7px); }
+.sxh .sxh-barseg.left,
+.sxh .sxh-key i.left { background: repeating-linear-gradient(135deg, #d99a2b 0 3px, #f3dcae 3px 7px); }
 
-.sxh .sxh-key {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  font-size: 13.5px;
-  color: var(--ink-soft);
-}
-.sxh .sxh-key li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.sxh .sxh-key b {
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-.sxh .sxh-key i {
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
-  flex: none;
-}
-.sxh .sxh-key i.archived {
-  background: repeating-linear-gradient(135deg, rgba(233, 237, 255, 0.5) 0 2px, rgba(233, 237, 255, 0.16) 2px 5px);
-}
-.sxh .sxh-key i.left {
-  background: repeating-linear-gradient(135deg, rgba(251, 191, 36, 0.7) 0 2px, rgba(251, 191, 36, 0.22) 2px 5px);
-}
-.sxh .sxh-keysub {
-  color: var(--ink-faint);
-  font-size: 12.5px;
-}
+.sxh .sxh-key { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--body); }
+.sxh .sxh-key li { display: flex; align-items: center; gap: 8px; }
+.sxh .sxh-key b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.sxh .sxh-key i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.sxh .sxh-keysub { color: var(--muted); font-size: 13px; }
 
 /* ── The one ask on the page ──────────────────────────────────────── */
-.sxh .sxh-ask {
-  margin-top: 18px;
-  padding: 16px 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(251, 191, 36, 0.34);
-  background: rgba(251, 191, 36, 0.09);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.sxh .sxh-ask p {
-  margin: 0;
-  max-width: 62ch;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ink);
-}
-
-/* ── Buttons ──────────────────────────────────────────────────────── */
-.sxh .sxh-btn {
-  display: inline-block;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  padding: 11px 20px;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
-}
-/* The only gradient on the page, and it is on the thing you press. Same
-   pair as the login, which is what makes it mean "the way forward". */
-.sxh .sxh-btn-go {
-  color: #06121c;
-  background: linear-gradient(135deg, var(--cyan), var(--violet));
-  box-shadow: 0 12px 30px -16px rgba(124, 58, 237, 0.9);
-}
-.sxh .sxh-btn-go:hover {
-  filter: brightness(1.08);
-}
-.sxh .sxh-btn:disabled {
-  cursor: progress;
-  filter: saturate(0.45) brightness(0.85);
-}
-.sxh .sxh-btn:active {
-  transform: translateY(1px);
-}
+.sxh .sxh-ask { margin-top: 20px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(166, 83, 27, 0.35); background: #fff7ea; color: #6b3d12; display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; }
+.sxh .sxh-ask p { max-width: 62ch; flex: 1 1 320px; }
 
 /* ── Tables ───────────────────────────────────────────────────────── */
-.sxh .sxh-tablewrap {
-  margin-top: 16px;
-  /* Only the table scrolls sideways, never the page. */
-  overflow-x: auto;
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  background: rgba(5, 6, 15, 0.4);
-}
-.sxh .sxh-table {
-  width: 100%;
-  min-width: 720px;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-.sxh .sxh-table thead th {
-  position: sticky;
-  top: 0;
-  text-align: left;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding: 11px 14px;
-  background: rgba(16, 20, 42, 0.96);
-  border-bottom: 1px solid var(--hair);
-  white-space: nowrap;
-}
+.sxh .sxh-tablewrap { margin-top: 16px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; overflow: hidden; }
+.sxh .sxh-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sxh .sxh-table th,
+.sxh .sxh-table td { text-align: left; padding: 14px 16px; vertical-align: middle; }
+.sxh .sxh-table thead th { padding-block: 11px; font: 700 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); background: #f7f9fc; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .sxh .sxh-table tbody th,
-.sxh .sxh-table tbody td {
-  text-align: left;
-  font-weight: 400;
-  padding: 13px 14px;
-  border-bottom: 1px solid rgba(233, 237, 255, 0.07);
-  vertical-align: middle;
-  color: var(--ink-soft);
-}
-.sxh .sxh-table tbody th {
-  font-weight: 700;
-  color: var(--ink);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.sxh .sxh-table tbody tr:last-child th,
-.sxh .sxh-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-.sxh .sxh-table tbody tr:hover {
-  background: rgba(34, 211, 238, 0.055);
-}
-.sxh .sxh-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.sxh .sxh-table a {
-  color: var(--cyan);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-.sxh .sxh-table a:hover {
-  border-bottom-color: currentColor;
-}
-.sxh .sxh-sub {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  font-weight: 400;
-}
-.sxh .sxh-pending th,
-.sxh .sxh-pending td {
-  opacity: 0.74;
-}
+.sxh .sxh-table tbody td { border-top: 1px solid var(--line); font-weight: 400; color: var(--body); overflow-wrap: anywhere; }
+.sxh .sxh-table tbody tr:first-child > * { border-top: 0; }
+.sxh .sxh-table tbody th { font: 700 16px/1.3 var(--disp); color: var(--ink); }
+.sxh .sxh-table tbody tr:hover > * { background: #fafcfe; }
+.sxh .sxh-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sxh .sxh-table .act { text-align: right; }
+.sxh .sxh-table td[data-label="Since"],
+.sxh .sxh-table td[data-label="Invited"],
+.sxh .sxh-table td[data-label="Last played"] { white-space: nowrap; }
+.sxh .sxh-table tbody th a { color: var(--ink); text-decoration: none; }
+.sxh .sxh-table tbody th a:hover { color: var(--acc); text-decoration: underline; }
+.sxh .sxh-sub { display: block; margin-top: 3px; font: 500 13px var(--sans); color: var(--muted); }
+.sxh .sxh-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sxh .sxh-mail { display: block; margin-top: 3px; font: 500 13px var(--sans); color: var(--muted); overflow-wrap: anywhere; }
+.sxh .sxh-pending th { font-weight: 600; }
 
 /* A course name, tagged with its hue. The dot does the colour so the text
    keeps full contrast. */
-.sxh .sxh-course {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-.sxh .sxh-course::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--hue);
-  flex: none;
-}
+.sxh .sxh-course { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sxh .sxh-course::before { content: ""; width: 9px; height: 9px; border-radius: 999px; background: var(--hue); flex: none; }
 
 /* ── Pills: shape as well as number ──────────────────────────────── */
-.sxh .sxh-pill {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.sxh .sxh-pill.warn {
-  color: #3a2708;
-  background: var(--warn);
-}
-.sxh .sxh-pill.flat {
-  color: var(--ink-faint);
-  background: rgba(233, 237, 255, 0.08);
-  border: 1px solid var(--hair);
-}
-.sxh .sxh-pill.head {
-  color: #062c33;
-  background: var(--cyan);
-}
+.sxh .sxh-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font: 600 12px var(--sans); white-space: nowrap; border: 1px solid; }
+.sxh .sxh-pill.warn { color: #7a3a0f; background: #fff4e2; border-color: rgba(166, 83, 27, 0.35); }
+.sxh .sxh-pill.flat { color: var(--muted); background: #f2f5fa; border-color: var(--line2); }
+.sxh .sxh-pill.head { color: var(--acc2); background: rgba(var(--acc-rgb), 0.08); border-color: rgba(var(--acc-rgb), 0.28); }
 
 /* ── A class's progress ──────────────────────────────────────────── */
-.sxh .sxh-prog {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 190px;
-}
-.sxh .sxh-progbar {
-  display: block;
-  height: 7px;
-  border-radius: 999px;
-  background: rgba(233, 237, 255, 0.1);
-  overflow: hidden;
-}
-.sxh .sxh-progbar span {
-  display: block;
-  height: 100%;
-  min-width: 2px;
-}
-.sxh .sxh-progtext {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 12px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
+.sxh .sxh-prog { display: flex; flex-direction: column; gap: 6px; min-width: 170px; }
+.sxh .sxh-progbar { display: block; height: 7px; border-radius: 999px; background: #e7ebf1; overflow: hidden; }
+.sxh .sxh-progbar span { display: block; height: 100%; min-width: 2px; border-radius: inherit; }
+.sxh .sxh-progtext { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sxh .sxh-progwarn,
-.sxh .sxh-proggood {
-  font-style: normal;
-  font-weight: 700;
-}
-.sxh .sxh-progwarn {
-  color: var(--warn-ink);
-}
-.sxh .sxh-proggood {
-  color: var(--good);
-}
+.sxh .sxh-proggood { font-style: normal; font-weight: 600; }
+.sxh .sxh-progwarn { color: var(--amber-c); }
+.sxh .sxh-proggood { color: var(--ok); }
 
 /* ── Empty state ─────────────────────────────────────────────────── */
-.sxh .sxh-empty {
-  margin-top: 16px;
-  padding: 24px;
-  border: 1px dashed var(--hair-hi);
-  border-radius: 14px;
-  background: rgba(5, 6, 15, 0.4);
-}
-.sxh .sxh-empty h3 {
-  margin: 0 0 8px;
-  font-family: var(--display);
-  font-size: 17px;
-  font-weight: 700;
-}
-.sxh .sxh-empty p {
-  margin: 0;
-  max-width: 64ch;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-.sxh .sxh-emptyrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: 18px !important;
-}
-.sxh .sxh-emptyrow .sxh-note {
-  margin: 0;
-}
+.sxh .sxh-empty { margin-top: 16px; padding: 24px; border: 1px dashed var(--line2); border-radius: 16px; background: #fff; }
+.sxh .sxh-empty p { max-width: 70ch; color: var(--muted); }
+.sxh .sxh-emptyrow { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-top: 18px; }
+.sxh .sxh-emptyrow .sxh-note { margin: 0; }
 
-/* ── The invite form ─────────────────────────────────────────────── */
-.sxh .sxh-invite {
-  max-width: 620px;
-}
-.sxh .sxh-label {
-  display: block;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-bottom: 7px;
-}
-.sxh .sxh-inviterow {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.sxh .sxh-input {
-  flex: 1 1 260px;
-  min-width: 0;
-  font: inherit;
-  font-size: 15px;
-  min-height: 46px;
-  padding: 10px 14px;
-  color: var(--ink);
-  background: rgba(5, 6, 15, 0.6);
-  border: 1px solid var(--hair-hi);
-  border-radius: 12px;
-}
-.sxh .sxh-input::placeholder {
-  color: rgba(233, 237, 255, 0.34);
-}
-.sxh .sxh-input:focus {
-  outline: none;
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22);
-}
-.sxh .sxh-msg {
-  margin: 14px 0 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-.sxh .sxh-msg p {
-  margin: 0;
-}
-.sxh .sxh-msg p + p {
-  margin-top: 8px;
-}
-.sxh .sxh-msg.good {
-  color: var(--ink);
-  background: rgba(52, 211, 153, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.3);
-}
-.sxh .sxh-msg.bad {
-  color: var(--ink);
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.34);
-}
-.sxh .sxh-link {
-  font-family: var(--mono);
-  font-size: 12px;
-  word-break: break-all;
-  color: var(--cyan);
-}
-
-.sxh .sxh-foot {
-  text-align: center;
-  font-size: 13px;
-  color: var(--ink-faint);
-}
-.sxh .sxh-foot p {
-  margin: 0;
-}
-.sxh .sxh-foot a {
-  color: var(--cyan);
-}
-
-.sxh :focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* ── The staff join link ─────────────────────────────────────────── */
-.sxh .sxh-stafflink {
-  max-width: 720px;
-  margin-bottom: 8px;
-}
-.sxh .sxh-linkbox {
-  margin: 0;
-  padding: 12px 14px;
-  font-family: var(--mono);
-  font-size: 13px;
-  word-break: break-all;
-  color: var(--cyan);
-  background: rgba(5, 6, 15, 0.6);
-  border: 1px solid var(--hair-hi);
-  border-radius: 12px;
-  user-select: all;
-}
-.sxh .sxh-linkrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-}
-.sxh .sxh-btn-quiet {
-  color: var(--ink);
-  background: var(--glass-hi);
-  border: 1px solid var(--hair-hi);
-}
-.sxh .sxh-btn-quiet:hover {
-  border-color: var(--cyan);
-}
-.sxh .sxh-confirm {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 13.5px;
-  color: var(--warn-ink);
-}
-.sxh .sxh-textbtn {
-  font: inherit;
-  font-size: 13.5px;
-  color: var(--ink-soft);
-  background: none;
-  border: 0;
-  padding: 6px 4px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.sxh .sxh-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 14px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-.sxh .sxh-check input {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
-  accent-color: var(--cyan);
-}
-.sxh .sxh-check b {
-  color: var(--ink);
-  font-family: var(--mono);
-  font-weight: 600;
-}
+/* ── Adding staff ────────────────────────────────────────────────── */
+.sxh .sxh-invite,
+.sxh .sxh-stafflink { max-width: 760px; }
+.sxh .sxh-label { display: block; margin-bottom: 8px; font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.sxh .sxh-inviterow,
+.sxh .sxh-linkrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sxh .sxh-linkrow { margin-top: 12px; }
+.sxh .sxh-inviterow .sp-btn { min-height: 50px; }
+.sxh .sxh-linkrow .sp-btn { min-height: 46px; }
+.sxh .sxh-input { flex: 1 1 280px; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: var(--field); border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 15px var(--sans); }
+.sxh .sxh-input::placeholder { color: #8a93a3; }
+.sxh .sxh-input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0.14); }
+.sxh .sxh-linkbox { padding: 14px 16px; font: 600 14px/1.5 var(--mono); overflow-wrap: anywhere; color: var(--acc); background: #f2f5fa; border: 1px solid var(--line2); border-radius: 12px; user-select: all; }
+.sxh .sxh-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: var(--amber-c); }
+.sxh .sxh-textbtn { font: 600 14px var(--sans); color: var(--muted); background: none; border: 0; min-height: 44px; padding: 0 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sxh .sxh-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 14.5px; line-height: 1.5; color: var(--body); cursor: pointer; }
+.sxh .sxh-check input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--acc); }
+.sxh .sxh-check b { color: var(--ink); overflow-wrap: anywhere; }
+.sxh .sp-btn:disabled { cursor: progress; opacity: 0.7; transform: none; }
+.sxh .sxh-msg { margin-top: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid; font-size: 14.5px; }
+.sxh .sxh-msg p + p { margin-top: 8px; }
+.sxh .sxh-msg.good { color: #0b4d2d; background: rgba(var(--ok-rgb), 0.07); border-color: rgba(var(--ok-rgb), 0.3); }
+.sxh .sxh-msg.bad { color: #7a1a12; background: rgba(var(--err-rgb), 0.06); border-color: rgba(var(--err-rgb), 0.3); }
+.sxh .sxh-link { font: 600 13.5px var(--mono); overflow-wrap: anywhere; color: var(--acc); }
+/* are you sure, in a member of staff's row */
+.sxh .sxh-sure { display: grid; gap: 10px; max-width: 320px; margin-left: auto; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--err-rgb), 0.35); background: rgba(var(--err-rgb), 0.05); text-align: left; }
+.sxh .sxh-sure .sxh-note { margin: 0; color: var(--body); }
+.sxh .sxh-sure > span:nth-child(2) { display: flex; flex-wrap: wrap; gap: 8px; }
+.sxh .sxh-sure .sp-btn { min-height: 38px; padding: 0 16px; }
+.sxh .sxh-sure .sp-btn.yes { color: var(--err); }
 
 /* ── Who used the places ─────────────────────────────────────────── */
-.sxh .sxh-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-top: 8px;
-}
-.sxh .sxh-splitcol {
-  min-width: 0;
-  padding: 4px 16px 10px;
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  background: rgba(5, 6, 15, 0.4);
-}
-.sxh .sxh-splitlist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.sxh .sxh-splitlist li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--hair);
-  font-size: 14px;
-}
-.sxh .sxh-splitlist li:first-child {
-  border-top: 0;
-}
-.sxh .sxh-splitname {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.sxh .sxh-splitname a {
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
-}
-.sxh .sxh-splitname a:hover {
-  color: var(--cyan);
-}
-.sxh .sxh-splitname .sxh-sub {
-  display: block;
-  margin-top: 3px;
-}
-.sxh .sxh-splitnum {
-  font-family: var(--display);
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
+.sxh .sxh-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; align-items: start; }
+.sxh .sxh-splitcol { min-width: 0; padding: 4px 20px 8px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; }
+.sxh .sxh-splitcol .sxh-h3 { margin: 14px 0 6px; }
+.sxh .sxh-splitlist { list-style: none; margin: 0; padding: 0; }
+.sxh .sxh-splitlist li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+.sxh .sxh-splitname { min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--ink); }
+.sxh .sxh-splitname a { color: var(--ink); text-decoration: none; }
+.sxh .sxh-splitname a:hover { color: var(--acc); text-decoration: underline; }
+.sxh .sxh-splitname .sxh-dim { font-weight: 500; }
+.sxh .sxh-splitnum { font: 700 18px var(--disp); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.sxh .sxh-foot { padding-top: 6px; text-align: center; font-size: 14px; color: var(--muted); }
+
+/* ── Tablet and phone ────────────────────────────────────────────────
+   Six columns do not fit, and a table that scrolls sideways hides the ones
+   that matter. Each row becomes a block: its name, then labelled lines. */
+@media (max-width: 900px) {
+  .sxh .sxh-split { grid-template-columns: 1fr; }
+  .sxh .sxh-table thead { display: none; }
+  .sxh .sxh-table,
+  .sxh .sxh-table tbody { display: block; }
+  .sxh .sxh-table tbody tr { display: block; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .sxh .sxh-table tbody tr:first-child { border-top: 0; }
+  .sxh .sxh-table tbody tr:hover > * { background: none; }
+  .sxh .sxh-table tbody th { display: block; padding: 0 0 6px; border: 0; }
+  .sxh .sxh-table tbody td { display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 5px 0; border: 0; text-align: right; }
+  .sxh .sxh-table tbody td[data-label]::before { content: attr(data-label); flex: none; color: var(--muted); }
+  .sxh .sxh-table tbody td.none,
+  .sxh .sxh-table tbody td.act:empty { display: none; }
+  .sxh .sxh-table tbody td.act { justify-content: flex-start; padding-top: 10px; }
+  .sxh .sxh-prog { flex: 0 1 260px; min-width: 0; }
+  .sxh .sxh-progtext { justify-content: flex-end; }
+  .sxh .sxh-sure { margin: 0; max-width: 420px; }
 }
 
-/* ── Phone ───────────────────────────────────────────────────────── */
-@media (max-width: 720px) {
-  .sxh .sxh-split {
-    grid-template-columns: 1fr;
-  }
-  .sxh .sxh-topin {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .sxh .sxh-org {
-    font-size: 21px;
-  }
-  .sxh .sxh-sec {
-    padding: 18px 16px;
-    border-radius: 16px;
-  }
-  /* Three figures across a 390px screen leaves no room for the numbers, so
-     they stack into a column of rows instead of shrinking the type. */
-  .sxh .sxh-figures {
-    grid-template-columns: 1fr;
-  }
-  .sxh .sxh-fig {
-    border-left: 0;
-    border-top: 1px solid var(--hair);
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 13px 16px;
-  }
-  .sxh .sxh-fig:first-child {
-    border-top: 0;
-  }
-  .sxh .sxh-fignum {
-    font-size: 28px;
-  }
-  .sxh .sxh-ask {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  /* Side by side, the label and its aside wrap into two ragged columns
-     that read as two separate facts. Stacked, the aside sits under the
-     thing it qualifies. */
-  .sxh .sxh-key {
-    flex-direction: column;
-    gap: 11px;
-  }
-  .sxh .sxh-key li {
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
-  .sxh .sxh-key i {
-    margin-top: 4px;
-  }
-  .sxh .sxh-keysub {
-    flex-basis: 100%;
-    padding-left: 19px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sxh * {
-    transition: none !important;
-  }
-  .sxh .sxh-btn:active {
-    transform: none;
-  }
+@media (max-width: 640px) {
+  /* Three figures across a phone leave no room for the numbers, so they stack
+     into rows instead of shrinking the type. */
+  .sxh .sxh-figures { grid-template-columns: 1fr; }
+  .sxh .sxh-fig { border-left: 0; border-top: 1px solid var(--line); flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: 14px; padding: 13px 16px; }
+  .sxh .sxh-fig:first-child { border-top: 0; }
+  .sxh .sxh-fignum { font-size: 28px; }
+  .sxh .sxh-key { flex-direction: column; gap: 11px; }
+  .sxh .sxh-key li { flex-wrap: wrap; }
+  .sxh .sxh-keysub { flex-basis: 100%; padding-left: 19px; }
+  .sxh .sxh-ask .sp-btn,
+  .sxh .sxh-inviterow .sp-btn,
+  .sxh .sxh-linkrow > .sp-btn { flex: 1 1 100%; }
 }

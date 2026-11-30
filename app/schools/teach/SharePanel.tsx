@@ -95,12 +95,13 @@ export default function SharePanel({ weeks, links }: { weeks: { n: number; title
       {made && (
         <div className="madelink">
           <code>{made.url}</code>
-          <button type="button" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+          <button type="button" className="axbtn" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
           <small>{relative(made.expiresAt)}. This is the only time it is shown.</small>
         </div>
       )}
 
       {links.length > 0 && (
+        <div className="sharewrap">
         <table className="sharelist">
           <thead>
             <tr><th>Week</th><th>Who</th><th>Opened</th><th>Status</th><th /></tr>
@@ -110,19 +111,19 @@ export default function SharePanel({ weeks, links }: { weeks: { n: number; title
               const dead = Boolean(l.revokedAt) || new Date(l.expiresAt).getTime() < Date.now();
               return (
                 <tr key={l.id} className={dead ? "dead" : undefined}>
-                  <td>{l.week}</td>
-                  <td>{l.label ?? <span className="dim">not named</span>}</td>
-                  <td>
+                  <td data-label="Week">{l.week}</td>
+                  <td data-label="Who">{l.label ?? <span className="dim">not named</span>}</td>
+                  <td data-label="Opened">
                     {l.opens === 0
                       ? <span className="dim">not yet</span>
                       : <>{l.opens}{l.opens === 1 ? " time" : " times"}<small>{fmt(l.lastOpenedAt ?? l.createdAt)}</small></>}
                   </td>
-                  <td>{l.revokedAt ? "turned off" : relative(l.expiresAt)}</td>
+                  <td data-label="Status">{l.revokedAt ? "turned off" : relative(l.expiresAt)}</td>
                   <td>
                     {!dead && (
                       <form action={revokeShare}>
                         <input type="hidden" name="id" value={l.id} />
-                        <button type="submit" className="revoke">Turn off</button>
+                        <button type="submit" className="axbtn">Turn off</button>
                       </form>
                     )}
                   </td>
@@ -131,6 +132,7 @@ export default function SharePanel({ weeks, links }: { weeks: { n: number; title
             })}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

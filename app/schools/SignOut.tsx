@@ -6,10 +6,9 @@ import { leaveSchoolPortal } from "./signOut.actions";
  * A form with a submit button rather than a link, because signing out
  * changes something and must not be reachable by a prefetch or a crawl.
  * `className` is the caller's own, so the control reads as one of the
- * buttons already sitting beside it rather than as a stranger: the classes
- * and packs pages pass `axbtn`, the overview passes `sxh-navlink`. `kind`
- * becomes data-kind, for a house that styles its quiet button that way
- * (the round 8 light house: r8-btn with data-kind="ghost").
+ * buttons already sitting beside it: `sp-nav-a` in the portal's menu,
+ * `r8-signout` in a dead end. `kind` becomes data-kind, for a house that
+ * styles its quiet button that way (r8-btn with data-kind="ghost").
  */
 export default function SignOut({
   className = "axbtn",

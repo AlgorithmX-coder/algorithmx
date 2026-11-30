@@ -13,7 +13,7 @@
  */
 export default function PrintButton() {
   return (
-    <button type="button" className="axbtn go" onClick={() => window.print()}>
+    <button type="button" className="sp-btn" onClick={() => window.print()}>
       Print these cards
     </button>
   );

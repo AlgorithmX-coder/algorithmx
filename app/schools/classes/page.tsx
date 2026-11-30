@@ -4,14 +4,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { getSchoolContext, listArchivedClasses, listClasses } from "@/app/lib/schoolClasses";
-import { getHeadContext } from "@/app/lib/schoolHead";
 import { courseName, listSchoolCourses } from "@/app/lib/schoolPlaces";
 import { trialStatus } from "@/app/lib/orgTrial";
 import PortalShell from "@/app/components/school-portal/PortalShell";
 import Locked from "../teach/Locked";
 import { closedScreen } from "../closedScreen";
 import NewClass from "./NewClass";
-import SignOut from "../SignOut";
+import SchoolNav from "../SchoolNav";
 import { wordsFor } from "../words";
 
 /**
@@ -44,7 +43,7 @@ export default async function ClassesPage() {
   const closed = closedScreen(school);
   if (closed) return closed;
 
-  const [classes, archived, courses, head] = await Promise.all([
+  const [classes, archived, courses] = await Promise.all([
     listClasses(school.scope),
     /* Last year's. Listed quietly underneath rather than hidden, so a class
        archived by mistake can be found again, and so last year's work can
@@ -52,9 +51,6 @@ export default async function ClassesPage() {
        than deleted. */
     listArchivedClasses(school.scope),
     listSchoolCourses(school.kind),
-    /* Only to decide whether to offer the overview link below. A teacher
-       bouncing off a link they were shown is worse than no link. */
-    getHeadContext(session.user.id),
   ]);
   const w = wordsFor(school.kind);
   const left = school.seatsPurchased - school.seatsUsed;
@@ -73,13 +69,7 @@ export default async function ClassesPage() {
 
   return (
     <PortalShell
-      nav={
-        <>
-          {head && <Link href="/schools/overview" className="sp-nav-a">{w.Noun} overview</Link>}
-          <Link href="/schools/teach" className="sp-nav-a">{w.Staff} packs</Link>
-          <SignOut className="sp-nav-a" />
-        </>
-      }
+      nav={<SchoolNav school={school} current="classes" />}
     >
       <header className="sp-head">
         <div className="copy">
@@ -120,16 +110,15 @@ export default async function ClassesPage() {
                   {c.yearGroup ? <span className="sp-chip">{w.yearLabel} {c.yearGroup}</span> : null}
                 </div>
                 <div className="low">
-                  <span className="meta"><b>{count(n)}</b></span>
-                  <span className="sp-chip" data-kind="code">{c.code}</span>
-                </div>
-                {n === 0 && (
-                  <div>
+                  {n === 0 ? (
                     <Link href={`/schools/classes/${c.id}#add`} className="sp-pill">
                       Add {w.people}
                     </Link>
-                  </div>
-                )}
+                  ) : (
+                    <span className="meta"><b>{count(n)}</b></span>
+                  )}
+                  <span className="sp-chip" data-kind="code">{c.code}</span>
+                </div>
               </article>
             );
           })}

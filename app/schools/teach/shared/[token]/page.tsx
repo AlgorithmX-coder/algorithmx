@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { openShareLink } from "@/app/lib/packShare";
 import { getPack } from "../../packs";
+import Link from "next/link";
+import PortalShell from "@/app/components/school-portal/PortalShell";
 import Pack from "../../Pack";
 import PackTrouble from "./PackTrouble";
 
@@ -54,5 +56,9 @@ export default async function SharedPackPage({ params }: { params: Promise<{ tok
   }
 
   /* `weeks` empty renders no picker: the link is for this week and no other. */
-  return <Pack pack={pack} weeks={[]} shared />;
+  return (
+    <PortalShell wide nav={<Link href="/schools" className="sp-nav-a">What a school licence includes</Link>}>
+      <Pack pack={pack} weeks={[]} shared />
+    </PortalShell>
+  );
 }

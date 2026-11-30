@@ -29,32 +29,32 @@
 .axtp {
   --space:#0b1020; --space-2:#141b33; --space-3:#1d2646;
   --amber:#ffb347; --ask:#ffd158; --ans:#7eff97; --talk:#c4a7ff;
-  --paper:#fffdf8; --ink:#141824; --sheet:#f4f1ea;
-  --rule:rgba(20,24,36,.14); --muted:#5a6273;
-  --say-c:#0a7085; --ask-c:#a6531b; --warn:#a5117f;
+  --paper:#fff; --ink:#0b0d12; --sheet:#f7f8fb;
+  --rule:#cfd6e2; --rule-soft:#dfe4ec; --muted:#4b5565;
+  --say-c:#0a7085; --ask-c:#a6531b; --warn:#a5117f; --good:#0e7a45;
 }
 .axtp * {box-sizing:border-box}
-.axtp {background:var(--sheet);color:var(--ink);font-family:var(--font-nunito),system-ui,sans-serif;margin:0}
+/* Two houses on one page. Everything an adult reads is the light portal's:
+   its faces, its ink. The board is the children's, and keeps Fredoka and
+   Nunito. Both are driven by the same two variables, so the board simply puts
+   them back to what PortalShell's page set (.sp holds them as --kid-*). */
+.axtp {--font-nunito:var(--sp-sans); --font-fredoka:var(--sp-disp);
+  color:var(--ink);font-family:var(--font-nunito),system-ui,sans-serif;font-size:16px;line-height:1.5;margin:0;min-width:0}
+.axtp .stage {--font-nunito:var(--kid-sans); --font-fredoka:var(--kid-disp);
+  --ink:#141824; font-family:var(--font-nunito),system-ui,sans-serif;color:var(--ink)}
   /* a presenter tool, not a document: 1180px was a reading measure and it
      left half a large monitor empty */
   
-.axtp .wrap {max-width:1760px;margin:0 auto;padding-block:22px;padding-left:16px;padding-right:16px}
+.axtp .wrap {display:flex;flex-direction:column;gap:14px;min-width:0}
   /* the class deck is the one you look at to judge a slide, so it takes the lot */
   /* NOT .solo: that is the big-single-icon class, and putting it on body
      gave the BODY a width of 20cqw. Bare one-word class names collide. */
   
 .axtp.boardonly .wrap {max-width:none}
-.axtp header.top {display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
-.axtp .brand {font-family:var(--font-fredoka),system-ui,sans-serif;font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
-.axtp .brand span {color:#b06a00}
-.axtp .sub {color:var(--muted);font-size:.88rem}
-.axtp .modes {display:flex;gap:6px;flex-wrap:wrap}
-.axtp .modes button {font:600 .82rem var(--font-nunito),system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid var(--rule);
-  background:var(--paper);color:var(--ink);cursor:pointer;transition:.18s}
-.axtp .modes button[aria-pressed=true] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.axtp .modes button:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
-.axtp .whatis {margin:0 0 12px;font-size:.92rem;line-height:1.5;padding:9px 13px;border-radius:9px;
-  background:rgba(10,112,133,.07);border-left:3px solid var(--say-c)}
+.axtp .sp-head {margin:0}
+.axtp .sub {margin:0;color:var(--muted);font-size:15px;max-width:72ch}
+.axtp .whatis {margin:0;font-size:.94rem;line-height:1.5;padding:12px 16px;border-radius:14px;
+  background:#edf5f8;border:1px solid rgba(10,112,133,.25);color:#2a3140}
 .axtp .whatis b {font-weight:800}
 /* The one link in this box, to the printable login cards. In the house teal
    rather than a browser default blue, and underlined, because a teacher
@@ -62,53 +62,19 @@
 .axtp .whatis a {color:var(--say-c);font-weight:800;text-decoration:underline;
   text-underline-offset:2px}
 .axtp .whatis a:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
-/* A class whose year has been ended. Warm rather than alarming: nothing has
-   gone wrong, but every child in it has stopped being able to sign in, and
-   the screen has to say so before a teacher wonders why a code died. */
-.axtp .ended {margin:0 0 12px;font-size:.92rem;line-height:1.5;padding:10px 14px;border-radius:9px;
-  background:rgba(165,17,127,.07);border-left:3px solid var(--warn)}
-.axtp .ended b {font-weight:800}
-.axtp .ended form {display:inline}
-/* The control that ends it. Dashed, set apart and at the bottom, because it
-   is a once-a-year job and not one to put next to the everyday buttons. */
-.axtp .endyear {margin:18px 0 0;padding:13px 15px;border-radius:10px;border:1px dashed var(--rule)}
-.axtp .endyear h4 {margin:0 0 5px;font:800 .9rem var(--font-nunito),system-ui,sans-serif;color:var(--ink)}
-.axtp .endyear p {margin:0 0 9px;font-size:.86rem;line-height:1.5;color:var(--muted)}
-/* "You are in X. Switch to Y." Renders only for somebody who belongs to
-   more than one school, which is rare in a school and ordinary while
-   testing. It sits on the trial-ended and access-closed screens too, where
-   it is the only way out of a lapsed school. */
-.axtp .switcher {display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0 0;
-  font-size:.86rem;color:var(--muted)}
-.axtp .switcher form {margin:0}
-/* Moving a whole year group up, which is the same shape of job as ending a
-   year and sits next to it. Solid border rather than dashed: this one spends
-   places, so it is an action rather than a warning. */
-.axtp .moveall {margin:18px 0 0;padding:13px 15px;border-radius:10px;border:1px solid var(--rule);
-  background:var(--paper)}
-.axtp .moveall h4 {margin:0 0 5px;font:800 .9rem var(--font-nunito),system-ui,sans-serif;color:var(--ink)}
-.axtp .moveall p {margin:0 0 10px;font-size:.86rem;line-height:1.55;color:var(--muted);max-width:74ch}
-.axtp .moveall form {display:flex;flex-wrap:wrap;gap:9px;align-items:center}
-.axtp .moveall select {font:600 .85rem var(--font-nunito),system-ui,sans-serif;padding:8px 11px;
-  border:1px solid var(--rule);border-radius:9px;background:var(--sheet);color:var(--ink);
-  max-width:100%;min-width:min(340px,100%)}
-.axtp .moveall select:focus-visible {outline:2px solid var(--say-c);outline-offset:1px}
-.axtp .moveall small {display:block;margin-top:9px;font-size:.78rem;color:var(--muted)}
-.axtp .brand i {font-style:normal}
-.axtp .weeks {display:flex;gap:6px;margin-top:9px}
-/* Anchors, not buttons: each week is its own route now, so the picker opens in
-   a new tab and moves through history like anything else a teacher clicks. A
-   selector left saying `button` would match nothing and render bare blue links,
-   with no error anywhere to say so. */
-.axtp .weeks a {font:800 .74rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.06em;padding:5px 12px;border-radius:8px;
-  border:1.5px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer;
-  text-decoration:none;display:inline-block}
-.axtp .weeks a[aria-current="page"] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.axtp .weeks a:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
+/* Numbers, not "Week 1" twenty times: twenty of those ran off the side of a
+   tablet. They wrap, and they are links, because each week is its own route. */
+.axtp .weeks {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.axtp .weeks > span {font:700 12px var(--sp-mono,ui-monospace),monospace;letter-spacing:.08em;text-transform:uppercase;color:#5f6878;margin-right:4px}
+.axtp .weeks a {display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:10px;
+  border:1px solid var(--rule);background:#fff;color:var(--muted);font:700 14px var(--font-nunito),system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;text-decoration:none}
+.axtp .weeks a:hover {border-color:var(--say-c);color:var(--ink)}
+.axtp .weeks a[aria-current="page"] {background:var(--say-c);color:#fff;border-color:var(--say-c)}
   /* a week can carry a briefing the teacher must read before slide 1 */
   
-.axtp .brief {margin:0 0 12px;padding:15px 18px;border-radius:12px;background:#fff7fc;
-  border:2px solid rgba(165,17,127,.45)}
+.axtp .brief {margin:0;padding:18px 22px;border-radius:20px;background:#fff7fc;
+  border:1px solid rgba(165,17,127,.35)}
 .axtp .brief h4 {margin:0 0 9px;font:800 .74rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
   text-transform:uppercase;color:var(--warn)}
 .axtp .brief p {margin:0 0 7px;font-size:.96rem;line-height:1.55}
@@ -118,15 +84,18 @@
   /* The whole lesson at a glance: fifteen slides in their three phases, so a
      teacher can see what is taught when and what comes back. Clickable. */
   
-.axtp .run {display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap;align-items:stretch}
-.axtp .leg {background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 11px}
-.axtp .leg h5 {margin:0 0 7px;font:800 .62rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
+.axtp .run {display:flex;gap:10px;margin:0;flex-wrap:wrap;align-items:stretch}
+.axtp .leg {background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;min-width:0}
+.axtp .leg h5 {margin:0 0 7px;font:700 .75rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
   text-transform:uppercase;color:var(--muted)}
 .axtp .leg.now h5 {color:var(--ink)}
 .axtp .leg.now {border-color:rgba(20,24,36,.4)}
-.axtp .dots {display:flex;gap:4px}
-.axtp .dots button {width:25px;height:25px;border-radius:7px;cursor:pointer;padding:0;
-  font:800 .68rem var(--font-nunito),system-ui,sans-serif;border:1.5px solid;background:transparent;transition:.15s}
+@media(max-width:700px) {
+  .axtp .run {flex-direction:column}
+}
+.axtp .dots {display:flex;flex-wrap:wrap;gap:4px}
+.axtp .dots button {width:30px;height:30px;border-radius:7px;cursor:pointer;padding:0;
+  font:700 .8rem var(--font-nunito),system-ui,sans-serif;border:1.5px solid;background:transparent;transition:.15s}
 .axtp .dots button:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
 .axtp .dots .d-say {border-color:rgba(10,112,133,.45);color:var(--say-c)}
 .axtp .dots .d-ask {border-color:rgba(166,83,27,.5);color:var(--ask-c);background:rgba(255,179,71,.12)}
@@ -134,12 +103,12 @@
 .axtp .dots .d-do {border-color:rgba(91,59,171,.45);color:#5b3bab;background:rgba(196,167,255,.16)}
 .axtp .dots button[aria-current=true] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .axtp .leg.play {flex:1;min-width:160px;display:flex;flex-direction:column;justify-content:center;
-  background:repeating-linear-gradient(135deg,#efeade 0 9px,#f5f1e8 9px 18px);text-align:center}
+  background:repeating-linear-gradient(135deg,#eef2f8 0 9px,#f6f8fc 9px 18px);text-align:center}
 .axtp .leg.play b {font-family:var(--font-fredoka),system-ui,sans-serif;font-weight:600;font-size:.95rem}
-.axtp .leg.play span {font-size:.75rem;line-height:1.45;color:var(--muted)}
-.axtp .leg.play span b {font-family:var(--font-nunito),system-ui,sans-serif;font-weight:800;font-size:.75rem;color:var(--ask-c)}
+.axtp .leg.play span {font-size:.82rem;line-height:1.45;color:var(--muted)}
+.axtp .leg.play span b {font-family:var(--font-nunito),system-ui,sans-serif;font-weight:700;font-size:.82rem;color:var(--ask-c)}
 .axtp .stage {position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--rule);
-  box-shadow:0 18px 46px -30px rgba(40,32,20,.55)}
+  box-shadow:0 18px 46px -30px rgba(20,30,60,.5)}
   /* On the projector: black surround, board centred, letterboxed, because a
      room screen is almost never exactly 16:9. */
   
@@ -150,7 +119,7 @@
      what you say on the right. Nothing about the board changes between the
      two columns and the full screen, because it is sized in cqw. */
   
-.axtp .sbs {display:grid;gap:16px;align-items:start}
+.axtp .sbs {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media(min-width:920px) {
     /* past a point extra width belongs to the board, not to the script */
     
@@ -158,9 +127,9 @@
 }
 .axtp .sbs.solo .notes {display:none}
 .axtp .sbs.solo {grid-template-columns:1fr}
-.axtp .notes {background:var(--paper);border:1px solid var(--rule);border-radius:14px;
+.axtp .notes {background:var(--paper);border:1px solid var(--rule);border-radius:20px;min-width:0;
   padding:clamp(16px,2.4vw,22px);display:flex;flex-direction:column;gap:14px;
-  box-shadow:0 18px 46px -34px rgba(40,32,20,.5)}
+  box-shadow:0 18px 46px -34px rgba(20,30,60,.45)}
 .axtp .nhead {display:flex;align-items:center;gap:9px;flex-wrap:wrap;
   border-bottom:1px solid var(--rule);padding-bottom:12px}
 .axtp .tkind {display:flex;align-items:center;gap:8px;font:800 .72rem var(--font-nunito),system-ui,sans-serif;
@@ -183,12 +152,12 @@
   line-height:1.45;color:#6b3d12}
 .axtp .yousay {margin:0;font-size:clamp(1.02rem,1.5vw,1.16rem);line-height:1.6}
 .axtp .yousay b {font-weight:800}
-.axtp .lead {display:block;font:800 .68rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
+.axtp .lead {display:block;font:700 .75rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
   color:var(--say-c);margin-bottom:7px}
   /* What a child actually says, and the sentence that takes it somewhere.
      Two lines per answer: theirs, then yours. */
   
-.axtp .hear h4 {margin:0 0 9px;font:800 .66rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
+.axtp .hear h4 {margin:0 0 9px;font:700 .75rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ask-c)}
 .axtp .hr {padding:8px 0;border-top:1px solid var(--rule)}
 .axtp .hr:first-of-type {border-top:0;padding-top:0}
@@ -202,11 +171,11 @@
   
 .axtp .hand {padding:13px 15px;border-radius:10px;background:rgba(255,179,71,.18);
   border:2px solid var(--ask-c)}
-.axtp .hand h4 {margin:0 0 6px;font:800 .7rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
+.axtp .hand h4 {margin:0 0 6px;font:700 .75rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ask-c)}
 .axtp .hand p {margin:0;font-size:.97rem;line-height:1.52}
 .axtp .warn {padding:12px 14px;border-radius:10px;background:#fff7fc;border:1px solid rgba(165,17,127,.3)}
-.axtp .warn h4 {margin:0 0 5px;font:800 .66rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
+.axtp .warn h4 {margin:0 0 5px;font:700 .75rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.14em;
   text-transform:uppercase;color:var(--warn)}
 .axtp .warn p {margin:0;font-size:.95rem;line-height:1.5}
 .axtp .nnext {margin-top:auto;padding-top:12px;border-top:1px dashed var(--rule);
@@ -370,7 +339,7 @@
   
 .axtp .bar {display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
 .axtp .nav {display:flex;gap:8px;align-items:center}
-.axtp .nav button {font:700 .9rem var(--font-nunito),system-ui,sans-serif;height:42px;min-width:42px;padding:0 14px;border-radius:10px;
+.axtp .nav button {font:700 .9rem var(--font-nunito),system-ui,sans-serif;height:46px;min-width:46px;padding:0 14px;border-radius:999px;
   border:1px solid var(--rule);background:var(--paper);cursor:pointer}
 .axtp .nav button:disabled {opacity:.35;cursor:default}
 .axtp .nav button:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
@@ -378,7 +347,7 @@
 .axtp .hint {font-size:.78rem;color:var(--muted)}
   /* the printed page */
   
-.axtp .sheet {background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.axtp .sheet {background:var(--paper);border:1px solid var(--rule);border-radius:20px;padding:clamp(16px,3vw,28px)}
 .axtp .sheet h2 {font-family:var(--font-fredoka),system-ui,sans-serif;font-weight:600;margin:0 0 2px;font-size:1.4rem}
 .axtp .sheet .lede {color:var(--muted);font-size:.88rem;margin:0 0 6px;max-width:70ch}
 .axtp .phase {margin:20px 0 4px;font:800 .7rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
@@ -403,164 +372,22 @@
 .axtp .rs .sh b {color:var(--ink)}
 .axtp .rs .lk {margin:0 0 5px;font-size:.85rem;font-weight:700;color:var(--ask-c)}
 .axtp .rs .w {margin-top:6px;font-size:.9rem;color:var(--warn)}
-.axtp .rs .w b {font:800 .6rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.axtp footer.note {margin-top:18px;color:var(--muted);font-size:.8rem;line-height:1.5}
+.axtp .rs .w > b {font:800 .6rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.axtp footer.note {margin:0;color:var(--muted);font-size:.8rem;line-height:1.5}
   /* On screen the handout is not there at all. On paper it is the only
      thing there: the deck, the buttons and the chrome all drop away. */
   
 .axtp .printable {display:none}
 @media print {
-  .axtp {background:#fff}
-  .axtp .modes, .axtp .bar, .axtp .run, .axtp .deck, .axtp footer.note, .axtp .hint, .axtp .whatis {display:none!important}
+  .axtp .weeks, .axtp .brief, .axtp .bar, .axtp .run, .axtp .deck, .axtp footer.note, .axtp .hint, .axtp .whatis {display:none!important}
   .axtp .printable {display:block}
-  .axtp .wrap {padding:0;max-width:none}
+  .axtp .wrap {display:block}
   .axtp .sheet {border:0;padding:0;background:none}
   .axtp .row, .axtp .phase {break-inside:avoid}
+  .axtp .phase {break-after:avoid}
+  /* Inter sets wider than Nunito did: sized so a lesson stays on three sheets */
+  .axtp .sheet, .axtp .rs p {font-size:9.6pt;line-height:1.42}
+  .axtp .rs .sh p, .axtp .rs .w, .axtp .rs .lk {font-size:9pt;line-height:1.38}
+  .axtp .row {padding:7pt 0}
+  .axtp .phase {margin-top:12pt}
 }
-/* ============ SENDING A WEEK TO A SCHOOL ============
-   The one part of this page that is not for a classroom. It is a sales tool,
-   so it stays quiet: a row of controls and a list, in the teacher's typeface
-   rather than the board's. */
-.axtp .share {background:var(--paper);border:1px solid var(--rule);border-radius:14px;
-  padding:clamp(16px,2.4vw,22px);margin:22px 0}
-.axtp .share h3 {margin:0 0 4px;font:600 1.15rem var(--font-fredoka),system-ui,sans-serif}
-.axtp .sharelede {margin:0 0 14px;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:68ch}
-
-.axtp .sharerow {display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.axtp .sharerow label {display:flex;flex-direction:column;gap:4px}
-.axtp .sharerow label.grow {flex:1;min-width:220px}
-.axtp .sharerow span {font:700 .65rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--muted)}
-.axtp .sharerow input, .axtp .sharerow select {font:600 .9rem var(--font-nunito),system-ui,sans-serif;
-  padding:9px 11px;border:1px solid var(--rule);border-radius:9px;background:var(--sheet);
-  color:var(--ink);width:100%}
-.axtp .sharerow input:focus-visible, .axtp .sharerow select:focus-visible,
-.axtp .sharerow button:focus-visible {outline:2px solid var(--say-c);outline-offset:1px}
-.axtp .sharerow button {font:800 .85rem var(--font-nunito),system-ui,sans-serif;padding:10px 18px;
-  border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
-.axtp .sharerow button:disabled {opacity:.5;cursor:default}
-
-.axtp .shareerr {margin:12px 0 0;font-size:.88rem;font-weight:700;color:var(--warn)}
-
-/* Shown once and never again, so it has to be obvious and easy to select. */
-.axtp .madelink {margin-top:14px;padding:12px 14px;border-radius:10px;
-  background:rgba(10,112,133,.08);border:1px solid rgba(10,112,133,.35);
-  display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.axtp .madelink code {flex:1;min-width:240px;font:600 .85rem ui-monospace,Menlo,monospace;
-  word-break:break-all;color:var(--say-c)}
-.axtp .madelink button {font:800 .8rem var(--font-nunito),system-ui,sans-serif;padding:8px 16px;
-  border-radius:8px;border:1px solid var(--say-c);background:var(--say-c);color:#fff;cursor:pointer}
-.axtp .madelink small {flex-basis:100%;font-size:.78rem;color:var(--muted)}
-
-.axtp .sharelist {width:100%;border-collapse:collapse;margin-top:18px}
-.axtp .sharelist th {text-align:left;font:700 .62rem var(--font-nunito),system-ui,sans-serif;
-  letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
-  padding:8px 10px;border-bottom:1px solid var(--rule)}
-.axtp .sharelist td {padding:10px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;vertical-align:top}
-.axtp .sharelist tr.dead td {opacity:.5}
-.axtp .sharelist td small {display:block;font-size:.75rem;color:var(--muted)}
-.axtp .sharelist .dim {color:var(--muted)}
-.axtp .sharelist .revoke {font:700 .78rem var(--font-nunito),system-ui,sans-serif;padding:5px 11px;
-  border-radius:7px;border:1px solid var(--rule);background:transparent;color:var(--warn);cursor:pointer}
-.axtp .sharelist .revoke:focus-visible {outline:2px solid var(--warn);outline-offset:1px}
-
-/* none of this belongs on a printed lesson */
-@media print {
-  .axtp .share {display:none!important}
-}
-
-/* ============ CLASSES ============
-   The teacher's own admin: making a class, pasting a register, reading a
-   class code off the screen. Same quiet register as the share panel, because
-   it is the same kind of job. */
-.axtp .axbtn {font:600 .82rem var(--font-nunito),system-ui,sans-serif;padding:7px 14px;border-radius:999px;
-  border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;
-  text-decoration:none;display:inline-block}
-.axtp .axbtn:hover {border-color:rgba(20,24,36,.4)}
-.axtp .axbtn:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
-
-/* A class code is read off a screen and typed by a seven year old, so it is
-   set large, spaced, and in the one face where 0 and O cannot be confused. */
-/* ============ THE CLASS LINK ON THE BOARD ============
-   The one thing a teacher needs in the first minute of a lesson, so it
-   sits above everything else and is set at a size that survives being
-   read from the back of a room. The link itself is the only monospace on
-   the page: it is a thing to be copied exactly, and it should look it.
-   NOT `.board`: that is the teaching board's own class (`stage board`), and
-   a flex rule on it collapsed every slide to nothing on the pack pages. */
-.axtp .classboard {display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;
-  background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--say-c);
-  border-radius:12px;padding:16px 18px;margin:0 0 14px}
-.axtp .boardsay {flex:1 1 260px;min-width:0}
-.axtp .boardsay h3 {margin:0 0 4px;font:600 1.02rem var(--font-fredoka),system-ui,sans-serif;color:var(--ink)}
-.axtp .boardsay p {margin:0;font-size:.86rem;line-height:1.55;color:var(--muted);max-width:52ch}
-.axtp .boardrow {display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
-.axtp .boardlink {font:700 1.12rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;
-  background:rgba(10,112,133,.1);color:var(--say-c);padding:8px 13px;border-radius:8px;
-  overflow-wrap:anywhere;min-width:0}
-@media (max-width:560px) {
-  .axtp .classboard {flex-direction:column;align-items:flex-start}
-  .axtp .boardlink {font-size:1rem}
-}
-/* Said once, where a teacher is standing when it matters, and in the
-   colour this page already uses to mean pay attention. */
-.axtp .packswarn {border-left:3px solid var(--ask-c);padding-left:13px;background:rgba(255,179,71,.08);
-  border-radius:0 8px 8px 0;padding-top:10px;padding-bottom:10px;padding-right:13px}
-.axtp .axcode {font:800 1.05em ui-monospace,Menlo,monospace;letter-spacing:.08em;
-  background:rgba(10,112,133,.1);color:var(--say-c);padding:2px 8px;border-radius:6px}
-
-.axtp .sharedone {margin:12px 0 0;font-size:.9rem;font-weight:700;color:var(--good)}
-
-.axtp .pupilbox {display:flex;flex-direction:column;gap:5px}
-.axtp .pupilbox span {font:700 .65rem var(--font-nunito),system-ui,sans-serif;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--muted)}
-.axtp .pupilbox textarea {font:600 .95rem/1.6 var(--font-nunito),system-ui,sans-serif;
-  padding:11px 13px;border:1px solid var(--rule);border-radius:9px;background:var(--sheet);
-  color:var(--ink);width:100%;resize:vertical;min-height:120px}
-.axtp .pupilbox textarea:focus-visible {outline:2px solid var(--say-c);outline-offset:1px}
-/* It lives inside .sharerow, whose label rule uppercases every span in there,
-   so a plain sentence came out SHOUTING. Scoping stops a stylesheet leaking
-   out; it does nothing about two rules inside it meeting. The selector needs
-   the extra class too: .sharerow span is (0,2,1) and beat a bare
-   .pupilcount at (0,2,0), so the first fix changed nothing. */
-.axtp .sharerow .pupilcount {font:500 .82rem var(--font-nunito),system-ui,sans-serif;color:var(--muted);
-  align-self:center;text-transform:none;letter-spacing:0}
-
-/* a pupil who has not signed in yet is amber, not an error */
-.axtp .rb small.s-ask {color:var(--ask-c)}
-
-/* Moving a child is a select and a button rather than a drag or a modal:
-   it happens a handful of times a year, usually in a hurry, and it has to
-   work with no JavaScript. Quiet by default so it does not compete with
-   the progress strip, which is what the row is actually for. */
-.axtp .movebox {display:flex;gap:6px;align-items:center;min-width:0}
-.axtp .movebox select {font:600 .78rem var(--font-nunito),system-ui,sans-serif;
-  padding:6px 8px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);
-  color:var(--ink);max-width:150px;cursor:pointer}
-.axtp .movebox select:focus-visible {outline:2px solid var(--say-c);outline-offset:2px}
-.axtp .pupilacts {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-
-/* ============ A CLASS AT A GLANCE ============
-   Thirty rows a teacher scans in a few seconds while standing up. */
-.axtp .prow {grid-template-columns:1fr}
-@media(min-width:900px){
-  .axtp .prow {display:grid;grid-template-columns:170px 1fr auto;gap:14px;align-items:center}
-}
-.axtp .bignum {font:600 2rem/1 var(--font-fredoka),system-ui,sans-serif;color:var(--ink);
-  letter-spacing:-.02em}
-
-/* One pip per week. Colour carries the state and so does the fill, so the
-   strip still reads for somebody who cannot separate the green from the
-   amber. */
-.axtp .strip {display:flex;gap:3px;flex-wrap:wrap}
-.axtp .pip {width:13px;height:13px;border-radius:4px;flex:none;
-  border:1.5px solid var(--rule)}
-.axtp .pip.done {background:#0e7a45;border-color:#0e7a45}
-.axtp .pip.in_progress {background:var(--ask);border-color:var(--ask-c)}
-.axtp .pip.not_started {background:transparent}
-
-.axtp .legend {display:flex;gap:7px;align-items:center;margin:14px 0 0;
-  font:600 .76rem var(--font-nunito),system-ui,sans-serif;color:var(--muted)}
-.axtp .legend .pip {margin-left:9px}
-.axtp .legend .pip:first-child {margin-left:0}
-.axtp .rs small.dim {display:block;margin-top:5px;color:var(--muted);font-size:.76rem}

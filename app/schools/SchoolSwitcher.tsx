@@ -32,7 +32,7 @@ export default function SchoolSwitcher({
       {others.map((s) => (
         <form key={s.orgId} action={chooseSchool}>
           <input type="hidden" name="orgId" value={s.orgId} />
-          <button type="submit" className="axbtn">
+          <button type="submit" className="r8-btn" data-kind="ghost" data-case="keep">
             Switch to {s.name}
             {s.live ? "" : " (lapsed)"}
           </button>

@@ -7,8 +7,7 @@ import "./school-portal.css";
 /**
  * The teacher's portal, in the light house.
  *
- * The working pages a teacher keeps open through a lesson (their classes,
- * one class) on the same light Hologram ground as /schools/login and the
+ * The working pages a teacher keeps open through a lesson on the same light Hologram ground as /schools/login and the
  * dead ends: #f7f8fb with the 64px hairline grid, one cyan pool top left,
  * white panels. No streams and no canvases: this is a working page and it
  * stays calm.
@@ -17,9 +16,10 @@ import "./school-portal.css";
  * the right, and the ground. Every page brings its own words, forms and
  * actions, so the copy and the behaviour stay where they were.
  *
- * Styles are one scoped sheet (school-portal.css, prefix sp-, root .sp).
- * The old .axtp house in app/schools/teach/pack.css is left alone: the
- * teacher packs, AccessClosed and TrialEnded still use it.
+ * Styles are one scoped sheet (school-portal.css, prefix sp-, root .sp), and
+ * every page behind the school sign-in stands in it: overview, classes, one
+ * class, login cards, report, teacher packs. Printing drops the room, so the
+ * pages that print (cards, report, pack) put only their own sheet on paper.
  */
 
 const disp = Space_Grotesk({ subsets: ["latin"], weight: ["600", "700"], variable: "--sp-disp", display: "swap" });
@@ -42,11 +42,14 @@ export const SP_BACK = (
 export default function PortalShell({
   nav,
   navLabel = "Elsewhere",
+  wide = false,
   children,
 }: {
   /** The page's own links, and Sign out. Quiet links: give each sp-nav-a. */
   nav: ReactNode;
   navLabel?: string;
+  /** A working surface that wants the whole screen (the teacher packs). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -69,7 +72,7 @@ export default function PortalShell({
         </nav>
       </header>
 
-      <main className="sp-main">{children}</main>
+      <main className="sp-main" data-wide={wide ? "" : undefined}>{children}</main>
     </div>
   );
 }

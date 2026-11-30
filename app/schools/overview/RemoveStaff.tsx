@@ -36,23 +36,23 @@ export default function RemoveStaff({
 
   if (!open) {
     return (
-      <button type="button" className="sxh-btn sxh-btn-quiet" aria-label={`Remove ${name}`} onClick={() => setOpen(true)}>
+      <button type="button" className="sp-btn" data-kind="ghost" aria-label={`Remove ${name}`} onClick={() => setOpen(true)}>
         Remove
       </button>
     );
   }
   return (
-    <div role="group" aria-label={`Remove ${name}`} style={{ display: "grid", gap: 8, minWidth: 220 }}>
+    <div role="group" aria-label={`Remove ${name}`} className="sxh-sure">
       <span className="sxh-note">
         <b>Remove {name}?</b> They lose access straight away.{" "}
         {classes > 0 ? `Their ${classes === 1 ? group : `${classes} ${groups}`} ${classes === 1 ? "comes" : "come"} to you. ` : ""}
         Your staff link changes, so send the new one to anybody still waiting to join.
       </span>
-      <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        <button type="button" className="sxh-btn sxh-btn-go" onClick={go} disabled={busy}>
+      <span>
+        <button type="button" className="sp-btn yes" data-kind="ghost" onClick={go} disabled={busy}>
           {busy ? "Removing…" : "Yes, remove"}
         </button>
-        <button type="button" className="sxh-btn sxh-btn-quiet" onClick={() => setOpen(false)} disabled={busy}>
+        <button type="button" className="sp-btn" data-kind="ghost" onClick={() => setOpen(false)} disabled={busy}>
           Cancel
         </button>
       </span>

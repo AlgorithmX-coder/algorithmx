@@ -74,13 +74,13 @@ export default function StaffLink({
       <p className="sxh-label" id="sxh-stafflink-l">Your {staff} link</p>
       <p className="sxh-linkbox" aria-labelledby="sxh-stafflink-l">{link}</p>
       <div className="sxh-linkrow">
-        <button type="button" className="sxh-btn sxh-btn-go" onClick={copy} disabled={pending}>
+        <button type="button" className="sp-btn" onClick={copy} disabled={pending}>
           {copied ? "Copied" : "Copy link"}
         </button>
         {asking ? (
           <span className="sxh-confirm">
             <span>The old link stops working straight away.</span>
-            <button type="button" className="sxh-btn sxh-btn-quiet" onClick={renew} disabled={pending}>
+            <button type="button" className="sp-btn" data-kind="ghost" onClick={renew} disabled={pending}>
               {pending ? "Making…" : "Make a new link"}
             </button>
             <button type="button" className="sxh-textbtn" onClick={() => setAsking(false)} disabled={pending}>
@@ -88,7 +88,7 @@ export default function StaffLink({
             </button>
           </span>
         ) : (
-          <button type="button" className="sxh-btn sxh-btn-quiet" onClick={() => setAsking(true)} disabled={pending}>
+          <button type="button" className="sp-btn" data-kind="ghost" onClick={() => setAsking(true)} disabled={pending}>
             Make a new link
           </button>
         )}

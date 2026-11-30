@@ -117,6 +117,10 @@
 .r8-end .asked code { font: inherit; overflow: hidden; text-overflow: ellipsis; }
 .r8-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .r8-actions form { margin: 0; display: inline-flex; }
+/* "You are in X. Switch to Y.", for somebody who belongs to two schools */
+.r8 .switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 18px; font-size: 14px; color: var(--muted); }
+.r8 .switcher form { margin: 0; max-width: 100%; }
+.r8 .switcher .r8-btn { max-width: 100%; }
 /* words that keep their case inside an upper-case label: an email address,
  * a school name exactly as staff typed it */
 .r8 [data-case="keep"] { text-transform: none; letter-spacing: 0.03em; overflow-wrap: anywhere; }

@@ -1,3 +1,5 @@
+import type { LearnerOrgKind } from "@prisma/client";
+import type { ClassScope } from "@/app/lib/classScope";
 import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { closedReason, type ClosedReason } from "@/app/lib/schoolClosed";
 import type { SchoolChoice } from "@/app/lib/schoolChoice";
@@ -29,6 +31,9 @@ import type { SchoolChoice } from "@/app/lib/schoolChoice";
 export interface TeacherContext {
   orgId: string;
   orgName: string;
+  kind: LearnerOrgKind;
+  /** Which classes they may open; no teacherId means the whole school. */
+  scope: ClassScope;
   revokedAt: Date | null;
   trialExpiresAt: Date | null;
   schools: SchoolChoice[];
@@ -47,6 +52,8 @@ export async function getTeacherContext(userId: string): Promise<TeacherContext 
   return {
     orgId: school.orgId,
     orgName: school.orgName,
+    kind: school.kind,
+    scope: school.scope,
     revokedAt: school.revokedAt,
     trialExpiresAt: school.trialExpiresAt,
     schools: school.schools,

@@ -1,5 +1,7 @@
 import Link from "next/link";
+import DeadEnd, { R8_ICON } from "@/app/components/dead-end/DeadEnd";
 import SchoolSwitcher from "./SchoolSwitcher";
+import SignOut from "./SignOut";
 import type { SchoolChoice } from "@/app/lib/schoolChoice";
 
 /**
@@ -29,32 +31,29 @@ export default function TrialEnded({
 }) {
   const day = trialExpiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
   return (
-    <div className="axtp">
-      <div className="wrap">
-        <header className="top">
-          <div>
-            <div className="brand">Algorithm<span>X</span> &middot; <i>Trial</i></div>
-            <div className="sub">{orgName}</div>
-          </div>
-        </header>
-
-        <div className="brief">
-          <h4>Your trial has ended</h4>
-          <p>
-            {orgName}&rsquo;s trial ended on {day}. Everything you tried stays
-            exactly as it was; a licence picks straight back up from here.
-          </p>
-          <p>
-            To carry on, email{" "}
-            <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> and we will set
-            up a licence for {orgName}.
-          </p>
-          <p className="line">
-            <Link href="/schools">See what a licence includes</Link>
-          </p>
-          <SchoolSwitcher schools={schools} currentOrgId={currentOrgId} />
-        </div>
-      </div>
-    </div>
+    <DeadEnd
+      tone="school"
+      lockup="school"
+      eyebrow="Trial"
+      title="Your trial has ended"
+      glyph="lock"
+      actions={
+        <Link className="r8-btn" href="/schools">
+          See what a licence includes{R8_ICON.arrow}
+        </Link>
+      }
+      who={{ label: <b>{orgName}</b>, signOut: <SignOut className="r8-signout" /> }}
+    >
+      <p>
+        {orgName}&rsquo;s trial ended on {day}. Everything you tried stays
+        exactly as it was; a licence picks straight back up from here.
+      </p>
+      <p>
+        To carry on, email{" "}
+        <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> and we will set
+        up a licence for {orgName}.
+      </p>
+      <SchoolSwitcher schools={schools} currentOrgId={currentOrgId} />
+    </DeadEnd>
   );
 }
