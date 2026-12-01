@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -9,7 +10,11 @@ import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { placesSummary } from "@/app/lib/schoolPlaces";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { wordsFor } from "../words";
-import PortalShell from "@/app/components/school-portal/PortalShell";
+import PortalShell, { SP_CORNERS, SP_GO } from "@/app/components/school-portal/PortalShell";
+import { UsedRing } from "@/app/components/school-house/SchoolHouse";
+import { courseLook } from "@/app/components/school-house/courseArt";
+import CourseLockup from "@/app/components/CourseLockup";
+import { initials } from "../initials";
 import Locked from "../teach/Locked";
 import { closedScreen } from "../closedScreen";
 import InviteStaff from "./InviteStaff";
@@ -58,6 +63,14 @@ const COURSE_HUE: Record<string, string> = {
   cyberexplorers: "var(--c-explorers)",
   cyberstart: "var(--c-ops)",
   "cyberstart-pro": "var(--c-pro)",
+};
+
+/* The same hues as head.css gives the key, for the dial (drawn, not styled). */
+const RING_HUE: Record<string, string> = {
+  "cyber-heroes": "#e09a1f",
+  cyberexplorers: "#0a9cc0",
+  cyberstart: "#7c5cff",
+  "cyberstart-pro": "#e2571b",
 };
 
 function day(d: Date | string) {
@@ -126,13 +139,6 @@ export default async function SchoolOverviewPage() {
   );
   const weeksDone = classes.reduce((n, k) => n + k.weeksDone, 0);
 
-  /* The bar is drawn against whichever is larger. On a licence that is what
-     was bought, so the empty part of the bar is the headroom. If a trial
-     granted nothing, the bar still has to add up to something, so it is
-     drawn against what was spent. */
-  const scale = Math.max(places.bought, places.redeemed, 1);
-  const pct = (n: number) => `${(n / scale) * 100}%`;
-
   return (
     <PortalShell nav={<SchoolNav school={{ kind: head.kind, scope: { orgId: head.orgId } }} current="overview" />}>
       <header className="sp-head">
@@ -142,7 +148,7 @@ export default async function SchoolOverviewPage() {
             <i />
             <span>{head.orgName}</span> &middot; <b>Overview</b>
           </span>
-          <h1>Your {w.noun}</h1>
+          <h1>Your <span className="acc">{w.noun}</span></h1>
           <div className="sp-chips">
             <span className="sp-chip" data-kind={onTrial ? "trial" : undefined}>
               {onTrial
@@ -155,7 +161,8 @@ export default async function SchoolOverviewPage() {
 
       <div className="sxh">
         {/* ── 1. THE PLACES ──────────────────────────────────────── */}
-        <section className="sp-panel sxh-sec" aria-labelledby="sxh-places-h">
+        <section className="sp-panel sxh-sec" data-seam="" aria-labelledby="sxh-places-h">
+          {SP_CORNERS}
           <h2 id="sxh-places-h" className="sxh-h2">Your places</h2>
           <p className="sxh-lede">
             A place is one {w.person} on one course. It is spent the moment a {w.staff} adds them,
@@ -164,6 +171,19 @@ export default async function SchoolOverviewPage() {
             another place.
           </p>
 
+          <div className="sxh-dial">
+          <UsedRing
+            used={places.redeemed}
+            total={places.bought}
+            size={168}
+            label="spent"
+            parts={[
+              ...running.map((c) => ({ n: c.places, colour: RING_HUE[c.slug] ?? RING_HUE["cyber-heroes"] })),
+              { n: places.inArchivedClasses, colour: "#9aa6b8" },
+              { n: places.leftTheSchool, colour: "#d99a2b" },
+              { n: places.courseNotRecorded, colour: "#9aa6b8" },
+            ]}
+          />
           <div className="sxh-figures">
             <div className="sxh-fig">
               <span className="sxh-fignum">{places.bought}</span>
@@ -178,21 +198,6 @@ export default async function SchoolOverviewPage() {
               <span className="sxh-figlab">Available</span>
             </div>
           </div>
-
-          <div className="sxh-bar" role="img" aria-label={`${places.redeemed} of ${places.bought} places spent`}>
-            {running.map((c) => (
-              <span
-                key={c.slug}
-                className="sxh-barseg"
-                style={{ width: pct(c.places), background: COURSE_HUE[c.slug] ?? "var(--c-heroes)" }}
-              />
-            ))}
-            {places.inArchivedClasses > 0 && (
-              <span className="sxh-barseg archived" style={{ width: pct(places.inArchivedClasses) }} />
-            )}
-            {places.leftTheSchool > 0 && (
-              <span className="sxh-barseg left" style={{ width: pct(places.leftTheSchool) }} />
-            )}
           </div>
 
           {places.redeemed === 0 ? (
@@ -340,7 +345,7 @@ export default async function SchoolOverviewPage() {
               </p>
               <p className="sxh-emptyrow">
                 <Link href="/schools/classes" className="sp-btn">
-                  Make the first {w.group}
+                  Make the first {w.group}{SP_GO}
                 </Link>
                 <span className="sxh-note">
                   You can do it yourself, or add a {w.staff} below and let them.
@@ -367,17 +372,18 @@ export default async function SchoolOverviewPage() {
                     return (
                       <tr key={k.id}>
                         <th scope="row">
-                          <Link href={`/schools/classes/${k.id}`}>{k.name}</Link>
-                          {k.yearGroup !== null && (
-                            <span className="sxh-sub">
-                              {w.yearLabel} {k.yearGroup}
-                            </span>
-                          )}
+                          <span className="sxh-thumb"><Image src={courseLook(k.courseSlug).art} alt="" fill sizes="92px" style={{ objectPosition: courseLook(k.courseSlug).pos }} /></span>
+                          <span className="sxh-named">
+                            <Link href={`/schools/classes/${k.id}`}>{k.name}</Link>
+                            {k.yearGroup !== null && (
+                              <span className="sxh-sub">
+                                {w.yearLabel} {k.yearGroup}
+                              </span>
+                            )}
+                          </span>
                         </th>
                         <td data-label="Course">
-                          <span className="sxh-course" style={{ "--hue": COURSE_HUE[k.courseSlug] ?? "var(--c-heroes)" } as React.CSSProperties}>
-                            {k.courseName}
-                          </span>
+                          <span className="sxh-lockup" role="img" aria-label={k.courseName}><CourseLockup id={courseLook(k.courseSlug).lockup} tone="sand" size={0.72} /></span>
                         </td>
                         <td data-label={w.Staff}>{k.teacherName}</td>
                         <td data-label={w.people === "pupils" ? "Pupils" : "People"} className="num">{k.pupils}</td>
@@ -442,11 +448,14 @@ export default async function SchoolOverviewPage() {
                 {staff.map((p) => (
                   <tr key={p.userId}>
                     <th scope="row">
-                      <span className="sxh-who">
-                        {p.name}
-                        {p.isHead && <span className="sxh-pill head">Holds the licence</span>}
+                      <span className="sxh-av" aria-hidden="true" data-head={p.isHead ? "" : undefined}>{initials(p.name)}</span>
+                      <span className="sxh-named">
+                        <span className="sxh-who">
+                          {p.name}
+                          {p.isHead && <span className="sxh-pill head">Holds the licence</span>}
+                        </span>
+                        {p.email && <span className="sxh-mail">{p.email}</span>}
                       </span>
-                      {p.email && <span className="sxh-mail">{p.email}</span>}
                     </th>
                     <td data-label={w.Groups} className="num">{p.classes}</td>
                     <td data-label={w.people === "pupils" ? "Pupils" : "People"} className="num">{p.pupils}</td>
@@ -461,11 +470,14 @@ export default async function SchoolOverviewPage() {
                 {invites.map((i) => (
                   <tr key={i.id} className="sxh-pending">
                     <th scope="row">
-                      <span className="sxh-who">
-                        <span className="sxh-dim">Not set up yet</span>
-                        <span className="sxh-pill flat">Invited</span>
+                      <span className="sxh-av" aria-hidden="true" data-wait="" />
+                      <span className="sxh-named">
+                        <span className="sxh-who">
+                          <span className="sxh-dim">Not set up yet</span>
+                          <span className="sxh-pill flat">Invited</span>
+                        </span>
+                        <span className="sxh-mail">{i.email}</span>
                       </span>
-                      <span className="sxh-mail">{i.email}</span>
                     </th>
                     <td className="num none" />
                     <td className="num none" />
@@ -477,8 +489,9 @@ export default async function SchoolOverviewPage() {
             </table>
           </div>
 
+          <div className="sxh-adds">
           {staffLink && staffLinkUrl && (
-            <>
+            <div className="sxh-add" data-link="">
               <h3 className="sxh-h3">Add {w.staffs} with one link</h3>
               <StaffLink
                 link={staffLinkUrl}
@@ -489,11 +502,13 @@ export default async function SchoolOverviewPage() {
                 noun={w.noun}
                 groups={w.groups}
               />
-            </>
+            </div>
           )}
-
-          <h3 className="sxh-h3">Or invite one {w.staff} by email</h3>
-          <InviteStaff staffWord={w.staff} groups={w.groups} />
+          <div className="sxh-add">
+            <h3 className="sxh-h3">Or invite one {w.staff} by email</h3>
+            <InviteStaff staffWord={w.staff} groups={w.groups} />
+          </div>
+          </div>
         </section>
 
         <footer className="sxh-foot">

@@ -1,3 +1,7 @@
+import { SchoolAtom } from "@/app/schools/SchoolBrand";
+import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import CourseLockup from "@/app/components/CourseLockup";
+import { courseLook } from "@/app/components/school-house/courseArt";
 import { MILESTONES } from "@/app/lib/certificates";
 import type { ClassProgress, PupilProgress } from "@/app/lib/classProgress";
 import type { SchoolWords } from "../../../words";
@@ -66,6 +70,11 @@ export default function ReportSheet({
   return (
     <div className="sheet">
       <header className="head">
+        <div className="mast">
+          <SchoolAtom size={40} idPrefix="repAtom" />
+          <span className="brand"><b>Cyber <em>School</em></b><span><ByAlgorithmX /></span></span>
+          <span className="lock" aria-hidden="true"><CourseLockup id={courseLook(klass.courseSlug).lockup} tone="sand" size={0.95} /></span>
+        </div>
         <p className="eyebrow">
           {orgName} &middot; {ended ? "End of course report" : "Progress report"}
         </p>

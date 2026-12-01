@@ -1,4 +1,4 @@
-import { Fredoka, Chakra_Petch, Nunito } from "next/font/google";
+import { Fredoka, Chakra_Petch, JetBrains_Mono, Nunito } from "next/font/google";
 import "./teach/pack.css";
 
 /**
@@ -29,9 +29,18 @@ const chakra = Chakra_Petch({
   display: "swap",
 });
 
+/* The lockup's face, and every label's, on the dead ends and the portal as on
+   the landing page. Same variable name, so the landing is unaffected. */
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export default function SchoolsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${fredoka.variable} ${chakra.variable} ${nunito.variable}`} style={{ display: "contents" }}>
+    <div className={`${fredoka.variable} ${chakra.variable} ${nunito.variable} ${jetbrains.variable}`} style={{ display: "contents" }}>
       {children}
     </div>
   );

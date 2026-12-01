@@ -94,6 +94,7 @@ export default function HeroesShell({
   navRight,
   ready = true,
   status,
+  house,
   children,
 }: {
   /** The lockup links home (the mission map) on the signed-in pages; a plain mark before that. */
@@ -102,6 +103,8 @@ export default function HeroesShell({
   navRight?: ReactNode;
   /** The entrance waits for this (the welcome page waits for the child's name). */
   ready?: boolean;
+  /** A child in a class: the page's cards take the Cyber School edge. */
+  house?: "school";
   /** Text for the page's polite live region. */
   status?: string;
   children: ReactNode;
@@ -139,7 +142,7 @@ export default function HeroesShell({
   };
 
   return (
-    <div ref={rootRef} className={`hlm ${fredoka.variable} ${nunito.variable} ${jet.variable}`} data-paused={paused ? "" : undefined}>
+    <div ref={rootRef} className={`hlm ${fredoka.variable} ${nunito.variable} ${jet.variable}`} data-paused={paused ? "" : undefined} data-house={house}>
       {/* Without script the entrance never runs: show everything at once. */}
       <noscript><style>{".hlm [data-rise],.hlm [data-pop]{opacity:1;transform:none}"}</style></noscript>
       <a className="hlm-skip" href="#main">Skip to the page</a>

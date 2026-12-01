@@ -14,6 +14,10 @@
  * here: a sheet of these left on a desk gives away a first name and a code
  * that was on the board all lesson.
  */
+import { CodeKeys } from "@/app/components/school-house/SchoolHouse";
+import { SchoolAtom } from "@/app/schools/SchoolBrand";
+import CourseLockup, { type LockupId } from "@/app/components/CourseLockup";
+
 export interface CardPupil {
   id: string;
   /** The name as a child is shown it: shownNames, never the full name. */
@@ -25,6 +29,7 @@ export default function CardSheet({
   link,
   className,
   courseName,
+  lockup,
   code,
   groupWord,
 }: {
@@ -33,6 +38,8 @@ export default function CardSheet({
   link: string;
   className: string;
   courseName: string;
+  /** The course's own mark, for the spine of the card. */
+  lockup: LockupId;
   code: string;
   /** "Class" or "Group", capitalised, from the customer's own vocabulary. */
   groupWord: string;
@@ -40,31 +47,31 @@ export default function CardSheet({
   return (
     <div className="sheet">
       {pupils.map((p) => (
-        <article className="card" key={p.id}>
+        <article className="card" key={p.id} data-course={lockup}>
+          <header className="ctop">
+            <SchoolAtom size={30} idPrefix="cardAtom" />
+            <span className="cbrand">Cyber <em>School</em></span>
+            <span className="clock" role="img" aria-label={courseName}><CourseLockup id={lockup} tone="sand" size={0.66} /></span>
+          </header>
           <h2 className="cname">{p.name}</h2>
-          <p className="cgo">Go to</p>
-          <p className="clink">{link}</p>
+          <div className="cway">
+            <p className="cgo">Go to</p>
+            <p className="clink">{link}</p>
+          </div>
           <ol className="csteps">
             <li>
-              <b>1.</b> Tap your name.
+              <b>1</b> Tap your name.
             </li>
             <li>
-              <b>2.</b> Tap your three pictures.
+              <b>2</b> Tap your three pictures.
             </li>
-            <li>Keep your pictures secret.</li>
+            <li className="hush">Keep your pictures secret.</li>
           </ol>
           <p className="cfoot">
+            <span>{className}</span>
             <span>
-              {className}
-              {" · "}
-              {courseName}
-            </span>
-            {/* The spaces around the middot are explicit. JSX drops the
-                whitespace between an expression and the next line's text,
-                and the first print of these read "HQRT-9FK· AlgorithmX". */}
-            <span>
-              {groupWord} code {code}
-              {" · AlgorithmX"}
+              {groupWord} code{" "}
+              <CodeKeys code={code} />
             </span>
           </p>
         </article>

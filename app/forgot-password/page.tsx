@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { TOO_MANY } from "@/app/lib/rateLimitWords";
 import FrontShell, { TICK, TRUST_ICON, type FrontFx } from "@/app/components/front-auth/FrontShell";
 import { FrontButton, FrontField, type FrontButtonState } from "@/app/components/front-auth/FrontField";
@@ -12,6 +13,8 @@ import { FrontButton, FrontField, type FrontButtonState } from "@/app/components
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPasswordPage() {
+  /* /schools/forgot-password is this same page in the school house. */
+  const forSchool = usePathname().startsWith("/schools/");
   const fxRef = useRef<FrontFx | null>(null);
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
@@ -41,7 +44,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify(forSchool ? { email, course: "cyber-school" } : { email }),
       });
       /* The one answer that is not "sent": too many requests. */
       if (res.status === 429) {
@@ -63,15 +66,16 @@ export default function ForgotPasswordPage() {
       title="Reset your password"
       sub="Enter your email and we'll send a secure link to set a new one."
       error={sent ? "" : error}
+      school={forSchool ? { head: <>Back in, in <em>a minute</em></>, sub: "Your classes and everything in them are exactly where you left them." } : undefined}
       trust={[
-        { text: "Six streams. One key." },
+        ...(forSchool ? [] : [{ text: "Six streams. One key." }]),
         { text: "Encrypted", icon: TRUST_ICON.lock },
         { text: "Secure reset", icon: TRUST_ICON.key },
       ]}
       fxRef={fxRef}
       foot={
         <p className="fra-switch">
-          Remembered it? <a href="/login">Log in</a>
+          Remembered it? <a href={forSchool ? "/login?callbackUrl=%2Fschools%2Foverview" : "/login"}>Log in</a>
         </p>
       }
     >
@@ -93,7 +97,7 @@ export default function ForgotPasswordPage() {
             fieldError={emailInvalid ? "That email doesn't look right." : null}
             auto="email"
             inputMode="email"
-            placeholder="parent@example.com"
+            placeholder={forSchool ? "you@yourschool.org" : "parent@example.com"}
             i={0}
             last
           />

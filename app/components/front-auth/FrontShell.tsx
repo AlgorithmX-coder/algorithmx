@@ -17,6 +17,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import BrandCube from "@/app/components/BrandCube";
+import { SchoolHolo, SchoolLockup } from "@/app/components/school-house/SchoolHouse";
 import { keyLight, reduced, streams, type Streams } from "./frontFx";
 import "./front-auth.css";
 
@@ -60,6 +61,7 @@ export default function FrontShell({
   error = "",
   trust,
   fxRef,
+  school,
   children,
   foot,
 }: {
@@ -74,6 +76,9 @@ export default function FrontShell({
   /** The line under the console: an optional plain phrase, then the icon badges. */
   trust: TrustItem[];
   fxRef: MutableRefObject<FrontFx | null>;
+  /** Somebody on their way into a school: the Cyber School house, with the
+   *  words beside the console. Left out, the AlgorithmX front door as it is. */
+  school?: { head: ReactNode; sub: string };
   children: ReactNode;
   foot: ReactNode;
 }) {
@@ -115,6 +120,7 @@ export default function FrontShell({
       ref={rootRef}
       className={`fra ${disp.variable} ${sans.variable} ${jet.variable}`}
       data-mode={mode}
+      data-house={school ? "school" : undefined}
       data-paused={paused ? "" : undefined}
     >
       <div className="fra-idle" ref={idleRef} aria-hidden="true" />
@@ -122,15 +128,27 @@ export default function FrontShell({
       <div className="fra-grid" aria-hidden="true" />
 
       <header className="fra-chrome" ref={chromeRef}>
-        <Link className="fra-lockup" href="/" aria-label="AlgorithmX home">
-          <BrandCube size={22} />
-          <span className="fra-word"><span className="main">ALGORITHM</span><span className="x">X</span></span>
-        </Link>
-        <Link className="fra-back" href="/">{ARROW}<span>Back to home</span></Link>
+        {school ? (
+          <span className="sh-cap"><SchoolLockup /></span>
+        ) : (
+          <Link className="fra-lockup" href="/" aria-label="AlgorithmX home">
+            <BrandCube size={22} />
+            <span className="fra-word"><span className="main">ALGORITHM</span><span className="x">X</span></span>
+          </Link>
+        )}
+        <Link className="fra-back" href={school ? "/schools" : "/"}>{ARROW}<span>{school ? "AlgorithmX for Schools" : "Back to home"}</span></Link>
       </header>
 
       <main className="fra-stage">
         <div className="fra-wrap">
+          {school && (
+            <div className="fra-side">
+              <SchoolHolo />
+              <p className="eyebrow">{"// Cyber School"}</p>
+              <p className="big">{school.head}</p>
+              <p className="say">{school.sub}</p>
+            </div>
+          )}
           <section className="fra-console" ref={consoleRef} aria-labelledby="fra-title">
             <div className="fra-head">
               <h1 className="fra-title" id="fra-title">{title}</h1>

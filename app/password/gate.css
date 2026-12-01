@@ -180,3 +180,16 @@
   .agt-core .state { display: none; }
   .agt-top .agt-chip { white-space: nowrap; font-size: 9px; letter-spacing: 0.12em; padding: 6px 10px; }
 }
+
+/* the landing page's card, type and ground */
+.agt { --bg: #f6f8fc; --ink: #0b1020; --body: #2b3346; --line: #dde3ee; --line2: #c9d2e0; }
+.agt-ground .pool.b { background: radial-gradient(closest-side, rgba(124, 92, 255, 0.3), rgba(124, 92, 255, 0.08) 50%, transparent 75%); }
+.agt-copy h1 em { background: linear-gradient(92deg, #0a9cc0 0%, #7c5cff 52%, #e01fb8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.agt[data-gate="wrong"] .agt-copy h1 em { background: none; color: var(--err); }
+.agt-form { padding: 32px 32px 28px; border-radius: 28px; background: rgba(255, 255, 255, 0.88); box-shadow: 0 50px 110px -50px rgba(20, 30, 60, 0.42), inset 0 1px 0 #fff; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.agt-form::before { left: -1px; right: -1px; top: -1px; bottom: -1px; height: auto; border-radius: 29px; padding: 1.5px; background: linear-gradient(135deg, #00d4f5, #7c5cff 52%, #e01fb8); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.55; pointer-events: none; }
+.agt-field label { font-size: 11px; letter-spacing: 0.14em; margin-bottom: 10px; }
+.agt-field input { height: 60px; border-radius: 14px; }
+.agt-field button { top: 11px; }
+.agt .agt-btn { min-height: 60px; font: 600 16px var(--sans); letter-spacing: 0; text-transform: none; }
+.agt[data-gate="typing"] .agt-btn, .agt[data-gate="wrong"] .agt-btn, .agt[data-gate="checking"] .agt-btn, .agt[data-gate="open"] .agt-btn { background: linear-gradient(135deg, #0a7085 0%, #086072 55%, #075464 100%); }

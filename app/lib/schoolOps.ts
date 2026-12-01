@@ -1,4 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
+import { schoolMail } from "./schoolMail";
 import { sendEmail } from "@/app/lib/resend";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { newInviteToken } from "@/app/lib/aiClearedAdmin";
@@ -336,15 +337,14 @@ export async function sendTeacherInvite(args: { to: string; token: string; schoo
     const head = isOrg ? "whoever runs AlgorithmX for" : "whoever holds the licence at";
     const cHeadline = `You have been added to AlgorithmX at ${school}.`;
     const cSub = `Set up your account from the link below and you land on your own ${groups}, ready to make one and add your ${people}. Each one gets a login card with the ${group} code on it, so nobody has to remember an email address.`;
-    const cHtml = `
-    <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
-      <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">ALGORITHMX &middot; ${isOrg ? "FOR ORGANISATIONS" : "FOR SCHOOLS"}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">${cHeadline}</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">${cSub}</p>
-      <p style="margin:18px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Set up my account</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: <a href="${link}" style="color:#0a7085">${link}</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">This invite was sent by ${head} ${school}. Anything we can help with, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.</p>
-    </div>`;
+    const cHtml = schoolMail({
+      eyebrow: isOrg ? "For organisations" : "For schools",
+      headline: cHeadline,
+      body: [cSub],
+      button: "Set up my account",
+      link,
+      after: `This invite was sent by ${head} ${school}. Anything we can help with, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
+    });
     const cText = `You have been added to AlgorithmX at ${args.schoolName}.\n\nSet up your account: ${link}\n\nYou land on your own ${groups}, ready to make one and add your ${people}.\n\nAnything we can help with, write to ${SCHOOLS_EMAIL}.\n`;
     return sendEmail({ to: args.to, subject: `You have been added to AlgorithmX at ${args.schoolName}`, html: cHtml, text: cText, replyTo: SCHOOLS_EMAIL });
   }
@@ -361,15 +361,14 @@ export async function sendTeacherInvite(args: { to: string; token: string; schoo
     ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.`
     : `Your licence covers ${args.seats} pupil place${args.seats === 1 ? "" : "s"}.`;
   const sub = `You are the first person set up for ${school}. ${standing} Set up your account from the link below and you will land on your classes page, ready to make a class and add children.`;
-  const html = `
-    <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
-      <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">ALGORITHMX &middot; ${args.kind === "ORGANISATION" ? "FOR ORGANISATIONS" : "FOR SCHOOLS"}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">${headline}</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">${sub}</p>
-      <p style="margin:18px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Set up my account</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: <a href="${link}" style="color:#0a7085">${link}</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">Any questions, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.</p>
-    </div>`;
+  const html = schoolMail({
+    eyebrow: isOrg ? "For organisations" : "For schools",
+    headline,
+    body: [sub],
+    button: "Set up my account",
+    link,
+    after: `Any questions, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
+  });
   const text = `${args.schoolName} is ready for AlgorithmX.\n\n${onTrial ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.` : `Your licence covers ${args.seats} pupil place(s).`}\n\nSet up your account: ${link}\n\nAny questions, write to ${SCHOOLS_EMAIL}.\n`;
   return sendEmail({ to: args.to, subject: `Your AlgorithmX account for ${args.schoolName}`, html, text, replyTo: SCHOOLS_EMAIL });
 }

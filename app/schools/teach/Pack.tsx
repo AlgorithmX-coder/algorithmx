@@ -1,7 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import CourseLockup from "@/app/components/CourseLockup";
+import { courseLook } from "@/app/components/school-house/courseArt";
+import { WEEK_ART_FOCUS, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import { Board, Html } from "./Scenes";
 import type { Pack as PackData, Slide } from "./packs/types";
 import { plain } from "./packs/text";
@@ -132,6 +136,7 @@ export default function Pack({ pack, weeks, shared = false, back }: {
     stageRef.current?.requestFullscreen?.().catch(() => {});
   };
 
+  const look = courseLook("cyber-heroes");
   const before = slide.at === "before";
 
   const dots = (at: Slide["at"]) => (
@@ -156,13 +161,12 @@ export default function Pack({ pack, weeks, shared = false, back }: {
           stays loaded after you navigate away, and @page cannot be scoped. */}
       <style>{"@page{size:A4 portrait;margin:12mm}"}</style>
       <div className="wrap">
-        <header className="sp-head" data-noprint="">
+        <header className="sp-head" data-art="" data-noprint="" style={{ "--a": look.accent, "--a2": look.accent2 } as CSSProperties}>
+          <div className="art" aria-hidden="true"><Image src={weekArtSrc(pack.n)} alt="" fill sizes="760px" priority style={{ objectPosition: `center ${(WEEK_ART_FOCUS[pack.n] ?? 60) - 9}%` }} /></div>
           <div className="copy">
             {back}
-            <span className="sp-eyebrow">
-              <i />
-              <span>Cyber Heroes</span> &middot; <b>Week {pack.n}</b>
-            </span>
+            <span className="sp-lockline" role="img" aria-label="Cyber Heroes"><CourseLockup id="heroes" tone="sand" size={0.86} /></span>
+            <span className="sp-eyebrow"><i /><b>Week {pack.n}</b></span>
             <h1>{plain(pack.title)}</h1>
             <p className="sub">
               {plain(pack.sub)} &middot; ages 6&ndash;9 &middot; you set it up, they play and are tested

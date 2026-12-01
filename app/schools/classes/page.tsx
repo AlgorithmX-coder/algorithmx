@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -6,7 +7,10 @@ import { auth } from "@/app/lib/auth";
 import { getSchoolContext, listArchivedClasses, listClasses } from "@/app/lib/schoolClasses";
 import { courseName, listSchoolCourses } from "@/app/lib/schoolPlaces";
 import { trialStatus } from "@/app/lib/orgTrial";
-import PortalShell from "@/app/components/school-portal/PortalShell";
+import PortalShell, { SP_CORNERS, SP_GO } from "@/app/components/school-portal/PortalShell";
+import { UsedRing } from "@/app/components/school-house/SchoolHouse";
+import { courseLook } from "@/app/components/school-house/courseArt";
+import CourseLockup from "@/app/components/CourseLockup";
 import Locked from "../teach/Locked";
 import { closedScreen } from "../closedScreen";
 import NewClass from "./NewClass";
@@ -60,9 +64,6 @@ export default async function ClassesPage() {
     ? new Date(school.trialExpiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })
     : null;
   const full = left <= 0;
-  const usedPct = school.seatsPurchased > 0
-    ? Math.min(100, Math.round((school.seatsUsed / school.seatsPurchased) * 100))
-    : 100;
   /* Nothing at all yet: the make-a-class panel is the page. */
   const first = classes.length === 0 && archived.length === 0;
   const count = (n: number) => `${n} ${n === 1 ? w.person : w.people}`;
@@ -80,19 +81,20 @@ export default async function ClassesPage() {
             <span>{school.orgName}</span> &middot; <b>{w.Groups}</b>
             {onTrial && <b>&nbsp;&middot; Trial &middot; ends {trialEnds}</b>}
           </span>
-          <h1>Your {w.groups}</h1>
+          <h1>Your <span className="acc">{w.groups}</span></h1>
         </div>
         <div className="sp-licence">
-          <div className="big">
-            {school.seatsUsed} of {school.seatsPurchased}
+          {SP_CORNERS}
+          <UsedRing used={school.seatsUsed} total={school.seatsPurchased} size={92} label="used" />
+          <div>
+            <div className="lab">{onTrial ? "Trial places" : "Places used"}</div>
+            <div className="big">
+              {school.seatsUsed} of {school.seatsPurchased}
+            </div>
+            <small data-full={full ? "" : undefined}>
+              {full ? (onTrial ? "no places left" : "your licence is full") : `${left} left`}
+            </small>
           </div>
-          <div className="lab">{onTrial ? "trial places" : "places used"}</div>
-          <div className="sp-bar" data-full={full ? "" : undefined} aria-hidden="true">
-            <i style={{ width: `${usedPct}%` } as CSSProperties} />
-          </div>
-          <small data-full={full ? "" : undefined}>
-            {full ? (onTrial ? "no places left" : "your licence is full") : `${left} left`}
-          </small>
         </div>
       </header>
 
@@ -100,24 +102,30 @@ export default async function ClassesPage() {
         <section className="sp-grid" aria-label={`Your ${w.groups}`}>
           {classes.map((c) => {
             const n = c._count.pupils;
+            const look = courseLook(c.product.slug);
             return (
-              <article key={c.id} className="sp-card" data-empty={n === 0 ? "" : undefined}>
-                <Link href={`/schools/classes/${c.id}`} className="cname">
-                  {c.name}
-                </Link>
-                <div className="sp-chips">
-                  <span className="sp-chip">{courseName(c.product.slug, c.product.name)}</span>
-                  {c.yearGroup ? <span className="sp-chip">{w.yearLabel} {c.yearGroup}</span> : null}
+              <article key={c.id} className="sp-card" data-empty={n === 0 ? "" : undefined} style={{ "--a": look.accent, "--a2": look.accent2 } as CSSProperties}>
+                <div className="bd">
+                  <span className="lock"><CourseLockup id={look.lockup} tone="sand" size={0.78} /></span>
+                  <Link href={`/schools/classes/${c.id}`} className="cname" aria-label={`${c.name}, ${courseName(c.product.slug, c.product.name)}`}>
+                    {c.name}
+                  </Link>
+                  <p className="yrs">
+                    {c.yearGroup ? `${w.yearLabel} ${c.yearGroup} · ` : ""}{n === 0 ? `No ${w.people} yet` : count(n)}
+                  </p>
+                  <div className="low">
+                    {n === 0 ? (
+                      <Link href={`/schools/classes/${c.id}#add`} className="sp-pill">
+                        Add {w.people}{SP_GO}
+                      </Link>
+                    ) : (
+                      <span className="sp-pill" data-kind="open" aria-hidden="true">Open {w.group}{SP_GO}</span>
+                    )}
+                  </div>
                 </div>
-                <div className="low">
-                  {n === 0 ? (
-                    <Link href={`/schools/classes/${c.id}#add`} className="sp-pill">
-                      Add {w.people}
-                    </Link>
-                  ) : (
-                    <span className="meta"><b>{count(n)}</b></span>
-                  )}
-                  <span className="sp-chip" data-kind="code">{c.code}</span>
+                <div className="win">
+                  <Image src={look.art} alt="" fill sizes="(max-width: 700px) 100vw, 300px" style={{ objectPosition: look.pos }} />
+                  <span className="code">{c.code}</span>
                 </div>
               </article>
             );
@@ -131,14 +139,14 @@ export default async function ClassesPage() {
           <section className="sp-grid" aria-label="Last year">
             {archived.map((c) => (
               <article key={c.id} className="sp-card" data-ended="">
-                <Link href={`/schools/classes/${c.id}`} className="cname">
+                <div className="bd">
+                <span className="lock"><CourseLockup id={courseLook(c.product.slug).lockup} tone="sand" size={0.78} /></span>
+                <Link href={`/schools/classes/${c.id}`} className="cname" aria-label={`${c.name}, ${courseName(c.product.slug, c.product.name)}`}>
                   {c.name}
                 </Link>
-                <div className="sp-chips">
-                  <span className="sp-chip">{courseName(c.product.slug, c.product.name)}</span>
-                  {c.yearGroup ? <span className="sp-chip">{w.yearLabel} {c.yearGroup}</span> : null}
-                  <span className="sp-chip">{count(c._count.pupils)}</span>
-                </div>
+                <p className="yrs">
+                  {c.yearGroup ? `${w.yearLabel} ${c.yearGroup} · ` : ""}{count(c._count.pupils)}
+                </p>
                 <span className="meta">
                   Year ended{" "}
                   {c.archivedAt
@@ -149,6 +157,10 @@ export default async function ClassesPage() {
                       })
                     : ""}
                 </span>
+                </div>
+                <div className="win">
+                  <Image src={courseLook(c.product.slug).art} alt="" fill sizes="300px" style={{ objectPosition: courseLook(c.product.slug).pos }} />
+                </div>
               </article>
             ))}
           </section>
@@ -159,7 +171,8 @@ export default async function ClassesPage() {
         </>
       )}
 
-      <section className="sp-panel">
+      <section className="sp-panel" data-seam="">
+        {SP_CORNERS}
         <NewClass
           placesLeft={left}
           courses={courses}

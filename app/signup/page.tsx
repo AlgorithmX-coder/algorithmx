@@ -26,6 +26,7 @@ function SignupPageInner() {
    * on the seat. Same-origin only. */
   const callbackRaw = searchParams.get("callbackUrl");
   const safeCallback = callbackRaw && callbackRaw.startsWith("/") && !callbackRaw.startsWith("//") ? callbackRaw : null;
+  const forSchool = !!safeCallback && safeCallback.startsWith("/schools/");
   const forCourse = !!safeCallback && (safeCallback.startsWith("/ai-cleared") || safeCallback.startsWith("/ai-fluent"));
 
   const [name, setName] = useState("");
@@ -73,7 +74,7 @@ function SignupPageInner() {
     setTouched({ name: true, email: true, password: true, confirm: true });
 
     if (!allReady) {
-      setFormError(missingHint ?? "Fill in everything above to power on.");
+      setFormError(missingHint ?? "Fill in everything above to carry on.");
       return;
     }
 
@@ -114,7 +115,11 @@ function SignupPageInner() {
   const passwordInvalid = !!touched.password && password.length > 0 && !passwordOk;
   const confirmInvalid = !!touched.confirm && confirmPassword.length > 0 && !confirmOk;
 
-  const trust: TrustItem[] = [
+  const trust: TrustItem[] = forSchool ? [
+    { text: "Encrypted", icon: TRUST_ICON.lock },
+    { text: "Secure session", icon: TRUST_ICON.key },
+    { text: "UK GDPR aligned", icon: TRUST_ICON.shield },
+  ] : [
     ...(forCourse ? [] : [{ text: "Six streams. One key." }]),
     { text: "Encrypted", icon: TRUST_ICON.lock },
     { text: "Family safe", icon: TRUST_ICON.person },
@@ -124,15 +129,16 @@ function SignupPageInner() {
   return (
     <FrontShell
       mode="signup"
-      title={forCourse ? "Your seat is waiting" : "Bring AlgorithmX online"}
-      sub={forCourse ? "Create your account with your work email, then your seat is yours." : "Create your account."}
+      school={forSchool ? { head: <>Set up your <em>account</em></>, sub: "Then you land on your classes, ready to add children." } : undefined}
+      title={forSchool ? "Create your account" : forCourse ? "Your seat is waiting" : "Bring AlgorithmX online"}
+      sub={forSchool ? "Use the address your invite came to." : forCourse ? "Create your account with your work email, then your seat is yours." : "Create your account."}
       error={formError}
       trust={trust}
       fxRef={fxRef}
       foot={
         <>
           <p className="fra-switch">
-            Already have an account? <a href="/login">Log in</a>
+            Already have an account? <a href={forSchool && safeCallback ? `/login?callbackUrl=${encodeURIComponent(safeCallback)}` : "/login"}>Log in</a>
           </p>
           <p className="fra-legal">
             <a href="/terms">Terms</a>
@@ -167,7 +173,7 @@ function SignupPageInner() {
           fieldError={emailInvalid ? "That email doesn't look right." : null}
           auto="email"
           inputMode="email"
-          placeholder={forCourse ? "you@yourfirm.co.uk" : "you@example.com"}
+          placeholder={forSchool ? "you@yourschool.org" : forCourse ? "you@yourfirm.co.uk" : "you@example.com"}
           i={1}
         />
         <FrontField
@@ -201,8 +207,8 @@ function SignupPageInner() {
         />
         <FrontButton
           state={buttonState}
-          idleLabel={forCourse ? "Create my account" : "Power on"}
-          loadingLabel="Powering on…"
+          idleLabel={forSchool || forCourse ? "Create my account" : "Power on"}
+          loadingLabel={forSchool ? "Creating your account…" : "Powering on…"}
           successLabel="Account ready"
           hint={missingHint}
         />

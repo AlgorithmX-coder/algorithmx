@@ -391,3 +391,38 @@
   .axtp .row {padding:7pt 0}
   .axtp .phase {margin-top:12pt}
 }
+
+/* ============ THE SCHOOL HOUSE ============
+   The adult's half of the page in the landing's cards. The board is the
+   children's and nothing here touches it. */
+.axtp .wrap {gap:18px}
+.axtp .sp-head[data-art] {margin-bottom:4px}
+.axtp .sp-head[data-art] .sub {max-width:46ch}
+.axtp .sp-tabs {position:relative;box-shadow:0 16px 34px -18px rgba(4,8,24,.75)}
+.axtp .whatis {padding:16px 20px;border-radius:18px;background:linear-gradient(180deg,#effbfd,#f7f9fc);border-color:rgba(10,112,133,.28)}
+.axtp .weeks a {min-width:42px;height:42px;border-radius:13px;border-color:#c9d2e0;font:700 14px var(--font-jetbrains),ui-monospace,monospace;color:#2b3346}
+.axtp .weeks a[aria-current="page"] {background:linear-gradient(135deg,#0a7085,#075464);border-color:#075464;box-shadow:0 10px 22px -10px rgba(10,112,133,.85),0 0 16px rgba(0,229,255,.35)}
+.axtp .leg {padding:18px 20px;border-radius:20px;border-color:#c9d2e0;box-shadow:0 18px 40px -32px rgba(20,30,60,.5)}
+.axtp .leg h5, .axtp .nhead .tkind, .axtp .lead, .axtp .hear h4, .axtp .hand h4, .axtp .warn h4, .axtp .brief h4 {font-family:var(--font-jetbrains),ui-monospace,monospace;font-weight:700;letter-spacing:.12em}
+.axtp .leg h5 {font-size:11px;margin-bottom:11px}
+.axtp .leg.now {border-color:rgba(10,112,133,.55);box-shadow:0 0 0 1px rgba(10,112,133,.25),0 0 24px rgba(0,229,255,.28)}
+.axtp .leg.now h5 {color:#0a7085}
+.axtp .dots {gap:6px}
+.axtp .dots button {width:36px;height:36px;border-radius:11px}
+.axtp .dots button[aria-current=true] {background:linear-gradient(135deg,#0a7085,#075464);border-color:#075464;color:#fff}
+.axtp .stage {border-radius:24px;border:0;box-shadow:0 0 0 1.5px #c9d2e0,0 40px 90px -44px rgba(20,30,60,.65)}
+.axtp .notes {border-radius:24px;border-color:#c9d2e0;background:rgba(255,255,255,.92);position:relative}
+.axtp .notes::before {content:"";position:absolute;left:12%;right:12%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.95) 35%,rgba(124,92,255,.8) 65%,transparent)}
+.axtp .hand, .axtp .warn, .axtp .link {border-radius:16px}
+.axtp .brief {border-radius:24px;padding:24px 28px;box-shadow:0 26px 56px -40px rgba(165,17,127,.6)}
+.axtp .bar .nav button {border-radius:14px}
+
+/* the course lockup keeps its own face up here, where the board's two faces
+   point at the adult's */
+.axtp .sp-lockline {--font-fredoka:var(--kid-disp)}
+.axtp .sp-head .art {width:46%}
+.axtp .sp-head[data-art]::before {background:linear-gradient(90deg,#fff 54%,rgba(255,255,255,.86) 60%,rgba(255,255,255,0) 76%)}
+@media (max-width:640px) {
+  .axtp .sp-head .art {width:100%}
+  .axtp .sp-head[data-art]::before {background:linear-gradient(180deg,rgba(255,255,255,0) 60px,#fff 176px)}
+}

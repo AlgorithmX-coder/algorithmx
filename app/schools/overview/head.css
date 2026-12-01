@@ -18,13 +18,13 @@
 .sxh {
   /* One hue per course, dark enough to read as a line on white. Learned once
      from the key, then read off the bar and the class rows without it. */
-  --c-heroes: #0a8fa8;
-  --c-explorers: #6b55d9;
-  --c-ops: #d9761b;
-  --c-pro: #12925a;
+  --c-heroes: #e09a1f;
+  --c-explorers: #0a9cc0;
+  --c-ops: #7c5cff;
+  --c-pro: #e2571b;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -41,12 +41,16 @@
 /* ── The three figures ─────────────────────────────────────────────
    Three figures sharing one plate, divided by hairlines, so they read as one
    sentence about one licence rather than as three unrelated tiles. */
-.sxh .sxh-figures { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; overflow: hidden; }
-.sxh .sxh-fig { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--line); min-width: 0; }
-.sxh .sxh-fig:first-child { border-left: 0; }
-.sxh .sxh-fignum { font: 700 36px/1 var(--disp); letter-spacing: -0.025em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sxh .sxh-dial { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; margin-top: 24px; }
+.sxh .sxh-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.sxh .sxh-fig { position: relative; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line2); border-radius: 20px; background: #fff; box-shadow: 0 18px 40px -32px rgba(20, 30, 60, 0.5); min-width: 0; }
+.sxh .sxh-fig::before { content: ""; position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; background: linear-gradient(90deg, #0a9cc0, #7c5cff); opacity: 0.8; }
+.sxh .sxh-fig:last-child::before { background: linear-gradient(90deg, #12925a, #23c48a); }
+.sxh .sxh-fig.warn { border-color: rgba(184, 115, 10, 0.45); background: #fff9ec; }
+.sxh .sxh-fig.warn::before { background: linear-gradient(90deg, #f0b429, #e0851f); }
+.sxh .sxh-fignum { font: 700 52px/1 var(--disp); letter-spacing: -0.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .sxh .sxh-fig.warn .sxh-fignum { color: var(--amber-c); }
-.sxh .sxh-figlab { font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.sxh .sxh-figlab { font: 700 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
 /* ── The places bar ───────────────────────────────────────────────── */
 .sxh .sxh-bar { display: flex; height: 12px; margin-top: 16px; border-radius: 999px; overflow: hidden; background: #e7ebf1; }
@@ -69,16 +73,28 @@
 .sxh .sxh-ask p { max-width: 62ch; flex: 1 1 320px; }
 
 /* ── Tables ───────────────────────────────────────────────────────── */
-.sxh .sxh-tablewrap { margin-top: 16px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; overflow: hidden; }
-.sxh .sxh-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+/* Each row stands on its own card, so a class and a colleague read as a thing
+   and not as a line in a spreadsheet. */
+.sxh .sxh-tablewrap { margin-top: 10px; }
+.sxh .sxh-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; font-size: 14.5px; }
 .sxh .sxh-table th,
 .sxh .sxh-table td { text-align: left; padding: 14px 16px; vertical-align: middle; }
-.sxh .sxh-table thead th { padding-block: 11px; font: 700 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); background: #f7f9fc; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sxh .sxh-table thead th { padding-block: 4px 0; font: 700 11px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .sxh .sxh-table tbody th,
-.sxh .sxh-table tbody td { border-top: 1px solid var(--line); font-weight: 400; color: var(--body); overflow-wrap: anywhere; }
-.sxh .sxh-table tbody tr:first-child > * { border-top: 0; }
-.sxh .sxh-table tbody th { font: 700 16px/1.3 var(--disp); color: var(--ink); }
-.sxh .sxh-table tbody tr:hover > * { background: #fafcfe; }
+.sxh .sxh-table tbody td { border: 1px solid var(--line2); border-width: 1px 0; background: #fff; font-weight: 400; color: var(--body); overflow-wrap: anywhere; transition: border-color 0.2s; }
+.sxh .sxh-table tbody tr > :first-child { border-left-width: 1px; border-radius: 18px 0 0 18px; }
+.sxh .sxh-table tbody tr > :last-child { border-right-width: 1px; border-radius: 0 18px 18px 0; }
+.sxh .sxh-table tbody tr:hover > * { border-color: rgba(var(--acc-rgb), 0.5); }
+.sxh .sxh-table tbody th { font: 700 18px/1.25 var(--disp); letter-spacing: -0.01em; color: var(--ink); }
+.sxh .sxh-table tbody th > * { vertical-align: middle; }
+.sxh .sxh-thumb { position: relative; display: inline-block; width: 92px; height: 60px; margin: -4px 16px -4px -6px; border-radius: 12px; overflow: hidden; background: #0b1020; }
+.sxh .sxh-thumb img { object-fit: cover; }
+.sxh .sxh-named { display: inline-block; max-width: calc(100% - 110px); }
+.sxh .sxh-av { display: inline-grid; place-items: center; width: 46px; height: 46px; margin-right: 14px; border-radius: 14px; font: 700 15px/1 var(--disp); color: #075464; background: linear-gradient(145deg, #dffaff, #eae6ff); border: 1px solid rgba(var(--acc-rgb), 0.26); }
+.sxh .sxh-av[data-head] { color: #04211f; background: linear-gradient(145deg, #8bffe8, #3ee6d6); border-color: rgba(15, 150, 139, 0.55); }
+.sxh .sxh-av[data-wait] { background: #f7f9fc; border: 1px dashed var(--line2); }
+.sxh .sxh-av + .sxh-named { max-width: calc(100% - 64px); }
+.sxh .sxh-lockup { display: inline-flex; }
 .sxh .sxh-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sxh .sxh-table .act { text-align: right; }
 .sxh .sxh-table td[data-label="Since"],
@@ -113,24 +129,26 @@
 .sxh .sxh-proggood { color: var(--ok); }
 
 /* ── Empty state ─────────────────────────────────────────────────── */
-.sxh .sxh-empty { margin-top: 16px; padding: 24px; border: 1px dashed var(--line2); border-radius: 16px; background: #fff; }
+.sxh .sxh-empty { margin-top: 18px; padding: 30px; border: 1.5px dashed rgba(var(--acc-rgb), 0.4); border-radius: 20px; background: rgba(255, 255, 255, 0.75); }
 .sxh .sxh-empty p { max-width: 70ch; color: var(--muted); }
 .sxh .sxh-emptyrow { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-top: 18px; }
 .sxh .sxh-emptyrow .sxh-note { margin: 0; }
 
 /* ── Adding staff ────────────────────────────────────────────────── */
-.sxh .sxh-invite,
-.sxh .sxh-stafflink { max-width: 760px; }
-.sxh .sxh-label { display: block; margin-bottom: 8px; font: 700 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+/* two ways to add a colleague, as two cards */
+.sxh .sxh-adds { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.sxh .sxh-add { position: relative; min-width: 0; padding: 24px 26px 26px; border-radius: 20px; border: 1px solid var(--line2); background: #fff; }
+.sxh .sxh-add .sxh-h3 { margin: 0 0 16px; font-size: 21px; letter-spacing: -0.015em; }
+.sxh .sxh-add[data-link] { border: 0; box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), 0.35), 0 26px 56px -40px rgba(var(--acc-rgb), 0.9); background: linear-gradient(180deg, #effbfd, #fff 70%); }
+.sxh .sxh-label { display: block; margin-bottom: 8px; font: 700 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .sxh .sxh-inviterow,
 .sxh .sxh-linkrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sxh .sxh-linkrow { margin-top: 12px; }
-.sxh .sxh-inviterow .sp-btn { min-height: 50px; }
-.sxh .sxh-linkrow .sp-btn { min-height: 46px; }
-.sxh .sxh-input { flex: 1 1 280px; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: var(--field); border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 15px var(--sans); }
+.sxh .sxh-inviterow .sp-btn { min-height: 54px; }
+.sxh .sxh-input { flex: 1 1 220px; min-width: 0; min-height: 54px; padding: 0 16px; border-radius: var(--field); border: 1px solid var(--line2); background: #fff; color: var(--ink); font: 500 16px var(--sans); box-shadow: inset 0 1px 2px rgba(20, 30, 60, 0.06); }
 .sxh .sxh-input::placeholder { color: #8a93a3; }
-.sxh .sxh-input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0.14); }
-.sxh .sxh-linkbox { padding: 14px 16px; font: 600 14px/1.5 var(--mono); overflow-wrap: anywhere; color: var(--acc); background: #f2f5fa; border: 1px solid var(--line2); border-radius: 12px; user-select: all; }
+.sxh .sxh-input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.2); }
+.sxh .sxh-linkbox { padding: 16px 18px; font: 600 14.5px/1.5 var(--mono); overflow-wrap: anywhere; color: #075464; background: #fff; border: 1px solid rgba(var(--acc-rgb), 0.3); border-radius: 14px; user-select: all; }
 .sxh .sxh-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: var(--amber-c); }
 .sxh .sxh-textbtn { font: 600 14px var(--sans); color: var(--muted); background: none; border: 0; min-height: 44px; padding: 0 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sxh .sxh-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 14.5px; line-height: 1.5; color: var(--body); cursor: pointer; }
@@ -140,6 +158,7 @@
 .sxh .sxh-msg { margin-top: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid; font-size: 14.5px; }
 .sxh .sxh-msg p + p { margin-top: 8px; }
 .sxh .sxh-msg.good { color: #0b4d2d; background: rgba(var(--ok-rgb), 0.07); border-color: rgba(var(--ok-rgb), 0.3); }
+.sxh .sxh-msg.warn { color: #6b3d12; background: #fff7ea; border-color: rgba(166, 83, 27, 0.35); }
 .sxh .sxh-msg.bad { color: #7a1a12; background: rgba(var(--err-rgb), 0.06); border-color: rgba(var(--err-rgb), 0.3); }
 .sxh .sxh-link { font: 600 13.5px var(--mono); overflow-wrap: anywhere; color: var(--acc); }
 /* are you sure, in a member of staff's row */
@@ -151,7 +170,7 @@
 
 /* ── Who used the places ─────────────────────────────────────────── */
 .sxh .sxh-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; align-items: start; }
-.sxh .sxh-splitcol { min-width: 0; padding: 4px 20px 8px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; }
+.sxh .sxh-splitcol { min-width: 0; padding: 8px 24px 12px; border: 1px solid var(--line2); border-radius: 20px; background: #fff; }
 .sxh .sxh-splitcol .sxh-h3 { margin: 14px 0 6px; }
 .sxh .sxh-splitlist { list-style: none; margin: 0; padding: 0; }
 .sxh .sxh-splitlist li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
@@ -159,7 +178,7 @@
 .sxh .sxh-splitname a { color: var(--ink); text-decoration: none; }
 .sxh .sxh-splitname a:hover { color: var(--acc); text-decoration: underline; }
 .sxh .sxh-splitname .sxh-dim { font-weight: 500; }
-.sxh .sxh-splitnum { font: 700 18px var(--disp); color: var(--ink); font-variant-numeric: tabular-nums; }
+.sxh .sxh-splitnum { font: 700 24px var(--disp); color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .sxh .sxh-foot { padding-top: 6px; text-align: center; font-size: 14px; color: var(--muted); }
 
@@ -167,14 +186,15 @@
    Six columns do not fit, and a table that scrolls sideways hides the ones
    that matter. Each row becomes a block: its name, then labelled lines. */
 @media (max-width: 900px) {
-  .sxh .sxh-split { grid-template-columns: 1fr; }
+  .sxh .sxh-split, .sxh .sxh-adds { grid-template-columns: 1fr; }
+  .sxh .sxh-dial { grid-template-columns: 1fr; gap: 20px; justify-items: center; }
+  .sxh .sxh-figures { width: 100%; }
   .sxh .sxh-table thead { display: none; }
   .sxh .sxh-table,
   .sxh .sxh-table tbody { display: block; }
-  .sxh .sxh-table tbody tr { display: block; padding: 14px 18px; border-top: 1px solid var(--line); }
-  .sxh .sxh-table tbody tr:first-child { border-top: 0; }
-  .sxh .sxh-table tbody tr:hover > * { background: none; }
-  .sxh .sxh-table tbody th { display: block; padding: 0 0 6px; border: 0; }
+  .sxh .sxh-table tbody tr { display: block; padding: 18px; margin-top: 12px; border: 1px solid var(--line2); border-radius: 18px; background: #fff; }
+  .sxh .sxh-table tbody tr > * { background: none; }
+  .sxh .sxh-table tbody th { display: block; padding: 0 0 8px; border: 0; }
   .sxh .sxh-table tbody td { display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 5px 0; border: 0; text-align: right; }
   .sxh .sxh-table tbody td[data-label]::before { content: attr(data-label); flex: none; color: var(--muted); }
   .sxh .sxh-table tbody td.none,
@@ -188,10 +208,10 @@
 @media (max-width: 640px) {
   /* Three figures across a phone leave no room for the numbers, so they stack
      into rows instead of shrinking the type. */
-  .sxh .sxh-figures { grid-template-columns: 1fr; }
-  .sxh .sxh-fig { border-left: 0; border-top: 1px solid var(--line); flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: 14px; padding: 13px 16px; }
-  .sxh .sxh-fig:first-child { border-top: 0; }
-  .sxh .sxh-fignum { font-size: 28px; }
+  .sxh .sxh-figures { grid-template-columns: 1fr; gap: 10px; }
+  .sxh .sxh-fig { flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: 14px; padding: 15px 18px; }
+  .sxh .sxh-fignum { font-size: 32px; }
+  .sxh .sxh-add { padding: 20px 18px; }
   .sxh .sxh-key { flex-direction: column; gap: 11px; }
   .sxh .sxh-key li { flex-wrap: wrap; }
   .sxh .sxh-keysub { flex-basis: 100%; padding-left: 19px; }

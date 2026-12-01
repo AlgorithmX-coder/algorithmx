@@ -21,31 +21,40 @@
 }
 
 /* ---- the sheet ------------------------------------------------------- */
-.axrep .sheet {background:#fff;border:1px solid var(--rule);border-radius:20px;
-  padding:clamp(18px,3vw,34px);box-shadow:0 40px 90px -40px rgba(20,30,60,.32),0 2px 6px rgba(20,30,60,.05)}
+.axrep .sheet {position:relative;background:#fff;border:1px solid var(--rule);border-radius:24px;overflow:hidden;
+  padding:clamp(22px,3.6vw,46px);box-shadow:0 40px 90px -40px rgba(20,30,60,.32),0 2px 6px rgba(20,30,60,.05)}
 
-.axrep .head {border-bottom:2px solid var(--ink);padding-bottom:12px;margin:0 0 16px}
-.axrep .eyebrow {margin:0 0 4px;font:800 .66rem var(--sp-sans),system-ui,sans-serif;
-  letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
-.axrep h1 {margin:0 0 6px;font:700 1.5rem var(--sp-disp),system-ui,sans-serif;line-height:1.15}
+/* the masthead: who it is from, and a rule in the landing's own three colours */
+.axrep .sheet::before {content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#0a9cc0,#7c5cff 52%,#e01fb8);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.axrep .mast {display:flex;align-items:center;gap:12px;margin:0 0 26px}
+.axrep .brand {display:flex;flex-direction:column;gap:3px;line-height:1;color:#14243a}
+.axrep .brand b {font:700 14px/1 var(--font-jetbrains),ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+.axrep .brand em {font-style:normal;color:#0f968b}
+.axrep .brand > span {font:500 8.5px/1 var(--font-jetbrains),ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:#5b6578}
+.axrep .lock {margin-left:auto}
+.axrep .head {border-bottom:1px solid var(--rule);padding-bottom:18px;margin:0 0 22px}
+.axrep .eyebrow {margin:0 0 8px;font:700 .72rem var(--font-jetbrains),ui-monospace,monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--say)}
+.axrep h1 {margin:0 0 10px;font:700 2.1rem var(--sp-disp),system-ui,sans-serif;line-height:1.06;letter-spacing:-.025em}
 .axrep .meta {margin:0;font-size:.86rem;line-height:1.6;color:var(--muted)}
 .axrep .meta b {color:var(--ink);font-weight:700}
 
 /* The four numbers a head reads first. Numbers, not bars: a bar on paper
    is an ink cost and a guess at a scale nobody asked for. */
 .axrep .nums {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
-.axrep .num {border:1px solid var(--rule);border-radius:9px;padding:10px 12px}
-.axrep .num b {display:block;font:700 1.5rem var(--sp-sans),system-ui,sans-serif;line-height:1.1}
-.axrep .num span {display:block;margin-top:2px;font-size:.74rem;line-height:1.35;color:var(--muted)}
+.axrep .num {position:relative;border:1px solid var(--rule);border-radius:18px;padding:18px 20px 16px}
+.axrep .num::before {content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;background:linear-gradient(90deg,#0a9cc0,#7c5cff);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.axrep .num b {display:block;font:700 2.4rem var(--sp-disp),system-ui,sans-serif;line-height:1;letter-spacing:-.03em}
+.axrep .num span {display:block;margin-top:8px;font-size:.84rem;line-height:1.35;color:var(--muted)}
 
-.axrep h2 {margin:0 0 8px;font:700 .96rem var(--sp-sans),system-ui,sans-serif}
+.axrep h2 {margin:0 0 10px;font:700 1.2rem var(--sp-disp),system-ui,sans-serif;letter-spacing:-.01em}
 
 .axrep table {width:100%;border-collapse:collapse}
 .axrep th:not(.n):last-child, .axrep td:not(.n):last-child {padding-left:28px}
-.axrep th {text-align:left;font:700 .62rem var(--sp-sans),system-ui,sans-serif;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-  padding:7px 8px;border-bottom:1px solid var(--ink)}
-.axrep td {padding:7px 8px;border-bottom:1px solid var(--rule);font-size:.86rem;vertical-align:top}
+.axrep th {text-align:left;font:700 .66rem var(--font-jetbrains),ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--say);
+  padding:9px 8px;border-bottom:1.5px solid var(--say)}
+.axrep td {padding:10px 8px;border-bottom:1px solid var(--rule);font-size:.94rem;vertical-align:top}
 .axrep th.n, .axrep td.n {text-align:right;white-space:nowrap}
 .axrep td.name {font-weight:700}
 .axrep td.dim {color:var(--muted)}
@@ -55,14 +64,16 @@
 .axrep .notes p {margin:0 0 5px}
 .axrep .notes p:last-child {margin:0}
 
-.axrep .none {color:var(--muted)}
-.axrep .none b {display:block;margin-bottom:5px;color:var(--ink)}
+.axrep .none {color:var(--muted);padding:38px 40px;border:1.5px dashed rgba(10,112,133,.4);font-size:17px}
+.axrep .none b {display:block;margin-bottom:8px;color:var(--ink);font:700 25px/1.15 var(--disp);letter-spacing:-.02em}
 
 /* ---- paper ----------------------------------------------------------- */
 /* The page margin itself is set by report/page.tsx. */
 
 @media print {
-  .axrep .sheet {border:0;border-radius:0;padding:0;box-shadow:none}
+  .axrep .sheet {border:0;border-radius:0;padding:0;box-shadow:none;overflow:visible}
+  .axrep .sheet::before {position:static;display:block;height:1.2mm;margin-bottom:4mm}
+  .axrep .mast {margin-bottom:8pt;gap:8pt;zoom:.82}
   /* Everything below is sized so that THIRTY names, which is a full class,
      land on one sheet of A4. The first print of twenty-eight ran nine per
      cent over and put a sliver on a second page, which is the kind of

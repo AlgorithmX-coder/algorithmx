@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
@@ -7,9 +8,13 @@ import { listClasses } from "@/app/lib/schoolClasses";
 import { courseName } from "@/app/lib/schoolPlaces";
 import { WEEK_CONTENT, getAvailableWeeks } from "@/app/lesson/weekContent";
 import { listShareLinks } from "@/app/lib/packShare";
+import { weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import { writtenWeeks } from "./packs";
 import { plain } from "./packs/text";
-import PortalShell from "@/app/components/school-portal/PortalShell";
+import PortalShell, { SP_CORNERS } from "@/app/components/school-portal/PortalShell";
+import { courseLook } from "@/app/components/school-house/courseArt";
+import CourseLockup from "@/app/components/CourseLockup";
+import type { CSSProperties } from "react";
 import { wordsFor } from "../words";
 import Locked from "./Locked";
 import { closedScreen } from "../closedScreen";
@@ -50,16 +55,19 @@ export default async function TeachIndexPage() {
   ).sort();
 
   const w = wordsFor(ctx.kind);
+  const look = courseLook("cyber-heroes");
 
   return (
     <PortalShell nav={<SchoolNav school={ctx} current="teach" />}>
-      <header className="sp-head">
+      <header className="sp-head" data-art="" style={{ "--a": look.accent, "--a2": look.accent2 } as CSSProperties}>
+        <div className="art" aria-hidden="true"><Image src={look.art} alt="" fill sizes="520px" priority style={{ objectPosition: look.pos }} /></div>
         <div className="copy">
           <span className="sp-eyebrow">
             <i />
             <span>{ctx.orgName}</span> &middot; <b>{w.Staff} packs</b>
           </span>
-          <h1>Cyber Heroes packs</h1>
+          <span className="sp-lockline" aria-hidden="true"><CourseLockup id="heroes" tone="sand" size={0.92} /></span>
+          <h1><span className="sp-vh">Cyber Heroes </span>{w.Staff} <span className="acc">packs</span></h1>
           <div className="sp-chips">
             <span className="sp-chip">Ages 6&ndash;9</span>
             <span className="sp-chip">One pack per week</span>
@@ -68,7 +76,8 @@ export default async function TeachIndexPage() {
         </div>
       </header>
 
-      <section className="sp-panel">
+      <section className="sp-panel" data-seam="">
+        {SP_CORNERS}
         <p>
           <b>Each pack is one lesson.</b> Ten minutes with you, forty five on the computers where
           the game teaches and tests them, then ten minutes talking it through. The pack gives you
@@ -89,12 +98,16 @@ export default async function TeachIndexPage() {
         </p>
       )}
 
-      <section className="sp-panel" aria-labelledby="sp-ready-h">
-        <h2 id="sp-ready-h">Ready to teach</h2>
+      <section className="sp-packroom" aria-labelledby="sp-ready-h">
+        <h2 id="sp-ready-h">Ready to <span className="acc">teach</span></h2>
         <ol className="sp-packs">
           {writtenWeeks().map((p) => (
             <li key={p.n}>
-              <span className="n">{p.n}</span>
+              <div className="art" aria-hidden="true">
+                <Image src={weekArtSrc(p.n)} alt="" fill sizes="(max-width: 640px) 100vw, 300px" style={{ objectPosition: weekArtPosition(p.n) }} />
+                <span className="n">Week {p.n}</span>
+                {p.brief && <span className="flag">Read first</span>}
+              </div>
               <div className="what">
                 <Link href={`/schools/teach/${p.n}`}>{plain(p.title)}</Link>
                 <small>{plain(p.sub)}</small>
@@ -111,7 +124,7 @@ export default async function TeachIndexPage() {
               every week written there are none. */}
           {unwritten.map((n) => (
             <li key={n} data-soon="">
-              <span className="n">{n}</span>
+              <div className="art" aria-hidden="true"><span className="n">Week {n}</span></div>
               <div className="what">
                 <b>{WEEK_CONTENT[n].title}</b>
                 <small>Being written</small>

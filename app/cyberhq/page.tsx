@@ -43,6 +43,7 @@ import { resolveActiveChildProfileId } from "@/app/lib/progressService";
 import { getAge } from "@/app/lib/entitlements";
 import { heroColour, inkOn } from "@/app/lib/heroColours";
 import { getAchievedMilestones, getCertificateUrl } from "@/app/lib/certificates";
+import { weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import { nextWeekFor, HEROES_WEEKS } from "@/app/lib/nextWeek";
 import { isSchoolPupil } from "@/app/lib/pupilAuth";
 
@@ -118,6 +119,7 @@ export default async function CyberHQPage() {
 
   return (
     <HeroesShell
+      house={pupil ? "school" : undefined}
       brandHref={pupil ? undefined : "/dashboard"}
       brandLabel={pupil ? "Cyber Heroes by AlgorithmX" : "Cyber Heroes by AlgorithmX, your mission map"}
       navRight={
@@ -167,7 +169,7 @@ export default async function CyberHQPage() {
         {/* The lesson, before the trophies. A child has forty minutes and
             the first thing on the screen should be the thing they came to
             do, not the things they did last week. */}
-        <CarryOn nextWeek={nextWeek} completedWeeks={completedWeeks} totalWeeks={HEROES_WEEKS} />
+        <CarryOn nextWeek={nextWeek} completedWeeks={completedWeeks} totalWeeks={HEROES_WEEKS} art={pupil && nextWeek !== null ? { src: weekArtSrc(nextWeek), position: weekArtPosition(nextWeek) } : undefined} />
 
         <section className="hlm-card hq-sum" aria-label="Stickers collected" data-rise>
           <div>
