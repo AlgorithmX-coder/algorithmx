@@ -1,4 +1,5 @@
 import type { LearnerOrgKind } from "@prisma/client";
+import { schoolMail } from "./schoolMail";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { SCHOOLS_EMAIL } from "@/app/lib/schoolOps";
@@ -209,15 +210,14 @@ async function sendStaffLinkConfirm(args: { to: string; orgName: string; kind: L
   const isOrg = args.kind === "ORGANISATION";
   const role = isOrg ? "leader" : "teacher";
   const school = esc(args.orgName);
-  const html = `
-    <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
-      <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">ALGORITHMX &middot; ${isOrg ? "FOR ORGANISATIONS" : "FOR SCHOOLS"}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">Confirm it is you joining ${school}</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You asked to join ${school} on AlgorithmX as a ${role}. Press the button to finish. The link works for 24 hours.</p>
-      <p style="margin:18px 0 10px"><a href="${args.link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Finish joining</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: <a href="${args.link}" style="color:#0a7085">${args.link}</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">If this was not you, ignore this email and nothing happens. Anything we can help with, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.</p>
-    </div>`;
+  const html = schoolMail({
+    eyebrow: isOrg ? "For organisations" : "For schools",
+    headline: `Confirm it is you joining ${school}`,
+    body: [`You asked to join ${school} on AlgorithmX as a ${role}. Press the button to finish. The link works for 24 hours.`],
+    button: "Finish joining",
+    link: args.link,
+    after: `If this was not you, ignore this email and nothing happens. Anything we can help with, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
+  });
   const text = `You asked to join ${args.orgName} on AlgorithmX as a ${role}.\n\nFinish joining (works for 24 hours): ${args.link}\n\nIf this was not you, ignore this email and nothing happens.\n`;
   return sendEmail({ to: args.to, subject: `Confirm you are joining ${args.orgName} on AlgorithmX`, html, text, replyTo: SCHOOLS_EMAIL });
 }

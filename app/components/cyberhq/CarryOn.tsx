@@ -27,17 +27,22 @@ export default function CarryOn({
   nextWeek,
   completedWeeks,
   totalWeeks,
+  art,
 }: {
   /** Null once every week is finished. */
   nextWeek: number | null;
   completedWeeks: number[];
   totalWeeks: number;
+  /** The next week's own picture, for a child in a class. */
+  art?: { src: string; position: string };
 }) {
   const done = new Set(completedWeeks);
   const fresh = done.size === 0;
 
   return (
-    <section className="hlm-card lit hq-carry" aria-labelledby="hq-carry-h" data-rise>
+    <section className="hlm-card lit hq-carry" aria-labelledby="hq-carry-h" data-rise data-art={art ? "" : undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- decoration behind the words, the size of its card */}
+      {art ? <img className="hq-carry-art" src={art.src} alt="" style={{ objectPosition: art.position }} /> : null}
       <div className="top">
         <div>
           <h2 id="hq-carry-h">

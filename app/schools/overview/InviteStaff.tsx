@@ -70,7 +70,7 @@ export default function InviteStaff({ staffWord, groups }: { staffWord: string; 
         </p>
       )}
       {done && done.ok && (
-        <div role="status" className="sxh-msg good">
+        <div role={done.emailed ? "status" : "alert"} className={done.emailed ? "sxh-msg good" : "sxh-msg warn"}>
           {done.emailed ? (
             <p>
               Invite sent to <b>{done.email}</b>. It is in the list above until they claim it.

@@ -1,0 +1,61 @@
+/* The school house: the parts every school screen shares with the /schools
+ * landing page. The lockup in its capsule, the hologram atom, the staff pass,
+ * a code drawn as key tiles, the places ring. Scoped under their own classes
+ * (prefix sh-); each sits on the light Hologram ground of the page it is in. */
+
+/* the lockup, exactly as the landing's nav capsule draws it (schools.css) */
+.sh-lock { display: inline-flex; align-items: center; gap: 9px; line-height: 1; text-decoration: none; color: #14243a; --lv2-word-mark: #14243a; --lv2-font-mono: var(--font-jetbrains, var(--fra-jet, "JetBrains Mono")), "JetBrains Mono", ui-monospace, Menlo, monospace; }
+.sh-lock > span:first-child { transform: scale(0.9); transform-origin: left center; margin-right: -4px; }
+.sh-lock > span:last-child > span:first-child { font-size: 12.5px !important; white-space: nowrap; }
+.sh-lock svg { display: block; }
+/* the capsule it stands in, where there is no menu beside it */
+.sh-cap { display: inline-flex; padding: 7px 20px 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.82); border: 1px solid #c9d2e0; box-shadow: 0 10px 40px -14px rgba(20, 30, 60, 0.3), inset 0 1px 0 #fff; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+
+/* the hologram: the atom's chip, its orbits, and what has happened */
+.sh-holo { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1; display: grid; place-items: center; justify-self: center; --hg: 0, 190, 215; }
+.sh-holo[data-tone="gold"] { --hg: 226, 150, 30; }
+.sh-holo .halo { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--hg), 0.26), rgba(var(--hg), 0.08) 55%, transparent 78%); }
+.sh-holo .orbits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sh-holo .orbits .spin { transform-origin: 50% 50%; animation: sh-spin 60s linear infinite; }
+.sh-holo .orbits .back { animation-duration: 84s; animation-direction: reverse; }
+@keyframes sh-spin { to { transform: rotate(360deg); } }
+.sh-holo .chip { position: relative; display: grid; place-items: center; animation: sh-float 6s ease-in-out infinite alternate; }
+@keyframes sh-float { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+.sh-holo .tag { position: absolute; right: 13%; bottom: 13%; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: #fff; border: 1px solid #c9d2e0; color: #0a7085; box-shadow: 0 16px 34px -14px rgba(20, 30, 60, 0.45), inset 0 1px 0 #fff; }
+.sh-holo .tag[data-tone="err"] { color: #b42318; border-color: rgba(180, 35, 24, 0.35); }
+.sh-holo .tag[data-tone="gold"] { color: #8a5400; border-color: rgba(184, 115, 10, 0.4); }
+.sh-holo .tag svg { width: 27px; height: 27px; }
+
+/* the staff pass: who the invite is for, drawn as the card they are about to hold */
+.sh-pass { position: relative; width: 100%; max-width: 268px; justify-self: center; text-align: left; border-radius: 24px; padding: 18px 20px 20px; color: #eafcff; isolation: isolate; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, #0f5a5c 0%, #07302f 46%, #041b22 100%); border: 1px solid rgba(62, 230, 214, 0.42); box-shadow: 0 34px 70px -30px rgba(4, 40, 48, 0.75), 0 0 46px -14px rgba(0, 229, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22); transform: rotate(1.6deg); }
+.sh-pass::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(130, 255, 240, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(130, 255, 240, 0.09) 1px, transparent 1px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%); mask-image: linear-gradient(180deg, transparent, #000 60%); }
+.sh-pass::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(160, 255, 246, 0.16) 46%, rgba(167, 139, 250, 0.14) 54%, transparent 68%); }
+.sh-pass .slot { display: block; width: 46px; height: 8px; border-radius: 99px; margin: 0 auto 20px; background: rgba(3, 18, 22, 0.85); box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.14); }
+.sh-pass .atom { display: grid; place-items: center; margin-bottom: 18px; }
+.sh-pass .k { display: block; font: 600 9.5px/1 var(--mono, ui-monospace); letter-spacing: 0.2em; text-transform: uppercase; color: #7fe9dd; }
+.sh-pass .org { display: block; margin: 7px 0 14px; font: 700 21px/1.12 var(--disp, system-ui); letter-spacing: -0.015em; color: #fff; overflow-wrap: anywhere; text-wrap: balance; }
+.sh-pass .who { display: block; margin-top: 7px; font: 600 12.5px/1.4 var(--sans, system-ui); color: #d4f5f2; overflow-wrap: anywhere; }
+.sh-pass .low { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(130, 255, 240, 0.2); }
+.sh-pass .role { font: 700 11px/1 var(--mono, ui-monospace); letter-spacing: 0.16em; text-transform: uppercase; color: #03211f; background: linear-gradient(135deg, #8bffe8, #3ee6d6); padding: 7px 11px; border-radius: 999px; }
+.sh-pass .bars { display: flex; gap: 3px; align-items: stretch; height: 22px; opacity: 0.75; }
+.sh-pass .bars i { width: 2px; background: #8bffe8; border-radius: 1px; }
+.sh-pass .bars i:nth-child(3n) { width: 4px; }
+.sh-pass .bars i:nth-child(4n) { opacity: 0.45; }
+
+/* a class code, one key to a character, so a child can match them one by one */
+.sh-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.sh-keys b { display: grid; place-items: center; min-width: 1.5em; height: 1.75em; padding: 0 0.22em; border-radius: 0.36em; font: 700 1em/1 var(--mono, ui-monospace); }
+.sh-keys i { width: 0.45em; height: 0.14em; border-radius: 99px; background: currentColor; opacity: 0.45; margin: 0 0.06em; }
+
+/* places used, as an instrument */
+.sh-ring { position: relative; display: grid; place-items: center; flex: none; }
+.sh-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.sh-ring .tick { stroke: #b4c0d2; }
+.sh-ring .track { stroke: #e4eaf2; }
+.sh-ring .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.sh-ring .in b { font: 700 var(--ring-n, 26px)/1 var(--disp, system-ui); letter-spacing: -0.03em; color: #0b1020; font-variant-numeric: tabular-nums; }
+.sh-ring .in span { margin-top: 4px; font: 600 var(--ring-l, 9px)/1 var(--mono, ui-monospace); letter-spacing: 0.1em; text-transform: uppercase; color: #5b6578; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-holo *, .sh-pass * { animation: none !important; }
+}

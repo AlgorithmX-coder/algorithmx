@@ -11,6 +11,7 @@ import SchoolNav from "../../../SchoolNav";
 import Locked from "../../../teach/Locked";
 import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
+import { courseLook } from "@/app/components/school-house/courseArt";
 import CardSheet from "./CardSheet";
 import PrintButton from "./PrintButton";
 import "./cards.css";
@@ -143,7 +144,7 @@ export default async function LoginCardsPage({
           </p>
         ) : (
           <>
-            <div className="sp-panel how">
+            <div className="sp-panel how" data-seam="">
               <h3>Print, cut along the dashed lines, hand them out</h3>
               <p>
                 Ten cards to a sheet. Each one has the {w.person}&rsquo;s name on it and the
@@ -188,6 +189,7 @@ export default async function LoginCardsPage({
                 link={link}
                 className={klass.className}
                 courseName={klass.courseName}
+                lockup={courseLook(klass.courseSlug).lockup}
                 code={klass.code}
                 groupWord={w.Group}
               />

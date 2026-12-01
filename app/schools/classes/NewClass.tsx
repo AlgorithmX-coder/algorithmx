@@ -1,6 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
+import CourseLockup from "@/app/components/CourseLockup";
+import { courseLook } from "@/app/components/school-house/courseArt";
 import { createClassAction } from "./class.actions";
 import type { SchoolWords } from "../words";
 
@@ -20,6 +23,7 @@ import type { SchoolWords } from "../words";
  */
 export interface CourseChoice {
   id: string;
+  slug: string;
   name: string;
   ageRange: string;
 }
@@ -59,7 +63,7 @@ export default function NewClass({
 
   return (
     <div className="share">
-      <h3>{first ? `Make your first ${w.group}` : `Make a ${w.group}`}</h3>
+      <h3>{first ? "Make your first " : "Make a "}<span className="acc">{w.group}</span></h3>
       <p className="sharelede">
         {first && `You add the ${w.people} straight after, by pasting your register. `}
         {placesLeft > 0
@@ -80,16 +84,25 @@ export default function NewClass({
           <span>{w.yearLabel}</span>
           <input name="yearGroup" type="number" min={1} max={13} placeholder="4" />
         </label>
-        <label className="grow">
-          <span>Which course</span>
-          <select name="productId" required defaultValue={courses[0]?.id ?? ""}>
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} &middot; ages {c.ageRange}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* The course as cards, not a drop-down: it is the choice that
+            matters here and the one a teacher cannot change afterwards. */}
+        <fieldset className="sp-picks">
+          <legend>Which course</legend>
+          {courses.map((c, i) => {
+            const look = courseLook(c.slug);
+            return (
+              <label key={c.id} className="sp-pick" style={{ "--a": look.accent, "--a2": look.accent2 } as CSSProperties}>
+                <input type="radio" name="productId" value={c.id} defaultChecked={i === 0} required aria-label={`${c.name}, ages ${c.ageRange}`} />
+                <span className="art"><Image src={look.art} alt="" fill sizes="(max-width: 640px) 100vw, 340px" style={{ objectPosition: look.pos }} /></span>
+                <span className="txt">
+                  <CourseLockup id={look.lockup} tone="sand" size={0.8} />
+                  <span className="ages">Ages {c.ageRange}</span>
+                </span>
+                <span className="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg></span>
+              </label>
+            );
+          })}
+        </fieldset>
         <button type="submit" disabled={pending}>{pending ? "Making…" : `Make the ${w.group}`}</button>
       </form>
 

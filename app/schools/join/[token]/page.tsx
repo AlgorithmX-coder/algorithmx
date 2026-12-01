@@ -45,6 +45,7 @@ function Room({
   email,
   glyph = "wave",
   err = false,
+  pass,
   children,
 }: {
   eyebrow: ReactNode;
@@ -54,6 +55,8 @@ function Room({
   email?: string | null;
   glyph?: R8Glyph;
   err?: boolean;
+  /** The card they are about to hold. */
+  pass?: { org: string; role: string; who?: string | null };
   children?: ReactNode;
 }) {
   return (
@@ -65,6 +68,7 @@ function Room({
       err={err}
       title={title}
       glyph={glyph}
+      pass={pass}
       actions={actions}
       who={email === undefined ? undefined : whoFor(email)}
     >
@@ -137,6 +141,7 @@ export default async function SchoolJoinPage({
       <Room
         eyebrow={<span>Invited as <span data-case="keep">{invite.email}</span></span>}
         title={`${invite.org.name} has a teacher place waiting for you`}
+        pass={{ org: invite.org.name, role: "Teacher" }}
         actions={<SignInActions here={here} />}
       >
         <p>Set up your account, then you land on your classes page ready to add children.</p>
@@ -179,6 +184,7 @@ export default async function SchoolJoinPage({
       eyebrow="Teacher invite"
       title={`Welcome to ${invite.org.name}`}
       email={session.user.email ?? null}
+      pass={{ org: invite.org.name, role: "Teacher" }}
       actions={<TeacherJoinButton token={token} orgName={invite.org.name} />}
     >
       <p>One click sets up your teacher account. You can add more teachers and your first class once you are in.</p>
@@ -207,7 +213,7 @@ async function StaffLinkLanding({ token, confirm }: { token: string; confirm?: s
 
   if (!session?.user?.id) {
     return (
-      <Room eyebrow={eyebrow} title={`Join ${target.orgName} as a ${w.staff}`} actions={<SignInActions here={here} />}>
+      <Room eyebrow={eyebrow} title={`Join ${target.orgName} as a ${w.staff}`} pass={{ org: target.orgName, role: w.Staff }} actions={<SignInActions here={here} />}>
         <p>
           {target.lockedTo
             ? `Sign in or create an account with your @${target.lockedTo} address. We send a quick email to that address to check it is yours, then you land on your own ${w.groups}.`
@@ -255,6 +261,7 @@ async function StaffLinkLanding({ token, confirm }: { token: string; confirm?: s
         eyebrow={eyebrow}
         title={`You are already in at ${target.orgName}`}
         email={me}
+        pass={{ org: target.orgName, role: w.Staff }}
         actions={<Link className="r8-btn" href="/schools/overview">Go to my {w.groups}{R8_ICON.arrow}</Link>}
       >
         <p>Nothing to do. Your {w.groups} are where you left them.</p>
@@ -270,6 +277,7 @@ async function StaffLinkLanding({ token, confirm }: { token: string; confirm?: s
       eyebrow={eyebrow}
       title={`Join ${target.orgName} as a ${w.staff}`}
       email={byEmail ? undefined : me}
+      pass={{ org: target.orgName, role: w.Staff }}
       actions={
         <TeacherJoinButton
           token={token}

@@ -28,33 +28,48 @@
 .axcards .how p:last-child {margin:0}
 .axcards .how b {color:var(--ink)}
 .axcards .how code {font-weight:700;letter-spacing:.06em;color:var(--say)}
-.axcards .none {color:var(--muted)}
-.axcards .none b {display:block;margin-bottom:5px;color:var(--ink)}
+.axcards .none {color:var(--muted);padding:38px 40px;border:1.5px dashed rgba(10,112,133,.4);font-size:17px}
+.axcards .none b {display:block;margin-bottom:8px;color:var(--ink);font:700 25px/1.15 var(--disp);letter-spacing:-.02em}
 
 /* ---- the sheet ------------------------------------------------------ */
 .axcards .sheet {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 
-.axcards .card {background:#fff;border:1px dashed var(--cut);border-radius:16px;font-family:var(--font-nunito),system-ui,sans-serif;
-  padding:14px 16px 12px;min-height:168px;display:flex;flex-direction:column;gap:7px}
+.axcards .card {--k:#0a7085;--k2:#e6f8fa;position:relative;background:#fff;border:1px dashed var(--cut);border-radius:20px;font-family:var(--font-nunito),system-ui,sans-serif;
+  padding:16px 20px 14px 32px;min-height:270px;display:flex;flex-direction:column;gap:10px;overflow:hidden;box-shadow:0 24px 50px -38px rgba(20,30,60,.6)}
+.axcards .card[data-course="heroes"] {--k:#8a5400;--k2:#fff3dc}
+.axcards .card[data-course="explorers"] {--k:#0a6675;--k2:#e3f7fb}
+.axcards .card[data-course="ops"] {--k:#5744c9;--k2:#efecff}
+.axcards .card[data-course="pro"] {--k:#a63a08;--k2:#ffede3}
+/* the spine, in the course's colour, so thirty cards sort themselves by eye */
+.axcards .card::before {content:"";position:absolute;left:0;top:0;bottom:0;width:13px;background:var(--k);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.axcards .ctop {display:flex;align-items:center;gap:9px}
+.axcards .cbrand {font:700 .72rem/1 var(--font-jetbrains),ui-monospace,monospace;letter-spacing:.17em;text-transform:uppercase;color:#14243a}
+.axcards .cbrand em {font-style:normal;color:#0f968b}
+.axcards .clock {margin-left:auto}
 
 /* What the child reads first, in the face a class reads off a board. */
-.axcards .cname {font:700 1.6rem var(--font-fredoka),system-ui,sans-serif;line-height:1.1;
-  word-break:break-word}
+.axcards .cname {font:700 2.5rem var(--font-fredoka),system-ui,sans-serif;line-height:1.04;
+  margin:0;color:#0b1020;word-break:break-word}
+.axcards .cway {padding:10px 14px 11px;border-radius:14px;background:var(--k2);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 .axcards .cgo {font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
-  color:var(--muted);margin:2px 0 0}
+  color:var(--k);margin:0 0 2px}
 /* The address is typed exactly, so it looks like a thing to be typed. 0 and
    O have to be told apart by a six year old. */
-.axcards .clink {font:700 1.02rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;
-  color:var(--say);word-break:break-all;line-height:1.3}
+.axcards .clink {font:700 1.22rem var(--font-jetbrains),ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;
+  margin:0;color:#0b1020;word-break:break-all;line-height:1.3}
 
-.axcards .csteps {margin:auto 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
-.axcards .csteps li {font-size:.82rem;line-height:1.4;color:var(--ink)}
-.axcards .csteps b {font-weight:800}
+.axcards .csteps {margin:auto 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px}
+.axcards .csteps li {display:flex;align-items:center;gap:9px;font-size:.95rem;font-weight:700;line-height:1.3;color:var(--ink)}
+.axcards .csteps b {display:grid;place-items:center;width:1.65em;height:1.65em;border-radius:50%;font-size:.8rem;font-weight:800;color:#fff;background:var(--k);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.axcards .csteps .hush {flex:1 1 100%;font-weight:600;color:var(--muted);font-size:.85rem}
 
-.axcards .cfoot {margin:0;padding-top:7px;border-top:1px solid rgba(20,24,36,.1);
-  font-size:.68rem;line-height:1.4;color:var(--muted)}
-.axcards .cfoot span {display:block}
+.axcards .cfoot {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;margin:0;padding-top:10px;border-top:1px solid rgba(20,24,36,.12);
+  font-size:.8rem;font-weight:700;line-height:1.4;color:var(--muted)}
+.axcards .cfoot .sh-keys {gap:2px;font-size:.8rem;color:var(--k);margin-left:5px;vertical-align:middle}
+.axcards .cfoot .sh-keys b {color:#0b1020;background:#fff;border:1px solid #b9c3d3;min-width:1.35em;height:1.55em}
 
 /* ---- paper ----------------------------------------------------------
    Ten to a sheet, two across and five down. 190mm of usable width and
@@ -75,13 +90,19 @@
      name trims rather than bleeding across the cut line into the card
      underneath. */
   .axcards .card {border:1px dashed #9a9a9a;border-radius:0;height:54mm;min-height:0;
-    padding:5mm 6mm 4mm;gap:1.4mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
-  .axcards .cname {font-size:17pt}
-  .axcards .cgo {font-size:7pt;margin:0}
-  .axcards .clink {font-size:11pt}
-  .axcards .csteps {gap:1pt}
-  .axcards .csteps li {font-size:9pt;line-height:1.35}
-  .axcards .cfoot {font-size:6.5pt;padding-top:1.4mm}
+    padding:3.4mm 5mm 2.8mm 9mm;gap:1.5mm;overflow:hidden;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .axcards .card::before {width:3.6mm}
+  .axcards .ctop {gap:2mm;zoom:.82}
+  .axcards .cname {font-size:21pt}
+  .axcards .cway {padding:1.5mm 3mm 1.7mm;border-radius:2.4mm}
+  .axcards .cgo {font-size:6.5pt;margin:0}
+  .axcards .clink {font-size:11.5pt;line-height:1.2}
+  .axcards .csteps {gap:.8mm 4mm}
+  .axcards .csteps li {font-size:8.6pt;line-height:1.2;gap:1.6mm}
+  .axcards .csteps b {font-size:7.4pt}
+  .axcards .csteps .hush {font-size:7.6pt}
+  .axcards .cfoot {font-size:7.4pt;padding-top:1.3mm}
+  .axcards .cfoot .sh-keys {font-size:7.6pt}
 }
 
 /* One column on a phone, because a teacher checks the sheet on whatever is

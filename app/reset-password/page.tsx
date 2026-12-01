@@ -2,7 +2,7 @@
 
 import { Suspense, useRef, useState } from "react";
 import { passwordProblem, passwordRules } from "@/app/lib/passwordPolicy";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import FrontShell, { TICK, TRUST_ICON, type FrontFx, type TrustItem } from "@/app/components/front-auth/FrontShell";
 import { FrontButton, FrontField, RuleChips, type FrontButtonState } from "@/app/components/front-auth/FrontField";
 
@@ -23,6 +23,11 @@ const TRUST: TrustItem[] = [
 function ResetPasswordInner() {
   const router = useRouter();
   const params = useSearchParams();
+  /* /schools/reset-password is this same page in the school house. */
+  const forSchool = usePathname().startsWith("/schools/");
+  const login = forSchool ? "/login?callbackUrl=%2Fschools%2Foverview" : "/login";
+  const school = forSchool ? { head: <>Back in, in <em>a minute</em></>, sub: "Your classes and everything in them are exactly where you left them." } : undefined;
+  const trust = forSchool ? TRUST.slice(1) : TRUST;
   const token = params.get("token") ?? "";
   const fxRef = useRef<FrontFx | null>(null);
 
@@ -75,7 +80,7 @@ function ResetPasswordInner() {
       }
       setPhase("done");
       fxRef.current?.success();
-      window.setTimeout(() => router.push("/login?reset=1"), 2200);
+      window.setTimeout(() => router.push(forSchool ? `${login}&reset=1` : "/login?reset=1"), 2200);
     } catch {
       setError("Couldn't reach the server. Please try again.");
       setPhase("idle");
@@ -84,7 +89,7 @@ function ResetPasswordInner() {
 
   const foot = (
     <p className="fra-switch">
-      Back to <a href="/login">Log in</a>
+      Back to <a href={login}>Log in</a>
     </p>
   );
 
@@ -94,11 +99,12 @@ function ResetPasswordInner() {
         mode="reset"
         title="Link expired"
         sub="This reset link is broken or has expired. Request a fresh one and we'll send it over."
-        trust={TRUST}
+        trust={trust}
+        school={school}
         fxRef={fxRef}
         foot={foot}
       >
-        <a className="fra-btn fra-linkbtn" href="/forgot-password">
+        <a className="fra-btn fra-linkbtn" href={forSchool ? "/schools/forgot-password" : "/forgot-password"}>
           {KEY}<span>Request a new link</span>
         </a>
       </FrontShell>
@@ -107,7 +113,7 @@ function ResetPasswordInner() {
 
   if (done) {
     return (
-      <FrontShell mode="reset" title="Password updated" sub={null} trust={TRUST} fxRef={fxRef} foot={foot}>
+      <FrontShell mode="reset" title="Password updated" sub={null} trust={trust} school={school} fxRef={fxRef} foot={foot}>
         <div className="fra-card" role="status" aria-live="polite">
           <b>{TICK}<span>You&apos;re all set</span></b>
           <p>Taking you to log in with your new password…</p>
@@ -123,9 +129,10 @@ function ResetPasswordInner() {
     <FrontShell
       mode="reset"
       title="Choose a new password"
-      sub="Make it strong: this protects your family's account."
+      sub={forSchool ? "Make it strong: this protects your pupils' names and their work." : "Make it strong: this protects your family's account."}
       error={error}
-      trust={TRUST}
+      trust={trust}
+      school={school}
       fxRef={fxRef}
       foot={foot}
     >

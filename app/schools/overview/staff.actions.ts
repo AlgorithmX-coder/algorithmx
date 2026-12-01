@@ -25,7 +25,7 @@ export type InviteResult =
 const SAID: Record<InviteFailure, string> = {
   bad_email: "That does not look like an email address.",
   already_staff: "They already have access.",
-  already_invited: "They have an invite open already. It is in the list below.",
+  already_invited: "They have an invite open already. It is in the list above.",
   not_sent: "We could not send that. Try again, or email admissions@algorithmx.co.uk.",
 };
 

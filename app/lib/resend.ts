@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { schoolMail } from "./schoolMail";
 
 /**
  * Server-side Resend SDK singleton.
@@ -94,6 +95,8 @@ export async function sendEmail(opts: SendOptions): Promise<{ id: string | null 
 export function passwordResetTemplate(args: {
   resetUrl: string;
   expiryMinutes: number;
+  /** Asked for from the school door: the school letterhead. */
+  school?: boolean;
 }): { subject: string; html: string; text: string } {
   const { resetUrl, expiryMinutes } = args;
   const subject = "Reset your AlgorithmX password";
@@ -109,6 +112,18 @@ export function passwordResetTemplate(args: {
     "",
     "AlgorithmX",
   ].join("\n");
+
+  if (args.school) {
+    const html = schoolMail({
+      eyebrow: "Password reset",
+      headline: "Reset your password",
+      body: [`You asked to reset your AlgorithmX password. Press the button to choose a new one. The link works for ${expiryMinutes} minutes.`],
+      button: "Choose a new password",
+      link: resetUrl,
+      after: "Did not ask for this? Ignore this email and your password stays as it is.",
+    });
+    return { subject, html, text };
+  }
 
   // Inline-styled HTML so it renders cleanly in every mail client.  No
   // images, no external CSS.  Cyber palette stays consistent with the

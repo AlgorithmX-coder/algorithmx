@@ -91,6 +91,7 @@ export async function POST(req: Request) {
   const tpl = passwordResetTemplate({
     resetUrl,
     expiryMinutes: EXPIRY_MINUTES,
+    school: course === "cyber-school",
   });
 
   try {

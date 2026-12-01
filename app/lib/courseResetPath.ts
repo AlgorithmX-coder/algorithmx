@@ -24,6 +24,8 @@ const COURSE_RESET_PATH: Readonly<Record<string, string>> = {
   "ai-fluent": "/ai-fluent/reset-password",
   "cyber-awareness": "/cyber-awareness/reset-password",
   "cyber-secured": "/cyber-secured/reset-password",
+  /* Not a course: a teacher or a leader on their way into a school. */
+  "cyber-school": "/schools/reset-password",
 };
 
 export function resetPathFor(course: unknown): string {

@@ -101,29 +101,33 @@ export default function PicturePassword({
       : "Pick three you will remember. The order matters.";
 
   return (
-    <div className="r6-pp">
-      <button type="button" className="r6-plain" onClick={onBack} disabled={busy}>
-        {BACK_ARROW} Not {pupilName}?
-      </button>
+    <section className="sl-room" aria-labelledby="sxa-pupil-h">
+      <div className="sl-ask">
+        <p className="k">{pupilName}</p>
+        <h1 id="sxa-pupil-h">{heading}</h1>
+        <p className="say">{under}</p>
 
-      <h2 id="sxa-pupil-h" className="r6-h2">{heading}</h2>
-      <p className="r6-body">{under}</p>
+        <div className="sl-dots" role="img" aria-label={`${picked.length} of ${SEQUENCE_LENGTH} chosen`}>
+          {Array.from({ length: SEQUENCE_LENGTH }, (_, i) => (
+            <i key={i} className={i < picked.length ? "on" : undefined} />
+          ))}
+        </div>
 
-      <div className="r6-ppdots" role="img" aria-label={`${picked.length} of ${SEQUENCE_LENGTH} chosen`}>
-        {Array.from({ length: SEQUENCE_LENGTH }, (_, i) => (
-          <span key={i} className={"r6-ppdot" + (i < picked.length ? " on" : "")} />
-        ))}
+        {mismatch && <p className="sl-err" role="alert">Those were not the same three. Have another go.</p>}
+        {error && <p className="sl-err" role="alert">{error}</p>}
+        {busy && <p className="sl-busy" role="status">Signing you in&hellip;</p>}
+
+        <button type="button" className="sl-plain" onClick={onBack} disabled={busy}>
+          {BACK_ARROW} Not {pupilName}?
+        </button>
       </div>
 
-      {mismatch && <p className="r6-pperr" role="alert">Those were not the same three. Have another go.</p>}
-      {error && <p className="r6-pperr" role="alert">{error}</p>}
-
-      <div className="r6-ppgrid">
+      <div className="sl-pics">
         {grid.map((k) => (
           <button
             key={k}
             type="button"
-            className="r6-ppcell"
+            className="sl-pic"
             onClick={() => tap(k)}
             disabled={busy}
             aria-label={PICTURE_LABEL[k]}
@@ -133,8 +137,6 @@ export default function PicturePassword({
           </button>
         ))}
       </div>
-
-      {busy && <p className="r6-ppbusy" role="status">Signing you in&hellip;</p>}
-    </div>
+    </section>
   );
 }

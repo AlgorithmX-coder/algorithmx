@@ -233,3 +233,51 @@
   .fra-word .main,.fra-word .x{animation:none}
   .fra-motion{display:none}
 }
+
+/* ── the school house: the same doors for somebody on their way into a school,
+ * in the /schools landing's ground, lockup and card. Words on the left, the
+ * console on the right. ── */
+.fra[data-house="school"]{--fra-bg:#f6f8fc;--fra-ink:#0b1020;--fra-body:#2b3346;--fra-line:#dde3ee;--fra-line2:#c9d2e0;--fra-title-fs:33px;--fra-field-h:54px;--fra-btn-h:56px;
+  --disp:var(--fra-disp-f);--mono:var(--fra-mono-f);--sans:var(--fra-sans-f)}
+.fra[data-house="school"] .fra-idle,.fra[data-house="school"] .fra-motion{display:none}
+.fra[data-house="school"] .fra-grid{opacity:.55}
+.fra[data-house="school"] .fra-chrome{padding-top:14px}
+.fra[data-house="school"] .fra-stage{padding:26px 24px 60px}
+.fra[data-house="school"] .fra-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:28px clamp(32px,5vw,84px);align-items:center;width:min(1160px,100%)}
+.fra[data-house="school"] .fra-side{grid-row:1/3;min-width:0}
+.fra-side .sh-holo{max-width:250px;margin:0 0 26px -8px}
+.fra-side .eyebrow{font:700 12px/1 var(--fra-mono-f);letter-spacing:.22em;text-transform:uppercase;color:var(--fra-teal);margin:0 0 16px}
+.fra-side .big{font:700 clamp(36px,4vw,54px)/1.03 var(--fra-disp-f);letter-spacing:-.025em;color:var(--fra-ink);text-wrap:balance}
+.fra-side .big em{font-style:normal;background:linear-gradient(92deg,#0a9cc0 0%,#7c5cff 52%,#e01fb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fra-side .say{margin-top:18px;font-size:17px;line-height:1.6;color:var(--fra-body);max-width:38ch}
+.fra[data-house="school"] .fra-console,.fra[data-house="school"][data-mode="signup"] .fra-console{width:100%;padding:42px 42px 34px;border-radius:30px;box-shadow:inset 0 1px 0 #fff,0 50px 110px -50px rgba(20,30,60,.42)}
+.fra[data-house="school"] .fra-console::before{background:none}
+.fra[data-house="school"] .fra-console::after{padding:1.5px;background:linear-gradient(135deg,#00d4f5,#7c5cff 52%,#e01fb8);opacity:.5}
+.fra[data-house="school"] .fra-label{font-family:var(--fra-mono-f);letter-spacing:.13em}
+.fra[data-house="school"] .fra-btn{font:600 16px var(--fra-sans-f);letter-spacing:0;text-transform:none;background:linear-gradient(135deg,#0a7085 0%,#086072 55%,#075464 100%)}
+.fra[data-house="school"] .fra-btn[aria-disabled="true"]{background:#e8edf3}
+.fra[data-house="school"] .fra-forgot{font-size:14px;padding:8px 4px}
+.fra[data-house="school"] .fra-row{margin:-8px 0 18px}
+.fra[data-house="school"] .fra-switch{font-size:15px}
+.fra[data-house="school"] .fra-legal{font-size:13px}
+.fra[data-house="school"] .fra-trust{margin:0;gap:8px 20px}
+.fra[data-house="school"] .fra-form{grid-template-columns:1fr}
+.fra[data-house="school"][data-mode="signup"] .fra-field.last{margin-bottom:22px}
+.fra[data-house="school"][data-mode="signup"] .fra-stage{padding-top:14px}
+@media (max-height:860px){
+  .fra[data-house="school"][data-mode="signup"]{--fra-field-h:48px;--fra-btn-h:52px;--fra-title-fs:29px}
+  .fra[data-house="school"][data-mode="signup"] .fra-console{padding:30px 38px 24px}
+  .fra[data-house="school"][data-mode="signup"] .fra-head{margin-bottom:14px}
+  .fra[data-house="school"][data-mode="signup"] .fra-field{margin-bottom:11px}
+  .fra[data-house="school"][data-mode="signup"] .fra-stage{padding-bottom:26px}
+  .fra[data-house="school"][data-mode="signup"] .fra-wrap{row-gap:14px}
+}
+@media (max-width:900px){
+  .fra[data-house="school"] .fra-wrap{grid-template-columns:1fr;max-width:560px}
+  .fra[data-house="school"] .fra-side{grid-row:auto;text-align:center}
+  .fra-side .sh-holo{max-width:150px;margin:0 auto 14px}
+  .fra-side .eyebrow,.fra-side .say{display:none}
+  .fra-side .big{font-size:32px}
+  .fra[data-house="school"] .fra-console,.fra[data-house="school"][data-mode="signup"] .fra-console{padding:28px 22px 24px}
+  .fra[data-house="school"] .fra-trust{justify-content:center}
+}

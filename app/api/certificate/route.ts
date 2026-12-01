@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { jsPDF } from "jspdf";
 import { MILESTONES } from "@/app/lib/certificates";
 import { auth } from "@/app/lib/auth";
+import { CERTIFICATE_PAPER_JPEG, FREDOKA_SEMIBOLD_TTF } from "@/app/lib/certificatePaper";
 import { certificateFor } from "@/app/lib/certificateAccess";
 
 /**
@@ -22,18 +23,6 @@ import { certificateFor } from "@/app/lib/certificateAccess";
  * current child. certificateAccess.ts holds the rule about who may ask for
  * whom.
  */
-
-const BRAND = {
-  blue: "#60a5fa",
-  green: "#34d399",
-  orange: "#f97316",
-  yellow: "#f59e0b",
-  dark: "#1e293b",
-  mid: "#64748b",
-  light: "#94a3b8",
-  paper: "#fefefe",
-  hairline: "#e2e8f0",
-};
 
 function sanitizeFilename(input: string): string {
   return input.replace(/[^a-zA-Z0-9-_]/g, "_");
@@ -89,139 +78,34 @@ export async function GET(req: NextRequest) {
   const W = 297;
   const H = 210;
 
-  // Paper background
-  doc.setFillColor(BRAND.paper);
-  doc.rect(0, 0, W, H, "F");
+  /* The paper: the art, the lockup, the frame and the words that never
+     change, drawn once (app/lib/certificatePaper.ts). What is this child's
+     own goes on top, in the course's own face. */
+  doc.addImage(CERTIFICATE_PAPER_JPEG, "JPEG", 0, 0, W, H, undefined, "FAST");
+  doc.addFileToVFS("Fredoka-SemiBold.ttf", FREDOKA_SEMIBOLD_TTF);
+  doc.addFont("Fredoka-SemiBold.ttf", "Fredoka", "normal");
+  doc.setFont("Fredoka", "normal");
+  const CX = 215.5;
+  /* Never smaller than 24 point, and a name too long even for that wraps. */
+  const fit = (text: string, size: number, room: number, least: number) => {
+    doc.setFontSize(size);
+    const wide = doc.getTextWidth(text);
+    doc.setFontSize(wide > room ? Math.max(least, (size * room) / wide) : size);
+  };
 
-  // Outer border - rounded, 10mm inset, 2px, brand blue
-  doc.setDrawColor(BRAND.blue);
-  doc.setLineWidth(0.7);
-  doc.roundedRect(10, 10, W - 20, H - 20, 4, 4, "S");
+  doc.setTextColor("#8a5400");
+  fit(childName, 50, 120, 24);
+  const nameLines: string[] = doc.splitTextToSize(childName, 122);
+  doc.text(nameLines, CX, nameLines.length > 1 ? 93 : 100, { align: "center", lineHeightFactor: 1.02 });
 
-  // Inner border - 14mm inset, thinner, green
-  doc.setDrawColor(BRAND.green);
-  doc.setLineWidth(0.18);
-  doc.roundedRect(14, 14, W - 28, H - 28, 3, 3, "S");
+  doc.setTextColor("#0b1020");
+  fit(milestone.title, 34, 120, 20);
+  doc.text(milestone.title, CX, 133, { align: "center" });
 
-  // Shield at top centre
-  const shieldCX = W / 2;
-  const shieldTopY = 22;
-  const shieldH = 18;
-  const shieldHalfW = 7.5;
-  doc.setFillColor(BRAND.blue);
-  doc.setDrawColor(BRAND.blue);
-  // Shield path: rounded top, pointed bottom. Approximate with triangles + lines.
-  // Draw as filled polygon using lines().
-  const shieldOrigin: [number, number] = [shieldCX - shieldHalfW, shieldTopY];
-  doc.lines(
-    [
-      [2 * shieldHalfW, 0], // top edge
-      [0, shieldH * 0.55], // right side down
-      [-shieldHalfW, shieldH * 0.45], // diag to bottom point
-      [-shieldHalfW, -shieldH * 0.45], // back up to left
-      [0, -shieldH * 0.55], // close left
-    ],
-    shieldOrigin[0],
-    shieldOrigin[1],
-    [1, 1],
-    "FD",
-    true,
-  );
+  doc.setFontSize(13);
+  doc.setTextColor("#6b5a3c");
+  doc.text(doc.splitTextToSize(milestone.description, 108), CX, 144, { align: "center", lineHeightFactor: 1.35 });
 
-  // Checkmark inside shield (white)
-  doc.setDrawColor("#ffffff");
-  doc.setLineWidth(0.6);
-  doc.setLineCap("round");
-  doc.setLineJoin("round");
-  doc.lines(
-    [
-      [1.6, 1.8],
-      [3.2, -3.8],
-    ],
-    shieldCX - 2.4,
-    shieldTopY + 8,
-    [1, 1],
-    "S",
-    false,
-  );
-
-  // Brand text under shield
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setTextColor(BRAND.blue);
-  doc.text("ALGORITHMX", shieldCX, shieldTopY + shieldH + 6, {
-    align: "center",
-    charSpace: 1,
-  });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(BRAND.light);
-  doc.text("Cyber Heroes", shieldCX, shieldTopY + shieldH + 11, {
-    align: "center",
-  });
-
-  // Main heading
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(28);
-  doc.setTextColor(BRAND.dark);
-  doc.text("Certificate of Achievement", shieldCX, 70, { align: "center" });
-
-  // Subtitle
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  doc.setTextColor(BRAND.mid);
-  doc.text("This certificate is proudly awarded to", shieldCX, 82, {
-    align: "center",
-  });
-
-  // Child name
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(32);
-  doc.setTextColor(BRAND.blue);
-  doc.text(childName, shieldCX, 100, { align: "center" });
-
-  // Decorative underline
-  doc.setDrawColor(BRAND.hairline);
-  doc.setLineWidth(0.35);
-  doc.line(shieldCX - 60, 106, shieldCX + 60, 106);
-
-  // "for achieving the rank of"
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  doc.setTextColor(BRAND.mid);
-  doc.text("for achieving the rank of", shieldCX, 117, { align: "center" });
-
-  // Milestone title
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.setTextColor(BRAND.dark);
-  doc.text(milestone.title, shieldCX, 130, { align: "center" });
-
-  // Description (wrapped)
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(BRAND.mid);
-  const descLines = doc.splitTextToSize(milestone.description, 180);
-  doc.text(descLines, shieldCX, 140, { align: "center" });
-
-  // Bottom-left: date + programme director
-  const bottomY = H - 28;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(BRAND.mid);
-  if (completedDate) {
-    doc.text(`Date: ${completedDate}`, 28, bottomY);
-  }
-  doc.setDrawColor(BRAND.hairline);
-  doc.setLineWidth(0.3);
-  doc.line(28, bottomY + 6, 88, bottomY + 6);
-  doc.setFontSize(8);
-  doc.setTextColor(BRAND.light);
-  doc.text("Programme Director", 28, bottomY + 10);
-
-  // Bottom-right: frameworks
-  doc.setFontSize(8);
-  doc.setTextColor(BRAND.light);
   /* This line used to read "Aligned with CyberFirst & ASDAN frameworks".
      CyberFirst is the NCSC's programme and ASDAN is an awarding
      organisation, so that is a claim about two third parties printed on a
@@ -233,29 +117,17 @@ export async function GET(req: NextRequest) {
      Saying less is the only safe direction for a claim like that, so it
      says what we can stand behind: which course it is and how many weeks
      it took. If the agreements exist, put the line back. */
-  doc.text(`Cyber Heroes · ${milestone.week} of 20 weeks`, W - 28, bottomY + 10, {
-    align: "right",
-  });
-
-  // Bottom-centre: website. Was www.algorithmx.com, a domain that is not
-  // ours; the site is algorithmx.io.
-  doc.text("algorithmx.io", shieldCX, H - 18, { align: "center" });
-
-  // Corner decorations - filled dots, one brand colour per corner
-  const dots: { x: number; y: number; color: string }[] = [
-    { x: 20, y: 20, color: BRAND.blue },
-    { x: W - 20, y: 20, color: BRAND.green },
-    { x: 20, y: H - 20, color: BRAND.orange },
-    { x: W - 20, y: H - 20, color: BRAND.yellow },
-  ];
-  dots.forEach((d) => {
-    doc.setFillColor(d.color);
-    doc.circle(d.x, d.y, 1.6, "F");
-    // small satellite ring
-    doc.setDrawColor(d.color);
-    doc.setLineWidth(0.15);
-    doc.circle(d.x, d.y, 3, "S");
-  });
+  doc.setFontSize(11);
+  doc.setTextColor("#8a5400");
+  if (completedDate) doc.text(`Date: ${completedDate}`, 146, 190);
+  doc.text(`${milestone.week} of 20 weeks`, 283, 190, { align: "right" });
+  doc.setFontSize(10);
+  doc.setTextColor("#6b5a3c");
+  doc.setDrawColor("#e8c88d");
+  doc.setLineWidth(0.4);
+  doc.line(CX - 30, 178, CX + 30, 178);
+  doc.text("Programme Director", CX, 183.5, { align: "center" });
+  doc.text("algorithmx.io", CX, 190, { align: "center" });
 
   // PDF metadata
   doc.setProperties({

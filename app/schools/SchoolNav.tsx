@@ -27,10 +27,12 @@ export default function SchoolNav({
   );
   return (
     <>
-      {school.scope.teacherId === undefined && link("overview", "/schools/overview", "Overview")}
-      {link("classes", "/schools/classes", w.Groups)}
-      {link("teach", "/schools/teach", `${w.Staff} packs`)}
-      <SignOut className="sp-nav-a" />
+      <span className="sp-track">
+        {school.scope.teacherId === undefined && link("overview", "/schools/overview", "Overview")}
+        {link("classes", "/schools/classes", w.Groups)}
+        {link("teach", "/schools/teach", `${w.Staff} packs`)}
+      </span>
+      <SignOut className="sp-out" />
     </>
   );
 }

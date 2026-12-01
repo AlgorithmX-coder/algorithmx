@@ -57,7 +57,7 @@ export default async function SharedPackPage({ params }: { params: Promise<{ tok
 
   /* `weeks` empty renders no picker: the link is for this week and no other. */
   return (
-    <PortalShell wide nav={<Link href="/schools" className="sp-nav-a">What a school licence includes</Link>}>
+    <PortalShell wide nav={<Link href="/schools" className="sp-out">What a school licence includes</Link>}>
       <Pack pack={pack} weeks={[]} shared />
     </PortalShell>
   );

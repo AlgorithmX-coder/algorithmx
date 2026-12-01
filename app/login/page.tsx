@@ -30,6 +30,11 @@ function LoginPageInner() {
     callbackRaw && callbackRaw.startsWith("/") && !callbackRaw.startsWith("//") ? callbackRaw : courseHomeFor(course);
 
   const justRegistered = searchParams.get("registered") === "true";
+  /* A teacher or a leader on their way into a school (schools and youth
+     organisations share one portal, so the words name neither). */
+  const forSchool = safeCallback.startsWith("/schools/");
+  const joining = safeCallback.startsWith("/schools/join/");
+  const justReset = searchParams.get("reset") === "1";
   const forCourse = safeCallback.startsWith("/ai-cleared") || safeCallback.startsWith("/ai-fluent");
 
   const [email, setEmail] = useState("");
@@ -79,7 +84,11 @@ function LoginPageInner() {
     }, 1050);
   };
 
-  const trust: TrustItem[] = [
+  const trust: TrustItem[] = forSchool ? [
+    { text: "Encrypted", icon: TRUST_ICON.lock },
+    { text: "Secure session", icon: TRUST_ICON.key },
+    { text: "UK GDPR aligned", icon: TRUST_ICON.shield },
+  ] : [
     ...(forCourse ? [] : [{ text: "Six streams. One key." }]),
     { text: "Encrypted", icon: TRUST_ICON.lock },
     { text: "Secure session", icon: TRUST_ICON.key },
@@ -89,18 +98,27 @@ function LoginPageInner() {
   return (
     <FrontShell
       mode="login"
-      title={forCourse ? "Sign in to your course" : "Welcome back"}
-      sub={null}
-      notice={justRegistered && !formError ? "Account created. Log in to power on." : ""}
+      title={forSchool ? "Log in" : forCourse ? "Sign in to your course" : "Welcome back"}
+      sub={forSchool && joining ? "One more step and your place is yours." : null}
+      notice={formError ? "" : justRegistered ? (forSchool ? "Account created. Log in to carry on." : "Account created. Log in to power on.") : justReset && forSchool ? "Password updated. Log in with your new one." : ""}
       error={formError}
       trust={trust}
       fxRef={fxRef}
-      foot={
+      school={forSchool ? { head: joining ? <>Your place is <em>waiting</em></> : <>Welcome <em>back</em></>, sub: "Your classes, your pupils' progress and your teacher packs, all in one place." } : undefined}
+      foot={forSchool ? (
+        <p className="fra-switch">
+          {joining ? (
+            <>Don&apos;t have an account? <a href={`/signup?callbackUrl=${encodeURIComponent(safeCallback)}`}>Create one</a></>
+          ) : (
+            <>New to AlgorithmX? <a href="/schools#enquiry">Ask about a free trial</a></>
+          )}
+        </p>
+      ) : (
         <p className="fra-switch">
           Don&apos;t have an account?{" "}
           <a href={forCourse ? `/signup?callbackUrl=${encodeURIComponent(safeCallback)}` : "/signup"}>Sign up</a>
         </p>
-      }
+      )}
     >
       <form className="fra-form" method="post" onSubmit={handleSubmit} noValidate>
         <FrontField
@@ -114,7 +132,7 @@ function LoginPageInner() {
           fieldError={emailInvalid ? "That email doesn't look right." : null}
           auto="email"
           inputMode="email"
-          placeholder={forCourse ? "you@yourfirm.co.uk" : "parent@example.com"}
+          placeholder={forSchool ? "you@yourschool.org" : forCourse ? "you@yourfirm.co.uk" : "parent@example.com"}
           i={0}
         />
         <FrontField
@@ -132,12 +150,12 @@ function LoginPageInner() {
           toggle={{ shown: showPassword, onToggle: () => setShowPassword((v) => !v), ariaShow: "Show password", ariaHide: "Hide password" }}
         />
         <div className="fra-row">
-          <a className="fra-forgot" href="/forgot-password">Forgot password?</a>
+          <a className="fra-forgot" href={forSchool ? "/schools/forgot-password" : "/forgot-password"}>Forgot password?</a>
         </div>
         <FrontButton
           state={buttonState}
-          idleLabel={forCourse ? "Sign in" : "Resume"}
-          loadingLabel={forCourse ? "Signing in…" : "Resuming…"}
+          idleLabel={forSchool ? "Log in" : forCourse ? "Sign in" : "Resume"}
+          loadingLabel={forSchool ? "Logging in…" : forCourse ? "Signing in…" : "Resuming…"}
           successLabel="You're in"
         />
       </form>

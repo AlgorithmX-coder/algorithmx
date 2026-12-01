@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { Fredoka, Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import { SchoolHolo, SchoolLockup, StaffPass } from "@/app/components/school-house/SchoolHouse";
 import DeadEndPause from "./DeadEndPause";
 import "./dead-end.css";
 
@@ -68,20 +69,21 @@ function Lockup({ kind, link }: { kind: R8Lockup; link: boolean }) {
       </Link>
     );
   }
-  const school = kind === "school";
-  const label = school ? "Cyber School by AlgorithmX" : "Cyber Secured by AlgorithmX";
+  /* The landing page's own lockup. Not a link on a pupil's page: a child is
+     never sent to a page with prices on it. */
+  if (kind === "school") return <span className="sh-cap"><SchoolLockup href={link ? "/schools" : null} /></span>;
+  const label = "Cyber Secured by AlgorithmX";
   const inner = (
     <>
-      <span className="mark">{school ? R8_ICON.cap : R8_ICON.shield}</span>
+      <span className="mark">{R8_ICON.shield}</span>
       <span className="col">
-        <span className="name">Cyber <em>{school ? "School" : "Secured"}</em></span>
+        <span className="name">Cyber <em>Secured</em></span>
         <span className="by"><ByAlgorithmX /></span>
       </span>
     </>
   );
-  /* Not a link on a pupil's page: a child is never sent to a page with prices on it. */
   if (!link) return <span className="r8-lock" role="img" aria-label={label}>{inner}</span>;
-  return <Link className="r8-lock" href={school ? "/schools" : "/corporate"} aria-label={label}>{inner}</Link>;
+  return <Link className="r8-lock" href="/corporate" aria-label={label}>{inner}</Link>;
 }
 
 function Glyph({ kind }: { kind: R8Glyph }) {
@@ -106,6 +108,7 @@ export default function DeadEnd({
   asked,
   actions,
   glyph,
+  pass,
   ways,
   who,
   foot,
@@ -128,13 +131,16 @@ export default function DeadEnd({
   /** Buttons and forms; give each the class r8-btn (data-kind="ghost" for the quiet one). */
   actions?: ReactNode;
   glyph: R8Glyph;
+  /** School house only: the card an invited adult is about to hold, in place of the glyph. */
+  pass?: { org: string; role: string; who?: string | null };
   ways?: R8Way[];
   /** A signed-in adult: who they are, and the control that signs them out. */
   who?: { label: ReactNode; signOut: ReactNode };
   foot?: ReactNode;
 }) {
+  const school = lockup === "school";
   return (
-    <div className={`r8 ${disp.variable} ${sans.variable} ${mono.variable} ${kid.variable}`} data-c={tone}>
+    <div className={`r8 ${disp.variable} ${sans.variable} ${mono.variable} ${kid.variable}`} data-c={tone} data-house={school ? "school" : undefined}>
       <div className="r8-ground" aria-hidden="true">
         <span className="grid" />
         <span className="pool a" />
@@ -157,6 +163,7 @@ export default function DeadEnd({
 
       <main className="r8-stage">
         <div className="r8-end">
+          {school && <><i className="corner tl" aria-hidden="true" /><i className="corner tr" aria-hidden="true" /><i className="corner bl" aria-hidden="true" /><i className="corner br" aria-hidden="true" /></>}
           <div className="main">
             <div className="copy">
               <span className="r8-eyebrow" data-err={err ? "" : undefined} {...r8Rise(0)}>
@@ -177,7 +184,13 @@ export default function DeadEnd({
                 </div>
               )}
             </div>
-            <Glyph kind={glyph} />
+            {!school ? (
+              <Glyph kind={glyph} />
+            ) : pass ? (
+              <StaffPass {...pass} />
+            ) : (
+              <SchoolHolo tag={glyph === "404" ? undefined : R8_ICON[glyph]} tone={tone === "pupil" ? "gold" : err || glyph === "unlink" ? "err" : undefined} />
+            )}
           </div>
 
           {ways && ways.length > 0 && (

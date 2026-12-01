@@ -192,3 +192,47 @@
   .r8-back span { display: none; }
   .r8-stage { align-items: flex-start; padding-top: 18px; }
 }
+
+/* ── the school house: the /schools landing's ground, lockup, type and card ── */
+.r8[data-house="school"] {
+  --bg: #f6f8fc; --ink: #0b1020; --body: #2b3346; --line: #dde3ee; --line2: #c9d2e0;
+  --mono: var(--font-jetbrains, var(--r8-mono)), "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --grad: linear-gradient(92deg, #0a9cc0 0%, #7c5cff 52%, #e01fb8 100%);
+}
+.r8[data-house="school"] .r8-ground .st { display: none; }
+.r8[data-house="school"] .r8-ground .pool { filter: blur(90px); opacity: 0.75; animation: none; }
+.r8[data-house="school"] .r8-ground .pool.a { left: -22vw; top: -28vw; width: 58vw; height: 58vw; background: radial-gradient(circle, rgba(0, 229, 255, 0.36), transparent 60%); }
+.r8[data-house="school"] .r8-ground .pool.b { right: -20vw; top: 30vh; width: 52vw; height: 52vw; background: radial-gradient(circle, rgba(124, 92, 255, 0.3), transparent 60%); }
+.r8[data-house="school"][data-c="pupil"] .r8-ground .pool.b { background: radial-gradient(circle, rgba(240, 180, 41, 0.34), transparent 60%); }
+.r8[data-house="school"] .r8-top { padding-top: 14px; width: min(1240px, 100%); margin: 0 auto; }
+.r8[data-house="school"] .r8-stage { padding-block: 34px 60px; }
+.r8[data-house="school"] .r8-end { width: min(1080px, 100%); overflow: visible; border-radius: 30px; background: rgba(255, 255, 255, 0.86); box-shadow: 0 50px 110px -50px rgba(20, 30, 60, 0.42), 0 2px 6px rgba(20, 30, 60, 0.05), inset 0 1px 0 #fff; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.r8[data-house="school"] .r8-end::before { height: auto; left: -1px; right: -1px; top: -1px; bottom: -1px; border-radius: 31px; padding: 1.5px; background: linear-gradient(135deg, #00d4f5, #7c5cff 52%, #e01fb8); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.5; pointer-events: none; }
+.r8[data-house="school"][data-c="pupil"] .r8-end::before { background: linear-gradient(135deg, #ffc24a, #ff8a3d 55%, #e01fb8); opacity: 0.7; }
+.r8[data-house="school"] .r8-end .corner { position: absolute; width: 10px; height: 10px; border: 1px solid rgba(var(--acc-rgb), 0.5); pointer-events: none; }
+.r8-end .corner.tl { left: 12px; top: 12px; border-right: 0 !important; border-bottom: 0 !important; }
+.r8-end .corner.tr { right: 12px; top: 12px; border-left: 0 !important; border-bottom: 0 !important; }
+.r8-end .corner.bl { left: 12px; bottom: 12px; border-right: 0 !important; border-top: 0 !important; }
+.r8-end .corner.br { right: 12px; bottom: 12px; border-left: 0 !important; border-top: 0 !important; }
+.r8[data-house="school"] .r8-end .main { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr); gap: 48px; padding: 58px 60px 54px; }
+.r8[data-house="school"] .r8-end h1 { font-size: clamp(34px, 4vw, 50px); line-height: 1.04; margin: 18px 0 16px; text-wrap: balance; }
+.r8[data-house="school"] .r8-end p { font-size: 17px; line-height: 1.6; }
+.r8[data-house="school"] .r8-eyebrow { font-size: 11.5px; letter-spacing: 0.18em; padding: 8px 14px; }
+.r8[data-house="school"] .r8-btn { min-height: 54px; padding: 0 26px; font: 600 15.5px var(--sans); letter-spacing: 0; text-transform: none; }
+.r8[data-house="school"]:not([data-c="pupil"]) .r8-btn:not([data-kind="ghost"]) { background: linear-gradient(135deg, #0a7085 0%, #086072 55%, #075464 100%); }
+.r8[data-house="school"] .r8-btn[data-case="keep"] { letter-spacing: 0; }
+.r8[data-house="school"] .r8-btn:hover { transform: translateY(-2px); }
+.r8[data-house="school"][data-c="pupil"] .r8-btn { min-height: 64px; padding: 0 44px; font: 600 20px var(--kid); color: #2a1600; background: linear-gradient(135deg, #ffd35c, #ffab3d); box-shadow: 0 0 0 1px rgba(184, 115, 10, 0.4), 0 18px 34px -14px rgba(224, 152, 31, 0.8); }
+.r8[data-house="school"][data-c="pupil"] .r8-end h1 { font-size: clamp(38px, 4.8vw, 58px); }
+.r8[data-house="school"] .r8-who { padding: 18px 60px; border-radius: 0 0 29px 29px; background: rgba(246, 249, 253, 0.9); font-size: 14.5px; }
+.r8[data-house="school"] .r8-who .r8-btn { min-height: 44px; padding: 0 20px; font-size: 14.5px; color: var(--ink); }
+.r8[data-house="school"] .r8-who .r8-signout { font: 600 14.5px var(--sans); letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 4px; }
+.r8[data-house="school"] .r8-msg { font-size: 15.5px; padding: 15px 18px; border-radius: 16px; }
+.r8[data-house="school"] .r8-back { font: 600 11px var(--mono); letter-spacing: 0.16em; }
+@media (max-width: 900px) {
+  .r8[data-house="school"] .r8-end .main { grid-template-columns: 1fr; gap: 26px; padding: 34px 24px 34px; }
+  .r8[data-house="school"] .sh-holo { max-width: 210px; order: -1; }
+  .r8[data-house="school"] .sh-pass { order: -1; }
+  .r8[data-house="school"] .r8-who { padding: 14px 24px; flex-wrap: wrap; }
+  .r8[data-house="school"] .r8-actions, .r8[data-house="school"] .r8-actions > .r8-btn { width: 100%; }
+}

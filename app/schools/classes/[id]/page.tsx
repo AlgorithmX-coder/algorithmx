@@ -6,7 +6,14 @@ import { auth } from "@/app/lib/auth";
 import { getSchoolContext, listClasses, planWholeClassMove } from "@/app/lib/schoolClasses";
 import { listStaff, whoAddsPlaces } from "@/app/lib/schoolHead";
 import { getClassProgress } from "@/app/lib/classProgress";
-import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
+import PortalShell, { SP_BACK, SP_CORNERS, SP_GO } from "@/app/components/school-portal/PortalShell";
+import { CodeKeys } from "@/app/components/school-house/SchoolHouse";
+import { courseLook } from "@/app/components/school-house/courseArt";
+import { SchoolAtom } from "@/app/schools/SchoolBrand";
+import CourseLockup from "@/app/components/CourseLockup";
+import { initials } from "../../initials";
+import Image from "next/image";
+import type { CSSProperties } from "react";
 import MoveWholeClass from "./MoveWholeClass";
 import Locked from "../../teach/Locked";
 import { closedScreen } from "../../closedScreen";
@@ -140,13 +147,16 @@ export default async function ClassPage({
   const certificateWeekFor = (done: number): number | null =>
     klass.courseSlug === "cyber-heroes" ? CERT_WEEKS.find((wk) => done >= wk) ?? null : null;
 
+  const look = courseLook(klass.courseSlug);
+  const share = klass.weeksCount > 0 ? (n: number) => `${Math.round((n / Math.max(klass.pupils.length, 1)) * 100)}%` : () => "0%";
   const anyBanner = Boolean(sentAway || handed || move === "full" || move === "spent" || movedHere || bulk === "full" || bulk === "failed" || move === "failed");
 
   return (
     <PortalShell
       nav={<SchoolNav school={school} current="classes" />}
     >
-      <header className="sp-head">
+      <header className="sp-head" data-art="" style={{ "--a": look.accent, "--a2": look.accent2 } as CSSProperties}>
+        <div className="art" aria-hidden="true"><Image src={look.art} alt="" fill sizes="520px" priority style={{ objectPosition: look.pos }} /></div>
         <div className="copy">
           <Link href="/schools/classes" className="sp-back">
             {SP_BACK}
@@ -154,8 +164,9 @@ export default async function ClassPage({
           </Link>
           <span className="sp-eyebrow">
             <i />
-            <span>{school.orgName}</span> &middot; <b>{klass.courseName}</b>
+            <span>{school.orgName}</span>
           </span>
+          <span className="sp-lockline" role="img" aria-label={klass.courseName}><CourseLockup id={look.lockup} tone="sand" size={0.92} /></span>
           <h1>{klass.className}</h1>
           <div className="sp-chips">
             {klass.yearGroup ? <span className="sp-chip">{w.yearLabel} {klass.yearGroup}</span> : null}
@@ -276,8 +287,8 @@ export default async function ClassPage({
           </form>
         </section>
       ) : (
-        <section className="sp-panel" aria-labelledby="sp-in-h">
-          <h2 id="sp-in-h" className="sp-section-h" style={{ margin: "0 0 16px" }}>Getting in</h2>
+        <section className="sp-board" aria-labelledby="sp-in-h">
+          <h2 id="sp-in-h" className="sp-section-h"><SchoolAtom size={30} idPrefix="spBoard" />Getting in</h2>
           <div className="sp-in">
             <div>
               <h3>Put this on the board</h3>
@@ -289,7 +300,7 @@ export default async function ClassPage({
             </div>
             <div>
               <h3>Or they type the code</h3>
-              <code className="bigcode">{klass.code}</code>
+              <CodeKeys code={klass.code} className="bigcode" />
             </div>
           </div>
           <div className="sp-in-foot">
@@ -301,7 +312,7 @@ export default async function ClassPage({
                 thirty children. */}
             {someone && (
               <Link href={`/schools/classes/${id}/cards`} className="sp-btn" data-kind="ghost">
-                Print login cards
+                Print login cards{SP_GO}
               </Link>
             )}
           </div>
@@ -313,10 +324,12 @@ export default async function ClassPage({
           <div className="sp-stat" data-now={klass.notStarted ? "" : undefined}>
             <h4>Not started</h4>
             <div className="n">{klass.notStarted}</div>
+            <i className="meter" aria-hidden="true"><i style={{ width: share(klass.notStarted) }} /></i>
           </div>
           <div className="sp-stat">
             <h4>Part way through</h4>
             <div className="n">{klass.inProgress}</div>
+            <i className="meter" aria-hidden="true"><i style={{ width: share(klass.inProgress) }} /></i>
             <small>
               Sorted below by who needs you, not by name.{" "}
               {waiting > 0
@@ -333,13 +346,15 @@ export default async function ClassPage({
             <div className="sp-stat">
               <h4>All {klass.weeksCount} weeks</h4>
               <div className="n">{klass.finished}</div>
+              <i className="meter" aria-hidden="true"><i style={{ width: share(klass.finished) }} /></i>
             </div>
           )}
         </div>
       )}
 
       {!archived && (
-        <section className="sp-panel" id="add">
+        <section className="sp-panel" id="add" data-seam="">
+          {SP_CORNERS}
           <AddPupils classId={id} placesLeft={left} w={w} askLine={asker?.ask} />
         </section>
       )}
@@ -356,6 +371,8 @@ export default async function ClassPage({
             {klass.pupils.map((p) => (
               <div key={p.id} className="sp-row">
                 <div className="who">
+                  <span className="sp-av" aria-hidden="true" data-wait={p.signedIn ? undefined : ""}>{initials(p.fullName)}</span>
+                  <span className="txt">
                   <b>{p.fullName}</b>
                   {/\(\d+\)$/.test(shown.get(p.id) ?? "") && <small>signs in as {shown.get(p.id)}</small>}
                   <small data-tone={p.signedIn ? "say" : "ask"}>
@@ -369,6 +386,7 @@ export default async function ClassPage({
                           ? "signed in, not started"
                           : `${p.weeksComplete} of ${klass.weeksCount} weeks · ${p.totalStars} stars`}
                   </small>
+                  </span>
                 </div>
                 <div className="where">
                   {/* Pips are weeks, and Cyber Pro has none: it records a row
@@ -475,8 +493,9 @@ export default async function ClassPage({
           it is made. Offered on an archived {w.group} too, because the
           ordinary case is a {w.group} whose year was ended in July and
           whose children are moving up now. */}
+      <div className="sp-manage">
       {plan && plan.pupils > 0 && plan.options.length > 0 && (
-        <section className="sp-panel">
+        <section className="sp-panel" data-span="">
           <MoveWholeClass classId={id} plan={plan} w={w} />
         </section>
       )}
@@ -510,7 +529,7 @@ export default async function ClassPage({
       )}
 
       {!archived && (
-        <section className="sp-panel" data-tone="err">
+        <section className="sp-panel" data-tone="err" data-span="">
           <h2>End this {w.group}&rsquo;s year</h2>
           <p className="lede" style={{ marginBottom: 16 }}>
             Do this in July, once the {w.people} have moved up. It stops everybody in this{" "}
@@ -526,8 +545,9 @@ export default async function ClassPage({
           </form>
         </section>
       )}
+      </div>
 
-      <footer className="sp-small">
+      <footer className="sp-small" data-foot="">
         <p>
           You can see how a {w.person} is getting on. You cannot change it: progress is written by
           them playing the week. Removing a {w.person} deletes their account and their progress
