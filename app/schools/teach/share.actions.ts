@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/app/lib/auth";
+import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { getTeacherContext } from "@/app/lib/schoolAccess";
 import { mintShareLink, revokeShareLink, MAX_DAYS } from "@/app/lib/packShare";
 
@@ -34,6 +35,9 @@ export async function createShareLink(formData: FormData): Promise<MintResult> {
   const ctx = await getTeacherContext(session.user.id);
   if (!ctx) return { ok: false, error: "Your account is not on a school licence." };
   if (ctx.closed) return { ok: false, error: "This school's access is closed." };
+  /* The page only draws the form for AlgorithmX staff; this is the same rule
+     where it counts. */
+  if (!(await isStaffUser(session.user.id))) return { ok: false, error: "Only AlgorithmX can send a week to another school." };
 
   const week = Number(formData.get("week"));
   if (!Number.isInteger(week)) return { ok: false, error: "Pick a week." };

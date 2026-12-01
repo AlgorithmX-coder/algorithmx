@@ -102,6 +102,19 @@
 .sp .sp-out { color: var(--acc); min-height: 40px; }
 .sp .sp-out:hover { background: rgba(var(--acc-rgb), 0.08); }
 
+.sp-switch { position: relative; }
+.sp-switch summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 220px; padding: 0 12px; border-radius: 999px; cursor: pointer; list-style: none; font: 600 13.5px/1.2 var(--sans); color: var(--ink); }
+.sp-switch summary::-webkit-details-marker { display: none; }
+.sp-switch summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-switch summary svg { flex: none; width: 15px; height: 15px; color: var(--acc); transition: transform 0.2s; }
+.sp-switch summary:hover { background: rgba(var(--acc-rgb), 0.08); }
+.sp-switch[open] summary svg { transform: rotate(180deg); }
+.sp-nav .sp-switch form { position: absolute; right: 0; top: calc(100% + 14px); z-index: 60; display: flex; flex-direction: column; gap: 2px; min-width: 270px; max-width: min(340px, 86vw); padding: 10px; border-radius: 20px; background: #fff; border: 1px solid var(--line2); box-shadow: var(--shadow), 0 20px 50px -20px rgba(20, 30, 60, 0.45); }
+.sp-switch form b { padding: 6px 12px; font: 700 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); }
+.sp-switch form button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 13px; background: none; cursor: pointer; text-align: left; font: 600 15px/1.3 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+.sp-switch form button:hover { background: #effbfd; color: var(--acc); }
+.sp-switch form small { font: 600 12px var(--sans); color: var(--err); }
+
 .sp-main { position: relative; z-index: 2; flex: 1; width: min(1240px, 100%); margin: 0 auto; padding: 44px clamp(16px, 3.4vw, 48px) 64px; display: flex; flex-direction: column; gap: 20px; }
 
 .sp-main[data-wide] { width: min(1760px, 100%); }
@@ -385,6 +398,9 @@ h2.sp-section-h:not(.sp-board *)::before { content: "// "; }
   .sp .sp-out { min-height: 44px; }
   .sp-nav > a.sp-out { order: 2; margin-left: auto; }
   .sp-track { order: 3; flex: 1 1 100%; }
+  .sp-switch { order: 4; flex: 1 1 100%; }
+  .sp-switch summary { max-width: 100%; min-height: 44px; }
+  .sp-nav .sp-switch form { left: 0; right: 0; margin: 0; max-width: none; }
   .sp .sp-nav-a { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 0 6px; font-size: 10.5px; letter-spacing: 0.06em; }
   .sp-main { padding-top: 26px; gap: 16px; }
   .sp-head h1 { font-size: 36px; }

@@ -357,7 +357,7 @@ export async function handOverClassAction(formData: FormData): Promise<void> {
   revalidatePath(`/schools/classes/${classId}`);
   revalidatePath("/schools/classes");
   revalidatePath("/schools/overview");
-  redirect(school.isHead || !res.ok ? `/schools/classes/${classId}?handed=${res.ok ? "yes" : "no"}` : "/schools/classes");
+  redirect(school.isHead || !res.ok ? `/schools/classes/${classId}?handed=${res.ok ? "yes" : "no"}` : "/schools/classes?handed=yes");
 }
 
 /** Correct a pupil's name. */

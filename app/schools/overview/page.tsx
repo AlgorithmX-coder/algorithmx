@@ -140,7 +140,7 @@ export default async function SchoolOverviewPage() {
   const weeksDone = classes.reduce((n, k) => n + k.weeksDone, 0);
 
   return (
-    <PortalShell nav={<SchoolNav school={{ kind: head.kind, scope: { orgId: head.orgId } }} current="overview" />}>
+    <PortalShell nav={<SchoolNav school={{ kind: head.kind, scope: { orgId: head.orgId }, orgId: head.orgId, schools: head.schools }} current="overview" />}>
       <header className="sp-head">
         <div className="copy">
           {/* The stored name exactly as the school gave it. */}
