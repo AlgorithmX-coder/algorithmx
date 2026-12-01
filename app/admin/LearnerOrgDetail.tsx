@@ -14,6 +14,8 @@ import PlacesControl from "./PlacesControl";
 import TrialControl from "./TrialControl";
 import CreditPlaces from "./CreditPlaces";
 import StaffLinkCard from "./StaffLinkCard";
+import PeopleCard from "./PeopleCard";
+import { listOrgPeople } from "@/app/lib/orgPeople";
 import { ensureStaffLink } from "@/app/lib/staffLink";
 
 /**
@@ -72,6 +74,7 @@ export default async function LearnerOrgDetail({
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "algorithmx.io";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const people = await listOrgPeople(org.id);
   const paid = paidState(org);
   const term = org.revokedAt
     ? "Access closed"
@@ -147,6 +150,21 @@ export default async function LearnerOrgDetail({
           </div>
         ))}
       </div>
+
+      {/* Who they are and how to reach them. Adults only. */}
+      <PeopleCard
+        lead={isSchool ? "Teacher" : "Leader"}
+        people={people.map((p) => ({
+          id: p.id,
+          name: p.name,
+          email: p.email,
+          isHead: p.isHead,
+          joined: p.joinedAt ? day(p.joinedAt) : null,
+          invited: p.invitedAt ? day(p.invitedAt) : null,
+          lastSignIn: p.lastSignInAt ? day(p.lastSignInAt) : null,
+          inviteLink: p.inviteToken ? `${proto}://${host}/schools/join/${p.inviteToken}` : null,
+        }))}
+      />
 
       {staffLink && (
         <StaffLinkCard
