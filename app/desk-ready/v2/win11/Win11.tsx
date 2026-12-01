@@ -1,0 +1,1155 @@
+"use client";
+
+/* The Windows 11 simulator. A fixed 1280x720 screen scaled with
+ * transform: scale() to the space it is given (never overflowing), with the
+ * honest chip and on-screen key-caps underneath at normal size. */
+
+import "./win11.css";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
+import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, tabItems, type Controller } from "./controller";
+import { SimCtx, useSim, type SimCtxValue } from "./ctx";
+import { DragGhost } from "./Dnd";
+import { Desktop, Wallpaper, winPath } from "./Desktop";
+import { Explorer, propsDialog } from "./Explorer";
+import { FileDialog } from "./FileDialog";
+import { BIN, findByPath, knownFolderId, pathOf, type SimFs } from "./fs";
+import { AppGlyph } from "./icons";
+import { isDirty } from "./notepadDoc";
+import { Notepad, combo } from "./Notepad";
+import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer } from "./Overlays";
+import { StartMenu, Taskbar } from "./Shell";
+import { northfieldFs } from "./seed";
+import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
+import { SCREEN_H, SCREEN_W } from "./wm";
+import { Frame } from "./Frame";
+
+export interface Win11Props {
+  seed?: Partial<Win11Seed>;
+  /** Persists the file system under desk2:<storageKey>. */
+  storageKey?: string;
+  onEvent?: (e: SimEvent, h: SimHandle) => void;
+  handleRef?: Ref<SimHandle>;
+  /** contain: fit inside the parent's width and height. width: fill the
+   * width, height follows. Never scrolls. */
+  fit?: "contain" | "width";
+}
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+interface Ghost {
+  x: number;
+  y: number;
+  label: string;
+  press: boolean;
+}
+
+export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }: Win11Props) {
+  const seedRef = useRef<Win11Seed>({ fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [] });
+  const state = useRef<SimState>(freshState(seedRef.current));
+  const events = useRef<Win11Event[]>([]);
+  const auto = useRef(false);
+  const onEventRef = useRef(onEvent);
+  onEventRef.current = onEvent;
+  const [, setTick] = useState(0);
+  const [clock, setClock] = useState(() => Date.now());
+  const [scale, setScale] = useState(0);
+  const scaleRef = useRef(0);
+  const fitRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [ghost, setGhost] = useState<Ghost | null>(null);
+  const meta = useRef({ down: false, used: false });
+  const altTabTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleObj = useRef<SimHandle | null>(null);
+
+  const get = useCallback(() => state.current, []);
+  const set = useCallback((fn: (s: SimState) => SimState) => {
+    const next = fn(state.current);
+    if (next === state.current) return;
+    state.current = next;
+    setTick((n) => n + 1);
+  }, []);
+  const emit = useCallback((e: EventInput) => {
+    const ev = { ...e, t: Date.now(), ...(auto.current ? { auto: true } : {}) } as Win11Event;
+    events.current.push(ev);
+    if (handleObj.current) onEventRef.current?.(ev as unknown as SimEvent, handleObj.current);
+  }, []);
+  const ctl = useMemo(() => createController(get, set, emit), [get, set, emit]);
+
+  /* ----- scaling ----- */
+
+  useLayoutEffect(() => {
+    const el = fitRef.current;
+    if (!el) return;
+    const measure = () => {
+      const w = el.clientWidth;
+      const bar = el.querySelector<HTMLElement>(".w11-bar")?.offsetHeight ?? 40;
+      let k = w / SCREEN_W;
+      if (fit === "contain") {
+        // With no height to fit into (a parent of height auto), fill the width.
+        const h = el.clientHeight - bar - 6;
+        if (h > 120) k = Math.min(k, h / SCREEN_H);
+      }
+      k = Math.max(0.1, k);
+      scaleRef.current = k;
+      setScale(k);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit]);
+
+  const toDesign = useCallback((cx: number, cy: number) => {
+    const r = stageRef.current?.getBoundingClientRect();
+    const k = scaleRef.current || 1;
+    return r ? { x: (cx - r.left) / k, y: (cy - r.top) / k } : { x: 0, y: 0 };
+  }, []);
+  const scaleFn = useCallback(() => scaleRef.current || 1, []);
+
+  /* ----- clock ----- */
+
+  useEffect(() => {
+    const t = setInterval(() => setClock(Date.now()), 15_000);
+    return () => clearInterval(t);
+  }, []);
+
+  /* ----- storage and seeded windows ----- */
+
+  const storeKey = storageKey ? `desk2:${storageKey}` : null;
+  const applyOpen = useCallback(
+    (list: string[]) => {
+      for (const item of list) {
+        const cut = item.indexOf(":");
+        const what = cut < 0 ? item : item.slice(0, cut);
+        const arg = cut < 0 ? "" : item.slice(cut + 1);
+        if (what === "start") ctl.toggleStart(true);
+        else if (what === "bin") ctl.openExplorer("bin");
+        else if (what === "explorer") ctl.openExplorer(arg ? resolveLoc(ctl.get().fs, arg) ?? "home" : "home");
+        else if (what === "notepad") {
+          const n = arg ? findByPath(ctl.get().fs, arg) : undefined;
+          ctl.openNotepad(n?.id);
+        } else ctl.openApp(what, arg);
+      }
+    },
+    [ctl],
+  );
+  /* Open the seeded windows once. React runs mount effects twice in
+   * development (Strict Mode), which opened every seeded window twice. */
+  const seededOnce = useRef(false);
+  useEffect(() => {
+    if (seededOnce.current) return;
+    seededOnce.current = true;
+    if (storeKey) {
+      try {
+        const raw = window.localStorage.getItem(storeKey);
+        if (raw) {
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"] };
+          if (data?.v === 1 && data.fs?.nodes?.root) set((s) => ({ ...s, fs: data.fs, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+        }
+      } catch {
+        /* storage blocked: start fresh */
+      }
+    }
+    applyOpen(seedRef.current.open);
+    // Mount once.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const s = state.current;
+  useEffect(() => {
+    if (!storeKey) return;
+    const t = setTimeout(() => {
+      try {
+        window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions }));
+      } catch {
+        /* storage full or blocked */
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [s.fs, s.desktop.positions, storeKey]);
+
+  /* ----- keyboard ----- */
+
+  const runKey = useCallback(
+    (e: { key: string; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; metaKey: boolean; target?: EventTarget | null; preventDefault?: () => void }, via: "keyboard" | "keycap") => {
+      const st = ctl.get();
+      const prevent = () => e.preventDefault?.();
+      const k = e.key.toLowerCase();
+      const ctrl = e.ctrlKey;
+      const el = e.target as HTMLElement | null;
+      const inField = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+      const log = () => ctl.emit({ type: "keyPressed", key: e.key, combo: combo(e), via });
+
+      if (e.altKey && e.key === "Tab") {
+        prevent();
+        log();
+        ctl.altTabStep(e.shiftKey ? -1 : 1);
+        return;
+      }
+      if (e.metaKey && e.key !== "Meta" && e.key !== "OS") {
+        meta.current.used = true;
+        let done = true;
+        if (k === "e") ctl.openExplorer();
+        else if (k === "d") ctl.showDesktop();
+        else if (k === "l") ctl.power("lock");
+        else if (e.key === "ArrowUp" && st.wm.focus) ctl.wm({ type: "maximise", id: st.wm.focus });
+        else if (e.key === "ArrowDown" && st.wm.focus) ctl.minimise(st.wm.focus);
+        else done = false;
+        if (done) {
+          prevent();
+          log();
+        }
+        return;
+      }
+      if (st.power !== "on") return;
+      if (e.key === "Escape") {
+        log();
+        if (st.altTab) return ctl.altTabCancel();
+        if (st.menu) return ctl.closeMenu();
+        if (st.start.open || st.flyout) return ctl.closeTransient();
+        if (st.dialogs.length) {
+          const d = st.dialogs[st.dialogs.length - 1];
+          return ctl.closeDialog(d.id, d.buttons.find((b) => ["no", "cancel", "ok", "skip"].includes(b.id))?.id);
+        }
+        if (st.fileDialog) return ctl.fdCancel();
+        ctl.stopRename();
+        return;
+      }
+      if (inField) return;
+      if (st.dialogs.length) {
+        if (e.key === "Enter") {
+          prevent();
+          const d = st.dialogs[st.dialogs.length - 1];
+          ctl.closeDialog(d.id, (d.buttons.find((b) => b.primary) ?? d.buttons[0])?.id);
+        }
+        return;
+      }
+      if (st.fileDialog || st.start.open) return;
+
+      const fw = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
+      if (fw?.app === "explorer") {
+        const ex = st.apps[fw.id] as ExplorerState;
+        const tab = ex.tabs[ex.active];
+        const loc = tab.history[tab.index];
+        const sel = tab.selection;
+        const isFolder = !["home", "gallery", "thispc", "bin"].includes(loc);
+        let handled = true;
+        if (e.key === "Enter" && sel[0]) ctl.openItem(sel[0], fw.id);
+        else if (e.key === "F2" && sel.length === 1) ctl.startRename({ win: fw.id }, sel[0]);
+        else if (e.key === "Delete" && sel.length) ctl.deleteItems(sel, { permanent: e.shiftKey });
+        else if (ctrl && e.shiftKey && k === "n") ctl.newFolder({ win: fw.id });
+        else if (ctrl && e.shiftKey && k === "c" && sel[0]) ctl.copyText(winPath(pathOf(st.fs, sel[0])), "explorer");
+        else if (ctrl && k === "c" && sel.length) ctl.copyFiles(sel, "copy", "explorer");
+        else if (ctrl && k === "x" && sel.length) ctl.copyFiles(sel, "cut", "explorer");
+        else if (ctrl && k === "v" && isFolder) ctl.pasteFiles(loc, "explorer");
+        else if (ctrl && k === "a") ctl.selectAll(fw.id);
+        else if (ctrl && k === "z") ctl.undoFs();
+        else if (ctrl && k === "t") ctl.newExplorerTab(fw.id);
+        else if (ctrl && k === "w") ctl.closeExplorerTab(fw.id, ex.active);
+        else if ((ctrl && (k === "e" || k === "f")) || e.key === "F3") {
+          const box = stageRef.current?.querySelector<HTMLInputElement>(`[data-win="${fw.id}"] .w11-search input`);
+          box?.focus();
+        } else if (e.key === "Backspace" || (e.altKey && e.key === "ArrowLeft")) ctl.goHistory(fw.id, -1);
+        else if (e.altKey && e.key === "ArrowRight") ctl.goHistory(fw.id, 1);
+        else if (e.altKey && e.key === "ArrowUp") ctl.goUp(fw.id);
+        else if (e.altKey && e.key === "Enter" && sel[0]) propsDialog(ctl, st.fs, sel[0]);
+        else if (e.key === "F5") ctl.refresh(fw.id);
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") {
+          const items = tabItems(st, ex, tab);
+          if (items.length) {
+            const i = sel.length ? items.findIndex((n) => n.id === sel[sel.length - 1]) : -1;
+            const j = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : Math.max(0, Math.min(items.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)));
+            ctl.select(fw.id, items[j].id, e.shiftKey ? "range" : "single");
+          }
+        } else handled = false;
+        if (handled) {
+          prevent();
+          log();
+        }
+        return;
+      }
+      if (!fw) {
+        const sel = st.desktop.selection.map((x) => (x.startsWith("link:") ? x.slice(5) : x));
+        const desk = knownFolderId(st.fs, "Desktop");
+        const files = sel.filter((x) => x !== "bin" && x !== "thispc");
+        let handled = true;
+        if (e.key === "Enter" && sel[0]) ctl.desktopOpen(sel[0]);
+        else if (e.key === "F2" && files.length === 1) ctl.startRename({ desktop: true }, files[0]);
+        else if (e.key === "Delete" && files.length) ctl.deleteItems(files, { permanent: e.shiftKey });
+        else if (ctrl && k === "c" && files.length) ctl.copyFiles(files, "copy", "desktop");
+        else if (ctrl && k === "x" && files.length) ctl.copyFiles(files, "cut", "desktop");
+        else if (ctrl && k === "v") ctl.pasteFiles(desk, "desktop");
+        else if (ctrl && k === "a") {
+          const all = ["bin", ...(desk ? Object.values(st.fs.nodes).filter((n) => n.parent === desk).map((n) => n.id) : [])];
+          ctl.desktopSelect(all);
+          ctl.emit({ type: "selectAll", app: "desktop" });
+        } else if (ctrl && k === "z") ctl.undoFs();
+        else handled = false;
+        if (handled) {
+          prevent();
+          log();
+        }
+      }
+    },
+    [ctl],
+  );
+
+  const onKeyDown = (e: RKeyboardEvent) => {
+    if (e.key === "Meta" || e.key === "OS") {
+      meta.current = { down: true, used: false };
+      return;
+    }
+    if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && ["s", "o", "p", "f", "e", "a", "z", "y"].includes(e.key.toLowerCase()) && !(e.target as HTMLElement).closest?.("textarea, input"))) {
+      e.preventDefault();
+    }
+    runKey(e, "keyboard");
+  };
+  const onKeyUp = (e: RKeyboardEvent) => {
+    if ((e.key === "Meta" || e.key === "OS") && meta.current.down) {
+      const used = meta.current.used;
+      meta.current = { down: false, used: false };
+      if (!used && ctl.get().power === "on") {
+        ctl.emit({ type: "keyPressed", key: "Meta", combo: "Windows", via: "keyboard" });
+        ctl.toggleStart();
+      }
+    }
+    if (e.key === "Alt" && ctl.get().altTab) ctl.altTabCommit();
+  };
+
+  const keycap = (which: "windows" | "alttab" | "lock") => {
+    if (ctl.get().power !== "on" && which !== "lock") return;
+    if (which === "windows") {
+      ctl.emit({ type: "keyPressed", key: "Meta", combo: "Windows", via: "keycap" });
+      ctl.toggleStart();
+    } else if (which === "lock") {
+      ctl.emit({ type: "keyPressed", key: "l", combo: "Win+L", via: "keycap" });
+      ctl.power("lock");
+    } else {
+      ctl.emit({ type: "keyPressed", key: "Tab", combo: "Alt+Tab", via: "keycap" });
+      ctl.altTabStep(1);
+      if (altTabTimer.current) clearTimeout(altTabTimer.current);
+      altTabTimer.current = setTimeout(() => ctl.altTabCommit(), 1400);
+    }
+    fitRef.current?.focus({ preventScroll: true });
+  };
+
+  /* ----- generic pointer events for the log ----- */
+
+  const simTarget = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.("[data-sim]")?.getAttribute("data-sim") ?? null;
+
+  /* ----- the handle ----- */
+
+  const pulse = useCallback((target: string) => {
+    const root = fitRef.current;
+    if (!root) return;
+    const pick = (sel: string) => {
+      const all = Array.from(root.querySelectorAll<HTMLElement>(sel)).filter((el) => el.offsetParent !== null || el.closest(".w11-taskbar"));
+      if (!all.length) return null;
+      const z = (el: HTMLElement) => Number((el.closest(".w11-win") as HTMLElement | null)?.style.zIndex ?? 99999);
+      return all.sort((a, b) => z(b) - z(a))[0];
+    };
+    const esc = (x: string) => x.replace(/"/g, '\\"');
+    let el = pick(`[data-sim="${esc(target)}"]`) ?? pick(`[data-sim^="${esc(target)}"]`);
+    if (!el) {
+      // Point at the way in: the app's taskbar button or the Start button.
+      const fallback = target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
+      el = pick(`[data-sim="${fallback}"]`) ?? pick(`[data-sim="taskbar.start"]`);
+    }
+    if (!el) return;
+    el.dataset.pulse = "false";
+    void el.offsetWidth;
+    el.dataset.pulse = "true";
+    const target2 = el;
+    setTimeout(() => {
+      if (target2.dataset.pulse === "true") delete target2.dataset.pulse;
+    }, 3200);
+  }, []);
+
+  const performImpl = usePerform(ctl, fitRef, toDesign, setGhost, auto, runKey);
+
+  const handle = useMemo<SimHandle>(
+    () => ({
+      events: () => events.current.map((e) => ({ ...e }) as unknown as SimEvent),
+      fs: () => state.current.fs,
+      state: () => publicState(state.current),
+      pulse,
+      perform: performImpl,
+      reset: () => {
+        if (storeKey) {
+          try {
+            window.localStorage.removeItem(storeKey);
+          } catch {
+            /* ignore */
+          }
+        }
+        const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs() };
+        state.current = freshState(fresh);
+        events.current = [];
+        setTick((n) => n + 1);
+        applyOpen(fresh.open);
+      },
+    }),
+    [pulse, performImpl, storeKey, applyOpen, seed?.fs],
+  );
+  handleObj.current = handle;
+  useImperativeHandle(handleRef, () => handle, [handle]);
+
+  const ctx: SimCtxValue = { ctl, s, toDesign, scale: scaleFn, clock };
+  const fw = s.wm.wins;
+
+  return (
+    <SimCtx.Provider value={ctx}>
+      <div
+        ref={fitRef}
+        className="w11-fit"
+        data-fit={fit}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onPointerDown={(e) => {
+          const el = e.target as HTMLElement;
+          if (!el.closest("input, textarea, select, [tabindex='0']")) fitRef.current?.focus({ preventScroll: true });
+        }}
+        onClickCapture={(e) => {
+          const t = simTarget(e.target);
+          if (t) emit({ type: "clicked", target: t });
+        }}
+        onDoubleClickCapture={(e) => {
+          const t = simTarget(e.target);
+          if (t) emit({ type: "doubleClicked", target: t });
+        }}
+        onContextMenuCapture={(e) => {
+          const t = simTarget(e.target);
+          if (t) emit({ type: "rightClicked", target: t });
+        }}
+        style={fit === "width" ? { height: "auto" } : undefined}
+      >
+        <div className="w11-stagewrap" style={{ width: SCREEN_W * scale, height: SCREEN_H * scale, visibility: scale ? "visible" : "hidden" }}>
+          <div className="w11" ref={stageRef} style={{ transform: `scale(${scale || 1})` }}>
+            <div className="w11-screen" data-sim="screen" onPointerDown={() => ctl.closeTransient()}>
+              <Wallpaper />
+              <Desktop />
+              {fw.map((w) =>
+                w.app === "explorer" ? (
+                  <Explorer key={w.id} win={w} />
+                ) : w.app === "notepad" ? (
+                  <Notepad key={w.id} win={w} />
+                ) : (
+                  <PlaceholderApp key={w.id} id={w.id} />
+                ),
+              )}
+              <Flyouts />
+              <StartMenu />
+              <Taskbar />
+              <FileDialog />
+              <Dialogs />
+              <MenuLayer />
+              <AltTab />
+              <DragGhost />
+              <PowerLayer />
+              {ghost && (
+                <>
+                  <div className="w11-blocker" />
+                  <div className="w11-ghostcursor" data-press={ghost.press} style={{ left: ghost.x, top: ghost.y }}>
+                    <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
+                      <path d="M2 2v19l5-4.5 3.5 7.5 3-1.4-3.4-7.4H17z" fill="#fff" stroke="#111" strokeWidth="1.4" strokeLinejoin="round" />
+                    </svg>
+                    {ghost.label && <span className="w11-ghostlabel">{ghost.label}</span>}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="w11-bar">
+          <span className="w11-chip" data-sim="chip">
+            <span className="w11-chip-dot" />
+            Practice copy of Windows 11. Nothing here touches your real computer.
+          </span>
+          <span className="w11-keys">
+            <span className="w11-keys-why">Keys your computer keeps for itself:</span>
+            <button type="button" className="w11-keycap" data-sim="keys.windows" onClick={() => keycap("windows")}>
+              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="9.5" height="9.5" fill="#15181e" />
+                <rect x="12.5" y="2" width="9.5" height="9.5" fill="#15181e" />
+                <rect x="2" y="12.5" width="9.5" height="9.5" fill="#15181e" />
+                <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#15181e" />
+              </svg>
+              Windows key
+            </button>
+            <button type="button" className="w11-keycap" data-sim="keys.alttab" onClick={() => keycap("alttab")}>
+              Alt + Tab
+            </button>
+            <button type="button" className="w11-keycap" data-sim="keys.lock" onClick={() => keycap("lock")}>
+              Windows + L
+            </button>
+          </span>
+        </div>
+      </div>
+    </SimCtx.Provider>
+  );
+}
+
+function PlaceholderApp({ id }: { id: string }) {
+  const { s, ctl } = useSim();
+  const w = s.wm.wins.find((x) => x.id === id);
+  if (!w) return null;
+  const key = w.appKey ?? "app";
+  const info = PLACEHOLDER_APPS[key];
+  return (
+    <Frame
+      win={w}
+      bar={(drag, caps) => (
+        <div className="w11-titlebar" onPointerDown={drag.onPointerDown} onDoubleClick={drag.onDoubleClick}>
+          <div className="w11-titlebar-text">
+            <AppGlyph app={key} size={16} />
+            {w.title}
+          </div>
+          {caps}
+        </div>
+      )}
+    >
+      <div className="w11-appbody">
+        <AppGlyph app={key} size={64} />
+        <b style={{ fontSize: 18, fontWeight: 600 }}>{info?.title ?? APP_NAMES[key]}</b>
+        <p>{info?.blurb}</p>
+        <p style={{ color: "#5d5d5d", fontSize: 13 }}>Today&apos;s practice uses File Explorer and Notepad. You can close this window.</p>
+        <button className="w11-btn" data-primary="true" onClick={() => ctl.closeWin(id)}>
+          Close
+        </button>
+      </div>
+    </Frame>
+  );
+}
+
+/** A plain snapshot for checks and debugging. */
+function publicState(s: SimState) {
+  const fs = s.fs;
+  return {
+    power: s.power,
+    startOpen: s.start.open,
+    focus: s.wm.focus,
+    windows: s.wm.wins.map((w) => ({
+      id: w.id,
+      app: w.app,
+      appKey: w.appKey,
+      title: w.title,
+      maximised: w.maximised,
+      minimised: w.minimised,
+      focused: s.wm.focus === w.id,
+      bounds: w.bounds,
+      z: w.z,
+    })),
+    clipboard: !s.clip ? null : s.clip.kind === "text" ? { kind: "text", text: s.clip.text } : { kind: "files", mode: s.clip.mode, paths: s.clip.ids.map((i) => pathOf(fs, i)) },
+    explorer: Object.entries(s.apps)
+      .filter(([, a]) => a.kind === "explorer")
+      .map(([id, a]) => {
+        const ex = a as ExplorerState;
+        const t = ex.tabs[ex.active];
+        return { windowId: id, location: locPath(fs, t.history[t.index]), selection: t.selection.map((x) => pathOf(fs, x)), search: t.search, renaming: t.renaming ? pathOf(fs, t.renaming) : null, view: ex.view, sort: ex.sort };
+      }),
+    notepad: Object.entries(s.apps)
+      .filter(([, a]) => a.kind === "notepad")
+      .map(([id, a]) => {
+        const np = a as NotepadState;
+        return {
+          windowId: id,
+          active: np.active,
+          prompt: !!np.prompt,
+          tabs: np.tabs.map((t) => ({ name: t.doc.name, text: t.doc.text, unsaved: isDirty(t.doc), path: t.doc.fileId ? pathOf(fs, t.doc.fileId) : null, undoDepth: t.doc.undo.length, redoDepth: t.doc.redo.length })),
+        };
+      }),
+    fileDialog: s.fileDialog ? { mode: s.fileDialog.mode, folder: s.fileDialog.folder === "root" ? "This PC" : pathOf(fs, s.fileDialog.folder), fileName: s.fileDialog.fileName, confirming: !!s.fileDialog.confirm } : null,
+    dialogs: s.dialogs.map((d) => ({ title: d.title, body: d.body })),
+    desktopSelection: s.desktop.selection,
+    recycleBin: Object.values(fs.nodes)
+      .filter((n) => n.parent === BIN)
+      .map((n) => n.name),
+  };
+}
+
+/* ---------- "Do it for me" ---------- */
+
+function usePerform(
+  ctl: Controller,
+  fitRef: RefObject<HTMLDivElement | null>,
+  toDesign: (x: number, y: number) => { x: number; y: number },
+  setGhost: (g: Ghost | null | ((g: Ghost | null) => Ghost | null)) => void,
+  auto: MutableRefObject<boolean>,
+  runKey: (e: { key: string; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; metaKey: boolean }, via: "keyboard" | "keycap") => void,
+) {
+  return useCallback(
+    async (action: string, arg?: unknown) => {
+      const root = fitRef.current;
+      if (!root) return;
+      const find = (sim: string) => {
+        const all = Array.from(root.querySelectorAll<HTMLElement>(`[data-sim="${sim.replace(/"/g, '\\"')}"]`));
+        const z = (el: HTMLElement) => Number((el.closest(".w11-win") as HTMLElement | null)?.style.zIndex ?? 99999);
+        return all.sort((a, b) => z(b) - z(a))[0] ?? null;
+      };
+      let last = { x: 640, y: 360 };
+      const point = async (sim: string, label: string) => {
+        await sleep(60);
+        const el = find(sim);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          last = toDesign(r.left + Math.min(r.width / 2, 60), r.top + r.height / 2);
+        }
+        setGhost((g) => ({ x: g?.x ?? 640, y: g?.y ?? 360, label, press: false }));
+        await sleep(30);
+        setGhost({ ...last, label, press: false });
+        await sleep(800);
+        setGhost({ ...last, label, press: true });
+        await sleep(260);
+        return !!el;
+      };
+      const settle = () => sleep(380);
+      const st = () => ctl.get();
+      const focusedApp = (app: string) => {
+        const wins = st().wm.wins.filter((w) => w.app === app || w.appKey === app).sort((a, b) => b.z - a.z);
+        return wins.find((w) => w.id === st().wm.focus) ?? wins[0];
+      };
+      const ensureExplorer = async () => {
+        let w = focusedApp("explorer");
+        if (!w) {
+          await point("taskbar.explorer", "Opening File Explorer");
+          ctl.openExplorer();
+          await settle();
+          w = focusedApp("explorer");
+        } else if (w.minimised || st().wm.focus !== w.id) {
+          await point("taskbar.explorer", "Bringing File Explorer to the front");
+          ctl.focusWin(w.id);
+          await settle();
+        }
+        return w!.id;
+      };
+      const ensureNotepad = async () => {
+        let w = focusedApp("notepad");
+        if (!w) {
+          await point("taskbar.start", "Opening the Start menu");
+          ctl.toggleStart(true);
+          await settle();
+          await point("start.app.notepad", "Opening Notepad");
+          ctl.openNotepad();
+          await settle();
+          w = focusedApp("notepad");
+        } else if (w.minimised || st().wm.focus !== w.id) {
+          await point("taskbar.notepad", "Bringing Notepad to the front");
+          ctl.focusWin(w.id);
+          await settle();
+        }
+        return w!.id;
+      };
+      const goTo = async (winId: string, path: string) => {
+        const target = resolveLoc(st().fs, path);
+        if (!target) return false;
+        const ex = st().apps[winId] as ExplorerState;
+        const cur = ex.tabs[ex.active].history[ex.tabs[ex.active].index];
+        if (cur === target) return true;
+        if (target === "bin" || target === "home" || target === "thispc" || target === "gallery") {
+          await point(`explorer.nav.${target === "bin" ? "Home" : target === "home" ? "Home" : target === "thispc" ? "This PC" : "Gallery"}`, target === "bin" ? "Opening the Recycle Bin" : "Opening it");
+          ctl.navigate(winId, target);
+          await settle();
+          return true;
+        }
+        const parts = pathOf(st().fs, target).split("/");
+        await point(`explorer.nav.${parts[0]}`, `Opening ${parts[0]}`);
+        const top = findByPath(st().fs, parts[0]);
+        if (top) ctl.navigate(winId, top.id);
+        await settle();
+        for (let i = 1; i < parts.length; i++) {
+          await point(`explorer.item.${parts[i]}`, `Opening ${parts[i]}`);
+          const n = findByPath(st().fs, parts.slice(0, i + 1).join("/"));
+          if (n) ctl.navigate(winId, n.id);
+          await settle();
+        }
+        return true;
+      };
+      const selectPath = async (winId: string, path: string) => {
+        const n = findByPath(st().fs, path);
+        if (!n) return null;
+        const parent = n.parent === BIN ? "Recycle Bin" : pathOf(st().fs, n.parent ?? "");
+        await goTo(winId, parent);
+        await point(`explorer.item.${n.name}`, `Selecting ${n.name}`);
+        ctl.select(winId, n.id);
+        await settle();
+        return n;
+      };
+      const typeInto = async (winId: string, text: string) => {
+        for (const ch of text) {
+          const np = st().apps[winId] as NotepadState;
+          const tab = np.tabs[np.active];
+          const c = tab.doc.sel.end;
+          const t = tab.doc.text.slice(0, tab.doc.sel.start) + ch + tab.doc.text.slice(c);
+          const p = tab.doc.sel.start + ch.length;
+          ctl.docDo(winId, { type: "edit", text: t, sel: { start: p, end: p }, now: Date.now() });
+          await sleep(70);
+        }
+      };
+
+      /* Desktop items: the Recycle Bin, or anything in the Desktop folder. */
+      const onDesk = (path: string | undefined) => !!path && (path === "Recycle Bin" || path.startsWith("Desktop/"));
+      const deskItem = (path: string) => {
+        if (path === "Recycle Bin") return { id: "bin", name: "Recycle Bin" };
+        const n = findByPath(st().fs, path);
+        if (!n) throw new Error(`No desktop item at ${path}`);
+        return { id: n.id, name: n.name };
+      };
+      /* Where an element's middle is, in design pixels. */
+      const centreOf = (sim: string) => {
+        const el = find(sim);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { el, ...toDesign(r.left + r.width / 2, r.top + r.height / 2), cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      };
+      const notepadKey = (combo: string, winId: string) => {
+        const parts = combo.split("+").map((x) => x.trim());
+        const key = parts[parts.length - 1];
+        const ctrl = parts.includes("Ctrl");
+        const np = st().apps[winId] as NotepadState;
+        const doc = np.tabs[np.active].doc;
+        const { start, end } = doc.sel;
+        const now = Date.now();
+        const k = key.toLowerCase();
+        if (ctrl && k === "c") ctl.npCopy(winId);
+        else if (ctrl && k === "x") ctl.npCopy(winId, true);
+        else if (ctrl && k === "v") ctl.npPaste(winId);
+        else if (ctrl && k === "z") ctl.docDo(winId, { type: "undo" });
+        else if (ctrl && k === "y") ctl.docDo(winId, { type: "redo" });
+        else if (ctrl && k === "a") {
+          ctl.docDo(winId, { type: "selectAll" });
+          ctl.emit({ type: "selectAll", app: "notepad" });
+        } else if (key === "End" || key === "Home") {
+          const at = key === "Home" ? (ctrl ? 0 : doc.text.lastIndexOf("\n", start - 1) + 1) : ctrl ? doc.text.length : (() => {
+            const nl = doc.text.indexOf("\n", end);
+            return nl < 0 ? doc.text.length : nl;
+          })();
+          ctl.docDo(winId, { type: "select", sel: { start: at, end: at } });
+        } else if (key === "Backspace" || key === "Delete") {
+          if (start !== end) ctl.docDo(winId, { type: "deleteSel", now });
+          else if (key === "Backspace" && start > 0) ctl.docDo(winId, { type: "edit", text: doc.text.slice(0, start - 1) + doc.text.slice(start), sel: { start: start - 1, end: start - 1 }, now });
+          else if (key === "Delete" && start < doc.text.length) ctl.docDo(winId, { type: "edit", text: doc.text.slice(0, start) + doc.text.slice(start + 1), sel: { start, end: start }, now });
+        } else throw new Error(`Notepad does not know the key ${combo}`);
+        ctl.emit({ type: "keyPressed", key, combo, via: "keyboard" });
+      };
+
+      auto.current = true;
+      try {
+        const a = (arg ?? {}) as Record<string, string>;
+        const str = typeof arg === "string" ? arg : "";
+        /* Desktop icons: select, open, drag onto a folder. */
+        if ((action === "select" || action === "openItem" || action === "openFile") && onDesk(str || a.path)) {
+          const it = deskItem(str || a.path);
+          if (action === "select") {
+            await point(`desktop.icon.${it.name}`, `Clicking ${it.name} once`);
+            ctl.desktopSelect([it.id]);
+          } else {
+            await point(`desktop.icon.${it.name}`, `Double-clicking ${it.name}`);
+            ctl.desktopSelect([it.id]);
+            setGhost((g) => (g ? { ...g, press: false } : g));
+            await sleep(140);
+            setGhost((g) => (g ? { ...g, press: true } : g));
+            await sleep(160);
+            ctl.desktopOpen(it.id);
+          }
+          await sleep(450);
+          return;
+        }
+        if (action === "move" && onDesk(a.path) && onDesk(a.to)) {
+          const it = deskItem(a.path);
+          const to = deskItem(a.to);
+          await point(`desktop.icon.${it.name}`, `Pressing and holding on ${it.name}`);
+          ctl.desktopSelect([it.id]);
+          const from = { ...last };
+          const dest = centreOf(`desktop.icon.${to.name}`);
+          if (!dest) throw new Error(`No desktop icon ${to.name}`);
+          for (let i = 1; i <= 14; i++) {
+            setGhost({ x: from.x + ((dest.x - from.x) * i) / 14, y: from.y + ((dest.y - from.y) * i) / 14, label: `Dragging it onto ${to.name}`, press: true });
+            await sleep(55);
+          }
+          await sleep(250);
+          setGhost({ x: dest.x, y: dest.y, label: "Letting go", press: false });
+          ctl.dropFiles([it.id], to.id, false);
+          await sleep(600);
+          return;
+        }
+        /* Right-click a named target: opens its real context menu. */
+        if (action === "rightClick") {
+          const target = str || a.target;
+          const c = centreOf(target);
+          if (!c) throw new Error(`Nothing to right-click at ${target}`);
+          await point(target, "Right-clicking");
+          c.el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: c.cx, clientY: c.cy, button: 2 }));
+          await sleep(1100);
+          return;
+        }
+        /* Select a piece of Notepad's text, visibly, as a drag across it. */
+        if (action === "selectText") {
+          const w = await ensureNotepad();
+          const np = st().apps[w] as NotepadState;
+          const doc = np.tabs[np.active].doc;
+          const want = str || a.text || "";
+          const at = doc.text.indexOf(want);
+          if (!want || at < 0) throw new Error(`Notepad has no "${want}" to select`);
+          await point("notepad.text", `Selecting ${want}`);
+          root.querySelector<HTMLTextAreaElement>('[data-sim="notepad.text"]')?.focus({ preventScroll: true });
+          const steps = Math.min(12, want.length);
+          for (let i = 1; i <= steps; i++) {
+            ctl.docDo(w, { type: "select", sel: { start: at, end: at + Math.round((want.length * i) / steps) } });
+            await sleep(60);
+          }
+          await sleep(450);
+          return;
+        }
+        if (action === "pressKey") {
+          const combo = str || a.combo || "";
+          const n = focusedApp("notepad");
+          if (n && st().wm.focus === n.id && !st().fileDialog && !st().dialogs.length) {
+            setGhost({ ...last, label: `Pressing ${combo}`, press: true });
+            root.querySelector<HTMLTextAreaElement>('[data-sim="notepad.text"]')?.focus({ preventScroll: true });
+            await sleep(650);
+            notepadKey(combo, n.id);
+            await sleep(400);
+            return;
+          }
+        }
+        switch (action) {
+          case "openStart":
+            await point("taskbar.start", "Opening the Start menu");
+            ctl.toggleStart(true);
+            break;
+          case "closeStart":
+            await point("taskbar.start", "Closing the Start menu");
+            ctl.toggleStart(false);
+            break;
+          case "openApp":
+          case "open": {
+            const app = str || a.app || "explorer";
+            if (app === "explorer") {
+              await point("taskbar.explorer", "Opening File Explorer");
+              ctl.openExplorer();
+            } else {
+              if (!st().start.open) {
+                await point("taskbar.start", "Opening the Start menu");
+                ctl.toggleStart(true);
+                await settle();
+              }
+              await point(`start.app.${app}`, `Opening ${APP_NAMES[app] ?? app}`);
+              ctl.openApp(app);
+            }
+            break;
+          }
+          case "openExplorer":
+          case "navigate": {
+            const w = await ensureExplorer();
+            if (str || a.path) await goTo(w, str || a.path);
+            break;
+          }
+          case "goBack":
+          case "goForward":
+          case "goUp": {
+            const w = await ensureExplorer();
+            const sim = action === "goBack" ? "explorer.back" : action === "goForward" ? "explorer.forward" : "explorer.up";
+            await point(sim, action === "goBack" ? "Going back" : action === "goForward" ? "Going forward" : "Going up a folder");
+            if (action === "goUp") ctl.goUp(w);
+            else ctl.goHistory(w, action === "goBack" ? -1 : 1);
+            break;
+          }
+          case "select": {
+            const w = await ensureExplorer();
+            if (!(await selectPath(w, str || a.path))) throw new Error(`Nothing at ${str || a.path}`);
+            break;
+          }
+          case "openItem":
+          case "openFile": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, str || a.path);
+            if (!n) throw new Error(`Nothing at ${str || a.path}`);
+            setGhost((g) => (g ? { ...g, label: `Double-clicking ${n.name}`, press: true } : g));
+            await sleep(300);
+            ctl.openItem(n.id, w);
+            break;
+          }
+          case "rename": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, a.path);
+            if (!n) break;
+            await point("explorer.rename", "Choosing Rename");
+            ctl.startRename({ win: w }, n.id);
+            await sleep(500);
+            setGhost((g) => (g ? { ...g, label: `Typing ${a.to}`, press: false } : g));
+            await sleep(900);
+            ctl.commitRename(n.id, a.to);
+            break;
+          }
+          case "delete": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, str || a.path);
+            if (!n) break;
+            await point("explorer.delete", `Deleting ${n.name}`);
+            ctl.deleteItems([n.id]);
+            break;
+          }
+          case "restore": {
+            const name = str || a.name || a.path;
+            const w = await ensureExplorer();
+            await goTo(w, "Recycle Bin");
+            const n = Object.values(st().fs.nodes).find((x) => x.parent === BIN && (x.name === name || x.name === name.split("/").pop()));
+            if (!n) break;
+            await point(`explorer.item.${n.name}`, `Selecting ${n.name}`);
+            ctl.select(w, n.id);
+            await settle();
+            await point("explorer.bin.restore", "Restoring it");
+            ctl.restoreItems([n.id]);
+            break;
+          }
+          case "emptyBin": {
+            const w = await ensureExplorer();
+            await goTo(w, "Recycle Bin");
+            await point("explorer.bin.empty", "Emptying the Recycle Bin");
+            ctl.emptyBin();
+            await settle();
+            await point("dialog.yes", "Choosing Yes");
+            const d = st().dialogs[st().dialogs.length - 1];
+            if (d) ctl.closeDialog(d.id, "yes");
+            break;
+          }
+          case "newFolder": {
+            const w = await ensureExplorer();
+            if (a.in) await goTo(w, a.in);
+            await point("explorer.new", "Choosing New");
+            ctl.openMenu({ name: "explorer.new", x: last.x - 20, y: last.y + 18, dropdown: true, items: [{ id: "new.folder", label: "Folder", icon: "folder" }, { id: "new.text", label: "Text Document", icon: "text" }] });
+            await settle();
+            await point("menu.new.folder", "Choosing Folder");
+            ctl.closeMenu();
+            ctl.newFolder({ win: w }, undefined, a.name || undefined);
+            break;
+          }
+          case "copy":
+          case "cut": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, str || a.path);
+            if (!n) break;
+            await point(`explorer.${action}`, action === "copy" ? "Copying it" : "Cutting it");
+            ctl.copyFiles([n.id], action, "explorer");
+            break;
+          }
+          case "paste": {
+            const w = await ensureExplorer();
+            if (str || a.path) await goTo(w, str || a.path);
+            await point("explorer.paste", "Pasting it here");
+            const ex = st().apps[w] as ExplorerState;
+            ctl.pasteFiles(ex.tabs[ex.active].history[ex.tabs[ex.active].index], "explorer");
+            break;
+          }
+          case "move": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, a.path);
+            if (!n) break;
+            await point("explorer.cut", "Cutting it");
+            ctl.copyFiles([n.id], "cut", "explorer");
+            await goTo(w, a.to);
+            await point("explorer.paste", "Pasting it here");
+            const to = resolveLoc(st().fs, a.to);
+            if (to) ctl.pasteFiles(to, "explorer");
+            break;
+          }
+          case "type": {
+            const w = await ensureNotepad();
+            await point("notepad.text", "Typing");
+            await typeInto(w, str || a.text || "");
+            break;
+          }
+          case "undo":
+          case "redo": {
+            const n = focusedApp("notepad");
+            if (n && st().wm.focus === n.id) {
+              await point("notepad.menu.edit", action === "undo" ? "Pressing Ctrl+Z (Undo)" : "Pressing Ctrl+Y (Redo)");
+              ctl.docDo(n.id, { type: action });
+            } else {
+              setGhost({ ...last, label: "Pressing Ctrl+Z (Undo)", press: true });
+              await sleep(700);
+              ctl.undoFs();
+            }
+            break;
+          }
+          case "selectAll": {
+            const w = await ensureNotepad();
+            await point("notepad.menu.edit", "Pressing Ctrl+A (Select all)");
+            ctl.docDo(w, { type: "selectAll" });
+            ctl.emit({ type: "selectAll", app: "notepad" });
+            break;
+          }
+          case "save": {
+            const w = await ensureNotepad();
+            await point("notepad.menu.file", "Pressing Ctrl+S (Save)");
+            ctl.npSave(w);
+            break;
+          }
+          case "saveAs": {
+            const w = await ensureNotepad();
+            if (!st().fileDialog) {
+              await point("notepad.menu.file", "Opening the File menu");
+              ctl.openMenu({ name: "notepad.file", x: last.x - 10, y: last.y + 16, dropdown: true, items: [{ id: "file.save", label: "Save", shortcut: "Ctrl+S" }, { id: "file.saveAs", label: "Save as", shortcut: "Ctrl+Shift+S" }] });
+              await settle();
+              await point("menu.file.saveAs", "Choosing Save as");
+              ctl.closeMenu();
+              ctl.openFileDialog(w, "save");
+              await settle();
+            }
+            const parts = (a.folder || "Documents").split("/");
+            await point(`saveas.nav.${parts[0]}`, `Opening ${parts[0]}`);
+            const top = findByPath(st().fs, parts[0]);
+            if (top) ctl.fdNavigate(top.id);
+            await settle();
+            for (let i = 1; i < parts.length; i++) {
+              await point(`saveas.item.${parts[i]}`, `Opening ${parts[i]}`);
+              const n = findByPath(st().fs, parts.slice(0, i + 1).join("/"));
+              if (n) ctl.fdNavigate(n.id);
+              await settle();
+            }
+            await point("saveas.filename", "Typing the file name");
+            let typed = "";
+            for (const ch of a.name ?? "") {
+              typed += ch;
+              ctl.fdSetName(typed);
+              await sleep(55);
+            }
+            await point("saveas.save", "Choosing Save");
+            ctl.fdCommit(false);
+            await settle();
+            if (st().fileDialog?.confirm) {
+              await point("replace.yes", "Choosing Yes to replace it");
+              ctl.fdConfirm(true);
+            }
+            break;
+          }
+          case "minimise":
+          case "maximise":
+          case "restore-window":
+          case "restoreWindow":
+          case "close":
+          case "focus": {
+            const app = str || a.app || "notepad";
+            const w = focusedApp(app);
+            if (!w) throw new Error(`${app} is not open`);
+            const simApp = w.app === "app" ? w.appKey ?? "app" : w.app;
+            if (action === "focus" || ((action === "restoreWindow" || action === "restore-window") && w.minimised)) {
+              await point(simApp === "explorer" || simApp === "notepad" ? `taskbar.${simApp}` : `taskbar.app.${simApp}`, `Clicking ${APP_NAMES[simApp] ?? simApp} on the taskbar`);
+              ctl.focusWin(w.id);
+            } else if (action === "minimise") {
+              await point(`window.${simApp}.minimise`, "Minimising");
+              ctl.minimise(w.id);
+            } else if (action === "close") {
+              await point(`window.${simApp}.close`, "Closing");
+              ctl.closeWin(w.id);
+            } else {
+              await point(`window.${simApp}.maximise`, action === "maximise" ? "Maximising" : "Restoring");
+              if (action === "maximise" ? !w.maximised : w.maximised) ctl.toggleMax(w.id);
+            }
+            break;
+          }
+          case "dragWindow": {
+            const w = focusedApp(a.app || "notepad");
+            if (!w) break;
+            const app = w.app === "app" ? w.appKey ?? "app" : w.app;
+            const bar = find(`window.${app}`);
+            if (bar) {
+              const r = bar.getBoundingClientRect();
+              last = toDesign(r.left + r.width / 2, r.top + 16);
+            }
+            setGhost({ ...last, label: "Dragging the title bar", press: false });
+            await sleep(800);
+            setGhost({ ...last, label: "Dragging the title bar", press: true });
+            const tx = Number(a.x ?? 200);
+            const ty = Number(a.y ?? 80);
+            const b0 = w.bounds;
+            for (let i = 1; i <= 12; i++) {
+              const x = b0.x + ((tx - b0.x) * i) / 12;
+              const y = b0.y + ((ty - b0.y) * i) / 12;
+              ctl.wm({ type: "move", id: w.id, x, y });
+              setGhost({ x: x + b0.w / 2, y: y + 16, label: "Dragging the title bar", press: true });
+              await sleep(45);
+            }
+            const fin = ctl.get().wm.wins.find((x) => x.id === w.id)!;
+            ctl.emit({ type: "windowMoved", app: w.app, windowId: w.id, x: fin.bounds.x, y: fin.bounds.y });
+            break;
+          }
+          case "altTab": {
+            await point("keys.alttab", "Pressing Alt + Tab");
+            ctl.emit({ type: "keyPressed", key: "Tab", combo: "Alt+Tab", via: "keycap" });
+            ctl.altTabStep(1);
+            await sleep(1100);
+            ctl.altTabCommit();
+            break;
+          }
+          case "windowsKey": {
+            await point("keys.windows", "Pressing the Windows key");
+            ctl.emit({ type: "keyPressed", key: "Meta", combo: "Windows", via: "keycap" });
+            ctl.toggleStart();
+            break;
+          }
+          case "lock": {
+            await point("keys.lock", "Pressing Windows + L");
+            ctl.power("lock");
+            break;
+          }
+          case "pressKey": {
+            const c = (str || a.combo || "").split("+").map((x) => x.trim());
+            const key = c[c.length - 1];
+            setGhost({ ...last, label: `Pressing ${str || a.combo}`, press: true });
+            await sleep(700);
+            runKey({ key: key.length === 1 ? key.toLowerCase() : key, ctrlKey: c.includes("Ctrl"), shiftKey: c.includes("Shift"), altKey: c.includes("Alt"), metaKey: c.includes("Win") }, "keyboard");
+            break;
+          }
+          case "searchStart": {
+            if (!st().start.open) {
+              await point("taskbar.start", "Opening the Start menu");
+              ctl.toggleStart(true);
+              await settle();
+            }
+            await point("start.search", "Typing in the search box");
+            let q = "";
+            for (const ch of str || a.query || "") {
+              q += ch;
+              ctl.startQuery(q);
+              await sleep(80);
+            }
+            break;
+          }
+          case "searchExplorer": {
+            const w = await ensureExplorer();
+            if (a.in) await goTo(w, a.in);
+            await point("explorer.search", "Typing in the search box");
+            let q = "";
+            for (const ch of str || a.query || "") {
+              q += ch;
+              ctl.search(w, q);
+              await sleep(80);
+            }
+            break;
+          }
+          case "showDesktop":
+            setGhost({ ...last, label: "Pressing Windows + D", press: true });
+            await sleep(600);
+            ctl.showDesktop();
+            break;
+          case "savePrompt": {
+            const n = focusedApp("notepad");
+            if (!n) break;
+            const choice = (str || a.choice || "save") as "save" | "dontSave" | "cancel";
+            await point(`prompt.${choice}`, choice === "save" ? "Choosing Save" : choice === "dontSave" ? "Choosing Don't save" : "Choosing Cancel");
+            ctl.savePrompt(n.id, choice);
+            break;
+          }
+          default:
+            throw new Error(`The simulator cannot "${action}" yet`);
+        }
+        await sleep(450);
+      } finally {
+        auto.current = false;
+        setGhost(null);
+      }
+    },
+    [ctl, fitRef, toDesign, setGhost, auto, runKey],
+  );
+}

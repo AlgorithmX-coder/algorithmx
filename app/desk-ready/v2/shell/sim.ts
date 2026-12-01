@@ -1,0 +1,156 @@
+/* The small adapter between the Windows 11 simulator (app/desk-ready/v2/win11,
+ * built separately) and the Do-it checks.
+ *
+ * The checks never read the simulator's raw events. They read StepEvent,
+ * the shape defined here, and `adaptEvent` maps a raw simulator event onto
+ * it. When the simulator's final field names land, only `adaptEvent` (and
+ * the pulse targets and perform actions listed in modules/m0Steps.ts) need
+ * aligning; every check and its tests stay as they are.
+ *
+ * Pure: no React, no DOM. Safe to import from tests. */
+
+/* The simulator's agreed interface, copied here so this file compiles
+ * before the simulator exists. */
+export type SimEvent = { t: number; type: string; [k: string]: unknown };
+export type SimFs = unknown;
+export interface SimHandle {
+  events(): SimEvent[];
+  fs(): SimFs;
+  state(): unknown;
+  pulse(target: string): void;
+  perform(action: string, arg?: unknown): Promise<void>;
+  reset(): void;
+}
+/** The simulator seed: its file system, what is open at the start
+ *  ("notepad", "notepad:Documents/Note.txt", "explorer:Documents"), and any
+ *  extra desktop shortcuts. */
+export interface SimSeed {
+  fs?: SimFs;
+  open?: string[];
+  desktopIcons?: string[];
+}
+
+/* The apps the course uses, by the id the checks expect. */
+export type AppId = "explorer" | "notepad" | "recycle" | "start" | "browser" | string;
+
+/** What the checks read. `text` on typing events is the WHOLE text in the
+ *  box after the change, not just the key pressed. */
+export type StepEvent =
+  | { type: "opened"; app: AppId; name?: string; path?: string; t: number }
+  | { type: "closed"; app: AppId; t: number }
+  | { type: "minimised"; app: AppId; t: number }
+  | { type: "maximised"; app: AppId; t: number }
+  | { type: "restored"; app: AppId; t: number }
+  | { type: "focused"; app: AppId; t: number }
+  | { type: "typed"; app: AppId; text: string; t: number }
+  | { type: "undone"; app: AppId; text: string; t: number }
+  | { type: "redone"; app: AppId; text: string; t: number }
+  | { type: "copied"; text: string; t: number }
+  | { type: "cut"; text: string; t: number }
+  | { type: "pasted"; app: AppId; text: string; t: number }
+  | { type: "saved"; path: string; name: string; t: number }
+  | { type: "selected"; name: string; where?: string; t: number }
+  | { type: "moved"; name: string; from: string; to: string; t: number }
+  | { type: "navigated"; path: string; t: number }
+  | { type: "searched"; query: string; t: number }
+  | { type: "contextMenu"; target: string; t: number }
+  | { type: "startOpened"; t: number }
+  | { type: "keyPressed"; key: string; t: number }
+  | { type: "other"; raw: string; t: number };
+
+const str = (v: unknown): string | undefined => (typeof v === "string" ? v : typeof v === "number" ? String(v) : undefined);
+
+/** Forward slashes only, no trailing slash: "Documents/Timesheets". */
+export function normPath(p: string): string {
+  const back = String.fromCharCode(92);
+  return p.split(back).join("/").replace(/\/+$/, "").replace(/^\/+/, "");
+}
+
+/** The last part of a path: "Documents/Timesheets" -> "Timesheets". */
+export function lastPart(p: string): string {
+  const parts = normPath(p).split("/");
+  return parts[parts.length - 1] ?? "";
+}
+
+/** Map a raw simulator event onto the checks' shape. Reads the agreed
+ *  field names first, then the likely alternatives, so a small naming
+ *  difference does not break a check. */
+export function adaptEvent(e: SimEvent): StepEvent {
+  const t = typeof e.t === "number" ? e.t : 0;
+  const app = (str(e.app) ?? str(e.appId) ?? str(e.target) ?? str(e.source) ?? "") as AppId;
+  const text = str(e.text) ?? str(e.value) ?? str(e.content) ?? "";
+  const paths = Array.isArray(e.paths) ? (e.paths as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  const path = str(e.path) ?? paths[0] ?? "";
+  const name = str(e.name) ?? (path ? lastPart(path) : "");
+  switch (e.type) {
+    case "opened":
+      return { type: "opened", app, name: str(e.name) ?? (path ? lastPart(path) : undefined), path: str(e.path), t };
+    /* a file double-clicked in File Explorer or on the desktop */
+    case "fileOpened":
+      return { type: "opened", app: app || "file", name, path, t };
+    case "closed":
+    case "minimised":
+    case "maximised":
+    case "restored":
+    case "focused":
+      return { type: e.type, app, t };
+    /* Notepad's typing events carry no app: it is the only typing box */
+    case "typed":
+    case "undone":
+    case "redone":
+      return { type: e.type, app: app || "notepad", text, t };
+    /* text here is what was pasted; the whole box arrives as "typed" first */
+    case "pasted":
+      return { type: "pasted", app, text, t };
+    case "copied":
+    case "cut":
+      return { type: e.type, text: str(e.text) ?? paths.map(lastPart).join(", "), t };
+    /* path is the file itself; folder is the folder it went into */
+    case "saved":
+      return { type: "saved", path: normPath(str(e.folder) ?? path.split("/").slice(0, -1).join("/")), name, t };
+    case "selected":
+      return { type: "selected", name, where: str(e.where), t };
+    case "moved":
+      return { type: "moved", name, from: normPath(str(e.from) ?? ""), to: normPath(str(e.to) ?? ""), t };
+    case "navigated":
+      return { type: "navigated", path: normPath(path), t };
+    case "searched":
+      return { type: "searched", query: str(e.query) ?? text, t };
+    /* the simulator names right-click targets like "desktop.icon.Finance" */
+    case "rightClicked":
+    case "contextMenu":
+    case "contextMenuOpened": {
+      const raw = str(e.target) ?? name;
+      return { type: "contextMenu", target: raw.replace(/^(desktop\.icon|explorer\.item|explorer\.row)\./, ""), t };
+    }
+    case "startOpened":
+      return { type: "startOpened", t };
+    case "keyPressed":
+      return { type: "keyPressed", key: str(e.key) ?? "", t };
+    default:
+      return { type: "other", raw: e.type, t };
+  }
+}
+
+/** What a check sees: the events since the step began (oldest first). */
+export interface StepCtx {
+  events: StepEvent[];
+}
+
+/** pass: the step is done. pending: not yet, optionally with a gentle
+ *  nudge. fail: the learner did something that does not count, and
+ *  `reason` says exactly why. */
+export type CheckResult = { status: "pass"; note?: string } | { status: "pending"; nudge?: string } | { status: "fail"; reason: string };
+
+export const pass = (note?: string): CheckResult => ({ status: "pass", note });
+export const pending = (nudge?: string): CheckResult => ({ status: "pending", nudge });
+export const fail = (reason: string): CheckResult => ({ status: "fail", reason });
+
+/** The text in an app's box after the last change, from the events. */
+export function lastText(events: StepEvent[], app: AppId, start = ""): string {
+  let text = start;
+  for (const e of events) {
+    if ((e.type === "typed" || e.type === "undone" || e.type === "redone") && e.app === app) text = e.text;
+  }
+  return text;
+}

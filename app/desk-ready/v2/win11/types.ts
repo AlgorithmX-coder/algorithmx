@@ -1,0 +1,223 @@
+/* Shared types for the Windows 11 simulator: the event log, the runtime
+ * state the React layer keeps, and the public handle. No React imports
+ * beyond types, so checks can import this anywhere. */
+
+import type { SimFs, SortKey } from "./fs";
+import type { NoteDoc } from "./notepadDoc";
+import type { AppKind, WmState } from "./wm";
+
+/* ---------- events ---------- */
+
+/** Every event carries a time and, when "Do it for me" caused it, auto. */
+interface Base {
+  t: number;
+  auto?: boolean;
+}
+
+export type Win11Event = Base &
+  (
+    | { type: "opened"; app: AppKind; windowId: string; appKey?: string; path?: string }
+    | { type: "closed"; app: AppKind; windowId: string }
+    | { type: "minimised" | "maximised" | "restored" | "focused"; app: AppKind; windowId: string }
+    | { type: "windowMoved"; app: AppKind; windowId: string; x: number; y: number; snapped?: "max" }
+    | { type: "windowResized"; app: AppKind; windowId: string; w: number; h: number }
+    /** Notepad text changed by the user. `text` is the whole text now. */
+    | { type: "typed"; windowId: string; text: string; inserted: string; removed: string }
+    | { type: "undone" | "redone"; app: "notepad" | "explorer"; windowId?: string; text?: string; before?: string; what?: string }
+    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop"; text?: string; paths?: string[] }
+    | { type: "pasted"; target: "notepad" | "explorer" | "desktop"; text?: string; paths?: string[]; to?: string; mode?: "copy" | "cut" }
+    | { type: "saved"; path: string; name: string; folder: string; content: string; replaced: boolean; via: "save" | "saveAs" }
+    | { type: "renamed"; from: string; to: string; path: string; folder: string }
+    | { type: "moved"; name: string; from: string; to: string; path: string; how: "drag" | "paste" | "copy" }
+    | { type: "deleted"; name: string; path: string; permanent: boolean }
+    | { type: "restoredFromBin"; name: string; path: string }
+    | { type: "emptiedBin"; count: number }
+    | { type: "createdFolder"; name: string; path: string; folder: string }
+    | { type: "createdFile"; name: string; path: string; folder: string }
+    | { type: "navigated"; windowId: string; location: string; path: string }
+    | { type: "selected"; where: "explorer" | "desktop" | "saveas"; paths: string[]; windowId?: string }
+    | { type: "fileOpened"; path: string; name: string; app: AppKind | "none" }
+    | { type: "startOpened" | "startClosed" }
+    | { type: "searched"; where: "start" | "explorer"; query: string; windowId?: string }
+    | { type: "keyPressed"; key: string; combo: string; via: "keyboard" | "keycap" }
+    | { type: "clicked" | "doubleClicked" | "rightClicked"; target: string }
+    | { type: "dragged"; what: string; to: string }
+    | { type: "menuChosen"; menu: string; item: string }
+    | { type: "power"; action: "lock" | "sleep" | "shutdown" | "restart" | "signIn" | "wake" | "powerOn" }
+    | { type: "savePrompt"; choice: "save" | "dontSave" | "cancel"; name: string }
+    | { type: "replacePrompt"; choice: "yes" | "no"; name: string }
+    | { type: "altTab"; windowId: string | null; app?: AppKind }
+    | { type: "selectAll"; app: "notepad" | "explorer" | "desktop" }
+    | { type: "showDesktop" }
+    | { type: "infoShown"; topic: string }
+  );
+
+/** The loose public event shape the shell's checks consume. */
+export type SimEvent = { t: number; type: string; [k: string]: unknown };
+
+type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
+export type EventInput = DistributiveOmit<Win11Event, "t" | "auto">;
+
+/* ---------- runtime state ---------- */
+
+/** Where an Explorer tab is: a folder id, or a special page. */
+export type Loc = string; // "home" | "gallery" | "thispc" | "bin" | <folder node id>
+
+export interface ExplorerTab {
+  id: string;
+  history: Loc[];
+  index: number;
+  selection: string[];
+  anchor: string | null;
+  search: string;
+  renaming: string | null;
+  /** Id a just-created folder gets selected and renamed in place. */
+}
+
+export interface ExplorerState {
+  kind: "explorer";
+  tabs: ExplorerTab[];
+  active: number;
+  view: "details" | "tiles" | "list";
+  sort: { key: SortKey; dir: "asc" | "desc" };
+  detailsPane: boolean;
+}
+
+export interface NoteTab {
+  id: string;
+  doc: NoteDoc;
+}
+
+export interface NotepadState {
+  kind: "notepad";
+  tabs: NoteTab[];
+  active: number;
+  zoom: number;
+  wrap: boolean;
+  statusBar: boolean;
+  /** Close after the save prompts finish ("window" or a tab id). */
+  closing: string | null;
+  prompt: { tabId: string } | null;
+}
+
+export interface AppState {
+  kind: "app";
+}
+
+export type WinAppState = ExplorerState | NotepadState | AppState;
+
+export type Clip = { kind: "text"; text: string } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
+
+export interface FileDialog {
+  mode: "save" | "open";
+  ownerId: string;
+  tabId: string;
+  folder: string;
+  history: string[];
+  index: number;
+  fileName: string;
+  type: "txt" | "all";
+  selection: string | null;
+  confirm: { name: string } | null;
+  error: string | null;
+  renaming: string | null;
+  search: string;
+}
+
+export type MenuItem =
+  | {
+      id: string;
+      label: string;
+      icon?: string;
+      shortcut?: string;
+      disabled?: boolean;
+      checked?: boolean;
+      submenu?: MenuItem[];
+      run?: () => void;
+    }
+  | { id: string; sep: boolean };
+
+export interface ContextMenu {
+  x: number;
+  y: number;
+  /** The icon row at the top (Windows 11 style). */
+  iconRow?: { id: string; label: string; icon: string; disabled?: boolean; run: () => void }[];
+  items: MenuItem[];
+  /** Name for events, e.g. "explorer.item". */
+  name: string;
+  /** Classic drop-down (menu bar / command bar) rather than a context menu. */
+  dropdown?: boolean;
+}
+
+export interface Dialog {
+  id: string;
+  title: string;
+  icon?: "warning" | "info" | "error" | "question" | "bin";
+  heading?: string;
+  body: string;
+  buttons: { id: string; label: string; primary?: boolean; run?: () => void }[];
+}
+
+export type Power = "on" | "locked" | "sleep" | "off" | "shuttingDown" | "restarting" | "booting";
+
+export type Flyout = null | "quick" | "calendar" | "overflow" | "widgets" | "user" | "power" | "taskview";
+
+export interface DragState {
+  kind: "files" | "icon";
+  ids: string[];
+  label: string;
+  x: number;
+  y: number;
+  over: string | null;
+  overLabel: string | null;
+  copy: boolean;
+}
+
+export interface SimState {
+  fs: SimFs;
+  fsUndo: { fs: SimFs; what: string }[];
+  wm: WmState;
+  apps: Record<string, WinAppState>;
+  clip: Clip;
+  start: { open: boolean; query: string; page: "pinned" | "all" | "recent" };
+  flyout: Flyout;
+  menu: ContextMenu | null;
+  dialogs: Dialog[];
+  fileDialog: FileDialog | null;
+  altTab: { index: number } | null;
+  power: Power;
+  desktop: { selection: string[]; renaming: string | null; positions: Record<string, { col: number; row: number }> };
+  drag: DragState | null;
+  /** Ids of windows mid-minimise or mid-restore animation. */
+  anim: Record<string, "min" | "restore" | "open">;
+  quick: { wifi: boolean; bluetooth: boolean; airplane: boolean; saver: boolean; volume: number; brightness: number };
+  marquee: { x0: number; y0: number; x1: number; y1: number } | null;
+  /** Extra desktop shortcuts from the seed ("This PC", "Documents"). */
+  desktopExtra: string[];
+}
+
+/* ---------- public handle ---------- */
+
+export interface SimHandle {
+  events(): SimEvent[];
+  fs(): SimFs;
+  /** Windows, focus, clipboard and the open documents. */
+  state(): unknown;
+  /** "Show me where": pulse a named target, e.g. "taskbar.explorer". */
+  pulse(target: string): void;
+  /** "Do it for me": slowly perform a named action. */
+  perform(action: string, arg?: unknown): Promise<void>;
+  reset(): void;
+}
+
+export interface Win11Seed {
+  fs: SimFs;
+  /** Opened at start: "explorer", "explorer:Documents/Timesheets",
+   * "notepad", "notepad:Documents/To do list.txt", "start", "bin". */
+  open: string[];
+  /** Extra desktop shortcuts besides the Recycle Bin and the Desktop
+   * folder's own items: "This PC" or a folder path such as "Documents". */
+  desktopIcons: string[];
+}
+
+export type { AppKind };
