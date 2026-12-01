@@ -1,0 +1,199 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+
+/* The v2 whole-picture figure (spec section 5): a drawn copy of the real
+ * thing with numbered parts. The numbers sit OUTSIDE the picture, in a tidy
+ * column or row, each with the part's name beside it, and a thin leader line
+ * with an arrowhead runs from the number to the exact part. A caption names
+ * the real product. Under the picture, a legend says what each part does;
+ * tapping a row lights that part.
+ *
+ * The picture is drawn at a fixed design size and the whole figure (picture,
+ * labels and lines together, so they always line up) scales to the space it
+ * has. When it gets small (a phone) the side labels shrink to just their
+ * numbers and the legend carries the names. */
+
+export type Side = "left" | "right" | "top" | "bottom";
+
+export interface FigPart {
+  k: string;
+  n: number;
+  name: string;
+  what: string;
+  /** Where the arrow points, in picture pixels. */
+  at: [number, number];
+  side: Side;
+  /** The box lit when this part is the subject, in picture pixels. */
+  box: [number, number, number, number];
+}
+
+const GUT_WIDE = { side: 176, top: 46 };
+const GUT_TIGHT = { side: 40, top: 40 };
+const MIN_GAP_SIDE = 34;
+
+type Placed = FigPart & { lx: number; ly: number; ax: number; ay: number };
+
+/** Spread labels along one side so none overlap, as close to their part as possible. */
+export function spread(wants: number[], min: number, lo: number, hi: number): number[] {
+  const order = wants.map((w, i) => ({ w, i })).sort((a, b) => a.w - b.w);
+  const pos = order.map((o) => Math.max(lo, Math.min(hi, o.w)));
+  for (let i = 1; i < pos.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + min);
+  /* pushed past the end: slide the run back */
+  if (pos.length && pos[pos.length - 1] > hi) {
+    pos[pos.length - 1] = hi;
+    for (let i = pos.length - 2; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - min);
+  }
+  const out = new Array<number>(wants.length);
+  order.forEach((o, j) => (out[o.i] = pos[j]));
+  return out;
+}
+
+export function Figure({
+  caption,
+  width,
+  height,
+  parts,
+  focus,
+  children,
+  label = "Picture",
+}: {
+  caption: string;
+  width: number;
+  height: number;
+  parts: FigPart[];
+  focus?: string[];
+  children: ReactNode;
+  label?: string;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const [cw, setCw] = useState(0);
+  const [tapped, setTapped] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const measure = () => setCw(el.clientWidth);
+    measure();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+
+  const has = (s: Side) => parts.some((p) => p.side === s);
+  const wideW = width + (has("left") ? GUT_WIDE.side : 0) + (has("right") ? GUT_WIDE.side : 0) + 8;
+  const tight = cw > 0 && cw / wideW < 0.68;
+  const gut = tight ? GUT_TIGHT : GUT_WIDE;
+  const padL = has("left") ? gut.side : 4;
+  const padR = has("right") ? gut.side : 4;
+  const padT = has("top") ? gut.top : 6;
+  const padB = has("bottom") ? gut.top : 6;
+  const W = width + padL + padR;
+  const H = height + padT + padB;
+  const scale = cw > 0 ? Math.min(1.15, cw / W) : 1;
+
+  const placed: Placed[] = useMemo(() => {
+    const out: Placed[] = [];
+    for (const s of ["left", "right", "top", "bottom"] as Side[]) {
+      const ps = parts.filter((p) => p.side === s);
+      if (!ps.length) continue;
+      if (s === "left" || s === "right") {
+        const ys = spread(ps.map((p) => p.at[1] + padT), MIN_GAP_SIDE, padT + 14, padT + height - 14);
+        ps.forEach((p, i) => out.push({ ...p, lx: s === "left" ? padL - 10 : padL + width + 10, ly: ys[i], ax: p.at[0] + padL, ay: p.at[1] + padT }));
+      } else {
+        const min = tight ? 32 : 150;
+        const edge = tight ? 16 : 64;
+        const xs = spread(ps.map((p) => p.at[0] + padL), min, padL + edge, padL + width - edge);
+        ps.forEach((p, i) => out.push({ ...p, lx: xs[i], ly: s === "top" ? padT - 12 : padT + height + 12, ax: p.at[0] + padL, ay: p.at[1] + padT }));
+      }
+    }
+    return out;
+  }, [parts, padL, padT, width, height, tight]);
+
+  const lit = new Set<string>([...(focus ?? []), ...(tapped ? [tapped] : [])]);
+  const whole = !focus || focus.length === 0;
+  const legend = (whole ? parts : parts.filter((p) => focus!.includes(p.k))).slice().sort((a, b) => a.n - b.n);
+  const litBoxes = parts.filter((p) => lit.has(p.k));
+  const maskId = "fm" + useId().replace(/[^a-zA-Z0-9]/g, "");
+
+  return (
+    <figure className="dr2-fig" aria-label={label}>
+      <div ref={host} className="dr2-fig-host" style={{ height: cw ? H * scale : undefined }}>
+        <div className="dr2-fig-canvas" style={{ width: W, height: H, transform: `scale(${scale})`, visibility: cw ? "visible" : "hidden" }}>
+          <div className="dr2-fig-pic" style={{ left: padL, top: padT, width, height }}>
+            {children}
+          </div>
+          <svg className="dr2-fig-lines" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
+            <defs>
+              <marker id={`${maskId}-arr`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="var(--dr2-a)" />
+              </marker>
+              <mask id={maskId}>
+                <rect x="0" y="0" width={W} height={H} fill="white" />
+                {litBoxes.map((p) => (
+                  <rect key={p.k} x={p.box[0] + padL - 4} y={p.box[1] + padT - 4} width={p.box[2] + 8} height={p.box[3] + 8} rx="7" fill="black" />
+                ))}
+              </mask>
+            </defs>
+            {litBoxes.length > 0 && <rect x={padL} y={padT} width={width} height={height} fill="rgba(251,250,247,0.8)" mask={`url(#${maskId})`} />}
+            {litBoxes.map((p) => (
+              <rect key={p.k} className="dr2-fig-litbox" x={p.box[0] + padL - 4} y={p.box[1] + padT - 4} width={p.box[2] + 8} height={p.box[3] + 8} rx="7" />
+            ))}
+            {placed.map((p) => {
+              const dim = lit.size > 0 && !lit.has(p.k);
+              /* the line leaves the label on the side facing the picture */
+              const sx = p.side === "left" ? p.lx + 2 : p.side === "right" ? p.lx - 2 : p.lx;
+              const sy = p.side === "top" ? p.ly + 12 : p.side === "bottom" ? p.ly - 12 : p.ly;
+              return (
+                <g key={p.k} opacity={dim ? 0.28 : 1}>
+                  <line x1={sx} y1={sy} x2={p.ax} y2={p.ay} stroke="#fff" strokeWidth={4.5} strokeLinecap="round" />
+                  <line x1={sx} y1={sy} x2={p.ax} y2={p.ay} stroke="var(--dr2-a)" strokeWidth={1.8} markerEnd={`url(#${maskId}-arr)`} />
+                  <circle cx={p.ax} cy={p.ay} r={2.2} fill="var(--dr2-a)" />
+                </g>
+              );
+            })}
+          </svg>
+          {placed.map((p) => {
+            const dim = lit.size > 0 && !lit.has(p.k);
+            const style: React.CSSProperties =
+              p.side === "left"
+                ? { right: W - p.lx, top: p.ly, transform: "translateY(-50%)", flexDirection: "row-reverse" }
+                : p.side === "right"
+                  ? { left: p.lx, top: p.ly, transform: "translateY(-50%)" }
+                  : p.side === "top"
+                    ? { left: p.lx, bottom: H - p.ly, transform: "translateX(-50%)" }
+                    : { left: p.lx, top: p.ly, transform: "translateX(-50%)" };
+            return (
+              <span key={p.k} className="dr2-fig-label" data-dim={dim ? "" : undefined} data-lit={lit.has(p.k) ? "" : undefined} style={style}>
+                <span className="dr2-fig-num">{p.n}</span>
+                {!tight && <span className="dr2-fig-name">{p.name}</span>}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <figcaption className="dr2-fig-cap">
+        <span className="dr2-fig-capicon" aria-hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16">
+            <rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M5.5 14 H10.5 M8 11.5 V14" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </span>
+        {caption}
+      </figcaption>
+      <ol className="dr2-legend" data-cols={legend.length > 4 ? "2" : "1"}>
+        {legend.map((p) => (
+          <li key={p.k}>
+            <button type="button" className="dr2-legend-row" data-on={tapped === p.k ? "" : undefined} aria-pressed={tapped === p.k} onClick={() => setTapped((t) => (t === p.k ? null : p.k))}>
+              <span className="dr2-fig-num">{p.n}</span>
+              <span>
+                <b>{p.name}.</b> {p.what}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className="dr2-legend-hint">Tap a row to light that part up in the picture.</p>
+    </figure>
+  );
+}
