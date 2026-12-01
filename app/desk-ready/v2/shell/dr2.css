@@ -2564,6 +2564,9 @@
 
 @media (max-width: 720px) {
   .dr2-top-in:not(.dr2-top-slim) .dr2-top-title {
-    visibility: hidden;
+    display: none;
+  }
+  .dr2-top-in:not(.dr2-top-slim) {
+    justify-content: space-between;
   }
 }
