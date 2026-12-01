@@ -133,7 +133,7 @@ export const AXH = {
   stats: [
     { value: "20", label: "Weeks of Adventure" },
     { value: "100+", label: "Interactive Activities" },
-    { value: "6-10", label: "Age Range" },
+    { value: "6-9", label: "Age Range" },
     { value: "100%", label: "Interactive" },
   ],
 
