@@ -57,7 +57,8 @@ describe("exact typing (tester case: the email address)", () => {
     expect(exactReason(EMAIL, EMAIL.toUpperCase())).toContain("Caps Lock");
   });
   it("does not accept a phone number without its spaces", () => {
-    expect(exactReason("01632 960 418", "01632960418")).toContain("a space");
+    expect(exactReason("01632 960 418", "01632960418")).toContain("except the spaces");
+    expect(exactReason("01632 960 418", "01632  960 418")).toContain("except the spaces");
   });
 });
 
@@ -305,5 +306,12 @@ describe("with the simulator's real event shapes", () => {
     expect(run(openStep("Rotas"), [raw({ type: "opened", app: "explorer", windowId: "w2", path: "Desktop/Rotas" })]).status).toBe("pass");
     expect(run(findFileStep("Invoice 4420.pdf"), [raw({ type: "fileOpened", path: "Documents/Invoices/Invoice 4420.pdf", name: "Invoice 4420.pdf", app: "none" })]).status).toBe("pass");
     expect(run(moveStep("Invoice 4417.pdf", "Finance"), [raw({ type: "moved", name: "Invoice 4417.pdf", from: "Desktop", to: "Desktop/Finance", path: "Desktop/Finance/Invoice 4417.pdf", how: "drag" })]).status).toBe("pass");
+  });
+});
+
+describe("fixes found in the live play-through", () => {
+  it("pressing maximise by mistake says how to undo it", () => {
+    const r = run(windowStep("notepad", "minimised"), [ev({ type: "maximised", app: "notepad" })]);
+    expect(reasonOf(r)).toContain("Press the same square again");
   });
 });

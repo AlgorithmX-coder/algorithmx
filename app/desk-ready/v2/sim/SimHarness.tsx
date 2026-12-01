@@ -84,7 +84,11 @@ export default function SimHarness() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              await handle.current?.perform(p.action, p.arg);
+              try {
+                await handle.current?.perform(p.action, p.arg);
+              } catch (err) {
+                console.warn(err);
+              }
               setBusy(false);
             }}
           >

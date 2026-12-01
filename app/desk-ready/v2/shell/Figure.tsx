@@ -68,12 +68,16 @@ export function Figure({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(0);
+  const [narrow, setNarrow] = useState(false);
   const [tapped, setTapped] = useState<string | null>(null);
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const measure = () => setCw(el.clientWidth);
+    const measure = () => {
+      setCw(el.clientWidth);
+      setNarrow(window.innerWidth < 720);
+    };
     measure();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     ro?.observe(el);
@@ -90,7 +94,12 @@ export function Figure({
   const padB = has("bottom") ? gut.top : 6;
   const W = width + padL + padR;
   const H = height + padT + padB;
-  const scale = cw > 0 ? Math.min(1.15, cw / W) : 1;
+  /* On a phone the picture never drops below 0.7 of its size: if it would,
+   * it keeps that size and slides sideways instead (with a hint). */
+  const fitScale = cw > 0 ? Math.min(1.15, cw / W) : 1;
+  const MIN_PHONE = 0.7;
+  const slides = narrow && fitScale < MIN_PHONE;
+  const scale = slides ? MIN_PHONE : fitScale;
 
   const placed: Placed[] = useMemo(() => {
     const out: Placed[] = [];
@@ -118,7 +127,8 @@ export function Figure({
 
   return (
     <figure className="dr2-fig" aria-label={label}>
-      <div ref={host} className="dr2-fig-host" style={{ height: cw ? H * scale : undefined }}>
+      <div ref={host} className="dr2-fig-host" data-slides={slides ? "" : undefined} style={{ height: cw ? H * scale + (slides ? 10 : 0) : undefined }}>
+        <div className="dr2-fig-sizer" style={{ width: slides ? W * scale : "100%", height: H * scale }}>
         <div className="dr2-fig-canvas" style={{ width: W, height: H, transform: `scale(${scale})`, visibility: cw ? "visible" : "hidden" }}>
           <div className="dr2-fig-pic" style={{ left: padL, top: padT, width, height }}>
             {children}
@@ -171,7 +181,9 @@ export function Figure({
             );
           })}
         </div>
+        </div>
       </div>
+      {slides && <p className="dr2-fig-slide">Slide the picture sideways to see all of it.</p>}
       <figcaption className="dr2-fig-cap">
         <span className="dr2-fig-capicon" aria-hidden>
           <svg width="16" height="16" viewBox="0 0 16 16">

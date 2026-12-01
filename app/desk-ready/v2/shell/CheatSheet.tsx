@@ -22,6 +22,20 @@ export function CheatTab({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+/** The same door as a small button in the header: always on the slim
+ *  Do-it header, and on narrow screens instead of the side tab. */
+export function CheatButton({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" className="dr2-cheatbtn" onClick={onOpen}>
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden>
+        <rect x="2" y="1.5" width="12" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M5 5.5 H11 M5 8.5 H11 M5 11.5 H8.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+      <span>Cheat sheet</span>
+    </button>
+  );
+}
+
 export function CheatSheetPanel({ cs, moduleId, onClose }: { cs: Sheet; moduleId: string; onClose: () => void }) {
   const [pins, setPins] = useState<string[]>([]);
   const closeBtn = useRef<HTMLButtonElement>(null);

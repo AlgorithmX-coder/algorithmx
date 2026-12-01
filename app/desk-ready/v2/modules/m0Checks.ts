@@ -80,6 +80,8 @@ export function exactReason(want: string, typedRaw: string): string | null {
     return r;
   }
 
+  /* Everything right except the spaces (a phone number typed in one run) */
+  if (typed.split(" ").join("") === want.split(" ").join("")) return `Everything is right except the spaces. Put a space exactly where it shows one: ${want}`;
   if (want.startsWith(typed)) return `Not finished yet. After "${before(typed, typed.length)}" it carries on: ${want.slice(typed.length)}`;
   if (typed.startsWith(want)) return `There is something extra at the end: "${typed.slice(want.length)}". Delete it with Backspace.`;
 
@@ -152,7 +154,7 @@ export function windowStep(app: string, want: WindowWant, recover?: Partial<Reco
       const hit = e.app === app && (e.type === want || (want === "focused" && (e.type === "restored" || e.type === "opened")));
       if (hit) return pass();
       if (e.app === app && e.type in BUTTON_SAYS) {
-        const fix = recover?.[e.type] ?? (e.type === "closed" ? `Open ${appName(app)} again from the taskbar, then try again.` : e.type === "minimised" ? `Click ${appName(app)} on the taskbar to bring it back, then try again.` : "Then try again.");
+        const fix = recover?.[e.type] ?? (e.type === "closed" ? `Open ${appName(app)} again from the taskbar, then try again.` : e.type === "minimised" ? `Click ${appName(app)} on the taskbar to bring it back, then try again.` : e.type === "maximised" ? "Press the same square again to shrink it back, then try again." : "Then try again.");
         result = fail(`You pressed ${BUTTON_SAYS[e.type]}. ${fix}`);
       } else if (e.app !== app && (e.type === want || e.type in BUTTON_SAYS)) {
         result = fail(`That was ${appName(e.app)}. This step is about ${appName(app)}.`);

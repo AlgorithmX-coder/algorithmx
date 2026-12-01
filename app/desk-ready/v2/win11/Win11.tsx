@@ -133,7 +133,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     },
     [ctl],
   );
+  /* Open the seeded windows once. React runs mount effects twice in
+   * development (Strict Mode), which opened every seeded window twice. */
+  const seededOnce = useRef(false);
   useEffect(() => {
+    if (seededOnce.current) return;
+    seededOnce.current = true;
     if (storeKey) {
       try {
         const raw = window.localStorage.getItem(storeKey);
@@ -461,7 +466,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             Practice copy of Windows 11. Nothing here touches your real computer.
           </span>
           <span className="w11-keys">
-            <span className="w11-keys-why">Your computer keeps these keys for itself, so press them here:</span>
+            <span className="w11-keys-why">Keys your computer keeps for itself:</span>
             <button type="button" className="w11-keycap" data-sim="keys.windows" onClick={() => keycap("windows")}>
               <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="2" y="2" width="9.5" height="9.5" fill="#15181e" />
@@ -681,10 +686,132 @@ function usePerform(
         }
       };
 
+      /* Desktop items: the Recycle Bin, or anything in the Desktop folder. */
+      const onDesk = (path: string | undefined) => !!path && (path === "Recycle Bin" || path.startsWith("Desktop/"));
+      const deskItem = (path: string) => {
+        if (path === "Recycle Bin") return { id: "bin", name: "Recycle Bin" };
+        const n = findByPath(st().fs, path);
+        if (!n) throw new Error(`No desktop item at ${path}`);
+        return { id: n.id, name: n.name };
+      };
+      /* Where an element's middle is, in design pixels. */
+      const centreOf = (sim: string) => {
+        const el = find(sim);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { el, ...toDesign(r.left + r.width / 2, r.top + r.height / 2), cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      };
+      const notepadKey = (combo: string, winId: string) => {
+        const parts = combo.split("+").map((x) => x.trim());
+        const key = parts[parts.length - 1];
+        const ctrl = parts.includes("Ctrl");
+        const np = st().apps[winId] as NotepadState;
+        const doc = np.tabs[np.active].doc;
+        const { start, end } = doc.sel;
+        const now = Date.now();
+        const k = key.toLowerCase();
+        if (ctrl && k === "c") ctl.npCopy(winId);
+        else if (ctrl && k === "x") ctl.npCopy(winId, true);
+        else if (ctrl && k === "v") ctl.npPaste(winId);
+        else if (ctrl && k === "z") ctl.docDo(winId, { type: "undo" });
+        else if (ctrl && k === "y") ctl.docDo(winId, { type: "redo" });
+        else if (ctrl && k === "a") {
+          ctl.docDo(winId, { type: "selectAll" });
+          ctl.emit({ type: "selectAll", app: "notepad" });
+        } else if (key === "End" || key === "Home") {
+          const at = key === "Home" ? (ctrl ? 0 : doc.text.lastIndexOf("\n", start - 1) + 1) : ctrl ? doc.text.length : (() => {
+            const nl = doc.text.indexOf("\n", end);
+            return nl < 0 ? doc.text.length : nl;
+          })();
+          ctl.docDo(winId, { type: "select", sel: { start: at, end: at } });
+        } else if (key === "Backspace" || key === "Delete") {
+          if (start !== end) ctl.docDo(winId, { type: "deleteSel", now });
+          else if (key === "Backspace" && start > 0) ctl.docDo(winId, { type: "edit", text: doc.text.slice(0, start - 1) + doc.text.slice(start), sel: { start: start - 1, end: start - 1 }, now });
+          else if (key === "Delete" && start < doc.text.length) ctl.docDo(winId, { type: "edit", text: doc.text.slice(0, start) + doc.text.slice(start + 1), sel: { start, end: start }, now });
+        } else throw new Error(`Notepad does not know the key ${combo}`);
+        ctl.emit({ type: "keyPressed", key, combo, via: "keyboard" });
+      };
+
       auto.current = true;
       try {
         const a = (arg ?? {}) as Record<string, string>;
         const str = typeof arg === "string" ? arg : "";
+        /* Desktop icons: select, open, drag onto a folder. */
+        if ((action === "select" || action === "openItem" || action === "openFile") && onDesk(str || a.path)) {
+          const it = deskItem(str || a.path);
+          if (action === "select") {
+            await point(`desktop.icon.${it.name}`, `Clicking ${it.name} once`);
+            ctl.desktopSelect([it.id]);
+          } else {
+            await point(`desktop.icon.${it.name}`, `Double-clicking ${it.name}`);
+            ctl.desktopSelect([it.id]);
+            setGhost((g) => (g ? { ...g, press: false } : g));
+            await sleep(140);
+            setGhost((g) => (g ? { ...g, press: true } : g));
+            await sleep(160);
+            ctl.desktopOpen(it.id);
+          }
+          await sleep(450);
+          return;
+        }
+        if (action === "move" && onDesk(a.path) && onDesk(a.to)) {
+          const it = deskItem(a.path);
+          const to = deskItem(a.to);
+          await point(`desktop.icon.${it.name}`, `Pressing and holding on ${it.name}`);
+          ctl.desktopSelect([it.id]);
+          const from = { ...last };
+          const dest = centreOf(`desktop.icon.${to.name}`);
+          if (!dest) throw new Error(`No desktop icon ${to.name}`);
+          for (let i = 1; i <= 14; i++) {
+            setGhost({ x: from.x + ((dest.x - from.x) * i) / 14, y: from.y + ((dest.y - from.y) * i) / 14, label: `Dragging it onto ${to.name}`, press: true });
+            await sleep(55);
+          }
+          await sleep(250);
+          setGhost({ x: dest.x, y: dest.y, label: "Letting go", press: false });
+          ctl.dropFiles([it.id], to.id, false);
+          await sleep(600);
+          return;
+        }
+        /* Right-click a named target: opens its real context menu. */
+        if (action === "rightClick") {
+          const target = str || a.target;
+          const c = centreOf(target);
+          if (!c) throw new Error(`Nothing to right-click at ${target}`);
+          await point(target, "Right-clicking");
+          c.el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: c.cx, clientY: c.cy, button: 2 }));
+          await sleep(1100);
+          return;
+        }
+        /* Select a piece of Notepad's text, visibly, as a drag across it. */
+        if (action === "selectText") {
+          const w = await ensureNotepad();
+          const np = st().apps[w] as NotepadState;
+          const doc = np.tabs[np.active].doc;
+          const want = str || a.text || "";
+          const at = doc.text.indexOf(want);
+          if (!want || at < 0) throw new Error(`Notepad has no "${want}" to select`);
+          await point("notepad.text", `Selecting ${want}`);
+          root.querySelector<HTMLTextAreaElement>('[data-sim="notepad.text"]')?.focus({ preventScroll: true });
+          const steps = Math.min(12, want.length);
+          for (let i = 1; i <= steps; i++) {
+            ctl.docDo(w, { type: "select", sel: { start: at, end: at + Math.round((want.length * i) / steps) } });
+            await sleep(60);
+          }
+          await sleep(450);
+          return;
+        }
+        if (action === "pressKey") {
+          const combo = str || a.combo || "";
+          const n = focusedApp("notepad");
+          if (n && st().wm.focus === n.id && !st().fileDialog && !st().dialogs.length) {
+            setGhost({ ...last, label: `Pressing ${combo}`, press: true });
+            root.querySelector<HTMLTextAreaElement>('[data-sim="notepad.text"]')?.focus({ preventScroll: true });
+            await sleep(650);
+            notepadKey(combo, n.id);
+            await sleep(400);
+            return;
+          }
+        }
         switch (action) {
           case "openStart":
             await point("taskbar.start", "Opening the Start menu");
@@ -729,18 +856,17 @@ function usePerform(
           }
           case "select": {
             const w = await ensureExplorer();
-            await selectPath(w, str || a.path);
+            if (!(await selectPath(w, str || a.path))) throw new Error(`Nothing at ${str || a.path}`);
             break;
           }
           case "openItem":
           case "openFile": {
             const w = await ensureExplorer();
             const n = await selectPath(w, str || a.path);
-            if (n) {
-              setGhost((g) => (g ? { ...g, label: `Double-clicking ${n.name}`, press: true } : g));
-              await sleep(300);
-              ctl.openItem(n.id, w);
-            }
+            if (!n) throw new Error(`Nothing at ${str || a.path}`);
+            setGhost((g) => (g ? { ...g, label: `Double-clicking ${n.name}`, press: true } : g));
+            await sleep(300);
+            ctl.openItem(n.id, w);
             break;
           }
           case "rename": {
@@ -905,7 +1031,7 @@ function usePerform(
           case "focus": {
             const app = str || a.app || "notepad";
             const w = focusedApp(app);
-            if (!w) break;
+            if (!w) throw new Error(`${app} is not open`);
             const simApp = w.app === "app" ? w.appKey ?? "app" : w.app;
             if (action === "focus" || ((action === "restoreWindow" || action === "restore-window") && w.minimised)) {
               await point(simApp === "explorer" || simApp === "notepad" ? `taskbar.${simApp}` : `taskbar.app.${simApp}`, `Clicking ${APP_NAMES[simApp] ?? simApp} on the taskbar`);
@@ -1016,7 +1142,7 @@ function usePerform(
             break;
           }
           default:
-            break;
+            throw new Error(`The simulator cannot "${action}" yet`);
         }
         await sleep(450);
       } finally {

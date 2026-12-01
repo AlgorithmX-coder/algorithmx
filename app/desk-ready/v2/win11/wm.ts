@@ -59,7 +59,7 @@ export const emptyWm = (): WmState => ({ wins: [], focus: null, z: 1, opened: 0 
 
 const DEFAULT_SIZE: Record<AppKind, { w: number; h: number; minW: number; minH: number }> = {
   explorer: { w: 880, h: 520, minW: 500, minH: 300 },
-  notepad: { w: 720, h: 460, minW: 360, minH: 220 },
+  notepad: { w: 860, h: 520, minW: 360, minH: 220 },
   app: { w: 560, h: 380, minW: 360, minH: 240 },
 };
 

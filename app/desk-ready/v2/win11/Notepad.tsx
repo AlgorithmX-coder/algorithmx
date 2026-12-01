@@ -228,7 +228,7 @@ export function Notepad({ win }: { win: Win }) {
           aria-label="Text editor"
           spellCheck={false}
           wrap={np.wrap ? "soft" : "off"}
-          style={{ fontSize: Math.round(14.7 * (np.zoom / 100)), whiteSpace: np.wrap ? "pre-wrap" : "pre", overflowX: np.wrap ? "hidden" : "auto" }}
+          style={{ fontSize: Math.round(NP_FONT_PX * (np.zoom / 100)), whiteSpace: np.wrap ? "pre-wrap" : "pre", overflowX: np.wrap ? "hidden" : "auto" }}
           value={doc.text}
           onChange={(e) => {
             const el = e.target;
@@ -291,3 +291,10 @@ export function combo(e: { key: string; ctrlKey: boolean; shiftKey: boolean; alt
   if (!["Control", "Shift", "Alt"].includes(e.key)) parts.push(k);
   return parts.join("+");
 }
+
+/* Notepad's text size at 100% zoom, in the simulator's design pixels. Real
+ * Notepad uses 11pt Consolas, which on a typical office laptop (display
+ * scaling at 125 to 150%) is about 18 to 22 real pixels. The simulated
+ * screen is drawn smaller than a real one, so the text is set at the size
+ * that reads like the real thing for a beginner, not at a literal 14.7px. */
+export const NP_FONT_PX = 18;

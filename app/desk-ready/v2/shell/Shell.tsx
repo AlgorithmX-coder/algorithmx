@@ -12,7 +12,7 @@ import { Learn } from "./Learn";
 import { DoIt } from "./DoIt";
 import { QuickCheck } from "./QuickCheck";
 import { ALL_MODULES, WrapUp } from "./WrapUp";
-import { CheatSheetPanel, CheatTab } from "./CheatSheet";
+import { CheatButton, CheatSheetPanel, CheatTab } from "./CheatSheet";
 import { Arrow } from "./ui";
 
 /* The Desk Ready v2 module shell: written once, used by every module.
@@ -61,50 +61,72 @@ export default function Shell({ mod }: { mod: ModuleDefV2 }) {
   const beat = beats[at];
   const where = beat.kind === "learn" || beat.kind === "do" || beat.kind === "check" ? `Lesson ${beat.lesson + 1} of ${mod.lessons.length} · ${beatName(beat)}` : beatName(beat);
 
+  const slim = ready && beat.kind === "do";
+  const progress = (
+          <nav className="dr2-progress" data-compact={slim ? "" : undefined} aria-label="Your progress through this module">
+            {groups.map((g) => (
+              <div key={g.label} className="dr2-pg" style={{ flexGrow: g.beats.length }}>
+                <span className="dr2-pg-label" data-now={g.beats.some((b) => b.index === at) ? "" : undefined}>
+                  <span className="dr2-pg-long">{g.label}</span>
+                  <span className="dr2-pg-short">{g.short}</span>
+                </span>
+                <span className="dr2-pg-segs">
+                  {g.beats.map((b) => {
+                    const state = b.index === at ? "now" : b.index <= reached ? "done" : "todo";
+                    return (
+                      <button
+                        key={b.index}
+                        type="button"
+                        className="dr2-seg"
+                        data-state={state}
+                        disabled={state === "todo" || !ready}
+                        aria-current={state === "now" ? "step" : undefined}
+                        aria-label={`${b.label}${state === "done" ? " (go back to it)" : state === "now" ? " (you are here)" : ""}`}
+                        title={b.label}
+                        onClick={() => go(b.index)}
+                      />
+                    );
+                  })}
+                </span>
+              </div>
+            ))}
+          </nav>
+  );
+
   return (
     <div className="dr2" style={{ ["--dr2-a" as string]: accent.a, ["--dr2-tint" as string]: accent.tint, ["--dr2-deep" as string]: accent.deep }}>
-      <header className="dr2-top">
-        <div className="dr2-top-in">
-          <a className="dr2-back" href={ALL_MODULES}>
-            <Arrow dir="left" />
-            <span>Back to all modules</span>
-          </a>
-          <div className="dr2-top-title">
-            <span className="dr2-top-course">Desk Ready</span>
-            <span className="dr2-top-mod">
-              Module {mod.number}: {mod.title}
+      <header className="dr2-top" data-slim={slim ? "" : undefined}>
+        {slim ? (
+          <div className="dr2-top-in dr2-top-slim">
+            <a className="dr2-back" href={ALL_MODULES}>
+              <Arrow dir="left" />
+              <span>Back to all modules</span>
+            </a>
+            <span className="dr2-top-lesson">
+              {beat.kind === "do" ? `Lesson ${beat.lesson + 1}: ${mod.lessons[beat.lesson].title}` : where}
             </span>
+            {progress}
+            <CheatButton onOpen={() => setCheat(true)} />
           </div>
-          <span className="dr2-top-where">{ready ? where : ""}</span>
-        </div>
-        <nav className="dr2-progress" aria-label="Your progress through this module">
-          {groups.map((g) => (
-            <div key={g.label} className="dr2-pg" style={{ flexGrow: g.beats.length }}>
-              <span className="dr2-pg-label" data-now={g.beats.some((b) => b.index === at) ? "" : undefined}>
-                <span className="dr2-pg-long">{g.label}</span>
-                <span className="dr2-pg-short">{g.short}</span>
-              </span>
-              <span className="dr2-pg-segs">
-                {g.beats.map((b) => {
-                  const state = b.index === at ? "now" : b.index <= reached ? "done" : "todo";
-                  return (
-                    <button
-                      key={b.index}
-                      type="button"
-                      className="dr2-seg"
-                      data-state={state}
-                      disabled={state === "todo" || !ready}
-                      aria-current={state === "now" ? "step" : undefined}
-                      aria-label={`${b.label}${state === "done" ? " (go back to it)" : state === "now" ? " (you are here)" : ""}`}
-                      title={b.label}
-                      onClick={() => go(b.index)}
-                    />
-                  );
-                })}
-              </span>
+        ) : (
+          <>
+            <div className="dr2-top-in">
+              <a className="dr2-back" href={ALL_MODULES}>
+                <Arrow dir="left" />
+                <span>Back to all modules</span>
+              </a>
+              <div className="dr2-top-title">
+                <span className="dr2-top-course">Desk Ready</span>
+                <span className="dr2-top-mod">
+                  Module {mod.number}: {mod.title}
+                </span>
+              </div>
+              <span className="dr2-top-where">{ready ? where : ""}</span>
+              <CheatButton onOpen={() => setCheat(true)} />
             </div>
-          ))}
-        </nav>
+            {progress}
+          </>
+        )}
       </header>
 
       <main className="dr2-main" data-beat={beat.kind}>
@@ -116,7 +138,7 @@ export default function Shell({ mod }: { mod: ModuleDefV2 }) {
         {ready && beat.kind === "wrap" && <WrapUp mod={mod} onAgain={() => go(0)} />}
       </main>
 
-      <CheatTab onOpen={() => setCheat(true)} />
+      {!slim && <CheatTab onOpen={() => setCheat(true)} />}
       {cheat && <CheatSheetPanel cs={mod.cheatsheet} moduleId={mod.id} onClose={closeCheat} />}
     </div>
   );

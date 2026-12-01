@@ -2137,14 +2137,10 @@
     padding-left: 4px;
   }
   .dr2-cheattab {
-    writing-mode: horizontal-tb;
-    top: auto;
-    right: 12px;
-    bottom: 14px;
-    padding: 10px 14px;
-    border-radius: 999px;
-    border-right: 1.5px solid var(--dr2-a);
-    font-size: 14px;
+    display: none;
+  }
+  .dr2-cheatbtn {
+    display: inline-flex;
   }
   .dr2-simchip {
     display: none;
@@ -2198,5 +2194,376 @@
 @media (max-width: 720px) {
   .dr2-pg:last-child .dr2-pg-label {
     text-align: right;
+  }
+}
+
+/* ── header cheat button, slim Do-it header ─────────────────────── */
+
+.dr2-cheatbtn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--dr2-a);
+  background: var(--dr2-card);
+  color: var(--dr2-deep);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dr2-cheatbtn:hover {
+  background: var(--dr2-tint);
+}
+.dr2-top[data-slim] .dr2-cheatbtn {
+  display: inline-flex;
+}
+.dr2-top-slim {
+  max-width: 1480px;
+  padding: 6px 16px;
+  gap: 14px;
+}
+.dr2-top[data-slim] .dr2-back {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+.dr2-top-lesson {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 420px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--dr2-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dr2-progress[data-compact] {
+  flex: 1;
+  min-width: 80px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 5px;
+}
+.dr2-progress[data-compact] .dr2-pg-label {
+  display: none;
+}
+.dr2-progress[data-compact] .dr2-seg {
+  height: 6px;
+}
+
+/* ── Do it: the focused layout ──────────────────────────────────── */
+
+.dr2-main[data-beat="do"] {
+  max-width: 1480px;
+  padding: 8px 16px 0;
+}
+.dr2-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--dr2-card);
+  border: 1px solid var(--dr2-line);
+  border-left: 6px solid var(--dr2-a);
+  box-shadow: var(--dr2-shadow);
+}
+.dr2-strip[data-done] {
+  border-left-color: var(--dr2-good);
+}
+.dr2-strip-step {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dr2-strip-k {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dr2-deep);
+}
+.dr2-strip-main {
+  flex: 1;
+  min-width: 0;
+}
+.dr2-strip-say {
+  font-size: 18.5px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--dr2-ink);
+}
+.dr2-strip .dr2-msg {
+  margin-top: 6px !important;
+  padding: 6px 12px;
+  font-size: 15.5px;
+}
+.dr2-msg[data-tone="busy"] {
+  background: var(--dr2-tint);
+  color: var(--dr2-deep);
+  font-weight: 700;
+}
+.dr2-strip-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.dr2-strip-actions:empty {
+  display: none;
+}
+.dr2-do-body {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 14px;
+  align-items: stretch;
+}
+.dr2-do-stage {
+  min-width: 0;
+  margin-top: 0;
+}
+.dr2-simslot[data-fill] {
+  display: block;
+  height: 100%;
+}
+.dr2-simslot[data-fill] .w11-fit {
+  height: 100%;
+}
+.dr2-rail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 100%;
+  font-size: 15px;
+}
+.dr2-rail-head {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--dr2-card);
+  border: 1px solid var(--dr2-line);
+}
+.dr2-rail-head .dr2-eyebrow {
+  font-size: 11.5px;
+}
+.dr2-rail-title {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--dr2-ink);
+}
+.dr2-rail-format {
+  margin-top: 4px;
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--dr2-tint);
+  color: var(--dr2-deep);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.dr2-rail-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--dr2-card);
+  border: 1px solid var(--dr2-line);
+  color: var(--dr2-ink);
+  font-size: 14.5px;
+}
+.dr2-rail .dr2-ladder {
+  margin-top: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.dr2-rail .dr2-rung {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+.dr2-rail .dr2-hints {
+  margin-top: 2px;
+  width: 100%;
+}
+.dr2-rail .dr2-hints li {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.dr2-rail .dr2-stuck {
+  margin-top: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fdf3e4;
+  border: 1.5px dashed #d9a35a;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.dr2-rail .dr2-stuck-body {
+  font-size: 14px;
+}
+.dr2-rail .dr2-stuck .dr2-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 14.5px;
+}
+.dr2-rail .dr2-map {
+  margin-top: 0;
+  padding: 10px 10px;
+  width: 100%;
+  font-size: 14px;
+}
+.dr2-rail .dr2-map-n {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+.dr2-rail .dr2-map li:not(:last-child)::before {
+  left: 12px;
+  top: 26px;
+}
+.dr2-rail .dr2-map-text {
+  padding-top: 1px;
+}
+@media (max-width: 1099px) {
+  .dr2-do-body {
+    grid-template-columns: 1fr;
+  }
+  .dr2-rail {
+    max-height: none;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .dr2-top[data-slim] {
+    position: static;
+  }
+  .dr2-top-slim {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .dr2-top-slim .dr2-top-lesson {
+    display: none;
+  }
+  .dr2-top-slim .dr2-progress[data-compact] {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .dr2-main[data-beat="do"] {
+    padding: 8px 8px 24px;
+  }
+  .dr2-strip {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 8px 12px;
+    border-radius: 0 0 12px 12px;
+  }
+  .dr2-strip-step {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .dr2-strip-main {
+    flex-basis: 100%;
+  }
+  .dr2-strip-say {
+    font-size: 16.5px;
+  }
+}
+
+/* figures: the sizer carries the scroll width when a phone figure slides */
+.dr2-fig-sizer {
+  position: relative;
+}
+.dr2-fig-host[data-slides] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.dr2-fig-host[data-slides] .dr2-fig-sizer {
+  scroll-snap-align: start;
+}
+.dr2-fig-slide {
+  margin-top: 6px !important;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dr2-deep);
+}
+.dr2-fig-slide::before {
+  content: "← →  ";
+}
+
+/* Learn: from the second block on, the picture sits beside the words, smaller */
+.dr2-block-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 18px;
+  align-items: start;
+}
+.dr2-block-split > .dr2-block-words {
+  display: grid;
+  gap: 12px;
+}
+.dr2-block-split .dr2-fig {
+  margin: 0;
+  padding: 12px 10px 10px;
+}
+.dr2-block-split .dr2-legend[data-cols="2"] {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 900px) {
+  .dr2-block-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dr2-block-body.dr2-block-split > .dr2-fig {
+  margin-left: 0;
+}
+
+/* never let a sliding figure widen its own column (that fed back into its size) */
+.dr2-fig,
+.dr2-fig-host,
+.dr2-block-body > *,
+.dr2-block-words {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .dr2-cheatbtn {
+    display: inline-flex;
+  }
+  .dr2-top-in .dr2-cheatbtn {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dr2-top-in:not(.dr2-top-slim) .dr2-top-title {
+    visibility: hidden;
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GlossaryEntry, Lesson } from "./types";
+import type { GlossaryEntry, LearnBlock, Lesson } from "./types";
 import { withGlossary } from "./Glossary";
 import { Arrow, Btn, Cross, Tick } from "./ui";
 
@@ -9,7 +9,9 @@ import { Arrow, Btn, Cross, Tick } from "./ui";
  * (and is always the whole picture), the rest closed; each shows a tick once
  * opened, and Next unlocks when every block has been opened. Blocks vary by
  * SHAPE (rail, framed, topline) in two shades of the one Part accent, never
- * by colour. */
+ * by colour. From the second block on, the picture (the same drawing with one
+ * part lit) sits beside the words at a smaller size instead of repeating as
+ * another full-width panel. */
 
 const SHAPES = ["rail", "framed", "topline"] as const;
 
@@ -43,6 +45,8 @@ export function Learn({ lesson, index, total, glossary, onNext }: { lesson: Less
       <div className="dr2-blocks">
         {lesson.learn.map((b, i) => {
           const isOpen = open.has(i);
+          const split = i > 0 && !!b.figure;
+          const words = b.body.map((p, j) => <p key={j}>{withGlossary(p, glossary, seen, `b${i}p${j}`)}</p>);
           return (
             <section key={i} className="dr2-block" data-shape={SHAPES[i % SHAPES.length]} data-open={isOpen ? "" : undefined}>
               <button type="button" className="dr2-block-head" aria-expanded={isOpen} onClick={() => toggle(i)}>
@@ -59,42 +63,22 @@ export function Learn({ lesson, index, total, glossary, onNext }: { lesson: Less
                   </svg>
                 </span>
               </button>
-              {isOpen && (
-                <div className="dr2-block-body">
-                  {b.body.map((p, j) => (
-                    <p key={j}>{withGlossary(p, glossary, seen, `b${i}p${j}`)}</p>
-                  ))}
-                  {b.figure}
-                  {(b.good || b.bad) && (
-                    <div className="dr2-examples">
-                      {b.good?.map((g, j) => (
-                        <div key={`g${j}`} className="dr2-ex" data-tone="good">
-                          <Tick />
-                          <span>
-                            <span className="dr2-ex-text">{g.text}</span>
-                            {g.note && <span className="dr2-ex-note">{g.note}</span>}
-                          </span>
-                        </div>
-                      ))}
-                      {b.bad?.map((g, j) => (
-                        <div key={`b${j}`} className="dr2-ex" data-tone="bad">
-                          <Cross />
-                          <span>
-                            <span className="dr2-ex-text">{g.text}</span>
-                            {g.note && <span className="dr2-ex-note">{g.note}</span>}
-                          </span>
-                        </div>
-                      ))}
+              {isOpen &&
+                (split ? (
+                  <div className="dr2-block-body dr2-block-split">
+                    <div className="dr2-block-words">
+                      {words}
+                      <Extras b={b} />
                     </div>
-                  )}
-                  {b.tip && (
-                    <p className="dr2-tip">
-                      <span className="dr2-tip-k">Tip</span>
-                      {b.tip}
-                    </p>
-                  )}
-                </div>
-              )}
+                    {b.figure}
+                  </div>
+                ) : (
+                  <div className="dr2-block-body">
+                    {words}
+                    {b.figure}
+                    <Extras b={b} />
+                  </div>
+                ))}
             </section>
           );
         })}
@@ -110,5 +94,40 @@ export function Learn({ lesson, index, total, glossary, onNext }: { lesson: Less
         )}
       </div>
     </div>
+  );
+}
+
+function Extras({ b }: { b: LearnBlock }) {
+  return (
+    <>
+      {(b.good || b.bad) && (
+        <div className="dr2-examples">
+          {b.good?.map((g, j) => (
+            <div key={`g${j}`} className="dr2-ex" data-tone="good">
+              <Tick />
+              <span>
+                <span className="dr2-ex-text">{g.text}</span>
+                {g.note && <span className="dr2-ex-note">{g.note}</span>}
+              </span>
+            </div>
+          ))}
+          {b.bad?.map((g, j) => (
+            <div key={`b${j}`} className="dr2-ex" data-tone="bad">
+              <Cross />
+              <span>
+                <span className="dr2-ex-text">{g.text}</span>
+                {g.note && <span className="dr2-ex-note">{g.note}</span>}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {b.tip && (
+        <p className="dr2-tip">
+          <span className="dr2-tip-k">Tip</span>
+          {b.tip}
+        </p>
+      )}
+    </>
   );
 }

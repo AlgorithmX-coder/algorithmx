@@ -43,6 +43,7 @@ export function SimSlot({
   handleRef,
   maxHeight,
   idle,
+  fill,
   onReady,
 }: {
   seed?: SimSeed;
@@ -52,6 +53,9 @@ export function SimSlot({
   maxHeight?: number;
   /** A small, idling preview (the Welcome hero): no clicks. */
   idle?: boolean;
+  /** Fill the parent's height: the simulator scales its screen, and the
+   *  row of honest label and key-caps under it, into that box. */
+  fill?: boolean;
   onReady?: (available: boolean) => void;
 }) {
   const [sim, setSim] = useState<Loaded>(cache);
@@ -86,6 +90,20 @@ export function SimSlot({
   const h = Math.round(maxHeight ? Math.min(byWidth, maxHeight) : byWidth);
   const screenW = Math.round((h * 1280) / 720);
   const phone = w > 0 && w < 600;
+
+  if (fill) {
+    return (
+      <div ref={box} className="dr2-simslot" data-fill="" data-phone={phone ? "" : undefined}>
+        {sim && sim !== "missing" && w > 0 ? (
+          <sim.Win11 seed={seed} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
+        ) : (
+          <div className="dr2-simscreen" style={{ width: "100%", aspectRatio: "16 / 9" }}>
+            <SimPlaceholder loading={sim === null} />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div ref={box} className="dr2-simslot" data-idle={idle ? "" : undefined}>
