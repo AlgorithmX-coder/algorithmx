@@ -86,7 +86,7 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
         return;
       }
       if (!res.ok) {
-        setMsg({ kind: "info", text: "We cannot find that class. Check the code on your card, or ask your teacher." });
+        setMsg({ kind: "info", text: "That class is not open right now. If the code matches your card, ask your teacher." });
         return;
       }
       const found = await res.json();

@@ -38,7 +38,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-export default async function ClassesPage() {
+export default async function ClassesPage({ searchParams }: { searchParams: Promise<{ handed?: string }> }) {
+  /* A teacher who hands a class over can no longer open it, so they land
+     here, and here is where they are told it worked. */
+  const { handed } = await searchParams;
   // ── GATE ─────────────────────────────────────────────────────────
   const session = await auth();
   if (!session?.user?.id) redirect("/schools/login?callbackUrl=%2Fschools%2Fclasses");
@@ -97,6 +100,12 @@ export default async function ClassesPage() {
           </div>
         </div>
       </header>
+
+      {handed === "yes" && (
+        <p className="sp-banner" data-tone="ok" role="status">
+          <b>Handed over.</b> That {w.group} now belongs to your colleague, so it is no longer on this page. The codes and cards still work.
+        </p>
+      )}
 
       {classes.length > 0 && (
         <section className="sp-grid" aria-label={`Your ${w.groups}`}>

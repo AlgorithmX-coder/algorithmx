@@ -7,6 +7,7 @@ import { getTeacherContext } from "@/app/lib/schoolAccess";
 import { listClasses } from "@/app/lib/schoolClasses";
 import { courseName } from "@/app/lib/schoolPlaces";
 import { WEEK_CONTENT, getAvailableWeeks } from "@/app/lesson/weekContent";
+import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { listShareLinks } from "@/app/lib/packShare";
 import { weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import { writtenWeeks } from "./packs";
@@ -39,7 +40,9 @@ export default async function TeachIndexPage() {
 
   const ready = new Map(writtenWeeks().map((p) => [p.n, p]));
   const unwritten = getAvailableWeeks().filter((n) => !ready.has(n));
-  const links = await listShareLinks(ctx.orgId);
+  /* Sending a week to another school is ours to do, not a teacher's. */
+  const ours = await isStaffUser(session.user.id);
+  const links = ours ? await listShareLinks(ctx.orgId) : [];
 
   /* Which OTHER courses this school actually runs. Packs exist for Cyber
      Heroes alone, and a teacher who runs an Explorers class should be
@@ -139,12 +142,14 @@ export default async function TeachIndexPage() {
         </p>
       </section>
 
-      <section className="sp-panel">
-        <SharePanel
-          weeks={writtenWeeks().map((p) => ({ n: p.n, title: plain(p.title) }))}
-          links={links}
-        />
-      </section>
+      {ours && (
+        <section className="sp-panel">
+          <SharePanel
+            weeks={writtenWeeks().map((p) => ({ n: p.n, title: plain(p.title) }))}
+            links={links}
+          />
+        </section>
+      )}
     </PortalShell>
   );
 }

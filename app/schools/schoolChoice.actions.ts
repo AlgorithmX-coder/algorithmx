@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { SCHOOL_CHOICE_COOKIE } from "@/app/lib/schoolChoice";
@@ -47,4 +48,14 @@ export async function chooseSchool(formData: FormData): Promise<void> {
 
   /* Every school screen reads the context, so every school screen changes. */
   revalidatePath("/schools", "layout");
+}
+
+/**
+ * The same, from the menu of a page that is working. It goes to the classes
+ * list rather than back to the page it was pressed on, which may be a class
+ * the other school has never heard of.
+ */
+export async function chooseSchoolFromMenu(formData: FormData): Promise<void> {
+  await chooseSchool(formData);
+  redirect("/schools/classes");
 }
