@@ -23,7 +23,9 @@ export const metadata: Metadata = {
 
 /* The six beats of a module, in order (the Engagement shell's resume beats). */
 const BEATS: Array<[string, string]> = [["lesson", "Lesson"], ["authorize", "Scope"], ["act", "Capture"], ["drills", "Drills"], ["challenge", "Challenge"], ["defend", "Defend"]];
-const BEAT_LABEL = Object.fromEntries(BEATS) as Record<string, string>;
+/* A module saved before its lesson (on its brief) is in progress too: it has a
+ * name here but no chip, so no chip is lit. */
+const BEAT_LABEL = { intro: "Industry", brief: "Brief", ...Object.fromEntries(BEATS) } as Record<string, string>;
 
 const SEV_COLOR: Record<string, string> = { LOW: "var(--body)", MEDIUM: "var(--amber)", HIGH: "var(--red)", CRITICAL: "var(--red)" };
 const SEV_LABEL: Record<string, string> = { LOW: "Low", MEDIUM: "Medium", HIGH: "High", CRITICAL: "Critical" };

@@ -16,6 +16,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -70,7 +71,7 @@ function Palette({ tokens, onInsert }: { tokens: string[]; onInsert: (t: string)
 }
 
 function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?: string; onReveal?: () => void }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useKeep("hints", 0);
   return (
     <div style={{ marginTop: 12 }}>
       {Array.from({ length: shown }).map((_, i) => (
@@ -97,7 +98,9 @@ function XssFrame({ payload, cookie, filter, onFire }: { payload: string; cookie
 </head><body><div class="c"><div class="h">// the page rendered your input as HTML:</div>${body}</div></body></html>`;
 
   const fire = useRef(onFire);
-  fire.current = onFire;
+  useEffect(() => {
+    fire.current = onFire;
+  });
   useEffect(() => {
     function onMsg(e: MessageEvent) {
       const d = e.data as { __xss?: boolean; data?: string } | null;
@@ -112,11 +115,13 @@ function XssFrame({ payload, cookie, filter, onFire }: { payload: string; cookie
 
 /* ── reflected surface: type a payload, RUN it, it executes in the sandbox ── */
 function ReflectSurface({ host, cookie, filter, palette, win, hint, reveal, onSolved }: { host: string; cookie: string; filter?: (s: string) => string; palette: string[]; win: (d: string) => boolean; hint: string; reveal: string; onSolved: () => void }) {
-  const [draft, setDraft] = useState("");
-  const [committed, setCommitted] = useState<string | null>(null);
-  const [fired, setFired] = useState<string | null>(null);
-  const [solved, setSolved] = useState(false);
-  const onFire = useCallback((d: string) => { setFired(d); if (win(d)) { setSolved(true); onSolved(); } }, [win, onSolved]);
+  // Kept: the payload typed and run, and what it reported. On return the
+  // sandbox re-runs the kept payload from its own beginning.
+  const [draft, setDraft] = useKeep("draft", "");
+  const [committed, setCommitted] = useKeep<string | null>("committed", null);
+  const [fired, setFired] = useKeep<string | null>("fired", null);
+  const [solved, setSolved] = useKeep("solved", false);
+  const onFire = useCallback((d: string) => { setFired(d); if (win(d)) { setSolved(true); onSolved(); } }, [win, onSolved, setFired, setSolved]);
 
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, overflow: "hidden" }}>
@@ -144,18 +149,18 @@ function ReflectSurface({ host, cookie, filter, palette, win, hint, reveal, onSo
 
 /* ── stored surface: plant a payload, then the admin opens the page ── */
 function StoredSurface({ host, adminCookie, palette, win, hint, reveal, onSolved }: { host: string; adminCookie: string; palette: string[]; win: (d: string) => boolean; hint: string; reveal: string; onSolved: () => void }) {
-  const [draft, setDraft] = useState("");
-  const [saved, setSaved] = useState<string | null>(null);
-  const [opened, setOpened] = useState(false);
-  const [fired, setFired] = useState<string | null>(null);
-  const [solved, setSolved] = useState(false);
-  const onFire = useCallback((d: string) => { setFired(d); if (win(d)) { setSolved(true); onSolved(); } }, [win, onSolved]);
+  const [draft, setDraft] = useKeep("draft", "");
+  const [saved, setSaved] = useKeep<string | null>("saved", null);
+  const [opened, setOpened] = useKeep("opened", false);
+  const [fired, setFired] = useKeep<string | null>("fired", null);
+  const [solved, setSolved] = useKeep("solved", false);
+  const onFire = useCallback((d: string) => { setFired(d); if (win(d)) { setSolved(true); onSolved(); } }, [win, onSolved, setFired, setSolved]);
 
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, overflow: "hidden" }}>
       <WinBar host={host} />
       <div style={{ padding: 18 }}>
-        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>// posts are SAVED and shown to everyone who opens the board - including the admin.</div>
+        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{"//"} posts are SAVED and shown to everyone who opens the board - including the admin.</div>
         <label style={lab}>new post</label>
         <input style={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="plant your payload here" />
         <Palette tokens={palette} onInsert={(t) => setDraft((d) => d + t)} />
@@ -214,9 +219,10 @@ const ACT_STEPS: Step[] = [
 ];
 
 function XssAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(ACT_STEPS.map(() => false));
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => ACT_STEPS.map(() => false));
   const step = ACT_STEPS[si];
+  useFrameLabel(`stage ${si + 1} of ${ACT_STEPS.length}: ${step.title}`);
   function solved() { setCleared((c) => { const n = [...c]; n[si] = true; return n; }); }
   function advance() { if (si + 1 < ACT_STEPS.length) setSi(si + 1); else onCapture(); }
   return (
@@ -229,7 +235,7 @@ function XssAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StepView key={si} host={HOST} step={step} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StepView host={HOST} step={step} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
@@ -243,7 +249,7 @@ function XssAct({ onCapture }: { onCapture: () => void }) {
 /* ───────────────────────── lesson lab: HTML vs text ───────────────────────── */
 
 function HtmlVsTextLab({ onDone }: { onDone: () => void }) {
-  const [val, setVal] = useState("");
+  const [val, setVal] = useKeep("input", "");
   const typedTag = /<\w+/.test(val);
   useEffect(() => { if (typedTag) onDone(); }, [typedTag, onDone]);
   return (
@@ -329,14 +335,15 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ host, steps, success, onSolved }: { host: string; steps: Step[]; success: string; onSolved: () => void }) {
-  const [si, setSi] = useState(0);
-  const [done, setDone] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [done, setDone] = useKeep("done", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(steps.length > 1 && !done ? `step ${si + 1} of ${steps.length}` : null);
   function next() { if (si + 1 < steps.length) { setSi((n) => n + 1); setCleared(false); } else { setDone(true); onSolved(); } }
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {steps.length > 1 && <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.indigo2 }}>Step {si + 1} of {steps.length}</div>}
-      {!done && <StepView key={si} host={host} step={steps[si]} onSolved={() => setCleared(true)} />}
+      {!done && <KeepScope key={si} id={`s${si}`}><StepView host={host} step={steps[si]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!done && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {si + 1} cleared</span>
@@ -349,9 +356,10 @@ function DrillRunner({ host, steps, success, onSolved }: { host: string; steps: 
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { setSolved((s) => { const n = [...s]; n[i] = true; return n; }); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -366,7 +374,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} host={d.host} steps={d.steps} success={d.success} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner host={d.host} steps={d.steps} success={d.success} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -388,16 +396,17 @@ const CAP_STEPS: Step[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STEPS.length}: ${CAP_STEPS[phase].title}`);
   function next() { if (phase + 1 < CAP_STEPS.length) { setPhase((p) => p + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STEPS.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · full engagement · step {Math.min(phase + 1, CAP_STEPS.length)} of {CAP_STEPS.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${C.indigo}, ${C.amber})`, transition: "width .4s" }} /></div>
-      {!won && <StepView key={phase} host={CAP_HOST} step={CAP_STEPS[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StepView host={CAP_HOST} step={CAP_STEPS[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>

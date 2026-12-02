@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 import ExplainQuiz from "./ExplainQuiz";
 
 /* ───────────────────────── glossary ───────────────────────── */
@@ -36,7 +37,7 @@ const G = (text: string, keyPrefix: string) => withGlossary(text, GLOSSARY, new 
 /* ───────────────────────── shared surface bits ───────────────────────── */
 
 function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?: string; onReveal?: () => void }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useKeep("hints", 0);
   return (
     <div style={{ marginTop: 12 }}>
       {Array.from({ length: shown }).map((_, i) => (
@@ -53,10 +54,10 @@ function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?
 /* ── scan + pick: run a scan, read the rows, flag the target ── */
 type ScanRow = { col1: string; col2: string; risk: "ok" | "watch" | "bad" };
 function ScanPickSurface({ cmd, prompt, rows, hint, onSolved }: { cmd: string; prompt: string; rows: ScanRow[]; hint: string; onSolved: () => void }) {
-  const [scanned, setScanned] = useState(false);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [verdict, setVerdict] = useState<{ ok: boolean; text: string } | null>(null);
-  const [solved, setSolved] = useState(false);
+  const [scanned, setScanned] = useKeep("scanned", false);
+  const [picked, setPicked] = useKeep<string | null>("picked", null);
+  const [verdict, setVerdict] = useKeep<{ ok: boolean; text: string } | null>("verdict", null);
+  const [solved, setSolved] = useKeep("solved", false);
   // The scan reveals the services and versions, but NOT a risk colour, so you
   // have to read them and decide. Selecting a row never wins; you flag the one
   // you judge the worst, then confirm. The verdict shows only after you commit.
@@ -74,7 +75,7 @@ function ScanPickSurface({ cmd, prompt, rows, hint, onSolved }: { cmd: string; p
         <div style={{ marginTop: 12 }}><Btn tone="i" onClick={() => setScanned(true)}>RUN SCAN →</Btn></div>
       ) : (
         <>
-          <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, margin: "10px 0 8px" }}>// scan complete · {rows.length} results · {prompt}</div>
+          <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, margin: "10px 0 8px" }}>{"//"} scan complete · {rows.length} results · {prompt}</div>
           <div style={{ display: "grid", gap: 6 }}>
             {rows.map((r) => {
               const isSel = picked === r.col1; const good = solved && r.risk === "bad";
@@ -106,14 +107,14 @@ function ScanPickSurface({ cmd, prompt, rows, hint, onSolved }: { cmd: string; p
 /* ── classify: mark each service version vulnerable or current ── */
 type VerItem = { label: string; vuln: boolean; note: string };
 function ClassifySurface({ items, hint, onSolved, advisories }: { items: VerItem[]; hint: string; onSolved: () => void; advisories?: string[] }) {
-  const [pick, setPick] = useState<Record<string, "vuln" | "ok">>({});
-  const [checked, setChecked] = useState(false);
-  const [solved, setSolved] = useState(false);
+  const [pick, setPick] = useKeep<Record<string, "vuln" | "ok">>("pick", {});
+  const [checked, setChecked] = useKeep("checked", false);
+  const [solved, setSolved] = useKeep("solved", false);
   const all = items.every((it) => pick[it.label]);
   function check() { setChecked(true); if (items.every((it) => (pick[it.label] === "vuln") === it.vuln)) { setSolved(true); onSolved(); } }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 18 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>// which versions have known, published vulnerabilities, and which are current?</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{"//"} which versions have known, published vulnerabilities, and which are current?</div>
       {advisories && advisories.length > 0 && (
         <div style={{ display: "grid", gap: 3, marginBottom: 12, padding: "9px 11px", borderRadius: 8, background: C.carbon, border: `1px solid ${C.lineSoft}`, fontFamily: MONO, fontSize: 11, color: C.soft }}>
           <div style={{ color: C.indigo2, fontWeight: 700, letterSpacing: ".06em", marginBottom: 2 }}>SECURITY ADVISORIES · known-vulnerable versions</div>
@@ -231,10 +232,11 @@ const ACT_STAGES: Stage[] = [
 ];
 
 function NetReconAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(ACT_STAGES.map(() => false));
-  const [explainOk, setExplainOk] = useState(false);
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => ACT_STAGES.map(() => false));
+  const [explainOk, setExplainOk] = useKeep("explainOk", false);
   const stage = ACT_STAGES[si];
+  useFrameLabel(`stage ${si + 1} of ${ACT_STAGES.length}: ${stage.title}`);
   function solved() { setCleared((c) => { const n = [...c]; n[si] = true; return n; }); }
   function advance() { setExplainOk(false); if (si + 1 < ACT_STAGES.length) setSi(si + 1); else onCapture(); }
   return (
@@ -247,14 +249,14 @@ function NetReconAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StageView key={si} stage={stage} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StageView stage={stage} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "grid", gap: 12, padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
             {(!stage.explain || explainOk) && <Btn tone="g" onClick={advance} style={{ marginLeft: "auto" }}>{si + 1 < ACT_STAGES.length ? "Next stage →" : "Capture the engagement →"}</Btn>}
           </div>
-          {stage.explain && <ExplainQuiz key={si} q={stage.explain.q} options={stage.explain.options} onCorrect={() => setExplainOk(true)} />}
+          {stage.explain && <KeepScope key={si} id={`q${si}`}><ExplainQuiz q={stage.explain.q} options={stage.explain.options} onCorrect={() => setExplainOk(true)} /></KeepScope>}
         </div>
       )}
     </div>
@@ -264,11 +266,14 @@ function NetReconAct({ onCapture }: { onCapture: () => void }) {
 /* ───────────────────────── lesson lab: watch a scan reveal ports ───────────────────────── */
 
 function ScanLab({ onDone }: { onDone: () => void }) {
-  const [revealed, setRevealed] = useState(0);
   const PORTS = ["22/tcp  ssh", "80/tcp  http", "443/tcp https", "3389/tcp rdp  <- exposed"];
+  // The port-by-port reveal moves, so a scan left mid-run starts again; a
+  // finished scan is kept and comes back already listed.
+  const [scanDone, setScanDone] = useKeep("scanDone", false);
+  const [revealed, setRevealed] = useState(scanDone ? PORTS.length : 0);
   function run() {
     let n = 0;
-    const iv = setInterval(() => { n++; setRevealed(n); if (n >= PORTS.length) { clearInterval(iv); onDone(); } }, 350);
+    const iv = setInterval(() => { n++; setRevealed(n); if (n >= PORTS.length) { clearInterval(iv); setScanDone(true); onDone(); } }, 350);
   }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: "15px 16px" }}>
@@ -318,14 +323,15 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: string; onSolved: () => void }) {
-  const [si, setSi] = useState(0);
-  const [done, setDone] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [done, setDone] = useKeep("done", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(stages.length > 1 && !done ? `step ${si + 1} of ${stages.length}` : null);
   function next() { if (si + 1 < stages.length) { setSi((n) => n + 1); setCleared(false); } else { setDone(true); onSolved(); } }
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {stages.length > 1 && <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.indigo2 }}>Step {si + 1} of {stages.length}</div>}
-      {!done && <StageView key={si} stage={stages[si]} onSolved={() => setCleared(true)} />}
+      {!done && <KeepScope key={si} id={`s${si}`}><StageView stage={stages[si]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!done && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {si + 1} cleared</span>
@@ -338,9 +344,10 @@ function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: 
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { setSolved((s) => { const n = [...s]; n[i] = true; return n; }); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -355,7 +362,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} stages={d.stages} success={d.success} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner stages={d.stages} success={d.success} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -374,16 +381,17 @@ const CAP_STAGES: Stage[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STAGES.length}: ${CAP_STAGES[phase].title}`);
   function next() { if (phase + 1 < CAP_STAGES.length) { setPhase((p) => p + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STAGES.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · full recon · step {Math.min(phase + 1, CAP_STAGES.length)} of {CAP_STAGES.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${C.indigo}, ${C.amber})`, transition: "width .4s" }} /></div>
-      {!won && <StageView key={phase} stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StageView stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>

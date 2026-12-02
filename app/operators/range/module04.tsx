@@ -16,6 +16,7 @@
 
 import { useEffect, useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -61,7 +62,7 @@ function Resp({ ok, children }: { ok: boolean; children: React.ReactNode }) {
 /* A progressive hint ladder: hints one at a time, then a last-resort assist that
  * does the fiddly bit for you (fills the field / reveals the answer). */
 function Hints({ hints, assistLabel, onAssist }: { hints: string[]; assistLabel?: string; onAssist?: () => void }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useKeep("hints", 0);
   return (
     <div style={{ marginTop: 12 }}>
       {Array.from({ length: shown }).map((_, i) => (
@@ -92,10 +93,10 @@ function unb64(token: string): { user?: string; role?: string } | null { try { r
 
 /* ── Surface 1: username enumeration ── */
 function EnumerateSurface({ cfg, onSolved }: { cfg: AuthConfig; onSolved: () => void }) {
-  const [email, setEmail] = useState("");
-  const [msg, setMsg] = useState<{ exists: boolean; text: string } | null>(null);
-  const [solved, setSolved] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [email, setEmail] = useKeep("email", "");
+  const [msg, setMsg] = useKeep<{ exists: boolean; text: string } | null>("msg", null);
+  const [solved, setSolved] = useKeep("solved", false);
+  const [wrong, setWrong] = useKeep("wrong", false);
   const valid = new Set(cfg.accounts.map((a) => a.email));
   const suggestions = [...cfg.decoys.slice(0, 2), cfg.accounts[0].email, ...cfg.decoys.slice(2, 3)];
 
@@ -112,7 +113,7 @@ function EnumerateSurface({ cfg, onSolved }: { cfg: AuthConfig; onSolved: () => 
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, overflow: "hidden" }}>
       <WinBar host={cfg.host} />
       <div style={{ padding: 18 }}>
-        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>// the login tells you different things for real vs fake emails. Probe a few, then confirm a REAL account.</div>
+        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>{"//"} the login tells you different things for real vs fake emails. Probe a few, then confirm a REAL account.</div>
         <label style={lab}>email</label>
         <input style={inp} value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null); }} placeholder="name@..." />
         <div style={{ marginTop: 10 }}>
@@ -136,10 +137,10 @@ function EnumerateSurface({ cfg, onSolved }: { cfg: AuthConfig; onSolved: () => 
 
 /* ── Surface 2: no-lockout brute force ── */
 function BruteSurface({ cfg, email, candidates, onSolved }: { cfg: AuthConfig; email: string; candidates: string[]; onSolved: () => void }) {
-  const [pw, setPw] = useState("");
-  const [attempts, setAttempts] = useState(0);
-  const [tried, setTried] = useState<string[]>([]);
-  const [status, setStatus] = useState<null | "fail" | "ok">(null);
+  const [pw, setPw] = useKeep("pw", "");
+  const [attempts, setAttempts] = useKeep("attempts", 0);
+  const [tried, setTried] = useKeep<string[]>("tried", []);
+  const [status, setStatus] = useKeep<null | "fail" | "ok">("status", null);
   const acct = cfg.accounts.find((a) => a.email === email);
 
   function attempt(c: string) {
@@ -175,9 +176,9 @@ function BruteSurface({ cfg, email, candidates, onSolved }: { cfg: AuthConfig; e
 
 /* ── Surface 3: unsigned session-token forgery ── */
 function ForgeSurface({ host, user, startRole, targetRole, onSolved }: { host: string; user: string; startRole: string; targetRole: string; onSolved: () => void }) {
-  const [decoded, setDecoded] = useState(false);
-  const [role, setRole] = useState(startRole);
-  const [resp, setResp] = useState<{ ok: boolean; text: string } | null>(null);
+  const [decoded, setDecoded] = useKeep("decoded", false);
+  const [role, setRole] = useKeep("role", startRole);
+  const [resp, setResp] = useKeep<{ ok: boolean; text: string } | null>("resp", null);
   const token = b64({ user, role });
   const startToken = b64({ user, role: startRole });
 
@@ -190,7 +191,7 @@ function ForgeSurface({ host, user, startRole, targetRole, onSolved }: { host: s
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, overflow: "hidden" }}>
       <WinBar host={host} />
       <div style={{ padding: 18 }}>
-        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>// your browser was handed this session cookie at login:</div>
+        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{"//"} your browser was handed this session cookie at login:</div>
         <div style={{ fontFamily: MONO, fontSize: 12, color: C.soft, background: C.carbon, border: `1px solid ${C.lineSoft}`, borderRadius: 8, padding: "10px 12px", wordBreak: "break-all" }}>session={startToken}</div>
         {!decoded ? (
           <div style={{ marginTop: 12 }}><Btn tone="i" onClick={() => setDecoded(true)}>DECODE IT →</Btn></div>
@@ -202,7 +203,7 @@ function ForgeSurface({ host, user, startRole, targetRole, onSolved }: { host: s
               <div><label style={lab}>user (leave as is)</label><input style={{ ...inp, opacity: 0.85 }} value={user} readOnly /></div>
               <div><label style={lab}>role (edit this)</label><input style={inp} value={role} onChange={(e) => setRole(e.target.value)} /></div>
             </div>
-            <div style={{ marginTop: 12, fontFamily: MONO, fontSize: 11.5, color: C.mute }}>re-encoded cookie you'll send:</div>
+            <div style={{ marginTop: 12, fontFamily: MONO, fontSize: 11.5, color: C.mute }}>re-encoded cookie you&apos;ll send:</div>
             <div style={{ fontFamily: MONO, fontSize: 12, color: C.indigo2, background: C.carbon, border: `1px solid ${C.lineSoft}`, borderRadius: 8, padding: "10px 12px", wordBreak: "break-all", marginTop: 4 }}>session={token}</div>
             <div style={{ marginTop: 14 }}><Btn tone="g" onClick={submit}>SUBMIT COOKIE →</Btn></div>
           </>
@@ -215,11 +216,11 @@ function ForgeSurface({ host, user, startRole, targetRole, onSolved }: { host: s
 
 /* ── Surface 4: sequential reset-code takeover ── */
 function ResetSurface({ host, reset, onSolved }: { host: string; reset: NonNullable<AuthConfig["reset"]>; onSolved: () => void }) {
-  const [gotYours, setGotYours] = useState(false);
-  const [sentTarget, setSentTarget] = useState(false);
-  const [code, setCode] = useState("");
-  const [newPw, setNewPw] = useState("");
-  const [resp, setResp] = useState<{ ok: boolean; text: string } | null>(null);
+  const [gotYours, setGotYours] = useKeep("gotYours", false);
+  const [sentTarget, setSentTarget] = useKeep("sentTarget", false);
+  const [code, setCode] = useKeep("code", "");
+  const [newPw, setNewPw] = useKeep("newPw", "");
+  const [resp, setResp] = useKeep<{ ok: boolean; text: string } | null>("resp", null);
   // Reset codes are issued in strict sequence, so the target's is just above
   // yours. Spell out the exact range to enter (a repeated UAT ask - the task
   // never said what numbers were valid).
@@ -236,7 +237,7 @@ function ResetSurface({ host, reset, onSolved }: { host: string; reset: NonNulla
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, overflow: "hidden" }}>
       <WinBar host={host} />
       <div style={{ padding: 18, display: "grid", gap: 12 }}>
-        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute }}>// 'forgot password' emails a reset code, and they are issued in sequence - each new code is the one before it, plus one.</div>
+        <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute }}>{"//"} &apos;forgot password&apos; emails a reset code, and they are issued in sequence - each new code is the one before it, plus one.</div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Btn tone="i" onClick={() => setGotYours(true)}>REQUEST A CODE FOR YOUR ACCOUNT</Btn>
           {gotYours && <Btn tone="i" onClick={() => setSentTarget(true)}>NOW REQUEST ONE FOR {reset.targetEmail}</Btn>}
@@ -268,6 +269,8 @@ type Step =
   | { kind: "brute"; goal: string; email: string; candidates: string[]; hints: string[] }
   | { kind: "forge"; goal: string; user: string; startRole: string; targetRole: string; hints: string[] }
   | { kind: "reset"; goal: string; hints: string[] };
+/** Words for each step kind, for "Last time you were on ..." (the same names the stage chips show). */
+const KIND_LABEL: Record<Step["kind"], string> = { enumerate: "Enumerate", brute: "Brute force", forge: "Forge token", reset: "Reset takeover" };
 
 function StepView({ cfg, step, onSolved }: { cfg: AuthConfig; step: Step; onSolved: () => void }) {
   return (
@@ -303,9 +306,10 @@ const CALDERA_STEPS: Step[] = [
 ];
 
 function BrokenAuthAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(CALDERA_STEPS.map(() => false));
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => CALDERA_STEPS.map(() => false));
   const step = CALDERA_STEPS[si];
+  useFrameLabel(`stage ${si + 1} of ${CALDERA_STEPS.length}: ${KIND_LABEL[step.kind]}`);
   function solved() { const n = [...cleared]; n[si] = true; setCleared(n); }
   function advance() { if (si + 1 < CALDERA_STEPS.length) setSi(si + 1); else onCapture(); }
 
@@ -319,7 +323,7 @@ function BrokenAuthAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StepView key={si} cfg={CALDERA} step={step} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StepView cfg={CALDERA} step={step} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
@@ -334,7 +338,7 @@ function BrokenAuthAct({ onCapture }: { onCapture: () => void }) {
 
 function TokenDecodeLab({ onDone }: { onDone: () => void }) {
   const real = b64({ user: "j.hill", role: "staff" });
-  const [val, setVal] = useState("");
+  const [val, setVal] = useKeep("input", "");
   const parsed = unb64(val);
   const matched = !!parsed && parsed.user === "j.hill" && parsed.role === "staff";
   useEffect(() => { if (matched) onDone(); }, [matched, onDone]);
@@ -426,15 +430,16 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ cfg, steps, success, onSolved }: { cfg: AuthConfig; steps: Step[]; success: string; onSolved: () => void }) {
-  const [si, setSi] = useState(0);
-  const [done, setDone] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [done, setDone] = useKeep("done", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(steps.length > 1 && !done ? `step ${si + 1} of ${steps.length}` : null);
   function next() { if (si + 1 < steps.length) { setSi(si + 1); setCleared(false); } else { setDone(true); onSolved(); } }
   const multi = steps.length > 1;
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {multi && <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.indigo2 }}>Step {si + 1} of {steps.length}</div>}
-      {!done && <StepView key={si} cfg={cfg} step={steps[si]} onSolved={() => setCleared(true)} />}
+      {!done && <KeepScope key={si} id={`s${si}`}><StepView cfg={cfg} step={steps[si]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!done && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {si + 1} cleared</span>
@@ -447,9 +452,10 @@ function DrillRunner({ cfg, steps, success, onSolved }: { cfg: AuthConfig; steps
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { const n = [...solved]; n[i] = true; setSolved(n); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -464,7 +470,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} cfg={d.cfg} steps={d.steps} success={d.success} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner cfg={d.cfg} steps={d.steps} success={d.success} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -494,16 +500,17 @@ const CAP_STEPS: Step[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STEPS.length}: ${KIND_LABEL[CAP_STEPS[phase].kind]}`);
   function next() { if (phase + 1 < CAP_STEPS.length) { setPhase(phase + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STEPS.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · full engagement · step {Math.min(phase + 1, CAP_STEPS.length)} of {CAP_STEPS.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${C.indigo}, ${C.amber})`, transition: "width .4s" }} /></div>
-      {!won && <StepView key={phase} cfg={CAP_CFG} step={CAP_STEPS[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StepView cfg={CAP_CFG} step={CAP_STEPS[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>

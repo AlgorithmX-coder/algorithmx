@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -38,7 +39,7 @@ const lab: React.CSSProperties = { display: "block", fontFamily: MONO, fontSize:
 const para: React.CSSProperties = { fontSize: 13.5, lineHeight: 1.55, margin: "0 0 8px", color: C.soft };
 
 function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?: string; onReveal?: () => void }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useKeep("hints", 0);
   return (
     <div style={{ marginTop: 12 }}>
       {Array.from({ length: shown }).map((_, i) => (
@@ -53,9 +54,9 @@ function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?
 }
 
 function AnswerBox({ question, placeholder, accept, hint, reveal, onSolved }: { question: string; placeholder: string; accept: (v: string) => boolean; hint: string; reveal: string; onSolved: () => void }) {
-  const [v, setV] = useState("");
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [solved, setSolved] = useState(false);
+  const [v, setV] = useKeep("input", "");
+  const [msg, setMsg] = useKeep<{ ok: boolean; text: string } | null>("msg", null);
+  const [solved, setSolved] = useKeep("solved", false);
   function check() { if (accept(v)) { setSolved(true); setMsg({ ok: true, text: "✓ That's it - pieced straight from public sources." }); onSolved(); } else setMsg({ ok: false, text: "Not quite. Read the source again and combine the clues." }); }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: "16px 18px" }}>
@@ -74,12 +75,14 @@ function AnswerBox({ question, placeholder, accept, hint, reveal, onSolved }: { 
 type Source = { tag: string; via: string; title: string; body: React.ReactNode; clue: string };
 
 function SourceBoard({ sources, question, placeholder, accept, hint, reveal, onSolved }: { sources: Source[]; question: string; placeholder: string; accept: (v: string) => boolean; hint: string; reveal: string; onSolved: () => void }) {
-  const [open, setOpen] = useState(0);
-  const [seen, setSeen] = useState<Set<number>>(new Set([0]));
-  function view(i: number) { setOpen(i); setSeen((s) => new Set(s).add(i)); }
+  const [open, setOpen] = useKeep("open", 0);
+  // Kept as a plain array (the save is JSON).
+  const [seenArr, setSeen] = useKeep<number[]>("seen", [0]);
+  const seen = new Set(seenArr);
+  function view(i: number) { setOpen(i); setSeen((s) => (s.includes(i) ? s : [...s, i])); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute }}>// intel board · {seen.size}/{sources.length} sources read - open each, then piece it together</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute }}>{"//"} intel board · {seen.size}/{sources.length} sources read - open each, then piece it together</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
         {sources.map((s, i) => (
           <button key={i} onClick={() => view(i)} className="co-opt" style={{ textAlign: "left", padding: "11px 13px", borderRadius: 10, border: `1px solid ${open === i ? C.indigo : C.line}`, background: open === i ? "rgba(139,123,255,0.08)" : C.carbon, cursor: "pointer" }}>
@@ -99,7 +102,7 @@ function SourceBoard({ sources, question, placeholder, accept, hint, reveal, onS
           <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 11.5, color: C.green, borderLeft: `2px solid ${C.green}`, paddingLeft: 10 }}>↳ {sources[open].clue}</div>
         </div>
       </div>
-      <AnswerBox question={question} placeholder={placeholder} accept={accept} hint={hint} reveal={reveal} onSolved={onSolved} />
+      <KeepScope id="answer"><AnswerBox question={question} placeholder={placeholder} accept={accept} hint={hint} reveal={reveal} onSolved={onSolved} /></KeepScope>
     </div>
   );
 }
@@ -114,9 +117,9 @@ type IntelCfg = {
 };
 
 function IntelSurface({ cfg, onSolved }: { cfg: IntelCfg; onSolved: () => void }) {
-  const [revealed, setRevealed] = useState(!cfg.search);
-  const [q, setQ] = useState("");
-  const [smsg, setSmsg] = useState<string | null>(null);
+  const [revealed, setRevealed] = useKeep("revealed", !cfg.search);
+  const [q, setQ] = useKeep("query", "");
+  const [smsg, setSmsg] = useKeep<string | null>("smsg", null);
   function runSearch() { if (cfg.search && cfg.search.match(q)) { setRevealed(true); setSmsg(null); } else setSmsg("No useful results. Try a search operator (site:, filetype:) or the company name plus what you want."); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -164,7 +167,7 @@ function IntelSurface({ cfg, onSolved }: { cfg: IntelCfg; onSolved: () => void }
           </div>
         </div>
       )}
-      {revealed && <AnswerBox question={cfg.question} placeholder={cfg.placeholder} accept={cfg.accept} hint={cfg.hint} reveal={cfg.reveal} onSolved={onSolved} />}
+      {revealed && <KeepScope id="answer"><AnswerBox question={cfg.question} placeholder={cfg.placeholder} accept={cfg.accept} hint={cfg.hint} reveal={cfg.reveal} onSolved={onSolved} /></KeepScope>}
     </div>
   );
 }
@@ -234,9 +237,10 @@ function StageView({ stage, onSolved }: { stage: Stage; onSolved: () => void }) 
 }
 
 function ReconAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(ACT_STAGES.map(() => false));
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => ACT_STAGES.map(() => false));
   const stage = ACT_STAGES[si];
+  useFrameLabel(`stage ${si + 1} of ${ACT_STAGES.length}: ${stage.title}`);
   function solved() { setCleared((c) => { const n = [...c]; n[si] = true; return n; }); }
   function advance() { if (si + 1 < ACT_STAGES.length) setSi(si + 1); else onCapture(); }
   return (
@@ -249,7 +253,7 @@ function ReconAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StageView key={si} stage={stage} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StageView stage={stage} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
@@ -263,7 +267,7 @@ function ReconAct({ onCapture }: { onCapture: () => void }) {
 /* ───────────────────────── lesson lab: combine the clues ───────────────────────── */
 
 function CombineLab({ onDone }: { onDone: () => void }) {
-  const [v, setV] = useState("");
+  const [v, setV] = useKeep("input", "");
   const ok = v.trim().toLowerCase() === "jordan.vale@acme.range";
   useEffect(() => { if (ok) onDone(); }, [ok, onDone]);
   return (
@@ -338,14 +342,15 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: string; onSolved: () => void }) {
-  const [si, setSi] = useState(0);
-  const [done, setDone] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [done, setDone] = useKeep("done", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(stages.length > 1 && !done ? `step ${si + 1} of ${stages.length}` : null);
   function next() { if (si + 1 < stages.length) { setSi((n) => n + 1); setCleared(false); } else { setDone(true); onSolved(); } }
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {stages.length > 1 && <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.indigo2 }}>Step {si + 1} of {stages.length}</div>}
-      {!done && <StageView key={si} stage={stages[si]} onSolved={() => setCleared(true)} />}
+      {!done && <KeepScope key={si} id={`s${si}`}><StageView stage={stages[si]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!done && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {si + 1} cleared</span>
@@ -358,9 +363,10 @@ function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: 
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { setSolved((s) => { const n = [...s]; n[i] = true; return n; }); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -375,7 +381,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} stages={d.stages} success={d.success} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner stages={d.stages} success={d.success} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -397,16 +403,17 @@ const CAP_STAGES: Stage[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STAGES.length}: ${CAP_STAGES[phase].title}`);
   function next() { if (phase + 1 < CAP_STAGES.length) { setPhase((p) => p + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STAGES.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · full recon · step {Math.min(phase + 1, CAP_STAGES.length)} of {CAP_STAGES.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${C.indigo}, ${C.amber})`, transition: "width .4s" }} /></div>
-      {!won && <StageView key={phase} stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StageView stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>

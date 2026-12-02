@@ -7,13 +7,26 @@
  * finding + saves progress/reputation via the fileEngagement server action.
  * The save is fire-and-forget from the UI's point of view - the celebration
  * never waits on the network - but a soft note appears if nothing could be
- * saved (e.g. the family account has no learner profile yet). */
+ * saved (e.g. the family account has no learner profile yet).
+ *
+ * Save and resume: every value the module keeps (see keep.tsx) lands in the
+ * KeepStore it is given. On each change this shell sends the whole snapshot,
+ * with words for where the learner is, to `onSave` (the account ResumePoint),
+ * a moment after the last change and at once when the tab is hidden. Nothing
+ * is saved while the learner is still on the module's opening screen, and
+ * nothing after the report: filing it calls `onFinish`, which clears the save. */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Engagement, { type ModuleDef, C, MONO } from "./Engagement";
-import { fileEngagement, saveOpsResume } from "@/app/lib/opsPortfolio.actions";
+import { fileEngagement } from "@/app/lib/opsPortfolio.actions";
 import type { OpsSeverity } from "@prisma/client";
+import type { KeepStore } from "./keep";
+import { OPS_SNAPSHOT_VERSION, firstPhase, isOpsPhase, shapeOf, type OpsSnapshot } from "./opsResume";
+
+/** How long after the last change the save goes out. Every move to a new
+ *  screen saves; typing in a box saves once the learner pauses. */
+const SAVE_DELAY_MS = 300;
 
 const SEVERITY_MAP: Record<string, OpsSeverity> = {
   low: "LOW",
@@ -28,20 +41,63 @@ function toSeverity(display: string): OpsSeverity {
 
 export default function LiveEngagement({
   mod,
-  initialBeat,
-  initialCallsign,
+  store,
+  onSave,
+  onFinish,
 }: {
   mod: ModuleDef;
-  /** The section (beat) the learner was last on, hydrated server-side so a module
-   *  reopens where they left off on any device. Undefined = start fresh. */
-  initialBeat?: string;
-  initialCallsign?: string | null;
+  /** The module's kept values: restored from the save, or empty for a fresh start. */
+  store: KeepStore;
+  onSave: (snapshot: OpsSnapshot, label: string) => void;
+  /** The report was filed: the module is finished and its save is cleared. */
+  onFinish: () => void;
 }) {
   const router = useRouter();
   const [note, setNote] = useState<string | null>(null);
   const [liveRank, setLiveRank] = useState<{ rank: string; label: string; fraction: number } | null>(null);
+  const finished = useRef(false);
+  const onSaveRef = useRef(onSave);
+  useEffect(() => {
+    onSaveRef.current = onSave;
+  });
+  const first = firstPhase(shapeOf(mod));
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let pending = false;
+    const flush = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      if (!pending || finished.current) return;
+      pending = false;
+      const keep = store.snapshot();
+      const phase = keep.phase;
+      if (!isOpsPhase(phase) || phase === first || phase === "report") return;
+      onSaveRef.current({ v: OPS_SNAPSHOT_VERSION, keep }, store.label());
+    };
+    const unsubscribe = store.subscribe(() => {
+      pending = true;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(flush, SAVE_DELAY_MS);
+    });
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [store, first]);
 
   async function persist(callsign: string) {
+    // Filing the report finishes the module: stop saving and clear its save
+    // before anything else, so a late save can never bring it back.
+    finished.current = true;
+    onFinish();
     try {
       const res = await fileEngagement({
         module: mod.moduleNo,
@@ -78,9 +134,6 @@ export default function LiveEngagement({
         onReport={persist}
         onExit={() => router.push("/operators/portfolio")}
         liveRank={liveRank}
-        initialPhase={initialBeat}
-        initialCallsign={initialCallsign ?? undefined}
-        onPhaseChange={(phase, callsign) => { void saveOpsResume(mod.moduleNo, phase, callsign); }}
       />
       {note && (
         <div

@@ -13,6 +13,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 import ExplainQuiz from "./ExplainQuiz";
 import {
   bootNorthwindRange, bootScenario,
@@ -116,9 +117,9 @@ function Palette({ tokens, onInsert }: { tokens: string[]; onInsert: (t: string)
 // dead), and revealing the answer gives a clear confirmation - so even a short
 // stage-1 answer visibly "lands" in the box.
 function HintLadder({ hints, onSkeleton, onReveal }: { hints: string[]; onSkeleton: () => void; onReveal: () => void }) {
-  const [shown, setShown] = useState(0);
-  const [structured, setStructured] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [shown, setShown] = useKeep("hints", 0);
+  const [structured, setStructured] = useKeep("structured", false);
+  const [revealed, setRevealed] = useKeep("revealed", false);
   const pill = (fg: string): CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 15px", borderRadius: 9, border: `1px solid ${fg}`, background: `${fg}22`, color: fg, fontFamily: MONO, fontSize: 12.5, fontWeight: 700, letterSpacing: ".02em", cursor: "pointer" });
   return (
     <div style={{ marginTop: 14 }}>
@@ -147,7 +148,7 @@ function HintLadder({ hints, onSkeleton, onReveal }: { hints: string[]; onSkelet
 /* ───────────────────────── lesson lab ───────────────────────── */
 
 function InputBecomesCodeLab({ onDone }: { onDone: () => void }) {
-  const [val, setVal] = useState("");
+  const [val, setVal] = useKeep("input", "");
   // Only "break" once an email has been typed AND then a quote - a lone quote
   // with no email first shouldn't trigger it (follow the instruction order).
   const quoteAt = val.indexOf("'");
@@ -286,15 +287,18 @@ const STAGES: Stage[] = [
 ];
 
 function InjectionAct({ onCapture }: { onCapture: () => void }) {
+  // The booted range is not kept (it is rebuilt on return); everything the
+  // learner typed, ran and cleared is.
   const [range, setRange] = useState<NorthwindRange | null>(null);
   const [bootErr, setBootErr] = useState("");
-  const [si, setSi] = useState(0);
-  const [email, setEmail] = useState("");
-  const [pass, setPass] = useState("");
-  const [term, setTerm] = useState("");
-  const [res, setRes] = useState<(RangeRunResult & { authed?: boolean }) | null>(null);
-  const [cleared, setCleared] = useState<boolean[]>(STAGES.map(() => false));
-  const [explainOk, setExplainOk] = useState(false);
+  const [si, setSi] = useKeep("stage", 0);
+  const [email, setEmail] = useKeep("email", "");
+  const [pass, setPass] = useKeep("pass", "");
+  const [term, setTerm] = useKeep("term", "");
+  const [res, setRes] = useKeep<(RangeRunResult & { authed?: boolean }) | null>("res", null);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => STAGES.map(() => false));
+  const [explainOk, setExplainOk] = useKeep("explainOk", false);
+  useFrameLabel(`stage ${si + 1} of ${STAGES.length}: ${STAGES[si].title}`);
 
   useEffect(() => {
     let live = true;
@@ -303,7 +307,7 @@ function InjectionAct({ onCapture }: { onCapture: () => void }) {
   }, []);
 
   if (bootErr) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.red }}>Range failed to boot: {bootErr}</div>;
-  if (!range) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>// booting range target… (real SQLite, in-browser)</div>;
+  if (!range) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>{"//"} booting range target… (real SQLite, in-browser)</div>;
 
   const stage = STAGES[si];
   const field = stage.surface === "login" ? email : term;
@@ -359,7 +363,7 @@ function InjectionAct({ onCapture }: { onCapture: () => void }) {
             <button onClick={() => setField("")} style={{ background: "none", border: "none", color: C.soft, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>clear</button>
           </div>
           {res && <ResultView r={res} />}
-          {!stageCleared && <HintLadder key={stage.key} hints={stage.hints} onSkeleton={() => setField(stage.skeleton)} onReveal={() => setField(stage.reveal)} />}
+          {!stageCleared && <KeepScope key={stage.key} id={`h${si}`}><HintLadder hints={stage.hints} onSkeleton={() => setField(stage.skeleton)} onReveal={() => setField(stage.reveal)} /></KeepScope>}
         </div>
       </div>
 
@@ -369,7 +373,7 @@ function InjectionAct({ onCapture }: { onCapture: () => void }) {
             <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
             {(!stage.explain || explainOk) && <Btn tone="g" onClick={advance} style={{ marginLeft: "auto" }}>{si + 1 < STAGES.length ? "Next stage →" : "Capture the engagement →"}</Btn>}
           </div>
-          {stage.explain && <ExplainQuiz key={stage.key} q={stage.explain.q} options={stage.explain.options} onCorrect={() => setExplainOk(true)} />}
+          {stage.explain && <KeepScope key={stage.key} id={`q${si}`}><ExplainQuiz q={stage.explain.q} options={stage.explain.options} onCorrect={() => setExplainOk(true)} /></KeepScope>}
         </div>
       )}
     </div>
@@ -514,13 +518,14 @@ const DRILLS: DrillCfg[] = [
 
 function DrillSurface({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void }) {
   const [sc, setSc] = useState<ScenarioRange | null>(null);
-  const [si, setSi] = useState(0);
-  const [val, setVal] = useState("");
-  const [pass, setPass] = useState("");
-  const [res, setRes] = useState<(RangeRunResult & { authed?: boolean }) | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [solved, setSolved] = useState(false);
-  const [stepCleared, setStepCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [val, setVal] = useKeep("input", "");
+  const [pass, setPass] = useKeep("pass", "");
+  const [res, setRes] = useKeep<(RangeRunResult & { authed?: boolean }) | null>("res", null);
+  const [showHint, setShowHint] = useKeep("hint", false);
+  const [solved, setSolved] = useKeep("solved", false);
+  const [stepCleared, setStepCleared] = useKeep("stepCleared", false);
+  useFrameLabel(cfg.steps.length > 1 && !solved ? `step ${si + 1} of ${cfg.steps.length}` : null);
 
   useEffect(() => {
     let live = true;
@@ -593,9 +598,10 @@ function DrillSurface({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void }
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const cfg = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${cfg.client}`);
   function onSolved() { const n = [...solved]; n[i] = true; setSolved(n); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -606,7 +612,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
           </div>
         ))}
       </div>
-      <DrillSurface key={cfg.client} cfg={cfg} onSolved={onSolved} />
+      <KeepScope key={cfg.client} id={`d${i}`}><DrillSurface cfg={cfg} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -665,19 +671,21 @@ const CAP_STEPS: CapStep[] = [
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
   const [sc, setSc] = useState<ScenarioRange | null>(null);
-  const [phase, setPhase] = useState(0); // 0,1 = injection steps; 2 = crack; 3 = reuse
-  const [capCleared, setCapCleared] = useState(false);
-  const [email, setEmail] = useState(""); const [pass, setPass] = useState(""); const [term, setTerm] = useState("");
-  const [res, setRes] = useState<(RangeRunResult & { authed?: boolean }) | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [cracked, setCracked] = useState(false);
-  const [crackMsg, setCrackMsg] = useState<string | null>(null);
-  const [pick, setPick] = useState<number | null>(null);
-  const [reEmail, setReEmail] = useState(""); const [rePass, setRePass] = useState("");
-  const [won, setWon] = useState(false); const [reMsg, setReMsg] = useState<string | null>(null);
+  const [phase, setPhase] = useKeep("step", 0); // 0,1 = injection steps; 2 = crack; 3 = reuse
+  const [capCleared, setCapCleared] = useKeep("cleared", false);
+  const [email, setEmail] = useKeep("email", ""); const [pass, setPass] = useKeep("pass", ""); const [term, setTerm] = useKeep("term", "");
+  const [res, setRes] = useKeep<(RangeRunResult & { authed?: boolean }) | null>("res", null);
+  const [showHint, setShowHint] = useKeep("hint", false);
+  const [cracked, setCracked] = useKeep("cracked", false);
+  const [crackMsg, setCrackMsg] = useKeep<string | null>("crackMsg", null);
+  const [pick, setPick] = useKeep<number | null>("pick", null);
+  const [reEmail, setReEmail] = useKeep("reEmail", ""); const [rePass, setRePass] = useKeep("rePass", "");
+  const [won, setWon] = useKeep("won", false); const [reMsg, setReMsg] = useKeep<string | null>("reMsg", null);
+  const capLabel = [CAP_STEPS[0].title, CAP_STEPS[1].title, "Crack the admin's hash", "Reuse the credentials"][phase] ?? "";
+  useFrameLabel(won ? "all steps done" : `step ${Math.min(phase + 1, 4)} of 4: ${capLabel}`);
 
   useEffect(() => { let live = true; bootScenario(CAP_SPEC).then((s) => live && setSc(s)).catch(() => {}); return () => { live = false; }; }, []);
-  if (!sc) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>// booting Vantage Mutual range…</div>;
+  if (!sc) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>{"//"} booting Vantage Mutual range…</div>;
 
   const step = phase < 2 ? CAP_STEPS[phase] : null;
   const field = step?.surface === "login" ? email : term;
@@ -753,7 +761,7 @@ function CapstoneChallenge({ onDone }: { onDone: () => void }) {
       {phase === 2 && (
         <>
           <div style={{ fontSize: 14, color: C.soft, lineHeight: 1.55, padding: "11px 14px", borderRadius: 10, background: "rgba(139,123,255,0.05)", border: `1px solid ${C.line}` }}>
-            <b style={{ color: C.indigo2, fontFamily: DISP }}>Crack the admin's hash. </b>{G("You pulled the admin's password as a hash, not plain text. Hashes are one-way - but weak ones fall to a rainbow table (precomputed hash -> word). Find the word whose hash matches the admin's.", "cap-crack")}
+            <b style={{ color: C.indigo2, fontFamily: DISP }}>Crack the admin&apos;s hash. </b>{G("You pulled the admin's password as a hash, not plain text. Hashes are one-way - but weak ones fall to a rainbow table (precomputed hash -> word). Find the word whose hash matches the admin's.", "cap-crack")}
           </div>
           <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16 }}>
             <div style={{ fontFamily: MONO, fontSize: 12, color: C.soft, marginBottom: 12 }}>admin hash · <span style={{ color: C.amber }}>{ADMIN_HASH}</span></div>
