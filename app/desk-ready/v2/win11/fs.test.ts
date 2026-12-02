@@ -26,7 +26,7 @@ describe("seed", () => {
   it("has Northfield's folders under Documents", () => {
     const fs = northfieldFs();
     const names = listFolder(fs, "Documents").map((n) => n.name);
-    expect(names.slice(0, 5)).toEqual(["Deliveries", "Invoices", "Letters", "Stock", "Timesheets"]);
+    expect(names.slice(0, 6)).toEqual(["Deliveries", "Invoices", "Letters", "Rotas", "Stock", "Timesheets"]);
     expect(names).toContain("To do list.txt");
   });
   it("gives a fresh copy each call", () => {
