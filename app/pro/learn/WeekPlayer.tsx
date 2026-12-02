@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./tokens";
 import LessonPlayer from "./LessonPlayer";
 import { useResumePoint } from "@/app/lib/useResumePoint";
@@ -136,17 +136,6 @@ function ResumeScreen({ moduleLabel, title, label, onCarryOn, onStartAgain }: {
   );
 }
 
-/* How long the learner's typing in "Explain it back" waits before it is
- * saved; every move to a new frame is saved at once. */
-const DRAFT_SAVE_MS = 800;
-
-/* The frame without the free text, so a keystroke is not mistaken for a move. */
-function frameKey(s: ProModuleSave): string {
-  const topics: Record<string, unknown> = {};
-  for (const [id, t] of Object.entries(s.topics)) topics[id] = { ...t, explainDraft: undefined };
-  return JSON.stringify({ at: s.at, topics });
-}
-
 export default function WeekPlayer({ week }: { week: WeekManifest }) {
   const unit = moduleUnit(week);
   const { status: rpStatus, point: rpPoint, save: rpSave, clear: rpClear } = useResumePoint<ProModuleSave>("pro", unit, {
@@ -175,11 +164,6 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   const [resumedTopic, setResumedTopic] = useState<number | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const posted = useRef<Set<string>>(new Set());
-
-  const setActive = useCallback((i: number | null) => {
-    setResumedTopic(null);
-    setSave((s) => (s.at === i ? s : { ...s, at: i }));
-  }, []);
 
   // Finished topics from the account, after copying any old browser-only ones.
   useEffect(() => {
@@ -219,54 +203,63 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
     if (gate === "open" && !decided && rpPoint) void rpClear();
   }, [gate, decided, rpPoint, rpClear]);
 
-  /* Keep the account save in step: at once on a move to a new frame, after a
-   * short pause while typing. A finished module clears its save. */
-  const lastFrame = useRef<string | null>(null);
-  const lastWritten = useRef<string | null>(null);
-  const timer = useRef<number | null>(null);
-  const flush = useRef<(() => void) | null>(null);
-  useEffect(() => {
-    if (gate !== "open") return;
-    if (timer.current !== null) { window.clearTimeout(timer.current); timer.current = null; }
-    flush.current = null;
-    if (finished) {
-      if (lastFrame.current !== "cleared") { lastFrame.current = "cleared"; lastWritten.current = null; void rpClear(); }
-      return;
-    }
-    if (!isModuleStarted(save) && doneIds.length === 0) return;
-    const full = JSON.stringify(save) + "|" + doneIds.length;
-    if (full === lastWritten.current) return;
-    const write = () => {
-      flush.current = null;
-      timer.current = null;
-      lastWritten.current = full;
-      rpSave(fitSave(save), resumeLabel(week, save, doneIds.length));
-    };
-    const key = frameKey(save);
-    if (key !== lastFrame.current) { lastFrame.current = key; write(); return; }
-    flush.current = write;
-    timer.current = window.setTimeout(write, DRAFT_SAVE_MS);
-  }, [gate, save, finished, doneIds.length, rpSave, rpClear, week]);
-
-  // Leaving the page mid-sentence: send the draft now rather than lose it.
-  useEffect(() => {
-    const onHide = () => { if (document.visibilityState === "hidden" && flush.current) flush.current(); };
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("pagehide", onHide);
-    return () => { document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide); };
-  }, []);
-
   /* Open the overview and each topic at the top. Switching between the topic
    * map and a lesson is a state change, not a route change, so the window
    * would otherwise keep whatever scroll position it had. */
   useEffect(() => { window.scrollTo(0, 0); }, [active, gate]);
 
+  /* Keep the account save in step with every change: each move to a new
+   * frame, each answer and each keystroke of a draft. It is sent straight from
+   * the click or keystroke (not after a later render), so even a tab closed a
+   * moment after the last click has it: the shared save sends only the newest
+   * place and sends it once more with keepalive as the tab hides or closes. A
+   * finished module clears its save. */
+  const saveRef = useRef(save);
+  const serverDoneRef = useRef(serverDone);
+  const gateRef = useRef(gate);
+  useLayoutEffect(() => {
+    serverDoneRef.current = serverDone;
+    gateRef.current = gate;
+  });
+  const lastWritten = useRef<string | null>(null);
+  const persist = useCallback((next: ProModuleSave) => {
+    saveRef.current = next;
+    if (gateRef.current !== "open") return;
+    const done = new Set<string>(serverDoneRef.current ?? []);
+    for (const id of savedDoneIds(next)) done.add(id);
+    const doneCount = week.topics.filter((t) => done.has(t.id)).length;
+    if (isModuleFinished(week, done)) {
+      if (lastWritten.current !== "cleared") { lastWritten.current = "cleared"; void rpClear(); }
+      return;
+    }
+    if (!isModuleStarted(next) && doneCount === 0) return;
+    const full = JSON.stringify(next) + "|" + doneCount;
+    if (full === lastWritten.current) return;
+    lastWritten.current = full;
+    rpSave(fitSave(next), resumeLabel(week, next, doneCount));
+  }, [week, rpSave, rpClear]);
+
+  // Catch-up for changes that do not come from a click (the finished topics
+  // arriving, the gate opening): always the newest place, never an older one.
+  useEffect(() => { persist(saveRef.current); }, [gate, save, serverDone, persist]);
+
+  const setActive = useCallback((i: number | null) => {
+    setResumedTopic(null);
+    const cur = saveRef.current;
+    if (cur.at === i) return;
+    const next = { ...cur, at: i };
+    setSave(next);
+    persist(next);
+  }, [persist]);
+
   const onTopicSave = useCallback((id: string, cp: TopicSave) => {
-    setSave((s) => {
-      const prev = s.topics[id];
-      if (prev && JSON.stringify(prev) === JSON.stringify(cp)) return s;
-      return { ...s, topics: { ...s.topics, [id]: cp } };
-    });
+    const cur = saveRef.current;
+    const prev = cur.topics[id];
+    if (!(prev && JSON.stringify(prev) === JSON.stringify(cp))) {
+      const next = { ...cur, topics: { ...cur.topics, [id]: cp } };
+      setSave(next);
+      persist(next);
+    }
     if (cp.phase === "done" && !posted.current.has(id)) {
       posted.current.add(id);
       void fetch("/api/pro/progress", {
@@ -275,14 +268,11 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
         body: JSON.stringify({ moduleId: week.id, topicIds: [id] }),
       }).catch(() => { /* the module save still holds it as done */ });
     }
-  }, [week.id]);
+  }, [week.id, persist]);
 
   /* Start this module again: wipe its save and its finished topics, then
    * open it fresh at the module map. */
   const startAgain = useCallback(() => {
-    if (timer.current !== null) { window.clearTimeout(timer.current); timer.current = null; }
-    flush.current = null;
-    lastFrame.current = null;
     lastWritten.current = null;
     posted.current.clear();
     void rpClear();
@@ -292,14 +282,16 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
       body: JSON.stringify({ moduleId: week.id }),
     }).catch(() => { /* ignore */ });
     setServerDone(new Set());
-    setSave(emptyModuleSave());
+    serverDoneRef.current = new Set();
+    saveRef.current = emptyModuleSave();
+    setSave(saveRef.current);
     setResumedTopic(null);
     setDecided(true);
   }, [rpClear, week.id]);
 
   const carryOn = useCallback(() => {
     const p = pending ?? emptyModuleSave();
-    lastFrame.current = frameKey(p);
+    saveRef.current = p;
     setSave(p);
     setResumedTopic(p.at);
     setDecided(true);

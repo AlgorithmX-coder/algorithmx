@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { T } from "./tokens";
 import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
@@ -426,11 +426,13 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
   /* The AI tutor conversation on the Check screen. */
   const [chat, setChat] = useState<TutorMsg[]>(() => (Array.isArray(initial?.chat) ? initial.chat : []));
 
-  /* Report the place on every change. A finished topic is reported as just
-   * { phase: "done" }: its answers are not needed again. */
+  /* Report the place on every change, in the same moment as the click or
+   * keystroke (a layout effect), so a tab closed straight after still has it.
+   * A finished topic is reported as just { phase: "done" }: its answers are
+   * not needed again. */
   const onSaveRef = useRef(onSave);
-  useEffect(() => { onSaveRef.current = onSave; }, [onSave]);
-  useEffect(() => {
+  useLayoutEffect(() => { onSaveRef.current = onSave; }, [onSave]);
+  useLayoutEffect(() => {
     const cp: TopicSave = phase === "done"
       ? { phase }
       : { phase, learnIdx, didTry, tryScore, explainDraft, quizAnswers, quizWrong, chat: chat.length ? chat : undefined };

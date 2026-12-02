@@ -114,7 +114,9 @@ export function resumeLabel(week: Pick<WeekManifest, "topics">, save: ProModuleS
 
 /* ---- keeping the snapshot inside the account save's size limit ---- */
 
-const SAFE_CHARS = 60_000; // under MAX_STATE_CHARS (64k) in app/lib/resumePoint.ts
+// Under MAX_STATE_CHARS (64k) in app/lib/resumePoint.ts, and small enough that
+// the closing-tab keepalive save (60k body limit) can still carry it.
+const SAFE_CHARS = 50_000;
 const MAX_CHAT_MSGS = 12;
 const MAX_CHAT_CHARS = 2_500;
 

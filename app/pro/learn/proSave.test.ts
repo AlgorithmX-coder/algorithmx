@@ -82,6 +82,7 @@ describe("Cyber Pro save: size", () => {
     const s: ProModuleSave = { v: 1, at: 0, topics: Object.fromEntries(["a", "b", "c", "d", "e"].map((k) => [k, { phase: "check" as const, explainDraft: big, chat }])) };
     const out = fitSave(s);
     expect(JSON.stringify(out).length).toBeLessThan(MAX_STATE_CHARS);
+    expect(JSON.stringify(out).length).toBeLessThanOrEqual(50_000);
     expect(out.at).toBe(0);
   });
   it("leaves a normal save alone apart from trimming finished topics", () => {
