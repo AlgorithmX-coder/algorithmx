@@ -268,8 +268,14 @@ export function Compose({ winId, c, popped }: { winId: string; c: ComposeState; 
           onInput={(e) => m.updateCompose(winId, readEditor(e.currentTarget))}
           onMouseDown={(e) => {
             // A click on the empty space under the text puts the cursor at
-            // the end of what you are writing, above the signature.
-            if (e.target !== e.currentTarget) return;
+            // the end of what you are writing, above the signature. So does
+            // a click on the signature or the quoted email below it: a
+            // beginner clicking "in the middle of the box" means to write
+            // their message, and typing into the signature or the quote
+            // would leave the message itself empty.
+            const t = e.target as HTMLElement;
+            const below = !!t.closest?.("[data-sig], [data-quote]");
+            if (t !== e.currentTarget && !below) return;
             const own = e.currentTarget.querySelector("[data-own]");
             if (!own) return;
             e.preventDefault();
