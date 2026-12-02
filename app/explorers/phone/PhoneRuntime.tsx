@@ -11,18 +11,18 @@
  * only WREN has a voice, so there's no narrator to sound robotic.
  */
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { MatrixRain } from "../MatrixRain";
 import { BlockBackdrop } from "../BlockBackdrop";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES, wrenProgress } from "../engine/audio";
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { type CaseStage, readProgress, saveProgress, clearProgress, markCaseComplete, isResumable, stageLabel } from "../engine/caseProgress";
+import { markCaseComplete } from "../engine/caseProgress";
+import { ScriptCursor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
-import { ResumePrompt } from "../engine/ResumePrompt";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { LEVERS, type LeverId, type PhoneAppKind, type PhoneCase, type PhoneStep, type PhoneTest, type TagSegment } from "./case06";
-import { addJournalEntry, loadJournal, type JournalEntry } from "../engine/journal";
+import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
 import { ETHICS_LINE, ETHICS_VOICE } from "../engine/ethicsLine";
 import { SAFE_CENTER, SAFE_CENTER_CSS } from "../engine/safeCenter";
@@ -97,7 +97,7 @@ type Item =
   | { id: number; kind: "divider"; kicker: string; title: string; sub?: string; boss?: boolean }
   | { id: number; kind: "phase"; label: string }
   | { id: number; kind: "roadmap"; title: string; actor: string; skills: { n: number; title: string; goal: string }[] }
-  | { id: number; kind: "recap"; text: string; voice?: string }
+  | { id: number; kind: "recap"; text: string; voice?: string; instant?: boolean }
   | { id: number; kind: "typing" };
 
 type Header = { who: string; avatar: string; tag?: string; sub: string };
@@ -112,12 +112,23 @@ type Dock =
   | { type: "composer" }
   | null;
 
-export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart }: { phoneCase: PhoneCase; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
+export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, autostart }: { phoneCase: PhoneCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   // Fast test mode (?fast=1): skip the narrator wait so the owner can click
   // through quickly. Real users never set it, so the anti-skip stays on.
   const fast = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("fast") === "1"; // tester speed-up, dev builds only
-  const [phase, setPhase] = useState<"home" | "lock" | "play" | "test" | "debrief">("home");
+  // Carry on (CaseResumeGate): the saved frame. Read once; the player opens
+  // straight on it, never through the home-screen cold open or lock screen.
+  const [resume] = useState<ScriptSnap | null>(() => save.resume);
+  const [phase, setPhase] = useState<"home" | "lock" | "play" | "test" | "debrief">(resume ? (resume.test ? "test" : "play") : "home");
+  // Counts every frame so it can be saved, and rebuilds the saved stage on
+  // carry on (engine/caseSave.ts). `save.save` is the same function for as
+  // long as this case is open.
+  const [cur] = useState(() => new ScriptCursor(resume, save.save));
+  useEffect(() => { cur.live(); return () => cur.stop(); }, [cur]);
+  // Carried on: the journal notes for the skills already done (they may have
+  // been written on another device). A fresh autostart: an empty journal.
+  const doneSkills = !resume ? [] : resume.stage.kind === "skill" ? phoneCase.skills.slice(0, resume.stage.index) : phoneCase.skills;
   const [header, setHeader] = useState<Header>(WREN_HEADER);
   const [items, setItems] = useState<Item[]>([]);
   const [dock, setDock] = useState<Dock>(null);
@@ -136,7 +147,10 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
   // Starts empty and hydrates from localStorage in an effect (not the
   // initializer), so the server + first client render agree.
   const [journal, setJournal] = useState<JournalEntry[]>([]);
-  useEffect(() => { setJournal(loadJournal(phoneCase.id)); }, [phoneCase.id]);
+  useEffect(() => {
+    setJournal(resume ? restoreJournal(phoneCase.id, doneSkills.map((s) => ({ skillN: s.n, title: s.title, note: s.goal }))) : loadJournal(phoneCase.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phoneCase.id]);
   const [, force] = useReducer((n) => n + 1, 0);
 
   const reduce = fast || skipRequested || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -162,13 +176,10 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
   const tagSubmitRef = useRef<{ segments: TagSegment[] } | null>(null);
   const startedRef = useRef(false);
   const threadRef = useRef<HTMLDivElement>(null);
-  const [resumeStage] = useState<CaseStage | null>(() => readProgress(phoneCase.id));
-  // The home-screen zoom-in is a cold-open beat, once per case — a returning
-  // player goes straight to the resume prompt, not through it again.
-  useEffect(() => { if (isResumable(resumeStage)) setPhase("lock"); }, [resumeStage]);
 
   const nextId = () => ++idRef.current;
-  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduceRef.current ? Math.min(ms, 120) : ms));
+  // While a carry-on rebuilds the earlier frames, nothing waits.
+  const wait = (ms: number) => (cur.replaying ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, reduceRef.current ? Math.min(ms, 120) : ms)));
   const scroll = () => { const t = threadRef.current; if (t) t.scrollTop = t.scrollHeight; };
   useEffect(scroll, [items, dock]);
 
@@ -176,12 +187,24 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
   const removeItem = (id: number) => setItems((a) => a.filter((x) => x.id !== id));
 
   const typing = async (ms: number) => {
+    if (cur.replaying) return;
     const id = nextId();
     push({ id, kind: "typing" });
     await wait(ms);
     removeItem(id);
   };
-  const awaitUser = () => new Promise<string>((res) => { resolveRef.current = res; });
+  // A question or Continue. Rebuilding, it answers itself with the answer
+  // the learner gave last time; live, the answer is recorded for next time.
+  const awaitUser = (valid?: (v: string) => boolean) => {
+    const r = cur.ask(valid);
+    if (r.replay) return Promise.resolve(r.answer);
+    return new Promise<string>((res) => {
+      let done = false;
+      resolveRef.current = (v: string) => { if (done) return; done = true; cur.answered(v); res(v); };
+    });
+  };
+  const isGo = (v: string) => v === "go";
+  const isOk = (v: string) => v === "ok";
 
   // While a skip is in flight, immediately resolve whatever dock is currently
   // blocking (as if the correct input had just been given) instead of
@@ -207,7 +230,8 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
   // WREN speaks a line and the thread WAITS for her to finish before anything
   // advances — the anti-whizz. Voice off = a read-timer instead.
   const speak = (text: string, voice?: string) =>
-    new Promise<void>((res) => {
+    // A frame already seen last time is rebuilt silently, never re-voiced.
+    cur.frame() ? Promise.resolve() : new Promise<void>((res) => {
       let done = false;
       const fin = () => { if (!done) { done = true; res(); } };
       // Normal: wait for WREN to finish (anti-whizz). Fast/reduced: don't wait —
@@ -233,15 +257,17 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
         push({ id: nextId(), kind: "wren", text: step.text });
         await speak(step.text, step.voice);
       } else if (step.t === "call") {
+        cur.question();
         setNudge(null); setWrongId(null);
         setDock({ type: "call", answer: step.answer });
-        await awaitUser(); // resolves only on the correct lever
+        await awaitUser(isOk); // resolves only on the correct lever
         setDock(null);
         const cid = lastConRef.current;
         const nm = LEVERS.find((l) => l.id === step.answer)!.name;
         setItems((a) => a.map((x) => (x.id === cid && x.kind === "con" ? { ...x, tag: nm } : x)));
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "choose") {
+        cur.question();
         let done = false;
         // Shuffled once per presentation, not per render — matched by label,
         // not index, so reordering is always safe. Without this the correct
@@ -250,7 +276,7 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
         const choiceOptions = shuffled(step.options.length).map((i) => step.options[i]);
         while (!done) {
           setDock({ type: "choose", prompt: step.prompt, options: choiceOptions });
-          const picked = await awaitUser();
+          const picked = await awaitUser((v) => step.options.some((o) => o.label === v));
           setDock(null);
           const opt = step.options.find((o) => o.label === picked)!;
           push({ id: nextId(), kind: "you", text: opt.label });
@@ -260,6 +286,7 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
           done = true;
         }
       } else if (step.t === "tag") {
+        cur.question();
         await typing(step.delay ?? 1100);
         const itemId = nextId();
         const need = step.segments.filter((s) => s.tellId).length;
@@ -271,14 +298,18 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
         // and resolves "bad"); the child keeps adjusting the same taps and
         // resubmits, so the nudge is never cleared out from under them.
         let result = "";
-        while (result !== "ok") result = await awaitUser();
+        while (result !== "ok") result = await awaitUser((v) => v === "ok" || v === "bad");
         setDock(null);
-        setItems((a) => a.map((x) => (x.id === itemId && x.kind === "tagmsg" ? { ...x, locked: true } : x)));
+        // Locked showing the right phrases (what the learner tapped to pass),
+        // so a carried-on thread shows them too.
+        const tells = [...new Set(step.segments.map((s) => s.tellId).filter((l): l is string => !!l))];
+        setItems((a) => a.map((x) => (x.id === itemId && x.kind === "tagmsg" ? { ...x, selected: tells, locked: true } : x)));
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "flip") {
+        cur.question();
         setNudge(null);
         setDock({ type: "flip", prompt: step.prompt, you: step.you, them: step.them });
-        const picked = await awaitUser(); // resolves with the winning option's label once the "good" side has been viewed on THEIR face
+        const picked = await awaitUser((v) => step.you.options.some((o) => o.label === v)); // resolves with the winning option's label once the "good" side has been viewed on THEIR face
         setDock(null);
         push({ id: nextId(), kind: "you", text: picked });
         await wait(500);
@@ -310,8 +341,9 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
     await runSteps(sk.practice);
     push({ id: nextId(), kind: "wren", text: ETHICS_LINE }); await speak(ETHICS_LINE, ETHICS_VOICE);
     setJournal(addJournalEntry(phoneCase.id, { skillN: sk.n, title: sk.title, note: sk.goal }));
+    cur.at(`the end of Skill ${sk.n}`);
     setDock({ type: "clear", text: `Skill ${sk.n} clear ✓` });
-    await awaitUser();
+    await awaitUser(isGo);
   };
 
   const runBoss = async () => {
@@ -328,14 +360,16 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
     await wait(500);
     for (let i = 0; i < b.phases.length; i++) {
       const ph = b.phases[i];
+      cur.at(`the boss, phase ${i + 1}`);
       push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${ph.name}` });
       await wait(350);
       await runSteps(ph.steps);
     }
     setHeader(WREN_HEADER);
+    cur.at("the end of the boss");
     push({ id: nextId(), kind: "wren", text: b.win }); await speak(b.win, b.winVoice);
     setDock({ type: "clear", text: "Boss beaten ✓" });
-    await awaitUser();
+    await awaitUser(isGo);
   };
 
   const run = async (from: CaseStage = { kind: "skill", index: 0 }) => {
@@ -343,34 +377,39 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
     setItems([]);
     const total = phoneCase.skills.length;
     if (from.kind === "skill") {
-      if (from.index === 0) { // fresh run: recap, then the opening + roadmap
-        if (phoneCase.recap) {
-          push({ id: nextId(), kind: "recap", text: phoneCase.recap.text, voice: voiceRef.current ? phoneCase.recap.voice : undefined });
-          await speak(phoneCase.recap.text, phoneCase.recap.voice);
-          await wait(400);
-        }
-        for (let i = 0; i < phoneCase.open.length; i++) { const line = phoneCase.open[i]; push({ id: nextId(), kind: "wren", text: line }); await speak(line, phoneCase.openVoice?.[i]); }
-        // The roadmap: every skill you'll learn, up front (like Block 1's mission map).
-        push({ id: nextId(), kind: "roadmap", title: phoneCase.title, actor: phoneCase.actor, skills: phoneCase.skills.map((s) => ({ n: s.n, title: s.title, goal: s.goal })) });
-        await wait(650);
-        setDock({ type: "clear", text: "Ready? Skill 1 first." });
-        await awaitUser();
-      }
       for (let i = from.index; i < total; i++) {
-        saveProgress(phoneCase.id, { kind: "skill", index: i });
-        await runSkill(phoneCase.skills[i], total);
+        const sk = phoneCase.skills[i];
+        cur.enter({ kind: "skill", index: i }, `Skill ${sk.n}: ${sk.title}`, `Skill ${sk.n}`);
+        if (i === 0) { // the recap, opening + roadmap belong to Skill 1's stage
+          cur.at("the start of the case");
+          if (phoneCase.recap) {
+            // Rebuilt on a carry-on, the recap shows in full at once.
+            const instant = cur.replaying;
+            push({ id: nextId(), kind: "recap", text: phoneCase.recap.text, voice: voiceRef.current && !instant ? phoneCase.recap.voice : undefined, instant });
+            await speak(phoneCase.recap.text, phoneCase.recap.voice);
+            await wait(400);
+          }
+          for (let j = 0; j < phoneCase.open.length; j++) { const line = phoneCase.open[j]; push({ id: nextId(), kind: "wren", text: line }); await speak(line, phoneCase.openVoice?.[j]); }
+          // The roadmap: every skill you'll learn, up front (like Block 1's mission map).
+          push({ id: nextId(), kind: "roadmap", title: phoneCase.title, actor: phoneCase.actor, skills: phoneCase.skills.map((s) => ({ n: s.n, title: s.title, goal: s.goal })) });
+          await wait(650);
+          setDock({ type: "clear", text: "Ready? Skill 1 first." });
+          await awaitUser(isGo);
+          cur.at(`Skill ${sk.n}: ${sk.title}`);
+        }
+        await runSkill(sk, total);
         setSkipRequested(false); // one skip = exactly one skill, even mid-run
       }
     }
-    if (from.kind === "skill" || from.kind === "boss") { saveProgress(phoneCase.id, { kind: "boss" }); await runBoss(); }
+    if (from.kind === "skill" || from.kind === "boss") { cur.enter({ kind: "boss" }, "the boss"); await runBoss(); }
     // hand off to the must-pass test
-    saveProgress(phoneCase.id, { kind: "test" });
+    cur.enter({ kind: "test" }, "the final test");
     setItems([]);
     setHeader(WREN_HEADER);
     await wait(400);
     push({ id: nextId(), kind: "wren", text: phoneCase.test.intro }); await speak(phoneCase.test.intro, phoneCase.test.introVoice);
     setDock({ type: "clear", text: "Start the test →" });
-    await awaitUser();
+    await awaitUser(isGo);
     setDock(null);
     setPhase("test");
   };
@@ -379,15 +418,25 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
   // later inside run()'s async chain, which is one tick too late for some
   // mobile browsers' autoplay unlock to still count as "the same gesture".
   const start = (from: CaseStage = { kind: "skill", index: 0 }) => { if (startedRef.current) return; startedRef.current = true; primeAudio(); setPhase("play"); run(from); };
-  const beginFresh = () => { clearProgress(phoneCase.id); start({ kind: "skill", index: 0 }); };
-  const beginResume = () => start(resumeStage ?? { kind: "skill", index: 0 });
+  // A fresh start begins with an empty case journal (it is this case's notes).
+  const beginFresh = () => { setJournal(clearJournal(phoneCase.id)); start({ kind: "skill", index: 0 }); };
+  // Carry on: straight to the saved frame (the journal is restored above).
+  const beginResume = () => {
+    if (!resume) return;
+    if (resume.test) { startedRef.current = true; return; } // the test screen is already showing
+    start(resume.stage);
+  };
+  useEffect(() => {
+    if (resume) beginResume();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // `autostart`: the per-mission ATLAS briefing (PhoneMissionIntro) already
   // did the job LockScreen's own "press to unlock" screen exists for. The
   // home-screen zoom-in cold-open still plays (it's atmosphere, not a
   // redundant gate) but its onDone then skips straight past the lock
   // screen — never for a RESUMABLE case, where that prompt is a real choice.
   const onHomeDone = () => {
-    if (autostart && !isResumable(resumeStage)) beginFresh();
+    if (autostart) beginFresh();
     else setPhase("lock");
   };
 
@@ -528,13 +577,9 @@ export default function PhoneRuntime({ phoneCase, onExit, onNextCase, autostart 
           {phase === "home" ? (
             <HomeScreen appName={APP} kind={phoneCase.app?.kind ?? "messaging"} accent={OUT} accentHi={THEME?.accentHi} reduced={!!reduce} onDone={onHomeDone} caseId={phoneCase.id} />
           ) : phase === "lock" ? (
-            isResumable(resumeStage) ? (
-              <ResumePrompt caseNumber={phoneCase.caseNumber} title={phoneCase.title} acc={OUT} atLabel={stageLabel(resumeStage, phoneCase.skills)} onContinue={beginResume} onRestart={beginFresh} />
-            ) : (
-              <LockScreen caseNumber={phoneCase.caseNumber} open={phoneCase.open} title={phoneCase.title} onOpen={beginFresh} />
-            )
+            <LockScreen caseNumber={phoneCase.caseNumber} open={phoneCase.open} title={phoneCase.title} onOpen={beginFresh} />
           ) : phase === "test" ? (
-            <TestView test={phoneCase.test} voiceOn={voiceOn} onPass={() => { markCaseComplete(phoneCase.id); clearProgress(phoneCase.id); void saveExplorersProgress(parseInt(phoneCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
+            <TestView test={phoneCase.test} voiceOn={voiceOn} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, phoneCase.test.questions.length))} onPass={() => { markCaseComplete(phoneCase.id); cur.stop(); save.clear(); void saveExplorersProgress(parseInt(phoneCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
           ) : phase === "debrief" ? (
             <Debrief data={phoneCase.debrief} caseId={phoneCase.id} xp={100} reduced={!!reduce} voiceOn={voiceOn} onExit={onExit} onNext={onNextCase} />
           ) : (
@@ -634,7 +679,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
         <div style={{ fontSize: 10, letterSpacing: ".13em", textTransform: "uppercase", color: "#7CFFC4", fontWeight: 800, lineHeight: 1.4, marginBottom: 13 }}>
           📓 previously on Cyber Explorers...
         </div>
-        <TypewriterText text={it.text} voice={it.voice} />
+        <TypewriterText text={it.text} voice={it.voice} instant={it.instant} />
       </div>
     );
   }
@@ -795,8 +840,8 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
  *  32ms/char finished ~40% before she did, UAT Case 007) and it follows the
  *  speed setting. Voice off: 42ms/char, the same as speak()'s read timer.
  *  Jumps straight to the full line under reduced motion. */
-function TypewriterText({ text, voice }: { text: string; voice?: string }) {
-  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+function TypewriterText({ text, voice, instant }: { text: string; voice?: string; instant?: boolean }) {
+  const reduced = instant || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const [shown, setShown] = useState(reduced ? text.length : 0);
   useEffect(() => {
     if (reduced) { setShown(text.length); return; }
@@ -966,12 +1011,16 @@ function shuffled(n: number): number[] {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-function TestView({ test, voiceOn, onPass }: { test: PhoneTest; voiceOn: boolean; onPass: () => void }) {
-  const [qi, setQi] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [result, setResult] = useState<null | "pass" | "fail">(null);
+function TestView({ test, voiceOn, onPass, initial, onProgress }: { test: PhoneTest; voiceOn: boolean; onPass: () => void; initial?: TestSnap; onProgress: (t: TestSnap) => void }) {
+  const [qi, setQi] = useState(initial?.qi ?? 0);
+  const [correct, setCorrect] = useState(initial?.correct ?? 0);
+  const [result, setResult] = useState<null | "pass" | "fail">(initial?.result ?? null);
   const [orders, setOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.options.length)));
-  const [reviewReady, setReviewReady] = useState(false);
+  // Carried on to the score screen: WREN's verdict was heard last time.
+  const [reviewReady, setReviewReady] = useState(!!initial?.result);
+  // Every new question (and the score screen) is a frame to carry on from.
+  const report = useEffectEvent(onProgress);
+  useEffect(() => { report({ qi, correct, result }); }, [qi, correct, result]);
 
   // Focus/study music bed under the exam (Guardian Calm, same as Cyber Heroes).
   useEffect(() => {

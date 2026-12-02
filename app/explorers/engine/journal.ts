@@ -33,3 +33,18 @@ export function addJournalEntry(caseId: string, entry: JournalEntry): JournalEnt
   } catch {}
   return next;
 }
+
+/** A fresh start of the case: its notes start empty again. */
+export function clearJournal(caseId: string): JournalEntry[] {
+  try {
+    localStorage.removeItem(key(caseId));
+  } catch {}
+  return [];
+}
+
+/** Carrying on, on any device: the notes for every skill already finished. */
+export function restoreJournal(caseId: string, entries: JournalEntry[]): JournalEntry[] {
+  let out = loadJournal(caseId);
+  for (const e of entries) out = addJournalEntry(caseId, e);
+  return out;
+}

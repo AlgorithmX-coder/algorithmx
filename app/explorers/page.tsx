@@ -53,6 +53,19 @@ import { blockBonusXP, hasBlockBonus, awardBlockBonus } from "./engine/blockBonu
 import { resetZeroFile, ZERO_CLUES } from "./engine/zeroFile";
 import { VillainGallery } from "./VillainGallery";
 import { loadExplorersProgress } from "@/app/lib/explorersProgress.actions";
+import { listResumePoints } from "@/app/lib/resumePoint.actions";
+import CaseResumeGate, { type GateMode } from "./engine/CaseResumeGate";
+import {
+  dropLegacyMissionSave,
+  dropLegacyScriptSave,
+  isMissionSnap,
+  isScriptSnap,
+  legacyMissionSave,
+  legacyScriptSave,
+  type CaseSave,
+  type MissionSnap,
+  type ScriptSnap,
+} from "./engine/caseSave";
 import { CaseGlyph } from "./CaseGlyphs";
 import CourseHomeShell, { CourseHomePause } from "@/app/components/course-home/CourseHomeShell";
 import CourseSignOut from "@/app/components/CourseSignOut";
@@ -333,6 +346,17 @@ export default function ExplorersPage() {
         if (prog.totalXp > 0) setTotalXp((x) => Math.max(x, prog.totalXp));
       })
       .catch(() => {});
+    // A case left part-way on another device is in progress here too.
+    listResumePoints("explorers")
+      .then((points) => {
+        if (!alive || !points.length) return;
+        setStatus((prev) => {
+          const next = { ...prev };
+          for (const p of points) if (next[p.unit] !== "CLOSED") next[p.unit] = "IN PROGRESS";
+          return next;
+        });
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -379,7 +403,13 @@ export default function ExplorersPage() {
     [totalXp, rank.current.name],
   );
 
-  if (active) {
+  // One case on screen. `mode` comes from CaseResumeGate: "resume" means the
+  // learner chose to carry on, so the briefings are skipped and the player
+  // opens on the saved frame; "fresh" is the case from its beginning.
+  const renderCase = (active: MissionManifest, mode: GateMode, save: CaseSave<ScriptSnap | MissionSnap>) => {
+    const carryOn = mode === "resume";
+    const scriptSave = save as CaseSave<ScriptSnap>;
+    const missionSave = save as CaseSave<MissionSnap>;
     const activeIdx = CASES.findIndex((m) => m.id === active.id);
     const hasNext = activeIdx >= 0 && activeIdx < CASES.length - 1;
     // The block-intro (ATLAS) slide plays before the block's opening case.
@@ -388,7 +418,7 @@ export default function ExplorersPage() {
     // Blocks 3 and 4: a clearance-upgrade + XP beat plays before ATLAS,
     // once only (UAT request — "so users understand their role is more
     // important now", structured rank screen -> XP reward -> briefing last).
-    if (isBlockOpen && (active.block === 3 || active.block === 4) && !clearanceSeen.has(active.block)) {
+    if (!carryOn && isBlockOpen && (active.block === 3 || active.block === 4) && !clearanceSeen.has(active.block)) {
       return (
         <ClearanceUpMoment
           from={BLOCK_INTROS[active.block - 1]?.theme.classification ?? null}
@@ -405,7 +435,7 @@ export default function ExplorersPage() {
         />
       );
     }
-    if (isBlockOpen) {
+    if (!carryOn && isBlockOpen) {
       return <BlockIntro data={pageIntro} onBegin={() => setShowBrief(false)} />;
     }
     // The per-MISSION ATLAS briefing, all 20 cases. Plays after the block
@@ -415,7 +445,7 @@ export default function ExplorersPage() {
     // UI, so it looks coordinated") — each block gets its own skin reusing
     // that runtime's own tokens, not one universal template recoloured.
     const missionIntro = MISSION_INTROS[active.id];
-    if (missionIntro && showMissionBrief) {
+    if (!carryOn && missionIntro && showMissionBrief) {
       const onBeginBrief = () => setShowMissionBrief(false);
       if (active.block === 1) return <SignalMissionIntro data={missionIntro} onBegin={onBeginBrief} />;
       if (active.block === 2) return <PhoneMissionIntro data={missionIntro} onBegin={onBeginBrief} />;
@@ -430,6 +460,7 @@ export default function ExplorersPage() {
         <PhoneRuntime
           key={active.id}
           phoneCase={phoneCase}
+          save={scriptSave}
           autostart={!!missionIntro}
           onExit={() => { refreshStatus(); setActive(null); }}
           onNextCase={hasNext ? () => { refreshStatus(); openCase(CASES[activeIdx + 1]); } : undefined}
@@ -443,6 +474,7 @@ export default function ExplorersPage() {
         <ConsoleRuntime
           key={active.id}
           consoleCase={consoleCase}
+          save={scriptSave}
           autostart={!!missionIntro}
           onExit={() => { refreshStatus(); setActive(null); }}
           onNextCase={hasNext ? () => { refreshStatus(); openCase(CASES[activeIdx + 1]); } : undefined}
@@ -464,6 +496,7 @@ export default function ExplorersPage() {
           <WarRoomRuntime
             key={active.id}
             warCase={warCase}
+            save={scriptSave}
             autostart={!!missionIntro}
             onExit={() => { refreshStatus(); setActive(null); }}
             onNextCase={hasNext ? () => { refreshStatus(); openCase(CASES[activeIdx + 1]); } : undefined}
@@ -488,6 +521,7 @@ export default function ExplorersPage() {
       <MissionRuntime
         key={active.id}
         manifest={active}
+        save={missionSave}
         devStartBeat={active.id === devBossId ? (devAt === "test" ? "catch" : "incident") : undefined}
         autostart={!!missionIntro}
         onExit={() => {
@@ -503,6 +537,27 @@ export default function ExplorersPage() {
             : undefined
         }
       />
+    );
+  };
+
+  if (active) {
+    const scriptCase = PHONE_CASES[active.id] ?? CONSOLE_CASES[active.id] ?? WAR_CASES[active.id];
+    const id = active.id;
+    return (
+      <CaseResumeGate<ScriptSnap | MissionSnap>
+        key={id}
+        caseId={id}
+        caseNumber={active.caseNumber}
+        title={scriptCase?.title ?? active.title}
+        accent={MISSION_INTROS[id]?.theme.accent ?? BLOCKS[active.block - 1]?.color ?? AMBER}
+        // A dev deep link to the boss or test plays without touching a real save.
+        disabled={id === devBossId}
+        isValid={(s): s is ScriptSnap | MissionSnap => (scriptCase ? isScriptSnap(s) : isMissionSnap(s))}
+        legacy={() => (scriptCase ? legacyScriptSave(id, scriptCase.skills) : legacyMissionSave(id))}
+        dropLegacy={() => (scriptCase ? dropLegacyScriptSave(id) : dropLegacyMissionSave(id))}
+      >
+        {(mode, save) => renderCase(active, mode, save)}
+      </CaseResumeGate>
     );
   }
 
