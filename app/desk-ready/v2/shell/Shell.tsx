@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ModuleDefV2 } from "./types";
 import { accentFor } from "./tokens";
 import { buildBeats, groupBeats, resumeBeat, beatName } from "./beats";
-import { KEY, readNum, writeNum } from "./store";
+import { KEY, readNum, writeNum, writeStr } from "./store";
 import { Welcome } from "./Welcome";
 import { Brief } from "./Brief";
 import { Learn } from "./Learn";
@@ -35,6 +35,7 @@ export default function Shell({ mod }: { mod: ModuleDefV2 }) {
     setAt(b);
     setReached(Math.max(b, r ?? 0));
     setReady(true);
+    writeStr(KEY.last, mod.id);
   }, [mod.id, beats.length]);
 
   const go = useCallback(

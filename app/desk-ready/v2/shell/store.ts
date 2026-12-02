@@ -3,11 +3,52 @@
  * storage (a private window, a locked-down work PC) must never break a
  * lesson, it only means progress is not remembered. */
 
+/** The ONE remembered practice computer every module's Do-it steps share.
+ *  The simulator stores it under desk2:pc (its storageKey is "pc"). */
+export const PC = "pc";
+export const PC_STORE = `desk2:${PC}`;
+
 export const KEY = {
   beat: (mod: string) => `desk2:${mod}:beat`,
   reached: (mod: string) => `desk2:${mod}:reached`,
   pins: (mod: string) => `desk2:cheat-pins-${mod}`,
+  /** Which Do-it steps of a lesson are done ("1"/"0" per step). */
+  doIt: (lessonId: string) => `desk2:do:${lessonId}`,
+  /** The module the learner was last in, for "carry on" on the v2 home. */
+  last: "desk2:last",
 };
+
+/** Forget every Desk Ready v2 practice and progress key in this browser:
+ *  the full "Reset the practice computer" (progress too when asked). */
+export function clearKeys(match: (key: string) => boolean): void {
+  try {
+    const ls = window.localStorage;
+    const keys: string[] = [];
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k && k.startsWith("desk2:") && match(k)) keys.push(k);
+    }
+    for (const k of keys) ls.removeItem(k);
+  } catch {
+    /* storage blocked: nothing was remembered anyway */
+  }
+}
+
+export function readStr(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStr(key: string, v: string): void {
+  try {
+    window.localStorage.setItem(key, v);
+  } catch {
+    /* storage blocked */
+  }
+}
 
 export function readNum(key: string): number | null {
   try {

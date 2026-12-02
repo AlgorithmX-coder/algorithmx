@@ -6,7 +6,11 @@
 
 import "./win11.css";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
-import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, tabItems, type Controller } from "./controller";
+import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
+import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
+import { Outlook } from "./outlook/Outlook";
+import { performMail, MAIL_ACTIONS } from "./outlook/perform";
+import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
 import { SimCtx, useSim, type SimCtxValue } from "./ctx";
 import { DragGhost } from "./Dnd";
 import { Desktop, Wallpaper, winPath } from "./Desktop";
@@ -16,7 +20,7 @@ import { BIN, findByPath, knownFolderId, pathOf, type SimFs } from "./fs";
 import { AppGlyph } from "./icons";
 import { isDirty } from "./notepadDoc";
 import { Notepad, combo } from "./Notepad";
-import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer } from "./Overlays";
+import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, Toasts } from "./Overlays";
 import { StartMenu, Taskbar } from "./Shell";
 import { northfieldFs } from "./seed";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
@@ -44,8 +48,13 @@ interface Ghost {
 }
 
 export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }: Win11Props) {
-  const seedRef = useRef<Win11Seed>({ fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [] });
-  const state = useRef<SimState>(freshState(seedRef.current));
+  const seedRef = useRef<Win11Seed>({ fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs });
+  const state = useRef<SimState>(null as unknown as SimState);
+  if (!state.current) {
+    const st = freshState(seedRef.current);
+    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail }, seedRef.current.needs, Date.now()) : st;
+    state.current = { ...st, fs: pc.fs, mail: pc.mail };
+  }
   const events = useRef<Win11Event[]>([]);
   const auto = useRef(false);
   const onEventRef = useRef(onEvent);
@@ -143,8 +152,13 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       try {
         const raw = window.localStorage.getItem(storeKey);
         if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"] };
-          if (data?.v === 1 && data.fs?.nodes?.root) set((s) => ({ ...s, fs: data.fs, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState };
+          if (data?.v === 1 && data.fs?.nodes?.root) {
+            const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
+            const needs = seedRef.current.needs;
+            const pc = needs ? ensure({ fs: data.fs, mail }, needs, Date.now()) : { fs: data.fs, mail };
+            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+          }
         }
       } catch {
         /* storage blocked: start fresh */
@@ -155,17 +169,36 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const s = state.current;
+  const persist = useCallback(() => {
+    if (!storeKey) return;
+    try {
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail }));
+    } catch {
+      /* storage full or blocked */
+    }
+  }, [storeKey]);
   useEffect(() => {
     if (!storeKey) return;
-    const t = setTimeout(() => {
-      try {
-        window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions }));
-      } catch {
-        /* storage full or blocked */
-      }
-    }, 400);
+    const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [s.fs, s.desktop.positions, storeKey]);
+  }, [s.fs, s.desktop.positions, s.mail, storeKey, persist]);
+  /* Leaving a step (or the page) inside the 400ms wait used to drop the
+   * last change: the next step's simulator then loaded the computer as it
+   * was before it. Write it out on the way out instead. */
+  useEffect(() => () => persist(), [persist]);
+  useEffect(() => {
+    if (!storeKey) return;
+    window.addEventListener("pagehide", persist);
+    return () => window.removeEventListener("pagehide", persist);
+  }, [storeKey, persist]);
+
+  /* New mail arriving: seeded answers land a few seconds after sending. */
+  const hasPending = s.mail.pending.length > 0;
+  useEffect(() => {
+    if (!hasPending) return;
+    const t = setInterval(() => ctl.mail.tick(), 400);
+    return () => clearInterval(t);
+  }, [hasPending, ctl]);
 
   /* ----- keyboard ----- */
 
@@ -176,7 +209,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       const k = e.key.toLowerCase();
       const ctrl = e.ctrlKey;
       const el = e.target as HTMLElement | null;
-      const inField = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+      const inField = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || !!el.isContentEditable);
       const log = () => ctl.emit({ type: "keyPressed", key: e.key, combo: combo(e), via });
 
       if (e.altKey && e.key === "Tab") {
@@ -211,8 +244,27 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
           return ctl.closeDialog(d.id, d.buttons.find((b) => ["no", "cancel", "ok", "skip"].includes(b.id))?.id);
         }
         if (st.fileDialog) return ctl.fdCancel();
+        const ow = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
+        if (ow?.app === "outlook") {
+          const ol = ctl.mail.olOf(ow.id);
+          if (ol?.prompt) return ctl.mail.closePrompt(ow.id, ol.prompt.buttons.find((b) => ["cancel", "dontSend", "ok"].includes(b.id))?.id);
+          if (ol?.preview) return ctl.mail.closePreview(ow.id);
+          if (ol?.compose?.suggest) return ctl.mail.setSuggest(ow.id, null);
+          if (ol?.newFolder) return ctl.mail.cancelNewFolder(ow.id);
+          if (ol?.search.active && !inField) return ctl.mail.clearSearch(ow.id);
+        }
         ctl.stopRename();
         return;
+      }
+      {
+        const ow = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
+        if (ow?.app === "outlook" && !st.dialogs.length && !st.fileDialog && !st.start.open && !st.menu) {
+          if (ctl.mail.onKey(ow.id, e, inField)) {
+            prevent();
+            log();
+            return;
+          }
+        }
       }
       if (inField) return;
       if (st.dialogs.length) {
@@ -298,7 +350,11 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       meta.current = { down: true, used: false };
       return;
     }
-    if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && ["s", "o", "p", "f", "e", "a", "z", "y"].includes(e.key.toLowerCase()) && !(e.target as HTMLElement).closest?.("textarea, input"))) {
+    if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && ["s", "o", "p", "f", "e", "a", "z", "y"].includes(e.key.toLowerCase()) && !(e.target as HTMLElement).closest?.("textarea, input, [contenteditable]"))) {
+      e.preventDefault();
+    }
+    // Outlook's own shortcuts would otherwise reload or bookmark the page.
+    if ((e.ctrlKey || e.metaKey) && ["r", "n", "q", "u", "f", "s", "d", "enter"].includes(e.key.toLowerCase()) && (e.target as HTMLElement).closest?.(".olk")) {
       e.preventDefault();
     }
     runKey(e, "keyboard");
@@ -351,7 +407,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     let el = pick(`[data-sim="${esc(target)}"]`) ?? pick(`[data-sim^="${esc(target)}"]`);
     if (!el) {
       // Point at the way in: the app's taskbar button or the Start button.
-      const fallback = target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
+      const fallback = target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
       el = pick(`[data-sim="${fallback}"]`) ?? pick(`[data-sim="taskbar.start"]`);
     }
     if (!el) return;
@@ -370,6 +426,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     () => ({
       events: () => events.current.map((e) => ({ ...e }) as unknown as SimEvent),
       fs: () => state.current.fs,
+      mail: () => state.current.mail,
       state: () => publicState(state.current),
       pulse,
       perform: performImpl,
@@ -381,14 +438,22 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             /* ignore */
           }
         }
-        const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs() };
-        state.current = freshState(fresh);
+        const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs(), mail: seedMail(seed?.mail) };
+        const st = freshState(fresh);
+        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail }, fresh.needs, Date.now()) : st;
+        state.current = { ...st, fs: pc.fs, mail: pc.mail };
         events.current = [];
         setTick((n) => n + 1);
         applyOpen(fresh.open);
       },
+      restore: (needs: Needs) => {
+        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail }, needs, Date.now());
+        state.current = { ...state.current, fs: pc.fs, mail: pc.mail };
+        setTick((n) => n + 1);
+        persist();
+      },
     }),
-    [pulse, performImpl, storeKey, applyOpen, seed?.fs],
+    [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist],
   );
   handleObj.current = handle;
   useImperativeHandle(handleRef, () => handle, [handle]);
@@ -407,7 +472,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         onKeyUp={onKeyUp}
         onPointerDown={(e) => {
           const el = e.target as HTMLElement;
-          if (!el.closest("input, textarea, select, [tabindex='0']")) fitRef.current?.focus({ preventScroll: true });
+          if (!el.closest("input, textarea, select, [tabindex='0'], [contenteditable]")) fitRef.current?.focus({ preventScroll: true });
         }}
         onClickCapture={(e) => {
           const t = simTarget(e.target);
@@ -433,11 +498,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
                   <Explorer key={w.id} win={w} />
                 ) : w.app === "notepad" ? (
                   <Notepad key={w.id} win={w} />
+                ) : w.app === "outlook" ? (
+                  <Outlook key={w.id} win={w} />
                 ) : (
                   <PlaceholderApp key={w.id} id={w.id} />
                 ),
               )}
               <Flyouts />
+              <Toasts />
               <StartMenu />
               <Taskbar />
               <FileDialog />
@@ -560,6 +628,35 @@ function publicState(s: SimState) {
       }),
     fileDialog: s.fileDialog ? { mode: s.fileDialog.mode, folder: s.fileDialog.folder === "root" ? "This PC" : pathOf(fs, s.fileDialog.folder), fileName: s.fileDialog.fileName, confirming: !!s.fileDialog.confirm } : null,
     dialogs: s.dialogs.map((d) => ({ title: d.title, body: d.body })),
+    outlook: Object.entries(s.apps)
+      .filter(([, a]) => a.kind === "outlook")
+      .map(([id, a]) => {
+        const o = a as Extract<typeof a, { kind: "outlook" }>;
+        return {
+          windowId: id,
+          role: o.role,
+          folder: folderName(s.mail, o.folder),
+          tab: o.tab,
+          open: o.open,
+          selection: o.selection,
+          search: o.search.active,
+          prompt: o.prompt ? { kind: o.prompt.kind, title: o.prompt.title } : null,
+          compose: o.compose
+            ? {
+                id: o.compose.id,
+                mode: o.compose.mode,
+                to: o.compose.to.map((r) => r.address),
+                cc: o.compose.cc.map((r) => r.address),
+                bcc: o.compose.bcc.map((r) => r.address),
+                subject: o.compose.subject,
+                ownBody: o.compose.ownBody,
+                attachments: o.compose.attachments.map((x) => x.name),
+                typing: o.compose.input,
+              }
+            : null,
+        };
+      }),
+    unreadInbox: unreadInbox(s.mail),
     desktopSelection: s.desktop.selection,
     recycleBin: Object.values(fs.nodes)
       .filter((n) => n.parent === BIN)
@@ -811,6 +908,11 @@ function usePerform(
             await sleep(400);
             return;
           }
+        }
+        if (MAIL_ACTIONS.has(action)) {
+          await performMail(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
+          await sleep(450);
+          return;
         }
         switch (action) {
           case "openStart":

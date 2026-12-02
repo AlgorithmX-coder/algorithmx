@@ -18,8 +18,6 @@
 
 import type { DoIt, SimStep } from "../shell/types";
 import type { SimSeed } from "../shell/sim";
-import { northfieldFs } from "../win11/seed";
-import { applyFs, folderIdByPath, type FsAction, type SimFs } from "../win11/fs";
 import {
   copyPasteStep,
   deleteThenUndoStep,
@@ -39,36 +37,31 @@ import {
 } from "./m0Checks";
 import { fail, pass } from "../shell/sim";
 
-const T = new Date(2026, 10, 30, 9, 0).getTime();
+/* Every step works on the ONE remembered practice computer (desk2:pc) the
+ * whole course shares, so a step never brings a file system of its own: it
+ * says what it NEEDS, and the simulator adds whatever is missing without
+ * touching the rest (win11/ensure.ts). The checks read only the events
+ * since the step began, plus the files they name. */
 
-/** Add files or folders to a copy of the Northfield file system. */
-function withItems(items: { folder: string; name: string; kind: "file" | "folder"; content?: string }[]): SimFs {
-  let fs = northfieldFs();
-  for (const it of items) {
-    const parent = folderIdByPath(fs, it.folder);
-    if (!parent) continue;
-    const action: FsAction = it.kind === "folder" ? { type: "createFolder", parent, name: it.name, now: T } : { type: "createFile", parent, name: it.name, content: it.content, now: T };
-    fs = applyFs(fs, action).fs;
-  }
-  return fs;
-}
-
-/** The desktop for the mouse lesson: Rotas and Finance folders and an invoice to file. */
-const DESKTOP_SEED: SimSeed = {
-  fs: withItems([
-    { folder: "Desktop", name: "Rotas", kind: "folder" },
-    { folder: "Desktop/Rotas", name: "Rota December.txt", kind: "file", content: "Rota for December" },
-    { folder: "Desktop", name: "Finance", kind: "folder" },
-    { folder: "Desktop", name: "Invoice 4417.pdf", kind: "file" },
-  ]),
-  open: [],
+/** What the mouse lesson needs on the desktop: Rotas and Finance folders and an invoice to file. */
+const DESKTOP_NEEDS = {
+  folders: ["Desktop/Rotas", "Desktop/Finance"],
+  files: [
+    { path: "Desktop/Rotas/Rota December.txt", content: "Rota for December" },
+    { path: "Desktop/Invoice 4417.pdf", bytes: 88_064 },
+  ],
 };
+export const DESKTOP_SEED: SimSeed = { open: [], needs: DESKTOP_NEEDS };
+/** The drag step starts with the invoice on the desktop and none in Finance:
+ *  last time's filed copy is cleared, so it can be filed again. */
+export const DRAG_SEED: SimSeed = { open: [], needs: { ...DESKTOP_NEEDS, clear: ["Desktop/Finance/Invoice 4417.pdf"] } };
 
 /** A fresh Notepad: the clean box every typing step starts with. With text,
- *  it opens a prepared note in Documents holding that text. */
-function freshNotepad(text = "", name = "Practice note.txt"): SimSeed {
+ *  it opens the step's own practice note in Documents, put back exactly as
+ *  written each time the step starts. */
+export function freshNotepad(text = "", name = "Practice note.txt"): SimSeed {
   if (!text) return { open: ["notepad"] };
-  return { fs: withItems([{ folder: "Documents", name, kind: "file", content: text }]), open: [`notepad:Documents/${name}`] };
+  return { open: [`notepad:Documents/${name}`], needs: { files: [{ path: `Documents/${name}`, content: text, fresh: true }] } };
 }
 
 /* ── 1. The mouse: on the desktop ──────────────────────────────────── */
@@ -109,7 +102,7 @@ export const MOUSE_DO: DoIt = {
       hints: ["The Rotas window may be in the way. Click the X at its top right to close it first.", "Press the left button on Invoice 4417 and keep holding it. Move the mouse until the invoice is over the Finance folder, then let go."],
       didIt: "I pressed and held on Invoice 4417, moved it over the Finance folder, and let go. It is now inside Finance.",
       done: "Filed. Press, hold, move and let go: that is a drag.",
-      seed: DESKTOP_SEED,
+      seed: DRAG_SEED,
       showMe: "desktop.icon.Invoice 4417.pdf",
       perform: [{ action: "move", arg: { path: "Desktop/Invoice 4417.pdf", to: "Desktop/Finance" } }],
       commit: "auto",
@@ -377,7 +370,7 @@ export const SAVE_DO: DoIt = {
       hints: ["Invoices live in Documents, in the Invoices folder. Double-click your way in.", "Or type 4420 in the search box at the top right of File Explorer. Then double-click Invoice 4420 in the list."],
       didIt: "I opened File Explorer, went into Documents, then Invoices, and double-clicked Invoice 4420.",
       done: "Found it. Good folders and clear names make that quick.",
-      seed: { open: [] },
+      seed: { open: [], needs: { files: [{ path: "Documents/Invoices/Invoice 4420.pdf", bytes: 72_704 }] } },
       showMe: "taskbar.explorer",
       perform: [
         { action: "openApp", arg: { app: "explorer" } },

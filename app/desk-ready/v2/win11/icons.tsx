@@ -104,12 +104,7 @@ export const AppGlyph = ({ app, size = 24 }: P & { app: string }): ReactElement 
     case "powerpoint":
       return docTile(size, "#C9462C", "#8A2E1C");
     case "outlook":
-      return svg(size, "0 0 48 48", [
-        <rect key="e" x="14" y="12" width="29" height="26" rx="3" fill="#2E9BEF" />,
-        <path key="f" d="M14 16l14.5 10L43 16" fill="none" stroke="#fff" strokeWidth="2" />,
-        <rect key="b" x="5" y="15" width="20" height="20" rx="3" fill="#0F62C2" />,
-        <circle key="o" cx="15" cy="25" r="5" fill="none" stroke="#fff" strokeWidth="2.6" />,
-      ]);
+      return <OutlookMark size={size} />;
     case "store":
       return svg(size, "0 0 48 48", [
         <path key="h" d="M17 15v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#3A3A3A" strokeWidth="2.4" />,
@@ -466,4 +461,27 @@ export function NodeGlyph({ node, size = 24 }: { node: { kind: string; name: str
     return <FolderGlyph size={size} />;
   }
   return <FileGlyph name={node.name} size={size} />;
+}
+
+/** Our own drawing of an Outlook-style app mark: a blue envelope behind a
+ * darker tile with a ring. Not Microsoft's artwork. */
+export function OutlookMark({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="olkm-a" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3FB0F5" />
+          <stop offset="1" stopColor="#1167D3" />
+        </linearGradient>
+        <linearGradient id="olkm-b" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1A73E0" />
+          <stop offset="1" stopColor="#0B4FAE" />
+        </linearGradient>
+      </defs>
+      <rect x="15" y="10" width="29" height="28" rx="5" fill="url(#olkm-a)" />
+      <path d="M15.5 14.5L29.5 25 43.5 14.5" fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="2.2" strokeLinejoin="round" />
+      <rect x="4" y="15" width="21" height="21" rx="4.5" fill="url(#olkm-b)" />
+      <circle cx="14.5" cy="25.5" r="5.4" fill="none" stroke="#fff" strokeWidth="2.8" />
+    </svg>
+  );
 }

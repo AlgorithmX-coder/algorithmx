@@ -279,7 +279,7 @@ export type FsAction =
   | { type: "createFile"; parent: string; name: string; content?: string; now: number }
   /** Notepad save. With replace=false a clash is an error the caller turns
    * into the "Confirm Save As" prompt. */
-  | { type: "writeFile"; parent: string; name: string; content: string; replace?: boolean; now: number }
+  | { type: "writeFile"; parent: string; name: string; content: string; replace?: boolean; now: number; /** A file with no text (a PDF from an email): its size. */ bytes?: number }
   /** Overwrite an existing file's text (Notepad Ctrl+S on a saved file). */
   | { type: "updateFile"; id: string; content: string; now: number }
   | { type: "rename"; id: string; name: string; now: number }
@@ -378,10 +378,17 @@ export function applyFs(fs: SimFs, action: FsAction): FsResult {
         if (!action.replace) return fail(fs, `${clash.name} already exists.`, [clash.name]);
         const node: FsNode = { ...clash, content: action.content, modified: action.now };
         delete node.bytes;
+        if (typeof action.bytes === "number") {
+          delete node.content;
+          node.bytes = action.bytes;
+        }
         return { fs: touch(withNode(fs, node), action.parent, action.now), ok: true, ids: [clash.id] };
       }
       const [id, next] = newId(fs);
-      const node: FsNode = { id, name, kind: "file", parent: action.parent, created: action.now, modified: action.now, content: action.content };
+      const node: FsNode =
+        typeof action.bytes === "number"
+          ? { id, name, kind: "file", parent: action.parent, created: action.now, modified: action.now, bytes: action.bytes }
+          : { id, name, kind: "file", parent: action.parent, created: action.now, modified: action.now, content: action.content };
       return { fs: touch(withNode(next, node), action.parent, action.now), ok: true, ids: [id] };
     }
     case "updateFile": {
