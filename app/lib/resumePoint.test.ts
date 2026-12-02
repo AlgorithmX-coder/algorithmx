@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanLabel, encodeState, isResumeCourse, isResumeUnit, MAX_STATE_CHARS } from "./resumePoint";
+import { cleanLabel, encodeState, isResumeCourse, isResumeUnit, MAX_STATE_CHARS, unwrapState } from "./resumePoint";
 
 describe("resumePoint rules", () => {
   it("accepts only the three courses that use it", () => {
@@ -29,5 +29,13 @@ describe("resumePoint rules", () => {
     expect(cleanLabel("")).toBeNull();
     expect(cleanLabel(3)).toBeNull();
     expect(cleanLabel("y".repeat(400))?.length).toBe(160);
+  });
+});
+
+describe("stored snapshot", () => {
+  it("unwraps the stamped shape and reads older rows as at 0", () => {
+    expect(unwrapState({ __rp: 1, at: 42, s: { step: 3 } })).toEqual({ state: { step: 3 }, at: 42 });
+    expect(unwrapState({ step: 3 })).toEqual({ state: { step: 3 }, at: 0 });
+    expect(unwrapState(null)).toEqual({ state: null, at: 0 });
   });
 });

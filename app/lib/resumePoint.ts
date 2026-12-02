@@ -45,3 +45,16 @@ export function cleanLabel(label: unknown): string | null {
 
 /** The browser copy, used only when nobody is signed in. */
 export const localResumeKey = (course: ResumeCourse, unit: string) => `resume:${course}:${unit}`;
+
+/** A stored snapshot is { __rp: 1, at, s }: the course snapshot plus when the
+ *  learner made it. Rows written before `at` existed read as at = 0. */
+type Stored = { __rp: 1; at: number; s: unknown };
+
+export function unwrapState(json: unknown): { state: unknown; at: number } {
+  if (json && typeof json === "object" && (json as Stored).__rp === 1) {
+    const st = json as Stored;
+    return { state: st.s, at: typeof st.at === "number" ? st.at : 0 };
+  }
+  return { state: json, at: 0 };
+}
+
