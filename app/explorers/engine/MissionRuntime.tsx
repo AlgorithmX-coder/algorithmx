@@ -837,12 +837,20 @@ function CycleScene({ cycle, cycleIndex, total, stage, reduced, audio, emit, onN
 /* ARTIFACT — teach ON the real message. The child taps the suspicious parts
    and the lesson pops on the message itself; nothing is dumped at the end.
    A per-case delivery style, used instead of chat beats when set. */
-function ArtifactReveal({ art, voiceOn, reduced, audio, onDone }: {
+function ArtifactReveal({ art, voiceOn, reduced, audio, onDone, initRevealed, onRevealed }: {
   art: ArtifactLesson; voiceOn: boolean; reduced: boolean;
   audio: ReturnType<typeof useSignalAudio>; onDone: () => void;
+  /** Carried on: the tricks already uncovered. */
+  initRevealed?: string[]; onRevealed?: (ids: string[]) => void;
 }) {
   useSkipToComplete(onDone); // UAT Skip
-  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+  const [revealed, setRevealed] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries((initRevealed ?? []).filter((id) => art.hotspots.some((h) => h.id === id)).map((id) => [id, true])),
+  );
+  // Carried on part-way: WREN's intro was heard last time, so it is not replayed.
+  const [resumed] = useState(() => Object.keys(revealed).length > 0);
+  const reportRevealed = useEffectEvent(() => onRevealed?.(Object.keys(revealed)));
+  useEffect(() => { reportRevealed(); }, [revealed]);
   const [active, setActive] = useState<string | null>(null);
   const total = art.hotspots.length;
   const count = Object.keys(revealed).length;
@@ -853,11 +861,11 @@ function ArtifactReveal({ art, voiceOn, reduced, audio, onDone }: {
   // artifact is non-clickable the instant it appears — before the speaking
   // signal can even round-trip. Cleared the moment the real signal takes over,
   // with a safety timeout so a blocked/failed intro can never leave it stuck.
-  const [introLock, setIntroLock] = useState(voiceOn && !!art.introAudio);
+  const [introLock, setIntroLock] = useState(voiceOn && !!art.introAudio && !resumed);
   const locked = speaking || introLock;
 
   useIsoLayoutEffect(() => {
-    if (voiceOn && art.introAudio) playWren(art.introAudio, true);
+    if (voiceOn && art.introAudio && !resumed) playWren(art.introAudio, true);
     else { stopWren(); setIntroLock(false); }
     return () => stopWren();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1013,7 +1021,8 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, 
   // already there for a Skip press to click, cutting the line 0.9s in.
   const [lastBeatEnded, setLastBeatEnded] = useState(!!init?.ended);
   const report = useEffectEvent(onSub);
-  useEffect(() => { report({ learn: { shown, ended: lastBeatEnded, artifactDone } }); }, [shown, lastBeatEnded, artifactDone]);
+  const [revealedIds, setRevealedIds] = useState<string[]>(() => init?.revealed ?? []);
+  useEffect(() => { report({ learn: { shown, ended: lastBeatEnded, artifactDone, ...(revealedIds.length ? { revealed: revealedIds } : {}) } }); }, [shown, lastBeatEnded, artifactDone, revealedIds]);
   const bubbleReady = !!artifact || !!p || !narrated || lastBeatEnded;
   useEffect(() => {
     if (!narrated || !beatsDone || lastBeatEnded) return;
@@ -1131,7 +1140,7 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, 
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
       {artifact && !artifactDone ? (
-        <ArtifactReveal art={artifact} voiceOn={voiceOn} reduced={reduced} audio={audio} onDone={() => setArtifactDone(true)} />
+        <ArtifactReveal art={artifact} voiceOn={voiceOn} reduced={reduced} audio={audio} onDone={() => setArtifactDone(true)} initRevealed={init?.revealed} onRevealed={setRevealedIds} />
       ) : (
       <div style={{ display: "grid", gap: 14 }}>
         {!artifact && beats.slice(0, shown).map((b, i) => (

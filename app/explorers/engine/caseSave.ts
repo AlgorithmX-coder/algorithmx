@@ -247,7 +247,7 @@ export function dropLegacyScriptSave(caseId: string) {
 /** Where inside the current screen the learner was. `at` is the screen. */
 export type MissionSub = {
   at: string;
-  learn?: { shown: number; ended: boolean; artifactDone?: boolean };
+  learn?: { shown: number; ended: boolean; artifactDone?: boolean; revealed?: string[] };
   quiz?: { idx: number; solved: boolean };
   boss?: "intro" | "fight" | "down";
   test?: { phase: "intro" | "test" | "passed" | "failed"; idx: number; answers: (string | null)[]; picked: string | null };
