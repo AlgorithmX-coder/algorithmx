@@ -294,7 +294,7 @@ export function Preview({ o, id }: { o: OutlookState; id: string }) {
             )}
           </>
         )}
-        <button className="olk-pv-btn" aria-label="Close preview" title="Close" data-sim="outlook.preview.close" onClick={() => ctl.mail.closePreview(id)}>
+        <button className="olk-pv-btn" aria-label="Close preview" title="Close" data-sim="outlook.preview.close" autoFocus onClick={() => ctl.mail.closePreview(id)}>
           {OI.close(14)}
         </button>
       </div>

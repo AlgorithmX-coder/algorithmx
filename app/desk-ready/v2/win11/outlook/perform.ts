@@ -88,6 +88,11 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
       ctl.focusWin(id);
       await settle();
     }
+    if (ol(id).preview) {
+      await point("outlook.preview.close", "Closing the preview");
+      m.closePreview(id);
+      await settle();
+    }
     return id;
   };
   /** The window to write in: a popped-out message, or the main window. */

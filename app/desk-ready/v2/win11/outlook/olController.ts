@@ -176,7 +176,7 @@ export function createMailController(b: MailBase) {
     const o = olOf(winId);
     if (!o) return;
     if (o.compose) parkCompose(winId);
-    patch(winId, (x) => ({ ...x, module: "mail", folder, selection: [], anchor: null, open: null, search: { text: "", active: null }, newFolder: null, ribbon: x.ribbon === "message" || x.ribbon === "insert" ? "home" : x.ribbon }));
+    patch(winId, (x) => ({ ...x, module: "mail", folder, selection: [], anchor: null, open: null, preview: null, search: { text: "", active: null }, newFolder: null, ribbon: x.ribbon === "message" || x.ribbon === "insert" ? "home" : x.ribbon }));
     b.wm({ type: "setTitle", id: winId, title: `${fname(folder)} - Jordan Miles - Outlook` });
   }
   function setTab(winId: string, tab: "focused" | "other") {
@@ -209,7 +209,7 @@ export function createMailController(b: MailBase) {
       resumeDraft(winId, m);
       return;
     }
-    patch(winId, (x) => ({ ...x, selection: [id], anchor: id, open: id, linkTip: null, ribbon: x.ribbon === "message" || x.ribbon === "insert" ? "home" : x.ribbon }));
+    patch(winId, (x) => ({ ...x, selection: [id], anchor: id, open: id, linkTip: null, preview: null, ribbon: x.ribbon === "message" || x.ribbon === "insert" ? "home" : x.ribbon }));
     emit({ type: "mailOpened", id, subject: m.subject, folder: fname(m.folder) });
     if (m.unread) {
       mailDo({ type: "markRead", ids: [id], unread: false });
