@@ -1486,11 +1486,14 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
   });
   const [answers, setAnswers] = useState<number[]>(() => (init?.answers ?? []).map((t, i) => optionAt(i, t)));
   const [passReviewReady, setPassReviewReady] = useState(init?.phase === "passed");
-  const report = useEffectEvent(onSub);
-  useEffect(() => {
+  // Saved when the learner moves on (a new question, or the end of the test),
+  // not on every tap of an option: an answer counts once Next is pressed, and
+  // one save per question keeps the newest place the only one in flight.
+  const report = useEffectEvent(() => {
     const text = (i: number, oi: number | null | undefined) => (oi != null && oi >= 0 ? scenarios[i]?.options[oi] ?? null : null);
-    report({ test: { phase, idx, answers: answers.map((oi, i) => text(i, oi)), picked: text(idx, picked) } });
-  }, [phase, idx, answers, picked, scenarios]);
+    onSub({ test: { phase, idx, answers: answers.map((oi, i) => text(i, oi)), picked: text(idx, picked) } });
+  });
+  useEffect(() => { report(); }, [phase, idx]);
   const s = scenarios[idx];
   const score = scenarios.reduce((n, sc, i) => n + (answers[i] === sc.answer ? 1 : 0), 0);
 
