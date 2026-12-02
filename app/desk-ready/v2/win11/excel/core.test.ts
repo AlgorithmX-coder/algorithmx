@@ -297,3 +297,27 @@ describe("the workbook reducer", () => {
     expect(out.sheets[0].charts[0]).toMatchObject({ categories: ["Harlow Foods", "Bright Cafe", "Kent Bakery"], series: [{ name: "Qty", values: [12, 6, 20] }] });
   });
 });
+
+describe("Northfield's delivery sheets", () => {
+  /* Tester feedback (12-2026): "Short by" read as a typo, and "Expected" /
+   * "Received" did not say they hold numbers, so a date and a name went in. */
+  it("have headings that say what goes under them", async () => {
+    const { northfieldBooks } = await import("./books");
+    const books = northfieldBooks();
+    const head = (path: string) => {
+      const out = workbookOut(books[path], TODAY).sheets[0];
+      return Object.entries(out.cells)
+        .filter(([k]) => /^[A-Z]+1$/.test(k))
+        .map(([, c]) => c.value);
+    };
+    const log = head("Documents/Deliveries/Delivery log.xlsx");
+    expect(log).toEqual(["Date", "Delivery note", "Supplier", "Item", "Number expected", "Number received", "Number missing", "Status", "Value"]);
+    expect(head("Documents/Deliveries/Delivery report.xlsx")).toEqual(["Date", "Delivery note", "Supplier", "Item", "Number expected", "Number received", "Number missing", "Checked by"]);
+    for (const h of [...log]) expect(String(h)).not.toMatch(/^(Expected|Received|Short by)$/);
+    // The numbers under them are real numbers, and Number missing works itself out.
+    const out = workbookOut(books["Documents/Deliveries/Delivery log.xlsx"], TODAY).sheets[0];
+    expect(out.cells.E5).toMatchObject({ value: 12 });
+    expect(out.cells.F5).toMatchObject({ value: 10 });
+    expect(out.cells.G5).toMatchObject({ formula: "=E5-F5", value: 2 });
+  });
+});

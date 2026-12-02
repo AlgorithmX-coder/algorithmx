@@ -82,6 +82,10 @@ const LOG: [string, string, string, string, number, number, string, number][] = 
   ["13/11/2026", "DN-11652", "Brightwater Cups", "Paper cups (case of 500)", 30, 26, "Late", 540],
 ];
 
+/** The delivery sheets' headings: each says what goes under it. */
+export const DELIVERY_HEAD_LOG = ["Date", "Delivery note", "Supplier", "Item", "Number expected", "Number received", "Number missing", "Status", "Value"];
+export const DELIVERY_HEAD_REPORT = ["Date", "Delivery note", "Supplier", "Item", "Number expected", "Number received", "Number missing", "Checked by"];
+
 function timesheet(days: string[], hours: [string, string, number, string?][]): Workbook {
   const names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   const rows: (string | number | null)[][] = [["Day", "Date", "Start", "Finish", "Lunch (hours)", "Hours worked", "Overtime", "Notes"]];
@@ -116,23 +120,26 @@ export function northfieldBooks(): Record<string, Workbook> {
       },
     ]),
     "Documents/Deliveries/Deliveries.xlsx": buildBook([{ name: "Deliveries", rows: [["Date", "Supplier", "Order no", "Pallets", "Delivery note", "Checked by"], ...DELIVERIES], widths: [92, 160, 80, 70, 110, 90], freezeTop: true }]),
+    /* Headings a beginner cannot misread (tester feedback, 12-2026): "Short
+     * by" read as a typo, and "Expected" / "Received" did not say they hold
+     * numbers, so a date and a name went in them. */
     "Documents/Deliveries/Delivery log.xlsx": buildBook([
       {
         name: "November",
-        rows: [["Date", "Delivery note", "Supplier", "Item", "Expected", "Received", "Short by", "Status", "Value"], ...LOG.map((r, i) => [r[0], r[1], r[2], r[3], r[4], r[5], `=E${i + 2}-F${i + 2}`, r[6], `£${r[7].toFixed(2)}`])],
-        widths: [92, 104, 150, 190, 76, 76, 72, 80, 84],
+        rows: [DELIVERY_HEAD_LOG, ...LOG.map((r, i) => [r[0], r[1], r[2], r[3], r[4], r[5], `=E${i + 2}-F${i + 2}`, r[6], `£${r[7].toFixed(2)}`])],
+        widths: [92, 104, 150, 190, 124, 124, 120, 80, 84],
       },
     ]),
     "Documents/Deliveries/Delivery report.xlsx": buildBook([
       {
         name: "Report",
         rows: [
-          ["Date", "Delivery note", "Supplier", "Item", "Expected", "Received", "Short by", "Checked by"],
+          DELIVERY_HEAD_REPORT,
           ["20/11/2026", "DN-77851", "Harlow Packaging", "Pallet wrap", 10, 10, "=E2-F2", "SP"],
           ["20/11/2026", "DN-40944", "Kent Flour Mills", "Plain flour 25kg", 40, 40, "=E3-F3", "SP"],
           ["20/11/2026", "DN-11671", "Brightwater Cups", "Paper cups (case of 500)", 30, 27, "=E4-F4", "SP"],
         ],
-        widths: [92, 104, 150, 190, 76, 76, 72, 90],
+        widths: [92, 104, 150, 190, 124, 124, 120, 90],
       },
     ]),
     "Documents/Timesheets/Timesheet 16-11-2026.xlsx": timesheet(
