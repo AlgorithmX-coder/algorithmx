@@ -25,7 +25,7 @@ export function Brief({ mod, onStart }: { mod: ModuleDefV2; onStart: () => void 
             <span className="dr2-brief-addr">{b.address}</span>
           </span>
         </div>
-        <span className="dr2-brief-stamp">Your first day</span>
+        <span className="dr2-brief-stamp">{mod.number === 0 ? "Your first day" : "Your first week"}</span>
       </header>
       <div className="dr2-brief-body">
         <div className="dr2-eyebrow">Your job today</div>
