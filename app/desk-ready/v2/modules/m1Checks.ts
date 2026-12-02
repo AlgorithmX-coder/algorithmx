@@ -102,11 +102,11 @@ const FIELD_NAME: Record<Field, string> = { to: "To", cc: "Cc", bcc: "Bcc" };
 /** Why a field is wrong for someone, in plain words, and how to fix it. */
 function fieldReason(addr: string, want: Field, got: Field): string {
   const n = firstOf(addr);
-  const move = `Take ${n} out of ${FIELD_NAME[got]} (the small x on the name) and put them in ${FIELD_NAME[want]}.`;
-  if (want === "cc" && got === "to") return `${n} is in To, but ${n} only needs to know, not act. ${move}`;
+  const move = `Take ${n} out of ${FIELD_NAME[got]} (the small x by the name) and put ${n} in ${FIELD_NAME[want]}.`;
+  if (want === "cc" && got === "to") return `${n} is in To, but only needs to know, not act. ${move}`;
   if (want === "cc" && got === "bcc") return `${n} is in Bcc, so nobody else can see ${n} was copied in. Copy ${n} in openly: ${move}`;
   if (want === "bcc") return `${n} is in ${FIELD_NAME[got]}, so everyone on the email would see ${n}'s address. Customers who do not know each other go in Bcc. ${move}`;
-  if (want === "to" && got === "cc") return `${n} is in Cc, so ${n} may think it is not their job. ${n} has to act, so ${n} goes in To. ${move}`;
+  if (want === "to" && got === "cc") return `${n} is in Cc, and people in Cc often take it that the job is not theirs. ${n} has to act, so belongs in To. ${move}`;
   return `${n} should be in ${FIELD_NAME[want]}, not ${FIELD_NAME[got]}. ${move}`;
 }
 
@@ -161,7 +161,8 @@ export function recipientsReason(sent: { to: string[]; cc: string[]; bcc: string
  *  and a wrongly typed one says exactly what is wrong with it. */
 export function typedReason(ctx: StepCtx, draftId: string, addresses: string[]): string | null {
   const adds = of(ctx, "recipientAdded").filter((e) => e.draftId === draftId && addresses.some((a) => sameAddr(a, e.address)));
-  const typed = adds.filter((e) => e.via === "typed");
+  /* typed by hand, or typed out in full and then matched by Outlook */
+  const typed = adds.filter((e) => e.via === "typed" || (e.via === "suggestion" && (e.typed ?? "").includes("@")));
   for (const e of typed) {
     const t = (e.typed ?? e.address).trim();
     const n = firstOf(e.address);

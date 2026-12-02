@@ -157,6 +157,12 @@ describe("lesson 2: To, Cc and Bcc", () => {
   it("Priya: the address typed by hand with capitals is refused, saying so", () => {
     expectFail(run("m1-addr-to", [typed("d1", "to", ADDR.priya, "Priya.Shah@NorthfieldSupplies.example"), sent({ to: [ADDR.priya], ...pay })]), /by hand as Priya\.Shah@NorthfieldSupplies\.example/, /small letters/, /suggestions/);
   });
+  it("Priya: a whole address typed out (even if Outlook then matched it) is refused", () => {
+    const matched = ev("recipientAdded", { field: "to", address: ADDR.priya, name: "Priya Shah", via: "suggestion", external: false, draftId: "d1", typed: "Priya.Shah@NorthfieldSupplies.example" });
+    expectFail(run("m1-addr-to", [matched, sent({ to: [ADDR.priya], ...pay })]), /by hand as Priya.Shah@NorthfieldSupplies.example/);
+    const fine = ev("recipientAdded", { field: "to", address: ADDR.priya, name: "Priya Shah", via: "suggestion", external: false, draftId: "d1", typed: "pri" });
+    expectPass(run("m1-addr-to", [fine, sent({ to: [ADDR.priya], ...pay })]));
+  });
   it("Priya: even an exactly typed address is refused on the suggestions step", () => {
     expectFail(run("m1-addr-to", [typed("d1", "to", ADDR.priya, ADDR.priya), sent({ to: [ADDR.priya], ...pay })]), /whole address by hand/);
   });
@@ -171,7 +177,7 @@ describe("lesson 2: To, Cc and Bcc", () => {
   const recount = { subject: "Recount bay C", own: "Hi Sarah, could you recount the pallets in bay C?" };
   it("Sarah and Daniel: Daniel in Cc passes; in To, in Bcc, or the other Daniel is refused", () => {
     expectPass(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.daniel), sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount })]));
-    expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah, ADDR.daniel), sent({ to: [ADDR.sarah, ADDR.daniel], ...recount })]), /Daniel is in To/, /only needs to know/, /put them in Cc/);
+    expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah, ADDR.daniel), sent({ to: [ADDR.sarah, ADDR.daniel], ...recount })]), /Daniel is in To/, /only needs to know/, /put Daniel in Cc/);
     expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "bcc", ADDR.daniel), sent({ to: [ADDR.sarah], bcc: [ADDR.daniel], ...recount })]), /Daniel is in Bcc/, /openly/);
     expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.danielPrice), sent({ to: [ADDR.sarah], cc: [ADDR.danielPrice], ...recount })]), /Daniel Price, a customer at Bright Cafe, not Daniel Okafor/);
   });

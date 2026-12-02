@@ -647,7 +647,9 @@ export function createMailController(b: MailBase) {
     }
     patchCompose(winId, (x) => ({ ...x, [field]: [...x[field], r], input: { ...x.input, [field]: "" }, suggest: null, dirty: true }));
     changed(winId);
-    emit({ type: "recipientAdded", field, address: r.address, name: r.name, via, external: isExternal(r.address), draftId: c.id, ...(typed !== undefined ? { typed } : {}) });
+    /* what was in the box when the name was chosen ("pri", or a whole address) */
+    const said = typed ?? (via === "suggestion" ? c.input[field] : undefined);
+    emit({ type: "recipientAdded", field, address: r.address, name: r.name, via, external: isExternal(r.address), draftId: c.id, ...(said ? { typed: said } : {}) });
   }
   /** Enter, Tab, ; or leaving the box turns what was typed into a chip. */
   function commitTyped(winId: string, field: RecipientField) {
