@@ -225,6 +225,8 @@ export interface ComposeSpec {
     /** The file that must be on it, without its ending ("Timesheet 23-11-2026"). */
     base: string;
     where: string;
+    /** What to say when nothing is attached (a forward whose file was taken off). */
+    missing?: string;
     /** Why a likely wrong file is wrong, by its name without ending. */
     wrong?: Record<string, string>;
   };
@@ -255,6 +257,7 @@ export function sentReason(ctx: StepCtx, sent: Sent, spec: ComposeSpec): string 
     const a = spec.attach;
     const has = sent.attachments.some((n) => baseName(n) === a.base);
     if (!has) {
+      if (!sent.attachments.length && a.missing) return a.missing;
       if (!sent.attachments.length) return `Nothing was attached, so ${a.base} did not go with it. Start it again and attach ${a.base}, from ${a.where}, before you press Send.`;
       const other = sent.attachments.map(baseName).find((n) => a.wrong?.[n]) ?? sent.attachments.map(baseName)[0];
       return `${a.wrong?.[other] ?? `The file attached was ${other}, not ${a.base}.`} Send it again with ${a.base}, from ${a.where}.`;

@@ -250,7 +250,7 @@ describe("lesson 3: Reply, Reply all and Forward", () => {
     expectFail(run("m1-forward", [sent({ mode: "replyAll", inReplyTo: "m-tom-invoice", to: [ADDR.tom], cc: [ADDR.priya], own: "Here you go" })]), /Reply all/, /Forward instead/);
   });
   it("forward: the invoice taken off before sending is refused", () => {
-    expectFail(run("m1-forward", [sent({ mode: "forward", to: [ADDR.priya], attachments: [], ...fwd })]), /Nothing was attached/);
+    expectFail(run("m1-forward", [sent({ mode: "forward", to: [ADDR.priya], attachments: [], ...fwd })]), /taken off before it was sent/, /leave Invoice HP-2291 on it/);
   });
   it("forward: to the other Priya, or with no line on top, is refused", () => {
     expectFail(run("m1-forward", [sent({ mode: "forward", to: [ADDR.priyaSharma], attachments: ["Invoice HP-2291.pdf"], ...fwd })]), /Priya Sharma/);

@@ -432,7 +432,7 @@ const FORWARD_PRIYA: ComposeSpec = {
   mode: "forward",
   source: { id: "m-tom-invoice", desc: "Tom's email with invoice HP-2291", sender: ADDR.tom },
   want: { to: [ADDR.priya] },
-  attach: { base: "Invoice HP-2291", where: "Tom's email (Forward carries it for you)" },
+  attach: { base: "Invoice HP-2291", where: "Tom's email", missing: "The invoice was taken off before it was sent, so Priya still has not got it. Forward Tom's email again and leave Invoice HP-2291 on it: Forward carries it for you." },
   body: {
     says: [{ re: /\b(invoice|here|attached|tom|hp-?\s?2291|4417)\b/i, need: "say what it is" }],
     example: "Hi Priya, here is Tom's invoice for order 4417.",
@@ -598,7 +598,7 @@ export const FILES_DO: DoIt = {
       say: "Daniel wants the timesheet for the week ending 14 November. Open his email, press Reply, attach Timesheet 14-11-2026 from Documents > Timesheets, say it is attached, then Send.",
       hints: ["A reply can carry a file too. After Reply, the Message tab along the top has Attach file.", "Attach file, Browse this computer, then Documents, Timesheets, and Timesheet 14-11-2026. If you saved it in Module 0, this is your own file."],
       didIt: "I opened Daniel's email, pressed Reply, attached Timesheet 14-11-2026 from Documents > Timesheets, said it is attached and pressed Send.",
-      done: "A reply with the file on it. The file you saved is now in Daniel's inbox.",
+      done: "A reply with the file on it. Timesheet 14-11-2026 is on its way to Daniel.",
       seed: outlook({ messages: [M1_MAIL.danielTs14], files: [{ path: TS14.path, content: TS14.content }], rules: [M1_RULES.danielTs14] }),
       showMe: "outlook.read.reply",
       perform: [
