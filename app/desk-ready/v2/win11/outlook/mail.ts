@@ -348,6 +348,8 @@ export const fmtPeople = (ps: Person[]) => ps.map((p) => `${p.name} <${p.address
 
 export function sizeOf(a: Attachment): number {
   if (typeof a.bytes === "number") return a.bytes;
+  // A workbook from the practice Excel: the size a real .xlsx would be (as File Explorer shows).
+  if (a.content?.startsWith('{"app":"practice-excel"')) return Math.round(8_704 + a.content.length * 0.22);
   return new TextEncoder().encode(a.content ?? "").length;
 }
 

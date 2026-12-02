@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Win11, type SimEvent, type SimHandle } from "../win11";
+import { BOOKS, bookNeed } from "../win11/excel/books";
+import { buildBook } from "../win11/excel/books";
 
-const PULSES = ["taskbar.start", "taskbar.explorer", "taskbar.outlook", "explorer.nav.Documents", "explorer.rename", "window.notepad.close", "notepad.menu.file", "saveas.save", "outlook.newMail", "outlook.rb.report", "keys.windows"];
+const PULSES = ["taskbar.start", "taskbar.explorer", "taskbar.outlook", "taskbar.excel", "excel.rb.autosum", "excel.fillHandle", "explorer.nav.Documents", "explorer.rename", "window.notepad.close", "notepad.menu.file", "saveas.save", "outlook.newMail", "outlook.rb.report", "keys.windows"];
 const PERFORMS: { label: string; action: string; arg?: unknown }[] = [
   { label: "Open Start", action: "openStart" },
   { label: "Open Timesheets", action: "navigate", arg: "Documents/Timesheets" },
@@ -40,6 +42,30 @@ const MAIL_PERFORMS: { label: string; action: string; arg?: unknown }[] = [
   { label: "Open newest notification", action: "openToast" },
 ];
 
+const EXCEL_PERFORMS: { label: string; action: string; arg?: unknown }[] = [
+  { label: "Open Excel", action: "openExcel" },
+  { label: "Blank workbook", action: "newWorkbook" },
+  { label: "Type a table", action: "typeCells", arg: { start: "A1", rows: [["Day", "Sales"], ["Monday", "412.50"], ["Tuesday", "389"], ["Wednesday", "455"]] } },
+  { label: "AutoSum B5", action: "autoSum", arg: { cell: "B5" } },
+  { label: "C2 = B2 * 1.1 (clicked)", action: "typeFormula", arg: { cell: "C2", parts: ["=", { click: "B2" }, "*1.1"] } },
+  { label: "Fill C2 down to C4", action: "fillHandle", arg: { from: "C2", to: "C4" } },
+  { label: "Currency B2:C5", action: "format", arg: { range: "B2:C5", what: "currency" } },
+  { label: "Bold A1:C1", action: "format", arg: { range: "A1:C1", what: "bold" } },
+  { label: "Widen column A", action: "resizeColumn", arg: { col: "A", width: 120 } },
+  { label: "Sort B largest first", action: "sort", arg: { col: "B", dir: "desc" } },
+  { label: "Filter A = Monday", action: "filter", arg: { col: "A", values: ["Monday"] } },
+  { label: "Clear filter", action: "clearFilter" },
+  { label: "Freeze top row", action: "freeze", arg: "topRow" },
+  { label: "Add sheet", action: "addSheet" },
+  { label: "Rename Sheet2 to December", action: "renameSheet", arg: { from: "Sheet2", to: "December" } },
+  { label: "Back to Sheet1", action: "switchSheet", arg: "Sheet1" },
+  { label: "Chart A1:B4", action: "insertChart", arg: { range: "A1:B4", kind: "column" } },
+  { label: "Save As Documents/Week sales", action: "excelSaveAs", arg: { folder: "Documents", name: "Week sales" } },
+  { label: "Close Excel", action: "excelClose", arg: { choice: "save" } },
+  { label: "Open it from Explorer", action: "openWorkbook", arg: "Documents/Week sales.xlsx" },
+  { label: "Copy A1:B3", action: "excelCopy", arg: "A1:B3" },
+];
+
 function describe(e: SimEvent): string {
   const rest = Object.entries(e)
     .filter(([k]) => k !== "t" && k !== "type")
@@ -62,6 +88,13 @@ export default function SimHarness() {
   }, []);
   useEffect(() => {
     (window as unknown as { __w11?: SimHandle | null }).__w11 = handle.current;
+    // For testing: put one of v1’s lesson workbooks on the computer, or a big one.
+    (window as unknown as { __xlBook?: (name: string, path: string) => void }).__xlBook = (name, path) => handle.current?.restore({ files: [bookNeed(path, name as keyof typeof BOOKS)] });
+    (window as unknown as { __xlBig?: (path: string, rows: number, cols: number) => void }).__xlBig = (path, rows, cols) => {
+      const head = Array.from({ length: cols }, (_, c) => `Col ${c + 1}`);
+      const body = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (c === 0 ? `Item ${r + 1}` : String(((r * 7 + c * 13) % 97) + 0.5))));
+      handle.current?.restore({ files: [bookNeed(path, buildBook([{ name: "Big", rows: [head, ...body] }]))] });
+    };
   });
   return (
     <div className="drsim">
@@ -120,6 +153,24 @@ export default function SimHarness() {
         ))}
         <h2>Outlook: do it for me</h2>
         {MAIL_PERFORMS.map((p) => (
+          <button
+            key={p.label}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await handle.current?.perform(p.action, p.arg);
+              } catch (err) {
+                console.warn(err);
+              }
+              setBusy(false);
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+        <h2>Excel: do it for me</h2>
+        {EXCEL_PERFORMS.map((p) => (
           <button
             key={p.label}
             disabled={busy}

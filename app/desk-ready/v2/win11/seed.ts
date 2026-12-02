@@ -2,6 +2,8 @@
  * Names and people follow the v1 Desk Ready world exactly. Pure data. */
 
 import { buildFs, type SimFs } from "./fs";
+import { northfieldBooks } from "./excel/books";
+import { writeWorkbook } from "./excel/file";
 import { F, ME, SIGNATURE, buildMail, msg, type Contact, type MailState, type Message, type ReplyRule } from "./outlook/mail";
 
 const WELCOME = [
@@ -45,6 +47,10 @@ const CHASE = [
 
 /** The seeded Northfield file system. A fresh copy on every call. */
 export function northfieldFs(): SimFs {
+  // Every spreadsheet holds a real workbook, so it opens in Excel; the size
+  // Explorer shows stays the believable one it had.
+  const books = northfieldBooks();
+  const xl = (path: string, bytes: number, modified: string) => ({ name: path.split("/").pop()!, content: writeWorkbook(books[path]), bytes, modified });
   return buildFs([
     {
       name: "Desktop",
@@ -56,7 +62,7 @@ export function northfieldFs(): SimFs {
     {
       name: "Downloads",
       items: [
-        { name: "Price list.xlsx", bytes: 24_576, modified: "2026-11-24 10:12" },
+        xl("Downloads/Price list.xlsx", 24_576, "2026-11-24 10:12"),
         { name: "Harlow stock.pdf", bytes: 98_304, modified: "2026-11-18 16:40" },
         { name: "Holiday request form.docx", bytes: 31_744, modified: "2026-11-12 11:05" },
       ],
@@ -68,9 +74,9 @@ export function northfieldFs(): SimFs {
           name: "Deliveries",
           modified: "2026-11-30 09:20",
           items: [
-            { name: "Deliveries.xlsx", bytes: 41_984, modified: "2026-11-30 09:20" },
-            { name: "Delivery log.xlsx", bytes: 27_648, modified: "2026-11-27 17:05" },
-            { name: "Delivery report.xlsx", bytes: 19_456, modified: "2026-11-20 14:31" },
+            xl("Documents/Deliveries/Deliveries.xlsx", 41_984, "2026-11-30 09:20"),
+            xl("Documents/Deliveries/Delivery log.xlsx", 27_648, "2026-11-27 17:05"),
+            xl("Documents/Deliveries/Delivery report.xlsx", 19_456, "2026-11-20 14:31"),
             { name: "Delivery note DN-77790.pdf", bytes: 184_320, modified: "2026-11-27 15:02" },
             { name: "Driver notes.txt", content: DRIVER, modified: "2026-11-23 07:55" },
           ],
@@ -88,9 +94,9 @@ export function northfieldFs(): SimFs {
           name: "Timesheets",
           modified: "2026-11-23 16:58",
           items: [
-            { name: "Timesheet 16-11-2026.xlsx", bytes: 15_872, modified: "2026-11-20 16:45" },
-            { name: "Timesheet 23-11-2026.xlsx", bytes: 15_360, modified: "2026-11-27 16:50" },
-            { name: "Overtime November.xlsx", bytes: 12_800, modified: "2026-11-23 16:58" },
+            xl("Documents/Timesheets/Timesheet 16-11-2026.xlsx", 15_872, "2026-11-20 16:45"),
+            xl("Documents/Timesheets/Timesheet 23-11-2026.xlsx", 15_360, "2026-11-27 16:50"),
+            xl("Documents/Timesheets/Overtime November.xlsx", 12_800, "2026-11-23 16:58"),
           ],
         },
         {
@@ -106,12 +112,17 @@ export function northfieldFs(): SimFs {
           name: "Stock",
           modified: "2026-11-28 12:00",
           items: [
-            { name: "Stock November.xlsx", bytes: 58_368, modified: "2026-11-28 12:00" },
-            { name: "Stock October.xlsx", bytes: 56_320, modified: "2026-10-31 17:12" },
-            { name: "Bay C count.xlsx", bytes: 11_264, modified: "2026-11-25 08:40" },
+            xl("Documents/Stock/Stock November.xlsx", 58_368, "2026-11-28 12:00"),
+            xl("Documents/Stock/Stock October.xlsx", 56_320, "2026-10-31 17:12"),
+            xl("Documents/Stock/Bay C count.xlsx", 11_264, "2026-11-25 08:40"),
           ],
         },
-        { name: "Customer contacts.xlsx", bytes: 22_528, modified: "2026-11-16 09:30" },
+        {
+          name: "Rotas",
+          modified: "2026-10-30 16:20",
+          items: [xl("Documents/Rotas/Rota 2026.xlsx", 13_824, "2026-10-30 16:20")],
+        },
+        xl("Documents/Customer contacts.xlsx", 22_528, "2026-11-16 09:30"),
         { name: "Phone messages.txt", content: PHONE, modified: "2026-11-30 11:16" },
         { name: "To do list.txt", content: TODO, modified: "2026-11-30 08:52" },
       ],

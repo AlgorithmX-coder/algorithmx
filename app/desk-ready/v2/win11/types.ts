@@ -7,6 +7,7 @@ import type { NoteDoc } from "./notepadDoc";
 import type { AppKind, WmState } from "./wm";
 import type { Attachment, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
 import type { Needs } from "./ensure";
+import type { ExcelEvent, ExcelState } from "./excel/state";
 
 /* ---------- events ---------- */
 
@@ -26,8 +27,8 @@ export type Win11Event = Base &
     /** Notepad text changed by the user. `text` is the whole text now. */
     | { type: "typed"; windowId: string; text: string; inserted: string; removed: string }
     | { type: "undone" | "redone"; app: "notepad" | "explorer"; windowId?: string; text?: string; before?: string; what?: string }
-    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop" | "outlook"; text?: string; paths?: string[] }
-    | { type: "pasted"; target: "notepad" | "explorer" | "desktop"; text?: string; paths?: string[]; to?: string; mode?: "copy" | "cut" }
+    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop" | "outlook" | "excel"; text?: string; paths?: string[] }
+    | { type: "pasted"; target: "notepad" | "explorer" | "desktop" | "outlook" | "excel"; text?: string; paths?: string[]; to?: string; mode?: "copy" | "cut" }
     | { type: "saved"; path: string; name: string; folder: string; content: string; replaced: boolean; via: "save" | "saveAs" }
     | { type: "renamed"; from: string; to: string; path: string; folder: string }
     | { type: "moved"; name: string; from: string; to: string; path: string; how: "drag" | "paste" | "copy" }
@@ -94,6 +95,8 @@ export type Win11Event = Base &
     | { type: "mailReceived"; id: string; from: string; subject: string }
     | { type: "mailUndone"; what: string }
     | { type: "outlookPrompt"; prompt: "forgotAttachment" | "noSubject" | "noRecipients" | "badAddress" | "discard" | "report" | "deleteForever"; choice: string }
+    /* ----- Excel (see excel/state.ts) ----- */
+    | ExcelEvent
   );
 
 /** The loose public event shape the shell's checks consume. */
@@ -217,7 +220,7 @@ export interface OutlookState {
   linkTip: string | null;
 }
 
-export type WinAppState = ExplorerState | NotepadState | OutlookState | AppState;
+export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | AppState;
 
 /** A Windows notification (bottom right, above the clock). */
 export interface Toast {
@@ -229,10 +232,11 @@ export interface Toast {
   at: number;
 }
 
-export type Clip = { kind: "text"; text: string } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
+/** Copied cells travel as text too, so Notepad and Outlook can paste them. */
+export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string } } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string };
 
 export interface FileDialog {
   mode: "save" | "open";
@@ -243,7 +247,7 @@ export interface FileDialog {
   history: string[];
   index: number;
   fileName: string;
-  type: "txt" | "all";
+  type: "txt" | "all" | "xlsx" | "csv" | "excel" | "img" | "pdf";
   selection: string | null;
   confirm: { name: string } | null;
   error: string | null;
@@ -333,6 +337,9 @@ export interface SimHandle {
   fs(): SimFs;
   /** The mailbox: folders, messages, contacts, rules and pending replies. */
   mail(): MailState;
+  /** A workbook: an open Excel window by id, a file by path (open or not),
+   * or with no argument the Excel window in front. See excel/state.ts. */
+  workbook(pathOrWindowId?: string): import("./excel/state").WorkbookView | null;
   /** Windows, focus, clipboard and the open documents. */
   state(): unknown;
   /** "Show me where": pulse a named target, e.g. "taskbar.explorer". */

@@ -292,6 +292,20 @@ export function Compose({ winId, c, popped }: { winId: string; c: ComposeState; 
               e.preventDefault();
               formatCmd(winId, k === "b" ? "bold" : k === "i" ? "italic" : "underline");
             }
+            // Paste what was copied on the practice computer (Notepad, Excel),
+            // as Outlook pastes copied cells as a small table.
+            if ((e.ctrlKey || e.metaKey) && k === "v") {
+              const clip = ctl.get().clip;
+              if (clip?.kind === "text" && clip.text) {
+                e.preventDefault();
+                if (clip.excel) {
+                  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                  const rows = clip.text.split("\r\n").map((r) => `<tr>${r.split("\t").map((c) => `<td style="border:1px solid #c8c8c8;padding:2px 6px">${esc(c)}</td>`).join("")}</tr>`);
+                  document.execCommand("insertHTML", false, `<table style="border-collapse:collapse">${rows.join("")}</table><br>`);
+                } else document.execCommand("insertText", false, clip.text);
+                ctl.emit({ type: "pasted", target: "outlook", text: clip.text });
+              }
+            }
           }}
         />
       </div>

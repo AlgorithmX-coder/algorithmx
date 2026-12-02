@@ -83,6 +83,9 @@ export function isTextFile(node: FsNode): boolean {
 export function sizeOf(node: FsNode): number {
   if (node.kind === "folder") return 0;
   if (typeof node.bytes === "number") return node.bytes;
+  // A workbook saved by the practice Excel holds JSON: show what a real
+  // .xlsx of that size would weigh (zipped XML), not the JSON's length.
+  if (node.content?.startsWith('{"app":"practice-excel"')) return Math.round(8_704 + node.content.length * 0.22);
   return new TextEncoder().encode(node.content ?? "").length;
 }
 
@@ -562,7 +565,8 @@ export function buildFs(top: SeedEntry[], baseTime = new Date(2026, 10, 20, 9, 0
     };
     if (!isFolder) {
       if (entry.content !== undefined) node.content = entry.content;
-      else node.bytes = entry.bytes ?? 0;
+      // A spreadsheet can carry both: its workbook, and the size it shows.
+      if (entry.content === undefined || typeof entry.bytes === "number") node.bytes = entry.bytes ?? 0;
     }
     if (system || entry.system) node.system = true;
     fs = withNode(fs, node);
