@@ -407,7 +407,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     let el = pick(`[data-sim="${esc(target)}"]`) ?? pick(`[data-sim^="${esc(target)}"]`);
     if (!el) {
       // Point at the way in: the app's taskbar button or the Start button.
-      const fallback = target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
+      const fallback = target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
       el = pick(`[data-sim="${fallback}"]`) ?? pick(`[data-sim="taskbar.start"]`);
     }
     if (!el) return;

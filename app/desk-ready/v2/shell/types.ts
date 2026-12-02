@@ -113,6 +113,9 @@ export interface Lesson {
 
 export interface Welcome {
   tag: string;
+  /** What the idling practice screen in the hero has open ("outlook"),
+   *  and the line under it. Left out: the bare desktop. */
+  hero?: { open: string[]; caption: string };
   /** `key`: the key or action the example starts with, drawn as a key-cap. */
   primer: { term: string; what: string; key?: string; example: string; returns: string };
   outcomes: string[];

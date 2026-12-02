@@ -44,7 +44,11 @@ export interface Accent {
 }
 
 export const PART_ACCENTS: readonly Accent[] = [
+  /* Part 0, Getting comfortable: blue */
   { a: "#2457D6", tint: "#E5ECFB", deep: "#1A3F9E" },
+  /* Part 1, Email: violet, so it never reads as Outlook's own blue in the
+   * figures. #6B46C1 is 6.3:1 on white; #4C2E91 on the tint is 8.6:1. */
+  { a: "#6B46C1", tint: "#EFEAFA", deep: "#4C2E91" },
 ];
 
 export function accentFor(part: number): Accent {
@@ -59,4 +63,6 @@ export const BRAND = Object.freeze({
   notepad: "#2B6CB0",
   keyboard: "#4B5563",
   mouse: "#4B5563",
+  /* the new Outlook for Windows' blue */
+  outlook: "#0F6CBD",
 });

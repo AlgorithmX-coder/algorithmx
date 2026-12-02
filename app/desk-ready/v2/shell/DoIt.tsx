@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DoStep, Lesson, SimStep } from "./types";
-import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type StepEvent } from "./sim";
+import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type StepCtx, type StepEvent } from "./sim";
+import { KEY, PC, readList, writeList } from "./store";
+import { mergeNeeds } from "../win11/ensure";
 import { SimSlot } from "./SimSlot";
 import { OrderBoard } from "./OrderBoard";
 import { Arrow, Btn, Tick } from "./ui";
@@ -34,10 +36,28 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
   const [mapOpen, setMapOpen] = useState(false);
   const [simOk, setSimOk] = useState(false);
   const [solvedOrder, setSolvedOrder] = useState(false);
+  /* bumps to start the simulator again after "Put this step back" */
+  const [simKey, setSimKey] = useState(0);
   const events = useRef<StepEvent[]>([]);
+  const raw = useRef<SimEvent[]>([]);
   const handle = useRef<SimHandle | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [stageH, setStageH] = useState<number | undefined>(undefined);
+
+  /* Which steps are done is remembered, so a reload carries on from the
+   * step the learner was on (the practice computer itself is remembered
+   * by the simulator under desk2:pc). */
+  const doneKey = KEY.doIt(lesson.id);
+  useEffect(() => {
+    const saved = readList(doneKey);
+    if (saved.length !== steps.length) return;
+    const p = saved.map((v) => v === "1");
+    passedRef.current = p;
+    setPassed(p);
+    const next = p.findIndex((v) => !v);
+    setAt(next < 0 ? steps.length - 1 : next);
+  }, [doneKey, steps.length]);
+  const savePassed = useCallback((p: boolean[]) => writeList(doneKey, p.map((v) => (v ? "1" : "0"))), [doneKey]);
 
   const step = steps[at];
   const done = passed[at];
@@ -75,13 +95,21 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     };
   }, []);
 
-  const markPassed = useCallback((i: number) => {
-    setPassed((p) => {
-      const n = p.map((v, j) => (j === i ? true : v));
-      passedRef.current = n;
-      return n;
-    });
-  }, []);
+  const markPassed = useCallback(
+    (i: number) => {
+      setPassed((p) => {
+        const n = p.map((v, j) => (j === i ? true : v));
+        passedRef.current = n;
+        savePassed(n);
+        return n;
+      });
+    },
+    [savePassed],
+  );
+
+  /** What a check reads: the events since the step began, and the
+   *  remembered computer's mailbox and files as they are now. */
+  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs() }), []);
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {
@@ -102,14 +130,16 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       (window as unknown as { __dr2Events?: SimEvent[] }).__dr2Events?.push(e);
       if (step.kind !== "sim" || passedRef.current[at]) return;
       events.current.push(adaptEvent(e));
-      if (step.commit === "auto") settle(step.check({ events: events.current }), "event");
+      raw.current.push(e);
+      if (step.commit === "auto") settle(step.check(ctxNow()), "event");
       else if (!busyRef.current) setMsg((m) => (m && m.tone !== "did" ? null : m));
     },
-    [step, at, settle],
+    [step, at, settle, ctxNow],
   );
 
   const goStep = (i: number) => {
     events.current = [];
+    raw.current = [];
     setMsg(null);
     setRung(0);
     setSolvedOrder(false);
@@ -141,6 +171,14 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       setMsg({ tone: "nudge", text: "The practice desktop has not loaded yet, so it cannot do this for you. Refresh the page, then try again." });
       return;
     }
+    /* Something already went wrong in this step (a wrong email sent, a
+     * link clicked): put the step back first, so what it does is judged on
+     * its own. Only for a step that starts the simulator itself. */
+    if (at === seedAt && seed?.needs && (step as SimStep).check(ctxNow()).status === "fail") {
+      h.restore(seed.needs);
+      events.current = [];
+      raw.current = [];
+    }
     busyRef.current = true;
     setBusy(true);
     setMsg(null);
@@ -152,7 +190,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     }
     busyRef.current = false;
     setBusy(false);
-    const r = (step as SimStep).check({ events: events.current });
+    const r = (step as SimStep).check(ctxNow());
     if (r.status === "pass") {
       markPassed(at);
       setMsg({ tone: "did", text: `Done for you. ${step.didIt}` });
@@ -162,9 +200,28 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     }
   }
 
+  /* "Put this step back to the start": for a learner who has got into a
+   * mess. Puts back what the step (or the run of steps it belongs to)
+   * needs on the remembered computer, starts the simulator again, and
+   * returns to the step that began the run. Everything else stays. */
+  const putBack = () => {
+    if (busyRef.current) return;
+    const run = steps.slice(seedAt, at + 1).map((s) => (s.kind === "sim" ? s.seed?.needs : undefined));
+    handle.current?.restore(mergeNeeds(run));
+    setPassed((p) => {
+      const n = p.map((v, j) => (j >= seedAt && j <= at ? false : v));
+      passedRef.current = n;
+      savePassed(n);
+      return n;
+    });
+    goStep(seedAt);
+    setSimKey((k) => k + 1);
+    setMsg({ tone: "nudge", text: seedAt === at ? "Put back. This step starts again from the beginning, and nothing else on the practice computer has changed." : `Put back to the start of step ${seedAt + 1}, where this part began. Nothing else on the practice computer has changed.` });
+  };
+
   const checkButton = () => {
     if (step.kind !== "sim") return;
-    const r = step.check({ events: events.current });
+    const r = step.check(ctxNow());
     settle(r, "button");
     /* not right yet: put the learner straight back in the box to fix it */
     if (r.status !== "pass") stage.current?.querySelector<HTMLTextAreaElement>("textarea[data-sim=\"notepad.text\"]")?.focus({ preventScroll: true });
@@ -219,8 +276,9 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
         <div ref={stage} className="dr2-do-stage" style={{ height: step.kind === "sim" ? stageH : undefined }}>
           {step.kind === "sim" ? (
             <SimSlot
-              key={`seed-${seedAt}`}
+              key={`seed-${seedAt}-${simKey}`}
               seed={seed}
+              storageKey={PC}
               fill
               onEvent={(e, h) => {
                 handle.current = h;
@@ -277,6 +335,15 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
                 </ol>
               )}
             </div>
+          )}
+          {step.kind === "sim" && (
+            <button type="button" className="dr2-putback" onClick={putBack} disabled={busy}>
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden>
+                <path d="M3.5 6.5 A5 5 0 1 1 3 9.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M2.5 3 V7 H6.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Put this step back to the start
+            </button>
           )}
           <div className="dr2-stuck">
             <div className="dr2-stuck-title">Stuck? See it a different way.</div>

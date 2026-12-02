@@ -637,7 +637,7 @@ export function createMailController(b: MailBase) {
     patchCompose(winId, (c) => ({ ...c, suggest: s }));
   }
 
-  function addRecipient(winId: string, field: RecipientField, p: Person, via: "suggestion" | "typed" | "card") {
+  function addRecipient(winId: string, field: RecipientField, p: Person, via: "suggestion" | "typed" | "card", typed?: string) {
     const c = olOf(winId)?.compose;
     if (!c) return;
     const r: Recipient = { name: p.name, address: p.address.trim(), ...(isValidAddress(p.address) ? {} : { invalid: true }) };
@@ -647,7 +647,7 @@ export function createMailController(b: MailBase) {
     }
     patchCompose(winId, (x) => ({ ...x, [field]: [...x[field], r], input: { ...x.input, [field]: "" }, suggest: null, dirty: true }));
     changed(winId);
-    emit({ type: "recipientAdded", field, address: r.address, name: r.name, via, external: isExternal(r.address), draftId: c.id });
+    emit({ type: "recipientAdded", field, address: r.address, name: r.name, via, external: isExternal(r.address), draftId: c.id, ...(typed !== undefined ? { typed } : {}) });
   }
   /** Enter, Tab, ; or leaving the box turns what was typed into a chip. */
   function commitTyped(winId: string, field: RecipientField) {
@@ -660,7 +660,7 @@ export function createMailController(b: MailBase) {
     }
     for (const part of parts) {
       const p = resolveTyped(get().mail.contacts, part);
-      if (p) addRecipient(winId, field, p, "typed");
+      if (p) addRecipient(winId, field, p, "typed", part);
     }
   }
   function removeRecipient(winId: string, field: RecipientField, address: string) {

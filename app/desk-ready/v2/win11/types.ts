@@ -57,7 +57,7 @@ export type Win11Event = Base &
     | { type: "mailRead"; id: string; unread: boolean }
     | { type: "composeStarted"; mode: ComposeMode; sourceId?: string; draftId: string }
     | { type: "composePoppedOut"; draftId: string }
-    | { type: "recipientAdded"; field: RecipientField; address: string; name: string; via: "suggestion" | "typed" | "card"; external: boolean; draftId: string }
+    | { type: "recipientAdded"; field: RecipientField; address: string; name: string; via: "suggestion" | "typed" | "card"; external: boolean; draftId: string; /** Exactly what was typed, when typed by hand. */ typed?: string }
     /** A name on an email's From / To / Cc line was selected: its contact card opened. */
     | { type: "personOpened"; id: string; address: string; name: string; field: "from" | "to" | "cc" }
     | { type: "recipientRemoved"; field: RecipientField; address: string; draftId: string }

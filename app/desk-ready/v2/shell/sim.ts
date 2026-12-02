@@ -9,6 +9,9 @@
  *
  * Pure: no React, no DOM. Safe to import from tests. */
 
+import type { Needs } from "../win11/ensure";
+import type { MailState } from "../win11/outlook/mail";
+
 /* The simulator's agreed interface, copied here so this file compiles
  * before the simulator exists. */
 export type SimEvent = { t: number; type: string; [k: string]: unknown };
@@ -16,10 +19,14 @@ export type SimFs = unknown;
 export interface SimHandle {
   events(): SimEvent[];
   fs(): SimFs;
+  /** The mailbox Outlook shows. */
+  mail(): MailState;
   state(): unknown;
   pulse(target: string): void;
   perform(action: string, arg?: unknown): Promise<void>;
   reset(): void;
+  /** Put back what a step needs (Put this step back to the start). */
+  restore(needs: Needs): void;
 }
 /** The simulator seed: its file system, what is open at the start
  *  ("notepad", "notepad:Documents/Note.txt", "explorer:Documents"), and any
@@ -28,6 +35,10 @@ export interface SimSeed {
   fs?: SimFs;
   open?: string[];
   desktopIcons?: string[];
+  /** What the step needs on the ONE remembered practice computer: added
+   *  if missing when the step starts, leaving the learner's own work alone
+   *  (win11/ensure.ts). Steps that bring needs never pass `fs`. */
+  needs?: Needs;
 }
 
 /* The apps the course uses, by the id the checks expect. */
@@ -132,9 +143,15 @@ export function adaptEvent(e: SimEvent): StepEvent {
   }
 }
 
-/** What a check sees: the events since the step began (oldest first). */
+/** What a check sees: the events since the step began (oldest first),
+ *  and, for the Outlook steps, the same events as the simulator sent them
+ *  (`raw`, every field kept) with the mailbox and file system as they
+ *  are now. Never the page. */
 export interface StepCtx {
   events: StepEvent[];
+  raw?: SimEvent[];
+  mail?: MailState;
+  fs?: SimFs;
 }
 
 /** pass: the step is done. pending: not yet, optionally with a gentle

@@ -32,8 +32,8 @@ export interface Needs {
   clear?: string[];
   /** Mail folders by name, e.g. "Deliveries" or "Inbox/Suppliers". */
   mailFolders?: string[];
-  /** Mail folders the step asks the learner to make: removed by `restore`
-   * only (their emails go back to the Inbox first). */
+  /** Mail folders the step asks the learner to make: last time's folder is
+   * taken away when the step starts, its emails back in the Inbox first. */
   clearMailFolders?: string[];
   /** Matched by id: a message the learner moved, flagged or deleted is
    * theirs and stays as it is (until `restore`). */
@@ -109,6 +109,20 @@ function placed(mail: MailState, m: Message): Message {
   return { ...m, folder: byName?.id ?? F.inbox };
 }
 
+/** Take folders away by name, their emails back in the Inbox first. */
+function dropFolders(m: MailState, names: string[]): MailState {
+  let mail = m;
+  for (const name of names) {
+    const low = name.toLowerCase();
+    for (const f of mail.folders.filter((x) => !x.system && x.name.toLowerCase() === low)) {
+      const inside = mail.messages.filter((x) => x.folder === f.id).map((x) => x.id);
+      if (inside.length) mail = applyMail(mail, { type: "move", ids: inside, to: F.inbox }).mail;
+      mail = applyMail(mail, { type: "deleteFolder", id: f.id }).mail;
+    }
+  }
+  return mail;
+}
+
 /** The ids a rule's answer arrives under ("m-sarah-thanks", "m-sarah-thanks-7"). */
 const isAnswerOf = (r: ReplyRule, id: string) => !!r.reply.id && (id === r.reply.id || id.startsWith(`${r.reply.id}-`));
 
@@ -123,6 +137,7 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   }
 
   let mail = pc.mail;
+  if (needs.clearMailFolders?.length) mail = dropFolders(mail, needs.clearMailFolders);
   if (needs.mailFolders?.length) mail = withFolders(mail, needs.mailFolders);
   const addMsgs = (needs.messages ?? []).filter((m) => !mail.messages.some((x) => x.id === m.id) && !mail.pending.some((p) => p.message.id === m.id));
   if (addMsgs.length) {
@@ -157,14 +172,7 @@ export function restore(pc: Computer, needs: Needs, now: number): Computer {
   for (const f of needs.files ?? []) fs = writeNeed(fs, f, now, true);
 
   let mail = pc.mail;
-  for (const name of needs.clearMailFolders ?? []) {
-    const low = name.toLowerCase();
-    for (const f of mail.folders.filter((x) => !x.system && x.name.toLowerCase() === low)) {
-      const inside = mail.messages.filter((m) => m.folder === f.id).map((m) => m.id);
-      if (inside.length) mail = applyMail(mail, { type: "move", ids: inside, to: F.inbox }).mail;
-      mail = applyMail(mail, { type: "deleteFolder", id: f.id }).mail;
-    }
-  }
+  if (needs.clearMailFolders?.length) mail = dropFolders(mail, needs.clearMailFolders);
   if (needs.mailFolders?.length) mail = withFolders(mail, needs.mailFolders);
   const wanted = needs.messages ?? [];
   if (wanted.length) {

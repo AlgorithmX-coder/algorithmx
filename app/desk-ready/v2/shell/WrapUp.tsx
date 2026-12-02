@@ -2,12 +2,14 @@
 
 import type { ModuleDefV2 } from "./types";
 import { Arrow, Btn, Tick } from "./ui";
+import { V2_HOME, moduleHref } from "./catalogue";
 
 /* Wrap up (spec section 8): the one line to take away, what you can now
  * do, what is next, and the big "Back to all modules" button beside
  * "Go through it again". */
 
-export const ALL_MODULES = "/desk-ready/course";
+/** "Back to all modules" goes to the v2 home. */
+export const ALL_MODULES = V2_HOME;
 
 export function WrapUp({ mod, onAgain }: { mod: ModuleDefV2; onAgain: () => void }) {
   return (
@@ -42,7 +44,7 @@ export function WrapUp({ mod, onAgain }: { mod: ModuleDefV2; onAgain: () => void
       </section>
 
       {mod.next && (
-        <a className="dr2-next" href={`${ALL_MODULES}`}>
+        <a className="dr2-next" href={moduleHref(mod.next.id)}>
           <span className="dr2-next-k">What&apos;s next</span>
           <span className="dr2-next-title">
             Module {mod.next.id.replace(/^m/, "")}: {mod.next.title}

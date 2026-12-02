@@ -33,10 +33,10 @@ export function Welcome({ mod, onStart }: { mod: ModuleDefV2; onStart: () => voi
         </div>
         <div className="dr2-hero-pic">
           <div className="dr2-hero-monitor">
-            <SimSlot idle />
+            <SimSlot idle seed={w.hero ? { open: w.hero.open } : undefined} />
           </div>
           <div className="dr2-hero-stand" aria-hidden />
-          <p className="dr2-hero-piccap">A practice copy of Windows 11. You will use it in every lesson.</p>
+          <p className="dr2-hero-piccap">{w.hero?.caption ?? "A practice copy of Windows 11. You will use it in every lesson."}</p>
         </div>
       </section>
 

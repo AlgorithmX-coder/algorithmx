@@ -45,6 +45,7 @@ export function SimSlot({
   idle,
   fill,
   onReady,
+  storageKey,
 }: {
   seed?: SimSeed;
   onEvent?: (e: SimEvent, h: SimHandle) => void;
@@ -57,6 +58,9 @@ export function SimSlot({
    *  row of honest label and key-caps under it, into that box. */
   fill?: boolean;
   onReady?: (available: boolean) => void;
+  /** The remembered computer ("pc" gives desk2:pc). Left out for the idle
+   *  Welcome preview, so it never touches the learner's computer. */
+  storageKey?: string;
 }) {
   const [sim, setSim] = useState<Loaded>(cache);
   const box = useRef<HTMLDivElement>(null);
@@ -95,7 +99,7 @@ export function SimSlot({
     return (
       <div ref={box} className="dr2-simslot" data-fill="" data-phone={phone ? "" : undefined}>
         {sim && sim !== "missing" && w > 0 ? (
-          <sim.Win11 seed={seed} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
+          <sim.Win11 seed={seed} storageKey={storageKey} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
         ) : (
           <div className="dr2-simscreen" style={{ width: "100%", aspectRatio: "16 / 9" }}>
             <SimPlaceholder loading={sim === null} />
@@ -109,7 +113,7 @@ export function SimSlot({
     <div ref={box} className="dr2-simslot" data-idle={idle ? "" : undefined}>
       <div className="dr2-simscreen" style={{ width: screenW || "100%", height: h || undefined, aspectRatio: h ? undefined : "16 / 9" }}>
         {sim && sim !== "missing" && w > 0 ? (
-          <sim.Win11 seed={seed} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
+          <sim.Win11 seed={seed} storageKey={storageKey} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
         ) : (
           <SimPlaceholder loading={sim === null} />
         )}

@@ -114,6 +114,13 @@ export function ToolIcon({ glyph, color }: { glyph: ToolGlyph; color: string }) 
           <rect x="11" y="6" width="4" height="6" rx="2" fill={color} />
         </svg>
       );
+    case "mail":
+      return (
+        <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden style={s}>
+          <rect x="2" y="3" width="34" height="24" rx="3.5" fill={color} />
+          <path d="M4 6 L19 17 L34 6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />
+        </svg>
+      );
     default:
       return (
         <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden style={s}>
