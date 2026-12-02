@@ -1,0 +1,356 @@
+import { describe, expect, it } from "vitest";
+import type { CheckResult, SimEvent, StepCtx } from "../shell/sim";
+import type { SimStep } from "../shell/types";
+import { ADDR, andList, bodyReason, recipientsReason } from "./m1Checks";
+import { ADDRESS_DO, FILES_DO, M1_DO, M1_MAIL, M1_SIM_STEPS, ORDER_DO, READ_DO, REPLY_DO, TS14 } from "./m1Steps";
+import { ensure } from "../win11/ensure";
+import { northfieldFs, northfieldMail } from "../win11/seed";
+import { applyMail, folderId, type MailState } from "../win11/outlook/mail";
+import { MAIL_ACTIONS } from "../win11/outlook/perform";
+import { findByPath } from "../win11/fs";
+
+/* Module 1's strict checks, with the careless tester's attempts: each must
+ * be refused with a reason that names what went wrong and how to fix it. */
+
+const NOW = Date.now();
+const step = (id: string) => M1_SIM_STEPS.find((s) => s.id === id)!;
+
+/** The remembered computer with everything Module 1 needs on it. */
+function computer() {
+  let pc = { fs: northfieldFs(), mail: northfieldMail(NOW) };
+  for (const s of M1_SIM_STEPS) if (s.seed?.needs) pc = ensure(pc, s.seed.needs, NOW);
+  return pc;
+}
+const MAIL = computer().mail;
+
+let tick = 0;
+const ev = (type: string, x: Record<string, unknown> = {}): SimEvent => ({ t: ++tick, type, ...x });
+const ctx = (raw: SimEvent[], mail: MailState = MAIL): StepCtx => ({ events: [], raw, mail });
+const run = (id: string, raw: SimEvent[], mail?: MailState): CheckResult => step(id).check(ctx(raw, mail));
+const reasonOf = (r: CheckResult) => (r.status === "fail" ? r.reason : r.status === "pending" ? r.nudge ?? "" : r.note ?? "");
+
+/** A sent email, as the simulator reports it. */
+function sent(x: { mode?: string; to?: string[]; cc?: string[]; bcc?: string[]; subject?: string; own?: string; attachments?: string[]; inReplyTo?: string; forwardOf?: string; id?: string }): SimEvent {
+  return ev("mailSent", { id: x.id ?? "d1", mode: x.mode ?? "new", to: x.to ?? [], cc: x.cc ?? [], bcc: x.bcc ?? [], subject: x.subject ?? "", body: x.own ?? "", ownBody: x.own ?? "", attachments: x.attachments ?? [], inReplyTo: x.inReplyTo, forwardOf: x.forwardOf });
+}
+/** Recipients added from the suggestions, as the simulator reports them. */
+const picked = (draftId: string, field: string, ...addresses: string[]) => addresses.map((address) => ev("recipientAdded", { field, address, name: address, via: "suggestion", external: false, draftId }));
+const typed = (draftId: string, field: string, address: string, text: string) => ev("recipientAdded", { field, address, name: address, via: "typed", external: false, draftId, typed: text });
+
+const expectPass = (r: CheckResult) => expect(r.status, reasonOf(r)).toBe("pass");
+const expectFail = (r: CheckResult, ...says: (string | RegExp)[]) => {
+  expect(r.status, `expected a refusal, got ${r.status}: ${reasonOf(r)}`).toBe("fail");
+  for (const s of says) expect(reasonOf(r)).toMatch(s);
+};
+
+/* ── the step data itself ─────────────────────────────────────────── */
+
+describe("Module 1 step data", () => {
+  it("has 4 to 5 steps per lesson, 21 in all, each a real simulator task", () => {
+    expect(M1_DO.map((d) => d.steps.length)).toEqual([4, 4, 4, 4, 5]);
+    expect(M1_SIM_STEPS.length).toBe(21);
+  });
+  it("every step starts Outlook on the remembered computer, with no file system of its own", () => {
+    for (const s of M1_SIM_STEPS) {
+      expect(s.seed?.open, s.id).toEqual(["outlook"]);
+      expect(s.seed?.fs, s.id).toBeUndefined();
+      expect(s.seed?.needs, s.id).toBeDefined();
+    }
+  });
+  it("every Do it for me uses actions the simulator really has", () => {
+    const desktop = new Set(["navigate", "openFile", "openApp"]);
+    for (const s of M1_SIM_STEPS) {
+      expect(s.perform.length, s.id).toBeGreaterThan(0);
+      for (const p of s.perform) expect(MAIL_ACTIONS.has(p.action) || desktop.has(p.action), `${s.id}: ${p.action}`).toBe(true);
+    }
+  });
+  it("copy is plain: no em-dashes, two hints, past-tense Do it for me", () => {
+    for (const s of M1_SIM_STEPS) {
+      for (const t of [s.say, ...s.hints, s.didIt, s.done]) expect(t, s.id).not.toMatch(/—/);
+      expect(s.hints.length).toBe(2);
+      expect(s.didIt, s.id).toMatch(/^I /);
+    }
+  });
+  it("ensure puts every email, person and file the steps name on the computer", () => {
+    const pc = computer();
+    for (const m of Object.values(M1_MAIL)) expect(pc.mail.messages.some((x) => x.id === m.id), m.id).toBe(true);
+    for (const a of [ADDR.lucy, ADDR.sam, ADDR.priyaSharma, ADDR.danielPrice]) expect(pc.mail.contacts.some((c) => c.address === a), a).toBe(true);
+    expect(findByPath(pc.fs, TS14.path)).toBeDefined();
+    expect(findByPath(pc.fs, "Documents/Letters/Letter to Kent Bakery.pdf")).toBeDefined();
+  });
+  it("keeps the Module 0 timesheet the learner saved, rather than writing over it", () => {
+    let pc = { fs: northfieldFs(), mail: northfieldMail(NOW) };
+    pc = ensure(pc, { files: [{ path: TS14.path, content: "Jordan's own timesheet" }] }, NOW);
+    const after = ensure(pc, step("m1-files-reply-attach").seed!.needs!, NOW);
+    expect(findByPath(after.fs, TS14.path)?.content).toBe("Jordan's own timesheet");
+  });
+});
+
+/* ── the plain-words helpers ──────────────────────────────────────── */
+
+describe("helpers", () => {
+  it("lists names the way people say them", () => {
+    expect(andList(["Lucy"])).toBe("Lucy");
+    expect(andList(["Lucy", "Sam"])).toBe("Lucy and Sam");
+    expect(andList(["Daniel", "Lucy", "Sam"])).toBe("Daniel, Lucy and Sam");
+  });
+  it("refuses an empty or off-topic message, accepts natural wordings", () => {
+    const says = [
+      { re: /\b(pay|paid|payment)\b/i, need: "ask her to pay it" },
+      { re: /\bfri(day)?\b/i, need: "say by Friday" },
+    ];
+    expect(bodyReason("   ", says, "x")).toMatch(/empty/);
+    expect(bodyReason("Hello Priya, hope you are well.", says, "x")).toMatch(/does not ask her to pay it and say by Friday/);
+    expect(bodyReason("Could you pay this one?", says, "x")).toMatch(/say by Friday/);
+    expect(bodyReason("Can payment go out by Fri please", says, "x")).toBeNull();
+    expect(bodyReason("Please could it be PAID before FRIDAY", says, "x")).toBeNull();
+  });
+  it("names a look-alike before anything else", () => {
+    expect(recipientsReason({ to: [ADDR.priyaSharma], cc: [], bcc: [] }, { to: [ADDR.priya] })).toMatch(/Priya Sharma.*not Priya Shah/);
+  });
+  it("spots an address nobody has", () => {
+    expect(recipientsReason({ to: [ADDR.priya, "priya.sha@northfieldsupplies.example"], cc: [], bcc: [] }, { to: [ADDR.priya] })).toMatch(/Nobody has the address priya\.sha@/);
+  });
+});
+
+/* ── 1. reading ───────────────────────────────────────────────────── */
+
+describe("lesson 1: what is in an email", () => {
+  it("open Sarah's email: another email is a detour with a pointer, Sarah's passes", () => {
+    const r = run("m1-read-open", [ev("mailOpened", { id: "m-priya-timesheet", subject: "Last week's timesheet, please", folder: "Inbox" })]);
+    expect(r.status).toBe("pending");
+    expect(reasonOf(r)).toMatch(/Sarah's email about delivery 4417 is the one/);
+    expectPass(run("m1-read-open", [ev("mailOpened", { id: "m-sarah-4417", subject: "x", folder: "Inbox" })]));
+  });
+  it("open Sarah's email: says where it is when she binned it earlier", () => {
+    const binned = applyMail(MAIL, { type: "delete", ids: ["m-sarah-4417"] }).mail;
+    expect(reasonOf(run("m1-read-open", [], binned))).toMatch(/is in Deleted Items/);
+  });
+  it("who was copied in: the sender and the To line are refused, each saying where Cc is", () => {
+    expectFail(run("m1-read-cc", [ev("personOpened", { id: "m-sarah-4417", address: ADDR.sarah, name: "Sarah Patel", field: "from" })]), /From line/, /Cc line/);
+    expectFail(run("m1-read-cc", [ev("personOpened", { id: "m-sarah-4417", address: ADDR.me, name: "Jordan Miles", field: "to" })]), /That is you/, /Cc/);
+    expectFail(run("m1-read-cc", [ev("personOpened", { id: "m-tom-invoice", address: ADDR.priya, name: "Priya Shah", field: "cc" })]), /different email/);
+    expectPass(run("m1-read-cc", [ev("personOpened", { id: "m-sarah-4417", address: ADDR.daniel, name: "Daniel Okafor", field: "cc" })]));
+  });
+  it("open the attachment: another file or a download is not it; Monday jobs passes", () => {
+    expect(reasonOf(run("m1-read-attach", [ev("attachmentOpened", { id: "m-tom-invoice", name: "Invoice HP-2291.pdf", how: "preview" })]))).toMatch(/different email/);
+    expect(reasonOf(run("m1-read-attach", [ev("attachmentSaved", { id: "m-daniel-welcome", name: "Monday jobs.txt", path: "Downloads/Monday jobs.txt", folder: "Downloads" })]))).toMatch(/saved a copy/);
+    expectPass(run("m1-read-attach", [ev("attachmentOpened", { id: "m-daniel-welcome", name: "Monday jobs.txt", how: "preview" })]));
+  });
+  it("mark as unread: the wrong email is refused; opening it again undoes it", () => {
+    expectFail(run("m1-read-unread", [ev("mailRead", { id: "m-newsletter", unread: true })]), /mark Daniel's welcome email as unread/);
+    expect(run("m1-read-unread", [ev("mailRead", { id: "m-daniel-welcome", unread: true }), ev("mailRead", { id: "m-daniel-welcome", unread: false })]).status).toBe("pending");
+    expectPass(run("m1-read-unread", [ev("mailRead", { id: "m-daniel-welcome", unread: true })]));
+  });
+});
+
+/* ── 2. To, Cc and Bcc ────────────────────────────────────────────── */
+
+describe("lesson 2: To, Cc and Bcc", () => {
+  const pay = { subject: "Invoice HP-2291", own: "Hi Priya, could you pay invoice HP-2291 by Friday?" };
+  it("Priya: the right one from the suggestions, asked to pay by Friday, passes", () => {
+    expectPass(run("m1-addr-to", [...picked("d1", "to", ADDR.priya), sent({ to: [ADDR.priya], ...pay })]));
+  });
+  it("Priya: sent to the similarly named Priya at the supplier is refused", () => {
+    expectFail(run("m1-addr-to", [...picked("d1", "to", ADDR.priyaSharma), sent({ to: [ADDR.priyaSharma], ...pay })]), /Priya Sharma/, /read the line under each suggestion/);
+  });
+  it("Priya: the address typed by hand with capitals is refused, saying so", () => {
+    expectFail(run("m1-addr-to", [typed("d1", "to", ADDR.priya, "Priya.Shah@NorthfieldSupplies.example"), sent({ to: [ADDR.priya], ...pay })]), /by hand as Priya\.Shah@NorthfieldSupplies\.example/, /small letters/, /suggestions/);
+  });
+  it("Priya: even an exactly typed address is refused on the suggestions step", () => {
+    expectFail(run("m1-addr-to", [typed("d1", "to", ADDR.priya, ADDR.priya), sent({ to: [ADDR.priya], ...pay })]), /whole address by hand/);
+  });
+  it("Priya: an empty or off-topic message, or a wrong subject, is refused", () => {
+    expectFail(run("m1-addr-to", [...picked("d1", "to", ADDR.priya), sent({ to: [ADDR.priya], subject: pay.subject, own: "" })]), /empty/);
+    expectFail(run("m1-addr-to", [...picked("d1", "to", ADDR.priya), sent({ to: [ADDR.priya], subject: pay.subject, own: "Hi Priya, how are you?" })]), /ask her to pay it and say by Friday/);
+    expectFail(run("m1-addr-to", [...picked("d1", "to", ADDR.priya), sent({ to: [ADDR.priya], subject: "Hello", own: pay.own })]), /subject says "Hello"/);
+  });
+  it("Priya: replying to Daniel's email instead of a new email is refused", () => {
+    expectFail(run("m1-addr-to", [...picked("d1", "to", ADDR.priya), sent({ mode: "reply", inReplyTo: "m1-daniel-pay", to: [ADDR.priya], ...pay })]), /brand new email/, /New mail/);
+  });
+  const recount = { subject: "Recount bay C", own: "Hi Sarah, could you recount the pallets in bay C?" };
+  it("Sarah and Daniel: Daniel in Cc passes; in To, in Bcc, or the other Daniel is refused", () => {
+    expectPass(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.daniel), sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount })]));
+    expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah, ADDR.daniel), sent({ to: [ADDR.sarah, ADDR.daniel], ...recount })]), /Daniel is in To/, /only needs to know/, /put them in Cc/);
+    expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "bcc", ADDR.daniel), sent({ to: [ADDR.sarah], bcc: [ADDR.daniel], ...recount })]), /Daniel is in Bcc/, /openly/);
+    expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.danielPrice), sent({ to: [ADDR.sarah], cc: [ADDR.danielPrice], ...recount })]), /Daniel Price, a customer at Bright Cafe, not Daniel Okafor/);
+  });
+  it("Sarah and Daniel: forgetting to copy Daniel in is refused", () => {
+    expectFail(run("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), sent({ to: [ADDR.sarah], ...recount })]), /Daniel Okafor is not on it/, /Cc box/);
+  });
+  const hours = { subject: "Our Christmas opening hours", own: "We close on 24th December and open again on 2nd January." };
+  it("Christmas hours: customers in Bcc passes; in Cc (Cc instead of Bcc) or To is refused", () => {
+    expectPass(run("m1-addr-bcc", [...picked("d1", "to", ADDR.emma), ...picked("d1", "bcc", ADDR.imran, ADDR.danielPrice), sent({ to: [ADDR.emma], bcc: [ADDR.imran, ADDR.danielPrice], ...hours })]));
+    expectFail(run("m1-addr-bcc", [...picked("d1", "to", ADDR.emma), ...picked("d1", "cc", ADDR.imran, ADDR.danielPrice), sent({ to: [ADDR.emma], cc: [ADDR.imran, ADDR.danielPrice], ...hours })]), /Imran is in Cc/, /everyone on the email would see/, /Bcc/);
+    expectFail(run("m1-addr-bcc", [...picked("d1", "to", ADDR.emma, ADDR.imran, ADDR.danielPrice), sent({ to: [ADDR.emma, ADDR.imran, ADDR.danielPrice], ...hours })]), /in To/, /Bcc/);
+  });
+  it("Christmas hours: your manager in Bcc instead of the customer is refused", () => {
+    expectFail(run("m1-addr-bcc", [...picked("d1", "to", ADDR.emma), ...picked("d1", "bcc", ADDR.imran, ADDR.daniel), sent({ to: [ADDR.emma], bcc: [ADDR.imran, ADDR.daniel], ...hours })]), /Daniel Okafor, your manager, not Daniel Price/);
+  });
+  it("Christmas hours: the message must give both dates", () => {
+    expectFail(run("m1-addr-bcc", [...picked("d1", "to", ADDR.emma), ...picked("d1", "bcc", ADDR.imran, ADDR.danielPrice), sent({ to: [ADDR.emma], bcc: [ADDR.imran, ADDR.danielPrice], subject: hours.subject, own: "We close on 24 December." })]), /open again on 2 January/);
+    expectPass(run("m1-addr-bcc", [...picked("d1", "to", ADDR.emma), ...picked("d1", "bcc", ADDR.imran, ADDR.danielPrice), sent({ to: [ADDR.emma], bcc: [ADDR.imran, ADDR.danielPrice], subject: "christmas", own: "Closed from Dec 24, back on January 2." })]));
+  });
+  const alarm = { subject: "Fire alarm test on Wednesday", own: "Could you tell your teams about the fire alarm test on Wednesday?" };
+  it("fire alarm: both in To passes; one of them in Cc is refused", () => {
+    expectPass(run("m1-addr-both", [...picked("d1", "to", ADDR.sarah, ADDR.emma), sent({ to: [ADDR.sarah, ADDR.emma], ...alarm })]));
+    expectFail(run("m1-addr-both", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.emma), sent({ to: [ADDR.sarah], cc: [ADDR.emma], ...alarm })]), /Emma is in Cc/, /has to act/);
+  });
+});
+
+/* ── 3. Reply, Reply all and Forward ──────────────────────────────── */
+
+describe("lesson 3: Reply, Reply all and Forward", () => {
+  const own = "Thanks Sarah, I've seen this. I'll check it against Tom's invoice.";
+  it("Sarah: a plain Reply passes; Reply all by mistake is refused, naming Daniel", () => {
+    expectPass(run("m1-reply-sarah", [sent({ mode: "reply", inReplyTo: "m-sarah-4417", to: [ADDR.sarah], own })]));
+    expectFail(run("m1-reply-sarah", [sent({ mode: "replyAll", inReplyTo: "m-sarah-4417", to: [ADDR.sarah], cc: [ADDR.daniel], own })]), /You pressed Reply all, so Daniel got it too/, /press Reply/);
+  });
+  it("Sarah: a brand new email, or a reply to the wrong email, is refused", () => {
+    expectFail(run("m1-reply-sarah", [sent({ mode: "new", to: [ADDR.sarah], subject: "4417", own })]), /brand new email/);
+    expectFail(run("m1-reply-sarah", [sent({ mode: "reply", inReplyTo: "m-sarah-dn", to: [ADDR.sarah], own })]), /answered "Delivery note DN-77790"/);
+  });
+  it("Sarah: a reply that only says ok is refused", () => {
+    expectFail(run("m1-reply-sarah", [sent({ mode: "reply", inReplyTo: "m-sarah-4417", to: [ADDR.sarah], own: "ok" })]), /say you will check it and say it is against Tom's invoice/);
+  });
+  it("Sarah: pressing the wrong button is pointed out before anything is sent", () => {
+    const r = run("m1-reply-sarah", [ev("composeStarted", { mode: "replyAll", sourceId: "m-sarah-4417", draftId: "d1" })]);
+    expect(r.status).toBe("pending");
+    expect(reasonOf(r)).toMatch(/Reply all/);
+    expect(reasonOf(r)).toMatch(/Discard/);
+  });
+  const kent = "Hello Imran, the van will be with you by 7am on Thursday.";
+  it("Kent Bakery: Reply all passes; a plain Reply is refused, naming Lucy and Sam", () => {
+    expectPass(run("m1-reply-all", [sent({ mode: "replyAll", inReplyTo: "m1-kent-thursday", to: [ADDR.imran], cc: [ADDR.lucy, ADDR.sam], own: kent })]));
+    expectFail(run("m1-reply-all", [sent({ mode: "reply", inReplyTo: "m1-kent-thursday", to: [ADDR.imran], own: kent })]), /only Imran got it/, /Lucy and Sam were copied in/, /Reply all/);
+  });
+  it("Kent Bakery: the time in natural forms is accepted; no time is refused", () => {
+    const base = { mode: "replyAll", inReplyTo: "m1-kent-thursday", to: [ADDR.imran], cc: [ADDR.lucy, ADDR.sam] };
+    for (const own2 of ["By 7 am on Thursday.", "The van arrives at 07:00 on Thurs.", "Thursday, seven o'clock at the latest."]) expectPass(run("m1-reply-all", [sent({ ...base, own: own2 })]));
+    expectFail(run("m1-reply-all", [sent({ ...base, own: "It will be there on Thursday morning." })]), /give the time, 7am/);
+  });
+  const lunch = "Hi Emma, yes please, I'll be there.";
+  it("team lunch: Reply to Emma passes; Reply all to All Staff is refused", () => {
+    expectPass(run("m1-reply-emma", [sent({ mode: "reply", inReplyTo: "m1-emma-lunch", to: [ADDR.emma], own: lunch })]));
+    expectFail(run("m1-reply-emma", [sent({ mode: "replyAll", inReplyTo: "m1-emma-lunch", to: [ADDR.emma, ADDR.allStaff], own: lunch })]), /All Staff got it too/, /press Reply/);
+    expectFail(run("m1-reply-emma", [sent({ mode: "reply", inReplyTo: "m1-emma-lunch", to: [ADDR.emma], own: "Thanks Emma" })]), /say yes/);
+  });
+  const fwd = { inReplyTo: undefined, forwardOf: "m-tom-invoice", own: "Hi Priya, here is Tom's invoice." };
+  it("forward: to Priya with the invoice passes", () => {
+    expectPass(run("m1-forward", [...picked("d1", "to", ADDR.priya), sent({ mode: "forward", to: [ADDR.priya], attachments: ["Invoice HP-2291.pdf"], ...fwd })]));
+  });
+  it("forward: replied (or replied all) instead of forwarding is refused", () => {
+    expectFail(run("m1-forward", [sent({ mode: "reply", inReplyTo: "m-tom-invoice", to: [ADDR.tom], own: "Here you go" })]), /You pressed Reply/, /does not carry the attached file/, /Forward/);
+    expectFail(run("m1-forward", [sent({ mode: "replyAll", inReplyTo: "m-tom-invoice", to: [ADDR.tom], cc: [ADDR.priya], own: "Here you go" })]), /Reply all/, /Forward instead/);
+  });
+  it("forward: the invoice taken off before sending is refused", () => {
+    expectFail(run("m1-forward", [sent({ mode: "forward", to: [ADDR.priya], attachments: [], ...fwd })]), /Nothing was attached/);
+  });
+  it("forward: to the other Priya, or with no line on top, is refused", () => {
+    expectFail(run("m1-forward", [sent({ mode: "forward", to: [ADDR.priyaSharma], attachments: ["Invoice HP-2291.pdf"], ...fwd })]), /Priya Sharma/);
+    expectFail(run("m1-forward", [sent({ mode: "forward", to: [ADDR.priya], attachments: ["Invoice HP-2291.pdf"], forwardOf: "m-tom-invoice", own: "" })]), /empty/);
+  });
+});
+
+/* ── 4. Attachments ───────────────────────────────────────────────── */
+
+describe("lesson 4: attachments", () => {
+  const ts = { to: [ADDR.priya], subject: "Timesheet 23-11-2026", own: "Hi Priya, last week's timesheet is attached." };
+  it("timesheet: the right file passes, as a new email or a reply to Priya", () => {
+    expectPass(run("m1-files-timesheet", [sent({ ...ts, attachments: ["Timesheet 23-11-2026.xlsx"] })]));
+    expectPass(run("m1-files-timesheet", [sent({ ...ts, mode: "reply", inReplyTo: "m-priya-timesheet", subject: "RE: Last week's timesheet, please", attachments: ["Timesheet 23-11-2026.xlsx"] })]));
+  });
+  it("timesheet: forgot the attachment, or the wrong week, is refused", () => {
+    expectFail(run("m1-files-timesheet", [sent({ ...ts })]), /Nothing was attached/, /Documents > Timesheets/);
+    expectFail(run("m1-files-timesheet", [sent({ ...ts, attachments: ["Timesheet 16-11-2026.xlsx"] })]), /week of 16 November/, /Timesheet 23-11-2026/);
+  });
+  it("timesheet: sent to the wrong person is refused", () => {
+    expectFail(run("m1-files-timesheet", [sent({ ...ts, to: [ADDR.priyaSharma], attachments: ["Timesheet 23-11-2026.xlsx"] })]), /Priya Sharma/);
+  });
+  const d = { mode: "reply", inReplyTo: "m1-daniel-ts14", to: [ADDR.daniel], own: "Hi Daniel, here it is, attached." };
+  it("Daniel's timesheet: the 14 November file on a reply passes; a new email or the wrong file is refused", () => {
+    expectPass(run("m1-files-reply-attach", [sent({ ...d, attachments: ["Timesheet 14-11-2026.txt"] })]));
+    expectFail(run("m1-files-reply-attach", [sent({ ...d, attachments: ["Timesheet 23-11-2026.xlsx"] })]), /Daniel asked for the week ending 14 November/);
+    expectFail(run("m1-files-reply-attach", [sent({ ...d, mode: "new", inReplyTo: undefined, subject: "Timesheet", attachments: ["Timesheet 14-11-2026.txt"] })]), /brand new email/);
+  });
+  const saved = (folder: string, name = "Credit note CN-118.pdf", id = "m1-tom-credit") => ev("attachmentSaved", { name, path: `${folder}/${name}`, folder, id });
+  const opened = (path: string) => ev("fileOpened", { path, name: path.split("/").pop(), app: "none" });
+  it("credit note: saved into Invoices and then opened in File Explorer passes", () => {
+    expectPass(run("m1-files-save", [saved("Documents/Invoices"), opened("Documents/Invoices/Credit note CN-118.pdf")]));
+  });
+  it("credit note: saved into Downloads (the default) is refused, naming the folder", () => {
+    expectFail(run("m1-files-save", [saved("Downloads")]), /went into Downloads/, /Documents > Invoices/);
+  });
+  it("credit note: opening it without saving it first is refused (the last step without the first)", () => {
+    expectFail(run("m1-files-save", [opened("Documents/Invoices/Credit note CN-118.pdf")]), /saving it from the email first/);
+  });
+  it("credit note: a renamed file is refused", () => {
+    expectFail(run("m1-files-save", [saved("Documents/Invoices", "credit.pdf")]), /saved as credit\.pdf/);
+  });
+  const letter = { to: [ADDR.imran], subject: "Your letter", own: "Hello Imran, here is a copy of our letter, attached." };
+  it("letter: Kent Bakery's letter passes; another customer's letter is refused as a data breach", () => {
+    expectPass(run("m1-files-letter", [sent({ ...letter, attachments: ["Letter to Kent Bakery.pdf"] })]));
+    expectFail(run("m1-files-letter", [sent({ ...letter, attachments: ["Letter to Oak Street Deli.pdf"] })]), /Oak Street Deli/, /data breach/);
+  });
+});
+
+/* ── 5. Folders, flags, search and reporting ─────────────────────── */
+
+describe("lesson 5: folders, flags and search", () => {
+  it("folder: Deliveries passes; small d or a different name is refused", () => {
+    expectPass(run("m1-order-folder", [ev("folderCreated", { name: "Deliveries", id: "f1", parent: null })]));
+    expectPass(run("m1-order-folder", [ev("folderCreated", { name: "Deliveries", id: "f1", parent: "Inbox" })]));
+    expectFail(run("m1-order-folder", [ev("folderCreated", { name: "deliveries", id: "f1", parent: null })]), /capital D/, /Rename/);
+    expectFail(run("m1-order-folder", [ev("folderCreated", { name: "Delivery", id: "f1", parent: null })]), /called Delivery/);
+  });
+  const withDeliveries = () => applyMail(MAIL, { type: "createFolder", name: "Deliveries" }).mail;
+  const moveIn = (mail: MailState, ids: string[]) => applyMail(mail, { type: "move", ids, to: folderId(mail, "Deliveries")! }).mail;
+  const moved = (id: string, to = "Deliveries", toId?: string) => ev("mailMoved", { id, from: "Inbox", to, fromId: "inbox", toId: toId ?? "f1", how: "menu" });
+  it("filing: one moved is a nudge naming the other; both moved passes", () => {
+    const mail = withDeliveries();
+    const fid = folderId(mail, "Deliveries")!;
+    const one = moveIn(mail, ["m-kentflour"]);
+    const r = run("m1-order-move", [moved("m-kentflour", "Deliveries", fid)], one);
+    expect(r.status).toBe("pending");
+    expect(reasonOf(r)).toMatch(/Sarah's delivery note/);
+    expectPass(run("m1-order-move", [moved("m-kentflour", "Deliveries", fid), moved("m-sarah-dn", "Deliveries", fid)], moveIn(mail, ["m-kentflour", "m-sarah-dn"])));
+  });
+  it("filing: an email that is not about a delivery is refused", () => {
+    const mail = withDeliveries();
+    const fid = folderId(mail, "Deliveries")!;
+    expectFail(run("m1-order-move", [moved("m-newsletter", "Deliveries", fid)], moveIn(mail, ["m-newsletter"])), /not about a delivery/, /Undo/);
+  });
+  it("flag: Emma's passes; flagging something else is refused", () => {
+    const flagged = applyMail(MAIL, { type: "flag", ids: ["m-emma-holiday"], on: true }).mail;
+    expectPass(run("m1-order-flag", [ev("mailFlagged", { id: "m-emma-holiday", on: true })], flagged));
+    expectFail(run("m1-order-flag", [ev("mailFlagged", { id: "m-newsletter", on: true })]), /Flags are for things you still have to do/);
+  });
+  it("search: found by scrolling instead of searching is refused", () => {
+    expectFail(run("m1-order-search", [ev("mailOpened", { id: "m-tom-invoice", subject: "Invoice HP-2291", folder: "Inbox" })]), /without searching/, /4417/);
+  });
+  it("search: any case or extra words count, and the learner is told so", () => {
+    const r = run("m1-order-search", [ev("mailSearched", { query: "ORDER 4417", results: 3 }), ev("mailOpened", { id: "m-tom-invoice", subject: "Invoice HP-2291", folder: "Inbox" })]);
+    expectPass(r);
+    expect(reasonOf(r)).toMatch(/does not mind small or capital letters/);
+  });
+  it("search: searching for something else is a nudge", () => {
+    expect(reasonOf(run("m1-order-search", [ev("mailSearched", { query: "Tom", results: 2 })]))).toMatch(/Search for 4417 instead/);
+  });
+  it("report: phishing passes; junk, the wrong email, deleting or clicking the link is refused", () => {
+    expectPass(run("m1-order-report", [ev("mailReported", { id: "m-docshare", as: "phishing" })]));
+    expectFail(run("m1-order-report", [ev("mailReported", { id: "m-docshare", as: "junk" })]), /trying to get your password/, /Report phishing/);
+    expectFail(run("m1-order-report", [ev("mailReported", { id: "m-newsletter", as: "phishing" })]), /not a scam/, /It's not junk/);
+    expectFail(run("m1-order-report", [ev("mailDeleted", { id: "m-docshare", from: "Inbox", permanent: false })]), /IT never hears about it/);
+    expectFail(run("m1-order-report", [ev("linkClicked", { id: "m-docshare", linkId: "sign", href: "x", safe: false }), ev("mailReported", { id: "m-docshare", as: "phishing" })]), /You clicked the link/, /Put this step back/);
+  });
+  it("report: pointing at the link first is praised with where it really goes", () => {
+    const r = run("m1-order-report", [ev("linkHovered", { id: "m-docshare", linkId: "sign", href: "https://northfield-supplies.docshare-login.example/sign-in" }), ev("mailReported", { id: "m-docshare", as: "phishing" })]);
+    expectPass(r);
+    expect(reasonOf(r)).toMatch(/docshare-login\.example/);
+  });
+});
+
+/* every lesson's Do it is in the module, in order */
+it("lessons line up with their Do it", () => {
+  expect([READ_DO, ADDRESS_DO, REPLY_DO, FILES_DO, ORDER_DO].every((d) => d.steps.every((s) => (s as SimStep).kind === "sim"))).toBe(true);
+});
