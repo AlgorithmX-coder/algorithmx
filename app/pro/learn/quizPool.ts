@@ -1,4 +1,5 @@
 import type { QuizQuestion, WeekManifest } from "./types";
+import { fetchDoneTopics, importLegacyDone } from "./legacyDone";
 
 /* The "Test me" question pool.
  *
@@ -58,30 +59,14 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-/* The topic ids the learner has finished: localStorage checkpoints merged
- * with the server record, read exactly the way the course hub reads them.
- * Client-only (touches localStorage and fetch); call it at runtime, not at
- * import. Shared by the full-page Test Me and the in-lesson one. */
+/* The topic ids the learner has finished, from their account (any topics
+ * finished before the account save existed are copied up first), read the
+ * same way the course hub reads them. Client-only (fetch); call it at
+ * runtime, not at import. Shared by the full-page Test Me and the in-lesson
+ * one. */
 export async function collectDoneTopicIds(): Promise<string[]> {
-  const ids = new Set<string>();
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || !k.startsWith("pro:lesson:")) continue;
-      try {
-        const cp = JSON.parse(localStorage.getItem(k) || "null");
-        if (cp && cp.phase === "done" && cp.id) ids.add(cp.id);
-      } catch { /* skip a corrupt checkpoint */ }
-    }
-  } catch { /* localStorage unavailable */ }
-  try {
-    const res = await fetch("/api/pro/progress", { cache: "no-store" });
-    if (res.ok) {
-      const data = (await res.json()) as { done?: string[] };
-      if (Array.isArray(data.done)) for (const id of data.done) ids.add(id);
-    }
-  } catch { /* local set stands */ }
-  return [...ids];
+  await importLegacyDone();
+  return (await fetchDoneTopics()) ?? [];
 }
 
 /* Build a shuffled test from the topics the learner has finished. With none

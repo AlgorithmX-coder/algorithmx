@@ -12,7 +12,7 @@ import TestRunner from "./TestRunner";
  *
  * It never blocks anything and saves nothing; it is purely for the learner to
  * check what has stuck. Progress is read the same way the hub reads it:
- * localStorage checkpoints merged with the server record. The run itself is
+ * the finished topics on the learner's account. The run itself is
  * the shared TestRunner, so it matches the in-lesson "Test me" exactly. */
 
 export default function TestMe() {

@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import NightHomeShell, { NightHomePause } from "@/app/components/course-home/NightHomeShell";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import CourseSignOut from "@/app/components/CourseSignOut";
+import { listResumePoints } from "@/app/lib/resumePoint.actions";
+import { fetchDoneTopics, importLegacyDone } from "./learn/legacyDone";
+import { unitForModuleN } from "./learn/proSave";
 
 /* The Cyber Pro course hub: every module, grouped into the four acts, with a
  * clear route into the ones that are built.
@@ -11,9 +14,11 @@ import CourseSignOut from "@/app/components/CourseSignOut";
  * Round 6 (landing lab homes-b pro v1, owner 2026-11-23): the Night Console
  * look, ember on graphite. The first screen answers "where am I and what do I
  * do next": the readiness meter and the next module with its topic bar sit in
- * the console beside the hero. Every number is the learner's own: topics come
- * from the lesson checkpoints in this browser (pro:lesson:*) merged with the
- * server's record (/api/pro/progress), exactly as before. */
+ * the console beside the hero. Every number is the learner's own and comes
+ * from their account, so it is the same on any device: finished topics from
+ * /api/pro/progress, and the modules left part-way from their saved places
+ * (ResumePoint, course "pro"). Topics finished before the account save
+ * existed are copied up from this browser first (importLegacyDone). */
 
 type Status = "live" | "preview" | "soon";
 type Mod = { n: number; title: string; blurb: string; tag: string; href?: string; status: Status };
@@ -82,8 +87,8 @@ function milestoneFor(pct: number): string {
 /* per-act accent (the four act colours), as CSS variables on each act block */
 const ACT_VARS = (k: number) => ({ "--ac": `var(--hb6-a${k})`, "--ac-rgb": `var(--hb6-a${k}-rgb)`, "--ac-text": `var(--hb6-a${k}-text)` }) as React.CSSProperties;
 
-/* Topic ids per module number, matching the lesson checkpoint keys
- * (pro:lesson:<id>). Every module is m{n}t1..5 except Module 3 (its content
+/* Topic ids per module number, matching the topic ids in each module
+ * (and in ProProgress). Every module is m{n}t1..5 except Module 3 (its content
  * lives in week01, so w1t*) and Module 18 (the Code Lab, which has no topics).
  * A module counts as done when all five of its topics are done. */
 function moduleTopicIds(n: number): string[] {
@@ -104,35 +109,21 @@ function Pill({ status }: { status: Status }) {
 export default function CourseHub() {
   const built = ACTS.flatMap((a) => a.modules).filter((m) => m.href).length;
 
-  // Which topics the learner has finished. Read from the lesson checkpoints in
-  // localStorage first, then merge the server's cross-device record.
-  // Best-effort and client-only; null until read, so nothing flashes.
+  // Which topics the learner has finished, and which modules they left
+  // part-way (newest first), both from their account. Client-only; null until
+  // read, so nothing flashes.
   const [doneTopics, setDoneTopics] = useState<Set<string> | null>(null);
+  const [savedUnits, setSavedUnits] = useState<string[]>([]);
   useEffect(() => {
-    const ids = new Set<string>();
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k || !k.startsWith("pro:lesson:")) continue;
-        try {
-          const cp = JSON.parse(localStorage.getItem(k) || "null");
-          if (cp && cp.phase === "done" && cp.id) ids.add(cp.id);
-        } catch { /* ignore a corrupt checkpoint */ }
-      }
-    } catch { /* localStorage unavailable */ }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage once on mount (client-only store)
-    setDoneTopics(new Set(ids));
+    let live = true;
     (async () => {
-      try {
-        const res = await fetch("/api/pro/progress", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { done?: string[] };
-        if (Array.isArray(data.done) && data.done.length) {
-          for (const id of data.done) ids.add(id);
-          setDoneTopics(new Set(ids));
-        }
-      } catch { /* no server sync; local stands */ }
+      await importLegacyDone();
+      const [done, saves] = await Promise.all([fetchDoneTopics(), listResumePoints("pro").catch(() => [])]);
+      if (!live) return;
+      setDoneTopics(new Set(done ?? []));
+      setSavedUnits(saves.map((r) => r.unit));
     })();
+    return () => { live = false; };
   }, []);
 
   const topics = doneTopics ?? new Set<string>();
@@ -142,13 +133,18 @@ export default function CourseHub() {
     if (ids.length > 0 && ids.every((id) => topics.has(id))) doneMods.add(m.n);
   }
 
-  // Where the primary CTA should send the learner: the first module they have
-  // not finished, or Module 1 for a fresh start, or the final test once
+  // Where the primary CTA should send the learner: the module they were in
+  // most recently and left part-way, else the first module they have not
+  // finished, or Module 1 for a fresh start, or the final test once
   // everything is done.
   const orderedMods = ACTS.flatMap((a) => a.modules);
-  const nextMod = orderedMods.find((m) => moduleTopicIds(m.n).length > 0 && !doneMods.has(m.n));
+  const isSaved = (n: number) => savedUnits.includes(unitForModuleN(n));
+  const lastSaved = savedUnits
+    .map((u) => orderedMods.find((m) => unitForModuleN(m.n) === u))
+    .find((m): m is Mod => !!m && !doneMods.has(m.n));
+  const nextMod = lastSaved ?? orderedMods.find((m) => moduleTopicIds(m.n).length > 0 && !doneMods.has(m.n));
   const nextAct = nextMod ? ACTS.findIndex((a) => a.modules.includes(nextMod)) + 1 : 0;
-  const started = doneMods.size > 0;
+  const started = doneMods.size > 0 || savedUnits.length > 0;
   const ctaHref = nextMod?.href ?? "/pro/testme";
   const ctaLabel = !started ? "Start with Module 1" : nextMod ? `Continue: Module ${nextMod.n}` : "You're ready, take the test";
   const nextIds = nextMod ? moduleTopicIds(nextMod.n) : [];
@@ -250,7 +246,7 @@ export default function CourseHub() {
             <div className="hb6-mods">
               {a.modules.map((m) => {
                 const isDone = doneMods.has(m.n);
-                const isCurrent = !isDone && started && nextMod?.n === m.n;
+                const isCurrent = !isDone && ((started && nextMod?.n === m.n) || isSaved(m.n));
                 const ids = moduleTopicIds(m.n);
                 const curDone = ids.filter((id) => topics.has(id)).length;
                 const state = isDone ? "done" : isCurrent ? "current" : "open";

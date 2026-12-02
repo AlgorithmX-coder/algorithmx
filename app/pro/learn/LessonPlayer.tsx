@@ -1,19 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { T } from "./tokens";
 import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
 import LessonNotes from "./LessonNotes";
 import LessonTestMe from "./LessonTestMe";
 import { moduleOfTopic } from "./quizPool";
+import type { TopicSave, TutorMsg } from "./proSave";
 import {
   FIVE_CONTROLS,
-  lessonCheckpointKey,
   type CaseCard,
   type GlossaryEntry,
   type LearnCard,
-  type LessonCheckpoint,
   type LessonManifest,
   type LessonPhase,
   type TryScore,
@@ -44,7 +43,10 @@ function seededOrder(n: number, seed: number): number[] {
 
 /* The engine that runs one lesson through Learn -> See -> Try -> Check.
  * Structure only; every word of content comes from the manifest.
- * Warm, spacious, adult-beginner tone. Resume via localStorage.
+ * Warm, spacious, adult-beginner tone. Its place and answers come in as
+ * `initial` and go out through `onSave` on every change; WeekPlayer keeps
+ * them in the learner's account save (proSave.ts), so it resumes on any
+ * device.
  *
  * A persistent outline rail (desktop) shows the four stages and the
  * learner's place, so it reads as a course, not a slideshow. */
@@ -390,64 +392,70 @@ function renderWithGlossary(text: string, glossary: GlossaryEntry[] | undefined,
 /* When a lesson runs as one topic inside a week, the player takes a few
  * extra props: a topic counter for the header, and callbacks to finish
  * the topic (advance the week) or jump back to the week overview. */
-export default function LessonPlayer({ lesson, topicIndex, topicCount, weekTitle, onComplete, onExit }: {
+export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed }: {
   lesson: LessonManifest;
   topicIndex?: number; // 0-based position within the week
   topicCount?: number; // total topics in the week
   weekTitle?: string;
   onComplete?: () => void; // finished this topic; advance the week
   onExit?: () => void; // jump back to the week overview
+  /** Where this topic was left, read once when the player mounts. */
+  initial?: TopicSave | null;
+  /** Called with the topic's place and answers after every change. */
+  onSave?: (cp: TopicSave) => void;
+  /** Opened by "Carry on where you left off": bring the exact question into view. */
+  resumed?: boolean;
 }) {
   const embedded = typeof topicIndex === "number" && typeof topicCount === "number";
-  const [phase, setPhase] = useState<LessonPhase>("intro");
-  const [learnIdx, setLearnIdx] = useState(0);
-  const [didTry, setDidTry] = useState(false);
+  const nQ = lesson.check.quiz.length;
+  const [phase, setPhase] = useState<LessonPhase>(() => initial?.phase ?? "intro");
+  const [learnIdx, setLearnIdx] = useState(() => Math.min(Math.max(0, initial?.learnIdx ?? 0), Math.max(0, lesson.learn.length - 1)));
+  const [didTry, setDidTry] = useState(() => !!initial?.didTry);
   /* The Try activity's score (when the lab measures one) and a remount counter
-   * so "Redo the task" gives a fresh attempt. Not persisted: a reloaded lesson
-   * keeps didTry and simply offers Continue. */
-  const [tryScore, setTryScore] = useState<TryScore | null>(null);
+   * so "Redo the task" gives a fresh attempt. The score is saved; the lab's
+   * own inner state is not, so a lab left part-way starts from its beginning. */
+  const [tryScore, setTryScore] = useState<TryScore | null>(() => initial?.tryScore ?? null);
   const [tryAttempt, setTryAttempt] = useState(0);
-  const [explainDraft, setExplainDraft] = useState("");
-  const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>(() => lesson.check.quiz.map(() => null));
+  const [explainDraft, setExplainDraft] = useState(() => initial?.explainDraft ?? "");
+  const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>(() =>
+    Array.isArray(initial?.quizAnswers) && initial.quizAnswers.length === nQ ? initial.quizAnswers : lesson.check.quiz.map(() => null));
   /* Wrong option indices the learner has tried, per question (rich reveal
    * mode). A question stays open until the correct option is picked. */
-  const [quizWrong, setQuizWrong] = useState<number[][]>(() => lesson.check.quiz.map(() => []));
-  const [restored, setRestored] = useState(false);
+  const [quizWrong, setQuizWrong] = useState<number[][]>(() =>
+    Array.isArray(initial?.quizWrong) && initial.quizWrong.length === nQ ? initial.quizWrong.map((w) => (Array.isArray(w) ? w : [])) : lesson.check.quiz.map(() => []));
+  /* The AI tutor conversation on the Check screen. */
+  const [chat, setChat] = useState<TutorMsg[]>(() => (Array.isArray(initial?.chat) ? initial.chat : []));
 
+  /* Report the place on every change. A finished topic is reported as just
+   * { phase: "done" }: its answers are not needed again. */
+  const onSaveRef = useRef(onSave);
+  useEffect(() => { onSaveRef.current = onSave; }, [onSave]);
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(lessonCheckpointKey(lesson.id));
-      if (raw) {
-        const cp = JSON.parse(raw) as LessonCheckpoint;
-        if (cp.id === lesson.id) {
-          setPhase(cp.phase);
-          setDidTry(cp.didTry);
-          setExplainDraft(cp.explainDraft ?? "");
-          if (Array.isArray(cp.quizAnswers) && cp.quizAnswers.length === lesson.check.quiz.length) {
-            setQuizAnswers(cp.quizAnswers);
-          }
-          if (Array.isArray(cp.quizWrong) && cp.quizWrong.length === lesson.check.quiz.length) {
-            setQuizWrong(cp.quizWrong.map((w) => (Array.isArray(w) ? w : [])));
-          }
-        }
-      }
-    } catch {
-      /* corrupt checkpoint: start fresh */
-    }
-    setRestored(true);
-  }, [lesson.id, lesson.check.quiz.length]);
-
-  useEffect(() => {
-    if (!restored) return;
-    const cp: LessonCheckpoint = { id: lesson.id, phase, didTry, explainDraft, quizAnswers, quizWrong };
-    try { localStorage.setItem(lessonCheckpointKey(lesson.id), JSON.stringify(cp)); } catch { /* ignore */ }
-  }, [restored, lesson.id, phase, didTry, explainDraft, quizAnswers, quizWrong]);
+    const cp: TopicSave = phase === "done"
+      ? { phase }
+      : { phase, learnIdx, didTry, tryScore, explainDraft, quizAnswers, quizWrong, chat: chat.length ? chat : undefined };
+    onSaveRef.current?.(cp);
+  }, [phase, learnIdx, didTry, tryScore, explainDraft, quizAnswers, quizWrong, chat]);
 
   /* Open every phase at the top. Moving between intro/learn/see/try/check is a
    * state change, not a route change, so the window keeps its old scroll and a
    * new phase would otherwise open part-way down the page. Reset to the top
    * whenever the phase (or the Learn card) changes. */
   useEffect(() => { window.scrollTo(0, 0); }, [phase, learnIdx]);
+
+  /* Carrying on into Check: the explain box and every quick check are one
+   * screen, so bring the exact question they were on into view (the first one
+   * not yet answered), after the module's own scroll-to-top has run. */
+  const [resumeAt] = useState(() => (resumed && initial?.phase === "check" ? initial.quizAnswers ?? [] : null));
+  useEffect(() => {
+    if (!resumeAt || !resumeAt.some((a) => a !== null)) return;
+    const first = resumeAt.findIndex((a) => a === null);
+    const t = window.setTimeout(() => {
+      const el = document.querySelector(first >= 0 ? `[data-pro-q="${first}"]` : "[data-pro-finish]");
+      if (el) el.scrollIntoView({ block: "center" });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [resumeAt]);
 
   const onDidTry = useCallback((score?: TryScore) => { setDidTry(true); if (score) setTryScore(score); }, []);
   const redoTry = useCallback(() => { setDidTry(false); setTryScore(null); setTryAttempt((n) => n + 1); }, []);
@@ -853,7 +861,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, weekTitle
                 <p style={{ fontSize: 13.5, color: T.muted, lineHeight: 1.55, margin: "10px 0 10px" }}>Write your answer as a short paragraph in your own words. Bullet points, or the model answer copied back, are not accepted.</p>
                 <textarea value={explainDraft} onChange={(e) => setExplainDraft(e.target.value)} rows={4} placeholder="In your own words, as a paragraph..."
                   style={{ width: "100%", boxSizing: "border-box", resize: "vertical", background: T.bgRaise, color: T.ink, border: `1px solid ${T.edge}`, borderRadius: 8, fontFamily: T.sans, fontSize: 15, lineHeight: 1.6, padding: "11px 13px" }} />
-                <TutorChat lesson={{ title: lesson.title, teaching: tutorTeaching }} getDraft={() => explainDraft} modelAnswer={lesson.check.explain.modelAnswer} />
+                <TutorChat lesson={{ title: lesson.title, teaching: tutorTeaching }} getDraft={() => explainDraft} modelAnswer={lesson.check.explain.modelAnswer} initialMessages={chat} onMessages={setChat} />
               </div>
 
               <h3 style={{ fontFamily: T.display, fontSize: 18, fontWeight: 700, margin: "0 0 14px", color: T.ink }}>Quick checks</h3>
@@ -867,7 +875,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, weekTitle
                   const rich = Array.isArray(que.reasons) && que.reasons.length === que.options.length;
                   const solved = chosen !== null;
                   return (
-                    <div key={qi} style={{ background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 12, padding: "16px 18px" }}>
+                    <div key={qi} data-pro-q={qi} style={{ background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 12, padding: "16px 18px" }}>
                       <div style={{ fontSize: 15.5, fontWeight: 700, color: T.ink, marginBottom: 12 }}>{que.q}</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                         {quizOrder[qi].map((origIdx) => {
@@ -929,7 +937,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, weekTitle
                 })}
               </div>
 
-              <div style={{ display: "flex", gap: 12, marginTop: 26, alignItems: "center" }}>
+              <div data-pro-finish style={{ display: "flex", gap: 12, marginTop: 26, alignItems: "center" }}>
                 {btn("Finish the lesson", () => setPhase("done"), { disabled: !canFinish })}
                 {!canFinish && <span style={{ fontSize: 13, color: T.muted }}>{explainDraft.trim().length >= EXPLAIN_MIN && !explainIsParagraph ? "write your answer as a paragraph in your own words, not bullet points" : !explainWritten ? "write your answer in “Explain it back” to finish" : "answer the checks to finish"}</span>}
               </div>
