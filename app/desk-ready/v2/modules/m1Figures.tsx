@@ -584,7 +584,7 @@ const LIST_PARTS: FigPart[] = [
   { k: "time", n: 3, name: "When", what: "The time it arrived today, or the day for older ones.", at: [344, 58], side: "right", box: [296, 50, 52, 16] },
   { k: "clip", n: 4, name: "Paperclip", what: "A file is attached to it.", at: [296, 114], side: "right", box: [286, 106, 18, 16] },
   { k: "flag", n: 5, name: "A flag", what: "Red flag, pale yellow line: something you still have to do.", at: [342, 160], side: "right", box: [10, 148, 340, 56] },
-  { k: "hover", n: 6, name: "Quick buttons", what: "Point at an email and quick buttons appear: Delete, Mark as unread (the envelope) and Flag.", at: [300, 216], side: "right", box: [262, 206, 70, 22] },
+  { k: "hover", n: 6, name: "Quick buttons", what: "Point at an email and quick buttons appear: Delete, Mark as unread (the envelope) and Flag.", at: [318, 222], side: "right", box: [286, 206, 56, 22] },
 ];
 
 export function ListPicture() {
