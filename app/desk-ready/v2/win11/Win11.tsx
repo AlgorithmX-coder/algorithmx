@@ -7,7 +7,7 @@
 import "./win11.css";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
-import { ensure } from "./ensure";
+import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
 import { Outlook } from "./outlook/Outlook";
 import { performMail, MAIL_ACTIONS } from "./outlook/perform";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
@@ -169,17 +169,28 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const s = state.current;
+  const persist = useCallback(() => {
+    if (!storeKey) return;
+    try {
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail }));
+    } catch {
+      /* storage full or blocked */
+    }
+  }, [storeKey]);
   useEffect(() => {
     if (!storeKey) return;
-    const t = setTimeout(() => {
-      try {
-        window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail }));
-      } catch {
-        /* storage full or blocked */
-      }
-    }, 400);
+    const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [s.fs, s.desktop.positions, s.mail, storeKey]);
+  }, [s.fs, s.desktop.positions, s.mail, storeKey, persist]);
+  /* Leaving a step (or the page) inside the 400ms wait used to drop the
+   * last change: the next step's simulator then loaded the computer as it
+   * was before it. Write it out on the way out instead. */
+  useEffect(() => () => persist(), [persist]);
+  useEffect(() => {
+    if (!storeKey) return;
+    window.addEventListener("pagehide", persist);
+    return () => window.removeEventListener("pagehide", persist);
+  }, [storeKey, persist]);
 
   /* New mail arriving: seeded answers land a few seconds after sending. */
   const hasPending = s.mail.pending.length > 0;
@@ -435,8 +446,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         setTick((n) => n + 1);
         applyOpen(fresh.open);
       },
+      restore: (needs: Needs) => {
+        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail }, needs, Date.now());
+        state.current = { ...state.current, fs: pc.fs, mail: pc.mail };
+        setTick((n) => n + 1);
+        persist();
+      },
     }),
-    [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail],
+    [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist],
   );
   handleObj.current = handle;
   useImperativeHandle(handleRef, () => handle, [handle]);
