@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Win11, type SimEvent, type SimHandle } from "../win11";
 
-const PULSES = ["taskbar.start", "taskbar.explorer", "explorer.nav.Documents", "explorer.rename", "window.notepad.close", "notepad.menu.file", "saveas.save", "keys.windows"];
+const PULSES = ["taskbar.start", "taskbar.explorer", "taskbar.outlook", "explorer.nav.Documents", "explorer.rename", "window.notepad.close", "notepad.menu.file", "saveas.save", "outlook.newMail", "outlook.rb.report", "keys.windows"];
 const PERFORMS: { label: string; action: string; arg?: unknown }[] = [
   { label: "Open Start", action: "openStart" },
   { label: "Open Timesheets", action: "navigate", arg: "Documents/Timesheets" },
@@ -15,6 +15,29 @@ const PERFORMS: { label: string; action: string; arg?: unknown }[] = [
   { label: "Restore Phone messages", action: "restore", arg: "Phone messages.txt" },
   { label: "Minimise Notepad", action: "minimise", arg: "notepad" },
   { label: "Alt + Tab", action: "altTab" },
+];
+const MAIL_PERFORMS: { label: string; action: string; arg?: unknown }[] = [
+  { label: "Open Outlook", action: "openOutlook" },
+  { label: "Read Sarah's email", action: "openMail", arg: "m-sarah-4417" },
+  { label: "Reply all", action: "replyAll", arg: "m-sarah-4417" },
+  { label: "Type a reply", action: "typeBody", arg: "Thanks Sarah, I've seen this and I'll check it against Tom's invoice today." },
+  { label: "Send", action: "sendMail" },
+  { label: "New mail", action: "newMail" },
+  { label: "To: Priya (suggestion)", action: "addRecipient", arg: { text: "pri", via: "suggestion" } },
+  { label: "Subject", action: "typeSubject", arg: "Timesheet for last week" },
+  { label: "Body (says attached)", action: "typeBody", arg: "Hi Priya, last week's timesheet is attached." },
+  { label: "Attach timesheet", action: "attachFile", arg: "Documents/Timesheets/Timesheet 23-11-2026.xlsx" },
+  { label: "Forward Tom's invoice", action: "forward", arg: "m-tom-invoice" },
+  { label: "Save Tom's invoice to Invoices", action: "saveAttachment", arg: { id: "m-tom-invoice", name: "Invoice HP-2291.pdf", folder: "Documents/Invoices", as: "Invoice HP-2291 copy" } },
+  { label: "New folder Deliveries", action: "createMailFolder", arg: "Deliveries" },
+  { label: "Drag Kent Flour to Deliveries", action: "dragMail", arg: { id: "m-kentflour", to: "Deliveries" } },
+  { label: "Search pallets", action: "searchMail", arg: "pallets" },
+  { label: "Clear search", action: "clearSearch" },
+  { label: "Delete newsletter", action: "deleteMail", arg: "m-newsletter" },
+  { label: "Undo", action: "undoMail" },
+  { label: "Report DocShare", action: "reportMail", arg: { id: "m-docshare", as: "phishing" } },
+  { label: "Hover scam link", action: "hoverLink", arg: { id: "m-docshare", linkId: "sign" } },
+  { label: "Open newest notification", action: "openToast" },
 ];
 
 function describe(e: SimEvent): string {
@@ -79,6 +102,24 @@ export default function SimHarness() {
         ))}
         <h2>Do it for me</h2>
         {PERFORMS.map((p) => (
+          <button
+            key={p.label}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await handle.current?.perform(p.action, p.arg);
+              } catch (err) {
+                console.warn(err);
+              }
+              setBusy(false);
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+        <h2>Outlook: do it for me</h2>
+        {MAIL_PERFORMS.map((p) => (
           <button
             key={p.label}
             disabled={busy}

@@ -172,7 +172,7 @@ export function Desktop() {
         { id: "cut", label: "Cut", icon: "cut", disabled: !!ic.shortcut, run: () => ctl.copyFiles(ids, "cut", "desktop") },
         { id: "copy", label: "Copy", icon: "copy", run: () => ctl.copyFiles(ids, "copy", "desktop") },
         { id: "rename", label: "Rename", icon: "rename", disabled: !!ic.shortcut, run: () => ctl.startRename({ desktop: true }, id) },
-        { id: "share", label: "Share", icon: "share", run: () => ctl.info("share") },
+        { id: "share", label: "Share", icon: "share", run: () => ctl.share(ids) },
         { id: "delete", label: "Delete", icon: "delete", disabled: !!ic.shortcut, run: () => ctl.deleteItems(ids) },
       ],
       items: [

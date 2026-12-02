@@ -14,6 +14,13 @@ import { SCREEN_W } from "./wm";
 
 const COLS = "minmax(200px, 1fr) 140px 150px 70px";
 
+/** "PDF Document (*.pdf)" for the Save as type box when saving an attachment. */
+function attachmentType(name: string): string {
+  const e = extOf(name);
+  if (!e) return "All files (*.*)";
+  return `${typeName({ kind: "file", name })} (*.${e})`;
+}
+
 export function FileDialog() {
   const { ctl, s, scale, toDesign } = useSim();
   const fd = s.fileDialog;
@@ -272,10 +279,16 @@ export function FileDialog() {
             }}
           />
           <label htmlFor="w11-fd-type">{isSave ? "Save as type:" : "Files of type:"}</label>
-          <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={(e) => ctl.fdSetType(e.target.value as "txt" | "all")}>
-            <option value="txt">Text documents (*.txt)</option>
-            <option value="all">All files (*.*)</option>
-          </select>
+          {fd.purpose ? (
+            <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value="all" onChange={() => undefined}>
+              <option value="all">{fd.purpose.kind === "saveAttachment" ? attachmentType(fd.fileName) : "All files (*.*)"}</option>
+            </select>
+          ) : (
+            <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={(e) => ctl.fdSetType(e.target.value as "txt" | "all")}>
+              <option value="txt">Text documents (*.txt)</option>
+              <option value="all">All files (*.*)</option>
+            </select>
+          )}
           <div className="w11-fd-buttons">
             {isSave && (
               <button className="w11-cmd w11-hide-folders" data-sim="saveas.hideFolders" onClick={() => setHide(!hide)}>
@@ -284,14 +297,18 @@ export function FileDialog() {
               </button>
             )}
             <span className="w11-enc">
-              Encoding:
-              <select className="w11-field" style={{ width: 150 }} value={enc} onChange={(e) => setEnc(e.target.value)} aria-label="Encoding">
-                <option>UTF-8</option>
-                <option>UTF-8 with BOM</option>
-                <option>UTF-16 LE</option>
-                <option>UTF-16 BE</option>
-                <option>ANSI</option>
-              </select>
+              {!fd.purpose && (
+                <>
+                  Encoding:
+                  <select className="w11-field" style={{ width: 150 }} value={enc} onChange={(e) => setEnc(e.target.value)} aria-label="Encoding">
+                    <option>UTF-8</option>
+                    <option>UTF-8 with BOM</option>
+                    <option>UTF-16 LE</option>
+                    <option>UTF-16 BE</option>
+                    <option>ANSI</option>
+                  </select>
+                </>
+              )}
               <button className="w11-btn" data-primary="true" data-sim="saveas.save" onClick={commit}>
                 {isSave ? "Save" : "Open"}
               </button>

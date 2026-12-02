@@ -151,7 +151,7 @@ export function Explorer({ win }: { win: Win }) {
         { id: "copy", label: "Copy", icon: "copy", run: () => ctl.copyFiles(ids, "copy", "explorer") },
         ...(n.kind === "folder" && s.clip?.kind === "files" ? [{ id: "paste", label: "Paste", icon: "paste", run: () => ctl.pasteFiles(n.id, "explorer") }] : []),
         { id: "rename", label: "Rename", icon: "rename", disabled: locked, run: () => ctl.startRename(where, n.id) },
-        { id: "share", label: "Share", icon: "share", run: () => ctl.info("share") },
+        { id: "share", label: "Share", icon: "share", run: () => ctl.share(ids) },
         { id: "delete", label: "Delete", icon: "delete", disabled: locked, run: () => ctl.deleteItems(ids) },
       ],
       items: [
@@ -410,7 +410,7 @@ export function Explorer({ win }: { win: Win }) {
             <button className="w11-cmd" data-sim="explorer.rename" title="Rename (F2)" aria-label="Rename" disabled={selNodes.length !== 1 || selNodes[0].parent === ROOT} onClick={() => ctl.startRename(where, sel[0])}>
               <span className="w11-cmd-ico">{Ico.rename()}</span>
             </button>
-            <button className="w11-cmd" data-sim="explorer.share" title="Share" aria-label="Share" disabled={!selNodes.length} onClick={() => ctl.info("share")}>
+            <button className="w11-cmd" data-sim="explorer.share" title="Share" aria-label="Share" disabled={!selNodes.length} onClick={() => ctl.share(sel)}>
               <span className="w11-cmd-ico">{Ico.share()}</span>
             </button>
             <button className="w11-cmd" data-sim="explorer.delete" title="Delete (Delete)" aria-label="Delete" disabled={!selNodes.length || selNodes.some((n) => n.parent === ROOT)} onClick={() => ctl.deleteItems(sel)}>

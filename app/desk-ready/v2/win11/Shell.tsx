@@ -8,6 +8,7 @@ import { useSim } from "./ctx";
 import { pathOf, type FsNode } from "./fs";
 import { AppGlyph, Avatar, BrowserGlyph, ExplorerGlyph, Ico, NodeGlyph, StartGlyph, TaskViewGlyph } from "./icons";
 import type { AppKind } from "./wm";
+import { unreadInbox } from "./outlook/mail";
 
 /* ---------- taskbar ---------- */
 
@@ -24,6 +25,7 @@ export function Taskbar() {
   for (const w of wins) {
     if (w.app === "app" && w.appKey !== "browser" && !extra.some((x) => x.key === w.appKey)) extra.push({ app: "app", key: w.appKey });
   }
+  const unread = unreadInbox(s.mail);
   const d = new Date(clock);
   const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const date = d.toLocaleDateString("en-GB");
@@ -40,9 +42,9 @@ export function Taskbar() {
       y: p.y - 10,
       dropdown: true,
       items: [
-        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : ctl.openApp(key ?? "")) },
+        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : ctl.openApp(key ?? "")) },
         { id: "s1", sep: true },
-        { id: "pin", label: app === "explorer" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
+        { id: "pin", label: app === "explorer" || app === "outlook" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
         ...(mine.length ? [{ id: "close", label: mine.length > 1 ? "Close all windows" : "Close window", run: () => mine.forEach((w) => ctl.closeWin(w.id)) }] : []),
       ],
     });
@@ -103,6 +105,20 @@ export function Taskbar() {
         </button>
         {tbb("taskbar.explorer", "File Explorer", "explorer", undefined, <ExplorerGlyph size={24} />)}
         {tbb("taskbar.browser", "Microsoft Edge", "app", "browser", <BrowserGlyph size={24} />)}
+        {tbb(
+          "taskbar.outlook",
+          unread ? `Outlook - ${unread} unread` : "Outlook",
+          "outlook",
+          undefined,
+          <span className="w11-tbb-glyph">
+            <AppGlyph app="outlook" size={24} />
+            {unread > 0 && (
+              <span className="w11-badge" data-sim="taskbar.outlook.badge">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </span>,
+        )}
         {extra.map((x) => tbb(x.app === "notepad" ? "taskbar.notepad" : `taskbar.app.${x.key}`, x.app === "notepad" ? "Notepad" : APP_NAMES[x.key ?? ""], x.app, x.key, <AppGlyph app={x.app === "notepad" ? "notepad" : x.key ?? ""} size={24} />))}
       </div>
       <div className="w11-tb-right">

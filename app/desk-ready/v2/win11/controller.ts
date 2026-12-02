@@ -27,6 +27,9 @@ import {
 } from "./fs";
 import { docReducer, isDirty, newDoc, selectedText, suggestedName, type DocAction, type NoteDoc } from "./notepadDoc";
 import { altTabOrder, emptyWm, wmReducer, type AppKind, type WmAction } from "./wm";
+import { buildMail, type MailSeed, type MailState } from "./outlook/mail";
+import { createMailController } from "./outlook/olController";
+import { northfieldMail } from "./seed";
 import type {
   ContextMenu,
   Dialog,
@@ -123,6 +126,12 @@ type Emit = (e: EventInput) => void;
 
 /* ---------- state helpers ---------- */
 
+/** A seed's mailbox: a ready state, a seed to build, or Northfield's. */
+export function seedMail(m: MailSeed | MailState | undefined, now = Date.now()): MailState {
+  if (!m) return northfieldMail(now);
+  return "folders" in m && "pending" in m ? (m as MailState) : buildMail(m as MailSeed);
+}
+
 export function freshState(seed: Win11Seed): SimState {
   return {
     fs: seed.fs,
@@ -143,6 +152,8 @@ export function freshState(seed: Win11Seed): SimState {
     quick: { wifi: true, bluetooth: true, airplane: false, saver: false, volume: 60, brightness: 80 },
     marquee: null,
     desktopExtra: seed.desktopIcons,
+    mail: seedMail(seed.mail),
+    toasts: [],
   };
 }
 
@@ -317,6 +328,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       return openNotepad();
     }
     if (app === "bin") return openExplorer("bin");
+    if (app === "outlook" || app === "mail") return mail.open();
     if (PLACEHOLDER_APPS[app]) {
       const existing = get().wm.wins.find((w) => w.app === "app" && w.appKey === app);
       if (existing) {
@@ -372,6 +384,18 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     set((s) => ({ ...s, apps: { ...s.apps, [id]: np }, anim: { ...s.anim, [id]: "open" } }));
     wm({ type: "open", id, app: "notepad", title: `${doc.name} - Notepad` });
     emit({ type: "opened", app: "notepad", windowId: id, path: node ? p(node.id) : undefined });
+    return id;
+  }
+
+  /** Open text in Notepad without a file behind it (an email attachment). */
+  function openNotepadText(name: string, text: string) {
+    closeTransient();
+    const doc = newDoc(text, name);
+    const id = `notepad-${get().wm.opened + 1}`;
+    const np: NotepadState = { kind: "notepad", tabs: [{ id: uid("nt"), doc }], active: 0, zoom: 100, wrap: true, statusBar: true, closing: null, prompt: null };
+    set((s) => ({ ...s, apps: { ...s.apps, [id]: np }, anim: { ...s.anim, [id]: "open" } }));
+    wm({ type: "open", id, app: "notepad", title: `${name} - Notepad` });
+    emit({ type: "opened", app: "notepad", windowId: id });
     return id;
   }
 
@@ -444,6 +468,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         focusWin(id);
         return;
       }
+    }
+    if (w.app === "outlook") {
+      const ol = mail.olOf(id);
+      if (ol?.role === "compose") mail.closingComposeWindow(id);
+      else if (ol?.compose) mail.parkCompose(id);
     }
     if (get().fileDialog?.ownerId === id) set((s) => ({ ...s, fileDialog: null }));
     wm({ type: "close", id });
@@ -1034,6 +1063,10 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
   function fdCancel() {
     const f = get().fileDialog;
     set((s) => ({ ...s, fileDialog: null }));
+    if (f?.purpose) {
+      focusWin(f.ownerId);
+      return;
+    }
     if (f) {
       // Cancelling Save As while closing keeps the window open.
       patchApp<NotepadState>(f.ownerId, (np) => ({ ...np, closing: null }));
@@ -1060,6 +1093,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         return "not found";
       }
       set((s) => ({ ...s, fileDialog: null }));
+      if (f.purpose?.kind === "attach") {
+        mail.attachNode(f.purpose.winId, hit.id);
+        focusWin(f.ownerId);
+        return null;
+      }
       if (!isTextFile(hit)) {
         openItem(hit.id);
         return null;
@@ -1083,6 +1121,26 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     if (f.folder === ROOT) {
       patchFd((x) => ({ ...x, error: "You can't save here. Choose a folder such as Documents." }));
       return "root";
+    }
+    if (f.purpose?.kind === "saveAttachment") {
+      const p0 = f.purpose;
+      const file = mail.attachmentFile(p0.msgId, p0.attId, p0.winId);
+      if (!file) return "gone";
+      const want = extOf(file.name);
+      if (want && extOf(name) !== want) name = `${name}.${want}`;
+      const r = applyFs(fs, { type: "writeFile", parent: f.folder, name, content: file.content, bytes: file.bytes, replace, now: now() });
+      if (!r.ok) {
+        if (r.clashes?.length) {
+          patchFd((x) => ({ ...x, confirm: { name: r.clashes![0] } }));
+          return "clash";
+        }
+        patchFd((x) => ({ ...x, error: r.error ?? "That name can't be used." }));
+        return r.error ?? "error";
+      }
+      set((s) => ({ ...s, fs: r.fs, fsUndo: [...s.fsUndo, { fs, what: "save" }].slice(-30), fileDialog: null }));
+      mail.attachmentSaved(p0.msgId, getNode(get().fs, r.ids[0])!.name, get().fs, r.ids[0]);
+      focusWin(f.ownerId);
+      return null;
     }
     if (f.type === "txt" && !extOf(name)) name = `${name}.txt`;
     const tab = npTab(f.ownerId, f.tabId);
@@ -1205,10 +1263,25 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     }
   }
 
+  /** Share from File Explorer or the desktop: files go into a new email,
+   * as the Windows share sheet does with Outlook. Folders cannot be sent. */
+  function share(ids: string[]) {
+    const fs = get().fs;
+    const nodes = ids.map((i) => getNode(fs, i)).filter((n): n is FsNode => !!n);
+    if (!nodes.length || nodes.some((n) => n.kind !== "file")) return info("share");
+    closeTransient();
+    mail.shareFiles(nodes.map((n) => n.id));
+  }
+
+  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText });
+
   return {
     get,
     set,
     emit,
+    mail,
+    share,
+    openNotepadText,
     // dialogs and chrome
     dialog,
     closeDialog,

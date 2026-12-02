@@ -5,6 +5,8 @@
 import type { SimFs, SortKey } from "./fs";
 import type { NoteDoc } from "./notepadDoc";
 import type { AppKind, WmState } from "./wm";
+import type { Attachment, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
+import type { Needs } from "./ensure";
 
 /* ---------- events ---------- */
 
@@ -50,6 +52,46 @@ export type Win11Event = Base &
     | { type: "selectAll"; app: "notepad" | "explorer" | "desktop" }
     | { type: "showDesktop" }
     | { type: "infoShown"; topic: string }
+    /* ----- Outlook (each carries auto: true when "Do it for me" caused it) ----- */
+    | { type: "mailOpened"; id: string; subject: string; folder: string }
+    | { type: "mailRead"; id: string; unread: boolean }
+    | { type: "composeStarted"; mode: ComposeMode; sourceId?: string; draftId: string }
+    | { type: "composePoppedOut"; draftId: string }
+    | { type: "recipientAdded"; field: RecipientField; address: string; name: string; via: "suggestion" | "typed"; external: boolean; draftId: string }
+    | { type: "recipientRemoved"; field: RecipientField; address: string; draftId: string }
+    | { type: "attachmentAdded"; name: string; path?: string; draftId: string; via: "computer" | "forward" | "share" }
+    | { type: "attachmentRemoved"; name: string; draftId: string }
+    | {
+        type: "mailSent";
+        id: string;
+        mode: ComposeMode;
+        to: string[];
+        cc: string[];
+        bcc: string[];
+        subject: string;
+        body: string;
+        ownBody: string;
+        attachments: string[];
+        inReplyTo?: string;
+        forwardOf?: string;
+      }
+    | { type: "draftSaved"; id: string; subject: string }
+    | { type: "draftDiscarded"; id: string }
+    | { type: "mailDeleted"; id: string; from: string; permanent: boolean }
+    | { type: "mailMoved"; id: string; from: string; to: string; fromId: string; toId: string; how: "menu" | "drag" | "archive" | "undo" | "restore" }
+    | { type: "mailFlagged"; id: string; on: boolean }
+    | { type: "mailPinned"; id: string; on: boolean }
+    | { type: "mailReported"; id: string; as: "phishing" | "junk" }
+    | { type: "folderCreated"; name: string; id: string; parent: string | null }
+    | { type: "mailSearched"; query: string; results: number }
+    | { type: "searchCleared" }
+    | { type: "attachmentSaved"; name: string; path: string; folder: string; id: string }
+    | { type: "attachmentOpened"; name: string; id: string; how: "preview" | "open" }
+    | { type: "linkHovered"; id: string; linkId: string; href: string }
+    | { type: "linkClicked"; id: string; linkId: string; href: string; safe: boolean }
+    | { type: "mailReceived"; id: string; from: string; subject: string }
+    | { type: "mailUndone"; what: string }
+    | { type: "outlookPrompt"; prompt: "forgotAttachment" | "noSubject" | "noRecipients" | "badAddress" | "discard" | "report" | "deleteForever"; choice: string }
   );
 
 /** The loose public event shape the shell's checks consume. */
@@ -104,12 +146,95 @@ export interface AppState {
   kind: "app";
 }
 
-export type WinAppState = ExplorerState | NotepadState | AppState;
+export type RecipientField = "to" | "cc" | "bcc";
+export type Recipient = Person & { invalid?: boolean };
+
+/** A message being written, inline or in its own window. */
+export interface ComposeState {
+  /** The draft message id (it keeps it when sent). */
+  id: string;
+  mode: ComposeMode;
+  sourceId?: string;
+  to: Recipient[];
+  cc: Recipient[];
+  bcc: Recipient[];
+  showBcc: boolean;
+  subject: string;
+  /** The editor HTML, the plain text of all of it, and the plain text of
+   * just what was typed (no signature, no quoted original). */
+  html: string;
+  body: string;
+  ownBody: string;
+  attachments: Attachment[];
+  /** Bumps when the HTML is replaced from outside the editor. */
+  rev: number;
+  savedAt: number | null;
+  /** Changed since the last auto-save. */
+  dirty: boolean;
+  /** What is typed in each recipient box but not yet a chip. */
+  input: Record<RecipientField, string>;
+  /** The suggestion list under a recipient box. */
+  suggest: { field: RecipientField; index: number } | null;
+}
+
+export interface OutlookPrompt {
+  id: string;
+  kind: "forgotAttachment" | "noSubject" | "noRecipients" | "badAddress" | "discard" | "report" | "deleteForever" | "info";
+  title: string;
+  body: string;
+  buttons: { id: string; label: string; primary?: boolean; run?: () => void }[];
+}
+
+export interface OutlookState {
+  kind: "outlook";
+  /** The main window, or a message popped out into its own window. */
+  role: "main" | "compose";
+  module: "mail" | "calendar" | "people" | "todo";
+  folder: string;
+  tab: "focused" | "other";
+  selection: string[];
+  anchor: string | null;
+  /** The message in the reading pane. */
+  open: string | null;
+  /** What is typed in the search box, and the search that was run. */
+  search: { text: string; active: string | null };
+  compose: ComposeState | null;
+  ribbon: "home" | "view" | "help" | "message" | "insert";
+  folderPane: boolean;
+  readingPane: "right" | "hidden";
+  focusedInbox: boolean;
+  favOpen: boolean;
+  accountOpen: boolean;
+  /** The "Create new folder" box, under a parent (null: the mailbox). */
+  newFolder: { parent: string | null } | null;
+  renaming: string | null;
+  toast: { id: number; text: string; undo?: { mail: MailState; what: string } } | null;
+  prompt: OutlookPrompt | null;
+  preview: { msgId: string; attId: string; fromCompose?: boolean } | null;
+  /** The real address of the link under the pointer. */
+  linkTip: string | null;
+}
+
+export type WinAppState = ExplorerState | NotepadState | OutlookState | AppState;
+
+/** A Windows notification (bottom right, above the clock). */
+export interface Toast {
+  id: string;
+  app: "outlook";
+  title: string;
+  body: string;
+  msgId?: string;
+  at: number;
+}
 
 export type Clip = { kind: "text"; text: string } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
+/** What a file dialog is for, when it is not Notepad's. */
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string };
+
 export interface FileDialog {
   mode: "save" | "open";
+  purpose?: FilePurpose;
   ownerId: string;
   tabId: string;
   folder: string;
@@ -194,6 +319,9 @@ export interface SimState {
   marquee: { x0: number; y0: number; x1: number; y1: number } | null;
   /** Extra desktop shortcuts from the seed ("This PC", "Documents"). */
   desktopExtra: string[];
+  /** The mailbox Outlook shows, kept beside the file system. */
+  mail: MailState;
+  toasts: Toast[];
 }
 
 /* ---------- public handle ---------- */
@@ -201,6 +329,8 @@ export interface SimState {
 export interface SimHandle {
   events(): SimEvent[];
   fs(): SimFs;
+  /** The mailbox: folders, messages, contacts, rules and pending replies. */
+  mail(): MailState;
   /** Windows, focus, clipboard and the open documents. */
   state(): unknown;
   /** "Show me where": pulse a named target, e.g. "taskbar.explorer". */
@@ -218,6 +348,11 @@ export interface Win11Seed {
   /** Extra desktop shortcuts besides the Recycle Bin and the Desktop
    * folder's own items: "This PC" or a folder path such as "Documents". */
   desktopIcons: string[];
+  /** The mailbox at the start (defaults to Northfield's Monday inbox). */
+  mail?: MailSeed | MailState;
+  /** What this lesson needs on the remembered computer: added if missing,
+   * leaving the learner's own work alone (see ensure.ts). */
+  needs?: Needs;
 }
 
 export type { AppKind };

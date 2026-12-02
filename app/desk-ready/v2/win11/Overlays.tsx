@@ -9,6 +9,8 @@ import { trackDrag, useSim } from "./ctx";
 import { AppGlyph, Avatar, Caption, Ico, NotepadGlyph } from "./icons";
 import { altTabOrder } from "./wm";
 import type { ContextMenu, MenuItem } from "./types";
+import { OutlookMark } from "./outlook/bits";
+import { OI } from "./outlook/olIcons";
 import { SCREEN_H, SCREEN_W } from "./wm";
 
 const MENU_ICONS: Record<string, () => ReactNode> = {
@@ -40,6 +42,29 @@ const MENU_ICONS: Record<string, () => ReactNode> = {
   notepad: () => <NotepadGlyph size={16} />,
   selectAll: () => Ico.view2(),
   pin: () => Ico.pin(16),
+  olReply: () => OI.reply(16),
+  olReplyAll: () => OI.replyAll(16),
+  olForward: () => OI.forward(16),
+  olArchive: () => OI.archive(16),
+  olFolder: () => OI.folder(16),
+  olFlag: () => OI.flag(16),
+  olPin: () => OI.pin(16),
+  olReport: () => OI.report(16),
+  olJunk: () => OI.junk(16),
+  olMail: () => OI.envelope(16),
+  olRead2: () => OI.envelopeOpen(16),
+  olInbox: () => OI.inbox(16),
+  olPlus: () => OI.plus(16),
+  olCalendar: () => OI.myDay(16),
+  olEye: () => OI.eye(16),
+  olDownload: () => OI.download(16),
+  olPrint: () => OI.print(16),
+  olComputer: () => Ico.display(16),
+  olCloud: () => OI.globe(16),
+  olRules: () => OI.rules(16),
+  olQuick: () => OI.quickSteps(16),
+  olRead: () => OI.readAloud(16),
+  olClock: () => OI.myDay(16),
 };
 
 /* ---------- context menu ---------- */
@@ -331,6 +356,33 @@ export function Flyouts() {
   }
   if (f === "user" || f === "power") return null;
   return null;
+}
+
+/* ---------- Windows notifications (a new email) ---------- */
+
+export function Toasts() {
+  const { ctl, s } = useSim();
+  if (!s.toasts.length) return null;
+  return (
+    <div className="w11-toasts" onPointerDown={(e) => e.stopPropagation()}>
+      {s.toasts.map((t) => (
+        <div key={t.id} className="w11-toast w11-acrylic" role="status" data-sim={`toast.${t.msgId ?? t.id}`}>
+          <div className="w11-toast-head">
+            <OutlookMark size={16} />
+            <span>Outlook</span>
+            <span style={{ flex: 1 }} />
+            <button className="w11-toast-x" aria-label="Dismiss" data-sim="toast.dismiss" onClick={() => ctl.mail.dismissToast(t.id)}>
+              {OI.close(10)}
+            </button>
+          </div>
+          <button className="w11-toast-body" data-sim="toast.open" onClick={() => ctl.mail.toastClick(t.id)}>
+            <b>{t.title}</b>
+            <span>{t.body}</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /* ---------- Task View ---------- */
