@@ -23,14 +23,29 @@ const jet = JetBrains_Mono({ weight: ["400", "500", "700", "800"], subsets: ["la
 
 export type GateMode = "fresh" | "resume";
 
-/** The last frame handed to the save, so the same frame is never sent twice. */
+/** JSON with object keys in order: the database hands a saved state back with
+ *  its keys reordered, and the same place must compare equal. */
+function stableKey(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(stableKey).join(",")}]`;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stableKey(o[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(v) ?? "null";
+}
+
+/** The last frame handed to the save, so the same frame is never sent twice
+ *  (carrying on, the frame the learner lands on is already the saved one). */
 class SentFrame {
   private last = "";
   isNew(state: unknown, label: string): boolean {
-    const key = `${JSON.stringify(state)}|${label}`;
+    const key = `${stableKey(state)}|${label}`;
     if (key === this.last) return false;
     this.last = key;
     return true;
+  }
+  seed(state: unknown, label: string | null) {
+    this.last = `${stableKey(state)}|${label ?? ""}`;
   }
   forget() {
     this.last = "";
@@ -93,6 +108,7 @@ export default function CaseResumeGate<S>({
   const loading = rp.status !== "ready";
   const carryOn = () => {
     primeAudio(); // this tap is the gesture that lets WREN talk on the next screen
+    if (point) sent.seed(point.state, point.label);
     setChoice("resume");
   };
   const startAgain = () => {
