@@ -23,6 +23,20 @@ const jet = JetBrains_Mono({ weight: ["400", "500", "700", "800"], subsets: ["la
 
 export type GateMode = "fresh" | "resume";
 
+/** The last frame handed to the save, so the same frame is never sent twice. */
+class SentFrame {
+  private last = "";
+  isNew(state: unknown, label: string): boolean {
+    const key = `${JSON.stringify(state)}|${label}`;
+    if (key === this.last) return false;
+    this.last = key;
+    return true;
+  }
+  forget() {
+    this.last = "";
+  }
+}
+
 export default function CaseResumeGate<S>({
   caseId,
   caseNumber,
@@ -51,8 +65,21 @@ export default function CaseResumeGate<S>({
   const point = rp.point && isValid(rp.point.state) ? rp.point : null;
 
   const { save, clear } = rp;
+  // A player may report the same frame twice (a screen and the step inside
+  // it). Only a real move is sent, so the newest place is the only save in
+  // flight when a tab is closed.
+  const [sent] = useState(() => new SentFrame());
   const caseSave = useMemo<CaseSave<S>>(
-    () => ({ resume: choice === "resume" && point ? point.state : null, save, clear: () => void clear() }),
+    () => ({
+      resume: choice === "resume" && point ? point.state : null,
+      save: (state: S, label: string) => {
+        if (sent.isNew(state, label)) save(state, label);
+      },
+      clear: () => {
+        sent.forget();
+        void clear();
+      },
+    }),
     // `point` only changes on load or clear, both before the choice is made.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [choice, save, clear],
