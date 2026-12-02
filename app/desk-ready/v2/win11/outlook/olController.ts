@@ -637,7 +637,7 @@ export function createMailController(b: MailBase) {
     patchCompose(winId, (c) => ({ ...c, suggest: s }));
   }
 
-  function addRecipient(winId: string, field: RecipientField, p: Person, via: "suggestion" | "typed") {
+  function addRecipient(winId: string, field: RecipientField, p: Person, via: "suggestion" | "typed" | "card") {
     const c = olOf(winId)?.compose;
     if (!c) return;
     const r: Recipient = { name: p.name, address: p.address.trim(), ...(isValidAddress(p.address) ? {} : { invalid: true }) };

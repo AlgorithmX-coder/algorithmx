@@ -1,10 +1,14 @@
 /* One remembered computer for the whole course. Each lesson lists what it
  * needs (files, folders, emails, contacts, reply rules); `ensure` adds any
  * that are missing and leaves everything else the learner has done exactly
- * as it is. Pure and idempotent: running it twice changes nothing more. */
+ * as it is. Pure and idempotent: running it twice changes nothing more.
+ *
+ * `restore` is the stronger "Put this step back to the start": it puts back
+ * exactly what one step needs (its files, its emails where they started, its
+ * colleagues ready to answer again) and still leaves the rest alone. */
 
 import { ROOT, applyFs, findByPath, getNode, type SimFs } from "./fs";
-import { withFolders, type Contact, type MailState, type Message, type ReplyRule } from "./outlook/mail";
+import { F, applyMail, withFolders, type Contact, type MailState, type Message, type ReplyRule } from "./outlook/mail";
 
 export interface FileNeed {
   /** "Documents/Invoices/Invoice 4420.pdf". */
@@ -13,20 +17,31 @@ export interface FileNeed {
   bytes?: number;
   /** Backdate it (ms). */
   modified?: number;
+  /** A step's own practice file (a note to type in): put back exactly as
+   * written every time the step starts, because nothing in it is the
+   * learner's to keep. */
+  fresh?: boolean;
 }
 
 export interface Needs {
   /** File system folders by path, e.g. "Documents/Quotes". */
   folders?: string[];
   files?: FileNeed[];
+  /** A step's own result from a previous go, cleared when the step starts
+   * (the copy a drag-into-a-folder step made last time). Paths. */
+  clear?: string[];
   /** Mail folders by name, e.g. "Deliveries" or "Inbox/Suppliers". */
   mailFolders?: string[];
+  /** Mail folders the step asks the learner to make: removed by `restore`
+   * only (their emails go back to the Inbox first). */
+  clearMailFolders?: string[];
   /** Matched by id: a message the learner moved, flagged or deleted is
-   * theirs and stays as it is. */
+   * theirs and stays as it is (until `restore`). */
   messages?: Message[];
   /** Matched by address. */
   contacts?: Contact[];
-  /** Matched by id; a rule that already fired stays fired. */
+  /** Matched by id; a rule that already fired stays fired, unless it is a
+   * rule that answers every time (once: false), which is kept up to date. */
   rules?: ReplyRule[];
 }
 
@@ -55,23 +70,56 @@ function ensureFolder(fs: SimFs, path: string, now: number): SimFs {
   return out;
 }
 
+/** Write a file at its path, creating it or (replace) putting its content back. */
+function writeNeed(fs: SimFs, f: FileNeed, now: number, replace: boolean): SimFs {
+  const parts = f.path.split("/");
+  const name = parts.pop() ?? "";
+  let out = ensureFolder(fs, parts.join("/"), now);
+  const parent = findByPath(out, parts.join("/"));
+  if (!parent || parent.kind !== "folder") return fs;
+  const r = applyFs(out, { type: "writeFile", parent: parent.id, name, content: f.content ?? "", bytes: f.content === undefined ? f.bytes ?? 0 : undefined, replace, now });
+  if (!r.ok) return fs;
+  out = r.fs;
+  if (f.modified) {
+    const n = getNode(out, r.ids[0])!;
+    out = { ...out, nodes: { ...out.nodes, [n.id]: { ...n, created: f.modified, modified: f.modified } } };
+  }
+  return out;
+}
+
+const sameFile = (fs: SimFs, f: FileNeed) => {
+  const n = findByPath(fs, f.path);
+  if (!n || n.kind !== "file") return false;
+  return f.content !== undefined ? n.content === f.content : true;
+};
+
+function clearPaths(fs: SimFs, paths: string[]): SimFs {
+  let out = fs;
+  for (const p of paths) {
+    const n = findByPath(out, p);
+    if (n) out = applyFs(out, { type: "deleteForever", ids: [n.id] }).fs;
+  }
+  return out;
+}
+
+/** Put the needed message in the folder it names (an id, or a name such as "Deliveries"). */
+function placed(mail: MailState, m: Message): Message {
+  if (mail.folders.some((f) => f.id === m.folder)) return { ...m };
+  const byName = mail.folders.find((f) => f.name.toLowerCase() === m.folder.toLowerCase());
+  return { ...m, folder: byName?.id ?? F.inbox };
+}
+
+/** The ids a rule's answer arrives under ("m-sarah-thanks", "m-sarah-thanks-7"). */
+const isAnswerOf = (r: ReplyRule, id: string) => !!r.reply.id && (id === r.reply.id || id.startsWith(`${r.reply.id}-`));
+
 export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   let fs = pc.fs;
   for (const f of needs.folders ?? []) fs = ensureFolder(fs, f, now);
+  if (needs.clear?.length) fs = clearPaths(fs, needs.clear);
   for (const f of needs.files ?? []) {
-    if (findByPath(fs, f.path)) continue;
-    const parts = f.path.split("/");
-    const name = parts.pop() ?? "";
-    fs = ensureFolder(fs, parts.join("/"), now);
-    const parent = findByPath(fs, parts.join("/"));
-    if (!parent || parent.kind !== "folder") continue;
-    const r = applyFs(fs, { type: "writeFile", parent: parent.id, name, content: f.content ?? "", bytes: f.content === undefined ? f.bytes ?? 0 : undefined, now });
-    if (!r.ok) continue;
-    fs = r.fs;
-    if (f.modified) {
-      const n = getNode(fs, r.ids[0])!;
-      fs = { ...fs, nodes: { ...fs.nodes, [n.id]: { ...n, created: f.modified, modified: f.modified } } };
-    }
+    const has = findByPath(fs, f.path);
+    if (has && (!f.fresh || sameFile(fs, f))) continue;
+    fs = writeNeed(fs, f, now, !!has);
   }
 
   let mail = pc.mail;
@@ -80,18 +128,86 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   if (addMsgs.length) {
     // A message is filed by folder id; a folder named in mailFolders is
     // looked up by name so a lesson can say "Deliveries".
-    const fix = (m: Message): Message => {
-      if (mail.folders.some((f) => f.id === m.folder)) return m;
-      const byName = mail.folders.find((f) => f.name.toLowerCase() === m.folder.toLowerCase());
-      return { ...m, folder: byName?.id ?? "inbox" };
-    };
-    mail = { ...mail, messages: [...mail.messages, ...addMsgs.map((m) => fix({ ...m }))] };
+    const m0 = mail;
+    mail = { ...mail, messages: [...mail.messages, ...addMsgs.map((m) => placed(m0, m))] };
   }
   const addContacts = (needs.contacts ?? []).filter((c) => !mail.contacts.some((x) => x.address.toLowerCase() === c.address.toLowerCase()));
   if (addContacts.length) mail = { ...mail, contacts: [...mail.contacts, ...addContacts.map((c) => ({ ...c }))] };
-  const addRules = (needs.rules ?? []).filter((r) => !mail.rules.some((x) => x.id === r.id));
-  if (addRules.length) mail = { ...mail, rules: [...mail.rules, ...addRules.map((r) => ({ ...r }))] };
+  for (const r of needs.rules ?? []) {
+    const had = mail.rules.find((x) => x.id === r.id);
+    if (!had) mail = { ...mail, rules: [...mail.rules, { ...r }] };
+    else if (r.once === false && JSON.stringify({ ...had, fired: undefined }) !== JSON.stringify({ ...r, fired: undefined })) mail = { ...mail, rules: mail.rules.map((x) => (x.id === r.id ? { ...r } : x)) };
+  }
 
   if (fs === pc.fs && mail === pc.mail) return pc;
   return { fs, mail };
+}
+
+/**
+ * "Put this step back to the start": the step's files rewritten as they
+ * began, its own results from last time cleared, the folders it asks for
+ * taken away again (their emails back in the Inbox), its emails back where
+ * they started (unread, unflagged, in their folder), and its colleagues
+ * ready to answer again. Everything the step does not name is left alone.
+ */
+export function restore(pc: Computer, needs: Needs, now: number): Computer {
+  let fs = pc.fs;
+  for (const f of needs.folders ?? []) fs = ensureFolder(fs, f, now);
+  if (needs.clear?.length) fs = clearPaths(fs, needs.clear);
+  for (const f of needs.files ?? []) fs = writeNeed(fs, f, now, true);
+
+  let mail = pc.mail;
+  for (const name of needs.clearMailFolders ?? []) {
+    const low = name.toLowerCase();
+    for (const f of mail.folders.filter((x) => !x.system && x.name.toLowerCase() === low)) {
+      const inside = mail.messages.filter((m) => m.folder === f.id).map((m) => m.id);
+      if (inside.length) mail = applyMail(mail, { type: "move", ids: inside, to: F.inbox }).mail;
+      mail = applyMail(mail, { type: "deleteFolder", id: f.id }).mail;
+    }
+  }
+  if (needs.mailFolders?.length) mail = withFolders(mail, needs.mailFolders);
+  const wanted = needs.messages ?? [];
+  if (wanted.length) {
+    const ids = new Set(wanted.map((m) => m.id));
+    const m0 = mail;
+    mail = {
+      ...mail,
+      messages: [...mail.messages.filter((m) => !ids.has(m.id)), ...wanted.map((m) => placed(m0, m))],
+      pending: mail.pending.filter((p) => !ids.has(p.message.id)),
+    };
+  }
+  const addContacts = (needs.contacts ?? []).filter((c) => !mail.contacts.some((x) => x.address.toLowerCase() === c.address.toLowerCase()));
+  if (addContacts.length) mail = { ...mail, contacts: [...mail.contacts, ...addContacts.map((c) => ({ ...c }))] };
+  const rules = needs.rules ?? [];
+  if (rules.length) {
+    const ids = new Set(rules.map((r) => r.id));
+    mail = {
+      ...mail,
+      rules: [...mail.rules.filter((r) => !ids.has(r.id)), ...rules.map((r) => ({ ...r, fired: undefined }))],
+      messages: mail.messages.filter((m) => !rules.some((r) => isAnswerOf(r, m.id))),
+      pending: mail.pending.filter((p) => !ids.has(p.ruleId)),
+    };
+  }
+  return { fs, mail };
+}
+
+/** Several steps' needs as one (for putting back a run of steps). */
+export function mergeNeeds(list: (Needs | undefined)[]): Needs {
+  const out: Needs = {};
+  const add = <K extends keyof Needs>(k: K, v: Needs[K] | undefined) => {
+    if (!v || !(v as unknown[]).length) return;
+    out[k] = [...((out[k] as unknown[] | undefined) ?? []), ...(v as unknown[])] as Needs[K];
+  };
+  for (const n of list) {
+    if (!n) continue;
+    add("folders", n.folders);
+    add("files", n.files);
+    add("clear", n.clear);
+    add("mailFolders", n.mailFolders);
+    add("clearMailFolders", n.clearMailFolders);
+    add("messages", n.messages);
+    add("contacts", n.contacts);
+    add("rules", n.rules);
+  }
+  return out;
 }

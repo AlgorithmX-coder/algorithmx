@@ -106,6 +106,10 @@ export interface ReplyRule {
     attachment?: boolean | string;
     /** Only a reply to (or forward of) this message. */
     inReplyTo?: string;
+    /** Only when `to` is the one and only recipient (a plain Reply, not Reply all). */
+    toOnly?: boolean;
+    /** Only a forward (true) or only not a forward (false). */
+    forward?: boolean;
   };
   delayMs: number;
   reply: { id?: string; from: Person; subject?: string; body: string; attachments?: Attachment[]; to?: Person[]; cc?: Person[] };
@@ -482,6 +486,9 @@ export function ruleMatches(rule: ReplyRule, sent: Message): boolean {
   if (w.attachment === true && !sent.attachments.length) return false;
   if (typeof w.attachment === "string" && !sent.attachments.some((a) => a.name.toLowerCase().includes((w.attachment as string).toLowerCase()))) return false;
   if (w.inReplyTo && sent.inReplyTo !== w.inReplyTo && sent.forwardOf !== w.inReplyTo) return false;
+  if (w.toOnly && (all.length !== 1 || !w.to)) return false;
+  if (w.forward === true && !sent.forwardOf) return false;
+  if (w.forward === false && sent.forwardOf) return false;
   return true;
 }
 

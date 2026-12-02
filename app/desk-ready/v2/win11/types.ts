@@ -26,7 +26,7 @@ export type Win11Event = Base &
     /** Notepad text changed by the user. `text` is the whole text now. */
     | { type: "typed"; windowId: string; text: string; inserted: string; removed: string }
     | { type: "undone" | "redone"; app: "notepad" | "explorer"; windowId?: string; text?: string; before?: string; what?: string }
-    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop"; text?: string; paths?: string[] }
+    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop" | "outlook"; text?: string; paths?: string[] }
     | { type: "pasted"; target: "notepad" | "explorer" | "desktop"; text?: string; paths?: string[]; to?: string; mode?: "copy" | "cut" }
     | { type: "saved"; path: string; name: string; folder: string; content: string; replaced: boolean; via: "save" | "saveAs" }
     | { type: "renamed"; from: string; to: string; path: string; folder: string }
@@ -57,7 +57,9 @@ export type Win11Event = Base &
     | { type: "mailRead"; id: string; unread: boolean }
     | { type: "composeStarted"; mode: ComposeMode; sourceId?: string; draftId: string }
     | { type: "composePoppedOut"; draftId: string }
-    | { type: "recipientAdded"; field: RecipientField; address: string; name: string; via: "suggestion" | "typed"; external: boolean; draftId: string }
+    | { type: "recipientAdded"; field: RecipientField; address: string; name: string; via: "suggestion" | "typed" | "card"; external: boolean; draftId: string }
+    /** A name on an email's From / To / Cc line was selected: its contact card opened. */
+    | { type: "personOpened"; id: string; address: string; name: string; field: "from" | "to" | "cc" }
     | { type: "recipientRemoved"; field: RecipientField; address: string; draftId: string }
     | { type: "attachmentAdded"; name: string; path?: string; draftId: string; via: "computer" | "forward" | "share" }
     | { type: "attachmentRemoved"; name: string; draftId: string }
@@ -338,6 +340,9 @@ export interface SimHandle {
   /** "Do it for me": slowly perform a named action. */
   perform(action: string, arg?: unknown): Promise<void>;
   reset(): void;
+  /** "Put this step back to the start": put back what a step needs on the
+   * remembered computer (see ensure.ts restore), leaving the rest alone. */
+  restore(needs: Needs): void;
 }
 
 export interface Win11Seed {

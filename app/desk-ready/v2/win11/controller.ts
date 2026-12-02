@@ -783,7 +783,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     set((s) => ({ ...s, clip: { kind: "files", ids, mode } }));
     emit({ type: mode === "copy" ? "copied" : "cut", source, paths: ids.map((i) => p(i)) });
   }
-  function copyText(text: string, source: "notepad" | "explorer", mode: "copy" | "cut" = "copy") {
+  function copyText(text: string, source: "notepad" | "explorer" | "outlook", mode: "copy" | "cut" = "copy") {
     set((s) => ({ ...s, clip: { kind: "text", text } }));
     emit({ type: mode === "copy" ? "copied" : "cut", source, text });
   }

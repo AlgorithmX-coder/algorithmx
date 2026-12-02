@@ -1781,3 +1781,84 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---------- names on From / To / Cc, and the contact card ---------- */
+.w11 .olk-card-who {
+  position: relative;
+}
+.w11 .olk-person {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0 1px;
+  margin: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.w11 .olk-person[data-bold] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.w11 .olk-person:hover {
+  background: var(--olk-tint);
+  text-decoration: underline;
+}
+.w11 .olk-pcard {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 30;
+  width: 300px;
+  background: #fff;
+  border: 1px solid var(--olk-stroke);
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  padding: 14px 14px 12px;
+  font-size: 13px;
+  color: var(--olk-text2);
+  white-space: normal;
+}
+.w11 .olk-pcard-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.w11 .olk-pcard-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .olk-pcard-who b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--olk-text);
+}
+.w11 .olk-pcard-role {
+  margin: 12px 0 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--olk-tint);
+  color: var(--olk-text);
+  font-weight: 600;
+}
+.w11 .olk-pcard-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--olk-accent);
+}
+.w11 .olk-pcard-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.w11 .olk-pcard-acts .olk-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}

@@ -4,12 +4,12 @@
  * real link destinations on hover, Reply / Reply all / Forward) and the
  * attachment previewer. */
 
-import type { MouseEvent as RMouseEvent, ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent as RMouseEvent, type ReactNode } from "react";
 import { useSim } from "../ctx";
 import { FileGlyph } from "../icons";
 import type { MenuItem, OutlookState } from "../types";
 import { AttachmentChip, Avatar } from "./bits";
-import { F, fmtSize, fullTime, type MailLink, type Message } from "./mail";
+import { F, fmtSize, fullTime, type MailLink, type Message, type Person } from "./mail";
 import { OI } from "./olIcons";
 import { openerFor } from "./openWith";
 import { EmptyArt } from "./Outlook";
@@ -26,10 +26,18 @@ export function cleanHtml(html: string): string {
     .replace(/(href|src)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
 }
 
+type CardAt = { msgId: string; p: Person; field: "from" | "to" | "cc" };
+
 export function Reading({ o, id, menuAt }: { o: OutlookState; id: string; menuAt: MenuAt }) {
   const { ctl, s } = useSim();
   const m = ctl.mail;
   const n = o.selection.length;
+  /* The contact card a name opens (the profile card in the real Outlook). */
+  const [card, setCard] = useState<CardAt | null>(null);
+  const showCard = (c: CardAt) => {
+    setCard(c);
+    ctl.emit({ type: "personOpened", id: c.msgId, address: c.p.address, name: c.p.name, field: c.field });
+  };
   if (n > 1) {
     return (
       <div className="olk-read-empty" data-sim="outlook.reading.multi">
@@ -87,7 +95,7 @@ export function Reading({ o, id, menuAt }: { o: OutlookState; id: string; menuAt
           <Avatar p={x.from} size={40} />
           <div className="olk-card-who">
             <div className="olk-card-from">
-              <b>{x.from.name}</b>
+              <PersonName p={x.from} field="from" msgId={x.id} show={showCard} bold />
               <span className="olk-muted olk-ellipsis">&lt;{x.from.address}&gt;</span>
               {x.external && !fromMe && (
                 <span className="olk-tag" data-sim="outlook.externalTag" title="This message came from outside Northfield Supplies">
@@ -96,13 +104,26 @@ export function Reading({ o, id, menuAt }: { o: OutlookState; id: string; menuAt
               )}
             </div>
             <div className="olk-card-to olk-ellipsis">
-              To: <span>{x.to.map((p) => p.name).join("; ")}</span>
+              To:{" "}
+              {x.to.map((p, i) => (
+                <span key={p.address}>
+                  {i > 0 && "; "}
+                  <PersonName p={p} field="to" msgId={x.id} show={showCard} />
+                </span>
+              ))}
             </div>
             {x.cc.length > 0 && (
               <div className="olk-card-to olk-ellipsis">
-                Cc: <span>{x.cc.map((p) => p.name).join("; ")}</span>
+                Cc:{" "}
+                {x.cc.map((p, i) => (
+                  <span key={p.address}>
+                    {i > 0 && "; "}
+                    <PersonName p={p} field="cc" msgId={x.id} show={showCard} />
+                  </span>
+                ))}
               </div>
             )}
+            {card && card.msgId === x.id && <PersonCard card={card} winId={id} onClose={() => setCard(null)} />}
           </div>
           <div className="olk-card-side">
             <span className="olk-card-acts">
@@ -164,6 +185,85 @@ export function Reading({ o, id, menuAt }: { o: OutlookState; id: string; menuAt
           </button>
         </div>
       </article>
+    </div>
+  );
+}
+
+/** A name on the From / To / Cc line. Clicking it opens that person's card. */
+function PersonName({ p, field, msgId, show, bold }: { p: Person; field: CardAt["field"]; msgId: string; show: (c: CardAt) => void; bold?: boolean }) {
+  return (
+    <button type="button" className="olk-person" data-bold={bold ? "true" : undefined} data-sim={`outlook.person.${field}.${p.address}`} title={p.address} onClick={() => show({ msgId, p, field })}>
+      {p.name}
+    </button>
+  );
+}
+
+/** The contact card: who they are, their address, and quick actions, as
+ * the real Outlook shows when you select a name. */
+function PersonCard({ card, winId, onClose }: { card: CardAt; winId: string; onClose: () => void }) {
+  const { ctl, s } = useSim();
+  const box = useRef<HTMLDivElement>(null);
+  const c = s.mail.contacts.find((x) => x.address.toLowerCase() === card.p.address.toLowerCase());
+  const external = !card.p.address.toLowerCase().endsWith("@northfieldsupplies.example");
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node) && !(e.target as HTMLElement).closest?.(".olk-person")) onClose();
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", esc, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", esc, true);
+    };
+  }, [onClose]);
+  const where = card.field === "from" ? "Sent this email" : card.field === "cc" ? "Copied in (Cc) on this email" : "Sent to (To) on this email";
+  return (
+    <div ref={box} className="olk-pcard" role="dialog" aria-label={`Contact card for ${card.p.name}`} data-sim="outlook.personCard">
+      <div className="olk-pcard-head">
+        <Avatar p={card.p} size={48} />
+        <div className="olk-pcard-who">
+          <b>{card.p.name}</b>
+          <span>{c?.detail ?? (external ? "Outside Northfield Supplies" : "Northfield Supplies")}</span>
+        </div>
+        <button type="button" className="olk-ibtn" aria-label="Close" data-sim="outlook.personCard.close" onClick={onClose}>
+          {OI.close(14)}
+        </button>
+      </div>
+      <div className="olk-pcard-role" data-sim={`outlook.personCard.${card.field}`}>
+        {where}
+      </div>
+      <div className="olk-pcard-row">
+        {OI.envelope(16)}
+        <span className="olk-ellipsis">{card.p.address}</span>
+      </div>
+      <div className="olk-pcard-acts">
+        <button
+          type="button"
+          className="olk-btn"
+          data-sim="outlook.personCard.email"
+          onClick={() => {
+            onClose();
+            ctl.mail.compose(winId, "new");
+            ctl.mail.addRecipient(winId, "to", card.p, "card");
+          }}
+        >
+          {OI.newMail(16)} Send email
+        </button>
+        <button
+          type="button"
+          className="olk-btn"
+          data-sim="outlook.personCard.copy"
+          onClick={() => {
+            ctl.copyText(card.p.address, "outlook");
+            onClose();
+          }}
+        >
+          Copy email
+        </button>
+      </div>
     </div>
   );
 }

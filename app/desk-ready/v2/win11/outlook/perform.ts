@@ -61,6 +61,7 @@ export const MAIL_ACTIONS = new Set([
   "clickLink", //                         { id, linkId }
   "answerPrompt", //                      "send" | "dontSend" | "discard" | "report" | "ok" | "cancel"
   "openToast", //                         no argument (the newest Windows notification)
+  "openPerson", //                        { id?, address, field?: "from"|"to"|"cc" }  (the contact card)
 ]);
 
 type A = Record<string, unknown>;
@@ -548,6 +549,20 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
       const w = st().wm.wins.filter((x) => x.app === "outlook" && (st().apps[x.id] as OutlookState)?.prompt).sort((x, y) => y.z - x.z)[0]?.id;
       if (!w) throw new Error("No Outlook question is showing");
       await answer(w, str || s("choice") || "ok");
+      return;
+    }
+    case "openPerson": {
+      const w = await ensure();
+      const id = await target(w);
+      const x = st().mail.messages.find((y) => y.id === id)!;
+      const address = s("address");
+      const field = (s("field") || (x.cc.some((p) => p.address === address) ? "cc" : x.to.some((p) => p.address === address) ? "to" : "from")) as "from" | "to" | "cc";
+      const sim = `outlook.person.${field}.${address}`;
+      await point(sim, "Selecting the name");
+      const el = find(sim);
+      if (!el) throw new Error(`${address} is not on the ${field} line`);
+      el.click();
+      await settle();
       return;
     }
     case "openToast": {
