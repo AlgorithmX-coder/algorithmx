@@ -253,13 +253,12 @@ function transitionForScreen(def: ScreenDef | undefined, dir: "forward" | "back"
   return dir === "back" ? "slideLeft" : "slideRight";
 }
 
-/* ─────────────── RESUME BANNER ───────────────
- * Small top-of-page overlay that appears when the lesson page mounts
- * and finds an unfinished LessonAttempt. The child picks Continue
- * (jump back to last screen) or Restart from beginning (fresh
- * attempt). No auto-jump - we always wait for an explicit choice.
+/* ─────────────── RESUME CHOICE ───────────────
+ * Owner 2026-12-02 (every course, families and schools alike): a child who
+ * comes back to a week they did not finish gets one simple choice before the
+ * lesson starts: carry on where they left off, or start the week again.
  */
-/** Friendly "where you left off" label for the resume banner: the concept
+/** Friendly "where you left off" label for the resume choice: the concept
  *  (nearest info-screen title at or before the resume point) so we can name
  *  it for the child instead of an opaque "screen 6 of 23". */
 function resumeConcept(screens: WeekContent["screens"], idx: number): string | null {
@@ -270,118 +269,109 @@ function resumeConcept(screens: WeekContent["screens"], idx: number): string | n
   return null;
 }
 
-// Owner 2026-09-07: the "Welcome back / Keep going / Start over" resume prompt
-// and the HUD case chip ("DRILL · THE VOICE BOOTH") are switched OFF for now.
-// A proper saving/resume technique will replace the prompt later. Flip either
-// flag back to true to restore.
-const SHOW_RESUME_PROMPT: boolean = false;
+// Owner 2026-09-07: the HUD case chip ("DRILL · THE VOICE BOOTH") is switched
+// OFF for now. Flip back to true to restore.
 const SHOW_HUD_CASE_CHIP: boolean = false;
 
-function ResumeBanner({
+/** Full screen, shown INSTEAD of the lesson (nothing plays behind it) until
+ *  the child picks. No dismiss: one of the two buttons decides. */
+function ResumeChoice({
+  week,
   concept,
+  busy,
   onContinue,
   onRestart,
-  onDismiss,
 }: {
+  week: number;
   concept: string | null;
+  busy: boolean;
   onContinue: () => void;
   onRestart: () => void;
-  onDismiss: () => void;
 }) {
-  // Esc, or a click/tap anywhere off the banner, just DISMISSES the prompt and
-  // leaves the child where they are (the start) - the least surprising "I'll
-  // ignore this and carry on" behaviour. Resuming forward stays an explicit
-  // choice via the "Keep going" button.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onDismiss]);
-
   return (
-    <>
-      {/* Transparent catcher behind the banner: a click off the banner
-          dismisses it (child stays put) without leaking to the lesson under. */}
-      <div
-        aria-hidden
-        onClick={onDismiss}
-        style={{ position: "fixed", inset: 0, zIndex: 69, background: "transparent" }}
-      />
-      <div
-        role="dialog"
-        aria-label="Resume lesson"
+    <div
       style={{
-        position: "fixed",
-        top: 80,
-        left: 16,
-        right: 16,
-        zIndex: 70,
-        margin: "0 auto",
-        maxWidth: 520,
-        background: "rgba(15, 21, 48, 0.95)",
-        border: "1px solid rgba(0, 229, 255, 0.5)",
-        borderRadius: 16,
-        padding: "16px 18px",
-        boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 229, 255, 0.18)",
-        backdropFilter: "blur(10px)",
-        WebkitBackdropFilter: "blur(10px)",
-        fontFamily: "'DM Sans', system-ui, sans-serif",
+        minHeight: "100vh",
+        background: "linear-gradient(180deg, #0a0a1a 0%, #1a1033 100%)",
         color: "#e7ecff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px 16px",
+        fontFamily: "'DM Sans', system-ui, sans-serif",
       }}
     >
-      <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 4, color: "#7df0ff" }}>
-        Welcome back, Cyber Hero! 🦸
-      </div>
-      <div style={{ fontSize: 13.5, color: "#cbd5e1", marginBottom: 12, lineHeight: 1.5 }}>
-        {concept ? (
-          <>
-            Last time, you were learning{" "}
-            <strong style={{ color: "#fff" }}>{concept}</strong>. Want to carry on,
-            or start the mission again?
-          </>
-        ) : (
-          <>Carry on from where you were, or start the mission again from the top?</>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resume-choice-title"
+        style={{
+          width: "100%",
+          maxWidth: 480,
+          background: "rgba(15, 21, 48, 0.95)",
+          border: "1px solid rgba(0, 229, 255, 0.5)",
+          borderRadius: 20,
+          padding: "28px 24px",
+          boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 229, 255, 0.18)",
+          textAlign: "center",
+          display: "grid",
+          gap: 14,
+        }}
+      >
+        <div style={{ fontSize: 13, letterSpacing: 2, color: "#94a3b8", fontWeight: 700 }}>
+          WEEK {week}
+        </div>
+        <h1
+          id="resume-choice-title"
+          style={{ margin: 0, fontSize: 26, fontWeight: 800, color: "#7df0ff", fontFamily: "'Space Grotesk', system-ui, sans-serif" }}
+        >
+          Welcome back, Cyber Hero!
+        </h1>
+        {concept && (
+          <p style={{ margin: 0, fontSize: 16, color: "#cbd5e1", lineHeight: 1.5 }}>
+            Last time you were on <strong style={{ color: "#fff" }}>{concept}</strong>.
+          </p>
         )}
-      </div>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button
           type="button"
           onClick={onContinue}
+          disabled={busy}
           autoFocus
           style={{
+            marginTop: 6,
             background: "linear-gradient(135deg, #00e5ff, #7c5cff)",
             color: "#0f1530",
             fontWeight: 800,
-            borderRadius: 12,
-            padding: "10px 18px",
-            fontSize: 14,
+            borderRadius: 14,
+            padding: "16px 20px",
+            fontSize: 18,
             border: "none",
-            cursor: "pointer",
+            cursor: busy ? "default" : "pointer",
+            opacity: busy ? 0.6 : 1,
           }}
         >
-          Keep going →
+          Carry on where you left off
         </button>
         <button
           type="button"
           onClick={onRestart}
+          disabled={busy}
           style={{
             background: "transparent",
             color: "#93c5fd",
             fontWeight: 700,
-            borderRadius: 12,
-            padding: "10px 18px",
-            fontSize: 14,
+            borderRadius: 14,
+            padding: "12px 18px",
+            fontSize: 15,
             border: "1.5px solid rgba(96,165,250,0.55)",
-            cursor: "pointer",
+            cursor: busy ? "default" : "pointer",
+            opacity: busy ? 0.6 : 1,
           }}
         >
-          Start over
+          Start this week again
         </button>
       </div>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -1028,10 +1018,9 @@ function DynamicLessonInner({
       screenXpBaselineRef.current = lessonXp;
       resumedRef.current = true;
       setStartReady(true);
-    } else if (SHOW_RESUME_PROMPT) {
-      // The old Keep going / Start over box decides; show the lesson under it.
-      setStartReady(true);
     }
+    // Otherwise the child is shown the Carry on / Start this week again
+    // choice, and that sets startReady.
   }, [progress, screen, lessonXp, deepLinkScreen, deepLinkBoss, content]);
 
   const onResumeContinue = useCallback(() => {
@@ -1071,21 +1060,14 @@ function DynamicLessonInner({
     }
   }, [content?.screens, progress]);
 
-  // Owner 2026-12-02: a child who comes back to a week they did not finish
-  // carries on from the screen after the last one they finished, with no box
-  // to answer (the Keep going / Start over prompt stays off).
-  useEffect(() => {
-    if (SHOW_RESUME_PROMPT || resumedRef.current) return;
-    if (!progress.pendingResume || progress.resumeIndex === null) return;
-    // The saved screen arrives from the server; this applies it once.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    onResumeContinue();
-  }, [progress.pendingResume, progress.resumeIndex, onResumeContinue]);
+  // The choice is on screen while the saved place is known and not yet picked.
+  const choosingResume =
+    !startReady && progress.pendingResume && progress.resumeIndex !== null;
 
   // If the server never answers, open the week at the start rather than
-  // leaving the child on the loading screen.
+  // leaving the child on the loading screen. Never while the choice is up.
   useEffect(() => {
-    if (startReady) return;
+    if (startReady || choosingResume) return;
     const t = window.setTimeout(() => {
       if (resumedRef.current) return;
       resumedRef.current = true;
@@ -1093,28 +1075,26 @@ function DynamicLessonInner({
       setStartReady(true);
     }, 8000);
     return () => window.clearTimeout(t);
-  }, [startReady, progress]);
+  }, [startReady, choosingResume, progress]);
 
-  // Off-click / Esc: just close the banner and stay where they are (screen 0).
-  // No forward jump - resuming stays an explicit "Keep going" choice.
-  const onResumeDismiss = useCallback(() => {
-    progress.acknowledgeResume();
-    progress.markScreenStart(screen);
-    screenXpBaselineRef.current = lessonXp;
-    resumedRef.current = true;
-  }, [progress, screen, lessonXp]);
-
+  // "Start this week again": wipes only this unfinished week's save, then
+  // opens the first screen.
+  const [restarting, setRestarting] = useState<boolean>(false);
   const onResumeRestart = useCallback(async () => {
+    setRestarting(true);
     setScreen(0);
     setLessonXp(0);
     setWrongCounts({});
     setBossDone(false);
     setBossWon(false);
     setBossStats(null);
+    completedScreensRef.current.clear();
     screenXpBaselineRef.current = 0;
     await progress.restart();
+    progress.acknowledgeResume();
     progress.markScreenStart(0);
     resumedRef.current = true;
+    setStartReady(true);
   }, [progress]);
 
   // Mirror `screen` into a ref so the unmount cleanup and navigate()'s
@@ -1396,6 +1376,18 @@ function DynamicLessonInner({
   // valid number). Show the "coming soon" fallback.
   if (!content) {
     return <WeekNotReady week={Number.isFinite(weekNum) ? weekNum : 0} />;
+  }
+  // Back to a week they did not finish: carry on, or start the week again.
+  if (choosingResume) {
+    return (
+      <ResumeChoice
+        week={weekNum}
+        concept={resumeConcept(content.screens, (progress.resumeIndex ?? 0) + 1)}
+        busy={restarting}
+        onContinue={onResumeContinue}
+        onRestart={onResumeRestart}
+      />
+    );
   }
   // Still finding out where this child got to in the week.
   if (!startReady) {
@@ -4919,18 +4911,6 @@ function DynamicLessonInner({
       </div>
 
       <LessonAmbience glows={weekTheme?.ambienceGlows} />
-
-      {/* Resume banner - only renders when the server returned an
-          unfinished attempt with progress > 0 AND the child hasn't
-          chosen continue or restart yet. */}
-      {SHOW_RESUME_PROMPT && progress.pendingResume && progress.resumeIndex !== null && (
-        <ResumeBanner
-          concept={resumeConcept(content.screens, progress.resumeIndex)}
-          onContinue={onResumeContinue}
-          onRestart={onResumeRestart}
-          onDismiss={onResumeDismiss}
-        />
-      )}
 
       <LessonHUD
         characterName="ADAM"
