@@ -2,7 +2,7 @@
 
 import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
-import { AttachFigure, ComposeFigure, EmailFigure, FileNameFigure, HeaderSpot, InboxFigure, ReplyFigure, ReplySpot, RibbonSpot } from "./m1Figures";
+import { AttachFigure, ComposeFigure, EmailFigure, FileNameFigure, HeaderSpot, InboxFigure, ListFigure, ReplyFigure, ReplySpot, RibbonSpot } from "./m1Figures";
 import { ADDRESS_DO, FILES_DO, ORDER_DO, READ_DO, REPLY_DO } from "./m1Steps";
 
 /* Module 1, v2: The work inbox. Reading a work email, who goes in To, Cc
@@ -21,7 +21,7 @@ const m1: ModuleDefV2 = {
   title: "The work inbox",
 
   welcome: {
-    tag: "Read it, send it to the right people, handle the files and keep it tidy. Done for real, in a practice copy of Outlook, on the same practice computer as before.",
+    tag: "Read it, send it to the right people, handle the files and keep it tidy. Done for real, in a practice copy of Outlook, on the one practice computer every module shares.",
     hero: { open: ["outlook"], caption: "A practice copy of Outlook on Windows 11. Every email in it is pretend, and nothing ever leaves it." },
     primer: {
       term: "A work inbox",
@@ -38,7 +38,7 @@ const m1: ModuleDefV2 = {
     ],
     tools: [
       { name: "Outlook", color: BRAND.outlook, glyph: "mail", blurb: "The email program on most work computers. The new Outlook for Windows is what you will practise on.", here: true },
-      { name: "Windows 11", color: BRAND.windows, glyph: "windows", blurb: "The same practice computer as Module 0, with everything you did there still on it." },
+      { name: "Windows 11", color: BRAND.windows, glyph: "windows", blurb: "The one practice computer for the whole course. Whatever you save or send on it stays there." },
       { name: "File Explorer", color: BRAND.explorer, glyph: "folder", blurb: "Where the files you attach come from, and where the ones you download go." },
       { name: "The keyboard", color: BRAND.keyboard, glyph: "keyboard", blurb: "For typing names, subjects and short messages. The @ sign gets plenty of use." },
     ],
@@ -53,7 +53,7 @@ const m1: ModuleDefV2 = {
     now: {
       stat: "43%",
       label: "of UK businesses identified a cyber security breach or attack in the past 12 months.",
-      body: "Most of those started with an email. That is why the last lesson ends with the most useful habit of all: when an email looks wrong, report it, and never click its link.",
+      body: "For most of them, it was phishing. That is why the last lesson ends with the most useful habit of all: when an email looks wrong, report it, and never click its link.",
       source: "Cyber Security Breaches Survey 2025, Department for Science, Innovation and Technology and Home Office, published 10 April 2025.",
     },
     jobs: ["Office administrator", "Receptionist", "Customer service adviser", "Accounts assistant", "Sales administrator", "Admin assistant", "Team secretary"],
@@ -130,8 +130,8 @@ const m1: ModuleDefV2 = {
         },
         {
           h: "Bold means not read yet",
-          body: ["In the list of emails, one you have not opened is bold, with a blue bar down its left edge. Once you open it, it turns plain.", "Opened something you cannot deal with yet? Mark it as unread: it goes bold again, so it stands out until you have."],
-          tip: "Point at an email in the list and a small envelope appears on its right. That is Mark as unread.",
+          body: ["In the list of emails, one you have not opened is bold, with a blue bar down its left edge (1). Once you open it, it turns plain.", "Opened something you cannot deal with yet? Point at it and quick buttons appear (6): the envelope is Mark as unread. It goes bold again, so it stands out until you have dealt with it."],
+          figure: <ListFigure focus={["unread", "hover"]} />,
         },
       ],
       doIt: READ_DO,
@@ -370,33 +370,33 @@ const m1: ModuleDefV2 = {
       learn: [
         {
           h: "Here is the whole Outlook window",
-          body: ["On the left are your folders (1) and the Inbox (2). In the middle is the list of emails (3). On the right, the email you clicked (11).", "Along the top are the buttons that keep it in order: New mail (12), Report (10), Move to (8), Flag (9), and the search box (7)."],
+          body: ["On the left are your folders (1) and the Inbox (2). In the middle is the list of emails (3). On the right, the email you clicked (8).", "Along the top are the buttons that keep it in order: Report (5), Move to (6) and Flag (7), with the search box (4) above them and New mail (9) on the left."],
           figure: <InboxFigure />,
         },
         {
           h: "Reading the list",
-          body: ["Each line in the list (3) is one email: who sent it, the subject, the first words, and when.", "Bold with a blue bar (4) means you have not opened it. A paperclip (6) means a file is attached. A flag (5) means something still to do. The number by Inbox (2) is how many you have not opened."],
-          figure: <InboxFigure focus={["list", "unread", "clip", "flag", "inbox"]} />,
+          body: ["Here is the list close up. Each line is one email: who sent it and what about (2), and when (3).", "Bold with a blue bar (1) means you have not opened it. A paperclip (4) means a file is attached. A flag (5) means something still to do. Point at an email and quick buttons appear (6), including Mark as unread."],
+          figure: <ListFigure />,
         },
         {
           h: "Folders: a place for everything",
-          body: ["Most teams agree a few folders, like Deliveries and Invoices. Create new folder is at the bottom of the folder list (1).", "Once an email is dealt with, file it: open it and use Move to (8), or drag it from the list onto the folder. Aim to leave only what still needs doing in your Inbox."],
+          body: ["Most teams agree a few folders, like Deliveries and Invoices. Create new folder is at the bottom of the folder list (1).", "Once an email is dealt with, file it: open it and use Move to (6), or drag it from the list onto the folder. Aim to leave only what still needs doing in your Inbox."],
           figure: <InboxFigure focus={["folders", "moveto"]} />,
         },
         {
           h: "Flags: what you must act on",
-          body: ["A flag (5) marks an email you still need to do something about. Press Flag (9) to add one, and again to clear it once it is done.", "Only flag what needs action. Flag everything and the flags mean nothing."],
-          figure: <InboxFigure focus={["flag", "flagbtn"]} />,
+          body: ["A flag marks an email you still need to do something about. Press Flag (7) to add one, and again to clear it once it is done.", "Only flag what needs action. Flag everything and the flags mean nothing."],
+          figure: <InboxFigure focus={["flagbtn"]} />,
         },
         {
           h: "Search: find anything in seconds",
-          body: ["Type a name, a word or an order number in Search (7) and press Enter. Outlook looks in every folder at once.", "Search does not mind small or capital letters. This is also why good subject lines matter: they make emails easy to find later."],
+          body: ["Type a name, a word or an order number in Search (4) and press Enter. Outlook looks in every folder at once.", "Search does not mind small or capital letters. This is also why good subject lines matter: they make emails easy to find later."],
           figure: <InboxFigure focus={["search"]} />,
           good: [{ text: "Search: 4417", note: "Every email about order 4417, wherever it was filed." }],
         },
         {
           h: "Report what looks wrong",
-          body: ["A scam email usually has a sender you do not know, a rush or a threat, and a link asking you to sign in or pay.", "Do not click anything in it. Point at the link without clicking, and Outlook shows where it really goes. Then open it and choose Report (10), Report phishing. It goes to Junk, and IT can warn everyone else."],
+          body: ["A scam email usually has a sender you do not know, a rush or a threat, and a link asking you to sign in or pay.", "Do not click anything in it. Point at the link without clicking, and Outlook shows where it really goes. Then open it and choose Report (5), Report phishing. It goes to Junk, and IT can warn everyone else."],
           figure: <InboxFigure focus={["report"]} />,
           bad: [{ text: "Sign in within 24 hours or the document will expire", note: "A rush and a sign-in link: report it." }],
         },
@@ -448,7 +448,7 @@ const m1: ModuleDefV2 = {
       {
         heading: "Everyday actions",
         entries: [
-          { code: "New mail", what: "Start a new email (key 12 in the picture).", example: "New mail, Priya in To, a subject, a line, Send." },
+          { code: "New mail", what: "Start a new email (9 in the picture).", example: "New mail, Priya in To, a subject, a line, Send." },
           { code: "To", what: "The people who must act or reply.", example: "Priya goes in To: you need her to pay the invoice." },
           { code: "Cc", what: "People kept informed. Everyone can see who is in Cc.", example: "Daniel in Cc, so he knows it is in hand." },
           { code: "Bcc", what: "Hidden copies: nobody sees who else got it. Click Bcc to show its box.", example: "Two customers in Bcc, so neither sees the other's address." },
@@ -461,17 +461,17 @@ const m1: ModuleDefV2 = {
       {
         heading: "Keeping it in order",
         entries: [
-          { code: "Move to", what: "Files the open email into a folder (key 8). Or drag it onto the folder.", example: "Delivery emails into Deliveries once they are dealt with." },
-          { code: "Flag", what: "Marks an email as still to do (key 9). Click again to clear it.", example: "Flag Emma's holiday email until your form has gone." },
+          { code: "Move to", what: "Files the open email into a folder (6 in the picture). Or drag it onto the folder.", example: "Delivery emails into Deliveries once they are dealt with." },
+          { code: "Flag", what: "Marks an email as still to do (7 in the picture). Click again to clear it.", example: "Flag Emma's holiday email until your form has gone." },
           { code: "Mark as unread", what: "Makes an opened email bold again, so it stands out.", example: "Point at it in the list and click the small envelope." },
-          { code: "Search", what: "Finds emails in every folder (key 7). Capitals do not matter.", example: "Type 4417 and press Enter." },
+          { code: "Search", what: "Finds emails in every folder (4 in the picture). Capitals do not matter.", example: "Type 4417 and press Enter." },
           { code: "Download", what: "Saves an attached file on your computer. Choose the folder before Save.", example: "Credit note CN-118 into Documents, then Invoices." },
         ],
       },
       {
         heading: "When something goes wrong",
         entries: [
-          { code: "Report", what: "For scams: Report, then Report phishing (key 10). Never click the link first.", example: "DocShare Secure wants you to sign in: report it." },
+          { code: "Report", what: "For scams: Report, then Report phishing (5 in the picture). Never click the link first.", example: "DocShare Secure wants you to sign in: report it." },
           { code: "Point, don't click", what: "Point at a link without clicking: Outlook shows where it really goes.", example: "Review and sign document really goes to docshare-login.example." },
           { code: "Undo", what: "Moved or deleted something by mistake? Press Undo on the bar at the bottom straight away.", example: "1 item moved to Deliveries. Undo." },
           { code: "Discard", what: "Stops an email you have started, before it goes.", example: "Pressed Reply all by mistake? Discard, then Reply." },

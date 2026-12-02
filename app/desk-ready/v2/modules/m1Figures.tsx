@@ -89,17 +89,17 @@ function Captions({ x, y }: { x: number; y: number }) {
 /* ── 1. an email, open ─────────────────────────────────────────────── */
 
 const EMAIL_PARTS: FigPart[] = [
-  { k: "subject", n: 1, name: "Subject", what: "The headline. It is what you see in the list of emails before you open anything.", at: [24, 30], side: "left", box: [16, 14, 190, 32] },
-  { k: "from", n: 2, name: "From", what: "Who sent it. Select the name to see their card: their job and email address.", at: [82, 80], side: "left", box: [74, 70, 400, 20] },
-  { k: "to", n: 3, name: "To", what: "Who it is for: the people expected to act. Here, you.", at: [82, 102], side: "left", box: [74, 93, 200, 18] },
-  { k: "cc", n: 4, name: "Cc", what: "Anyone copied in to keep them informed. They usually do not need to act.", at: [82, 120], side: "left", box: [74, 111, 200, 18] },
-  { k: "sent", n: 5, name: "Date and time", what: "When it was sent. A deadline such as \"tomorrow\" counts from here, not from when you read it.", at: [560, 104], side: "right", box: [470, 94, 112, 20] },
-  { k: "attachment", n: 6, name: "Attachment", what: "A file that came with the email. Click its name to open it. In the list of emails, a paperclip means there is one.", at: [36, 160], side: "left", box: [26, 140, 214, 46] },
-  { k: "greeting", n: 7, name: "Greeting", what: "Who it is for, by name.", at: [28, 210], side: "left", box: [26, 200, 90, 20] },
-  { k: "message", n: 8, name: "Message", what: "The reason for the email. Read it for three things: who wants something, what they want, and by when.", at: [520, 250], side: "right", box: [26, 226, 530, 48] },
-  { k: "signoff", n: 9, name: "Sign-off", what: "How the email ends, with the sender's name.", at: [28, 290], side: "left", box: [26, 281, 110, 36] },
-  { k: "signature", n: 10, name: "Signature", what: "Who they are and where they work. Often a phone number too, for when an email is not enough.", at: [300, 334], side: "right", box: [26, 320, 300, 20] },
-  { k: "buttons", n: 11, name: "Reply, Reply all, Forward", what: "The three ways to answer or pass it on. Lesson 3 is all about them.", at: [200, 372], side: "bottom", box: [26, 358, 330, 32] },
+  { k: "subject", n: 1, name: "Subject", what: "The headline. It is what you see in the list of emails before you open anything.", at: [14, 30], side: "left", box: [16, 14, 190, 32] },
+  { k: "from", n: 2, name: "From", what: "Who sent it. Select the name to see their card: their job and email address.", at: [72, 80], side: "left", box: [74, 70, 400, 20] },
+  { k: "to", n: 3, name: "To", what: "Who it is for: the people expected to act. Here, you.", at: [72, 102], side: "left", box: [74, 93, 200, 18] },
+  { k: "cc", n: 4, name: "Cc", what: "Anyone copied in to keep them informed. They usually do not need to act.", at: [72, 120], side: "left", box: [74, 111, 200, 18] },
+  { k: "sent", n: 5, name: "Date and time", what: "When it was sent. A deadline such as \"tomorrow\" counts from here, not from when you read it.", at: [584, 104], side: "right", box: [470, 94, 112, 20] },
+  { k: "attachment", n: 6, name: "Attachment", what: "A file that came with the email. Click its name to open it. In the list of emails, a paperclip means there is one.", at: [24, 163], side: "left", box: [26, 140, 214, 46] },
+  { k: "greeting", n: 7, name: "Greeting", what: "Who it is for, by name.", at: [22, 209], side: "left", box: [26, 200, 90, 20] },
+  { k: "message", n: 8, name: "Message", what: "The reason for the email. Read it for three things: who wants something, what they want, and by when.", at: [560, 236], side: "right", box: [26, 226, 530, 40] },
+  { k: "signoff", n: 9, name: "Sign-off", what: "How the email ends, with the sender's name.", at: [22, 280], side: "left", box: [26, 271, 110, 36] },
+  { k: "signature", n: 10, name: "Signature", what: "Who they are and where they work. Often a phone number too, for when an email is not enough.", at: [226, 319], side: "right", box: [26, 310, 210, 20] },
+  { k: "buttons", n: 11, name: "Reply, Reply all, Forward", what: "The three ways to answer or pass it on. Lesson 3 is all about them.", at: [182, 389], side: "bottom", box: [26, 358, 330, 32] },
 ];
 
 export function EmailPicture() {
@@ -164,13 +164,13 @@ export function EmailFigure({ focus }: { focus?: string[] }) {
 /* ── 2. writing an email: To, Cc, Bcc ──────────────────────────────── */
 
 const COMPOSE_PARTS: FigPart[] = [
-  { k: "send", n: 1, name: "Send", what: "Sends it. Check who it is going to before you press it.", at: [40, 31], side: "left", box: [16, 16, 92, 32] },
-  { k: "to", n: 2, name: "To", what: "The people who must act or reply.", at: [36, 87], side: "left", box: [16, 74, 520, 28] },
-  { k: "suggest", n: 3, name: "Suggestions", what: "Type the first few letters of a name and Outlook suggests people. Read the line under each name before you choose: two people can share a first name.", at: [460, 150], side: "right", box: [96, 104, 330, 100] },
-  { k: "cc", n: 4, name: "Cc", what: "People copied in to keep them informed. Everyone can see who is in Cc.", at: [36, 226], side: "left", box: [16, 212, 520, 28] },
-  { k: "bcc", n: 5, name: "Bcc", what: "Hidden at first: click Bcc to show its box. People in Bcc get the email, but nobody sees who else did.", at: [560, 87], side: "right", box: [540, 76, 44, 24] },
-  { k: "subject", n: 6, name: "Subject", what: "Say what it is about, so it can be found again later.", at: [36, 264], side: "left", box: [16, 250, 568, 28] },
-  { k: "message", n: 7, name: "Message", what: "What you need, in a line or two. Your signature is added under it for you.", at: [36, 310], side: "left", box: [16, 290, 568, 70] },
+  { k: "send", n: 1, name: "Send", what: "Sends it. Check who it is going to before you press it.", at: [14, 32], side: "left", box: [16, 16, 92, 32] },
+  { k: "to", n: 2, name: "To", what: "The people who must act or reply.", at: [14, 88], side: "left", box: [16, 74, 520, 28] },
+  { k: "suggest", n: 3, name: "Suggestions", what: "Type the first few letters of a name and Outlook suggests people. Read the line under each name before you choose: two people can share a first name.", at: [428, 150], side: "right", box: [96, 104, 330, 100] },
+  { k: "cc", n: 4, name: "Cc", what: "People copied in to keep them informed. Everyone can see who is in Cc.", at: [14, 226], side: "left", box: [16, 212, 520, 28] },
+  { k: "bcc", n: 5, name: "Bcc", what: "Hidden at first: click Bcc to show its box. People in Bcc get the email, but nobody sees who else did.", at: [586, 88], side: "right", box: [540, 76, 44, 24] },
+  { k: "subject", n: 6, name: "Subject", what: "Say what it is about, so it can be found again later.", at: [14, 264], side: "left", box: [16, 250, 568, 28] },
+  { k: "message", n: 7, name: "Message", what: "What you need, in a line or two. Your signature is added under it for you.", at: [16, 302], side: "left", box: [16, 290, 568, 70] },
 ];
 
 function Chip({ p, x, y }: { p: Person; x: number; y: number }) {
@@ -242,12 +242,12 @@ export function ComposeFigure({ focus }: { focus?: string[] }) {
 /* ── 3. Reply, Reply all and Forward ───────────────────────────────── */
 
 const REPLY_PARTS: FigPart[] = [
-  { k: "sender", n: 1, name: "The sender", what: "Imran sent it. Reply goes to him alone.", at: [84, 72], side: "left", box: [76, 62, 220, 20] },
-  { k: "cc", n: 2, name: "Copied in", what: "Lucy and Sam were copied in. Reply all goes to them as well as Imran.", at: [84, 104], side: "left", box: [76, 95, 230, 18] },
-  { k: "reply", n: 3, name: "Reply", what: "Your answer goes only to the person who sent it.", at: [60, 292], side: "left", box: [26, 278, 92, 30] },
-  { k: "replyall", n: 4, name: "Reply all", what: "Your answer goes to the sender and everyone in To and Cc. Use it only when every one of them needs it.", at: [182, 306], side: "bottom", box: [126, 278, 112, 30] },
-  { k: "forward", n: 5, name: "Forward", what: "Passes the whole email, files and all, to someone new. You type their name in To.", at: [300, 306], side: "bottom", box: [246, 278, 106, 30] },
-  { k: "icons", n: 6, name: "The same three, as arrows", what: "Reply, Reply all and Forward also sit at the top right of every email, as arrows. Point at one to see its name.", at: [520, 68], side: "right", box: [462, 56, 96, 26] },
+  { k: "sender", n: 1, name: "The sender", what: "Imran sent it. Reply goes to him alone.", at: [72, 72], side: "left", box: [76, 62, 220, 20] },
+  { k: "cc", n: 2, name: "Copied in", what: "Lucy and Sam were copied in. Reply all goes to them as well as Imran.", at: [72, 108], side: "left", box: [76, 99, 230, 18] },
+  { k: "reply", n: 3, name: "Reply", what: "Your answer goes only to the person who sent it.", at: [24, 293], side: "left", box: [26, 278, 92, 30] },
+  { k: "replyall", n: 4, name: "Reply all", what: "Your answer goes to the sender and everyone in To and Cc. Use it only when every one of them needs it.", at: [182, 309], side: "bottom", box: [126, 278, 112, 30] },
+  { k: "forward", n: 5, name: "Forward", what: "Passes the whole email, files and all, to someone new. You type their name in To.", at: [300, 309], side: "bottom", box: [246, 278, 106, 30] },
+  { k: "icons", n: 6, name: "As arrows", what: "Reply, Reply all and Forward also sit at the top right of every email, as arrows. Point at one to see its name.", at: [560, 69], side: "right", box: [462, 56, 96, 26] },
 ];
 
 export function ReplyPicture() {
@@ -301,12 +301,12 @@ export function ReplyFigure({ focus }: { focus?: string[] }) {
 /* ── 4. attachments, in and out ────────────────────────────────────── */
 
 const ATTACH_PARTS: FigPart[] = [
-  { k: "chip", n: 1, name: "A file that came in", what: "Click its name to look at it straight away.", at: [40, 92], side: "left", box: [16, 70, 236, 46] },
+  { k: "chip", n: 1, name: "A file that came in", what: "Click its name to look at it straight away.", at: [14, 93], side: "left", box: [16, 70, 236, 46] },
   { k: "menu", n: 2, name: "The file's menu", what: "The small arrow on the file opens a menu: Preview, Open, Download.", at: [236, 93], side: "top", box: [222, 80, 26, 26] },
-  { k: "download", n: 3, name: "Download", what: "Saves a copy on your computer. A Save As box opens: choose the folder before you press Save.", at: [60, 216], side: "left", box: [40, 200, 180, 30] },
+  { k: "download", n: 3, name: "Download", what: "Saves a copy on your computer. A Save As box opens: choose the folder before you press Save.", at: [32, 215], side: "left", box: [34, 200, 190, 30] },
   { k: "attach", n: 4, name: "Attach file", what: "On the Message tab while you write. Browse this computer opens a box to pick the file.", at: [400, 40], side: "top", box: [356, 26, 120, 30] },
-  { k: "browse", n: 5, name: "Browse this computer", what: "Opens the folders on your computer, like File Explorer. Go to the file, click it and press Open.", at: [530, 112], side: "right", box: [368, 98, 200, 30] },
-  { k: "attached", n: 6, name: "On your email", what: "Once attached, the file sits above your message. Check it is there, and the right one, before you press Send.", at: [530, 224], side: "right", box: [340, 206, 240, 44] },
+  { k: "browse", n: 5, name: "Browse", what: "Opens the folders on your computer, like File Explorer. Go to the file, click it and press Open.", at: [574, 113], side: "right", box: [362, 98, 212, 30] },
+  { k: "attached", n: 6, name: "On your email", what: "Once attached, the file sits above your message. Check it is there, and the right one, before you press Send.", at: [582, 228], side: "right", box: [340, 206, 240, 44] },
 ];
 
 export function AttachPicture() {
@@ -374,35 +374,53 @@ export function AttachFigure({ focus }: { focus?: string[] }) {
 /* ── 5. a file's name and its ending ───────────────────────────────── */
 
 const FILENAME_PARTS: FigPart[] = [
-  { k: "name", n: 1, name: "The name", what: "What the file is called. Anyone can type anything here.", at: [110, 40], side: "left", box: [52, 26, 120, 28] },
-  { k: "ending", n: 2, name: "The ending", what: "After the last dot: what kind of file it really is. .pdf is a document, .xlsx a spreadsheet.", at: [196, 40], side: "top", box: [172, 26, 40, 28] },
-  { k: "fake", n: 3, name: "A faked ending", what: "Only the LAST ending counts. report.pdf.exe is a program dressed up as a PDF. Never open one you were not expecting.", at: [214, 128], side: "right", box: [52, 114, 220, 28] },
+  { k: "name", n: 1, name: "The name", what: "What the file is called. Anyone can type anything here.", at: [50, 40], side: "left", box: [50, 28, 108, 24] },
+  { k: "ending", n: 2, name: "The ending", what: "After the last dot: what kind of file it really is. .pdf is a document, .xlsx a spreadsheet.", at: [170, 30], side: "top", box: [156, 28, 30, 24] },
+  { k: "fake", n: 3, name: "A faked ending", what: "Only the LAST ending counts. report.pdf.exe is a program dressed up as a PDF. Never open one you were not expecting.", at: [162, 142], side: "bottom", box: [146, 116, 34, 24] },
 ];
 
+function ZipIcon() {
+  return (
+    <svg width={20} height={23} viewBox="0 0 20 23" aria-hidden style={{ display: "block", flex: "none" }}>
+      <path d="M1 4 H7.5 L9.5 6 H19 V21 H1 Z" fill="#f7c548" stroke="#c9961a" strokeWidth="1" />
+      <path d="M10 6 V21" stroke="#6b5b2a" strokeWidth="2" strokeDasharray="1.6 1.6" />
+    </svg>
+  );
+}
+function ExeIcon() {
+  return (
+    <svg width={20} height={23} viewBox="0 0 20 23" aria-hidden style={{ display: "block", flex: "none" }}>
+      <rect x="1" y="4" width="18" height="15" rx="2" fill="#fff" stroke="#6b7280" strokeWidth="1.1" />
+      <rect x="1" y="4" width="18" height="4" rx="1.5" fill="#6b7280" />
+      <path d="M5 12 L8 14.5 L5 17" fill="none" stroke="#6b7280" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
 export function FileNamePicture() {
-  const row = (y: number, name: string, end: string, kind: string, warn?: boolean) => (
-    <div style={abs(10, y, 400, 36, { display: "flex", alignItems: "center", gap: 12, padding: "0 10px", borderBottom: "1px solid #f0f0f0", fontSize: 14, color: C.text })}>
-      <PdfIcon size={20} />
-      <span style={{ width: 210, whiteSpace: "nowrap" }}>
+  const row = (y: number, icon: ReactNode, name: string, end: string, kind: string, warn?: boolean) => (
+    <div style={abs(10, y, 440, 36, { display: "flex", alignItems: "center", gap: 12, padding: "0 10px", borderBottom: "1px solid #f0f0f0", fontSize: 14, color: C.text })}>
+      {icon}
+      <span style={{ width: 200, whiteSpace: "nowrap" }}>
         {name}
         <b style={{ fontWeight: 700, color: warn ? "#a4262c" : C.text }}>{end}</b>
       </span>
-      <span style={{ color: warn ? "#a4262c" : C.text3, fontSize: 12.5, fontWeight: warn ? 600 : 400 }}>{kind}</span>
+      <span style={{ color: warn ? "#a4262c" : C.text3, fontSize: 12.5, fontWeight: warn ? 600 : 400, whiteSpace: "nowrap" }}>{kind}</span>
     </div>
   );
   return (
     <>
-      <div style={abs(0, 0, 420, 170, { background: "#fff", border: `1px solid ${C.stroke}`, borderRadius: 8 })} />
-      {row(22, "Invoice HP-2291", ".pdf", "PDF document")}
-      {row(66, "label", ".zip", "Compressed folder", true)}
-      {row(110, "report.pdf", ".exe", "Application: a program", true)}
+      <div style={abs(0, 0, 460, 170, { background: "#fff", border: `1px solid ${C.stroke}`, borderRadius: 8 })} />
+      {row(22, <PdfIcon size={20} />, "Invoice HP-2291", ".pdf", "PDF document")}
+      {row(66, <ZipIcon />, "label", ".zip", "Compressed folder", true)}
+      {row(110, <ExeIcon />, "report.pdf", ".exe", "Application (a program)", true)}
     </>
   );
 }
 
 export function FileNameFigure({ focus }: { focus?: string[] }) {
   return (
-    <Figure caption="A drawing of file names as File Explorer in Windows 11 shows them, with file name endings turned on." width={420} height={170} parts={FILENAME_PARTS} focus={focus} label="Three file names, with the name and ending numbered">
+    <Figure caption="A drawing of file names as File Explorer in Windows 11 shows them, with file name endings turned on." width={460} height={170} parts={FILENAME_PARTS} focus={focus} label="Three file names, with the name and ending numbered">
       <FileNamePicture />
     </Figure>
   );
@@ -411,32 +429,55 @@ export function FileNameFigure({ focus }: { focus?: string[] }) {
 /* ── 6. the whole Outlook window ───────────────────────────────────── */
 
 const INBOX_PARTS: FigPart[] = [
-  { k: "folders", n: 1, name: "Folders", what: "Inbox, Drafts, Sent Items and the rest, with your own folders, like Deliveries, underneath.", at: [60, 230], side: "left", box: [40, 104, 140, 240] },
-  { k: "inbox", n: 2, name: "Inbox count", what: "How many emails in the Inbox you have not opened yet.", at: [166, 132], side: "left", box: [48, 122, 128, 22] },
-  { k: "list", n: 3, name: "List of emails", what: "One line per email: who sent it, the subject, the first words and when. Newest at the top.", at: [300, 380], side: "bottom", box: [184, 104, 230, 290] },
-  { k: "unread", n: 4, name: "Not opened yet", what: "Bold, with a blue bar on the left: you have not opened it. You can mark one as unread again.", at: [190, 160], side: "left", box: [184, 146, 230, 54] },
-  { k: "flag", n: 5, name: "A flag", what: "A red flag and a pale yellow line: something you still have to do.", at: [402, 236], side: "top", box: [184, 202, 230, 54] },
-  { k: "clip", n: 6, name: "Paperclip", what: "The email has a file attached.", at: [390, 172], side: "top", box: [380, 162, 20, 20] },
-  { k: "search", n: 7, name: "Search", what: "Type a name, a word or an order number. Outlook looks in every folder at once.", at: [350, 17], side: "top", box: [200, 6, 300, 24] },
-  { k: "moveto", n: 8, name: "Move to", what: "Files the open email into a folder.", at: [355, 76], side: "top", box: [326, 64, 70, 26] },
-  { k: "flagbtn", n: 9, name: "Flag", what: "Flags the open email, or clears its flag once it is done.", at: [425, 76], side: "top", box: [400, 64, 54, 26] },
-  { k: "report", n: 10, name: "Report", what: "For scams: Report phishing sends it to Junk and tells IT. Never click the links in it first.", at: [280, 76], side: "top", box: [250, 64, 70, 26] },
-  { k: "reading", n: 11, name: "Reading pane", what: "The email you clicked, in full.", at: [640, 220], side: "right", box: [418, 104, 274, 290] },
-  { k: "newmail", n: 12, name: "New mail", what: "Starts a new email.", at: [80, 77], side: "left", box: [48, 64, 98, 26] },
+  { k: "folders", n: 1, name: "Folders", what: "Inbox, Drafts, Sent Items and the rest, with your own folders, like Deliveries, underneath. Create new folder is at the bottom.", at: [44, 290], side: "left", box: [40, 104, 140, 236] },
+  { k: "inbox", n: 2, name: "Inbox count", what: "How many emails in the Inbox you have not opened yet.", at: [44, 133], side: "left", box: [44, 122, 132, 22] },
+  { k: "list", n: 3, name: "List of emails", what: "One line per email: who sent it, the subject, the first words and when. Newest at the top.", at: [300, 371], side: "bottom", box: [184, 100, 230, 272] },
+  { k: "search", n: 4, name: "Search", what: "Type a name, a word or an order number. Outlook looks in every folder at once.", at: [350, 6], side: "top", box: [200, 6, 300, 24] },
+  { k: "report", n: 5, name: "Report", what: "For scams: Report phishing sends it to Junk and tells IT. Never click the links in it first.", at: [270, 64], side: "top", box: [250, 64, 70, 26] },
+  { k: "moveto", n: 6, name: "Move to", what: "Files the open email into a folder.", at: [360, 64], side: "top", box: [326, 64, 70, 26] },
+  { k: "flagbtn", n: 7, name: "Flag", what: "Flags the open email as still to do, or clears its flag once it is done.", at: [427, 64], side: "top", box: [400, 64, 54, 26] },
+  { k: "reading", n: 8, name: "Reading pane", what: "The email you clicked, in full.", at: [692, 220], side: "right", box: [418, 100, 274, 272] },
+  { k: "newmail", n: 9, name: "New mail", what: "Starts a new email.", at: [46, 77], side: "left", box: [48, 64, 98, 26] },
 ];
 
-const LIST: { p: Person; subject: string; preview: string; time: string; unread?: boolean; flag?: boolean; clip?: boolean; sel?: boolean }[] = [
-  { p: P.sarah, subject: "Delivery 4417 is two pallets short", preview: "Hi Jordan, The delivery from Harlow...", time: "09:47", unread: true, clip: false },
+const LIST: { p: Person; subject: string; preview: string; time: string; unread?: boolean; flag?: boolean; clip?: boolean; sel?: boolean; hover?: boolean }[] = [
+  { p: P.sarah, subject: "Delivery 4417 is two pallets short", preview: "Hi Jordan, The delivery from Harlow...", time: "09:47", unread: true },
   { p: P.tom, subject: "Invoice HP-2291", preview: "Hi Jordan, Please find invoice HP-2291...", time: "Mon 15:10", clip: true, sel: true },
   { p: P.emma, subject: "Christmas holiday requests", preview: "Hi all, If you'd like time off over...", time: "Sun 16:30", flag: true },
   { p: P.docshare, subject: "Invoice waiting for your signature", preview: "Dear user, A document has been shared...", time: "Mon 23:14", unread: true },
-  { p: P.kent, subject: "Delivery booked for Thursday", preview: "Hello, This is to confirm your delivery...", time: "Thu 11:20" },
 ];
+
+function ListRow({ m, x, y, w, h = 54 }: { m: (typeof LIST)[number]; x: number; y: number; w: number; h?: number }) {
+  return (
+    <div style={abs(x, y, w, h, { display: "flex", gap: 8, padding: "6px 8px 6px 10px", borderLeft: `3px solid ${m.unread ? C.accent : "transparent"}`, background: m.sel ? C.select : m.hover ? "#f5f5f5" : m.flag ? C.flag : "#fff", borderBottom: "1px solid #f0f0f0" })}>
+      <Av p={m.p} size={26} />
+      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: "15px" }}>
+        <span style={{ display: "flex", gap: 6, fontSize: 12.5, color: C.text, fontWeight: m.unread ? 700 : 400 }}>
+          <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.p.name}</span>
+          {m.hover && (
+            <span style={{ display: "flex", gap: 6, color: C.text2 }}>
+              {OI.trash(14)}
+              {OI.envelope(14)}
+              {OI.flag(14)}
+            </span>
+          )}
+          {m.flag && <span style={{ color: "#c50f1f", display: "grid" }}>{OI.flagFill(13)}</span>}
+        </span>
+        <span style={{ display: "flex", gap: 4, fontSize: 12, color: m.unread ? C.accent : C.text, fontWeight: m.unread ? 600 : 400 }}>
+          <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.subject}</span>
+          {m.clip && <span style={{ color: C.text2, display: "grid" }}>{OI.paperclip(12)}</span>}
+          <span style={{ fontSize: 11, color: m.unread ? C.accent : C.text3, whiteSpace: "nowrap" }}>{m.time}</span>
+        </span>
+        <span style={{ fontSize: 11.5, color: C.text3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.preview}</span>
+      </span>
+    </div>
+  );
+}
 
 export function InboxPicture() {
   return (
     <>
-      <div style={abs(0, 0, 700, 400, { background: C.frame, border: "1px solid #d4d7dd", borderRadius: 8 })} />
+      <div style={abs(0, 0, 700, 380, { background: C.frame, border: "1px solid #d4d7dd", borderRadius: 8 })} />
       {/* title bar */}
       <span style={abs(12, 8, 80, 20, { display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.text })}>
         <MailGlyph size={16} /> Outlook
@@ -474,10 +515,10 @@ export function InboxPicture() {
         </span>
       ))}
       {/* folders */}
-      <div style={abs(40, 100, 140, 296, { fontSize: 12.5, color: C.text })}>
+      <div style={abs(40, 100, 140, 276, { fontSize: 12.5, color: C.text })}>
         <div style={{ padding: "4px 8px", fontWeight: 600, fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>jordan.miles@north...</div>
         {[
-          { l: "Inbox", n: 3, sel: true },
+          { l: "Inbox", n: 2, sel: true },
           { l: "Drafts" },
           { l: "Sent Items" },
           { l: "Deleted Items" },
@@ -493,31 +534,17 @@ export function InboxPicture() {
         <div style={{ padding: "6px 12px", color: C.accent }}>Create new folder</div>
       </div>
       {/* list */}
-      <div style={abs(184, 100, 230, 296, { background: "#fff", borderRadius: 6 })} />
+      <div style={abs(184, 100, 230, 272, { background: "#fff", borderRadius: 6, overflow: "hidden" })} />
       <span style={abs(194, 106, 200, 22, { display: "flex", gap: 14, fontSize: 12.5, color: C.text })}>
         <span style={{ fontWeight: 600, borderBottom: `2px solid ${C.accent}` }}>Focused</span>
         <span>Other</span>
       </span>
       <span style={abs(194, 130, 100, 14, { fontSize: 11, color: C.text3, fontWeight: 600 })}>Today</span>
       {LIST.map((m, i) => (
-        <div key={m.subject} style={abs(184, 146 + i * 56, 230, 54, { display: "flex", gap: 8, padding: "6px 8px 6px 10px", borderLeft: `3px solid ${m.unread ? C.accent : "transparent"}`, background: m.sel ? C.select : m.flag ? C.flag : "#fff", borderBottom: "1px solid #f0f0f0" })}>
-          <Av p={m.p} size={26} />
-          <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: "15px" }}>
-            <span style={{ display: "flex", fontSize: 12.5, color: C.text, fontWeight: m.unread ? 700 : 400 }}>
-              <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.p.name}</span>
-              {m.flag && <span style={{ color: "#c50f1f", display: "grid" }}>{OI.flagFill(13)}</span>}
-            </span>
-            <span style={{ display: "flex", gap: 4, fontSize: 12, color: m.unread ? C.accent : C.text, fontWeight: m.unread ? 600 : 400 }}>
-              <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.subject}</span>
-              {m.clip && <span style={{ color: C.text2, display: "grid" }}>{OI.paperclip(12)}</span>}
-              <span style={{ fontSize: 11, color: m.unread ? C.accent : C.text3 }}>{m.time}</span>
-            </span>
-            <span style={{ fontSize: 11.5, color: C.text3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.preview}</span>
-          </span>
-        </div>
+        <ListRow key={m.subject} m={m} x={184} y={146 + i * 56} w={230} />
       ))}
       {/* reading pane */}
-      <div style={abs(418, 100, 274, 296, { background: "#fff", borderRadius: 6, padding: "10px 12px", fontSize: 12.5, color: C.text })}>
+      <div style={abs(418, 100, 274, 272, { background: "#fff", borderRadius: 6, padding: "10px 12px", fontSize: 12.5, color: C.text })}>
         <div style={{ fontSize: 15, fontWeight: 600 }}>Invoice HP-2291</div>
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
           <Av p={P.tom} size={28} />
@@ -543,8 +570,43 @@ export function InboxPicture() {
 
 export function InboxFigure({ focus }: { focus?: string[] }) {
   return (
-    <Figure caption={`${CAP_OUTLOOK} This is the whole window, with the practice inbox in it.`} width={700} height={400} parts={INBOX_PARTS} focus={focus} label="The whole Outlook window, with its parts numbered">
+    <Figure caption={`${CAP_OUTLOOK} This is the whole window, with the practice inbox in it.`} width={700} height={380} parts={INBOX_PARTS} focus={focus} label="The whole Outlook window, with its parts numbered">
       <InboxPicture />
+    </Figure>
+  );
+}
+
+/* ── 7. the list of emails, close up ───────────────────────────────── */
+
+const LIST_PARTS: FigPart[] = [
+  { k: "unread", n: 1, name: "Not opened yet", what: "Bold, with a blue bar down the left and a blue subject: you have not opened it.", at: [10, 63], side: "left", box: [10, 36, 340, 56] },
+  { k: "who", n: 2, name: "Who and what", what: "Who sent it, the subject, and the first few words of the message.", at: [52, 112], side: "left", box: [48, 96, 240, 50] },
+  { k: "time", n: 3, name: "When", what: "The time it arrived today, or the day for older ones.", at: [344, 58], side: "right", box: [296, 50, 52, 16] },
+  { k: "clip", n: 4, name: "Paperclip", what: "A file is attached to it.", at: [296, 114], side: "right", box: [286, 106, 18, 16] },
+  { k: "flag", n: 5, name: "A flag", what: "Red flag, pale yellow line: something you still have to do.", at: [342, 160], side: "right", box: [10, 148, 340, 56] },
+  { k: "hover", n: 6, name: "Quick buttons", what: "Point at an email and quick buttons appear: Delete, Mark as unread (the envelope) and Flag.", at: [300, 216], side: "right", box: [262, 206, 70, 22] },
+];
+
+export function ListPicture() {
+  const rows = [LIST[0], LIST[1], LIST[2], { p: P.daniel, subject: "Welcome, and your jobs for today", preview: "Morning Jordan, Welcome to your first week...", time: "10:10", hover: true }];
+  return (
+    <>
+      <div style={abs(0, 0, 360, 266, { background: "#fff", border: `1px solid ${C.stroke}`, borderRadius: 8 })} />
+      <span style={abs(14, 8, 200, 22, { display: "flex", gap: 14, fontSize: 12.5, color: C.text })}>
+        <span style={{ fontWeight: 600, borderBottom: `2px solid ${C.accent}` }}>Focused</span>
+        <span>Other</span>
+      </span>
+      {rows.map((m, i) => (
+        <ListRow key={m.subject} m={m} x={10} y={36 + i * 56} w={340} />
+      ))}
+    </>
+  );
+}
+
+export function ListFigure({ focus }: { focus?: string[] }) {
+  return (
+    <Figure caption={`${CAP_OUTLOOK} This is the list of emails, close up.`} width={360} height={266} parts={LIST_PARTS} focus={focus} label="The list of emails in Outlook, close up, with its parts numbered">
+      <ListPicture />
     </Figure>
   );
 }
