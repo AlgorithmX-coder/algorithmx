@@ -316,7 +316,7 @@ export const BOOKS: Record<string, () => Workbook> = {
           [4407, "10/11/2026", "Oak Street Deli", "Paper cups 12oz", 2, "£21.50", "=E8*F8"],
           [4408, "11/11/2026", "Harlow Foods", "Takeaway boxes", 12, "£3.60", "=E9*F9"],
           [4409, "12/11/2026", "Bright Cafe", "Sauce pots", 24, "£4.82", "=E10*F10"],
-          [4410, "13/11/2026", "Kent Bakery", "Glass cloths", 4, "£1.80", "=E11*F11"],
+          [4410, "13/11/2026", "Corner Kitchen", "Glass cloths", 4, "£1.80", "=E11*F11"],
         ],
         widths: [76, 92, 124, 150, 52, 84, 84, 24, 124, 92, 92, 80],
       },

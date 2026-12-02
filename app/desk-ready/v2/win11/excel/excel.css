@@ -1331,6 +1331,11 @@
   color: #424242;
   white-space: normal;
 }
+.w11 .xl-suggest[data-tipleft] .xl-sug-tip {
+  left: auto;
+  right: 100%;
+  margin: 0 6px 0 0;
+}
 .w11 .xl-argtip {
   position: absolute;
   z-index: 9;

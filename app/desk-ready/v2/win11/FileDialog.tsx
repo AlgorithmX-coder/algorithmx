@@ -47,7 +47,13 @@ export function FileDialog() {
   const isSave = fd.mode === "save";
   const title = isSave ? "Save As" : "Open";
   const all = fd.folder === ROOT ? childrenOf(fs, ROOT) : childrenOf(fs, fd.folder);
-  const visible = sortNodes(all.filter((n) => n.kind === "folder" || fd.type === "all" || extOf(n.name) === "txt")).filter((n) =>
+  const showType = (name: string) => {
+    const e = extOf(name);
+    if (fd.type === "all") return true;
+    if (fd.type === "excel") return e === "xlsx" || e === "csv" || e === "xltx";
+    return e === fd.type;
+  };
+  const visible = sortNodes(all.filter((n) => n.kind === "folder" || showType(n.name))).filter((n) =>
     fd.search ? n.name.toLowerCase().includes(fd.search.toLowerCase()) : true,
   );
   const chain = fd.folder === ROOT ? [] : chainOf(fs, fd.folder);
@@ -279,7 +285,21 @@ export function FileDialog() {
             }}
           />
           <label htmlFor="w11-fd-type">{isSave ? "Save as type:" : "Files of type:"}</label>
-          {fd.purpose ? (
+          {fd.purpose?.kind === "excelSave" || fd.purpose?.kind === "excelOpen" ? (
+            <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={(e) => ctl.fdSetType(e.target.value as "xlsx" | "csv" | "excel" | "all")}>
+              {fd.purpose.kind === "excelSave" ? (
+                <>
+                  <option value="xlsx">Excel Workbook (*.xlsx)</option>
+                  <option value="csv">CSV UTF-8 (Comma delimited) (*.csv)</option>
+                </>
+              ) : (
+                <>
+                  <option value="excel">All Excel Files (*.xl*;*.xlsx;*.csv)</option>
+                  <option value="all">All Files (*.*)</option>
+                </>
+              )}
+            </select>
+          ) : fd.purpose ? (
             <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value="all" onChange={() => undefined}>
               <option value="all">{fd.purpose.kind === "saveAttachment" ? attachmentType(fd.fileName) : "All files (*.*)"}</option>
             </select>

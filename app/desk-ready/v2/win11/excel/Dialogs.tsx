@@ -14,6 +14,9 @@ import { XI } from "./xlIcons";
 import { CF_LOOKS, chartData, compute, displayText, looksLikeHeader, type CfLook, type ChartKind, type FilterCrit } from "./workbook";
 import type { ExcelState, XlDialog } from "./state";
 
+/** Tick boxes act on click: inside the scaled simulator a mouse click on a
+ * tick box does not always reach React as a change, a click always does. */
+const noop = () => undefined;
 type Ctl = ReturnType<typeof useSim>["ctl"];
 
 function Box({ title, children, foot, onClose, width = 420, sim }: { title: string; children: React.ReactNode; foot: React.ReactNode; onClose: () => void; width?: number; sim: string }) {
@@ -97,7 +100,7 @@ export function XlDialogs({ id, x }: { id: string; x: ExcelState }) {
             </button>
             <span style={{ flex: 1 }} />
             <label className="xl-chk">
-              <input type="checkbox" data-sim="excel.sort.header" checked={d.header} onChange={() => set({ header: !d.header })} /> My data has headers
+              <input type="checkbox" data-sim="excel.sort.header" checked={d.header} onChange={noop} onClick={() => set({ header: !d.header })} /> My data has headers
             </label>
           </div>
           <div className="xl-sort-grid">
@@ -150,10 +153,10 @@ export function XlDialogs({ id, x }: { id: string; x: ExcelState }) {
           <p className="xl-p">Microsoft Excel found data next to your selection. Since you have not selected this data, it will not be sorted.</p>
           <p className="xl-p">What do you want to do?</p>
           <label className="xl-radio">
-            <input type="radio" data-sim="excel.sortWarn.expand" checked={d.expand} onChange={() => set({ expand: true })} /> Expand the selection
+            <input type="radio" data-sim="excel.sortWarn.expand" checked={d.expand} onChange={noop} onClick={() => set({ expand: true })} /> Expand the selection
           </label>
           <label className="xl-radio">
-            <input type="radio" data-sim="excel.sortWarn.current" checked={!d.expand} onChange={() => set({ expand: false })} /> Continue with the current selection
+            <input type="radio" data-sim="excel.sortWarn.current" checked={!d.expand} onChange={noop} onClick={() => set({ expand: false })} /> Continue with the current selection
           </label>
         </Box>
       );
@@ -182,14 +185,14 @@ export function XlDialogs({ id, x }: { id: string; x: ExcelState }) {
             </button>
             <span style={{ flex: 1 }} />
             <label className="xl-chk">
-              <input type="checkbox" data-sim="excel.removeDup.header" checked={d.header} onChange={() => set({ header: !d.header })} /> My data has headers
+              <input type="checkbox" data-sim="excel.removeDup.header" checked={d.header} onChange={noop} onClick={() => set({ header: !d.header })} /> My data has headers
             </label>
           </div>
           <div className="xl-listbox">
             <div className="xl-lb-h">Columns</div>
             {cols.map((c) => (
               <label key={c} className="xl-chk xl-lb-row">
-                <input type="checkbox" data-sim={`excel.removeDup.col.${colName(c)}`} checked={d.cols.includes(c)} onChange={() => set({ cols: d.cols.includes(c) ? d.cols.filter((q) => q !== c) : [...d.cols, c].sort((a, b) => a - b) })} />
+                <input type="checkbox" data-sim={`excel.removeDup.col.${colName(c)}`} checked={d.cols.includes(c)} onChange={noop} onClick={() => set({ cols: d.cols.includes(c) ? d.cols.filter((q) => q !== c) : [...d.cols, c].sort((a, b) => a - b) })} />
                 {colLabel(d.range, d.header, c)}
               </label>
             ))}
@@ -233,10 +236,10 @@ export function XlDialogs({ id, x }: { id: string; x: ExcelState }) {
           )}
           <div className="xl-find-opts">
             <label className="xl-chk">
-              <input type="checkbox" checked={d.matchCase} onChange={() => set({ matchCase: !d.matchCase })} /> Match case
+              <input type="checkbox" checked={d.matchCase} onChange={noop} onClick={() => set({ matchCase: !d.matchCase })} /> Match case
             </label>
             <label className="xl-chk">
-              <input type="checkbox" checked={d.entire} onChange={() => set({ entire: !d.entire })} /> Match entire cell contents
+              <input type="checkbox" checked={d.entire} onChange={noop} onClick={() => set({ entire: !d.entire })} /> Match entire cell contents
             </label>
           </div>
         </Box>
@@ -358,7 +361,7 @@ export function XlDialogs({ id, x }: { id: string; x: ExcelState }) {
           <p className="xl-p">Where is the data for your table?</p>
           <AutoInput sim="excel.tableDlg.ref" value={d.ref} onChange={(v) => set({ ref: v })} onEnter={() => xl.tableOk(id)} />
           <label className="xl-chk" style={{ marginTop: 10 }}>
-            <input type="checkbox" data-sim="excel.tableDlg.header" checked={d.header} onChange={() => set({ header: !d.header })} /> My table has headers
+            <input type="checkbox" data-sim="excel.tableDlg.header" checked={d.header} onChange={noop} onClick={() => set({ header: !d.header })} /> My table has headers
           </label>
         </Box>
       );
@@ -427,7 +430,7 @@ export function XlDialogs({ id, x }: { id: string; x: ExcelState }) {
               ] as const)
           ).map(([k, l]) => (
             <label key={k} className="xl-radio">
-              <input type="radio" data-sim={`excel.cellsDlg.${k}`} checked={d.choice === k} onChange={() => set({ choice: k })} /> {l}
+              <input type="radio" data-sim={`excel.cellsDlg.${k}`} checked={d.choice === k} onChange={noop} onClick={() => set({ choice: k })} /> {l}
             </label>
           ))}
         </Box>
@@ -681,7 +684,8 @@ export function FilterMenu({ id, x, origin }: { id: string; x: ExcelState; origi
   })();
   const header = looksLikeHeader(x.wb, x.wb.active, f.range, xl.today());
   void header;
-  const left = Math.max(4, fm.x - origin.x - 250);
+  // It opens under the button, from the column’s left, and stays inside the window.
+  const left = Math.max(4, fm.x - origin.x - 20);
   const top = fm.y - origin.y + 2;
   const ok = () => {
     const all = values.every((v) => ticks.includes(v));
@@ -694,7 +698,20 @@ export function FilterMenu({ id, x, origin }: { id: string; x: ExcelState; origi
   return (
     <>
       <div className="xl-pop-back" onPointerDown={() => xl.closeFilterMenu(id)} />
-      <div className="xl-fmenu" data-sim="excel.filterMenu" style={{ left, top }} onPointerDown={(e) => e.stopPropagation()}>
+      <div
+        className="xl-fmenu"
+        data-sim="excel.filterMenu"
+        ref={(el) => {
+          if (!el?.parentElement) return;
+          const host = el.parentElement;
+          const t = Math.max(4, Math.min(top, host.clientHeight - el.offsetHeight - 6));
+          const l = Math.max(4, Math.min(left, host.clientWidth - el.offsetWidth - 6));
+          el.style.top = `${t}px`;
+          el.style.left = `${l}px`;
+        }}
+        style={{ left, top }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
         <button className="xl-fm-item" data-sim="excel.filterMenu.sortAZ" onClick={() => sortCol("asc")}>
           {XI.sortAZ(16)} {numeric ? "Sort Smallest to Largest" : "Sort A to Z"}
         </button>
@@ -733,13 +750,14 @@ export function FilterMenu({ id, x, origin }: { id: string; x: ExcelState; origi
               type="checkbox"
               data-sim="excel.filterMenu.all"
               checked={shown.every((v) => ticks.includes(v))}
-              onChange={() => xl.setFilterMenu(id, { ticks: shown.every((v) => ticks.includes(v)) ? ticks.filter((t) => !shown.includes(t)) : [...new Set([...ticks, ...shown])] })}
+              onChange={noop}
+              onClick={() => xl.setFilterMenu(id, { ticks: shown.every((v) => ticks.includes(v)) ? ticks.filter((t) => !shown.includes(t)) : [...new Set([...ticks, ...shown])] })}
             />
             {fm.search ? "(Select All Search Results)" : "(Select All)"}
           </label>
           {shown.map((v) => (
             <label key={v} className="xl-chk">
-              <input type="checkbox" data-sim={`excel.filterMenu.value.${v || "(Blanks)"}`} checked={ticks.includes(v)} onChange={() => xl.setFilterMenu(id, { ticks: ticks.includes(v) ? ticks.filter((t) => t !== v) : [...ticks, v] })} />
+              <input type="checkbox" data-sim={`excel.filterMenu.value.${v || "(Blanks)"}`} checked={ticks.includes(v)} onChange={noop} onClick={() => xl.setFilterMenu(id, { ticks: ticks.includes(v) ? ticks.filter((t) => t !== v) : [...ticks, v] })} />
               {v || "(Blanks)"}
             </label>
           ))}

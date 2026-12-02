@@ -11,7 +11,7 @@ import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
 import { Outlook } from "./outlook/Outlook";
 import { Excel } from "./excel/Excel";
 import { performExcel, EXCEL_ACTIONS } from "./excel/perform";
-import { isDirty as xlDirty } from "./excel/xlController";
+import { isDirty as xlDirty, type ExcelSnap } from "./excel/xlController";
 import { addr as xlAddr } from "./excel/addr";
 import { performMail, MAIL_ACTIONS } from "./outlook/perform";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
@@ -156,12 +156,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       try {
         const raw = window.localStorage.getItem(storeKey);
         if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState };
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[] };
           if (data?.v === 1 && data.fs?.nodes?.root) {
             const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
             const needs = seedRef.current.needs;
             const pc = needs ? ensure({ fs: data.fs, mail }, needs, Date.now()) : { fs: data.fs, mail };
             set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+            // Workbooks that were open come back, unsaved changes and all.
+            if (Array.isArray(data.xl) && data.xl.length) ctl.excel.restoreWindows(data.xl);
           }
         }
       } catch {
@@ -176,16 +178,16 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const persist = useCallback(() => {
     if (!storeKey) return;
     try {
-      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail }));
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot() }));
     } catch {
       /* storage full or blocked */
     }
-  }, [storeKey]);
+  }, [storeKey, ctl]);
   useEffect(() => {
     if (!storeKey) return;
     const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [s.fs, s.desktop.positions, s.mail, storeKey, persist]);
+  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, storeKey, persist]);
   /* Leaving a step (or the page) inside the 400ms wait used to drop the
    * last change: the next step's simulator then loaded the computer as it
    * was before it. Write it out on the way out instead. */
@@ -383,6 +385,28 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     }
     runKey(e, "keyboard");
   };
+  /* A text box that took the keyboard can disappear (a cell editor after
+   * Enter, a dialog after OK). The keys then land on the page itself: give
+   * them back to the simulator if that is where the learner was working. */
+  const lastInside = useRef(false);
+  const onKeyDownRef = useRef(onKeyDown);
+  onKeyDownRef.current = onKeyDown;
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      lastInside.current = !!fitRef.current?.contains(e.target as Node);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.target !== document.body || !lastInside.current || !fitRef.current) return;
+      fitRef.current.focus({ preventScroll: true });
+      onKeyDownRef.current({ target: fitRef.current, preventDefault: () => e.preventDefault(), key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey } as unknown as RKeyboardEvent);
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
   const onKeyUp = (e: RKeyboardEvent) => {
     if ((e.key === "Meta" || e.key === "OS") && meta.current.down) {
       const used = meta.current.used;

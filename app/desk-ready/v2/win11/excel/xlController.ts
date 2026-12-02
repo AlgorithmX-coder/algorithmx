@@ -59,6 +59,21 @@ export interface ExcelBase {
 let seq = 0;
 let books = 0;
 
+export interface ExcelSnap {
+  wb: Workbook;
+  dirty: boolean;
+  name: string;
+  fileId: string | null;
+  format: "xlsx" | "csv";
+  sel: ExcelState["sel"];
+  scroll: ExcelState["scroll"];
+  protectedView: boolean;
+  start: boolean;
+  zoom: number;
+  bounds?: { x: number; y: number; w: number; h: number };
+  maximised?: boolean;
+}
+
 const EMPTY_SEL: XlSel = { ranges: [{ r0: 0, c0: 0, r1: 0, c1: 0 }], active: { r: 0, c: 0 }, anchor: { r: 0, c: 0 } };
 
 export function newExcelState(wb: Workbook, opts: Partial<ExcelState> = {}): ExcelState {
@@ -961,9 +976,13 @@ export function createExcelController(b: ExcelBase) {
       return;
     }
     const p = sel.active;
+    // Excel looks up past any blank cells to the numbers above, and takes
+    // the blanks in too (a total under a gap gives =SUM(B2:B7)).
     let r = p.r - 1;
+    while (r >= 0 && !filled(y, r, p.c) && p.r - r < 30) r--;
+    const top = r;
     while (r >= 0 && isNum(r, p.c)) r--;
-    let sug: Range | null = r < p.r - 1 ? { r0: r + 1, c0: p.c, r1: p.r - 1, c1: p.c } : null;
+    let sug: Range | null = r < top && top >= 0 ? { r0: r + 1, c0: p.c, r1: p.r - 1, c1: p.c } : null;
     if (!sug) {
       let col = p.c - 1;
       while (col >= 0 && isNum(p.r, col)) col--;
@@ -1133,7 +1152,15 @@ export function createExcelController(b: ExcelBase) {
     const sh = sheetOf(x);
     if (sh.filter && inRange(sh.filter.range, selOf(x).active.r, selOf(x).active.c) && isSingle(g)) return sh.filter.range;
     if (!isSingle(g)) return usedClamp(x, g);
-    return currentRegion(sh, selOf(x).active);
+    // The block of data round the cell, without empty rows or columns at its edges.
+    const out = { ...currentRegion(sh, selOf(x).active) };
+    const rowEmpty = (r: number) => Array.from({ length: out.c1 - out.c0 + 1 }, (_, k) => out.c0 + k).every((c) => !filled(x, r, c));
+    const colEmpty = (c: number) => Array.from({ length: out.r1 - out.r0 + 1 }, (_, k) => out.r0 + k).every((r) => !filled(x, r, c));
+    while (out.r1 > out.r0 && rowEmpty(out.r1)) out.r1--;
+    while (out.r1 > out.r0 && rowEmpty(out.r0)) out.r0++;
+    while (out.c1 > out.c0 && colEmpty(out.c1)) out.c1--;
+    while (out.c1 > out.c0 && colEmpty(out.c0)) out.c0++;
+    return out;
   }
   function sortQuick(id: string, dir: "asc" | "desc") {
     const x = xlOf(id);
@@ -1712,6 +1739,33 @@ export function createExcelController(b: ExcelBase) {
       return false;
     }
     if (x.start) return false;
+    // Keys that arrive before the cell editor has the focus (fast typing)
+    // carry on the typing rather than starting it again.
+    if (x.edit) {
+      const ed = x.edit;
+      if (e.key.length === 1 && !ctrl && !e.altKey) {
+        setEditText(id, ed.text.slice(0, ed.caret) + e.key + ed.text.slice(ed.caret), ed.caret + 1);
+        return true;
+      }
+      if (e.key === "Backspace") {
+        if (ed.caret > 0) setEditText(id, ed.text.slice(0, ed.caret - 1) + ed.text.slice(ed.caret), ed.caret - 1);
+        return true;
+      }
+      if (e.key === "Enter" || e.key === "Tab") {
+        commit(id, e.key === "Tab" ? (e.shiftKey ? "left" : "right") : e.shiftKey ? "up" : "down", e.key === "Enter" && ctrl);
+        return true;
+      }
+      if (e.key === "Escape") {
+        cancelEdit(id);
+        return true;
+      }
+      if (e.key.startsWith("Arrow")) {
+        const [dr, dc] = arrow(e.key);
+        if (!pointMove(id, dr, dc, e.shiftKey) && commit(id, "none")) move(id, dr, dc);
+        return true;
+      }
+      return false;
+    }
     if (x.chartSel) {
       if (e.key === "Delete" || e.key === "Backspace") {
         deleteChart(id, x.chartSel);
@@ -1839,6 +1893,32 @@ export function createExcelController(b: ExcelBase) {
     const p = (n: number) => String(n).padStart(2, "0");
     return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
   };
+
+  /* ----- surviving a page reload ----- */
+
+  /** What to keep of the open workbooks when the page is left. */
+  function snapshot(): ExcelSnap[] {
+    const s = get();
+    return s.wm.wins
+      .filter((w) => w.app === "excel")
+      .sort((p, q) => p.z - q.z)
+      .map((w) => {
+        const x = xlOf(w.id)!;
+        return { wb: x.wb, dirty: isDirty(x), name: x.name, fileId: x.fileId, format: x.format, sel: x.sel, scroll: x.scroll, protectedView: x.protectedView, start: x.start, zoom: x.zoom, bounds: w.bounds, maximised: w.maximised };
+      });
+  }
+  /** Open them again (Excel's Document Recovery, in effect). */
+  function restoreWindows(list: ExcelSnap[]) {
+    for (const k of list) {
+      if (k.fileId && !getNode(get().fs, k.fileId)) k.fileId = null;
+      const x = newExcelState(k.wb, { name: k.name, fileId: k.fileId, format: k.format, sel: k.sel ?? {}, scroll: k.scroll ?? {}, protectedView: !!k.protectedView, start: !!k.start, backstage: k.start ? "home" : null, zoom: k.zoom ?? 100 });
+      // A workbook with unsaved changes stays unsaved after the reload.
+      if (k.dirty) x.saved = newWorkbook();
+      const id = newWindow(x);
+      if (k.bounds) b.wm({ type: "resize", id, bounds: k.bounds });
+      if (k.maximised) b.wm({ type: "maximise", id });
+    }
+  }
 
   /* ----- a plain picture for checks ----- */
 
@@ -2007,6 +2087,8 @@ export function createExcelController(b: ExcelBase) {
     onKey,
     view,
     workbook,
+    snapshot,
+    restoreWindows,
     argumentAt,
     tokenize,
   };

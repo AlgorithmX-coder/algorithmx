@@ -854,7 +854,7 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
           );
         })}
         {/* the cell editor */}
-        {editCell && editRect && <CellEditor id={id} x={x} rect={editRect} />}
+        {editCell && editRect && <CellEditor id={id} x={x} rect={editRect} areaW={areaW} areaH={areaH} />}
         {sizing && (sizing.axis === "col" ? (() => {
           const sg = L.cols.find((q) => q.i === sizing.i);
           const lx = sg ? sg.at + sizing.px * z : 0;
@@ -1058,7 +1058,7 @@ function toggleAbsolute(ctl: ReturnType<typeof useSim>["ctl"], id: string, caret
   ctl.excel.setEditText(id, text, t.at + repl.length);
 }
 
-function CellEditor({ id, x, rect }: { id: string; x: ExcelState; rect: { x: number; y: number; w: number; h: number } }) {
+function CellEditor({ id, x, rect, areaW, areaH }: { id: string; x: ExcelState; rect: { x: number; y: number; w: number; h: number }; areaW: number; areaH: number }) {
   const { ctl } = useSim();
   const ed = x.edit!;
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -1077,6 +1077,16 @@ function CellEditor({ id, x, rect }: { id: string; x: ExcelState; rect: { x: num
     if (ed.from === "cell" && document.activeElement !== el) el.focus({ preventScroll: true });
     if (document.activeElement === el && (el.selectionStart !== ed.caret || el.selectionEnd !== ed.caret) && el.value === ed.text) el.setSelectionRange(ed.caret, ed.caret);
   });
+  /* When the typing is put in (or cancelled) the editor goes away: the
+   * keyboard goes back to the sheet, so the next keys move and type. */
+  useLayoutEffect(() => {
+    const el = ta.current;
+    const home = el?.closest<HTMLElement>(".w11-fit");
+    return () => {
+      const a = document.activeElement;
+      if (home && (!a || a === document.body || a === el || !document.contains(a))) home.focus({ preventScroll: true });
+    };
+  }, []);
 
   const argHelp = ed.text.startsWith("=") ? argumentAt(ed.text, ed.caret) : null;
   const spec = argHelp ? FUNCTIONS[argHelp.name] : undefined;
@@ -1106,7 +1116,7 @@ function CellEditor({ id, x, rect }: { id: string; x: ExcelState; rect: { x: num
         />
       </div>
       {ed.suggest && (
-        <div className="xl-suggest" data-sim="excel.suggest" style={{ left: rect.x, top: rect.y + rect.h + 2 }}>
+        <div className="xl-suggest" data-sim="excel.suggest" data-tipleft={rect.x + 460 > areaW || undefined} style={{ left: Math.max(0, Math.min(rect.x, areaW - 200)), top: rect.y + rect.h + 2 + 180 > areaH ? Math.max(0, rect.y - 182) : rect.y + rect.h + 2 }}>
           {ed.suggest.items.map((n, i) => (
             <div
               key={n}
@@ -1128,7 +1138,7 @@ function CellEditor({ id, x, rect }: { id: string; x: ExcelState; rect: { x: num
         </div>
       )}
       {!ed.suggest && spec && (
-        <div className="xl-argtip" data-sim="excel.argTip" style={{ left: rect.x, top: rect.y + Math.max(rect.h, h) + 3 }}>
+        <div className="xl-argtip" data-sim="excel.argTip" style={{ left: Math.max(0, Math.min(rect.x, areaW - 300)), top: rect.y + Math.max(rect.h, h) + 3 }}>
           {renderSig(spec.sig, argHelp!.index)}
         </div>
       )}

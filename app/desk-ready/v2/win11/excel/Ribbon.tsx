@@ -16,6 +16,9 @@ import { CF_LOOKS, TABLE_STYLES, effectiveFmt, compute, valueOf, type Style } fr
 import { fmtLabel, formatValue, type NumFmt } from "./values";
 import type { ExcelState, XlTab } from "./state";
 
+/** Tick boxes act on click: inside the scaled simulator a mouse click on a
+ * tick box does not always reach React as a change, a click always does. */
+const noop = () => undefined;
 type Ctl = ReturnType<typeof useSim>["ctl"];
 
 const FONTS = ["Aptos Narrow", "Aptos", "Aptos Display", "Arial", "Calibri", "Cambria", "Georgia", "Segoe UI", "Times New Roman", "Verdana"];
@@ -924,11 +927,11 @@ function PageLayoutTab({ id, x, ctl, note }: TabProps) {
           <b>Gridlines</b>
           <b>Headings</b>
           <span>View</span>
-          <input type="checkbox" aria-label="View gridlines" data-sim="excel.rb.viewGridlines" checked={x.view.gridlines} onChange={() => xl.toggleView(id, "gridlines")} />
-          <input type="checkbox" aria-label="View headings" data-sim="excel.rb.viewHeadings" checked={x.view.headings} onChange={() => xl.toggleView(id, "headings")} />
+          <input type="checkbox" aria-label="View gridlines" data-sim="excel.rb.viewGridlines" checked={x.view.gridlines} onChange={noop} onClick={() => xl.toggleView(id, "gridlines")} />
+          <input type="checkbox" aria-label="View headings" data-sim="excel.rb.viewHeadings" checked={x.view.headings} onChange={noop} onClick={() => xl.toggleView(id, "headings")} />
           <span>Print</span>
-          <input type="checkbox" aria-label="Print gridlines" onChange={print("Print gridlines", "Print gridlines puts the grey lines on paper too. Most printed lists look tidier with borders instead.")} checked={false} />
-          <input type="checkbox" aria-label="Print headings" onChange={print("Print headings", "Print headings prints the column letters and row numbers.")} checked={false} />
+          <input type="checkbox" aria-label="Print gridlines" onChange={noop} onClick={print("Print gridlines", "Print gridlines puts the grey lines on paper too. Most printed lists look tidier with borders instead.")} checked={false} />
+          <input type="checkbox" aria-label="Print headings" onChange={noop} onClick={print("Print headings", "Print headings prints the column letters and row numbers.")} checked={false} />
         </div>
       </Group>
       <Group label="Arrange" sim="excel.group.arrange">
@@ -1105,15 +1108,15 @@ function ViewTab({ id, x, ctl, note, below }: TabProps) {
             <input type="checkbox" disabled checked={false} readOnly /> Ruler
           </label>
           <label className="xl-check">
-            <input type="checkbox" data-sim="excel.rb.gridlines" checked={x.view.gridlines} onChange={() => xl.toggleView(id, "gridlines")} /> Gridlines
+            <input type="checkbox" data-sim="excel.rb.gridlines" checked={x.view.gridlines} onChange={noop} onClick={() => xl.toggleView(id, "gridlines")} /> Gridlines
           </label>
         </div>
         <div className="xl-col xl-checks">
           <label className="xl-check">
-            <input type="checkbox" data-sim="excel.rb.formulaBarToggle" checked={x.view.formulaBar} onChange={() => xl.toggleView(id, "formulaBar")} /> Formula Bar
+            <input type="checkbox" data-sim="excel.rb.formulaBarToggle" checked={x.view.formulaBar} onChange={noop} onClick={() => xl.toggleView(id, "formulaBar")} /> Formula Bar
           </label>
           <label className="xl-check">
-            <input type="checkbox" data-sim="excel.rb.headings" checked={x.view.headings} onChange={() => xl.toggleView(id, "headings")} /> Headings
+            <input type="checkbox" data-sim="excel.rb.headings" checked={x.view.headings} onChange={noop} onClick={() => xl.toggleView(id, "headings")} /> Headings
           </label>
         </div>
       </Group>

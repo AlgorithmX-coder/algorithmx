@@ -101,7 +101,7 @@ export function Excel({ win }: { win: Win }) {
           </div>
           <div className="xl-tb-name" data-sim="excel.title">
             <span className="xl-tb-file">{nameShown}</span>
-            {!x.start && !x.fileId && <span className="xl-tb-status">- Excel</span>}
+            {!x.start && !x.fileId && !x.protectedView && <span className="xl-tb-status">- Excel</span>}
             {status && <span className="xl-tb-status"> • {status}</span>}
             {x.protectedView && <span className="xl-tb-status"> • Protected View</span>}
           </div>
@@ -173,7 +173,7 @@ export function Excel({ win }: { win: Win }) {
           </>
         )}
         <XlDialogs id={id} x={x} />
-        {x.filterMenu && <FilterMenu id={id} x={x} origin={{ x: b.x, y: b.y }} />}
+        {x.filterMenu && <FilterMenu id={id} x={x} origin={{ x: b.x + (win.maximised ? 0 : 1), y: b.y + 40 + (win.maximised ? 0 : 1) }} />}
       </div>
     </Frame>
   );
@@ -223,7 +223,13 @@ function FormulaBar({ id, x }: { id: string; x: ExcelState }) {
   const value = ed ? ed.text : formulaBarText(x.wb, x.wb.active, sel.active.r, sel.active.c);
   useLayoutEffect(() => {
     const el = bar.current;
-    if (!el || !ed || ed.from !== "bar") return;
+    if (!el) return;
+    // Enter in the formula bar puts the keyboard back on the sheet, as in Excel.
+    if (!ed && document.activeElement === el) {
+      el.closest<HTMLElement>(".w11-fit")?.focus({ preventScroll: true });
+      return;
+    }
+    if (!ed || ed.from !== "bar") return;
     if (document.activeElement !== el) el.focus({ preventScroll: true });
     if (el.value === ed.text && (el.selectionStart !== ed.caret || el.selectionEnd !== ed.caret)) el.setSelectionRange(ed.caret, ed.caret);
   });
