@@ -43,7 +43,7 @@ export const EXCEL_ACTIONS = new Set([
   "sort", //               { col: "B", dir: "asc" | "desc", range? }   (Data > Sort A to Z / Z to A)
   "customSort", //         { range?, by: { col, dir }[], header? }   (the Sort box)
   "toggleFilter", //       { cell? }   (Data > Filter)
-  "filter", //             { col: "B", values?: string[], number?: { op, a, b? }, text?: { op, text } }
+  "filter", //             { col: "B", values?: string[], number?: { op, a, b? }, text?: { op, text }, cell? }   (turns Filter on from cell (default the heading) if needed)
   "clearFilter", //        { col: "B" } | no argument (all)
   "removeDuplicates", //   { range?, cols?: string[], header? }
   "freeze", //             "topRow" | "firstColumn" | "panes" | { how, cell? }
@@ -68,6 +68,8 @@ export const EXCEL_ACTIONS = new Set([
   "find", //               "Napkins" | { query }
   "zoom", //               120
   "excelTab", //           "data"   (clicks a ribbon tab)
+  "insertPicture", //      "Pictures/Warehouse front.jpg" | { path, cell? }   (Insert > Illustrations > Pictures > This Device)
+  "exportPdf", //          { folder?, name? }   (File > Export > Create PDF/XPS: the rows on show)
 ]);
 
 type A = Record<string, unknown>;
@@ -678,6 +680,8 @@ export async function performExcel(action: string, arg: unknown, k: PerformKit) 
       const col = colIndex(s("col"));
       const sh = () => x(id).wb.sheets[x(id).wb.active];
       if (!sh().filter) {
+        // Filter works on the data round the active cell: click into the column first.
+        await clickCell(id, s("cell") || `${s("col").toUpperCase()}1`);
         await tab(id, "data");
         await point("excel.rb.filter", "Choosing Filter");
         xl.toggleFilter(id);
@@ -1029,6 +1033,65 @@ export async function performExcel(action: string, arg: unknown, k: PerformKit) 
     case "excelTab": {
       const id = await ensure();
       await tab(id, (str || s("tab")) as ExcelState["tab"]);
+      break;
+    }
+    case "insertPicture": {
+      const id = await book();
+      const path = str || s("path");
+      const n = findByPath(st().fs, path);
+      if (!n) throw new Error(`Nothing at ${path}`);
+      if (s("cell")) await clickCell(id, s("cell"));
+      await tab(id, "insert");
+      await point("excel.rb.illustrations", "Opening Illustrations");
+      await pressLabel("Pictures, This Device", 600);
+      xl.pictureDialog(id);
+      await settle();
+      const parts = path.split("/");
+      for (let i = 0; i < parts.length - 1; i++) {
+        await point(i === 0 ? `saveas.nav.${parts[0]}` : `saveas.item.${parts[i]}`, `Opening ${parts[i]}`);
+        const f = findByPath(st().fs, parts.slice(0, i + 1).join("/"));
+        if (f) ctl.fdNavigate(f.id);
+        await settle();
+      }
+      await point(`saveas.item.${n.name}`, `Choosing ${n.name}`);
+      ctl.fdSelect(n.id);
+      await point("saveas.save", "Choosing Insert");
+      ctl.fdCommit(false);
+      break;
+    }
+    case "exportPdf": {
+      const id = await book();
+      await point("excel.tab.file", "Opening the File tab");
+      xl.openBackstage(id, "export");
+      await settle();
+      await point("excel.bs.createPdf", "Choosing Create PDF/XPS");
+      xl.pdfDialog(id);
+      await settle();
+      if (s("folder")) {
+        const parts = s("folder").split("/");
+        for (let i = 0; i < parts.length; i++) {
+          await point(i === 0 ? `saveas.nav.${parts[0]}` : `saveas.item.${parts[i]}`, `Opening ${parts[i]}`);
+          const f = findByPath(st().fs, parts.slice(0, i + 1).join("/"));
+          if (f) ctl.fdNavigate(f.id);
+          await settle();
+        }
+      }
+      if (s("name")) {
+        await point("saveas.filename", "Typing the file name");
+        let t = "";
+        for (const ch of s("name")) {
+          t += ch;
+          ctl.fdSetName(t);
+          await sleep(55);
+        }
+      }
+      await point("saveas.save", "Choosing Publish");
+      ctl.fdCommit(false);
+      await settle();
+      if (st().fileDialog?.confirm) {
+        await point("replace.yes", "Choosing Yes to replace it");
+        ctl.fdConfirm(true);
+      }
       break;
     }
     default:

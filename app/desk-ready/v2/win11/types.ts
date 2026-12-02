@@ -236,7 +236,7 @@ export interface Toast {
 export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string } } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string };
 
 export interface FileDialog {
   mode: "save" | "open";
@@ -247,7 +247,7 @@ export interface FileDialog {
   history: string[];
   index: number;
   fileName: string;
-  type: "txt" | "all" | "xlsx" | "csv" | "excel";
+  type: "txt" | "all" | "xlsx" | "csv" | "excel" | "img" | "pdf";
   selection: string | null;
   confirm: { name: string } | null;
   error: string | null;

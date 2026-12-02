@@ -145,6 +145,9 @@ export type ExcelEvent =
   | { type: "chartInserted"; windowId: string; sheet: string; kind: ChartKind; range: string; id: string; title: string }
   | { type: "chartChanged"; windowId: string; sheet: string; id: string; what: "moved" | "resized" | "title" | "kind" | "legend"; value?: unknown }
   | { type: "chartDeleted"; windowId: string; sheet: string; id: string }
+  | { type: "pictureInserted"; windowId: string; sheet: string; id: string; name: string; path: string }
+  | { type: "pictureDeleted"; windowId: string; sheet: string; id: string; name: string }
+  | { type: "pdfExported"; windowId: string; sheet: string; path: string; name: string; rows: string[][] }
   | { type: "excelUndone" | "excelRedone"; windowId: string; what: string }
   | { type: "found"; windowId: string; query: string; at: string | null; how: "next" | "all" }
   | { type: "replaced"; windowId: string; query: string; with: string; count: number }

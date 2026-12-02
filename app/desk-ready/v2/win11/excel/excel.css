@@ -2330,3 +2330,20 @@
 .w11 .xl-bs-fico {
   display: inline-flex;
 }
+
+.w11 .xl-pic {
+  overflow: visible;
+}
+.w11 .xl-pic svg {
+  display: block;
+}
+.w11 .xl-pic-name {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font: 11px var(--xl-ui);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #424242;
+}

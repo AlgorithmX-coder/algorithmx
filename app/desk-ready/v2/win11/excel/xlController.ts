@@ -21,6 +21,7 @@ import {
   sheetNameProblem,
   usedSize,
   valueOf,
+  visibleRows,
   wbReducer,
   workbookOut,
   colWidth,
@@ -1406,20 +1407,88 @@ export function createExcelController(b: ExcelBase) {
     }
   }
   function selectChart(id: string, chartId: string | null) {
-    patch(id, (y) => ({ ...y, chartSel: chartId, tab: chartId ? (y.tab === "format" ? "format" : "chartDesign") : y.tab === "chartDesign" || y.tab === "format" ? "home" : y.tab, edit: null }));
+    patch(id, (y) => ({ ...y, chartSel: chartId, tab: chartId ? (y.tab === "format" || chartId.startsWith("pic") ? "format" : "chartDesign") : y.tab === "chartDesign" || y.tab === "format" ? "home" : y.tab, edit: null }));
   }
   function updateChart(id: string, chartId: string, p: Partial<{ x: number; y: number; w: number; h: number; title: string; kind: ChartKind; legend: "right" | "bottom" | "top" | "none" }>, what: "moved" | "resized" | "title" | "kind" | "legend") {
     const x = xlOf(id);
     if (!x) return;
+    if (chartId.startsWith("pic")) {
+      act(id, "Picture", { type: "pictureUpdate", sheet: x.wb.active, id: chartId, patch: { x: p.x, y: p.y, w: p.w ?? undefined, h: p.h ?? undefined } as never }, { keepAnts: true });
+      return;
+    }
     if (act(id, "Chart", { type: "chartUpdate", sheet: x.wb.active, id: chartId, patch: p }, { keepAnts: true })) emit({ type: "chartChanged", windowId: id, sheet: sheetName(x), id: chartId, what, value: what === "moved" ? { x: p.x, y: p.y } : what === "resized" ? { w: p.w, h: p.h } : Object.values(p)[0] });
   }
   function deleteChart(id: string, chartId: string) {
     const x = xlOf(id);
     if (!x) return;
+    if (chartId.startsWith("pic")) {
+      const pic = (sheetOf(x).pictures ?? []).find((p) => p.id === chartId);
+      if (pic && act(id, "Delete Picture", { type: "pictureDelete", sheet: x.wb.active, id: chartId })) {
+        patch(id, (y) => ({ ...y, chartSel: null }));
+        emit({ type: "pictureDeleted", windowId: id, sheet: sheetName(x), id: chartId, name: pic.name });
+      }
+      return;
+    }
     if (act(id, "Delete Chart", { type: "chartDelete", sheet: x.wb.active, id: chartId })) {
       patch(id, (y) => ({ ...y, chartSel: null, tab: y.tab === "chartDesign" || y.tab === "format" ? "home" : y.tab }));
       emit({ type: "chartDeleted", windowId: id, sheet: sheetName(x), id: chartId });
     }
+  }
+
+  /* ----- pictures and PDF ----- */
+
+  /** Insert > Pictures > This Device: the Windows Open box, in Pictures. */
+  function pictureDialog(id: string) {
+    const x = xlOf(id);
+    if (!x || blocked(id)) return;
+    if (x.edit) commit(id, "none");
+    const fs = get().fs;
+    const folder = knownFolderId(fs, "Pictures") ?? knownFolderId(fs, "Documents") ?? "root";
+    b.closeTransient();
+    set((s) => ({ ...s, fileDialog: { mode: "open", purpose: { kind: "excelPicture", winId: id }, ownerId: id, tabId: "", folder, history: [folder], index: 0, fileName: "", type: "img", selection: null, confirm: null, error: null, renaming: null, search: "" } }));
+  }
+  /** Put a picture file on the sheet, at the active cell. */
+  function insertPicture(id: string, nodeId: string) {
+    const x = xlOf(id);
+    const n = getNode(get().fs, nodeId);
+    if (!x || !n) return;
+    const sh = sheetOf(x);
+    const a = selOf(x).active;
+    let px = 0;
+    for (let c = 0; c < a.c; c++) px += colWidth(sh, c);
+    let py = 0;
+    for (let r = 0; r < a.r; r++) py += rowHeight(sh, r);
+    const picture = { id: `pic${x.wb.seq}`, name: n.name, path: pathOf(get().fs, n.id), x: px, y: py, w: 240, h: 180 };
+    if (act(id, "Insert Picture", { type: "picture", sheet: x.wb.active, picture }, { keepAnts: true })) {
+      patch(id, (y) => ({ ...y, chartSel: picture.id }));
+      emit({ type: "pictureInserted", windowId: id, sheet: sh.name, id: picture.id, name: n.name, path: picture.path });
+    }
+  }
+  /** File > Export > Create PDF: the rows on show (a filter's rows only) as a PDF. */
+  function pdfDialog(id: string) {
+    const x = xlOf(id);
+    if (!x || x.start) return;
+    if (x.edit) commit(id, "none");
+    const fs = get().fs;
+    const node = x.fileId ? getNode(fs, x.fileId) : undefined;
+    const folder = node?.parent && !isInBin(fs, node.id) ? node.parent : knownFolderId(fs, "Documents") ?? "root";
+    b.closeTransient();
+    set((s) => ({ ...s, fileDialog: { mode: "save", purpose: { kind: "excelPdf", winId: id }, ownerId: id, tabId: "", folder, history: [folder], index: 0, fileName: x.name.replace(/\.(xlsx|csv)$/i, ""), type: "pdf", selection: null, confirm: null, error: null, renaming: null, search: "" } }));
+  }
+  function writePdf(id: string, folder: string, name: string, replace: boolean): "ok" | "clash" | string {
+    const x = xlOf(id);
+    if (!x) return "gone";
+    const rows = visibleRows(x.wb, x.wb.active, today());
+    const widths = rows[0]?.map((_, j) => Math.max(...rows.map((r) => (r[j] ?? "").length))) ?? [];
+    const content = [`${x.name.replace(/\.(xlsx|csv)$/i, "")}: ${sheetName(x)}`, "", ...rows.map((r) => r.map((t, j) => t.padEnd(widths[j] ?? 0)).join("   ").trimEnd())].join("\n");
+    const fs = get().fs;
+    const r = applyFs(fs, { type: "writeFile", parent: folder, name, content, replace, now: now() });
+    if (!r.ok) return r.clashes?.length ? "clash" : r.error ?? "error";
+    set((s) => ({ ...s, fs: r.fs, fsUndo: [...s.fsUndo, { fs, what: "export" }].slice(-30) }));
+    patch(id, (y) => ({ ...y, backstage: null }));
+    emit({ type: "pdfExported", windowId: id, sheet: sheetName(x), path: pathOf(r.fs, r.ids[0]), name, rows });
+    toast(id, `Published as a PDF: ${name}. It shows the rows on show, as they will print.`);
+    return "ok";
   }
 
   /* ----- sheets ----- */
@@ -2059,6 +2128,10 @@ export function createExcelController(b: ExcelBase) {
     insertChart,
     selectChart,
     updateChart,
+    pictureDialog,
+    insertPicture,
+    pdfDialog,
+    writePdf,
     deleteChart,
     // sheets
     switchSheet,

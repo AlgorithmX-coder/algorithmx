@@ -223,6 +223,30 @@ describe("Excel on the practice computer", () => {
     expect(ctl.excel.workbook(id)!.sheets[0].cells.B2.value).toBe("Late");
   });
 
+  it("puts a picture on the sheet and exports the filtered rows as a PDF", () => {
+    const { ctl, get, ev } = sim();
+    const n = findByPath(get().fs, "Documents/Stock/Stock October.xlsx")!;
+    const id = ctl.excel.openFile(n.id)!;
+    ctl.excel.nameBox(id, "H2");
+    ctl.excel.pictureDialog(id);
+    expect(get().fileDialog?.purpose).toEqual({ kind: "excelPicture", winId: id });
+    ctl.fdSelect(findByPath(get().fs, "Pictures/Warehouse front.jpg")!.id);
+    expect(ctl.fdCommit(false)).toBeNull();
+    expect(ctl.excel.workbook(id)!.sheets[0].pictures[0]).toMatchObject({ name: "Warehouse front.jpg", path: "Pictures/Warehouse front.jpg" });
+    expect(ev("pictureInserted")).toHaveLength(1);
+    ctl.excel.nameBox(id, "C2");
+    ctl.excel.toggleFilter(id);
+    ctl.excel.filterColumn(id, 2, { kind: "values", values: ["Harlow Packaging"] });
+    ctl.excel.pdfDialog(id);
+    ctl.fdSetName("Harlow stock");
+    expect(ctl.fdCommit(false)).toBeNull();
+    const pdf = findByPath(get().fs, "Documents/Stock/Harlow stock.pdf")!;
+    expect(pdf.content).toContain("HP-101");
+    expect(pdf.content).not.toContain("KF-201");
+    const e = ev("pdfExported")[0] as { rows: string[][] };
+    expect(e.rows.map((r) => r[0])).toEqual(["Code", "HP-101", "HP-114", "HP-120", "HP-131"]);
+  });
+
   it("charts track their data", () => {
     const { ctl, ev } = sim();
     const id = ctl.excel.blank();

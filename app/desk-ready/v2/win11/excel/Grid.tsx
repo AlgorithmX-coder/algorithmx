@@ -618,7 +618,7 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
   const onChartDown = (e: RPointerEvent, chartId: string, mode: "move" | "nw" | "ne" | "sw" | "se") => {
     e.stopPropagation();
     e.preventDefault();
-    const ch = sh.charts.find((c) => c.id === chartId);
+    const ch = sh.charts.find((c) => c.id === chartId) ?? (sh.pictures ?? []).find((c) => c.id === chartId);
     if (!ch) return;
     const ed = ctl.get().apps[id] as ExcelState;
     if (ed.edit) xl.commit(id, "none");
@@ -850,6 +850,23 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
               </div>
               {selC &&
                 (["nw", "ne", "sw", "se"] as const).map((m) => <i key={m} className="xl-chart-h" data-h={m} data-sim={`excel.chart.${ch.id}.${m}`} onPointerDown={(e) => onChartDown(e, ch.id, m)} />)}
+            </div>
+          );
+        })}
+        {/* pictures (Insert > Pictures) */}
+        {(sh.pictures ?? []).map((pic) => {
+          const d = chartDrag?.id === pic.id ? chartDrag : pic;
+          const at = toScreen(sh, L, sc.top, sc.left, d.x, d.y);
+          const selP = x.chartSel === pic.id;
+          return (
+            <div key={pic.id} className="xl-chart xl-pic" data-chart={pic.id} data-sel={selP || undefined} data-sim={`excel.picture.${pic.name}`} title={pic.name} style={{ left: at.x, top: at.y, width: d.w * z, height: d.h * z }} onPointerDown={(e) => onChartDown(e, pic.id, "move")}>
+              <svg width="100%" height="100%" viewBox="0 0 240 180" preserveAspectRatio="none" aria-hidden="true">
+                <rect width="240" height="180" fill="#EEF2F5" />
+                <path d="M0 150 L70 90 L120 135 L165 100 L240 160 V180 H0Z" fill="#9DB8C9" />
+                <circle cx="182" cy="50" r="18" fill="#F2C811" />
+              </svg>
+              <span className="xl-pic-name">{pic.name}</span>
+              {selP && (["nw", "ne", "sw", "se"] as const).map((mm) => <i key={mm} className="xl-chart-h" data-h={mm} onPointerDown={(e) => onChartDown(e, pic.id, mm)} />)}
             </div>
           );
         })}

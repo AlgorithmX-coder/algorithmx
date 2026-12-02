@@ -7,7 +7,7 @@
  * zoom. Built against Microsoft's published screenshots; drawn here. */
 
 import "./excel.css";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSim } from "../ctx";
 import { Frame } from "../Frame";
 import type { MenuItem } from "../types";
@@ -37,7 +37,7 @@ const TABS: { id: XlTab; label: string }[] = [
 ];
 
 export function Excel({ win }: { win: Win }) {
-  const { ctl, s } = useSim();
+  const { ctl, s, toDesign, scale } = useSim();
   const x = s.apps[win.id] as ExcelState | undefined;
   if (!x || x.kind !== "excel") return null;
   const id = win.id;
@@ -51,7 +51,7 @@ export function Excel({ win }: { win: Win }) {
     const a = (x.sel[sh.id] ?? { active: { r: 0, c: 0 } }).active;
     return a.r >= t.range.r0 && a.r <= t.range.r1 && a.c >= t.range.c0 && a.c <= t.range.c1;
   });
-  const tabs = [...TABS, ...(x.chartSel ? [{ id: "chartDesign" as XlTab, label: "Chart Design" }, { id: "format" as XlTab, label: "Format" }] : []), ...(inTable && !x.chartSel ? [{ id: "tableDesign" as XlTab, label: "Table Design" }] : [])];
+  const tabs = [...TABS, ...(x.chartSel?.startsWith("pic") ? [{ id: "format" as XlTab, label: "Picture Format" }] : x.chartSel ? [{ id: "chartDesign" as XlTab, label: "Chart Design" }, { id: "format" as XlTab, label: "Format" }] : []), ...(inTable && !x.chartSel ? [{ id: "tableDesign" as XlTab, label: "Table Design" }] : [])];
   const tab = (x.tab === "chartDesign" || x.tab === "format") && !x.chartSel ? "home" : x.tab === "tableDesign" && !inTable ? "home" : x.tab;
   const b = visibleBounds(win);
 
@@ -146,7 +146,7 @@ export function Excel({ win }: { win: Win }) {
                 <span className="xl-share-chev">{XI.chevron(8)}</span>
               </button>
             </div>
-            {!x.protectedView && <Ribbon id={id} x={x} tab={tab} />}
+            {!x.protectedView && <Ribbon id={id} x={x} tab={tab} ctl={ctl} toDesign={toDesign} />}
             {x.protectedView && (
               <div className="xl-msgbar" data-sim="excel.protectedView">
                 <span className="xl-msg-ico">{XI.shield(18)}</span>
@@ -168,7 +168,7 @@ export function Excel({ win }: { win: Win }) {
             )}
             {x.view.formulaBar && <FormulaBar id={id} x={x} />}
             <Grid id={id} x={x} />
-            <SheetBar id={id} x={x} />
+            <SheetBar id={id} x={x} ctl={ctl} toDesign={toDesign} scale={scale} />
             <StatusBar id={id} x={x} />
           </>
         )}
@@ -322,8 +322,15 @@ function FormulaBar({ id, x }: { id: string; x: ExcelState }) {
 
 const TAB_COLOURS = ["#C00000", "#FF0000", "#FFC000", "#FFFF00", "#92D050", "#00B050", "#00B0F0", "#0070C0", "#002060", "#7030A0"];
 
-function SheetBar({ id, x }: { id: string; x: ExcelState }) {
-  const { ctl, toDesign, scale } = useSim();
+/** Drawn again only when the tabs, the active sheet or the scroll change. */
+const sheetBarSig = (x: ExcelState) => {
+  const sh = x.wb.sheets[x.wb.active];
+  return JSON.stringify([x.wb.sheets.map((s) => [s.name, s.tabColor ?? ""]), x.wb.active, x.scroll[sh.id] ?? null, usedSize(sh).cols]);
+};
+const SheetBar = memo(SheetBarImpl, (p, q) => p.id === q.id && p.ctl === q.ctl && sheetBarSig(p.x) === sheetBarSig(q.x));
+
+type Sim = ReturnType<typeof useSim>;
+function SheetBarImpl({ id, x, ctl, toDesign, scale }: { id: string; x: ExcelState; ctl: Sim["ctl"]; toDesign: Sim["toDesign"]; scale: Sim["scale"] }) {
   const xl = ctl.excel;
   const [renaming, setRenaming] = useState<number | null>(null);
   const [val, setVal] = useState("");

@@ -414,7 +414,7 @@ function ExportPage({ id }: { id: string }) {
       <h1>Export</h1>
       <div className="xl-bs-split">
         <div>
-          <button className="xl-bs-info" onClick={() => xl.message(id, "Create PDF/XPS", "A PDF is a copy of the sheet that anyone can open but nobody can change by accident. Useful for sending a price list or report to a customer.", undefined, "info")}>
+          <button className="xl-bs-info" data-sim="excel.bs.createPdf" onClick={() => xl.pdfDialog(id)}>
             <span className="xl-bs-info-ico">{XI.exportIco(30)}</span>
             <span>
               <b>Create PDF/XPS Document</b>

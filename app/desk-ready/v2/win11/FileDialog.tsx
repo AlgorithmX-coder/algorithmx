@@ -51,6 +51,7 @@ export function FileDialog() {
     const e = extOf(name);
     if (fd.type === "all") return true;
     if (fd.type === "excel") return e === "xlsx" || e === "csv" || e === "xltx";
+    if (fd.type === "img") return ["jpg", "jpeg", "png", "gif", "bmp"].includes(e);
     return e === fd.type;
   };
   const visible = sortNodes(all.filter((n) => n.kind === "folder" || showType(n.name))).filter((n) =>
@@ -285,7 +286,11 @@ export function FileDialog() {
             }}
           />
           <label htmlFor="w11-fd-type">{isSave ? "Save as type:" : "Files of type:"}</label>
-          {fd.purpose?.kind === "excelSave" || fd.purpose?.kind === "excelOpen" ? (
+          {fd.purpose?.kind === "excelPicture" || fd.purpose?.kind === "excelPdf" ? (
+            <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={() => undefined}>
+              <option value={fd.type}>{fd.purpose.kind === "excelPdf" ? "PDF (*.pdf)" : "All Pictures (*.jpg;*.jpeg;*.png;*.gif;*.bmp)"}</option>
+            </select>
+          ) : fd.purpose?.kind === "excelSave" || fd.purpose?.kind === "excelOpen" ? (
             <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={(e) => ctl.fdSetType(e.target.value as "xlsx" | "csv" | "excel" | "all")}>
               {fd.purpose.kind === "excelSave" ? (
                 <>

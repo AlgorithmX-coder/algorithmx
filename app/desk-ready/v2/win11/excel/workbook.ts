@@ -95,6 +95,18 @@ export interface Chart {
   style: number;
 }
 
+/** A picture put on the sheet (Insert > Pictures), e.g. a photo of a receipt. */
+export interface Picture {
+  id: string;
+  name: string;
+  /** Where it came from on the computer. */
+  path: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface Validation {
   range: Range;
   kind: "list";
@@ -116,6 +128,7 @@ export interface Sheet {
   cf: CfRule[];
   charts: Chart[];
   validations: Validation[];
+  pictures?: Picture[];
   tabColor?: string;
 }
 
@@ -133,7 +146,7 @@ export const DEFAULT_FONT = "Aptos Narrow";
 export const DEFAULT_SIZE = 11;
 
 export function newSheet(name: string, id: string): Sheet {
-  return { id, name, cells: {}, colW: {}, rowH: {}, hiddenRows: [], hiddenCols: [], freeze: null, merges: [], filter: null, tables: [], cf: [], charts: [], validations: [] };
+  return { id, name, cells: {}, colW: {}, rowH: {}, hiddenRows: [], hiddenCols: [], freeze: null, merges: [], filter: null, tables: [], cf: [], charts: [], validations: [], pictures: [] };
 }
 
 export function newWorkbook(sheetNames: string[] = ["Sheet1"]): Workbook {
@@ -429,6 +442,9 @@ export type WbAction =
   | { type: "chart"; sheet: number; chart: Chart }
   | { type: "chartUpdate"; sheet: number; id: string; patch: Partial<Chart> }
   | { type: "chartDelete"; sheet: number; id: string }
+  | { type: "picture"; sheet: number; picture: Picture }
+  | { type: "pictureUpdate"; sheet: number; id: string; patch: Partial<Picture> }
+  | { type: "pictureDelete"; sheet: number; id: string }
   | { type: "addSheet"; at?: number; name?: string }
   | { type: "renameSheet"; sheet: number; name: string }
   | { type: "deleteSheet"; sheet: number }
@@ -1239,6 +1255,12 @@ export function wbReducer(wb: Workbook, a: WbAction): Workbook {
       return withSheet(wb, a.sheet, (sh) => ({ ...sh, charts: sh.charts.map((c) => (c.id === a.id ? { ...c, ...a.patch } : c)) }));
     case "chartDelete":
       return withSheet(wb, a.sheet, (sh) => ({ ...sh, charts: sh.charts.filter((c) => c.id !== a.id) }));
+    case "picture":
+      return withSheet({ ...wb, seq: wb.seq + 1 }, a.sheet, (sh) => ({ ...sh, pictures: [...(sh.pictures ?? []), a.picture] }));
+    case "pictureUpdate":
+      return withSheet(wb, a.sheet, (sh) => ({ ...sh, pictures: (sh.pictures ?? []).map((p) => (p.id === a.id ? { ...p, ...Object.fromEntries(Object.entries(a.patch).filter(([, v]) => v !== undefined)) } : p)) }));
+    case "pictureDelete":
+      return withSheet(wb, a.sheet, (sh) => ({ ...sh, pictures: (sh.pictures ?? []).filter((p) => p.id !== a.id) }));
     case "addSheet": {
       const name = a.name ?? nextSheetName(wb);
       const sh = newSheet(name, `s${wb.seq}`);
@@ -1375,6 +1397,21 @@ function isDateCol(wb: Workbook, si: number, r: number, c: number) {
   return !!f && ["shortDate", "longDate", "dayMonth"].includes(f.type);
 }
 
+/** The rows a filter or Hide leaves on show, as displayed (Export > PDF). */
+export function visibleRows(wb: Workbook, si: number, today: number): string[][] {
+  const sh = wb.sheets[si];
+  const comp = compute(wb, today);
+  const used = usedSize(sh);
+  const out: string[][] = [];
+  for (let r = 0; r < used.rows; r++) {
+    if (sh.hiddenRows.includes(r) || sh.filter?.hidden.includes(r)) continue;
+    const row: string[] = [];
+    for (let c = 0; c < used.cols; c++) if (!sh.hiddenCols.includes(c)) row.push(displayText(wb, comp, si, r, c));
+    if (row.some((t) => t !== "")) out.push(row);
+  }
+  return out;
+}
+
 /* ---------- a plain picture of a workbook for checks ---------- */
 
 export interface CellOut {
@@ -1410,6 +1447,7 @@ export interface SheetOut {
   conditionalFormats: { range: string; kind: CfKind; a?: number | string; b?: number; look: string }[];
   charts: { id: string; kind: ChartKind; range: string; title: string; x: number; y: number; w: number; h: number; categories: string[]; series: { name: string; values: number[] }[] }[];
   validations: { range: string; items: string[] }[];
+  pictures: { id: string; name: string; path: string; x: number; y: number; w: number; h: number }[];
   tabColor: string | null;
 }
 
@@ -1466,6 +1504,7 @@ export function workbookOut(wb: Workbook, today: number): WorkbookOut {
         conditionalFormats: sh.cf.map((r) => ({ range: rangeText(r.range), kind: r.kind, a: r.a, b: r.b, look: CF_LOOKS[r.look].label })),
         charts: sh.charts.map((c) => ({ id: c.id, kind: c.kind, range: rangeText(c.range), title: c.title, x: c.x, y: c.y, w: c.w, h: c.h, ...chartData(wb, si, c.range, today) })),
         validations: sh.validations.map((v) => ({ range: rangeText(v.range), items: v.items })),
+        pictures: (sh.pictures ?? []).map((p) => ({ ...p })),
         tabColor: sh.tabColor ?? null,
       };
     }),

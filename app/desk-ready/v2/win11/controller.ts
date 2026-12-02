@@ -1120,6 +1120,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         focusWin(f.ownerId);
         return null;
       }
+      if (f.purpose?.kind === "excelPicture") {
+        excel.insertPicture(f.purpose.winId, hit.id);
+        focusWin(f.ownerId);
+        return null;
+      }
       if (f.purpose?.kind === "excelOpen") {
         emit({ type: "fileOpened", path: p(hit.id), name: hit.name, app: "excel" });
         excel.openFile(hit.id, f.purpose.winId);
@@ -1166,6 +1171,21 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       }
       set((s) => ({ ...s, fs: r.fs, fsUndo: [...s.fsUndo, { fs, what: "save" }].slice(-30), fileDialog: null }));
       mail.attachmentSaved(p0.msgId, getNode(get().fs, r.ids[0])!.name, get().fs, r.ids[0]);
+      focusWin(f.ownerId);
+      return null;
+    }
+    if (f.purpose?.kind === "excelPdf") {
+      if (extOf(name) !== "pdf") name = `${name}.pdf`;
+      const r = excel.writePdf(f.purpose.winId, f.folder, name, replace);
+      if (r === "clash") {
+        patchFd((x) => ({ ...x, confirm: { name } }));
+        return "clash";
+      }
+      if (r !== "ok") {
+        patchFd((x) => ({ ...x, error: r }));
+        return r;
+      }
+      set((s) => ({ ...s, fileDialog: null }));
       focusWin(f.ownerId);
       return null;
     }

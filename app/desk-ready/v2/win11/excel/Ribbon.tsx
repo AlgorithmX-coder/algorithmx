@@ -6,7 +6,7 @@
  * opens a short note on what it does at work, never a dead click. When the
  * window is narrow the groups fold up the way Excel's do. */
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSim } from "../ctx";
 import type { MenuItem } from "../types";
 import { addr } from "./addr";
@@ -34,8 +34,23 @@ const STANDARD = ["#C00000", "#FF0000", "#FFC000", "#FFFF00", "#92D050", "#00B05
 
 type Pop = { kind: "fill" | "font" | "tables" | "styles" | "numfmt"; x: number; y: number } | null;
 
-export function Ribbon({ id, x, tab }: { id: string; x: ExcelState; tab: XlTab }) {
-  const { ctl, toDesign } = useSim();
+type ToDesign = (x: number, y: number) => { x: number; y: number };
+
+/** What the ribbon shows, so it is drawn again only when that changes
+ * (not on every arrow key). */
+function ribbonSig(x: ExcelState): string {
+  const sh = x.wb.sheets[x.wb.active];
+  const a = x.sel[sh.id]?.active ?? { r: 0, c: 0 };
+  const cell = sh.cells[addr(a.r, a.c)];
+  const fmt = effectiveFmt(x.wb, x.wb.active, a.r, a.c);
+  const table = sh.tables.find((t) => a.r >= t.range.r0 && a.r <= t.range.r1 && a.c >= t.range.c0 && a.c <= t.range.c1);
+  const chart = sh.charts.find((c) => c.id === x.chartSel);
+  return [x.wb.active, JSON.stringify(cell?.s ?? null), JSON.stringify(fmt ?? null), x.undo.length > 0, x.redo.length > 0, !!x.painter, JSON.stringify(x.view), !!sh.filter, chart ? JSON.stringify([chart.id, chart.kind, chart.legend, chart.title]) : "", x.zoom, !!sh.freeze, table?.name ?? "", x.protectedView, x.wb.sheets.length].join("|");
+}
+
+export const Ribbon = memo(RibbonImpl, (p, q) => p.id === q.id && p.tab === q.tab && p.ctl === q.ctl && ribbonSig(p.x) === ribbonSig(q.x));
+
+function RibbonImpl({ id, x, tab, ctl, toDesign }: { id: string; x: ExcelState; tab: XlTab; ctl: Ctl; toDesign: ToDesign }) {
   const xl = ctl.excel;
   const ref = useRef<HTMLDivElement>(null);
   const [level, setLevel] = useState(0);
@@ -84,7 +99,7 @@ export function Ribbon({ id, x, tab }: { id: string; x: ExcelState; tab: XlTab }
     const k = (ref.current!.offsetWidth || 1) / (ref.current!.getBoundingClientRect().width || 1);
     setPop((p) => (p?.kind === kind ? null : { kind, x: (r.left - host.left) * k, y: (r.bottom - host.top) * k + 2 }));
   };
-  const props = { id, x, ctl, st, fmt, note, below, popAt, level, lastFill, lastFont };
+  const props = { id, x, ctl, st, fmt, note, below, popAt, level, lastFill, lastFont, toDesign };
 
   let body: ReactNode;
   switch (tab) {
@@ -215,7 +230,7 @@ export function Ribbon({ id, x, tab }: { id: string; x: ExcelState; tab: XlTab }
                 ))}
               </div>
             )}
-            {pop.kind === "numfmt" && <NumFormats id={id} x={x} done={() => setPop(null)} />}
+            {pop.kind === "numfmt" && <NumFormats id={id} x={x} ctl={ctl} done={() => setPop(null)} />}
           </div>
         </>
       )}
@@ -340,8 +355,7 @@ const NUMFMTS: { label: string; fmt: NumFmt }[] = [
   { label: "Text", fmt: { type: "text" } },
 ];
 
-function NumFormats({ id, x, done }: { id: string; x: ExcelState; done: () => void }) {
-  const { ctl } = useSim();
+function NumFormats({ id, x, done, ctl }: { id: string; x: ExcelState; done: () => void; ctl: Ctl }) {
   const sh = x.wb.sheets[x.wb.active];
   const sel = x.sel[sh.id] ?? { active: { r: 0, c: 0 } };
   const v = valueOf(x.wb, compute(x.wb, ctl.excel.today()), x.wb.active, sel.active.r, sel.active.c);
@@ -386,14 +400,14 @@ interface TabProps {
   level: number;
   lastFill: string;
   lastFont: string;
+  toDesign: ToDesign;
 }
 
 /* ---------- Home ---------- */
 
-function HomeTab({ id, x, ctl, st, fmt, note, below, popAt, level, lastFill, lastFont }: TabProps) {
+function HomeTab({ id, x, ctl, st, fmt, note, below, popAt, level, lastFill, lastFont, toDesign }: TabProps) {
   const xl = ctl.excel;
-  const canPaste = ctl.get().clip?.kind === "text";
-  const pasteMenu: MenuItem[] = [
+  const pasteMenu = (canPaste = ctl.get().clip?.kind === "text"): MenuItem[] => [
     { id: "p.all", label: "Paste", shortcut: "Ctrl+V", disabled: !canPaste, run: () => xl.paste(id, "all") },
     { id: "p.formulas", label: "Formulas", disabled: !canPaste, run: () => xl.paste(id, "formulas") },
     { id: "p.noBorders", label: "No Borders", disabled: !canPaste, run: () => xl.paste(id, "noBorders") },
@@ -417,7 +431,7 @@ function HomeTab({ id, x, ctl, st, fmt, note, below, popAt, level, lastFill, las
         </Group>
       )}
       <Group label="Clipboard" launch={() => note("Clipboard", "The Clipboard pane keeps the last things you copied, so you can paste an older one.")} sim="excel.group.clipboard">
-        <Big icon={XI.paste(32)} label="Paste" sim="excel.rb.paste" onClick={() => xl.paste(id)} drop={(e) => below(e, pasteMenu, "excel.paste")} />
+        <Big icon={XI.paste(32)} label="Paste" sim="excel.rb.paste" onClick={() => xl.paste(id)} drop={(e) => below(e, pasteMenu(), "excel.paste")} />
         <div className="xl-col">
           <Small icon={XI.cut(16)} sim="excel.rb.cut" title="Cut (Ctrl+X)" label={level < 2 ? undefined : undefined} onClick={() => xl.copy(id, true)} />
           <Small icon={XI.copy(16)} sim="excel.rb.copy" title="Copy (Ctrl+C)" onClick={() => xl.copy(id)} drop={(e) => below(e, [{ id: "copy", label: "Copy", run: () => xl.copy(id) }, { id: "pic", label: "Copy as Picture...", run: () => note("Copy as Picture", "Copy as Picture copies the cells as an image, for pasting into a document where they should not change.") }], "excel.copyMenu")} />
@@ -427,8 +441,8 @@ function HomeTab({ id, x, ctl, st, fmt, note, below, popAt, level, lastFill, las
       <Group label="Font" launch={() => ctl.info("formatCells")} sim="excel.group.font">
         <div className="xl-col xl-col-font">
           <div className="xl-row">
-            <Combo sim="excel.rb.fontName" value={st.font ?? "Aptos Narrow"} width={118} items={FONTS} onPick={(f) => xl.style(id, "font", { font: f === "Aptos Narrow" ? undefined : f }, f)} itemStyle={(f) => ({ fontFamily: `"${f}"` })} />
-            <Combo sim="excel.rb.fontSize" value={String(fontSize)} width={46} items={SIZES.map(String)} onPick={(v) => {
+            <Combo ctl={ctl} toDesign={toDesign} sim="excel.rb.fontName" value={st.font ?? "Aptos Narrow"} width={118} items={FONTS} onPick={(f) => xl.style(id, "font", { font: f === "Aptos Narrow" ? undefined : f }, f)} itemStyle={(f) => ({ fontFamily: `"${f}"` })} />
+            <Combo ctl={ctl} toDesign={toDesign} sim="excel.rb.fontSize" value={String(fontSize)} width={46} items={SIZES.map(String)} onPick={(v) => {
               const n = Number(v);
               if (n > 0 && n <= 409) xl.style(id, "fontSize", { size: n === 11 ? undefined : n }, n);
             }} />
@@ -822,7 +836,21 @@ function InsertTab({ id, ctl, note, below }: TabProps) {
         <Big icon={XI.table(32)} label="Table" sim="excel.rb.table" onClick={() => xl.openTableDialog(id)} />
       </Group>
       <Group label="Illustrations" sim="excel.group.illustrations">
-        <Big icon={XI.picture(32)} label="Illustrations" sim="excel.rb.illustrations" drop={(e) => below(e, [["Pictures", "Pictures puts a photo, such as a scanned receipt, on the sheet."], ["Shapes", "Shapes draws arrows, boxes and circles on top of the sheet."], ["Icons", "Icons adds small simple pictures."], ["SmartArt", "SmartArt draws diagrams such as a process or a team chart."], ["Screenshot", "Screenshot puts a picture of another window on the sheet."]].map(([l, b], i) => ({ id: `il${i}`, label: l, run: () => note(l, b) })), "excel.illustrations")} />
+        <Big
+          icon={XI.picture(32)}
+          label="Illustrations"
+          sim="excel.rb.illustrations"
+          drop={(e) =>
+            below(
+              e,
+              [
+                { id: "pictures", label: "Pictures", submenu: [{ id: "pic.device", label: "This Device...", run: () => xl.pictureDialog(id) }, { id: "pic.stock", label: "Stock Images...", run: () => note("Stock Images", "Stock Images are free photos and icons from Microsoft. Use This Device for a photo saved on the computer.") }] },
+                ...[["Shapes", "Shapes draws arrows, boxes and circles on top of the sheet."], ["Icons", "Icons adds small simple pictures."], ["SmartArt", "SmartArt draws diagrams such as a process or a team chart."], ["Screenshot", "Screenshot puts a picture of another window on the sheet."]].map(([l, b], i) => ({ id: `il${i}`, label: l, run: () => note(l, b) })),
+              ],
+              "excel.illustrations",
+            )
+          }
+        />
       </Group>
       <Group label="Charts" launch={() => xl.openChartDialog(id, "all")} sim="excel.group.charts">
         <Big icon={XI.recCharts(32)} label={<>Recommended<br />Charts</>} sim="excel.rb.recCharts" onClick={() => xl.openChartDialog(id, "recommended")} />
@@ -1304,8 +1332,7 @@ function TableDesignTab({ id, x, ctl, note }: TabProps) {
 
 /* ---------- a box with a drop-down list (font, size) ---------- */
 
-function Combo({ value, width, items, onPick, sim, itemStyle }: { value: string; width: number; items: string[]; onPick: (v: string) => void; sim: string; itemStyle?: (v: string) => React.CSSProperties }) {
-  const { ctl, toDesign } = useSim();
+function Combo({ value, width, items, onPick, sim, itemStyle, ctl, toDesign }: { value: string; width: number; items: string[]; onPick: (v: string) => void; sim: string; itemStyle?: (v: string) => React.CSSProperties; ctl: Ctl; toDesign: ToDesign }) {
   const [text, setText] = useState<string | null>(null);
   return (
     <span className="xl-combo" style={{ width }}>

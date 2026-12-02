@@ -5,7 +5,7 @@
  * honest chip and on-screen key-caps underneath at normal size. */
 
 import "./win11.css";
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
 import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
 import { Outlook } from "./outlook/Outlook";
@@ -31,6 +31,9 @@ import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimS
 import { SCREEN_H, SCREEN_W } from "./wm";
 import { Frame } from "./Frame";
 
+/** The wallpaper never changes: draw it once. */
+const WallpaperOnce = memo(Wallpaper);
+
 export interface Win11Props {
   seed?: Partial<Win11Seed>;
   /** Persists the file system under desk2:<storageKey>. */
@@ -52,7 +55,10 @@ interface Ghost {
 }
 
 export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }: Win11Props) {
-  const seedRef = useRef<Win11Seed>({ fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs });
+  // Built once: useRef(value) would work the value out again on every render,
+  // and the seeded computer (with its workbooks) is not cheap to build.
+  const seedRef = useRef<Win11Seed>(null as unknown as Win11Seed);
+  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs };
   const state = useRef<SimState>(null as unknown as SimState);
   if (!state.current) {
     const st = freshState(seedRef.current);
@@ -540,7 +546,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         <div className="w11-stagewrap" style={{ width: SCREEN_W * scale, height: SCREEN_H * scale, visibility: scale ? "visible" : "hidden" }}>
           <div className="w11" ref={stageRef} style={{ transform: `scale(${scale || 1})` }}>
             <div className="w11-screen" data-sim="screen" onPointerDown={() => ctl.closeTransient()}>
-              <Wallpaper />
+              <WallpaperOnce />
               <Desktop />
               {fw.map((w) =>
                 w.app === "explorer" ? (
