@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DoStep, Lesson, SimStep } from "./types";
-import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type StepCtx, type StepEvent } from "./sim";
+import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type SimSeed, type StepCtx, type StepEvent } from "./sim";
 import { KEY, PC, readList, writeList } from "./store";
 import { mergeNeeds } from "../win11/ensure";
 import { SimSlot } from "./SimSlot";
 import { OrderBoard } from "./OrderBoard";
+import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
 
 /* Do it (spec section 6): the hands-on frame around the Windows 11
@@ -22,6 +23,12 @@ import { Arrow, Btn, Tick } from "./ui";
 type Msg = { tone: "fail" | "nudge" | "good" | "did"; text: string } | null;
 
 const RUNGS = ["Give me a hint", "Another hint", "Show me where", "Do it for me"] as const;
+
+/** A run's seed, for a simulator started part-way through the run. */
+export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
+  if (!seed) return seed;
+  return { ...seed, closeExcel: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })) } };
+}
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
   const steps = lesson.doIt.steps;
@@ -72,7 +79,10 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     return 0;
   }, [at, steps]);
   const seedStep = steps[seedAt];
-  const seed = seedStep.kind === "sim" ? seedStep.seed : undefined;
+  /* Coming back part-way through a run of steps (a reload): keep the
+   * learner's work. Files the first step lays out fresh stay as they were
+   * left, and open workbooks come back unsaved changes and all. */
+  const seed = seedStep.kind === "sim" ? (at > seedAt ? resumeSeed(seedStep.seed) : seedStep.seed) : undefined;
 
   /* The simulator takes every pixel of height left under the strip. On a
    * phone it takes the full width instead and the page scrolls. */
@@ -111,7 +121,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
 
   /** What a check reads: the events since the step began, and the
    *  remembered computer's mailbox and files as they are now. */
-  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs() }), []);
+  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null }), []);
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {
@@ -310,6 +320,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
             <div className="dr2-rail-title">{lesson.title}</div>
             <div className="dr2-rail-format">{lesson.doIt.format}</div>
           </div>
+          {step.kind === "sim" && step.paper?.length ? <Paper key={step.id} docs={step.paper} /> : null}
           {step.kind === "sim" && step.keyNote && <p className="dr2-rail-note">{step.keyNote}</p>}
           {!done && (
             <div className="dr2-ladder">

@@ -49,6 +49,11 @@ export const PART_ACCENTS: readonly Accent[] = [
   /* Part 1, Email: violet, so it never reads as Outlook's own blue in the
    * figures. #6B46C1 is 6.3:1 on white; #4C2E91 on the tint is 8.6:1. */
   { a: "#6B46C1", tint: "#EFEAFA", deep: "#4C2E91" },
+  /* Part 2, Spreadsheets (Modules 4 to 7): a teal green, next to Excel's
+   * green but never the same, so the course's own colour never reads as a
+   * button in the figures, and never as the "good" green either.
+   * #0E7A5F is 5.3:1 on white; #0A5845 on the tint is 7.4:1. */
+  { a: "#0E7A5F", tint: "#E3F2EC", deep: "#0A5845" },
 ];
 
 export function accentFor(part: number): Accent {
@@ -65,4 +70,6 @@ export const BRAND = Object.freeze({
   mouse: "#4B5563",
   /* the new Outlook for Windows' blue */
   outlook: "#0F6CBD",
+  /* Excel's green */
+  excel: "#107C41",
 });

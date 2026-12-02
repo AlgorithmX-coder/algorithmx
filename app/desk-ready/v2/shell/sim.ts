@@ -11,6 +11,7 @@
 
 import type { Needs } from "../win11/ensure";
 import type { MailState } from "../win11/outlook/mail";
+import type { WorkbookView } from "../win11/excel/state";
 
 /* The simulator's agreed interface, copied here so this file compiles
  * before the simulator exists. */
@@ -21,6 +22,9 @@ export interface SimHandle {
   fs(): SimFs;
   /** The mailbox Outlook shows. */
   mail(): MailState;
+  /** A workbook: an open Excel window by id, a file by path (the open
+   *  window when it is open, otherwise the file), or the front window. */
+  workbook?(pathOrWindowId?: string): WorkbookView | null;
   state(): unknown;
   pulse(target: string): void;
   perform(action: string, arg?: unknown): Promise<void>;
@@ -39,6 +43,11 @@ export interface SimSeed {
    *  if missing when the step starts, leaving the learner's own work alone
    *  (win11/ensure.ts). Steps that bring needs never pass `fs`. */
   needs?: Needs;
+  /** Put away Excel windows left open from before (unsaved), so the step
+   *  starts on a clear desk. */
+  closeExcel?: boolean;
+  /** Maximise the windows the seed opens. */
+  maximise?: boolean;
 }
 
 /* The apps the course uses, by the id the checks expect. */
@@ -152,6 +161,9 @@ export interface StepCtx {
   raw?: SimEvent[];
   mail?: MailState;
   fs?: SimFs;
+  /** For the Excel steps: a workbook as Excel has it now (the open window
+   *  for a path that is open, otherwise the file on disk). */
+  book?: (pathOrWindowId?: string) => WorkbookView | null;
 }
 
 /** pass: the step is done. pending: not yet, optionally with a gentle
