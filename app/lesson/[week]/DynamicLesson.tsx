@@ -977,6 +977,9 @@ function DynamicLessonInner({
   // `screen` once the child picks. For brand-new attempts the banner
   // never appears so the lesson starts on screen 0 immediately.
   const resumedRef = useRef<boolean>(false);
+  // The lesson waits (loading screen) until it knows which screen to open on,
+  // so a returning child never sees or hears screen 0 before the jump.
+  const [startReady, setStartReady] = useState<boolean>(false);
   useEffect(() => {
     if (resumedRef.current) return;
 
@@ -994,6 +997,7 @@ function DynamicLessonInner({
       screenXpBaselineRef.current = lessonXp;
       if (progress.pendingResume) progress.acknowledgeResume();
       resumedRef.current = true;
+      setStartReady(true);
       return;
     }
 
@@ -1010,6 +1014,7 @@ function DynamicLessonInner({
       screenXpBaselineRef.current = lessonXp;
       if (progress.pendingResume) progress.acknowledgeResume();
       resumedRef.current = true;
+      setStartReady(true);
       return;
     }
 
@@ -1022,6 +1027,10 @@ function DynamicLessonInner({
       progress.markScreenStart(screen);
       screenXpBaselineRef.current = lessonXp;
       resumedRef.current = true;
+      setStartReady(true);
+    } else if (SHOW_RESUME_PROMPT) {
+      // The old Keep going / Start over box decides; show the lesson under it.
+      setStartReady(true);
     }
   }, [progress, screen, lessonXp, deepLinkScreen, deepLinkBoss, content]);
 
@@ -1032,11 +1041,17 @@ function DynamicLessonInner({
       0,
       Math.min((content?.screens.length ?? 1) - 1, (progress.resumeIndex ?? 0) + 1)
     );
+    // The XP already earned this week comes back with them, and the screens
+    // they finished count as done, so going back to one never pays out twice.
+    const savedXp = progress.resumeXp;
+    for (let i = 0; i < target; i++) completedScreensRef.current.add(i);
+    setLessonXp(savedXp);
     setScreen(target);
     progress.markScreenStart(target);
-    screenXpBaselineRef.current = lessonXp;
+    screenXpBaselineRef.current = savedXp;
     progress.acknowledgeResume();
     resumedRef.current = true;
+    setStartReady(true);
 
     // Edge case: the previous session reached the completion screen
     // but reloaded before completeAttempt committed (e.g. tab
@@ -1050,11 +1065,35 @@ function DynamicLessonInner({
     if (arrivingType === "completion" && !lessonCompletedRef.current) {
       lessonCompletedRef.current = true;
       progress.complete({
-        totalXp: lessonXp,
+        totalXp: savedXp,
         finalScreenIndex: target,
       });
     }
-  }, [content?.screens, progress, lessonXp]);
+  }, [content?.screens, progress]);
+
+  // Owner 2026-12-02: a child who comes back to a week they did not finish
+  // carries on from the screen after the last one they finished, with no box
+  // to answer (the Keep going / Start over prompt stays off).
+  useEffect(() => {
+    if (SHOW_RESUME_PROMPT || resumedRef.current) return;
+    if (!progress.pendingResume || progress.resumeIndex === null) return;
+    // The saved screen arrives from the server; this applies it once.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    onResumeContinue();
+  }, [progress.pendingResume, progress.resumeIndex, onResumeContinue]);
+
+  // If the server never answers, open the week at the start rather than
+  // leaving the child on the loading screen.
+  useEffect(() => {
+    if (startReady) return;
+    const t = window.setTimeout(() => {
+      if (resumedRef.current) return;
+      resumedRef.current = true;
+      progress.markScreenStart(0);
+      setStartReady(true);
+    }, 8000);
+    return () => window.clearTimeout(t);
+  }, [startReady, progress]);
 
   // Off-click / Esc: just close the banner and stay where they are (screen 0).
   // No forward jump - resuming stays an explicit "Keep going" choice.
@@ -1240,6 +1279,7 @@ function DynamicLessonInner({
           wrongCount: w,
           xpEarned,
           starsEarned: stars,
+          weekXpSoFar: lessonXp,
         });
         // Baseline + clock reset for the screen we're entering.
         screenXpBaselineRef.current = lessonXp;
@@ -1356,6 +1396,10 @@ function DynamicLessonInner({
   // valid number). Show the "coming soon" fallback.
   if (!content) {
     return <WeekNotReady week={Number.isFinite(weekNum) ? weekNum : 0} />;
+  }
+  // Still finding out where this child got to in the week.
+  if (!startReady) {
+    return <LessonLoading />;
   }
 
   const def = content.screens[screen];
