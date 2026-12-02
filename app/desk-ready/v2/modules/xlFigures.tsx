@@ -1,0 +1,427 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { Figure, type FigPart, type Side } from "../shell/Figure";
+import { ExcelMark, XI } from "../win11/excel/xlIcons";
+
+/* Part 2 figures: drawn copies of Excel for Microsoft 365 (the Excel on the
+ * practice computer), light look, with numbered parts named OUTSIDE the
+ * picture and arrows to them, a caption naming the real product, and a
+ * legend that lights a part on tap (spec section 5). One picture, set up
+ * per lesson: which file, which sheet, what is in the cells, which cell is
+ * selected, which ribbon tab is showing. The icons are the practice
+ * Excel's own, so what the learner reads here is what they click in the
+ * Do it. No Microsoft artwork. Shared by Modules 4 and 5 (and 6 and 7). */
+
+const UI = "'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif";
+const CELLF = "'Aptos Narrow', Aptos, Calibri, 'Segoe UI', system-ui, sans-serif";
+const X = { brand: "#107c41", brandDark: "#0b5f31", frame: "#f3f3f3", grid: "#e1e1e1", head: "#f5f5f5", headLine: "#d4d4d4", text: "#242424", text2: "#424242", text3: "#616161", selHead: "#d3f0e0", selFill: "#e8f3ec" };
+const abs = (x: number, y: number, w: number, h: number, extra?: CSSProperties): CSSProperties => ({ position: "absolute", left: x, top: y, width: w, height: h, boxSizing: "border-box", fontFamily: UI, ...extra });
+
+export const CAP_EXCEL = "This is a copy of Excel for Microsoft 365, the spreadsheet program on most work computers. At your work the buttons may sit in slightly different places.";
+
+/* ── layout (picture pixels) ───────────────────────────────────────── */
+
+const W = 640;
+const TITLE_H = 30;
+const TABS_Y = 30;
+const RIB_Y = 54;
+const RIB_H = 52;
+const FB_Y = 112;
+const FB_H = 22;
+const HEAD_Y = 140;
+const HEAD_H = 20;
+const ROW_H = 21;
+const RH = 34;
+const GX = 4 + RH;
+const ROWS = 8;
+const GRID_BOTTOM = HEAD_Y + HEAD_H + ROWS * ROW_H;
+const TABBAR_Y = GRID_BOTTOM + 4;
+const STATUS_Y = TABBAR_Y + 24;
+const H = STATUS_Y + 22;
+
+export interface SheetSetup {
+  file: string;
+  /** Title bar: "Saved" (default) or "Not saved" after a change. */
+  saved?: boolean;
+  ribbon?: "home" | "data" | "view";
+  sheets: string[];
+  active?: number;
+  /** Row 1 first. Numbers and dates are drawn on the right, as Excel does. */
+  grid: (string | number | null)[][];
+  /** Column widths in picture pixels, from A. */
+  widths: number[];
+  /** The selected cell [row, column], zero-based. */
+  sel: [number, number];
+  /** What the formula bar shows (default: the selected cell's text). */
+  formula?: string;
+  /** Filter arrows on row 1. */
+  filter?: boolean;
+  /** The heading row frozen (a darker line under it). */
+  frozen?: boolean;
+  /** Cells to fill pale green, as a lit block ("row" or "column" help). */
+  rowLit?: number;
+  colLit?: number;
+}
+
+const colName = (c: number) => String.fromCharCode(65 + c);
+const colX = (s: SheetSetup, c: number) => GX + s.widths.slice(0, c).reduce((a, b) => a + b, 0);
+const colW = (s: SheetSetup, c: number) => s.widths[c] ?? 76;
+const rowY = (r: number) => HEAD_Y + HEAD_H + r * ROW_H;
+const isNum = (v: string | number | null) => typeof v === "number" || (typeof v === "string" && (/^£?-?[\d,]+(\.\d+)?$/.test(v) || /^\d{2}\/\d{2}\/\d{4}$/.test(v) || /^#+$/.test(v)));
+
+/* ── the picture ───────────────────────────────────────────────────── */
+
+function RibbonButtons({ which }: { which: "home" | "data" | "view" }) {
+  const small = (icon: ReactNode, label: string, x: number, y: number, w = 96) => (
+    <span style={abs(x, y, w, 20, { display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: X.text, whiteSpace: "nowrap" })}>
+      {icon}
+      {label}
+    </span>
+  );
+  const big = (icon: ReactNode, label: string, x: number, w = 46) => (
+    <span style={abs(x, RIB_Y + 4, w, RIB_H - 8, { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 2, fontSize: 10.5, color: X.text, textAlign: "center", lineHeight: 1.1 })}>
+      {icon}
+      <span>{label}</span>
+    </span>
+  );
+  const sep = (x: number) => <span style={abs(x, RIB_Y + 6, 1, RIB_H - 12, { background: "#d6d6d6" })} />;
+  if (which === "data")
+    return (
+      <>
+        {big(XI.dataGet(24), "Get Data", 10, 52)}
+        {sep(70)}
+        {small(XI.sortAZ(16), "Sort A to Z", 80, RIB_Y + 6)}
+        {small(XI.sortZA(16), "Sort Z to A", 80, RIB_Y + 28)}
+        {big(XI.sortBig(24), "Sort", 178)}
+        {big(XI.filter(24), "Filter", 226)}
+        {small(XI.clearFilter(14), "Clear", 276, RIB_Y + 6, 64)}
+        {sep(344)}
+        {small(XI.dup(16), "Remove Duplicates", 354, RIB_Y + 6, 130)}
+        {small(XI.validate(16), "Data Validation", 354, RIB_Y + 28, 130)}
+      </>
+    );
+  if (which === "view")
+    return (
+      <>
+        {big(XI.normalView(24), "Normal", 10)}
+        {big(XI.layoutView(24), "Page Layout", 58, 56)}
+        {sep(120)}
+        {small(XI.tick(14), "Gridlines", 130, RIB_Y + 6, 80)}
+        {small(XI.tick(14), "Headings", 130, RIB_Y + 28, 80)}
+        {sep(214)}
+        {big(XI.zoom(24), "Zoom", 222)}
+        {sep(274)}
+        {big(XI.freeze(24), "Freeze Panes", 282, 64)}
+        {small(null, "Freeze Top Row", 352, RIB_Y + 6, 100)}
+      </>
+    );
+  return (
+    <>
+      {big(XI.paste(26), "Paste", 8, 40)}
+      {sep(52)}
+      <span style={abs(60, RIB_Y + 6, 98, 20, { border: "1px solid #c8c8c8", borderRadius: 3, fontSize: 11, color: X.text, padding: "1px 5px", background: "#fff" })}>Aptos Narrow</span>
+      <span style={abs(162, RIB_Y + 6, 34, 20, { border: "1px solid #c8c8c8", borderRadius: 3, fontSize: 11, color: X.text, padding: "1px 5px", background: "#fff" })}>11</span>
+      <span style={abs(60, RIB_Y + 28, 140, 20, { display: "flex", gap: 6, alignItems: "center" })}>
+        {XI.bold(16)}
+        {XI.italic(16)}
+        {XI.underline(16)}
+        {XI.borders(16)}
+        {XI.fillColor(undefined, 16)}
+        {XI.fontColor(undefined, 16)}
+      </span>
+      {sep(206)}
+      <span style={abs(214, RIB_Y + 8, 90, 40, { display: "grid", gridTemplateColumns: "repeat(3, 20px)", gap: 4 })}>
+        {XI.alignLeft(16)}
+        {XI.alignCenter(16)}
+        {XI.alignRight(16)}
+        {XI.wrap(16)}
+        {XI.merge(16)}
+      </span>
+      {sep(292)}
+      <span style={abs(300, RIB_Y + 6, 96, 20, { border: "1px solid #c8c8c8", borderRadius: 3, fontSize: 11, color: X.text, padding: "1px 5px", background: "#fff" })}>General</span>
+      <span style={abs(300, RIB_Y + 28, 96, 20, { display: "flex", gap: 6, alignItems: "center" })}>
+        {XI.accounting(16)}
+        {XI.percent(16)}
+        {XI.comma(16)}
+      </span>
+      {sep(404)}
+      {small(XI.autosum(14), "AutoSum", 412, RIB_Y + 6, 80)}
+      {small(XI.eraser(14), "Clear", 412, RIB_Y + 28, 80)}
+      {big(XI.sortFilter(24), "Sort & Filter", 494, 58)}
+      {big(XI.findSelect(24), "Find & Select", 556, 58)}
+    </>
+  );
+}
+
+export function SheetPicture({ s }: { s: SheetSetup }) {
+  const active = s.active ?? 0;
+  const [sr, sc] = s.sel;
+  const selText = s.grid[sr]?.[sc];
+  const formula = s.formula ?? (selText === null || selText === undefined ? "" : String(selText));
+  const cols = s.widths.length;
+  const gridRight = Math.min(W - 4, colX(s, cols));
+  const tabNames = ["File", "Home", "Insert", "Draw", "Page Layout", "Formulas", "Data", "Review", "View", "Help"];
+  const onTab = s.ribbon === "data" ? "Data" : s.ribbon === "view" ? "View" : "Home";
+  let tx = 10;
+  return (
+    <>
+      <div style={abs(0, 0, W, H, { background: X.frame, border: "1px solid #c9c9c9", borderRadius: 8, overflow: "hidden" })} />
+      {/* title bar */}
+      <div style={abs(0, 0, W, TITLE_H, { background: X.brand, borderRadius: "8px 8px 0 0", display: "flex", alignItems: "center", gap: 8, padding: "0 10px", color: "#fff", fontSize: 12 })}>
+        <span style={{ width: 18, height: 18, borderRadius: 3, background: "#fff", display: "grid", placeItems: "center" }}>
+          <ExcelMark size={14} />
+        </span>
+        <span style={{ fontSize: 11.5, opacity: 0.95 }}>AutoSave</span>
+        <span style={{ width: 26, height: 13, borderRadius: 7, border: "1.3px solid #fff", position: "relative" }}>
+          <span style={{ position: "absolute", left: 2, top: 2, width: 7, height: 7, borderRadius: "50%", background: "#fff" }} />
+        </span>
+        <span style={{ display: "flex", color: "#fff" }}>{XI.save(16)}</span>
+        <span style={{ display: "flex", color: "#fff" }}>{XI.undo(16)}</span>
+      </div>
+      <div style={abs(176, 6, 210, 18, { fontSize: 12, color: "#fff", whiteSpace: "nowrap", overflow: "hidden" })}>
+        {s.file.replace(/\.xlsx$/i, "")} <span style={{ opacity: 0.9 }}>{"•"} {s.saved === false ? "Not saved" : "Saved"}</span>
+      </div>
+      <div style={abs(400, 5, 150, 20, { borderRadius: 4, background: "rgba(255,255,255,.88)", display: "flex", alignItems: "center", gap: 5, padding: "0 7px", fontSize: 11, color: X.text3 })}>
+        {XI.search(12)} Search
+      </div>
+      <span style={abs(568, 6, 64, 18, { display: "flex", justifyContent: "space-between", color: "#fff", fontSize: 13, lineHeight: "18px" })}>
+        <span>{"–"}</span>
+        <span>{"□"}</span>
+        <span>{"✕"}</span>
+      </span>
+      {/* ribbon tabs */}
+      {tabNames.map((t) => {
+        const w = t.length * 6.3 + 14;
+        const x = tx;
+        tx += w;
+        const on = t === onTab;
+        return (
+          <span key={t} style={abs(x, TABS_Y + 3, w, 20, { fontSize: 11.5, color: on ? X.brandDark : X.text, fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: "20px", borderBottom: on ? `2.5px solid ${X.brand}` : undefined })}>
+            {t}
+          </span>
+        );
+      })}
+      <div style={abs(4, RIB_Y, W - 8, RIB_H, { background: "#fff", borderRadius: 6, border: "1px solid #e3e3e3" })} />
+      <RibbonButtons which={s.ribbon ?? "home"} />
+      {/* Name Box and formula bar */}
+      <div style={abs(6, FB_Y, 80, FB_H, { background: "#fff", border: "1px solid #c8c8c8", fontSize: 12, color: X.text, padding: "2px 6px" })}>
+        {colName(sc)}
+        {sr + 1}
+      </div>
+      <span style={abs(92, FB_Y + 2, 26, 18, { color: X.text3, fontSize: 12, fontStyle: "italic", textAlign: "center" })}>fx</span>
+      <div style={abs(122, FB_Y, W - 128, FB_H, { background: "#fff", border: "1px solid #c8c8c8", fontSize: 12, color: X.text, padding: "2px 6px", whiteSpace: "nowrap", overflow: "hidden" })}>{formula}</div>
+      {/* the grid */}
+      <div style={abs(4, HEAD_Y, W - 8, HEAD_H + ROWS * ROW_H, { background: "#fff" })} />
+      <div style={abs(4, HEAD_Y, RH, HEAD_H, { background: X.head, borderRight: `1px solid ${X.headLine}`, borderBottom: `1px solid ${X.headLine}` })} />
+      {s.widths.map((w, c) => {
+        const x = colX(s, c);
+        if (x >= W - 4) return null;
+        const on = c === sc;
+        return (
+          <span key={c} style={abs(x, HEAD_Y, Math.min(w, W - 4 - x), HEAD_H, { background: on ? X.selHead : X.head, borderRight: `1px solid ${X.headLine}`, borderBottom: on ? `2px solid ${X.brand}` : `1px solid ${X.headLine}`, fontSize: 11.5, color: on ? X.brandDark : X.text2, fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: "19px" })}>
+            {colName(c)}
+          </span>
+        );
+      })}
+      {gridRight < W - 4 && <span style={abs(gridRight, HEAD_Y, W - 4 - gridRight, HEAD_H, { background: X.head, borderBottom: `1px solid ${X.headLine}` })} />}
+      {Array.from({ length: ROWS }, (_, r) => {
+        const on = r === sr;
+        return (
+          <span key={r} style={abs(4, rowY(r), RH, ROW_H, { background: on ? X.selHead : X.head, borderRight: on ? `2px solid ${X.brand}` : `1px solid ${X.headLine}`, borderBottom: `1px solid ${X.headLine}`, fontSize: 11.5, color: on ? X.brandDark : X.text2, fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: "20px" })}>
+            {r + 1}
+          </span>
+        );
+      })}
+      {/* lit row or column */}
+      {s.rowLit !== undefined && <span style={abs(GX, rowY(s.rowLit), gridRight - GX, ROW_H, { background: X.selFill })} />}
+      {s.colLit !== undefined && <span style={abs(colX(s, s.colLit), rowY(0), colW(s, s.colLit), ROWS * ROW_H, { background: X.selFill })} />}
+      {/* gridlines */}
+      {Array.from({ length: ROWS }, (_, r) => (
+        <span key={`h${r}`} style={abs(GX, rowY(r) + ROW_H - 1, W - 4 - GX, 1, { background: X.grid })} />
+      ))}
+      {Array.from({ length: Math.max(cols, 1) + 6 }, (_, c) => {
+        const x = c < cols ? colX(s, c + 1) - 1 : gridRight + (c - cols + 1) * 76 - 1;
+        if (x >= W - 4) return null;
+        return <span key={`v${c}`} style={abs(x, rowY(0), 1, ROWS * ROW_H, { background: X.grid })} />;
+      })}
+      {s.frozen && <span style={abs(GX, rowY(1) - 1, W - 4 - GX, 1.5, { background: "#8a8a8a" })} />}
+      {/* cells */}
+      {s.grid.slice(0, ROWS).map((row, r) =>
+        row.map((v, c) => {
+          if (v === null || v === "" || c >= cols) return null;
+          const x = colX(s, c);
+          if (x >= W - 4) return null;
+          const right = isNum(v);
+          const head = r === 0;
+          return (
+            <span key={`${r}-${c}`} style={abs(x + 3, rowY(r), Math.min(colW(s, c), W - 4 - x) - 6 - (s.filter && head ? 16 : 0), ROW_H, { fontFamily: CELLF, fontSize: 12.5, color: X.text, fontWeight: head ? 700 : 400, textAlign: right && !head ? "right" : "left", lineHeight: "20px", whiteSpace: "nowrap", overflow: "hidden" })}>
+              {typeof v === "number" ? String(v) : v}
+            </span>
+          );
+        }),
+      )}
+      {s.filter &&
+        s.widths.map((w, c) => {
+          const x = colX(s, c) + w - 17;
+          if (x >= W - 20) return null;
+          return (
+            <span key={`f${c}`} style={abs(x, rowY(0) + 3, 14, 14, { border: "1px solid #b5b5b5", borderRadius: 2, background: "#fff", display: "grid", placeItems: "center", color: X.text2 })}>
+              {XI.chevron(8)}
+            </span>
+          );
+        })}
+      {/* the selected cell */}
+      <span style={abs(colX(s, sc) - 1, rowY(sr) - 1, colW(s, sc) + 2, ROW_H + 1, { border: `2px solid ${X.brand}` })} />
+      <span style={abs(colX(s, sc) + colW(s, sc) - 3, rowY(sr) + ROW_H - 3, 6, 6, { background: X.brand, border: "1px solid #fff" })} />
+      {/* sheet tabs */}
+      <div style={abs(4, TABBAR_Y, W - 8, 22, { display: "flex", alignItems: "center", gap: 2, fontSize: 11.5, color: X.text2 })}>
+        <span style={{ display: "flex", gap: 4, padding: "0 6px", color: X.text3 }}>
+          {XI.chevronLeft(9)}
+          {XI.chevronRight(9)}
+        </span>
+        {s.sheets.map((n, i) => (
+          <span key={n} style={{ padding: "2px 12px", borderRadius: 3, background: i === active ? "#fff" : "transparent", color: i === active ? X.brandDark : X.text2, fontWeight: i === active ? 600 : 400, borderBottom: i === active ? `2.5px solid ${X.brand}` : "2.5px solid transparent", whiteSpace: "nowrap" }}>{n}</span>
+        ))}
+        <span style={{ marginLeft: 4, width: 20, height: 20, display: "grid", placeItems: "center", color: X.text2 }}>{XI.plus(12)}</span>
+      </div>
+      {/* status bar */}
+      <div style={abs(4, STATUS_Y, W - 8, 20, { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 8px", fontSize: 11, color: X.text2 })}>
+        <span>Ready</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {XI.normalView(13)} {XI.layoutView(13)} <span style={{ width: 70, height: 2, background: "#9a9a9a" }} /> 100%
+        </span>
+      </div>
+    </>
+  );
+}
+
+/* ── the numbered parts ────────────────────────────────────────────── */
+
+export type SheetPartKey = "file" | "save" | "undo" | "fileTab" | "ribbon" | "tabsRow" | "namebox" | "formulabar" | "letters" | "numbers" | "cell" | "row" | "column" | "headings" | "tabs" | "newsheet" | "sortAZ" | "sortZA" | "filter" | "filterArrow" | "freeze";
+
+type PartText = { name: string; what: string; side?: Side };
+
+/** Where each part is on a set-up picture. */
+function partGeometry(s: SheetSetup, k: SheetPartKey): { at: [number, number]; box: [number, number, number, number]; side: Side } {
+  const [sr, sc] = s.sel;
+  const cx = colX(s, sc);
+  const gridRight = Math.min(W - 4, colX(s, s.widths.length));
+  const tabsW = s.sheets.reduce((a, n) => a + n.length * 6.4 + 26, 0);
+  const rowsAt = (s.rowLit ?? sr) as number;
+  const colAt = (s.colLit ?? sc) as number;
+  switch (k) {
+    case "file":
+      return { at: [214, 14], box: [174, 4, 214, 22], side: "top" };
+    case "save":
+      return { at: [136, 15], box: [126, 4, 20, 22], side: "top" };
+    case "undo":
+      return { at: [160, 15], box: [150, 4, 20, 22], side: "top" };
+    case "fileTab":
+      return { at: [10, 42], box: [8, TABS_Y + 2, 34, 22], side: "left" };
+    case "tabsRow":
+      return { at: [100, 42], box: [6, TABS_Y + 2, 430, 22], side: "top" };
+    case "ribbon":
+      return { at: [W - 6, RIB_Y + 26], box: [4, RIB_Y, W - 8, RIB_H], side: "right" };
+    case "namebox":
+      return { at: [6, FB_Y + 11], box: [6, FB_Y, 80, FB_H], side: "left" };
+    case "formulabar":
+      return { at: [W - 6, FB_Y + 11], box: [122, FB_Y, W - 128, FB_H], side: "right" };
+    case "letters":
+      return { at: [W - 6, HEAD_Y + 10], box: [GX, HEAD_Y, gridRight - GX, HEAD_H], side: "right" };
+    case "numbers":
+      return { at: [4, rowY(5) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
+    case "cell":
+      return { at: [cx + colW(s, sc), rowY(sr) + 10], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" };
+    case "row":
+      return { at: [4, rowY(rowsAt) + 10], box: [4, rowY(rowsAt), gridRight - 4, ROW_H], side: "left" };
+    case "column":
+      return { at: [colX(s, colAt) + colW(s, colAt) / 2, rowY(ROWS - 1) + ROW_H], box: [colX(s, colAt), HEAD_Y, colW(s, colAt), HEAD_H + ROWS * ROW_H], side: "bottom" };
+    case "headings":
+      return { at: [4, rowY(0) + 10], box: [GX, rowY(0), gridRight - GX, ROW_H], side: "left" };
+    case "tabs":
+      return { at: [60, TABBAR_Y + 21], box: [40, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
+    case "newsheet":
+      return { at: [40 + Math.min(tabsW, 460) + 14, TABBAR_Y + 21], box: [40 + Math.min(tabsW, 460) + 2, TABBAR_Y, 24, 22], side: "bottom" };
+    case "sortAZ":
+      return { at: [84, RIB_Y + 16], box: [78, RIB_Y + 4, 92, 22], side: "top" };
+    case "sortZA":
+      return { at: [84, RIB_Y + 38], box: [78, RIB_Y + 26, 92, 22], side: "left" };
+    case "filter":
+      return { at: [249, RIB_Y + 8], box: [226, RIB_Y + 4, 46, RIB_H - 8], side: "top" };
+    case "filterArrow":
+      return { at: [colX(s, 1) + colW(s, 1) - 2, rowY(0) + 10], box: [colX(s, 1) + colW(s, 1) - 18, rowY(0) + 2, 16, 16], side: "right" };
+    case "freeze":
+      return { at: [314, RIB_Y + 8], box: [282, RIB_Y + 4, 172, RIB_H - 8], side: "top" };
+  }
+}
+
+/** Number and place the parts a figure shows, in the order given. */
+export function sheetParts(s: SheetSetup, list: [SheetPartKey, PartText][]): FigPart[] {
+  return list.map(([k, t], i) => {
+    const g = partGeometry(s, k);
+    return { k, n: i + 1, name: t.name, what: t.what, at: g.at, side: t.side ?? g.side, box: g.box };
+  });
+}
+
+export function SheetFigure({ s, parts, focus, caption, label }: { s: SheetSetup; parts: FigPart[]; focus?: string[]; caption?: string; label: string }) {
+  return (
+    <Figure caption={caption ? `${CAP_EXCEL} ${caption}` : CAP_EXCEL} width={W} height={H} parts={parts} focus={focus} label={label}>
+      <SheetPicture s={s} />
+    </Figure>
+  );
+}
+
+/* ── for the quick checks: a picture with spots to pick ────────────── */
+
+export type SpotProps = { pick: (id: string) => void; marks: Record<string, "right" | "wrong"> };
+
+/** The sheet picture with clickable spots over chosen parts. */
+export function SheetSpot({ s, spots, pick, marks }: SpotProps & { s: SheetSetup; spots: SheetPartKey[] }) {
+  const k = 0.82;
+  return (
+    <div style={{ width: "100%", maxWidth: W * k, overflow: "hidden" }}>
+      <div style={{ position: "relative", width: W * k, height: H * k }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${k})`, transformOrigin: "0 0" }}>
+          <SheetPicture s={s} />
+          {spots.map((id) => {
+            const b = partGeometry(s, id).box;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={id}
+                className="dr2-spotbtn"
+                data-mark={marks[id]}
+                onClick={() => pick(id)}
+                style={{ position: "absolute", left: b[0] - 3, top: b[1] - 3, width: b[2] + 6, height: b[3] + 6, background: "rgba(255,255,255,0.01)", border: "2px dashed rgba(16,124,65,.55)", borderRadius: 6, padding: 0 }}
+              />
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── the stock list and delivery sheets the figures show ───────────── */
+
+export const STOCK_AISLE_A: (string | number)[][] = [
+  ["Item", "Boxes", "Location", "Counted by"],
+  ["Plain flour 25kg", 60, "A-01", "SP"],
+  ["Sugar 25kg", 32, "A-02", "SP"],
+  ["Rice 10kg", 28, "A-03", "SP"],
+  ["Cooking oil 20L", 14, "A-04", "SP"],
+  ["Salt 25kg", 9, "A-05", "SP"],
+  ["Pasta 5kg", 41, "A-06", "SP"],
+  ["Tinned tomatoes", 75, "A-07", "SP"],
+];
+export const STOCK_WIDTHS = [150, 70, 84, 96];
+
+export const DELIVERY_GRID: (string | number)[][] = [
+  ["Date", "Delivery note", "Supplier", "Item", "Number expected", "Number received"],
+  ["30/11/2026", "DN-40971", "Kent Flour Mills", "Plain flour 25kg", 40, 40],
+  ["30/11/2026", "DN-77902", "Harlow Packaging", "Pallet wrap", 12, 10],
+  ["30/11/2026", "DN-11705", "Brightwater Cups", "Paper cups (case of 500)", 30, 30],
+];
+export const DELIVERY_WIDTHS = [74, 84, 112, 112, 104, 104];

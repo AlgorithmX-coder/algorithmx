@@ -40,7 +40,13 @@ glyph in a single flat colour is fine, the multi-colour Microsoft logo is not).
 - Ink `#15181E`, body `#3B4252`, muted `#6B7280` (never lighter than this on
   white: contrast 4.5:1 minimum).
 - ONE accent per Part, used in two shades (the accent and a tint of it at 12%)
-  exactly as the Ops "monochrome standard". Part 0 accent: `#2457D6` (blue).
+  exactly as the Ops "monochrome standard". The Part colour list (tokens in
+  `shell/tokens.ts`, `PART_ACCENTS`; every later module of a Part reuses it):
+  - Part 0, Getting comfortable (Module 0): `#2457D6` blue, tint `#E5ECFB`, deep `#1A3F9E`.
+  - Part 1, Email (Modules 1 to 3): `#6B46C1` violet, tint `#EFEAFA`, deep `#4C2E91`.
+  - Part 2, Spreadsheets (Modules 4 to 7): `#0E7A5F` teal green, tint `#E3F2EC`,
+    deep `#0A5845`. Next to Excel's green `#107C41` but never the same, and
+    never the "good" green.
   Good `#1F8A4C`, warn `#B45309`, bad `#C2362F`.
 - Type: the existing Desk Ready sans for body at 17px/1.6 (bigger than v1),
   display face for headings. No mono "terminal" labels for learner copy; small
