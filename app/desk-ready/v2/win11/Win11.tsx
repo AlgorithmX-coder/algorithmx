@@ -9,6 +9,10 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, 
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
 import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
 import { Outlook } from "./outlook/Outlook";
+import { Excel } from "./excel/Excel";
+import { performExcel, EXCEL_ACTIONS } from "./excel/perform";
+import { isDirty as xlDirty } from "./excel/xlController";
+import { addr as xlAddr } from "./excel/addr";
 import { performMail, MAIL_ACTIONS } from "./outlook/perform";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
 import { SimCtx, useSim, type SimCtxValue } from "./ctx";
@@ -253,6 +257,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
           if (ol?.newFolder) return ctl.mail.cancelNewFolder(ow.id);
           if (ol?.search.active && !inField) return ctl.mail.clearSearch(ow.id);
         }
+        if (ow?.app === "excel") {
+          const x = ctl.excel.xlOf(ow.id);
+          if (x?.dialog) return ctl.excel.closeDialog(ow.id, x.dialog.kind === "message" ? x.dialog.buttons.find((b) => ["cancel", "no", "ok"].includes(b.id))?.id : undefined);
+          if (x?.filterMenu) return ctl.excel.closeFilterMenu(ow.id);
+          if (x && !inField && ctl.excel.onKey(ow.id, e, false)) return;
+        }
         ctl.stopRename();
         return;
       }
@@ -260,6 +270,16 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         const ow = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
         if (ow?.app === "outlook" && !st.dialogs.length && !st.fileDialog && !st.start.open && !st.menu) {
           if (ctl.mail.onKey(ow.id, e, inField)) {
+            prevent();
+            log();
+            return;
+          }
+        }
+      }
+      {
+        const xw = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
+        if (xw?.app === "excel" && !st.dialogs.length && !st.fileDialog && !st.start.open && !st.menu) {
+          if (ctl.excel.onKey(xw.id, e, inField)) {
             prevent();
             log();
             return;
@@ -353,6 +373,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && ["s", "o", "p", "f", "e", "a", "z", "y"].includes(e.key.toLowerCase()) && !(e.target as HTMLElement).closest?.("textarea, input, [contenteditable]"))) {
       e.preventDefault();
     }
+    // Excel's shortcuts (Ctrl+N, Ctrl+W, Ctrl+D, F5, F12...) belong to Excel, not the browser.
+    if ((((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform")) {
+      e.preventDefault();
+    }
     // Outlook's own shortcuts would otherwise reload or bookmark the page.
     if ((e.ctrlKey || e.metaKey) && ["r", "n", "q", "u", "f", "s", "d", "enter"].includes(e.key.toLowerCase()) && (e.target as HTMLElement).closest?.(".olk")) {
       e.preventDefault();
@@ -407,7 +431,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     let el = pick(`[data-sim="${esc(target)}"]`) ?? pick(`[data-sim^="${esc(target)}"]`);
     if (!el) {
       // Point at the way in: the app's taskbar button or the Start button.
-      const fallback = target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
+      const fallback = target.startsWith("excel") ? "taskbar.excel" : target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
       el = pick(`[data-sim="${fallback}"]`) ?? pick(`[data-sim="taskbar.start"]`);
     }
     if (!el) return;
@@ -427,6 +451,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       events: () => events.current.map((e) => ({ ...e }) as unknown as SimEvent),
       fs: () => state.current.fs,
       mail: () => state.current.mail,
+      workbook: (pathOrWindowId?: string) => ctl.excel.workbook(pathOrWindowId),
       state: () => publicState(state.current),
       pulse,
       perform: performImpl,
@@ -453,7 +478,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         persist();
       },
     }),
-    [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist],
+    [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist, ctl],
   );
   handleObj.current = handle;
   useImperativeHandle(handleRef, () => handle, [handle]);
@@ -500,6 +525,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
                   <Notepad key={w.id} win={w} />
                 ) : w.app === "outlook" ? (
                   <Outlook key={w.id} win={w} />
+                ) : w.app === "excel" ? (
+                  <Excel key={w.id} win={w} />
                 ) : (
                   <PlaceholderApp key={w.id} id={w.id} />
                 ),
@@ -656,6 +683,28 @@ function publicState(s: SimState) {
             : null,
         };
       }),
+    excel: Object.entries(s.apps)
+      .filter(([, a]) => a.kind === "excel")
+      .map(([id, a]) => {
+        const x = a as Extract<typeof a, { kind: "excel" }>;
+        const sh = x.wb.sheets[x.wb.active];
+        const sel = x.sel[sh.id];
+        return {
+          windowId: id,
+          name: x.name,
+          path: x.fileId ? pathOf(fs, x.fileId) : null,
+          start: x.start,
+          dirty: xlDirty(x),
+          protectedView: x.protectedView,
+          sheet: sh.name,
+          active: sel ? xlAddr(sel.active.r, sel.active.c) : "A1",
+          editing: x.edit ? x.edit.text : null,
+          tab: x.tab,
+          backstage: x.backstage,
+          dialog: x.dialog ? x.dialog.kind : null,
+          zoom: x.zoom,
+        };
+      }),
     unreadInbox: unreadInbox(s.mail),
     desktopSelection: s.desktop.selection,
     recycleBin: Object.values(fs.nodes)
@@ -675,9 +724,16 @@ function usePerform(
   runKey: (e: { key: string; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; metaKey: boolean }, via: "keyboard" | "keycap") => void,
 ) {
   return useCallback(
-    async (action: string, arg?: unknown) => {
+    async (action0: string, arg0?: unknown) => {
       const root = fitRef.current;
       if (!root) return;
+      let action = action0;
+      let arg = arg0;
+      // Opening a workbook the way people do: double-clicking it in File Explorer.
+      if (action === "openWorkbook" && (typeof arg === "string" || (arg as { via?: string })?.via !== "excel")) {
+        arg = typeof arg === "string" ? arg : (arg as { path?: string })?.path;
+        action = "openFile";
+      }
       const find = (sim: string) => {
         const all = Array.from(root.querySelectorAll<HTMLElement>(`[data-sim="${sim.replace(/"/g, '\\"')}"]`));
         const z = (el: HTMLElement) => Number((el.closest(".w11-win") as HTMLElement | null)?.style.zIndex ?? 99999);
@@ -908,6 +964,11 @@ function usePerform(
             await sleep(400);
             return;
           }
+        }
+        if (EXCEL_ACTIONS.has(action)) {
+          await performExcel(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
+          await sleep(450);
+          return;
         }
         if (MAIL_ACTIONS.has(action)) {
           await performMail(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });

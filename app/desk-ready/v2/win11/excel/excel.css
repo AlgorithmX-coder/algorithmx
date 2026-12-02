@@ -1,0 +1,2327 @@
+/* Excel for Microsoft 365 inside the Windows 11 simulator. Everything is
+ * scoped under .w11 .xl-win / .xl so nothing leaks. Colours: Excel green
+ * #107C41 for the frame and selection, Fluent greys for chrome, Office 2023
+ * theme for cells. State lives in data-* attributes. Design pixels. */
+
+.w11 .xl-win {
+  --xl-brand: #107c41;
+  --xl-brand-dark: #0b5f31;
+  --xl-frame: #f3f3f3;
+  --xl-grid: #e1e1e1;
+  --xl-head: #f5f5f5;
+  --xl-head-line: #d4d4d4;
+  --xl-text: #242424;
+  --xl-text2: #424242;
+  --xl-text3: #616161;
+  --xl-hover: #ebebeb;
+  --xl-press: #e0e0e0;
+  --xl-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  background: var(--xl-frame);
+  font-family: var(--xl-ui);
+  color: var(--xl-text);
+}
+
+/* ---------- title bar ---------- */
+
+.w11 .xl-titlebar {
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  background: var(--xl-brand);
+  color: #fff;
+  font-size: 12.5px;
+  position: relative;
+}
+.w11 .xl-win[data-focused="false"] .xl-titlebar {
+  background: #2f8a57;
+}
+.w11 .xl-titlebar .w11-caps,
+.w11 .xl-titlebar .w11-cap {
+  height: 40px;
+}
+.w11 .xl-titlebar .w11-cap,
+.w11 .xl-win[data-focused="false"] .xl-titlebar .w11-cap {
+  color: #fff;
+}
+.w11 .xl-titlebar .w11-cap:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.w11 .xl-titlebar .w11-cap[data-cap="close"]:hover {
+  background: #c42b1c;
+}
+.w11 .xl-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 10px;
+  height: 100%;
+}
+.w11 .xl-tb-mark {
+  display: inline-flex;
+  margin-right: 8px;
+  background: #fff;
+  border-radius: 4px;
+  padding: 1px;
+}
+.w11 .xl-autosave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 12.5px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 4px;
+  opacity: 0.92;
+}
+.w11 .xl-autosave:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.w11 .xl-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 7px 0 3px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+.w11 .xl-toggle i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+}
+.w11 .xl-qat {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #fff;
+}
+.w11 .xl-qat svg path,
+.w11 .xl-qat svg circle {
+  stroke: #fff;
+}
+.w11 .xl-qat:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+.w11 .xl-qat:disabled {
+  opacity: 0.5;
+}
+.w11 .xl-qat-chev {
+  width: 14px;
+  margin-left: -4px;
+}
+.w11 .xl-tb-name {
+  margin-left: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+  font-size: 12.5px;
+}
+.w11 .xl-tb-file {
+  font-weight: 400;
+}
+.w11 .xl-tb-status {
+  opacity: 0.85;
+  margin-left: 4px;
+}
+.w11 .xl-tb-search {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 120px;
+  padding: 0 16px;
+}
+.w11 .xl-search {
+  width: 100%;
+  max-width: 420px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #424242;
+}
+.w11 .xl-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  color: #242424;
+}
+.w11 .xl-search input::placeholder {
+  color: #616161;
+}
+.w11 .xl-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  white-space: nowrap;
+}
+.w11 .xl-tb-user {
+  font-size: 12.5px;
+}
+.w11 .xl-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #c19c00;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- body ---------- */
+
+.w11 .xl {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--xl-frame);
+}
+
+/* ---------- tab row ---------- */
+
+.w11 .xl-tabsrow {
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 6px;
+  gap: 6px;
+}
+.w11 .xl-tabs {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  overflow: hidden;
+}
+.w11 .xl-tab {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--xl-text);
+  border-radius: 4px;
+  position: relative;
+  white-space: nowrap;
+}
+.w11 .xl-tab:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-tab[data-on] {
+  color: var(--xl-brand);
+  font-weight: 600;
+}
+.w11 .xl-tab[data-on]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--xl-brand);
+}
+.w11 .xl-tab[data-ctx] {
+  color: var(--xl-brand);
+}
+.w11 .xl-comments {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12.5px;
+}
+.w11 .xl-comments:hover {
+  background: #f5f5f5;
+}
+.w11 .xl-share {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  border-radius: 4px;
+  background: var(--xl-brand);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.w11 .xl-share:hover {
+  background: var(--xl-brand-dark);
+}
+.w11 .xl-share-chev {
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  padding-left: 6px;
+  margin-left: 2px;
+}
+.w11 .xl-share-chev svg path {
+  stroke: #fff;
+}
+
+/* ---------- ribbon ---------- */
+
+.w11 .xl-ribbon-wrap {
+  flex: none;
+  padding: 0 6px 6px;
+}
+.w11 .xl-ribbon {
+  height: 100px;
+  display: flex;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: 4px 24px 0 4px;
+  overflow: hidden;
+  position: relative;
+}
+.w11 .xl-group {
+  display: flex;
+  flex-direction: column;
+  padding: 0 5px;
+  position: relative;
+  flex: none;
+}
+.w11 .xl-group + .xl-group::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 8px;
+  width: 1px;
+  background: #e1e1e1;
+}
+.w11 .xl-group-body {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 1px;
+}
+.w11 .xl-group-label {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  color: var(--xl-text3);
+  position: relative;
+  white-space: nowrap;
+  padding: 0 14px;
+}
+.w11 .xl-launch {
+  position: absolute;
+  right: -2px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+}
+.w11 .xl-launch:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-big {
+  min-width: 44px;
+  height: 72px;
+  padding: 2px 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--xl-text);
+  text-align: center;
+}
+.w11 .xl-big:hover:not(:disabled),
+.w11 .xl-big[data-on] {
+  background: var(--xl-hover);
+}
+.w11 .xl-big[data-on] {
+  background: #dcdcdc;
+}
+.w11 .xl-big:disabled {
+  opacity: 0.45;
+}
+.w11 .xl-big-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.w11 .xl-big-chev {
+  display: inline-flex;
+  margin-top: 1px;
+}
+.w11 .xl-big-split {
+  padding: 0;
+  gap: 0;
+  border: 1px solid transparent;
+}
+.w11 .xl-big-split:hover {
+  background: transparent;
+  border-color: #d6d6d6;
+}
+.w11 .xl-big-top {
+  width: 100%;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px 3px 0 0;
+}
+.w11 .xl-big-bottom {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  line-height: 14px;
+  padding-top: 2px;
+  border-radius: 0 0 3px 3px;
+}
+.w11 .xl-big-top:hover,
+.w11 .xl-big-bottom:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.w11 .xl-row {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 24px;
+}
+.w11 .xl-col-font .xl-row:first-child,
+.w11 .xl-col-align .xl-row:first-child {
+  margin-bottom: 5px;
+}
+.w11 .xl-small {
+  height: 23px;
+  min-width: 23px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--xl-text);
+  white-space: nowrap;
+}
+.w11 .xl-small:hover:not(:disabled) {
+  background: var(--xl-hover);
+}
+.w11 .xl-small[data-on] {
+  background: var(--xl-press);
+  box-shadow: inset 0 0 0 1px #c6c6c6;
+}
+.w11 .xl-small:disabled {
+  opacity: 0.4;
+}
+.w11 .xl-small-chev {
+  display: inline-flex;
+}
+.w11 .xl-small-split {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+.w11 .xl-small-split:hover {
+  border-color: #d6d6d6;
+}
+.w11 .xl-small-split[data-on] > .xl-small {
+  background: var(--xl-press);
+}
+.w11 .xl-small-split .xl-small {
+  border-radius: 3px 0 0 3px;
+}
+.w11 .xl-small-drop {
+  width: 13px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 0 3px 3px 0;
+}
+.w11 .xl-small-drop:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-vsep {
+  width: 1px;
+  height: 18px;
+  background: #e1e1e1;
+  margin: 0 3px;
+}
+.w11 .xl-combo {
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #c8c8c8;
+  border-radius: 3px;
+  background: #fff;
+  margin-right: 3px;
+  font-size: 12px;
+  overflow: hidden;
+}
+.w11 .xl-combo:hover {
+  border-color: #9a9a9a;
+}
+.w11 .xl-combo input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0 5px;
+  font: inherit;
+  background: transparent;
+  color: var(--xl-text);
+}
+.w11 .xl-combo > button {
+  width: 16px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.w11 .xl-combo-nf {
+  justify-content: space-between;
+  padding: 0 4px 0 6px;
+  margin-bottom: 5px;
+}
+.w11 .xl-rb-collapse {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.w11 .xl-rb-collapse:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-checks {
+  padding-top: 4px;
+  gap: 6px;
+}
+.w11 .xl-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.w11 .xl-check input,
+.w11 .xl-sheetopts input,
+.w11 .xl-chk input,
+.w11 .xl-radio input {
+  accent-color: #0f6cbd;
+  width: 14px;
+  height: 14px;
+}
+.w11 .xl-sheetopts {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 4px 12px;
+  font-size: 12px;
+  align-items: center;
+  padding-top: 4px;
+}
+.w11 .xl-col-form {
+  gap: 4px;
+  padding-top: 2px;
+}
+.w11 .xl-formrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.w11 .xl-formrow > span:first-child {
+  width: 46px;
+}
+.w11 .xl-small-label {
+  font-size: 12px;
+}
+.w11 .xl-tname {
+  width: 120px;
+  height: 22px;
+  border: 1px solid #c8c8c8;
+  border-radius: 3px;
+  padding: 0 5px;
+  font: inherit;
+  font-size: 12px;
+}
+.w11 .xl-chartstyles {
+  display: flex;
+  gap: 4px;
+  padding-top: 6px;
+  align-items: flex-start;
+}
+.w11 .xl-cstyle-tile {
+  border-radius: 3px;
+  padding: 2px;
+}
+.w11 .xl-cstyle-tile:hover {
+  background: var(--xl-hover);
+}
+/* folded groups when the window is narrow */
+.w11 .xl-compact .xl-small {
+  height: 22px;
+}
+
+/* ---------- popovers from the ribbon ---------- */
+
+.w11 .xl-pop-back {
+  position: absolute;
+  inset: 0;
+  z-index: 49;
+}
+.w11 .xl-pop {
+  position: absolute;
+  z-index: 50;
+  background: #fff;
+  border: 1px solid #c8c8c8;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  animation: w11-pop 0.12s ease-out;
+}
+.w11 .xl-palette {
+  width: 218px;
+  font-size: 12px;
+}
+.w11 .xl-pal-h {
+  font-weight: 600;
+  padding: 4px 2px;
+  background: #f5f5f5;
+  margin: 4px -6px 4px;
+  padding-left: 8px;
+}
+.w11 .xl-pal-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 17px);
+  gap: 4px;
+  padding: 2px 4px;
+}
+.w11 .xl-pal-tints {
+  gap: 0 4px;
+}
+.w11 .xl-sw {
+  width: 17px;
+  height: 17px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+.w11 .xl-sw:hover {
+  outline: 2px solid #e8a33b;
+  outline-offset: 0;
+}
+.w11 .xl-pal-wide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 3px;
+  margin-top: 2px;
+}
+.w11 .xl-pal-wide:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-pal-wide i {
+  width: 16px;
+  height: 16px;
+}
+.w11 .xl-gallery {
+  width: 330px;
+  max-height: 380px;
+  overflow: auto;
+  font-size: 12px;
+}
+.w11 .xl-gal-h {
+  font-weight: 600;
+  padding: 5px 6px;
+  background: #f5f5f5;
+}
+.w11 .xl-gal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+}
+.w11 .xl-tstyle {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 2px;
+}
+.w11 .xl-tstyle:hover {
+  border-color: #e8a33b;
+}
+.w11 .xl-cstyle {
+  width: 74px;
+  height: 26px;
+  font-size: 12px;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  text-align: left;
+  padding: 0 4px;
+  font-family: "Aptos Narrow", Calibri, sans-serif;
+}
+.w11 .xl-cstyle:hover {
+  border-color: #e8a33b;
+}
+.w11 .xl-cstyle[data-style="Bad"] {
+  background: #ffc7ce;
+  color: #9c0006;
+}
+.w11 .xl-cstyle[data-style="Good"] {
+  background: #c6efce;
+  color: #006100;
+}
+.w11 .xl-cstyle[data-style="Neutral"] {
+  background: #ffeb9c;
+  color: #9c5700;
+}
+.w11 .xl-cstyle[data-style="Heading 1"] {
+  font-weight: 700;
+  border-bottom: 3px solid #156082;
+}
+.w11 .xl-cstyle[data-style="Heading 2"] {
+  font-weight: 700;
+  border-bottom: 2px solid #94b6d2;
+}
+.w11 .xl-cstyle[data-style="Title"] {
+  font-size: 15px;
+  color: #0e2841;
+}
+.w11 .xl-cstyle[data-style="Total"] {
+  font-weight: 700;
+  border-top: 1px solid #156082;
+  border-bottom: 3px double #156082;
+}
+.w11 .xl-cstyle[data-style="Calculation"] {
+  background: #f2f2f2;
+  color: #fa7d00;
+  font-weight: 700;
+}
+.w11 .xl-cstyle[data-style="Check Cell"] {
+  background: #a5a5a5;
+  color: #fff;
+  font-weight: 700;
+}
+.w11 .xl-cstyle[data-style="Input"] {
+  background: #ffcc99;
+  color: #3f3f76;
+}
+.w11 .xl-cstyle[data-style="Note"] {
+  background: #ffffcc;
+}
+.w11 .xl-nf {
+  width: 240px;
+}
+.w11 .xl-nf-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 3px;
+  text-align: left;
+}
+.w11 .xl-nf-row:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-nf-ico {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d6d6d6;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #424242;
+  background: #fafafa;
+}
+.w11 .xl-nf-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+.w11 .xl-nf-text b {
+  font-weight: 600;
+}
+.w11 .xl-nf-text small {
+  color: var(--xl-text3);
+  font-size: 11.5px;
+}
+.w11 .xl-nf-more {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  padding: 6px;
+  border-top: 1px solid #e1e1e1;
+  margin-top: 4px;
+}
+
+/* ---------- message bars ---------- */
+
+.w11 .xl-msgbar {
+  flex: none;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  margin: 0 6px 6px;
+  background: #fff4ce;
+  border: 1px solid #f1dfa1;
+  border-radius: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.w11 .xl-msgbar b {
+  font-weight: 700;
+}
+.w11 .xl-msgbar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .xl-msg-ico {
+  display: inline-flex;
+}
+.w11 .xl-msg-btn {
+  margin-left: auto;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid #8a8a8a;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12.5px;
+  flex: none;
+}
+.w11 .xl-msg-btn:hover {
+  background: #f5f5f5;
+}
+.w11 .xl-msgbar-info {
+  background: #fff;
+  border-color: #e1e1e1;
+}
+.w11 .xl-msg-x {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+
+/* ---------- formula bar ---------- */
+
+.w11 .xl-fbar {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 6px;
+  background: #fff;
+  border-top: 1px solid #e1e1e1;
+  border-bottom: 1px solid #e1e1e1;
+}
+.w11 .xl-namebox {
+  width: 116px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #c8c8c8;
+  border-radius: 3px;
+  background: #fff;
+  flex: none;
+}
+.w11 .xl-namebox input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 12.5px;
+  background: transparent;
+}
+.w11 .xl-nb-drop {
+  width: 18px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.w11 .xl-fbar-grip {
+  color: #a0a0a0;
+  font-size: 14px;
+  width: 10px;
+  text-align: center;
+}
+.w11 .xl-fbtn-x {
+  width: 26px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.w11 .xl-fbtn-x:disabled {
+  opacity: 0.4;
+}
+.w11 .xl-fbtn-x:hover:not(:disabled) {
+  background: var(--xl-hover);
+}
+.w11 .xl-fbar-input {
+  flex: 1;
+  height: 24px;
+  position: relative;
+  border-left: 1px solid #e1e1e1;
+  margin-left: 4px;
+}
+.w11 .xl-fbar-input input,
+.w11 .xl-fbar-mirror {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0 8px;
+  font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  line-height: 24px;
+  background: transparent;
+  color: var(--xl-text);
+  caret-color: #000;
+  white-space: pre;
+  overflow: hidden;
+}
+.w11 .xl-fbar-mirror {
+  pointer-events: none;
+}
+.w11 .xl-fbar-expand {
+  width: 20px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- the grid ---------- */
+
+.w11 .xl-gridbox {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", sans-serif;
+}
+.w11 .xl-corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--xl-head);
+  border-right: 1px solid var(--xl-head-line);
+  border-bottom: 1px solid var(--xl-head-line);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 3px 3px 0;
+  z-index: 3;
+}
+.w11 .xl-colheads,
+.w11 .xl-rowheads {
+  position: absolute;
+  overflow: hidden;
+  background: var(--xl-head);
+  z-index: 3;
+  font-family: var(--xl-ui);
+  color: #444;
+}
+.w11 .xl-colheads {
+  top: 0;
+  border-bottom: 1px solid var(--xl-head-line);
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path d='M8 14V2M4 10l4 4 4-4' stroke='black' stroke-width='2' fill='none'/></svg>") 8 14, s-resize;
+}
+.w11 .xl-rowheads {
+  left: 0;
+  border-right: 1px solid var(--xl-head-line);
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path d='M14 8H2M10 4l4 4-4 4' stroke='black' stroke-width='2' fill='none'/></svg>") 14 8, e-resize;
+}
+.w11 .xl-ch,
+.w11 .xl-rh {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.w11 .xl-ch {
+  top: 0;
+  height: 100%;
+  border-right: 1px solid var(--xl-head-line);
+}
+.w11 .xl-rh {
+  left: 0;
+  width: 100%;
+  border-bottom: 1px solid var(--xl-head-line);
+  justify-items: end;
+  padding-right: 5px;
+}
+.w11 .xl-ch[data-sel],
+.w11 .xl-rh[data-sel] {
+  background: #e1e1e1;
+  color: var(--xl-brand);
+  font-weight: 600;
+}
+.w11 .xl-ch[data-sel] {
+  box-shadow: inset 0 -2px 0 var(--xl-brand);
+}
+.w11 .xl-rh[data-sel] {
+  box-shadow: inset -2px 0 0 var(--xl-brand);
+}
+.w11 .xl-ch[data-full],
+.w11 .xl-rh[data-full] {
+  background: #cfe6d8;
+  color: #0b5f31;
+}
+.w11 .xl-ch-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 2;
+}
+.w11 .xl-rh-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: row-resize;
+  z-index: 2;
+}
+.w11 .xl-cells {
+  position: absolute;
+  overflow: hidden;
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M7 1h6v6h6v6h-6v6H7v-6H1V7h6z' fill='white' stroke='black' stroke-width='1.2'/></svg>") 10 10, cell;
+  font-size: 13.5px;
+  color: #000;
+}
+.w11 .xl-cells[data-painter] {
+  cursor: copy;
+}
+.w11 .xl-c {
+  position: absolute;
+  box-sizing: border-box;
+}
+.w11 .xl-b {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  right: -1px;
+  bottom: -1px;
+  pointer-events: none;
+}
+.w11 .xl-t {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+  line-height: 1.15;
+}
+.w11 .xl-t[data-wrap] {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.w11 .xl-acc {
+  margin-right: auto;
+}
+.w11 .xl-tri {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-top: 6px solid #0f8a3a;
+  border-right: 6px solid transparent;
+}
+.w11 .xl-freeze-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: #8a8a8a;
+  z-index: 2;
+  pointer-events: none;
+}
+.w11 .xl-freeze-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: #8a8a8a;
+  z-index: 2;
+  pointer-events: none;
+}
+.w11 .xl-selfill {
+  position: absolute;
+  background: rgba(16, 124, 65, 0.1);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.w11 .xl-activehole {
+  position: absolute;
+  background: #fff;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+  opacity: 0;
+}
+.w11 .xl-selbox {
+  position: absolute;
+  border: 2px solid var(--xl-brand);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 4;
+}
+.w11 .xl-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--xl-brand);
+  border: 1.5px solid #fff;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.w11 .xl-fillprev {
+  position: absolute;
+  border: 1.5px dashed #6b6b6b;
+  pointer-events: none;
+  z-index: 4;
+}
+.w11 .xl-ants {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
+}
+.w11 .xl-ants rect {
+  fill: none;
+  stroke: var(--xl-brand);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+  animation: xl-ants 0.6s linear infinite;
+}
+.w11 .xl-ants-ref rect {
+  stroke: var(--ant);
+}
+@keyframes xl-ants {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.w11 .xl-refbox {
+  position: absolute;
+  border: 1.5px solid;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 4;
+}
+.w11 .xl-refbox i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+}
+.w11 .xl-fbtn {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+.w11 .xl-fbtn:hover {
+  border-color: #6b6b6b;
+}
+.w11 .xl-fbtn[data-on] {
+  background: #e8f3ec;
+}
+.w11 .xl-dvbtn {
+  position: absolute;
+  z-index: 5;
+  width: 17px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #bdbdbd;
+}
+.w11 .xl-chart {
+  position: absolute;
+  z-index: 6;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  cursor: move;
+}
+.w11 .xl-chart[data-sel] {
+  border-color: #7a7a7a;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.w11 .xl-chart-h {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #6b6b6b;
+}
+.w11 .xl-chart-h[data-h="nw"] {
+  left: -5px;
+  top: -5px;
+  cursor: nwse-resize;
+}
+.w11 .xl-chart-h[data-h="ne"] {
+  right: -5px;
+  top: -5px;
+  cursor: nesw-resize;
+}
+.w11 .xl-chart-h[data-h="sw"] {
+  left: -5px;
+  bottom: -5px;
+  cursor: nesw-resize;
+}
+.w11 .xl-chart-h[data-h="se"] {
+  right: -5px;
+  bottom: -5px;
+  cursor: nwse-resize;
+}
+.w11 .xl-sizeline-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed #333;
+  z-index: 7;
+  pointer-events: none;
+}
+.w11 .xl-sizeline-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed #333;
+  z-index: 7;
+  pointer-events: none;
+}
+.w11 .xl-sizetip {
+  position: absolute;
+  z-index: 8;
+  background: #fff;
+  border: 1px solid #a0a0a0;
+  padding: 2px 6px;
+  font-family: var(--xl-ui);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* the cell editor */
+.w11 .xl-editor {
+  position: absolute;
+  z-index: 7;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 2px var(--xl-brand);
+  cursor: text;
+}
+.w11 .xl-editor-input,
+.w11 .xl-editor-mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 1px 3px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  line-height: 1.25;
+  background: transparent;
+  color: #000;
+  caret-color: #000;
+}
+.w11 .xl-editor-mirror {
+  pointer-events: none;
+}
+.w11 .xl-suggest {
+  position: absolute;
+  z-index: 9;
+  min-width: 190px;
+  background: #fff;
+  border: 1px solid #c8c8c8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  font-family: var(--xl-ui);
+  font-size: 12.5px;
+  padding: 2px 0;
+}
+.w11 .xl-sug {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  cursor: default;
+}
+.w11 .xl-sug[data-on] {
+  background: #d3e8f8;
+}
+.w11 .xl-sug-fx {
+  display: inline-flex;
+  opacity: 0.8;
+}
+.w11 .xl-sug-tip {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  margin-left: 6px;
+  width: 240px;
+  background: #fff;
+  border: 1px solid #c8c8c8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #424242;
+  white-space: normal;
+}
+.w11 .xl-argtip {
+  position: absolute;
+  z-index: 9;
+  background: #fff;
+  border: 1px solid #b4b4b4;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  padding: 2px 6px;
+  font-family: var(--xl-ui);
+  font-size: 12px;
+  white-space: nowrap;
+  color: #242424;
+}
+.w11 .xl-argtip b {
+  font-weight: 700;
+}
+
+/* scroll bars */
+.w11 .xl-vscroll {
+  position: absolute;
+  right: 0;
+  width: 15px;
+  background: #fafafa;
+  border-left: 1px solid #ececec;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+}
+.w11 .xl-sarrow {
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.w11 .xl-sarrow:hover {
+  background: #e6e6e6;
+}
+.w11 .xl-strack {
+  flex: 1;
+  position: relative;
+}
+.w11 .xl-sthumb {
+  position: absolute;
+  left: 4px;
+  width: 7px;
+  border-radius: 4px;
+  background: #b9b9b9;
+}
+.w11 .xl-sthumb:hover {
+  background: #8f8f8f;
+}
+
+/* ---------- sheet tabs ---------- */
+
+.w11 .xl-sheetbar {
+  flex: none;
+  height: 32px;
+  display: flex;
+  align-items: stretch;
+  background: var(--xl-frame);
+  border-top: 1px solid #e1e1e1;
+  font-size: 13px;
+}
+.w11 .xl-sheetnav {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  gap: 2px;
+}
+.w11 .xl-sheetnav button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.w11 .xl-sheetnav button:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-sheettabs {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.w11 .xl-stab {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  white-space: nowrap;
+  color: var(--xl-text2);
+  position: relative;
+  cursor: default;
+  border-right: 1px solid #e1e1e1;
+  box-shadow: inset 0 -3px 0 var(--tabc);
+}
+.w11 .xl-stab:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-stab[data-on] {
+  background: #fff;
+  color: var(--xl-brand);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--xl-brand), inset 0 -5px 0 var(--tabc);
+}
+.w11 .xl-stab[data-over="before"]::before,
+.w11 .xl-stab[data-over="after"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 0;
+  border-left: 7px solid transparent;
+}
+.w11 .xl-stab[data-over="before"]::before {
+  left: -4px;
+  border: 0;
+  width: 2px;
+  background: #000;
+}
+.w11 .xl-stab[data-over="after"]::after {
+  right: -2px;
+  border: 0;
+  width: 2px;
+  background: #000;
+}
+.w11 .xl-stab-input {
+  height: 22px;
+  border: 1px solid var(--xl-brand);
+  padding: 0 4px;
+  font: inherit;
+  outline: 0;
+}
+.w11 .xl-addsheet {
+  width: 26px;
+  height: 26px;
+  margin: 3px 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+}
+.w11 .xl-addsheet:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-sheetbar-dots {
+  color: #a0a0a0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  margin-left: auto;
+}
+.w11 .xl-hscroll {
+  width: 46%;
+  max-width: 560px;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  padding-right: 15px;
+}
+.w11 .xl-htrack {
+  flex: 1;
+  height: 15px;
+  position: relative;
+}
+.w11 .xl-hthumb {
+  position: absolute;
+  top: 4px;
+  height: 7px;
+  border-radius: 4px;
+  background: #b9b9b9;
+}
+
+/* ---------- status bar ---------- */
+
+.w11 .xl-status {
+  flex: none;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 10px;
+  background: var(--xl-frame);
+  font-size: 12px;
+  color: var(--xl-text2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.w11 .xl-st-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.w11 .xl-st-stats {
+  display: inline-flex;
+  gap: 18px;
+}
+.w11 .xl-st-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 0 4px;
+  height: 22px;
+  border-radius: 3px;
+}
+.w11 .xl-st-btn:hover,
+.w11 .xl-st-views button:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-st-views {
+  display: inline-flex;
+  gap: 2px;
+}
+.w11 .xl-st-views button {
+  width: 24px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.w11 .xl-st-views button[data-on] {
+  background: var(--xl-press);
+}
+.w11 .xl-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.w11 .xl-zoom > button {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.w11 .xl-zoom-track {
+  width: 100px;
+  height: 16px;
+  position: relative;
+  cursor: pointer;
+}
+.w11 .xl-zoom-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7.5px;
+  height: 1px;
+  background: #8a8a8a;
+}
+.w11 .xl-zoom-mid {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 1px;
+  height: 8px;
+  background: #8a8a8a;
+}
+.w11 .xl-zoom-thumb {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  height: 12px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #424242;
+}
+.w11 .xl-zoom-pct {
+  width: 40px !important;
+  font-size: 12px;
+  justify-items: end;
+}
+
+/* ---------- dialogs ---------- */
+
+.w11 .xl-dlg-back {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+}
+.w11 .xl-dlg {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #b9b9b9;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.26), 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-size: 12.5px;
+  font-family: var(--xl-ui);
+  animation: w11-pop 0.12s ease-out;
+  max-height: 80%;
+  display: flex;
+  flex-direction: column;
+}
+.w11 .xl-dlg-title {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 14px;
+  font-size: 12.5px;
+}
+.w11 .xl-dlg-help,
+.w11 .xl-dlg-x {
+  width: 30px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #424242;
+}
+.w11 .xl-dlg-x:hover {
+  background: #c42b1c;
+}
+.w11 .xl-dlg-x:hover svg path {
+  stroke: #fff;
+}
+.w11 .xl-dlg-help:hover {
+  background: var(--xl-hover);
+}
+.w11 .xl-dlg-body {
+  padding: 6px 18px 10px;
+  overflow: auto;
+}
+.w11 .xl-dlg-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 16px;
+}
+.w11 .xl-dbtn {
+  min-width: 80px;
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12.5px;
+}
+.w11 .xl-dbtn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+.w11 .xl-dbtn[data-primary] {
+  background: #0f6cbd;
+  border-color: #0f6cbd;
+  color: #fff;
+}
+.w11 .xl-dbtn[data-primary]:hover:not(:disabled) {
+  background: #115ea3;
+}
+.w11 .xl-dbtn:disabled {
+  opacity: 0.45;
+}
+.w11 .xl-dbtn-flat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12px;
+}
+.w11 .xl-dbtn-flat:disabled {
+  opacity: 0.45;
+}
+.w11 .xl-dbtn-flat:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+.w11 .xl-p {
+  margin: 4px 0 8px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.w11 .xl-muted {
+  color: var(--xl-text3);
+}
+.w11 .xl-msgbody {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 8px 0 4px;
+}
+.w11 .xl-msgbody p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.w11 .xl-msgicon {
+  flex: none;
+}
+.w11 .xl-chk,
+.w11 .xl-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 3px 0;
+}
+.w11 .xl-sort-tools,
+.w11 .xl-rd-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.w11 .xl-sort-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 6px 10px;
+  border: 1px solid #d6d6d6;
+  padding: 8px 10px 12px;
+  min-height: 140px;
+  align-content: start;
+}
+.w11 .xl-sort-grid b {
+  font-weight: 600;
+  font-size: 12px;
+  color: #424242;
+}
+.w11 .xl-sort-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.w11 .xl-sort-cell span {
+  width: 48px;
+  font-size: 12px;
+}
+.w11 .xl-dlg select,
+.w11 .xl-dlg input:not([type="checkbox"]):not([type="radio"]) {
+  height: 26px;
+  border: 1px solid #b9b9b9;
+  border-radius: 3px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 12.5px;
+  background: #fff;
+  min-width: 0;
+  flex: 1;
+}
+.w11 .xl-dlg input:focus,
+.w11 .xl-dlg select:focus {
+  outline: 2px solid #0f6cbd;
+  outline-offset: -1px;
+}
+.w11 .xl-listbox {
+  border: 1px solid #b9b9b9;
+  height: 150px;
+  overflow: auto;
+}
+.w11 .xl-lb-h {
+  background: #f3f3f3;
+  padding: 3px 8px;
+  font-weight: 600;
+  border-bottom: 1px solid #d6d6d6;
+}
+.w11 .xl-lb-row {
+  padding: 2px 8px;
+}
+.w11 .xl-dtabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid #d6d6d6;
+  margin-bottom: 10px;
+}
+.w11 .xl-dtabs button {
+  padding: 5px 12px;
+  font-size: 12.5px;
+  border-bottom: 2px solid transparent;
+}
+.w11 .xl-dtabs button[data-on] {
+  border-bottom-color: #0f6cbd;
+  font-weight: 600;
+}
+.w11 .xl-frow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+.w11 .xl-frow > span {
+  width: 96px;
+  flex: none;
+}
+.w11 .xl-frow-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.w11 .xl-frow-col > span {
+  width: auto;
+}
+.w11 .xl-find-opts {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+}
+.w11 .xl-cf-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.w11 .xl-cf-row > span {
+  flex: none;
+}
+.w11 .xl-chartdlg {
+  display: flex;
+  gap: 14px;
+  min-height: 320px;
+}
+.w11 .xl-chartlist {
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-right: 1px solid #e1e1e1;
+  padding-right: 10px;
+}
+.w11 .xl-chartpick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #e1e1e1;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.w11 .xl-chartpick[data-on] {
+  border-color: #0f6cbd;
+  background: #ebf3fc;
+}
+.w11 .xl-chartprev {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.w11 .xl-chartprev b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.w11 .xl-chartprev-box {
+  border: 1px solid #e1e1e1;
+  align-self: flex-start;
+}
+.w11 .xl-savebox {
+  width: 460px;
+}
+.w11 .xl-save-h {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.w11 .xl-link {
+  color: #0f6cbd;
+  font-size: 12.5px;
+  margin-top: 6px;
+  text-decoration: underline;
+}
+
+/* ---------- the filter drop-down ---------- */
+
+.w11 .xl-fmenu {
+  position: absolute;
+  z-index: 55;
+  width: 280px;
+  background: #fff;
+  border: 1px solid #c8c8c8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  font-family: var(--xl-ui);
+}
+.w11 .xl-fm-item {
+  width: 100%;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  text-align: left;
+}
+.w11 .xl-fm-item:hover:not(:disabled) {
+  background: var(--xl-hover);
+}
+.w11 .xl-fm-item:disabled {
+  opacity: 0.45;
+}
+.w11 .xl-fm-sep {
+  height: 1px;
+  background: #e1e1e1;
+  margin: 3px 0;
+}
+.w11 .xl-fm-search {
+  margin: 6px 10px 4px 34px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #b9b9b9;
+  padding: 0 6px;
+}
+.w11 .xl-fm-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  min-width: 0;
+}
+.w11 .xl-fm-list {
+  margin: 0 10px 0 34px;
+  height: 150px;
+  overflow: auto;
+  border: 1px solid #b9b9b9;
+  padding: 2px 6px;
+}
+.w11 .xl-fm-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px 6px;
+}
+.w11 .xl-fm-foot .xl-dbtn {
+  min-width: 72px;
+}
+
+/* ---------- Backstage ---------- */
+
+.w11 .xl-bs {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: #fff;
+  z-index: 20;
+}
+.w11 .xl-bs-nav {
+  width: 196px;
+  flex: none;
+  background: var(--xl-brand);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0 10px;
+}
+.w11 .xl-bs-back {
+  width: 46px;
+  height: 46px;
+  margin: 4px 8px 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.w11 .xl-bs-back:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.w11 .xl-bs-brand {
+  font-size: 22px;
+  font-weight: 300;
+  padding: 18px 20px 16px;
+}
+.w11 .xl-bs-item {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  font-size: 13.5px;
+  color: #fff;
+  text-align: left;
+}
+.w11 .xl-bs-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.w11 .xl-bs-item[data-on] {
+  background: rgba(0, 0, 0, 0.22);
+}
+.w11 .xl-bs-ico svg path,
+.w11 .xl-bs-ico svg circle {
+  stroke: #fff;
+}
+.w11 .xl-bs-plain {
+  height: 34px;
+}
+.w11 .xl-bs-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+  margin: 8px 20px;
+}
+.w11 .xl-bs-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: #fff;
+}
+.w11 .xl-bs-page {
+  padding: 26px 40px;
+}
+.w11 .xl-bs-page h1 {
+  font-size: 30px;
+  font-weight: 300;
+  margin: 0 0 18px;
+  color: #242424;
+}
+.w11 .xl-bs-page h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.w11 .xl-bs-page h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 18px 0 8px;
+}
+.w11 .xl-bs-sub {
+  color: var(--xl-text3);
+  margin: -10px 0 16px;
+  font-size: 13px;
+}
+.w11 .xl-bs-p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #424242;
+  max-width: 640px;
+}
+.w11 .xl-bs-tiles {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.w11 .xl-bs-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  text-align: left;
+}
+.w11 .xl-bs-thumb {
+  border: 1px solid #d6d6d6;
+  display: block;
+}
+.w11 .xl-bs-tile:hover .xl-bs-thumb {
+  border-color: var(--xl-brand);
+  box-shadow: 0 0 0 1px var(--xl-brand);
+}
+.w11 .xl-bs-tabsrow {
+  display: flex;
+  gap: 22px;
+  font-size: 13px;
+  border-bottom: 1px solid #e1e1e1;
+  margin-bottom: 4px;
+}
+.w11 .xl-bs-tabsrow span {
+  padding: 6px 0;
+}
+.w11 .xl-bs-tabsrow span[data-on] {
+  font-weight: 600;
+  border-bottom: 2px solid var(--xl-brand);
+}
+.w11 .xl-bs-recent {
+  font-size: 12.5px;
+}
+.w11 .xl-bs-rh {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  padding: 6px 8px 6px 44px;
+  color: var(--xl-text3);
+}
+.w11 .xl-bs-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px 1fr 140px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 4px;
+  text-align: left;
+}
+.w11 .xl-bs-row:hover {
+  background: #f0f0f0;
+}
+.w11 .xl-bs-rname {
+  display: flex;
+  flex-direction: column;
+}
+.w11 .xl-bs-rname b {
+  font-weight: 400;
+}
+.w11 .xl-bs-rname small {
+  color: var(--xl-text3);
+  font-size: 11.5px;
+}
+.w11 .xl-bs-rdate {
+  color: var(--xl-text3);
+}
+.w11 .xl-bs-split {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+.w11 .xl-bs-places {
+  width: 260px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .xl-bs-place {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  font-size: 13px;
+  text-align: left;
+  border-radius: 4px;
+}
+.w11 .xl-bs-place:hover {
+  background: #f0f0f0;
+}
+.w11 .xl-bs-place[data-on] {
+  background: #e6f2ea;
+}
+.w11 .xl-bs-right {
+  flex: 1;
+  min-width: 0;
+}
+.w11 .xl-bs-saveform {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+.w11 .xl-bs-saveform label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.w11 .xl-bs-saveform select,
+.w11 .xl-bs-saveform input {
+  height: 30px;
+  border: 1px solid #b9b9b9;
+  border-radius: 3px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+}
+.w11 .xl-bs-saverow {
+  display: flex;
+  gap: 8px;
+}
+.w11 .xl-bs-saverow input {
+  flex: 1;
+}
+.w11 .xl-bs-savebtn {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  background: var(--xl-brand);
+  color: #fff;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.w11 .xl-bs-savebtn svg path {
+  stroke: #fff;
+}
+.w11 .xl-bs-info {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 520px;
+  padding: 12px;
+  border-radius: 4px;
+  text-align: left;
+  border-bottom: 1px solid #ececec;
+}
+.w11 .xl-bs-info:hover {
+  background: #f5f5f5;
+}
+.w11 .xl-bs-info b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.w11 .xl-bs-info small {
+  font-size: 12px;
+  color: var(--xl-text3);
+}
+.w11 .xl-bs-info-ico {
+  width: 64px;
+  height: 64px;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.w11 .xl-bs-props dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+  font-size: 12.5px;
+  margin: 0;
+}
+.w11 .xl-bs-props dt {
+  color: var(--xl-text3);
+}
+.w11 .xl-bs-props dd {
+  margin: 0;
+}
+.w11 .xl-bs-print {
+  display: flex;
+  gap: 24px;
+  height: 100%;
+  box-sizing: border-box;
+}
+.w11 .xl-bs-printleft {
+  width: 280px;
+  flex: none;
+  font-size: 12.5px;
+}
+.w11 .xl-bs-printtop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.w11 .xl-bs-printbtn {
+  width: 84px;
+  height: 84px;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.w11 .xl-bs-printbtn:hover {
+  background: #f5f5f5;
+}
+.w11 .xl-bs-printer {
+  border: 1px solid #d6d6d6;
+  border-radius: 3px;
+  padding: 7px 10px;
+  margin-bottom: 4px;
+}
+.w11 .xl-bs-preview {
+  flex: 1;
+  background: #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  min-width: 0;
+}
+.w11 .xl-bs-paper {
+  width: 300px;
+  height: 424px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  padding: 22px 18px;
+  overflow: hidden;
+}
+.w11 .xl-bs-paper table {
+  border-collapse: collapse;
+  font-family: "Aptos Narrow", Calibri, sans-serif;
+  font-size: 6.5px;
+}
+.w11 .xl-bs-paper td {
+  padding: 1px 3px;
+  white-space: nowrap;
+  max-width: 70px;
+  overflow: hidden;
+}
+.w11 .xl-bs-pagecount {
+  font-size: 12px;
+  color: #424242;
+  margin-top: 8px;
+}
+.w11 .xl-bs-fico {
+  display: inline-flex;
+}

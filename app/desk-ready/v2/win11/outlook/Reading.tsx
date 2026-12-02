@@ -11,7 +11,8 @@ import type { MenuItem, OutlookState } from "../types";
 import { AttachmentChip, Avatar } from "./bits";
 import { F, fmtSize, fullTime, type MailLink, type Message, type Person } from "./mail";
 import { OI } from "./olIcons";
-import { openerFor } from "./openWith";
+import { appNameFor, openerFor } from "./openWith";
+import { previewRows } from "../excel/file";
 import { EmptyArt } from "./Outlook";
 
 type MenuAt = (name: string, e: RMouseEvent, items: MenuItem[], below?: boolean) => void;
@@ -70,7 +71,7 @@ export function Reading({ o, id, menuAt }: { o: OutlookState; id: string; menuAt
   const attMenu = (msgId: string, attId: string, name: string) => (e: RMouseEvent) =>
     menuAt("outlook.attachment", e, [
       { id: "att.preview", label: "Preview", icon: "olEye", run: () => m.previewAttachment(id, msgId, attId) },
-      { id: "att.open", label: openerFor(name) ? "Open in Notepad" : "Open", icon: "open", run: () => m.openAttachment(id, msgId, attId) },
+      { id: "att.open", label: openerFor(name) ? `Open in ${appNameFor(name)}` : "Open", icon: "open", run: () => m.openAttachment(id, msgId, attId) },
       { id: "att.download", label: "Download", icon: "olDownload", run: () => m.saveAttachment(id, msgId, attId) },
       { id: "s1", sep: true },
       { id: "att.print", label: "Print", icon: "olPrint", run: () => m.note(id, "Print", "Print sends the file to the office printer.") },
@@ -329,7 +330,7 @@ export function Preview({ o, id }: { o: OutlookState; id: string }) {
   let page: ReactNode;
   if (ext === "txt") page = <pre className="olk-pv-text">{a.content}</pre>;
   else if (ext === "xlsx" || ext === "csv") {
-    const rows = a.preview ? a.preview.split("\n").map((r) => r.split(",")) : [["Name", "Mon", "Tue", "Wed", "Thu", "Fri", "Total"], ["Jordan Miles", "7.5", "7.5", "7.5", "7.5", "7.5", "37.5"]];
+    const rows = previewRows(a.content, a.name) ?? (a.preview ? a.preview.split("\n").map((r) => r.split(",")) : [["Name", "Mon", "Tue", "Wed", "Thu", "Fri", "Total"], ["Jordan Miles", "7.5", "7.5", "7.5", "7.5", "7.5", "37.5"]]);
     page = (
       <div className="olk-pv-sheet">
         <table>
@@ -389,7 +390,7 @@ export function Preview({ o, id }: { o: OutlookState; id: string }) {
             </button>
             {openerFor(a.name) && (
               <button className="olk-pv-btn" data-sim="outlook.preview.open" onClick={() => ctl.mail.openAttachment(id, p.msgId, p.attId)}>
-                {OI.openApp(16)} Open in Notepad
+                {OI.openApp(16)} Open in {appNameFor(a.name)}
               </button>
             )}
           </>

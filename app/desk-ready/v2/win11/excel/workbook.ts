@@ -143,22 +143,30 @@ export function newWorkbook(sheetNames: string[] = ["Sheet1"]): Workbook {
 export const colWidth = (sh: Sheet, c: number) => (sh.hiddenCols.includes(c) ? 0 : sh.colW[c] ?? DEFAULT_COL_W);
 export const rowHeight = (sh: Sheet, r: number) => (sh.hiddenRows.includes(r) || sh.filter?.hidden.includes(r) ? 0 : sh.rowH[r] ?? autoRowHeight(sh, r));
 
-/** Taller rows for big text or wrapped text, as Excel autofits them. */
+/** Taller rows for big text or wrapped text, as Excel autofits them.
+ * Worked out once per version of the sheet's cells and widths. */
+const autoCache = new WeakMap<Record<string, Cell>, { colW: Record<number, number>; rows: Record<number, number> }>();
 function autoRowHeight(sh: Sheet, r: number): number {
-  let h = DEFAULT_ROW_H;
-  for (const key in sh.cells) {
-    const cell = sh.cells[key];
-    if (!cell.s?.size && !cell.s?.wrap) continue;
-    const p = parseAddr(key)!;
-    if (p.r !== r) continue;
-    if (cell.s?.size && cell.s.size > 11) h = Math.max(h, Math.round(cell.s.size * 1.333 * 1.5) + 2);
-    if (cell.s?.wrap && typeof cell.v === "string") {
-      const per = Math.max(4, Math.floor((colWidth(sh, p.c) - 8) / 7));
-      const lines = cell.v.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / per)), 0);
-      h = Math.max(h, lines * 18 + 4);
+  let hit = autoCache.get(sh.cells);
+  if (!hit || hit.colW !== sh.colW) {
+    const rows: Record<number, number> = {};
+    for (const key in sh.cells) {
+      const cell = sh.cells[key];
+      if (!cell.s?.size && !cell.s?.wrap) continue;
+      const p = parseAddr(key)!;
+      let h = rows[p.r] ?? DEFAULT_ROW_H;
+      if (cell.s?.size && cell.s.size > 11) h = Math.max(h, Math.round(cell.s.size * 1.333 * 1.5) + 2);
+      if (cell.s?.wrap && typeof cell.v === "string") {
+        const per = Math.max(4, Math.floor(((sh.colW[p.c] ?? DEFAULT_COL_W) - 8) / 7));
+        const lines = cell.v.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / per)), 0);
+        h = Math.max(h, lines * 18 + 4);
+      }
+      rows[p.r] = h;
     }
+    hit = { colW: sh.colW, rows };
+    autoCache.set(sh.cells, hit);
   }
-  return h;
+  return hit.rows[r] ?? DEFAULT_ROW_H;
 }
 
 export function sheetIndexByName(wb: Workbook, name: string): number {
@@ -446,21 +454,35 @@ export function nextSheetName(wb: Workbook): string {
 
 const yearOf = (today: number) => ymdFromSerial(today).y;
 
+/** The cell that typing `text` over `old` leaves (null: nothing left). */
+export function typedCell(old: Cell | undefined, text: string, today: number): Cell | null {
+  const p = parseInput(text, old?.s?.fmt, yearOf(today));
+  const s: Style = { ...(old?.s ?? {}) };
+  delete s.quote;
+  if (p.kind === "formula") return { f: normalizeFormula(p.text), s: cleanStyle(s) };
+  // A typed £, % or date sets the format; a plain number keeps the one the cell has.
+  if (p.fmt && (!s.fmt || s.fmt.type === "general" || p.fmt.type !== "number")) s.fmt = p.fmt;
+  if (p.quote) s.quote = true;
+  return p.v === null ? (cleanStyle(s) ? { s: cleanStyle(s) } : null) : { v: p.v, s: cleanStyle(s) };
+}
+
 /** Set what was typed into one cell. */
 function input(wb: Workbook, si: number, at: Pos, text: string, today: number): Workbook {
   return withSheet(wb, si, (sh) => {
     const key = addr(at.r, at.c);
-    const old = sh.cells[key];
-    const p = parseInput(text, old?.s?.fmt, yearOf(today));
     const cells = { ...sh.cells };
-    const s: Style = { ...(old?.s ?? {}) };
-    delete s.quote;
-    if (p.kind === "formula") {
-      putCell(cells, key, { f: normalizeFormula(p.text), s: cleanStyle(s) });
-    } else {
-      if (p.fmt && (!s.fmt || s.fmt.type === "general" || (p.fmt.type !== "general" && s.fmt.type !== p.fmt.type && !(p.fmt.type === "number" && s.fmt.type !== "general")))) s.fmt = p.fmt;
-      if (p.quote) s.quote = true;
-      putCell(cells, key, p.v === null ? (cleanStyle(s) ? { s: cleanStyle(s) } : null) : { v: p.v, s: cleanStyle(s) });
+    putCell(cells, key, typedCell(sh.cells[key], text, today));
+    return { ...sh, cells };
+  });
+}
+
+/** Many cells typed at once (building a workbook): one pass, one copy. */
+export function typeMany(wb: Workbook, si: number, entries: [Pos, string][], today: number): Workbook {
+  return withSheet(wb, si, (sh) => {
+    const cells = { ...sh.cells };
+    for (const [p, text] of entries) {
+      const key = addr(p.r, p.c);
+      putCell(cells, key, typedCell(cells[key], text, today));
     }
     return { ...sh, cells };
   });
@@ -1457,3 +1479,16 @@ function byAddr(a: string, b: string): number {
 }
 
 export { norm };
+
+/* ---------- table styles (Format as Table) ---------- */
+
+export const TABLE_STYLES: Record<string, { head: string; headText: string; band: string; label: string }> = {
+  "Blue, Table Style Medium 2": { head: "#156082", headText: "#FFFFFF", band: "#C1E4F5", label: "Blue, Table Style Medium 2" },
+  "Orange, Table Style Medium 3": { head: "#E97132", headText: "#FFFFFF", band: "#FBE2D5", label: "Orange, Table Style Medium 3" },
+  "Green, Table Style Medium 4": { head: "#196B24", headText: "#FFFFFF", band: "#C1F0C8", label: "Green, Table Style Medium 4" },
+  "Light Blue, Table Style Medium 6": { head: "#0F9ED5", headText: "#FFFFFF", band: "#CAEEFB", label: "Light Blue, Table Style Medium 6" },
+  "Purple, Table Style Medium 5": { head: "#A02B93", headText: "#FFFFFF", band: "#F2CEEF", label: "Purple, Table Style Medium 5" },
+  "Light Green, Table Style Medium 7": { head: "#4EA72E", headText: "#FFFFFF", band: "#D9F2D0", label: "Light Green, Table Style Medium 7" },
+  "Grey, Table Style Light 15": { head: "#FFFFFF", headText: "#000000", band: "#F2F2F2", label: "Grey, Table Style Light 15" },
+  "Black, Table Style Medium 1": { head: "#000000", headText: "#FFFFFF", band: "#D9D9D9", label: "Black, Table Style Medium 1" },
+};

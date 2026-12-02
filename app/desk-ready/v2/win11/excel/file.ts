@@ -4,7 +4,7 @@
  * Pure. */
 
 import { parseRange } from "./addr";
-import { compute, displayText, newWorkbook, usedSize, wbReducer, type Workbook } from "./workbook";
+import { compute, displayText, newWorkbook, typeMany, usedSize, type Workbook } from "./workbook";
 import { serialFromYmd } from "./values";
 
 export const XLSX_APP = "practice-excel";
@@ -60,14 +60,14 @@ export function parseCsv(text: string): string[][] {
 
 /** Type a grid of text into a sheet, as if by hand. */
 export function typeRows(wb: Workbook, si: number, rows: (string | number | null | undefined)[][], at = { r: 0, c: 0 }, today = BUILD_DAY): Workbook {
-  let out = wb;
+  const entries: [{ r: number; c: number }, string][] = [];
   rows.forEach((row, i) =>
     row.forEach((v, j) => {
       if (v === null || v === undefined || v === "") return;
-      out = wbReducer(out, { type: "input", sheet: si, at: { r: at.r + i, c: at.c + j }, text: String(v), today });
+      entries.push([{ r: at.r + i, c: at.c + j }, String(v)]);
     }),
   );
-  return out;
+  return typeMany(wb, si, entries, today);
 }
 
 /** Open a file's content as a workbook. Empty or unreadable content gives

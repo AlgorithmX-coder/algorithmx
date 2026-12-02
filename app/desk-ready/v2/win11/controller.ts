@@ -29,6 +29,7 @@ import { docReducer, isDirty, newDoc, selectedText, suggestedName, type DocActio
 import { altTabOrder, emptyWm, wmReducer, type AppKind, type WmAction } from "./wm";
 import { buildMail, type MailSeed, type MailState } from "./outlook/mail";
 import { createMailController } from "./outlook/olController";
+import { createExcelController, isDirty as xlDirty } from "./excel/xlController";
 import { northfieldMail } from "./seed";
 import type {
   ContextMenu,
@@ -118,6 +119,7 @@ export const INFO: Record<string, { title: string; body: string }> = {
   pinStart: { title: "Pin to Start", body: "Pinning puts an app or folder in the Start menu so it is one click away." },
   gallery: { title: "Gallery", body: "Gallery shows all your photos in one place, newest first." },
   properties: { title: "Properties", body: "Properties shows facts about a file: its size, where it is and when it changed." },
+  formatCells: { title: "Format Cells", body: "Format Cells holds every way a cell can look: number formats, alignment, font, borders and fill. The buttons on the Home tab do the same things in one click." },
 };
 
 type Get = () => SimState;
@@ -329,6 +331,13 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     }
     if (app === "bin") return openExplorer("bin");
     if (app === "outlook" || app === "mail") return mail.open();
+    if (app === "excel") {
+      if (arg) {
+        const f = findFile(arg);
+        if (f) return excel.openFile(f.id);
+      }
+      return excel.open();
+    }
     if (PLACEHOLDER_APPS[app]) {
       const existing = get().wm.wins.find((w) => w.app === "app" && w.appKey === app);
       if (existing) {
@@ -466,6 +475,13 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (np && dirty) {
         patchApp<NotepadState>(id, (n) => ({ ...n, closing: "window", prompt: { tabId: dirty.id }, active: n.tabs.indexOf(dirty) }));
         focusWin(id);
+        return;
+      }
+    }
+    if (w.app === "excel" && !force) {
+      const x = excel.xlOf(id);
+      if (x && xlDirty(x) && !x.protectedView) {
+        excel.requestClose(id);
         return;
       }
     }
@@ -646,6 +662,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       return;
     }
     const e = extOf(n.name);
+    if (e === "xlsx" || e === "csv") {
+      emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "excel" });
+      excel.openFile(n.id);
+      return;
+    }
     const app = e === "docx" ? "word" : e === "xlsx" || e === "csv" ? "excel" : e === "pptx" ? "powerpoint" : ["jpg", "jpeg", "png"].includes(e) ? "photos" : ["mp3", "mp4"].includes(e) ? "media" : e === "pdf" ? "browser" : "";
     emit({ type: "fileOpened", path: p(n.id), name: n.name, app: app ? "app" : "none" });
     const appName = app ? PLACEHOLDER_APPS[app].title : "another app";
@@ -1040,7 +1061,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
   function fdSetName(name: string) {
     patchFd((x) => ({ ...x, fileName: name, error: null }));
   }
-  function fdSetType(type: "txt" | "all") {
+  function fdSetType(type: FileDialog["type"]) {
     patchFd((x) => ({ ...x, type }));
   }
   function fdNewFolder() {
@@ -1064,6 +1085,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     const f = get().fileDialog;
     set((s) => ({ ...s, fileDialog: null }));
     if (f?.purpose) {
+      if (f.purpose.kind === "excelSave") excel.patch(f.ownerId, (x) => ({ ...x, closing: false }));
       focusWin(f.ownerId);
       return;
     }
@@ -1096,6 +1118,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (f.purpose?.kind === "attach") {
         mail.attachNode(f.purpose.winId, hit.id);
         focusWin(f.ownerId);
+        return null;
+      }
+      if (f.purpose?.kind === "excelOpen") {
+        emit({ type: "fileOpened", path: p(hit.id), name: hit.name, app: "excel" });
+        excel.openFile(hit.id, f.purpose.winId);
         return null;
       }
       if (!isTextFile(hit)) {
@@ -1139,6 +1166,23 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       }
       set((s) => ({ ...s, fs: r.fs, fsUndo: [...s.fsUndo, { fs, what: "save" }].slice(-30), fileDialog: null }));
       mail.attachmentSaved(p0.msgId, getNode(get().fs, r.ids[0])!.name, get().fs, r.ids[0]);
+      focusWin(f.ownerId);
+      return null;
+    }
+    if (f.purpose?.kind === "excelSave") {
+      // Excel adds the ending for the type chosen in Save as type.
+      const want = f.type === "csv" ? "csv" : "xlsx";
+      if (extOf(name) !== want) name = `${name.replace(/.(xlsx|csv)$/i, "")}.${want}`;
+      const r = excel.writeTo(f.purpose.winId, f.folder, name, want, replace, "saveAs");
+      if (r === "clash") {
+        patchFd((x) => ({ ...x, confirm: { name } }));
+        return "clash";
+      }
+      if (r !== "ok") {
+        patchFd((x) => ({ ...x, error: r }));
+        return r;
+      }
+      set((s) => ({ ...s, fileDialog: null }));
       focusWin(f.ownerId);
       return null;
     }
@@ -1273,13 +1317,15 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     mail.shareFiles(nodes.map((n) => n.id));
   }
 
-  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText });
+  const excel = createExcelController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, info });
+  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content) });
 
   return {
     get,
     set,
     emit,
     mail,
+    excel,
     share,
     openNotepadText,
     // dialogs and chrome

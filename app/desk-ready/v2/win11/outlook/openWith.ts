@@ -1,5 +1,5 @@
-/* Which app opens a file from an email, by extension. Today only text files
- * have a real app (Notepad); everything else shows Outlook's previewer.
+/* Which app opens a file from an email, by extension. Text files open in
+ * Notepad, workbooks in Excel; everything else shows Outlook's previewer.
  * When the Word and Excel copies arrive, register them here:
  *   registerOpenWith("docx", (f, api) => api.app("word", f));
  * and nothing else in Outlook needs to change. */
@@ -14,6 +14,8 @@ export interface OpenFile {
 export interface OpenApi {
   /** Open text in Notepad (a temporary copy, as Windows does). */
   notepad(name: string, text: string): void;
+  /** Open a workbook in Excel (a temporary copy, in Protected View). */
+  excel(name: string, content: string | undefined): void;
   /** Show Outlook's own previewer. */
   preview(): void;
 }
@@ -22,7 +24,15 @@ export type Opener = (file: OpenFile, api: OpenApi) => void;
 
 const REGISTRY: Record<string, Opener> = {
   txt: (f, api) => api.notepad(f.name, f.content ?? ""),
+  xlsx: (f, api) => api.excel(f.name, f.content),
+  csv: (f, api) => api.excel(f.name, f.content),
 };
+
+/** The app an attachment opens in, for the "Open in ..." button. */
+export function appNameFor(name: string): string {
+  const e = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
+  return e === "xlsx" || e === "csv" ? "Excel" : "Notepad";
+}
 
 export function registerOpenWith(ext: string, fn: Opener) {
   REGISTRY[ext.toLowerCase()] = fn;
