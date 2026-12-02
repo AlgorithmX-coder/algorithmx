@@ -31,6 +31,9 @@ export interface XlEdit {
    * double-click (arrows move the caret). */
   mode: "enter" | "edit";
   from: "cell" | "bar";
+  /** How the edit began: typing over the cell, F2 or a double-click
+   * (editing what is there), or a click in the formula bar. */
+  began?: "typed" | "edit" | "bar";
   point: XlPoint | null;
   /** The function list under a formula being typed. */
   suggest: { items: string[]; index: number } | null;
@@ -115,6 +118,9 @@ export type ExcelEvent =
       raw: string;
       kind: "value" | "formula" | "empty";
       via: Via;
+      /** For typing: whether it replaced the cell, or changed what was
+       * there (F2 or a double-click), or was done in the formula bar. */
+      how?: "typed" | "edit" | "bar";
       /** The worked-out value and what the cell shows now. */
       value: number | string | boolean | null;
       text: string;

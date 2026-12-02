@@ -260,3 +260,24 @@ describe("Excel on the practice computer", () => {
     expect(ch.categories).toEqual(["Mon", "Tue"]);
   });
 });
+
+describe("how a cell was changed", () => {
+  it("says whether typing replaced the cell, F2 changed it, or the formula bar did", () => {
+    const { ctl, ev } = sim();
+    const id = ctl.excel.blank();
+    type(ctl, id, "A1", "Pallet wrapp");
+    ctl.excel.nameBox(id, "A1");
+    ctl.excel.startEdit(id, "edit");
+    ctl.excel.setEditText(id, "Pallet wrap", 11);
+    ctl.excel.commit(id, "down");
+    ctl.excel.nameBox(id, "A1");
+    ctl.excel.startEdit(id, "edit", undefined, "bar");
+    ctl.excel.setEditText(id, "Pallet wraps", 12);
+    ctl.excel.commit(id, "down");
+    expect(ev("cellEdited").map((e) => [e.after, e.how])).toEqual([
+      ["Pallet wrapp", "typed"],
+      ["Pallet wrap", "edit"],
+      ["Pallet wraps", "bar"],
+    ]);
+  });
+});
