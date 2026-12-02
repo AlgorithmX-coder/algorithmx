@@ -42,6 +42,8 @@ export interface UseLessonProgressApi {
   attemptId: string | null;
   /** Last completed screen index on an existing attempt; null until resolved. */
   resumeIndex: number | null;
+  /** XP already earned in this week on an unfinished attempt (0 if new). */
+  resumeXp: number;
   /** True while the initial server round-trip is in flight. */
   loading: boolean;
   /**
@@ -75,6 +77,8 @@ export interface UseLessonProgressApi {
     wrongCount: number;
     xpEarned: number;
     starsEarned: number;
+    /** Running XP for the whole week so far, stored so carrying on keeps it. */
+    weekXpSoFar?: number;
   }) => void;
   /** Persist a question-level answer. Errors are swallowed. */
   saveQuestion: (input: Omit<QuestionResponseInput, "attemptId">) => void;
@@ -101,6 +105,7 @@ export function useLessonProgress(
   const { weekNumber, screenTypes } = options;
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [resumeIndex, setResumeIndex] = useState<number | null>(null);
+  const [resumeXp, setResumeXp] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   // True when an existing in-progress attempt was found and the
   // caller hasn't yet decided continue vs restart.
@@ -125,6 +130,7 @@ export function useLessonProgress(
         attemptIdRef.current = r.attemptId;
         setAttemptId(r.attemptId);
         setResumeIndex(r.lastScreenIndex);
+        setResumeXp(r.completed ? 0 : Math.max(0, r.xp ?? 0));
         // Only surface the resume banner if there's actually progress
         // to resume to. A brand-new attempt (lastScreenIndex === 0)
         // should not show the banner.
@@ -144,6 +150,7 @@ export function useLessonProgress(
           attemptIdRef.current = null;
           setAttemptId(null);
           setResumeIndex(0);
+          setResumeXp(0);
           setPendingResume(false);
         }
       })
@@ -165,6 +172,7 @@ export function useLessonProgress(
       attemptIdRef.current = r.attemptId;
       setAttemptId(r.attemptId);
       setResumeIndex(0);
+      setResumeXp(0);
       setPendingResume(false);
       hintMaxRef.current.clear();
       lessonStartedAt.current = performance.now();
@@ -183,7 +191,7 @@ export function useLessonProgress(
   }, []);
 
   const saveScreen = useCallback<UseLessonProgressApi["saveScreen"]>(
-    ({ screenIndex, wrongCount, xpEarned, starsEarned }) => {
+    ({ screenIndex, wrongCount, xpEarned, starsEarned, weekXpSoFar }) => {
       const id = attemptIdRef.current;
       if (!id) return;
       const screenType = screenTypes[screenIndex] ?? "unknown";
@@ -201,6 +209,7 @@ export function useLessonProgress(
         hintTierReached,
         xpEarned,
         starsEarned,
+        weekXpSoFar,
       };
       void saveScreenResult(payload).catch((err) => {
         // eslint-disable-next-line no-console
@@ -311,6 +320,7 @@ export function useLessonProgress(
   return {
     attemptId,
     resumeIndex,
+    resumeXp,
     loading,
     pendingResume,
     acknowledgeResume,

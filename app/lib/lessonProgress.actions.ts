@@ -62,6 +62,8 @@ export interface StartOrResumeResult {
   isResume: boolean;
   /** True when this week's row is already completed — don't offer "resume". */
   completed: boolean;
+  /** XP the child has earned in this week so far, so a carried-on week keeps it. */
+  xp: number;
 }
 
 export interface ScreenResultInput {
@@ -73,6 +75,8 @@ export interface ScreenResultInput {
   hintTierReached: number; // 0/1/2/3
   xpEarned: number;
   starsEarned: number; // 1/2/3
+  /** Running XP for the whole week up to this screen (max-merged on the row). */
+  weekXpSoFar?: number;
 }
 
 export interface QuestionResponseInput {
@@ -150,6 +154,7 @@ export async function startOrResumeAttempt(
     lastScreenIndex: result.row.screen,
     isResume: result.row.screen > 0,
     completed: result.row.completedAt !== null,
+    xp: result.row.xp,
   };
 }
 
@@ -175,6 +180,9 @@ export async function saveScreenResult(input: ScreenResultInput): Promise<void> 
     week: await weekFromAttemptId(input.attemptId, childProfileId),
     screen: screenIndex,
     stars: starsEarned,
+    // Kept as the child goes, so a week they carry on later still shows the
+    // XP from before they stopped. Never lowers (upsertProgress max-merges).
+    xp: clampInt(input.weekXpSoFar ?? 0, 0, 1_000_000, 0),
     skipOwnershipCheck: true,
   });
 }
