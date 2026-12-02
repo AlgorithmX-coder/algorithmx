@@ -86,7 +86,9 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     };
     fit();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
-    const strip = stage.current?.parentElement?.querySelector(".dr2-strip");
+    /* the strip is a sibling of the stage's parent, not inside it: when a
+     * message makes it taller, the stage must shrink to match */
+    const strip = stage.current?.closest(".dr2-do")?.querySelector(".dr2-strip");
     if (ro && strip) ro.observe(strip);
     window.addEventListener("resize", fit);
     return () => {

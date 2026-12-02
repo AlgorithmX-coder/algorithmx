@@ -319,7 +319,7 @@ export function personStep(msgId: string, address: string, field: "from" | "to" 
   return (ctx: StepCtx): CheckResult => {
     let r: CheckResult = pending();
     for (const e of of(ctx, "personOpened")) {
-      if (e.id === msgId && sameAddr(e.address, address) && e.field === field) return pass(`${nameOf(address)} was copied in to keep ${firstOf(address) === "Daniel" ? "him" : "them"} in the loop: Cc means "for your information".`);
+      if (e.id === msgId && sameAddr(e.address, address) && e.field === field) return pass("Cc means: for your information.");
       if (e.id !== msgId) r = fail(`That is a name on a different email. Open ${desc} first, then look at its Cc line.`);
       else if (e.field === "from") r = fail(`That is ${e.name}, who sent it: the From line, at the top. The Cc line is two lines further down, under To.`);
       else if (e.field === "to") r = fail(`${sameAddr(e.address, ADDR.me) ? "That is you" : `That is ${e.name}`}, on the To line: the person it was sent to. Look one line down, at Cc.`);
@@ -357,7 +357,6 @@ export function markUnreadStep(msgId: string, desc: string) {
         r = fail(`You marked ${x ? `"${x.subject}"` : "a different email"} as unread. That one is fine as it is: mark it as read again if you like, then mark ${desc} as unread.`);
       }
     }
-    if (r.status === "pass") return pass("It is bold again, with a blue bar, so it stands out until you deal with it.");
     return r;
   };
 }
