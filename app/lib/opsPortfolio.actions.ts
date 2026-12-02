@@ -20,6 +20,7 @@ import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressS
 import { rankFor, type RankStatus } from "@/app/lib/opsRank";
 import type { OpsSeverity } from "@prisma/client";
 import { phaseOfState } from "@/app/operators/range/opsResume";
+import { unwrapState } from "@/app/lib/resumePoint";
 
 const PRODUCT_SLUG = "cyberstart";
 
@@ -254,7 +255,7 @@ export async function getOpsResumes(): Promise<{ module: number; beat: string; l
   });
   for (const p of points) {
     const moduleNo = Number(p.unit);
-    const beat = phaseOfState(p.state);
+    const beat = phaseOfState(unwrapState(p.state).state);
     if (!Number.isInteger(moduleNo) || moduleNo < 1 || moduleNo > 20 || !beat || seen.has(moduleNo)) continue;
     seen.add(moduleNo);
     out.push({ module: moduleNo, beat, label: p.label });

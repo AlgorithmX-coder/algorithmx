@@ -13,7 +13,7 @@
 
 import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import ModuleBackdrop from "./ModuleBackdrop";
-import { KeepScope, useFrameLabel, useKeep } from "./keep";
+import { KeepScope, useFrameLabel, useKeep, useKeepActive } from "./keep";
 import { PHASE_LABEL } from "./opsResume";
 
 export type LessonBlock = { h: string; body: string };
@@ -526,9 +526,13 @@ export function useShuffled<T>(items: T[], keepKey = "shuffle"): T[] {
   // with the same order (and any pick saved by position still points at the
   // same item). A restored order is never reshuffled.
   const [base] = useState(items);
-  const [order, setOrder, restored] = useKeep<number[]>(keepKey, () => base.map((_, i) => i));
+  // In the saved module (never server-rendered: it waits for the save to load)
+  // the order is drawn on the first render, so even the very first save holds
+  // the order shown. Elsewhere it is drawn after mount, to match the server.
+  const live = useKeepActive();
+  const [order, setOrder, restored] = useKeep<number[]>(keepKey, () => (live ? shuffle(base.map((_, i) => i)) : base.map((_, i) => i)));
   useEffect(() => {
-    if (restored) return;
+    if (restored || live) return;
     setOrder((prev) => shuffle(prev));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => fitOrder(order, base.length).map((i) => base[i]), [order, base]);
@@ -567,9 +571,10 @@ export function AnswerReveal({
   // reorder is safe.
   // Saved (keep.tsx): the order shown, the wrong picks (as authored indexes,
   // so they stay on the same options) and whether it was solved.
-  const [order, setOrder, orderRestored] = useKeep<number[]>(`${keepKey}-order`, () => options.map((_, i) => i));
+  const live = useKeepActive(); // see useShuffled: drawn on first render in the saved module
+  const [order, setOrder, orderRestored] = useKeep<number[]>(`${keepKey}-order`, () => (live && doShuffle ? shuffle(options.map((_, i) => i)) : options.map((_, i) => i)));
   useEffect(() => {
-    if (!doShuffle || orderRestored) return;
+    if (!doShuffle || orderRestored || live) return;
     setOrder((prev) => shuffle(prev));
   }, [doShuffle]); // eslint-disable-line react-hooks/exhaustive-deps
   const opts = fitOrder(order, options.length).map((i) => ({ ...options[i], _i: i }));

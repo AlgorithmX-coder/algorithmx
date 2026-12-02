@@ -28,6 +28,33 @@ export const PHASE_LABEL: Record<OpsPhase, string> = {
 export const OPS_SNAPSHOT_VERSION = 2;
 export type OpsSnapshot = { v: typeof OPS_SNAPSHOT_VERSION; keep: Record<string, unknown> };
 
+/** What is written to the account. The kept values go in as JSON TEXT ("k"),
+ *  not as an object: the database (Postgres jsonb) reorders object keys, which
+ *  would bring a response shown on screen back with its fields shuffled. Text
+ *  comes back byte for byte. The plain object form is still read (old saves). */
+export type StoredOpsSnapshot = { v: typeof OPS_SNAPSHOT_VERSION; k: string };
+
+export function packSnapshot(keep: Record<string, unknown>): StoredOpsSnapshot {
+  return { v: OPS_SNAPSHOT_VERSION, k: JSON.stringify(keep) };
+}
+
+/** The kept values of a stored snapshot in either form, or null. */
+function keepOf(state: unknown): Record<string, unknown> | null {
+  if (!state || typeof state !== "object" || Array.isArray(state)) return null;
+  const s = state as { v?: unknown; keep?: unknown; k?: unknown };
+  if (s.v !== OPS_SNAPSHOT_VERSION) return null;
+  let keep: unknown = s.keep;
+  if (typeof s.k === "string") {
+    try {
+      keep = JSON.parse(s.k);
+    } catch {
+      return null;
+    }
+  }
+  if (!keep || typeof keep !== "object" || Array.isArray(keep)) return null;
+  return keep as Record<string, unknown>;
+}
+
 /** What a module has, which decides the beats it can be on. */
 export type ModuleShape = { industry: boolean; drills: boolean; challenge: boolean };
 
@@ -58,11 +85,8 @@ export function phaseFits(phase: OpsPhase, shape: ModuleShape): boolean {
  *  wrong shape, a beat this module does not have, the opening screen, or the
  *  report (a finished module is never offered). */
 export function readSnapshot(state: unknown, shape: ModuleShape): OpsSnapshot | null {
-  if (!state || typeof state !== "object" || Array.isArray(state)) return null;
-  const s = state as { v?: unknown; keep?: unknown };
-  if (s.v !== OPS_SNAPSHOT_VERSION) return null;
-  if (!s.keep || typeof s.keep !== "object" || Array.isArray(s.keep)) return null;
-  const keep = s.keep as Record<string, unknown>;
+  const keep = keepOf(state);
+  if (!keep) return null;
   const phase = keep.phase;
   if (!isOpsPhase(phase) || phase === "report" || phase === firstPhase(shape) || !phaseFits(phase, shape)) return null;
   return { v: OPS_SNAPSHOT_VERSION, keep: { ...keep } };
@@ -70,10 +94,7 @@ export function readSnapshot(state: unknown, shape: ModuleShape): OpsSnapshot | 
 
 /** The beat a stored snapshot is on, or null. For the course home's card. */
 export function phaseOfState(state: unknown): OpsPhase | null {
-  if (!state || typeof state !== "object") return null;
-  const keep = (state as { keep?: unknown }).keep;
-  if (!keep || typeof keep !== "object") return null;
-  const p = (keep as Record<string, unknown>).phase;
+  const p = keepOf(state)?.phase;
   return isOpsPhase(p) && p !== "report" ? p : null;
 }
 

@@ -23,7 +23,7 @@ import LiveEngagement from "./LiveEngagement";
 import ResumeScreen from "./ResumeScreen";
 import { KeepProvider, KeepStore } from "./keep";
 import { C, DISP, MONO, SANS, worldOf } from "./Engagement";
-import { PHASE_LABEL, legacySnapshot, readSnapshot, shapeOf, type OpsSnapshot } from "./opsResume";
+import { PHASE_LABEL, legacySnapshot, readSnapshot, shapeOf } from "./opsResume";
 import { useResumePoint } from "@/app/lib/useResumePoint";
 import { dropOpsResume } from "@/app/lib/opsPortfolio.actions";
 
@@ -37,7 +37,8 @@ export default function PlayClient({
   legacy?: { beat: string; callsign: string | null } | null;
 }) {
   const def = builtModule(moduleNo);
-  const rp = useResumePoint<OpsSnapshot>("ops", String(moduleNo), {
+  // The stored form (see opsResume.ts); readSnapshot checks it before use.
+  const rp = useResumePoint<unknown>("ops", String(moduleNo), {
     enabled: !!def,
     legacy: () => (legacy ? legacySnapshot(legacy.beat, legacy.callsign) : null),
     dropLegacy: () => {

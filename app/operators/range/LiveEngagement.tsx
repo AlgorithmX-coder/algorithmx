@@ -11,8 +11,10 @@
  *
  * Save and resume: every value the module keeps (see keep.tsx) lands in the
  * KeepStore it is given. On each change this shell sends the whole snapshot,
- * with words for where the learner is, to `onSave` (the account ResumePoint),
- * a moment after the last change and at once when the tab is hidden. Nothing
+ * with words for where the learner is, to `onSave` (the account ResumePoint)
+ * straight away: the changes one click makes are gathered into a single save
+ * in the same tick, and the save hook sends only the newest place and resends
+ * it with keepalive if the tab closes before the server confirms it. Nothing
  * is saved while the learner is still on the module's opening screen, and
  * nothing after the report: filing it calls `onFinish`, which clears the save. */
 
@@ -22,11 +24,7 @@ import Engagement, { type ModuleDef, C, MONO } from "./Engagement";
 import { fileEngagement } from "@/app/lib/opsPortfolio.actions";
 import type { OpsSeverity } from "@prisma/client";
 import type { KeepStore } from "./keep";
-import { OPS_SNAPSHOT_VERSION, firstPhase, isOpsPhase, shapeOf, type OpsSnapshot } from "./opsResume";
-
-/** How long after the last change the save goes out. Every move to a new
- *  screen saves; typing in a box saves once the learner pauses. */
-const SAVE_DELAY_MS = 300;
+import { firstPhase, isOpsPhase, packSnapshot, shapeOf, type StoredOpsSnapshot } from "./opsResume";
 
 const SEVERITY_MAP: Record<string, OpsSeverity> = {
   low: "LOW",
@@ -48,7 +46,7 @@ export default function LiveEngagement({
   mod: ModuleDef;
   /** The module's kept values: restored from the save, or empty for a fresh start. */
   store: KeepStore;
-  onSave: (snapshot: OpsSnapshot, label: string) => void;
+  onSave: (snapshot: StoredOpsSnapshot, label: string) => void;
   /** The report was filed: the module is finished and its save is cleared. */
   onFinish: () => void;
 }) {
@@ -63,32 +61,24 @@ export default function LiveEngagement({
   const first = firstPhase(shapeOf(mod));
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    // One save per tick, however many kept values one click changed. Not a
+    // delay: by the time the tab can close, the newest place is with the hook.
     let pending = false;
     const flush = () => {
-      if (timer) clearTimeout(timer);
-      timer = null;
       if (!pending || finished.current) return;
       pending = false;
       const keep = store.snapshot();
       const phase = keep.phase;
       if (!isOpsPhase(phase) || phase === first || phase === "report") return;
-      onSaveRef.current({ v: OPS_SNAPSHOT_VERSION, keep }, store.label());
+      onSaveRef.current(packSnapshot(keep), store.label());
     };
     const unsubscribe = store.subscribe(() => {
+      if (pending) return;
       pending = true;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, SAVE_DELAY_MS);
+      queueMicrotask(flush);
     });
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", flush);
     return () => {
       unsubscribe();
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", flush);
       flush();
     };
   }, [store, first]);

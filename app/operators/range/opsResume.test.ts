@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeLabel, firstPhase, legacySnapshot, phaseOfState, readSnapshot, shapeOf } from "./opsResume";
+import { composeLabel, firstPhase, legacySnapshot, packSnapshot, phaseOfState, readSnapshot, shapeOf } from "./opsResume";
 import { KeepStore } from "./keep";
 
 const full = { industry: true, drills: true, challenge: true };
@@ -118,5 +118,21 @@ describe("KeepStore", () => {
     const snap = store.snapshot();
     snap.a = 2;
     expect(store.get("a")).toBe(1);
+  });
+});
+
+describe("packSnapshot", () => {
+  it("stores the kept values as text, so field order comes back exactly", () => {
+    const keep = { phase: "act", "act/s0/resp": { status: 200, body: { email: "you@x.range", role: "user" } } };
+    const stored = packSnapshot(keep);
+    expect(typeof stored.k).toBe("string");
+    const back = readSnapshot(JSON.parse(JSON.stringify(stored)), full);
+    expect(JSON.stringify(back?.keep)).toBe(JSON.stringify(keep));
+    expect(phaseOfState(stored)).toBe("act");
+  });
+
+  it("rejects text that is not a snapshot", () => {
+    expect(readSnapshot({ v: 2, k: "not json" }, full)).toBeNull();
+    expect(readSnapshot({ v: 2, k: "[1,2]" }, full)).toBeNull();
   });
 });
