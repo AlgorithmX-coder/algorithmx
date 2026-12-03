@@ -53,7 +53,7 @@ export const EXCEL_ACTIONS = new Set([
   "switchSheet", //        "December" | { name }
   "moveSheet", //          { name, to }   (drags the tab)
   "insertChart", //        { range, kind?: "column" | "bar" | "line" | "pie", via?: "button" | "recommended" }
-  "chartTitle", //         { title, id? }
+  "chartTitle", //         { title, id?, via?: "click" }   (Add Chart Element, or click the title on the chart)
   "moveChart", //          { x, y, id? }   (sheet pixels)
   "formatAsTable", //      { range, style?, header? }
   "conditionalFormat", //  { range, kind: "gt" | "lt" | "between" | "eq" | "text" | "duplicate", a?, b?, look? }
@@ -849,6 +849,14 @@ export async function performExcel(action: string, arg: unknown, k: PerformKit) 
       await point(`excel.chart.${ch.id}`, "Clicking the chart");
       xl.selectChart(id, ch.id);
       await settle();
+      if (s("via") === "click") {
+        /* as a person does: click the title on the chart and type over it */
+        await point(`excel.chart.${ch.id}.title`, "Clicking the title");
+        await pressLabel(`Typing ${s("title")}`, 900);
+        await pressLabel("Pressing Enter", 400);
+        xl.updateChart(id, ch.id, { title: s("title") }, "title");
+        break;
+      }
       await point("excel.rb.addElement", "Choosing Add Chart Element");
       await pressLabel("Chart Title, Above Chart", 600);
       xl.setDialog(id, { kind: "chartTitle", chartId: ch.id, value: "" });
