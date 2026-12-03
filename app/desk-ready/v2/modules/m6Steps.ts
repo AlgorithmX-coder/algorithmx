@@ -518,7 +518,7 @@ export const FILL_DO: DoIt = {
       id: "m6-fill-dollar",
       say: "Now the VAT, using the rate in L1. In H2 type =G2*$L$1 and press Enter. The $ signs fix L1, so it stays put when you copy the formula down.",
       hints: ["Copying down moves every cell in a formula down a row: G2 becomes G3, which is right. But L1 would become L2, which is empty. A $ before the letter and the number stops that.", "Click H2, type =, click G2, type *, click L1 and press F4 (it adds the $ signs: $L$1). Press Enter. H2 shows £10.80."],
-      didIt: "I clicked H2, typed =G2*, clicked L1, pressed F4 to make it $L$1, and pressed Enter. H2 shows £10.80.",
+      didIt: "I clicked H2, typed =, clicked G2, typed *$L$1 with its two $ signs, and pressed Enter. H2 shows £10.80.",
       done: "=G2*$L$1: G2 will move as it is copied; $L$1 will not.",
       showMe: "excel.col.H",
       perform: [{ action: "typeFormula", arg: { cell: "H2", parts: ["=", { click: "G2" }, "*$L$1"] } }],

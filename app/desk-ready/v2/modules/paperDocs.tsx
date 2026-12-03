@@ -99,30 +99,30 @@ export function OrderForm({ d }: { d: OrderFormData }) {
       </div>
       <table style={{ width: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: "0.95em" }}>
         <colgroup>
-          <col style={{ width: "44%" }} />
-          <col style={{ width: "14%" }} />
-          <col style={{ width: "21%" }} />
-          <col style={{ width: "21%" }} />
+          <col style={{ width: "56%" }} />
+          <col style={{ width: "12%" }} />
+          <col style={{ width: "32%" }} />
         </colgroup>
         <thead>
           <tr style={{ borderBottom: "1px solid #8a8f98", textAlign: "left" }}>
             <th style={{ fontWeight: 700, padding: "2px 0" }}>Item</th>
             <th style={{ fontWeight: 700, padding: "2px 4px", textAlign: "right" }}>Qty</th>
-            <th style={{ fontWeight: 700, padding: "2px 4px", textAlign: "right" }}>Each</th>
             <th style={{ fontWeight: 700, padding: "2px 0", textAlign: "right" }}>Total</th>
           </tr>
         </thead>
         <tbody>
           {d.lines.map((l) => (
             <tr key={l.item}>
-              <td style={{ padding: "3px 0" }}>{l.item}</td>
-              <td style={{ padding: "3px 4px", textAlign: "right" }}>{l.qty}</td>
-              <td style={{ padding: "3px 4px", textAlign: "right" }}>{l.price}</td>
-              <td style={{ padding: "3px 0", textAlign: "right" }}>{l.total}</td>
+              <td style={{ padding: "3px 0", verticalAlign: "top" }}>
+                {l.item}
+                <div style={{ fontSize: "0.82em", color: "#4a4f57" }}>{l.price} each</div>
+              </td>
+              <td style={{ padding: "3px 4px", textAlign: "right", verticalAlign: "top" }}>{l.qty}</td>
+              <td style={{ padding: "3px 0", textAlign: "right", verticalAlign: "top" }}>{l.total}</td>
             </tr>
           ))}
           <tr style={{ borderTop: "1px solid #8a8f98" }}>
-            <td colSpan={3} style={{ padding: "3px 0", fontWeight: 700 }}>
+            <td colSpan={2} style={{ padding: "3px 0", fontWeight: 700 }}>
               Order value, before VAT
             </td>
             <td style={{ padding: "3px 0", textAlign: "right", fontWeight: 700 }}>{d.total}</td>
