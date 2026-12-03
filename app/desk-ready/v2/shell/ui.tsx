@@ -121,6 +121,24 @@ export function ToolIcon({ glyph, color }: { glyph: ToolGlyph; color: string }) 
           <path d="M4 6 L19 17 L34 6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />
         </svg>
       );
+    case "doc":
+      /* a sheet of paper with lines of print, a corner folded */
+      return (
+        <svg width="30" height="36" viewBox="0 0 30 36" aria-hidden style={s}>
+          <path d="M3 2 H20 L27 9 V34 H3 Z" fill="#fff" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M20 2 V9 H27" fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M8 15 H22 M8 20 H22 M8 25 H17" stroke={color} strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case "sheet":
+      /* a generic grid of cells with a heading row: never the real Excel logo */
+      return (
+        <svg width="36" height="32" viewBox="0 0 36 32" aria-hidden style={s}>
+          <rect x="2" y="2" width="32" height="28" rx="3.5" fill="#fff" stroke={color} strokeWidth="2" />
+          <path d="M2 9.5 H34" stroke={color} strokeWidth="7" />
+          <path d="M2 16.5 H34 M2 23.5 H34 M12.5 6 V30 M23.5 6 V30" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
     default:
       return (
         <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden style={s}>

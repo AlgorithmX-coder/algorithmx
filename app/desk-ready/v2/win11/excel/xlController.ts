@@ -200,7 +200,7 @@ export function createExcelController(b: ExcelBase) {
   const act = (id: string, what: string, a: WbAction, opts?: { keepAnts?: boolean; sel?: XlSel }) => change(id, what, (wb) => wbReducer(wb, a), opts);
 
   /** cellEdited for every cell whose formula-bar text changed in a range. */
-  function emitEdits(id: string, before: Workbook, ranges: Range[], via: "typed" | "paste" | "fill" | "delete" | "autosum" | "replace" | "undo", raw?: (key: string) => string) {
+  function emitEdits(id: string, before: Workbook, ranges: Range[], via: "typed" | "paste" | "fill" | "delete" | "autosum" | "replace" | "undo", raw?: (key: string) => string, how?: "typed" | "edit" | "bar") {
     const x = xlOf(id);
     if (!x) return;
     const si = x.wb.active;
@@ -217,7 +217,7 @@ export function createExcelController(b: ExcelBase) {
           n++;
           const v = valueOf(after, c, si, r, col);
           const key = addr(r, col);
-          emit({ type: "cellEdited", windowId: id, sheet: sheetName(x), addr: key, before: b0, after: a0, raw: raw ? raw(key) : a0, kind: a0 === "" ? "empty" : a0.startsWith("=") ? "formula" : "value", via, value: isErr(v) ? v.e : (v as number | string | boolean | null), text: displayText(after, c, si, r, col) });
+          emit({ type: "cellEdited", windowId: id, sheet: sheetName(x), addr: key, before: b0, after: a0, raw: raw ? raw(key) : a0, kind: a0 === "" ? "empty" : a0.startsWith("=") ? "formula" : "value", via, ...(how ? { how } : {}), value: isErr(v) ? v.e : (v as number | string | boolean | null), text: displayText(after, c, si, r, col) });
         }
     }
   }
@@ -606,7 +606,8 @@ export function createExcelController(b: ExcelBase) {
     const si = x.wb.active;
     const p = sel.active;
     const text = initial ?? formulaBarText(x.wb, si, p.r, p.c);
-    const e: XlEdit = { sheet: si, at: p, text, caret: text.length, mode, from, point: null, suggest: null };
+    const began = from === "bar" ? "bar" : mode === "edit" ? "edit" : "typed";
+    const e: XlEdit = { sheet: si, at: p, text, caret: text.length, mode, from, began, point: null, suggest: null };
     patch(id, (y) => ({ ...y, edit: suggestFor(e), chartSel: null, painter: null }));
   }
 
@@ -714,7 +715,7 @@ export function createExcelController(b: ExcelBase) {
     patch(id, (y) => ({ ...y, edit: null }));
     const t = today();
     const changed = change(id, `Typing '${text}' in ${addr(e.at.r, e.at.c)}`, (wb) => targets.reduce((w, p) => wbReducer(w, { type: "input", sheet: e.sheet, at: p, text, today: t }), wb));
-    if (changed) emitEdits(id, before, targets.map((p) => single(p)), "typed", () => text);
+    if (changed) emitEdits(id, before, targets.map((p) => single(p)), "typed", () => text, e.began);
     if (moveDir !== "none" && !all) advance(id, moveDir);
     return true;
   }
@@ -1664,8 +1665,15 @@ export function createExcelController(b: ExcelBase) {
     if (!x) return "gone";
     const fs = get().fs;
     const content = format === "csv" ? csvOf(x.wb, today()) : writeWorkbook(x.wb);
-    const r = applyFs(fs, { type: "writeFile", parent: folder, name, content, replace, now: now() });
+    let r = applyFs(fs, { type: "writeFile", parent: folder, name, content, replace, now: now() });
     if (!r.ok) return r.clashes?.length ? "clash" : r.error ?? "error";
+    // Saving over "Stock Count.xlsx" as "Stock count.xlsx": Excel writes a
+    // new file and swaps it in, so the name ends up exactly as typed.
+    const over = getNode(r.fs, r.ids[0]);
+    if (over && over.name !== name && over.name.toLowerCase() === name.toLowerCase()) {
+      const rn = applyFs(r.fs, { type: "rename", id: over.id, name, now: now() });
+      if (rn.ok) r = { ...r, fs: rn.fs };
+    }
     const node = getNode(r.fs, r.ids[0])!;
     set((s) => ({ ...s, fs: r.fs, fsUndo: [...s.fsUndo, { fs, what: "save" }].slice(-30) }));
     patch(id, (y) => ({ ...y, fileId: node.id, name: node.name, format, saved: y.wb, backstage: null, protectedView: false }));

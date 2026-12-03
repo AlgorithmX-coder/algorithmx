@@ -365,6 +365,13 @@ export interface Win11Seed {
   /** What this lesson needs on the remembered computer: added if missing,
    * leaving the learner's own work alone (see ensure.ts). */
   needs?: Needs;
+  /** Start with no Excel windows from before: workbooks left open on the
+   * remembered computer are put away unsaved (what was saved stays saved),
+   * so the step starts on a clear desk. Without it they come back, as
+   * Excel's Document Recovery would bring them. */
+  closeExcel?: boolean;
+  /** Maximise the windows the seed opens (a big sheet at 1366x768). */
+  maximise?: boolean;
 }
 
 export type { AppKind };

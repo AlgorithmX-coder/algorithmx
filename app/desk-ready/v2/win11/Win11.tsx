@@ -58,7 +58,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   // Built once: useRef(value) would work the value out again on every render,
   // and the seeded computer (with its workbooks) is not cheap to build.
   const seedRef = useRef<Win11Seed>(null as unknown as Win11Seed);
-  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs };
+  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, maximise: seed?.maximise };
   const state = useRef<SimState>(null as unknown as SimState);
   if (!state.current) {
     const st = freshState(seedRef.current);
@@ -168,15 +168,27 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             const needs = seedRef.current.needs;
             const pc = needs ? ensure({ fs: data.fs, mail }, needs, Date.now()) : { fs: data.fs, mail };
             set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
-            // Workbooks that were open come back, unsaved changes and all.
-            if (Array.isArray(data.xl) && data.xl.length) ctl.excel.restoreWindows(data.xl);
+            // Workbooks that were open come back, unsaved changes and all:
+            // not when the step asks for a clear desk, and never one whose
+            // file the step has just put back as it was (its old window
+            // would show the wrong copy).
+            const fresh = new Set((needs?.files ?? []).filter((f) => f.fresh).map((f) => f.path));
+            const keep = seedRef.current.closeExcel ? [] : (Array.isArray(data.xl) ? data.xl : []).filter((k) => !(k.fileId && data.fs.nodes[k.fileId] && fresh.has(pathOf(data.fs, k.fileId))));
+            if (keep.length) ctl.excel.restoreWindows(keep);
           }
         }
       } catch {
         /* storage blocked: start fresh */
       }
     }
+    const before = new Set(ctl.get().wm.wins.map((w) => w.id));
     applyOpen(seedRef.current.open);
+    if (seedRef.current.maximise) {
+      // The windows the seed opened, or brought to the front (a workbook already open).
+      const st = ctl.get();
+      const ids = st.wm.wins.filter((w) => !before.has(w.id) || (w.id === st.wm.focus && seedRef.current.open.length)).map((w) => w.id);
+      for (const id of ids) if (!st.wm.wins.find((w) => w.id === id)?.maximised) ctl.wm({ type: "maximise", id });
+    }
     // Mount once.
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -203,6 +215,21 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     window.addEventListener("pagehide", persist);
     return () => window.removeEventListener("pagehide", persist);
   }, [storeKey, persist]);
+
+  /* When a box closes (Save As, a message, a menu) the element that had
+   * the keyboard goes with it, and the next key (F12, Ctrl+S) went to the
+   * browser. Give the keyboard back to the practice computer, as Windows
+   * gives it back to the window underneath. Only on a close, so the page
+   * never grabs the keyboard on its own. */
+  const boxOpen = !!s.fileDialog || s.dialogs.length > 0 || !!s.menu || Object.values(s.apps).some((a) => a.kind === "excel" && !!(a.dialog || a.filterMenu));
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !boxOpen) {
+      const a = document.activeElement;
+      if (!a || a === document.body || !document.contains(a)) fitRef.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = boxOpen;
+  }, [boxOpen]);
 
   /* New mail arriving: seeded answers land a few seconds after sending. */
   const hasPending = s.mail.pending.length > 0;
@@ -502,6 +529,13 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         applyOpen(fresh.open);
       },
       restore: (needs: Needs) => {
+        // A workbook whose file is being put back is closed first, unsaved:
+        // its window would otherwise keep showing the old copy.
+        const back = new Set((needs.files ?? []).map((f) => f.path));
+        for (const w of state.current.wm.wins.filter((x) => x.app === "excel")) {
+          const fid = ctl.excel.xlOf(w.id)?.fileId;
+          if (fid && state.current.fs.nodes[fid] && back.has(pathOf(state.current.fs, fid))) ctl.closeWin(w.id, true);
+        }
         const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail }, needs, Date.now());
         state.current = { ...state.current, fs: pc.fs, mail: pc.mail };
         setTick((n) => n + 1);

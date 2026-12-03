@@ -70,6 +70,18 @@ export interface SimStep extends StepBase {
   check: (ctx: StepCtx) => CheckResult;
   /** A note shown beside the simulator for keys the browser may steal. */
   keyNote?: string;
+  /** Paperwork on the desk beside the computer (a delivery note), shown in
+   *  the help rail and larger on request. Several show as tabs. */
+  paper?: PaperDoc[];
+}
+
+/** One piece of paper on the learner's desk. */
+export interface PaperDoc {
+  /** The tab's label: "DN-40971". */
+  label: string;
+  /** What it is, for screen readers and the larger view: "Delivery note DN-40971". */
+  title: string;
+  body: ReactNode;
 }
 
 /** A step done in the frame itself, no simulator: put these in order. */

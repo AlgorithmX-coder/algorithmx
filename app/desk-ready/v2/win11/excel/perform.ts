@@ -48,7 +48,7 @@ export const EXCEL_ACTIONS = new Set([
   "removeDuplicates", //   { range?, cols?: string[], header? }
   "freeze", //             "topRow" | "firstColumn" | "panes" | { how, cell? }
   "addSheet", //           no argument
-  "renameSheet", //        { from, to }   (double-click the tab)
+  "renameSheet", //        { from?, to }   (double-click the tab; no from: the sheet on show)
   "deleteSheet", //        "Sheet2" | { name }
   "switchSheet", //        "December" | { name }
   "moveSheet", //          { name, to }   (drags the tab)
@@ -784,7 +784,8 @@ export async function performExcel(action: string, arg: unknown, k: PerformKit) 
     }
     case "renameSheet": {
       const id = await book();
-      const from = s("from");
+      // No "from": the sheet on show (the one + just added).
+      const from = s("from") || x(id).wb.sheets[x(id).wb.active].name;
       const i = x(id).wb.sheets.findIndex((q) => q.name === from);
       if (i < 0) throw new Error(`There is no sheet called ${from}`);
       await point(`excel.sheet.${from}`, `Double-clicking the ${from} tab`);
