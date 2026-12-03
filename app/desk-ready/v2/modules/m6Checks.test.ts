@@ -85,7 +85,7 @@ describe("lesson 1: your first formula", () => {
     expectPass(judge("m6-first-missing", start("m6-first-missing").type("G3", "=(E3-F3)")));
   });
   it("a typed answer, the numbers typed in, no =, the wrong way round, the wrong row and the wrong cell are refused", () => {
-    expectFail(judge("m6-first-missing", start("m6-first-missing").type("G3", "2")), /You typed 2 in G3/, /stays right/);
+    expectFail(judge("m6-first-missing", start("m6-first-missing").type("G3", "2")), /You typed 2 in G3, a number/, /stays right/);
     expectFail(judge("m6-first-missing", start("m6-first-missing").type("G3", "=12-10")), /numbers typed into it/, /=E3-F3/);
     expectFail(judge("m6-first-missing", start("m6-first-missing").type("G3", "E3-F3")), /does not start with =/);
     expectFail(judge("m6-first-missing", start("m6-first-missing").type("G3", "=F3-E3")), /wrong way round/);
@@ -167,6 +167,7 @@ describe("lesson 3: VAT and a percentage", () => {
     expectPass(judge("m6-vat-total", start("m6-vat-vat").type("D6", "=D5*20%").type("D7", "=D5+D6")));
     expectPass(judge("m6-vat-total", start("m6-vat-vat").type("D6", "=D5*20%").type("D7", "=D5*1.2")));
     expectFail(judge("m6-vat-total", start("m6-vat-vat").type("D6", "=D5*20%").type("D7", "=D5+D6+D6")), /should give £211.68/);
+    expectFail(judge("m6-vat-total", start("m6-vat-vat").type("D6", "=D5*20%").type("D7", "=D5+20%")), /20p/);
   });
   it("percentage: upside down and *100 refused; =F3/E3 then % passes; typed 83% refused", () => {
     expectFail(judge("m6-vat-percent", start("m6-vat-percent").type("G3", "=E3/F3")), /upside down/);

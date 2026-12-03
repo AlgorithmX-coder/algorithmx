@@ -190,7 +190,7 @@ export function formulaReason(c: CellOut | undefined, w: FormulaWant): string | 
   if (!f) {
     if (typeof c.value === "number") {
       if (near(c.value, w.value) || (w.as === "percent" && near(c.value / 100, w.value)))
-        return `You typed ${c.text} in ${w.addr}. That is the right answer today, but it is only a typed number: ${w.stays ?? "the day one of the numbers changes, it will be wrong"}. Ask Excel to work it out instead, so it stays right: type ${model}.`;
+        return `You typed ${c.text} in ${w.addr}, a number. It may be right just now, but a typed number never changes by itself: ${w.stays ?? "the day one of the numbers changes, it will be wrong"}. Ask Excel to work it out instead, so it stays right: type ${model}.`;
       return `${cap(where)} says ${c.text}, a number typed in. Use a formula so Excel works it out: ${model}.`;
     }
     const t = String(c.value ?? "").trim();
@@ -478,7 +478,7 @@ export function percentStep(path: string, start: WorkbookOut, w: FormulaWant) {
     if (r) return fail(r);
     const stray = changedCells(book, start, [`${w.sheet}!${w.addr}`]);
     if (stray.length) return fail(strayReason(book, start, stray));
-    if (/%/.test(c!.format)) return pass(`${c!.text}: about ${Math.round(w.value * 100)} in every 100 arrived.`);
+    if (/%/.test(c!.format)) return pass();
     const fmts = of(ctx, "formatApplied");
     const last = fmts[fmts.length - 1];
     if (last && /currency|accounting|£/i.test(`${last.what} ${c!.format}`)) return fail(`That shows it as money, ${c!.text}. This one is a share of the order: press Ctrl+Z, then the % button instead.`);

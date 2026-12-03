@@ -324,6 +324,7 @@ const TOTAL_VAT: FormulaWant = {
   also: ["=D6+D5", "=SUM(D5:D6)", "=D5*1.2", "=D5*120%"],
   consts: [1.2],
   stays: "if the order changes, a typed total will not",
+  slips: [{ test: (f) => f.formula.includes("+") && f.consts.some((k) => k === 0.2), say: "That adds 20% of £1, which is 20p, not the VAT. The total with VAT is the Net plus the VAT already worked out in D6: =D5+D6." }],
 };
 const PERCENT: FormulaWant = {
   sheet: "Deliveries",
