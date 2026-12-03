@@ -209,19 +209,21 @@ export const M2_MAIL = {
 
 /* ── colleagues who answer (every time the right email goes) ───────── */
 
-const answer = (id: string, from: { name: string; address: string }, body: string, when: ReplyRule["when"], extra: Partial<ReplyRule["reply"]> = {}, delayMs = 6000): ReplyRule => ({
+/** A colleague who answers every time the right email goes; `once` for a
+ *  first answer that a later email on the same order must not set off. */
+const answer = (id: string, from: { name: string; address: string }, body: string, when: ReplyRule["when"], extra: Partial<ReplyRule["reply"]> = {}, delayMs = 6000, once = false): ReplyRule => ({
   id,
   when,
   delayMs,
-  once: false,
+  once,
   reply: { id: `${id}-reply`, from, body, ...extra },
 });
 
 export const M2_RULES = {
-  tom4452: answer("r-m2-tom-4452", P.tom, `Hi Jordan,\n\nSorry about that. We can send new boxes or a credit note: just let me know which you'd prefer.\n\nKind regards,\n${SIG.tom}`, { to: ADDR.tom, subjectIncludes: "4452", forward: false }),
+  tom4452: answer("r-m2-tom-4452", P.tom, `Hi Jordan,\n\nSorry about that. We can send new boxes or a credit note: just let me know which you'd prefer.\n\nKind regards,\n${SIG.tom}`, { to: ADDR.tom, subjectIncludes: "4452", forward: false }, {}, 6000, true),
   emmaXmas: answer("r-m2-emma-xmas", P.emma, `Thanks Jordan, that's fine. I've put 21 to 23 December in the holiday diary.\n\nEmma\n\n${SIG.emma}`, { to: ADDR.emma, subjectIncludes: "21" }),
   sarahBayC: answer("r-m2-sarah-bayc", P.sarah, `Brilliant, thanks.\n\nSarah\n\n${SIG.sarah}`, { to: ADDR.sarah, inReplyTo: "m2-sarah-bayc" }),
-  sarahFlourDay: answer("r-m2-sarah-flourday", P.sarah, `Yes, we can take it on Thursday morning. I'll keep the bay by the door clear.\n\nSarah\n\n${SIG.sarah}`, { to: ADDR.sarah, subjectIncludes: "flour", forward: false }),
+  sarahFlourDay: answer("r-m2-sarah-flourday", P.sarah, `Yes, we can take it on Thursday morning. I'll keep the bay by the door clear.\n\nSarah\n\n${SIG.sarah}`, { to: ADDR.sarah, subjectIncludes: "flour", forward: false }, {}, 6000, true),
   priyaFriday: answer("r-m2-priya-friday", P.priya, `Great, thanks Jordan.\n\nPriya\n\n${SIG.priya}`, { to: ADDR.priya, inReplyTo: "m2-priya-friday" }),
   sharmaStatement: answer(
     "r-m2-sharma-statement",

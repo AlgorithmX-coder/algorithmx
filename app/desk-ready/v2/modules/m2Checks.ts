@@ -353,7 +353,8 @@ export function subjectReason(subject: string, w: WriteSpec): string | null {
 
 /** Why the sign-off does not work, or null. */
 export function signOffReason(own: string, formal: boolean, example = "Kind regards,\nJordan"): string | null {
-  const ex = example.replace("\n", ", then Jordan on the next line");
+  const [phrase, name] = example.split("\n");
+  const ex = `${phrase} then ${name} on the next line`;
   const ls = linesOf(own);
   const tail = ls.slice(-2).join(" ");
   if (PERSONAL.test(tail)) return `Love and kisses are for family and friends. At work, end with ${ex}.`;
@@ -413,15 +414,16 @@ export function writeReason(ctx: StepCtx, sent: Sent, w: WriteSpec): string | nu
     const r = greetReason(own, w.greet);
     if (r) return r;
   }
+  /* tone first: shouting and blame matter more than a missing detail */
+  const shout = shoutReason(own, "message");
+  if (shout) return shout;
+  const blame = blameReason(own, w.reader);
+  if (blame) return blame;
   for (const x of w.wrong ?? []) if (x.re.test(own)) return x.say;
   const flat = own.replace(/\s+/g, " ");
   const missing = (w.facts ?? []).filter((f) => !f.re.test(flat));
   if (missing.length) return `Your message does not ${andList(missing.map((m) => m.need))}. Add it, for example: ${w.example}`;
   if (w.ask && !ASK.test(middle)) return `Your message does not ask for anything clearly. Ask it as a question, or with "Could you" or "please", for example: ${w.example}`;
-  const shout = shoutReason(own, "message");
-  if (shout) return shout;
-  const blame = blameReason(own, w.reader);
-  if (blame) return blame;
   if (w.apology) {
     const a = apologyReason(own, w.apology.what);
     if (a) return a;

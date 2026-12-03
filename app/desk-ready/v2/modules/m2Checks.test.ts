@@ -346,6 +346,7 @@ describe("lesson 4: signing off, and your signature", () => {
     expect(signOffReason("Hello Imran,\nI'll ring at 11am.\nCheers,\nJordan", true)).toMatch(/not with a customer/);
     expect(signOffReason("Hello Imran,\nI'll ring at 11am.\nCheers mate,\nJordan", false)).toMatch(/too casual/);
     expect(signOffReason("Hello Imran,\nI'll ring at 11am.\nKind regards,\nJordan", true)).toBeNull();
+    expect(signOffReason("Hello Imran,\nI'll ring at 11am.", true)).toMatch(/: Kind regards, then Jordan on the next line\.$/);
   });
 
   it("finding the signature: Settings, Accounts, Signatures", () => {
@@ -407,6 +408,7 @@ describe("lesson 5: polite but direct", () => {
   });
   it("chasing: refuses blame, shouting, a new email, the wrong amount and no deadline", () => {
     fail_(run("m2-chase-own", [chase("Hello Imran,\nYou still haven't paid invoice 4420. Could you pay by Friday?\nKind regards,\nJordan")]), /reads as blame/);
+    fail_(run("m2-chase-own", [chase("Hello Imran,\nYou still haven't paid invoice 4420. Pay it by Friday.\nKind regards,\nJordan")]), /reads as blame/);
     fail_(run("m2-chase-own", [chase("Hello Imran,\nPLEASE PAY invoice 4420 by Friday.\nKind regards,\nJordan")]), /PLEASE.*shouting/);
     fail_(run("m2-chase-own", [chase("Hello Imran,\nWhy haven't you answered about invoice 4420?? Let me know by Friday.\nKind regards,\nJordan")]), /blame|shouting/);
     fail_(run("m2-chase-own", [chase("Hello Imran,\nCould you let me know by Friday when invoice 4420 will be paid?\nKind regards,\nJordan", "new")]), /brand new email.*Sent Items/);
@@ -447,6 +449,7 @@ describe("lesson 5: polite but direct", () => {
   });
   it("passing a problem to a colleague: refuses blame, a reply to Tom, and no deadline", () => {
     fail_(run("m2-chase-priya", [fw("Hi Priya,\nYou forgot to pay HP-2291. Could you pay it by Wednesday?\nThanks,\nJordan")]), /reads as blame/);
+    fail_(run("m2-chase-priya", [fw("Hi Priya,\nYou forgot to pay HP-2291. Sort it out by Wednesday.\nJordan")]), /reads as blame/);
     fail_(run("m2-chase-priya", [sent({ mode: "reply", to: [ADDR.tom], subject: "RE: Payment for HP-2291", own: "Hi Tom, I'll ask Priya.", inReplyTo: "m2-tom-payment" })]), /Forward/);
     fail_(run("m2-chase-priya", [fw("Hi Priya,\nCould you check Tom's email below?\nThanks,\nJordan")]), /by when: Wednesday/);
     fail_(run("m2-chase-priya", [fw("Hi Priya,\nTom's email below: could you check it by Wednesday?")]), /stops after the message/);
