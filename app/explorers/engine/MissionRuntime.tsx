@@ -48,7 +48,7 @@ import type {
   MissionManifest,
 } from "./types";
 import { xpForEvent } from "./types";
-import { missionLabel, posKey, writeMissionCheckpoint, type CaseSave, type MissionSnap, type MissionSub } from "./caseSave";
+import { missionLabel, ordersFor, posKey, writeMissionCheckpoint, type CaseSave, type MissionSnap, type MissionSub } from "./caseSave";
 import { BlockBackdrop } from "../BlockBackdrop";
 import { resolveCaseTheme, CaseThemeProvider, useCaseTheme } from "./caseThemes";
 import Inspect from "../mechanics/Inspect";
@@ -1325,14 +1325,11 @@ function GatedButton({ label, onClick, delayMs = 3500, note = "TAKE A MOMENT TO 
   );
 }
 
-/** Shuffle a question's options so the correct answer isn't in a predictable
- *  slot; returns the reordered options with the remapped answer index. */
-function shuffleQ<Q extends { options: string[]; answer: number }>(q: Q): Q {
-  const order = q.options.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
+/** Show a question's options in the given order (shuffled, so the correct
+ *  answer isn't in a predictable slot); returns the reordered options with the
+ *  remapped answer index. The orders come from ordersFor, so a carried-on
+ *  question shows its options where they were. */
+function orderQ<Q extends { options: string[]; answer: number }>(q: Q, order: number[]): Q {
   return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
 }
 
@@ -1341,7 +1338,8 @@ const CHK_NUDGE_TEXTS = ["Not quite. Take another look and try again.", "Not tha
 let chkNudgeI = 0;
 
 function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, init, onSub }: { cycle: CycleDef; cycleIndex: number; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean; init?: MissionSub["quiz"]; onSub: OnSub }) {
-  const [questions] = useState(() => (cycle.checkpoint?.questions ?? []).map(shuffleQ));
+  const [orders] = useState(() => ordersFor((cycle.checkpoint?.questions ?? []).map((q) => q.options.length), init?.orders));
+  const [questions] = useState(() => (cycle.checkpoint?.questions ?? []).map((q, i) => orderQ(q, orders[i])));
   // Carried on: the question they were on, answered or not, as they left it
   // (WREN's "well done" was already heard, so its Next button is ready).
   const [idx, setIdx] = useState(() => Math.min(Math.max(0, init?.idx ?? 0), Math.max(0, questions.length - 1)));
@@ -1350,7 +1348,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, i
   const [nudge, setNudge] = useState<string | null>(null);
   const [reviewReady, setReviewReady] = useState(!!init?.solved);
   const report = useEffectEvent(onSub);
-  useEffect(() => { report({ quiz: { idx, solved } }); }, [idx, solved]);
+  useEffect(() => { report({ quiz: { idx, solved, orders } }); }, [idx, solved, orders]);
   const q = questions[idx];
 
   useSkipToComplete(() => {
@@ -1372,7 +1370,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, i
     if (solved) return;
     if (i === q.answer) {
       setSolved(true); setWrong(null); setNudge(null); audio.latch();
-      onSub({ quiz: { idx, solved: true } }); // saved from the tap itself
+      onSub({ quiz: { idx, solved: true, orders } }); // saved from the tap itself
       if (voiceOn && q.okVoice) { setReviewReady(false); playWren(q.okVoice, true, () => setReviewReady(true)); }
       else setReviewReady(true); // no clip to wait for — the button's own timer paces it
     } else {
@@ -1385,7 +1383,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, i
 
   const next = () => {
     stopWren();
-    if (idx + 1 < questions.length) { setIdx(idx + 1); setSolved(false); setWrong(null); setNudge(null); setReviewReady(false); audio.click(); onSub({ quiz: { idx: idx + 1, solved: false } }); return; }
+    if (idx + 1 < questions.length) { setIdx(idx + 1); setSolved(false); setWrong(null); setNudge(null); setReviewReady(false); audio.click(); onSub({ quiz: { idx: idx + 1, solved: false, orders } }); return; }
     emit({
       type: "CHECKPOINT_PASSED",
       sourceKey: `cycle-${cycleIndex}`,
@@ -1471,7 +1469,8 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
   init?: MissionSub["test"]; onSub: OnSub;
 }) {
   // Shuffle options once (correct answer not always first), and keep fresh order.
-  const [scenarios] = useState(() => def.scenarios.map(shuffleQ));
+  const [orders] = useState(() => ordersFor(def.scenarios.map((q) => q.options.length), init?.orders));
+  const [scenarios] = useState(() => def.scenarios.map((q, i) => orderQ(q, orders[i])));
   const speaking = useWrenSpeaking(); // lock "start the test" while she reads the intro
   const [introEnded, setIntroEnded] = useState(false); // set when the intro clip finishes
   const spokeRef = useRef(false); // did the intro ever actually start speaking?
@@ -1501,7 +1500,7 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
   // one save per question keeps the newest place the only one in flight.
   const report = useEffectEvent(() => {
     const text = (i: number, oi: number | null | undefined) => (oi != null && oi >= 0 ? scenarios[i]?.options[oi] ?? null : null);
-    onSub({ test: { phase, idx, answers: answers.map((oi, i) => text(i, oi)), picked: text(idx, picked) } });
+    onSub({ test: { phase, idx, answers: answers.map((oi, i) => text(i, oi)), picked: text(idx, picked), orders } });
   });
   useEffect(() => { report(); }, [phase, idx]);
   const s = scenarios[idx];
@@ -1532,17 +1531,17 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
     const words = (i: number, oi: number | null | undefined) => (oi != null && oi >= 0 ? scenarios[i]?.options[oi] ?? null : null);
     const given = scenarios.map((_, i) => words(i, i === idx ? picked : answers[i]));
     // Saved from the tap itself, so a tab closed straight after it keeps it.
-    if (idx + 1 < scenarios.length) { setIdx(idx + 1); setPicked(null); audio.click(); onSub({ test: { phase: "test", idx: idx + 1, answers: given, picked: null } }); return; }
+    if (idx + 1 < scenarios.length) { setIdx(idx + 1); setPicked(null); audio.click(); onSub({ test: { phase: "test", idx: idx + 1, answers: given, picked: null, orders } }); return; }
     // last question answered — tally (current pick may not be flushed into answers yet)
     const got = scenarios.reduce((n, sc, i) => n + ((i === idx ? picked : answers[i]) === sc.answer ? 1 : 0), 0);
     if (got >= def.pass) {
       setPhase("passed"); audio.stamp();
-      onSub({ test: { phase: "passed", idx, answers: given, picked: null } });
+      onSub({ test: { phase: "passed", idx, answers: given, picked: null, orders } });
       emit({ type: "CHECKPOINT_PASSED", sourceKey: "case-test", evidence: [] });
       if (voiceOn && def.voice?.pass) playWren(def.voice.pass, true, () => setPassReviewReady(true));
     } else {
       setPhase("failed"); audio.thud();
-      onSub({ test: { phase: "failed", idx, answers: given, picked: null } });
+      onSub({ test: { phase: "failed", idx, answers: given, picked: null, orders } });
       if (voiceOn && def.voice?.fail) playWren(def.voice.fail, true);
     }
   };

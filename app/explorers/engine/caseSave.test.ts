@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ScriptCursor,
+  isOrder,
+  ordersFor,
+  randomOrder,
   dropLegacyMissionSave,
   dropLegacyScriptSave,
   isMissionSnap,
@@ -241,5 +244,45 @@ describe("browser saves from before the account save", () => {
     m.set("explorers:checkpoint:explorers-m04", JSON.stringify({ missionId: "explorers-m04", pos: { beat: "transmission" }, events: [] }));
     expect(legacyMissionSave("explorers-m01")).toBeNull();
     expect(legacyMissionSave("explorers-m04")).toBeNull();
+  });
+});
+
+describe("option orders", () => {
+  it("a carried-on stage shows every shuffled set where it was", () => {
+    const saves: ScriptSnap[] = [];
+    const a = new ScriptCursor(null, (snap) => saves.push(snap));
+    a.enter({ kind: "boss" }, "the boss");
+    a.frame();
+    const first = a.shuffle(3);
+    a.ask();
+    a.answered("x");
+    const second = a.shuffle(4);
+    a.ask();
+    const left = saves.at(-1)!;
+    expect(left.orders).toEqual([first, second]);
+
+    const b = new ScriptCursor(left, () => {});
+    b.enter({ kind: "boss" }, "the boss");
+    b.frame();
+    expect(b.shuffle(3)).toEqual(first);
+    b.ask();
+    expect(b.shuffle(4)).toEqual(second); // the question they were on
+    expect(b.shuffle(5)).toHaveLength(5); // anything new is shuffled afresh
+  });
+
+  it("ignores a saved order that no longer fits the question", () => {
+    const left: ScriptSnap = { v: 1, kind: "script", stage: { kind: "test" }, beat: 0, answers: [], orders: [[0, 0, 1]] };
+    const c = new ScriptCursor(left, () => {});
+    c.enter({ kind: "test" }, "the final test");
+    expect([...c.shuffle(3)].sort()).toEqual([0, 1, 2]);
+  });
+
+  it("keeps saved test orders that fit and shuffles the rest", () => {
+    expect(isOrder([2, 0, 1], 3)).toBe(true);
+    expect(isOrder([2, 2, 1], 3)).toBe(false);
+    const o = ordersFor([3, 4], [[2, 0, 1], [9]]);
+    expect(o[0]).toEqual([2, 0, 1]);
+    expect([...o[1]].sort()).toEqual([0, 1, 2, 3]);
+    expect([...randomOrder(5)].sort()).toEqual([0, 1, 2, 3, 4]);
   });
 });

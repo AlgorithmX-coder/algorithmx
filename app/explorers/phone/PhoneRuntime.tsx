@@ -18,7 +18,7 @@ import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpea
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { markCaseComplete } from "../engine/caseProgress";
-import { ScriptCursor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
+import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { LEVERS, type LeverId, type PhoneAppKind, type PhoneCase, type PhoneStep, type PhoneTest, type TagSegment } from "./case06";
@@ -273,7 +273,7 @@ export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, auto
         // not index, so reordering is always safe. Without this the correct
         // option sat in the same authored slot (almost always first) every
         // single time, which a kid (or a UAT tester) learns to exploit fast.
-        const choiceOptions = shuffled(step.options.length).map((i) => step.options[i]);
+        const choiceOptions = cur.shuffle(step.options.length).map((i) => step.options[i]);
         while (!done) {
           setDock({ type: "choose", prompt: step.prompt, options: choiceOptions });
           const picked = await awaitUser((v) => step.options.some((o) => o.label === v));
@@ -1005,22 +1005,18 @@ function DockView({ dock, wrongId, nudge, onLever, onReply, onContinue, onSubmit
   );
 }
 
-/* ---- the must-pass TEST: fresh scenarios, shuffled options, blind, resit on fail ---- */
-function shuffled(n: number): number[] {
-  const a = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
+/* ---- the must-pass TEST: fresh scenarios, shuffled options (ordersFor), blind, resit on fail ---- */
 function TestView({ test, voiceOn, onPass, initial, onProgress }: { test: PhoneTest; voiceOn: boolean; onPass: () => void; initial?: TestSnap; onProgress: (t: TestSnap) => void }) {
   const [qi, setQi] = useState(initial?.qi ?? 0);
   const [correct, setCorrect] = useState(initial?.correct ?? 0);
   const [result, setResult] = useState<null | "pass" | "fail">(initial?.result ?? null);
-  const [orders, setOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.options.length)));
+  // Carried on: each question's options where they were.
+  const [orders, setOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.options.length), initial?.orders));
   // Carried on to the score screen: WREN's verdict was heard last time.
   const [reviewReady, setReviewReady] = useState(!!initial?.result);
   // Every new question (and the score screen) is a frame to carry on from.
   const report = useEffectEvent(onProgress);
-  useEffect(() => { report({ qi, correct, result }); }, [qi, correct, result]);
+  useEffect(() => { report({ qi, correct, result, orders }); }, [qi, correct, result, orders]);
 
   // Focus/study music bed under the exam (Guardian Calm, same as Cyber Heroes).
   useEffect(() => {
@@ -1029,18 +1025,18 @@ function TestView({ test, voiceOn, onPass, initial, onProgress }: { test: PhoneT
     return () => stopBGM(700);
   }, [voiceOn]);
 
-  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); onProgress({ qi: 0, correct: 0, result: null }); };
+  const restart = () => { const o = ordersFor(test.questions.map((q) => q.options.length)); setQi(0); setCorrect(0); setResult(null); setOrders(o); onProgress({ qi: 0, correct: 0, result: null, orders: o }); };
 
   const answer = (optIdx: number) => {
     const right = !!test.questions[qi].options[optIdx].correct;
     const nextCorrect = correct + (right ? 1 : 0);
     // Saved from the tap itself, so a tab closed straight after it keeps it.
-    if (qi + 1 < test.questions.length) { setCorrect(nextCorrect); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nextCorrect, result: null }); }
+    if (qi + 1 < test.questions.length) { setCorrect(nextCorrect); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nextCorrect, result: null, orders }); }
     else {
       const passed = nextCorrect >= test.pass;
       setCorrect(nextCorrect);
       setResult(passed ? "pass" : "fail");
-      onProgress({ qi, correct: nextCorrect, result: passed ? "pass" : "fail" });
+      onProgress({ qi, correct: nextCorrect, result: passed ? "pass" : "fail", orders });
       const v = passed ? test.passVoice : test.failVoice;
       if (voiceOn && v) playWren(v, true, () => setReviewReady(true));
       else setReviewReady(true);

@@ -14,7 +14,7 @@ import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpea
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { markCaseComplete } from "../engine/caseProgress";
-import { ScriptCursor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
+import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
@@ -39,11 +39,12 @@ const MONO = `"IBM Plex Mono", ui-monospace, Consolas, monospace`;
 /** Where the decode dial starts: a random spot at least 8 steps (around the
  *  26-letter wheel) from the answer. Starting at 0 sat right next to a
  *  shift-1 answer, so the first touch of the slider solved it. */
-function dialStart(answer: number): number {
+function dialStart(answer: number, order?: number[]): number {
   const far = Array.from({ length: 26 }, (_, v) => v).filter((v) => {
     const d = Math.abs(v - answer);
     return Math.min(d, 26 - d) >= 8;
   });
+  if (order) { const pick = order.find((v) => far.includes(v)); if (pick !== undefined) return pick; }
   return far[Math.floor(Math.random() * far.length)];
 }
 /** Shift letters by n (mod 26), preserving everything else — the "decode" dial. */
@@ -98,7 +99,7 @@ type Dock =
   | { type: "choose"; prompt?: string; options: { label: string; sub?: string; outcome?: "good" | "bad"; then?: ConsoleStep[] }[] }
   | { type: "toggle"; prompt?: string; switches: { label: string; sub?: string; want: boolean }[]; bad?: string; badVoice?: string }
   | { type: "build"; prompt?: string; parts: { label: string; good: boolean; sub?: string }[]; need: number; bad?: string; badVoice?: string }
-  | { type: "decode"; ciphertext: string; shift: number; prompt?: string }
+  | { type: "decode"; ciphertext: string; shift: number; prompt?: string; start?: number }
   | { type: "spot"; segments: { text: string; tellId?: string }[]; prompt?: string }
   | {
       type: "flip";
@@ -241,7 +242,7 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
         // not index, so reordering is always safe. Without this the correct
         // option sat in the same authored slot (almost always first) every
         // single time.
-        const choiceOptions = shuffled(step.options.length).map((i) => step.options[i]);
+        const choiceOptions = cur.shuffle(step.options.length).map((i) => step.options[i]);
         while (!done) {
           setNudge(null);
           setDock({ type: "choose", prompt: step.prompt, options: choiceOptions });
@@ -257,7 +258,7 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
         // Checked by each switch's own `want` flag, never by position, so
         // shuffling render order is safe — without it the correct switches
         // sat in the same first slots every time (UAT: Week 11).
-        const switches = shuffled(step.switches.length).map((i) => step.switches[i]);
+        const switches = cur.shuffle(step.switches.length).map((i) => step.switches[i]);
         setDock({ type: "toggle", prompt: step.prompt, switches, bad: step.bad, badVoice: step.badVoice });
         await awaitUser(isOk); // resolves only when the switches match
         setDock(null);
@@ -267,7 +268,7 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
         setNudge(null);
         // Checked by each part's own `good` flag, never by position — same
         // fix as "toggle" above.
-        const parts = shuffled(step.parts.length).map((i) => step.parts[i]);
+        const parts = cur.shuffle(step.parts.length).map((i) => step.parts[i]);
         setDock({ type: "build", prompt: step.prompt, parts, need: step.need, bad: step.bad, badVoice: step.badVoice });
         await awaitUser(isOk); // resolves only when the right parts are chosen
         setDock(null);
@@ -275,7 +276,8 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
       } else if (step.t === "decode") {
         cur.question();
         setNudge(null);
-        setDock({ type: "decode", ciphertext: step.ciphertext, shift: step.shift, prompt: step.prompt });
+        // Where the dial starts is part of the question: kept in the save.
+        setDock({ type: "decode", ciphertext: step.ciphertext, shift: step.shift, prompt: step.prompt, start: dialStart(step.shift, cur.shuffle(26)) });
         await awaitUser(isOk); // resolves the instant the dial lands on the right shift
         setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
@@ -556,7 +558,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad }: { dock: Dock; nudge: s
   useEffect(() => {
     if (dock?.type === "toggle") setSw(dock.switches.map(() => false));
     if (dock?.type === "build") setSel([]);
-    if (dock?.type === "decode") { setDial(dialStart(dock.shift)); setSolved(false); }
+    if (dock?.type === "decode") { setDial(dock.start ?? dialStart(dock.shift)); setSolved(false); }
     if (dock?.type === "spot") setSpotSel(new Set());
     if (dock?.type === "flip") { setFlipSide("you"); setFlipToggleOn(false); setFlipChoiceIdx(null); flipFiredRef.current = false; }
   }, [dock]);
@@ -775,27 +777,27 @@ function DockView({ dock, nudge, acc, onResolve, onBad }: { dock: Dock; nudge: s
   );
 }
 
-function shuffled(n: number): number[] { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: ConsoleTest; voiceOn: boolean; acc: string; onPass: () => void; initial?: TestSnap; onProgress: (t: TestSnap) => void }) {
   const [qi, setQi] = useState(initial?.qi ?? 0);
   const [correct, setCorrect] = useState(initial?.correct ?? 0);
   const [result, setResult] = useState<null | "pass" | "fail">(initial?.result ?? null);
   // Every new question (and the score screen) is a frame to carry on from.
+  // Carried on: each question's options where they were.
+  const [orders, setOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.options.length), initial?.orders));
   const report = useEffectEvent(onProgress);
-  useEffect(() => { report({ qi, correct, result }); }, [qi, correct, result]);
-  const [orders, setOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.options.length)));
+  useEffect(() => { report({ qi, correct, result, orders }); }, [qi, correct, result, orders]);
   useEffect(() => { // focus/study music bed under the exam (Guardian Calm, same as Cyber Heroes)
     if (!voiceOn) return;
     playBGM("bgmFocus");
     return () => stopBGM(700);
   }, [voiceOn]);
-  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); onProgress({ qi: 0, correct: 0, result: null }); };
+  const restart = () => { const o = ordersFor(test.questions.map((q) => q.options.length)); setQi(0); setCorrect(0); setResult(null); setOrders(o); onProgress({ qi: 0, correct: 0, result: null, orders: o }); };
   const answer = (oi: number) => {
     const right = !!test.questions[qi].options[oi].correct;
     const nc = correct + (right ? 1 : 0);
     // Saved from the tap itself, so a tab closed straight after it keeps it.
-    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nc, result: null }); }
-    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail" }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
+    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ orders, qi: qi + 1, correct: nc, result: null }); }
+    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail", orders }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
   };
   if (result) {
     const passed = result === "pass";

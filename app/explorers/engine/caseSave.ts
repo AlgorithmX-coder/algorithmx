@@ -54,7 +54,45 @@ export const sameStage = (a: CaseStage, b: CaseStage) =>
 /* ------------------------------------------------- cases 6-20: scripts */
 
 /** Progress on the must-pass test itself (its own screen, not the script). */
-export type TestSnap = { qi: number; correct: number; result: "pass" | "fail" | null };
+export type TestSnap = {
+  qi: number;
+  correct: number;
+  result: "pass" | "fail" | null;
+  /** The order each question's options were shown in, so they come back in place. */
+  orders?: number[][];
+  /** Two-part questions (Cases 18-20): the order of the follow-up's options. */
+  whyOrders?: number[][];
+};
+
+/* ------------------------------------------------- option orders */
+
+/** A fresh random order for n options. */
+export function randomOrder(n: number): number[] {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Is `o` an order of exactly n options (each index once)? */
+export function isOrder(o: unknown, n: number): o is number[] {
+  if (!Array.isArray(o) || o.length !== n) return false;
+  const seen = new Set<number>();
+  for (const v of o) {
+    if (!Number.isInteger(v) || v < 0 || v >= n || seen.has(v)) return false;
+    seen.add(v);
+  }
+  return true;
+}
+
+/** One order per question: the saved ones when they still fit the questions
+ *  (carrying on), a fresh shuffle for any that do not (a new run). */
+export function ordersFor(sizes: number[], saved?: unknown): number[][] {
+  const old = Array.isArray(saved) ? saved : [];
+  return sizes.map((n, i) => (isOrder(old[i], n) ? (old[i] as number[]).slice() : randomOrder(n)));
+}
 
 export type ScriptSnap = {
   v: 1;
@@ -64,6 +102,9 @@ export type ScriptSnap = {
   beat: number;
   /** What each finished question or Continue in this stage resolved with. */
   answers: string[];
+  /** The order of every shuffled set of options in this stage, in the order
+   *  they were shown, so a carried-on question shows them where they were. */
+  orders?: number[][];
   /** Set while the learner is on the test screen. */
   test?: TestSnap;
 };
@@ -79,7 +120,8 @@ export function isScriptSnap(s: unknown): s is ScriptSnap {
     (o.stage.kind === "boss" || o.stage.kind === "test" || (o.stage.kind === "skill" && Number.isInteger((o.stage as { index?: unknown }).index))) &&
     Number.isInteger(o.beat) &&
     Array.isArray(o.answers) &&
-    o.answers.every((a) => typeof a === "string")
+    o.answers.every((a) => typeof a === "string") &&
+    (o.orders === undefined || (Array.isArray(o.orders) && o.orders.every((x) => Array.isArray(x))))
   );
 }
 
@@ -100,6 +142,9 @@ export class ScriptCursor {
   private target = 0;
   private replayAnswers: string[] = [];
   private ai = 0;
+  private orders: number[][] = [];
+  private replayOrders: number[][] = [];
+  private oi = 0;
   private pending: ScriptSnap | null;
   private label = "";
   private base = "";
@@ -122,12 +167,30 @@ export class ScriptCursor {
     if (p && sameStage(p.stage, stage)) {
       this.target = p.beat;
       this.replayAnswers = p.answers.slice();
+      this.replayOrders = Array.isArray(p.orders) ? p.orders : [];
       this.pending = null;
     } else {
       this.target = 0;
       this.replayAnswers = [];
+      this.replayOrders = [];
     }
     this.ai = 0;
+    this.orders = [];
+    this.oi = 0;
+  }
+
+  /**
+   * The order to show n shuffled options in. Rebuilding a stage (and on the
+   * frame it was saved on), the k-th shuffle of the stage returns the order
+   * recorded last time; anything new is shuffled afresh. Every order is kept
+   * in the save.
+   */
+  shuffle(n: number): number[] {
+    const old = this.replayOrders[this.oi];
+    this.oi += 1;
+    const o = isOrder(old, n) ? old.slice() : randomOrder(n);
+    this.orders.push(o);
+    return o.slice();
   }
 
   /** True while earlier frames are being rebuilt (and after `stop`). */
@@ -205,7 +268,7 @@ export class ScriptCursor {
 
   private persist(beat: number) {
     if (this.stopped || !this.stage) return;
-    this.onSave({ v: 1, kind: "script", stage: this.stage, beat, answers: this.answers.slice() }, this.label);
+    this.onSave({ v: 1, kind: "script", stage: this.stage, beat, answers: this.answers.slice(), orders: this.orders.map((o) => o.slice()) }, this.label);
   }
 }
 
@@ -248,9 +311,9 @@ export function dropLegacyScriptSave(caseId: string) {
 export type MissionSub = {
   at: string;
   learn?: { shown: number; ended: boolean; artifactDone?: boolean; revealed?: string[] };
-  quiz?: { idx: number; solved: boolean };
+  quiz?: { idx: number; solved: boolean; orders?: number[][] };
   boss?: "intro" | "fight" | "down";
-  test?: { phase: "intro" | "test" | "passed" | "failed"; idx: number; answers: (string | null)[]; picked: string | null };
+  test?: { phase: "intro" | "test" | "passed" | "failed"; idx: number; answers: (string | null)[]; picked: string | null; orders?: number[][] };
 };
 
 export type MissionSnap = {

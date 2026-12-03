@@ -16,7 +16,7 @@ import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpea
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { markCaseComplete } from "../engine/caseProgress";
-import { ScriptCursor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
+import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
@@ -76,7 +76,7 @@ type Dock =
   | { type: "choose"; prompt?: string; options: { label: string; sub?: string; outcome?: "good" | "bad"; then?: WarStep[] }[]; showGallery?: boolean }
   | { type: "connect"; prompt?: string; left: { id: string; label: string }[]; right: { id: string; label: string }[]; pairs: [string, string][]; bad?: string; badVoice?: string }
   | { type: "pin"; prompt?: string; cards: { label: string; good: boolean; sub?: string }[]; need: number; bad?: string; badVoice?: string }
-  | { type: "sequence"; prompt?: string; cards: { id: string; label: string; sub?: string }[]; bad?: string; badVoice?: string }
+  | { type: "sequence"; prompt?: string; cards: { id: string; label: string; sub?: string }[]; bad?: string; badVoice?: string; pool?: number[] }
   | {
       type: "flip";
       prompt?: string;
@@ -248,7 +248,7 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
         // not index, so reordering is always safe. Without this the correct
         // option sat in the same authored slot (almost always first) every
         // single time.
-        const choiceOptions = shuffled(step.options.length).map((i) => step.options[i]);
+        const choiceOptions = cur.shuffle(step.options.length).map((i) => step.options[i]);
         while (!done) {
           setNudge(null); setDock({ type: "choose", prompt: step.prompt, options: choiceOptions, showGallery: step.showGallery });
           const picked = await awaitUser((v) => step.options.some((o) => o.label === v)); setDock(null);
@@ -263,8 +263,8 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
         // Matched by id via step.pairs, never by position, so shuffling
         // left/right independently is safe (UAT: Week 11, same bug class
         // as Console's toggle/build).
-        const left = shuffled(step.left.length).map((i) => step.left[i]);
-        const right = shuffled(step.right.length).map((i) => step.right[i]);
+        const left = cur.shuffle(step.left.length).map((i) => step.left[i]);
+        const right = cur.shuffle(step.right.length).map((i) => step.right[i]);
         setDock({ type: "connect", prompt: step.prompt, left, right, pairs: step.pairs, bad: step.bad, badVoice: step.badVoice });
         await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
@@ -272,13 +272,13 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
         cur.question();
         setNudge(null);
         // Checked by each card's own `good` flag, never by position.
-        const cards = shuffled(step.cards.length).map((i) => step.cards[i]);
+        const cards = cur.shuffle(step.cards.length).map((i) => step.cards[i]);
         setDock({ type: "pin", prompt: step.prompt, cards, need: step.need, bad: step.bad, badVoice: step.badVoice });
         await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "sequence") {
         cur.question();
-        setNudge(null); setDock({ type: "sequence", prompt: step.prompt, cards: step.cards, bad: step.bad, badVoice: step.badVoice });
+        setNudge(null); setDock({ type: "sequence", prompt: step.prompt, cards: step.cards, bad: step.bad, badVoice: step.badVoice, pool: cur.shuffle(step.cards.length) });
         await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "flip") {
@@ -572,7 +572,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad, onOpenWatchlist }: { doc
   const flipFiredRef = useRef(false);
   useEffect(() => {
     setSel([]); setSelLeft(null); setMatched([]); setPlaced([]);
-    setPool(dock?.type === "sequence" ? shuffled(dock.cards.length) : []);
+    setPool(dock?.type === "sequence" ? (dock.pool ?? shuffled(dock.cards.length)) : []);
     if (dock?.type === "flip") { setFlipSide("you"); setFlipToggleOn(false); setFlipChoiceIdx(null); flipFiredRef.current = false; }
   }, [dock]);
   // The flip never moves on by itself: auto-resolving the instant the GOOD
@@ -787,10 +787,11 @@ function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: W
   // Every new question (and the score screen) is a frame to carry on from.
   // A two-part question's follow-up is part of its question: carrying on
   // from there asks that question again from its first part.
+  // Carried on: each question's options (and a two-part question's follow-up) where they were.
+  const [orders, setOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.options.length), initial?.orders));
+  const [whyOrders, setWhyOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.why?.options.length ?? 0), initial?.whyOrders));
   const report = useEffectEvent(onProgress);
-  useEffect(() => { report({ qi, correct, result }); }, [qi, correct, result]);
-  const [orders, setOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.options.length)));
-  const [whyOrders, setWhyOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.why?.options.length ?? 0)));
+  useEffect(() => { report({ qi, correct, result, orders, whyOrders }); }, [qi, correct, result, orders, whyOrders]);
   // A two-staged question (cases 18-20): "why" holds the picked answer's
   // rightness until the follow-up resolves, so both have to land for the
   // question to count — see WarTestQ.why above.
@@ -804,16 +805,18 @@ function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: W
   }, [voiceOn]);
   const restart = () => {
     setQi(0); setCorrect(0); setResult(null); setStage("main"); setMainRight(false); setPickedIdx(null);
-    setOrders(test.questions.map((q) => shuffled(q.options.length)));
-    setWhyOrders(test.questions.map((q) => shuffled(q.why?.options.length ?? 0)));
-    onProgress({ qi: 0, correct: 0, result: null });
+    const o = ordersFor(test.questions.map((q) => q.options.length));
+    const w = ordersFor(test.questions.map((q) => q.why?.options.length ?? 0));
+    setOrders(o);
+    setWhyOrders(w);
+    onProgress({ qi: 0, correct: 0, result: null, orders: o, whyOrders: w });
   };
   const advance = (right: boolean) => {
     const nc = correct + (right ? 1 : 0);
     setStage("main"); setMainRight(false); setPickedIdx(null);
     // Saved from the tap itself, so a tab closed straight after it keeps it.
-    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nc, result: null }); }
-    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail" }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
+    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nc, result: null, orders, whyOrders }); }
+    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail", orders, whyOrders }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
   };
   const answer = (oi: number) => {
     const q = test.questions[qi];
