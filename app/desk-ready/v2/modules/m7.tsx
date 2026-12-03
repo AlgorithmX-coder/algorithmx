@@ -209,10 +209,10 @@ function MailPicture() {
   );
 }
 const MAIL_PARTS: FigPart[] = [
-  { k: "to", n: 1, name: "To: Daniel", what: "Reply, not New mail: it goes to Daniel and stays joined to his question.", at: [26, 67], side: "left", box: [26, 54, 172, 26] },
-  { k: "attach", n: 2, name: "The saved sheet", what: "Attached after you pressed Ctrl+S, so it has your correction in it.", at: [26, 148], side: "left", box: [26, 128, 252, 40] },
-  { k: "answer", n: 3, name: "The answer, first", what: "Straight after Hi Daniel: the figure he asked for, and the best day. Busy people may read nothing else.", at: [26, 216], side: "left", box: [26, 204, 520, 24] },
-  { k: "question", n: 4, name: "His question", what: "Underneath, as Reply keeps it: anyone reading can see what you were asked.", at: [26, 336], side: "left", box: [26, 312, 548, 46] },
+  { k: "to", n: 1, name: "To: Daniel", what: "Reply, not New mail: it goes to Daniel and stays joined to his question.", at: [23, 67], side: "left", box: [26, 54, 172, 26] },
+  { k: "attach", n: 2, name: "The saved sheet", what: "Attached after you pressed Ctrl+S, so it has your correction in it.", at: [25, 148], side: "left", box: [26, 128, 252, 40] },
+  { k: "answer", n: 3, name: "The answer, first", what: "Straight after Hi Daniel: the figure he asked for, and the best day. Busy people may read nothing else.", at: [23, 216], side: "left", box: [26, 204, 520, 24] },
+  { k: "question", n: 4, name: "His question", what: "Underneath, as Reply keeps it: anyone reading can see what you were asked.", at: [23, 336], side: "left", box: [26, 312, 548, 46] },
 ];
 function MailFigure({ focus }: { focus?: string[] }) {
   return (
@@ -251,7 +251,7 @@ const m7: ModuleDefV2 = {
     clipping: {
       kicker: "From the research",
       fact: "Almost a quarter of UK businesses say their sector is short of data visualisation skills.",
-      detail: "23% of businesses said their sector had insufficient skills in data visualisation: turning numbers into charts and pictures people can read at a glance.",
+      detail: "In a survey of UK businesses, 23% said their sector had insufficient skills in data visualisation: showing numbers as charts and pictures.",
       source: "Quantifying the UK Data Skills Gap, Department for Digital, Culture, Media and Sport, published 18 May 2021.",
     },
     now: {
@@ -342,7 +342,7 @@ const m7: ModuleDefV2 = {
         {
           kind: "spot",
           q: "Which of these cannot be right?",
-          picture: (p) => <SheetSpot {...p} s={WRONG_DRAWN} spots={["tint3", "headings", "namebox"]} />,
+          picture: (p) => <SheetSpot {...p} s={{ ...WRONG_DRAWN, tints: WRONG_DRAWN.tints?.map(([r, c]) => [r, c, "transparent"] as [number, number, string]) }} spots={["tint3", "headings", "namebox"]} />,
           spots: [
             { id: "tint3", label: "25/11/2025", correct: true, why: "Last year, in a sheet of last week's orders." },
             { id: "headings", label: "the headings", why: "Those are fine. Try another." },

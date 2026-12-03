@@ -227,7 +227,7 @@ const m6: ModuleDefV2 = {
     whyPunch: "Point at the cells. Let Excel do the sum. It stays right.",
     clipping: {
       kicker: "From the research",
-      fact: "About one in five adults in England find everyday maths hard.",
+      fact: "About one in five adults in England have low numeracy skills.",
       detail: "For numeracy, 21% of adults in England were classed as low performers (Level 1 or below) in the international Survey of Adult Skills, compared with 25% across the OECD.",
       source: "Survey of Adult Skills 2023 (PIAAC): National Report for England, Department for Education, published 10 December 2024.",
     },
