@@ -158,7 +158,7 @@ export function boldStep(path: string, sheet: string, cells: string[]) {
     if (!book) return pending();
     const sh = sheetOf(book, sheet);
     const plain = cells.filter((a) => !cellAt(sh, a)?.style.b);
-    if (!plain.length) return pass("Bold headings stand out from the data, so nobody mistakes them for a row.");
+    if (!plain.length) return pass();
     const fmt = of(ctx, "formatApplied").filter((e) => e.what === "bold");
     if (fmt.length) {
       const last = fmt[fmt.length - 1];
@@ -174,7 +174,7 @@ export function freezeStep(path: string, sheet: string) {
   return (ctx: StepCtx): CheckResult => {
     const book = openBook(ctx, path);
     const fr = sheetOf(book, sheet)?.frozen;
-    if (fr && fr.rows === 1 && fr.cols === 0) return pass("Scroll down: the headings stay at the top, however long the list gets.");
+    if (fr && fr.rows === 1 && fr.cols === 0) return pass();
     const last = of(ctx, "frozen").pop();
     if (!last) return pending();
     if (last.how === "unfreeze") return pending("That unfroze it. Choose Freeze Panes again, then Freeze Top Row.");
@@ -190,7 +190,7 @@ export function widenStep(path: string, sheet: string, col: string, min: number)
   return (ctx: StepCtx): CheckResult => {
     const book = openBook(ctx, path);
     const w = sheetOf(book, sheet)?.colWidths[col] ?? 0;
-    if (w >= min) return pass("The dates were there all along. ##### only ever means: this column is too narrow to show it.");
+    if (w >= min) return pass();
     const rs = of(ctx, "columnResized").pop();
     const typed = of(ctx, "cellEdited").find((e) => e.addr.startsWith(col) && e.via !== "undo");
     if (typed) return fail(`Nothing was wrong with the dates, so there is no need to type them again. Press Ctrl+Z, then make column ${col} wider: double-click the line on the right of the ${col} at the top.`);
@@ -281,7 +281,7 @@ export function clearFilterStep(path: string, sheet: string, rowsTotal: number) 
     const book = openBook(ctx, path);
     if (!book) return pending();
     const f = sheetOf(book, sheet)?.filter;
-    if (!f || (!Object.keys(f.columns).length && !f.hiddenRows.length)) return pass(`All ${rowsTotal} deliveries are on show again. If a list ever looks short, look for a funnel on a heading: that means a filter is on.`);
+    if (!f || (!Object.keys(f.columns).length && !f.hiddenRows.length)) return pass();
     return pending();
   };
 }
@@ -308,7 +308,7 @@ export function dedupeStep(path: string, sheet: string, cols: string[], keyCol: 
     const lastFilled = Math.max(...filled.map((x) => x.r));
     const gap = rows.find((x) => x.r < lastFilled && x.t.replace(/\|/g, "") === "");
     if (gap) return fail(`Row ${gap.r} is empty now, in the middle of the list. Clearing the cells left a gap: right-click the row number ${gap.r} and choose Delete, so the rows close up.`);
-    return pass(`Four deliveries, four rows, matching the four delivery notes. Counting the rows catches a delivery typed in twice.`);
+    return pass();
   };
 }
 

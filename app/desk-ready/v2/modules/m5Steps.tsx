@@ -316,7 +316,7 @@ export const SORT_DO: DoIt = {
       showMe: "excel.tab.data",
       perform: [{ action: "sort", arg: { col: "B", dir: "asc" } }],
       commit: "auto",
-      check: sortStep(sortSpec("B", "asc", "Supplier", "A to Z", "Every supplier's deliveries together, A to Z, and every row in one piece.")),
+      check: sortStep(sortSpec("B", "asc", "Supplier", "A to Z", "")),
     },
     {
       kind: "sim",
@@ -328,7 +328,7 @@ export const SORT_DO: DoIt = {
       showMe: "excel.rb.sortZA",
       perform: [{ action: "sort", arg: { col: "D", dir: "desc" } }],
       commit: "auto",
-      check: sortStep(sortSpec("D", "desc", "Pallets", "largest first", "Kent Flour Mills' 14 pallets on 19 November, at the top.")),
+      check: sortStep(sortSpec("D", "desc", "Pallets", "largest first", "")),
     },
     {
       kind: "sim",

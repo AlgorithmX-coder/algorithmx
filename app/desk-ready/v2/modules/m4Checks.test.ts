@@ -321,6 +321,10 @@ describe("lesson 5: keep it safe", () => {
     const k = start("m4-save-as");
     k.saveAs("Documents/Stock", "Stock count 30-11-2026", "csv");
     expectFail(judge("m4-save-as", k), /CSV/);
+    // Saved with the wrong capitals, then again over it with the right ones: the name is put right.
+    const again = start("m4-save-as");
+    again.saveAs("Documents/Stock", "Stock Count 30-11-2026").saveAs("Documents/Stock", "Stock count 30-11-2026");
+    expectPass(judge("m4-save-as", again));
     const ok = start("m4-save-as");
     expect(judge("m4-save-as", ok).status).toBe("pending");
     ok.saveAs("Documents/Stock", "Stock count 30-11-2026");

@@ -45,7 +45,7 @@ export function selectRowStep(start: WorkbookOut, sheet: string, row: number) {
     if (!last) return pending();
     if (last.sheet !== sheet) return pending(`You are on the ${last.sheet} tab. Click the ${sheet} tab at the bottom first.`);
     const m = /^(\d+):(\d+)$/.exec(last.range);
-    if (m && m[1] === String(row) && m[2] === String(row)) return pass(`The whole of row ${row} is selected: everything about ${item}, from left to right.`);
+    if (m && m[1] === String(row) && m[2] === String(row)) return pass();
     if (m && m[1] === m[2]) return fail(`That is row ${m[1]}${itemOn(start, sheet, Number(m[1])) ? `: ${itemOn(start, sheet, Number(m[1]))}` : ""}. ${item} is on row ${row}: click the number ${row} on the left.`);
     if (/^[A-Z]+:[A-Z]+$/.test(last.range)) return fail(`That selected column ${last.range.split(":")[0]}, which runs down the screen. A row runs across: click the number ${row} at the left edge, by ${item}.`);
     if (last.active.replace(/[A-Z]+/, "") === String(row)) return pending(`That is one cell on the right row. To select the whole row, click the number ${row} at the very left.`);
@@ -61,7 +61,7 @@ export function selectColumnStep(start: WorkbookOut, sheet: string, col: string)
     if (!last) return pending();
     if (last.sheet !== sheet) return pending(`You are on the ${last.sheet} tab. Click the ${sheet} tab at the bottom first.`);
     const m = /^([A-Z]+):([A-Z]+)$/.exec(last.range);
-    if (m && m[1] === col && m[2] === col) return pass(`Column ${col}, the ${head} column, is selected: the number of boxes for every item.`);
+    if (m && m[1] === col && m[2] === col) return pass();
     if (m && m[1] === m[2]) return fail(`That is column ${m[1]}${headOf(start, sheet, m[1]) ? `, ${headOf(start, sheet, m[1])}` : ""}. ${head} is column ${col}: click the letter ${col} at the top.`);
     if (/^\d+:\d+$/.test(last.range)) return fail(`That selected row ${last.range.split(":")[0]}, which runs across. A column runs down: click the letter ${col} at the top, above ${head}.`);
     if (last.active.replace(/\d+/, "") === col) return pending(`That is one cell in the right column. To select the whole column, click the letter ${col} at the very top.`);
@@ -78,7 +78,7 @@ export function clickCellStep(sheet: string, addr: string) {
     const last = sel(ctx).pop();
     if (!last) return pending();
     if (last.sheet !== sheet) return pending(`You are on the ${last.sheet} tab. Click the ${sheet} tab at the bottom first.`);
-    if (last.active === addr && !last.range.includes(":")) return pass(`The Name Box says ${addr}: column ${colLetter(addr)}, row ${rowNum(addr)}.`);
+    if (last.active === addr && !last.range.includes(":")) return pass();
     const a = last.active;
     if (colLetter(a) === colLetter(addr)) return pending(`That is ${a}: the right column, ${colLetter(a)}, but row ${rowNum(a)}. ${addr} is row ${rowNum(addr)}: go ${Number(rowNum(addr)) > Number(rowNum(a)) ? "down" : "up"} to it.`);
     if (rowNum(a) === rowNum(addr)) return pending(`That is ${a}: the right row, ${rowNum(a)}, but column ${colLetter(a)}. ${addr} is in column ${colLetter(addr)}.`);
@@ -93,7 +93,7 @@ export function nameBoxStep(sheet: string, addr: string) {
     for (const e of sel(ctx)) {
       if (e.sheet !== sheet) continue;
       if (e.via === "nameBox") {
-        if (e.active === addr && !e.range.includes(":")) return pass(`Straight to ${addr}. On a list of a thousand rows, that saves a lot of scrolling.`);
+        if (e.active === addr && !e.range.includes(":")) return pass();
         r = fail(`The Name Box took you to ${e.range}. Click in the Name Box again, type ${addr} (the letter, then the number) and press Enter.`);
       } else if (e.active === addr) {
         r = fail(`You clicked ${addr}, which works on a short list. This step is about the Name Box: click any other cell, then click the Name Box at the top left, type ${addr} and press Enter.`);
@@ -115,7 +115,7 @@ export function ctrlHomeStep(sheet: string) {
         r = pending("Now hold down Ctrl and press Home.");
         continue;
       }
-      if (e.via === "keyboard" && away) return pass("A1 is always the top-left cell, the first heading. Ctrl+Home takes you there from anywhere.");
+      if (e.via === "keyboard" && away) return pass();
       if (e.via === "keyboard") r = pending("You were on A1 already. Click any other cell in the list first, then press Ctrl+Home.");
       else r = pending("You clicked A1. Try the keys instead: click any other cell, then hold down Ctrl and press Home (on some laptops Home shares a key with an arrow: hold Fn too).");
     }
@@ -145,7 +145,7 @@ export function undoStep(path: string, sheet: string, addr: string, wrong: strin
         r = fail(`That went in ${e.addr}, not ${addr}. Press Ctrl+Z to take it out, then click ${addr}.`);
       } else if (e.type === "excelUndone") {
         const now = cellAt(sheetOf(book, sheet), addr)?.raw ?? "";
-        if (typedWrong && now === was && !changedCells(book, start, allow).length) return pass(`Undo put ${addr} back to ${was}. Ctrl+Z undoes your last change, then the one before, as far back as you need.`);
+        if (typedWrong && now === was && !changedCells(book, start, allow).length) return pass();
         if (!typedWrong) r = pending(`Undo takes back your last change, but you have not changed ${addr} yet. Type ${wrong} in it and press Enter first.`);
       } else if (e.type === "editCancelled" && e.addr === addr) {
         r = pending(`Esc stopped the typing before it went in, which is handy too. For this step, press Enter after ${wrong} so it goes in, then press Ctrl+Z.`);
@@ -167,7 +167,7 @@ export function tabThenCellStep(start: WorkbookOut, sheet: string, addr: string)
       const there = describe(start, last.sheet, last.active);
       return pending(`You are on the ${last.sheet} tab, so ${there} is in the wrong aisle. Click the ${sheet} tab at the bottom, then the cell.`);
     }
-    if (last.active === addr) return pass(`${describe(start, sheet, addr)}: ${cellAt(sheetOf(start, sheet), addr)?.raw}.`);
+    if (last.active === addr) return pass();
     return pending(`That is ${describe(start, sheet, last.active)}. Look down column A for the item, then across to the Boxes column.`);
   };
 }
@@ -183,7 +183,7 @@ export function addRenameStep(path: string, name: string, originals: string[]) {
         continue;
       }
       const to = e.to;
-      if (to === name) r = pass(`A tab called ${name}, ready for the new aisle's count. Every aisle in one workbook, where everyone expects it.`);
+      if (to === name) r = pass();
       else {
         const cn = caseNote(to, name);
         r = fail(cn ? `The tab says ${to}. ${cn} Double-click it and type ${name}.` : to.replace(/\s+/g, " ") === name ? `The tab says "${to}", with a space too many. Double-click it and type ${name}.` : `The tab says ${to}. It should say ${name}: double-click it, type ${name} and press Enter.`);
@@ -203,7 +203,7 @@ export function deleteSheetStep(path: string, name: string, keep: string[]) {
     let r: CheckResult = pending();
     for (const e of evs(ctx)) {
       if (e.type === "sheetDeleted") {
-        if (e.sheet === name) r = pass(`${name} has gone. Every tab left has a name that says what is on it.`);
+        if (e.sheet === name) r = pass();
         else if (keep.includes(e.sheet)) r = fail(`That deleted ${e.sheet}, with all its counts. Press Ctrl+Z straight away to bring it back, then right-click the ${name} tab and choose Delete.`);
       }
       if (e.type === "excelUndone" && /Delete Sheet/.test(e.what) && r.status === "fail") r = pending(`${keep.find((k) => openBook(ctx, path)?.sheets.some((s) => s.name === k)) ? "It is back." : ""} Now right-click the ${name} tab and choose Delete.`.trim());
@@ -232,7 +232,7 @@ export function saveInPlaceStep(path: string, sheet: string, addr: string, value
     const stray = changedCells(disk, start, [`${sheet}!${addr}`]);
     if (s.ok && !onDisk) {
       if (stray.length) return fail(strayReason(disk!, start, stray, true));
-      return pass(`Saved. ${baseName(name)} in ${nice(folder)} now says ${value}, so everyone who opens it sees the new count.`);
+      return pass();
     }
     const edited = of(ctx, "cellEdited").filter((e) => e.addr === addr && e.sheet === sheet);
     const wrongSheet = of(ctx, "cellEdited").find((e) => e.addr === addr && e.sheet !== sheet && e.via !== "undo");
@@ -248,7 +248,7 @@ export function saveInPlaceStep(path: string, sheet: string, addr: string, value
 export function saveAsStep(spec: SaveSpec) {
   return (ctx: StepCtx): CheckResult => {
     const s = saveReason(ctx, spec);
-    if (s.ok) return pass(`A copy called ${baseName(spec.name)} is in ${nice(spec.folder)}. The title bar now shows the copy's name: that is the one you are working in.`);
+    if (s.ok) return pass();
     if (s.reason) return fail(s.reason);
     const opened = of(ctx, "backstageOpened").pop();
     if (opened?.page === "saveAs") return pending("That is Save As in the File menu. Choose Browse to open the Save As box, or press F12.");
@@ -266,7 +266,7 @@ export function findFileStep(path: string, others: Record<string, string>) {
     for (const e of evs(ctx)) {
       if (e.type === "navigated" && e.path === folder) nav = true;
       if (e.type === "fileOpened") {
-        if (e.path === path) return pass(`Found it, in ${nice(folder)}, where you saved it. That is the whole point of a good name in the right folder.`);
+        if (e.path === path) return pass();
         r = fail(`${others[e.path] ?? `That is ${e.name}.`} Your copy is ${baseName(name)}, in ${nice(folder)}.`);
       }
       if (e.type === "workbookOpened" && e.path === path && r.status !== "pass") r = pending(`That opened it from Excel's list of recent files. This step is about File Explorer, which finds any file: close Excel, open File Explorer from the taskbar, and go to ${nice(folder)}.`);

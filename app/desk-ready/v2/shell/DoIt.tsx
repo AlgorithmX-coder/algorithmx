@@ -107,6 +107,23 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     };
   }, []);
 
+  /* A new step: put the keyboard back on the practice computer. After
+   * pressing Next step the focus sat on that button, so the step's first
+   * key (Ctrl+S, F2, F12) went to the browser instead of Excel. */
+  useEffect(() => {
+    if (step.kind !== "sim") return;
+    let tries = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const put = () => {
+      const el = stage.current?.querySelector<HTMLElement>(".w11-fit");
+      if (el) {
+        if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+      } else if (tries++ < 40) t = setTimeout(put, 150);
+    };
+    t = setTimeout(put, 60);
+    return () => clearTimeout(t);
+  }, [at, step.kind]);
+
   const markPassed = useCallback(
     (i: number) => {
       setPassed((p) => {
