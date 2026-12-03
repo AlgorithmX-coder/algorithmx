@@ -19,7 +19,7 @@ type V = CSSProperties & Record<`--${string}`, string | number>;
 
 /* Class nodes round the hub, in a 300 x 420 box. */
 const NODES: [number, number][] = [
-  [62, 92], [168, 58], [250, 120], [262, 246], [232, 352], [120, 366], [44, 282], [52, 186],
+  [74, 96], [162, 62], [228, 122], [236, 248], [214, 350], [122, 364], [68, 282], [70, 188],
 ];
 const HUB: [number, number] = [150, 214];
 

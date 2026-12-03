@@ -104,7 +104,9 @@
 .sl-ask .sl-plain { margin-top: 20px; }
 .sl .sl-plain { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: #fff; border: 1px solid #e2c48d; font: 600 16px var(--kid); color: var(--gold); }
 .sl .sl-plain:hover { background: #fff6e2; }
-.sl-names { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(184px, 46%), 1fr)); gap: 11px; }
+/* the names step gives the list most of the room: full names need it */
+.sl[data-step="names"] .sl-room { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.7fr); }
+.sl-names { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr)); gap: 11px; }
 /* a name is an access pass: a hex badge with their initials, lit in their
    own colour, and a chevron that says tap me */
 .sl .sl-name { position: relative; display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 8px 12px 8px 10px; border-radius: 18px; background: linear-gradient(180deg, #fff, #f8f9fd); border: 1px solid var(--line2); box-shadow: 0 10px 22px -18px rgba(20, 30, 60, 0.6), inset 0 1px 0 #fff; font: 600 20px/1.15 var(--kid); color: var(--ink); overflow: hidden; transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s; }
@@ -113,12 +115,12 @@
 .sl .sl-name .disc::before { content: ""; position: absolute; inset: 2.5px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, #1b2550, #0b1230); }
 .sl .sl-name .disc { isolation: isolate; text-shadow: 0 0 8px var(--c, #0a7085); }
 .sl .sl-name .disc::before { z-index: -1; }
-.sl .sl-name .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sl .sl-name .nm { flex: 1; min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
 .sl .sl-name .go { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--muted); background: #eef1f7; transition: background 0.18s, color 0.18s; }
 .sl .sl-name:hover, .sl .sl-name:focus-visible { transform: translateY(-2px); border-color: var(--c, #e0981f); box-shadow: 0 16px 30px -18px var(--c, #e0981f); }
 .sl .sl-name:hover .go, .sl .sl-name:focus-visible .go { color: #fff; background: var(--c, #0a7085); }
 /* a big class: the same names, a little tighter, so thirty of them fit */
-.sl-names[data-many] { grid-template-columns: repeat(auto-fill, minmax(min(150px, 46%), 1fr)); gap: 9px; }
+.sl-names[data-many] { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 9px; }
 .sl-names[data-many] .sl-name { min-height: 54px; font-size: 18px; gap: 10px; padding: 5px 10px 5px 6px; border-radius: 17px; }
 .sl-names[data-many] .sl-name .disc { width: 40px; height: 46px; font-size: 14px; }
 .sl-names[data-many] .sl-name .go { width: 26px; height: 26px; }
@@ -147,6 +149,7 @@
 }
 @media (max-width: 860px) {
   .sl-room { grid-template-columns: 1fr; gap: 22px; align-items: start; }
+  .sl[data-step="names"] .sl-room { grid-template-columns: 1fr; }
   .sl-main { justify-content: flex-start; }
   .sl-ask .sl-plain { margin-top: 14px; }
   .sl-pics { width: min(100%, 620px); min-width: 0; }

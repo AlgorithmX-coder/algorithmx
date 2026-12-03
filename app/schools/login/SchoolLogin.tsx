@@ -49,9 +49,9 @@ function discFor(id: string): string {
   return DISCS[n % DISCS.length];
 }
 
-/** "Tom Reed" -> "TR", "Tom B" -> "TB", "Tom" -> "T". */
+/** "Tom Reed" -> "TR", "Tom Reed (2)" -> "TR", "Tom" -> "T". */
 function initialsOf(name: string): string {
-  return name.split(/s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase();
+  return name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase();
 }
 
 const NEXT = (
