@@ -212,7 +212,7 @@ export function Figure({
                     ? { left: p.lx, bottom: H - p.ly, transform: "translateX(-50%)" }
                     : { left: p.lx, top: p.ly, transform: "translateX(-50%)" };
             return (
-              <span key={p.k} className="dr2-fig-label" data-dim={dim ? "" : undefined} data-lit={lit.has(p.k) ? "" : undefined} style={style}>
+              <span key={p.k} className="dr2-fig-label" data-side={p.side} data-dim={dim ? "" : undefined} data-lit={lit.has(p.k) ? "" : undefined} style={style}>
                 <span className="dr2-fig-num">{p.n}</span>
                 {!tight && <span className="dr2-fig-name">{p.name}</span>}
               </span>

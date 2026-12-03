@@ -1083,6 +1083,17 @@
   white-space: nowrap;
   transition: opacity 0.2s ease;
 }
+/* a long name beside the picture (Conditional Formatting) wraps onto two
+ * lines rather than run off the edge of the margin */
+.dr2-fig-label[data-side="left"] .dr2-fig-name,
+.dr2-fig-label[data-side="right"] .dr2-fig-name {
+  white-space: normal;
+  max-width: 138px;
+  line-height: 1.15;
+}
+.dr2-fig-label[data-side="left"] .dr2-fig-name {
+  text-align: right;
+}
 .dr2-fig-label[data-dim] {
   opacity: 0.3;
 }

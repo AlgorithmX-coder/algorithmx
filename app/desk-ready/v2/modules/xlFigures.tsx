@@ -433,7 +433,7 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
     case "letters":
       return { at: [W - 6, HEAD_Y + 10], box: [GX, HEAD_Y, gridRight - GX, HEAD_H], side: "right" };
     case "numbers":
-      return { at: [4, rowY(5) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
+      return { at: [4, rowY(sr) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
     case "cell":
     case "fillHandle":
       return { at: [cx + colW(s, sc) + 1, rowY(sr) + ROW_H - 1], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" };
@@ -451,7 +451,7 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
     case "headings":
       return { at: [4, rowY(0) + 10], box: [GX, rowY(0), gridRight - GX, ROW_H], side: "left" };
     case "tabs":
-      return { at: [TAB_X0 + Math.min(tabsW, 460) / 2, TABBAR_Y + 21], box: [TAB_X0, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
+      return { at: [TAB_X0 + Math.min(tabsW, 460) / 2, TABBAR_Y + 23], box: [TAB_X0, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
     case "newsheet":
       return { at: [TAB_X0 + tabsW + 16, TABBAR_Y + 20], box: [TAB_X0 + tabsW + 5, TABBAR_Y, 22, 22], side: "bottom" };
     case "sortAZ":
@@ -480,12 +480,18 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
       return fromBelow(268, [230, RIB_Y + 4, 76, RIB_H - 8], "left");
     case "refs": {
       /* the coloured boxes round the cells a formula reads, reached up the column line on their right */
-      const f = s.refs?.[s.refs.length - 1]?.at ?? [sr, sc, sr, sc];
-      const g0 = s.refs?.[0]?.at ?? f;
-      /* on their left instead when the selected cell sits right under them */
+      const all = s.refs?.map((x) => x.at) ?? [[sr, sc, sr, sc] as [number, number, number, number]];
+      const g0: [number, number, number, number] = [Math.min(...all.map((a) => a[0])), Math.min(...all.map((a) => a[1])), Math.max(...all.map((a) => a[2])), Math.max(...all.map((a) => a[3]))];
+      const f = g0;
+      /* The line runs up a column line from under the grid. Take the side
+       * where nothing in the rows below sits against that line: a number
+       * (drawn on the right of its cell) in the boxes' last column touches
+       * their right edge; one in the column before them touches their left. */
+      const numBelow = (col: number) => col >= 0 && s.grid.slice(f[2] + 1, ROWS).some((row) => row[col] !== null && row[col] !== undefined && isNum(row[col] as string | number));
       const under = sc >= g0[1] && sc <= f[3] && sr > f[2];
+      const useLeft = under || (numBelow(f[3]) && !numBelow(g0[1] - 1));
       const right = colX(s, f[3] + 1);
-      const ex = under ? colX(s, g0[1]) : right;
+      const ex = useLeft ? colX(s, g0[1]) : right;
       return { at: [ex, rowY(f[2]) + ROW_H + 1], box: [colX(s, g0[1]), rowY(Math.min(g0[0], f[0])), right - colX(s, g0[1]), (Math.max(g0[2], f[2]) - Math.min(g0[0], f[0]) + 1) * ROW_H], side: "right", via: [[ex, LANE_UNDER_GRID]] };
     }
     case "tint":
@@ -506,7 +512,8 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
     }
     case "bars": {
       const c = s.chart!;
-      return { at: [c.x + c.w - 12, c.y + c.h * 0.62], box: [c.x + 40, c.y + 40, c.w - 52, c.h - 70], side: "right" };
+      /* the last (right-hand) bar, from the chart's empty right margin */
+      return { at: [c.x + c.w * 0.93, c.y + c.h * 0.55], box: [c.x + 40, c.y + 40, c.w - 52, c.h - 70], side: "right" };
     }
   }
 }
