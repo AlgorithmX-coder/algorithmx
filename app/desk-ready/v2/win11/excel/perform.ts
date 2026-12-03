@@ -443,7 +443,7 @@ export async function performExcel(action: string, arg: unknown, k: PerformKit) 
       if (fn === "SUM") {
         await point("excel.rb.autosum", "Choosing AutoSum");
       } else {
-        await point("excel.rb.autosum.more", "Opening the AutoSum list");
+        await point("excel.rb.autosum.more", `Opening the AutoSum list: ${fn === "AVERAGE" ? "Average" : fn === "COUNT" ? "Count Numbers" : fn === "MAX" ? "Max" : "Min"}`);
         await sleep(300);
       }
       xl.autoSum(id, fn);
