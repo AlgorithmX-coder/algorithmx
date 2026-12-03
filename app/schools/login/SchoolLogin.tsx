@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { PUPIL_LOCKED_CODE, PUPIL_TOO_MANY } from "@/app/lib/rateLimitWords";
-import { SchoolAtom } from "@/app/schools/SchoolBrand";
 import { SchoolLockup } from "@/app/components/school-house/SchoolHouse";
 import { switchDeviceOwner } from "@/app/lib/deviceOwner";
 import PicturePassword from "./PicturePassword";
+import { CodeKeysArt, NetworkArt } from "./DoorArt";
 import "./school-login.css";
 
 /**
@@ -49,6 +48,15 @@ function discFor(id: string): string {
   for (const ch of id) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
   return DISCS[n % DISCS.length];
 }
+
+/** "Tom Reed" -> "TR", "Tom B" -> "TB", "Tom" -> "T". */
+function initialsOf(name: string): string {
+  return name.split(/s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase();
+}
+
+const NEXT = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+);
 
 export default function SchoolLogin({ initialCode = null }: { initialCode?: string | null }) {
   const [code, setCode] = useState(initialCode ? initialCode.toUpperCase() : "");
@@ -169,7 +177,7 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
              never a box that has to be scrolled to find a name in. */
           <section className="sl-room" aria-labelledby="sxa-pupil-h">
             <div className="sl-ask">
-              <p className="k">{lookup.className}</p>
+              <p className="k"><i className="live" aria-hidden="true" />{lookup.className}</p>
               <h1 id="sxa-pupil-h">Who are you?</h1>
               <p className="say">Tap your name.</p>
               <button type="button" className="sl-plain" onClick={() => { setLookup(null); setCode(""); }}>
@@ -178,9 +186,10 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
             </div>
             <div className="sl-names" data-many={lookup.pupils.length > 12 ? "" : undefined}>
               {lookup.pupils.map((p) => (
-                <button key={p.id} type="button" className="sl-name" onClick={() => { setChosen(p); setAuthError(null); }}>
-                  <span className="disc" aria-hidden="true" style={{ "--c": discFor(p.id) } as CSSProperties}>{[...p.name][0]}</span>
-                  <span>{p.name}</span>
+                <button key={p.id} type="button" className="sl-name" onClick={() => { setChosen(p); setAuthError(null); }} style={{ "--c": discFor(p.id) } as CSSProperties}>
+                  <span className="disc" aria-hidden="true">{initialsOf(p.name)}</span>
+                  <span className="nm">{p.name}</span>
+                  <span className="go">{NEXT}</span>
                 </button>
               ))}
             </div>
@@ -208,7 +217,7 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
                     <Link href="/login?callbackUrl=%2Fschools%2Foverview" className="sl-go teal">Sign in{GO}</Link>
                   </div>
                 </div>
-                <div className="sl-win" aria-hidden="true"><span className="orb" /><SchoolAtom size={108} idPrefix="slDoor" /></div>
+                <div className="sl-win" aria-hidden="true"><NetworkArt /></div>
               </section>
 
               {/* ── CHILDREN ───────────────────────────────────────────── */}
@@ -244,7 +253,7 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
                     )}
                   </form>
                 </div>
-                <div className="sl-win" aria-hidden="true"><Image src="/characters/cyberheroes-card.jpg" alt="" fill sizes="(max-width: 1100px) 560px, 240px" priority /></div>
+                <div className="sl-win" aria-hidden="true"><CodeKeysArt /></div>
               </section>
             </div>
             <p className="sl-tail">
