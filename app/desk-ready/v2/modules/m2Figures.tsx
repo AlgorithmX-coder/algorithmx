@@ -78,10 +78,10 @@ const WRITE_PARTS: FigPart[] = [
   { k: "to", n: 2, name: "To", what: "Who it is for. Choose them from the suggestions as you type.", at: [14, 70], side: "left", box: [16, 56, 210, 28] },
   { k: "subject", n: 3, name: "Subject", what: "What it is about, and the detail that matters: here, the order number. About 3 to 8 words.", at: [14, 106], side: "left", box: [16, 92, 568, 28] },
   { k: "greeting", n: 4, name: "Greeting", what: "Hi and their name, on its own line, with a comma after it.", at: [18, 147], side: "left", box: [18, 137, 64, 20] },
-  { k: "point", n: 5, name: "The point", what: "Straight after the greeting: what has happened, with the facts the reader needs.", at: [586, 177], side: "right", box: [18, 167, 520, 20] },
-  { k: "ask", n: 6, name: "The ask", what: "One clear question: what you need them to do.", at: [586, 197], side: "right", box: [18, 187, 300, 20] },
+  { k: "point", n: 5, name: "The point", what: "Straight after the greeting: what has happened, with the facts the reader needs.", at: [528, 177], side: "right", box: [18, 167, 520, 20] },
+  { k: "ask", n: 6, name: "The ask", what: "One clear question: what you need them to do.", at: [322, 197], side: "right", box: [18, 187, 300, 20] },
   { k: "signoff", n: 7, name: "Sign-off", what: "A polite word or two, a comma, then your first name on the next line.", at: [18, 237], side: "left", box: [18, 227, 70, 40] },
-  { k: "signature", n: 8, name: "Signature", what: "Your full name, job, company and phone. Outlook adds it for you: you never type it.", at: [586, 312], side: "right", box: [18, 284, 330, 60] },
+  { k: "signature", n: 8, name: "Signature", what: "Your full name, job, company and phone. Outlook adds it for you: you never type it.", at: [300, 315], side: "right", box: [18, 284, 280, 60] },
 ];
 
 export function WritePicture() {
@@ -159,8 +159,8 @@ export function ListFigure({ focus }: { focus?: string[] }) {
 
 const REPLY_PARTS: FigPart[] = [
   { k: "re", n: 1, name: "RE: and the same subject", what: "Reply fills the subject in for you, with RE: in front. Leave it alone, so the conversation stays together.", at: [14, 106], side: "left", box: [16, 92, 220, 28] },
-  { k: "answer", n: 2, name: "Your answer", what: "Goes at the top, above their email.", at: [586, 157], side: "right", box: [18, 137, 330, 40] },
-  { k: "quote", n: 3, name: "Their email, underneath", what: "What they asked, below a line. They can see your answer and their question together.", at: [586, 266], side: "right", box: [18, 210, 420, 100] },
+  { k: "answer", n: 2, name: "Your answer", what: "Goes at the top, above their email.", at: [330, 157], side: "right", box: [18, 137, 310, 40] },
+  { k: "quote", n: 3, name: "Their email, underneath", what: "What they asked, below a line. They can see your answer and their question together.", at: [442, 262], side: "right", box: [18, 210, 420, 100] },
 ];
 
 export function ReplyPicture() {
@@ -199,9 +199,9 @@ const SIG_PARTS: FigPart[] = [
   { k: "cog", n: 1, name: "Settings", what: "The cog at the top right of Outlook opens Settings.", at: [586, 17], side: "right", box: [560, 6, 26, 24] },
   { k: "accounts", n: 2, name: "Accounts", what: "On the left of Settings. Signatures are kept here.", at: [14, 104], side: "left", box: [14, 92, 130, 26] },
   { k: "signatures", n: 3, name: "Signatures", what: "The page with your signatures on it. The pencil beside one edits it; Add signature makes a new one.", at: [14, 132], side: "left", box: [152, 120, 118, 26] },
-  { k: "box", n: 4, name: "The signature", what: "Type it as it should look: name, job, company, phone. Nothing else.", at: [586, 186], side: "right", box: [286, 150, 290, 72] },
-  { k: "ticks", n: 5, name: "Where it goes", what: "Tick both boxes, so it goes on new messages and on replies and forwards.", at: [586, 246], side: "right", box: [286, 232, 290, 36] },
-  { k: "save", n: 6, name: "Save", what: "Nothing changes until you press Save.", at: [586, 290], side: "right", box: [286, 278, 64, 28] },
+  { k: "box", n: 4, name: "The signature", what: "Type it as it should look: name, job, company, phone. Nothing else.", at: [578, 186], side: "right", box: [286, 150, 290, 72] },
+  { k: "ticks", n: 5, name: "Where it goes", what: "Tick both boxes, so it goes on new messages and on replies and forwards.", at: [578, 250], side: "right", box: [286, 232, 290, 36] },
+  { k: "save", n: 6, name: "Save", what: "Nothing changes until you press Save.", at: [318, 308], side: "bottom", box: [286, 278, 64, 28] },
 ];
 
 export function SigPicture() {
@@ -266,9 +266,9 @@ export function SigFigure({ focus }: { focus?: string[] }) {
 const CHASE_PARTS: FigPart[] = [
   { k: "to", n: 1, name: "Back to them", what: "Reply to your own email, in Sent Items, and it goes back to the person you wrote to.", at: [14, 70], side: "left", box: [16, 56, 220, 28] },
   { k: "subject", n: 2, name: "The same subject", what: "RE: and your first subject, so it joins the same conversation.", at: [14, 106], side: "left", box: [16, 92, 200, 28] },
-  { k: "nudge", n: 3, name: "A calm reminder", what: "Short and friendly, with no blame: assume they are busy, not rude.", at: [586, 168], side: "right", box: [18, 158, 440, 20] },
-  { k: "when", n: 4, name: "By when", what: "Say clearly what you need, and by when.", at: [586, 188], side: "right", box: [18, 178, 420, 20] },
-  { k: "first", n: 5, name: "Your first email", what: "Underneath, so they have everything without hunting for it.", at: [586, 286], side: "right", box: [18, 250, 440, 70] },
+  { k: "nudge", n: 3, name: "A calm reminder", what: "Short and friendly, with no blame: assume they are busy, not rude.", at: [424, 168], side: "right", box: [18, 158, 404, 20] },
+  { k: "when", n: 4, name: "By when", what: "Say clearly what you need, and by when.", at: [400, 188], side: "right", box: [18, 178, 380, 20] },
+  { k: "first", n: 5, name: "Your first email", what: "Underneath, so they have everything without hunting for it.", at: [462, 286], side: "right", box: [18, 250, 440, 70] },
 ];
 
 export function ChasePicture() {
