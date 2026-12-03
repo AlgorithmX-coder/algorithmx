@@ -198,7 +198,7 @@ export function ReplyFigure({ focus }: { focus?: string[] }) {
 const SIG_PARTS: FigPart[] = [
   { k: "cog", n: 1, name: "Settings", what: "The cog at the top right of Outlook opens Settings.", at: [586, 17], side: "right", box: [560, 6, 26, 24] },
   { k: "accounts", n: 2, name: "Accounts", what: "On the left of Settings. Signatures are kept here.", at: [14, 104], side: "left", box: [14, 92, 130, 26] },
-  { k: "signatures", n: 3, name: "Signatures", what: "The page with your signatures on it. The pencil beside one edits it; Add signature makes a new one.", at: [14, 132], side: "left", box: [152, 120, 118, 26] },
+  { k: "signatures", n: 3, name: "Signatures", what: "The page with your signatures on it. The pencil beside one edits it; Add signature makes a new one.", at: [255, 121], side: "top", box: [152, 120, 118, 26] },
   { k: "box", n: 4, name: "The signature", what: "Type it as it should look: name, job, company, phone. Nothing else.", at: [578, 186], side: "right", box: [286, 150, 290, 72] },
   { k: "ticks", n: 5, name: "Where it goes", what: "Tick both boxes, so it goes on new messages and on replies and forwards.", at: [578, 250], side: "right", box: [286, 232, 290, 36] },
   { k: "save", n: 6, name: "Save", what: "Nothing changes until you press Save.", at: [318, 308], side: "bottom", box: [286, 278, 64, 28] },
