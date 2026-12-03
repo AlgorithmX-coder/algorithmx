@@ -71,7 +71,7 @@ describe("lesson 1: one row for one thing", () => {
   });
   it("the tester's slips: a date under Number expected, a name under Number received", () => {
     const k = row(start("m5-rows-first"), 2, ["30/11/2026", "DN-40971", "Kent Flour Mills", "Plain flour 25kg", "30/11/2026", "Sarah"]);
-    expectFail(judge("m5-rows-first", k), /E2 \(Number expected\)/, /should be 40/);
+    expectFail(judge("m5-rows-first", k), /E2 \(Number expected\) holds a date, 30\/11\/2026, but it wants a number: 40/);
     const k2 = row(start("m5-rows-first"), 2, ["30/11/2026", "DN-40971", "Kent Flour Mills", "Plain flour 25kg", "40", "Sarah"]);
     expectFail(judge("m5-rows-first", k2), /F2 \(Number received\).*"Sarah".*text/);
   });
@@ -271,7 +271,7 @@ describe("lesson 5: check it against the paper", () => {
     expectPass(judge("m5-check-spell", k));
     k = start("m5-check-spell");
     k.type("D2", "4");
-    expectFail(judge("m5-check-zero", k), /That went in D2/, /belongs in D3/);
+    expectFail(judge("m5-check-zero", k), /That went in D2 \(the Pallets for Brightline Suplies\)/, /belongs in D3/);
     k = start("m5-check-spell");
     k.type("D3", "4");
     expectPass(judge("m5-check-zero", k));

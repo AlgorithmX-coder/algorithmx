@@ -78,6 +78,7 @@ const WORD_NUMBERS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|e
 export function numberReason(c: CellOut | undefined, want: number, where: string): string | null {
   const raw = c?.raw ?? "";
   if (!c || c.value === null || raw === "") return `${cap(where)} is empty. Type ${want} in it.`;
+  if (typeof c.value === "number" && !c.formula && isDateFormat(c.format)) return `${cap(where)} holds a date, ${c.text}, but it wants a number: ${want}. The heading says what goes under it.`;
   if (typeof c.value === "number" && !c.formula) {
     if (c.value === want) return null;
     if (c.value === want * 10 || c.value === want * 100) return `${cap(where)} says ${c.text}: there is an extra 0. It should be ${want}.`;
@@ -105,7 +106,8 @@ export function textNumberWhy(raw: string, t: string): string {
 const pad2 = (n: number) => String(n).padStart(2, "0");
 export const ukDate = (y: number, m: number, d: number) => `${pad2(d)}/${pad2(m)}/${y}`;
 const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const isDateFormat = (f: string) => /d|y/i.test(f) && !/general|0\.0|#/i.test(f.replace(/\[.*?\]/g, ""));
+function isDateFormat(f: string) { return DATE_FMT(f); }
+const DATE_FMT = (f: string) => /d|y/i.test(f) && !/general|0\.0|#/i.test(f.replace(/\[.*?\]/g, ""));
 
 /** Why a cell does not hold the real date y-m-d, or null when it does. */
 export function dateReason(c: CellOut | undefined, ymd: [number, number, number], where: string): string | null {
@@ -208,7 +210,8 @@ export function describe(start: WorkbookOut, sheet: string, addr: string): strin
   const col = addr.replace(/\d+/g, "");
   const row = addr.replace(/[A-Z]+/g, "");
   const head = sh?.cells[`${col}1`]?.raw;
-  const name = sh?.cells[`A${row}`]?.raw;
+  // The row named by its first cell that is a word, not a date or a number.
+  const name = ["A", "B", "C"].map((c) => sh?.cells[`${c}${row}`]?.raw ?? "").find((t) => t && !/^[\d']/.test(t));
   if (row === "1") return `${addr} (the heading of column ${col})`;
   if (head && name && col !== "A") return `${addr} (the ${head} for ${name})`;
   if (head) return `${addr} (in the ${head} column)`;
