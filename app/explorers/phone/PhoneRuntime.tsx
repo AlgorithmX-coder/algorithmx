@@ -1029,16 +1029,18 @@ function TestView({ test, voiceOn, onPass, initial, onProgress }: { test: PhoneT
     return () => stopBGM(700);
   }, [voiceOn]);
 
-  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); };
+  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); onProgress({ qi: 0, correct: 0, result: null }); };
 
   const answer = (optIdx: number) => {
     const right = !!test.questions[qi].options[optIdx].correct;
     const nextCorrect = correct + (right ? 1 : 0);
-    if (qi + 1 < test.questions.length) { setCorrect(nextCorrect); setQi(qi + 1); }
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (qi + 1 < test.questions.length) { setCorrect(nextCorrect); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nextCorrect, result: null }); }
     else {
       const passed = nextCorrect >= test.pass;
       setCorrect(nextCorrect);
       setResult(passed ? "pass" : "fail");
+      onProgress({ qi, correct: nextCorrect, result: passed ? "pass" : "fail" });
       const v = passed ? test.passVoice : test.failVoice;
       if (voiceOn && v) playWren(v, true, () => setReviewReady(true));
       else setReviewReady(true);

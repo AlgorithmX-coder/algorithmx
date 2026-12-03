@@ -1372,6 +1372,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, i
     if (solved) return;
     if (i === q.answer) {
       setSolved(true); setWrong(null); setNudge(null); audio.latch();
+      onSub({ quiz: { idx, solved: true } }); // saved from the tap itself
       if (voiceOn && q.okVoice) { setReviewReady(false); playWren(q.okVoice, true, () => setReviewReady(true)); }
       else setReviewReady(true); // no clip to wait for — the button's own timer paces it
     } else {
@@ -1384,7 +1385,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, i
 
   const next = () => {
     stopWren();
-    if (idx + 1 < questions.length) { setIdx(idx + 1); setSolved(false); setWrong(null); setNudge(null); setReviewReady(false); audio.click(); return; }
+    if (idx + 1 < questions.length) { setIdx(idx + 1); setSolved(false); setWrong(null); setNudge(null); setReviewReady(false); audio.click(); onSub({ quiz: { idx: idx + 1, solved: false } }); return; }
     emit({
       type: "CHECKPOINT_PASSED",
       sourceKey: `cycle-${cycleIndex}`,
@@ -1528,15 +1529,20 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
 
   const next = () => {
     if (picked === null) return;
-    if (idx + 1 < scenarios.length) { setIdx(idx + 1); setPicked(null); audio.click(); return; }
+    const words = (i: number, oi: number | null | undefined) => (oi != null && oi >= 0 ? scenarios[i]?.options[oi] ?? null : null);
+    const given = scenarios.map((_, i) => words(i, i === idx ? picked : answers[i]));
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (idx + 1 < scenarios.length) { setIdx(idx + 1); setPicked(null); audio.click(); onSub({ test: { phase: "test", idx: idx + 1, answers: given, picked: null } }); return; }
     // last question answered — tally (current pick may not be flushed into answers yet)
     const got = scenarios.reduce((n, sc, i) => n + ((i === idx ? picked : answers[i]) === sc.answer ? 1 : 0), 0);
     if (got >= def.pass) {
       setPhase("passed"); audio.stamp();
+      onSub({ test: { phase: "passed", idx, answers: given, picked: null } });
       emit({ type: "CHECKPOINT_PASSED", sourceKey: "case-test", evidence: [] });
       if (voiceOn && def.voice?.pass) playWren(def.voice.pass, true, () => setPassReviewReady(true));
     } else {
       setPhase("failed"); audio.thud();
+      onSub({ test: { phase: "failed", idx, answers: given, picked: null } });
       if (voiceOn && def.voice?.fail) playWren(def.voice.fail, true);
     }
   };

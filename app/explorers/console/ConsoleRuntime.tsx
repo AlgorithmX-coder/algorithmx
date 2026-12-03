@@ -789,12 +789,13 @@ function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: C
     playBGM("bgmFocus");
     return () => stopBGM(700);
   }, [voiceOn]);
-  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); };
+  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); onProgress({ qi: 0, correct: 0, result: null }); };
   const answer = (oi: number) => {
     const right = !!test.questions[qi].options[oi].correct;
     const nc = correct + (right ? 1 : 0);
-    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); }
-    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nc, result: null }); }
+    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail" }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
   };
   if (result) {
     const passed = result === "pass";

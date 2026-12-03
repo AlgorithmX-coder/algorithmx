@@ -806,12 +806,14 @@ function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: W
     setQi(0); setCorrect(0); setResult(null); setStage("main"); setMainRight(false); setPickedIdx(null);
     setOrders(test.questions.map((q) => shuffled(q.options.length)));
     setWhyOrders(test.questions.map((q) => shuffled(q.why?.options.length ?? 0)));
+    onProgress({ qi: 0, correct: 0, result: null });
   };
   const advance = (right: boolean) => {
     const nc = correct + (right ? 1 : 0);
     setStage("main"); setMainRight(false); setPickedIdx(null);
-    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); }
-    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nc, result: null }); }
+    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail" }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
   };
   const answer = (oi: number) => {
     const q = test.questions[qi];
