@@ -44,7 +44,7 @@ const BAD_HEADS: SheetSetup = {
 };
 const BAD_PARTS = sheetParts(BAD_HEADS, [
   ["headings", { name: "Unclear headings", what: "Expected what? Received when, or by whom? And Short by reads like a typo." }],
-  ["cell", { name: "What went wrong", what: "A date went under Expected, and a name under Received. Nothing said they hold numbers." }],
+  ["cell", { name: "What went wrong", what: "A date went under Expected, and a name under Received. Nothing said they hold numbers.", side: "bottom" }],
 ]);
 const GOOD_HEADS: SheetSetup = { ...DELIV, rowLit: undefined, sel: [0, 4], ribbon: "view", frozen: true };
 const HEAD_PARTS = sheetParts(GOOD_HEADS, [
@@ -96,8 +96,7 @@ const SORTF: SheetSetup = { file: "Deliveries.xlsx", sheets: ["Deliveries"], gri
 const SORT_PARTS = sheetParts(SORTF, [
   ["sortAZ", { name: "Sort A to Z", what: "Puts the rows in order by the column you clicked in: A to Z, smallest first, oldest first." }],
   ["sortZA", { name: "Sort Z to A", what: "The other way: Z to A, largest first, newest first." }],
-  ["filter", { name: "Filter", what: "Puts a small arrow on every heading. Turn it on and off here." }],
-  ["filterArrow", { name: "A filter arrow", what: "Click it to choose which rows to show: here, only Kent Flour Mills." }],
+  ["filter", { name: "Filter", what: "Puts a small arrow on every heading: click one to choose which rows to show. Turn it on and off here." }],
   ["cell", { name: "Click one cell", what: "Click one cell in the column to sort by, not the whole column, so every row moves together." }],
 ]);
 
@@ -378,7 +377,7 @@ const m5: ModuleDefV2 = {
       learn: [
         {
           h: "Sort and Filter, on the Data tab",
-          body: ["Two kinds of button on the Data tab change what you see without changing the data: Sort (1, 2) puts the rows in order, and Filter (3) shows only the rows you pick.", "Both work on the list round the cell you click (5). Click ONE cell, not a whole column."],
+          body: ["Two kinds of button on the Data tab change what you see without changing the data: Sort (1, 2) puts the rows in order, and Filter (3) shows only the rows you pick.", "Both work on the list round the cell you click (4). Click ONE cell, not a whole column."],
           figure: <SheetFigure s={SORTF} parts={SORT_PARTS} label="Sort and Filter on the Data tab" caption="This is November's deliveries, filtered to Kent Flour Mills." />,
         },
         {
@@ -389,8 +388,8 @@ const m5: ModuleDefV2 = {
         },
         {
           h: "Filter shows only what you need",
-          body: ["Filter (3) puts an arrow on every heading. Click an arrow (4), untick Select All, tick what you want, and press OK.", "The other rows are hidden, not deleted. The bar at the bottom says how many are showing: 4 of 22 records found."],
-          figure: <SheetFigure s={SORTF} parts={SORT_PARTS} focus={["filter", "filterArrow"]} label="Filtering" />,
+          body: ["Filter (3) puts a small arrow on every heading. Click the arrow on the heading you want, untick Select All, tick what you want, and press OK.", "The other rows are hidden, not deleted. The bar at the bottom says how many are showing: 4 of 22 records found."],
+          figure: <SheetFigure s={SORTF} parts={SORT_PARTS} focus={["filter"]} label="Filtering" />,
           tip: "If a list looks shorter than it should, look for a funnel on a heading: a filter is on. Clear it when you have finished.",
         },
         {

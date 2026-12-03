@@ -35,6 +35,9 @@ const ROW_H = 21;
 const RH = 34;
 const GX = 4 + RH;
 const ROWS = 8;
+/** The sheet tabs: where the first starts, and each one's width (drawn and pointed at alike). */
+const TAB_X0 = 40;
+const tabW = (name: string) => Math.round(name.length * 6.2 + 22);
 const GRID_BOTTOM = HEAD_Y + HEAD_H + ROWS * ROW_H;
 const TABBAR_Y = GRID_BOTTOM + 4;
 const STATUS_Y = TABBAR_Y + 24;
@@ -276,14 +279,14 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
       <span style={abs(colX(s, sc) + colW(s, sc) - 3, rowY(sr) + ROW_H - 3, 6, 6, { background: X.brand, border: "1px solid #fff" })} />
       {/* sheet tabs */}
       <div style={abs(4, TABBAR_Y, W - 8, 22, { display: "flex", alignItems: "center", gap: 2, fontSize: 11.5, color: X.text2 })}>
-        <span style={{ display: "flex", gap: 4, padding: "0 6px", color: X.text3 }}>
+        <span style={{ width: TAB_X0 - 6, boxSizing: "border-box", flex: "none", display: "flex", gap: 4, padding: "0 6px", color: X.text3 }}>
           {XI.chevronLeft(9)}
           {XI.chevronRight(9)}
         </span>
         {s.sheets.map((n, i) => (
-          <span key={n} style={{ padding: "2px 12px", borderRadius: 3, background: i === active ? "#fff" : "transparent", color: i === active ? X.brandDark : X.text2, fontWeight: i === active ? 600 : 400, borderBottom: i === active ? `2.5px solid ${X.brand}` : "2.5px solid transparent", whiteSpace: "nowrap" }}>{n}</span>
+          <span key={n} style={{ width: tabW(n), flex: "none", textAlign: "center", padding: "2px 0", borderRadius: 3, background: i === active ? "#fff" : "transparent", color: i === active ? X.brandDark : X.text2, fontWeight: i === active ? 600 : 400, borderBottom: i === active ? `2.5px solid ${X.brand}` : "2.5px solid transparent", whiteSpace: "nowrap" }}>{n}</span>
         ))}
-        <span style={{ marginLeft: 4, width: 20, height: 20, display: "grid", placeItems: "center", color: X.text2 }}>{XI.plus(12)}</span>
+        <span style={{ marginLeft: 4, flex: "none", width: 20, height: 20, display: "grid", placeItems: "center", color: X.text2 }}>{XI.plus(12)}</span>
       </div>
       {/* status bar */}
       <div style={abs(4, STATUS_Y, W - 8, 20, { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 8px", fontSize: 11, color: X.text2 })}>
@@ -303,11 +306,11 @@ export type SheetPartKey = "file" | "save" | "undo" | "fileTab" | "ribbon" | "ta
 type PartText = { name: string; what: string; side?: Side };
 
 /** Where each part is on a set-up picture. */
-function partGeometry(s: SheetSetup, k: SheetPartKey): { at: [number, number]; box: [number, number, number, number]; side: Side } {
+function partGeometry(s: SheetSetup, k: SheetPartKey, want?: Side): { at: [number, number]; box: [number, number, number, number]; side: Side } {
   const [sr, sc] = s.sel;
   const cx = colX(s, sc);
   const gridRight = Math.min(W - 4, colX(s, s.widths.length));
-  const tabsW = s.sheets.reduce((a, n) => a + n.length * 6.4 + 26, 0);
+  const tabsW = s.sheets.reduce((a, n) => a + tabW(n) + 2, 0) - 2;
   const rowsAt = (s.rowLit ?? sr) as number;
   const colAt = (s.colLit ?? sc) as number;
   switch (k) {
@@ -332,7 +335,9 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): { at: [number, number]; b
     case "numbers":
       return { at: [4, rowY(5) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
     case "cell":
-      return { at: [cx + colW(s, sc), rowY(sr) + 10], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" };
+      // From below, to the cell's bottom-right corner: the line runs down a
+      // column edge instead of across the next cells' words.
+      return want === "right" ? { at: [cx + colW(s, sc), rowY(sr) + 10], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" } : { at: [cx + colW(s, sc) - 3, rowY(sr) + ROW_H], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "bottom" };
     case "row":
       return { at: [4, rowY(rowsAt) + 10], box: [4, rowY(rowsAt), gridRight - 4, ROW_H], side: "left" };
     case "column":
@@ -340,9 +345,9 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): { at: [number, number]; b
     case "headings":
       return { at: [4, rowY(0) + 10], box: [GX, rowY(0), gridRight - GX, ROW_H], side: "left" };
     case "tabs":
-      return { at: [60, TABBAR_Y + 21], box: [40, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
+      return { at: [TAB_X0 + Math.min(tabsW, 460) / 2, TABBAR_Y + 21], box: [TAB_X0, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
     case "newsheet":
-      return { at: [40 + Math.min(tabsW, 460) + 14, TABBAR_Y + 21], box: [40 + Math.min(tabsW, 460) + 2, TABBAR_Y, 24, 22], side: "bottom" };
+      return { at: [TAB_X0 + tabsW + 16, TABBAR_Y + 20], box: [TAB_X0 + tabsW + 5, TABBAR_Y, 22, 22], side: "bottom" };
     case "sortAZ":
       return { at: [84, RIB_Y + 16], box: [78, RIB_Y + 4, 92, 22], side: "top" };
     case "sortZA":
@@ -350,7 +355,7 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): { at: [number, number]; b
     case "filter":
       return { at: [249, RIB_Y + 8], box: [226, RIB_Y + 4, 46, RIB_H - 8], side: "top" };
     case "filterArrow":
-      return { at: [colX(s, 1) + colW(s, 1) - 2, rowY(0) + 10], box: [colX(s, 1) + colW(s, 1) - 18, rowY(0) + 2, 16, 16], side: "right" };
+      return { at: [colX(s, 1) + colW(s, 1) - 10, rowY(0) + 2], box: [colX(s, 1) + colW(s, 1) - 18, rowY(0) + 2, 16, 16], side: "top" };
     case "freeze":
       return { at: [314, RIB_Y + 8], box: [282, RIB_Y + 4, 172, RIB_H - 8], side: "top" };
   }
@@ -359,7 +364,7 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): { at: [number, number]; b
 /** Number and place the parts a figure shows, in the order given. */
 export function sheetParts(s: SheetSetup, list: [SheetPartKey, PartText][]): FigPart[] {
   return list.map(([k, t], i) => {
-    const g = partGeometry(s, k);
+    const g = partGeometry(s, k, t.side);
     return { k, n: i + 1, name: t.name, what: t.what, at: g.at, side: t.side ?? g.side, box: g.box };
   });
 }

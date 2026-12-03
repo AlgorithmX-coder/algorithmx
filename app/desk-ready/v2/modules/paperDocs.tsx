@@ -25,12 +25,10 @@ export interface DeliveryNoteData {
 export function DeliveryNote({ d }: { d: DeliveryNoteData }) {
   return (
     <div style={{ display: "grid", gap: 6 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, borderBottom: "1.5px solid #1d2026", paddingBottom: 5 }}>
-        <div>
-          <div style={{ fontWeight: 800, fontSize: "1.05em", letterSpacing: "0.02em" }}>{d.supplier.toUpperCase()}</div>
-          <div style={{ fontSize: "0.82em", color: "#4a4f57" }}>{d.from}</div>
-        </div>
-        <div style={{ fontWeight: 800, fontSize: "0.82em", letterSpacing: "0.08em", textAlign: "right", whiteSpace: "nowrap" }}>DELIVERY NOTE</div>
+      <div style={{ borderBottom: "1.5px solid #1d2026", paddingBottom: 5, minWidth: 0 }}>
+        <div style={{ fontWeight: 800, fontSize: "0.78em", letterSpacing: "0.1em", color: "#4a4f57" }}>DELIVERY NOTE</div>
+        <div style={{ fontWeight: 800, fontSize: "1.05em", letterSpacing: "0.02em", overflowWrap: "anywhere" }}>{d.supplier.toUpperCase()}</div>
+        <div style={{ fontSize: "0.82em", color: "#4a4f57" }}>{d.from}</div>
       </div>
       <div style={{ display: "grid", gap: 1 }}>
         <span style={{ whiteSpace: "nowrap" }}>
@@ -41,7 +39,12 @@ export function DeliveryNote({ d }: { d: DeliveryNoteData }) {
         </span>
         <span style={{ fontSize: "0.86em", color: "#4a4f57" }}>To Northfield Supplies, your order {d.order}</span>
       </div>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95em" }}>
+      <table style={{ width: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: "0.95em" }}>
+        <colgroup>
+          <col style={{ width: "46%" }} />
+          <col style={{ width: "27%" }} />
+          <col style={{ width: "27%" }} />
+        </colgroup>
         <thead>
           <tr style={{ borderBottom: "1px solid #8a8f98", textAlign: "left" }}>
             <th style={{ fontWeight: 700, padding: "2px 0" }}>Item</th>
