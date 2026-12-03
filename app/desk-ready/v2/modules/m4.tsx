@@ -65,7 +65,7 @@ const FIX_PARTS = sheetParts(RECOUNT, [
   ["formulabar", { name: "Formula bar", what: "Shows all of A2. You can click in here and change it too." }],
   ["namebox", { name: "Name Box", what: "A2: check it before you type, so you change the right cell." }],
   ["undo", { name: "Undo", what: "Takes back your last change. Ctrl+Z does the same." }],
-  ["file", { name: "Not saved", what: "There are changes the file does not have yet." }],
+  ["saved", { name: "Not saved", what: "There are changes the file does not have yet." }],
 ]);
 
 const TABS_SETUP: SheetSetup = {
@@ -94,7 +94,7 @@ const TABS_PARTS = sheetParts(TABS_SETUP, [
 
 const SAVE_SETUP: SheetSetup = { ...TABS_SETUP, saved: false, grid: TABS_SETUP.grid.map((r, i) => (i === 3 ? ["Paper cups 8oz", 44, "C-03", "SP"] : r)) };
 const SAVE_PARTS = sheetParts(SAVE_SETUP, [
-  ["file", { name: "Saved or not", what: "After the name: Saved, or Not saved when there are changes the file does not have yet." }],
+  ["saved", { name: "Saved or not", what: "After the name: Saved, or Not saved when there are changes the file does not have yet." }],
   ["save", { name: "Save", what: "Saves the file where it is. Ctrl+S does the same." }],
   ["fileTab", { name: "File tab", what: "Save As lives here, for a new name or a new place. F12 opens it too." }],
   ["cell", { name: "Your change", what: "44, not saved yet. Until you save, only this window has it." }],

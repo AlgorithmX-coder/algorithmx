@@ -301,29 +301,54 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
 
 /* ── the numbered parts ────────────────────────────────────────────── */
 
-export type SheetPartKey = "file" | "save" | "undo" | "fileTab" | "ribbon" | "tabsRow" | "namebox" | "formulabar" | "letters" | "numbers" | "cell" | "row" | "column" | "headings" | "tabs" | "newsheet" | "sortAZ" | "sortZA" | "filter" | "filterArrow" | "freeze";
+export type SheetPartKey = "file" | "saved" | "colEdge" | "save" | "undo" | "fileTab" | "ribbon" | "tabsRow" | "namebox" | "formulabar" | "letters" | "numbers" | "cell" | "row" | "column" | "headings" | "tabs" | "newsheet" | "sortAZ" | "sortZA" | "filter" | "filterArrow" | "freeze";
 
 type PartText = { name: string; what: string; side?: Side };
 
-/** Where each part is on a set-up picture. */
-function partGeometry(s: SheetSetup, k: SheetPartKey, want?: Side): { at: [number, number]; box: [number, number, number, number]; side: Side } {
+/* Each part has a way in: a lane inside the picture that crosses no words.
+ * The leader line travels in the empty margin round the picture and comes
+ * in square on, along that lane (the Figure's "elbow" route):
+ *   - the title bar and the sheet tabs straight from above or below, where
+ *     they sit right at the edge;
+ *   - a cell along the gridline under its row, from the right, to its
+ *     bottom-right corner (the fill handle), so it runs under the next
+ *     cells' words, never through them;
+ *   - a column along the gap under the grid, then a short way up into it;
+ *   - a ribbon button along the thin gap above the ribbon (under the tab
+ *     names) or below it (over the formula bar), then square into the
+ *     button from that side. */
+const LANE_ABOVE_RIBBON = RIB_Y - 1.5;
+const LANE_BELOW_RIBBON = RIB_Y + RIB_H + 3;
+const LANE_UNDER_GRID = GRID_BOTTOM + 2;
+
+type Geo = { at: [number, number]; box: [number, number, number, number]; side: Side; via?: [number, number][] };
+
+/** Where each part is on a set-up picture, and its way in. */
+function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
   const [sr, sc] = s.sel;
   const cx = colX(s, sc);
   const gridRight = Math.min(W - 4, colX(s, s.widths.length));
   const tabsW = s.sheets.reduce((a, n) => a + tabW(n) + 2, 0) - 2;
   const rowsAt = (s.rowLit ?? sr) as number;
   const colAt = (s.colLit ?? sc) as number;
+  /* a ribbon button, entered from below its row of buttons */
+  const fromBelow = (x: number, box: Geo["box"], side: Side): Geo => ({ at: [x, RIB_Y + RIB_H - 3], box, side, via: [[x, LANE_BELOW_RIBBON]] });
   switch (k) {
     case "file":
-      return { at: [214, 14], box: [174, 4, 214, 22], side: "top" };
+      return { at: [196, 5], box: [174, 4, 214, 22], side: "top" };
+    case "saved": {
+      /* the word after the name: Saved, or Not saved */
+      const x0 = 176 + Math.round(s.file.replace(/\.xlsx$/i, "").length * 6.6) + 10;
+      return { at: [x0 + 14, 5], box: [x0 - 2, 4, 66, 22], side: "top" };
+    }
     case "save":
-      return { at: [136, 15], box: [126, 4, 20, 22], side: "top" };
+      return { at: [136, 6], box: [126, 4, 20, 22], side: "top" };
     case "undo":
-      return { at: [160, 15], box: [150, 4, 20, 22], side: "top" };
+      return { at: [160, 6], box: [150, 4, 20, 22], side: "top" };
     case "fileTab":
       return { at: [10, 42], box: [8, TABS_Y + 2, 34, 22], side: "left" };
     case "tabsRow":
-      return { at: [100, 42], box: [6, TABS_Y + 2, 430, 22], side: "top" };
+      return { at: [6, 42], box: [6, TABS_Y + 2, 430, 22], side: "left" };
     case "ribbon":
       return { at: [W - 6, RIB_Y + 26], box: [4, RIB_Y, W - 8, RIB_H], side: "right" };
     case "namebox":
@@ -335,13 +360,18 @@ function partGeometry(s: SheetSetup, k: SheetPartKey, want?: Side): { at: [numbe
     case "numbers":
       return { at: [4, rowY(5) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
     case "cell":
-      // From below, to the cell's bottom-right corner: the line runs down a
-      // column edge instead of across the next cells' words.
-      return want === "right" ? { at: [cx + colW(s, sc), rowY(sr) + 10], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" } : { at: [cx + colW(s, sc) - 3, rowY(sr) + ROW_H], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "bottom" };
+      return { at: [cx + colW(s, sc) + 1, rowY(sr) + ROW_H - 1], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" };
     case "row":
       return { at: [4, rowY(rowsAt) + 10], box: [4, rowY(rowsAt), gridRight - 4, ROW_H], side: "left" };
-    case "column":
-      return { at: [colX(s, colAt) + colW(s, colAt) / 2, rowY(ROWS - 1) + ROW_H], box: [colX(s, colAt), HEAD_Y, colW(s, colAt), HEAD_H + ROWS * ROW_H], side: "bottom" };
+    case "column": {
+      const mx = colX(s, colAt) + colW(s, colAt) / 2;
+      return { at: [mx, GRID_BOTTOM - 7], box: [colX(s, colAt), HEAD_Y, colW(s, colAt), HEAD_H + ROWS * ROW_H], side: "right", via: [[mx, LANE_UNDER_GRID]] };
+    }
+    case "colEdge": {
+      /* the line between this column's letter and the next one's, reached along the gap over the letters */
+      const ex = colX(s, sc) + colW(s, sc);
+      return { at: [ex, HEAD_Y + 5], box: [ex - 5, HEAD_Y, 10, HEAD_H], side: "right", via: [[ex, HEAD_Y - 3]] };
+    }
     case "headings":
       return { at: [4, rowY(0) + 10], box: [GX, rowY(0), gridRight - GX, ROW_H], side: "left" };
     case "tabs":
@@ -349,29 +379,32 @@ function partGeometry(s: SheetSetup, k: SheetPartKey, want?: Side): { at: [numbe
     case "newsheet":
       return { at: [TAB_X0 + tabsW + 16, TABBAR_Y + 20], box: [TAB_X0 + tabsW + 5, TABBAR_Y, 22, 22], side: "bottom" };
     case "sortAZ":
-      return { at: [84, RIB_Y + 16], box: [78, RIB_Y + 4, 92, 22], side: "top" };
+      return { at: [87, RIB_Y + 7], box: [78, RIB_Y + 4, 92, 22], side: "left", via: [[87, LANE_ABOVE_RIBBON]] };
     case "sortZA":
-      return { at: [84, RIB_Y + 38], box: [78, RIB_Y + 26, 92, 22], side: "left" };
+      return { at: [87, RIB_Y + 45], box: [78, RIB_Y + 26, 92, 22], side: "left", via: [[87, LANE_BELOW_RIBBON]] };
     case "filter":
-      return { at: [249, RIB_Y + 8], box: [226, RIB_Y + 4, 46, RIB_H - 8], side: "top" };
-    case "filterArrow":
-      return { at: [colX(s, 1) + colW(s, 1) - 10, rowY(0) + 2], box: [colX(s, 1) + colW(s, 1) - 18, rowY(0) + 2, 16, 16], side: "top" };
+      return fromBelow(249, [226, RIB_Y + 4, 46, RIB_H - 8], "right");
+    case "filterArrow": {
+      const x = colX(s, 1) + colW(s, 1) - 10;
+      return { at: [x, rowY(0) + 3], box: [x - 8, rowY(0) + 2, 16, 16], side: "right", via: [[x, HEAD_Y + HEAD_H]] };
+    }
     case "freeze":
-      return { at: [314, RIB_Y + 8], box: [282, RIB_Y + 4, 172, RIB_H - 8], side: "top" };
+      return fromBelow(314, [282, RIB_Y + 4, 172, RIB_H - 8], "right");
   }
 }
 
-/** Number and place the parts a figure shows, in the order given. */
+/** Number and place the parts a figure shows, in the order given. Each
+ *  part comes in from the side its lane opens on. */
 export function sheetParts(s: SheetSetup, list: [SheetPartKey, PartText][]): FigPart[] {
   return list.map(([k, t], i) => {
-    const g = partGeometry(s, k, t.side);
-    return { k, n: i + 1, name: t.name, what: t.what, at: g.at, side: t.side ?? g.side, box: g.box };
+    const g = partGeometry(s, k);
+    return { k, n: i + 1, name: t.name, what: t.what, at: g.at, side: g.side, box: g.box, via: g.via };
   });
 }
 
 export function SheetFigure({ s, parts, focus, caption, label }: { s: SheetSetup; parts: FigPart[]; focus?: string[]; caption?: string; label: string }) {
   return (
-    <Figure caption={caption ? `${CAP_EXCEL} ${caption}` : CAP_EXCEL} width={W} height={H} parts={parts} focus={focus} label={label}>
+    <Figure caption={caption ? `${CAP_EXCEL} ${caption}` : CAP_EXCEL} width={W} height={H} parts={parts} focus={focus} label={label} route="elbow">
       <SheetPicture s={s} />
     </Figure>
   );

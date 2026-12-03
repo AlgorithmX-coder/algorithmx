@@ -26,6 +26,11 @@ export interface FigPart {
   side: Side;
   /** The box lit when this part is the subject, in picture pixels. */
   box: [number, number, number, number];
+  /** Points the line passes on its way in (picture pixels), when the
+   *  straight way in would cross words. With route "elbow" the line leaves
+   *  the gutter level with the first point (sides) or straight above or
+   *  below it (top and bottom), then runs through each in turn. */
+  via?: [number, number][];
 }
 
 const GUT_WIDE = { side: 176, top: 46 };
@@ -33,6 +38,35 @@ const GUT_TIGHT = { side: 40, top: 40 };
 const MIN_GAP_SIDE = 34;
 
 type Placed = FigPart & { lx: number; ly: number; ax: number; ay: number };
+
+/**
+ * The leader line as points, from the label to the part. "straight" is one
+ * segment. "elbow" never runs slantwise across the picture: it travels in
+ * the empty gutter to the picture's edge, level with (or straight above or
+ * below) the way in, then goes in square on (through any via points), so
+ * the only part inside the picture is the lane the figure chose for it:
+ * along a gridline or a gap, never across words.
+ */
+export function leaderPoints(p: Placed, route: "straight" | "elbow", pic: { x0: number; y0: number; x1: number; y1: number }): [number, number][] {
+  const sx = p.side === "left" ? p.lx + 2 : p.side === "right" ? p.lx - 2 : p.lx;
+  const end: [number, number] = [p.ax, p.ay];
+  if (route === "straight") return [[sx, p.side === "top" ? p.ly + 12 : p.side === "bottom" ? p.ly - 12 : p.ly], end];
+  /* an elbow starts right at the label */
+  const sy = p.side === "top" ? p.ly + 1 : p.side === "bottom" ? p.ly - 1 : p.ly;
+  const via = (p.via ?? []).map(([x, y]) => [x + pic.x0, y + pic.y0] as [number, number]);
+  const first = via[0] ?? end;
+  const pts: [number, number][] = [[sx, sy]];
+  if (p.side === "left" || p.side === "right") {
+    const ex = p.side === "left" ? pic.x0 - 6 : pic.x1 + 6;
+    pts.push([ex, sy], [ex, first[1]]);
+  } else {
+    const ey = p.side === "top" ? pic.y0 - 6 : pic.y1 + 6;
+    pts.push([sx, ey], [first[0], ey]);
+  }
+  pts.push(...via, end);
+  /* drop points that add nothing (a label already level with its way in) */
+  return pts.filter((q, i) => i === 0 || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1]);
+}
 
 /** Spread labels along one side so none overlap, as close to their part as possible. */
 export function spread(wants: number[], min: number, lo: number, hi: number): number[] {
@@ -57,6 +91,7 @@ export function Figure({
   focus,
   children,
   label = "Picture",
+  route = "straight",
 }: {
   caption: string;
   width: number;
@@ -65,6 +100,8 @@ export function Figure({
   focus?: string[];
   children: ReactNode;
   label?: string;
+  /** How leader lines reach their parts (see leaderPoints). */
+  route?: "straight" | "elbow";
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(0);
@@ -107,17 +144,17 @@ export function Figure({
       const ps = parts.filter((p) => p.side === s);
       if (!ps.length) continue;
       if (s === "left" || s === "right") {
-        const ys = spread(ps.map((p) => p.at[1] + padT), MIN_GAP_SIDE, padT + 14, padT + height - 14);
+        const ys = spread(ps.map((p) => (route === "elbow" && p.via?.length ? p.via[0][1] : p.at[1]) + padT), MIN_GAP_SIDE, padT + 14, padT + height - 14);
         ps.forEach((p, i) => out.push({ ...p, lx: s === "left" ? padL - 10 : padL + width + 10, ly: ys[i], ax: p.at[0] + padL, ay: p.at[1] + padT }));
       } else {
         const min = tight ? 32 : 150;
         const edge = tight ? 16 : 64;
-        const xs = spread(ps.map((p) => p.at[0] + padL), min, padL + edge, padL + width - edge);
+        const xs = spread(ps.map((p) => (route === "elbow" && p.via?.length ? p.via[0][0] : p.at[0]) + padL), min, padL + edge, padL + width - edge);
         ps.forEach((p, i) => out.push({ ...p, lx: xs[i], ly: s === "top" ? padT - 12 : padT + height + 12, ax: p.at[0] + padL, ay: p.at[1] + padT }));
       }
     }
     return out;
-  }, [parts, padL, padT, width, height, tight]);
+  }, [parts, padL, padT, width, height, tight, route]);
 
   const lit = new Set<string>([...(focus ?? []), ...(tapped ? [tapped] : [])]);
   const whole = !focus || focus.length === 0;
@@ -152,12 +189,13 @@ export function Figure({
             {placed.map((p) => {
               const dim = lit.size > 0 && !lit.has(p.k);
               /* the line leaves the label on the side facing the picture */
-              const sx = p.side === "left" ? p.lx + 2 : p.side === "right" ? p.lx - 2 : p.lx;
-              const sy = p.side === "top" ? p.ly + 12 : p.side === "bottom" ? p.ly - 12 : p.ly;
+              const pts = leaderPoints(p, route, { x0: padL, y0: padT, x1: padL + width, y1: padT + height })
+                .map(([x, y]) => `${x},${y}`)
+                .join(" ");
               return (
                 <g key={p.k} opacity={dim ? 0.28 : 1}>
-                  <line x1={sx} y1={sy} x2={p.ax} y2={p.ay} stroke="#fff" strokeWidth={4.5} strokeLinecap="round" />
-                  <line x1={sx} y1={sy} x2={p.ax} y2={p.ay} stroke="var(--dr2-a)" strokeWidth={1.8} markerEnd={`url(#${maskId}-arr)`} />
+                  <polyline points={pts} fill="none" stroke="#fff" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+                  <polyline points={pts} fill="none" stroke="var(--dr2-a)" strokeWidth={1.8} strokeLinejoin="round" markerEnd={`url(#${maskId}-arr)`} />
                   <circle cx={p.ax} cy={p.ay} r={2.2} fill="var(--dr2-a)" />
                 </g>
               );
