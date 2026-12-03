@@ -21,8 +21,10 @@ const Body = z.object({
   kind: z.enum(["SCHOOL", "ORGANISATION"]).optional(),
   sector: z.string().max(80).optional().nullable(),
   country: z.string().max(80).optional().nullable(),
+  city: z.string().max(80).optional().nullable(),
   contactName: z.string().max(120).optional().nullable(),
   contactRole: z.string().max(120).optional().nullable(),
+  contactPhone: z.string().max(40).optional().nullable(),
   safeguardingContact: z.string().max(120).optional().nullable(),
   seatsPurchased: z.number().int().min(1).max(100000),
   /* Only so the invite email can say "on a 2-day trial" rather than
