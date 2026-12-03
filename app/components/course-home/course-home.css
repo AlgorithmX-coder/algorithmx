@@ -213,7 +213,7 @@ to{transform:rotate(360deg)}}
 .ch6 .ch6-ops-rank{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
 .ch6 .ch6-ops-rank .rk{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700}
 .ch6 .ch6-hexbig{position:relative;width:60px;height:66px;flex:0 0 auto;display:grid;place-items:center}
-.ch6 .ch6-hexbig svg{position:absolute;inset:0}
+.ch6 .ch6-hexbig > svg{position:absolute;inset:0}
 .ch6 .ch6-hexbig .chev{position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;filter:drop-shadow(0 0 4px rgba(139,123,255,.7))}
 .ch6 .ch6-board{margin-top:34px;padding-bottom:40px}
 .ch6 .ch6-sec{margin-top:30px}
