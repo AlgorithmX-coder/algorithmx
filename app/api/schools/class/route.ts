@@ -6,11 +6,10 @@ import { PUPIL_TOO_MANY, RULES, clientIp, hit, peek, rateKey, tooManyResponse } 
  * Turn a class code into the names on the login cards.
  *
  * Deliberately unauthenticated: the child typing it has no account yet, and
- * the code IS the credential for this step. It returns first names, a colour
- * each, and whether each child has signed in before. Nothing else: no
- * family name (the start of the family name, a letter or as few as it takes, appears only to tell
- * two children of the same first name apart), no email, no school name, no class id that would
- * let anything be written.
+ * the code IS the credential for this step. It returns each child's name as
+ * the class sees it (the full name, owner 2026-12-03), a colour each, and
+ * whether each child has signed in before. Nothing else: no email, no school
+ * name, no class id that would let anything be written.
  *
  * A code that does not exist, a class that has been archived and a code of
  * the wrong shape all get the same answer, because a child does not need to

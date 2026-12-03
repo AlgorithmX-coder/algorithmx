@@ -83,10 +83,9 @@ export async function lookupClass(rawCode: string): Promise<ClassLookup | null> 
   });
   if (!klass) return null;
 
-  /* A first name, or "Tom B" (or "Tom Ba" beside a "Tom Br") when two
-     children in this class share one. The family name is read only to take
-     that much of it and is never sent whole: this answer goes to whoever
-     holds the code. */
+  /* The full name, numbered only when two children share it exactly
+     (owner, 2026-12-03; the privacy page says so). This answer goes to
+     whoever holds the code. */
   const shown = shownNames(klass.pupils);
 
   return {

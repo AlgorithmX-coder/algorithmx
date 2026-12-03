@@ -6,12 +6,12 @@
  * at, on screen and on paper, and keeping it props-in means it can be
  * rendered with made-up names and checked without a database behind it.
  *
- * It holds no secret. A card carries a first name (plus the start of the family name only
- * when two children in the class share that first name, as little of it as
- * tells them apart, worked out by shownNames in pupilName.ts), the
+ * It holds no secret. A card carries the child's name as the class sees it
+ * (the full name, numbered only when two are the same, worked out by
+ * shownNames in pupilName.ts), the
  * address that opens the list of names, and what to tap. The picture password is chosen by the
  * child on first sign-in, stored hashed, and never printed or hinted at
- * here: a sheet of these left on a desk gives away a first name and a code
+ * here: a sheet of these left on a desk gives away a name and a code
  * that was on the board all lesson.
  */
 import { CodeKeys } from "@/app/components/school-house/SchoolHouse";
@@ -20,7 +20,7 @@ import CourseLockup, { type LockupId } from "@/app/components/CourseLockup";
 
 export interface CardPupil {
   id: string;
-  /** The name as a child is shown it: shownNames, never the full name. */
+  /** The name as a child is shown it: shownNames. */
   name: string;
 }
 
