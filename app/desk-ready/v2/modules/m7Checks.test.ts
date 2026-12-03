@@ -157,6 +157,16 @@ describe("lesson 4: answering the question", () => {
     expectFail(judge("m7-answer-total", start("m7-answer-total").type("K2", "1820.75")), /You typed/);
     expectFail(judge("m7-answer-total", start("m7-answer-total").type("K2", "=SUM(E2:E15)")), /counts everything twice/);
   });
+  it("typed on the week before's tab: the tab is named", () => {
+    const k = start("m7-answer-total");
+    k.sheet("Week of 16 Nov");
+    k.type("K2", "=SUM(E2:E13)");
+    expectFail(judge("m7-answer-total", k), /on the Week of 16 Nov tab/);
+    const k2 = start("m7-answer-total");
+    k2.sheet("Week of 16 Nov");
+    k2.type("K4", "=1");
+    expectFail(judge("m7-answer-total", k2), /on the Week of 16 Nov tab/);
+  });
   it("the best day: the biggest order, MIN and the total row are refused", () => {
     const base = () => start("m7-answer-total").type("K2", "=E15");
     expectFail(judge("m7-answer-best", base().type("K3", "=MAX(E2:E13)")), /biggest single order/);

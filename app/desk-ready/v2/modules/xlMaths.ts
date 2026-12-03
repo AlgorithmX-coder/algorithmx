@@ -293,6 +293,12 @@ export interface MathsSpec {
   explain?: boolean;
 }
 
+/** Name the tab in messages when a change is on another sheet than the work. */
+const otherTab = (stray: { sheet: string }[], spec: { formulas?: { sheet: string }[]; values?: { sheet: string }[]; sheet?: string }) => {
+  const home = spec.formulas?.[0]?.sheet ?? spec.values?.[0]?.sheet ?? spec.sheet;
+  return stray.some((s) => s.sheet !== home);
+};
+
 /** The answer went in the wrong cell: say where it went. */
 function misplacedFormula(book: WorkbookOut, start: WorkbookOut, w: FormulaWant, stray: { sheet: string; addr: string }[]): string | null {
   const m = modelInfo(w);
@@ -300,9 +306,11 @@ function misplacedFormula(book: WorkbookOut, start: WorkbookOut, w: FormulaWant,
     const c = cellAt(sheetOf(book, s.sheet), s.addr);
     if (!c || c.raw === "") continue;
     const f = formulaInfo(c.formula);
-    const same = f && (sameSet(new Set([...f.cells].map(noDollar)), new Set([...m.cells].map(noDollar))) || (w.fn && f.top === w.fn));
+    /* the same sum (same function over the same cells), or the very answer */
+    const same = f && f.top === m.top && (sameSet(new Set([...f.cells].map(noDollar)), new Set([...m.cells].map(noDollar))) || (!!w.fn && f.top === w.fn));
     if (!same && !near(c.value, w.value)) continue;
     const back = cellAt(sheetOf(start, s.sheet), s.addr)?.raw;
+    if (s.sheet !== w.sheet) return `That went in ${s.addr} on the ${s.sheet} tab, not ${w.sheet}. Press Ctrl+Z to take it out, click the ${w.sheet} tab at the bottom, then put it in ${w.addr}.`;
     return `That went in ${describe(start, s.sheet, s.addr)}. It belongs in ${w.where}. Press Ctrl+Z to take it out of ${s.addr}${back ? ` (it should say ${back})` : ""}, then click ${w.addr} and type it there.`;
   }
   return null;
@@ -347,7 +355,7 @@ export function mathsStep(spec: MathsSpec) {
       if (stray.length) {
         const filled = stray.filter((s) => cellAt(sheetOf(book, s.sheet), s.addr)?.formula);
         if (filled.length && filled.length === stray.length && edits.some((e) => e.via === "fill")) return fail(`${andList(filled.map((s) => s.addr))} ${filled.length > 1 ? "have" : "has"} a formula too now. Only ${andList(spec.formulas.map((w) => w.addr))} ${spec.formulas.length > 1 ? "were" : "was"} asked for: select the extra ${filled.length > 1 ? "cells" : "cell"} and press Delete.`);
-        return fail(strayReason(book, spec.start, stray));
+        return fail(strayReason(book, spec.start, stray, otherTab(stray, spec)));
       }
       return pass(spec.note);
     }
@@ -359,7 +367,7 @@ export function mathsStep(spec: MathsSpec) {
       const moved = misplacedFormula(book, spec.start, w, stray);
       if (moved) return fail(moved);
     }
-    if (stray.length && edits.length) return fail(strayReason(book, spec.start, stray));
+    if (stray.length && edits.length) return fail(strayReason(book, spec.start, stray, otherTab(stray, spec)));
     const done = [...spec.formulas.filter((_, i) => fr[i] === null).map((w) => w.addr), ...values.filter((_, i) => vr[i] === null).map((w) => w.addr)];
     const left = [...spec.formulas.filter((_, i) => fr[i] !== null).map((w) => w.where), ...values.filter((_, i) => vr[i] !== null).map((w) => w.where)];
     if (done.length && edits.length) return pending(`${andList(done)} ${done.length > 1 ? "are" : "is"} right. Now ${andList(left)}.`);
@@ -414,7 +422,7 @@ export function fillStep(spec: FillSpec) {
       const n = over.length;
       return fail(`${andList(over.map((s) => s.addr))} ${n > 1 ? "have" : "has"} a formula now, but there ${n > 1 ? "are no orders on those rows" : "is no order on that row"}, so ${n > 1 ? "they show" : "it shows"} 0. The list ends at row ${spec.to}, ${spec.lastWhat}. Select ${n > 1 ? `${over[0].addr} to ${over[n - 1].addr}` : over[0].addr} and press Delete.`);
     }
-    if (stray.length && (edits.length || filled.length)) return fail(strayReason(book, spec.start, stray));
+    if (stray.length && (edits.length || filled.length)) return fail(strayReason(book, spec.start, stray, otherTab(stray, { sheet: spec.sheet })));
     /* each row's formula */
     const bad: number[] = [];
     const empty: number[] = [];
