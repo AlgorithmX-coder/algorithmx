@@ -2343,7 +2343,9 @@
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
-  max-height: 100%;
+  /* never taller than the simulator beside it: a long rail (paperwork on
+   * the desk) scrolls inside itself, the page never does */
+  max-height: var(--dr2-stage-h, 100%);
   font-size: 15px;
 }
 .dr2-rail-head {

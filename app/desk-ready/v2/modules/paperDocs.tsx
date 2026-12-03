@@ -23,7 +23,6 @@ export interface DeliveryNoteData {
 }
 
 export function DeliveryNote({ d }: { d: DeliveryNoteData }) {
-  const row = { display: "grid", gridTemplateColumns: "1fr auto", gap: 6 } as const;
   return (
     <div style={{ display: "grid", gap: 6 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, borderBottom: "1.5px solid #1d2026", paddingBottom: 5 }}>
@@ -33,15 +32,15 @@ export function DeliveryNote({ d }: { d: DeliveryNoteData }) {
         </div>
         <div style={{ fontWeight: 800, fontSize: "0.82em", letterSpacing: "0.08em", textAlign: "right", whiteSpace: "nowrap" }}>DELIVERY NOTE</div>
       </div>
-      <div style={row}>
-        <span>
+      <div style={{ display: "grid", gap: 1 }}>
+        <span style={{ whiteSpace: "nowrap" }}>
           Note no. <b>{d.dn}</b>
         </span>
-        <span>
+        <span style={{ whiteSpace: "nowrap" }}>
           Date <b>{d.date}</b>
         </span>
+        <span style={{ fontSize: "0.86em", color: "#4a4f57" }}>To Northfield Supplies, your order {d.order}</span>
       </div>
-      <div style={{ fontSize: "0.86em", color: "#4a4f57" }}>Deliver to: Northfield Supplies, Unit 2, Abbey Trade Park, Leicester LE4 5AA. Your order {d.order}.</div>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95em" }}>
         <thead>
           <tr style={{ borderBottom: "1px solid #8a8f98", textAlign: "left" }}>

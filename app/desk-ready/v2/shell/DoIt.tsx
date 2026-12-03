@@ -284,7 +284,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
         </div>
       </div>
 
-      <div className="dr2-do-body">
+      <div className="dr2-do-body" style={step.kind === "sim" && stageH ? { ["--dr2-stage-h" as string]: `${stageH}px` } : undefined}>
         <div ref={stage} className="dr2-do-stage" style={{ height: step.kind === "sim" ? stageH : undefined }}>
           {step.kind === "sim" ? (
             <SimSlot
