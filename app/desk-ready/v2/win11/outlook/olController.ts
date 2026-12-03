@@ -5,12 +5,13 @@
 
 import { getNode, knownFolderId, pathOf, type SimFs } from "../fs";
 import type { WmAction } from "../wm";
-import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookState, Recipient, RecipientField, SimState, Toast } from "../types";
+import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookSettings, OutlookState, Recipient, RecipientField, SettingsSection, SimState, Toast } from "../types";
 import {
   F,
   ME,
   SIGNATURE,
   applyMail,
+  deleteSignature,
   draftFor,
   folderName,
   isExternal,
@@ -18,7 +19,10 @@ import {
   listMessages,
   mentionsAttachment,
   resolveTyped,
+  saveSignature,
   searchMail,
+  sigFor,
+  sigsOf,
   type Attachment,
   type ComposeMode,
   type MailAction,
@@ -49,11 +53,25 @@ export interface MailBase {
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const lines = (t: string) => t.split("\n").map((l) => `<div>${l ? esc(l) : "<br>"}</div>`).join("");
 
+/** The signature block in the editor ("" when the message has none). */
+export function sigHtml(sig: string): string {
+  return sig ? `<div data-sig="1" class="olk-sig"><br>${sig.split("\n").map(esc).join("<br>")}</div>` : "";
+}
+
 /** The editor HTML for what you typed, your signature and the quote. */
-export function composeHtml(own: string, quote: string): string {
-  const sig = `<div data-sig="1" class="olk-sig"><br>${SIGNATURE.split("\n").map(esc).join("<br>")}</div>`;
+export function composeHtml(own: string, quote: string, sig: string = SIGNATURE): string {
   const q = quote ? `<div data-quote="1" class="olk-quote"><hr>${lines(quote)}</div>` : "";
-  return `<div data-own="1">${lines(own || "")}</div>${sig}${q}`;
+  return `<div data-own="1">${lines(own || "")}</div>${sigHtml(sig)}${q}`;
+}
+
+/** Put a different signature into an editor's HTML, keeping everything
+ * else that was written and formatted. */
+export function swapSigHtml(html: string, sig: string): string {
+  const block = sigHtml(sig);
+  const re = /<div data-sig="1"[^>]*>[\s\S]*?<\/div>/;
+  if (re.test(html)) return html.replace(re, block);
+  const q = html.indexOf("<div data-quote=");
+  return q >= 0 ? html.slice(0, q) + block + html.slice(q) : html + block;
 }
 
 /** The line Outlook draws above a quoted original. */
@@ -61,9 +79,18 @@ export const RULE = "_".repeat(32);
 const RULE_NL = `${RULE}\n`;
 
 /** Plain text the way the editor reads it out. */
-export function composeText(own: string, quote: string): string {
-  return [own, "", SIGNATURE, ...(quote ? ["", RULE, quote] : [])].join("\n");
+export function composeText(own: string, quote: string, sig: string = SIGNATURE): string {
+  return [own, ...(sig ? ["", sig] : []), ...(quote ? ["", RULE, quote] : [])].join("\n");
 }
+
+/** The pages of Outlook Settings, as the new Outlook lists them. */
+export const SETTINGS_PAGES: Record<SettingsSection, { label: string; pages: string[] }> = {
+  accounts: { label: "Accounts", pages: ["Email accounts", "Signatures", "Categories", "Storage"] },
+  general: { label: "General", pages: ["Language and time", "Appearance", "Notifications", "Privacy and data"] },
+  mail: { label: "Mail", pages: ["Layout", "Compose and reply", "Junk email", "Rules"] },
+  calendar: { label: "Calendar", pages: ["View", "Events and invitations"] },
+  people: { label: "People", pages: ["Contacts"] },
+};
 
 let seq = 0;
 
@@ -488,6 +515,7 @@ export function createMailController(b: MailBase) {
 
   function freshCompose(id: string, mode: ComposeMode, src: Message | undefined, own = ""): ComposeState {
     const d = draftFor(mode, src, ME, (p) => `${p}${++seq}`);
+    const sig = sigFor(get().mail, mode);
     return {
       id,
       mode,
@@ -497,8 +525,9 @@ export function createMailController(b: MailBase) {
       bcc: [],
       showBcc: false,
       subject: d.subject,
-      html: composeHtml(own, d.quote),
-      body: composeText(own, d.quote),
+      sig,
+      html: composeHtml(own, d.quote, sig),
+      body: composeText(own, d.quote, sig),
       ownBody: own,
       attachments: d.attachments,
       rev: 1,
@@ -529,6 +558,9 @@ export function createMailController(b: MailBase) {
     const quoteStart = d.body.indexOf(RULE_NL);
     const quote = quoteStart >= 0 ? d.body.slice(quoteStart + RULE_NL.length) : "";
     const own = d.ownBody ?? "";
+    /* the signature it was written with sits between the message and the quote */
+    const head = quoteStart >= 0 ? d.body.slice(0, quoteStart) : d.body;
+    const sig = head.startsWith(own) ? head.slice(own.length).replace(/^\n+/, "").replace(/\s+$/, "") : SIGNATURE;
     const c: ComposeState = {
       id: d.id,
       mode: d.draft?.mode ?? "new",
@@ -538,7 +570,8 @@ export function createMailController(b: MailBase) {
       bcc: d.bcc,
       showBcc: d.bcc.length > 0,
       subject: d.subject,
-      html: d.html ?? composeHtml(own, quote),
+      sig,
+      html: d.html ?? composeHtml(own, quote, sig),
       body: d.body,
       ownBody: own,
       attachments: d.attachments,
@@ -626,7 +659,8 @@ export function createMailController(b: MailBase) {
     patchCompose(winId, (c) => {
       const own = c.ownBody + text;
       const quote = c.body.includes(RULE_NL) ? c.body.slice(c.body.indexOf(RULE_NL) + RULE_NL.length) : "";
-      return { ...c, ownBody: own, html: composeHtml(own, quote), body: composeText(own, quote), rev: c.rev + 1, dirty: true };
+      const sig = c.sig ?? SIGNATURE;
+      return { ...c, ownBody: own, html: composeHtml(own, quote, sig), body: composeText(own, quote, sig), rev: c.rev + 1, dirty: true };
     });
     changed(winId);
   }
@@ -960,11 +994,109 @@ export function createMailController(b: MailBase) {
     patch(winId, (o) => ({ ...o, ...p }));
   }
 
+  /* ----- Settings, and the signatures in it ----- */
+
+  const patchSettings = (winId: string, fn: (x: OutlookSettings) => OutlookSettings) => patch(winId, (o) => (o.settings ? { ...o, settings: fn(o.settings) } : o));
+
+  /** The cog at the top right: Settings opens on Accounts, as in the new Outlook. */
+  function openSettings(winId: string, section: SettingsSection = "accounts", page?: string) {
+    const p = page ?? SETTINGS_PAGES[section].pages[0];
+    b.closeTransient();
+    patch(winId, (o) => ({ ...o, settings: { section, page: p, edit: null } }));
+    emit({ type: "settingsOpened", section: SETTINGS_PAGES[section].label, page: p });
+  }
+  function settingsGo(winId: string, section: SettingsSection, page?: string) {
+    const st = olOf(winId)?.settings;
+    if (!st) return openSettings(winId, section, page);
+    const p = page ?? SETTINGS_PAGES[section].pages[0];
+    if (st.section === section && st.page === p) return;
+    patchSettings(winId, (x) => ({ ...x, section, page: p, edit: null }));
+    emit({ type: "settingsOpened", section: SETTINGS_PAGES[section].label, page: p });
+  }
+  function sigUnsaved(winId: string): boolean {
+    const e = olOf(winId)?.settings?.edit;
+    if (!e) return false;
+    const s = sigsOf(get().mail);
+    const x = e.orig !== null ? s.list.find((y) => y.name === e.orig) : undefined;
+    if (!x) return !!(e.name.trim() || e.text.trim());
+    return x.name !== e.name || x.text !== e.text || (s.onNew === x.name) !== e.forNew || (s.onReply === x.name) !== e.forReply;
+  }
+  function closeSettings(winId: string) {
+    if (!olOf(winId)?.settings) return;
+    const unsaved = sigUnsaved(winId);
+    patch(winId, (o) => ({ ...o, settings: null }));
+    emit({ type: "settingsClosed", unsaved });
+  }
+  /** Edit a saved signature (the pencil), or Add signature (null). */
+  function sigEdit(winId: string, name: string | null) {
+    const s = sigsOf(get().mail);
+    const x = name !== null ? s.list.find((y) => y.name === name) : undefined;
+    patchSettings(winId, (st) => ({
+      ...st,
+      edit: x ? { orig: x.name, name: x.name, text: x.text, forNew: s.onNew === x.name, forReply: s.onReply === x.name } : { orig: null, name: "", text: "", forNew: false, forReply: false },
+    }));
+  }
+  function sigPatch(winId: string, p: Partial<Pick<NonNullable<OutlookSettings["edit"]>, "name" | "text" | "forNew" | "forReply">>) {
+    patchSettings(winId, (st) => (st.edit ? { ...st, edit: { ...st.edit, ...p, error: undefined } } : st));
+  }
+  function sigCancel(winId: string) {
+    patchSettings(winId, (st) => ({ ...st, edit: null }));
+  }
+  function sigSave(winId: string) {
+    const e = olOf(winId)?.settings?.edit;
+    if (!e) return;
+    const r = saveSignature(get().mail, e.orig, { name: e.name, text: e.text }, e.forNew, e.forReply);
+    if (r.error) return patchSettings(winId, (st) => (st.edit ? { ...st, edit: { ...st.edit, error: r.error } } : st));
+    mailDo({ type: "setSignatures", sigs: r.sigs });
+    patchSettings(winId, (st) => ({ ...st, edit: null, savedAt: now() }));
+    const name = e.name.trim();
+    emit({ type: "signatureSaved", name, text: r.sigs.list.find((x) => x.name === name)?.text ?? e.text, forNew: r.sigs.onNew === name, forReply: r.sigs.onReply === name });
+  }
+  function sigDelete(winId: string, name: string) {
+    prompt(winId, {
+      kind: "deleteForever",
+      title: "Delete signature?",
+      body: `The signature "${name}" will be deleted. Messages you have already sent keep it.`,
+      buttons: [
+        {
+          id: "ok",
+          label: "Delete",
+          primary: true,
+          run: () => {
+            mailDo({ type: "setSignatures", sigs: deleteSignature(get().mail, name) });
+            emit({ type: "signatureDeleted", name });
+          },
+        },
+        { id: "cancel", label: "Cancel" },
+      ],
+    });
+  }
+  /** Message > Signature: put a saved signature into the message being written. */
+  function insertSignature(winId: string, name: string) {
+    const c = olOf(winId)?.compose;
+    const x = sigsOf(get().mail).list.find((y) => y.name === name);
+    if (!c || !x) return;
+    patchCompose(winId, (cc) => {
+      const quote = cc.body.includes(RULE_NL) ? cc.body.slice(cc.body.indexOf(RULE_NL) + RULE_NL.length) : "";
+      return { ...cc, sig: x.text, html: swapSigHtml(cc.html, x.text), body: composeText(cc.ownBody, quote, x.text), rev: cc.rev + 1, dirty: true };
+    });
+    changed(winId);
+    emit({ type: "signatureInserted", name, draftId: c.id });
+  }
+
   /* ----- keyboard ----- */
 
   /** Outlook's shortcuts. Returns true when the key was used. */
   function onKey(winId: string, e: { key: string; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }, inField: boolean): boolean {
     const o = olOf(winId);
+    if (o?.settings && !o.prompt) {
+      if (e.key === "Escape") {
+        if (o.settings.edit) sigCancel(winId);
+        else closeSettings(winId);
+        return true;
+      }
+      return false;
+    }
     if (!o || o.prompt || o.preview) {
       if (o?.preview && e.key === "Escape") {
         closePreview(winId);
@@ -1066,6 +1198,15 @@ export function createMailController(b: MailBase) {
     shareFiles,
     setView,
     onKey,
+    openSettings,
+    settingsGo,
+    closeSettings,
+    sigEdit,
+    sigPatch,
+    sigCancel,
+    sigSave,
+    sigDelete,
+    insertSignature,
     visible: (winId: string) => {
       const o = olOf(winId);
       return o ? visibleMessages(get().mail, o) : [];
