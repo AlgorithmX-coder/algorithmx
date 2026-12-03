@@ -23,7 +23,7 @@
  *  - Two keepers of the same name in one scope share a value: give each its
  *    own key or its own KeepScope. */
 
-import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { composeLabel } from "./opsResume";
 
 type Listener = () => void;
@@ -126,10 +126,30 @@ export function useKeep<T>(key: string, init: T | (() => T)): [T, Dispatch<SetSt
     if (store && store.has(full)) return store.get(full) as T;
     return typeof init === "function" ? (init as () => T)() : init;
   });
+  // The newest value, kept outside React so the setter can hand it to the
+  // store straight away (see below) and back-to-back updates still compose.
+  const latest = useRef(value);
+  // A value set while the screen first mounts, or a scope change, still lands
+  // in the store once React has rendered it.
   useEffect(() => {
+    latest.current = value;
     store?.set(full, value);
   }, [store, full, value]);
-  return [value, setValue, restored];
+  // The setter writes the store inside the click handler itself, not later
+  // from an effect: a tab closed a few milliseconds after a click must still
+  // find the click's place waiting to be saved. React is told first, so its
+  // render is queued ahead of the save and the save usually carries the new
+  // screen's words too.
+  const set = useCallback<Dispatch<SetStateAction<T>>>(
+    (next) => {
+      const n = typeof next === "function" ? (next as (prev: T) => T)(latest.current) : next;
+      latest.current = n;
+      setValue(n);
+      store?.set(full, n);
+    },
+    [store, full],
+  );
+  return [value, set, restored];
 }
 
 /** The words this screen gives for where the learner is, while it is open. */
