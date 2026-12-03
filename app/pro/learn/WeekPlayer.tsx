@@ -194,7 +194,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
     () => week.topics.filter((t) => serverDone?.has(t.id) || pending?.topics[t.id]?.phase === "done").map((t) => t.id),
     [week.topics, serverDone, pending],
   );
-  const shouldAsk = (pendingDone.length > 0 || isModuleStarted(pending)) && !isModuleFinished(week, pendingDone);
+  const shouldAsk = isModuleStarted(pending) && !isModuleFinished(week, pendingDone);
   const gate: "loading" | "ask" | "open" =
     rpStatus !== "ready" || serverDone === null ? "loading" : !decided && shouldAsk ? "ask" : "open";
 
@@ -232,7 +232,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
       if (lastWritten.current !== "cleared") { lastWritten.current = "cleared"; void rpClear(); }
       return;
     }
-    if (!isModuleStarted(next) && doneCount === 0) return;
+    if (!isModuleStarted(next)) return;
     const full = JSON.stringify(next) + "|" + doneCount;
     if (full === lastWritten.current) return;
     lastWritten.current = full;
@@ -270,24 +270,17 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
     }
   }, [week.id, persist]);
 
-  /* Start this module again: wipe its save and its finished topics, then
-   * open it fresh at the module map. */
-  const startAgain = useCallback(() => {
+  /* Start this module again: wipe its saved place and open it fresh (at the
+   * module page, or at a topic). Topics already finished stay finished: they
+   * live in ProProgress, which this never touches, so readiness never drops. */
+  const startAgain = useCallback((openAt: number | null = null) => {
     lastWritten.current = null;
-    posted.current.clear();
     void rpClear();
-    void fetch("/api/pro/progress", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ moduleId: week.id }),
-    }).catch(() => { /* ignore */ });
-    setServerDone(new Set());
-    serverDoneRef.current = new Set();
-    saveRef.current = emptyModuleSave();
+    saveRef.current = { ...emptyModuleSave(), at: openAt };
     setSave(saveRef.current);
     setResumedTopic(null);
     setDecided(true);
-  }, [rpClear, week.id]);
+  }, [rpClear]);
 
   const carryOn = useCallback(() => {
     const p = pending ?? emptyModuleSave();
@@ -325,7 +318,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
         title={week.title}
         label={resumeLabel(week, p, pendingDone.length)}
         onCarryOn={carryOn}
-        onStartAgain={startAgain}
+        onStartAgain={() => startAgain()}
       />
     );
   }
@@ -422,14 +415,14 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
           </div>
           <div className="pro-progress-track"><div className="pro-progress-fill" style={{ width: `${(doneCount / week.topics.length) * 100}%` }} /></div>
 
-          {(doneCount > 0 || startedIds.length > 0) && (
+          {startedIds.length > 0 && (
             <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
               {!confirmReset ? (
                 <button onClick={() => setConfirmReset(true)} style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: T.mono, fontSize: 12, color: T.faint, textDecoration: "underline", textUnderlineOffset: 3 }}>Start over</button>
               ) : (
                 <>
-                  <span style={{ color: T.muted }}>Clear your progress and restart?</span>
-                  <button onClick={() => { startAgain(); setConfirmReset(false); }} style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 700, color: T.red, background: T.redSoft, border: `1px solid ${T.red}55`, borderRadius: 6, padding: "3px 10px", cursor: "pointer" }}>Yes, reset</button>
+                  <span style={{ color: T.muted }}>Start this module again? Topics you finished stay finished.</span>
+                  <button onClick={() => { startAgain(); setConfirmReset(false); }} style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 700, color: T.red, background: T.redSoft, border: `1px solid ${T.red}55`, borderRadius: 6, padding: "3px 10px", cursor: "pointer" }}>Yes, start again</button>
                   <button onClick={() => setConfirmReset(false)} style={{ fontFamily: T.mono, fontSize: 12, color: T.muted, background: "transparent", border: "none", cursor: "pointer" }}>Cancel</button>
                 </>
               )}
@@ -472,7 +465,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
                   Back to all modules
                 </a>
-                <button onClick={startAgain} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: T.body, background: "transparent", border: `1px solid ${T.edge}`, borderRadius: 10, padding: "11px 22px", cursor: "pointer" }}>
+                <button onClick={() => startAgain(0)} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: T.body, background: "transparent", border: `1px solid ${T.edge}`, borderRadius: 10, padding: "11px 22px", cursor: "pointer" }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
                   Start this module again
                 </button>
