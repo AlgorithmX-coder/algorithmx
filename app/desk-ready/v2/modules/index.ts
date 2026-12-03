@@ -6,7 +6,9 @@ import m0 from "./m0";
 import m1 from "./m1";
 import m4 from "./m4";
 import m5 from "./m5";
+import m6 from "./m6";
+import m7 from "./m7";
 import type { ModuleDefV2 } from "../shell/types";
 import type { V2Id } from "../shell/catalogue";
 
-export const MODULES: Record<V2Id, ModuleDefV2> = { m0, m1, m4, m5 };
+export const MODULES: Record<V2Id, ModuleDefV2> = { m0, m1, m4, m5, m6, m7 };

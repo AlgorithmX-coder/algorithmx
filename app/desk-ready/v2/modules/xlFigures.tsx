@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Figure, type FigPart, type Side } from "../shell/Figure";
 import { ExcelMark, XI } from "../win11/excel/xlIcons";
+import { ChartView } from "../win11/excel/ChartView";
 
 /* Part 2 figures: drawn copies of Excel for Microsoft 365 (the Excel on the
  * practice computer), light look, with numbered parts named OUTSIDE the
@@ -34,27 +35,22 @@ const HEAD_H = 20;
 const ROW_H = 21;
 const RH = 34;
 const GX = 4 + RH;
-const ROWS = 8;
 /** The sheet tabs: where the first starts, and each one's width (drawn and pointed at alike). */
 const TAB_X0 = 40;
 const tabW = (name: string) => Math.round(name.length * 6.2 + 22);
-const GRID_BOTTOM = HEAD_Y + HEAD_H + ROWS * ROW_H;
-const TABBAR_Y = GRID_BOTTOM + 4;
-const STATUS_Y = TABBAR_Y + 24;
-const H = STATUS_Y + 22;
 
 export interface SheetSetup {
   file: string;
   /** Title bar: "Saved" (default) or "Not saved" after a change. */
   saved?: boolean;
-  ribbon?: "home" | "data" | "view";
+  ribbon?: "home" | "data" | "view" | "insert";
   sheets: string[];
   active?: number;
   /** Row 1 first. Numbers and dates are drawn on the right, as Excel does. */
   grid: (string | number | null)[][];
-  /** Column widths in picture pixels, from A. */
+  /** Column widths in picture pixels, from the first column shown. */
   widths: number[];
-  /** The selected cell [row, column], zero-based. */
+  /** The selected cell [row, column], zero-based in the picture. */
   sel: [number, number];
   /** What the formula bar shows (default: the selected cell's text). */
   formula?: string;
@@ -65,17 +61,41 @@ export interface SheetSetup {
   /** Cells to fill pale green, as a lit block ("row" or "column" help). */
   rowLit?: number;
   colLit?: number;
+  /** How many rows of cells show (default 8). */
+  rows?: number;
+  /** The sheet scrolled right: the first column shown (0 is A). */
+  col0?: number;
+  /** The sheet's own row number for each picture row (a frozen heading
+   *  row, then the list scrolled down). Default 1, 2, 3... */
+  rowNums?: number[];
+  /** Cells a formula being read points at, boxed in their colour as Excel
+   *  does: [row, col, lastRow, lastCol] in picture places. */
+  refs?: { at: [number, number, number, number]; color: string }[];
+  /** Cells coloured by a rule (conditional formatting): [row, col, fill, text colour]. */
+  tints?: [number, number, string, string?][];
+  /** A chart on the sheet, in picture pixels. */
+  chart?: { x: number; y: number; w: number; h: number; title: string; cats: string[]; vals: number[]; selected?: boolean };
 }
 
-const colName = (c: number) => String.fromCharCode(65 + c);
+const ROWS_DEFAULT = 8;
+const rowsOf = (s: SheetSetup) => s.rows ?? ROWS_DEFAULT;
+const gridBottom = (s: SheetSetup) => HEAD_Y + HEAD_H + rowsOf(s) * ROW_H;
+const tabbarY = (s: SheetSetup) => gridBottom(s) + 4;
+const statusY = (s: SheetSetup) => tabbarY(s) + 24;
+/** The picture's height. */
+export const picH = (s: SheetSetup) => statusY(s) + 22;
+
+const letter = (c: number) => (c < 26 ? String.fromCharCode(65 + c) : String.fromCharCode(64 + Math.floor(c / 26)) + String.fromCharCode(65 + (c % 26)));
+const colName = (s: SheetSetup, c: number) => letter((s.col0 ?? 0) + c);
+const rowNum = (s: SheetSetup, r: number) => s.rowNums?.[r] ?? r + 1;
 const colX = (s: SheetSetup, c: number) => GX + s.widths.slice(0, c).reduce((a, b) => a + b, 0);
 const colW = (s: SheetSetup, c: number) => s.widths[c] ?? 76;
 const rowY = (r: number) => HEAD_Y + HEAD_H + r * ROW_H;
-const isNum = (v: string | number | null) => typeof v === "number" || (typeof v === "string" && (/^£?-?[\d,]+(\.\d+)?$/.test(v) || /^\d{2}\/\d{2}\/\d{4}$/.test(v) || /^#+$/.test(v)));
+const isNum = (v: string | number | null) => typeof v === "number" || (typeof v === "string" && (/^£?-?[\d,]+(\.\d+)?%?$/.test(v) || /^\d{2}\/\d{2}\/\d{4}$/.test(v) || /^#+$/.test(v)));
 
 /* ── the picture ───────────────────────────────────────────────────── */
 
-function RibbonButtons({ which }: { which: "home" | "data" | "view" }) {
+function RibbonButtons({ which }: { which: NonNullable<SheetSetup["ribbon"]> }) {
   const small = (icon: ReactNode, label: string, x: number, y: number, w = 96) => (
     <span style={abs(x, y, w, 20, { display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: X.text, whiteSpace: "nowrap" })}>
       {icon}
@@ -119,6 +139,31 @@ function RibbonButtons({ which }: { which: "home" | "data" | "view" }) {
         {small(null, "Freeze Top Row", 352, RIB_Y + 6, 100)}
       </>
     );
+  if (which === "insert")
+    return (
+      <>
+        {big(XI.pivot(24), "PivotTable", 8, 56)}
+        {big(XI.table(24), "Table", 66, 40)}
+        {sep(112)}
+        {big(XI.picture(24), "Pictures", 120, 50)}
+        {big(XI.shapes(24), "Shapes", 172, 46)}
+        {sep(224)}
+        {big(XI.recCharts(24), "Recommended Charts", 230, 76)}
+        <span style={abs(312, RIB_Y + 6, 76, 42, { display: "grid", gridTemplateColumns: "repeat(3, 22px)", gridAutoRows: "20px", gap: "2px 4px", alignItems: "center", color: X.text })}>
+          {XI.colChart(18)}
+          {XI.lineChart(18)}
+          {XI.pieChart(18)}
+          {XI.barChart(18)}
+          {XI.otherChart(18)}
+        </span>
+        {sep(394)}
+        {big(XI.link(24), "Link", 402, 40)}
+        {big(XI.comment(24), "Comment", 446, 54)}
+        {sep(506)}
+        {big(XI.textBox(24), "Text Box", 514, 50)}
+        {big(XI.symbol(24), "Symbols", 568, 50)}
+      </>
+    );
   return (
     <>
       {big(XI.paste(26), "Paste", 8, 40)}
@@ -148,12 +193,22 @@ function RibbonButtons({ which }: { which: "home" | "data" | "view" }) {
         {XI.percent(16)}
         {XI.comma(16)}
       </span>
-      {sep(404)}
-      {small(XI.autosum(14), "AutoSum", 412, RIB_Y + 6, 80)}
-      {small(XI.eraser(14), "Clear", 412, RIB_Y + 28, 80)}
-      {big(XI.sortFilter(24), "Sort & Filter", 494, 58)}
-      {big(XI.findSelect(24), "Find & Select", 556, 58)}
+      {sep(403)}
+      {big(XI.condFmt(24), "Conditional Formatting", 408, 72)}
+      {sep(484)}
+      {small(XI.autosum(14), "AutoSum", 490, RIB_Y + 6, 74)}
+      {small(XI.eraser(14), "Clear", 490, RIB_Y + 28, 74)}
+      {big(XI.sortFilter(24), "Sort & Filter", 566, 64)}
     </>
+  );
+}
+
+/** A chart on the sheet, drawn by the practice Excel's own chart code. */
+function ChartDrawing({ c }: { c: NonNullable<SheetSetup["chart"]> }) {
+  return (
+    <div style={abs(c.x, c.y, c.w, c.h, { background: "#fff", border: c.selected ? "1px solid #7a7a7a" : "1px solid #d9d9d9" })}>
+      <ChartView kind="column" data={{ categories: c.cats, series: [{ name: c.title, values: c.vals }] }} title={c.title} w={c.w - 2} h={c.h - 2} legend="none" money />
+    </div>
   );
 }
 
@@ -165,7 +220,11 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
   const cols = s.widths.length;
   const gridRight = Math.min(W - 4, colX(s, cols));
   const tabNames = ["File", "Home", "Insert", "Draw", "Page Layout", "Formulas", "Data", "Review", "View", "Help"];
-  const onTab = s.ribbon === "data" ? "Data" : s.ribbon === "view" ? "View" : "Home";
+  const onTab = s.ribbon === "data" ? "Data" : s.ribbon === "view" ? "View" : s.ribbon === "insert" ? "Insert" : "Home";
+  const ROWS = rowsOf(s);
+  const H = picH(s);
+  const TABBAR_Y = tabbarY(s);
+  const STATUS_Y = statusY(s);
   let tx = 10;
   return (
     <>
@@ -209,8 +268,8 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
       <RibbonButtons which={s.ribbon ?? "home"} />
       {/* Name Box and formula bar */}
       <div style={abs(6, FB_Y, 80, FB_H, { background: "#fff", border: "1px solid #c8c8c8", fontSize: 12, color: X.text, padding: "2px 6px" })}>
-        {colName(sc)}
-        {sr + 1}
+        {colName(s, sc)}
+        {rowNum(s, sr)}
       </div>
       <span style={abs(92, FB_Y + 2, 26, 18, { color: X.text3, fontSize: 12, fontStyle: "italic", textAlign: "center" })}>fx</span>
       <div style={abs(122, FB_Y, W - 128, FB_H, { background: "#fff", border: "1px solid #c8c8c8", fontSize: 12, color: X.text, padding: "2px 6px", whiteSpace: "nowrap", overflow: "hidden" })}>{formula}</div>
@@ -223,7 +282,7 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
         const on = c === sc;
         return (
           <span key={c} style={abs(x, HEAD_Y, Math.min(w, W - 4 - x), HEAD_H, { background: on ? X.selHead : X.head, borderRight: `1px solid ${X.headLine}`, borderBottom: on ? `2px solid ${X.brand}` : `1px solid ${X.headLine}`, fontSize: 11.5, color: on ? X.brandDark : X.text2, fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: "19px" })}>
-            {colName(c)}
+            {colName(s, c)}
           </span>
         );
       })}
@@ -232,7 +291,7 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
         const on = r === sr;
         return (
           <span key={r} style={abs(4, rowY(r), RH, ROW_H, { background: on ? X.selHead : X.head, borderRight: on ? `2px solid ${X.brand}` : `1px solid ${X.headLine}`, borderBottom: `1px solid ${X.headLine}`, fontSize: 11.5, color: on ? X.brandDark : X.text2, fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: "20px" })}>
-            {r + 1}
+            {rowNum(s, r)}
           </span>
         );
       })}
@@ -249,6 +308,8 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
         return <span key={`v${c}`} style={abs(x, rowY(0), 1, ROWS * ROW_H, { background: X.grid })} />;
       })}
       {s.frozen && <span style={abs(GX, rowY(1) - 1, W - 4 - GX, 1.5, { background: "#8a8a8a" })} />}
+      {/* cells coloured by a rule */}
+      {(s.tints ?? []).map(([r, c, fill]) => (r < ROWS && c < cols ? <span key={`t${r}-${c}`} style={abs(colX(s, c), rowY(r), colW(s, c) - 1, ROW_H - 1, { background: fill })} /> : null))}
       {/* cells */}
       {s.grid.slice(0, ROWS).map((row, r) =>
         row.map((v, c) => {
@@ -257,8 +318,9 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
           if (x >= W - 4) return null;
           const right = isNum(v);
           const head = r === 0;
+          const tint = (s.tints ?? []).find(([tr, tc]) => tr === r && tc === c);
           return (
-            <span key={`${r}-${c}`} style={abs(x + 3, rowY(r), Math.min(colW(s, c), W - 4 - x) - 6 - (s.filter && head ? 16 : 0), ROW_H, { fontFamily: CELLF, fontSize: 12.5, color: X.text, fontWeight: head ? 700 : 400, textAlign: right && !head ? "right" : "left", lineHeight: "20px", whiteSpace: "nowrap", overflow: "hidden" })}>
+            <span key={`${r}-${c}`} style={abs(x + 3, rowY(r), Math.min(colW(s, c), W - 4 - x) - 6 - (s.filter && head ? 16 : 0), ROW_H, { fontFamily: CELLF, fontSize: 12.5, color: tint?.[3] ?? X.text, fontWeight: head ? 700 : 400, textAlign: right && !head ? "right" : "left", lineHeight: "20px", whiteSpace: "nowrap", overflow: "hidden" })}>
               {typeof v === "number" ? String(v) : v}
             </span>
           );
@@ -274,6 +336,11 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
             </span>
           );
         })}
+      {/* the cells a formula reads, boxed in colour as Excel does while you type it */}
+      {(s.refs ?? []).map((f, i) => (
+        <span key={`ref${i}`} style={abs(colX(s, f.at[1]), rowY(f.at[0]), colX(s, f.at[3] + 1) - colX(s, f.at[1]), (f.at[2] - f.at[0] + 1) * ROW_H, { border: `2px solid ${f.color}`, background: `${f.color}14` })} />
+      ))}
+      {s.chart && <ChartDrawing c={s.chart} />}
       {/* the selected cell */}
       <span style={abs(colX(s, sc) - 1, rowY(sr) - 1, colW(s, sc) + 2, ROW_H + 1, { border: `2px solid ${X.brand}` })} />
       <span style={abs(colX(s, sc) + colW(s, sc) - 3, rowY(sr) + ROW_H - 3, 6, 6, { background: X.brand, border: "1px solid #fff" })} />
@@ -301,29 +368,62 @@ export function SheetPicture({ s }: { s: SheetSetup }) {
 
 /* ── the numbered parts ────────────────────────────────────────────── */
 
-export type SheetPartKey = "file" | "save" | "undo" | "fileTab" | "ribbon" | "tabsRow" | "namebox" | "formulabar" | "letters" | "numbers" | "cell" | "row" | "column" | "headings" | "tabs" | "newsheet" | "sortAZ" | "sortZA" | "filter" | "filterArrow" | "freeze";
+export type SheetPartKey =
+  | "file" | "saved" | "colEdge" | "save" | "undo" | "fileTab" | "ribbon" | "tabsRow" | "namebox" | "formulabar" | "letters" | "numbers"
+  | "cell" | "fillHandle" | "row" | "column" | "headings" | "tabs" | "newsheet" | "sortAZ" | "sortZA" | "filter" | "filterArrow" | "freeze"
+  | "autosum" | "condFmt" | "percent" | "accounting" | "chartColumn" | "recCharts" | "refs" | "tint" | "tint2" | "tint3" | "chart" | "chartTitle" | "bars";
 
 type PartText = { name: string; what: string; side?: Side };
 
-/** Where each part is on a set-up picture. */
-function partGeometry(s: SheetSetup, k: SheetPartKey, want?: Side): { at: [number, number]; box: [number, number, number, number]; side: Side } {
+/* Each part has a way in: a lane inside the picture that crosses no words.
+ * The leader line travels in the empty margin round the picture and comes
+ * in square on, along that lane (the Figure's "elbow" route):
+ *   - the title bar and the sheet tabs straight from above or below, where
+ *     they sit right at the edge;
+ *   - a cell along the gridline under its row, from the right, to its
+ *     bottom-right corner (the fill handle), so it runs under the next
+ *     cells' words, never through them;
+ *   - a column along the gap under the grid, then a short way up into it;
+ *   - a ribbon button along the thin gap above the ribbon (under the tab
+ *     names) or below it (over the formula bar), then square into the
+ *     button from that side. */
+const LANE_ABOVE_RIBBON = RIB_Y - 1.5;
+const LANE_BELOW_RIBBON = RIB_Y + RIB_H + 3;
+
+type Geo = { at: [number, number]; box: [number, number, number, number]; side: Side; via?: [number, number][] };
+
+/** Where each part is on a set-up picture, and its way in. */
+function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
   const [sr, sc] = s.sel;
   const cx = colX(s, sc);
   const gridRight = Math.min(W - 4, colX(s, s.widths.length));
   const tabsW = s.sheets.reduce((a, n) => a + tabW(n) + 2, 0) - 2;
   const rowsAt = (s.rowLit ?? sr) as number;
   const colAt = (s.colLit ?? sc) as number;
+  const ROWS = rowsOf(s);
+  const GRID_BOTTOM = gridBottom(s);
+  const TABBAR_Y = tabbarY(s);
+  const LANE_UNDER_GRID = GRID_BOTTOM + 2;
+  /* a ribbon button on the top row of buttons, entered from the gap above the ribbon, from the right */
+  const fromAbove = (x: number, box: Geo["box"]): Geo => ({ at: [x, RIB_Y + 7], box, side: "right", via: [[x, LANE_ABOVE_RIBBON]] });
+  /* a ribbon button, entered from below its row of buttons */
+  const fromBelow = (x: number, box: Geo["box"], side: Side): Geo => ({ at: [x, RIB_Y + RIB_H - 3], box, side, via: [[x, LANE_BELOW_RIBBON]] });
   switch (k) {
     case "file":
-      return { at: [214, 14], box: [174, 4, 214, 22], side: "top" };
+      return { at: [196, 5], box: [174, 4, 214, 22], side: "top" };
+    case "saved": {
+      /* the word after the name: Saved, or Not saved */
+      const x0 = 176 + Math.round(s.file.replace(/\.xlsx$/i, "").length * 6.6) + 10;
+      return { at: [x0 + 14, 5], box: [x0 - 2, 4, 66, 22], side: "top" };
+    }
     case "save":
-      return { at: [136, 15], box: [126, 4, 20, 22], side: "top" };
+      return { at: [136, 6], box: [126, 4, 20, 22], side: "top" };
     case "undo":
-      return { at: [160, 15], box: [150, 4, 20, 22], side: "top" };
+      return { at: [160, 6], box: [150, 4, 20, 22], side: "top" };
     case "fileTab":
       return { at: [10, 42], box: [8, TABS_Y + 2, 34, 22], side: "left" };
     case "tabsRow":
-      return { at: [100, 42], box: [6, TABS_Y + 2, 430, 22], side: "top" };
+      return { at: [6, 42], box: [6, TABS_Y + 2, 430, 22], side: "left" };
     case "ribbon":
       return { at: [W - 6, RIB_Y + 26], box: [4, RIB_Y, W - 8, RIB_H], side: "right" };
     case "namebox":
@@ -333,45 +433,103 @@ function partGeometry(s: SheetSetup, k: SheetPartKey, want?: Side): { at: [numbe
     case "letters":
       return { at: [W - 6, HEAD_Y + 10], box: [GX, HEAD_Y, gridRight - GX, HEAD_H], side: "right" };
     case "numbers":
-      return { at: [4, rowY(5) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
+      return { at: [4, rowY(sr) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
     case "cell":
-      // From below, to the cell's bottom-right corner: the line runs down a
-      // column edge instead of across the next cells' words.
-      return want === "right" ? { at: [cx + colW(s, sc), rowY(sr) + 10], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" } : { at: [cx + colW(s, sc) - 3, rowY(sr) + ROW_H], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "bottom" };
+    case "fillHandle":
+      return { at: [cx + colW(s, sc) + 1, rowY(sr) + ROW_H - 1], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" };
     case "row":
       return { at: [4, rowY(rowsAt) + 10], box: [4, rowY(rowsAt), gridRight - 4, ROW_H], side: "left" };
-    case "column":
-      return { at: [colX(s, colAt) + colW(s, colAt) / 2, rowY(ROWS - 1) + ROW_H], box: [colX(s, colAt), HEAD_Y, colW(s, colAt), HEAD_H + ROWS * ROW_H], side: "bottom" };
+    case "column": {
+      const mx = colX(s, colAt) + colW(s, colAt) / 2;
+      return { at: [mx, GRID_BOTTOM - 7], box: [colX(s, colAt), HEAD_Y, colW(s, colAt), HEAD_H + ROWS * ROW_H], side: "right", via: [[mx, LANE_UNDER_GRID]] };
+    }
+    case "colEdge": {
+      /* the line between this column's letter and the next one's, reached along the gap over the letters */
+      const ex = colX(s, sc) + colW(s, sc);
+      return { at: [ex, HEAD_Y + 5], box: [ex - 5, HEAD_Y, 10, HEAD_H], side: "right", via: [[ex, HEAD_Y - 3]] };
+    }
     case "headings":
       return { at: [4, rowY(0) + 10], box: [GX, rowY(0), gridRight - GX, ROW_H], side: "left" };
     case "tabs":
-      return { at: [TAB_X0 + Math.min(tabsW, 460) / 2, TABBAR_Y + 21], box: [TAB_X0, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
+      return { at: [TAB_X0 + Math.min(tabsW, 460) / 2, TABBAR_Y + 23], box: [TAB_X0, TABBAR_Y, Math.min(tabsW, 460), 22], side: "bottom" };
     case "newsheet":
       return { at: [TAB_X0 + tabsW + 16, TABBAR_Y + 20], box: [TAB_X0 + tabsW + 5, TABBAR_Y, 22, 22], side: "bottom" };
     case "sortAZ":
-      return { at: [84, RIB_Y + 16], box: [78, RIB_Y + 4, 92, 22], side: "top" };
+      return { at: [87, RIB_Y + 7], box: [78, RIB_Y + 4, 92, 22], side: "left", via: [[87, LANE_ABOVE_RIBBON]] };
     case "sortZA":
-      return { at: [84, RIB_Y + 38], box: [78, RIB_Y + 26, 92, 22], side: "left" };
+      return { at: [87, RIB_Y + 45], box: [78, RIB_Y + 26, 92, 22], side: "left", via: [[87, LANE_BELOW_RIBBON]] };
     case "filter":
-      return { at: [249, RIB_Y + 8], box: [226, RIB_Y + 4, 46, RIB_H - 8], side: "top" };
-    case "filterArrow":
-      return { at: [colX(s, 1) + colW(s, 1) - 10, rowY(0) + 2], box: [colX(s, 1) + colW(s, 1) - 18, rowY(0) + 2, 16, 16], side: "top" };
+      return fromBelow(249, [226, RIB_Y + 4, 46, RIB_H - 8], "right");
+    case "filterArrow": {
+      const x = colX(s, 1) + colW(s, 1) - 10;
+      return { at: [x, rowY(0) + 3], box: [x - 8, rowY(0) + 2, 16, 16], side: "right", via: [[x, HEAD_Y + HEAD_H]] };
+    }
     case "freeze":
-      return { at: [314, RIB_Y + 8], box: [282, RIB_Y + 4, 172, RIB_H - 8], side: "top" };
+      return fromBelow(314, [282, RIB_Y + 4, 172, RIB_H - 8], "right");
+    case "autosum":
+      return fromAbove(497, [488, RIB_Y + 5, 76, 22]);
+    case "condFmt":
+      return fromBelow(444, [408, RIB_Y + 4, 72, RIB_H - 8], "right");
+    case "percent":
+      return fromBelow(330, [319, RIB_Y + 27, 22, 22], "left");
+    case "accounting":
+      return fromBelow(308, [298, RIB_Y + 27, 22, 22], "left");
+    case "chartColumn":
+      return fromAbove(321, [310, RIB_Y + 5, 24, 22]);
+    case "recCharts":
+      return fromBelow(268, [230, RIB_Y + 4, 76, RIB_H - 8], "left");
+    case "refs": {
+      /* the coloured boxes round the cells a formula reads, reached up the column line on their right */
+      const all = s.refs?.map((x) => x.at) ?? [[sr, sc, sr, sc] as [number, number, number, number]];
+      const g0: [number, number, number, number] = [Math.min(...all.map((a) => a[0])), Math.min(...all.map((a) => a[1])), Math.max(...all.map((a) => a[2])), Math.max(...all.map((a) => a[3]))];
+      const f = g0;
+      /* The line runs up a column line from under the grid. Take the side
+       * where nothing in the rows below sits against that line: a number
+       * (drawn on the right of its cell) in the boxes' last column touches
+       * their right edge; one in the column before them touches their left. */
+      const numBelow = (col: number) => col >= 0 && s.grid.slice(f[2] + 1, ROWS).some((row) => row[col] !== null && row[col] !== undefined && isNum(row[col] as string | number));
+      const under = sc >= g0[1] && sc <= f[3] && sr > f[2];
+      const useLeft = under || (numBelow(f[3]) && !numBelow(g0[1] - 1));
+      const right = colX(s, f[3] + 1);
+      const ex = useLeft ? colX(s, g0[1]) : right;
+      return { at: [ex, rowY(f[2]) + ROW_H + 1], box: [colX(s, g0[1]), rowY(Math.min(g0[0], f[0])), right - colX(s, g0[1]), (Math.max(g0[2], f[2]) - Math.min(g0[0], f[0]) + 1) * ROW_H], side: "right", via: [[ex, LANE_UNDER_GRID]] };
+    }
+    case "tint":
+    case "tint2":
+    case "tint3": {
+      const [tr, tc] = s.tints?.[k === "tint" ? 0 : k === "tint2" ? 1 : 2] ?? [sr, sc];
+      const tx = colX(s, tc);
+      return { at: [tx + colW(s, tc) + 1, rowY(tr) + ROW_H - 1], box: [tx, rowY(tr), colW(s, tc), ROW_H], side: "right" };
+    }
+    case "chart": {
+      const c = s.chart!;
+      return { at: [c.x + c.w, c.y + c.h - 30], box: [c.x, c.y, c.w, c.h], side: "right" };
+    }
+    case "chartTitle": {
+      const c = s.chart!;
+      const half = Math.min(c.w / 2 - 10, c.title.length * 4.1 + 8);
+      return { at: [c.x + c.w / 2 + half, c.y + 19], box: [c.x + c.w / 2 - half, c.y + 6, half * 2, 26], side: "right" };
+    }
+    case "bars": {
+      const c = s.chart!;
+      /* the last (right-hand) bar, from the chart's empty right margin */
+      return { at: [c.x + c.w * 0.93, c.y + c.h * 0.55], box: [c.x + 40, c.y + 40, c.w - 52, c.h - 70], side: "right" };
+    }
   }
 }
 
-/** Number and place the parts a figure shows, in the order given. */
+/** Number and place the parts a figure shows, in the order given. Each
+ *  part comes in from the side its lane opens on. */
 export function sheetParts(s: SheetSetup, list: [SheetPartKey, PartText][]): FigPart[] {
   return list.map(([k, t], i) => {
-    const g = partGeometry(s, k, t.side);
-    return { k, n: i + 1, name: t.name, what: t.what, at: g.at, side: t.side ?? g.side, box: g.box };
+    const g = partGeometry(s, k);
+    return { k, n: i + 1, name: t.name, what: t.what, at: g.at, side: g.side, box: g.box, via: g.via };
   });
 }
 
 export function SheetFigure({ s, parts, focus, caption, label }: { s: SheetSetup; parts: FigPart[]; focus?: string[]; caption?: string; label: string }) {
   return (
-    <Figure caption={caption ? `${CAP_EXCEL} ${caption}` : CAP_EXCEL} width={W} height={H} parts={parts} focus={focus} label={label}>
+    <Figure caption={caption ? `${CAP_EXCEL} ${caption}` : CAP_EXCEL} width={W} height={picH(s)} parts={parts} focus={focus} label={label} route="elbow">
       <SheetPicture s={s} />
     </Figure>
   );
@@ -384,6 +542,7 @@ export type SpotProps = { pick: (id: string) => void; marks: Record<string, "rig
 /** The sheet picture with clickable spots over chosen parts. */
 export function SheetSpot({ s, spots, pick, marks }: SpotProps & { s: SheetSetup; spots: SheetPartKey[] }) {
   const k = 0.82;
+  const H = picH(s);
   return (
     <div style={{ width: "100%", maxWidth: W * k, overflow: "hidden" }}>
       <div style={{ position: "relative", width: W * k, height: H * k }}>

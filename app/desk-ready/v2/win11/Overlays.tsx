@@ -76,7 +76,8 @@ function MenuList({ items, onRun, name }: { items: MenuItem[]; onRun: (item: Men
       {items.map((it) => {
         if ("sep" in it) return <div key={it.id} className="w11-mi-sep" />;
         const hasSub = !!it.submenu?.length;
-        return (
+        /* A submenu sits beside its item, not inside it: a button may not hold buttons. */
+        const item = (
           <button
             key={it.id}
             className="w11-mi"
@@ -94,12 +95,18 @@ function MenuList({ items, onRun, name }: { items: MenuItem[]; onRun: (item: Men
             <span className="w11-mi-label">{it.label}</span>
             {it.shortcut && <span className="w11-mi-key">{it.shortcut}</span>}
             {hasSub && <span className="w11-mi-key">{Ico.chevronRight(12)}</span>}
-            {hasSub && open === it.id && (
+          </button>
+        );
+        if (!hasSub) return item;
+        return (
+          <div key={it.id} className="w11-mi-wrap">
+            {item}
+            {open === it.id && (
               <div className="w11-menu w11-acrylic w11-sub" onClick={(e) => e.stopPropagation()}>
                 <MenuList items={it.submenu!} onRun={onRun} name={name} />
               </div>
             )}
-          </button>
+          </div>
         );
       })}
     </>

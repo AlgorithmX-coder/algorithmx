@@ -729,9 +729,12 @@
   background: rgba(0, 0, 0, 0.08);
   margin: 4px 0;
 }
+.w11-mi-wrap {
+  position: relative;
+}
 .w11-sub {
   position: absolute;
-  left: calc(100% - 2px);
+  left: calc(100% - 6px);
   top: -5px;
 }
 

@@ -44,7 +44,7 @@ const BAD_HEADS: SheetSetup = {
 };
 const BAD_PARTS = sheetParts(BAD_HEADS, [
   ["headings", { name: "Unclear headings", what: "Expected what? Received when, or by whom? And Short by reads like a typo." }],
-  ["cell", { name: "What went wrong", what: "A date went under Expected, and a name under Received. Nothing said they hold numbers.", side: "bottom" }],
+  ["cell", { name: "What went wrong", what: "A date went under Expected, and a name under Received. Nothing said they hold numbers." }],
 ]);
 const GOOD_HEADS: SheetSetup = { ...DELIV, rowLit: undefined, sel: [0, 4], ribbon: "view", frozen: true };
 const HEAD_PARTS = sheetParts(GOOD_HEADS, [
@@ -82,7 +82,7 @@ const HASH: SheetSetup = { file: "Delivery log.xlsx", sheets: ["November"], grid
 const HASH_PARTS = sheetParts(HASH, [
   ["cell", { name: "#####", what: "The date is there, but the column is too narrow to show it." }],
   ["formulabar", { name: "The real value", what: "The formula bar shows it: 09/11/2026. Nothing is wrong with the date." }],
-  ["letters", { name: "The column edge", what: "Double-click the line on the right of the A, and the column fits itself." }],
+  ["colEdge", { name: "The column edge", what: "Double-click the line on the right of the A, and the column fits itself." }],
 ]);
 
 const LIST_GRID: (string | number)[][] = [

@@ -232,6 +232,15 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
   const [fillPrev, setFillPrev] = useState<Range | null>(null);
   const [sizing, setSizing] = useState<{ axis: "row" | "col"; i: number; px: number } | null>(null);
   const [chartDrag, setChartDrag] = useState<{ id: string; x: number; y: number; w: number; h: number } | null>(null);
+  /* A chart title being typed over, in place. */
+  const [titleEdit, setTitleEdit] = useState<{ id: string; value: string } | null>(null);
+  const endTitle = (keep: boolean) => {
+    const t = titleEdit;
+    setTitleEdit(null);
+    if (!t || !keep) return;
+    const ch = sh.charts.find((c) => c.id === t.id);
+    if (ch && t.value !== ch.title) xl.updateChart(id, t.id, { title: t.value.trim() }, "title");
+  };
   const sh = x.wb.sheets[x.wb.active];
   const si = x.wb.active;
   const sel: XlSel = x.sel[sh.id] ?? { ranges: [{ r0: 0, c0: 0, r1: 0, c1: 0 }], active: { r: 0, c: 0 }, anchor: { r: 0, c: 0 } };
@@ -622,6 +631,9 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
     if (!ch) return;
     const ed = ctl.get().apps[id] as ExcelState;
     if (ed.edit) xl.commit(id, "none");
+    /* As in Excel: click a chart to select it, then click its title to
+     * change the words in place. */
+    const onTitle = mode === "move" && ed.chartSel === chartId && !!(e.target as Element).closest?.("[data-title-hit]");
     xl.selectChart(id, chartId);
     const start = pt(e);
     let moved = false;
@@ -653,6 +665,7 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
           if (d && moved) setTimeout(() => xl.updateChart(id, chartId, mode === "move" ? { x: Math.round(d.x), y: Math.round(d.y) } : { x: Math.round(d.x), y: Math.round(d.y), w: Math.round(d.w), h: Math.round(d.h) }, mode === "move" ? "moved" : "resized"), 0);
           return null;
         });
+        if (!moved && onTitle && "title" in ch) setTitleEdit({ id: chartId, value: ch.title || "Chart Title" });
       },
     );
   };
@@ -846,8 +859,28 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
           return (
             <div key={ch.id} className="xl-chart" data-chart={ch.id} data-sel={selC || undefined} data-sim={`excel.chart.${ch.id}`} style={{ left: at.x, top: at.y, width: d.w * z, height: d.h * z }} onPointerDown={(e) => onChartDown(e, ch.id, "move")}>
               <div style={{ transform: `scale(${z})`, transformOrigin: "0 0", width: d.w, height: d.h }}>
-                <ChartView kind={ch.kind} data={data} title={ch.title} w={d.w} h={d.h} legend={ch.legend} money={money} />
+                <ChartView kind={ch.kind} data={data} title={ch.title || (titleEdit?.id === ch.id ? " " : "")} w={d.w} h={d.h} legend={ch.legend} money={money} />
               </div>
+              {selC && titleEdit?.id !== ch.id && <i className="xl-chart-titlehit" data-title-hit="" data-sim={`excel.chart.${ch.id}.title`} style={{ top: 4 * z, height: 28 * z }} />}
+              {titleEdit?.id === ch.id && (
+                <input
+                  className="xl-chart-titleedit"
+                  data-sim={`excel.chart.${ch.id}.titleEdit`}
+                  aria-label="Chart title"
+                  autoFocus
+                  value={titleEdit.value}
+                  style={{ top: 5 * z, height: 26 * z, fontSize: 15.5 * z }}
+                  onFocus={(e) => e.currentTarget.select()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onChange={(e) => setTitleEdit({ id: ch.id, value: e.target.value })}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (e.key === "Enter") endTitle(true);
+                    if (e.key === "Escape") endTitle(false);
+                  }}
+                  onBlur={() => endTitle(true)}
+                />
+              )}
               {selC &&
                 (["nw", "ne", "sw", "se"] as const).map((m) => <i key={m} className="xl-chart-h" data-h={m} data-sim={`excel.chart.${ch.id}.${m}`} onPointerDown={(e) => onChartDown(e, ch.id, m)} />)}
             </div>

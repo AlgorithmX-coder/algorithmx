@@ -1206,6 +1206,30 @@
   border-color: #7a7a7a;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
+/* the chart title: once the chart is selected, a click on it types over it */
+.w11 .xl-chart-titlehit {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  cursor: text;
+}
+.w11 .xl-chart-titlehit:hover {
+  outline: 1px solid #a6a6a6;
+}
+.w11 .xl-chart-titleedit {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  box-sizing: border-box;
+  border: 1px solid #7a7a7a;
+  background: #fff;
+  color: #595959;
+  text-align: center;
+  font-family: Aptos, "Segoe UI", system-ui, sans-serif;
+  padding: 0 4px;
+  outline: none;
+  cursor: text;
+}
 .w11 .xl-chart-h {
   position: absolute;
   width: 9px;
