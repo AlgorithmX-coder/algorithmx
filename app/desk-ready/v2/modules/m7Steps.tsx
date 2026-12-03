@@ -350,7 +350,7 @@ export const CHART_DO: DoIt = {
       didIt: "I clicked the chart, clicked its title and typed Sales by day, week of 23 November 2026.",
       done: "Anyone can tell what it is and when, without asking you.",
       showMe: "excel.chart.chart1",
-      perform: [{ action: "chartTitle", arg: { title: CHART_TITLE } }],
+      perform: [{ action: "chartTitle", arg: { title: CHART_TITLE, via: "click" } }],
       commit: "auto",
       check: chartTitleStep({ ...CHART, what: /sales/i, whatSay: "Say it shows sales.", when: /23(rd)?\s*(nov|november)\b|23\/11/i, whenSay: "Say it is the week of 23 November.", example: CHART_TITLE }),
     },
