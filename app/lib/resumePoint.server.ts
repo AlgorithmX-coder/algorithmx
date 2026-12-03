@@ -9,9 +9,9 @@
  * older than the one already stored is ignored, so the newest place always wins.
  */
 
-import type { Prisma } from "@prisma/client";
+import { randomUUID } from "node:crypto";
 import { prisma } from "@/app/lib/prisma";
-import { cleanLabel, encodeState, isResumeCourse, isResumeUnit, unwrapState } from "@/app/lib/resumePoint";
+import { cleanLabel, encodeState, isResumeCourse, isResumeUnit } from "@/app/lib/resumePoint";
 
 export async function writeResumePoint(
   userId: string,
@@ -25,17 +25,21 @@ export async function writeResumePoint(
   const json = encodeState(state);
   if (json === null) return false;
   const when = typeof at === "number" && Number.isFinite(at) && at > 0 ? Math.floor(at) : Date.now();
-  const value = { __rp: 1, at: when, s: JSON.parse(json) } as Prisma.InputJsonValue;
+  const value = JSON.stringify({ __rp: 1, at: when, s: JSON.parse(json) });
   const lab = cleanLabel(label);
-  const key = { userId_course_unit: { userId, course, unit } };
-  return prisma.$transaction(async (tx) => {
-    const cur = await tx.resumePoint.findUnique({ where: key, select: { state: true } });
-    if (cur && unwrapState(cur.state).at > when) return false; // a newer place is already saved
-    await tx.resumePoint.upsert({
-      where: key,
-      create: { userId, course, unit, state: value, label: lab },
-      update: { state: value, label: lab },
-    });
-    return true;
-  });
+  // ONE statement, so the "is mine newer?" check and the write can never be
+  // split by another save: ON CONFLICT locks the existing row, and the WHERE
+  // skips the update when the stored place is newer. A read-then-write inside
+  // a transaction is NOT enough (two saves can both read the old row, and the
+  // one that commits last wins even if it is older). A row from before the
+  // {__rp, at} wrapper counts as at 0, as in unwrapState.
+  const n = await prisma.$executeRaw`
+    INSERT INTO "ResumePoint" ("id", "userId", "course", "unit", "state", "label", "updatedAt")
+    VALUES (${randomUUID()}, ${userId}, ${course}, ${unit}, ${value}::jsonb, ${lab}, NOW())
+    ON CONFLICT ("userId", "course", "unit") DO UPDATE
+      SET "state" = EXCLUDED."state", "label" = EXCLUDED."label", "updatedAt" = NOW()
+      WHERE (CASE WHEN "ResumePoint"."state"->>'__rp' = '1' AND jsonb_typeof("ResumePoint"."state"->'at') = 'number'
+                  THEN ("ResumePoint"."state"->>'at')::numeric ELSE 0 END) <= ${when}
+  `;
+  return n > 0;
 }
