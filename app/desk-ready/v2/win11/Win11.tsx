@@ -216,6 +216,21 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     return () => window.removeEventListener("pagehide", persist);
   }, [storeKey, persist]);
 
+  /* When a box closes (Save As, a message, a menu) the element that had
+   * the keyboard goes with it, and the next key (F12, Ctrl+S) went to the
+   * browser. Give the keyboard back to the practice computer, as Windows
+   * gives it back to the window underneath. Only on a close, so the page
+   * never grabs the keyboard on its own. */
+  const boxOpen = !!s.fileDialog || s.dialogs.length > 0 || !!s.menu || Object.values(s.apps).some((a) => a.kind === "excel" && !!(a.dialog || a.filterMenu));
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !boxOpen) {
+      const a = document.activeElement;
+      if (!a || a === document.body || !document.contains(a)) fitRef.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = boxOpen;
+  }, [boxOpen]);
+
   /* New mail arriving: seeded answers land a few seconds after sending. */
   const hasPending = s.mail.pending.length > 0;
   useEffect(() => {

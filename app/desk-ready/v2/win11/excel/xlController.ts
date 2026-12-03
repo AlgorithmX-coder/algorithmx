@@ -1665,8 +1665,15 @@ export function createExcelController(b: ExcelBase) {
     if (!x) return "gone";
     const fs = get().fs;
     const content = format === "csv" ? csvOf(x.wb, today()) : writeWorkbook(x.wb);
-    const r = applyFs(fs, { type: "writeFile", parent: folder, name, content, replace, now: now() });
+    let r = applyFs(fs, { type: "writeFile", parent: folder, name, content, replace, now: now() });
     if (!r.ok) return r.clashes?.length ? "clash" : r.error ?? "error";
+    // Saving over "Stock Count.xlsx" as "Stock count.xlsx": Excel writes a
+    // new file and swaps it in, so the name ends up exactly as typed.
+    const over = getNode(r.fs, r.ids[0]);
+    if (over && over.name !== name && over.name.toLowerCase() === name.toLowerCase()) {
+      const rn = applyFs(r.fs, { type: "rename", id: over.id, name, now: now() });
+      if (rn.ok) r = { ...r, fs: rn.fs };
+    }
     const node = getNode(r.fs, r.ids[0])!;
     set((s) => ({ ...s, fs: r.fs, fsUndo: [...s.fsUndo, { fs, what: "save" }].slice(-30) }));
     patch(id, (y) => ({ ...y, fileId: node.id, name: node.name, format, saved: y.wb, backstage: null, protectedView: false }));
