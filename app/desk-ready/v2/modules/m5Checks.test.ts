@@ -74,6 +74,13 @@ describe("lesson 1: one row for one thing", () => {
     expectFail(judge("m5-rows-first", k), /E2 \(Number expected\) holds a date, 30\/11\/2026, but it wants a number: 40/);
     const k2 = row(start("m5-rows-first"), 2, ["30/11/2026", "DN-40971", "Kent Flour Mills", "Plain flour 25kg", "40", "Sarah"]);
     expectFail(judge("m5-rows-first", k2), /F2 \(Number received\).*"Sarah".*text/);
+    // Putting it right: 40 typed over the date keeps the date look (as in real Excel), and says how to clear it.
+    k.type("E2", "40").type("F2", "40");
+    expectFail(judge("m5-rows-first", k), /has the right number, 40, but Excel shows it as a date.*Clear All/);
+    k.click("E2");
+    k.ctl.excel.clear(k.xl(), "all");
+    k.type("E2", "40");
+    expectPass(judge("m5-rows-first", k));
   });
   it("a half-typed row is not called wrong while it is being typed", () => {
     const k = row(start("m5-rows-first"), 2, KENT.slice(0, 3));

@@ -78,6 +78,9 @@ const WORD_NUMBERS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|e
 export function numberReason(c: CellOut | undefined, want: number, where: string): string | null {
   const raw = c?.raw ?? "";
   if (!c || c.value === null || raw === "") return `${cap(where)} is empty. Type ${want} in it.`;
+  // Excel keeps a cell's date look after a date was typed in it, so the
+  // right number typed over it still shows as a date (40 shows 08/02/1900).
+  if (typeof c.value === "number" && !c.formula && isDateFormat(c.format) && c.value === want) return `${cap(where)} has the right number, ${want}, but Excel shows it as a date, ${c.text}, because a date was typed there first and the cell kept that look. Put the cell back to plain: click it, then on the Home tab choose Clear, Clear All, and type ${want} again. (Or press Ctrl+Z until the date has gone.)`;
   if (typeof c.value === "number" && !c.formula && isDateFormat(c.format)) return `${cap(where)} holds a date, ${c.text}, but it wants a number: ${want}. The heading says what goes under it.`;
   if (typeof c.value === "number" && !c.formula) {
     if (c.value === want) return null;
