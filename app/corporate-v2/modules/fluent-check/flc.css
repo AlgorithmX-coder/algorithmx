@@ -1,0 +1,220 @@
+/* AI Fluent "spot" (M6, M8, M9) and "sources" (M7) on the v2 player
+ * (SpotPractice.tsx, SourcesPractice.tsx). Prefix flc-. The screen holds
+ * only the real software; everything else here is coach-strip styling in
+ * the course's own colours, never drawn inside an app. */
+
+/* ---------- the screen ---------- */
+.flc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.flc > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* One window on the desktop, maximised; the others stay mounted (their
+ * scroll and state kept) and hidden, as a window behind another would be. */
+.flc-win {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.flc-win[hidden] {
+  display: none !important;
+}
+.flc-win > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Edge maximised: no rounded frame or shadow of its own. */
+.flc-win .cv2-bf {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Sources: Edge fills the screen, as on the Cleared M4 practice. */
+.flc[data-practice="sources"] > .cv2-bf {
+  flex: 1;
+}
+.flc-pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.flc-pane[hidden] {
+  display: none !important;
+}
+.flc-pane > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.flc-pane[data-kind="page"] {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: #fff;
+}
+.flc-pane[data-kind="page"] > * {
+  flex: none;
+  width: 100%;
+  min-height: 100%;
+}
+
+/* ---------- coach pieces ---------- */
+.flc-p {
+  margin: 0;
+  color: var(--cv2-body);
+}
+.flc-where {
+  font-size: 12.5px;
+  color: var(--cv2-muted);
+}
+.flc-quotes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.flc-quote {
+  margin: 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--cv2-accent);
+  background: #f6f7f9;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cv2-ink);
+}
+.flc-quote[data-tone="crit"] {
+  border-left-color: var(--cv2-crit);
+  background: var(--cv2-crit-soft);
+  text-decoration: line-through;
+  text-decoration-color: rgba(166, 58, 8, 0.55);
+}
+.flc-quote[data-tone="ok"] {
+  border-left-color: var(--cv2-ok);
+  background: var(--cv2-ok-soft);
+}
+/* "Not found; it is highlighted.": the sentence the tool got wrong. */
+.flc-quote[data-tone="mark"] {
+  border-left-color: var(--cv2-warn);
+  background: #fff1b8;
+}
+
+.flc-label {
+  font: 600 10px var(--cv2-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cv2-faint);
+}
+.flc-srcs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.flc-src {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: 1px solid var(--cv2-line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: var(--cv2-ink);
+}
+button.flc-src {
+  cursor: pointer;
+}
+button.flc-src:hover:not(:disabled) {
+  border-color: var(--cv2-accent);
+  background: var(--cv2-accent-soft);
+}
+button.flc-src:disabled {
+  cursor: default;
+}
+.flc-src .n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #eef0f3;
+  font: 600 11px var(--cv2-mono);
+  color: var(--cv2-muted);
+}
+.flc-src b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.flc-src small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--cv2-body);
+}
+.flc-src small.hint {
+  color: var(--cv2-faint);
+}
+.flc-src[data-state="ok"] {
+  border-color: rgba(14, 122, 69, 0.35);
+  background: var(--cv2-ok-soft);
+}
+.flc-src[data-state="ok"] .n {
+  background: var(--cv2-ok);
+  color: #fff;
+}
+.flc-src[data-state="bad"] {
+  border-color: rgba(166, 58, 8, 0.35);
+  background: var(--cv2-crit-soft);
+}
+.flc-src[data-state="bad"] .n {
+  background: var(--cv2-crit);
+  color: #fff;
+}
+.flc-tag {
+  display: inline-block;
+  font: 600 9.5px var(--cv2-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.flc-tag[data-real="1"] {
+  background: #d5eedf;
+  color: var(--cv2-ok);
+}
+.flc-tag[data-real="0"] {
+  background: #f7d6c8;
+  color: var(--cv2-crit);
+}
+.flc-mine {
+  display: inline-flex;
+  margin-left: 6px;
+  font: 600 9.5px var(--cv2-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cv2-faint);
+}

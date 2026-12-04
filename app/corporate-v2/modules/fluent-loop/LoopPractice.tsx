@@ -263,7 +263,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
         : sentHere && g
           ? { tone: g.verdict === "fluent" ? "ok" : g.verdict === "nearly" ? "warn" : "crit", title: `${FLUENT_LABEL[g.verdict]} · ${g.score}%`, body: <GradeBody grade={g} send={step + 1} /> }
           : null,
-      hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? "Each send starts a fresh chat." : "Press send in the composer.",
+      hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? `Each send starts a fresh chat: press New chat in ${toolName} first.` : "Press send in the composer.",
       back: step === 0 ? () => setStep(-1) : () => setStep(step - 1),
       next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
     };
