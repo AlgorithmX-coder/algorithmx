@@ -121,7 +121,7 @@ const BLOCK: TrackBlock = {
             x: 93,
             y: 64,
             label: "A restart reminder",
-            seen: "Restart needed to finish installing updates. You have pressed Later every day for three weeks, and the reminder now says: postponed 21 days.",
+            seen: "Restart needed to finish installing updates. You have pressed Later every day for three weeks, and the restart deadline has now passed.",
             risk: true,
             why: "Updates fix weaknesses that criminals use to break in, and until you restart they are not installed. Cyber Essentials, the government-backed scheme, expects the most serious fixes to be in place within 14 days of release; you are a week past that. Save your work and restart today, after this call at the latest.",
           },
