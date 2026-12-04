@@ -1,0 +1,176 @@
+/* Cyber Ops resume screen: shown full screen when a part-done module is
+   opened, before anything plays. Still (no animation), Ops console look:
+   slate carbon, Chakra Petch display, IBM Plex mono labels, the module's
+   world accent (set as --ops-accent on the root). */
+
+.ops-resume {
+  --ops-accent: #8b7bff;
+  --ops-carbon: #16181f;
+  --ops-panel: #1d212c;
+  --ops-ink: #dce2ee;
+  --ops-soft: #a8b2cc;
+  --ops-mute: #79839f;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+  color: var(--ops-ink);
+  background-color: var(--ops-carbon);
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--ops-accent) 14%, transparent), transparent 62%),
+    linear-gradient(rgba(166, 178, 214, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(166, 178, 214, 0.05) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  font-family: var(--font-plex-sans), "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.ops-resume-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: 34px 30px 30px;
+  border-radius: 18px;
+  background: rgba(29, 33, 44, 0.94);
+  border: 1px solid color-mix(in srgb, var(--ops-accent) 45%, transparent);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 40px -14px var(--ops-accent);
+}
+
+.ops-resume-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ops-accent), transparent);
+}
+
+.ops-resume-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ops-mute);
+}
+
+.ops-resume-eyebrow b {
+  color: var(--ops-accent);
+  font-weight: 600;
+}
+
+.ops-resume-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ops-accent);
+  box-shadow: 0 0 8px var(--ops-accent);
+}
+
+.ops-resume-title {
+  margin: 16px 0 0;
+  font-family: var(--font-chakra), "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(26px, 6vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.ops-resume-where {
+  margin: 12px 0 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #d9e0ee;
+}
+
+.ops-resume-where b {
+  color: var(--ops-accent);
+  font-weight: 600;
+}
+
+.ops-resume-module {
+  margin: 18px 0 0;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border-left: 3px solid var(--ops-accent);
+  background: color-mix(in srgb, var(--ops-accent) 8%, transparent);
+  font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ops-soft);
+}
+
+.ops-resume-module b {
+  color: var(--ops-ink);
+  font-weight: 600;
+}
+
+.ops-resume-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.ops-resume-go,
+.ops-resume-again {
+  width: 100%;
+  border-radius: 11px;
+  cursor: pointer;
+  font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.ops-resume-go {
+  padding: 15px 18px;
+  font-size: 15px;
+  color: #0f0c26;
+  background: var(--ops-accent);
+  border: none;
+  box-shadow: 0 0 26px -6px var(--ops-accent);
+}
+
+.ops-resume-go:hover {
+  filter: brightness(1.1);
+}
+
+.ops-resume-again {
+  justify-self: center;
+  width: auto;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  color: var(--ops-soft);
+  background: transparent;
+  border: 1px solid rgba(166, 178, 214, 0.28);
+}
+
+.ops-resume-again:hover {
+  color: var(--ops-ink);
+  border-color: var(--ops-accent);
+}
+
+.ops-resume-go:focus-visible,
+.ops-resume-again:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.ops-resume[data-busy="true"] .ops-resume-go,
+.ops-resume[data-busy="true"] .ops-resume-again {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (max-width: 480px) {
+  .ops-resume-card {
+    padding: 28px 20px 24px;
+  }
+}

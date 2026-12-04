@@ -11,8 +11,10 @@
  * learning. Each module supplies its teaching content + target as a ModuleDef;
  * the only bespoke code is the Act surface. */
 
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import ModuleBackdrop from "./ModuleBackdrop";
+import { KeepScope, useFrameLabel, useKeep, useKeepActive } from "./keep";
+import { PHASE_LABEL } from "./opsResume";
 
 export type LessonBlock = { h: string; body: string };
 export type ExampleLine = { t: string; leak?: boolean };
@@ -244,27 +246,12 @@ const BASE_BEATS: { id: Phase; label: string }[] = [
   { id: "act", label: "Capture" }, { id: "drills", label: "Drills" }, { id: "challenge", label: "Challenge" }, { id: "defend", label: "Defend" }, { id: "report", label: "Report" },
 ];
 
-// Save/resume mid-module (UAT): the beats a learner can be dropped back into on a
-// refresh or a return visit. The two start beats (intro/brief) aren't worth
-// resuming to, and "report" means the module is finished, so none of those persist.
-// Account-wide: the live shell persists/hydrates the beat server-side (see
-// opsPortfolio.actions + LiveEngagement), so a module reopens where you left off
-// on any device. The pure shell here just takes initialPhase/onPhaseChange props;
-// the preview/dev routes pass neither and get no resume.
-const RESUMABLE: Phase[] = ["lesson", "authorize", "act", "drills", "challenge", "defend"];
-function validResume(phase: string | undefined | null, mod: ModuleDef): Phase | null {
-  if (!phase || !RESUMABLE.includes(phase as Phase)) return null;
-  if (phase === "drills" && !mod.Consolidation) return null;
-  if (phase === "challenge" && !mod.Capstone) return null;
-  return phase as Phase;
-}
-
 // Each curriculum phase is a distinct "console world" (owner: make each module
 // feel like a different level). The world sets the header identity + the accent
 // that flows through the beat bar, eyebrows, handler and primary buttons (via
 // the --world CSS var), so a Recon module and a Defence module read as different
 // consoles - while the lesson content and the per-module backdrop stay as they are.
-type World = { bar: string; accent: string; soft: string };
+export type World = { bar: string; accent: string; soft: string };
 const WORLDS: Record<string, World> = {
   foundations: { bar: "Case File", accent: "#8B7BFF", soft: "rgba(139,123,255,0.07)" },
   web: { bar: "root@range", accent: "#55D98C", soft: "rgba(85,217,140,0.07)" },
@@ -273,7 +260,7 @@ const WORLDS: Record<string, World> = {
   capstone: { bar: "Mission Control", accent: "#E8A33D", soft: "rgba(232,163,61,0.08)" },
   aifrontier: { bar: "AI Frontier", accent: "#B15BFF", soft: "rgba(177,91,255,0.08)" },
 };
-function worldOf(n: number): World {
+export function worldOf(n: number): World {
   return WORLDS[n <= 3 ? "foundations" : n <= 7 ? "web" : n <= 11 ? "data" : n <= 14 ? "roleflip" : n <= 16 ? "capstone" : "aifrontier"];
 }
 
@@ -282,9 +269,6 @@ export default function Engagement({
   onReport,
   onExit,
   liveRank,
-  initialPhase,
-  initialCallsign,
-  onPhaseChange,
 }: {
   mod: ModuleDef;
   /** Fired once when the learner reaches the report beat - the completion
@@ -298,40 +282,20 @@ export default function Engagement({
    *  present it overrides the module's designed rank text so the celebration
    *  matches the portfolio. Previews pass nothing and show the designed text. */
   liveRank?: { rank: string; label: string; fraction: number } | null;
-  /** Account-wide resume: the beat the learner was last on (hydrated from the
-   *  server by the live shell), and a callback fired on every beat change so the
-   *  shell can persist it. Preview/dev routes omit both and get no resume. */
-  initialPhase?: string;
-  initialCallsign?: string;
-  onPhaseChange?: (phase: Phase, callsign: string) => void;
 }) {
   const defaultPhase: Phase = mod.industry ? "intro" : "brief";
-  // Resume where the learner left off. The live shell hydrates initialPhase from
-  // the server and persists each beat change via onPhaseChange, so a module reopens
-  // on the right section on ANY device. Preview/dev routes pass neither.
-  const resumeTo = validResume(initialPhase, mod);
-  const [phase, setPhase] = useState<Phase>(resumeTo ?? defaultPhase);
-  const [resumed, setResumed] = useState<boolean>(resumeTo !== null);
-  const [callsign, setCallsign] = useState(initialCallsign || "NIGHTJAR");
-  // Persist each beat change (and the current callsign) via the shell. Refs keep
-  // the effect firing only on a real beat change, not on every callsign keystroke.
-  const onPhaseChangeRef = useRef(onPhaseChange);
-  onPhaseChangeRef.current = onPhaseChange;
-  const callsignRef = useRef(callsign);
-  callsignRef.current = callsign;
-  useEffect(() => {
-    onPhaseChangeRef.current?.(phase, callsignRef.current);
-  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Save and resume: inside the live module (a KeepProvider, see keep.tsx and
+  // PlayClient) every useKeep value below and in the module's own screens is
+  // saved to the learner's account and restored on "Carry on where you left
+  // off". The preview and /dev routes have no provider and save nothing.
+  const [phase, setPhase] = useKeep<Phase>("phase", defaultPhase);
+  const [callsign, setCallsign] = useKeep("callsign", "NIGHTJAR");
   // Open every beat at the TOP of the screen. Without this a new section inherits
   // the previous beat's scroll position, so a tall screen opened half-way down or
   // at the bottom (a repeated UAT finding).
   useEffect(() => {
     try { window.scrollTo({ top: 0, left: 0 }); } catch { /* SSR / storage blocked */ }
   }, [phase]);
-  function startOver() {
-    setResumed(false);
-    setPhase(defaultPhase); // the beat-change effect clears the saved row server-side
-  }
   const [cheatOpen, setCheatOpen] = useState(false);
   useEffect(() => {
     if (!cheatOpen) return;
@@ -339,14 +303,19 @@ export default function Engagement({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [cheatOpen]);
-  const [lessonOk, setLessonOk] = useState(false);
-  const [defendOk, setDefendOk] = useState(false);
-  const [lessonLabOk, setLessonLabOk] = useState(false);
-  const [defendLabOk, setDefendLabOk] = useState(false);
+  const [lessonOk, setLessonOk] = useKeep("lessonOk", false);
+  const [defendOk, setDefendOk] = useKeep("defendOk", false);
+  const [lessonLabOk, setLessonLabOk] = useKeep("lessonLabOk", false);
+  const [defendLabOk, setDefendLabOk] = useKeep("defendLabOk", false);
   const lessonReady = lessonOk && (!mod.lesson.Interactive || lessonLabOk);
   const defendReady = defendOk && (!mod.defend.Interactive || defendLabOk);
-  const [hint, setHint] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
+  // Words for where the learner is, for the resume screen ("Last time you were
+  // on Lesson, the check."). Screens inside the beat add their own (a stage, a drill).
+  const lessonWhere = lessonReady ? "check passed" : mod.lesson.Interactive && !lessonLabOk ? (lessonOk ? "the try-it" : "the reading and the try-it") : "the check";
+  const defendWhere = defendReady ? "ready to file your report" : mod.defend.Interactive && !defendLabOk ? "the fix" : "the check";
+  useFrameLabel(phase === "lesson" ? `${PHASE_LABEL.lesson}, ${lessonWhere}` : phase === "defend" ? `${PHASE_LABEL.defend}, ${defendWhere}` : PHASE_LABEL[phase]);
+  const [hint, setHint] = useKeep("hint", false);
+  const [mapOpen, setMapOpen] = useKeep("mapOpen", false);
   const BEATS = BASE_BEATS.filter((b) => (b.id !== "intro" || !!mod.industry) && (b.id !== "drills" || !!mod.Consolidation) && (b.id !== "challenge" || !!mod.Capstone));
   const idx = BEATS.findIndex((b) => b.id === phase);
   const world = worldOf(mod.moduleNo);
@@ -398,18 +367,11 @@ export default function Engagement({
             <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
           </div>
         )}
-        <div style={{ display: "flex", gap: 6, marginBottom: resumed && phase !== "report" ? 12 : 22 }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 22 }}>
           {BEATS.map((b, i) => (
             <div key={b.id} title={b.label} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= idx ? world.accent : "rgba(255,255,255,.08)", boxShadow: i === idx ? `0 0 8px ${world.accent}` : "none", transition: "background .3s" }} />
           ))}
         </div>
-        {resumed && phase !== "report" && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 20, padding: "8px 12px", borderRadius: 9, border: `1px solid ${world.accent}`, background: world.soft, fontFamily: MONO, fontSize: 12, color: C.soft }}>
-            <span>↻ Resumed where you left off · <span style={{ color: world.accent }}>{BEATS[idx]?.label ?? ""}</span></span>
-            <button onClick={startOver} style={{ background: "none", border: "none", color: world.accent, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>start over</button>
-          </div>
-        )}
-
         {/* INDUSTRY INTRO */}
         {phase === "intro" && mod.industry && (
           <IntroPage mod={mod} world={world} onContinue={() => setPhase("brief")} />
@@ -422,6 +384,7 @@ export default function Engagement({
 
         {/* LESSON */}
         {phase === "lesson" && (
+          <KeepScope id="lesson">
           <div style={{ display: "grid", gap: 14 }}>
             <Eyebrow>◆ Lesson · learn the ground</Eyebrow>
             {mod.lesson.blocks.map((b, i) => <LessonBlock key={i} h={b.h} body={b.body} i={i} glossary={mod.glossary} keyPrefix={`lb${i}`} bodyColor={bodyBright} accent={world.accent} />)}
@@ -438,7 +401,7 @@ export default function Engagement({
             )}
             {mod.lesson.Interactive && (
               <div style={{ borderRadius: 14, padding: 6, background: "rgba(139,123,255,0.05)", border: `1.5px dashed ${C.indigo}`, boxShadow: `0 0 30px -16px ${C.indigo}` }}>
-                <mod.lesson.Interactive onDone={() => setLessonLabOk(true)} />
+                <KeepScope id="lab"><mod.lesson.Interactive onDone={() => setLessonLabOk(true)} /></KeepScope>
               </div>
             )}
             {mod.lesson.summary && mod.lesson.summary.length > 0 && (
@@ -449,11 +412,12 @@ export default function Engagement({
                 </ul>
               </div>
             )}
-            <CheckBox check={mod.lesson.check} onPass={() => setLessonOk(true)} />
+            <KeepScope id="check"><CheckBox check={mod.lesson.check} onPass={() => setLessonOk(true)} /></KeepScope>
             <div style={{ marginTop: 6 }}>
               <Btn tone="i" disabled={!lessonReady} onClick={() => setPhase("authorize")}>Sign the scope →</Btn>
             </div>
           </div>
+          </KeepScope>
         )}
 
         {/* AUTHORIZE */}
@@ -471,7 +435,7 @@ export default function Engagement({
             {mod.plan && mod.plan.length > 0 && (
               <StuckHelp accent={world.accent} open={mapOpen} onToggle={() => setMapOpen((o) => !o)} plan={mod.plan} bodyColor={bodyBright} />
             )}
-            <mod.Act onCapture={afterCapture} />
+            <KeepScope id="act"><mod.Act onCapture={afterCapture} /></KeepScope>
             <div>
               <button onClick={() => setHint(!hint)} className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(139,123,255,0.12)", border: `1px solid ${C.indigo2}`, color: C.indigo2, fontFamily: MONO, fontSize: 12, fontWeight: 700, letterSpacing: ".02em", cursor: "pointer", padding: "8px 14px", borderRadius: 8 }}>{hint ? "Hide hint" : "Need a hint?"}</button>
               {hint && <div style={{ marginTop: 8, padding: "12px 14px", borderLeft: `2px solid ${C.indigo}`, background: "rgba(139,123,255,0.05)", fontSize: 13.5, color: bodyBright, lineHeight: 1.55 }}>{mod.hint}</div>}
@@ -486,7 +450,7 @@ export default function Engagement({
               <span style={handlerTag}>HANDLER</span>
               <span style={{ fontSize: 14, lineHeight: 1.5 }}>Good capture. Before we write it up, a few field jobs - new clients, same skill, less hand-holding. This is how it sticks.</span>
             </div>
-            <mod.Consolidation onDone={() => setPhase(afterDrills)} />
+            <KeepScope id="drills"><mod.Consolidation onDone={() => setPhase(afterDrills)} /></KeepScope>
           </div>
         )}
 
@@ -495,14 +459,15 @@ export default function Engagement({
           <div style={{ display: "grid", gap: 14 }}>
             <div style={handlerBox}>
               <span style={handlerTag}>HANDLER</span>
-              <span style={{ fontSize: 14, lineHeight: 1.5 }}>Last one, and it's the real test. A full engagement, start to finish, no stage-by-stage hand-holding. Everything you've learned, chained together. Take your time.</span>
+              <span style={{ fontSize: 14, lineHeight: 1.5 }}>Last one, and it&apos;s the real test. A full engagement, start to finish, no stage-by-stage hand-holding. Everything you&apos;ve learned, chained together. Take your time.</span>
             </div>
-            <mod.Capstone onDone={() => setPhase("defend")} />
+            <KeepScope id="challenge"><mod.Capstone onDone={() => setPhase("defend")} /></KeepScope>
           </div>
         )}
 
         {/* DEFEND (opens with the capture celebration, then teaches the fix) */}
         {phase === "defend" && (
+          <KeepScope id="defend">
           <div style={{ display: "grid", gap: 18 }}>
             <div className="co-anim co-pop" style={{ textAlign: "center", padding: "30px 20px 26px", background: "radial-gradient(120% 140% at 50% 0%, rgba(74,222,128,0.12), transparent 60%)", border: "1px solid rgba(74,222,128,0.35)", borderRadius: 18 }}>
               <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: ".34em", textTransform: "uppercase", color: C.green, fontWeight: 700 }}>Flag captured</div>
@@ -515,15 +480,16 @@ export default function Engagement({
               {mod.defend.blocks.map((b, i) => <LessonBlock key={i} h={b.h} body={b.body} i={i} glossary={mod.glossary} keyPrefix={`db${i}`} bodyColor={bodyBright} accent={world.accent} />)}
               {mod.defend.Interactive && (
                 <div style={{ borderRadius: 14, padding: 6, background: "rgba(139,123,255,0.05)", border: `1.5px dashed ${C.indigo}`, boxShadow: `0 0 30px -16px ${C.indigo}` }}>
-                  <mod.defend.Interactive onDone={() => setDefendLabOk(true)} />
+                  <KeepScope id="lab"><mod.defend.Interactive onDone={() => setDefendLabOk(true)} /></KeepScope>
                 </div>
               )}
-              <CheckBox check={mod.defend.check} onPass={() => setDefendOk(true)} />
+              <KeepScope id="check"><CheckBox check={mod.defend.check} onPass={() => setDefendOk(true)} /></KeepScope>
               <div style={{ marginTop: 6 }}>
                 <Btn tone="i" disabled={!defendReady} onClick={goToReport}>File your report →</Btn>
               </div>
             </div>
           </div>
+          </KeepScope>
         )}
 
         {/* REPORT / reward */}
@@ -555,21 +521,33 @@ export type RevealOption = { text: ReactNode; correct?: boolean; reason: ReactNo
  * client render both return the input order (so they match - no hydration
  * mismatch); the shuffle then happens once, post-mount. Snapshots `items` the
  * way a useState initializer would, so later prop changes are ignored. */
-export function useShuffled<T>(items: T[]): T[] {
-  const [arr, setArr] = useState(items);
+export function useShuffled<T>(items: T[], keepKey = "shuffle"): T[] {
+  // The order is kept as indexes into `items`, so a saved module comes back
+  // with the same order (and any pick saved by position still points at the
+  // same item). A restored order is never reshuffled.
+  const [base] = useState(items);
+  // In the saved module (never server-rendered: it waits for the save to load)
+  // the order is drawn on the first render, so even the very first save holds
+  // the order shown. Elsewhere it is drawn after mount, to match the server.
+  const live = useKeepActive();
+  const [order, setOrder, restored] = useKeep<number[]>(keepKey, () => (live ? shuffle(base.map((_, i) => i)) : base.map((_, i) => i)));
   useEffect(() => {
-    setArr((prev) => {
-      const a = [...prev];
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-      return a;
-    });
-  }, []);
-  return arr;
+    if (restored || live) return;
+    setOrder((prev) => shuffle(prev));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo(() => fitOrder(order, base.length).map((i) => base[i]), [order, base]);
+}
+
+/** Option order kept as indexes (see useShuffled); a stale or missing order
+ *  falls back to the authored order. */
+function fitOrder(order: number[], n: number): number[] {
+  const fits = order.length === n && order.every((i) => Number.isInteger(i) && i >= 0 && i < n) && new Set(order).size === n;
+  return fits ? order : Array.from({ length: n }, (_, i) => i);
 }
 
 export function AnswerReveal({
   options, onAnswered, onContinue, continueLabel = "Continue →", mono = false, doShuffle = true, prompt,
-  verdictLabels = { correct: "WHY THIS WORKS", wrong: "WHY NOT" },
+  verdictLabels = { correct: "WHY THIS WORKS", wrong: "WHY NOT" }, keepKey = "reveal",
 }: {
   options: RevealOption[];
   onAnswered?: (correct: boolean) => void;
@@ -582,29 +560,32 @@ export function AnswerReveal({
   // "which does NOT fix it?", where the picked answer is the bad option, so
   // "WHY THIS WORKS" would read wrongly.
   verdictLabels?: { correct: string; wrong: string };
+  /** Name this answer set is saved under. Two AnswerReveals open in the same
+   *  KeepScope need different names. */
+  keepKey?: string;
 }) {
   // Shuffle AFTER mount, never during render. The server and the first client
   // render both show the authored order, so they match (no hydration mismatch);
   // the options then shuffle once, on the client, after mounting. Still a fresh
   // order each attempt, and `wrong`/`solved` are empty at that point so the
   // reorder is safe.
-  const [opts, setOpts] = useState(() => options.map((o, i) => ({ ...o, _i: i })));
+  // Saved (keep.tsx): the order shown, the wrong picks (as authored indexes,
+  // so they stay on the same options) and whether it was solved.
+  const live = useKeepActive(); // see useShuffled: drawn on first render in the saved module
+  const [order, setOrder, orderRestored] = useKeep<number[]>(`${keepKey}-order`, () => (live && doShuffle ? shuffle(options.map((_, i) => i)) : options.map((_, i) => i)));
   useEffect(() => {
-    if (!doShuffle) return;
-    setOpts((prev) => {
-      const a = [...prev];
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-      return a;
-    });
-  }, [doShuffle]);
-  const [wrong, setWrong] = useState<number[]>([]);
-  const [solved, setSolved] = useState(false);
+    if (!doShuffle || orderRestored || live) return;
+    setOrder((prev) => shuffle(prev));
+  }, [doShuffle]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opts = fitOrder(order, options.length).map((i) => ({ ...options[i], _i: i }));
+  const [wrong, setWrong] = useKeep<number[]>(`${keepKey}-wrong`, []);
+  const [solved, setSolved] = useKeep(`${keepKey}-solved`, false);
   return (
     <div>
       {prompt && <div style={{ fontSize: 14, color: C.ink, lineHeight: 1.55, marginBottom: 12, fontFamily: DISP, fontWeight: 600 }}>{prompt}</div>}
       <div style={{ display: "grid", gap: 8 }}>
         {opts.map((o, i) => {
-          const isWrong = wrong.includes(i);
+          const isWrong = wrong.includes(o._i);
           const markCorrect = solved && o.correct;
           const spent = solved || isWrong;                 // can't click a spent option
           const border = markCorrect ? C.green : isWrong ? C.red : C.line;
@@ -614,7 +595,7 @@ export function AnswerReveal({
           return (
             <div key={i}>
               <button
-                onClick={() => { if (spent) return; if (o.correct) { setSolved(true); onAnswered?.(true); } else { setWrong((w) => [...w, i]); } }}
+                onClick={() => { if (spent) return; if (o.correct) { setSolved(true); onAnswered?.(true); } else { setWrong((w) => [...w, o._i]); } }}
                 disabled={spent} className="co-opt"
                 style={{ width: "100%", textAlign: "left", padding: "11px 13px", borderRadius: 9, border: `1px solid ${border}`, background: bg, color: C.ink, fontFamily: mono ? MONO : SANS, fontSize: mono ? 12.5 : 14, cursor: spent ? "default" : "pointer", lineHeight: 1.4, opacity: dim ? 0.72 : 1 }}>
                 <span style={{ fontFamily: MONO, fontSize: 12, color: markCorrect ? C.green : isWrong ? C.red : C.mute, marginRight: 9 }}>{markCorrect ? "✓" : isWrong ? "✗" : String.fromCharCode(65 + i)}</span>
@@ -647,8 +628,8 @@ export function AnswerReveal({
  * under every line. Lines stay in source order (no shuffle). Shell-gated: calls
  * onDone when the flaw is found, so the beat's own Next unlocks. */
 export function SpotTheFlawLab({ prompt, lines, onDone }: { prompt?: ReactNode; lines: { code: string; flaw?: boolean; note: string }[]; onDone: () => void }) {
-  const [wrong, setWrong] = useState<number[]>([]);
-  const [solved, setSolved] = useState(false);
+  const [wrong, setWrong] = useKeep<number[]>("flaw-wrong", []);
+  const [solved, setSolved] = useKeep("flaw-solved", false);
   return (
     <div>
       {prompt && <div style={{ fontSize: 14, color: C.ink, lineHeight: 1.55, marginBottom: 12, fontFamily: DISP, fontWeight: 600 }}>{prompt}</div>}
@@ -688,11 +669,14 @@ export function SpotTheFlawLab({ prompt, lines, onDone }: { prompt?: ReactNode; 
  * without revealing the full set; only the exact-correct set reveals every reason
  * and unlocks. Options shuffle after mount (no hydration mismatch). Shell-gated. */
 export function MultiSelectLab({ prompt, options, onDone }: { prompt?: ReactNode; options: { text: string; correct?: boolean; reason: string }[]; onDone: () => void }) {
-  const opts = useShuffled(options);
-  const [sel, setSel] = useState<Set<number>>(() => new Set());
-  const [checked, setChecked] = useState(false);
-  const [solved, setSolved] = useState(false);
-  function toggle(i: number) { if (solved) return; setChecked(false); setSel((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }
+  const opts = useShuffled(options, "multi-order");
+  // Picks are kept as positions in the (kept) shuffled order: a plain array,
+  // because the save is JSON.
+  const [selArr, setSelArr] = useKeep<number[]>("multi-sel", []);
+  const sel = new Set(selArr);
+  const [checked, setChecked] = useKeep("multi-checked", false);
+  const [solved, setSolved] = useKeep("multi-solved", false);
+  function toggle(i: number) { if (solved) return; setChecked(false); setSelArr((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i])); }
   function check() {
     const allRight = opts.every((o, i) => !!o.correct === sel.has(i)) && sel.size > 0;
     setChecked(true);
@@ -702,7 +686,7 @@ export function MultiSelectLab({ prompt, options, onDone }: { prompt?: ReactNode
   return (
     <div>
       {prompt && <div style={{ fontSize: 14, color: C.ink, lineHeight: 1.55, marginBottom: 10, fontFamily: DISP, fontWeight: 600 }}>{prompt}</div>}
-      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".06em", color: C.mute, marginBottom: 8 }}>// pick ALL that apply</div>
+      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".06em", color: C.mute, marginBottom: 8 }}>{"//"} pick ALL that apply</div>
       <div style={{ display: "grid", gap: 8 }}>
         {opts.map((o, i) => {
           const picked = sel.has(i);
@@ -739,7 +723,7 @@ export function MultiSelectLab({ prompt, options, onDone }: { prompt?: ReactNode
 }
 
 function CheckBox({ check, onPass }: { check: Check; onPass: () => void }) {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useKeep("done", false);
   return (
     <div style={{ marginTop: 8, padding: "16px 18px", borderRadius: 14, border: `1px solid ${done ? C.green : C.indigo}66`, background: "rgba(139,123,255,0.06)", boxShadow: `0 0 26px -16px ${done ? C.green : C.indigo}` }}>
       <div style={{ display: "flex", gap: 10, alignItems: "baseline", marginBottom: 12, flexWrap: "wrap" }}>
@@ -850,12 +834,12 @@ const LB_SHAPES: ("rail" | "framed" | "topline")[] = ["rail", "framed", "topline
 function LessonBlock({ h, body, i, glossary, keyPrefix, bodyColor = "#C7CEDD", accent = C.indigo }: { h: string; body: string; i: number; glossary?: GlossaryEntry[]; keyPrefix: string; bodyColor?: string; accent?: string }) {
   const kind = LB_SHAPES[i % LB_SHAPES.length];
   const light = `color-mix(in srgb, ${accent} 52%, #ffffff)`;
-  const [open, setOpen] = useState(i === 0);
+  const [open, setOpen] = useKeep(`${keyPrefix}-open`, i === 0);
   // `expanded` is the fully-open state (set once the open animation ends). While
   // collapsed or mid-animation the body is clipped with overflow:hidden for a
   // clean open/close; once fully open we switch to overflow:visible so a glossary
   // hover popover (which pops ABOVE its term) isn't clipped by the block.
-  const [expanded, setExpanded] = useState(i === 0);
+  const [expanded, setExpanded] = useState(open);
   const toggle = () => { setExpanded(false); setOpen((o) => !o); };
   const seen = new Set<string>();
   const hc = kind === "framed" ? light : "#ffffff";

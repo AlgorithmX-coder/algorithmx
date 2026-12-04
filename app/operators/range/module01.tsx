@@ -14,6 +14,7 @@
 import { useEffect, useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
 import CourseIntro from "./CourseIntro";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -40,7 +41,7 @@ const lab: React.CSSProperties = { display: "block", fontFamily: MONO, fontSize:
 function dot(c: string): React.CSSProperties { return { width: 9, height: 9, borderRadius: "50%", background: c, display: "inline-block" }; }
 
 function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?: string; onReveal?: () => void }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useKeep("hints", 0);
   return (
     <div style={{ marginTop: 12 }}>
       {Array.from({ length: shown }).map((_, i) => (
@@ -59,9 +60,9 @@ function shuffle<T>(a: T[]): T[] { const r = [...a]; for (let i = r.length - 1; 
 /* ── scope sort: classify each item as in-scope or out-of-scope ── */
 type SortItem = { label: string; inScope: boolean; note: string };
 function SortSurface({ items, hint, onSolved }: { items: SortItem[]; hint: string; onSolved: () => void }) {
-  const [pick, setPick] = useState<Record<string, "in" | "out">>({});
-  const [checked, setChecked] = useState(false);
-  const [solved, setSolved] = useState(false);
+  const [pick, setPick] = useKeep<Record<string, "in" | "out">>("pick", {});
+  const [checked, setChecked] = useKeep("checked", false);
+  const [solved, setSolved] = useKeep("solved", false);
   const allAssigned = items.every((it) => pick[it.label]);
   function check() {
     setChecked(true);
@@ -70,7 +71,7 @@ function SortSurface({ items, hint, onSolved }: { items: SortItem[]; hint: strin
   }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 18 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>// the signed scope authorises SOME of these. Mark each one.</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>{"//"} the signed scope authorises SOME of these. Mark each one.</div>
       <div style={{ display: "grid", gap: 8 }}>
         {items.map((it) => {
           const p = pick[it.label];
@@ -88,7 +89,7 @@ function SortSurface({ items, hint, onSolved }: { items: SortItem[]; hint: strin
       </div>
       <div style={{ marginTop: 14 }}><Btn tone="g" onClick={check} disabled={!allAssigned || solved}>CHECK SCOPE →</Btn></div>
       {checked && !solved && <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 12.5, color: C.red }}>Some are wrong (marked red). Re-read the scope and fix them.</div>}
-      {solved && <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 12.5, color: C.green }}>✓ Every item classified correctly - that's your authorised boundary.</div>}
+      {solved && <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 12.5, color: C.green }}>✓ Every item classified correctly - that&apos;s your authorised boundary.</div>}
       <Hints hints={[hint]} />
     </div>
   );
@@ -111,10 +112,10 @@ function DecisionCard({ decision, onSolved }: { decision: Decision; onSolved: ()
 /* ── inspect: read a page source and lift what the dev left behind ── */
 type InspectCfg = { host: string; lines: { t: string; leak?: boolean }[]; question: string; placeholder: string; accept: (v: string) => boolean; hint: string; reveal: string };
 function InspectSurface({ cfg, onSolved }: { cfg: InspectCfg; onSolved: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [v, setV] = useState("");
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [solved, setSolved] = useState(false);
+  const [open, setOpen] = useKeep("open", false);
+  const [v, setV] = useKeep("input", "");
+  const [msg, setMsg] = useKeep<{ ok: boolean; text: string } | null>("msg", null);
+  const [solved, setSolved] = useKeep("solved", false);
   function check() { if (cfg.accept(v)) { setSolved(true); setMsg({ ok: true, text: "✓ Found it - sitting in the source the server hands every visitor." }); onSolved(); } else setMsg({ ok: false, text: "Not quite - read the source comments again." }); }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, overflow: "hidden" }}>
@@ -211,9 +212,10 @@ const ACT_STAGES: Stage[] = [
 ];
 
 function RoeAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(ACT_STAGES.map(() => false));
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => ACT_STAGES.map(() => false));
   const stage = ACT_STAGES[si];
+  useFrameLabel(`stage ${si + 1} of ${ACT_STAGES.length}: ${stage.title}`);
   function solved() { setCleared((c) => { const n = [...c]; n[si] = true; return n; }); }
   function advance() { if (si + 1 < ACT_STAGES.length) setSi(si + 1); else onCapture(); }
   return (
@@ -226,7 +228,7 @@ function RoeAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StageView key={si} stage={stage} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StageView stage={stage} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
@@ -248,10 +250,11 @@ function AuthorisedLab({ onDone }: { onDone: () => void }) {
   ];
   // Pick the scenario after mount, not during render, so the server and first
   // client render agree (no hydration mismatch); it then varies per attempt.
-  const [idx, setIdx] = useState(0);
-  useEffect(() => { setIdx(Math.floor(Math.random() * CASES.length)); }, []);
-  const c = CASES[idx];
-  const [answer, setAnswer] = useState<null | boolean>(null);
+  // Kept, so a learner who comes back sees the same scenario they answered.
+  const [idx, setIdx, idxRestored] = useKeep("case", 0);
+  useEffect(() => { if (!idxRestored) setIdx(Math.floor(Math.random() * CASES.length)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const c = CASES[idx] ?? CASES[0];
+  const [answer, setAnswer] = useKeep<null | boolean>("answer", null);
   const correct = answer !== null && answer === c.ok;
   useEffect(() => { if (correct) onDone(); }, [correct, onDone]);
   return (
@@ -344,14 +347,15 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: string; onSolved: () => void }) {
-  const [si, setSi] = useState(0);
-  const [done, setDone] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [done, setDone] = useKeep("done", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(stages.length > 1 && !done ? `step ${si + 1} of ${stages.length}` : null);
   function next() { if (si + 1 < stages.length) { setSi((n) => n + 1); setCleared(false); } else { setDone(true); onSolved(); } }
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {stages.length > 1 && <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.indigo2 }}>Step {si + 1} of {stages.length}</div>}
-      {!done && <StageView key={si} stage={stages[si]} onSolved={() => setCleared(true)} />}
+      {!done && <KeepScope key={si} id={`s${si}`}><StageView stage={stages[si]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!done && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {si + 1} cleared</span>
@@ -364,9 +368,10 @@ function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: 
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { setSolved((s) => { const n = [...s]; n[i] = true; return n; }); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -381,7 +386,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} stages={d.stages} success={d.success} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner stages={d.stages} success={d.success} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -410,16 +415,17 @@ const CAP_STAGES: Stage[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STAGES.length}: ${CAP_STAGES[phase].title}`);
   function next() { if (phase + 1 < CAP_STAGES.length) { setPhase((p) => p + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STAGES.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · full kickoff · step {Math.min(phase + 1, CAP_STAGES.length)} of {CAP_STAGES.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${C.indigo}, ${C.amber})`, transition: "width .4s" }} /></div>
-      {!won && <StageView key={phase} stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StageView stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>
@@ -430,7 +436,7 @@ function CapstoneChallenge({ onDone }: { onDone: () => void }) {
         <div className="co-anim co-pop" style={{ textAlign: "center", padding: "20px", borderRadius: 14, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".2em", color: C.green, fontWeight: 700 }}>CHALLENGE COMPLETE</div>
           <div style={{ fontFamily: MONO, fontSize: 13.5, color: C.green, marginTop: 8 }}>flag{"{"}scoped_legal_and_cle4n{"}"}</div>
-          <p style={{ fontSize: 13.5, color: C.soft, lineHeight: 1.5, margin: "10px auto 14px", maxWidth: "48ch" }}>Scoped it, recon'd it, and made every call the right way - that's what separates an operator from a criminal.</p>
+          <p style={{ fontSize: 13.5, color: C.soft, lineHeight: 1.5, margin: "10px auto 14px", maxWidth: "48ch" }}>Scoped it, recon&apos;d it, and made every call the right way - that&apos;s what separates an operator from a criminal.</p>
           <Btn tone="g" onClick={onDone}>Continue to the debrief →</Btn>
         </div>
       )}

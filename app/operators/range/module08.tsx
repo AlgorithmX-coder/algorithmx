@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── real transforms ───────────────────────── */
 
@@ -55,7 +56,7 @@ const inp: React.CSSProperties = { width: "100%", padding: "10px 12px", borderRa
 const box: React.CSSProperties = { fontFamily: MONO, fontSize: 13, background: C.carbon, border: `1px solid ${C.lineSoft}`, borderRadius: 9, padding: "10px 12px", wordBreak: "break-all" };
 
 function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?: string; onReveal?: () => void }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useKeep("hints", 0);
   return (
     <div style={{ marginTop: 12 }}>
       {Array.from({ length: shown }).map((_, i) => (
@@ -71,9 +72,9 @@ function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?
 
 /* ── stage 1: pick the right transform (encoding is not encryption) ── */
 function TransformSurface({ onSolved }: { onSolved: () => void }) {
-  const [out, setOut] = useState<{ kind: string; label: string; text: string; readable: boolean } | null>(null);
-  const [solved, setSolved] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [out, setOut] = useKeep<{ kind: string; label: string; text: string; readable: boolean } | null>("out", null);
+  const [solved, setSolved] = useKeep("solved", false);
+  const [wrong, setWrong] = useKeep("wrong", false);
   // Trying a transform only SHOWS its output; it never wins. Try as many as you
   // like, see which one turns the token into something readable, then confirm it.
   function go(kind: "b64" | "rot13" | "hex" | "enc") {
@@ -88,7 +89,7 @@ function TransformSurface({ onSolved }: { onSolved: () => void }) {
   const B = (kind: "b64" | "rot13" | "hex" | "enc", label: string) => <Btn tone={out?.kind === kind ? "i" : "ghost"} onClick={() => go(kind)} disabled={solved}>{label}</Btn>;
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 18 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>// intercepted from a config file, labelled &quot;encrypted auth token&quot;</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{"//"} intercepted from a config file, labelled &quot;encrypted auth token&quot;</div>
       <div style={{ ...box, color: C.amber }}>{B64_TOKEN}</div>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute, margin: "12px 0 8px" }}>try a few ways to read it, then confirm the one that actually works</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -114,9 +115,9 @@ function TransformSurface({ onSolved }: { onSolved: () => void }) {
 
 /* ── stage 2: Caesar brute force with live decode ── */
 function CaesarSurface({ onSolved, ct = CAESAR_CT, win = "vault", answerShift = 19 }: { onSolved: () => void; ct?: string; win?: string; answerShift?: number }) {
-  const [shift, setShift] = useState(0);
-  const [solved, setSolved] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [shift, setShift] = useKeep("shift", 0);
+  const [solved, setSolved] = useKeep("solved", false);
+  const [wrong, setWrong] = useKeep("wrong", false);
   const decoded = caesar(ct, shift);
   // Stepping the shift only re-decodes; it never wins, and the output stays a
   // neutral colour so you have to actually read it. Stop on the shift that
@@ -148,10 +149,10 @@ function CaesarSurface({ onSolved, ct = CAESAR_CT, win = "vault", answerShift = 
 
 /* ── stage 3: single-byte XOR brute force by printability ── */
 function XorSurface({ onSolved, hex = XOR_HEX, win = "drop point", answerKey = 0x3b }: { onSolved: () => void; hex?: string; win?: string; answerKey?: number }) {
-  const [cands, setCands] = useState<{ key: number; text: string }[] | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [solved, setSolved] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [cands, setCands] = useKeep<{ key: number; text: string }[] | null>("cands", null);
+  const [selected, setSelected] = useKeep<number | null>("selected", null);
+  const [solved, setSolved] = useKeep("solved", false);
+  const [wrong, setWrong] = useKeep("wrong", false);
   function brute() {
     const found: { key: number; text: string }[] = [];
     for (let k = 0; k < 256; k++) { const t = xorHex(hex, k); if (printableRatio(t) > 0.95 && /[aeiou]{1}/i.test(t) && t.includes(" ")) found.push({ key: k, text: t }); }
@@ -201,14 +202,14 @@ function XorSurface({ onSolved, hex = XOR_HEX, win = "drop point", answerKey = 0
 /* ── stage 4: classify encoding/cipher (reversible, no key) vs real encryption ── */
 type ClassItem = { label: string; sample: string; encrypted: boolean; note: string };
 function ClassifySurface({ items, onSolved }: { items: ClassItem[]; onSolved: () => void }) {
-  const [pick, setPick] = useState<Record<string, "rev" | "enc">>({});
-  const [checked, setChecked] = useState(false);
-  const [solved, setSolved] = useState(false);
+  const [pick, setPick] = useKeep<Record<string, "rev" | "enc">>("pick", {});
+  const [checked, setChecked] = useKeep("checked", false);
+  const [solved, setSolved] = useKeep("solved", false);
   const all = items.every((it) => pick[it.label]);
   function check() { setChecked(true); if (items.every((it) => (pick[it.label] === "enc") === it.encrypted)) { setSolved(true); onSolved(); } }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 18 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>// which of these actually NEED a key to reverse, and which can anyone read?</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>{"//"} which of these actually NEED a key to reverse, and which can anyone read?</div>
       <div style={{ display: "grid", gap: 10 }}>
         {items.map((it) => {
           const p = pick[it.label]; const right = checked && (p === "enc") === it.encrypted; const wrong = checked && p && (p === "enc") !== it.encrypted;
@@ -265,9 +266,10 @@ const ACT_STAGES: Stage[] = [
 ];
 
 function CryptoAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(ACT_STAGES.map(() => false));
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => ACT_STAGES.map(() => false));
   const stage = ACT_STAGES[si];
+  useFrameLabel(`stage ${si + 1} of ${ACT_STAGES.length}: ${stage.title}`);
   function solved() { setCleared((c) => { const n = [...c]; n[si] = true; return n; }); }
   function advance() { if (si + 1 < ACT_STAGES.length) setSi(si + 1); else onCapture(); }
   return (
@@ -280,7 +282,7 @@ function CryptoAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StageView key={si} stage={stage} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StageView stage={stage} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Stage {si + 1} cleared</span>
@@ -294,8 +296,8 @@ function CryptoAct({ onCapture }: { onCapture: () => void }) {
 /* ───────────────────────── lesson lab: live base64 ───────────────────────── */
 
 function LiveEncodeLab({ onDone }: { onDone: () => void }) {
-  const [v, setV] = useState("secret=open-sesame");
-  const [decoded, setDecoded] = useState(false);
+  const [v, setV] = useKeep("input", "secret=open-sesame");
+  const [decoded, setDecoded] = useKeep("decoded", false);
   const enc = (() => { try { return btoa(v); } catch { return "(non-ASCII)"; } })();
   function toggle() { setDecoded((d) => !d); onDone(); }
   return (
@@ -348,14 +350,15 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: string; onSolved: () => void }) {
-  const [si, setSi] = useState(0);
-  const [done, setDone] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [si, setSi] = useKeep("step", 0);
+  const [done, setDone] = useKeep("done", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(stages.length > 1 && !done ? `step ${si + 1} of ${stages.length}` : null);
   function next() { if (si + 1 < stages.length) { setSi((n) => n + 1); setCleared(false); } else { setDone(true); onSolved(); } }
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {stages.length > 1 && <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.indigo2 }}>Step {si + 1} of {stages.length}</div>}
-      {!done && <StageView key={si} stage={stages[si]} onSolved={() => setCleared(true)} />}
+      {!done && <KeepScope key={si} id={`s${si}`}><StageView stage={stages[si]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!done && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {si + 1} cleared</span>
@@ -368,9 +371,10 @@ function DrillRunner({ stages, success, onSolved }: { stages: Stage[]; success: 
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { setSolved((s) => { const n = [...s]; n[i] = true; return n; }); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -385,7 +389,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} stages={d.stages} success={d.success} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner stages={d.stages} success={d.success} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -404,16 +408,17 @@ const CAP_STAGES: Stage[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STAGES.length}: ${CAP_STAGES[phase].title}`);
   function next() { if (phase + 1 < CAP_STAGES.length) { setPhase((p) => p + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STAGES.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · full break · step {Math.min(phase + 1, CAP_STAGES.length)} of {CAP_STAGES.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${C.indigo}, ${C.amber})`, transition: "width .4s" }} /></div>
-      {!won && <StageView key={phase} stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StageView stage={CAP_STAGES[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>

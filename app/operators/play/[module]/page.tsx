@@ -15,9 +15,10 @@ export const metadata: Metadata = {
  * backend), this route requires a signed-in family account: reaching the
  * report beat saves progress + reputation and files the finding to the
  * learner's portfolio. This server wrapper bounces unauthenticated users, then
- * hydrates the account-wide resume point (the section the learner last left
- * off on, from any device) and hands it to the client module so there's no
- * flash of the intro before it jumps to where they were.
+ * hands the client module the learner's OLD save for this module, if any (the
+ * beat-only OpsResume row). The real save is the account ResumePoint, read on
+ * the client (PlayClient); the old row is only a fallback for a learner who was
+ * part-way through when the new save shipped.
  *
  * Gated on the Cyber Ops entitlement ("cyberstart" in the catalogue) via
  * requireCourse: signed out goes to the Ops sign-in, signed in without the
@@ -30,6 +31,6 @@ export default async function OperatorsPlayPage({ params }: { params: Promise<{ 
 
   await requireCourse("cyberstart", `/operators/play/${moduleNo}`);
 
-  const resume = await getOpsResume(moduleNo);
-  return <PlayClient module={moduleNo} initialBeat={resume?.beat} initialCallsign={resume?.callsign ?? undefined} />;
+  const legacy = await getOpsResume(moduleNo).catch(() => null);
+  return <PlayClient module={moduleNo} legacy={legacy} />;
 }

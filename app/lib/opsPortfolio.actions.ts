@@ -19,11 +19,12 @@ import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
 import { rankFor, type RankStatus } from "@/app/lib/opsRank";
 import type { OpsSeverity } from "@prisma/client";
+import { phaseOfState } from "@/app/operators/range/opsResume";
+import { unwrapState } from "@/app/lib/resumePoint";
 
 const PRODUCT_SLUG = "cyberstart";
 
-/** The beats a module can resume into. The two opening beats (intro/brief) and
- *  the report beat aren't resumable, so reaching any of those clears the row. */
+/** The beats the old OpsResume save could hold. */
 const RESUMABLE_BEATS = new Set(["lesson", "authorize", "act", "drills", "challenge", "defend"]);
 
 /** The finding a module files, sent from the client at the report beat.
@@ -194,35 +195,18 @@ export async function getPortfolio(): Promise<OpsPortfolio | null> {
 }
 
 // ---------------------------------------------------------------------------
-// Save/resume (account-wide). The learner's current section (beat) per module,
-// stored server-side so a module reopens where they left off on any device.
+// Save/resume. A module's place is saved to the learner's account in the
+// shared ResumePoint table (course "ops", unit = module number): the exact
+// screen, with every answer and pick (see app/operators/range/keep.tsx). It is
+// keyed on the signed-in User, so a family account with no learner profile
+// saves too. The old OpsResume table (one beat per ChildProfile) is no longer
+// written; it is read only as a fallback for a learner who was part-way
+// through a module when the new save shipped, and its row is dropped once
+// copied across.
 // ---------------------------------------------------------------------------
 
-/** Called by the live shell whenever the beat changes. A resumable beat is
- *  upserted; reaching intro/brief/report (or starting over) clears the row. */
-export async function saveOpsResume(module: number, beat: string, callsign?: string): Promise<void> {
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return;
-  if (!Number.isInteger(module) || module < 1 || module > 20) return;
-
-  const childProfileId = await resolveActiveChildProfileId(userId);
-  if (!childProfileId) return;
-
-  if (!RESUMABLE_BEATS.has(beat)) {
-    await prisma.opsResume.deleteMany({ where: { childProfileId, week: module } });
-    return;
-  }
-
-  const cs = (callsign || "").trim().slice(0, 14) || null;
-  await prisma.opsResume.upsert({
-    where: { childProfileId_week: { childProfileId, week: module } },
-    create: { childProfileId, week: module, beat, callsign: cs },
-    update: { beat, ...(cs ? { callsign: cs } : {}) },
-  });
-}
-
-/** The saved resume point for one module (null if none / not resumable). */
+/** The old beat-only save for one module (null if none / not resumable).
+ *  Read once by the play route as the fallback described above. */
 export async function getOpsResume(module: number): Promise<{ beat: string; callsign: string | null } | null> {
   const session = await auth();
   const userId = session?.user?.id;
@@ -240,20 +224,55 @@ export async function getOpsResume(module: number): Promise<{ beat: string; call
   return { beat: row.beat, callsign: row.callsign };
 }
 
+/** Forget the old beat-only save for one module, once it has been copied to
+ *  the account save (or the learner started the module again), so it can never
+ *  bring back a module they have since finished. */
+export async function dropOpsResume(module: number): Promise<void> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return;
+  if (!Number.isInteger(module) || module < 1 || module > 20) return;
+  const childProfileId = await resolveActiveChildProfileId(userId);
+  if (!childProfileId) return;
+  await prisma.opsResume.deleteMany({ where: { childProfileId, week: module } });
+}
+
 /** Every in-progress module for the signed-in learner, for the portfolio's
- *  "Continue where you left off" strip. */
-export async function getOpsResumes(): Promise<{ module: number; beat: string }[]> {
+ *  "Continue where you left off" card: the account saves (newest first), then
+ *  any old beat-only saves for modules with no account save. */
+export async function getOpsResumes(): Promise<{ module: number; beat: string; label: string | null }[]> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return [];
 
-  const childProfileId = await resolveActiveChildProfileId(userId);
-  if (!childProfileId) return [];
+  const out: { module: number; beat: string; label: string | null }[] = [];
+  const seen = new Set<number>();
 
-  const rows = await prisma.opsResume.findMany({
-    where: { childProfileId },
-    select: { week: true, beat: true },
-    orderBy: { week: "asc" },
+  const points = await prisma.resumePoint.findMany({
+    where: { userId, course: "ops" },
+    select: { unit: true, state: true, label: true },
+    orderBy: { updatedAt: "desc" },
   });
-  return rows.filter((r) => RESUMABLE_BEATS.has(r.beat)).map((r) => ({ module: r.week, beat: r.beat }));
+  for (const p of points) {
+    const moduleNo = Number(p.unit);
+    const beat = phaseOfState(unwrapState(p.state).state);
+    if (!Number.isInteger(moduleNo) || moduleNo < 1 || moduleNo > 20 || !beat || seen.has(moduleNo)) continue;
+    seen.add(moduleNo);
+    out.push({ module: moduleNo, beat, label: p.label });
+  }
+
+  const childProfileId = await resolveActiveChildProfileId(userId);
+  if (childProfileId) {
+    const rows = await prisma.opsResume.findMany({
+      where: { childProfileId },
+      select: { week: true, beat: true },
+      orderBy: { week: "asc" },
+    });
+    for (const r of rows) {
+      if (!RESUMABLE_BEATS.has(r.beat) || seen.has(r.week)) continue;
+      seen.add(r.week);
+      out.push({ module: r.week, beat: r.beat, label: null });
+    }
+  }
+  return out;
 }

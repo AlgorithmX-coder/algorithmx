@@ -16,6 +16,7 @@
 
 import { useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal, useShuffled } from "./Engagement";
+import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -111,9 +112,11 @@ function MediaCard({ scene }: { scene: Scene }) {
 }
 
 function TellPicker({ tells }: { tells: Tell[] }) {
-  const shuffled = useShuffled(tells);
-  const [picked, setPicked] = useState<Set<number>>(new Set());
-  function toggle(i: number) { setPicked((p) => { const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }
+  const shuffled = useShuffled(tells, "tells-order");
+  // Positions in the (kept) shuffled order, as a plain array so it can be saved.
+  const [pickedArr, setPickedArr] = useKeep<number[]>("tells", []);
+  const picked = new Set(pickedArr);
+  function toggle(i: number) { setPickedArr((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i])); }
   return (
     <div>
       <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".08em", color: C.mute, margin: "0 0 8px" }}>SPOT THE RED FLAGS · tap the ones that should make you suspicious (practice, not the pass)</div>
@@ -135,7 +138,7 @@ function TellPicker({ tells }: { tells: Tell[] }) {
 }
 
 function ScenarioSurface({ scene, onSolved }: { scene: Scene; onSolved: () => void }) {
-  const [solved, setSolved] = useState(false);
+  const [solved, setSolved] = useKeep("solved", false);
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <MediaCard scene={scene} />
@@ -245,9 +248,10 @@ const ACT_STEPS: Step[] = [
 ];
 
 function DeepfakeAct({ onCapture }: { onCapture: () => void }) {
-  const [si, setSi] = useState(0);
-  const [cleared, setCleared] = useState<boolean[]>(ACT_STEPS.map(() => false));
+  const [si, setSi] = useKeep("stage", 0);
+  const [cleared, setCleared] = useKeep<boolean[]>("cleared", () => ACT_STEPS.map(() => false));
   const step = ACT_STEPS[si];
+  useFrameLabel(`scenario ${si + 1} of ${ACT_STEPS.length}: ${step.title}`);
   function solved() { setCleared((c) => { const n = [...c]; n[si] = true; return n; }); }
   function advance() { if (si + 1 < ACT_STEPS.length) setSi(si + 1); else onCapture(); }
   return (
@@ -260,7 +264,7 @@ function DeepfakeAct({ onCapture }: { onCapture: () => void }) {
           </div>
         ))}
       </div>
-      <StepView key={si} step={step} onSolved={solved} />
+      <KeepScope key={si} id={`s${si}`}><StepView step={step} onSolved={solved} /></KeepScope>
       {cleared[si] && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "13px 16px", borderRadius: 12, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Scenario {si + 1} handled</span>
@@ -274,7 +278,7 @@ function DeepfakeAct({ onCapture }: { onCapture: () => void }) {
 /* ───────────────────────── lesson lab: detect vs verify ───────────────────────── */
 
 function DetectVsVerifyLab({ onDone }: { onDone: () => void }) {
-  const [choice, setChoice] = useState<"detect" | "verify" | null>(null);
+  const [choice, setChoice] = useKeep<"detect" | "verify" | null>("choice", null);
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: "15px 16px" }}>
       <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: AI, fontWeight: 700, marginBottom: 9 }}>▶ TRY IT · a flawless fake, two responses</div>
@@ -342,7 +346,7 @@ const DRILLS: DrillCfg[] = [
 ];
 
 function DrillRunner({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void }) {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useKeep("done", false);
   return (
     <div style={{ display: "grid", gap: 12 }}>
       <StepView key={cfg.client} step={cfg.step} onSolved={() => { setDone(true); onSolved(); }} />{/* stays visible after solving so the learner can review their work */}
@@ -352,9 +356,10 @@ function DrillRunner({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void })
 }
 
 function ConsolidationDrills({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [solved, setSolved] = useState<boolean[]>(DRILLS.map(() => false));
+  const [i, setI] = useKeep("drill", 0);
+  const [solved, setSolved] = useKeep<boolean[]>("solved", () => DRILLS.map(() => false));
   const d = DRILLS[i];
+  useFrameLabel(`drill ${i + 1} of ${DRILLS.length}: ${d.client}`);
   function onSolved() { setSolved((s) => { const n = [...s]; n[i] = true; return n; }); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -369,7 +374,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
         <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: C.ink }}>{d.client}</div>
         <p style={{ color: C.soft, fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 0" }}>{d.brief}</p>
       </div>
-      <DrillRunner key={d.client} cfg={d} onSolved={onSolved} />
+      <KeepScope key={d.client} id={`d${i}`}><DrillRunner cfg={d} onSolved={onSolved} /></KeepScope>
       {solved[i] && (
         <div style={{ display: "flex" }}>
           <Btn tone="g" onClick={() => { if (i + 1 < DRILLS.length) setI(i + 1); else onDone(); }} style={{ marginLeft: "auto" }}>{i + 1 < DRILLS.length ? "Next drill →" : "On to the debrief →"}</Btn>
@@ -388,16 +393,17 @@ const CAP_STEPS: Step[] = [
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [phase, setPhase] = useKeep("step", 0);
+  const [won, setWon] = useKeep("won", false);
+  const [cleared, setCleared] = useKeep("cleared", false);
+  useFrameLabel(won ? "all steps done" : `step ${phase + 1} of ${CAP_STEPS.length}: ${CAP_STEPS[phase].title}`);
   function next() { if (phase + 1 < CAP_STEPS.length) { setPhase((p) => p + 1); setCleared(false); } else setWon(true); }
   const pct = (phase / CAP_STEPS.length) * 100;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>Sableline · coordinated attack · step {Math.min(phase + 1, CAP_STEPS.length)} of {CAP_STEPS.length}</div>
       <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}><div style={{ height: "100%", width: `${won ? 100 : pct}%`, background: `linear-gradient(90deg, ${FAKE}, ${AI})`, transition: "width .4s" }} /></div>
-      {!won && <StepView key={phase} step={CAP_STEPS[phase]} onSolved={() => setCleared(true)} />}
+      {!won && <KeepScope key={phase} id={`s${phase}`}><StepView step={CAP_STEPS[phase]} onSolved={() => setCleared(true)} /></KeepScope>}
       {!won && cleared && (
         <div className="co-anim co-pop" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "11px 14px", borderRadius: 10, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
           <span style={{ fontFamily: MONO, fontSize: 12.5, color: C.green, fontWeight: 700 }}>✓ Step {phase + 1} cleared</span>
