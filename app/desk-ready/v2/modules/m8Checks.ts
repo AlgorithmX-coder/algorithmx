@@ -544,7 +544,7 @@ export function priceFixStep() {
     if (!d) return pending();
     if (!fixedPrice(d.text)) {
       const line = d.body.find((p) => /price list starts/i.test(p.text));
-      if (line && !/janury|january/i.test(line.text)) return fail(`The line now says ${quote(line.text)}. Only the month's spelling should change: 4 January 2027. Press Ctrl+Z until it is back.`);
+      if (line && !/\b4 janu?a?ry 2027\b/i.test(line.text)) return fail(`The line now says ${quote(line.text)}. Only the month's spelling should change: 4 January 2027. Press Ctrl+Z until it is back.`);
       return pending();
     }
     const disk = diskDoc(ctx.fs, PRICES);
@@ -643,6 +643,8 @@ export function formFieldsStep(ids: string[]) {
   return (ctx: StepCtx): CheckResult => {
     const d = docAt(ctx, FORM);
     if (!d) return pending("Open the form: Holiday request form, in Downloads.");
+    // Nothing of this step filled in yet: not a mistake, just not started.
+    if (!d.controls.some((c) => ids.includes(c.id) && c.filled)) return pending("Click the first grey box and fill it in.");
     const r = fieldsReason(d, ids);
     return r ? fail(r) : pass();
   };

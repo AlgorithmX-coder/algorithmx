@@ -18,11 +18,10 @@ import { writePdf } from "../win11/word/file";
 import { practiceDay } from "../win11/outlook/cal";
 import { MAIL_PEOPLE } from "../win11/seed";
 import { msg } from "../win11/outlook/mail";
-import { ADDR, openMailStep } from "./m1Checks";
+import { ADDR } from "./m1Checks";
 import {
   AFTER,
   ARRIVE,
-  FIELDS,
   FORM,
   FORM_PDF,
   GOODS,
@@ -318,9 +317,169 @@ export const PROOF_DO: DoIt = {
   ],
 };
 
-/** Every Module 8 lesson's Do it, for the tests. */
-export const M8_DO = [HEADINGS_DO, LETTER_DO, PROOF_DO];
-export const M8_SIM_STEPS: SimStep[] = M8_DO.flatMap((d) => d.steps.filter((s): s is SimStep => s.kind === "sim"));
+/* ── 4. A PDF for a customer ───────────────────────────────────────── */
 
-void [ADDR, openMailStep, priceLetterDoc, writePdf, FIELDS, FORM, FORM_PDF, PRICES, PRICES_PDF];
-void [formFieldsStep, formPdfStep, pdfMadeStep, pdfMailStep, pdfViewStep, priceFixStep, uploadStep];
+const DAY = 24 * 60 * 60_000;
+const PRICES_NAME = "Kent Bakery price list 2027";
+
+export const DANIEL_PRICES = msg({
+  id: "m8-daniel-prices",
+  from: MAIL_PEOPLE.daniel,
+  subject: "Kent Bakery prices for 2027",
+  time: NOW - 6 * 60_000,
+  body: `Hi Jordan,\n\nCould you send Imran Ahmed at Kent Bakery his price list for 2027? The letter is in Documents > Letters.\n\nI made a PDF of it yesterday, then spotted a slip: it says Janury. Please fix the letter, make a fresh PDF, check it in Edge, then email Imran the PDF. Customers always get the PDF, never the Word file.\n\nThanks,\nDaniel\n\n${SIG}`,
+});
+
+/** Yesterday's PDF, made before the slip was spotted. */
+const STALE_PDF = { path: PRICES_PDF, content: writePdf(priceLetterDoc(), PRICES, `${PRICES_NAME}.docx`, false, NOW - DAY), fresh: true };
+
+export const PDF_DO: DoIt = {
+  format: "Make a PDF, check it, and send it",
+  intro: "Imran at Kent Bakery needs next year's prices. The letter has a slip, and the PDF Daniel made yesterday has it too. Fix the letter, make a fresh PDF, check it in Edge, and email Imran the PDF.",
+  steps: [
+    {
+      kind: "sim",
+      id: "m8-pdf-fix",
+      say: "The price letter is open, and Daniel's email is behind it in Outlook. Word has marked Janury. Fix it to January, then save with Ctrl+S.",
+      hints: ["Right-click the word with the red line to see Word's suggestions, or use Editor on the Review tab.", "Right-click Janury and choose January, or open Review, Editor and click January. Then press Ctrl+S."],
+      didIt: "I fixed Janury to January with Editor on the Review tab, and pressed Ctrl+S.",
+      done: "The letter is fixed and saved. The old PDF still has the slip: it was made yesterday.",
+      seed: inWord(PRICES, `${PRICES_NAME}.docx`, { files: [STALE_PDF], messages: [DANIEL_PRICES] }, ["outlook"]),
+      showMe: "word.rb.editor",
+      perform: [{ action: "fixSpelling", arg: { word: "Janury", to: "January" } }, { action: "wordSave" }],
+      commit: "auto",
+      check: priceFixStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-pdf-make",
+      say: "Now make a fresh PDF of the fixed letter: File, Export, Create PDF/XPS. Keep it in Documents > Letters with the same name, Kent Bakery price list 2027, and replace yesterday's.",
+      hints: ["A PDF is a copy of the document as it is now. Making it again from the fixed letter is the only way the fix gets into it.", "Press File, then Export, then Create PDF/XPS. The box opens in Letters with the letter's name: press Publish, then Yes to replace the old one."],
+      didIt: "I pressed File, Export, Create PDF/XPS, kept the name Kent Bakery price list 2027 in Documents > Letters, pressed Publish and chose Yes to replace the old one.",
+      done: "A fresh PDF, made after the fix, in place of yesterday's.",
+      showMe: "word.tab.file",
+      perform: [{ action: "wordPdf", arg: { folder: "Documents/Letters", name: PRICES_NAME } }],
+      commit: "auto",
+      check: pdfMadeStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-pdf-view",
+      say: "Check the PDF as Imran will see it: open Kent Bakery price list 2027.pdf from Documents > Letters. It opens in Edge.",
+      hints: ["Open File Explorer from the taskbar and go to Documents > Letters. The PDF has a red PDF icon; the Word letter has a blue W.", "In File Explorer, Documents > Letters, double-click Kent Bakery price list 2027 with the PDF icon. Edge opens it: check it says 4 January 2027."],
+      didIt: "I opened File Explorer, went to Documents > Letters and double-clicked Kent Bakery price list 2027.pdf. Edge opened it, showing 4 January 2027.",
+      done: "Edge shows exactly what Imran will see, and the fix is in: 4 January 2027.",
+      showMe: "taskbar.explorer",
+      perform: [{ action: "openFile", arg: PRICES_PDF }],
+      commit: "auto",
+      check: pdfViewStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-pdf-mail",
+      say: "Now email the PDF to Imran Ahmed: a short email with a subject, saying the price list is attached, with Kent Bakery price list 2027.pdf attached. Send the PDF, not the Word file.",
+      hints: ["Go to Outlook on the taskbar and press New mail. Attach the file with Attach file, then Browse this PC: two files in Letters share the name, so look for the one ending .pdf.", "New mail. To: type imr and choose Imran Ahmed. Subject: Your prices for 2027. Body: Dear Mr Ahmed, Please find attached your price list for 2027. Kind regards, Jordan Miles. Attach Kent Bakery price list 2027.pdf from Documents > Letters, then Send."],
+      didIt: "I pressed New mail, chose Imran Ahmed, wrote a subject and a short email, attached Kent Bakery price list 2027.pdf from Documents > Letters and pressed Send.",
+      done: "Sent: Imran has the fixed PDF, and nothing he can change by mistake.",
+      showMe: "outlook.newMail",
+      perform: [
+        { action: "newMail" },
+        { action: "addRecipient", arg: { text: "imr", field: "to", address: ADDR.imran } },
+        { action: "typeSubject", arg: "Your prices for 2027" },
+        { action: "typeBody", arg: "Dear Mr Ahmed,\n\nPlease find attached your price list for 2027.\n\nKind regards,\nJordan Miles" },
+        { action: "attachFile", arg: PRICES_PDF },
+        { action: "sendMail" },
+      ],
+      commit: "auto",
+      check: pdfMailStep(),
+    },
+  ],
+};
+
+/* ── 5. A form, a PDF, and HR's website ────────────────────────────── */
+
+export const DANIEL_HOLIDAY = msg({
+  id: "m8-daniel-holiday",
+  from: MAIL_PEOPLE.daniel,
+  subject: "RE: Christmas holiday",
+  time: NOW - 30 * 60_000,
+  body: `Hi Jordan,\n\nYes, that's fine: you can take Monday 21 December to Wednesday 23 December off. That's 3 working days. Put me down as the manager who approved it.\n\nThanks,\nDaniel\n\n${SIG}`,
+});
+
+export const EMMA_FORM = msg({
+  id: "m8-emma-form",
+  from: MAIL_PEOPLE.emma,
+  subject: "Your holiday request form",
+  time: NOW - 10 * 60_000,
+  body: "Hi Jordan,\n\nThe holiday request form is in your Downloads. On our records your job title is Office Administrator, in the Office team.\n\nWhen it's filled in, save it as a PDF in Documents named Holiday request Jordan Miles, and upload the PDF on the HR site (Holiday upload, in Edge's favourites). Please don't upload the Word file: the site only takes PDFs.\n\nThanks,\nEmma\n\nEmma Clarke\nHR | Northfield Supplies",
+});
+
+export const FORM_DO: DoIt = {
+  format: "Fill in a form and upload it",
+  intro: "Daniel has agreed your Christmas holiday, and Emma in HR has sent the form. Fill in every box from their emails, save it as a PDF, and upload the PDF on the HR site.",
+  steps: [
+    {
+      kind: "sim",
+      id: "m8-form-details",
+      say: "The holiday form is open in Word, and Emma's email is behind in Outlook. Fill in Your details: your name, Jordan Miles; your job title and team, exactly as Emma's email gives them. Then press Check my answer.",
+      hints: ["Click the grey words in a box and type: they go as soon as you start. Team is a drop-down list: click it, then choose.", "Click the Your name box and type Jordan Miles. Click Job title and type Office Administrator. Click Team and choose Office."],
+      didIt: "I typed Jordan Miles and Office Administrator in their boxes, and chose Office from the Team list.",
+      done: "Your details, exactly as HR's records have them.",
+      seed: inWord(FORM, "Holiday request form.docx", { folders: ["Documents"], clear: [FORM_PDF], messages: [DANIEL_HOLIDAY, EMMA_FORM] }, ["outlook"]),
+      showMe: "word.page",
+      perform: [
+        { action: "fillField", arg: { title: "Your name", value: "Jordan Miles" } },
+        { action: "fillField", arg: { title: "Job title", value: "Office Administrator" } },
+        { action: "fillField", arg: { title: "Team", value: "Office" } },
+      ],
+      commit: "button",
+      check: formFieldsStep(["name", "job", "team"]),
+    },
+    {
+      kind: "sim",
+      id: "m8-form-holiday",
+      say: "Now the holiday, from Daniel's email: the first and last days off, how many working days, who approved it, and tick the box to say you checked the dates with him. Then press Check my answer.",
+      hints: ["The two days off use a date picker: click the box, then the day in the calendar. Use the arrow at the top to change month. Approved by is a drop-down list.", "First day off: 21 December 2026. Last day off: 23 December 2026. Working days off: 3. Approved by: choose Daniel Okafor. Then click the tick box once."],
+      didIt: "I picked 21/12/2026 and 23/12/2026 in the calendars, typed 3, chose Daniel Okafor and ticked the box.",
+      done: "Every box filled in from Daniel's email: the dates, 3 working days, and who approved it.",
+      showMe: "word.page",
+      perform: [
+        { action: "fillField", arg: { title: "First day off", value: "21/12/2026" } },
+        { action: "fillField", arg: { title: "Last day off", value: "23/12/2026" } },
+        { action: "fillField", arg: { title: "Working days off", value: "3" } },
+        { action: "fillField", arg: { title: "Approved by", value: "Daniel Okafor" } },
+        { action: "fillField", arg: { title: "Checked with my manager", value: "1" } },
+      ],
+      commit: "button",
+      check: formFieldsStep(["start", "end", "days", "approver", "agreed"]),
+    },
+    {
+      kind: "sim",
+      id: "m8-form-pdf",
+      say: "Save the finished form as a PDF in Documents, named Holiday request Jordan Miles, as Emma's email asks: File, Export, Create PDF/XPS.",
+      hints: ["The PDF box opens in Downloads, where the form is. Go to Documents, and type the name Emma asked for.", "Press File, Export, Create PDF/XPS. Click Documents on the left, type Holiday request Jordan Miles in File name, and press Publish."],
+      didIt: "I pressed File, Export, Create PDF/XPS, went to Documents, typed Holiday request Jordan Miles and pressed Publish.",
+      done: "The finished form, as a PDF, where Emma asked for it.",
+      showMe: "word.tab.file",
+      perform: [{ action: "wordPdf", arg: { folder: "Documents", name: "Holiday request Jordan Miles" } }],
+      commit: "auto",
+      check: formPdfStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-form-upload",
+      say: "Upload the PDF on the HR site: open Edge, choose Holiday upload in the favourites bar, choose your PDF from Documents, then press Submit.",
+      hints: ["Edge is on the taskbar. Holiday upload is in the favourites bar, under the address bar. Choose file opens a box like Open in Word.", "Open Edge, click Holiday upload, then Choose file. Go to Documents, pick Holiday request Jordan Miles.pdf (not the Word form), press Open, then Submit."],
+      didIt: "I opened Edge, chose Holiday upload, pressed Choose file, picked Holiday request Jordan Miles.pdf from Documents and pressed Submit.",
+      done: "Request received: HR has your form as a PDF, with a reference to keep.",
+      showMe: "taskbar.edge",
+      perform: [{ action: "uploadFile", arg: { path: FORM_PDF, submit: true } }],
+      commit: "auto",
+      check: uploadStep(),
+    },
+  ],
+};
+
+/** Every Module 8 lesson's Do it, for the tests. */
+export const M8_DO = [HEADINGS_DO, LETTER_DO, PROOF_DO, PDF_DO, FORM_DO];
+export const M8_SIM_STEPS: SimStep[] = M8_DO.flatMap((d) => d.steps.filter((s): s is SimStep => s.kind === "sim"));

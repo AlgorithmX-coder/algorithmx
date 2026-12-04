@@ -2,8 +2,8 @@
 
 import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
-import { ButtonsSpot, DocFigure, LetterFigure, ProofFigure, ReviewFigure, SPOT, TemplatesFigure } from "./m8Figures";
-import { HEADINGS_DO, LETTER_DO, PROOF_DO } from "./m8Steps";
+import { ButtonsSpot, DocFigure, EdgePdfFigure, ExportFigure, FormFigure, HrFigure, LetterFigure, ProofFigure, ReviewFigure, SPOT, TemplatesFigure } from "./m8Figures";
+import { FORM_DO, HEADINGS_DO, LETTER_DO, PDF_DO, PROOF_DO } from "./m8Steps";
 
 /* Module 8, v2: Documents. Real structure (a Title, headings, lists and a
  * table), a letter from the company template, checking spelling and a
@@ -84,6 +84,9 @@ const m8: ModuleDefV2 = {
     { term: "Track Changes", definition: "While it is on, every edit is marked with the name of whoever made it, for others to accept or reject.", example: "412 struck through, 415 underlined." },
     { term: "Accept, Reject", definition: "Accept keeps a tracked change; Reject undoes it. Next goes to the next one.", example: "Reject \"second\"." },
     { term: "comment", definition: "A note in the margin, joined to the words it is about. Answer it with Reply.", example: "My extension has changed to 415." },
+    { term: "PDF", definition: "A file that looks the same on every screen and printer, and cannot be changed by mistake. Made from Word with File, Export.", example: "Kent Bakery price list 2027.pdf." },
+    { term: "form", definition: "A document with boxes to fill in: text boxes, lists to choose from, date pickers and tick boxes.", example: "HR's holiday request form." },
+    { term: "upload", definition: "Sending a file from your computer to a website: Choose file, pick it, then Submit.", example: "The PDF, on the HR site." },
     { term: "Navigation pane", definition: "View, Navigation Pane: a list of the document's real headings. Click one to jump to it.", example: "Who to ask." },
   ],
 
@@ -294,6 +297,140 @@ const m8: ModuleDefV2 = {
         },
       ],
     },
+    {
+      id: "m8l4",
+      title: "Making a PDF",
+      short: "PDF",
+      minutes: 10,
+      learn: [
+        {
+          h: "Here is how Word makes a PDF",
+          body: ["File (1) on the ribbon opens this page; Export is near the bottom of the list. Create PDF/XPS Document (2) makes a PDF copy of the document.", "In the box that opens, check the folder and the name, then press Publish (3). The Word file stays as it was, ready for the next change."],
+          figure: <ExportFigure />,
+        },
+        {
+          h: "Why a PDF goes to customers",
+          body: ["A PDF looks the same on every screen and printer, with the same fonts and layout, and nobody can change it by mistake.", "The Word file is for you and your team to edit. Anything that goes outside the company goes as a PDF."],
+          good: [{ text: "Kent Bakery price list 2027.pdf", note: "Looks right everywhere. Cannot be changed by mistake." }],
+          bad: [{ text: "Kent Bakery price list 2027.docx", note: "Can be changed, and may look different on their computer." }],
+        },
+        {
+          h: "A PDF is a copy of that moment",
+          body: ["The PDF holds the document exactly as it was when you pressed Publish (2). Fix something in Word afterwards and the PDF does not change.", "So fix first, save, and make the PDF last. If you fix anything after, make the PDF again with the same name and choose Yes to replace the old one."],
+          figure: <ExportFigure focus={["pdf", "publish"]} />,
+          tip: "Same name, same folder, Yes to replace: then there is only ever one PDF, and it is the right one.",
+        },
+        {
+          h: "Check it in Edge before it goes",
+          body: ["Double-click the PDF in File Explorer and it opens in Edge, in a tab named after the file (1). The address (2) shows it is a file on this computer.", "Read it as the customer will (3): is the fix in? Is the date right? Only then attach it."],
+          figure: <EdgePdfFigure />,
+        },
+        {
+          h: "Attach the PDF, not the Word file",
+          body: ["The letter and its PDF share a name, so in the attach box look at the ending and the icon: .pdf with a red PDF icon, not .docx with a blue W.", "Then say in the email what is attached, and send it."],
+          figure: <EdgePdfFigure focus={["tab"]} />,
+          good: [{ text: "Please find attached your price list for 2027.", note: "Says what is attached." }],
+        },
+      ],
+      doIt: PDF_DO,
+      check: [
+        {
+          kind: "spot",
+          q: "The letter is fixed and saved. Which do you press to make the PDF?",
+          picture: (p) => <ButtonsSpot {...p} buttons={[SPOT.save, SPOT.pdf, SPOT.editor]} />,
+          spots: [
+            { id: "pdf", label: "Create PDF/XPS", correct: true, why: "File, Export, Create PDF/XPS: a PDF of the letter as it is now." },
+            { id: "save", label: "Save", why: "That saves the Word file. It does not make a PDF." },
+            { id: "editor", label: "Editor", why: "That checks spelling. The letter is already fixed." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "You spot a slip after making the PDF. What now?",
+          options: [
+            { text: "Fix it in Word, save, then make the PDF again and replace the old one", correct: true, why: "The PDF is a copy of that moment: it needs making again." },
+            { text: "Nothing: the PDF picks up the fix by itself", why: "It never does. A PDF does not change once made." },
+            { text: "Send the Word file instead", why: "Customers get the PDF. Make it again." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "Two files in Letters are called Kent Bakery price list 2027. Which goes to Imran?",
+          options: [
+            { text: "The one ending .pdf", correct: true, why: "Looks right for him, and cannot be changed by mistake." },
+            { text: "The one ending .docx", why: "That is the Word file, for editing here." },
+            { text: "Both, to be safe", why: "Just the PDF. The Word file is for you." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m8l5",
+      title: "Forms and uploads",
+      short: "Forms",
+      minutes: 11,
+      learn: [
+        {
+          h: "Here is a form in Word",
+          body: ["This is HR's holiday form, part filled in. Each grey box (1) is waiting for you; a filled one (2) shows your words instead.", "Some boxes are a list to choose from (3), some a calendar (4), and one is a tick box (5)."],
+          figure: <FormFigure />,
+        },
+        {
+          h: "Click a box, then type or choose",
+          body: ["Click the grey words in a box (1) and type: they go as soon as you start. For a list (3), click it and choose. For a date (4), click the arrow and pick the day; the arrows at the top change month.", "A tick box (5) needs one click. Click it again and the tick goes."],
+          figure: <FormFigure focus={["box", "drop", "date", "tick"]} />,
+          tip: "Fill in every box. A form with a box left grey usually comes back.",
+        },
+        {
+          h: "Every answer from the source",
+          body: ["Your job title and team come from HR's records, as Emma's email gives them. The dates and who approved them come from Daniel's email.", "Copy each one exactly. Count working days carefully: Monday to Wednesday is 3."],
+          good: [{ text: "Office Administrator", note: "As HR's records say." }],
+          bad: [{ text: "Admin", note: "Not your job title on their records." }],
+        },
+        {
+          h: "Save it as a PDF, then upload it",
+          body: ["When every box is filled, make a PDF: File, Export, Create PDF/XPS. Put it where you were asked, with the name you were asked for.", "Then on the HR site (1), press Choose file (2), go to the folder and pick the PDF."],
+          figure: <HrFigure focus={["address", "choose"]} />,
+        },
+        {
+          h: "Check the name, then Submit",
+          body: ["Before you press Submit (4), read the file chosen (3): it should end .pdf. The Word form has the same kind of name and ends .docx.", "After Submit, the site shows Request received and a reference. Keep it, in case anyone asks."],
+          figure: <HrFigure focus={["name", "submit"]} />,
+          good: [{ text: "Holiday request Jordan Miles.pdf", note: "The finished form, as a PDF." }],
+          bad: [{ text: "Holiday request form.docx", note: "The Word file: the site does not take it." }],
+        },
+      ],
+      doIt: FORM_DO,
+      check: [
+        {
+          kind: "choice",
+          q: "The Team box is a drop-down list. How do you fill it in?",
+          options: [
+            { text: "Click it, then choose from the list", correct: true, why: "A list only takes one of its own choices." },
+            { text: "Type over the grey words", why: "A list box takes a choice, not typing." },
+            { text: "Leave it: HR knows your team", why: "Fill in every box, or the form comes back." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "Holiday from Monday 21 to Wednesday 23 December. How many working days off?",
+          options: [
+            { text: "3", correct: true, why: "Monday, Tuesday and Wednesday." },
+            { text: "2", why: "Count both ends: Monday and Wednesday are days off too." },
+            { text: "5", why: "Only the days you would have worked: Monday to Wednesday." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "HR's site asks for your completed form. Which file do you choose?",
+          options: [
+            { text: "Holiday request Jordan Miles.pdf", correct: true, why: "The finished form, as a PDF, as Emma asked." },
+            { text: "Holiday request form.docx", why: "That is the Word form. The site takes PDFs." },
+            { text: "Either: they are the same form", why: "Only the PDF looks the same for everyone and cannot be changed." },
+          ],
+        },
+      ],
+    },
   ],
 
   cheatsheet: {
@@ -331,6 +468,24 @@ const m8: ModuleDefV2 = {
           { code: "Accept, Reject, Next", what: "One change at a time, each against what was agreed.", example: "Not Accept All." },
           { code: "Ctrl+Shift+E", what: "Track Changes on or off. On: your edits are marked with your name.", example: "412 to 415." },
           { code: "Reply", what: "Under the comment, so the answer stays with the question.", example: "Done, changed to 415." },
+        ],
+      },
+      {
+        heading: "PDFs",
+        entries: [
+          { code: "File, Export, Create PDF/XPS", what: "A PDF of the document as it is now. Check the folder and name, then Publish.", example: "Kent Bakery price list 2027.pdf." },
+          { code: "Fix first, PDF last", what: "A fix after the PDF is not in it. Make it again, Yes to replace.", example: "Janury: January." },
+          { code: "Double-click the .pdf", what: "Opens in Edge. Read it as the customer will.", example: "4 January 2027." },
+          { code: "Attach the .pdf", what: "Customers get the PDF, never the Word file.", example: "Red PDF icon, not the blue W." },
+        ],
+      },
+      {
+        heading: "Forms and uploads",
+        entries: [
+          { code: "Click the grey box", what: "Type, choose from the list, or pick the date. Fill in every box.", example: "Office Administrator." },
+          { code: "Tick box", what: "One click ticks it; another click takes the tick away.", example: "Checked with my manager." },
+          { code: "Choose file", what: "On the website: go to the folder, pick the PDF, Open.", example: "Holiday request Jordan Miles.pdf." },
+          { code: "Submit", what: "Check the name ends .pdf first. Keep the reference.", example: "Request received." },
         ],
       },
     ],

@@ -9,7 +9,9 @@ import type { WordState } from "../win11/word/state";
 import { findByPath } from "../win11/fs";
 import { LETTER_BODY, M8_DO, M8_SIM_STEPS, REVIEW_REPLY } from "./m8Steps";
 import { docIssues } from "../win11/word/spell";
-import { ARRIVE, AFTER, GOODS, H1S, TEMPLATE, WHO_TABLE } from "./m8Checks";
+import { ARRIVE, AFTER, FORM, FORM_PDF, GOODS, H1S, PRICES, PRICES_PDF, TEMPLATE, WHO_TABLE } from "./m8Checks";
+import { HR_HOLIDAY } from "../win11/edge/edgeController";
+import { ADDR } from "./m1Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
 
 /* Module 8's strict checks, run against the REAL practice Word (headless):
@@ -386,5 +388,118 @@ describe("Lesson 3: checking a document, and someone's changes", () => {
     k2.ctl.word.setDraft(wid(k2), REVIEW_REPLY);
     k2.ctl.word.postDraft(wid(k2));
     expectFail(judge("m8-review-reply", k2), /new comment of your own/, /Reply under Sarah's comment/);
+  });
+});
+
+/* ── 4. A PDF for a customer ───────────────────────────────────────── */
+
+const priceFixed = (k: Kit) => save(over(k, "Janury", "January"));
+const pdfTo = (k: Kit, folder: string, name: string) => {
+  expect(k.ctl.word.writePdfFile(wid(k), findByPath(k.get().fs, folder)!.id, `${name}.pdf`, true)).toBe("ok");
+  return k;
+};
+const fileContent = (k: Kit, path: string) => (findByPath(k.get().fs, path) as { content?: string } | null)?.content ?? "";
+/** Imran's email as sent, with the files on it read from disk. */
+const mailed = (k: Kit, files: string[], subject = "Your prices for 2027", own = "Dear Mr Ahmed, Please find attached your price list for 2027. Kind regards, Jordan Miles") => {
+  const names = files.map((p) => p.split("/").pop()!);
+  add(k, { type: "mailSent", id: "d9", mode: "new", to: [ADDR.imran], cc: [], bcc: [], subject, body: own, ownBody: own, attachments: names });
+  const ctx = ctxOf(k);
+  const msgs = [{ id: "d9", attachments: files.map((p, i) => ({ name: names[i], content: fileContent(k, p) })) }];
+  return step("m8-pdf-mail").check({ ...ctx, mail: { ...(ctx.mail ?? {}), messages: msgs } } as StepCtx);
+};
+
+describe("Lesson 4: a PDF for a customer", () => {
+  it("the fix, saved, passes; changing the date is refused", () => {
+    const k = start("m8-pdf-fix");
+    expectPending(judge("m8-pdf-fix", k));
+    over(k, "Janury", "January");
+    expectPending(judge("m8-pdf-fix", k));
+    expectPass(judge("m8-pdf-fix", save(k)));
+    expectFail(judge("m8-pdf-fix", over(start("m8-pdf-fix"), "4 Janury 2027", "5 January 2027")), /Only the month's spelling/);
+  });
+  it("a fresh PDF in Letters with the letter's name passes; the wrong place or name is refused", () => {
+    expectPass(judge("m8-pdf-make", pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027")));
+    expectFail(judge("m8-pdf-make", pdfTo(priceFixed(start("m8-pdf-fix")), "Documents", "Kent Bakery price list 2027")), /goes in Documents > Letters/);
+    expectFail(judge("m8-pdf-make", pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Prices")), /named Prices/);
+  });
+  it("yesterday's PDF, made before the fix, is not a fresh PDF", () => {
+    const k = priceFixed(start("m8-pdf-fix"));
+    expectPending(judge("m8-pdf-make", k));
+    expect(fileContent(k, PRICES_PDF)).toMatch(/Janury/);
+  });
+  it("opening the PDF in Edge passes; opening the Word letter waits", () => {
+    const k = pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027");
+    add(k, { type: "fileOpened", path: PRICES, name: "Kent Bakery price list 2027.docx", app: "word" });
+    const r = judge("m8-pdf-view", k);
+    expectPending(r);
+    expect(text(r)).toMatch(/That is the Word letter/);
+    add(k, { type: "fileOpened", path: PRICES_PDF, name: "Kent Bakery price list 2027.pdf", app: "edge" });
+    expectPass(judge("m8-pdf-view", k));
+  });
+  it("emailing the fresh PDF passes", () => {
+    const k = pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027");
+    expectPass(mailed(k, [PRICES_PDF]));
+  });
+  it("emailing the .docx is refused", () => {
+    const k = pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027");
+    expectFail(mailed(k, [PRICES]), /sent the Word file/, /\.pdf/);
+  });
+  it("emailing the PDF made before the fix is refused", () => {
+    const k = priceFixed(start("m8-pdf-fix"));
+    expectFail(mailed(k, [PRICES_PDF]), /still says Janury/, /Make the PDF again/);
+  });
+});
+
+/* ── 5. A form, a PDF, and HR's website ────────────────────────────── */
+
+const field = (k: Kit, id: string, v: string) => {
+  k.ctl.word.setControl(wid(k), id, v);
+  return k;
+};
+const detailsDone = (k: Kit) => field(field(field(k, "name", "Jordan Miles"), "job", "Office Administrator"), "team", "Office");
+const holidayDone = (k: Kit) => field(field(field(field(field(k, "start", "21/12/2026"), "end", "23/12/2026"), "days", "3"), "approver", "Daniel Okafor"), "agreed", "1");
+const upload = (k: Kit, path: string) => {
+  const id = k.ctl.edge.open(HR_HOLIDAY);
+  const e = k.get().apps[id] as { tabs: { id: string }[]; active: number };
+  k.ctl.edge.chooseFile(id);
+  k.ctl.edge.fileChosen(id, e.tabs[e.active].id, findByPath(k.get().fs, path)!.id);
+  k.ctl.edge.submit(id);
+  return k;
+};
+
+describe("Lesson 5: a form, a PDF, and HR's website", () => {
+  it("your details from Emma's email pass; a wrong team or an empty box is refused", () => {
+    const k = start("m8-form-details");
+    expectPending(judge("m8-form-details", k));
+    expectFail(judge("m8-form-details", field(start("m8-form-details"), "job", "Office Administrator")), /Your name is still empty/);
+    expectPass(judge("m8-form-details", detailsDone(k)));
+    expectFail(judge("m8-form-details", field(detailsDone(start("m8-form-details")), "team", "Warehouse")), /Team says "Warehouse"/, /Office/);
+    expectFail(judge("m8-form-details", field(detailsDone(start("m8-form-details")), "job", "Admin")), /Job title says "Admin"/);
+  });
+  it("the holiday from Daniel's email passes; a wrong date, a wrong count or no tick is refused", () => {
+    expectPass(judge("m8-form-holiday", holidayDone(detailsDone(start("m8-form-details")))));
+    expectPass(judge("m8-form-holiday", field(holidayDone(detailsDone(start("m8-form-details"))), "days", "3 days")));
+    expectFail(judge("m8-form-holiday", field(holidayDone(detailsDone(start("m8-form-details"))), "end", "24/12/2026")), /Last day off/, /Wednesday 23 December/);
+    expectFail(judge("m8-form-holiday", field(holidayDone(detailsDone(start("m8-form-details"))), "days", "4")), /3 working days/);
+    expectFail(judge("m8-form-holiday", field(holidayDone(detailsDone(start("m8-form-details"))), "agreed", "0")), /Tick the box/);
+  });
+  it("the finished form as a PDF in Documents passes; the wrong place, or a PDF of a half-done form, is refused", () => {
+    expectPass(judge("m8-form-pdf", pdfTo(holidayDone(detailsDone(start("m8-form-details"))), "Documents", "Holiday request Jordan Miles")));
+    expectFail(judge("m8-form-pdf", pdfTo(holidayDone(detailsDone(start("m8-form-details"))), "Downloads", "Holiday request Jordan Miles")), /went to Downloads/);
+    expectFail(judge("m8-form-pdf", pdfTo(detailsDone(start("m8-form-details")), "Documents", "Holiday request Jordan Miles")), /made before the form was finished/);
+  });
+  it("saving a Word copy instead of a PDF waits, and says so", () => {
+    const k = saveAs(holidayDone(detailsDone(start("m8-form-details"))), "Documents", "Holiday request Jordan Miles");
+    const r = judge("m8-form-pdf", k);
+    expectPending(r);
+    expect(text(r)).toMatch(/takes a PDF/);
+  });
+  it("uploading the PDF passes", () => {
+    const k = upload(pdfTo(holidayDone(detailsDone(start("m8-form-details"))), "Documents", "Holiday request Jordan Miles"), FORM_PDF);
+    expectPass(judge("m8-form-upload", k));
+  });
+  it("uploading the Word file is refused", () => {
+    const k = upload(pdfTo(holidayDone(detailsDone(start("m8-form-details"))), "Documents", "Holiday request Jordan Miles"), FORM);
+    expectFail(judge("m8-form-upload", k), /uploaded the Word form/, /Upload another/);
   });
 });
