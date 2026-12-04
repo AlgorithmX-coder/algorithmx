@@ -12,7 +12,7 @@ import { COURSE_HOME, V2_READY, isV2, moduleHref } from "./shell/catalogue";
 import { L, accentFor } from "./shell/tokens";
 import { KEY, PC_STORE, clearKeys, readNum, readStr, writeNum } from "./shell/store";
 import { FINAL_DONE, finishedCount, nextUp, whereIn, whereInFirst, type Saved, type Where } from "./shell/home";
-import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel, type StopState } from "./shell/route";
+import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel, type StopState } from "./shell/homeRoute";
 import HomeLaptop from "./shell/HomeLaptop";
 import { Btn, Tick } from "./shell/ui";
 
@@ -27,7 +27,7 @@ import { Btn, Tick } from "./shell/ui";
  * store; the ones still on their first version keep theirs in v1's list of
  * finished lessons (learn/progress.ts, synced to the account). To the
  * learner it is one course. The sums are in shell/home.ts and
- * shell/route.ts; this file only draws them. */
+ * shell/homeRoute.ts; this file only draws them. */
 
 const mono = JetBrains_Mono({ weight: ["500", "700"], subsets: ["latin"], variable: "--dr2h-mono", display: "swap" });
 

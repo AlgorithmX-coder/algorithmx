@@ -2,7 +2,7 @@
 
 import { useId, type ReactElement } from "react";
 import { BRAND } from "./tokens";
-import type { Screen } from "./route";
+import type { Screen } from "./homeRoute";
 
 /* The practice laptop on the course home's Carry on card. Simple shapes in
  * the approved mockup's style; its screen shows the app of the module Carry

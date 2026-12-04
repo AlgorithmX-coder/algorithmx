@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel } from "./route";
+import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel } from "./homeRoute";
 import { PARTS } from "../../syllabus";
 
 const partOf = (id: string) => PARTS.findIndex((p) => p.modules.some((m) => m.id === id));
