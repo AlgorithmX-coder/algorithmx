@@ -27,12 +27,30 @@ export function videoPeople(call: IncomingCall, fill: (s: string) => string): st
   return [fill(call.caller), ...(call.others ?? []).map(fill)].map(displayName);
 }
 
+/* Photos of the people on the calls (made for the course, nobody real).
+ * Keyed by whether the call is the fake one, then the person's name, so
+ * the fake Helen is in a car and the real Helen is in her Leeds hotel. */
+const PHOTOS: Record<string, string> = {
+  "fake:Helen Ashworth": "/corporate-v2/photos/m7-helen-car.webp",
+  "fake:Tom Hale": "/corporate-v2/photos/m7-tom-office.webp",
+  "real:Helen Ashworth": "/corporate-v2/photos/m7-helen-hotel.webp",
+};
+
 export function drawnPictures(calls: IncomingCall[], fill: (s: string) => string): CallerPictures {
   const out: CallerPictures = {};
   let room = 0;
   calls.forEach((c, ci) => {
     if (c.kind !== "video") return;
     for (const name of videoPeople(c, fill)) {
+      const photo = PHOTOS[`${c.genuine === false ? "fake" : "real"}:${name}`];
+      if (photo) {
+        out[pictureKey(ci, name)] = (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="cm7-photo" src={photo} alt={`${name}'s camera`} draggable={false} />
+        );
+        room += 1;
+        continue;
+      }
       out[pictureKey(ci, name)] = (
         <span className="cm7-art">
           <CallArt kind="video" name={name} noSelf room={room} label={`${name}'s camera`} />

@@ -1,9 +1,8 @@
 /* Cyber Awareness Module 8, "Report It" (v2). Prefix cm8-.
  * The screen reuses the inbox showpiece's layout (ibx-screen, ibx-monitor,
- * ibx-phone in inbox/inbox.css); this adds the drawn train scene, the
- * Teams pieces the approved Teams has no need of (the learner's own
- * message, a filled compose box, a working Send), and the coach's steps in
- * the shell's look (shell/v2.css tokens). */
+ * ibx-phone in inbox/inbox.css); this adds the drawn train scene and the
+ * coach's steps in the shell's look (shell/v2.css tokens). The Teams
+ * window is the shared surface (surfaces/teams). */
 
 /* ---------- the screen ---------- */
 .cm8-scene {
@@ -17,6 +16,13 @@
   background: #e1e0ea;
   overflow: hidden;
   box-shadow: 0 18px 44px rgba(20, 22, 29, 0.12), 0 2px 6px rgba(20, 22, 29, 0.08);
+}
+.cm8-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
 }
 .cm8-scene svg {
   display: block;
@@ -32,100 +38,6 @@
 .cm8-ol > * {
   flex: 1;
   min-width: 0;
-}
-
-/* Teams: the learner's own message, right-aligned on Teams' brand tint */
-.cm8-tm-mine {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  margin: 0 0 12px auto;
-  max-width: min(560px, 82%);
-}
-.cm8-tm-mine .ibt-msg-time {
-  margin-right: 2px;
-}
-.cm8-tm-bubble {
-  padding: 8px 14px 10px;
-  border-radius: 6px;
-  background: var(--ibt-brand-tint);
-  color: var(--ibt-text);
-  user-select: text;
-  -webkit-user-select: text;
-}
-.cm8-tm-bubble p {
-  margin: 0;
-}
-.cm8-tm-bubble p + p {
-  margin-top: 4px;
-}
-.cm8-tm-seen {
-  display: inline-flex;
-  color: var(--ibt-text3);
-  margin-right: 2px;
-}
-.cm8-tm-start {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--ibt-text3);
-  font-size: 13px;
-}
-.cm8-tm-start b {
-  margin-top: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ibt-text);
-}
-.cm8-tm-box {
-  align-items: flex-end;
-}
-.cm8-tm-box[data-filled="true"] {
-  border-bottom-color: var(--ibt-brand);
-}
-.cm8-tm-input {
-  align-self: center;
-  padding: 11px 0;
-  max-height: 160px;
-  overflow-y: auto;
-  outline: none;
-}
-.cm8-tm-box[data-filled="true"] .cm8-tm-input {
-  color: var(--ibt-text);
-}
-.cm8-tm-input p {
-  margin: 0;
-}
-.cm8-tm-box .ibt-box-tools {
-  height: 42px;
-}
-.cm8-tm-box .ibt-box-tools > span {
-  display: inline-flex;
-}
-.cm8-tm-send {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin: 0 -6px 0 -6px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--ibt-text3);
-  cursor: default;
-}
-.cm8-tm-send[data-on="true"] {
-  color: var(--ibt-brand);
-  cursor: pointer;
-}
-.cm8-tm-send[data-on="true"]:hover {
-  background: var(--ibt-hover);
-  color: var(--ibt-brand-hover);
 }
 
 /* ---------- the coach ---------- */

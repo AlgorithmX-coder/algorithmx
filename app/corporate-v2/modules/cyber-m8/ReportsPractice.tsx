@@ -34,9 +34,8 @@ import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/w
 import { OutlookSurface, type ComposeDraft, type MailFolder, type MailItem } from "@/app/corporate-v2/surfaces/outlook";
 import { InCall, IPhone, LockScreen, PhoneApp, type Caption, type PhoneTab, type RecentCall } from "@/app/corporate-v2/surfaces/phone";
 import { MicrosoftSignIn, type SignInStep } from "@/app/corporate-v2/surfaces/web";
-import ReportArt from "@/app/cyber-awareness/scenes/ReportArt";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
-import { TeamsChat, type TeamsSent } from "./TeamsChat";
+import { TeamsSurface, type TeamsMessage } from "@/app/corporate-v2/surfaces/teams";
 import {
   CHIP_STATE,
   EMPTY_REPORT,
@@ -243,12 +242,12 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
   const byTime = (a: { time: string }, b: { time: string }) => b.time.localeCompare(a.time);
   const sentItems = [...mailsSent, ...(clock >= w.wrongSam.time ? [w.wrongSam] : [])].sort(byTime);
   const inboxItems = clock >= w.phish.time ? [w.phish] : [];
-  const teamsSent: TeamsSent[] = rp.incidents.flatMap((x, i) => {
+  const teamsSent: TeamsMessage[] = rp.incidents.flatMap((x, i) => {
     const dr = drafts[i];
     const u = uis[i];
     const ch = dr && dr.route !== undefined ? u?.via ?? channelFor(x, dr) : null;
     if (!dr?.sent || ch !== "teams" || i > ii) return [];
-    return [{ id: `t-${i}`, time: reportTime(x), lines: linesOf(x, dr, ch, t) }];
+    return [{ id: `t-${i}`, mine: true, time: reportTime(x), lines: linesOf(x, dr, ch, t) }];
   });
   const recents: RecentCall[] = [];
   rp.incidents.forEach((x, i) => {
@@ -576,21 +575,26 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
       </BrowserFrame>
     );
   } else if (ui.desk === "teams") {
-    windowEl = <TeamsChat org={firm.name} me={w.me} contact={w.contact} sent={teamsSent} draft={channel === "teams" && !d.sent ? lines : []} onSend={channel === "teams" ? send : undefined} />;
+    windowEl = (
+      <TeamsSurface
+        me={w.me}
+        firmName={firm.name}
+        chats={[{ id: "contact", who: { name: w.contact.name, address: w.contact.address, dept: w.contact.title }, messages: teamsSent }]}
+        openId="contact"
+        draft={channel === "teams" && !d.sent ? lines : []}
+        onSend={channel === "teams" ? send : undefined}
+      />
+    );
   } else {
     const folder = ui.folder;
     const items = folder === "sent" ? sentItems : folder === "inbox" ? inboxItems : [];
     windowEl = (
-      <div
-        className="cm8-ol"
-        onClickCapture={(e) => {
-          /* New mail opens the report again if it was discarded. */
-          if (channel === "email" && !d.sent && (e.target as HTMLElement).closest?.(".ibo-newmail-main")) setUi(ii, (u) => ({ ...u, compose: true }));
-        }}
-      >
+      <div className="cm8-ol">
         <OutlookSurface
           me={w.me}
           module="mail"
+          /* New mail opens the report again if it was discarded. */
+          onNewMail={channel === "email" && !d.sent ? () => setUi(ii, (u) => ({ ...u, compose: true })) : undefined}
           folder={folder}
           onFolder={(f) => setUi(ii, (u) => ({ ...u, folder: f, openId: null }))}
           items={items}
@@ -628,7 +632,8 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
     <div className="ibx-screen cm8" data-incident={inc.art} data-stage={stage}>
       {inc.art === "laptop" ? (
         <div className="cm8-scene">
-          <ReportArt art="laptop" label={`A drawing: ${t(inc.title)}`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="cm8-photo" src="/corporate-v2/photos/m8-train-rack.webp" alt={`A photo: ${t(inc.title)}`} draggable={false} />
         </div>
       ) : (
         <div className="ibx-monitor">
