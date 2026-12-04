@@ -56,6 +56,7 @@ model User {
   deskOffices         DeskOffice[]
   teacherInvites      TeacherInvite[]
   consumerPurchases   ConsumerPurchase[]
+  resumePoints        ResumePoint[]
 }
 
 model Account {
@@ -1155,5 +1156,31 @@ model ConsumerPurchase {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
+}
+
+/// Where a learner stopped inside one unit of a course, so they can carry on
+/// from that exact screen on any device. One row per learner per unit; it is
+/// deleted when the unit is finished or the learner starts it again.
+///
+/// Keyed on the User, not a ChildProfile: every school pupil is their own
+/// User, and a Pro learner has no child profile at all. Cyber Heroes keeps
+/// its own LessonAttempt save and does not use this table.
+model ResumePoint {
+  id        String   @id @default(cuid())
+  userId    String
+  /// "explorers" | "ops" | "pro" (checked in resumePoint.actions.ts).
+  course    String
+  /// The unit inside the course: a case id, a module number, a lesson id.
+  unit      String
+  /// The course's own snapshot of where the learner is. Opaque here.
+  state     Json
+  /// Plain words for where they are, shown as "Last time you were on ...".
+  label     String?
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, course, unit])
   @@index([userId])
 }
