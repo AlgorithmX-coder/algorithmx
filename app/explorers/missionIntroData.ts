@@ -195,7 +195,9 @@ export const mission06Intro: MissionIntroData = {
     "Manipulation in a DM follows a short list of levers, used again and again because they work. Name the lever while it's being pulled, and it stops working on you.",
   audio: "/audio/atlas/m06-brief.mp3",
   voiceScript:
-    "[serious] Agent, SIREN's moved into your messages. Every line she sends is pulling a lever on you, on purpose, flattery, urgency, a gift that isn't free. [determined] Today you learn to name the lever the second it's pulled, and read one move ahead of her. [warm] WREN's in the thread with you. [excited] Let's see through every message she sends.",
+    // ONE tag only (UAT 12-03: the voice changed on the last sentence, where an
+    // [excited] tag used to switch tone mid-clip). SIREN is "he" (owner, 11-08).
+    "[serious] Agent, SIREN's moved into your messages. Every line he sends is pulling a lever on you, on purpose, flattery, urgency, a gift that isn't free. Today you learn to name the lever the second it's pulled, and read one move ahead of him. WREN's in the thread with you. Let's see through every message he sends.",
   skills: [
     "Spot the lever",
     "Levers stack",
