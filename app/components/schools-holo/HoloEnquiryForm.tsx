@@ -17,14 +17,15 @@ const ROLES = [
   ["computing", "Computing or online-safety lead"],
   ["teacher", "Class teacher"],
   ["it", "IT or network manager"],
+  ["leader", "Group leader, tutor or organiser"],
   ["other", "Other"],
 ] as const;
 
 const SIZES = [
-  ["u100", "Under 100 pupils"],
-  ["100-300", "100 to 300 pupils"],
-  ["300-600", "300 to 600 pupils"],
-  ["600+", "600+ pupils"],
+  ["u100", "Under 100 children"],
+  ["100-300", "100 to 300 children"],
+  ["300-600", "300 to 600 children"],
+  ["600+", "600+ children"],
 ] as const;
 
 type Form = {
@@ -62,7 +63,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
     if (state === "loading" || state === "success") return;
     if (f.name.trim().length < 2) return fail("Please tell us your name.");
     if (!EMAIL_RE.test(f.email)) return fail("Please enter a valid email address.");
-    if (f.school.trim().length < 2) return fail("Please tell us the name of your school.");
+    if (f.school.trim().length < 2) return fail("Please tell us the name of your school or group.");
     setState("loading");
     setError("");
     try {
@@ -88,18 +89,18 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
   }
 
   return (
-    <form className="form glass" onSubmit={onSubmit} noValidate aria-label="School enquiry form">
+    <form className="form glass" onSubmit={onSubmit} noValidate aria-label="Enquiry form">
       <div className="fgrid">
         <div className="field">
           <label htmlFor="sch-name">Your name</label>
           <input id="sch-name" value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" required />
         </div>
         <div className="field">
-          <label htmlFor="sch-email">Work email</label>
+          <label htmlFor="sch-email">Email</label>
           <input id="sch-email" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" required />
         </div>
         <div className="field">
-          <label htmlFor="sch-school">School</label>
+          <label htmlFor="sch-school">School or group</label>
           <input id="sch-school" value={f.school} onChange={(e) => set("school", e.target.value)} autoComplete="organization" required />
         </div>
         <div className="field">
@@ -110,7 +111,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
           </select>
         </div>
         <div className="field">
-          <span className="lab" id="sch-phase-label">Phase</span>
+          <span className="lab" id="sch-phase-label">Age group</span>
           <div role="radiogroup" aria-labelledby="sch-phase-label" className="radios">
             {(["primary", "secondary", "both"] as const).map((p) => (
               <button key={p} type="button" role="radio" aria-checked={f.phase === p} onClick={() => set("phase", p)} className={f.phase === p ? "on" : ""}>{p}</button>
@@ -118,7 +119,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
           </div>
         </div>
         <div className="field">
-          <label htmlFor="sch-size">School size</label>
+          <label htmlFor="sch-size">Number of children</label>
           <select id="sch-size" value={f.size} onChange={(e) => set("size", e.target.value)}>
             <option value="">Choose one</option>
             {SIZES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

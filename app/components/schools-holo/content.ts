@@ -5,7 +5,12 @@
  * visitor reads on the Hologram Campus page comes from here, from
  * app/schools/phases.ts (the phase cards), app/schools/productData.ts (the
  * six screens and the teacher mock) or app/schools/curriculum.ts (the map).
- * No em-dashes, no emoji, no new words. */
+ * No em-dashes, no emoji, no new words.
+ *
+ * 2026-12-04 (owner): one school package for everyone who teaches children,
+ * so the hero, the phase question, set-up, the room, what you receive, the
+ * FAQ and the card line were reworded to welcome online schools, home-ed
+ * groups and youth clubs as well as schools. Layout and order unchanged. */
 
 export const AXS = {
   backdrop: {
@@ -30,10 +35,10 @@ export const AXS = {
 
   hero: {
     backLink: { label: "Back to home", href: "/" },
-    eyebrow: "// British curriculum · Schools worldwide",
+    eyebrow: "// British curriculum · Schools and learning groups worldwide",
     headlineLead: "Cybersecurity lessons your pupils ",
     headlineAccent: "teach themselves.",
-    sub: "Cyber Heroes for primary. Cyber Explorers and Cyber Ops for secondary. Pupils work on their own on the school’s computers, one 50-minute lesson a week. Teachers see everything and prepare nothing.",
+    sub: "Cyber Heroes for primary. Cyber Explorers and Cyber Ops for secondary. For schools, online schools, home-ed groups and youth clubs alike: pupils work on their own on any computer with a browser, one 50-minute lesson a week. Teachers see everything and prepare nothing.",
     ctas: [
       { label: "Register your interest", href: "#enquiry", style: "primary" },
       { label: "Explore the curriculum", href: "#product", style: "ghost" },
@@ -63,8 +68,8 @@ export const AXS = {
 
   phase: {
     eyebrow: "// Step one · Pick your phase",
-    headline: "Which school are you?",
-    headlineGradientSpan: "school",
+    headline: "Which ages do you teach?",
+    headlineGradientSpan: "ages",
     sub: "Choose once. Every screen and example on this page follows.",
     radiogroupAriaLabel: "School phase",
     selectLabel: { selected: "✓ Selected", unselected: "Select" },
@@ -110,11 +115,11 @@ export const AXS = {
   },
 
   howItWorks: {
-    eyebrow: "// Running in your school within a week",
+    eyebrow: "// Up and running within a week",
     headline: "Four steps. Half of them are ours.",
     headlineGradientSpan: "Half of them are ours.",
     steps: [
-      { n: "01", colour: "#0a7085", title: "We create your licence", text: "We set up the school licence and your teacher logins. There is nothing to install: it runs in the browser your school already has." },
+      { n: "01", colour: "#0a7085", title: "We create your licence", text: "We set up your licence and your teacher logins. There is nothing to install: it runs in the browser you already have." },
       { n: "02", colour: "#5744c9", title: "You build your classes", text: "Make a class, add your pupils by name, and assign the course that class will take. Pupils sign in with a class code and a picture password." },
       { n: "03", colour: "#0e7a45", title: "Run the lessons", text: "Twenty weeks of lessons, one a week, about 50 minutes each. That leaves time either side to log in and log out inside a one-hour slot. Progress saves on every screen, so each pupil picks up exactly where they left off." },
       { n: "04", colour: "#8a5400", title: "Get the class report", text: "A detailed breakdown of the class and feedback on every pupil: who finished, what they found hard, and a certificate each to take home." },
@@ -125,7 +130,7 @@ export const AXS = {
     eyebrow: "// Built for a room of thirty",
     headline: "Independent by design. Safe by default.",
     headlineGradientSpan: "Safe by default.",
-    sub: "Thirty pupils, one adult, fifty minutes. Every part of the platform is built around that room.",
+    sub: "Thirty pupils in a classroom or six around a kitchen table. One adult, fifty minutes, and every part of the platform is built around that session.",
     pillars: [
       { title: "Independent by design", accent: "#0a7085", icon: "headphones", points: ["Every instruction is spoken and captioned", "Pupils resume from the exact screen they left", "Wrong answers get a reason and another go", "Zero lesson prep. Zero marking."] },
       { title: "Safe by default", accent: "#0e7a45", icon: "shield", points: ["Cyber Essentials certified, the NCSC-backed security standard", "A closed environment: pupils only ever interact with the lesson", "Pupil data is never sent to AI services", "A pupil's name, class and progress only, deleted whenever you ask"] },
@@ -142,12 +147,12 @@ export const AXS = {
   },
 
   receive: {
-    eyebrow: "// What your school receives",
-    headline: "Everything your school receives.",
-    headlineGradientSpan: "school receives.",
+    eyebrow: "// What you receive",
+    headline: "Everything your school or group receives.",
+    headlineGradientSpan: "school or group receives.",
     sub: "Please get in touch to find out about the onboarding process. We’ll take you from the first conversation to the first lesson.",
     items: [
-      "A whole-school licence for your phase",
+      "A licence that covers your whole phase",
       "The teacher view for every class",
       "An end-of-course class report",
       "Certificates for every pupil",
@@ -169,15 +174,15 @@ export const AXS = {
 
   faq: {
     eyebrow: "// Before you ask",
-    headline: "Questions heads ask.",
-    headlineGradientSpan: "heads ask.",
+    headline: "Questions heads and leaders ask.",
+    headlineGradientSpan: "heads and leaders ask.",
     items: [
-      { q: "What do we need in the room?", a: "Any computer with a modern browser. Headphones help, and captions cover the rest. It runs entirely in the browser, so your network team has nothing to set up." },
+      { q: "What do we need in the room?", a: "Any computer with a modern browser. Headphones help, and captions cover the rest. It runs entirely in the browser, so there is nothing to install or set up." },
       { q: "How long is a lesson?", a: "About 50 minutes, which fits an hour slot with time to log in and log out. Progress saves on every screen, so if the bell goes, the pupil picks up exactly where they left off next week." },
-      { q: "Who teaches it?", a: "The class teacher, whatever their confidence with computing. The narrator carries every instruction, the games mark themselves, and the teacher view shows who needs a nudge." },
-      { q: "What pupil data do you hold?", a: "A pupil's name, their class and their progress, and that is all. No date of birth, no email address, no photo. Pupil activity stays within the platform and is never sent to an AI service, and we delete a school's data in full whenever you ask." },
-      { q: "Is it safe?", a: "Yes. AlgorithmX is Cyber Essentials certified, the NCSC-backed standard for defending against common cyber attacks. Pupils only ever interact with the lesson itself, inside a closed environment built for schools, and every reward is personal to the pupil." },
-      { q: "How does a school get started?", a: "Get in touch and we'll walk you through the onboarding process: the agreement, your licence, building your classes and the first lesson. Most schools start with a walkthrough so they can see the lessons before they commit." },
+      { q: "Who teaches it?", a: "The class teacher or group leader, whatever their confidence with computing. The narrator carries every instruction, the games mark themselves, and the teacher view shows who needs a nudge." },
+      { q: "What pupil data do you hold?", a: "A pupil's name, their class and their progress, and that is all. No date of birth, no email address, no photo. Pupil activity stays within the platform and is never sent to an AI service, and we delete your data in full whenever you ask." },
+      { q: "Is it safe?", a: "Yes. AlgorithmX is Cyber Essentials certified, the NCSC-backed standard for defending against common cyber attacks. Pupils only ever interact with the lesson itself, inside a closed environment built for children, and every reward is personal to the pupil." },
+      { q: "How do we get started?", a: "Get in touch and we'll walk you through the onboarding process: the agreement, your licence, building your classes and the first lesson. Most start with a walkthrough so they can see the lessons before they commit." },
     ],
   },
 
@@ -187,8 +192,8 @@ export const AXS = {
     headlineGradientSpan: "registering?",
     sub: "We’ll explain the onboarding process, from the agreement to the first lesson, and reply within two working days. We bring the processing agreement and a data-protection summary to the first conversation so your DPO has what they need.",
     emailLine: { prefix: "Prefer email? ", link: "admissions@algorithmx.co.uk", href: "mailto:admissions@algorithmx.co.uk" },
-    cardLine: { prefix: "Not a school? A club, charity or training provider can ", link: "buy places by card", href: "/organisations/buy", suffix: "." },
-    formAriaLabel: "School enquiry form",
+    cardLine: { prefix: "Clubs, charities and training providers can also ", link: "buy places by card", href: "/organisations/buy", suffix: "." },
+    formAriaLabel: "Enquiry form",
   },
 
   footer: {

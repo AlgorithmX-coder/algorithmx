@@ -20,12 +20,12 @@ import SchoolsHolo from "@/app/components/schools-holo/SchoolsHolo";
 export const metadata: Metadata = {
   title: "AlgorithmX for Schools | Cybersecurity lessons pupils teach themselves",
   description:
-    "Cyber Heroes for primary, Cyber Explorers and Cyber Ops for secondary. Pupils work independently on school computers while teachers see every pupil's progress. Built to the British curriculum, taught in schools worldwide. Free half-term pilot.",
+    "Cyber Heroes for primary, Cyber Explorers and Cyber Ops for secondary, for schools, online schools, home-ed groups and youth clubs. Pupils work independently while teachers see every pupil's progress. Built to the British curriculum, taught in schools worldwide.",
   alternates: { canonical: "https://algorithmx.io/schools" },
   openGraph: {
     title: "AlgorithmX for Schools",
     description:
-      "Cybersecurity lessons your pupils teach themselves. Primary and secondary. Free half-term pilot.",
+      "Cybersecurity lessons your pupils teach themselves. Primary and secondary.",
     url: "https://algorithmx.io/schools",
     siteName: "AlgorithmX",
     type: "website",

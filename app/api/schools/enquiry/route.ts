@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
   if (school.length < 2) {
-    return NextResponse.json({ error: "Please tell us the name of your school." }, { status: 400 });
+    return NextResponse.json({ error: "Please tell us the name of your school or group." }, { status: 400 });
   }
   if (!(phase in PHASES)) {
     return NextResponse.json({ error: "Please choose primary, secondary or both." }, { status: 400 });
