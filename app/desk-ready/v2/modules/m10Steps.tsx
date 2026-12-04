@@ -467,7 +467,7 @@ export const BOOK_DO: DoIt = {
       hints: ["The tracking number (HWP and eight digits) is what Bright Cafe can follow. The booking reference is only for Hopwell's site.", "In Outlook, open the newest Booking confirmed email from Hopwell, press Forward, choose Sarah Patel and press Send."],
       didIt: "I forwarded the new Booking confirmed email to Sarah.",
       done: "Sarah has the new tracking number to give Bright Cafe.",
-      showMe: "taskbar.app.outlook",
+      showMe: "taskbar.outlook",
       perform: [
         { action: "openMail", arg: "newest:Booking confirmed" },
         { action: "forward" },

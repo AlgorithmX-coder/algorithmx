@@ -90,8 +90,9 @@ export function tabWindowStep() {
     const po = wins.filter((w) => shows(w, isPo));
     const apart = inv.some((a) => po.some((b) => a.id !== b.id));
     const moved = of(ctx, "tabMovedToWindow");
-    if (apart && moved.length) return pass();
-    if (apart) return pass("They were in windows of their own already.");
+    /* apart is enough: the new window can reach the check a moment before
+     * its tabMovedToWindow event does, so the event is not demanded */
+    if (apart) return pass();
     if (!inv.length || !po.length) return pending(`Both need to be open in Edge: ${!inv.length ? "the invoice from Priya's email" : "PO 4436 from Accounts > Purchase orders"}.`);
     const last = moved[moved.length - 1];
     if (last) return pending(`That moved ${pathFromUrl(last.url) ? fileName(pathFromUrl(last.url)!) : "a different tab"} out. Right-click the PO 4436 tab and choose Move tab to new window.`);

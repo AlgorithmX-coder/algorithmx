@@ -66,6 +66,8 @@ describe("Module 10 steps are well formed", () => {
     for (const s of M10_SIM_STEPS) {
       expect(s.hints.length, s.id).toBeGreaterThanOrEqual(2);
       expect(s.showMe, s.id).toBeTruthy();
+      /* the pinned taskbar buttons (win11/Shell.tsx): taskbar.app.* is only for extra apps */
+      if (String(s.showMe).startsWith("taskbar.")) expect(["taskbar.explorer", "taskbar.edge", "taskbar.outlook", "taskbar.word", "taskbar.excel", "taskbar.teams"], s.id).toContain(s.showMe);
       expect(s.perform.length, s.id).toBeGreaterThan(0);
       for (const p of s.perform) expect(known.has(p.action), `${s.id}: ${p.action}`).toBe(true);
     }
