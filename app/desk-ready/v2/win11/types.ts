@@ -94,6 +94,14 @@ export type Win11Event = Base &
     | { type: "linkClicked"; id: string; linkId: string; href: string; safe: boolean }
     | { type: "mailReceived"; id: string; from: string; subject: string }
     | { type: "mailUndone"; what: string }
+    /** Outlook Settings opened, or moved to a page ("Accounts", "Signatures"). */
+    | { type: "settingsOpened"; section: string; page: string }
+    | { type: "settingsClosed"; unsaved: boolean }
+    /** A signature saved in Settings > Accounts > Signatures, and where it now goes. */
+    | { type: "signatureSaved"; name: string; text: string; forNew: boolean; forReply: boolean }
+    | { type: "signatureDeleted"; name: string }
+    /** A signature put into the message from the ribbon (Message > Signature). */
+    | { type: "signatureInserted"; name: string; draftId: string }
     | { type: "outlookPrompt"; prompt: "forgotAttachment" | "noSubject" | "noRecipients" | "badAddress" | "discard" | "report" | "deleteForever"; choice: string }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
@@ -165,6 +173,9 @@ export interface ComposeState {
   bcc: Recipient[];
   showBcc: boolean;
   subject: string;
+  /** The signature this message carries (as it was when it was started,
+   * or as chosen from the ribbon). Left out: the first-day default. */
+  sig?: string;
   /** The editor HTML, the plain text of all of it, and the plain text of
    * just what was typed (no signature, no quoted original). */
   html: string;
@@ -218,6 +229,20 @@ export interface OutlookState {
   preview: { msgId: string; attId: string; fromCompose?: boolean } | null;
   /** The real address of the link under the pointer. */
   linkTip: string | null;
+  /** The Settings window, when it is open. */
+  settings?: OutlookSettings | null;
+}
+
+export type SettingsSection = "accounts" | "general" | "mail" | "calendar" | "people";
+
+/** Outlook Settings: which page is showing, and a signature being edited. */
+export interface OutlookSettings {
+  section: SettingsSection;
+  page: string;
+  /** Adding (orig null) or editing a signature. */
+  edit: { orig: string | null; name: string; text: string; forNew: boolean; forReply: boolean; error?: string } | null;
+  /** When the last Save happened, for the "Saved" note. */
+  savedAt?: number;
 }
 
 export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | AppState;

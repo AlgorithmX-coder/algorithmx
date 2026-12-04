@@ -17,7 +17,6 @@ import CourseLockup from "@/app/components/CourseLockup";
 import { initials } from "../initials";
 import Locked from "../teach/Locked";
 import { closedScreen } from "../closedScreen";
-import InviteStaff from "./InviteStaff";
 import StaffLink from "./StaffLink";
 import RemoveStaff from "./RemoveStaff";
 import SchoolNav from "../SchoolNav";
@@ -489,7 +488,12 @@ export default async function SchoolOverviewPage() {
             </table>
           </div>
 
-          <div className="sxh-adds">
+          {/* One way in for another teacher: the school's link. The
+              invite-by-email box beside it went (owner, 2026-12-03): the
+              head makes the classes and hands each one its code, and a
+              teacher who needs their own view of a class joins by the
+              link, on the same pool of places. */}
+          <div className="sxh-adds" data-one="">
           {staffLink && staffLinkUrl && (
             <div className="sxh-add" data-link="">
               <h3 className="sxh-h3">Add {w.staffs} with one link</h3>
@@ -504,10 +508,6 @@ export default async function SchoolOverviewPage() {
               />
             </div>
           )}
-          <div className="sxh-add">
-            <h3 className="sxh-h3">Or invite one {w.staff} by email</h3>
-            <InviteStaff staffWord={w.staff} groups={w.groups} />
-          </div>
           </div>
         </section>
 

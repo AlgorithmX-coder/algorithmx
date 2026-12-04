@@ -51,7 +51,7 @@ function MadeBox({ made }: { made: Made }) {
   );
 }
 
-const BLANK = { name: "", country: "", sector: "", contactName: "", contactRole: "", teacherEmail: "" };
+const BLANK = { name: "", country: "", city: "", sector: "", contactName: "", contactRole: "", contactPhone: "", teacherEmail: "" };
 
 /** Everything both boxes ask for. Only the places and the term differ. */
 function SharedFields({ f, set, w }: { f: typeof BLANK; set: (k: keyof typeof BLANK, v: string) => void; w: OrgWords }) {
@@ -59,13 +59,17 @@ function SharedFields({ f, set, w }: { f: typeof BLANK; set: (k: keyof typeof BL
     <>
       <div className="ad-row">
         <label>{w.Noun} name <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder={w.namePlaceholder} /></label>
+        <label>Sector <input value={f.sector} onChange={(e) => set("sector", e.target.value)} placeholder={w.sectorPlaceholder} /></label>
+      </div>
+      <div className="ad-row">
+        <label>City <input value={f.city} onChange={(e) => set("city", e.target.value)} placeholder="Manchester" /></label>
         <label>Country <input value={f.country} onChange={(e) => set("country", e.target.value)} placeholder="United Kingdom" /></label>
       </div>
       <div className="ad-row">
-        <label>Sector <input value={f.sector} onChange={(e) => set("sector", e.target.value)} placeholder={w.sectorPlaceholder} /></label>
         <label>Contact name <input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} placeholder={w.contactPlaceholder} /></label>
+        <label>Contact role <input value={f.contactRole} onChange={(e) => set("contactRole", e.target.value)} placeholder="Head of Computing" /></label>
       </div>
-      <label>Contact role <input value={f.contactRole} onChange={(e) => set("contactRole", e.target.value)} placeholder="Head of Computing" /></label>
+      <label>Contact number <input type="tel" value={f.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} placeholder="0161 496 0000" /></label>
       <label>{w.firstPerson}&rsquo;s email <input type="email" value={f.teacherEmail} onChange={(e) => set("teacherEmail", e.target.value)} placeholder={w.emailHint} /></label>
     </>
   );

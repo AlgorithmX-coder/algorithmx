@@ -8,7 +8,7 @@
  * colleagues ready to answer again) and still leaves the rest alone. */
 
 import { ROOT, applyFs, findByPath, getNode, type SimFs } from "./fs";
-import { F, applyMail, withFolders, type Contact, type MailState, type Message, type ReplyRule } from "./outlook/mail";
+import { F, applyMail, withFolders, type Contact, type MailState, type Message, type ReplyRule, type Signatures } from "./outlook/mail";
 
 export interface FileNeed {
   /** "Documents/Invoices/Invoice 4420.pdf". */
@@ -43,6 +43,10 @@ export interface Needs {
   /** Matched by id; a rule that already fired stays fired, unless it is a
    * rule that answers every time (once: false), which is kept up to date. */
   rules?: ReplyRule[];
+  /** The signatures a step starts from (Settings > Accounts > Signatures).
+   *  Never forced on the learner when a step starts: what they saved is
+   *  theirs. Only "Put this step back to the start" puts these back. */
+  sigs?: Signatures;
 }
 
 export interface Computer {
@@ -196,6 +200,7 @@ export function restore(pc: Computer, needs: Needs, now: number): Computer {
       pending: mail.pending.filter((p) => !ids.has(p.ruleId)),
     };
   }
+  if (needs.sigs) mail = applyMail(mail, { type: "setSignatures", sigs: needs.sigs }).mail;
   return { fs, mail };
 }
 
@@ -216,6 +221,7 @@ export function mergeNeeds(list: (Needs | undefined)[]): Needs {
     add("messages", n.messages);
     add("contacts", n.contacts);
     add("rules", n.rules);
+    if (n.sigs) out.sigs = n.sigs;
   }
   return out;
 }

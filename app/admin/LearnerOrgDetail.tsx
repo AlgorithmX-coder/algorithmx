@@ -126,7 +126,7 @@ export default async function LearnerOrgDetail({
           can be read at a glance instead of picked out of a sentence. */}
       <p className="ad-note">
         {org.sector ?? "sector not set"}
-        {org.country ? ` · ${org.country}` : ""} &middot; contact {org.contactName ?? "not set"}{org.contactRole ? `, ${org.contactRole}` : ""} &middot; created {day(org.createdAt)}
+        {org.city || org.country ? ` · ${[org.city, org.country].filter(Boolean).join(", ")}` : ""} &middot; contact {org.contactName ?? "not set"}{org.contactRole ? `, ${org.contactRole}` : ""}{org.contactPhone ? `, ${org.contactPhone}` : ""} &middot; created {day(org.createdAt)}
         {org.revokedAt && <> &middot; <span className="ad-chip expired">Access closed</span></>}
       </p>
       {org.school?.safeguardingContact && (

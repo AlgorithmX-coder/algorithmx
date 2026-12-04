@@ -5,8 +5,9 @@
 
 import type { Controller } from "../controller";
 import { findByPath, knownFolderId, type KnownFolder } from "../fs";
-import type { OutlookState, RecipientField, SimState } from "../types";
-import { F, folderId, folderName, suggest } from "./mail";
+import type { OutlookState, RecipientField, SettingsSection, SimState } from "../types";
+import { F, folderId, folderName, sigsOf, suggest } from "./mail";
+import { SETTINGS_PAGES } from "./olController";
 
 export interface PerformKit {
   ctl: Controller;
@@ -62,6 +63,11 @@ export const MAIL_ACTIONS = new Set([
   "answerPrompt", //                      "send" | "dontSend" | "discard" | "report" | "ok" | "cancel"
   "openToast", //                         no argument (the newest Windows notification)
   "openPerson", //                        { id?, address, field?: "from"|"to"|"cc" }  (the contact card)
+  "openSettings", //                      { section?: "accounts", page?: "Signatures" }  (the cog, then the page)
+  "editSignature", //                     { name, replace?: { from, to }, text?, forNew?, forReply? }  (the pencil, then the box)
+  "saveSignature", //                     no argument (Save)
+  "closeSettings", //                     no argument (the X)
+  "insertSignature", //                   "name" | { name }  (Message > Signature, then the signature)
 ]);
 
 type A = Record<string, unknown>;
@@ -92,6 +98,11 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
     if (ol(id).preview) {
       await point("outlook.preview.close", "Closing the preview");
       m.closePreview(id);
+      await settle();
+    }
+    if (ol(id).settings && !["openSettings", "editSignature", "saveSignature", "closeSettings"].includes(action)) {
+      await point("outlook.settings.close", "Closing Settings");
+      m.closeSettings(id);
       await settle();
     }
     return id;
@@ -563,6 +574,108 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
       if (!el) throw new Error(`${address} is not on the ${field} line`);
       el.click();
       await settle();
+      return;
+    }
+    case "openSettings": {
+      const w = await ensure();
+      const section = (s("section") || "accounts") as SettingsSection;
+      const page = s("page") || str || undefined;
+      if (!ol(w).settings) {
+        await point("outlook.title.settings", "Choosing Settings");
+        m.openSettings(w);
+        await settle();
+      }
+      if (ol(w).settings?.section !== section) {
+        await point(`outlook.settings.section.${section}`, `Choosing ${SETTINGS_PAGES[section].label}`);
+        m.settingsGo(w, section);
+        await settle();
+      }
+      if (page && ol(w).settings?.page !== page) {
+        await point(`outlook.settings.page.${page}`, `Choosing ${page}`);
+        m.settingsGo(w, section, page);
+        await settle();
+      }
+      return;
+    }
+    case "editSignature": {
+      const w = await ensure();
+      const name = s("name") || str;
+      if (!ol(w).settings || ol(w).settings?.page !== "Signatures") {
+        if (!ol(w).settings) {
+          await point("outlook.title.settings", "Choosing Settings");
+          m.openSettings(w);
+          await settle();
+        }
+        await point("outlook.settings.section.accounts", "Choosing Accounts");
+        m.settingsGo(w, "accounts");
+        await settle();
+        await point("outlook.settings.page.Signatures", "Choosing Signatures");
+        m.settingsGo(w, "accounts", "Signatures");
+        await settle();
+      }
+      const edit = ol(w).settings?.edit;
+      if (!edit || edit.orig !== name) {
+        if (!sigsOf(st().mail).list.some((x) => x.name === name)) throw new Error(`No signature called ${name}`);
+        await point(`outlook.sig.edit.${name}`, "Choosing Edit signature (the pencil)");
+        m.sigEdit(w, name);
+        await settle();
+      }
+      const rp = a.replace as { from?: string; to?: string } | undefined;
+      if (rp?.from && rp.to !== undefined) {
+        const cur = ol(w).settings!.edit!.text;
+        const at = cur.indexOf(rp.from);
+        if (at < 0 && !cur.includes(rp.to)) throw new Error(`The signature does not say ${rp.from}`);
+        /* already says the new one (a second go): nothing to type */
+        if (at >= 0) {
+          await point("outlook.sig.text", `Selecting ${rp.from}`);
+          const el = find("outlook.sig.text") as HTMLTextAreaElement | null;
+          el?.focus({ preventScroll: true });
+          el?.setSelectionRange(at, at + rp.from.length);
+          await sleep(700);
+          const before = cur.slice(0, at);
+          const after = cur.slice(at + rp.from.length);
+          setGhost((g) => (g ? { ...g, label: `Typing ${rp.to}`, press: false } : g));
+          await typeChars(rp.to, (t) => m.sigPatch(w, { text: before + t + after }), 70);
+        }
+      } else if (typeof a.text === "string") {
+        await point("outlook.sig.text", "Typing the signature");
+        await typeChars(a.text as string, (t) => m.sigPatch(w, { text: t }), 40);
+      }
+      for (const [k, sim, label] of [["forNew", "outlook.sig.forNew", "new messages"], ["forReply", "outlook.sig.forReply", "replies and forwards"]] as const) {
+        if (typeof a[k] === "boolean" && ol(w).settings!.edit![k] !== a[k]) {
+          await point(sim, `${a[k] ? "Ticking" : "Unticking"} the box for ${label}`);
+          m.sigPatch(w, { [k]: a[k] as boolean });
+          await settle();
+        }
+      }
+      return;
+    }
+    case "saveSignature": {
+      const w = await ensure();
+      if (!ol(w).settings?.edit) throw new Error("No signature is being edited");
+      await point("outlook.sig.save", "Choosing Save");
+      m.sigSave(w);
+      await settle();
+      return;
+    }
+    case "closeSettings": {
+      const w = await ensure();
+      if (!ol(w).settings) return;
+      await point("outlook.settings.close", "Closing Settings");
+      m.closeSettings(w);
+      await settle();
+      return;
+    }
+    case "insertSignature": {
+      const w = await composeWin();
+      const name = str || s("name");
+      if (ol(w).ribbon !== "message") m.setRibbon(w, "message");
+      await point("outlook.rb.signature", "Choosing Signature");
+      find("outlook.rb.signature")?.click();
+      await settle();
+      await point(`menu.sig.${name}`, `Choosing ${name}`);
+      ctl.closeMenu();
+      m.insertSignature(w, name);
       return;
     }
     case "openToast": {

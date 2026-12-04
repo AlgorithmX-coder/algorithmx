@@ -112,8 +112,10 @@ export async function createSchool(args: {
   kind?: LearnerOrgKind;
   sector?: string | null;
   country?: string | null;
+  city?: string | null;
   contactName?: string | null;
   contactRole?: string | null;
+  contactPhone?: string | null;
   safeguardingContact?: string | null;
   seatsPurchased: number;
   /** Set when this school is being started on a trial, so the invite email
@@ -131,15 +133,18 @@ export async function createSchool(args: {
       slug,
       sector: args.sector?.trim() || null,
       country: args.country?.trim() || null,
+      city: args.city?.trim() || null,
       contactName: args.contactName?.trim() || null,
       contactRole: args.contactRole?.trim() || null,
+      contactPhone: args.contactPhone?.trim() || null,
       plan: "TEAM",
       seatsPurchased: args.seatsPurchased,
     },
   });
-  /* No phone number is collected here. The course shows children no phone
-     line, number or named service (owner rule, 2026-11-17); their team is the
-     trusted grown-ups they name themselves. */
+  /* No helpline number is collected here. The course shows children no
+     phone line, number or named service (owner rule, 2026-11-17); their team
+     is the trusted grown-ups they name themselves. contactPhone above is the
+     school contact's own number, for staff, and never reaches a child. */
   await prisma.schoolProfile.create({
     data: {
       orgId: org.id,

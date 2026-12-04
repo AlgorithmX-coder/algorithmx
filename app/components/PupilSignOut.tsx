@@ -1,7 +1,6 @@
 import { auth } from "@/app/lib/auth";
 import { isSchoolPupil } from "@/app/lib/pupilAuth";
 import { leaveSchoolPortal } from "@/app/schools/signOut.actions";
-import { SchoolAtom } from "@/app/schools/SchoolBrand";
 import "./pupil-sign-out.css";
 
 /**
@@ -19,12 +18,15 @@ import "./pupil-sign-out.css";
  * dropping that family on the school login page would be worse than leaving
  * them alone, so the check is "does this account sit in a class".
  *
- * Fixed rather than placed in each page's header, because the three pupil
- * hubs have three completely different chromes (a cosmic hub, a matrix
- * terminal, a mono operations desk) and one pill that carries its own
- * contrast works on all of them without touching any of their layouts.
- * Bottom right: the top of these pages is already busy, and a child's hand
- * is nearer the bottom of a tablet.
+ * Fixed rather than placed in each page's header, because the pupil pages
+ * have completely different chromes (a cosmic hub, a matrix terminal, a
+ * mono operations desk) and one small pill that carries its own contrast
+ * works on all of them without touching any of their layouts.
+ *
+ * Top right, where Sign out is on every other page (owner, 2026-12-03: the
+ * bottom-right "Finished?" card went). A hub whose own header already has
+ * Sign out hides this one (pupil-sign-out.css, :has), so there are never
+ * two.
  */
 export default async function PupilSignOut() {
   const session = await auth();
@@ -34,12 +36,10 @@ export default async function PupilSignOut() {
 
   return (
     <form action={leaveSchoolPortal} className="psout">
-      <SchoolAtom size={44} idPrefix="psout" />
-      <span className="psout-t">
-        <b>Finished?</b>
-        <span>Sign out so the next person can sign in.</span>
-      </span>
-      <button type="submit">Sign out</button>
+      <button type="submit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+        <span>Sign out</span>
+      </button>
     </form>
   );
 }
