@@ -123,7 +123,7 @@ const m10: ModuleDefV2 = {
         },
         {
           h: "Side by side on one screen",
-          body: ["Open the invoice in Edge, not just in the Outlook preview: the arrow on the attachment, then Open. Open the PO from the team's files too; it opens as a second tab.", "Tabs show one page at a time, so right-click the PO's tab and choose Move tab to new window. Then click the invoice and press Windows + Left: it fills the left half, and Snap Assist offers your other windows for the right half."],
+          body: ["Open the invoice in Edge, not just in the Outlook preview: the arrow on the attachment, then Open in Microsoft Edge. Open the PO from the team's files too; it opens as a second tab.", "Tabs show one page at a time, so right-click the PO's tab and choose Move tab to new window. Then click the invoice and press Windows + Left: it fills the left half, and Snap Assist offers your other windows for the right half."],
           tip: "Windows + Left and Windows + Right work on any window, in any program.",
         },
         {

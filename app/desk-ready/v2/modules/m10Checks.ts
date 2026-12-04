@@ -58,7 +58,7 @@ export function invoiceInEdgeStep() {
     const opened = of(ctx, "attachmentOpened");
     const last = opened[opened.length - 1];
     if (last && last.name !== INVOICE_ATT) return pending(`That is ${last.name}. Priya's email about HP-2318 has ${INVOICE_ATT} attached.`);
-    if (last?.how === "preview") return pending("That shows the invoice inside Outlook, where it cannot sit next to anything. Open it in Edge: press the small arrow on the attachment and choose Open.");
+    if (last?.how === "preview") return pending("That shows the invoice inside Outlook, where it cannot sit next to anything. Open it in Edge: press the small arrow on the attachment and choose Open in Microsoft Edge.");
     return pending();
   };
 }

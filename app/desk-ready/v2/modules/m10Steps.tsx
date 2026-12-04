@@ -83,9 +83,9 @@ export const READ_DO: DoIt = {
     {
       kind: "sim",
       id: "m10-read-open",
-      say: `Priya has sent Harlow's invoice. In Outlook, open her email "Harlow invoice HP-2318 to log". Press the small arrow on ${INVOICE_ATT} and choose Open, so it opens in Edge.`,
-      hints: ["Clicking the attachment shows a preview inside Outlook. Open puts it in Edge, in a window you can move and put next to another.", `Open Priya's email, find ${INVOICE_ATT} under the subject, press the small down arrow on it and choose Open.`],
-      didIt: `I opened Priya's email, pressed the arrow on ${INVOICE_ATT} and chose Open.`,
+      say: `Priya has sent Harlow's invoice. In Outlook, open her email "Harlow invoice HP-2318 to log". Press the small arrow on ${INVOICE_ATT} and choose Open in Microsoft Edge.`,
+      hints: ["Clicking the attachment shows a preview inside Outlook. Open in Microsoft Edge puts it in a window you can move and put next to another.", `Open Priya's email, find ${INVOICE_ATT} under the subject, press the small down arrow on it and choose Open in Microsoft Edge.`],
+      didIt: `I opened Priya's email, pressed the arrow on ${INVOICE_ATT} and chose Open in Microsoft Edge.`,
       done: "The invoice is open in Edge, a copy of it saved in Downloads.",
       seed: { open: ["outlook"], maximise: true, closeExcel: true, closeEdge: true, closeWord: true, needs: L1_NEEDS },
       showMe: `outlook.msg.${D.MAIL_2318.id}`,
