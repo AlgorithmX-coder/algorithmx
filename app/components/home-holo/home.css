@@ -12,7 +12,7 @@
 .hv4{background:var(--bg)}
 .hv4{font-family:var(--sans);color:var(--body);background:var(--bg);position:relative}
 /* atmosphere */
-.hv4 .atmo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;background-position:center}
+.hv4 .atmo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-image:url(/home-bg/circuit.svg);background-size:200px 200px;background-position:center}
 .hv4 .atmo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(247,248,251,.9) 75%)}
 .hv4 .atmo .pool{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
 .hv4 .atmo .pool.c{width:60vw;height:60vw;left:-20vw;top:-25vw;background:radial-gradient(circle,rgba(0,229,255,.35),transparent 60%);animation:hv-drift 28s ease-in-out infinite alternate}
