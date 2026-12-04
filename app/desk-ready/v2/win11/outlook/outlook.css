@@ -1613,6 +1613,20 @@
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
   white-space: pre-wrap;
 }
+/* a document only its app can open: a plain card, never raw data */
+.w11 .olk-pv-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  white-space: normal;
+}
+.w11 .olk-pv-card b {
+  font-size: 15px;
+  word-break: break-word;
+}
 .w11 .olk-pv-h {
   font-size: 18px;
   font-weight: 700;
