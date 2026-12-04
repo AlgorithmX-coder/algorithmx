@@ -987,7 +987,7 @@ function FolderView({
             ) : (
               <>
                 {cloud && (
-                  <span className="w11-cell w11-cell-status" data-sim={`explorer.status.${n.name}`} data-sync={syncState(n, now)} title={SYNC_WORDS[syncState(n, now)]}>
+                  <span className="w11-cell w11-cell-status" data-sim={`explorer.status.${n.name}`} data-sync={syncState(n, now)} title={SYNC_WORDS[syncState(n, now)]} onClick={() => ctl.info("syncStatus")}>
                     <SyncGlyph state={syncState(n, now)} />
                     {(sharingOf(n).people.length > 0 || sharingOf(n).links.length > 0) && (
                       <span title="Shared">

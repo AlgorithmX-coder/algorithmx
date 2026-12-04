@@ -106,6 +106,7 @@ export const APP_NAMES: Record<string, string> = {
 /** Topics for controls that are out of scope: a small, real-looking panel
  * that says what the control does at work. */
 export const INFO: Record<string, { title: string; body: string }> = {
+  syncStatus: { title: "Status", body: "OneDrive's sign for each file. A green tick: on this PC and online, up to date. A cloud: online only, so it downloads when you open it. A solid green tick: always kept on this PC. Two people: shared with someone. Right-click a file for Always keep on this device or Free up space." },
   shareOne: { title: "Share", body: "Share one file at a time from OneDrive or your team's library, so you can see exactly who each one goes to." },
   share: { title: "Share", body: "Share sends a file to a colleague, for example by email or Teams. Pick a person and Windows sends it for you." },
   widgets: { title: "Widgets", body: "Widgets show the weather, news and your calendar at a glance. Point at the weather on the left of the taskbar to see them." },
