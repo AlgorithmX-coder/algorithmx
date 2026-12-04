@@ -13,7 +13,7 @@
  * checkpoints still resume.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { playWren, setVoiceRate, stopWren, useSignalAudio, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "./audio";
 import { useArrowAdvance, useSkipToComplete, SkipButton, QaOnly, BackButton } from "./arrowAdvance";
@@ -45,10 +45,10 @@ import type {
   CatchThemDef,
   CheckpointEvidence,
   CycleDef,
-  MissionCheckpoint,
   MissionManifest,
 } from "./types";
-import { checkpointStorageKey, xpForEvent } from "./types";
+import { xpForEvent } from "./types";
+import { missionLabel, ordersFor, posKey, writeMissionCheckpoint, type CaseSave, type MissionSnap, type MissionSub } from "./caseSave";
 import { BlockBackdrop } from "../BlockBackdrop";
 import { resolveCaseTheme, CaseThemeProvider, useCaseTheme } from "./caseThemes";
 import Inspect from "../mechanics/Inspect";
@@ -64,6 +64,8 @@ import Redact from "../mechanics/Redact";
 import Unmask from "../mechanics/Unmask";
 
 const eventKey = (e: AwardEvent) => `${e.type}:${e.sourceKey}`;
+/** A screen reports where inside it the learner is, for the account save. */
+type OnSub = (s: Omit<MissionSub, "at">) => void;
 
 function nextPos(pos: BeatPos, hasCatch = false, hasCheckpoint = true, lastCycle = 2): BeatPos {
   if (pos.beat === "transmission") return { beat: "briefing" };
@@ -288,7 +290,7 @@ function MissionMap({ manifest, pos, stampNew }: { manifest: MissionManifest; po
 
 /* ============================================================== runtime */
 
-export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextCase, autostart }: { manifest: MissionManifest; devStartBeat?: BeatPos["beat"]; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
+export default function MissionRuntime({ manifest, save, devStartBeat, onExit, onNextCase, autostart }: { manifest: MissionManifest; save: CaseSave<MissionSnap>; devStartBeat?: BeatPos["beat"]; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   // Fast test mode (?fast=1): reuse the reduced-motion path to skip the narrator
   // wait / anti-skip so the owner can click through quickly. Real users never set
@@ -300,63 +302,79 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
   const theme = resolveCaseTheme(manifest.theme);
   const accent = theme.accent;
   const audio = useSignalAudio();
-  const storageKey = checkpointStorageKey(manifest.id);
 
+  // Carry on (CaseResumeGate): the saved screen, XP and map moment. Read once;
+  // the case opens straight on it. A dev boss/test jump never carries on.
+  const [resume] = useState<MissionSnap | null>(() => (devStartBeat ? null : save.resume));
   const [pos, setPos] = useState<BeatPos>(
-    devStartBeat === "incident" ? { beat: "incident", incidentPhase: 1 } : devStartBeat === "catch" ? { beat: "catch" } : { beat: "transmission" },
+    devStartBeat === "incident" ? { beat: "incident", incidentPhase: 1 } : devStartBeat === "catch" ? { beat: "catch" } : resume ? resume.pos : { beat: "transmission" },
   );
-  const [intro, setIntro] = useState(!devStartBeat);
+  const [intro, setIntro] = useState(!devStartBeat && !resume);
   /** Map moment between steps: which row was just stamped. */
-  const [mapGate, setMapGate] = useState<number | null>(null);
-  const [events, setEvents] = useState<AwardEvent[]>([]);
-  const [resumeOffer, setResumeOffer] = useState<MissionCheckpoint | null>(null);
+  const [mapGate, setMapGate] = useState<number | null>(resume?.mapGate ?? null);
+  const [events, setEvents] = useState<AwardEvent[]>(() => resume?.events ?? []);
   const [ledgerOpen, setLedgerOpen] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
   const [xpPop, setXpPop] = useState<{ amount: number; key: number } | null>(null);
   /** Boss beaten — the red alarm glow switches off on the BOSS DOWN screen. */
   const [bossDown, setBossDown] = useState(false);
   useEffect(() => { if (pos.beat !== "incident") setBossDown(false); }, [pos.beat]);
-  const seen = useRef<Set<string>>(new Set());
-  const prevXp = useRef(0);
+  // XP already earned comes back with the save and is never awarded twice:
+  // every award is keyed, and the keys of the restored ones are already seen.
+  const seen = useRef<Set<string>>(new Set((resume?.events ?? []).map(eventKey)));
 
   const xp = useMemo(() => events.reduce((sum, e) => sum + xpForEvent(e), 0), [events]);
+  const prevXp = useRef(xp); // restored XP is not a new award: no "+XP" pop for it
 
   useEffect(() => {
     const diff = xp - prevXp.current;
-    if (diff > 0 && hydrated && !resumeOffer) setXpPop({ amount: diff, key: Date.now() });
+    if (diff > 0) setXpPop({ amount: diff, key: Date.now() });
     prevXp.current = xp;
-  }, [xp, hydrated, resumeOffer]);
+  }, [xp]);
 
+  // The browser checkpoint stays: the mission map reads it for this case's
+  // status, XP and the unlock gate. The place to carry on from is the account
+  // save below, so another child on this computer is never offered it.
   useEffect(() => {
-    if (devStartBeat) {
-      setHydrated(true); // dev boss-jump: skip the resume offer, don't touch saved progress
-      return;
-    }
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const cp = JSON.parse(raw) as MissionCheckpoint;
-        if (cp.missionId === manifest.id && cp.pos.beat !== "transmission") setResumeOffer(cp);
-      }
-    } catch {}
-    setHydrated(true);
-  }, [storageKey, manifest.id, devStartBeat]);
+    if (devStartBeat) return; // dev boss-jump: don't touch saved progress
+    writeMissionCheckpoint(manifest.id, pos, events);
+  }, [pos, events, manifest.id, devStartBeat]);
 
-  useEffect(() => {
-    if (!hydrated || resumeOffer || devStartBeat) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ missionId: manifest.id, pos, events } satisfies MissionCheckpoint));
-    } catch {}
-  }, [pos, events, hydrated, resumeOffer, storageKey, manifest.id, devStartBeat]);
+  /* ---- the account save: every new screen, and every step inside one ---- */
+  /** Where inside the current screen they are (LEARN line, question...). */
+  const subRef = useRef<MissionSub | null>(resume?.sub ?? null);
+  const saveSnap = () => {
+    if (devStartBeat) return;
+    // Not started yet (the start screen), or finished: nothing to carry on.
+    if (pos.beat === "transmission" || pos.beat === "briefing" || pos.beat === "closed") return;
+    const s = subRef.current;
+    const sub = s && s.at === posKey(pos) && mapGate === null ? s : undefined;
+    const snap: MissionSnap = { v: 1, kind: "mission", pos, events, mapGate, ...(sub ? { sub } : {}) };
+    save.save(snap, missionLabel(snap, manifest.cycles));
+  };
+  const saveScreen = useEffectEvent(saveSnap);
+  useEffect(() => { saveScreen(); }, [pos, events, mapGate]);
+  const onSub: OnSub = (s) => {
+    subRef.current = { ...s, at: posKey(pos) };
+    saveSnap();
+  };
+  // The saved place inside the screen is handed to that screen when it opens
+  // on carry on. A screen reached again later (a resit, the testers' Back)
+  // starts from its beginning.
+  const [resumeSub, setResumeSub] = useState<MissionSub | null>(resume?.sub ?? null);
+  const initSub = resumeSub && mapGate === null && posKey(pos) === resumeSub.at ? resumeSub : undefined;
+  // A map moment carried on to does not stamp (and sound) a second time.
+  const [quietMap, setQuietMap] = useState(resume?.mapGate != null);
 
   // Account-synced completion (additive to the localStorage checkpoint above).
   // Best-effort: no-ops when signed out / no child / content unseeded.
+  // Finishing the case also forgets its saved place.
   useEffect(() => {
-    if (pos.beat !== "closed" || !hydrated) return;
+    if (pos.beat !== "closed") return;
     const caseNo = parseInt(manifest.caseNumber.replace(/\D/g, ""), 10) || 0;
     void saveExplorersProgress(caseNo, { completed: true, xp, screen: 99 });
+    if (!devStartBeat) save.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pos.beat, hydrated]);
+  }, [pos.beat]);
 
   const emit = useCallback((e: AwardEvent) => {
     const key = eventKey(e);
@@ -384,6 +402,7 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
   /** Mirror of advance(): one beat backward, for the UAT Back button. */
   const retreat = useCallback(() => {
     stopWren();
+    setResumeSub(null);
     setMapGate(null);
     setPos((p) => prevPos(p, !!manifest.catchThem, (i) => !!manifest.cycles[i]?.checkpoint?.questions?.length, manifest.cycles.length - 1));
     window.scrollTo({ top: 0 });
@@ -401,9 +420,9 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
   // start (no resume offer) skips straight into the mission instead of
   // showing a second start screen. A real resume offer is never bypassed.
   useEffect(() => {
-    if (autostart && hydrated && !resumeOffer && pos.beat === "transmission") startMission();
+    if (autostart && pos.beat === "transmission") startMission();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autostart, hydrated, resumeOffer]);
+  }, [autostart]);
 
   // UAT-only: jump straight past the CURRENT skill/boss/test entirely —
   // learn, practice, checkpoint, whatever exercise is mid-flight — rather
@@ -426,25 +445,17 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
     window.scrollTo({ top: 0 });
   };
 
+  // Back to the very start (a failed test's resit, or the dev restart): the
+  // saved place and this case's XP so far go with it.
   const restart = () => {
-    try {
-      localStorage.removeItem(storageKey);
-    } catch {}
+    if (!devStartBeat) save.clear();
+    subRef.current = null;
+    setResumeSub(null);
     seen.current = new Set();
     setEvents([]);
     setPos({ beat: "transmission" });
-    setResumeOffer(null);
     setIntro(true);
     setMapGate(null);
-  };
-
-  const resume = () => {
-    if (!resumeOffer) return;
-    seen.current = new Set(resumeOffer.events.map(eventKey));
-    setEvents(resumeOffer.events);
-    setPos(resumeOffer.pos);
-    setResumeOffer(null);
-    setIntro(resumeOffer.pos.beat === "transmission" || resumeOffer.pos.beat === "briefing");
   };
 
   /* ---- WREN voice ---- */
@@ -467,10 +478,6 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
   const cycleVoiceRate = () => setVoiceRate(VOICE_RATES[(VOICE_RATES.indexOf(voiceRate) + 1) % VOICE_RATES.length]);
   const atStart = intro && (pos.beat === "transmission" || pos.beat === "briefing");
   useIsoLayoutEffect(() => {
-    if (resumeOffer) {
-      stopWren();
-      return;
-    }
     const clip = atStart ? manifest.voice?.transmission : pos.beat === "debrief" ? manifest.voice?.debrief : undefined;
     if (clip) playWren(clip, voiceOn);
     // During a cycle the LEARN/PLAY stages own WREN (narrator-led lessons +
@@ -480,7 +487,7 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
     // the race and cut them off on entry (this is why "Time for the Test"
     // never actually played, even with voice on).
     else if (pos.beat !== "cycle" && pos.beat !== "catch") stopWren();
-  }, [atStart, pos.beat, resumeOffer, voiceOn, manifest.voice]);
+  }, [atStart, pos.beat, voiceOn, manifest.voice]);
   useEffect(() => () => stopWren(), []);
 
   // The base/identity beats (transmission, learn, catch, default) come back as
@@ -497,7 +504,7 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
   // screen that turns out not to narrate never stays dead.
   // Don't arm on the between-skills map moment or the resume screen — pos has
   // already advanced there, but those screens are static and must stay clickable.
-  const narratesNow = mapGate === null && !resumeOffer && beatNarrates(pos, manifest, voiceOn, intro, reduced);
+  const narratesNow = mapGate === null && beatNarrates(pos, manifest, voiceOn, intro, reduced);
   const [armLock, setArmLock] = useState(false);
   useIsoLayoutEffect(() => { setArmLock(narratesNow); }, [narratesNow, pos]);
   useEffect(() => {
@@ -548,7 +555,7 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
           makes it the containing block for position:fixed children. Inside
           it, this "full-screen" glow was trapped to the content box, which
           read as a cramped red rectangle flush against the boss text. */}
-      {pos.beat === "incident" && !bossDown && !reduced && !resumeOffer && mapGate === null && <div className="sr-alert-edge" aria-hidden />}
+      {pos.beat === "incident" && !bossDown && !reduced && mapGate === null && <div className="sr-alert-edge" aria-hidden />}
 
       {/* HUD — terminal chrome */}
       <div style={{ position: "relative", zIndex: 2, borderBottom: `1px solid ${T.arcCyan}2E`, background: "rgba(8,14,26,0.82)", backdropFilter: "blur(8px)" }}>
@@ -610,10 +617,8 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
       </div>
 
       <div style={{ position: "relative", zIndex: 1, maxWidth: 880, margin: "0 auto", padding: "36px 24px 90px" }}>
-        {resumeOffer ? (
-          <ResumeScene cp={resumeOffer} onResume={resume} onRestart={restart} />
-        ) : mapGate !== null ? (
-          <MapMomentScene manifest={manifest} pos={pos} stamped={mapGate} xp={xp} audio={audio} onContinue={() => { audio.stamp(); setMapGate(null); }} />
+        {mapGate !== null ? (
+          <MapMomentScene manifest={manifest} pos={pos} stamped={mapGate} xp={xp} audio={audio} quiet={quietMap} onContinue={() => { setQuietMap(false); audio.stamp(); setMapGate(null); }} />
         ) : (
           <div key={JSON.stringify(pos) + String(intro)} className="sr-scene">
             {atStart && <MissionStartScene manifest={manifest} reduced={reduced} onBegin={startMission} />}
@@ -629,13 +634,15 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
                 emit={emit}
                 onNext={advance}
                 voiceOn={voiceOn}
+                init={initSub}
+                onSub={onSub}
               />
             )}
             {pos.beat === "incident" && (
-              <BossScene manifest={manifest} reduced={reduced} audio={audio} voiceOn={voiceOn} emit={emit} onNext={advance} onBossDown={() => setBossDown(true)} />
+              <BossScene manifest={manifest} reduced={reduced} audio={audio} voiceOn={voiceOn} emit={emit} onNext={advance} onBossDown={() => setBossDown(true)} init={initSub?.boss} onSub={onSub} />
             )}
             {pos.beat === "catch" && manifest.catchThem && (
-              <CatchThemStage def={manifest.catchThem} actor={manifest.actor.codename} reduced={reduced} audio={audio} emit={emit} onPass={advance} onResit={restart} voiceOn={voiceOn} />
+              <CatchThemStage def={manifest.catchThem} actor={manifest.actor.codename} reduced={reduced} audio={audio} emit={emit} onPass={advance} onResit={restart} voiceOn={voiceOn} init={initSub?.test} onSub={onSub} />
             )}
             {pos.beat === "debrief" && <ReportScene manifest={manifest} reduced={reduced} onNext={advance} />}
             {pos.beat === "closed" && <RewardsScene manifest={manifest} reduced={reduced} audio={audio} emit={emit} xp={xp} onExit={onExit} onNextCase={onNextCase} />}
@@ -678,7 +685,7 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
         )}
       </div>
       )}
-      {process.env.NODE_ENV !== "production" && !atStart && !resumeOffer && (
+      {process.env.NODE_ENV !== "production" && !atStart && (
         <button onClick={restart} style={{ position: "fixed", bottom: 14, right: 16, zIndex: 3, fontFamily: MONO, fontSize: 10, letterSpacing: "0.06em", color: T.textDisabled, background: "transparent", border: `1px solid ${T.hairline}`, borderRadius: 2, padding: "4px 8px", cursor: "pointer" }}>
           ↺ RESTART CASE (DEV)
         </button>
@@ -689,23 +696,6 @@ export default function MissionRuntime({ manifest, devStartBeat, onExit, onNextC
 }
 
 /* =============================================================== scenes */
-
-function ResumeScene({ cp, onResume, onRestart }: { cp: MissionCheckpoint; onResume: () => void; onRestart: () => void }) {
-  return (
-    <section style={{ maxWidth: 520, margin: "70px auto 0" }}>
-      <Eyebrow text="Welcome back" color={T.arcCyan} />
-      <h1 style={{ fontFamily: BODY, fontSize: 28, fontWeight: 800, margin: "14px 0 8px" }}>Your case is saved.</h1>
-      <p style={{ fontSize: 16, lineHeight: 1.6, color: T.textSecondary, margin: "0 0 22px" }}>
-        {cp.pos.beat === "closed" ? "This case is finished. Reopen it for a fresh run." : "Jump back in right where you left off."}
-      </p>
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        {cp.pos.beat !== "closed" && <AmberButton label="CONTINUE" onClick={onResume} />}
-        <GhostButton label={cp.pos.beat === "closed" ? "PLAY AGAIN" : "START OVER"} onClick={onRestart} />
-        {cp.pos.beat === "closed" && <AmberButton label="SEE MY REWARDS" onClick={onResume} />}
-      </div>
-    </section>
-  );
-}
 
 /* one screen replaces training brief + transmission + briefing */
 function MissionStartScene({ manifest, reduced, onBegin }: { manifest: MissionManifest; reduced: boolean; onBegin: () => void }) {
@@ -774,13 +764,13 @@ function MissionStartScene({ manifest, reduced, onBegin }: { manifest: MissionMa
 }
 
 /* the map moment between steps */
-function MapMomentScene({ manifest, pos, stamped, xp, audio, onContinue }: { manifest: MissionManifest; pos: BeatPos; stamped: number; xp: number; audio: ReturnType<typeof useSignalAudio>; onContinue: () => void }) {
+function MapMomentScene({ manifest, pos, stamped, xp, audio, quiet, onContinue }: { manifest: MissionManifest; pos: BeatPos; stamped: number; xp: number; audio: ReturnType<typeof useSignalAudio>; quiet?: boolean; onContinue: () => void }) {
   const n = manifest.cycles.length;
   const done = stepsDone(pos, n);
   const nextLabel =
     done < n ? `NEXT: SKILL ${done + 1} · ${manifest.cycles[done].title}` : done === n ? `NEXT: BOSS · ${manifest.incident.title}` : "NEXT: MISSION REPORT";
   useEffect(() => {
-    audio.stamp();
+    if (!quiet) audio.stamp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
@@ -807,7 +797,7 @@ function MapMomentScene({ manifest, pos, stamped, xp, audio, onContinue }: { man
 
 /* ------------------------------------------------------------- cycles */
 
-function CycleScene({ cycle, cycleIndex, total, stage, reduced, audio, emit, onNext, voiceOn }: { cycle: CycleDef; cycleIndex: number; total: number; stage: "intel" | "fieldwork" | "checkpoint"; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean }) {
+function CycleScene({ cycle, cycleIndex, total, stage, reduced, audio, emit, onNext, voiceOn, init, onSub }: { cycle: CycleDef; cycleIndex: number; total: number; stage: "intel" | "fieldwork" | "checkpoint"; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean; init?: MissionSub; onSub: OnSub }) {
   const caseTheme = useCaseTheme();
   const stageIndex = stage === "intel" ? 0 : stage === "fieldwork" ? 1 : 2;
   const stageTones = [caseTheme.accent, T.actionAmber, T.confirmedGreen];
@@ -837,9 +827,9 @@ function CycleScene({ cycle, cycleIndex, total, stage, reduced, audio, emit, onN
         </div>
       </div>
 
-      {stage === "intel" && <LearnStage cycle={cycle} cycleIndex={cycleIndex} reduced={reduced} audio={audio} emit={emit} onNext={onNext} voiceOn={voiceOn} />}
+      {stage === "intel" && <LearnStage cycle={cycle} cycleIndex={cycleIndex} reduced={reduced} audio={audio} emit={emit} onNext={onNext} voiceOn={voiceOn} init={init?.learn} onSub={onSub} />}
       {stage === "fieldwork" && <PlayStage cycle={cycle} cycleIndex={cycleIndex} reduced={reduced} audio={audio} emit={emit} onNext={onNext} voiceOn={voiceOn} />}
-      {stage === "checkpoint" && <QuizStage cycle={cycle} cycleIndex={cycleIndex} reduced={reduced} audio={audio} emit={emit} onNext={onNext} voiceOn={voiceOn} />}
+      {stage === "checkpoint" && <QuizStage cycle={cycle} cycleIndex={cycleIndex} reduced={reduced} audio={audio} emit={emit} onNext={onNext} voiceOn={voiceOn} init={init?.quiz} onSub={onSub} />}
     </section>
   );
 }
@@ -847,12 +837,20 @@ function CycleScene({ cycle, cycleIndex, total, stage, reduced, audio, emit, onN
 /* ARTIFACT — teach ON the real message. The child taps the suspicious parts
    and the lesson pops on the message itself; nothing is dumped at the end.
    A per-case delivery style, used instead of chat beats when set. */
-function ArtifactReveal({ art, voiceOn, reduced, audio, onDone }: {
+function ArtifactReveal({ art, voiceOn, reduced, audio, onDone, initRevealed, onRevealed }: {
   art: ArtifactLesson; voiceOn: boolean; reduced: boolean;
   audio: ReturnType<typeof useSignalAudio>; onDone: () => void;
+  /** Carried on: the tricks already uncovered. */
+  initRevealed?: string[]; onRevealed?: (ids: string[]) => void;
 }) {
   useSkipToComplete(onDone); // UAT Skip
-  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+  const [revealed, setRevealed] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries((initRevealed ?? []).filter((id) => art.hotspots.some((h) => h.id === id)).map((id) => [id, true])),
+  );
+  // Carried on part-way: WREN's intro was heard last time, so it is not replayed.
+  const [resumed] = useState(() => Object.keys(revealed).length > 0);
+  const reportRevealed = useEffectEvent(() => onRevealed?.(Object.keys(revealed)));
+  useEffect(() => { reportRevealed(); }, [revealed]);
   const [active, setActive] = useState<string | null>(null);
   const total = art.hotspots.length;
   const count = Object.keys(revealed).length;
@@ -863,11 +861,11 @@ function ArtifactReveal({ art, voiceOn, reduced, audio, onDone }: {
   // artifact is non-clickable the instant it appears — before the speaking
   // signal can even round-trip. Cleared the moment the real signal takes over,
   // with a safety timeout so a blocked/failed intro can never leave it stuck.
-  const [introLock, setIntroLock] = useState(voiceOn && !!art.introAudio);
+  const [introLock, setIntroLock] = useState(voiceOn && !!art.introAudio && !resumed);
   const locked = speaking || introLock;
 
   useIsoLayoutEffect(() => {
-    if (voiceOn && art.introAudio) playWren(art.introAudio, true);
+    if (voiceOn && art.introAudio && !resumed) playWren(art.introAudio, true);
     else { stopWren(); setIntroLock(false); }
     return () => stopWren();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -984,7 +982,7 @@ function ArtifactReveal({ art, voiceOn, reduced, audio, onDone }: {
 }
 
 /* LEARN — tap-to-continue dialogue (law 8: the kid sets the pace) */
-function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }: { cycle: CycleDef; cycleIndex: number; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean }) {
+function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, init, onSub }: { cycle: CycleDef; cycleIndex: number; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean; init?: MissionSub["learn"]; onSub: OnSub }) {
   const speaking = useWrenSpeaking(); // so WREN's bubble icon only animates while she's actually talking
   const p = cycle.intel.prediction;
   const beats = cycle.intel.beats;
@@ -994,7 +992,9 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }
   // reduced-motion is on (a tap always advances too).
   const narrated = !!beatAudio && voiceOn && !reduced;
   const predAudio = cycle.intel.predictionAudio;
-  const [shown, setShown] = useState(reduced ? beats.length : 1);
+  // Carried on: the lines already read are back on screen, and the one they
+  // were on plays again from its start.
+  const [shown, setShown] = useState(reduced ? beats.length : Math.min(beats.length, Math.max(1, init?.shown ?? 1)));
   const [replies, setReplies] = useState<{ text: string; ok: boolean; response: string }[]>([]);
   const [hintShown, setHintShown] = useState(false);
   const settled = replies.some((r) => r.ok);
@@ -1006,7 +1006,7 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }
   const [ready, setReady] = useState(reduced);
   // Delivery: teach ON the real message (artifact) when set, else chat beats.
   const artifact = cycle.intel.artifact;
-  const [artifactDone, setArtifactDone] = useState(false);
+  const [artifactDone, setArtifactDone] = useState(!!init?.artifactDone);
   const taught = artifact ? artifactDone : beatsDone;
   // Structure v2: no mid-lesson "your call". When there's no prediction, the
   // lesson is done as soon as it's been taught, and goes straight to PRACTICE.
@@ -1019,7 +1019,10 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }
   // otherwise it animated in under the previous line's audio ("the animation
   // plays but nothing reads it out", UAT Mission 5), and its button was
   // already there for a Skip press to click, cutting the line 0.9s in.
-  const [lastBeatEnded, setLastBeatEnded] = useState(false);
+  const [lastBeatEnded, setLastBeatEnded] = useState(!!init?.ended);
+  const report = useEffectEvent(onSub);
+  const [revealedIds, setRevealedIds] = useState<string[]>(() => init?.revealed ?? []);
+  useEffect(() => { report({ learn: { shown, ended: lastBeatEnded, artifactDone, ...(revealedIds.length ? { revealed: revealedIds } : {}) } }); }, [shown, lastBeatEnded, artifactDone, revealedIds]);
   const bubbleReady = !!artifact || !!p || !narrated || lastBeatEnded;
   useEffect(() => {
     if (!narrated || !beatsDone || lastBeatEnded) return;
@@ -1035,6 +1038,11 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }
     if (artifact) return;
     if (!narrated) {
       stopWren(); // cut any bookend VO bleeding in from the transmission
+      return;
+    }
+    // Carried on after WREN had finished the lesson: nothing to say again.
+    if (lastBeatEnded && shown >= beats.length) {
+      stopWren();
       return;
     }
     const clip = beatAudio?.[shown - 1];
@@ -1132,7 +1140,7 @@ function LearnStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
       {artifact && !artifactDone ? (
-        <ArtifactReveal art={artifact} voiceOn={voiceOn} reduced={reduced} audio={audio} onDone={() => setArtifactDone(true)} />
+        <ArtifactReveal art={artifact} voiceOn={voiceOn} reduced={reduced} audio={audio} onDone={() => setArtifactDone(true)} initRevealed={init?.revealed} onRevealed={setRevealedIds} />
       ) : (
       <div style={{ display: "grid", gap: 14 }}>
         {!artifact && beats.slice(0, shown).map((b, i) => (
@@ -1317,14 +1325,11 @@ function GatedButton({ label, onClick, delayMs = 3500, note = "TAKE A MOMENT TO 
   );
 }
 
-/** Shuffle a question's options so the correct answer isn't in a predictable
- *  slot; returns the reordered options with the remapped answer index. */
-function shuffleQ<Q extends { options: string[]; answer: number }>(q: Q): Q {
-  const order = q.options.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
+/** Show a question's options in the given order (shuffled, so the correct
+ *  answer isn't in a predictable slot); returns the reordered options with the
+ *  remapped answer index. The orders come from ordersFor, so a carried-on
+ *  question shows its options where they were. */
+function orderQ<Q extends { options: string[]; answer: number }>(q: Q, order: number[]): Q {
   return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
 }
 
@@ -1332,13 +1337,18 @@ const CHK_NUDGES = ["/audio/wren/chk-nudge-1.mp3", "/audio/wren/chk-nudge-2.mp3"
 const CHK_NUDGE_TEXTS = ["Not quite. Take another look and try again.", "Not that one. Have another go.", "Close, but not it. Try again."];
 let chkNudgeI = 0;
 
-function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }: { cycle: CycleDef; cycleIndex: number; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean }) {
-  const [questions] = useState(() => (cycle.checkpoint?.questions ?? []).map(shuffleQ));
-  const [idx, setIdx] = useState(0);
-  const [solved, setSolved] = useState(false);
+function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, init, onSub }: { cycle: CycleDef; cycleIndex: number; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; onNext: () => void; voiceOn: boolean; init?: MissionSub["quiz"]; onSub: OnSub }) {
+  const [orders] = useState(() => ordersFor((cycle.checkpoint?.questions ?? []).map((q) => q.options.length), init?.orders));
+  const [questions] = useState(() => (cycle.checkpoint?.questions ?? []).map((q, i) => orderQ(q, orders[i])));
+  // Carried on: the question they were on, answered or not, as they left it
+  // (WREN's "well done" was already heard, so its Next button is ready).
+  const [idx, setIdx] = useState(() => Math.min(Math.max(0, init?.idx ?? 0), Math.max(0, questions.length - 1)));
+  const [solved, setSolved] = useState(!!init?.solved);
   const [wrong, setWrong] = useState<number | null>(null);
   const [nudge, setNudge] = useState<string | null>(null);
-  const [reviewReady, setReviewReady] = useState(false);
+  const [reviewReady, setReviewReady] = useState(!!init?.solved);
+  const report = useEffectEvent(onSub);
+  useEffect(() => { report({ quiz: { idx, solved, orders } }); }, [idx, solved, orders]);
   const q = questions[idx];
 
   useSkipToComplete(() => {
@@ -1360,6 +1370,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }:
     if (solved) return;
     if (i === q.answer) {
       setSolved(true); setWrong(null); setNudge(null); audio.latch();
+      onSub({ quiz: { idx, solved: true, orders } }); // saved from the tap itself
       if (voiceOn && q.okVoice) { setReviewReady(false); playWren(q.okVoice, true, () => setReviewReady(true)); }
       else setReviewReady(true); // no clip to wait for — the button's own timer paces it
     } else {
@@ -1372,7 +1383,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }:
 
   const next = () => {
     stopWren();
-    if (idx + 1 < questions.length) { setIdx(idx + 1); setSolved(false); setWrong(null); setNudge(null); setReviewReady(false); audio.click(); return; }
+    if (idx + 1 < questions.length) { setIdx(idx + 1); setSolved(false); setWrong(null); setNudge(null); setReviewReady(false); audio.click(); onSub({ quiz: { idx: idx + 1, solved: false, orders } }); return; }
     emit({
       type: "CHECKPOINT_PASSED",
       sourceKey: `cycle-${cycleIndex}`,
@@ -1451,17 +1462,21 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn }:
  * only their score. `def.pass` or more closes the case; below it, they must
  * resit the WHOLE case, and are never told which questions they missed.
  */
-function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voiceOn }: {
+function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voiceOn, init, onSub }: {
   def: CatchThemDef; actor: string; reduced: boolean;
   audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void;
   onPass: () => void; onResit: () => void; voiceOn: boolean;
+  init?: MissionSub["test"]; onSub: OnSub;
 }) {
   // Shuffle options once (correct answer not always first), and keep fresh order.
-  const [scenarios] = useState(() => def.scenarios.map(shuffleQ));
+  const [orders] = useState(() => ordersFor(def.scenarios.map((q) => q.options.length), init?.orders));
+  const [scenarios] = useState(() => def.scenarios.map((q, i) => orderQ(q, orders[i])));
   const speaking = useWrenSpeaking(); // lock "start the test" while she reads the intro
   const [introEnded, setIntroEnded] = useState(false); // set when the intro clip finishes
   const spokeRef = useRef(false); // did the intro ever actually start speaking?
-  const [phase, setPhase] = useState<"intro" | "test" | "passed" | "failed">("intro");
+  // Carried on: the test as they left it. Answers are saved as the option's
+  // words, since the options are shuffled afresh each time the test opens.
+  const [phase, setPhase] = useState<"intro" | "test" | "passed" | "failed">(init?.phase ?? "intro");
 
   // Focus/study music bed ("Guardian Calm", the same track Cyber Heroes uses)
   // under the must-pass exam. Starts once the test begins (kept calm and clean
@@ -1472,10 +1487,22 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
     playBGM("bgmFocus");
     return () => stopBGM(700);
   }, [focusMusic]);
-  const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [answers, setAnswers] = useState<number[]>([]);
-  const [passReviewReady, setPassReviewReady] = useState(false);
+  const [idx, setIdx] = useState(() => Math.min(Math.max(0, init?.idx ?? 0), scenarios.length - 1));
+  const optionAt = (i: number, text: string | null | undefined) => (text == null ? -1 : scenarios[i]?.options.indexOf(text) ?? -1);
+  const [picked, setPicked] = useState<number | null>(() => {
+    const i = init ? optionAt(Math.min(Math.max(0, init.idx), scenarios.length - 1), init.picked) : -1;
+    return i >= 0 ? i : null;
+  });
+  const [answers, setAnswers] = useState<number[]>(() => (init?.answers ?? []).map((t, i) => optionAt(i, t)));
+  const [passReviewReady, setPassReviewReady] = useState(init?.phase === "passed");
+  // Saved when the learner moves on (a new question, or the end of the test),
+  // not on every tap of an option: an answer counts once Next is pressed, and
+  // one save per question keeps the newest place the only one in flight.
+  const report = useEffectEvent(() => {
+    const text = (i: number, oi: number | null | undefined) => (oi != null && oi >= 0 ? scenarios[i]?.options[oi] ?? null : null);
+    onSub({ test: { phase, idx, answers: answers.map((oi, i) => text(i, oi)), picked: text(idx, picked), orders } });
+  });
+  useEffect(() => { report(); }, [phase, idx]);
   const s = scenarios[idx];
   const score = scenarios.reduce((n, sc, i) => n + (answers[i] === sc.answer ? 1 : 0), 0);
 
@@ -1501,15 +1528,20 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
 
   const next = () => {
     if (picked === null) return;
-    if (idx + 1 < scenarios.length) { setIdx(idx + 1); setPicked(null); audio.click(); return; }
+    const words = (i: number, oi: number | null | undefined) => (oi != null && oi >= 0 ? scenarios[i]?.options[oi] ?? null : null);
+    const given = scenarios.map((_, i) => words(i, i === idx ? picked : answers[i]));
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (idx + 1 < scenarios.length) { setIdx(idx + 1); setPicked(null); audio.click(); onSub({ test: { phase: "test", idx: idx + 1, answers: given, picked: null, orders } }); return; }
     // last question answered — tally (current pick may not be flushed into answers yet)
     const got = scenarios.reduce((n, sc, i) => n + ((i === idx ? picked : answers[i]) === sc.answer ? 1 : 0), 0);
     if (got >= def.pass) {
       setPhase("passed"); audio.stamp();
+      onSub({ test: { phase: "passed", idx, answers: given, picked: null, orders } });
       emit({ type: "CHECKPOINT_PASSED", sourceKey: "case-test", evidence: [] });
       if (voiceOn && def.voice?.pass) playWren(def.voice.pass, true, () => setPassReviewReady(true));
     } else {
       setPhase("failed"); audio.thud();
+      onSub({ test: { phase: "failed", idx, answers: given, picked: null, orders } });
       if (voiceOn && def.voice?.fail) playWren(def.voice.fail, true);
     }
   };
@@ -1710,10 +1742,17 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
 
 /* ---------------------------------------------------------------- boss */
 
-function BossScene({ manifest, reduced, audio, voiceOn, emit, onNext, onBossDown }: { manifest: MissionManifest; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; voiceOn: boolean; emit: (e: AwardEvent) => void; onNext: () => void; onBossDown: () => void }) {
+function BossScene({ manifest, reduced, audio, voiceOn, emit, onNext, onBossDown, init, onSub }: { manifest: MissionManifest; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; voiceOn: boolean; emit: (e: AwardEvent) => void; onNext: () => void; onBossDown: () => void; init?: MissionSub["boss"]; onSub: OnSub }) {
   const Incident = manifest.incident.component;
-  const [started, setStarted] = useState(false);
-  const [complete, setComplete] = useState(false);
+  // Carried on: a fight that was under way starts again from its first
+  // phase (it moves, so it cannot pick up mid-phase); a boss already beaten
+  // stays beaten. XP from phases cleared last time is never paid twice.
+  const [started, setStarted] = useState(init === "fight" || init === "down");
+  const [complete, setComplete] = useState(init === "down");
+  const report = useEffectEvent(onSub);
+  useEffect(() => { report({ boss: complete ? "down" : started ? "fight" : "intro" }); }, [started, complete]);
+  const bossIsDown = useEffectEvent(onBossDown);
+  useEffect(() => { if (init === "down") bossIsDown(); }, [init]);
   const phaseNames = manifest.incident.phaseNames ?? Array.from({ length: manifest.incident.phases }, (_, i) => `PHASE ${i + 1}`);
 
   if (!started) {

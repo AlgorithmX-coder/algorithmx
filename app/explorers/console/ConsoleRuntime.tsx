@@ -8,16 +8,16 @@
  * a genuinely different game. Data-driven by a ConsoleCase (see console/case11.ts).
  */
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { HubStarfield, HubEnergy } from "./HubField";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "../engine/audio";
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { type CaseStage, readProgress, saveProgress, clearProgress, markCaseComplete, isResumable, stageLabel } from "../engine/caseProgress";
+import { markCaseComplete } from "../engine/caseProgress";
+import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
-import { ResumePrompt } from "../engine/ResumePrompt";
 import { ClosingCeremony } from "../engine/closingCeremony";
-import { addJournalEntry, loadJournal, type JournalEntry } from "../engine/journal";
+import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
 import { ETHICS_LINE, ETHICS_VOICE } from "../engine/ethicsLine";
 import { SAFE_CENTER, SAFE_CENTER_CSS } from "../engine/safeCenter";
@@ -39,11 +39,12 @@ const MONO = `"IBM Plex Mono", ui-monospace, Consolas, monospace`;
 /** Where the decode dial starts: a random spot at least 8 steps (around the
  *  26-letter wheel) from the answer. Starting at 0 sat right next to a
  *  shift-1 answer, so the first touch of the slider solved it. */
-function dialStart(answer: number): number {
+function dialStart(answer: number, order?: number[]): number {
   const far = Array.from({ length: 26 }, (_, v) => v).filter((v) => {
     const d = Math.abs(v - answer);
     return Math.min(d, 26 - d) >= 8;
   });
+  if (order) { const pick = order.find((v) => far.includes(v)); if (pick !== undefined) return pick; }
   return far[Math.floor(Math.random() * far.length)];
 }
 /** Shift letters by n (mod 26), preserving everything else — the "decode" dial. */
@@ -98,7 +99,7 @@ type Dock =
   | { type: "choose"; prompt?: string; options: { label: string; sub?: string; outcome?: "good" | "bad"; then?: ConsoleStep[] }[] }
   | { type: "toggle"; prompt?: string; switches: { label: string; sub?: string; want: boolean }[]; bad?: string; badVoice?: string }
   | { type: "build"; prompt?: string; parts: { label: string; good: boolean; sub?: string }[]; need: number; bad?: string; badVoice?: string }
-  | { type: "decode"; ciphertext: string; shift: number; prompt?: string }
+  | { type: "decode"; ciphertext: string; shift: number; prompt?: string; start?: number }
   | { type: "spot"; segments: { text: string; tellId?: string }[]; prompt?: string }
   | {
       type: "flip";
@@ -115,10 +116,21 @@ type Dock =
 type Header = { who: string; sub: string };
 const WREN_HEADER: Header = { who: "WREN", sub: "in your ear" };
 
-export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autostart }: { consoleCase: ConsoleCase; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
+export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, autostart }: { consoleCase: ConsoleCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   const fast = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("fast") === "1"; // tester speed-up, dev builds only
-  const [phase, setPhase] = useState<"boot" | "play" | "test" | "debrief">("boot");
+  // Carry on (CaseResumeGate): the saved frame. Read once; the player opens
+  // straight on it, never through the boot screen.
+  const [resume] = useState<ScriptSnap | null>(() => save.resume);
+  const [phase, setPhase] = useState<"boot" | "play" | "test" | "debrief">(resume ? (resume.test ? "test" : "play") : "boot");
+  // Counts every frame so it can be saved, and rebuilds the saved stage on
+  // carry on (engine/caseSave.ts). `save.save` is the same function for as
+  // long as this case is open.
+  const [cur] = useState(() => new ScriptCursor(resume, save.save));
+  useEffect(() => { cur.live(); return () => cur.stop(); }, [cur]);
+  // Carried on: the journal notes for the skills already done (they may have
+  // been written on another device). A fresh autostart: an empty journal.
+  const doneSkills = !resume ? [] : resume.stage.kind === "skill" ? consoleCase.skills.slice(0, resume.stage.index) : consoleCase.skills;
   const [panel, setPanel] = useState<string>("ARC SYSTEMS");
   const [items, setItems] = useState<Item[]>([]);
   const [dock, setDock] = useState<Dock>(null);
@@ -131,8 +143,10 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
   const [, force] = useReducer((n) => n + 1, 0);
   const acc = consoleCase.accent ?? C.amber;
   const [journal, setJournal] = useState<JournalEntry[]>([]);
-  useEffect(() => { setJournal(loadJournal(consoleCase.id)); }, [consoleCase.id]);
-  const [resumeStage] = useState<CaseStage | null>(() => readProgress(consoleCase.id));
+  useEffect(() => {
+    setJournal(resume ? restoreJournal(consoleCase.id, doneSkills.map((s) => ({ skillN: s.n, title: s.title, note: s.journalNote }))) : autostart ? clearJournal(consoleCase.id) : loadJournal(consoleCase.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [consoleCase.id]);
   // UAT skip: one click fast-forwards through whatever's left of the CURRENT
   // skill only (narration + any dock waiting on input), then clears itself —
   // same one-click-per-skill contract as Phone's "Skip this whole skill".
@@ -153,12 +167,24 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
   const workRef = useRef<HTMLDivElement>(null);
 
   const nextId = () => ++idRef.current;
-  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduceRef.current ? Math.min(ms, 120) : ms));
+  // While a carry-on rebuilds the earlier frames, nothing waits.
+  const wait = (ms: number) => (cur.replaying ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, reduceRef.current ? Math.min(ms, 120) : ms)));
   useEffect(() => { const t = workRef.current; if (t) t.scrollTop = t.scrollHeight; }, [items, dock]);
   const push = (it: Item) => setItems((a) => [...a, it]);
 
-  const working = async (ms: number) => { const id = nextId(); push({ id, kind: "working" }); await wait(ms); setItems((a) => a.filter((x) => x.id !== id)); };
-  const awaitUser = () => new Promise<string>((res) => { resolveRef.current = res; });
+  const working = async (ms: number) => { if (cur.replaying) return; const id = nextId(); push({ id, kind: "working" }); await wait(ms); setItems((a) => a.filter((x) => x.id !== id)); };
+  // A question or Continue. Rebuilding, it answers itself with the answer
+  // the learner gave last time; live, the answer is recorded for next time.
+  const awaitUser = (valid?: (v: string) => boolean) => {
+    const r = cur.ask(valid);
+    if (r.replay) return Promise.resolve(r.answer);
+    return new Promise<string>((res) => {
+      let done = false;
+      resolveRef.current = (v: string) => { if (done) return; done = true; cur.answered(v); res(v); };
+    });
+  };
+  const isGo = (v: string) => v === "go";
+  const isOk = (v: string) => v === "ok";
 
   // While a skip is in flight, immediately resolve whatever dock is currently
   // blocking, as if the right input had just been given, instead of waiting
@@ -181,7 +207,8 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
   }, [dock, skipRequested]);
 
   const speak = (text: string, voice?: string) =>
-    new Promise<void>((res) => {
+    // A frame already seen last time is rebuilt silently, never re-voiced.
+    cur.frame() ? Promise.resolve() : new Promise<void>((res) => {
       let done = false;
       const fin = () => { if (!done) { done = true; res(); } };
       // 16000 was too short for this block's longer skill-intro lines
@@ -209,55 +236,62 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
         await working(step.text.length > 40 ? 700 : 450);
         push({ id: nextId(), kind: "sys", text: step.text }); await wait(500);
       } else if (step.t === "choose") {
+        cur.question();
         let done = false;
         // Shuffled once per presentation, not per render — matched by label,
         // not index, so reordering is always safe. Without this the correct
         // option sat in the same authored slot (almost always first) every
         // single time.
-        const choiceOptions = shuffled(step.options.length).map((i) => step.options[i]);
+        const choiceOptions = cur.shuffle(step.options.length).map((i) => step.options[i]);
         while (!done) {
           setNudge(null);
           setDock({ type: "choose", prompt: step.prompt, options: choiceOptions });
-          const picked = await awaitUser(); setDock(null);
+          const picked = await awaitUser((v) => step.options.some((o) => o.label === v)); setDock(null);
           const opt = step.options.find((o) => o.label === picked)!;
           if (opt.then) await runSteps(opt.then);
           if (opt.outcome === "bad") { await wait(250); continue; }
           done = true;
         }
       } else if (step.t === "toggle") {
+        cur.question();
         setNudge(null);
         // Checked by each switch's own `want` flag, never by position, so
         // shuffling render order is safe — without it the correct switches
         // sat in the same first slots every time (UAT: Week 11).
-        const switches = shuffled(step.switches.length).map((i) => step.switches[i]);
+        const switches = cur.shuffle(step.switches.length).map((i) => step.switches[i]);
         setDock({ type: "toggle", prompt: step.prompt, switches, bad: step.bad, badVoice: step.badVoice });
-        await awaitUser(); // resolves only when the switches match
+        await awaitUser(isOk); // resolves only when the switches match
         setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "build") {
+        cur.question();
         setNudge(null);
         // Checked by each part's own `good` flag, never by position — same
         // fix as "toggle" above.
-        const parts = shuffled(step.parts.length).map((i) => step.parts[i]);
+        const parts = cur.shuffle(step.parts.length).map((i) => step.parts[i]);
         setDock({ type: "build", prompt: step.prompt, parts, need: step.need, bad: step.bad, badVoice: step.badVoice });
-        await awaitUser(); // resolves only when the right parts are chosen
+        await awaitUser(isOk); // resolves only when the right parts are chosen
         setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "decode") {
+        cur.question();
         setNudge(null);
-        setDock({ type: "decode", ciphertext: step.ciphertext, shift: step.shift, prompt: step.prompt });
-        await awaitUser(); // resolves the instant the dial lands on the right shift
+        // Where the dial starts is part of the question: kept in the save.
+        setDock({ type: "decode", ciphertext: step.ciphertext, shift: step.shift, prompt: step.prompt, start: dialStart(step.shift, cur.shuffle(26)) });
+        await awaitUser(isOk); // resolves the instant the dial lands on the right shift
         setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "spot") {
+        cur.question();
         setNudge(null);
         setDock({ type: "spot", segments: step.segments, prompt: step.prompt });
-        await awaitUser(); setDock(null);
+        await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "flip") {
+        cur.question();
         setNudge(null);
         setDock({ type: "flip", prompt: step.prompt, you: step.you, them: step.them });
-        await awaitUser(); // resolves once the "good" side has been viewed on THEIR face
+        await awaitUser(isOk); // resolves once the "good" side has been viewed on THEIR face
         setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
         if (step.ask) await runSteps([{ t: "choose", prompt: step.ask.prompt, options: step.ask.options }]);
@@ -272,8 +306,9 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
     await runSteps(sk.practice);
     push({ id: nextId(), kind: "wren", text: ETHICS_LINE }); await speak(ETHICS_LINE, ETHICS_VOICE);
     setJournal(addJournalEntry(consoleCase.id, { skillN: sk.n, title: sk.title, note: sk.journalNote }));
+    cur.at(`the end of Skill ${sk.n}`);
     setDock({ type: "clear", text: `Skill ${sk.n} complete ✓` });
-    await awaitUser();
+    await awaitUser(isGo);
   };
 
   const runBoss = async () => {
@@ -282,30 +317,38 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
     push({ id: nextId(), kind: "divider", kicker: "The Boss", title: "Live Attack", sub: "No coaching. Hold the line.", boss: true }); await wait(600);
     push({ id: nextId(), kind: "wren", text: b.intro }); await speak(b.intro, b.introVoice);
     for (let i = 0; i < b.phases.length; i++) {
+      cur.at(`the boss, phase ${i + 1}`);
       push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${b.phases[i].name}` }); await wait(320);
       await runSteps(b.phases[i].steps);
     }
+    cur.at("the end of the boss");
     push({ id: nextId(), kind: "wren", text: b.win }); await speak(b.win, b.winVoice);
-    setDock({ type: "clear", text: "Attack repelled ✓" }); await awaitUser();
+    setDock({ type: "clear", text: "Attack repelled ✓" }); await awaitUser(isGo);
   };
 
   const run = async (from: CaseStage = { kind: "skill", index: 0 }) => {
     setItems([]); setPanel("ARC SYSTEMS");
     const total = consoleCase.skills.length;
     if (from.kind === "skill") {
-      if (from.index === 0) { // fresh run: play the opening + roadmap
-        for (let i = 0; i < consoleCase.open.length; i++) { const line = consoleCase.open[i]; push({ id: nextId(), kind: "wren", text: line }); await speak(line, consoleCase.openVoice?.[i]); }
-        push({ id: nextId(), kind: "roadmap", title: consoleCase.title, actor: consoleCase.actor, skills: consoleCase.skills.map((s) => ({ n: s.n, title: s.title, goal: s.goal })) });
-        await wait(650);
-        setDock({ type: "clear", text: "Ready? Skill 1 first." }); await awaitUser();
+      for (let i = from.index; i < total; i++) {
+        const sk = consoleCase.skills[i];
+        cur.enter({ kind: "skill", index: i }, `Skill ${sk.n}: ${sk.title}`, `Skill ${sk.n}`);
+        if (i === 0) { // the opening + roadmap belong to Skill 1's stage
+          cur.at("the start of the case");
+          for (let j = 0; j < consoleCase.open.length; j++) { const line = consoleCase.open[j]; push({ id: nextId(), kind: "wren", text: line }); await speak(line, consoleCase.openVoice?.[j]); }
+          push({ id: nextId(), kind: "roadmap", title: consoleCase.title, actor: consoleCase.actor, skills: consoleCase.skills.map((s) => ({ n: s.n, title: s.title, goal: s.goal })) });
+          await wait(650);
+          setDock({ type: "clear", text: "Ready? Skill 1 first." }); await awaitUser(isGo);
+          cur.at(`Skill ${sk.n}: ${sk.title}`);
+        }
+        await runSkill(sk, total); setSkipRequested(false); /* one skip = exactly one skill */
       }
-      for (let i = from.index; i < total; i++) { saveProgress(consoleCase.id, { kind: "skill", index: i }); await runSkill(consoleCase.skills[i], total); setSkipRequested(false); /* one skip = exactly one skill */ }
     }
-    if (from.kind === "skill" || from.kind === "boss") { saveProgress(consoleCase.id, { kind: "boss" }); await runBoss(); }
-    saveProgress(consoleCase.id, { kind: "test" });
+    if (from.kind === "skill" || from.kind === "boss") { cur.enter({ kind: "boss" }, "the boss"); await runBoss(); }
+    cur.enter({ kind: "test" }, "the final test");
     setItems([]); setPanel("ARC SYSTEMS"); await wait(400);
     push({ id: nextId(), kind: "wren", text: consoleCase.test.intro }); await speak(consoleCase.test.intro, consoleCase.test.introVoice);
-    setDock({ type: "clear", text: "Start the test →" }); await awaitUser(); setDock(null);
+    setDock({ type: "clear", text: "Start the test →" }); await awaitUser(isGo); setDock(null);
     setPhase("test");
   };
 
@@ -314,8 +357,16 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
   // chain, which is one tick too late for some mobile browsers' autoplay
   // unlock to still count as "the same gesture".
   const start = (from: CaseStage = { kind: "skill", index: 0 }) => { if (startedRef.current) return; startedRef.current = true; primeAudio(); setPhase("play"); run(from); };
-  const beginFresh = () => { clearProgress(consoleCase.id); start({ kind: "skill", index: 0 }); };
-  const beginResume = () => start(resumeStage ?? { kind: "skill", index: 0 });
+  // A fresh start begins with an empty case journal (it is this case's notes).
+  const beginFresh = () => { setJournal(clearJournal(consoleCase.id)); start({ kind: "skill", index: 0 }); };
+  // A fresh autostart (the journal was emptied as the case opened).
+  const beginAutostart = () => start({ kind: "skill", index: 0 });
+  // Carry on: straight to the saved frame (the journal is restored above).
+  const beginResume = () => {
+    if (!resume) return;
+    if (resume.test) { startedRef.current = true; return; } // the test screen is already showing
+    start(resume.stage);
+  };
   // `autostart`: the new per-mission ATLAS briefing (MissionIntro) already
   // did the job BootScreen's own "press to begin" screen exists for, so a
   // fresh arrival from that card skips straight into WREN's own open[]
@@ -323,7 +374,8 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
   // Never skips a RESUMABLE case though — that prompt is a real choice
   // (continue vs. start over), not a redundant gate, so it always shows.
   useEffect(() => {
-    if (autostart && !isResumable(resumeStage)) beginFresh();
+    if (resume) beginResume();
+    else if (autostart) beginAutostart();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -418,13 +470,9 @@ export default function ConsoleRuntime({ consoleCase, onExit, onNextCase, autost
         )}
 
         {phase === "boot" ? (
-          isResumable(resumeStage) ? (
-            <ResumePrompt caseNumber={consoleCase.caseNumber} title={consoleCase.title} acc={acc} atLabel={stageLabel(resumeStage, consoleCase.skills)} onContinue={beginResume} onRestart={beginFresh} />
-          ) : (
-            <BootScreen title={consoleCase.title} caseNumber={consoleCase.caseNumber} open={consoleCase.open} acc={acc} onBoot={beginFresh} />
-          )
+          <BootScreen title={consoleCase.title} caseNumber={consoleCase.caseNumber} open={consoleCase.open} acc={acc} onBoot={beginFresh} />
         ) : phase === "test" ? (
-          <TestView test={consoleCase.test} voiceOn={voiceOn} acc={acc} onPass={() => { markCaseComplete(consoleCase.id); clearProgress(consoleCase.id); void saveExplorersProgress(parseInt(consoleCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
+          <TestView test={consoleCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, consoleCase.test.questions.length))} onPass={() => { markCaseComplete(consoleCase.id); cur.stop(); save.clear(); void saveExplorersProgress(parseInt(consoleCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
         ) : phase === "debrief" ? (
           <Debrief data={consoleCase.debrief} acc={acc} caseId={consoleCase.id} xp={100} reduced={!!reduce} onExit={onExit} onNext={onNextCase} />
         ) : (
@@ -510,7 +558,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad }: { dock: Dock; nudge: s
   useEffect(() => {
     if (dock?.type === "toggle") setSw(dock.switches.map(() => false));
     if (dock?.type === "build") setSel([]);
-    if (dock?.type === "decode") { setDial(dialStart(dock.shift)); setSolved(false); }
+    if (dock?.type === "decode") { setDial(dock.start ?? dialStart(dock.shift)); setSolved(false); }
     if (dock?.type === "spot") setSpotSel(new Set());
     if (dock?.type === "flip") { setFlipSide("you"); setFlipToggleOn(false); setFlipChoiceIdx(null); flipFiredRef.current = false; }
   }, [dock]);
@@ -729,23 +777,27 @@ function DockView({ dock, nudge, acc, onResolve, onBad }: { dock: Dock; nudge: s
   );
 }
 
-function shuffled(n: number): number[] { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function TestView({ test, voiceOn, acc, onPass }: { test: ConsoleTest; voiceOn: boolean; acc: string; onPass: () => void }) {
-  const [qi, setQi] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [result, setResult] = useState<null | "pass" | "fail">(null);
-  const [orders, setOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.options.length)));
+function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: ConsoleTest; voiceOn: boolean; acc: string; onPass: () => void; initial?: TestSnap; onProgress: (t: TestSnap) => void }) {
+  const [qi, setQi] = useState(initial?.qi ?? 0);
+  const [correct, setCorrect] = useState(initial?.correct ?? 0);
+  const [result, setResult] = useState<null | "pass" | "fail">(initial?.result ?? null);
+  // Every new question (and the score screen) is a frame to carry on from.
+  // Carried on: each question's options where they were.
+  const [orders, setOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.options.length), initial?.orders));
+  const report = useEffectEvent(onProgress);
+  useEffect(() => { report({ qi, correct, result, orders }); }, [qi, correct, result, orders]);
   useEffect(() => { // focus/study music bed under the exam (Guardian Calm, same as Cyber Heroes)
     if (!voiceOn) return;
     playBGM("bgmFocus");
     return () => stopBGM(700);
   }, [voiceOn]);
-  const restart = () => { setQi(0); setCorrect(0); setResult(null); setOrders(test.questions.map((q) => shuffled(q.options.length))); };
+  const restart = () => { const o = ordersFor(test.questions.map((q) => q.options.length)); setQi(0); setCorrect(0); setResult(null); setOrders(o); onProgress({ qi: 0, correct: 0, result: null, orders: o }); };
   const answer = (oi: number) => {
     const right = !!test.questions[qi].options[oi].correct;
     const nc = correct + (right ? 1 : 0);
-    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); }
-    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ orders, qi: qi + 1, correct: nc, result: null }); }
+    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail", orders }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
   };
   if (result) {
     const passed = result === "pass";

@@ -9,17 +9,17 @@
  * mechanic = CONNECT (link the board) + PIN. Data-driven by a WarCase.
  */
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { MatrixRain } from "../MatrixRain";
 import { BlockBackdrop } from "../BlockBackdrop";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "../engine/audio";
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { type CaseStage, readProgress, saveProgress, clearProgress, markCaseComplete, isResumable, stageLabel } from "../engine/caseProgress";
+import { markCaseComplete } from "../engine/caseProgress";
+import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
-import { ResumePrompt } from "../engine/ResumePrompt";
 import { ClosingCeremony } from "../engine/closingCeremony";
-import { addJournalEntry, loadJournal, type JournalEntry } from "../engine/journal";
+import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
 import { ETHICS_LINE, ETHICS_VOICE } from "../engine/ethicsLine";
 import { SAFE_CENTER, SAFE_CENTER_CSS } from "../engine/safeCenter";
@@ -76,7 +76,7 @@ type Dock =
   | { type: "choose"; prompt?: string; options: { label: string; sub?: string; outcome?: "good" | "bad"; then?: WarStep[] }[]; showGallery?: boolean }
   | { type: "connect"; prompt?: string; left: { id: string; label: string }[]; right: { id: string; label: string }[]; pairs: [string, string][]; bad?: string; badVoice?: string }
   | { type: "pin"; prompt?: string; cards: { label: string; good: boolean; sub?: string }[]; need: number; bad?: string; badVoice?: string }
-  | { type: "sequence"; prompt?: string; cards: { id: string; label: string; sub?: string }[]; bad?: string; badVoice?: string }
+  | { type: "sequence"; prompt?: string; cards: { id: string; label: string; sub?: string }[]; bad?: string; badVoice?: string; pool?: number[] }
   | {
       type: "flip";
       prompt?: string;
@@ -89,10 +89,21 @@ type Dock =
   | { type: "idle" }
   | null;
 
-export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart, onOpenWatchlist }: { warCase: WarCase; onExit?: () => void; onNextCase?: () => void; autostart?: boolean; onOpenWatchlist?: () => void }) {
+export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, autostart, onOpenWatchlist }: { warCase: WarCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean; onOpenWatchlist?: () => void }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   const fast = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("fast") === "1"; // tester speed-up, dev builds only
-  const [phase, setPhase] = useState<"boot" | "play" | "test" | "debrief">("boot");
+  // Carry on (CaseResumeGate): the saved frame. Read once; the player opens
+  // straight on it, never through the boot screen.
+  const [resume] = useState<ScriptSnap | null>(() => save.resume);
+  const [phase, setPhase] = useState<"boot" | "play" | "test" | "debrief">(resume ? (resume.test ? "test" : "play") : "boot");
+  // Counts every frame so it can be saved, and rebuilds the saved stage on
+  // carry on (engine/caseSave.ts). `save.save` is the same function for as
+  // long as this case is open.
+  const [cur] = useState(() => new ScriptCursor(resume, save.save));
+  useEffect(() => { cur.live(); return () => cur.stop(); }, [cur]);
+  // Carried on: the journal notes for the skills already done (they may have
+  // been written on another device). A fresh autostart: an empty journal.
+  const doneSkills = !resume ? [] : resume.stage.kind === "skill" ? warCase.skills.slice(0, resume.stage.index) : warCase.skills;
   const [board, setBoard] = useState<string>("CASE BOARD");
   const [items, setItems] = useState<Item[]>([]);
   const [dock, setDock] = useState<Dock>(null);
@@ -106,11 +117,20 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
   const acc = warCase.accent ?? C.violet;
   const THEME = warCase.theme;
   const [journal, setJournal] = useState<JournalEntry[]>([]);
-  useEffect(() => { setJournal(loadJournal(warCase.id)); }, [warCase.id]);
+  useEffect(() => {
+    setJournal(resume ? restoreJournal(warCase.id, doneSkills.map((s) => ({ skillN: s.n, title: s.title, note: s.journalNote }))) : autostart ? clearJournal(warCase.id) : loadJournal(warCase.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warCase.id]);
   // Block-wide, not per-case: reload whenever this case's id changes too, so
   // arriving at a later case shows every clue collected so far this block.
   const [zeroClues, setZeroClues] = useState<ReturnType<typeof loadZeroFile>>([]);
-  useEffect(() => { setZeroClues(loadZeroFile()); }, [warCase.id]);
+  useEffect(() => {
+    // Case 20's own clue lands after Skill 6; carrying on past it (perhaps on
+    // another device) puts it in the file, quietly, as it was.
+    if (warCase.id === "explorers-m20" && doneSkills.some((s) => s.n === 6)) addZeroClue(warCase.id);
+    setZeroClues(loadZeroFile());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warCase.id]);
   // UAT (Abdullah): every Zero File clue needs its own on-screen moment —
   // it was being added to localStorage completely silently. One small
   // helper, used everywhere a clue is earned, so none of them stay silent.
@@ -156,15 +176,26 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
   const resolveRef = useRef<((v: string) => void) | null>(null);
   const startedRef = useRef(false);
   const workRef = useRef<HTMLDivElement>(null);
-  const [resumeStage] = useState<CaseStage | null>(() => readProgress(warCase.id));
 
   const nextId = () => ++idRef.current;
-  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduceRef.current ? Math.min(ms, 120) : ms));
+  // While a carry-on rebuilds the earlier frames, nothing waits.
+  const wait = (ms: number) => (cur.replaying ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, reduceRef.current ? Math.min(ms, 120) : ms)));
   useEffect(() => { const t = workRef.current; if (t) t.scrollTop = t.scrollHeight; }, [items, dock]);
   const push = (it: Item) => setItems((a) => [...a, it]);
 
-  const working = async (ms: number) => { const id = nextId(); push({ id, kind: "working" }); await wait(ms); setItems((a) => a.filter((x) => x.id !== id)); };
-  const awaitUser = () => new Promise<string>((res) => { resolveRef.current = res; });
+  const working = async (ms: number) => { if (cur.replaying) return; const id = nextId(); push({ id, kind: "working" }); await wait(ms); setItems((a) => a.filter((x) => x.id !== id)); };
+  // A question or Continue. Rebuilding, it answers itself with the answer
+  // the learner gave last time; live, the answer is recorded for next time.
+  const awaitUser = (valid?: (v: string) => boolean) => {
+    const r = cur.ask(valid);
+    if (r.replay) return Promise.resolve(r.answer);
+    return new Promise<string>((res) => {
+      let done = false;
+      resolveRef.current = (v: string) => { if (done) return; done = true; cur.answered(v); res(v); };
+    });
+  };
+  const isGo = (v: string) => v === "go";
+  const isOk = (v: string) => v === "ok";
 
   // While a skip is in flight, immediately resolve whatever dock is currently
   // blocking, as if the right input had just been given — same approach as
@@ -187,7 +218,8 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
   }, [dock, skipRequested]);
 
   const speak = (text: string, voice?: string) =>
-    new Promise<void>((res) => {
+    // A frame already seen last time is rebuilt silently, never re-voiced.
+    cur.frame() ? Promise.resolve() : new Promise<void>((res) => {
       let done = false;
       const fin = () => { if (!done) { done = true; res(); } };
       // Same fix as Console's identical speak() (UAT: "Module 3... the
@@ -210,45 +242,50 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
       if (step.t === "wren") { push({ id: nextId(), kind: "wren", text: step.text }); await speak(step.text, step.voice); }
       else if (step.t === "note") { await working(step.text.length > 40 ? 700 : 450); push({ id: nextId(), kind: "note", text: step.text }); await wait(500); }
       else if (step.t === "choose") {
+        cur.question();
         let done = false;
         // Shuffled once per presentation, not per render — matched by label,
         // not index, so reordering is always safe. Without this the correct
         // option sat in the same authored slot (almost always first) every
         // single time.
-        const choiceOptions = shuffled(step.options.length).map((i) => step.options[i]);
+        const choiceOptions = cur.shuffle(step.options.length).map((i) => step.options[i]);
         while (!done) {
           setNudge(null); setDock({ type: "choose", prompt: step.prompt, options: choiceOptions, showGallery: step.showGallery });
-          const picked = await awaitUser(); setDock(null);
+          const picked = await awaitUser((v) => step.options.some((o) => o.label === v)); setDock(null);
           const opt = step.options.find((o) => o.label === picked)!;
           if (opt.then) await runSteps(opt.then);
           if (opt.outcome === "bad") { await wait(250); continue; }
           done = true;
         }
       } else if (step.t === "connect") {
+        cur.question();
         setNudge(null);
         // Matched by id via step.pairs, never by position, so shuffling
         // left/right independently is safe (UAT: Week 11, same bug class
         // as Console's toggle/build).
-        const left = shuffled(step.left.length).map((i) => step.left[i]);
-        const right = shuffled(step.right.length).map((i) => step.right[i]);
+        const left = cur.shuffle(step.left.length).map((i) => step.left[i]);
+        const right = cur.shuffle(step.right.length).map((i) => step.right[i]);
         setDock({ type: "connect", prompt: step.prompt, left, right, pairs: step.pairs, bad: step.bad, badVoice: step.badVoice });
-        await awaitUser(); setDock(null);
+        await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "pin") {
+        cur.question();
         setNudge(null);
         // Checked by each card's own `good` flag, never by position.
-        const cards = shuffled(step.cards.length).map((i) => step.cards[i]);
+        const cards = cur.shuffle(step.cards.length).map((i) => step.cards[i]);
         setDock({ type: "pin", prompt: step.prompt, cards, need: step.need, bad: step.bad, badVoice: step.badVoice });
-        await awaitUser(); setDock(null);
+        await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "sequence") {
-        setNudge(null); setDock({ type: "sequence", prompt: step.prompt, cards: step.cards, bad: step.bad, badVoice: step.badVoice });
-        await awaitUser(); setDock(null);
+        cur.question();
+        setNudge(null); setDock({ type: "sequence", prompt: step.prompt, cards: step.cards, bad: step.bad, badVoice: step.badVoice, pool: cur.shuffle(step.cards.length) });
+        await awaitUser(isOk); setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
       } else if (step.t === "flip") {
+        cur.question();
         setNudge(null);
         setDock({ type: "flip", prompt: step.prompt, you: step.you, them: step.them });
-        await awaitUser(); // resolves once the "good" side has been viewed on THEIR face
+        await awaitUser(isOk); // resolves once the "good" side has been viewed on THEIR face
         setDock(null);
         if (step.ok) { push({ id: nextId(), kind: "wren", text: step.ok }); await speak(step.ok, step.okVoice); }
         if (step.ask) await runSteps([{ t: "choose", prompt: step.ask.prompt, options: step.ask.options }]);
@@ -263,7 +300,8 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
     await runSteps(sk.practice);
     push({ id: nextId(), kind: "wren", text: ETHICS_LINE }); await speak(ETHICS_LINE, ETHICS_VOICE);
     setJournal(addJournalEntry(warCase.id, { skillN: sk.n, title: sk.title, note: sk.journalNote }));
-    setDock({ type: "clear", text: `Skill ${sk.n} complete ✓` }); await awaitUser();
+    cur.at(`the end of Skill ${sk.n}`);
+    setDock({ type: "clear", text: `Skill ${sk.n} complete ✓` }); await awaitUser(isGo);
   };
 
   const runBoss = async () => {
@@ -271,24 +309,28 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
     setDock(null); setItems([]); setBoard(b.board); await wait(400);
     push({ id: nextId(), kind: "divider", kicker: "The Boss", title: "The Board", sub: "No coaching. Work it.", boss: true }); await wait(600);
     push({ id: nextId(), kind: "wren", text: b.intro }); await speak(b.intro, b.introVoice);
-    for (let i = 0; i < b.phases.length; i++) { push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${b.phases[i].name}` }); await wait(320); await runSteps(b.phases[i].steps); }
+    for (let i = 0; i < b.phases.length; i++) { cur.at(`the boss, phase ${i + 1}`); push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${b.phases[i].name}` }); await wait(320); await runSteps(b.phases[i].steps); }
+    cur.at("the end of the boss");
     push({ id: nextId(), kind: "wren", text: b.win }); await speak(b.win, b.winVoice);
-    setDock({ type: "clear", text: "Case cracked ✓" }); await awaitUser();
+    setDock({ type: "clear", text: "Case cracked ✓" }); await awaitUser(isGo);
   };
 
   const run = async (from: CaseStage = { kind: "skill", index: 0 }) => {
     setItems([]); setBoard("CASE BOARD");
     const total = warCase.skills.length;
     if (from.kind === "skill") {
-      if (from.index === 0) { // fresh run: play the opening + roadmap
-        for (let i = 0; i < warCase.open.length; i++) { const line = warCase.open[i]; push({ id: nextId(), kind: "wren", text: line }); await speak(line, warCase.openVoice?.[i]); }
-        push({ id: nextId(), kind: "roadmap", title: warCase.title, actor: warCase.actor, skills: warCase.skills.map((s) => ({ n: s.n, title: s.title, goal: s.goal })) });
-        await wait(650);
-        setDock({ type: "clear", text: "Ready? Skill 1 first." }); await awaitUser();
-      }
       for (let i = from.index; i < total; i++) {
-        saveProgress(warCase.id, { kind: "skill", index: i });
-        await runSkill(warCase.skills[i], total);
+        const sk = warCase.skills[i];
+        cur.enter({ kind: "skill", index: i }, `Skill ${sk.n}: ${sk.title}`, `Skill ${sk.n}`);
+        if (i === 0) { // the opening + roadmap belong to Skill 1's stage
+          cur.at("the start of the case");
+          for (let j = 0; j < warCase.open.length; j++) { const line = warCase.open[j]; push({ id: nextId(), kind: "wren", text: line }); await speak(line, warCase.openVoice?.[j]); }
+          push({ id: nextId(), kind: "roadmap", title: warCase.title, actor: warCase.actor, skills: warCase.skills.map((s) => ({ n: s.n, title: s.title, goal: s.goal })) });
+          await wait(650);
+          setDock({ type: "clear", text: "Ready? Skill 1 first." }); await awaitUser(isGo);
+          cur.at(`Skill ${sk.n}: ${sk.title}`);
+        }
+        await runSkill(sk, total);
         setSkipRequested(false); // one skip = exactly one skill
         // Case 20 only: it contributes its OWN Zero File clue, like every
         // other case, but it has to land BEFORE the boss's "who is it"
@@ -299,11 +341,11 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
         if (warCase.id === "explorers-m20" && warCase.skills[i].n === 6) awardClue(warCase.id);
       }
     }
-    if (from.kind === "skill" || from.kind === "boss") { saveProgress(warCase.id, { kind: "boss" }); await runBoss(); }
-    saveProgress(warCase.id, { kind: "test" });
+    if (from.kind === "skill" || from.kind === "boss") { cur.enter({ kind: "boss" }, "the boss"); await runBoss(); }
+    cur.enter({ kind: "test" }, "the final test");
     setItems([]); setBoard("CASE BOARD"); await wait(400);
     push({ id: nextId(), kind: "wren", text: warCase.test.intro }); await speak(warCase.test.intro, warCase.test.introVoice);
-    setDock({ type: "clear", text: "Start the test →" }); await awaitUser(); setDock(null);
+    setDock({ type: "clear", text: "Start the test →" }); await awaitUser(isGo); setDock(null);
     setPhase("test");
   };
 
@@ -312,14 +354,23 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
   // chain, which is one tick too late for some mobile browsers' autoplay
   // unlock to still count as "the same gesture".
   const start = (from: CaseStage = { kind: "skill", index: 0 }) => { if (startedRef.current) return; startedRef.current = true; primeAudio(); setPhase("play"); run(from); };
-  const beginFresh = () => { clearProgress(warCase.id); start({ kind: "skill", index: 0 }); };
-  const beginResume = () => start(resumeStage ?? { kind: "skill", index: 0 });
+  // A fresh start begins with an empty case journal (it is this case's notes).
+  const beginFresh = () => { setJournal(clearJournal(warCase.id)); start({ kind: "skill", index: 0 }); };
+  // A fresh autostart (the journal was emptied as the case opened).
+  const beginAutostart = () => start({ kind: "skill", index: 0 });
+  // Carry on: straight to the saved frame (the journal is restored above).
+  const beginResume = () => {
+    if (!resume) return;
+    if (resume.test) { startedRef.current = true; return; } // the test screen is already showing
+    start(resume.stage);
+  };
   // `autostart`: the per-mission ATLAS briefing (WarRoomMissionIntro) already
   // did the job BootScreen's own "press to begin" screen exists for, so a
   // fresh arrival from that card skips straight into the case. Never skips
   // a RESUMABLE case — that prompt is a real choice, not a redundant gate.
   useEffect(() => {
-    if (autostart && !isResumable(resumeStage)) beginFresh();
+    if (resume) beginResume();
+    else if (autostart) beginAutostart();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -440,13 +491,9 @@ export default function WarRoomRuntime({ warCase, onExit, onNextCase, autostart,
         )}
 
         {phase === "boot" ? (
-          isResumable(resumeStage) ? (
-            <ResumePrompt caseNumber={warCase.caseNumber} title={warCase.title} acc={acc} atLabel={stageLabel(resumeStage, warCase.skills)} onContinue={beginResume} onRestart={beginFresh} />
-          ) : (
-            <BootScreen title={warCase.title} caseNumber={warCase.caseNumber} open={warCase.open} acc={acc} onBoot={beginFresh} />
-          )
+          <BootScreen title={warCase.title} caseNumber={warCase.caseNumber} open={warCase.open} acc={acc} onBoot={beginFresh} />
         ) : phase === "test" ? (
-          <TestView test={warCase.test} voiceOn={voiceOn} acc={acc} onPass={() => { markCaseComplete(warCase.id); clearProgress(warCase.id); awardClue(warCase.id); void saveExplorersProgress(parseInt(warCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
+          <TestView test={warCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, warCase.test.questions.length))} onPass={() => { markCaseComplete(warCase.id); cur.stop(); save.clear(); awardClue(warCase.id); void saveExplorersProgress(parseInt(warCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
         ) : phase === "debrief" ? (
           <Debrief data={warCase.debrief} acc={acc} caseId={warCase.id} xp={100} reduced={!!reduce} onExit={onExit} onNext={onNextCase} />
         ) : (
@@ -525,7 +572,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad, onOpenWatchlist }: { doc
   const flipFiredRef = useRef(false);
   useEffect(() => {
     setSel([]); setSelLeft(null); setMatched([]); setPlaced([]);
-    setPool(dock?.type === "sequence" ? shuffled(dock.cards.length) : []);
+    setPool(dock?.type === "sequence" ? (dock.pool ?? shuffled(dock.cards.length)) : []);
     if (dock?.type === "flip") { setFlipSide("you"); setFlipToggleOn(false); setFlipChoiceIdx(null); flipFiredRef.current = false; }
   }, [dock]);
   // The flip never moves on by itself: auto-resolving the instant the GOOD
@@ -733,12 +780,18 @@ function DockView({ dock, nudge, acc, onResolve, onBad, onOpenWatchlist }: { doc
 }
 
 function shuffled(n: number): number[] { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function TestView({ test, voiceOn, acc, onPass }: { test: WarTest; voiceOn: boolean; acc: string; onPass: () => void }) {
-  const [qi, setQi] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [result, setResult] = useState<null | "pass" | "fail">(null);
-  const [orders, setOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.options.length)));
-  const [whyOrders, setWhyOrders] = useState<number[][]>(() => test.questions.map((q) => shuffled(q.why?.options.length ?? 0)));
+function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: WarTest; voiceOn: boolean; acc: string; onPass: () => void; initial?: TestSnap; onProgress: (t: TestSnap) => void }) {
+  const [qi, setQi] = useState(initial?.qi ?? 0);
+  const [correct, setCorrect] = useState(initial?.correct ?? 0);
+  const [result, setResult] = useState<null | "pass" | "fail">(initial?.result ?? null);
+  // Every new question (and the score screen) is a frame to carry on from.
+  // A two-part question's follow-up is part of its question: carrying on
+  // from there asks that question again from its first part.
+  // Carried on: each question's options (and a two-part question's follow-up) where they were.
+  const [orders, setOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.options.length), initial?.orders));
+  const [whyOrders, setWhyOrders] = useState<number[][]>(() => ordersFor(test.questions.map((q) => q.why?.options.length ?? 0), initial?.whyOrders));
+  const report = useEffectEvent(onProgress);
+  useEffect(() => { report({ qi, correct, result, orders, whyOrders }); }, [qi, correct, result, orders, whyOrders]);
   // A two-staged question (cases 18-20): "why" holds the picked answer's
   // rightness until the follow-up resolves, so both have to land for the
   // question to count — see WarTestQ.why above.
@@ -752,14 +805,18 @@ function TestView({ test, voiceOn, acc, onPass }: { test: WarTest; voiceOn: bool
   }, [voiceOn]);
   const restart = () => {
     setQi(0); setCorrect(0); setResult(null); setStage("main"); setMainRight(false); setPickedIdx(null);
-    setOrders(test.questions.map((q) => shuffled(q.options.length)));
-    setWhyOrders(test.questions.map((q) => shuffled(q.why?.options.length ?? 0)));
+    const o = ordersFor(test.questions.map((q) => q.options.length));
+    const w = ordersFor(test.questions.map((q) => q.why?.options.length ?? 0));
+    setOrders(o);
+    setWhyOrders(w);
+    onProgress({ qi: 0, correct: 0, result: null, orders: o, whyOrders: w });
   };
   const advance = (right: boolean) => {
     const nc = correct + (right ? 1 : 0);
     setStage("main"); setMainRight(false); setPickedIdx(null);
-    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); }
-    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
+    // Saved from the tap itself, so a tab closed straight after it keeps it.
+    if (qi + 1 < test.questions.length) { setCorrect(nc); setQi(qi + 1); onProgress({ qi: qi + 1, correct: nc, result: null, orders, whyOrders }); }
+    else { setCorrect(nc); const passed = nc >= test.pass; setResult(passed ? "pass" : "fail"); onProgress({ qi, correct: nc, result: passed ? "pass" : "fail", orders, whyOrders }); const v = passed ? test.passVoice : test.failVoice; if (voiceOn && v) playWren(v, true); }
   };
   const answer = (oi: number) => {
     const q = test.questions[qi];
