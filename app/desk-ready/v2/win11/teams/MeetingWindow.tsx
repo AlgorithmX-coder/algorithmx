@@ -19,6 +19,7 @@ import { avatarColour, initials, ME } from "../outlook/mail";
 import { calOf, hm } from "../outlook/cal";
 import { currentAsk, speaking, type MeetingRun } from "./tmMeeting";
 import { SCRIPTS } from "./scripts";
+import { callPeople, galleryGrid } from "./stageLayout";
 import { nameOf, personOf, TEAMS_PEOPLE, type TeamsPerson } from "./tmState";
 import { ReactionGlyph, TeamsMark, TI } from "./tmIcons";
 import { AppGlyph } from "../icons";
@@ -322,7 +323,7 @@ function CtlBtn({ sim, icon, label, on, onClick, chevron, onChevron, badge, dang
 }
 
 function ControlBar({ run, winId, drag, caps }: { run: MeetingRun; winId: string; drag: { onPointerDown: (e: React.PointerEvent) => void; onDoubleClick: () => void }; caps: React.ReactNode }) {
-  const { ctl, toDesign } = useSim();
+  const { ctl, s, toDesign } = useSim();
   const t = ctl.teams;
   const [pop, setPop] = useState<null | "react" | "share">(null);
   const elapsed = run.joinedAt ? Date.now() - run.joinedAt : 0;
@@ -335,7 +336,7 @@ function ControlBar({ run, winId, drag, caps }: { run: MeetingRun; winId: string
   useEffect(() => {
     if (!run.tray && pop === "share") setPop(null);
   }, [run.tray, pop]);
-  const people = (run.script ? SCRIPTS[run.script]?.people.length : 0) ?? 0;
+  const people = callPeople(run, calOf(s.mail).events.find((e) => e.id === run.eventId)).length;
   return (
     <div className="tm-cbar" onPointerDown={drag.onPointerDown} onDoubleClick={drag.onDoubleClick}>
       <div className="tm-cbar-left">
@@ -546,25 +547,54 @@ function Stage({ run, winId }: { run: MeetingRun; winId: string }) {
   const st = s.apps[winId] as TeamsWinState | undefined;
   const now = Date.now();
   const script = run.script ? SCRIPTS[run.script] : undefined;
-  const people = script?.people ?? [];
+  const ev = calOf(s.mail).events.find((e) => e.id === run.eventId);
+  const people = callPeople(run, ev);
   const who = speaking(run, now, SCRIPTS);
   const ask = currentAsk(run, SCRIPTS);
   const meTalking = !!run.talkingAt && now - run.talkingAt < 4500;
   const lines = run.said.filter((x) => !x.chat).slice(-2);
   const showLines = lines.filter((x) => now - x.at < 12_000);
-  const late = run.said.filter((x) => x.aside).slice(-1)[0];
-  void late;
   const speakerFirst = run.view === "speaker" && who && who !== ME.address ? [who, ...people.filter((p) => p !== who)] : people;
+  const grid = galleryGrid(people.length);
   return (
     <div className="tm-stagewrap">
       <div className="tm-stage" data-view={run.view} data-count={people.length}>
-        <div className="tm-gallery" data-view={run.view}>
+        {/* The people, in a grid that shrinks to leave room for the strip under it. */}
+        <div className="tm-gallery" data-view={run.view} style={run.view === "speaker" ? undefined : { gridTemplateColumns: `repeat(${grid.cols}, 1fr)`, gridTemplateRows: `repeat(${grid.rows}, 1fr)` }}>
           {speakerFirst.map((a, i) => (
             <Portrait key={a} address={a} speaking={who === a} muted={who !== a && a !== script?.organiser && i % 2 === 1} delay={i * 2.3} camera={true} />
           ))}
         </div>
-        <div className="tm-selfwrap">
-          <SelfTile run={run} talking={meTalking} small />
+        {/* Under the gallery, as in Teams: live captions, then your own picture at the right. */}
+        <div className="tm-bottom">
+          <div className="tm-captions" data-sim="meeting.captions" data-on={run.captions} aria-live="polite">
+            {run.captions &&
+              showLines.map((x, i) => (
+                <div key={`${x.at}-${i}`} className="tm-cap">
+                  <span className="tm-cap-av">
+                    <MiniAvatar address={x.who} size={22} />
+                  </span>
+                  <span>
+                    <b>{x.who === ME.address ? "Jordan Miles" : nameOf(x.who)}</b>
+                    {x.text}
+                  </span>
+                </div>
+              ))}
+            {run.captions && !showLines.length && <span className="tm-cap-wait">Live captions are on. What people say shows here.</span>}
+          </div>
+          {ask?.want.kind === "speak" && (
+            <div className="tm-talk" data-sim="meeting.talkbox">
+              <span className="tm-talk-k">Your turn to speak</span>
+              <span className="tm-talk-line">{"“"}{ask.want.line}{"”"}</span>
+              <button className="tm-btn" data-primary="true" data-sim="meeting.talk" onClick={() => t.talk(ask.want.kind === "speak" ? ask.want.line : "")}>
+                {TI.mic(16)} Talk
+              </button>
+              <span className="tm-talk-why">Practice: Talk says the line out loud.</span>
+            </div>
+          )}
+          <div className="tm-selfwrap">
+            <SelfTile run={run} talking={meTalking} small />
+          </div>
         </div>
         <div className="tm-floats" aria-hidden="true">
           {run.reactions.map((r) => (
@@ -583,31 +613,6 @@ function Stage({ run, winId }: { run: MeetingRun; winId: string }) {
             <button className="tm-ibtn" aria-label="Dismiss" onClick={() => t.dismissMuted()}>
               {TI.close(14)}
             </button>
-          </div>
-        )}
-        {ask?.want.kind === "speak" && (
-          <div className="tm-talk" data-sim="meeting.talkbox">
-            <span className="tm-talk-k">Your turn to speak</span>
-            <span className="tm-talk-line">{"“"}{ask.want.line}{"”"}</span>
-            <button className="tm-btn" data-primary="true" data-sim="meeting.talk" onClick={() => t.talk(ask.want.kind === "speak" ? ask.want.line : "")}>
-              {TI.mic(16)} Talk
-            </button>
-            <span className="tm-talk-why">Practice: press Talk to say the line out loud in the call.</span>
-          </div>
-        )}
-        {run.captions && showLines.length > 0 && (
-          <div className="tm-captions" data-sim="meeting.captions" aria-live="polite">
-            {showLines.map((x, i) => (
-              <div key={`${x.at}-${i}`} className="tm-cap">
-                <span className="tm-cap-av">
-                  <MiniAvatar address={x.who} size={22} />
-                </span>
-                <span>
-                  <b>{x.who === ME.address ? "Jordan Miles" : nameOf(x.who)}</b>
-                  {x.text}
-                </span>
-              </div>
-            ))}
           </div>
         )}
       </div>
@@ -634,7 +639,7 @@ export function MiniAvatar({ address, size = 32 }: { address: string; size?: num
 }
 
 function SidePanel({ run }: { run: MeetingRun }) {
-  const { ctl } = useSim();
+  const { ctl, s } = useSim();
   const t = ctl.teams;
   const [text, setText] = useState("");
   const list = useRef<HTMLDivElement>(null);
@@ -642,7 +647,7 @@ function SidePanel({ run }: { run: MeetingRun }) {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [run.chat.length, run.panel]);
   const script = run.script ? SCRIPTS[run.script] : undefined;
-  const people = script?.people ?? [];
+  const people = callPeople(run, calOf(s.mail).events.find((e) => e.id === run.eventId));
   const now = Date.now();
   const who = speaking(run, now, SCRIPTS);
   if (run.panel === "people")
