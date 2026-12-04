@@ -107,6 +107,7 @@ export const APP_NAMES: Record<string, string> = {
 /** Topics for controls that are out of scope: a small, real-looking panel
  * that says what the control does at work. */
 export const INFO: Record<string, { title: string; body: string }> = {
+  snapNothing: { title: "Windows + Left or Right", body: "These keys snap the window in front to half of the screen. Click a window first, then press them." },
   syncStatus: { title: "Status", body: "OneDrive's sign for each file. A green tick: on this PC and online, up to date. A cloud: online only, so it downloads when you open it. A solid green tick: always kept on this PC. Two people: shared with someone. Right-click a file for Always keep on this device or Free up space." },
   shareOne: { title: "Share", body: "Share one file at a time from OneDrive or your team's library, so you can see exactly who each one goes to." },
   share: { title: "Share", body: "Share sends a file to a colleague, for example by email or Teams. Pick a person and Windows sends it for you." },
@@ -331,6 +332,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     const s = get();
     if (s.start.open) emit({ type: "startClosed" });
     if (s.menu || s.flyout || s.start.open) set((x) => ({ ...x, menu: null, flyout: null, start: { ...x.start, open: false, query: "", page: "pinned" } }));
+    if (s.snapAssist) set((x) => ({ ...x, snapAssist: null }));
   }
 
   /* ----- Start ----- */
@@ -444,6 +446,17 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     return id;
   }
 
+  /** A PDF or a photo from an email, opened in Edge: Edge keeps a copy in
+   *  Downloads (replacing one of the same name) and shows it in a tab. */
+  function openEdgeText(name: string, content: string | undefined) {
+    const fs = get().fs;
+    const folder = knownFolderId(fs, "Downloads") ?? knownFolderId(fs, "Documents") ?? "root";
+    const r = applyFs(fs, { type: "writeFile", parent: folder, name, content: content ?? "", replace: true, now: now() });
+    if (!r.ok) return;
+    set((s) => ({ ...s, fs: r.fs }));
+    edge.openFile(r.ids[0]);
+  }
+
   /** Open text in Notepad without a file behind it (an email attachment). */
   function openNotepadText(name: string, text: string) {
     closeTransient();
@@ -467,6 +480,32 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     wm({ type: "focus", id });
     if (wasMin) emit({ type: "restored", app: w.app, windowId: id });
     if (was !== id) emit({ type: "focused", app: w.app, windowId: id });
+  }
+
+  /** Windows + Left / Right (or a drag to the screen's edge): the window
+   *  fills that half. Pressed again the other way, it goes back to its own
+   *  size. With other windows open, Snap Assist offers them for the other half. */
+  function snapWin(id: string, dir: "left" | "right", via: "keyboard" | "keycap" | "drag" | "assist") {
+    const w = winOf(id);
+    if (!w) return;
+    const back = w.snap && w.snap !== dir;
+    const side = back ? "none" : dir;
+    wm({ type: "snap", id, side });
+    emit({ type: "windowSnapped", app: w.app, windowId: id, side, via });
+    const other = dir === "left" ? "right" : "left";
+    const rest = get().wm.wins.filter((x) => x.id !== id && !x.minimised && x.snap !== other);
+    const filled = get().wm.wins.some((x) => x.id !== id && !x.minimised && x.snap === other);
+    set((s) => ({ ...s, snapAssist: side !== "none" && via !== "assist" && rest.length && !filled ? { side: other, from: id } : null }));
+  }
+  /** Snap Assist: the window chosen fills the other half. */
+  function snapAssistPick(id: string) {
+    const sa = get().snapAssist;
+    if (!sa) return;
+    set((s) => ({ ...s, snapAssist: null }));
+    snapWin(id, sa.side, "assist");
+  }
+  function closeSnapAssist() {
+    if (get().snapAssist) set((s) => ({ ...s, snapAssist: null }));
   }
 
   function minimise(id: string) {
@@ -1501,7 +1540,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (f) openItem(f.id);
     },
   });
-  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content) });
+  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content), openEdgeText });
   const teams = createTeamsController({
     get,
     set,
@@ -1551,6 +1590,9 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     focusWin,
     minimise,
     toggleMax,
+    snapWin,
+    snapAssistPick,
+    closeSnapAssist,
     taskbarClick,
     closeWin,
     showDesktop,

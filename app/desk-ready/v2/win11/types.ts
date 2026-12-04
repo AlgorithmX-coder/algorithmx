@@ -29,6 +29,8 @@ export type Win11Event = Base &
     | { type: "minimised" | "maximised" | "restored" | "focused"; app: AppKind; windowId: string }
     | { type: "windowMoved"; app: AppKind; windowId: string; x: number; y: number; snapped?: "max" }
     | { type: "windowResized"; app: AppKind; windowId: string; w: number; h: number }
+    /** Snapped to half the screen; "none" when Windows + the other arrow put it back. */
+    | { type: "windowSnapped"; app: AppKind; windowId: string; side: "left" | "right" | "none"; via: "keyboard" | "keycap" | "drag" | "assist" }
     /** Notepad text changed by the user. `text` is the whole text now. */
     | { type: "typed"; windowId: string; text: string; inserted: string; removed: string }
     | { type: "undone" | "redone"; app: "notepad" | "explorer"; windowId?: string; text?: string; before?: string; what?: string }
@@ -504,6 +506,8 @@ export interface SimState {
   versionsBox?: VersionsBoxState | null;
   /** What the websites remember: courier bookings, holiday requests. */
   web: WebState;
+  /** Snap Assist: the other windows offered for the empty half. */
+  snapAssist?: { side: "left" | "right"; from: string } | null;
 }
 
 /* ---------- public handle ---------- */
@@ -517,6 +521,8 @@ export interface SimHandle {
   teams(): TeamsState;
   /** The websites: courier bookings, holiday requests, the leave calendar. */
   web(): WebState;
+  /** The windows on the screen: snapped, maximised, and Edge's addresses. */
+  screen(): import("./screen").ScreenWin[];
   /** The lesson clock now (ms). */
   now(): number;
   /** A workbook: an open Excel window by id, a file by path (open or not),

@@ -8,6 +8,7 @@ import { createController, freshState } from "../win11/controller";
 import { ensure } from "../win11/ensure";
 import { northfieldFs } from "../win11/seed";
 import { findByPath } from "../win11/fs";
+import { screenOf } from "../win11/screen";
 import type { EventInput, SimState } from "../win11/types";
 import type { SimEvent, SimSeed, StepCtx } from "../shell/sim";
 import type { ExcelState } from "../win11/excel/state";
@@ -45,7 +46,7 @@ export function kit(seed?: SimSeed, prepare?: (s: SimState) => SimState) {
     ctl,
     get: () => s,
     log,
-    ctx: (): StepCtx => ({ events: [], raw: log, fs: s.fs, mail: s.mail, web: s.web, book: (p?: string) => ctl.excel.workbook(p) }),
+    ctx: (): StepCtx => ({ events: [], raw: log, fs: s.fs, mail: s.mail, web: s.web, teams: s.teams, screen: screenOf(s), book: (p?: string) => ctl.excel.workbook(p) }),
     xl,
     /** Click a cell (a click, as a learner's mouse does). */
     click(cell: string, on?: string) {

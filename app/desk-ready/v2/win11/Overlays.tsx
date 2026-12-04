@@ -531,6 +531,35 @@ export function AltTab() {
   );
 }
 
+/* ---------- Snap Assist ---------- */
+
+/** After a window snaps to one half, the other windows are offered for the
+ *  empty half, as small pictures. Choosing one snaps it there; a click on
+ *  the empty space (or Esc) leaves the half empty. */
+export function SnapAssist() {
+  const { ctl, s } = useSim();
+  const sa = s.snapAssist;
+  if (!sa) return null;
+  const wins = s.wm.wins.filter((w) => w.id !== sa.from && !w.minimised).sort((a, b) => b.z - a.z);
+  if (!wins.length) return null;
+  return (
+    <div className="w11-snapassist" data-side={sa.side} data-sim="snapassist" onPointerDown={(e) => e.target === e.currentTarget && ctl.closeSnapAssist()}>
+      {wins.map((w) => {
+        const app = w.app === "app" ? w.appKey ?? "app" : w.app;
+        return (
+          <button key={w.id} className="w11-sa-item" data-sim={`snapassist.${w.id}`} data-app={app} onClick={() => ctl.snapAssistPick(w.id)}>
+            <div className="w11-at-title">
+              <AppGlyph app={app} size={16} />
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{w.title}</span>
+            </div>
+            <Thumb app={app} title={APP_NAMES[app] ?? w.title} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ---------- lock, sleep, shut down ---------- */
 
 export function PowerLayer() {

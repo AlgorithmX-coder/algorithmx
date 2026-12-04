@@ -28,4 +28,6 @@ export type EdgeEvent =
   | { type: "webUploaded"; windowId: string; name: string; path: string; from: string }
   | { type: "webFolderCreated"; windowId: string; path: string }
   | { type: "webDeleted"; windowId: string; path: string }
+  /** A tab dragged or moved out into a window of its own. */
+  | { type: "tabMovedToWindow"; windowId: string; from: string; url: string; path?: string }
   | { type: "formSubmitted"; windowId: string; page: string; files: { name: string; path: string }[]; fields: Record<string, string>; ref: string };

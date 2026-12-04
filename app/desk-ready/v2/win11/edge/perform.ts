@@ -3,7 +3,7 @@
 
 import { findByPath } from "../fs";
 import type { PerformKit } from "../outlook/perform";
-import { HR_HOLIDAY, normaliseUrl } from "./edgeController";
+import { HR_HOLIDAY, normaliseUrl, pageTitle } from "./edgeController";
 import { LIB_PATH, LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, webUrlFor } from "../cloud";
 import type { EdgeState } from "./state";
 import { COURIER_ACTIONS, performCourier } from "./courier/coPerform";
@@ -19,6 +19,7 @@ export const EDGE_ACTIONS = new Set([
   "versionView", //    2   (Version history: the version's ... menu, View)
   "versionRestore", // 2   (its ... menu, Restore)
   ...COURIER_ACTIONS, // the Hopwell Couriers site: see courier/coPerform.ts
+  "edgeMoveTab", //    "PO 3312"   (right-click the tab whose title has it > Move tab to new window)
 ]);
 
 type A = Record<string, unknown>;
@@ -64,6 +65,22 @@ export async function performEdge(action: string, arg: unknown, k: PerformKit) {
   };
 
   switch (action) {
+    case "edgeMoveTab": {
+      const match = (str || s("match")).toLowerCase();
+      const w = st().wm.wins.filter((x) => x.app === "edge" && (e(x.id).tabs.length > 1)).find((x) => e(x.id).tabs.some((t) => pageTitle(t.history[t.index]).toLowerCase().includes(match)));
+      if (!w) throw new Error(`No tab with ${match} to move`);
+      const i = e(w.id).tabs.findIndex((t) => pageTitle(t.history[t.index]).toLowerCase().includes(match));
+      if (st().wm.focus !== w.id) {
+        ctl.focusWin(w.id);
+        await settle();
+      }
+      await point(`edge.tab.${i}`, "Right-clicking the tab");
+      await sleep(300);
+      await point(`edge.tab.${i}`, "Choosing Move tab to new window");
+      ed.moveTabToNewWindow(w.id, i);
+      await settle();
+      break;
+    }
     case "openEdge":
       await ensure();
       break;

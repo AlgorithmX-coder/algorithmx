@@ -141,7 +141,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
 
   /** What a check reads: the events since the step began, and the
    *  remembered computer's mailbox and files as they are now. */
-  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), web: handle.current?.web?.(), now: handle.current?.now?.() }), []);
+  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), web: handle.current?.web?.(), screen: handle.current?.screen?.(), now: handle.current?.now?.() }), []);
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {

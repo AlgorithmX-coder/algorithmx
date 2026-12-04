@@ -14,6 +14,8 @@ import { BrowserGlyph } from "../icons";
 import type { Win } from "../wm";
 import { readPdf } from "../word/file";
 import { DocPages } from "../word/PrintView";
+import { readPaper } from "./paper";
+import { PaperPdf, PaperPhoto } from "./PaperView";
 import { FAVOURITES, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
 import { CloudPage } from "./CloudPage";
 import { CourierSite, HopwellMark } from "./courier/CourierSite";
@@ -112,9 +114,28 @@ const urlOf = (t: EdgeTab) => t.history[t.index];
 const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : isCourierUrl(url) ? <HopwellMark size={16} /> : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
 
 export function Edge({ win }: { win: Win }) {
-  const { ctl, s } = useSim();
+  const { ctl, s, toDesign } = useSim();
   const e = s.apps[win.id] as EdgeState | undefined;
   if (!e || e.kind !== "edge") return null;
+  const tabMenu = (i: number) => (x: React.MouseEvent) => {
+    x.preventDefault();
+    x.stopPropagation();
+    const p = toDesign(x.clientX, x.clientY);
+    const one = e.tabs.length < 2;
+    ctl.openMenu({
+      name: "edge.tab",
+      x: p.x,
+      y: p.y,
+      items: [
+        { id: "edgeTab.new", label: "New tab to the right", run: () => ctl.edge.addTab(id) },
+        { id: "edgeTab.reload", label: "Refresh", shortcut: "Ctrl+R", run: () => (ctl.edge.switchTab(id, i), ctl.edge.refresh(id)) },
+        { id: "edgeTab.duplicate", label: "Duplicate tab", run: () => ctl.edge.duplicateTab(id, i) },
+        { id: "edgeTab.move", label: "Move tab to new window", disabled: one, run: () => ctl.edge.moveTabToNewWindow(id, i) },
+        { id: "s1", sep: true },
+        { id: "edgeTab.close", label: "Close tab", shortcut: "Ctrl+W", run: () => ctl.edge.closeTab(id, i) },
+      ],
+    });
+  };
   const id = win.id;
   const ed = ctl.edge;
   const t = e.tabs[e.active];
@@ -128,7 +149,7 @@ export function Edge({ win }: { win: Win }) {
         <div className="eg-titlebar" onPointerDown={drag.onPointerDown} onDoubleClick={drag.onDoubleClick}>
           <div className="eg-tabs" onPointerDown={(x) => x.stopPropagation()} onDoubleClick={(x) => x.stopPropagation()}>
             {e.tabs.map((tb, i) => (
-              <div key={tb.id} className="eg-tab" data-on={i === e.active || undefined} data-sim={`edge.tab.${i}`} onPointerDown={() => ed.switchTab(id, i)}>
+              <div key={tb.id} className="eg-tab" data-on={i === e.active || undefined} data-sim={`edge.tab.${i}`} onPointerDown={(x) => x.button === 0 && ed.switchTab(id, i)} onContextMenu={tabMenu(i)}>
                 <span className="eg-tab-ico">{favicon(urlOf(tb))}</span>
                 <span className="eg-tab-t">{pageTitle(urlOf(tb))}</span>
                 <button
@@ -402,7 +423,14 @@ function FileView({ path }: { path: string }) {
       </div>
     );
   const pdf = readPdf(n.content);
+  const paper = readPaper(n.content);
   const isPdf = name.toLowerCase().endsWith(".pdf");
+  if (paper && !isPdf)
+    return (
+      <div className="eg-img" data-sim="edge.image">
+        <PaperPhoto doc={paper} sim="edge.photo" />
+      </div>
+    );
   return (
     <div className="eg-pdf" data-sim="edge.pdf">
       <div className="eg-pdfbar">
@@ -414,7 +442,9 @@ function FileView({ path }: { path: string }) {
         <span className="eg-pdf-tools">Draw &nbsp; Highlight &nbsp; Erase</span>
       </div>
       <div className="eg-pdf-scroll">
-        {pdf ? (
+        {paper ? (
+          <PaperPdf doc={paper} sim="edge.pdf.paper" />
+        ) : pdf ? (
           <DocPages doc={pdf.doc} scale={0.8} sim="edge.pdf.pages" onPages={setPages} />
         ) : isPdf && n.content ? (
           <div className="eg-pdf-plain">

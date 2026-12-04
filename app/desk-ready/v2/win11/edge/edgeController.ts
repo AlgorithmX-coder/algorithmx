@@ -162,6 +162,35 @@ export function createEdgeController(b: EdgeBase) {
     });
     retitle(id);
   }
+  /** A copy of a tab, to the right of it. */
+  function duplicateTab(id: string, i: number) {
+    const e = edOf(id);
+    const t = e?.tabs[i];
+    if (!t) return;
+    patch(id, (x) => ({ ...x, tabs: [...x.tabs.slice(0, i + 1), newTab(urlOf(t)), ...x.tabs.slice(i + 1)], active: i + 1 }));
+    opened(id);
+  }
+  /** Right-click a tab > Move tab to new window: the tab leaves this window
+   *  and opens in a window of its own, a little down and to the right. */
+  function moveTabToNewWindow(id: string, i: number): string | undefined {
+    const e = edOf(id);
+    const t = e?.tabs[i];
+    if (!e || !t || e.tabs.length < 2) return undefined;
+    const from = get().wm.wins.find((w) => w.id === id);
+    patch(id, (x) => {
+      const tabs = x.tabs.filter((_, k) => k !== i);
+      return { ...x, tabs, active: Math.min(tabs.length - 1, x.active > i ? x.active - 1 : x.active === i ? Math.max(0, i - 1) : x.active) };
+    });
+    retitle(id);
+    const nid = newWindow(urlOf(t));
+    patch(nid, (x) => ({ ...x, tabs: [{ ...t }] }));
+    retitle(nid);
+    if (from && !from.maximised) b.wm({ type: "move", id: nid, x: from.bounds.x + 60, y: from.bounds.y + 40 });
+    const url = urlOf(t);
+    const path = pathFromUrl(url);
+    emit({ type: "tabMovedToWindow", windowId: nid, from: id, url, ...(path ? { path } : {}) });
+    return nid;
+  }
   function navigate(id: string, url: string) {
     const target = normaliseUrl(url);
     patchTab(id, (t) => ({ ...t, history: [...t.history.slice(0, t.index + 1), target], index: t.index + 1, typing: null, upload: emptyUpload(), web: undefined }));
@@ -314,5 +343,5 @@ export function createEdgeController(b: EdgeBase) {
 
   const courier = createCourierController({ get, set, emit, now: b.now, edOf, patch, navigate });
 
-  return { courier, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  return { courier, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }
