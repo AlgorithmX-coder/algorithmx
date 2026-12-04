@@ -64,6 +64,9 @@ describe("Teams chat", () => {
     expect(post.id).toBe(r.ids[0]);
     t = applyTeams(t, { type: "reply", channelId: "ch-deliveries", postId: post.id, text: "Noted", now: NOW }).teams;
     expect(t.teams[0].channels.find((c) => c.id === "ch-deliveries")!.posts.at(-1)!.replies).toHaveLength(1);
+    expect(applyTeams(t, { type: "deletePost", channelId: "ch-deliveries", postId: "dl1" }).ok).toBe(false);
+    t = applyTeams(t, { type: "deletePost", channelId: "ch-deliveries", postId: post.id }).teams;
+    expect(t.teams[0].channels.find((c) => c.id === "ch-deliveries")!.posts.at(-1)!.deleted).toBe(true);
   });
 
   it("shows In a meeting during a call unless a status was set", () => {

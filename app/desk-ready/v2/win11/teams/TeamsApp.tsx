@@ -818,8 +818,20 @@ function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
 }
 
 function Post({ id, st, channelId, p, clock }: { id: string; st: TeamsWinState; channelId: string; p: TPost; clock: number }) {
-  const { ctl } = useSim();
+  const { ctl, toDesign } = useSim();
   const t = ctl.teams;
+  const mine = p.from === ME.address;
+  if (p.deleted)
+    return (
+      <article className="tm-post" data-sim={`teams.post.${p.id}`}>
+        <div className="tm-post-main tm-deleted">This post has been deleted.</div>
+      </article>
+    );
+  const more = (e: RMouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const pt = toDesign(r.left, r.bottom);
+    ctl.openMenu({ name: "teams.post", x: pt.x - 120, y: pt.y + 2, dropdown: true, items: [{ id: "post.delete", label: "Delete", icon: "delete", run: () => t.deletePost(channelId, p.id) }, { id: "post.copy", label: "Copy text", icon: "copy", run: () => ctl.copyText(p.text, "outlook") }] });
+  };
   return (
     <article className="tm-post" data-sim={`teams.post.${p.id}`}>
       <div className="tm-post-main">
@@ -841,6 +853,11 @@ function Post({ id, st, channelId, p, clock }: { id: string; st: TeamsWinState; 
               <ReactionGlyph kind={r.kind} size={18} />
             </button>
           ))}
+          {mine && (
+            <button title="More options" aria-label="More options" data-sim={`teams.post.more.${p.id}`} onClick={more}>
+              {TI.more(16)}
+            </button>
+          )}
         </div>
       </div>
       {p.replies.length > 0 && (

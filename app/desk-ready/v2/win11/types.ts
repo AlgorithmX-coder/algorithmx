@@ -125,6 +125,7 @@ export type Win11Event = Base &
     | { type: "channelOpened"; channelId: string; name: string }
     | { type: "channelPosted"; channelId: string; channel: string; postId: string; text: string; subject?: string; mentions: string[] }
     | { type: "channelReplied"; channelId: string; channel: string; postId: string; text: string }
+    | { type: "channelPostDeleted"; channelId: string; channel: string; postId: string }
     | { type: "teamsFileAttached"; name: string; path?: string }
     | { type: "statusSet"; presence: Presence | "reset" }
     | { type: "teamsView"; view: TeamsView }

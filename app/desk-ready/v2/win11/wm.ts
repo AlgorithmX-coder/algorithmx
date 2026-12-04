@@ -39,7 +39,7 @@ export interface WmState {
 }
 
 export type WmAction =
-  | { type: "open"; id: string; app: AppKind; appKey?: string; title: string; bounds?: Partial<Bounds>; maximised?: boolean }
+  | { type: "open"; id: string; app: AppKind; appKey?: string; title: string; bounds?: Partial<Bounds>; maximised?: boolean; minW?: number; minH?: number }
   | { type: "close"; id: string }
   | { type: "focus"; id: string }
   | { type: "blur" }
@@ -99,7 +99,7 @@ export function wmReducer(s: WmState, a: WmAction): WmState {
   switch (a.type) {
     case "open": {
       if (s.wins.some((w) => w.id === a.id)) return raise(s, a.id);
-      const d = DEFAULT_SIZE[a.app];
+      const d = { ...DEFAULT_SIZE[a.app], ...(a.minW ? { minW: a.minW } : {}), ...(a.minH ? { minH: a.minH } : {}) };
       const step = (s.opened % 6) * 28;
       const w = a.bounds?.w ?? d.w;
       const h = a.bounds?.h ?? d.h;

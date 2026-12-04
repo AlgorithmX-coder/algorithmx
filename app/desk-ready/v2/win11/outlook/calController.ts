@@ -252,8 +252,11 @@ export function createCalController(b: CalBase) {
   /* ----- reminders ----- */
 
   function tickReminders() {
+    const meet = get().teams.meeting;
     for (const e of dueReminders(calOf(get().mail), now())) {
       if (shownReminders.has(e.id) || get().toasts.some((t) => t.eventId === e.id)) continue;
+      // Already in the call (or been in it): no reminder.
+      if (meet?.eventId === e.id && meet.stage !== "prejoin") continue;
       shownReminders.add(e.id);
       const t: Toast = { id: `rem-${e.id}`, app: "reminder", title: e.title, body: e.location || (e.teams ? "Microsoft Teams Meeting" : ""), eventId: e.id, at: now() };
       set((s) => ({ ...s, toasts: [...s.toasts.filter((x) => x.eventId !== e.id), t].slice(-3) }));

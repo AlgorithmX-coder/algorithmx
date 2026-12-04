@@ -2018,10 +2018,10 @@
 }
 .w11 .tm-captions {
   position: absolute;
-  left: 50%;
+  left: 18px;
   bottom: 18px;
-  transform: translateX(-50%);
-  width: min(620px, calc(100% - 260px));
+  right: 236px;
+  max-width: 640px;
   background: rgba(20, 20, 20, 0.82);
   border-radius: 6px;
   padding: 8px 12px;

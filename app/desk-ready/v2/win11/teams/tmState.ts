@@ -273,6 +273,7 @@ export type TeamsAction =
   | { type: "react"; chatId?: string; channelId?: string; msgId: string; kind: ReactionKind }
   | { type: "post"; channelId: string; text: string; subject?: string; files?: TFile[]; now: number }
   | { type: "reply"; channelId: string; postId: string; text: string; now: number }
+  | { type: "deletePost"; channelId: string; postId: string }
   | { type: "read"; chatId?: string; channelId?: string }
   | { type: "presence"; presence: Presence | "reset" }
   | { type: "tick"; now: number }
@@ -385,6 +386,13 @@ export function applyTeams(t: TeamsState, a: TeamsAction): TeamsResult {
       let teams = patchChannel({ ...t, nextId: t.nextId + 1 }, ch.id, (c) => ({ ...c, posts: c.posts.map((p) => (p.id === post.id ? { ...p, replies: [...p.replies, r] } : p)) }));
       teams = fire(teams, { channelId: ch.id, postId: post.id }, a.text, a.now);
       return { teams, ok: true, ids: [id] };
+    }
+    case "deletePost": {
+      const ch = findChannel(t, a.channelId);
+      const post = ch?.posts.find((x) => x.id === a.postId);
+      if (!ch || !post) return fail(t, "That post can't be found.");
+      if (!same(post.from, ME.address)) return fail(t, "You can only delete your own posts.");
+      return { teams: patchChannel(t, ch.id, (c) => ({ ...c, posts: c.posts.map((x) => (x.id === post.id ? { ...x, deleted: true } : x)) })), ok: true, ids: [post.id] };
     }
     case "read":
       if (a.chatId) return { teams: patchChat(t, a.chatId, (c) => (c.unread ? { ...c, unread: 0 } : c)), ok: true, ids: [] };

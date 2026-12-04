@@ -108,7 +108,6 @@ export function CalendarPane({ o, id }: { o: OutlookState; id: string }) {
               {cs.open && <EventCard id={id} eventId={cs.open} />}
             </>
           )}
-          {cs.propose && <ProposeBox id={id} />}
         </section>
       </div>
     </div>
@@ -414,7 +413,7 @@ const at0 = (t: number, h: number) => dayStart(t) + h * HOUR;
 
 /* ---------- Propose new time ---------- */
 
-function ProposeBox({ id }: { id: string }) {
+export function ProposeBox({ id }: { id: string }) {
   const { ctl, s } = useSim();
   const o = s.apps[id] as OutlookState;
   const p = o.cal?.propose;

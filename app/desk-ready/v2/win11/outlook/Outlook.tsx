@@ -31,7 +31,7 @@ import {
 import { OI, Rail } from "./olIcons";
 import { Reading, Preview } from "./Reading";
 import { SettingsPanel } from "./Settings";
-import { CalendarPane } from "./Calendar";
+import { CalendarPane, ProposeBox } from "./Calendar";
 
 const FOLDER_ICON: Record<string, (s?: number) => React.ReactElement> = {
   [F.inbox]: OI.inbox,
@@ -148,6 +148,7 @@ export function Outlook({ win }: { win: Win }) {
           )}
         </div>
         <Overlays o={o} id={id} />
+        {o.cal?.propose && <ProposeBox id={id} />}
       </div>
     </Frame>
   );

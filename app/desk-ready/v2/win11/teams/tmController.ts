@@ -31,7 +31,7 @@ export interface TeamsBase {
 }
 
 const VIEW_TITLE: Record<TeamsView, string> = { activity: "Activity", chat: "Chat", teams: "Teams", calendar: "Calendar", calls: "Calls", onedrive: "OneDrive" };
-const MEETING_BOUNDS: Bounds = { x: 120, y: 20, w: 1040, h: 620 };
+const MEETING_BOUNDS: Bounds = { x: 120, y: 62, w: 1040, h: 604 };
 const MINI_BOUNDS: Bounds = { x: 958, y: 452, w: 310, h: 210 };
 
 export function newTeamsWin(role: "main" | "meeting" = "main"): TeamsWinState {
@@ -274,6 +274,11 @@ export function createTeamsController(b: TeamsBase) {
     b.wm({ type: "setTitle", id: winId, title: `${ch.name} (Northfield Supplies) | Microsoft Teams` });
     emit({ type: "channelOpened", channelId: ch.id, name: ch.name });
   }
+  function deletePost(channelId: string, postId: string) {
+    const ch = findChannel(get().teams, channelId);
+    const r = teamsDo({ type: "deletePost", channelId, postId });
+    if (r.ok && ch) emit({ type: "channelPostDeleted", channelId, channel: ch.name, postId });
+  }
   function setChannelTab(winId: string, tab: "posts" | "files") {
     patch(winId, (t) => ({ ...t, channelTab: tab }));
   }
@@ -371,7 +376,8 @@ export function createTeamsController(b: TeamsBase) {
     }
     const id = `teams-m${get().wm.opened + 1}`;
     set((s) => ({ ...s, apps: { ...s.apps, [id]: newTeamsWin("meeting") }, anim: { ...s.anim, [id]: "open" } }));
-    b.wm({ type: "open", id, app: "teams", title, bounds: MEETING_BOUNDS });
+    // A meeting window can shrink to the small one while you share.
+    b.wm({ type: "open", id, app: "teams", title, bounds: MEETING_BOUNDS, minW: 300, minH: 200 });
     emit({ type: "opened", app: "teams", windowId: id });
     return id;
   }
@@ -668,6 +674,7 @@ export function createTeamsController(b: TeamsBase) {
     attachNode,
     removeFile,
     openChannel,
+    deletePost,
     setChannelTab,
     startPost,
     openReply,
