@@ -11,6 +11,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { useSim } from "../ctx";
 import type { MenuItem } from "../types";
 import { changesAt, commentAnchors, controlAt, finalText, listLabels, paraText, whereOf, type Block, type Para, type Pos, type Run, type Sel, type WDoc, type Zone } from "./doc";
+import { placeCards, type CardIn } from "./commentPlace";
 import { docIssues, type Issue } from "./spell";
 import type { WordState } from "./state";
 import { WI } from "./wdIcons";
@@ -266,26 +267,49 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
 
   /* ----- comment cards beside the text they are on ----- */
   const anchors = useMemo(() => commentAnchors(doc), [doc]);
-  useLayoutEffect(() => {
+  const placeComments = useCallback(() => {
     const flow = flowRef.current;
     const zr = zoomRef.current;
     if (!flow || !zr || !doc.comments.length) return;
     const zb = zr.getBoundingClientRect();
     const k = zr.offsetWidth / (zb.width || 1);
-    const tops: Record<string, number> = {};
-    let floor = 0;
+    const cards: CardIn[] = [];
     for (const c of doc.comments) {
       const a = anchors.get(c.id);
       if (!a) continue;
       const span = flow.querySelector<HTMLElement>(`[data-p="${a.p}"] [data-c~="${c.id}"]`);
       if (!span) continue;
-      const t = (span.getBoundingClientRect().top - zb.top) * k;
-      const y = Math.max(t - 8, floor);
-      tops[c.id] = y;
-      floor = y + (c.resolved ? 44 : 96 + c.replies.length * 54);
+      const card = zr.querySelector<HTMLElement>(`.wd-cmcol [data-sim="word.comment.${c.id}"]`);
+      const h = card?.offsetHeight || (c.resolved ? 36 : 88 + c.replies.length * 54);
+      cards.push({ id: c.id, anchor: (span.getBoundingClientRect().top - zb.top) * k, h });
     }
+    // the part of the page the learner can see, less any scroll bar (the
+    // desktop itself may be scaled, so client sizes are scaled to screen)
+    const canvas = zr.closest<HTMLElement>(".wd-canvas");
+    const cb = canvas?.getBoundingClientRect();
+    const seen = cb && canvas ? cb.top + canvas.clientHeight * (cb.height / (canvas.offsetHeight || 1)) : 0;
+    const view = cb ? { top: (cb.top - zb.top) * k, bottom: (seen - zb.top) * k } : null;
+    const tops = placeCards(cards, view);
     setCmTops((old) => (JSON.stringify(old) === JSON.stringify(tops) ? old : tops));
-  });
+  }, [doc, anchors]);
+  useLayoutEffect(placeComments);
+  /* the cards keep their feet in the window as the page scrolls */
+  useEffect(() => {
+    const canvas = zoomRef.current?.closest(".wd-canvas");
+    if (!canvas || !doc.comments.length) return;
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(placeComments);
+    };
+    canvas.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, [placeComments, doc.comments.length]);
 
   /* ----- the model's selection, drawn by the browser ----- */
   const rootFor = useCallback((z: Zone) => (z === "body" ? flowRef.current : hfRef.current), []);

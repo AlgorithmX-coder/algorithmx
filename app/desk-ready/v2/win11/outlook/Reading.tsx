@@ -13,6 +13,7 @@ import { F, fmtSize, fullTime, type MailLink, type Message, type Person } from "
 import { OI } from "./olIcons";
 import { appNameFor, openerFor } from "./openWith";
 import { previewRows } from "../excel/file";
+import { attachmentLines } from "./previewText";
 import { EmptyArt } from "./Outlook";
 import { InviteCard } from "./Calendar";
 
@@ -328,7 +329,6 @@ export function Preview({ o, id }: { o: OutlookState; id: string }) {
   const a = fromMsg?.attachments.find((x) => x.id === p.attId) ?? (o.compose?.id === p.msgId ? o.compose.attachments.find((x) => x.id === p.attId) : undefined);
   if (!a) return null;
   const ext = a.name.split(".").pop()?.toLowerCase() ?? "";
-  const lines = (a.content ?? a.preview ?? "").split("\n");
   let page: ReactNode;
   if (ext === "txt") page = <pre className="olk-pv-text">{a.content}</pre>;
   else if (ext === "xlsx" || ext === "csv") {
@@ -364,7 +364,21 @@ export function Preview({ o, id }: { o: OutlookState; id: string }) {
       </div>
     );
   } else {
-    page = (
+    // A document shows as its text; one only its app can read gets a card.
+    const lines = attachmentLines(a.content, a.preview);
+    const app = openerFor(a.name) ? appNameFor(a.name) : null;
+    page = lines === null ? (
+      <div className="olk-pv-page olk-pv-card" data-sim="outlook.preview.card">
+        <FileGlyph name={a.name} size={56} />
+        <b>{a.name}</b>
+        <span className="olk-muted">{app ? `This file opens in ${app}.` : "This file has no preview."}</span>
+        {app && !p.fromCompose && (
+          <button className="olk-pv-btn" data-sim="outlook.preview.cardOpen" onClick={() => ctl.mail.openAttachment(id, p.msgId, p.attId)}>
+            {OI.openApp(16)} Open in {app}
+          </button>
+        )}
+      </div>
+    ) : (
       <div className="olk-pv-page">
         {lines.length && lines[0] ? (
           lines.map((l, i) => (
