@@ -1,8 +1,9 @@
 import { prisma } from "@/app/lib/prisma";
 
 /* Server-side progress for the Cyber Pro course. Deliberately simple and
- * resilient: the client (WeekPlayer) keeps localStorage as its primary store
- * and treats this as an additive, best-effort sync, so every function here
+ * resilient: the client (WeekPlayer) records finished topics here and also
+ * keeps the module's place in the account save (ResumePoint), treating this
+ * as a best-effort write, so every function here
  * swallows errors and degrades to "no server progress". That means a brief
  * absence of the ProProgress table (e.g. before its migration deploys), or
  * any transient DB issue, can never break the course, only disable cross-

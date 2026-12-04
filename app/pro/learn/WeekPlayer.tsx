@@ -1,14 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./tokens";
 import LessonPlayer from "./LessonPlayer";
-import { lessonCheckpointKey, type LessonCheckpoint, type WeekManifest } from "./types";
+import { useResumePoint } from "@/app/lib/useResumePoint";
+import { fetchDoneTopics, importLegacyDone } from "./legacyDone";
+import {
+  emptyModuleSave,
+  fitSave,
+  isModuleFinished,
+  isModuleStarted,
+  legacyInProgressKeys,
+  legacyModuleSave,
+  moduleUnit,
+  parseSave,
+  resumeLabel,
+  savedDoneIds,
+  type ProModuleSave,
+  type TopicSave,
+} from "./proSave";
+import type { WeekManifest } from "./types";
 
 /* A week is a group of topics. This shell shows the week "map" (the five
  * topics, their status, and what each covers), then hands one topic at a
- * time to the LessonPlayer. Progress is derived from each topic's own
- * saved checkpoint, so resume just works. */
+ * time to the LessonPlayer.
+ *
+ * Save and resume: the module is the unit the learner opens, so its place
+ * (which frame: the map, or a topic on one phase, plus every topic's answers)
+ * is kept in their account save (useResumePoint, course "pro", unit = the
+ * module id). Opening a part-done module asks first: carry on where you left
+ * off, or start this module again. Finished topics are also recorded in
+ * ProProgress (/api/pro/progress), which the course hub reads. */
 
 type Status = "done" | "active" | "todo";
 
@@ -58,96 +80,222 @@ function BriefingAudio({ src, kind, blurb, accent }: { src: string; kind: "brief
   );
 }
 
+/* The full screen a part-done module opens on. Nothing else is mounted
+ * behind it (no briefing audio, no lesson), and there is no close, no Esc and
+ * no click-away: one of the two buttons decides. */
+function ResumeScreen({ moduleLabel, title, label, onCarryOn, onStartAgain }: {
+  moduleLabel: string;
+  title: string;
+  label: string;
+  onCarryOn: () => void;
+  onStartAgain: () => void;
+}) {
+  const primary = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { primary.current?.focus(); }, []);
+  return (
+    <div className="pro-resume" role="dialog" aria-modal="true" aria-labelledby="pro-resume-title" aria-describedby="pro-resume-where">
+      <style>{`
+        .pro-resume { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: 32px 16px;
+          color: ${T.body}; font-family: ${T.sans};
+          background:
+            radial-gradient(1100px 560px at 50% -8%, rgba(139,109,255,0.16), transparent 60%),
+            radial-gradient(820px 460px at 90% 2%, rgba(53,214,240,0.09), transparent 55%),
+            ${T.bg}; }
+        .pro-resume :focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 3px; }
+        .pro-resume-card { width: 100%; max-width: 560px; background: ${T.panel}; border: 1px solid ${T.edge}; border-radius: 18px; padding: 34px 32px 30px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+        .pro-resume-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+        .pro-resume-brand b { font-family: ${T.display}; font-weight: 700; font-size: 15px; letter-spacing: 0.07em; color: ${T.ink}; }
+        .pro-resume-brand span { font-family: ${T.mono}; font-size: 11px; color: ${T.muted}; }
+        .pro-resume-kicker { display: inline-flex; align-items: center; gap: 9px; font-family: ${T.mono}; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: ${T.primary}; margin-bottom: 14px; }
+        .pro-resume-dot { width: 6px; height: 6px; border-radius: 50%; background: ${T.primary}; box-shadow: 0 0 10px ${T.primary}; }
+        .pro-resume-h1 { font-family: ${T.display}; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 14px; color: ${T.ink}; text-wrap: balance; }
+        .pro-resume-where { font-size: 17px; line-height: 1.6; color: ${T.muted}; margin: 0 0 28px; }
+        .pro-resume-where b { color: ${T.ink}; font-weight: 700; }
+        .pro-resume-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+        .pro-resume-go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: ${T.display}; font-size: 17px; font-weight: 700; color: #fff; background: linear-gradient(135deg, ${T.primary}, ${T.cyan}); border: none; border-radius: 12px; padding: 16px 26px; cursor: pointer; box-shadow: 0 8px 26px rgba(139,109,255,0.34); transition: transform 160ms ease, box-shadow 160ms ease; }
+        .pro-resume-go:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(139,109,255,0.44); }
+        .pro-resume-again { align-self: center; font-family: ${T.display}; font-size: 14px; font-weight: 700; color: ${T.muted}; background: transparent; border: 1px solid ${T.edge}; border-radius: 10px; padding: 10px 20px; cursor: pointer; }
+        .pro-resume-again:hover { color: ${T.ink}; border-color: ${T.faint}; }
+        @media (prefers-reduced-motion: reduce) { .pro-resume-go { transition: none; } .pro-resume-go:hover { transform: none; } }
+        @media (max-width: 520px) { .pro-resume-card { padding: 26px 20px 24px; } .pro-resume-h1 { font-size: 26px; } .pro-resume-where { font-size: 16px; } }
+      `}</style>
+      <div className="pro-resume-card">
+        <div className="pro-resume-brand"><b>CYBER PRO</b><span>{moduleLabel}</span></div>
+        <div className="pro-resume-kicker"><span className="pro-resume-dot" />Welcome back</div>
+        <h1 id="pro-resume-title" className="pro-resume-h1">{title}</h1>
+        <p id="pro-resume-where" className="pro-resume-where">Last time you were on <b>{label}</b>.</p>
+        <div className="pro-resume-actions">
+          <button ref={primary} type="button" className="pro-resume-go" data-resume="carry-on" onClick={onCarryOn}>
+            Carry on where you left off
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+          <button type="button" className="pro-resume-again" data-resume="start-again" onClick={onStartAgain}>Start this module again</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function WeekPlayer({ week }: { week: WeekManifest }) {
-  const [active, setActive] = useState<number | null>(null);
-  const [doneIds, setDoneIds] = useState<string[]>([]);
-  const [startedIds, setStartedIds] = useState<string[]>([]);
-  const [restored, setRestored] = useState(false);
+  const unit = moduleUnit(week);
+  const { status: rpStatus, point: rpPoint, save: rpSave, clear: rpClear } = useResumePoint<ProModuleSave>("pro", unit, {
+    // Today's learners mid-module have their place in this browser only:
+    // bring it into the account the first time, then drop the browser copy
+    // (finished topics are copied by importLegacyDone below).
+    legacy: () => {
+      try {
+        const s = legacyModuleSave(week, localStorage);
+        return s ? { state: s, label: resumeLabel(week, s) } : null;
+      } catch { return null; }
+    },
+    dropLegacy: () => {
+      try { for (const k of legacyInProgressKeys(week, localStorage)) localStorage.removeItem(k); } catch { /* ignore */ }
+    },
+  });
+
+  /* The working place: which frame is open and every topic's answers. */
+  const [save, setSave] = useState<ProModuleSave>(emptyModuleSave);
+  const active = save.at;
+  /* Topics finished according to the account (ProProgress), null until read. */
+  const [serverDone, setServerDone] = useState<Set<string> | null>(null);
+  /* Set once the learner has answered the resume screen. */
+  const [decided, setDecided] = useState(false);
+  /* The topic "Carry on" reopened, so it can bring the exact question into view. */
+  const [resumedTopic, setResumedTopic] = useState<number | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  // Server-synced progress (cross-device), merged additively on top of the
-  // localStorage source of truth. Both best-effort: if the server is
-  // unavailable, progress silently stays local-only and nothing breaks.
-  const serverDone = useRef<Set<string>>(new Set());
-  const synced = useRef<Set<string>>(new Set());
+  const posted = useRef<Set<string>>(new Set());
 
-  const recompute = useCallback(() => {
-    const localDone: string[] = [];
-    const started: string[] = [];
-    for (const t of week.topics) {
-      try {
-        const raw = localStorage.getItem(lessonCheckpointKey(t.id));
-        if (!raw) continue;
-        const cp = JSON.parse(raw) as LessonCheckpoint;
-        if (cp.id !== t.id) continue;
-        if (cp.phase === "done") localDone.push(t.id);
-        else if (cp.phase !== "intro") started.push(t.id);
-      } catch { /* ignore corrupt checkpoint */ }
-    }
-    // Union with any progress already fetched from the server (another device).
-    const done = [...localDone];
-    for (const id of serverDone.current) {
-      if (!done.includes(id) && week.topics.some((t) => t.id === id)) done.push(id);
-    }
-    setDoneIds(done);
-    setStartedIds(started.filter((id) => !done.includes(id)));
-
-    // Best-effort: push locally-completed topics the server does not yet know.
-    const toSync = localDone.filter((id) => !serverDone.current.has(id) && !synced.current.has(id));
-    if (toSync.length > 0) {
-      toSync.forEach((id) => synced.current.add(id));
-      void fetch("/api/pro/progress", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ moduleId: week.id, topicIds: toSync }),
-      }).catch(() => { /* local progress is the source of truth; ignore */ });
-    }
-  }, [week.topics, week.id]);
-
-  useEffect(() => { recompute(); setRestored(true); }, [recompute]);
-
-  // Pull cross-device progress from the server once, then re-merge. Silent on
-  // failure (e.g. signed-out, or the table not yet deployed): local stands.
+  // Finished topics from the account, after copying any old browser-only ones.
   useEffect(() => {
-    let cancelled = false;
+    let live = true;
     (async () => {
-      try {
-        const res = await fetch("/api/pro/progress", { cache: "no-store" });
-        if (cancelled || !res.ok) return;
-        const data = (await res.json()) as { done?: string[] };
-        if (cancelled || !Array.isArray(data.done) || data.done.length === 0) return;
-        let changed = false;
-        for (const id of data.done) {
-          if (!serverDone.current.has(id)) { serverDone.current.add(id); changed = true; }
-        }
-        if (changed) recompute();
-      } catch { /* no server sync available; local progress stands */ }
+      await importLegacyDone();
+      const done = await fetchDoneTopics();
+      if (!live) return;
+      const ids = new Set((done ?? []).filter((id) => week.topics.some((t) => t.id === id)));
+      ids.forEach((id) => posted.current.add(id));
+      setServerDone(ids);
     })();
-    return () => { cancelled = true; };
-  }, [recompute]);
+    return () => { live = false; };
+  }, [week.topics]);
+
+  const doneIds = useMemo(() => {
+    const out = new Set<string>(serverDone ?? []);
+    for (const id of savedDoneIds(save)) out.add(id);
+    return week.topics.map((t) => t.id).filter((id) => out.has(id));
+  }, [serverDone, save, week.topics]);
+  const finished = isModuleFinished(week, doneIds);
+
+  /* What opening the module shows, once both the account save and the
+   * finished topics are known: "ask" for a module started but not finished
+   * (the resume screen), otherwise straight in. */
+  const pending = useMemo(() => (rpPoint ? parseSave(rpPoint.state) : null), [rpPoint]);
+  const pendingDone = useMemo(
+    () => week.topics.filter((t) => serverDone?.has(t.id) || pending?.topics[t.id]?.phase === "done").map((t) => t.id),
+    [week.topics, serverDone, pending],
+  );
+  const shouldAsk = isModuleStarted(pending) && !isModuleFinished(week, pendingDone);
+  const gate: "loading" | "ask" | "open" =
+    rpStatus !== "ready" || serverDone === null ? "loading" : !decided && shouldAsk ? "ask" : "open";
+
+  // A finished (or never really started) module keeps no save.
+  useEffect(() => {
+    if (gate === "open" && !decided && rpPoint) void rpClear();
+  }, [gate, decided, rpPoint, rpClear]);
 
   /* Open the overview and each topic at the top. Switching between the topic
    * map and a lesson is a state change, not a route change, so the window
    * would otherwise keep whatever scroll position it had. */
-  useEffect(() => { window.scrollTo(0, 0); }, [active]);
+  useEffect(() => { window.scrollTo(0, 0); }, [active, gate]);
 
-  const resetWeek = useCallback(() => {
-    for (const t of week.topics) {
-      try { localStorage.removeItem(lessonCheckpointKey(t.id)); } catch { /* ignore */ }
+  /* Keep the account save in step with every change: each move to a new
+   * frame, each answer and each keystroke of a draft. It is sent straight from
+   * the click or keystroke (not after a later render), so even a tab closed a
+   * moment after the last click has it: the shared save sends only the newest
+   * place and sends it once more with keepalive as the tab hides or closes. A
+   * finished module clears its save. */
+  const saveRef = useRef(save);
+  const serverDoneRef = useRef(serverDone);
+  const gateRef = useRef(gate);
+  useLayoutEffect(() => {
+    serverDoneRef.current = serverDone;
+    gateRef.current = gate;
+  });
+  const lastWritten = useRef<string | null>(null);
+  const persist = useCallback((next: ProModuleSave) => {
+    saveRef.current = next;
+    if (gateRef.current !== "open") return;
+    const done = new Set<string>(serverDoneRef.current ?? []);
+    for (const id of savedDoneIds(next)) done.add(id);
+    const doneCount = week.topics.filter((t) => done.has(t.id)).length;
+    if (isModuleFinished(week, done)) {
+      if (lastWritten.current !== "cleared") { lastWritten.current = "cleared"; void rpClear(); }
+      return;
     }
-    serverDone.current.clear();
-    synced.current.clear();
-    void fetch("/api/pro/progress", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ moduleId: week.id }),
-    }).catch(() => { /* ignore; local reset already done */ });
-    recompute();
-    setActive(null);
-  }, [week.topics, week.id, recompute]);
+    if (!isModuleStarted(next)) return;
+    const full = JSON.stringify(next) + "|" + doneCount;
+    if (full === lastWritten.current) return;
+    lastWritten.current = full;
+    rpSave(fitSave(next), resumeLabel(week, next, doneCount));
+  }, [week, rpSave, rpClear]);
+
+  // Catch-up for changes that do not come from a click (the finished topics
+  // arriving, the gate opening): always the newest place, never an older one.
+  useEffect(() => { persist(saveRef.current); }, [gate, save, serverDone, persist]);
+
+  const setActive = useCallback((i: number | null) => {
+    setResumedTopic(null);
+    const cur = saveRef.current;
+    if (cur.at === i) return;
+    const next = { ...cur, at: i };
+    setSave(next);
+    persist(next);
+  }, [persist]);
+
+  const onTopicSave = useCallback((id: string, cp: TopicSave) => {
+    const cur = saveRef.current;
+    const prev = cur.topics[id];
+    if (!(prev && JSON.stringify(prev) === JSON.stringify(cp))) {
+      const next = { ...cur, topics: { ...cur.topics, [id]: cp } };
+      setSave(next);
+      persist(next);
+    }
+    if (cp.phase === "done" && !posted.current.has(id)) {
+      posted.current.add(id);
+      void fetch("/api/pro/progress", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ moduleId: week.id, topicIds: [id] }),
+      }).catch(() => { /* the module save still holds it as done */ });
+    }
+  }, [week.id, persist]);
+
+  /* Start this module again: wipe its saved place and open it fresh (at the
+   * module page, or at a topic). Topics already finished stay finished: they
+   * live in ProProgress, which this never touches, so readiness never drops. */
+  const startAgain = useCallback((openAt: number | null = null) => {
+    lastWritten.current = null;
+    void rpClear();
+    saveRef.current = { ...emptyModuleSave(), at: openAt };
+    setSave(saveRef.current);
+    setResumedTopic(null);
+    setDecided(true);
+  }, [rpClear]);
+
+  const carryOn = useCallback(() => {
+    const p = pending ?? emptyModuleSave();
+    saveRef.current = p;
+    setSave(p);
+    setResumedTopic(p.at);
+    setDecided(true);
+  }, [pending]);
 
   const totalMins = useMemo(() => week.topics.reduce((s, t) => s + t.minutes, 0), [week.topics]);
   const doneCount = doneIds.length;
-  const allDone = doneCount === week.topics.length;
+  const allDone = finished;
+  const startedIds = week.topics
+    .map((t) => t.id)
+    .filter((id) => !doneIds.includes(id) && save.topics[id] && save.topics[id].phase !== "intro");
   const nextIdx = week.topics.findIndex((t) => !doneIds.includes(t.id));
   const resumeIdx = nextIdx === -1 ? 0 : nextIdx;
 
@@ -157,7 +305,25 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
     return "todo";
   };
 
-  if (active !== null) {
+  if (gate === "loading") {
+    // Nothing shows, plays or talks until we know whether to ask.
+    return <div aria-busy="true" style={{ minHeight: "100vh", background: T.bg }} />;
+  }
+
+  if (gate === "ask") {
+    const p = pending ?? emptyModuleSave();
+    return (
+      <ResumeScreen
+        moduleLabel={week.weekLabel}
+        title={week.title}
+        label={resumeLabel(week, p, pendingDone.length)}
+        onCarryOn={carryOn}
+        onStartAgain={() => startAgain()}
+      />
+    );
+  }
+
+  if (active !== null && week.topics[active]) {
     const topic = week.topics[active];
     return (
       <LessonPlayer
@@ -166,13 +332,15 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
         topicIndex={active}
         topicCount={week.topics.length}
         weekTitle={week.title}
+        initial={save.topics[topic.id] ?? null}
+        onSave={(cp) => onTopicSave(topic.id, cp)}
+        resumed={resumedTopic === active}
         onComplete={() => {
-          recompute();
           const next = active + 1;
           if (next < week.topics.length) setActive(next);
           else setActive(null);
         }}
-        onExit={() => { recompute(); setActive(null); }}
+        onExit={() => setActive(null)}
       />
     );
   }
@@ -247,21 +415,21 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
           </div>
           <div className="pro-progress-track"><div className="pro-progress-fill" style={{ width: `${(doneCount / week.topics.length) * 100}%` }} /></div>
 
-          {restored && (doneCount > 0 || startedIds.length > 0) && (
+          {startedIds.length > 0 && (
             <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
               {!confirmReset ? (
                 <button onClick={() => setConfirmReset(true)} style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: T.mono, fontSize: 12, color: T.faint, textDecoration: "underline", textUnderlineOffset: 3 }}>Start over</button>
               ) : (
                 <>
-                  <span style={{ color: T.muted }}>Clear your progress and restart?</span>
-                  <button onClick={() => { resetWeek(); setConfirmReset(false); }} style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 700, color: T.red, background: T.redSoft, border: `1px solid ${T.red}55`, borderRadius: 6, padding: "3px 10px", cursor: "pointer" }}>Yes, reset</button>
+                  <span style={{ color: T.muted }}>Start this module again? Topics you finished stay finished.</span>
+                  <button onClick={() => { startAgain(); setConfirmReset(false); }} style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 700, color: T.red, background: T.redSoft, border: `1px solid ${T.red}55`, borderRadius: 6, padding: "3px 10px", cursor: "pointer" }}>Yes, start again</button>
                   <button onClick={() => setConfirmReset(false)} style={{ fontFamily: T.mono, fontSize: 12, color: T.muted, background: "transparent", border: "none", cursor: "pointer" }}>Cancel</button>
                 </>
               )}
             </div>
           )}
 
-          {restored && allDone && (
+          {allDone && (
             <div className="pro-week-done" style={{ marginTop: 22 }}>
               <style>{`
                 @keyframes cyproPop { 0%{transform:scale(0.4);opacity:0} 60%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
@@ -297,7 +465,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
                   Back to all modules
                 </a>
-                <button onClick={resetWeek} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: T.body, background: "transparent", border: `1px solid ${T.edge}`, borderRadius: 10, padding: "11px 22px", cursor: "pointer" }}>
+                <button onClick={() => startAgain(0)} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: T.body, background: "transparent", border: `1px solid ${T.edge}`, borderRadius: 10, padding: "11px 22px", cursor: "pointer" }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
                   Start this module again
                 </button>

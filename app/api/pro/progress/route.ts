@@ -3,7 +3,8 @@ import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { getDoneTopics, markTopicsDone, resetModuleProgress } from "@/app/lib/proProgress";
 
-/* Cyber Pro course progress, additive over the client's localStorage.
+/* Cyber Pro course progress: the topics each learner has finished, on their
+ * account (the module they are part-way through is in ResumePoint).
  *
  *   GET    -> { done: string[] }  the user's completed topic ids (empty when
  *             not signed in, so the client simply uses local progress).

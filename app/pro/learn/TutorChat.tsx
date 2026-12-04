@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { T } from "./tokens";
 
 /* The Cyber Pro AI tutor, shown in the Check phase under "Explain it back".
@@ -29,12 +29,19 @@ export default function TutorChat({
   lesson,
   getDraft,
   modelAnswer,
+  initialMessages,
+  onMessages,
 }: {
   lesson: { title: string; teaching: string };
   getDraft: () => string;
   modelAnswer: string | string[];
+  /** The conversation so far, when the learner carries on where they left off. */
+  initialMessages?: Msg[];
+  /** Called with the conversation each time a reply has finished arriving. A
+   *  reply still streaming when they leave is not kept; they ask again. */
+  onMessages?: (messages: Msg[]) => void;
 }) {
-  const [messages, setMessages] = useState<Msg[]>([]);
+  const [messages, setMessages] = useState<Msg[]>(() => initialMessages ?? []);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<{ text: string; signIn?: boolean } | null>(null);
@@ -42,6 +49,13 @@ export default function TutorChat({
   const scroller = useRef<HTMLDivElement>(null);
 
   const started = messages.length > 0;
+
+  const onMessagesRef = useRef(onMessages);
+  useEffect(() => { onMessagesRef.current = onMessages; }, [onMessages]);
+  useEffect(() => {
+    if (streaming) return;
+    onMessagesRef.current?.(messages);
+  }, [messages, streaming]);
 
   async function send(text: string) {
     const clean = text.trim();
