@@ -15,6 +15,8 @@ import type { Win } from "../wm";
 import { readPdf } from "../word/file";
 import { DocPages } from "../word/PrintView";
 import { FAVOURITES, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
+import { CloudPage } from "./CloudPage";
+import { OD_HOST, SP_HOST, pathForUrl } from "../cloud";
 import type { EdgeState, EdgeTab } from "./state";
 
 const I = {
@@ -81,6 +83,19 @@ const I = {
       </text>
     </svg>
   ),
+  od: (s = 16) => (
+    <svg width={s} height={s} viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M14 38h22.5a8.5 8.5 0 0 0 1.6-16.8A12 12 0 0 0 15.4 18 10 10 0 0 0 14 38z" fill="#0F6CBD" />
+    </svg>
+  ),
+  sp: (s = 16) => (
+    <svg width={s} height={s} viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="1" y="1" width="14" height="14" rx="3" fill="#03787C" />
+      <text x="8" y="11.2" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff" fontFamily="Segoe UI, sans-serif">
+        S
+      </text>
+    </svg>
+  ),
   nf: (s = 16) => (
     <svg width={s} height={s} viewBox="0 0 16 16" aria-hidden="true">
       <rect x="1" y="1" width="14" height="14" rx="3" fill="#1f4e79" />
@@ -92,7 +107,7 @@ const I = {
 };
 
 const urlOf = (t: EdgeTab) => t.history[t.index];
-const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
+const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
 
 export function Edge({ win }: { win: Win }) {
   const { ctl, s } = useSim();
@@ -161,7 +176,7 @@ export function Edge({ win }: { win: Win }) {
         <div className="eg-favs">
           {FAVOURITES.map((f) => (
             <button key={f.url} className="eg-fav" data-sim={`edge.fav.${f.label}`} onClick={() => ed.navigate(id, f.url)}>
-              {I.nf(14)} {f.label}
+              {favicon(f.url)} {f.label}
             </button>
           ))}
         </div>
@@ -217,6 +232,7 @@ function PageView({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
   if (page?.kind === "newtab") return <NewTab id={id} />;
   if (page?.kind === "hrHome") return <HrHome id={id} />;
   if (page?.kind === "hrHoliday") return <HrHoliday id={id} tab={tab} />;
+  if (pathForUrl(url)) return <CloudPage id={id} tab={tab} url={url} />;
   const path = pathFromUrl(url);
   if (path) return <FileView path={path} />;
   return (
@@ -248,7 +264,7 @@ function NewTab({ id }: { id: string }) {
       <div className="eg-quick">
         {FAVOURITES.map((f) => (
           <button key={f.url} className="eg-quicklink" data-sim={`edge.quick.${f.label}`} onClick={() => ctl.edge.navigate(id, f.url)}>
-            <span className="eg-quick-ico">{I.nf(26)}</span>
+            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : I.nf(26)}</span>
             <span>{f.label}</span>
           </button>
         ))}

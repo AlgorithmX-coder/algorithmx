@@ -9,6 +9,8 @@ export interface EdgeTab {
   typing: string | null;
   /** The HR upload page: the file chosen, and the receipt once sent. */
   upload: { path: string | null; name: string | null; note: string; sent: { ref: string; name: string; path: string } | null; error: string | null };
+  /** OneDrive or SharePoint on the web: the file ticked in the list, an open menu, and the New folder box. */
+  web?: { sel: string | null; menu: string | null; naming: string | null };
 }
 
 export interface EdgeState {
@@ -21,4 +23,7 @@ export interface EdgeState {
 export type EdgeEvent =
   | { type: "pageOpened"; windowId: string; url: string; title: string; path?: string }
   | { type: "fileUploaded"; windowId: string; name: string; path: string; page: string }
+  | { type: "webUploaded"; windowId: string; name: string; path: string; from: string }
+  | { type: "webFolderCreated"; windowId: string; path: string }
+  | { type: "webDeleted"; windowId: string; path: string }
   | { type: "formSubmitted"; windowId: string; page: string; files: { name: string; path: string }[]; fields: Record<string, string>; ref: string };

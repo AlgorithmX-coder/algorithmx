@@ -2,7 +2,8 @@
  * viewer for files on this PC, and Northfield's internal HR site with a
  * real file upload. New internal pages go in PAGES. No React here. */
 
-import { extOf, findByPath, getNode, isInBin, knownFolderId, pathOf } from "../fs";
+import { applyFs, extOf, findByPath, getNode, isInBin, knownFolderId, pathOf } from "../fs";
+import { LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, pathForUrl } from "../cloud";
 import type { WmAction } from "../wm";
 import type { EventInput, SimState } from "../types";
 import type { EdgeState, EdgeTab } from "./state";
@@ -39,6 +40,8 @@ export const PAGES: Record<string, { title: string; kind: "hrHome" | "hrHoliday"
 export const FAVOURITES = [
   { label: "Northfield HR", url: HR_HOME },
   { label: "Holiday upload", url: HR_HOLIDAY },
+  { label: "OneDrive", url: OD_URL },
+  { label: SITE_NAME, url: LIB_URL },
 ];
 
 export const fileUrl = (path: string) => FILE_PREFIX + path.split("/").map(encodeURIComponent).join("/");
@@ -66,6 +69,12 @@ const newTab = (url: string): EdgeTab => ({ id: `et${++seq}`, history: [url], in
 
 export function pageTitle(url: string, get?: Get): string {
   if (PAGES[url]) return PAGES[url].title;
+  const cloud = pathForUrl(url);
+  if (cloud) {
+    const parts = cloud.split("/");
+    if (parts[0] === ONEDRIVE_ROOT) return parts.length > 1 ? `${parts[parts.length - 1]} - OneDrive` : "My files - OneDrive";
+    return parts.length > 2 ? `${parts[parts.length - 1]} - ${SITE_NAME} - All Documents` : `${SITE_NAME} - Documents - All Documents`;
+  }
   const p = pathFromUrl(url);
   if (p) return p.split("/").pop() ?? p;
   if (url.startsWith("https://www.bing.com/search")) return `${decodeURIComponent(url.split("q=")[1] ?? "")} - Search`;
@@ -151,7 +160,7 @@ export function createEdgeController(b: EdgeBase) {
   }
   function navigate(id: string, url: string) {
     const target = normaliseUrl(url);
-    patchTab(id, (t) => ({ ...t, history: [...t.history.slice(0, t.index + 1), target], index: t.index + 1, typing: null, upload: emptyUpload() }));
+    patchTab(id, (t) => ({ ...t, history: [...t.history.slice(0, t.index + 1), target], index: t.index + 1, typing: null, upload: emptyUpload(), web: undefined }));
     opened(id);
   }
   function go(id: string, d: -1 | 1) {
@@ -160,7 +169,7 @@ export function createEdgeController(b: EdgeBase) {
     const t = tabOf(e);
     const i = t.index + d;
     if (i < 0 || i >= t.history.length) return;
-    patchTab(id, (x) => ({ ...x, index: i, typing: null, upload: emptyUpload() }));
+    patchTab(id, (x) => ({ ...x, index: i, typing: null, upload: emptyUpload(), web: undefined }));
     opened(id);
   }
   function refresh(id: string) {
@@ -216,6 +225,68 @@ export function createEdgeController(b: EdgeBase) {
     patchTab(id, (t) => ({ ...t, upload: emptyUpload() }));
   }
 
+  /* ----- OneDrive and SharePoint on the web ----- */
+
+  const webOf = (t: EdgeTab) => t.web ?? { sel: null, menu: null, naming: null };
+  const patchWeb = (id: string, fn: (w: NonNullable<EdgeTab["web"]>) => NonNullable<EdgeTab["web"]>) => patchTab(id, (t) => ({ ...t, web: fn(webOf(t)) }));
+  /** Tick a file in the list (null: none). */
+  const webSelect = (id: string, nodeId: string | null) => patchWeb(id, (w) => ({ ...w, sel: w.sel === nodeId ? null : nodeId, menu: null }));
+  const webMenu = (id: string, menu: string | null) => patchWeb(id, (w) => ({ ...w, menu: w.menu === menu ? null : menu }));
+  const webNaming = (id: string, naming: string | null) => patchWeb(id, (w) => ({ ...w, naming, menu: null }));
+  /** The folder the page shows (a file's address shows its folder). */
+  function webFolder(id: string) {
+    const e = edOf(id);
+    if (!e) return undefined;
+    const path = pathForUrl(urlOf(tabOf(e)));
+    const n = path ? findByPath(get().fs, path) : undefined;
+    if (!n) return undefined;
+    return n.kind === "folder" ? n : getNode(get().fs, n.parent);
+  }
+  /** + New > Folder, then Create. */
+  function webNewFolder(id: string, name: string) {
+    const folder = webFolder(id);
+    const clean = name.trim();
+    if (!folder || !clean) return;
+    const r = applyFs(get().fs, { type: "createFolder", parent: folder.id, name: clean, now: b.now() });
+    if (!r.ok) return;
+    set((s) => ({ ...s, fs: r.fs }));
+    webNaming(id, null);
+    emit({ type: "webFolderCreated", windowId: id, path: pathOf(r.fs, r.ids[0]) });
+  }
+  /** Upload > Files: the Windows Open box, as a browser opens it. */
+  function webUpload(id: string) {
+    const e = edOf(id);
+    if (!e) return;
+    const fs = get().fs;
+    const folder = knownFolderId(fs, "Documents") ?? "root";
+    b.closeTransient();
+    patchWeb(id, (w) => ({ ...w, menu: null }));
+    set((s) => ({ ...s, fileDialog: { mode: "open", purpose: { kind: "webUpload", winId: id, tabId: tabOf(e).id }, ownerId: id, tabId: tabOf(e).id, folder, history: [folder], index: 0, fileName: "", type: "all", selection: null, confirm: null, error: null, renaming: null, search: "" } }));
+  }
+  /** The file chosen for upload: a copy of it goes up into the folder shown. */
+  function webUploaded(id: string, nodeId: string) {
+    const folder = webFolder(id);
+    const n = getNode(get().fs, nodeId);
+    if (!folder || !n) return;
+    const r = applyFs(get().fs, { type: "copy", ids: [n.id], to: folder.id, onClash: "replace", now: b.now() });
+    if (!r.ok) return;
+    set((s) => ({ ...s, fs: r.fs }));
+    patchWeb(id, (w) => ({ ...w, sel: r.ids[0] ?? null }));
+    emit({ type: "webUploaded", windowId: id, name: n.name, path: pathOf(r.fs, r.ids[0]), from: pathOf(get().fs, n.id) });
+  }
+  /** Delete: to the site's recycle bin (here, the Recycle Bin). */
+  function webDelete(id: string, nodeId: string) {
+    const fs = get().fs;
+    const n = getNode(fs, nodeId);
+    if (!n) return;
+    const path = pathOf(fs, n.id);
+    const r = applyFs(fs, { type: "delete", ids: [n.id], now: b.now() });
+    if (!r.ok) return;
+    set((s) => ({ ...s, fs: r.fs }));
+    patchWeb(id, (w) => ({ ...w, sel: null, menu: null }));
+    emit({ type: "webDeleted", windowId: id, path });
+  }
+
   /* ----- surviving a reload ----- */
 
   function snapshot() {
@@ -237,5 +308,5 @@ export function createEdgeController(b: EdgeBase) {
     }
   }
 
-  return { edOf, patch, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  return { edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }

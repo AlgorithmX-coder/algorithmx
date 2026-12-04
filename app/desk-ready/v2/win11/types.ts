@@ -389,7 +389,7 @@ export interface Toast {
 export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string }; word?: import("./word/doc").Para[] } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string } | { kind: "edgeUpload"; winId: string; tabId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string } | { kind: "edgeUpload"; winId: string; tabId: string } | { kind: "webUpload"; winId: string; tabId: string };
 
 export interface FileDialog {
   mode: "save" | "open";

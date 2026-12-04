@@ -1189,6 +1189,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         focusWin(f.ownerId);
         return null;
       }
+      if (f.purpose?.kind === "webUpload") {
+        edge.webUploaded(f.purpose.winId, hit.id);
+        focusWin(f.ownerId);
+        return null;
+      }
       if (f.purpose?.kind === "edgeUpload") {
         edge.fileChosen(f.purpose.winId, f.purpose.tabId, hit.id);
         focusWin(f.ownerId);
