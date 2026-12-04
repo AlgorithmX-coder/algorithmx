@@ -10,20 +10,22 @@ import { inviteRefusal, roleAfterInvite, type InviteRefusal } from "@/app/lib/in
 import { closedReason } from "@/app/lib/schoolClosed";
 import type { LearnerOrgKind } from "@prisma/client";
 
-/* The AlgorithmX side of schools and the other organisations that teach
+/* The AlgorithmX side of schools and the other learning groups that teach
  * children: each at a glance, creating one by hand with its first teacher
  * invite, and claiming that invite. The schools analog of aiClearedOps.ts.
  * Never import from a client component.
  *
- * A school and a youth organisation are the same thing here, told apart by
- * SchoolProfile.kind. They are sold to differently and staff talk about
- * them differently, so they have separate tabs and separate forms; nothing
- * below them is duplicated. */
+ * A school and a youth club, home-ed co-op or online school are the same
+ * thing here, told apart by SchoolProfile.kind. Since 2026-12-04 they are
+ * one package and one staff tab; `kind` stays so a group's own screens can
+ * say "leader" and "young people", and so staff can filter by it. */
 
 export interface SchoolRow {
   id: string;
   slug: string;
   name: string;
+  /** School, or another learning group (youth club, home-ed co-op...). */
+  kind: LearnerOrgKind;
   sector: string | null;
   contactName: string | null;
   seatsPurchased: number;
@@ -40,18 +42,19 @@ export interface SchoolRow {
 }
 
 /**
- * Every school, or every organisation that is not a school.
+ * Every school and every other learning group, or only one kind of them.
  *
  * Both are the same thing underneath and this is the same query: they teach
- * children on the same four courses, through the same classes, pupils and
- * places ledger. `kind` only decides which staff tab they appear under and
- * which words that tab uses.
+ * children on the same courses, through the same classes, pupils and places
+ * ledger. Left out, `kind` lists both, which is what the one Schools tab
+ * shows; each row carries its kind so the tab can mark and filter it.
  */
-export async function listLearnerOrgs(kind: LearnerOrgKind): Promise<SchoolRow[]> {
+export async function listLearnerOrgs(kind?: LearnerOrgKind): Promise<SchoolRow[]> {
   const orgs = await prisma.organisation.findMany({
-    where: { school: { kind } },
+    where: kind ? { school: { kind } } : { school: { isNot: null } },
     orderBy: { createdAt: "desc" },
     include: {
+      school: { select: { kind: true } },
       classes: {
         where: { archivedAt: null },
         select: { id: true, pupils: { select: { id: true, progress: { select: { updatedAt: true } } } } },
@@ -66,6 +69,7 @@ export async function listLearnerOrgs(kind: LearnerOrgKind): Promise<SchoolRow[]
       id: o.id,
       slug: o.slug,
       name: o.name,
+      kind: o.school?.kind ?? "SCHOOL",
       sector: o.sector,
       contactName: o.contactName,
       seatsPurchased: o.seatsPurchased,

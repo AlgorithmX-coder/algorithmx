@@ -3,24 +3,22 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { auth } from "@/app/lib/auth";
 import { getOverview, type Section } from "./overviewData";
-import { SchoolIcon, OrganisationIcon, FirmIcon, IndividualsIcon, ArrowIcon } from "./icons";
+import { SchoolIcon, FirmIcon, IndividualsIcon, ArrowIcon } from "./icons";
 import CountUp from "./CountUp";
 import Sparkbars from "./Sparkbars";
 
-/* /admin: the overview. Four segment tiles with live counts and a
- * twelve-week sign-up trend each, the last few sign-ups across every
+/* /admin: the overview. Three segment tiles with live counts and a
+ * twelve-week sign-up trend each (schools include every other learning
+ * group since 2026-12-04: one package, one segment), the last few sign-ups across every
  * segment, and the short list of things that are waiting on a person.
  * All of it from createdAt and a handful of counts - see overviewData. */
 export const dynamic = "force-dynamic";
 
 const TILES: { section: Section; href: string; label: string; note: string; Icon: typeof SchoolIcon }[] = [
-  { section: "schools", href: "/admin/schools", label: "Schools", note: "School licences and trials", Icon: SchoolIcon },
-  { section: "organisations", href: "/admin/organisations", label: "Organisations", note: "Youth clubs, councils, charities", Icon: OrganisationIcon },
+  { section: "schools", href: "/admin/schools", label: "Schools", note: "Schools, clubs and learning groups", Icon: SchoolIcon },
   { section: "firms", href: "/admin/firms", label: "Firms", note: "Cyber Secured seats and trials", Icon: FirmIcon },
   { section: "individuals", href: "/admin/individuals", label: "Individuals", note: "Direct course sign-ups", Icon: IndividualsIcon },
 ];
-
-const SECTION_LABEL: Record<Section, string> = { schools: "School", organisations: "Organisation", firms: "Firm", individuals: "Individual" };
 
 function ago(d: Date, now: number): string {
   const s = Math.max(0, Math.round((now - d.getTime()) / 1000));
@@ -61,7 +59,7 @@ export default async function AdminIndexPage() {
             tiles and lists below are drawn from. */}
         <dl className="ad-readout">
           <div>
-            <dt>Customer{total === 1 ? "" : "s"}, four segments</dt>
+            <dt>Customer{total === 1 ? "" : "s"}, three segments</dt>
             <dd><CountUp value={total} /></dd>
           </div>
           <div>
@@ -142,7 +140,7 @@ export default async function AdminIndexPage() {
                 <span className="ad-feed-avatar" aria-hidden="true">{r.name.trim().charAt(0).toUpperCase() || "?"}</span>
                 <span className="ad-feed-main"><b>{r.name}</b><small>{r.sub}</small></span>
                 <span className="ad-feed-side">
-                  <span className="ad-feed-tag">{SECTION_LABEL[r.section]}</span>
+                  <span className="ad-feed-tag">{r.tag}</span>
                   <span className="ad-feed-when">{ago(r.at, now)}</span>
                 </span>
               </Link>

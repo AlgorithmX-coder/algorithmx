@@ -1,12 +1,13 @@
+import { redirect } from "next/navigation";
 import { staffPage } from "@/app/lib/staffPage";
-import LearnerOrgDetail from "../../LearnerOrgDetail";
 
-/* /admin/organisations/[slug]: one youth club, council, charity or training
- * provider. The same screen as a school's, with a different vocabulary. */
+/* /admin/organisations/[slug]: retired 2026-12-04. A group's page lives at
+ * /admin/schools/[slug] now, beside the schools', so an old link or
+ * bookmark goes straight there. */
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrganisationPage({ params }: { params: Promise<{ slug: string }> }) {
   if (!(await staffPage())) return null;
   const { slug } = await params;
-  return <LearnerOrgDetail slug={slug} kind="ORGANISATION" />;
+  redirect(`/admin/schools/${encodeURIComponent(slug)}`);
 }

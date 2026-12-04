@@ -8,6 +8,7 @@ import { trialStatus } from "@/app/lib/trialStatus";
 import { paidState, paidLabel, canToggle, hasPaid } from "@/app/lib/paidState";
 import { SearchIcon } from "../icons";
 import { Fresh, NumMeter, initialOf } from "../bits";
+import { KIND_FILTERS, KIND_FILTER_LABEL, KIND_TAG, matchesKind, type KindFilter } from "./kindFilter";
 
 /* Client-side search/filter/sort over an already-fetched list. Schools
  * are a few dozen rows at most - no pagination or server-side query
@@ -135,8 +136,9 @@ function PaidTick({ row }: { row: SchoolRow }) {
   );
 }
 
-export default function SchoolsTable({ rows, basePath = "/admin/schools", noun = "school" }: { rows: SchoolRow[]; basePath?: string; noun?: string }) {
+export default function SchoolsTable({ rows, basePath = "/admin/schools", initialKind = "all" }: { rows: SchoolRow[]; basePath?: string; initialKind?: KindFilter }) {
   const [q, setQ] = useState("");
+  const [kind, setKind] = useState<KindFilter>(initialKind);
   const [status, setStatus] = useState<Filter>("all");
   const [sort, setSort] = useState<SortKey>("activity-desc");
 
@@ -145,6 +147,7 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     let out = rows.filter((r) => {
+      if (!matchesKind(r.kind, kind)) return false;
       if (!matches(r, status)) return false;
       if (!needle) return true;
       return r.name.toLowerCase().includes(needle) || (r.sector ?? "").toLowerCase().includes(needle) || (r.contactName ?? "").toLowerCase().includes(needle);
@@ -159,23 +162,44 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
       }
     });
     return out;
-  }, [rows, q, status, sort]);
+  }, [rows, q, kind, status, sort]);
 
   /* How many rows each filter would show, counted from the rows already
-     here, so a filter says what is in it before it is pressed. */
-  const counts = useMemo(
-    () => Object.fromEntries(FILTERS.map((f) => [f, rows.filter((r) => matches(r, f)).length])) as Record<Filter, number>,
+     here, so a filter says what is in it before it is pressed. The type
+     counts are over every row; the status counts are within the type
+     chosen, so "Trial 1" under Other groups means one group on a trial. */
+  const kindCounts = useMemo(
+    () => Object.fromEntries(KIND_FILTERS.map((k) => [k, rows.filter((r) => matchesKind(r.kind, k)).length])) as Record<KindFilter, number>,
     [rows],
   );
+  const counts = useMemo(() => {
+    const ofKind = rows.filter((r) => matchesKind(r.kind, kind));
+    return Object.fromEntries(FILTERS.map((f) => [f, ofKind.filter((r) => matches(r, f)).length])) as Record<Filter, number>;
+  }, [rows, kind]);
 
   return (
     <div className="ad-card ad-table-wrap">
       <div className="ad-controls">
         <label className="ad-search">
           <SearchIcon />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${noun}s…`} aria-label={`Search ${noun}s`} />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search schools and groups…" aria-label="Search schools and groups" />
         </label>
-        <div className="ad-pills" role="group" aria-label="Filter">
+        <div className="ad-pills ad-pills-kind" role="group" aria-label="Type">
+          {KIND_FILTERS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className="ad-pill"
+              data-kind-filter={k}
+              aria-pressed={kind === k}
+              data-empty={k !== "all" && kindCounts[k] === 0 ? "true" : undefined}
+              onClick={() => setKind(k)}
+            >
+              {KIND_FILTER_LABEL[k]} <span className="ad-pill-n">{kindCounts[k]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="ad-pills" role="group" aria-label="Status">
           {FILTERS.map((s) => (
             <button
               key={s}
@@ -205,16 +229,17 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
 
       <table className="ad-table ad-list">
         <thead>
-          <tr><th>School</th><th>Pupils</th><th className="ad-num">Classes</th><th>Status</th><th>Paid</th><th>Signed up</th><th>Last activity</th></tr>
+          <tr><th>School or group</th><th>Pupils</th><th className="ad-num">Classes</th><th>Status</th><th>Paid</th><th>Signed up</th><th>Last activity</th></tr>
         </thead>
         <tbody>
           {filtered.map((r) => (
             <tr key={r.id}>
               <td className="ad-cell-main">
                 <div className="ad-who">
-                  <span className="ad-ava" aria-hidden="true">{initialOf(r.name)}</span>
+                  <span className="ad-ava" data-kind={r.kind} aria-hidden="true">{initialOf(r.name)}</span>
                   <span>
                     <Link href={`${basePath}/${r.slug}`}><b>{r.name}</b></Link>
+                    <span className="ad-kind" data-kind={r.kind}>{KIND_TAG[r.kind]}</span>
                     <small>{r.sector ?? "—"}{r.contactName ? ` · ${r.contactName}` : ""}</small>
                   </span>
                 </div>
@@ -227,7 +252,7 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
               <td data-label="Last activity"><Fresh at={r.lastActivity}>{day(r.lastActivity)}</Fresh></td>
             </tr>
           ))}
-          {filtered.length === 0 && <tr><td colSpan={7} className="ad-empty">{rows.length === 0 ? `No ${noun}s yet. Create one below.` : "Nothing matches that search."}</td></tr>}
+          {filtered.length === 0 && <tr><td colSpan={7} className="ad-empty">{rows.length === 0 ? "No schools or groups yet. Create one below." : "Nothing matches that search."}</td></tr>}
         </tbody>
       </table>
     </div>

@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
  * Everything they show is passed in: nothing here reads the database. */
 
 export type Tone = "ok" | "warn" | "danger";
-export type SectionKey = "schools" | "organisations" | "firms" | "individuals";
+export type SectionKey = "schools" | "firms" | "individuals";
 
 export interface Kpi {
   label: string;

@@ -12,11 +12,16 @@ const SMOKE_DOMAIN = "@algorithmx-ci.invalid";
 const WEEKS = 12;
 const WEEK_MS = 7 * 86400000;
 
-export type Section = "schools" | "organisations" | "firms" | "individuals";
+/* Three segments since 2026-12-04: youth clubs, home-ed co-ops and the other
+   learning groups are schools customers, counted and coloured as schools.
+   Their own kind still shows as the tag on a feed row. */
+export type Section = "schools" | "firms" | "individuals";
 
 export interface FeedItem {
   key: string;
   section: Section;
+  /** The word on the row's tag: School, Group, Firm or Individual. */
+  tag: string;
   name: string;
   sub: string;
   href: string;
@@ -54,15 +59,19 @@ function bucket(dates: Date[], now: number): number[] {
   return out;
 }
 
-function sectionOf(org: { school: { kind: string } | null }): Section {
-  if (!org.school) return "firms";
-  return org.school.kind === "SCHOOL" ? "schools" : "organisations";
+export function sectionOf(org: { school: { kind: string } | null }): Section {
+  return org.school ? "schools" : "firms";
+}
+
+/** The tag for an organisation's row: a school, a group, or a firm. */
+export function tagOf(org: { school: { kind: string } | null }): string {
+  if (!org.school) return "Firm";
+  return org.school.kind === "ORGANISATION" ? "Group" : "School";
 }
 
 export function hrefFor(section: Section, slugOrId: string): string {
   switch (section) {
     case "schools": return `/admin/schools/${slugOrId}`;
-    case "organisations": return `/admin/organisations/${slugOrId}`;
     case "firms": return `/ai-cleared/ops/${slugOrId}`;
     default: return `/admin/individuals/${slugOrId}`;
   }
@@ -107,8 +116,8 @@ export async function getOverview(): Promise<Overview> {
     }),
   ]);
 
-  const counts: Record<Section, number> = { schools: 0, organisations: 0, firms: 0, individuals: people.length };
-  const dates: Record<Section, Date[]> = { schools: [], organisations: [], firms: [], individuals: [] };
+  const counts: Record<Section, number> = { schools: 0, firms: 0, individuals: people.length };
+  const dates: Record<Section, Date[]> = { schools: [], firms: [], individuals: [] };
   for (const o of orgs) {
     const s = sectionOf(o);
     counts[s] += 1;
@@ -118,7 +127,6 @@ export async function getOverview(): Promise<Overview> {
 
   const series: Record<Section, number[]> = {
     schools: bucket(dates.schools, now),
-    organisations: bucket(dates.organisations, now),
     firms: bucket(dates.firms, now),
     individuals: bucket(dates.individuals, now),
   };
@@ -126,9 +134,10 @@ export async function getOverview(): Promise<Overview> {
   const recent: FeedItem[] = [
     ...orgs.slice(0, 10).map((o) => {
       const s = sectionOf(o);
-      return { key: `o-${o.id}`, section: s, name: o.name, sub: o.sector ?? (s === "firms" ? "Firm" : s === "schools" ? "School" : "Organisation"), href: hrefFor(s, o.slug), at: o.createdAt };
+      const tag = tagOf(o);
+      return { key: `o-${o.id}`, section: s, tag, name: o.name, sub: o.sector ?? (tag === "Group" ? "Learning group" : tag), href: hrefFor(s, o.slug), at: o.createdAt };
     }),
-    ...people.slice(0, 10).map((p) => ({ key: `u-${p.id}`, section: "individuals" as const, name: p.name ?? p.email, sub: p.name ? p.email : "Direct sign-up", href: hrefFor("individuals", p.id), at: p.createdAt })),
+    ...people.slice(0, 10).map((p) => ({ key: `u-${p.id}`, section: "individuals" as const, tag: "Individual", name: p.name ?? p.email, sub: p.name ? p.email : "Direct sign-up", href: hrefFor("individuals", p.id), at: p.createdAt })),
   ]
     .sort((a, b) => b.at.getTime() - a.at.getTime())
     .slice(0, 8);
