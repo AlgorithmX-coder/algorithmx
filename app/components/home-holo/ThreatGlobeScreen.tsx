@@ -75,7 +75,10 @@ function ThreatGlobeScreen({ lit }: { lit?: MotionValue<number> }) {
 
     let gx: CanvasRenderingContext2D, tx: CanvasRenderingContext2D, sx: CanvasRenderingContext2D;
     const sizeCanvases = () => {
-      const a = setupHiDpiCanvas(gc, { logicalWidth: STAGE_W, logicalHeight: STAGE_H, setCssSize: true });
+      /* The globe is shown scaled down inside the laptop (on iPad about half
+         its drawn size), so a retina buffer is pixels nobody sees, redrawn
+         every frame. 1.25x still sits above the size it is shown at. */
+      const a = setupHiDpiCanvas(gc, { logicalWidth: STAGE_W, logicalHeight: STAGE_H, setCssSize: true, maxDpr: 1.25 });
       const b = setupHiDpiCanvas(tc, { logicalWidth: TRAFFIC.w, logicalHeight: TRAFFIC.h, setCssSize: true });
       const c = setupHiDpiCanvas(sc, { logicalWidth: SCAN.w, logicalHeight: SCAN.h, setCssSize: true });
       if (!a || !b || !c) return false;

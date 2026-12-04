@@ -18,8 +18,10 @@
 .hv4 .atmo .pool.c{width:60vw;height:60vw;left:-20vw;top:-25vw;background:radial-gradient(circle,rgba(0,229,255,.35),transparent 60%);animation:hv-drift 28s ease-in-out infinite alternate}
 .hv4 .atmo .pool.v{width:55vw;height:55vw;right:-18vw;bottom:-20vw;background:radial-gradient(circle,rgba(139,123,255,.35),transparent 60%);animation:hv-drift 34s ease-in-out infinite alternate-reverse}
 @keyframes hv-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(6vw,4vw) scale(1.12)}}
-.hv4 .atmo .floor{position:absolute;left:-20%;right:-20%;bottom:-10vh;height:62vh;transform-origin:50% 100%;transform:perspective(900px) rotateX(68deg);background-image:linear-gradient(rgba(10,112,133,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(10,112,133,.28) 1px,transparent 1px);background-size:70px 70px;mask-image:linear-gradient(to top,rgba(0,0,0,.6),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.6),transparent 85%);opacity:.45;animation:hv-floorMove 9s linear infinite}
-@keyframes hv-floorMove{from{background-position:0 0,0 0}to{background-position:0 70px,0 0}}
+.hv4 .atmo .floor{position:absolute;left:-20%;right:-20%;bottom:-10vh;height:62vh;transform-origin:50% 100%;transform:perspective(900px) rotateX(68deg);mask-image:linear-gradient(to top,rgba(0,0,0,.6),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.6),transparent 85%);opacity:.45}
+/* the grid slides by one 70px cell and loops: moved, not repainted, each frame */
+.hv4 .atmo .floor::before{content:"";position:absolute;left:0;right:0;top:-70px;bottom:0;background-image:linear-gradient(rgba(10,112,133,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(10,112,133,.28) 1px,transparent 1px);background-size:70px 70px;animation:hv-floorMove 9s linear infinite;will-change:transform}
+@keyframes hv-floorMove{from{transform:translateY(0)}to{transform:translateY(70px)}}
 .hv4 main,.hv4 header,.hv4 footer{position:relative;z-index:1}
 /* real brand lockup: a soft tile behind the glass cube so it reads on white, like the live nav */
 .hv4 .ax-brand .lv2-cube-wrap{margin:4px 6px 4px 4px;border-radius:7px;box-shadow:0 0 0 6px #e4fbff,0 0 0 7px rgba(0,229,255,.35),0 6px 16px -6px rgba(0,180,216,.5)}
@@ -353,7 +355,10 @@
 .hv4 .stage.holo{position:relative;height:min(560px,72vh);z-index:2;overflow:visible}
 .hv4 .stage.holo::before{display:none}
 .hv4 .stage.holo .hm-scale{transform:scale(var(--mscale,.74))}
-.hv4 .hm-rim{position:absolute;inset:-1px;border-radius:17px;padding:1.5px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.95),transparent);background-size:200% 100%;mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9;animation:hv-rim 6s linear infinite;pointer-events:none}
+.hv4 .hm-rim{position:absolute;inset:-1px;border-radius:17px;padding:1.5px;mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9;pointer-events:none}
+/* the same light as a 200%-wide repeating gradient run right to left, twice per 6s: a strip of two tiles slid one tile every 3s */
+.hv4 .hm-rim::before{content:"";position:absolute;left:0;top:0;bottom:0;width:400%;background:linear-gradient(90deg,transparent,rgba(0,229,255,.95),transparent);background-size:50% 100%;animation:hv-hmRim 3s linear infinite;will-change:transform}
+@keyframes hv-hmRim{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .hv4 .hm-key{position:relative;overflow:hidden}
 .hv4 .hm-key::after{content:"";position:absolute;inset:0;border-radius:5px;background:var(--hue);opacity:0;animation:hv-keyPulse 4.5s var(--d,0s) ease-in-out infinite;mix-blend-mode:multiply}
 @keyframes hv-keyPulse{0%,70%,100%{opacity:0}8%{opacity:.55}}
@@ -361,13 +366,18 @@
 @keyframes hv-ledBreathe{0%,100%{filter:brightness(.7)}50%{filter:brightness(1.3)}}
 .hv4 .hm-corner{position:absolute;width:12px;height:12px;border:1px solid var(--cyan);z-index:4}
 .hv4 .hm-corner.tl{left:8px;top:8px;border-right:0;border-bottom:0}.hv4 .hm-corner.tr{right:8px;top:8px;border-left:0;border-bottom:0}.hv4 .hm-corner.bl{left:8px;bottom:8px;border-right:0;border-top:0}.hv4 .hm-corner.br{right:8px;bottom:8px;border-left:0;border-top:0}
-.hv4 .hm-scan{position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(to bottom,transparent,rgba(0,229,255,.22),transparent);animation:hv-scan 6s 2s linear infinite;z-index:5;pointer-events:none}
+/* a screen-high carrier slid down the screen, with the 60px band along its top edge: the same path as animating top from -60px to 110% */
+.hv4 .hm-scan{position:absolute;left:0;right:0;top:0;height:100%;transform:translateY(-60px);animation:hv-hmScan 6s 2s linear infinite;z-index:5;pointer-events:none;will-change:transform}
+.hv4 .hm-scan::before{content:"";position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(to bottom,transparent,rgba(0,229,255,.22),transparent)}
+@keyframes hv-hmScan{0%{transform:translateY(-60px)}40%,100%{transform:translateY(110%)}}
 /* the screen box; ThreatGlobeScreen scales its 620 x 410 stage to fit it */
 .hv4 .stage.holo .os{position:absolute;inset:14px 16px}
 @media (max-width:1180px){.hv4 .stage.holo .hm-scale{transform:scale(.64)}}
 @media (max-width:900px){.hv4 .stage.holo{height:420px}.hv4 .stage.holo .hm-scale{transform:scale(.5)}}
 @media (max-width:640px){.hv4 .stage.holo{height:360px}.hv4 .stage.holo .hm-scale{transform:scale(.38)}}
-@media (prefers-reduced-motion:reduce){.hv4 .hm-key::after,.hv4 .hm-led,.hv4 .hm-scan,.hv4 .hm-rim{animation:none}}
+@media (prefers-reduced-motion:reduce){.hv4 .hm-key::after,.hv4 .hm-led,.hv4 .hm-scan,.hv4 .hm-rim::before,.hv4 .atmo .floor::before{animation:none}}
+/* a part of the page scrolled out of view stops animating until it is back (HomeHolo sets data-off) */
+.hv4 [data-off] *,.hv4 [data-off] *::before,.hv4 [data-off] *::after{animation-play-state:paused!important}
 
 /* ── Track cards, second structure: picture window + clean body ── */
 .hv4 .pane-card{min-height:0}

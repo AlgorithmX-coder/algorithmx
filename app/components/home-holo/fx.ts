@@ -48,7 +48,7 @@ export function scramble(el: HTMLElement, len = 14, every = 90): () => void {
   el.textContent = cipher(len);
   if (reduced()) return () => {};
   const id = window.setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || el.closest("[data-off]")) return;
     const a = (el.textContent || "").split("");
     if (a.length !== len) { el.textContent = cipher(len); return; }
     a[(Math.random() * len) | 0] = CIPHER[(Math.random() * CIPHER.length) | 0];
