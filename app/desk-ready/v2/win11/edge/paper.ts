@@ -26,8 +26,10 @@ export interface PaperLine {
   price?: number;
   /** VAT rate on this line (%): 20 standard, 0 zero-rated. Default the document's. */
   vat?: number;
-  /** On a delivery note: how many came. */
+  /** On a delivery note: how many the supplier sent. */
   delivered?: number;
+  /** On a delivery note: what was counted in, written by hand when it differs. */
+  received?: number;
 }
 
 export interface BankDetails {

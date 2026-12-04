@@ -264,3 +264,18 @@
   width: auto;
   height: 100%;
 }
+.pp-hand-wrap[data-struck]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px solid #1d3a8a;
+  transform: rotate(-12deg);
+}
+.pp-hand-qty {
+  font-size: 20px;
+  margin-left: 8px;
+  display: inline-block;
+  transform: rotate(-6deg);
+}

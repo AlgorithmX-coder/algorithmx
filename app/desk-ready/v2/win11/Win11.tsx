@@ -43,6 +43,8 @@ import { northfieldFs } from "./seed";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
 import { SCREEN_H, SCREEN_W } from "./wm";
 import { Frame } from "./Frame";
+import { readPaper } from "./edge/paper";
+import { PaperPhoto } from "./edge/PaperView";
 
 /** The wallpaper never changes: draw it once. */
 const WallpaperOnce = memo(Wallpaper);
@@ -758,6 +760,8 @@ function PlaceholderApp({ id }: { id: string }) {
   if (!w) return null;
   const key = w.appKey ?? "app";
   const info = PLACEHOLDER_APPS[key];
+  const photo = key === "photos" ? (s.apps[id] as { path?: string } | undefined)?.path : undefined;
+  if (photo) return <PhotosApp win={w} path={photo} />;
   return (
     <Frame
       win={w}
@@ -779,6 +783,40 @@ function PlaceholderApp({ id }: { id: string }) {
         <button className="w11-btn" data-primary="true" onClick={() => ctl.closeWin(id)}>
           Close
         </button>
+      </div>
+    </Frame>
+  );
+}
+
+/** Photos, showing a picture from this PC (a photo of a receipt). The
+ *  editing buttons are for show and say what they do. */
+function PhotosApp({ win, path }: { win: import("./wm").Win; path: string }) {
+  const { s, ctl } = useSim();
+  const n = findByPath(s.fs, path);
+  const doc = n && n.kind === "file" ? readPaper(n.content) : null;
+  return (
+    <Frame
+      win={win}
+      className="w11-photos"
+      bar={(drag, caps) => (
+        <div className="w11-titlebar w11-photos-bar" onPointerDown={drag.onPointerDown} onDoubleClick={drag.onDoubleClick}>
+          <div className="w11-titlebar-text">
+            <AppGlyph app="photos" size={16} />
+            {win.title}
+          </div>
+          {caps}
+        </div>
+      )}
+    >
+      <div className="w11-photos-body" data-sim="photos.view" data-path={path}>
+        <div className="w11-photos-tools">
+          {["Zoom in", "Zoom out", "Rotate", "Edit", "Delete"].map((t) => (
+            <button key={t} type="button" onClick={() => ctl.info("photosTools")}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="w11-photos-stage">{doc ? <PaperPhoto doc={doc} sim="photos.photo" /> : <p>This picture could not be opened.</p>}</div>
       </div>
     </Frame>
   );

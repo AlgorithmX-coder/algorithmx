@@ -223,6 +223,8 @@ export interface NotepadState {
 
 export interface AppState {
   kind: "app";
+  /** Photos: the picture it shows. */
+  path?: string;
 }
 
 export type RecipientField = "to" | "cc" | "bcc";

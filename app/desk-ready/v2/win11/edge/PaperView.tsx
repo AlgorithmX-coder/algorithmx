@@ -340,10 +340,11 @@ function DeliveryNote({ d }: { d: Extract<PaperDoc, { kind: "deliveryNote" }> })
               </td>
               <td className="pp-num">{l.qty}</td>
               <td className="pp-num">
-                <span className="pp-hand-wrap">
+                <span className="pp-hand-wrap" data-struck={l.received !== undefined || undefined}>
                   {l.delivered ?? l.qty}
                   {l.delivered !== undefined && l.delivered !== l.qty && <span className="pp-hand pp-hand-ring" aria-hidden="true" />}
                 </span>
+                {l.received !== undefined && <span className="pp-hand pp-hand-qty">{l.received}</span>}
               </td>
             </tr>
           ))}

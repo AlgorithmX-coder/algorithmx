@@ -2286,3 +2286,41 @@
 .w11-snap-preview[data-side="right"] {
   left: calc(50% + 3px);
 }
+
+/* ---------- Photos (a picture from this PC) ---------- */
+
+.w11 .w11-photos-bar {
+  background: #202020;
+  color: #fff;
+}
+.w11 .w11-photos-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #1c1c1c;
+  color: #fff;
+}
+.w11 .w11-photos-tools {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  padding: 6px;
+  border-bottom: 1px solid #2d2d2d;
+}
+.w11 .w11-photos-tools button {
+  background: transparent;
+  color: #e6e6e6;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.w11 .w11-photos-tools button:hover {
+  background: #2f2f2f;
+}
+.w11 .w11-photos-stage {
+  flex: 1;
+  min-height: 0;
+}

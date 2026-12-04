@@ -37,6 +37,7 @@ import { createTeamsController } from "./teams/tmController";
 import { createWordController } from "./word/wdController";
 import { createEdgeController } from "./edge/edgeController";
 import { emptyWeb } from "./web/webState";
+import { isPaperContent } from "./edge/paper";
 import { createCloudController } from "./cloudController";
 import { placeOf, webUrlFor } from "./cloud";
 import { northfieldTeams } from "./teams/tmState";
@@ -107,6 +108,7 @@ export const APP_NAMES: Record<string, string> = {
 /** Topics for controls that are out of scope: a small, real-looking panel
  * that says what the control does at work. */
 export const INFO: Record<string, { title: string; body: string }> = {
+  photosTools: { title: "Photos", body: "Zoom, rotate and edit change how a picture looks. To read a receipt you only need to look: nothing here changes the file." },
   snapNothing: { title: "Windows + Left or Right", body: "These keys snap the window in front to half of the screen. Click a window first, then press them." },
   syncStatus: { title: "Status", body: "OneDrive's sign for each file. A green tick: on this PC and online, up to date. A cloud: online only, so it downloads when you open it. A solid green tick: always kept on this PC. Two people: shared with someone. Right-click a file for Always keep on this device or Free up space." },
   shareOne: { title: "Share", body: "Share one file at a time from OneDrive or your team's library, so you can see exactly who each one goes to." },
@@ -764,6 +766,22 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     if (e === "pdf") {
       emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "edge" });
       edge.openFile(n.id);
+      return;
+    }
+    if (["jpg", "jpeg", "png"].includes(e) && isPaperContent(n.content)) {
+      /* a photo of a receipt or a ticket: Photos shows it */
+      emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "app" });
+      closeTransient();
+      const existing = get().wm.wins.find((w) => w.app === "app" && w.appKey === "photos");
+      const id = existing?.id ?? `app-photos-${get().wm.opened + 1}`;
+      set((s) => ({ ...s, apps: { ...s.apps, [id]: { kind: "app", path: p(n.id) } }, anim: existing ? s.anim : { ...s.anim, [id]: "open" } }));
+      if (existing) {
+        wm({ type: "setTitle", id, title: `${n.name} - Photos` });
+        focusWin(id);
+      } else {
+        wm({ type: "open", id, app: "app", appKey: "photos", title: `${n.name} - Photos`, bounds: { w: 760, h: 600 } });
+        emit({ type: "opened", app: "app", windowId: id, appKey: "photos", path: p(n.id) });
+      }
       return;
     }
     if (e === "xlsx" || e === "csv") {
