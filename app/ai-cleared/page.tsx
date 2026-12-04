@@ -7,6 +7,7 @@ import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { MODULE_LIST } from "./manifests";
 import ConsoleHome from "./ConsoleHome";
 import IndividualOffer from "./IndividualOffer";
+import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 
 /* /ai-cleared: the console home. Gated by the entitlement; a signed-in
@@ -30,7 +31,10 @@ export default async function AiClearedHome() {
   if (adminRow && !enrolment) redirect("/cyber-secured/admin");
   /* Anyone at a firm without this enrolment yet: the portal enrols them. */
   if ((!entitled || !enrolment) && fluent && !isIndividualLearnersOrg(fluent.org)) redirect("/cyber-secured");
-  if (!entitled || !enrolment) return <IndividualOffer course="ai-cleared" email={session.user.email ?? ""} />;
+  if (!entitled || !enrolment) {
+    if (await testerEnrolWorkplace(userId, AI_CLEARED_SLUG)) redirect("/ai-cleared");
+    return <IndividualOffer course="ai-cleared" email={session.user.email ?? ""} />;
+  }
 
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const modules = MODULE_LIST.map((m) => {

@@ -15,6 +15,7 @@ import { prisma } from "@/app/lib/prisma";
 import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
+import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
 
 /** The metadata tag the webhook routes on. */
 export const CONSUMER_PRODUCT = "consumer-course";
@@ -160,6 +161,46 @@ async function enrolIndividual(userId: string, productId: string): Promise<void>
     data: [{ userId, productId, orgId, track: other?.track ?? "GENERAL" }],
     skipDuplicates: true,
   });
+}
+
+/**
+ * Tester period (TESTER_FREE_ACCESS in app/lib/launchSwitch.ts): a signed-in
+ * adult who opens AI Cleared, AI Fluent or Cyber Awareness without a seat
+ * or a purchase is given it, as requireCourse gives the other courses: a
+ * MANUAL entitlement and an enrolment under the house record. The course
+ * home calls this only after its firm redirects, so people at a firm still
+ * go to their portal. Never a school pupil. True when it granted; false
+ * when the switch is off or the person is not eligible, and the caller then
+ * shows the buy offer as before.
+ */
+export async function testerEnrolWorkplace(userId: string, slug: string): Promise<boolean> {
+  if (!TESTER_FREE_ACCESS || !userId) return false;
+  const course = consumerCourse(slug);
+  if (!course?.workplace) return false;
+  try {
+    const pupil = await prisma.childProfile.findFirst({ where: { userId, classId: { not: null } }, select: { id: true } });
+    if (pupil) return false;
+    const product = await prisma.product.findUnique({ where: { slug: course.slug }, select: { id: true } });
+    if (!product) return false;
+    /* Access that came with an organisation (BUNDLE) is that
+       organisation's to give or close: never topped up here. */
+    const held = await prisma.entitlement.findUnique({ where: { userId_productId: { userId, productId: product.id } }, select: { source: true } });
+    if (held?.source === "BUNDLE") return false;
+    /* Someone at a firm gets their courses through the firm's portal. */
+    const atFirm = await prisma.enrolment.findFirst({ where: { userId, org: { slug: { not: INDIVIDUAL_LEARNERS_ORG_SLUG } } }, select: { id: true } });
+    if (atFirm) return false;
+    /* A PURCHASE source already there is kept. */
+    await prisma.entitlement.upsert({
+      where: { userId_productId: { userId, productId: product.id } },
+      create: { userId, productId: product.id, source: "MANUAL" },
+      update: {},
+    });
+    await enrolIndividual(userId, product.id);
+    return true;
+  } catch (err) {
+    console.error("[testerEnrolWorkplace] grant failed", slug, err instanceof Error ? err.message : err);
+    return false;
+  }
 }
 
 export type ConsumerFulfilment =
