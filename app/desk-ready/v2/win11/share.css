@@ -1,0 +1,482 @@
+/* OneDrive's Share box, Manage access and Version history (ShareBox.tsx).
+ * Fluent 2 look, matched to Microsoft's support screenshots of the 2025
+ * Share box. Scoped under .w11 like the rest of the simulator. */
+
+.w11 .sh-back {
+  z-index: 880;
+}
+.w11 .sh-box {
+  position: absolute;
+  z-index: 881;
+  left: 50%;
+  top: 72px;
+  transform: translateX(-50%);
+  width: 560px;
+  max-height: 560px;
+  overflow: auto;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 16px 32px rgba(0, 0, 0, 0.18);
+  padding: 20px 24px 20px;
+  font: 14px/1.4 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: #242424;
+}
+.w11 .sh-versions {
+  width: 640px;
+}
+.w11 .sh-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.w11 .sh-top h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w11 .sh-grow {
+  flex: 1;
+}
+.w11 .sh-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #424242;
+}
+.w11 .sh-icon:hover {
+  background: #f0f0f0;
+}
+.w11 .sh-place {
+  font-size: 12px;
+  color: #424242;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 1px 8px;
+}
+.w11 .sh-more-wrap,
+.w11 .sh-row-role,
+.w11 .sh-addrole,
+.w11 .sh-vmore {
+  position: relative;
+}
+.w11 .sh-h {
+  font-weight: 600;
+  margin: 14px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.w11 .sh-h-quiet {
+  font-weight: 400;
+  color: #616161;
+  font-size: 13px;
+}
+.w11 .sh-people {
+  position: relative;
+}
+.w11 .sh-people-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 1px solid #d1d1d1;
+  border-bottom-color: #616161;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: text;
+}
+.w11 .sh-people-box:focus-within {
+  border-bottom: 2px solid #0f6cbd;
+}
+.w11 .sh-people-ico {
+  color: #616161;
+  display: grid;
+}
+.w11 .sh-people-box input {
+  flex: 1;
+  min-width: 140px;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  padding: 4px 2px;
+  background: transparent;
+}
+.w11 .sh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f0f0f0;
+  border-radius: 14px;
+  padding: 2px 4px 2px 2px;
+  font-size: 13px;
+}
+.w11 .sh-chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #424242;
+}
+.w11 .sh-chip button:hover {
+  background: #e0e0e0;
+}
+.w11 .sh-face {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 600;
+  flex: none;
+}
+.w11 .sh-face-group {
+  width: 28px;
+  height: 28px;
+  background: #ebf3fc;
+  color: #0f6cbd;
+}
+.w11 .sh-suggest {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.14), 0 8px 16px rgba(0, 0, 0, 0.16);
+  padding: 4px;
+}
+.w11 .sh-sug {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.w11 .sh-sug:hover,
+.w11 .sh-sug[data-active="true"] {
+  background: #f5f5f5;
+}
+.w11 .sh-sug-text {
+  display: grid;
+  min-width: 0;
+}
+.w11 .sh-sug-text b {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.w11 .sh-sug-text small,
+.w11 .sh-row-name small {
+  color: #616161;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .sh-sug-none {
+  padding: 10px;
+  color: #616161;
+}
+.w11 .sh-ext {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 400;
+  background: #f0f0f0;
+  border-radius: 10px;
+  padding: 0 7px;
+  color: #424242;
+  margin-left: 6px;
+}
+.w11 .sh-left {
+  background: #fdf3f4;
+  color: #b10e1c;
+}
+.w11 .sh-list {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+.w11 .sh-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  min-height: 42px;
+}
+.w11 .sh-row + .sh-row {
+  border-top: 1px solid #f0f0f0;
+}
+.w11 .sh-row-name {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.w11 .sh-row-role {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.w11 .sh-muted {
+  color: #616161;
+}
+.w11 .sh-rolebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: #242424;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.w11 .sh-rolebtn:hover {
+  background: #f5f5f5;
+}
+.w11 .sh-menu {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: calc(100% + 2px);
+  min-width: 250px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.14), 0 8px 16px rgba(0, 0, 0, 0.16);
+  padding: 4px;
+}
+.w11 .sh-scope {
+  left: 0;
+  right: auto;
+  min-width: 320px;
+}
+.w11 .sh-mi {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 4px;
+}
+.w11 .sh-mi:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+.w11 .sh-mi:disabled {
+  color: #9e9e9e;
+}
+.w11 .sh-mi > span:last-child {
+  display: grid;
+}
+.w11 .sh-mi b {
+  font-weight: 400;
+}
+.w11 .sh-mi small {
+  color: #616161;
+  font-size: 12px;
+}
+.w11 .sh-mi:disabled small {
+  color: #9e9e9e;
+}
+.w11 .sh-mi-tick {
+  width: 14px;
+  flex: none;
+  color: #242424;
+  padding-top: 2px;
+}
+.w11 .sh-mi-ico {
+  flex: none;
+  color: #0f6cbd;
+  padding-top: 2px;
+}
+.w11 .sh-mi:disabled .sh-mi-ico {
+  color: #9e9e9e;
+}
+.w11 .sh-mi-sep {
+  height: 1px;
+  background: #e0e0e0;
+  margin: 4px 0;
+}
+.w11 .sh-linkset {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.w11 .sh-linkset-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fdf0e7;
+  color: #b4470c;
+}
+.w11 .sh-linkset-ico[data-scope="org"] {
+  background: #ebf3fc;
+  color: #0f6cbd;
+}
+.w11 .sh-linkset-text {
+  flex: 1;
+}
+.w11 .sh-a {
+  color: #0f6cbd;
+  font: inherit;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+.w11 .sh-a:hover {
+  text-decoration: underline;
+}
+.w11 .sh-msg {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin-top: 12px;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font: inherit;
+  resize: none;
+}
+.w11 .sh-notify {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.w11 .sh-notify input {
+  accent-color: #0f6cbd;
+  width: 16px;
+  height: 16px;
+}
+.w11 .sh-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.w11 .sh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 88px;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid #d1d1d1;
+  background: #fff;
+  font: 600 14px "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: #242424;
+}
+.w11 .sh-btn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+.w11 .sh-btn:disabled {
+  color: #bdbdbd;
+}
+.w11 .sh-btn[data-primary="true"] {
+  background: #0f6cbd;
+  border-color: #0f6cbd;
+  color: #fff;
+}
+.w11 .sh-btn[data-primary="true"]:hover {
+  background: #115ea3;
+}
+.w11 .sh-copy {
+  color: #0f6cbd;
+  border-color: #0f6cbd;
+  background: #ebf3fc;
+}
+.w11 .sh-error {
+  margin-top: 10px;
+  color: #b10e1c;
+  background: #fdf3f4;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.w11 .sh-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #0e700e;
+  background: #f1faf1;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.w11 .sh-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #424242;
+}
+.w11 .sh-vnote {
+  color: #616161;
+  font-size: 13px;
+  margin: 8px 0 10px;
+}
+.w11 .sh-vlist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.w11 .sh-vlist th {
+  text-align: left;
+  font-weight: 600;
+  color: #424242;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 6px 8px;
+}
+.w11 .sh-vlist td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.w11 .sh-vlist tr[data-viewing="true"] td {
+  background: #ebf3fc;
+}
+.w11 .sh-cur {
+  display: block;
+  color: #616161;
+  font-size: 11px;
+}
+.w11 .sh-vpane {
+  margin-top: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 4px 12px 12px;
+}
+.w11 .sh-vpane .sh-h {
+  justify-content: space-between;
+}
+.w11 .sh-vtable {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.w11 .sh-vtable td {
+  border: 1px solid #e0e0e0;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.w11 .sh-vtext {
+  white-space: pre-wrap;
+  font: 12px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  margin: 0;
+}

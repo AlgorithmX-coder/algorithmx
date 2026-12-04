@@ -228,10 +228,43 @@ export const KnownFolderGlyph = ({ name, size = 24 }: P & { name: string }): Rea
       ]);
     case "Local Disk (C:)":
       return <DriveGlyph size={size} />;
+    case "OneDrive - Northfield Supplies":
+      return <CloudGlyph size={size} />;
+    case "Northfield Supplies":
+      return <OrgGlyph size={size} />;
     default:
       return badge([]);
   }
 };
+
+/** OneDrive's cloud, in one flat blue (not the brand artwork). */
+export const CloudGlyph = ({ size = 24 }: P) =>
+  svg(size, "0 0 48 48", [<path key="c" d="M14 38h22.5a8.5 8.5 0 0 0 1.6-16.8A12 12 0 0 0 15.4 18 10 10 0 0 0 14 38z" fill="#0F6CBD" />, <path key="h" d="M16.5 19.5a12 12 0 0 1 21.6 1.7" fill="none" stroke="#5CA8EC" strokeWidth="2.4" strokeLinecap="round" />]);
+
+/** A synced organisation's libraries: a building. */
+export const OrgGlyph = ({ size = 24 }: P) =>
+  svg(size, "0 0 48 48", [
+    <rect key="a" x="8" y="8" width="20" height="33" rx="2" fill="#1F6FB2" />,
+    <rect key="b" x="28" y="19" width="13" height="22" rx="2" fill="#4A9AD8" />,
+    ...[13, 20].flatMap((x) => [13, 20, 27].map((y) => <rect key={`w${x}${y}`} x={x} y={y} width="4" height="4" rx=".6" fill="#CFE6FA" />)),
+    <rect key="d" x="15" y="34" width="6" height="7" fill="#CFE6FA" />,
+  ]);
+
+/** OneDrive's status on a file: online-only, on this device, always kept, or going up. */
+export const SyncGlyph = ({ state, size = 16 }: P & { state: "online" | "local" | "always" | "syncing" }) => {
+  if (state === "online") return svg(size, "0 0 16 16", [<path key="c" d="M4.6 12.5h7.2a2.8 2.8 0 0 0 .5-5.6 4 4 0 0 0-7.4-1A3.3 3.3 0 0 0 4.6 12.5z" fill="none" stroke="#0F6CBD" strokeWidth="1.2" strokeLinejoin="round" />]);
+  if (state === "syncing")
+    return svg(size, "0 0 16 16", [
+      <path key="a" d="M3.2 7.2A4.9 4.9 0 0 1 12 5.1M12.8 8.8A4.9 4.9 0 0 1 4 10.9" fill="none" stroke="#0F6CBD" strokeWidth="1.3" strokeLinecap="round" />,
+      <path key="b" d="M12.4 2.6v2.8H9.6M3.6 13.4v-2.8h2.8" fill="none" stroke="#0F6CBD" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />,
+    ]);
+  if (state === "always") return svg(size, "0 0 16 16", [<circle key="o" cx="8" cy="8" r="6.2" fill="#107C10" />, <path key="t" d="M5 8.2l2 2 4-4.2" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />]);
+  return svg(size, "0 0 16 16", [<circle key="o" cx="8" cy="8" r="5.8" fill="#fff" stroke="#107C10" strokeWidth="1.2" />, <path key="t" d="M5.2 8.2l1.9 1.9 3.8-4" fill="none" stroke="#107C10" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />]);
+};
+
+/** "Shared" in the Status column: two people. */
+export const SharedGlyph = ({ size = 16 }: P) =>
+  svg(size, "0 0 16 16", [<circle key="a" cx="6" cy="5.5" r="2.2" fill="none" stroke="#424242" strokeWidth="1.1" />, <path key="b" d="M2 13c.3-2.2 1.9-3.4 4-3.4s3.7 1.2 4 3.4" fill="none" stroke="#424242" strokeWidth="1.1" strokeLinecap="round" />, <circle key="c" cx="11" cy="6" r="1.8" fill="none" stroke="#424242" strokeWidth="1.1" />, <path key="d" d="M11 9.6c1.6 0 2.8 1 3 2.8" fill="none" stroke="#424242" strokeWidth="1.1" strokeLinecap="round" />]);
 
 export const DriveGlyph = ({ size = 24 }: P) =>
   svg(size, "0 0 48 48", [

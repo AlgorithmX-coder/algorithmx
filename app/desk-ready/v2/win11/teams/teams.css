@@ -2421,3 +2421,64 @@
   padding: 2px 8px;
   border-radius: 0 0 4px 4px;
 }
+
+/* An Operations Team tile, and a channel's Shared tab (the team's library). */
+.w11 .tm-team-ico[data-tile="OT"] {
+  background: #0b6a0b;
+}
+.w11 .tm-lib-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--tm-line);
+}
+.w11 .tm-lib-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: #242424;
+}
+.w11 .tm-lib-btn:hover {
+  background: var(--tm-bg);
+}
+.w11 .tm-lib td:first-child {
+  position: relative;
+}
+.w11 .tm-lib-more {
+  margin-left: auto;
+  position: relative;
+}
+.w11 .tm-lib-menu {
+  position: absolute;
+  right: 0;
+  top: 30px;
+  z-index: 20;
+  min-width: 190px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
+}
+.w11 .tm-lib-menu button {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+.w11 .tm-lib-menu button:hover {
+  background: var(--tm-bg);
+}

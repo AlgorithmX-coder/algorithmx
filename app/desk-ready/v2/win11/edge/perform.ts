@@ -4,6 +4,7 @@
 import { findByPath } from "../fs";
 import type { PerformKit } from "../outlook/perform";
 import { HR_HOLIDAY, normaliseUrl } from "./edgeController";
+import { LIB_PATH, LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, webUrlFor } from "../cloud";
 import type { EdgeState } from "./state";
 
 export const EDGE_ACTIONS = new Set([
@@ -11,6 +12,11 @@ export const EDGE_ACTIONS = new Set([
   "edgeGo", //         "https://hr.northfieldsupplies.example/holiday" | { url, via?: "fav" | "type" }
   "uploadFile", //     "Documents/Holiday request Jordan Miles.pdf" | { path, note?, submit?: boolean }   (on the HR holiday page)
   "submitUpload", //   no argument
+  "webGo", //          { place: "library" | "onedrive", folder?: "Stock" }   (the favourite, then the folder)
+  "webSelect", //      "Price list.xlsx"   (ticks it in the list)
+  "webCmd", //         "share" | "copyLink" | "access" | "versions" | "open" | "delete"   (on the ticked file)
+  "versionView", //    2   (Version history: the version's ... menu, View)
+  "versionRestore", // 2   (its ... menu, Restore)
 ]);
 
 type A = Record<string, unknown>;
@@ -102,6 +108,72 @@ export async function performEdge(action: string, arg: unknown, k: PerformKit) {
         await point("edge.upload.submit", "Choosing Submit");
         ed.submit(id);
       }
+      break;
+    }
+    case "webGo": {
+      const id = await ensure();
+      const od = s("place") === "onedrive";
+      const root = od ? OD_URL : LIB_URL;
+      await point(`edge.fav.${od ? "OneDrive" : SITE_NAME}`, `Choosing ${od ? "OneDrive" : SITE_NAME} in the favourites`);
+      ed.navigate(id, root);
+      await settle();
+      const folder = s("folder");
+      if (folder) {
+        await point(`web.open.${folder}`, `Opening ${folder}`);
+        const n = findByPath(st().fs, `${od ? ONEDRIVE_ROOT : LIB_PATH}/${folder}`);
+        const u = n ? webUrlFor(st().fs, n.id) : null;
+        if (u) ed.navigate(id, u);
+        await settle();
+      }
+      break;
+    }
+    case "webSelect": {
+      const id = await ensure();
+      const name = str || s("name");
+      const folder = ed.webFolder(id);
+      const n = folder ? Object.values(st().fs.nodes).find((x) => x.parent === folder.id && x.name === name) : undefined;
+      if (!n) throw new Error(`No ${name} here`);
+      await point(`web.check.${name}`, `Ticking ${name}`);
+      const t = e(id).tabs[e(id).active];
+      if ((t.web?.sel ?? null) !== n.id) ed.webSelect(id, n.id);
+      await settle();
+      break;
+    }
+    case "webCmd": {
+      const id = await ensure();
+      const cmd = str || s("cmd");
+      const t = e(id).tabs[e(id).active];
+      const sel = t.web?.sel;
+      if (!sel) throw new Error("Nothing ticked");
+      const label: Record<string, string> = { share: "Share", copyLink: "Copy link", access: "Manage access", versions: "Version history", open: "Open", delete: "Delete" };
+      await point(`web.cmd.${cmd}`, `Choosing ${label[cmd] ?? cmd}`);
+      if (cmd === "share") ctl.cloud.openShare(sel, "edge");
+      else if (cmd === "copyLink") {
+        ctl.cloud.openShare(sel, "edge");
+        ctl.cloud.copyLink();
+      } else if (cmd === "access") {
+        ctl.cloud.openShare(sel, "edge");
+        ctl.cloud.openAccess();
+      } else if (cmd === "versions") ctl.cloud.openVersions(sel, "edge");
+      else if (cmd === "open") ctl.openItem(sel);
+      else if (cmd === "delete") ed.webDelete(id, sel);
+      await settle();
+      break;
+    }
+    case "versionView":
+    case "versionRestore": {
+      const no = Number(arg ?? a.no);
+      await point(`versions.more.${no}`, `Opening version ${no}'s menu`);
+      ctl.cloud.versionsMenu(no);
+      await settle();
+      if (action === "versionView") {
+        await point(`versions.viewItem.${no}`, "Choosing View");
+        ctl.cloud.viewVersion(no);
+      } else {
+        await point(`versions.restore.${no}`, "Choosing Restore");
+        ctl.cloud.restoreVersion(no);
+      }
+      await settle();
       break;
     }
     case "submitUpload": {

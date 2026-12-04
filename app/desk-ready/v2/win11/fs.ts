@@ -26,7 +26,21 @@ export interface FsNode {
   deletedAt?: number;
   /** System items cannot be renamed, moved or deleted. */
   system?: boolean;
+  /* ----- OneDrive and SharePoint (see cloud.ts) ----- */
+  /** Who last saved it, as OneDrive and SharePoint show it. */
+  by?: string;
+  /** OneDrive's state for it on this PC: online-only (a blue cloud), or
+   * kept on this device (a green tick). Left out: kept on this device. */
+  sync?: "online" | "local" | "always";
+  /** When it last went up to OneDrive (the two blue arrows show briefly). */
+  syncAt?: number;
+  /** Who it is shared with, and its links. */
+  share?: Sharing;
+  /** Earlier versions, oldest first. The file itself is the newest. */
+  versions?: Version[];
 }
+
+import type { Sharing, Version } from "./cloud";
 
 export interface SimFs {
   nodes: Record<string, FsNode>;
@@ -38,6 +52,32 @@ export const BIN = "bin";
 export const KNOWN_FOLDERS = ["Desktop", "Downloads", "Documents", "Pictures", "Music", "Videos"] as const;
 export type KnownFolder = (typeof KNOWN_FOLDERS)[number];
 export const DRIVE_NAME = "Local Disk (C:)";
+/** Jordan's OneDrive, and the synced SharePoint libraries of Northfield's
+ * teams, as File Explorer shows them at the top level. */
+export const ONEDRIVE_ROOT = "OneDrive - Northfield Supplies";
+export const ORG_ROOT = "Northfield Supplies";
+export const CLOUD_ROOTS = [ONEDRIVE_ROOT, ORG_ROOT] as const;
+const ME_NAME = "Jordan Miles";
+
+/** The top folder an item is under ("Documents", ONEDRIVE_ROOT...). */
+export function topOf(fs: SimFs, id: string): string | undefined {
+  let cur: FsNode | undefined = fs.nodes[id];
+  while (cur && cur.parent && cur.parent !== ROOT) cur = fs.nodes[cur.parent];
+  return cur && cur.parent === ROOT ? cur.name : undefined;
+}
+
+/** In OneDrive or a synced team library: kept online, with versions. */
+export function inCloud(fs: SimFs, id: string): boolean {
+  const t = topOf(fs, id);
+  return t === ONEDRIVE_ROOT || t === ORG_ROOT;
+}
+
+/** The file as it was, kept as a version before it is saved over. */
+function versioned(fs: SimFs, old: FsNode, now: number): Partial<FsNode> {
+  if (!inCloud(fs, old.id) || old.kind !== "file") return {};
+  const v: Version = { no: (old.versions?.length ?? 0) + 1, at: old.modified, by: old.by ?? ME_NAME, ...(old.content !== undefined ? { content: old.content } : {}), ...(typeof old.bytes === "number" ? { bytes: old.bytes } : {}) };
+  return { versions: [...(old.versions ?? []), v], by: ME_NAME, syncAt: now, sync: old.sync === "online" ? "local" : old.sync };
+}
 
 /* ---------- names and types ---------- */
 
@@ -331,6 +371,16 @@ function cloneTree(fs: SimFs, srcId: string, parent: string, name: string, now: 
   const copy: FsNode = { ...src, id, parent, name, created: now, system: false };
   delete copy.deletedFrom;
   delete copy.deletedAt;
+  // A copy is a new file: nobody it was shared with can open it, and it
+  // starts its own version history.
+  delete copy.share;
+  delete copy.versions;
+  if (inCloud(fs, parent)) Object.assign(copy, { by: ME_NAME, syncAt: now, sync: "local" });
+  else {
+    delete copy.syncAt;
+    delete copy.sync;
+    delete copy.by;
+  }
   next = withNode(next, copy);
   if (src.kind === "folder") {
     for (const c of childrenOf(fs, srcId)) {
@@ -383,7 +433,7 @@ export function applyFs(fs: SimFs, action: FsAction): FsResult {
         if (clash.kind === "folder") return fail(fs, `There is already a folder called ${clash.name} here.`);
         if (clash.system) return fail(fs, "You'll need permission to change this file.");
         if (!action.replace) return fail(fs, `${clash.name} already exists.`, [clash.name]);
-        const node: FsNode = { ...clash, content: action.content, modified: action.now };
+        const node: FsNode = { ...clash, content: action.content, modified: action.now, ...versioned(fs, clash, action.now) };
         delete node.bytes;
         if (typeof action.bytes === "number") {
           delete node.content;
@@ -396,12 +446,13 @@ export function applyFs(fs: SimFs, action: FsAction): FsResult {
         typeof action.bytes === "number"
           ? { id, name, kind: "file", parent: action.parent, created: action.now, modified: action.now, bytes: action.bytes }
           : { id, name, kind: "file", parent: action.parent, created: action.now, modified: action.now, content: action.content };
+      if (inCloud(next, action.parent)) Object.assign(node, { by: ME_NAME, syncAt: action.now });
       return { fs: touch(withNode(next, node), action.parent, action.now), ok: true, ids: [id] };
     }
     case "updateFile": {
       const n = fs.nodes[action.id];
       if (!n || n.kind !== "file" || isInBin(fs, n.id)) return fail(fs, "That file can't be found. It may have been moved or deleted.");
-      const node: FsNode = { ...n, content: action.content, modified: action.now };
+      const node: FsNode = { ...n, content: action.content, modified: action.now, ...versioned(fs, n, action.now) };
       delete node.bytes;
       return { fs: withNode(fs, node), ok: true, ids: [n.id] };
     }
@@ -458,7 +509,21 @@ export function applyFs(fs: SimFs, action: FsAction): FsResult {
           }
         }
         if (action.type === "move") {
-          next = withNode(next, { ...next.nodes[srcId], parent: action.to, name });
+          const moved: FsNode = { ...next.nodes[srcId], parent: action.to, name };
+          const from = topOf(next, srcId);
+          const to = topOf(next, action.to);
+          if (from !== to) {
+            // To another place: OneDrive and each library keep their own
+            // sharing, and a file brought down to this PC keeps none.
+            delete moved.share;
+            if (to === ONEDRIVE_ROOT || to === ORG_ROOT) Object.assign(moved, { syncAt: action.now, sync: "local" });
+            else {
+              delete moved.syncAt;
+              delete moved.sync;
+              delete moved.versions;
+            }
+          }
+          next = withNode(next, moved);
           ids.push(srcId);
         } else {
           const [n2, id] = cloneTree(next, srcId, action.to, name, action.now);

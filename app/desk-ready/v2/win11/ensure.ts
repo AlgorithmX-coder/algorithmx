@@ -7,7 +7,7 @@
  * exactly what one step needs (its files, its emails where they started, its
  * colleagues ready to answer again) and still leaves the rest alone. */
 
-import { ROOT, applyFs, findByPath, getNode, type SimFs } from "./fs";
+import { CLOUD_ROOTS, ROOT, applyFs, findByPath, getNode, type FsNode, type SimFs } from "./fs";
 import { F, applyMail, withFolders, type Contact, type MailState, type Message, type ReplyRule, type Signatures } from "./outlook/mail";
 import { withCal, type CalEvent, type FreeBusy } from "./outlook/cal";
 import { ensureTeams, restoreTeams } from "./teams/teamsNeeds";
@@ -24,6 +24,9 @@ export interface FileNeed {
    * written every time the step starts, because nothing in it is the
    * learner's to keep. */
   fresh?: boolean;
+  /** OneDrive and SharePoint details: who saved it last, whether it is
+   * online-only, who it is shared with, and its earlier versions. */
+  meta?: Pick<FsNode, "by" | "sync" | "share" | "versions">;
 }
 
 export interface Needs {
@@ -79,7 +82,15 @@ function ensureFolder(fs: SimFs, path: string, now: number): SimFs {
       parent = hit.id;
       continue;
     }
-    if (parent === ROOT) return out; // the top folders are Windows' own
+    if (parent === ROOT) {
+      // The top folders are Windows' own, except OneDrive and the synced
+      // team libraries, which appear once OneDrive has signed in.
+      if (!(CLOUD_ROOTS as readonly string[]).includes(parts[i])) return out;
+      const id = `cloud${out.nextId}`;
+      out = { nextId: out.nextId + 1, nodes: { ...out.nodes, [id]: { id, name: parts[i], kind: "folder", parent: ROOT, created: now, modified: now, system: true } } };
+      parent = id;
+      continue;
+    }
     const r = applyFs(out, { type: "createFolder", parent, name: parts[i], now });
     if (!r.ok) return out;
     out = r.fs;
@@ -98,9 +109,12 @@ function writeNeed(fs: SimFs, f: FileNeed, now: number, replace: boolean): SimFs
   const r = applyFs(out, { type: "writeFile", parent: parent.id, name, content: f.content ?? "", bytes: f.content === undefined ? f.bytes ?? 0 : undefined, replace, now });
   if (!r.ok) return fs;
   out = r.fs;
-  if (f.modified) {
+  if (f.modified || f.meta) {
     const n = getNode(out, r.ids[0])!;
-    out = { ...out, nodes: { ...out.nodes, [n.id]: { ...n, created: f.modified, modified: f.modified } } };
+    const node: FsNode = { ...n, ...(f.modified ? { created: f.modified, modified: f.modified } : {}), ...(f.meta ?? {}) };
+    delete node.syncAt;
+    if (!f.meta?.versions) delete node.versions;
+    out = { ...out, nodes: { ...out.nodes, [n.id]: node } };
   }
   return out;
 }
@@ -108,6 +122,7 @@ function writeNeed(fs: SimFs, f: FileNeed, now: number, replace: boolean): SimFs
 const sameFile = (fs: SimFs, f: FileNeed) => {
   const n = findByPath(fs, f.path);
   if (!n || n.kind !== "file") return false;
+  if (f.meta && JSON.stringify({ s: n.share, v: n.versions }) !== JSON.stringify({ s: f.meta.share, v: f.meta.versions })) return false;
   return f.content !== undefined ? n.content === f.content : true;
 };
 

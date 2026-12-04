@@ -6,7 +6,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { APP_NAMES } from "./controller";
 import { trackDrag, useSim } from "./ctx";
-import { AppGlyph, Avatar, Caption, Ico, NotepadGlyph } from "./icons";
+import { AppGlyph, Avatar, Caption, FileGlyph, Ico, NotepadGlyph } from "./icons";
 import { altTabOrder } from "./wm";
 import type { ContextMenu, MenuItem } from "./types";
 import { OutlookMark } from "./outlook/bits";
@@ -94,7 +94,7 @@ function MenuList({ items, onRun, name }: { items: MenuItem[]; onRun: (item: Men
               else onRun(it);
             }}
           >
-            <span className="w11-mi-ico">{it.checked ? Ico.check() : it.icon && MENU_ICONS[it.icon] ? MENU_ICONS[it.icon]() : null}</span>
+            <span className="w11-mi-ico">{it.checked ? Ico.check() : it.icon?.startsWith("file:") ? <FileGlyph name={it.icon.slice(5)} size={16} /> : it.icon && MENU_ICONS[it.icon] ? MENU_ICONS[it.icon]() : null}</span>
             <span className="w11-mi-label">{it.label}</span>
             {it.shortcut && <span className="w11-mi-key">{it.shortcut}</span>}
             {hasSub && <span className="w11-mi-key">{Ico.chevronRight(12)}</span>}

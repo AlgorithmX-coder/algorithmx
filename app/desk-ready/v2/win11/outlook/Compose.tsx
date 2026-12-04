@@ -7,9 +7,9 @@
 
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent as RKeyboardEvent } from "react";
 import { useSim } from "../ctx";
-import type { ComposeState, RecipientField } from "../types";
+import type { ComposeState, MenuItem, RecipientField } from "../types";
 import { AttachmentChip, Avatar } from "./bits";
-import { ME, isExternal, suggest } from "./mail";
+import { CLOUD_ACCESS_LABEL, ME, isExternal, suggest, type Attachment, type CloudAccess } from "./mail";
 import { OI } from "./olIcons";
 
 /* The live editor per window, so the ribbon's Bold / Italic can reach it. */
@@ -88,6 +88,30 @@ export function Compose({ winId, c, popped }: { winId: string; c: ComposeState; 
 
   const all = [...c.to, ...c.cc, ...c.bcc];
   const outside = all.filter((r) => isExternal(r.address) && !r.invalid);
+  const cantOpen = c.attachments.filter((a) => a.cloud && (a.cloud.access === "orgEdit" || a.cloud.access === "orgView"));
+  /** The cloud chip's menu, as new Outlook has it. */
+  const cloudMenu = (e: React.MouseEvent, a: Attachment) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const p = toDesign(r.left, r.bottom);
+    const acc = (k: CloudAccess): MenuItem => ({ id: `cloud.access.${k}`, label: CLOUD_ACCESS_LABEL[k], checked: a.cloud?.access === k, run: () => m.setCloudAccess(winId, a.id, k) });
+    ctl.openMenu({
+      name: "outlook.cloudAttachment",
+      x: p.x,
+      y: p.y + 2,
+      dropdown: true,
+      items: [
+        { id: "cloud.preview", label: "Preview", icon: "olEye", run: () => m.previewAttachment(winId, c.id, a.id) },
+        { id: "cloud.access", label: "Manage access", icon: "olCloud", submenu: [acc("recipientsEdit"), acc("recipientsView"), acc("orgEdit"), acc("orgView")] },
+        { id: "cloud.copy", label: "Attach as a copy", icon: "file:" + a.name, run: () => m.attachAsCopy(winId, a.id) },
+        { id: "cloud.copyLink", label: "Copy link", icon: "olCloud", run: () => m.note(winId, "Copy link", "Copy link puts the link to this file on the clipboard, to paste into a chat or another message.") },
+        { id: "cloud.download", label: "Download", icon: "olDownload", run: () => m.note(winId, "Download", "Download saves a copy of the file in your Downloads folder.") },
+        { id: "s1", sep: true },
+        { id: "cloud.remove", label: "Remove attachment", icon: "delete", run: () => m.removeAttachment(winId, a.id) },
+      ],
+    });
+  };
   const sugField = c.suggest?.field;
   const sugList = sugField ? suggest(s.mail.contacts, c.input[sugField], all.map((r) => r.address)) : [];
 
@@ -224,6 +248,14 @@ export function Compose({ winId, c, popped }: { winId: string; c: ComposeState; 
           </button>
           <span className="olk-c-fromaddr">{ME.address}</span>
         </div>
+        {outside.length > 0 && cantOpen.length > 0 && (
+          <div className="olk-mailtip" data-tone="warn" data-sim="outlook.compose.linktip" role="note">
+            {OI.info(16)}
+            <span>
+              <b>{outside.map((r) => r.name || r.address).join(", ")} can't open {cantOpen.map((a) => a.name).join(", ")}.</b> The link only works for people in Northfield Supplies. Change who it works for, or attach a copy.
+            </span>
+          </div>
+        )}
         {outside.length > 0 && (
           <div className="olk-mailtip" data-sim="outlook.compose.mailtip" role="note">
             {OI.info(16)}
@@ -251,7 +283,7 @@ export function Compose({ winId, c, popped }: { winId: string; c: ComposeState; 
         {c.attachments.length > 0 && (
           <div className="olk-atts olk-c-atts" data-sim="outlook.compose.attachments">
             {c.attachments.map((a) => (
-              <AttachmentChip key={a.id} a={a} sim={`outlook.compose.att.${a.name}`} onOpen={() => m.previewAttachment(winId, c.id, a.id)} onRemove={() => m.removeAttachment(winId, a.id)} />
+              <AttachmentChip key={a.id} a={a} sim={`outlook.compose.att.${a.name}`} onOpen={() => m.previewAttachment(winId, c.id, a.id)} onMenu={a.cloud ? (e) => cloudMenu(e, a) : undefined} onRemove={a.cloud ? undefined : () => m.removeAttachment(winId, a.id)} />
             ))}
           </div>
         )}

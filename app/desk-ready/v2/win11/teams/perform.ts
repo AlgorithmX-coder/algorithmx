@@ -23,6 +23,7 @@ export const TEAMS_ACTIONS = new Set([
   "reactChat", //            { chat, kind }
   "attachTeams", //          { path, chat? }
   "openChannel", //          name
+  "openTeamFile", //         { channel: channel id, name }  (the channel's Shared tab, then the file)
   "postChannel", //          { channel, text }
   "replyPost", //            { postId, text }
   "setStatus", //            presence
@@ -239,6 +240,29 @@ export async function performTeams(action: string, arg: unknown, k: PerformKit) 
       ctl.fdSetName(name);
       await point("saveas.save", "Choosing Open");
       ctl.fdCommit();
+      return;
+    }
+    case "openTeamFile": {
+      const w = await ensureTeams();
+      const ch = findChannel(st().teams, s("channel"));
+      const team = st().teams.teams.find((x) => x.channels.some((c) => c.id === ch?.id));
+      if (!ch || !team) throw new Error(`No channel ${s("channel")}`);
+      if (tm(w).view !== "teams") {
+        await point("teams.rail.teams", "Opening Teams");
+        t.setView(w, "teams");
+        await settle();
+      }
+      const sim = team.id === st().teams.teams[0]?.id ? `teams.channel.${ch.name}` : `teams.channel.${team.name}.${ch.name}`;
+      await point(sim, `Opening ${ch.name} in ${team.name}`);
+      t.openChannel(w, ch.id);
+      await settle();
+      await point("teams.channel.tab.files", team.library ? "Choosing Shared" : "Choosing Files");
+      t.setChannelTab(w, "files");
+      await settle();
+      const name = s("name");
+      await point(`teams.fileOpen.${name}`, `Opening ${name}`);
+      t.openPath(`${team.library ?? ""}/${ch.name}/${name}`);
+      await settle();
       return;
     }
     case "openChannel": {

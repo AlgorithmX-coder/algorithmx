@@ -104,6 +104,11 @@ export interface TTeam {
   channels: TChannel[];
   /** The Files tab: shared files, by their place on the practice computer. */
   files: TFile[];
+  /** A team with its own SharePoint library (the file system path of it):
+   * each channel's Shared tab is that channel's folder in the library. */
+  library?: string;
+  /** Two letters on the team's tile. */
+  tile?: string;
 }
 
 /** A colleague who answers: when Jordan's message matches, `reply` arrives
@@ -438,6 +443,8 @@ export interface TeamsNeeds {
   /** Posts added to a channel when missing. */
   posts?: { channelId: string; post: TPost }[];
   rules?: ChatRule[];
+  /** Teams Jordan is in, added when missing (by id). */
+  teams?: TTeam[];
   /** The meeting the step starts in: "in" puts Jordan in the call (camera
    * and microphone as given) on that part of the script, unless already
    * there; "left" means it has happened; "none" means no meeting is open. */

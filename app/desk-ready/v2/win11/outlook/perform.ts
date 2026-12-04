@@ -6,7 +6,7 @@
 import type { Controller } from "../controller";
 import { findByPath, knownFolderId, type KnownFolder } from "../fs";
 import type { OutlookState, RecipientField, SettingsSection, SimState } from "../types";
-import { F, folderId, folderName, sigsOf, suggest } from "./mail";
+import { CLOUD_ACCESS_LABEL, F, folderId, folderName, sigsOf, suggest, type CloudAccess } from "./mail";
 import { SETTINGS_PAGES } from "./olController";
 
 export interface PerformKit {
@@ -68,6 +68,9 @@ export const MAIL_ACTIONS = new Set([
   "saveSignature", //                     no argument (Save)
   "closeSettings", //                     no argument (the X)
   "insertSignature", //                   "name" | { name }  (Message > Signature, then the signature)
+  "attachCloud", //                       "name" | { name }  (Attach file > a suggested file: a link)
+  "cloudAccess", //                       { name, access }  (the chip's menu > Manage access)
+  "attachCopy", //                        "name" | { name }  (the chip's menu > Attach as a copy)
 ]);
 
 type A = Record<string, unknown>;
@@ -595,6 +598,50 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
         m.settingsGo(w, section, page);
         await settle();
       }
+      return;
+    }
+    case "attachCloud": {
+      const w = await composeWin();
+      const name = str || s("name");
+      const f = m.suggestedFiles().find((x) => x.name === name);
+      if (!f) throw new Error(`${name} is not in Suggested files`);
+      if (ol(w).ribbon !== "message") m.setRibbon(w, "message");
+      await point("outlook.rb.attach", "Choosing Attach file");
+      find("outlook.rb.attach")?.click();
+      await settle();
+      await point(`menu.attach.suggest.${name}`, `Choosing ${name} in Suggested files`);
+      ctl.closeMenu();
+      m.attachCloud(w, f.id);
+      await settle();
+      return;
+    }
+    case "cloudAccess": {
+      const w = await composeWin();
+      const name = s("name");
+      const att = ol(w).compose?.attachments.find((x) => x.name === name);
+      if (!att) throw new Error(`No attachment called ${name}`);
+      await point(`outlook.compose.att.${name}.menu`, "Opening the attachment's menu");
+      find(`outlook.compose.att.${name}.menu`)?.click();
+      await settle();
+      await point("menu.cloud.access", "Choosing Manage access");
+      await sleep(300);
+      const access = s("access") as CloudAccess;
+      await point(`menu.cloud.access.${access}`, `Choosing ${CLOUD_ACCESS_LABEL[access]}`);
+      ctl.closeMenu();
+      m.setCloudAccess(w, att.id, access);
+      return;
+    }
+    case "attachCopy": {
+      const w = await composeWin();
+      const name = str || s("name");
+      const att = ol(w).compose?.attachments.find((x) => x.name === name);
+      if (!att) throw new Error(`No attachment called ${name}`);
+      await point(`outlook.compose.att.${name}.menu`, "Opening the attachment's menu");
+      find(`outlook.compose.att.${name}.menu`)?.click();
+      await settle();
+      await point("menu.cloud.copy", "Choosing Attach as a copy");
+      ctl.closeMenu();
+      m.attachAsCopy(w, att.id);
       return;
     }
     case "editSignature": {

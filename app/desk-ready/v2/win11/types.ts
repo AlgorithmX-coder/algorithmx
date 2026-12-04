@@ -5,12 +5,13 @@
 import type { SimFs, SortKey } from "./fs";
 import type { NoteDoc } from "./notepadDoc";
 import type { AppKind, WmState } from "./wm";
-import type { Attachment, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
+import type { Attachment, CloudAccess, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
 import type { Needs } from "./ensure";
 import type { ExcelEvent, ExcelState } from "./excel/state";
 import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState";
 import type { WordEvent, WordState } from "./word/state";
 import type { EdgeEvent, EdgeState } from "./edge/state";
+import type { CloudEvent, ShareBoxState, VersionsBoxState } from "./cloudState";
 
 /* ---------- events ---------- */
 
@@ -65,7 +66,9 @@ export type Win11Event = Base &
     /** A name on an email's From / To / Cc line was selected: its contact card opened. */
     | { type: "personOpened"; id: string; address: string; name: string; field: "from" | "to" | "cc" }
     | { type: "recipientRemoved"; field: RecipientField; address: string; draftId: string }
-    | { type: "attachmentAdded"; name: string; path?: string; draftId: string; via: "computer" | "forward" | "share" }
+    | { type: "attachmentAdded"; name: string; path?: string; draftId: string; via: "computer" | "forward" | "share" | "cloud"; access?: CloudAccess }
+    | { type: "cloudAccessSet"; name: string; path?: string; draftId: string; access: CloudAccess }
+    | { type: "attachedAsCopy"; name: string; path?: string; draftId: string }
     | { type: "attachmentRemoved"; name: string; draftId: string }
     | {
         type: "mailSent";
@@ -78,6 +81,8 @@ export type Win11Event = Base &
         body: string;
         ownBody: string;
         attachments: string[];
+        /** Each attachment: a copy of the file, or a link to it in OneDrive or the library. */
+        files?: { name: string; path: string; kind: "copy" | "link"; access?: CloudAccess }[];
         inReplyTo?: string;
         forwardOf?: string;
       }
@@ -154,6 +159,9 @@ export type Win11Event = Base &
     | WordEvent
     /* ----- Microsoft Edge (see edge/state.ts) ----- */
     | EdgeEvent
+    /* ----- OneDrive and SharePoint: sharing and versions (see cloudState.ts) ----- */
+    | CloudEvent
+    | { type: "explorerSorted"; windowId: string; key: SortKey; dir: "asc" | "desc"; path: string }
   );
 
 /** The loose public event shape the shell's checks consume. */
@@ -385,7 +393,7 @@ export interface Toast {
 export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string }; word?: import("./word/doc").Para[] } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string } | { kind: "edgeUpload"; winId: string; tabId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string } | { kind: "edgeUpload"; winId: string; tabId: string } | { kind: "webUpload"; winId: string; tabId: string };
 
 export interface FileDialog {
   mode: "save" | "open";
@@ -481,6 +489,10 @@ export interface SimState {
   teams: TeamsState;
   /** The lesson clock: added to the real time (ms). */
   clockOffset: number;
+  /** The Share box (and Manage access), when it is open. */
+  shareBox?: ShareBoxState | null;
+  /** Version history, when it is open. */
+  versionsBox?: VersionsBoxState | null;
 }
 
 /* ---------- public handle ---------- */

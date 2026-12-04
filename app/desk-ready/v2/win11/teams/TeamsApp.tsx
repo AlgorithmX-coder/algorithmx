@@ -17,7 +17,8 @@ import type { Win } from "../wm";
 import { ME } from "../outlook/mail";
 import { DAY, addDays, calOf, dayStart, eventsBetween, hm, layoutDay, weekStart, type CalEvent } from "../outlook/cal";
 import { findByPath, childrenOf, knownFolderId, typeName, formatSize } from "../fs";
-import { AppGlyph } from "../icons";
+import { AppGlyph, NodeGlyph } from "../icons";
+import { webUrlFor } from "../cloud";
 import { MeetingWin, MiniAvatar, PresenterBar, ScreenShareFrame } from "./MeetingWindow";
 import { PRESENCE_LABEL, REACTIONS, TEAMS_PEOPLE, chatTitle, findChannel, myPresence, nameOf, sortedChats, suggestPeople, unreadChannels, unreadChats, type Presence, type ReactionKind, type TChat, type TMessage, type TPost } from "./tmState";
 import { ReactionGlyph, TeamsMark, TI } from "./tmIcons";
@@ -710,14 +711,15 @@ function Compose({ id, st, box, members, placeholder = "Type a message" }: { id:
 function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
   const { ctl, s, clock } = useSim();
   const t = ctl.teams;
-  const team = s.teams.teams[0];
-  const ch = st.channelId ? findChannel(s.teams, st.channelId) : team?.channels[0];
+  const ch = st.channelId ? findChannel(s.teams, st.channelId) : s.teams.teams[0]?.channels[0];
+  const team = s.teams.teams.find((x) => x.channels.some((c) => c.id === ch?.id)) ?? s.teams.teams[0];
   const list = useRef<HTMLDivElement>(null);
   const n = ch?.posts.reduce((k, p) => k + 1 + p.replies.length, 0) ?? 0;
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [n, ch?.id]);
   if (!team) return <div className="tm-empty">You are not in any teams yet.</div>;
+  const tile = (x: { name: string; tile?: string }) => x.tile ?? "NS";
   return (
     <div className="tm-chatview">
       <section className="tm-list" aria-label="Teams and channels">
@@ -729,20 +731,28 @@ function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
           </button>
         </div>
         <div className="tm-list-sec">Your teams</div>
-        <div className="tm-team">
-          <span className="tm-team-ico">NS</span>
-          <b>{team.name}</b>
-        </div>
-        {team.channels.map((c) => (
-          <button key={c.id} className="tm-chan" data-active={ch?.id === c.id} data-unread={c.unread > 0} data-sim={`teams.channel.${c.name}`} onClick={() => t.openChannel(id, c.id)}>
-            {c.name}
-          </button>
+        {s.teams.teams.map((tm) => (
+          <div key={tm.id} style={{ display: "flex", flexDirection: "column" }}>
+            <div className="tm-team" data-sim={`teams.team.${tm.name}`}>
+              <span className="tm-team-ico" data-tile={tile(tm)}>
+                {tile(tm)}
+              </span>
+              <b>{tm.name}</b>
+            </div>
+            {tm.channels.map((c) => (
+              <button key={c.id} className="tm-chan" data-active={ch?.id === c.id} data-unread={c.unread > 0} data-sim={tm.id === s.teams.teams[0]?.id ? `teams.channel.${c.name}` : `teams.channel.${tm.name}.${c.name}`} onClick={() => t.openChannel(id, c.id)}>
+                {c.name}
+              </button>
+            ))}
+          </div>
         ))}
       </section>
       {ch && (
         <section className="tm-conv">
           <div className="tm-conv-h">
-            <span className="tm-team-ico">NS</span>
+            <span className="tm-team-ico" data-tile={tile(team)}>
+              {tile(team)}
+            </span>
             <div className="tm-conv-title">
               <b>{ch.name}</b>
               <span className="tm-muted">{team.name}</span>
@@ -752,7 +762,7 @@ function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
                 Posts
               </button>
               <button className="tm-tab" data-active={st.channelTab === "files"} data-sim="teams.channel.tab.files" onClick={() => t.setChannelTab(id, "files")}>
-                Files
+                {team.library ? "Shared" : "Files"}
               </button>
             </div>
             <span style={{ flex: 1 }} />
@@ -760,7 +770,9 @@ function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
               {TI.video(16)} Meet
             </button>
           </div>
-          {st.channelTab === "files" ? (
+          {st.channelTab === "files" && team.library ? (
+            <LibraryFiles id={id} folder={`${team.library}/${ch.name}`} />
+          ) : st.channelTab === "files" ? (
             <div className="tm-files" data-sim="teams.channel.files">
               <table>
                 <thead>
@@ -813,6 +825,106 @@ function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
           )}
         </section>
       )}
+    </div>
+  );
+}
+
+/** A channel's Shared tab: the channel's folder in the team's SharePoint
+ * library, the same files File Explorer shows under Northfield Supplies. */
+function LibraryFiles({ id, folder }: { id: string; folder: string }) {
+  const { ctl, s } = useSim();
+  const t = ctl.teams;
+  const [menu, setMenu] = useState<string | null>(null);
+  const node = findByPath(s.fs, folder);
+  const items = node ? childrenOf(s.fs, node.id).sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1)) : [];
+  const inSp = () => {
+    const u = node ? webUrlFor(s.fs, node.id) : null;
+    if (u) ctl.edge.open(u);
+  };
+  const tell = (title: string, body: string) => t.note(id, title, body);
+  return (
+    <div className="tm-files tm-lib" data-sim="teams.channel.files">
+      <div className="tm-lib-bar">
+        <button className="tm-lib-btn" data-sim="teams.files.new" onClick={() => tell("New", "New makes a folder, or a new Word, Excel or PowerPoint file, straight into this channel's files.")}>
+          {TI.plus(16)} New
+        </button>
+        <button className="tm-lib-btn" data-sim="teams.files.upload" onClick={() => tell("Upload", "Upload puts a copy of a file from your PC into this channel's files, where the whole team can open it.")}>
+          Upload
+        </button>
+        <button className="tm-lib-btn" data-sim="teams.files.sync" onClick={() => tell("Sync", "Sync puts these files in File Explorer on your PC. They are already synced here: look under Northfield Supplies in File Explorer.")}>
+          Sync
+        </button>
+        <span style={{ flex: 1 }} />
+        <button className="tm-lib-btn" data-sim="teams.files.openSp" onClick={inSp}>
+          Open in SharePoint
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Modified</th>
+            <th>Modified By</th>
+            <th>File size</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.length === 0 && (
+            <tr>
+              <td colSpan={4} className="tm-muted">
+                No files here yet. Files shared in the channel&apos;s posts show here.
+              </td>
+            </tr>
+          )}
+          {items.map((f) => (
+            <tr key={f.id} data-sim={`teams.file.${f.name}`} onDoubleClick={() => (f.kind === "folder" ? inSp() : t.openPath(`${folder}/${f.name}`))}>
+              <td>
+                <button className="tm-filelink" data-sim={`teams.fileOpen.${f.name}`} onClick={() => (f.kind === "folder" ? inSp() : t.openPath(`${folder}/${f.name}`))}>
+                  <NodeGlyph node={f} size={18} /> {f.name}
+                </button>
+                <span className="tm-lib-more">
+                  <button className="tm-ibtn" aria-label={`More options for ${f.name}`} title="More options" data-sim={`teams.fileMore.${f.name}`} onClick={() => setMenu(menu === f.id ? null : f.id)}>
+                    {TI.more(16)}
+                  </button>
+                  {menu === f.id && (
+                    <span className="tm-lib-menu" role="menu">
+                      {[
+                        { k: "open", label: "Open in app", run: () => (f.kind === "folder" ? inSp() : t.openPath(`${folder}/${f.name}`)) },
+                        { k: "share", label: "Share", run: () => ctl.cloud.openShare(f.id, "teams") },
+                        {
+                          k: "copyLink",
+                          label: "Copy link",
+                          run: () => {
+                            ctl.cloud.openShare(f.id, "teams");
+                            ctl.cloud.copyLink();
+                          },
+                        },
+                        { k: "download", label: "Download", run: () => tell("Download", `Download saves a copy of ${f.name} in your Downloads folder. Changes to a downloaded copy do not reach the team's file.`) },
+                        { k: "openSp", label: "Open in SharePoint", run: inSp },
+                      ].map((x) => (
+                        <button
+                          key={x.k}
+                          role="menuitem"
+                          data-sim={`teams.fileMenu.${x.k}`}
+                          onClick={() => {
+                            setMenu(null);
+                            x.run();
+                          }}
+                        >
+                          {x.label}
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              </td>
+              <td>{new Date(f.modified).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</td>
+              <td>{f.by ?? "Daniel Okafor"}</td>
+              <td>{f.kind === "file" ? formatSize(f) : ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

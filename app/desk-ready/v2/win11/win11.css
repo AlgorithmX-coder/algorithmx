@@ -2228,3 +2228,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* OneDrive status in the Status column (cloud folders only) */
+.w11-cell-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

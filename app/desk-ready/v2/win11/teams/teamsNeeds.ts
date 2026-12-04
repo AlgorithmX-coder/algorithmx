@@ -49,6 +49,8 @@ function setMeeting(t: TeamsState, need: TeamsNeeds["meeting"], now: number, for
 
 export function ensureTeams(t0: TeamsState, needs: TeamsNeeds, now: number): TeamsState {
   let t = t0;
+  const addTeams = (needs.teams ?? []).filter((x) => !t.teams.some((y) => y.id === x.id));
+  if (addTeams.length) t = { ...t, teams: [...t.teams, ...addTeams.map((x) => ({ ...x, channels: x.channels.map((c) => ({ ...c, posts: [...c.posts] })) }))] };
   const addChats = (needs.chats ?? []).filter((c) => !t.chats.some((x) => x.id === c.id));
   if (addChats.length) t = { ...t, chats: [...addChats.map((c) => ({ ...c })), ...t.chats] };
   for (const m of needs.messages ?? []) {
