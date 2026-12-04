@@ -99,7 +99,9 @@ export default function PicturePassword({
     ? "The three you chose, in the same order."
     : confirming
       ? "So we know you will remember them."
-      : "Pick three you will remember. The order matters.";
+      /* Owner, 2026-12-04: say that this is the password they will use to
+         sign in every single time. */
+      : "These three pictures are your password. Pick three you will remember. You will tap the same three, in the same order, every time you sign in.";
 
   return (
     <section className="sl-room" aria-labelledby="sxa-pupil-h">
