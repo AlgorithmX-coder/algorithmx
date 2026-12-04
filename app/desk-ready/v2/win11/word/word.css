@@ -66,6 +66,12 @@
   line-height: 1.38;
   color: #000;
 }
+.w11 .wd-flow,
+.w11 .wd-hf[data-editing] {
+  /* The desktop is user-select: none; the page must take the caret where it is clicked. */
+  user-select: text;
+  -webkit-user-select: text;
+}
 .w11 .wd-flow {
   position: absolute;
   outline: none;

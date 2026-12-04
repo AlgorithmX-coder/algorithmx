@@ -1282,7 +1282,15 @@ export function createWordController(b: WordBase) {
     }
     if (ctrl && e.altKey && ["1", "2", "3"].includes(k)) return style(id, `Heading ${k}` as StyleName), true;
     if (ctrl && e.altKey && k === "m") return newComment(id), true;
-    if (!inEditor) return false;
+    if (!inEditor) {
+      // In Word the ribbon never keeps the keyboard: after a ribbon button
+      // (Insert Table, a style) the learner types straight into the page.
+      const typing = (e.key.length === 1 && !ctrl && !e.altKey) || ["Enter", "Backspace", "Delete", "Tab"].includes(e.key);
+      if (!typing || w.start || w.protectedView || w.zone !== "body" || blocked(id)) return false;
+      // (globalThis: this controller has a document() of its own.)
+      globalThis.document?.querySelector<HTMLElement>(`[data-win-id="${id}"] .wd-flow`)?.focus({ preventScroll: true });
+      if (e.key.length === 1) return type(id, e.key), true;
+    }
     if (e.key === "Enter" && !ctrl) {
       if (e.shiftKey) return type(id, "\n"), true;
       return enter(id), true;

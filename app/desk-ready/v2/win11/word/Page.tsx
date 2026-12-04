@@ -289,6 +289,13 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
 
   /* ----- the model's selection, drawn by the browser ----- */
   const rootFor = useCallback((z: Zone) => (z === "body" ? flowRef.current : hfRef.current), []);
+  /* The model's selection is drawn into the page only when the model moved
+   * it (or the document changed). A render for anything else, such as the
+   * page gaining focus as the learner clicks into it, must leave the caret
+   * where the browser has just put it: drawing the old selection then put the
+   * caret back where it was, so a click into the page from the ribbon did
+   * nothing. The browser's caret reaches the model through selectionchange. */
+  const drawn = useRef("");
   useLayoutEffect(() => {
     const root = rootFor(zone);
     if (!root) return;
@@ -302,7 +309,11 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
     if (mine) {
       const cur = s.rangeCount ? s : null;
       const same = cur && cur.anchorNode === a.node && cur.anchorOffset === a.offset && cur.focusNode === f.node && cur.focusOffset === f.offset;
-      if (!same) {
+      const key = `${zone}|${w.rev}|${JSON.stringify(w.sel)}`;
+      const modelMoved = key !== drawn.current;
+      drawn.current = key;
+      const browserHasIt = !!cur && root.contains(cur.anchorNode) && root.contains(cur.focusNode);
+      if (!same && (modelMoved || !browserHasIt)) {
         try {
           s.setBaseAndExtent(a.node, a.offset, f.node, f.offset);
         } catch {
