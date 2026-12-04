@@ -294,8 +294,30 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
    * page gaining focus as the learner clicks into it, must leave the caret
    * where the browser has just put it: drawing the old selection then put the
    * caret back where it was, so a click into the page from the ribbon did
-   * nothing. The browser's caret reaches the model through selectionchange. */
+   * nothing. The browser's caret reaches the model through selectionchange.
+   * When the focus arrives from a press inside the page, nothing is drawn at
+   * all: the browser places the caret just after the focus event, and the
+   * model may have moved while the page was not focused (Editor selects the
+   * next slip after Ignore All). Drawing that first turned the learner's drag
+   * into an extension of the old selection. */
   const drawn = useRef("");
+  const wasMine = useRef(false);
+  const pressed = useRef(false);
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const root = rootFor(zone);
+      pressed.current = !!root && e.target instanceof Node && root.contains(e.target);
+    };
+    const up = () => {
+      pressed.current = false;
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+    };
+  }, [rootFor, zone]);
   useLayoutEffect(() => {
     const root = rootFor(zone);
     if (!root) return;
@@ -313,6 +335,12 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
       const modelMoved = key !== drawn.current;
       drawn.current = key;
       const browserHasIt = !!cur && root.contains(cur.anchorNode) && root.contains(cur.focusNode);
+      const byPress = pressed.current && (!wasMine.current || !browserHasIt);
+      wasMine.current = true;
+      if (byPress) {
+        if (boxes.length) setBoxes([]);
+        return;
+      }
       if (!same && (modelMoved || !browserHasIt)) {
         try {
           s.setBaseAndExtent(a.node, a.offset, f.node, f.offset);
@@ -328,6 +356,7 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
     }
     // Not focused (the Navigation pane or a dialog has the keyboard): draw
     // the selection ourselves, as Word keeps it shown in grey.
+    wasMine.current = false;
     const zr = zoomRef.current;
     if (!zr) return;
     const r = document.createRange();
