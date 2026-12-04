@@ -98,7 +98,7 @@ describe("prices, references and the booking", () => {
     expect(many.size).toBe(50);
   });
   it("finds address book entries by label or name", () => {
-    expect(findAddress(COLLECT_FROM, "goods in")?.postcode).toBe("LE4 5AQ");
+    expect(findAddress(COLLECT_FROM, "goods in")?.postcode).toBe("LE4 5AA");
     expect(findAddress(DELIVER_TO, "Brightwater")?.postcode).toBe("DE1 2QY");
     expect(findAddress(DELIVER_TO, "Bright Cafe")?.town).toBe("Leicester");
   });

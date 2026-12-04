@@ -158,7 +158,17 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
     }
     return x;
   };
-  const openMsg = async (w: string, id: string) => {
+  /** An email by id, or "newest:Booking confirmed" for the newest whose subject starts so
+   *  (one that a website sent during the lesson, whose id is not known ahead). */
+  const resolveId = (id: string) => {
+    if (!id.startsWith("newest:")) return id;
+    const want = id.slice(7).toLowerCase();
+    const hit = st().mail.messages.filter((y) => y.subject.toLowerCase().startsWith(want) && y.folder === F.inbox).sort((p, q) => q.time - p.time)[0];
+    if (!hit) throw new Error(`No email whose subject starts ${id.slice(7)}`);
+    return hit.id;
+  };
+  const openMsg = async (w: string, given: string) => {
+    const id = resolveId(given);
     const x = await showMsg(w, id);
     if (ol(w).open !== id || ol(w).selection.length !== 1) {
       await point(`outlook.msg.${id}`, `Opening "${x.subject}"`);
@@ -168,10 +178,9 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
     return x;
   };
   const target = async (w: string) => {
-    const id = str || s("id") || ol(w).open || "";
-    if (!id) throw new Error("Say which email, or open one first.");
-    await openMsg(w, id);
-    return id;
+    const given = str || s("id") || ol(w).open || "";
+    if (!given) throw new Error("Say which email, or open one first.");
+    return (await openMsg(w, given)).id;
   };
   /** Navigate the Save As / Open dialog to a folder like "Documents/Invoices". */
   const dialogTo = async (path: string) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyWeb, ensureWeb, mergeWebNeeds, readWeb, restoreWeb, resumeWeb, type CourierBooking, type LeaveRequest } from "./webState";
 
-const addr = { name: "Northfield Supplies", lines: ["Unit 2, Abbey Trade Park"], town: "Leicester", postcode: "LE4 5AQ" };
+const addr = { name: "Northfield Supplies", lines: ["Unit 2, Abbey Trade Park"], town: "Leicester", postcode: "LE4 5AA" };
 const booking = (ref: string, over: Partial<CourierBooking> = {}): CourierBooking => ({
   ref,
   tracking: `HWP ${ref}`,

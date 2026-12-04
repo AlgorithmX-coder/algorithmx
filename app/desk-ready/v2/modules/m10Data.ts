@@ -44,9 +44,9 @@ export const SIG = {
 
 /* ── the firms ─────────────────────────────────────────────────────── */
 
-export const NORTHFIELD: PaperParty = { name: "Northfield Supplies Ltd", lines: ["Unit 2, Abbey Trade Park", "Leicester LE4 5AQ"], phone: "01632 960 400", email: `accounts@${D}`, vatNo: "GB 401 2283 17", companyNo: "08814263" };
-const NF_TO: PaperParty = { name: "Northfield Supplies Ltd", lines: ["Accounts Payable", "Unit 2, Abbey Trade Park", "Leicester LE4 5AQ"] };
-const NF_GOODS = ["Goods in, rear yard, gate B", "Unit 2, Abbey Trade Park", "Leicester LE4 5AQ"];
+export const NORTHFIELD: PaperParty = { name: "Northfield Supplies Ltd", lines: ["Unit 2, Abbey Trade Park", "Leicester LE4 5AA"], phone: "01632 960 400", email: `accounts@${D}`, vatNo: "GB 401 2283 17", companyNo: "08814263" };
+const NF_TO: PaperParty = { name: "Northfield Supplies Ltd", lines: ["Accounts Payable", "Unit 2, Abbey Trade Park", "Leicester LE4 5AA"] };
+const NF_GOODS = ["Goods in, rear yard, gate B", "Unit 2, Abbey Trade Park", "Leicester LE4 5AA"];
 export const HARLOW: PaperParty = { name: "Harlow Packaging Ltd", lines: ["Unit 9, Canal Business Park", "Leicester LE4 0XA"], phone: "01632 960 552", email: "accounts@harlowpackaging.example", vatNo: "GB 293 4471 58", companyNo: "06128834" };
 export const KENT: PaperParty = { name: "Kent Flour Mills Ltd", lines: ["Mill Lane", "Ashford TN24 8QH"], phone: "01632 960 870", email: "orders@kentflourmills.example", vatNo: "GB 418 2290 31", companyNo: "03317752" };
 export const BRIGHTWATER: PaperParty = { name: "Brightwater Cups Ltd", lines: ["Unit 4, Riverside Trade Centre", "Derby DE1 2QY"], phone: "01632 960 735", email: "accounts@brightwatercups.example", vatNo: "GB 377 1054 62", companyNo: "07702419" };
@@ -257,8 +257,8 @@ export const RECEIPT_FILES = {
 export const RECEIPT_DOCS: [string, PaperDoc][] = [
   [RECEIPT_FILES.train, { kind: "ticket", operator: "Shires Railway", type: "Off-peak day return", from: "Leicester", to: "Derby", date: "24 NOV 2026", price: 23.4, route: "Any permitted", no: "TKT 4471 2096" }],
   [RECEIPT_FILES.lunch, { kind: "receipt", shop: "The Corner Kitchen", address: ["14 Market Place", "Derby DE1 3AA"], vatNo: "GB 612 9934 05", date: "24/11/2026", time: "12:51", items: [{ desc: "Flat white", amount: 3.1 }, { desc: "Cheese and pickle", amount: 4.75 }], vat: { rate: 20, net: 6.54, vat: 1.31 }, paid: "Contactless", foot: "Thank you for visiting" }],
-  [RECEIPT_FILES.parking, { kind: "receipt", shop: "Canal Street Car Park", address: ["Leicester Parking Services Ltd", "Canal Street, Leicester LE4 0XB"], vatNo: "GB 554 1180 26", date: "26/11/2026", time: "13:38", items: [{ desc: "Parking, 4 hours", amount: 6 }], vat: { rate: 20, net: 5, vat: 1 }, paid: "Card", foot: "VAT receipt. Keep for your records" }],
-  [RECEIPT_FILES.parkingSlip, { kind: "cardSlip", merchant: "CANAL ST CAR PARK", address: ["LEICESTER"], date: "26/11/26", time: "13:38", amount: 6, card: "VISA DEBIT ************4417", auth: "083421" }],
+  [RECEIPT_FILES.parking, { kind: "receipt", shop: "Market Street Car Park", address: ["Ivanhoe Parking Ltd", "Market Street, Ashby de la Zouch LE65 1AP"], vatNo: "GB 554 1180 26", date: "26/11/2026", time: "13:38", items: [{ desc: "Parking, 4 hours", amount: 6 }], vat: { rate: 20, net: 5, vat: 1 }, paid: "Card", foot: "VAT receipt. Keep for your records" }],
+  [RECEIPT_FILES.parkingSlip, { kind: "cardSlip", merchant: "MARKET ST CAR PARK", address: ["ASHBY DE LA ZOUCH"], date: "26/11/26", time: "13:38", amount: 6, card: "VISA DEBIT ************4417", auth: "083421" }],
   [RECEIPT_FILES.diy, { kind: "cardSlip", merchant: "ABBEY DIY AND HARDWARE", address: ["ABBEY LANE", "LEICESTER"], date: "25/11/26", time: "16:02", amount: 14.99, card: "VISA DEBIT ************4417", auth: "551902" }],
 ];
 export const CLAIM = {
@@ -386,7 +386,7 @@ export const MAIL_MILEAGE: Message = msg({
   subject: "Thanks for going to Harlow",
   time: NOW - 6 * 86_400_000,
   unread: false,
-  body: `Hi Jordan,\n\nThanks for driving over to Harlow Packaging on Thursday 26 November to sort out the boxes. Do claim your mileage: it's 19 miles each way from here.\n\nThanks,\nDaniel\n\n${SIG.daniel}`,
+  body: `Hi Jordan,\n\nThanks for driving over to Ashby Foods on Thursday 26 November to sort out the wrong item they sent. Do claim your mileage: it's 19 miles each way from here.\n\nThanks,\nDaniel\n\n${SIG.daniel}`,
 });
 
 export const MAIL_HOLIDAY: Message = msg({

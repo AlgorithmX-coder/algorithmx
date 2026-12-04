@@ -44,8 +44,8 @@ export interface BookAddress extends PostalAddress {
 }
 
 export const COLLECT_FROM: BookAddress[] = [
-  { label: "Reception", name: "Northfield Supplies, Reception", lines: ["Unit 2, Abbey Trade Park"], town: "Leicester", postcode: "LE4 5AQ", contact: "Reception", phone: "01632 960 400" },
-  { label: "Goods in", name: "Northfield Supplies, Goods in", lines: ["Unit 2, Abbey Trade Park", "Rear yard, gate B"], town: "Leicester", postcode: "LE4 5AQ", contact: "Sarah Patel", phone: "01632 960 412" },
+  { label: "Reception", name: "Northfield Supplies, Reception", lines: ["Unit 2, Abbey Trade Park"], town: "Leicester", postcode: "LE4 5AA", contact: "Reception", phone: "01632 960 400" },
+  { label: "Goods in", name: "Northfield Supplies, Goods in", lines: ["Unit 2, Abbey Trade Park", "Rear yard, gate B"], town: "Leicester", postcode: "LE4 5AA", contact: "Sarah Patel", phone: "01632 960 412" },
 ];
 
 export const DELIVER_TO: BookAddress[] = [
