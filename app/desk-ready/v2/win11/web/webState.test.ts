@@ -54,11 +54,17 @@ describe("web state", () => {
     expect(out.teamLeave[0].who).toBe("Kai");
   });
 
-  it("putting a step back drops the learner's bookings and requests", () => {
+  it("putting a step back with the fresh flag drops the learner's bookings and requests", () => {
     const w = { ...emptyWeb(), bookings: [booking("MINE")], leave: [leave("MY")] };
-    const out = restoreWeb(w, { bookings: [booking("A")], balance: 6 });
+    const out = restoreWeb(w, { bookings: [booking("A")], freshBookings: true, balance: 6, freshLeave: true });
     expect(out.bookings.map((b) => b.ref)).toEqual(["A"]);
     expect(out.leave).toEqual([]);
+  });
+
+  it("putting a step back without it books the step's own again and keeps the learner's", () => {
+    const w = { ...emptyWeb(), bookings: [booking("A", { status: "cancelled" }), booking("MINE")] };
+    const out = restoreWeb(w, { bookings: [booking("A")] });
+    expect(out.bookings.map((b) => `${b.ref}:${b.status}`)).toEqual(["A:booked", "MINE:booked"]);
   });
 
   it("merges needs, later steps winning", () => {

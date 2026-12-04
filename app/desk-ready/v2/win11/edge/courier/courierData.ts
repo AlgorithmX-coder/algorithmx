@@ -6,6 +6,8 @@
 
 import type { CourierBooking, CourierService, ParcelSize, PostalAddress } from "../../web/webState";
 
+import { BANK_HOLIDAYS as UK_BANK_HOLIDAYS } from "../../web/leave";
+
 export const HW_HOST = "www.hopwellcouriers.example";
 export const HW_HOME = `https://${HW_HOST}/`;
 export const HW_BOOK = `${HW_HOME}book`;
@@ -108,7 +110,7 @@ export const SAME_DAY_CUTOFF_HOUR = 10;
 /* ---------- dates ---------- */
 
 /** Days the carrier does not collect, besides weekends. */
-export const BANK_HOLIDAYS = ["2026-12-25", "2026-12-28", "2027-01-01", "2027-04-02", "2027-04-05"];
+export const BANK_HOLIDAYS = Object.keys(UK_BANK_HOLIDAYS);
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

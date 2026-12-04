@@ -131,11 +131,22 @@ export function ensureWeb(w: WebState, n: WebNeeds | undefined): WebState {
   return out;
 }
 
-/** "Put this step back to the start": the step's bookings and holiday
- *  requests exactly as it began. */
+/** "Put this step back to the start": the step's own bookings and holiday
+ *  requests exactly as it began (one the learner cancelled is booked again).
+ *  With a fresh flag, the learner's own from last time go as well; without
+ *  one they stay, since an earlier step may have made them. */
 export function restoreWeb(w: WebState, n: WebNeeds | undefined): WebState {
   if (!n) return w;
-  return ensureWeb(w, { ...n, freshBookings: n.freshBookings || !!n.bookings, freshLeave: n.freshLeave || !!n.leave || typeof n.balance === "number" });
+  let out = ensureWeb(w, n);
+  if (!n.freshBookings && n.bookings?.length) {
+    const mine = new Map(n.bookings.map((b) => [b.ref, b]));
+    out = { ...out, bookings: out.bookings.map((b) => (mine.has(b.ref) ? copy(mine.get(b.ref)!) : b)) };
+  }
+  if (!n.freshLeave && n.leave?.length) {
+    const mine = new Map(n.leave.map((l) => [l.id, l]));
+    out = { ...out, leave: out.leave.map((l) => (mine.has(l.id) ? copy(mine.get(l.id)!) : l)) };
+  }
+  return out;
 }
 
 /** Several steps' web needs as one. */
