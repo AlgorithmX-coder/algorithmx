@@ -6,6 +6,7 @@ import type { PerformKit } from "../outlook/perform";
 import { HR_HOLIDAY, normaliseUrl } from "./edgeController";
 import { LIB_PATH, LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, webUrlFor } from "../cloud";
 import type { EdgeState } from "./state";
+import { COURIER_ACTIONS, performCourier } from "./courier/coPerform";
 
 export const EDGE_ACTIONS = new Set([
   "openEdge", //       no argument (the taskbar button)
@@ -17,11 +18,13 @@ export const EDGE_ACTIONS = new Set([
   "webCmd", //         "share" | "copyLink" | "access" | "versions" | "open" | "delete"   (on the ticked file)
   "versionView", //    2   (Version history: the version's ... menu, View)
   "versionRestore", // 2   (its ... menu, Restore)
+  ...COURIER_ACTIONS, // the Hopwell Couriers site: see courier/coPerform.ts
 ]);
 
 type A = Record<string, unknown>;
 
 export async function performEdge(action: string, arg: unknown, k: PerformKit) {
+  if (COURIER_ACTIONS.includes(action)) return performCourier(action, arg, k);
   const { ctl, point, settle, sleep, st } = k;
   const ed = ctl.edge;
   const a = (arg && typeof arg === "object" ? arg : {}) as A;

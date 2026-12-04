@@ -11,6 +11,8 @@ export interface EdgeTab {
   upload: { path: string | null; name: string | null; note: string; sent: { ref: string; name: string; path: string } | null; error: string | null };
   /** OneDrive or SharePoint on the web: the file ticked in the list, an open menu, and the New folder box. */
   web?: { sel: string | null; menu: string | null; naming: string | null };
+  /** Hopwell Couriers: the booking form on the address it belongs to, its errors, and a Cancel being confirmed. */
+  courier?: import("./courier/courierController").CourierTab;
 }
 
 export interface EdgeState {

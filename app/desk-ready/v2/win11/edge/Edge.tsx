@@ -16,6 +16,8 @@ import { readPdf } from "../word/file";
 import { DocPages } from "../word/PrintView";
 import { FAVOURITES, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
 import { CloudPage } from "./CloudPage";
+import { CourierSite, HopwellMark } from "./courier/CourierSite";
+import { isCourierUrl } from "./courier/courierData";
 import { OD_HOST, SP_HOST, pathForUrl } from "../cloud";
 import type { EdgeState, EdgeTab } from "./state";
 
@@ -107,7 +109,7 @@ const I = {
 };
 
 const urlOf = (t: EdgeTab) => t.history[t.index];
-const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
+const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : isCourierUrl(url) ? <HopwellMark size={16} /> : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
 
 export function Edge({ win }: { win: Win }) {
   const { ctl, s } = useSim();
@@ -233,6 +235,7 @@ function PageView({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
   if (page?.kind === "hrHome") return <HrHome id={id} />;
   if (page?.kind === "hrHoliday") return <HrHoliday id={id} tab={tab} />;
   if (pathForUrl(url)) return <CloudPage id={id} tab={tab} url={url} />;
+  if (isCourierUrl(url)) return <CourierSite id={id} tab={tab} url={url} />;
   const path = pathFromUrl(url);
   if (path) return <FileView path={path} />;
   return (
@@ -264,7 +267,7 @@ function NewTab({ id }: { id: string }) {
       <div className="eg-quick">
         {FAVOURITES.map((f) => (
           <button key={f.url} className="eg-quicklink" data-sim={`edge.quick.${f.label}`} onClick={() => ctl.edge.navigate(id, f.url)}>
-            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : I.nf(26)}</span>
+            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : isCourierUrl(f.url) ? <HopwellMark size={26} /> : I.nf(26)}</span>
             <span>{f.label}</span>
           </button>
         ))}

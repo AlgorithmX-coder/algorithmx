@@ -7,6 +7,8 @@ import { LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, pathForUrl } from "../cloud"
 import type { WmAction } from "../wm";
 import type { EventInput, SimState } from "../types";
 import type { EdgeState, EdgeTab } from "./state";
+import { HW_HOME, courierTitle, isCourierUrl } from "./courier/courierData";
+import { createCourierController } from "./courier/courierController";
 
 type Get = () => SimState;
 type SetS = (fn: (s: SimState) => SimState) => void;
@@ -42,6 +44,7 @@ export const FAVOURITES = [
   { label: "Holiday upload", url: HR_HOLIDAY },
   { label: "OneDrive", url: OD_URL },
   { label: SITE_NAME, url: LIB_URL },
+  { label: "Hopwell Couriers", url: HW_HOME },
 ];
 
 export const fileUrl = (path: string) => FILE_PREFIX + path.split("/").map(encodeURIComponent).join("/");
@@ -69,6 +72,7 @@ const newTab = (url: string): EdgeTab => ({ id: `et${++seq}`, history: [url], in
 
 export function pageTitle(url: string, get?: Get): string {
   if (PAGES[url]) return PAGES[url].title;
+  if (isCourierUrl(url)) return courierTitle(url);
   const cloud = pathForUrl(url);
   if (cloud) {
     const parts = cloud.split("/");
@@ -308,5 +312,7 @@ export function createEdgeController(b: EdgeBase) {
     }
   }
 
-  return { edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  const courier = createCourierController({ get, set, emit, now: b.now, edOf, patch, navigate });
+
+  return { courier, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }

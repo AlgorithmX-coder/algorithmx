@@ -131,6 +131,12 @@ export const INFO: Record<string, { title: string; body: string }> = {
   gallery: { title: "Gallery", body: "Gallery shows all your photos in one place, newest first." },
   properties: { title: "Properties", body: "Properties shows facts about a file: its size, where it is and when it changed." },
   formatCells: { title: "Format Cells", body: "Format Cells holds every way a cell can look: number formats, alignment, font, borders and fill. The buttons on the Home tab do the same things in one click." },
+  courierTrack: { title: "Track a parcel", body: "Type a tracking number such as HWP 1234 5678 to see where a parcel is. The tracking number is in the booking email and in My bookings." },
+  courierAccount: { title: "Account", body: "Northfield's business account with Hopwell: the saved addresses, the invoices and who can book. Your manager looks after it." },
+  courierHelp: { title: "Help", body: "Hopwell's help pages answer questions about sizes, prices and missed collections. For anything urgent, call the number on your booking email." },
+  courierSignOut: { title: "Sign out", body: "Signing out closes Northfield's account on this browser. On a shared computer, sign out when you finish." },
+  courierLabels: { title: "Print labels", body: "This prints one label per parcel with the reference and a barcode. Stick one on each parcel before the driver comes." },
+  courierAddress: { title: "Add an address", body: "New addresses are added to the account's address book by your manager, so bookings only go to places Northfield knows." },
 };
 
 type Get = () => SimState;
