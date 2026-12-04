@@ -12,6 +12,7 @@ import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState"
 import type { WordEvent, WordState } from "./word/state";
 import type { EdgeEvent, EdgeState } from "./edge/state";
 import type { CloudEvent, ShareBoxState, VersionsBoxState } from "./cloudState";
+import type { WebEvent, WebState } from "./web/webState";
 
 /* ---------- events ---------- */
 
@@ -28,6 +29,8 @@ export type Win11Event = Base &
     | { type: "minimised" | "maximised" | "restored" | "focused"; app: AppKind; windowId: string }
     | { type: "windowMoved"; app: AppKind; windowId: string; x: number; y: number; snapped?: "max" }
     | { type: "windowResized"; app: AppKind; windowId: string; w: number; h: number }
+    /** Snapped to half the screen; "none" when Windows + the other arrow put it back. */
+    | { type: "windowSnapped"; app: AppKind; windowId: string; side: "left" | "right" | "none"; via: "keyboard" | "keycap" | "drag" | "assist" }
     /** Notepad text changed by the user. `text` is the whole text now. */
     | { type: "typed"; windowId: string; text: string; inserted: string; removed: string }
     | { type: "undone" | "redone"; app: "notepad" | "explorer"; windowId?: string; text?: string; before?: string; what?: string }
@@ -153,6 +156,10 @@ export type Win11Event = Base &
     | { type: "meetingView"; view: string }
     | { type: "meetingHeard"; who: string; text: string; aside: boolean; chat: boolean }
     | { type: "meetingLeft"; eventId: string; early: boolean; how: "leave" | "close" }
+    /* ----- the desk phone in Teams (Calls) ----- */
+    | { type: "voicemailOpened"; id: string; name: string }
+    | { type: "voicemailPlayed"; id: string; name: string; number: string }
+    | { type: "voicemailHeard"; id: string; name: string; number: string }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
     /* ----- Word (see word/state.ts) ----- */
@@ -161,6 +168,8 @@ export type Win11Event = Base &
     | EdgeEvent
     /* ----- OneDrive and SharePoint: sharing and versions (see cloudState.ts) ----- */
     | CloudEvent
+    /* ----- Northfield's websites: the courier and HR (see web/webState.ts) ----- */
+    | WebEvent
     | { type: "explorerSorted"; windowId: string; key: SortKey; dir: "asc" | "desc"; path: string }
   );
 
@@ -214,6 +223,8 @@ export interface NotepadState {
 
 export interface AppState {
   kind: "app";
+  /** Photos: the picture it shows. */
+  path?: string;
 }
 
 export type RecipientField = "to" | "cc" | "bcc";
@@ -371,6 +382,8 @@ export interface TeamsWinState {
   mini?: boolean;
   /** A small card saying what a control does at work. */
   note: { title: string; body: string } | null;
+  /** Calls: the tab showing, the voicemail open, and where playback is (seconds). */
+  vm?: { tab: "history" | "voicemail" | "contacts"; open: string | null; playing: boolean; pos: number };
 }
 
 export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | AppState;
@@ -493,6 +506,10 @@ export interface SimState {
   shareBox?: ShareBoxState | null;
   /** Version history, when it is open. */
   versionsBox?: VersionsBoxState | null;
+  /** What the websites remember: courier bookings, holiday requests. */
+  web: WebState;
+  /** Snap Assist: the other windows offered for the empty half. */
+  snapAssist?: { side: "left" | "right"; from: string } | null;
 }
 
 /* ---------- public handle ---------- */
@@ -504,6 +521,10 @@ export interface SimHandle {
   mail(): MailState;
   /** Teams: chats, channels, status and the meeting (see teams/teams.ts). */
   teams(): TeamsState;
+  /** The websites: courier bookings, holiday requests, the leave calendar. */
+  web(): WebState;
+  /** The windows on the screen: snapped, maximised, and Edge's addresses. */
+  screen(): import("./screen").ScreenWin[];
   /** The lesson clock now (ms). */
   now(): number;
   /** A workbook: an open Excel window by id, a file by path (open or not),
@@ -544,6 +565,8 @@ export interface Win11Seed {
   closeExcel?: boolean;
   /** The same for Word: documents left open are put away (saved work stays). */
   closeWord?: boolean;
+  /** The same for Edge: tabs left open from before are put away. */
+  closeEdge?: boolean;
   /** Maximise the windows the seed opens (a big sheet at 1366x768). */
   maximise?: boolean;
   /** Set the lesson clock to this time today ("13:46"), for meetings and reminders. */

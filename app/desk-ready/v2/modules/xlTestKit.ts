@@ -8,6 +8,7 @@ import { createController, freshState } from "../win11/controller";
 import { ensure } from "../win11/ensure";
 import { northfieldFs } from "../win11/seed";
 import { findByPath } from "../win11/fs";
+import { screenOf } from "../win11/screen";
 import type { EventInput, SimState } from "../win11/types";
 import type { SimEvent, SimSeed, StepCtx } from "../shell/sim";
 import type { ExcelState } from "../win11/excel/state";
@@ -17,8 +18,8 @@ export const NOW = new Date(2026, 10, 30, 10, 0).getTime();
 export function kit(seed?: SimSeed, prepare?: (s: SimState) => SimState) {
   let s: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
   if (seed?.needs) {
-    const pc = ensure({ fs: s.fs, mail: s.mail }, seed.needs, NOW);
-    s = { ...s, fs: pc.fs, mail: pc.mail };
+    const pc = ensure({ fs: s.fs, mail: s.mail, web: s.web }, seed.needs, NOW);
+    s = { ...s, fs: pc.fs, mail: pc.mail, ...(pc.web ? { web: pc.web } : {}) };
   }
   if (prepare) s = prepare(s);
   let tick = 0;
@@ -45,7 +46,7 @@ export function kit(seed?: SimSeed, prepare?: (s: SimState) => SimState) {
     ctl,
     get: () => s,
     log,
-    ctx: (): StepCtx => ({ events: [], raw: log, fs: s.fs, mail: s.mail, book: (p?: string) => ctl.excel.workbook(p) }),
+    ctx: (): StepCtx => ({ events: [], raw: log, fs: s.fs, mail: s.mail, web: s.web, teams: s.teams, screen: screenOf(s), book: (p?: string) => ctl.excel.workbook(p) }),
     xl,
     /** Click a cell (a click, as a learner's mouse does). */
     click(cell: string, on?: string) {

@@ -14,8 +14,13 @@ import { BrowserGlyph } from "../icons";
 import type { Win } from "../wm";
 import { readPdf } from "../word/file";
 import { DocPages } from "../word/PrintView";
-import { FAVOURITES, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
+import { readPaper } from "./paper";
+import { PaperPdf, PaperPhoto } from "./PaperView";
+import { HrBook } from "./HrBook";
+import { FAVOURITES, HR_BOOK, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
 import { CloudPage } from "./CloudPage";
+import { CourierSite, HopwellMark } from "./courier/CourierSite";
+import { isCourierUrl } from "./courier/courierData";
 import { OD_HOST, SP_HOST, pathForUrl } from "../cloud";
 import type { EdgeState, EdgeTab } from "./state";
 
@@ -107,12 +112,31 @@ const I = {
 };
 
 const urlOf = (t: EdgeTab) => t.history[t.index];
-const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
+const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : isCourierUrl(url) ? <HopwellMark size={16} /> : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
 
 export function Edge({ win }: { win: Win }) {
-  const { ctl, s } = useSim();
+  const { ctl, s, toDesign } = useSim();
   const e = s.apps[win.id] as EdgeState | undefined;
   if (!e || e.kind !== "edge") return null;
+  const tabMenu = (i: number) => (x: React.MouseEvent) => {
+    x.preventDefault();
+    x.stopPropagation();
+    const p = toDesign(x.clientX, x.clientY);
+    const one = e.tabs.length < 2;
+    ctl.openMenu({
+      name: "edge.tab",
+      x: p.x,
+      y: p.y,
+      items: [
+        { id: "edgeTab.new", label: "New tab to the right", run: () => ctl.edge.addTab(id) },
+        { id: "edgeTab.reload", label: "Refresh", shortcut: "Ctrl+R", run: () => (ctl.edge.switchTab(id, i), ctl.edge.refresh(id)) },
+        { id: "edgeTab.duplicate", label: "Duplicate tab", run: () => ctl.edge.duplicateTab(id, i) },
+        { id: "edgeTab.move", label: "Move tab to new window", disabled: one, run: () => ctl.edge.moveTabToNewWindow(id, i) },
+        { id: "s1", sep: true },
+        { id: "edgeTab.close", label: "Close tab", shortcut: "Ctrl+W", run: () => ctl.edge.closeTab(id, i) },
+      ],
+    });
+  };
   const id = win.id;
   const ed = ctl.edge;
   const t = e.tabs[e.active];
@@ -126,7 +150,7 @@ export function Edge({ win }: { win: Win }) {
         <div className="eg-titlebar" onPointerDown={drag.onPointerDown} onDoubleClick={drag.onDoubleClick}>
           <div className="eg-tabs" onPointerDown={(x) => x.stopPropagation()} onDoubleClick={(x) => x.stopPropagation()}>
             {e.tabs.map((tb, i) => (
-              <div key={tb.id} className="eg-tab" data-on={i === e.active || undefined} data-sim={`edge.tab.${i}`} onPointerDown={() => ed.switchTab(id, i)}>
+              <div key={tb.id} className="eg-tab" data-on={i === e.active || undefined} data-sim={`edge.tab.${i}`} onPointerDown={(x) => x.button === 0 && ed.switchTab(id, i)} onContextMenu={tabMenu(i)}>
                 <span className="eg-tab-ico">{favicon(urlOf(tb))}</span>
                 <span className="eg-tab-t">{pageTitle(urlOf(tb))}</span>
                 <button
@@ -232,7 +256,14 @@ function PageView({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
   if (page?.kind === "newtab") return <NewTab id={id} />;
   if (page?.kind === "hrHome") return <HrHome id={id} />;
   if (page?.kind === "hrHoliday") return <HrHoliday id={id} tab={tab} />;
+  if (page?.kind === "hrBook")
+    return (
+      <HrChrome id={id} here="book">
+        <HrBook id={id} tab={tab} />
+      </HrChrome>
+    );
   if (pathForUrl(url)) return <CloudPage id={id} tab={tab} url={url} />;
+  if (isCourierUrl(url)) return <CourierSite id={id} tab={tab} url={url} />;
   const path = pathFromUrl(url);
   if (path) return <FileView path={path} />;
   return (
@@ -264,7 +295,7 @@ function NewTab({ id }: { id: string }) {
       <div className="eg-quick">
         {FAVOURITES.map((f) => (
           <button key={f.url} className="eg-quicklink" data-sim={`edge.quick.${f.label}`} onClick={() => ctl.edge.navigate(id, f.url)}>
-            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : I.nf(26)}</span>
+            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : isCourierUrl(f.url) ? <HopwellMark size={26} /> : I.nf(26)}</span>
             <span>{f.label}</span>
           </button>
         ))}
@@ -273,7 +304,7 @@ function NewTab({ id }: { id: string }) {
   );
 }
 
-function HrChrome({ id, children, here }: { id: string; children: React.ReactNode; here: "home" | "holiday" }) {
+function HrChrome({ id, children, here }: { id: string; children: React.ReactNode; here: "home" | "holiday" | "book" }) {
   const { ctl } = useSim();
   return (
     <div className="eg-hr">
@@ -287,8 +318,11 @@ function HrChrome({ id, children, here }: { id: string; children: React.ReactNod
           <button data-on={here === "home" || undefined} data-sim="edge.hr.nav.home" onClick={() => ctl.edge.navigate(id, HR_HOME)}>
             Home
           </button>
+          <button data-on={here === "book" || undefined} data-sim="edge.hr.nav.book" onClick={() => ctl.edge.navigate(id, HR_BOOK)}>
+            Time off
+          </button>
           <button data-on={here === "holiday" || undefined} data-sim="edge.hr.nav.holiday" onClick={() => ctl.edge.navigate(id, HR_HOLIDAY)}>
-            Holiday
+            Holiday forms
           </button>
           <button onClick={() => ctl.info("properties")}>Payslips</button>
           <button onClick={() => ctl.info("properties")}>Policies</button>
@@ -307,8 +341,12 @@ function HrHome({ id }: { id: string }) {
       <h1>Hello, Jordan</h1>
       <p className="eg-hr-lead">Everything HR in one place. Your holiday, payslips and the staff handbook.</p>
       <div className="eg-hr-cards">
+        <button className="eg-hr-card" data-sim="edge.hr.book" onClick={() => ctl.edge.navigate(id, HR_BOOK)}>
+          <b>Book time off</b>
+          <span>See the days you have left and who is off, then send a request to your manager.</span>
+        </button>
         <button className="eg-hr-card" data-sim="edge.hr.holiday" onClick={() => ctl.edge.navigate(id, HR_HOLIDAY)}>
-          <b>Book holiday</b>
+          <b>Upload a holiday form</b>
           <span>Upload your completed holiday request form. Your manager approves it here.</span>
         </button>
         <div className="eg-hr-card" data-dim>
@@ -399,7 +437,14 @@ function FileView({ path }: { path: string }) {
       </div>
     );
   const pdf = readPdf(n.content);
+  const paper = readPaper(n.content);
   const isPdf = name.toLowerCase().endsWith(".pdf");
+  if (paper && !isPdf)
+    return (
+      <div className="eg-img" data-sim="edge.image">
+        <PaperPhoto doc={paper} sim="edge.photo" />
+      </div>
+    );
   return (
     <div className="eg-pdf" data-sim="edge.pdf">
       <div className="eg-pdfbar">
@@ -411,7 +456,9 @@ function FileView({ path }: { path: string }) {
         <span className="eg-pdf-tools">Draw &nbsp; Highlight &nbsp; Erase</span>
       </div>
       <div className="eg-pdf-scroll">
-        {pdf ? (
+        {paper ? (
+          <PaperPdf doc={paper} sim="edge.pdf.paper" />
+        ) : pdf ? (
           <DocPages doc={pdf.doc} scale={0.8} sim="edge.pdf.pages" onPages={setPages} />
         ) : isPdf && n.content ? (
           <div className="eg-pdf-plain">

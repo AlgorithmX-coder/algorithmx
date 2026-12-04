@@ -2482,3 +2482,333 @@
 .w11 .tm-lib-menu button:hover {
   background: var(--tm-bg);
 }
+
+/* ---------- the desk phone (Calls) ---------- */
+
+.w11 .tm-ph-side .tm-list-body {
+  flex: 0 1 auto;
+}
+.w11 .tm-ph-make {
+  padding: 4px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.w11 .tm-ph-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tm-muted);
+}
+.w11 .tm-ph-field {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--tm-line);
+  border-bottom: 2px solid var(--tm-brand);
+  border-radius: 4px;
+  padding: 0 2px 0 10px;
+}
+.w11 .tm-ph-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  height: 32px;
+  font: inherit;
+  font-size: 14px;
+}
+.w11 .tm-ph-field [data-on] {
+  color: var(--tm-brand);
+}
+.w11 .tm-ph-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.w11 .tm-ph-pad button {
+  height: 32px;
+  border: 1px solid var(--tm-line);
+  background: #fff;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.w11 .tm-ph-pad button:hover {
+  background: var(--tm-tint2);
+}
+.w11 .tm-ph-make .tm-btn {
+  justify-content: center;
+}
+.w11 .tm-ph-speedcall {
+  margin-left: auto;
+  color: var(--tm-brand);
+  display: inline-flex;
+}
+.w11 .tm-ph-mine {
+  margin-top: auto;
+  padding: 10px 16px;
+  border-top: 1px solid var(--tm-line);
+  font-size: 12px;
+  color: var(--tm-muted);
+  display: flex;
+  justify-content: space-between;
+}
+.w11 .tm-ph-mine b {
+  color: var(--tm-ink);
+}
+.w11 .tm-ph-main {
+  background: #fff;
+  min-height: 0;
+}
+.w11 .tm-ph-tabs {
+  gap: 4px;
+  align-items: stretch;
+  padding: 0 12px;
+}
+.w11 .tm-ph-tab {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  padding: 0 10px;
+  color: var(--tm-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.w11 .tm-ph-tab[data-on] {
+  color: var(--tm-ink);
+  font-weight: 600;
+  border-bottom-color: var(--tm-brand);
+}
+.w11 .tm-ph-count {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  padding: 0 5px;
+  background: #c4314b;
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+}
+.w11 .tm-ph-history {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 12px;
+}
+.w11 .tm-ph-call {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 1fr) 140px 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.w11 .tm-ph-call:hover {
+  background: var(--tm-bg);
+}
+.w11 .tm-ph-call[data-way="missed"] .tm-ph-who b {
+  color: #c4314b;
+}
+.w11 .tm-ph-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+}
+.w11 .tm-ph-who > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w11 .tm-ph-who .tm-muted {
+  font-size: 12px;
+}
+.w11 .tm-ph-what {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tm-muted);
+  font-size: 13px;
+}
+.w11 .tm-ph-way {
+  color: #13a10e;
+}
+.w11 .tm-ph-way[data-way="out"] {
+  color: var(--tm-brand);
+}
+.w11 .tm-ph-way[data-way="missed"] {
+  color: #c4314b;
+}
+.w11 .tm-ph-when {
+  color: var(--tm-muted);
+  font-size: 13px;
+  text-align: right;
+}
+.w11 .tm-ph-vm {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.w11 .tm-ph-vmlist {
+  width: 330px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--tm-line);
+  overflow: auto;
+  padding: 8px;
+}
+.w11 .tm-ph-vmrow {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.w11 .tm-ph-vmrow:hover {
+  background: var(--tm-bg);
+}
+.w11 .tm-ph-vmrow[data-on] {
+  background: var(--tm-tint);
+}
+.w11 .tm-ph-vmrow .tm-ph-who {
+  flex: 1;
+}
+.w11 .tm-ph-vmrow .tm-ph-who b {
+  font-weight: 400;
+}
+.w11 .tm-ph-vmrow[data-unheard] .tm-ph-who b {
+  font-weight: 700;
+}
+.w11 .tm-ph-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.w11 .tm-ph-vmrow[data-unheard] .tm-ph-dot {
+  background: var(--tm-brand);
+}
+.w11 .tm-ph-vmmeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.w11 .tm-ph-player {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  gap: 12px;
+  min-height: 0;
+}
+.w11 .tm-ph-none {
+  align-items: center;
+  justify-content: center;
+}
+.w11 .tm-ph-phead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.w11 .tm-ph-phead .tm-ph-who b {
+  font-size: 16px;
+}
+.w11 .tm-ph-pacts {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.w11 .tm-ph-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--tm-bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.w11 .tm-ph-play {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--tm-brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.w11 .tm-ph-play:hover {
+  background: var(--tm-brand-hover);
+}
+.w11 .tm-ph-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--tm-muted);
+  white-space: nowrap;
+}
+.w11 .tm-ph-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #d1d1d1;
+  overflow: hidden;
+}
+.w11 .tm-ph-bar i {
+  display: block;
+  height: 100%;
+  background: var(--tm-brand);
+}
+.w11 .tm-ph-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--tm-muted);
+}
+.w11 .tm-ph-transcript {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--tm-line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.w11 .tm-ph-transcript b {
+  font-size: 13px;
+}
+.w11 .tm-ph-transcript p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  display: flex;
+  gap: 10px;
+}
+.w11 .tm-ph-at {
+  font-size: 12px;
+  color: var(--tm-muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+  flex-shrink: 0;
+}

@@ -28,6 +28,10 @@ export interface Win {
   z: number;
   minW: number;
   minH: number;
+  /** Snapped to the left or right half of the screen (Windows + Left / Right). */
+  snap?: "left" | "right";
+  /** Its size before it was snapped, to go back to when it is dragged away. */
+  unsnapped?: Bounds;
 }
 
 export interface WmState {
@@ -52,8 +56,13 @@ export type WmAction =
   /** Drag a maximised window: it restores and sits under the pointer. */
   | { type: "unmaxAt"; id: string; px: number; py: number; grabFraction: number }
   | { type: "setTitle"; id: string; title: string }
+  /** Snap to the left or right half; "none" puts it back to its size before. */
+  | { type: "snap"; id: string; side: "left" | "right" | "none" }
   /** Click on a taskbar button for an app. */
   | { type: "taskbar"; app: AppKind; appKey?: string };
+
+/** The half of the desktop a snapped window fills. */
+export const snapBounds = (side: "left" | "right"): Bounds => ({ x: side === "left" ? 0 : SCREEN_W / 2, y: 0, w: SCREEN_W / 2, h: DESK_H });
 
 export const emptyWm = (): WmState => ({ wins: [], focus: null, z: 1, opened: 0 });
 
@@ -150,7 +159,14 @@ export function wmReducer(s: WmState, a: WmAction): WmState {
       return { ...next, focus: s.focus === a.id ? topVisible(next.wins, a.id) : s.focus };
     }
     case "maximise":
-      return raise(patch(s, a.id, { maximised: true }), a.id);
+      return raise(patch(s, a.id, { maximised: true, snap: undefined }), a.id);
+    case "snap": {
+      const w = s.wins.find((x) => x.id === a.id);
+      if (!w) return s;
+      if (a.side === "none") return raise(patch(s, a.id, { maximised: false, snap: undefined, bounds: w.unsnapped ?? w.bounds, unsnapped: undefined }), a.id);
+      const before = w.snap ? w.unsnapped ?? w.bounds : w.bounds;
+      return raise(patch(s, a.id, { maximised: false, minimised: false, snap: a.side, unsnapped: before, bounds: snapBounds(a.side) }), a.id);
+    }
     case "restore": {
       const w = s.wins.find((x) => x.id === a.id);
       if (!w) return s;
@@ -162,17 +178,19 @@ export function wmReducer(s: WmState, a: WmAction): WmState {
     case "toggleMax": {
       const w = s.wins.find((x) => x.id === a.id);
       if (!w) return s;
-      return raise(patch(s, a.id, { maximised: !w.maximised }), a.id);
+      return raise(patch(s, a.id, { maximised: !w.maximised, snap: undefined }), a.id);
     }
     case "move": {
       const w = s.wins.find((x) => x.id === a.id);
       if (!w) return s;
-      return patch(s, a.id, { bounds: clampBounds({ ...w.bounds, x: a.x, y: a.y }, w.minW, w.minH) });
+      /* dragging a snapped window away gives it back its own size */
+      const size = w.snap && w.unsnapped ? w.unsnapped : w.bounds;
+      return patch(s, a.id, { bounds: clampBounds({ ...size, x: a.x, y: a.y }, w.minW, w.minH), snap: undefined, unsnapped: undefined });
     }
     case "resize": {
       const w = s.wins.find((x) => x.id === a.id);
       if (!w) return s;
-      return patch(s, a.id, { bounds: clampBounds(a.bounds, w.minW, w.minH), maximised: false });
+      return patch(s, a.id, { bounds: clampBounds(a.bounds, w.minW, w.minH), maximised: false, snap: undefined, unsnapped: undefined });
     }
     case "unmaxAt": {
       const w = s.wins.find((x) => x.id === a.id);

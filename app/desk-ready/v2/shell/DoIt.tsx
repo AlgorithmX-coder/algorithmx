@@ -5,6 +5,7 @@ import type { DoStep, Lesson, SimStep } from "./types";
 import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type SimSeed, type StepCtx, type StepEvent } from "./sim";
 import { KEY, PC, readList, writeList } from "./store";
 import { mergeNeeds } from "../win11/ensure";
+import { resumeWeb } from "../win11/web/webState";
 import { SimSlot } from "./SimSlot";
 import { OrderBoard } from "./OrderBoard";
 import { Paper } from "./Paper";
@@ -29,7 +30,7 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   if (!seed) return seed;
   /* a call in progress carries on: only the step that begins the run starts it afresh */
   const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
-  return { ...seed, closeExcel: false, closeWord: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, ...(teams ? { teams } : {}) } };
+  return { ...seed, closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, web: resumeWeb(seed.needs.web), ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
@@ -140,7 +141,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
 
   /** What a check reads: the events since the step began, and the
    *  remembered computer's mailbox and files as they are now. */
-  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), now: handle.current?.now?.() }), []);
+  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), web: handle.current?.web?.(), screen: handle.current?.screen?.(), now: handle.current?.now?.() }), []);
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {

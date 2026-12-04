@@ -11,6 +11,10 @@ export interface EdgeTab {
   upload: { path: string | null; name: string | null; note: string; sent: { ref: string; name: string; path: string } | null; error: string | null };
   /** OneDrive or SharePoint on the web: the file ticked in the list, an open menu, and the New folder box. */
   web?: { sel: string | null; menu: string | null; naming: string | null };
+  /** Hopwell Couriers: the booking form on the address it belongs to, its errors, and a Cancel being confirmed. */
+  courier?: import("./courier/courierController").CourierTab;
+  /** The HR site's Book time off page: the month shown, the days picked, the note. */
+  leave?: { month: string; from: string | null; to: string | null; note: string; error: string | null; confirm: string | null; sent: string | null };
 }
 
 export interface EdgeState {
@@ -26,4 +30,6 @@ export type EdgeEvent =
   | { type: "webUploaded"; windowId: string; name: string; path: string; from: string }
   | { type: "webFolderCreated"; windowId: string; path: string }
   | { type: "webDeleted"; windowId: string; path: string }
+  /** A tab dragged or moved out into a window of its own. */
+  | { type: "tabMovedToWindow"; windowId: string; from: string; url: string; path?: string }
   | { type: "formSubmitted"; windowId: string; page: string; files: { name: string; path: string }[]; fields: Record<string, string>; ref: string };

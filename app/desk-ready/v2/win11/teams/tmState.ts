@@ -139,6 +139,34 @@ export interface TPending {
   msg: TMessage;
 }
 
+/** A voicemail left on Jordan's desk phone (Teams Phone). There is no
+ * sound in the practice course: the transcript shows line by line as it plays. */
+export interface Voicemail {
+  id: string;
+  name: string;
+  company?: string;
+  number: string;
+  /** When it was left (ms). */
+  at: number;
+  /** How long the message is (seconds). */
+  seconds: number;
+  /** The transcript: each line shows once playback passes `at` seconds. */
+  lines: { at: number; text: string }[];
+  /** Played to the end at least once. */
+  heard: boolean;
+}
+
+/** One call in the desk phone's History. */
+export interface CallRecord {
+  id: string;
+  name: string;
+  company?: string;
+  number: string;
+  at: number;
+  way: "in" | "out" | "missed";
+  seconds: number;
+}
+
 export interface TeamsState {
   v: 1;
   me: { presence: Presence; auto: boolean };
@@ -148,6 +176,9 @@ export interface TeamsState {
   pending: TPending[];
   nextId: number;
   meeting: MeetingRun | null;
+  /** The desk phone: voicemails and call history. */
+  voicemails?: Voicemail[];
+  calls?: CallRecord[];
 }
 
 /* ---------- the Northfield team ---------- */
@@ -449,4 +480,9 @@ export interface TeamsNeeds {
    * and microphone as given) on that part of the script, unless already
    * there; "left" means it has happened; "none" means no meeting is open. */
   meeting?: { eventId: string; title: string; script?: string; state: "prejoin" | "in" | "left" | "none"; part?: string; camera?: boolean; mic?: boolean };
+  /** Voicemails on the desk phone, added when missing (by id). Putting the
+   * step back makes them unheard again. */
+  voicemails?: Voicemail[];
+  /** Calls in the phone's History, added when missing (by id). */
+  calls?: CallRecord[];
 }

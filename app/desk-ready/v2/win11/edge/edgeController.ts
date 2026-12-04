@@ -7,6 +7,9 @@ import { LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, pathForUrl } from "../cloud"
 import type { WmAction } from "../wm";
 import type { EventInput, SimState } from "../types";
 import type { EdgeState, EdgeTab } from "./state";
+import { HW_HOME, courierTitle, isCourierUrl } from "./courier/courierData";
+import { BANK_HOLIDAYS, isWorkingDay, longDay, shiftMonth, workingDays, ymd } from "../web/leave";
+import { createCourierController } from "./courier/courierController";
 
 type Get = () => SimState;
 type SetS = (fn: (s: SimState) => SimState) => void;
@@ -26,11 +29,13 @@ export interface EdgeBase {
 export const HR_HOST = "hr.northfieldsupplies.example";
 export const HR_HOME = `https://${HR_HOST}/`;
 export const HR_HOLIDAY = `https://${HR_HOST}/holiday`;
+export const HR_BOOK = `https://${HR_HOST}/time-off`;
 export const NEW_TAB = "edge://newtab";
 const FILE_PREFIX = "file:///C:/Users/Jordan/";
 
 /** What a known address shows. Add a page here to extend the practice web. */
-export const PAGES: Record<string, { title: string; kind: "hrHome" | "hrHoliday" | "newtab" }> = {
+export const PAGES: Record<string, { title: string; kind: "hrHome" | "hrHoliday" | "hrBook" | "newtab" }> = {
+  [HR_BOOK]: { title: "Book time off - Northfield HR", kind: "hrBook" },
   [NEW_TAB]: { title: "New tab", kind: "newtab" },
   [HR_HOME]: { title: "Northfield HR", kind: "hrHome" },
   [HR_HOLIDAY]: { title: "Holiday request upload - Northfield HR", kind: "hrHoliday" },
@@ -42,6 +47,7 @@ export const FAVOURITES = [
   { label: "Holiday upload", url: HR_HOLIDAY },
   { label: "OneDrive", url: OD_URL },
   { label: SITE_NAME, url: LIB_URL },
+  { label: "Hopwell Couriers", url: HW_HOME },
 ];
 
 export const fileUrl = (path: string) => FILE_PREFIX + path.split("/").map(encodeURIComponent).join("/");
@@ -69,6 +75,7 @@ const newTab = (url: string): EdgeTab => ({ id: `et${++seq}`, history: [url], in
 
 export function pageTitle(url: string, get?: Get): string {
   if (PAGES[url]) return PAGES[url].title;
+  if (isCourierUrl(url)) return courierTitle(url);
   const cloud = pathForUrl(url);
   if (cloud) {
     const parts = cloud.split("/");
@@ -158,9 +165,38 @@ export function createEdgeController(b: EdgeBase) {
     });
     retitle(id);
   }
+  /** A copy of a tab, to the right of it. */
+  function duplicateTab(id: string, i: number) {
+    const e = edOf(id);
+    const t = e?.tabs[i];
+    if (!t) return;
+    patch(id, (x) => ({ ...x, tabs: [...x.tabs.slice(0, i + 1), newTab(urlOf(t)), ...x.tabs.slice(i + 1)], active: i + 1 }));
+    opened(id);
+  }
+  /** Right-click a tab > Move tab to new window: the tab leaves this window
+   *  and opens in a window of its own, a little down and to the right. */
+  function moveTabToNewWindow(id: string, i: number): string | undefined {
+    const e = edOf(id);
+    const t = e?.tabs[i];
+    if (!e || !t || e.tabs.length < 2) return undefined;
+    const from = get().wm.wins.find((w) => w.id === id);
+    patch(id, (x) => {
+      const tabs = x.tabs.filter((_, k) => k !== i);
+      return { ...x, tabs, active: Math.min(tabs.length - 1, x.active > i ? x.active - 1 : x.active === i ? Math.max(0, i - 1) : x.active) };
+    });
+    retitle(id);
+    const nid = newWindow(urlOf(t));
+    patch(nid, (x) => ({ ...x, tabs: [{ ...t }] }));
+    retitle(nid);
+    if (from && !from.maximised) b.wm({ type: "move", id: nid, x: from.bounds.x + 60, y: from.bounds.y + 40 });
+    const url = urlOf(t);
+    const path = pathFromUrl(url);
+    emit({ type: "tabMovedToWindow", windowId: nid, from: id, url, ...(path ? { path } : {}) });
+    return nid;
+  }
   function navigate(id: string, url: string) {
     const target = normaliseUrl(url);
-    patchTab(id, (t) => ({ ...t, history: [...t.history.slice(0, t.index + 1), target], index: t.index + 1, typing: null, upload: emptyUpload(), web: undefined }));
+    patchTab(id, (t) => ({ ...t, history: [...t.history.slice(0, t.index + 1), target], index: t.index + 1, typing: null, upload: emptyUpload(), web: undefined, leave: undefined }));
     opened(id);
   }
   function go(id: string, d: -1 | 1) {
@@ -169,7 +205,7 @@ export function createEdgeController(b: EdgeBase) {
     const t = tabOf(e);
     const i = t.index + d;
     if (i < 0 || i >= t.history.length) return;
-    patchTab(id, (x) => ({ ...x, index: i, typing: null, upload: emptyUpload(), web: undefined }));
+    patchTab(id, (x) => ({ ...x, index: i, typing: null, upload: emptyUpload(), web: undefined, leave: undefined }));
     opened(id);
   }
   function refresh(id: string) {
@@ -224,6 +260,58 @@ export function createEdgeController(b: EdgeBase) {
   function another(id: string) {
     patchTab(id, (t) => ({ ...t, upload: emptyUpload() }));
   }
+
+  /* ----- the HR site: Book time off ----- */
+
+  type LeaveTab = NonNullable<EdgeTab["leave"]>;
+  const leaveOf = (t: EdgeTab): LeaveTab => t.leave ?? { month: ymd(new Date(b.now())).slice(0, 7), from: null, to: null, note: "", error: null, confirm: null, sent: null };
+  const patchLeave = (id: string, fn: (l: LeaveTab) => LeaveTab) => patchTab(id, (t) => ({ ...t, leave: fn(leaveOf(t)) }));
+  const leaveNow = (id: string) => {
+    const e = edOf(id);
+    return e ? leaveOf(tabOf(e)) : undefined;
+  };
+  /** The < and > beside the month. */
+  const leaveMonth = (id: string, n: number) => patchLeave(id, (l) => ({ ...l, month: shiftMonth(l.month, n) }));
+  /** Click a day on the calendar: the first click is the first day off, the
+   *  next one (on or after it) the last day. */
+  function leavePick(id: string, day: string) {
+    if (!isWorkingDay(day)) return patchLeave(id, (l) => ({ ...l, error: BANK_HOLIDAYS[day] ? `${longDay(day)} is a bank holiday: you have it off anyway.` : "That's a weekend. Choose a working day." }));
+    if (day < ymd(new Date(b.now()))) return patchLeave(id, (l) => ({ ...l, error: "That day has gone. Choose a day from today on." }));
+    patchLeave(id, (l) => {
+      if (!l.from || l.to || day < l.from) return { ...l, from: day, to: null, error: null, sent: null };
+      return { ...l, to: day, error: null };
+    });
+  }
+  const leaveClear = (id: string) => patchLeave(id, (l) => ({ ...l, from: null, to: null, error: null }));
+  const leaveNote = (id: string, note: string) => patchLeave(id, (l) => ({ ...l, note }));
+  /** Send request: it goes to your manager as Pending. The page warns about
+   *  a clash or too few days left, but lets it go, as real HR sites do. */
+  function leaveSubmit(id: string) {
+    const l = leaveNow(id);
+    if (!l) return;
+    if (!l.from) {
+      const message = "Choose your first day off on the calendar.";
+      patchLeave(id, (x) => ({ ...x, error: message }));
+      return emit({ type: "leaveFormError", message });
+    }
+    const to = l.to ?? l.from;
+    const days = workingDays(l.from, to).length;
+    const web = get().web;
+    const reqId = `HOL-${4300 + web.leave.length * 7 + 11}`;
+    const request = { id: reqId, from: l.from, to, days, note: l.note.trim(), status: "pending" as const, sentAt: b.now() };
+    set((s) => ({ ...s, web: { ...s.web, leave: [...s.web.leave, request] } }));
+    patchLeave(id, (x) => ({ ...x, from: null, to: null, note: "", error: null, sent: reqId }));
+    emit({ type: "leaveRequested", request });
+  }
+  const leaveAskCancel = (id: string, reqId: string | null) => patchLeave(id, (l) => ({ ...l, confirm: reqId }));
+  function leaveCancel(id: string, reqId: string) {
+    const r = get().web.leave.find((x) => x.id === reqId);
+    if (!r || r.status === "cancelled") return;
+    set((s) => ({ ...s, web: { ...s.web, leave: s.web.leave.map((x) => (x.id === reqId ? { ...x, status: "cancelled" as const } : x)) } }));
+    patchLeave(id, (l) => ({ ...l, confirm: null, sent: l.sent === reqId ? null : l.sent }));
+    emit({ type: "leaveCancelled", id: reqId });
+  }
+  const leave = { of: leaveOf, month: leaveMonth, pick: leavePick, clear: leaveClear, note: leaveNote, submit: leaveSubmit, askCancel: leaveAskCancel, cancel: leaveCancel };
 
   /* ----- OneDrive and SharePoint on the web ----- */
 
@@ -308,5 +396,7 @@ export function createEdgeController(b: EdgeBase) {
     }
   }
 
-  return { edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  const courier = createCourierController({ get, set, emit, now: b.now, edOf, patch, navigate });
+
+  return { leave, courier, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }

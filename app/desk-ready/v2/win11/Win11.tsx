@@ -8,6 +8,8 @@ import "./win11.css";
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
 import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
+import { readWeb } from "./web/webState";
+import { screenOf } from "./screen";
 import { Outlook } from "./outlook/Outlook";
 import { Excel } from "./excel/Excel";
 import { performExcel, EXCEL_ACTIONS } from "./excel/perform";
@@ -35,12 +37,14 @@ import { BIN, findByPath, isInBin, knownFolderId, pathOf, type SimFs } from "./f
 import { AppGlyph } from "./icons";
 import { isDirty } from "./notepadDoc";
 import { Notepad, combo } from "./Notepad";
-import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, Toasts } from "./Overlays";
+import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, SnapAssist, Toasts } from "./Overlays";
 import { StartMenu, Taskbar } from "./Shell";
 import { northfieldFs } from "./seed";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
 import { SCREEN_H, SCREEN_W } from "./wm";
 import { Frame } from "./Frame";
+import { readPaper } from "./edge/paper";
+import { PaperPhoto } from "./edge/PaperView";
 
 /** The wallpaper never changes: draw it once. */
 const WallpaperOnce = memo(Wallpaper);
@@ -69,12 +73,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   // Built once: useRef(value) would work the value out again on every render,
   // and the seeded computer (with its workbooks) is not cheap to build.
   const seedRef = useRef<Win11Seed>(null as unknown as Win11Seed);
-  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, closeWord: seed?.closeWord, maximise: seed?.maximise, clock: seed?.clock };
+  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, closeWord: seed?.closeWord, closeEdge: seed?.closeEdge, maximise: seed?.maximise, clock: seed?.clock };
   const state = useRef<SimState>(null as unknown as SimState);
   if (!state.current) {
     const st = freshState(seedRef.current);
-    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams }, seedRef.current.needs, Date.now()) : st;
-    state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams };
+    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web }, seedRef.current.needs, Date.now()) : st;
+    state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web };
   }
   const events = useRef<Win11Event[]>([]);
   const auto = useRef(false);
@@ -173,13 +177,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       try {
         const raw = window.localStorage.getItem(storeKey);
         if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState };
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState; web?: unknown };
           if (data?.v === 1 && data.fs?.nodes?.root) {
             const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
             const teams0 = data.teams?.v === 1 && Array.isArray(data.teams.chats) ? data.teams : state.current.teams;
             const needs = seedRef.current.needs;
-            const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0 };
-            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? teams0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+            const web0 = data.web ? readWeb(data.web) : state.current.web;
+            const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0, web: web0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0, web: web0 };
+            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? teams0, web: pc.web ?? web0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
             // file the step has just put back as it was (its old window
@@ -190,7 +195,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             // Documents too, the same way.
             const keepWd = seedRef.current.closeWord ? [] : (Array.isArray(data.wd) ? data.wd : []).filter((k) => !(k.fileId && data.fs.nodes[k.fileId] && fresh.has(pathOf(data.fs, k.fileId))));
             if (keepWd.length) ctl.word.restoreWindows(keepWd);
-            if (Array.isArray(data.ed) && data.ed.length) ctl.edge.restoreWindows(data.ed);
+            if (!seedRef.current.closeEdge && Array.isArray(data.ed) && data.ed.length) ctl.edge.restoreWindows(data.ed);
           }
         }
       } catch {
@@ -214,7 +219,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const persist = useCallback(() => {
     if (!storeKey) return;
     try {
-      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), web: state.current.web, teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
     } catch {
       /* storage full or blocked */
     }
@@ -223,7 +228,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     if (!storeKey) return;
     const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, s.teams, storeKey, persist]);
+  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, s.teams, s.web, storeKey, persist]);
   /* Leaving a step (or the page) inside the 400ms wait used to drop the
    * last change: the next step's simulator then loaded the computer as it
    * was before it. Write it out on the way out instead. */
@@ -289,6 +294,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         if (k === "e") ctl.openExplorer();
         else if (k === "d") ctl.showDesktop();
         else if (k === "l") ctl.power("lock");
+        else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && st.wm.focus) ctl.snapWin(st.wm.focus, e.key === "ArrowLeft" ? "left" : "right", via);
         else if (e.key === "ArrowUp" && st.wm.focus) ctl.wm({ type: "maximise", id: st.wm.focus });
         else if (e.key === "ArrowDown" && st.wm.focus) ctl.minimise(st.wm.focus);
         else done = false;
@@ -302,6 +308,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       if (e.key === "Escape") {
         log();
         if (st.altTab) return ctl.altTabCancel();
+        if (st.snapAssist) return ctl.closeSnapAssist();
         if (st.menu) return ctl.closeMenu();
         if (st.start.open || st.flyout) return ctl.closeTransient();
         if (st.dialogs.length) {
@@ -506,9 +513,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     if (e.key === "Alt" && ctl.get().altTab) ctl.altTabCommit();
   };
 
-  const keycap = (which: "windows" | "alttab" | "lock") => {
+  const keycap = (which: "windows" | "alttab" | "lock" | "left" | "right") => {
     if (ctl.get().power !== "on" && which !== "lock") return;
-    if (which === "windows") {
+    if (which === "left" || which === "right") {
+      ctl.emit({ type: "keyPressed", key: which === "left" ? "ArrowLeft" : "ArrowRight", combo: which === "left" ? "Win+ArrowLeft" : "Win+ArrowRight", via: "keycap" });
+      const f = ctl.get().wm.focus;
+      if (f) ctl.snapWin(f, which, "keycap");
+      else ctl.info("snapNothing");
+    } else if (which === "windows") {
       ctl.emit({ type: "keyPressed", key: "Meta", combo: "Windows", via: "keycap" });
       ctl.toggleStart();
     } else if (which === "lock") {
@@ -563,6 +575,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       fs: () => state.current.fs,
       mail: () => state.current.mail,
       teams: () => state.current.teams,
+      web: () => state.current.web,
+      screen: () => screenOf(state.current),
       now: () => ctl.now(),
       workbook: (pathOrWindowId?: string) => ctl.excel.workbook(pathOrWindowId),
       document: (pathOrWindowId?: string) => ctl.word.document(pathOrWindowId),
@@ -579,8 +593,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         }
         const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs(), mail: seedMail(seed?.mail) };
         const st = freshState(fresh);
-        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams }, fresh.needs, Date.now()) : st;
-        state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams };
+        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web }, fresh.needs, Date.now()) : st;
+        state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web };
         events.current = [];
         setTick((n) => n + 1);
         applyOpen(fresh.open);
@@ -608,10 +622,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             return { ...x, apps };
           });
         }
-        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail, teams: state.current.teams }, needs, Date.now());
+        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail, teams: state.current.teams, web: state.current.web }, needs, Date.now());
         const evIds = new Set((needs.events ?? []).map((e) => e.id));
         for (const id of evIds) ctl.cal.forgetReminder(id);
-        state.current = { ...state.current, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? state.current.teams, toasts: state.current.toasts.filter((t) => !t.eventId || !evIds.has(t.eventId)) };
+        state.current = { ...state.current, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? state.current.teams, web: pc.web ?? state.current.web, toasts: state.current.toasts.filter((t) => !t.eventId || !evIds.has(t.eventId)) };
         if (needs.teams?.meeting) ctl.teams.restoreMeeting();
         setTick((n) => n + 1);
         persist();
@@ -688,6 +702,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
               <Dialogs />
               <MenuLayer />
               <AltTab />
+              <SnapAssist />
               <DragGhost />
               <PowerLayer />
               {ghost && (
@@ -726,6 +741,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             <button type="button" className="w11-keycap" data-sim="keys.lock" onClick={() => keycap("lock")}>
               Windows + L
             </button>
+            <button type="button" className="w11-keycap" data-sim="keys.snapLeft" title="Snap the window in front to the left half" onPointerDown={(x) => x.preventDefault()} onClick={() => keycap("left")}>
+              Windows + Left
+            </button>
+            <button type="button" className="w11-keycap" data-sim="keys.snapRight" title="Snap the window in front to the right half" onPointerDown={(x) => x.preventDefault()} onClick={() => keycap("right")}>
+              Windows + Right
+            </button>
           </span>
         </div>
       </div>
@@ -739,6 +760,8 @@ function PlaceholderApp({ id }: { id: string }) {
   if (!w) return null;
   const key = w.appKey ?? "app";
   const info = PLACEHOLDER_APPS[key];
+  const photo = key === "photos" ? (s.apps[id] as { path?: string } | undefined)?.path : undefined;
+  if (photo) return <PhotosApp win={w} path={photo} />;
   return (
     <Frame
       win={w}
@@ -760,6 +783,40 @@ function PlaceholderApp({ id }: { id: string }) {
         <button className="w11-btn" data-primary="true" onClick={() => ctl.closeWin(id)}>
           Close
         </button>
+      </div>
+    </Frame>
+  );
+}
+
+/** Photos, showing a picture from this PC (a photo of a receipt). The
+ *  editing buttons are for show and say what they do. */
+function PhotosApp({ win, path }: { win: import("./wm").Win; path: string }) {
+  const { s, ctl } = useSim();
+  const n = findByPath(s.fs, path);
+  const doc = n && n.kind === "file" ? readPaper(n.content) : null;
+  return (
+    <Frame
+      win={win}
+      className="w11-photos"
+      bar={(drag, caps) => (
+        <div className="w11-titlebar w11-photos-bar" onPointerDown={drag.onPointerDown} onDoubleClick={drag.onDoubleClick}>
+          <div className="w11-titlebar-text">
+            <AppGlyph app="photos" size={16} />
+            {win.title}
+          </div>
+          {caps}
+        </div>
+      )}
+    >
+      <div className="w11-photos-body" data-sim="photos.view" data-path={path}>
+        <div className="w11-photos-tools">
+          {["Zoom in", "Zoom out", "Rotate", "Edit", "Delete"].map((t) => (
+            <button key={t} type="button" onClick={() => ctl.info("photosTools")}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="w11-photos-stage">{doc ? <PaperPhoto doc={doc} sim="photos.photo" /> : <p>This picture could not be opened.</p>}</div>
       </div>
     </Frame>
   );
@@ -1469,6 +1526,35 @@ function usePerform(
               await point(`window.${simApp}.maximise`, action === "maximise" ? "Maximising" : "Restoring");
               if (action === "maximise" ? !w.maximised : w.maximised) ctl.toggleMax(w.id);
             }
+            break;
+          }
+          case "snapWindow": {
+            /* { match: "HP-2318", side: "left" }: the window whose title has `match`, snapped with Windows + Left / Right */
+            const side = a.side === "right" ? "right" : "left";
+            const match = String(a.match ?? "").toLowerCase();
+            const w = ctl.get().wm.wins.filter((x) => !match || x.title.toLowerCase().includes(match)).sort((p, q) => q.z - p.z)[0];
+            if (!w) throw new Error(`No window with ${match}`);
+            if (ctl.get().wm.focus !== w.id) {
+              await point(`window.${w.app}`, "Clicking the window first");
+              ctl.focusWin(w.id);
+              await settle();
+            }
+            if (w.snap === side) break;
+            await point(side === "left" ? "keys.snapLeft" : "keys.snapRight", `Pressing Windows + ${side === "left" ? "Left" : "Right"}`);
+            ctl.emit({ type: "keyPressed", key: side === "left" ? "ArrowLeft" : "ArrowRight", combo: side === "left" ? "Win+ArrowLeft" : "Win+ArrowRight", via: "keycap" });
+            ctl.snapWin(w.id, side, "keycap");
+            await settle();
+            break;
+          }
+          case "snapAssist": {
+            /* { match: "PO 3312" }: choose that window in Snap Assist */
+            const match = String(a.match ?? str ?? "").toLowerCase();
+            const w = ctl.get().wm.wins.find((x) => x.title.toLowerCase().includes(match));
+            if (!w) throw new Error(`No window with ${match}`);
+            if (!ctl.get().snapAssist) throw new Error("Snap Assist is not showing");
+            await point(`snapassist.${w.id}`, "Choosing it for the other half");
+            ctl.snapAssistPick(w.id);
+            await settle();
             break;
           }
           case "dragWindow": {

@@ -2159,3 +2159,17 @@
   background: #fde7e9;
   color: #751d1f;
 }
+
+/* Paperwork (a PDF invoice, a photo of a receipt) in the previewer. */
+.w11 .olk-pv-paper {
+  width: min(720px, 100%);
+  align-self: flex-start;
+}
+.w11 .olk-pv-paper .pp-fit {
+  padding: 0;
+}
+.w11 .olk-pv-photo {
+  width: min(620px, 100%);
+  height: 100%;
+  min-height: 420px;
+}
