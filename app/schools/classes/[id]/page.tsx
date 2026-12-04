@@ -15,7 +15,7 @@ import { initials } from "../../initials";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import MoveWholeClass from "./MoveWholeClass";
-import Locked from "../../teach/Locked";
+import Locked from "../../Locked";
 import { closedScreen } from "../../closedScreen";
 import AddPupils from "./AddPupils";
 import ClassStrip from "./ClassStrip";

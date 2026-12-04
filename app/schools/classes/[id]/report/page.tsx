@@ -6,7 +6,7 @@ import { getSchoolContext } from "@/app/lib/schoolClasses";
 import { getClassProgress } from "@/app/lib/classProgress";
 import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
 import SchoolNav from "../../../SchoolNav";
-import Locked from "../../../teach/Locked";
+import Locked from "../../../Locked";
 import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
 import PrintReport from "./PrintReport";

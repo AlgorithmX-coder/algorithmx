@@ -104,7 +104,7 @@ function LoginPageInner() {
       error={formError}
       trust={trust}
       fxRef={fxRef}
-      school={forSchool ? { head: joining ? <>Your place is <em>waiting</em></> : <>Welcome <em>back</em></>, sub: "Your classes, your pupils' progress and your teacher packs, all in one place." } : undefined}
+      school={forSchool ? { head: joining ? <>Your place is <em>waiting</em></> : <>Welcome <em>back</em></>, sub: "Your classes and your pupils' progress, all in one place." } : undefined}
       foot={forSchool ? (
         <p className="fra-switch">
           {joining ? (

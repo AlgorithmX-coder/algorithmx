@@ -19,7 +19,7 @@ export default function SchoolNav({
   current,
 }: {
   school: { kind: LearnerOrgKind; scope: ClassScope; orgId?: string; schools?: readonly SchoolChoice[] };
-  current?: "overview" | "classes" | "teach";
+  current?: "overview" | "classes";
 }) {
   const w = wordsFor(school.kind);
   const here = school.schools?.find((s) => s.orgId === school.orgId);
@@ -34,7 +34,6 @@ export default function SchoolNav({
       <span className="sp-track">
         {school.scope.teacherId === undefined && link("overview", "/schools/overview", "Overview")}
         {link("classes", "/schools/classes", w.Groups)}
-        {link("teach", "/schools/teach", `${w.Staff} packs`)}
       </span>
       {/* Somebody in two schools. Native details, so it opens with no script. */}
       {others.length > 0 && (

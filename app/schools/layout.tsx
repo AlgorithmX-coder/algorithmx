@@ -1,5 +1,4 @@
 import { Fredoka, Chakra_Petch, JetBrains_Mono, Nunito } from "next/font/google";
-import "./teach/pack.css";
 
 /**
  * Route-scoped brand fonts for /schools: the phase cards carry each
@@ -13,7 +12,7 @@ const fredoka = Fredoka({
   subsets: ["latin"],
   display: "swap",
 });
-/* The teacher-facing pages (packs, classes) run on Nunito for everything the
+/* The teacher-facing pages (classes, overview) run on Nunito for everything the
    adult reads and Fredoka for anything a class reads off a board. Declared
    here rather than in each of them, so the two can never drift apart. */
 const nunito = Nunito({

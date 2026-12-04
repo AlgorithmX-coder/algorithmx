@@ -1,6 +1,6 @@
 import Link from "next/link";
 import DeadEnd, { R8_ICON } from "@/app/components/dead-end/DeadEnd";
-import SignOut from "../SignOut";
+import SignOut from "./SignOut";
 
 /**
  * What somebody sees when they are signed in but their school has no licence.
@@ -11,7 +11,7 @@ import SignOut from "../SignOut";
  * broken. The same choice the AI Cleared admin page makes for a firm.
  *
  * Names no course. This screen is the gate for the classes page and the
- * overview as well as the packs, and a licence buys places that a school
+ * overview, and a licence buys places that a school
  * spends on whichever of the school courses it likes. Saying "a Cyber Heroes
  * licence" here was wrong for every school that bought something else.
  *
