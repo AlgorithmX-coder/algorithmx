@@ -31,6 +31,7 @@ import {
 import { OI, Rail } from "./olIcons";
 import { Reading, Preview } from "./Reading";
 import { SettingsPanel } from "./Settings";
+import { CalendarPane, ProposeBox } from "./Calendar";
 
 const FOLDER_ICON: Record<string, (s?: number) => React.ReactElement> = {
   [F.inbox]: OI.inbox,
@@ -117,7 +118,7 @@ export function Outlook({ win }: { win: Win }) {
       <div className="olk" data-role="main" data-win-id={id}>
         <nav className="olk-rail" aria-label="Apps">
           {(["mail", "calendar", "people", "todo"] as const).map((k) => (
-            <button key={k} className="olk-rail-btn" data-active={o.module === k} data-sim={`outlook.rail.${k}`} title={k === "todo" ? "To Do" : k[0].toUpperCase() + k.slice(1)} aria-label={k === "todo" ? "To Do" : k} onClick={() => m.setModule(id, k)}>
+            <button key={k} className="olk-rail-btn" data-active={o.module === k} data-sim={`outlook.rail.${k}`} title={k === "todo" ? "To Do" : k[0].toUpperCase() + k.slice(1)} aria-label={k === "todo" ? "To Do" : k} onClick={() => (k === "calendar" ? ctl.cal.openCalendar(id) : k === "mail" ? (m.setModule(id, "mail"), ctl.wm({ type: "setTitle", id, title: "Mail - Jordan Miles - Outlook" })) : m.setModule(id, k))}>
               {Rail[k](o.module === k)}
             </button>
           ))}
@@ -140,11 +141,14 @@ export function Outlook({ win }: { win: Win }) {
                 )}
               </div>
             </>
+          ) : o.module === "calendar" ? (
+            <CalendarPane o={o} id={id} />
           ) : (
             <NotYet module={o.module} onBack={() => m.setModule(id, "mail")} />
           )}
         </div>
         <Overlays o={o} id={id} />
+        {o.cal?.propose && <ProposeBox id={id} />}
       </div>
     </Frame>
   );
@@ -391,7 +395,7 @@ function Ribbon({ o, id, menuAt }: { o: OutlookState; id: string; menuAt: MenuAt
             onClick={(e) =>
               menuAt("outlook.new", e, [
                 { id: "new.mail", label: "Mail", icon: "olMail", run: () => m.compose(id, "new") },
-                { id: "new.event", label: "Event", icon: "olCalendar", run: () => m.note(id, "Event", "An event goes in your calendar. Calendar is not part of this lesson yet.") },
+                { id: "new.event", label: "Event", icon: "olCalendar", run: () => (ctl.cal.openCalendar(id), ctl.cal.newEvent(id)) },
               ])
             }
           >

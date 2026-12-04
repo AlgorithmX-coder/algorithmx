@@ -8,6 +8,7 @@ import type { AppKind, WmState } from "./wm";
 import type { Attachment, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
 import type { Needs } from "./ensure";
 import type { ExcelEvent, ExcelState } from "./excel/state";
+import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState";
 
 /* ---------- events ---------- */
 
@@ -103,6 +104,48 @@ export type Win11Event = Base &
     /** A signature put into the message from the ribbon (Message > Signature). */
     | { type: "signatureInserted"; name: string; draftId: string }
     | { type: "outlookPrompt"; prompt: "forgotAttachment" | "noSubject" | "noRecipients" | "badAddress" | "discard" | "report" | "deleteForever"; choice: string }
+    /* ----- Calendar (Outlook and Teams share it) ----- */
+    | { type: "calendarOpened"; app: "outlook" | "teams"; view: CalView }
+    | { type: "calViewChanged"; view: CalView }
+    | { type: "eventOpened"; id: string; title: string }
+    | { type: "inviteAnswered"; eventId: string; title: string; answer: "accepted" | "tentative" | "declined" | "proposed"; start: number; end: number; proposal?: { start: number; end: number }; clashes: string[]; proposalClashes?: string[] }
+    | { type: "eventSaved"; id: string; title: string; start: number; end: number; attendees: string[]; teams: boolean; location: string; body: string; sent: boolean; clashes: { who: string; title?: string }[] }
+    | { type: "eventDeleted"; id: string; title: string }
+    | { type: "cancelledRemoved"; eventId: string; title: string }
+    | { type: "reminderShown"; eventId: string; title: string }
+    | { type: "reminderDismissed"; eventId: string }
+    /* ----- Teams ----- */
+    | { type: "chatOpened"; chatId: string; title: string; kind: string }
+    | { type: "recapOpened"; chatId: string; title: string }
+    | { type: "chatSent"; chatId: string; kind: "one" | "group" | "meeting"; to: string[]; title: string; text: string; mentions: string[]; files: string[]; newChat?: boolean; msgId: string }
+    | { type: "chatEdited"; chatId: string; msgId: string; text: string }
+    | { type: "chatDeleted"; chatId: string; msgId: string; undo?: boolean }
+    | { type: "chatReacted"; chatId?: string; channelId?: string; msgId: string; kind: ReactionKind }
+    | { type: "chatReceived"; chatId?: string; channelId?: string; from: string; text: string }
+    | { type: "channelOpened"; channelId: string; name: string }
+    | { type: "channelPosted"; channelId: string; channel: string; postId: string; text: string; subject?: string; mentions: string[] }
+    | { type: "channelReplied"; channelId: string; channel: string; postId: string; text: string }
+    | { type: "channelPostDeleted"; channelId: string; channel: string; postId: string }
+    | { type: "teamsFileAttached"; name: string; path?: string }
+    | { type: "statusSet"; presence: Presence | "reset" }
+    | { type: "teamsView"; view: TeamsView }
+    | { type: "meetingPrejoin"; eventId: string; title: string; from: string }
+    | { type: "prejoinSet"; what: "camera" | "mic" | "audio" | "bg"; value: string | boolean }
+    | { type: "meetingJoined"; eventId: string; title: string; camera: boolean; mic: boolean; audio: string; minutesLate: number }
+    | { type: "micToggled"; on: boolean }
+    | { type: "cameraToggled"; on: boolean }
+    | { type: "meetingSpoke"; muted: boolean; line: string }
+    | { type: "shareTrayOpened" }
+    | { type: "shareStarted"; kind: "screen" | "window"; windowId?: string; title: string; app?: string; sound: boolean }
+    | { type: "shareStopped"; title: string }
+    | { type: "handRaised" | "handLowered" }
+    | { type: "meetingReacted"; kind: string }
+    | { type: "meetingChatSent"; text: string }
+    | { type: "meetingPanel"; panel: "chat" | "people" | null }
+    | { type: "captionsToggled"; on: boolean }
+    | { type: "meetingView"; view: string }
+    | { type: "meetingHeard"; who: string; text: string; aside: boolean; chat: boolean }
+    | { type: "meetingLeft"; eventId: string; early: boolean; how: "leave" | "close" }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
   );
@@ -231,6 +274,40 @@ export interface OutlookState {
   linkTip: string | null;
   /** The Settings window, when it is open. */
   settings?: OutlookSettings | null;
+  /** The Calendar: its view, the day it is on, and what is open in it. */
+  cal?: OutlookCal;
+}
+
+/** A new event (or one of yours being edited) in Outlook's Calendar. */
+export interface EventDraft {
+  id: string;
+  title: string;
+  required: Recipient[];
+  input: string;
+  suggest: number | null;
+  /** Day (ms at midnight) and times as "HH:MM". */
+  day: number;
+  start: string;
+  end: string;
+  location: string;
+  teams: boolean;
+  body: string;
+  /** The Scheduling Assistant is showing. */
+  assistant: boolean;
+  error: string | null;
+  /** Editing one already in the calendar. */
+  existing: boolean;
+}
+
+export interface OutlookCal {
+  view: CalView;
+  /** Any time on the day the view is on. */
+  day: number;
+  /** The event whose card is open. */
+  open: string | null;
+  draft: EventDraft | null;
+  /** Propose new time: the box, for which event. */
+  propose: { eventId: string; msgId?: string; day: number; start: string; end: string; error: string | null } | null;
 }
 
 export type SettingsSection = "accounts" | "general" | "mail" | "calendar" | "people";
@@ -245,12 +322,53 @@ export interface OutlookSettings {
   savedAt?: number;
 }
 
-export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | AppState;
+export type CalView = "day" | "workweek" | "week" | "month";
+export type TeamsView = "activity" | "chat" | "teams" | "calendar" | "calls" | "onedrive";
+
+/** A Teams window: the main app, or a meeting in its own window. */
+export interface TeamsWinState {
+  kind: "teams";
+  role: "main" | "meeting";
+  view: TeamsView;
+  chatId: string | null;
+  chatTab: "chat" | "files" | "recap";
+  /** "New message": the To box and the people chosen. */
+  newChat: { to: string[]; input: string } | null;
+  channelId: string | null;
+  channelTab: "posts" | "files";
+  /** What is typed, per box: a chat id, "new", "post:<channel>" or "reply:<post>". */
+  drafts: Record<string, string>;
+  /** Files attached to a box, waiting to go. */
+  files: Record<string, TFile[]>;
+  editing: { chatId: string; msgId: string; text: string } | null;
+  /** The @mention picker under a box. */
+  mention: { box: string; query: string; index: number } | null;
+  /** The reply box open under a channel post. */
+  replyTo: string | null;
+  /** "Start a post" open in a channel. */
+  posting: boolean;
+  /** Undo for a message just deleted. */
+  undo: { chatId: string; msgId: string } | null;
+  /** The Monday of the week the calendar shows. */
+  calWeek: number | null;
+  /** The event open in the Teams calendar. */
+  calOpen: string | null;
+  /** The meeting window when it has shrunk to the small window while sharing. */
+  mini?: boolean;
+  /** A small card saying what a control does at work. */
+  note: { title: string; body: string } | null;
+}
+
+export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | AppState;
 
 /** A Windows notification (bottom right, above the clock). */
 export interface Toast {
   id: string;
-  app: "outlook";
+  app: "outlook" | "teams" | "reminder";
+  /** For a reminder: the event; for Teams: the chat or channel. */
+  eventId?: string;
+  chatId?: string;
+  channelId?: string;
   title: string;
   body: string;
   msgId?: string;
@@ -261,7 +379,7 @@ export interface Toast {
 export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string } } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string };
 
 export interface FileDialog {
   mode: "save" | "open";
@@ -353,6 +471,10 @@ export interface SimState {
   /** The mailbox Outlook shows, kept beside the file system. */
   mail: MailState;
   toasts: Toast[];
+  /** Teams: chats, channels, status and the meeting. */
+  teams: TeamsState;
+  /** The lesson clock: added to the real time (ms). */
+  clockOffset: number;
 }
 
 /* ---------- public handle ---------- */
@@ -362,6 +484,10 @@ export interface SimHandle {
   fs(): SimFs;
   /** The mailbox: folders, messages, contacts, rules and pending replies. */
   mail(): MailState;
+  /** Teams: chats, channels, status and the meeting (see teams/teams.ts). */
+  teams(): TeamsState;
+  /** The lesson clock now (ms). */
+  now(): number;
   /** A workbook: an open Excel window by id, a file by path (open or not),
    * or with no argument the Excel window in front. See excel/state.ts. */
   workbook(pathOrWindowId?: string): import("./excel/state").WorkbookView | null;
@@ -397,6 +523,8 @@ export interface Win11Seed {
   closeExcel?: boolean;
   /** Maximise the windows the seed opens (a big sheet at 1366x768). */
   maximise?: boolean;
+  /** Set the lesson clock to this time today ("13:46"), for meetings and reminders. */
+  clock?: string;
 }
 
 export type { AppKind };

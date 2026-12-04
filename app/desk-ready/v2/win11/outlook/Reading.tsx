@@ -14,6 +14,7 @@ import { OI } from "./olIcons";
 import { appNameFor, openerFor } from "./openWith";
 import { previewRows } from "../excel/file";
 import { EmptyArt } from "./Outlook";
+import { InviteCard } from "./Calendar";
 
 type MenuAt = (name: string, e: RMouseEvent, items: MenuItem[], below?: boolean) => void;
 
@@ -173,6 +174,7 @@ export function Reading({ o, id, menuAt }: { o: OutlookState; id: string; menuAt
             )}
           </div>
         )}
+        {x.invite && <InviteCard x={x} winId={id} />}
         <Body x={x} winId={id} />
         <div className="olk-card-foot">
           <button className="olk-btn" data-sim="outlook.read.reply" onClick={() => m.compose(id, "reply", x.id)}>

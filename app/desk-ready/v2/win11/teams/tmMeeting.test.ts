@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { currentAsk, fullTranscript, leavingEarly, lineMs, newRun, react, startPart, tick, NUDGE_AFTER, type MeetingRun } from "./tmMeeting";
+import { HARLOW_SCRIPT, SCRIPTS } from "./scripts";
+import { MAIL_PEOPLE as P } from "../seed";
+
+const T0 = 1_000_000;
+const joined = (part: string): MeetingRun => startPart({ ...newRun("e-visit", "Harlow Packaging visit", HARLOW_SCRIPT), stage: "in", camera: true, mic: false, joinedAt: T0 }, part, T0);
+
+/** Run the clock on until someone asks for something. */
+function untilAsk(r0: MeetingRun, t0: number): { run: MeetingRun; t: number } {
+  let r = r0;
+  let t = t0;
+  for (let i = 0; i < 400; i++) {
+    r = tick(r, t, SCRIPTS);
+    if (currentAsk(r, SCRIPTS)) return { run: r, t };
+    t += 500;
+  }
+  throw new Error("nobody asked");
+}
+
+describe("the Harlow meeting script", () => {
+  it("says its lines in turn, then waits for Jordan to say hello", () => {
+    const { run, t } = untilAsk(joined("run"), T0);
+    expect(run.said.map((x) => x.who)).toEqual([P.daniel.address, P.daniel.address]);
+    expect(currentAsk(run, SCRIPTS)?.want.kind).toBe("speak");
+    // still waiting a while later
+    const later = tick(run, t + 10_000, SCRIPTS);
+    expect(currentAsk(later, SCRIPTS)?.id).toBe("intro");
+  });
+
+  it("talking while muted does not count; unmuted it does, and Tom answers", () => {
+    const { run, t } = untilAsk(joined("run"), T0);
+    expect(react(run, { kind: "speak", muted: true }, t, SCRIPTS)).toBe(run);
+    const r = react(run, { kind: "speak", muted: false }, t, SCRIPTS);
+    expect(r.said[r.said.length - 1].text).toMatch(/I'm Jordan/);
+    const after = tick(r, t + 4000, SCRIPTS);
+    expect(after.said[after.said.length - 1].who).toBe(P.tom.address);
+  });
+
+  it("nudges once when nothing happens", () => {
+    const { run, t } = untilAsk(joined("run"), T0);
+    const c = SCRIPTS[HARLOW_SCRIPT].parts.run[1];
+    const r = tick(run, t + lineMs(c) + NUDGE_AFTER + 10, SCRIPTS);
+    expect(r.said[r.said.length - 1].text).toMatch(/on mute/);
+    expect(r.said[r.said.length - 1].aside).toBe(true);
+    const again = tick(r, t + lineMs(c) + NUDGE_AFTER * 3, SCRIPTS);
+    expect(again.said.length).toBe(r.said.length);
+  });
+
+  it("notices the wrong share, once, and moves on for the rota window", () => {
+    let { run, t } = untilAsk(joined("run"), T0);
+    run = react(run, { kind: "speak", muted: false }, t, SCRIPTS);
+    ({ run, t } = untilAsk(run, t + 3300));
+    expect(currentAsk(run, SCRIPTS)?.id).toBe("share-rota");
+    const screen = react(run, { kind: "share", share: { kind: "screen", title: "Screen 1", sound: false } }, t, SCRIPTS);
+    expect(screen.said[screen.said.length - 1].text).toMatch(/whole screen/);
+    expect(react(screen, { kind: "share", share: { kind: "screen", title: "Screen 1", sound: false } }, t, SCRIPTS)).toBe(screen);
+    const inbox = react(screen, { kind: "share", share: { kind: "window", title: "Mail - Jordan Miles - Outlook", app: "outlook", sound: false } }, t, SCRIPTS);
+    expect(inbox.said[inbox.said.length - 1].text).toMatch(/don't think that's the rota/);
+    const rota = react(inbox, { kind: "share", share: { kind: "window", title: "Rota 2026 - Excel", app: "excel", sound: false } }, t, SCRIPTS);
+    expect(currentAsk(rota, SCRIPTS)).toBeUndefined();
+    const tom = tick(rota, t + 100, SCRIPTS);
+    expect(tom.said[tom.said.length - 1].text).toMatch(/I can see the rota/);
+  });
+
+  it("an ask that is already met moves straight on (hand already up)", () => {
+    let r = joined("run");
+    r = { ...r, cue: 8, cueAt: T0, entered: false, hand: true };
+    r = tick(r, T0, SCRIPTS);
+    expect(currentAsk(r, SCRIPTS)?.id).not.toBe("hand");
+  });
+
+  it("knows when Jordan leaves early", () => {
+    const r = joined("run");
+    expect(leavingEarly(r, SCRIPTS)).toBe(true);
+    const end = { ...r, cue: SCRIPTS[HARLOW_SCRIPT].parts.run.length - 1 };
+    expect(leavingEarly(end, SCRIPTS)).toBe(false);
+  });
+
+  it("the start of the call waits for a hello in the chat, then People", () => {
+    let { run, t } = untilAsk(joined("arrive"), T0);
+    expect(currentAsk(run, SCRIPTS)?.want.kind).toBe("chat");
+    run = react(run, { kind: "chat", text: "Hi Tom, nice to meet you" }, t, SCRIPTS);
+    ({ run, t } = untilAsk(run, t));
+    expect(currentAsk(run, SCRIPTS)?.want.kind).toBe("people");
+  });
+
+  it("the whole transcript has every action in it", () => {
+    const lines = fullTranscript(SCRIPTS[HARLOW_SCRIPT], "run", 0).map((x) => x.text).join(" ");
+    expect(lines).toMatch(/bay C/);
+    expect(lines).toMatch(/payment system by \w+day \d+ \w+/);
+    expect(lines).toMatch(/delivery rota/);
+  });
+});

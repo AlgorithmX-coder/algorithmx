@@ -7,7 +7,7 @@ export const SCREEN_H = 720;
 export const TASKBAR_H = 48;
 export const DESK_H = SCREEN_H - TASKBAR_H;
 
-export type AppKind = "explorer" | "notepad" | "outlook" | "excel" | "app";
+export type AppKind = "explorer" | "notepad" | "outlook" | "excel" | "teams" | "app";
 
 export interface Bounds {
   x: number;
@@ -39,7 +39,7 @@ export interface WmState {
 }
 
 export type WmAction =
-  | { type: "open"; id: string; app: AppKind; appKey?: string; title: string; bounds?: Partial<Bounds>; maximised?: boolean }
+  | { type: "open"; id: string; app: AppKind; appKey?: string; title: string; bounds?: Partial<Bounds>; maximised?: boolean; minW?: number; minH?: number }
   | { type: "close"; id: string }
   | { type: "focus"; id: string }
   | { type: "blur" }
@@ -62,6 +62,7 @@ const DEFAULT_SIZE: Record<AppKind, { w: number; h: number; minW: number; minH: 
   notepad: { w: 860, h: 520, minW: 360, minH: 220 },
   outlook: { w: 1180, h: 640, minW: 720, minH: 440 },
   excel: { w: 1180, h: 640, minW: 640, minH: 400 },
+  teams: { w: 1180, h: 640, minW: 720, minH: 440 },
   app: { w: 560, h: 380, minW: 360, minH: 240 },
 };
 
@@ -98,7 +99,7 @@ export function wmReducer(s: WmState, a: WmAction): WmState {
   switch (a.type) {
     case "open": {
       if (s.wins.some((w) => w.id === a.id)) return raise(s, a.id);
-      const d = DEFAULT_SIZE[a.app];
+      const d = { ...DEFAULT_SIZE[a.app], ...(a.minW ? { minW: a.minW } : {}), ...(a.minH ? { minH: a.minH } : {}) };
       const step = (s.opened % 6) * 28;
       const w = a.bounds?.w ?? d.w;
       const h = a.bounds?.h ?? d.h;

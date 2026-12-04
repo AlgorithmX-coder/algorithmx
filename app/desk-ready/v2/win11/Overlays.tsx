@@ -11,6 +11,7 @@ import { altTabOrder } from "./wm";
 import type { ContextMenu, MenuItem } from "./types";
 import { OutlookMark } from "./outlook/bits";
 import { OI } from "./outlook/olIcons";
+import { calOf, hm } from "./outlook/cal";
 import { SCREEN_H, SCREEN_W } from "./wm";
 
 const MENU_ICONS: Record<string, () => ReactNode> = {
@@ -374,7 +375,49 @@ export function Toasts() {
   if (!s.toasts.length) return null;
   return (
     <div className="w11-toasts" onPointerDown={(e) => e.stopPropagation()}>
-      {s.toasts.map((t) => (
+      {s.toasts.map((t) =>
+        t.app === "reminder" ? (
+          <div key={t.id} className="w11-toast w11-acrylic" role="alert" data-sim={`toast.reminder.${t.eventId}`}>
+            <div className="w11-toast-head">
+              <OutlookMark size={16} />
+              <span>Outlook</span>
+              <span style={{ flex: 1 }} />
+              <button className="w11-toast-x" aria-label="Dismiss" data-sim="toast.reminder.x" onClick={() => t.eventId && ctl.cal.dismiss(t.eventId)}>
+                {OI.close(10)}
+              </button>
+            </div>
+            <div className="w11-toast-body w11-toast-rem">
+              <b>{t.title}</b>
+              <span>{reminderWhen(s.mail, t.eventId, ctl.now())}</span>
+              <span>{t.body}</span>
+            </div>
+            <div className="w11-toast-btns">
+              {isTeamsEvent(s.mail, t.eventId) && (
+                <button className="w11-btn" data-primary="true" data-sim="toast.reminder.join" onClick={() => t.eventId && ctl.cal.joinFromReminder(t.eventId)}>
+                  Join
+                </button>
+              )}
+              <button className="w11-btn" data-sim="toast.reminder.dismiss" onClick={() => t.eventId && ctl.cal.dismiss(t.eventId)}>
+                Dismiss
+              </button>
+            </div>
+          </div>
+        ) : t.app === "teams" ? (
+          <div key={t.id} className="w11-toast w11-acrylic" role="status" data-sim={`toast.teams.${t.chatId ?? t.channelId ?? t.id}`}>
+            <div className="w11-toast-head">
+              <AppGlyph app="teams" size={16} />
+              <span>Microsoft Teams</span>
+              <span style={{ flex: 1 }} />
+              <button className="w11-toast-x" aria-label="Dismiss" onClick={() => ctl.set((x) => ({ ...x, toasts: x.toasts.filter((y) => y.id !== t.id) }))}>
+                {OI.close(10)}
+              </button>
+            </div>
+            <button className="w11-toast-body" data-sim="toast.teams.open" onClick={() => ctl.teams.toastClick(t.id)}>
+              <b>{t.title}</b>
+              <span>{t.body}</span>
+            </button>
+          </div>
+        ) : (
         <div key={t.id} className="w11-toast w11-acrylic" role="status" data-sim={`toast.${t.msgId ?? t.id}`}>
           <div className="w11-toast-head">
             <OutlookMark size={16} />
@@ -389,9 +432,21 @@ export function Toasts() {
             <span>{t.body}</span>
           </button>
         </div>
-      ))}
+        ),
+      )}
     </div>
   );
+}
+
+function isTeamsEvent(mail: import("./outlook/mail").MailState, eventId?: string): boolean {
+  return !!calOf(mail).events.find((e) => e.id === eventId)?.teams;
+}
+function reminderWhen(mail: import("./outlook/mail").MailState, eventId: string | undefined, now: number): string {
+  const e = calOf(mail).events.find((x) => x.id === eventId);
+  if (!e) return "";
+  const mins = Math.round((e.start - now) / 60_000);
+  const at = `${hm(e.start)} to ${hm(e.end)}`;
+  return mins > 0 ? `In ${mins} minute${mins === 1 ? "" : "s"}, ${at}` : mins === 0 ? `Now, ${at}` : `Started ${-mins} minute${mins === -1 ? "" : "s"} ago, ${at}`;
 }
 
 /* ---------- Task View ---------- */

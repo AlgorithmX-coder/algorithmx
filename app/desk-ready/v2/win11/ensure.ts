@@ -9,6 +9,9 @@
 
 import { ROOT, applyFs, findByPath, getNode, type SimFs } from "./fs";
 import { F, applyMail, withFolders, type Contact, type MailState, type Message, type ReplyRule, type Signatures } from "./outlook/mail";
+import { withCal, type CalEvent, type FreeBusy } from "./outlook/cal";
+import { ensureTeams, restoreTeams } from "./teams/teamsNeeds";
+import type { TeamsNeeds, TeamsState } from "./teams/tmState";
 
 export interface FileNeed {
   /** "Documents/Invoices/Invoice 4420.pdf". */
@@ -47,11 +50,22 @@ export interface Needs {
    *  Never forced on the learner when a step starts: what they saved is
    *  theirs. Only "Put this step back to the start" puts these back. */
   sigs?: Signatures;
+  /** Calendar events by id: added when missing (an invite the learner
+   *  answered stays answered, until "Put this step back"). */
+  events?: CalEvent[];
+  /** Other people's busy times (what the Scheduling Assistant shows). */
+  busy?: FreeBusy[];
+  /** Teams: chats, posts, answers and the meeting the step starts in. */
+  teams?: TeamsNeeds;
+  /** Events whose reminder comes back when the step starts (dismissed last time). */
+  remind?: string[];
 }
 
 export interface Computer {
   fs: SimFs;
   mail: MailState;
+  /** Teams (left out on a computer from before Teams). */
+  teams?: TeamsState;
 }
 
 function ensureFolder(fs: SimFs, path: string, now: number): SimFs {
@@ -158,8 +172,12 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
     else if (r.once === false && JSON.stringify({ ...had, fired: undefined }) !== JSON.stringify({ ...r, fired: undefined })) mail = { ...mail, rules: mail.rules.map((x) => (x.id === r.id ? { ...r } : x)) };
   }
 
-  if (fs === pc.fs && mail === pc.mail) return pc;
-  return { fs, mail };
+  if (needs.events?.length || needs.busy?.length) mail = withCal(mail, needs.events, needs.busy);
+  if (needs.remind?.length && mail.cal?.events.some((e) => needs.remind!.includes(e.id) && e.dismissed)) mail = { ...mail, cal: { ...mail.cal, events: mail.cal.events.map((e) => (needs.remind!.includes(e.id) ? { ...e, dismissed: false } : e)) } };
+  const teams = needs.teams && pc.teams ? ensureTeams(pc.teams, needs.teams, now) : pc.teams;
+
+  if (fs === pc.fs && mail === pc.mail && teams === pc.teams) return pc;
+  return { fs, mail, ...(teams ? { teams } : {}) };
 }
 
 /**
@@ -201,7 +219,14 @@ export function restore(pc: Computer, needs: Needs, now: number): Computer {
     };
   }
   if (needs.sigs) mail = applyMail(mail, { type: "setSignatures", sigs: needs.sigs }).mail;
-  return { fs, mail };
+  if (needs.events?.length || needs.busy?.length) {
+    // Its invites back as they arrived: unanswered, with their emails unread.
+    mail = withCal(mail, needs.events, needs.busy, true);
+    const ids = new Set((needs.events ?? []).map((e) => e.id));
+    mail = { ...mail, messages: mail.messages.filter((m) => !(m.invite && ids.has(m.invite.eventId) && m.folder === F.sent)) };
+  }
+  const teams = needs.teams && pc.teams ? restoreTeams(pc.teams, needs.teams, now) : pc.teams;
+  return { fs, mail, ...(teams ? { teams } : {}) };
 }
 
 /** Several steps' needs as one (for putting back a run of steps). */
@@ -222,6 +247,12 @@ export function mergeNeeds(list: (Needs | undefined)[]): Needs {
     add("contacts", n.contacts);
     add("rules", n.rules);
     if (n.sigs) out.sigs = n.sigs;
+    add("events", n.events);
+    add("busy", n.busy);
+    if (n.teams) {
+      const t = out.teams ?? {};
+      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting };
+    }
   }
   return out;
 }

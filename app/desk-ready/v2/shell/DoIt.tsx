@@ -27,7 +27,9 @@ const RUNGS = ["Give me a hint", "Another hint", "Show me where", "Do it for me"
 /** A run's seed, for a simulator started part-way through the run. */
 export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   if (!seed) return seed;
-  return { ...seed, closeExcel: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })) } };
+  /* a call in progress carries on: only the step that begins the run starts it afresh */
+  const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
+  return { ...seed, closeExcel: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
@@ -138,7 +140,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
 
   /** What a check reads: the events since the step began, and the
    *  remembered computer's mailbox and files as they are now. */
-  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null }), []);
+  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, teams: handle.current?.teams?.(), now: handle.current?.now?.() }), []);
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {

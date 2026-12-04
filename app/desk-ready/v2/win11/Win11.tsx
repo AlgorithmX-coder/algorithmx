@@ -14,6 +14,10 @@ import { performExcel, EXCEL_ACTIONS } from "./excel/perform";
 import { isDirty as xlDirty, type ExcelSnap } from "./excel/xlController";
 import { addr as xlAddr } from "./excel/addr";
 import { performMail, MAIL_ACTIONS } from "./outlook/perform";
+import { performTeams, TEAMS_ACTIONS } from "./teams/perform";
+import { Teams, PresenterBar, ScreenShareFrame } from "./teams/TeamsApp";
+import { teamsView } from "./teams/view";
+import type { TeamsState } from "./teams/tmState";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
 import { SimCtx, useSim, type SimCtxValue } from "./ctx";
 import { DragGhost } from "./Dnd";
@@ -58,19 +62,19 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   // Built once: useRef(value) would work the value out again on every render,
   // and the seeded computer (with its workbooks) is not cheap to build.
   const seedRef = useRef<Win11Seed>(null as unknown as Win11Seed);
-  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, maximise: seed?.maximise };
+  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, maximise: seed?.maximise, clock: seed?.clock };
   const state = useRef<SimState>(null as unknown as SimState);
   if (!state.current) {
     const st = freshState(seedRef.current);
-    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail }, seedRef.current.needs, Date.now()) : st;
-    state.current = { ...st, fs: pc.fs, mail: pc.mail };
+    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams }, seedRef.current.needs, Date.now()) : st;
+    state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams };
   }
   const events = useRef<Win11Event[]>([]);
   const auto = useRef(false);
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
   const [, setTick] = useState(0);
-  const [clock, setClock] = useState(() => Date.now());
+  const [clock, setClock] = useState(() => Date.now() + (state.current?.clockOffset ?? 0));
   const [scale, setScale] = useState(0);
   const scaleRef = useRef(0);
   const fitRef = useRef<HTMLDivElement>(null);
@@ -92,7 +96,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     events.current.push(ev);
     if (handleObj.current) onEventRef.current?.(ev as unknown as SimEvent, handleObj.current);
   }, []);
-  const ctl = useMemo(() => createController(get, set, emit), [get, set, emit]);
+  const ctl = useMemo(() => createController(get, set, emit, () => Date.now() + (state.current?.clockOffset ?? 0)), [get, set, emit]);
 
   /* ----- scaling ----- */
 
@@ -128,7 +132,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   /* ----- clock ----- */
 
   useEffect(() => {
-    const t = setInterval(() => setClock(Date.now()), 15_000);
+    const t = setInterval(() => setClock(Date.now() + (state.current?.clockOffset ?? 0)), 15_000);
     return () => clearInterval(t);
   }, []);
 
@@ -162,12 +166,13 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       try {
         const raw = window.localStorage.getItem(storeKey);
         if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[] };
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; teams?: TeamsState };
           if (data?.v === 1 && data.fs?.nodes?.root) {
             const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
+            const teams0 = data.teams?.v === 1 && Array.isArray(data.teams.chats) ? data.teams : state.current.teams;
             const needs = seedRef.current.needs;
-            const pc = needs ? ensure({ fs: data.fs, mail }, needs, Date.now()) : { fs: data.fs, mail };
-            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+            const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0 };
+            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? teams0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
             // file the step has just put back as it was (its old window
@@ -183,6 +188,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     }
     const before = new Set(ctl.get().wm.wins.map((w) => w.id));
     applyOpen(seedRef.current.open);
+    // A call Jordan was in carries on after a reload.
+    ctl.teams.restoreMeeting();
     if (seedRef.current.maximise) {
       // The windows the seed opened, or brought to the front (a workbook already open).
       const st = ctl.get();
@@ -196,7 +203,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const persist = useCallback(() => {
     if (!storeKey) return;
     try {
-      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot() }));
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
     } catch {
       /* storage full or blocked */
     }
@@ -205,7 +212,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     if (!storeKey) return;
     const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, storeKey, persist]);
+  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, s.teams, storeKey, persist]);
   /* Leaving a step (or the page) inside the 400ms wait used to drop the
    * last change: the next step's simulator then loaded the computer as it
    * was before it. Write it out on the way out instead. */
@@ -238,6 +245,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     const t = setInterval(() => ctl.mail.tick(), 400);
     return () => clearInterval(t);
   }, [hasPending, ctl]);
+  /* Teams answers, the people in a call, and calendar reminders. */
+  useEffect(() => {
+    const t = setInterval(() => {
+      ctl.teams.tick();
+      ctl.cal.tickReminders();
+    }, 400);
+    return () => clearInterval(t);
+  }, [ctl]);
 
   /* ----- keyboard ----- */
 
@@ -309,6 +324,16 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             log();
             return;
           }
+        }
+      }
+      {
+        // Teams: Ctrl+Shift+M mutes and unmutes in a call.
+        const tw = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
+        if (tw?.app === "teams" && ctrl && e.shiftKey && k === "m" && st.teams.meeting?.stage === "in") {
+          prevent();
+          log();
+          ctl.teams.toggleMic();
+          return;
         }
       }
       {
@@ -508,6 +533,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       events: () => events.current.map((e) => ({ ...e }) as unknown as SimEvent),
       fs: () => state.current.fs,
       mail: () => state.current.mail,
+      teams: () => state.current.teams,
+      now: () => ctl.now(),
       workbook: (pathOrWindowId?: string) => ctl.excel.workbook(pathOrWindowId),
       state: () => publicState(state.current),
       pulse,
@@ -522,8 +549,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         }
         const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs(), mail: seedMail(seed?.mail) };
         const st = freshState(fresh);
-        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail }, fresh.needs, Date.now()) : st;
-        state.current = { ...st, fs: pc.fs, mail: pc.mail };
+        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams }, fresh.needs, Date.now()) : st;
+        state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams };
         events.current = [];
         setTick((n) => n + 1);
         applyOpen(fresh.open);
@@ -536,8 +563,22 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
           const fid = ctl.excel.xlOf(w.id)?.fileId;
           if (fid && state.current.fs.nodes[fid] && back.has(pathOf(state.current.fs, fid))) ctl.closeWin(w.id, true);
         }
-        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail }, needs, Date.now());
-        state.current = { ...state.current, fs: pc.fs, mail: pc.mail };
+        // Put back mid-call: the old meeting window goes quietly (closing it
+        // the usual way would leave the call), then follows what the step needs.
+        const oldMeet = needs.teams?.meeting ? ctl.teams.meetingWinId() : undefined;
+        if (oldMeet) {
+          ctl.wm({ type: "close", id: oldMeet });
+          ctl.set((x) => {
+            const apps = { ...x.apps };
+            delete apps[oldMeet];
+            return { ...x, apps };
+          });
+        }
+        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail, teams: state.current.teams }, needs, Date.now());
+        const evIds = new Set((needs.events ?? []).map((e) => e.id));
+        for (const id of evIds) ctl.cal.forgetReminder(id);
+        state.current = { ...state.current, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? state.current.teams, toasts: state.current.toasts.filter((t) => !t.eventId || !evIds.has(t.eventId)) };
+        if (needs.teams?.meeting) ctl.teams.restoreMeeting();
         setTick((n) => n + 1);
         persist();
       },
@@ -591,10 +632,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
                   <Outlook key={w.id} win={w} />
                 ) : w.app === "excel" ? (
                   <Excel key={w.id} win={w} />
+                ) : w.app === "teams" ? (
+                  <Teams key={w.id} win={w} />
                 ) : (
                   <PlaceholderApp key={w.id} id={w.id} />
                 ),
               )}
+              <ScreenShareFrame />
+              <PresenterBar />
               <Flyouts />
               <Toasts />
               <StartMenu />
@@ -770,6 +815,7 @@ function publicState(s: SimState) {
         };
       }),
     unreadInbox: unreadInbox(s.mail),
+    teams: teamsView(s.teams, s.wm.wins),
     desktopSelection: s.desktop.selection,
     recycleBin: Object.values(fs.nodes)
       .filter((n) => n.parent === BIN)
@@ -1031,6 +1077,11 @@ function usePerform(
         }
         if (EXCEL_ACTIONS.has(action)) {
           await performExcel(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
+          await sleep(450);
+          return;
+        }
+        if (TEAMS_ACTIONS.has(action)) {
+          await performTeams(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
           await sleep(450);
           return;
         }

@@ -31,6 +31,10 @@ import { buildMail, type MailSeed, type MailState } from "./outlook/mail";
 import { createMailController } from "./outlook/olController";
 import { createExcelController, isDirty as xlDirty } from "./excel/xlController";
 import { northfieldMail } from "./seed";
+import { createCalController } from "./outlook/calController";
+import { practiceDay } from "./outlook/cal";
+import { createTeamsController } from "./teams/tmController";
+import { northfieldTeams } from "./teams/tmState";
 import type {
   ContextMenu,
   Dialog,
@@ -156,7 +160,19 @@ export function freshState(seed: Win11Seed): SimState {
     desktopExtra: seed.desktopIcons,
     mail: seedMail(seed.mail),
     toasts: [],
+    teams: northfieldTeams(Date.now()),
+    clockOffset: clockOffsetFor(seed.clock),
   };
+}
+
+/** The lesson clock: "13:46" on the practice day, as an offset from the
+ * real time. The practice day is always a working day: on a Saturday or
+ * Sunday it is the Monday after. Steps without a clock keep the real time. */
+export function clockOffsetFor(clock: string | undefined, real = Date.now()): number {
+  const m = clock ? /^(\d{1,2}):(\d{2})$/.exec(clock) : null;
+  if (!m) return 0;
+  const d = new Date(practiceDay(real));
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(m[1]), Number(m[2])).getTime() - real;
 }
 
 export function locTitle(fs: SimFs, loc: Loc): string {
@@ -331,6 +347,8 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     }
     if (app === "bin") return openExplorer("bin");
     if (app === "outlook" || app === "mail") return mail.open();
+    if (app === "teams") return teams.open();
+    if (app === "calendar") return cal.openCalendar();
     if (app === "excel") {
       if (arg) {
         const f = findFile(arg);
@@ -485,6 +503,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         return;
       }
     }
+    if (w.app === "teams" && teams.tmOf(id)?.role === "meeting") teams.closingMeetingWindow();
     if (w.app === "outlook") {
       const ol = mail.olOf(id);
       if (ol?.role === "compose") mail.closingComposeWindow(id);
@@ -1120,6 +1139,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         focusWin(f.ownerId);
         return null;
       }
+      if (f.purpose?.kind === "teamsAttach") {
+        teams.attachNode(f.purpose.winId, f.purpose.box, hit.id);
+        focusWin(f.ownerId);
+        return null;
+      }
       if (f.purpose?.kind === "excelPicture") {
         excel.insertPicture(f.purpose.winId, hit.id);
         focusWin(f.ownerId);
@@ -1339,6 +1363,21 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
 
   const excel = createExcelController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, info });
   const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content) });
+  const teams = createTeamsController({
+    get,
+    set,
+    emit,
+    now,
+    wm,
+    focusWin,
+    closeWin,
+    closeTransient,
+    openPath: (path: string) => {
+      const f = findFile(path);
+      if (f) openItem(f.id);
+    },
+  });
+  const cal = createCalController({ get, set, emit, now, wm, focusWin, openOutlook: () => mail.open(), join: (eventId, from) => teams.prejoin(eventId, from) });
 
   return {
     get,
@@ -1346,6 +1385,9 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     emit,
     mail,
     excel,
+    teams,
+    cal,
+    now,
     share,
     openNotepadText,
     // dialogs and chrome

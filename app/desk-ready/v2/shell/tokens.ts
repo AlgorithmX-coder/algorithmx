@@ -72,4 +72,6 @@ export const BRAND = Object.freeze({
   outlook: "#0F6CBD",
   /* Excel's green */
   excel: "#107C41",
+  /* Teams' purple */
+  teams: "#5B5FC7",
 });

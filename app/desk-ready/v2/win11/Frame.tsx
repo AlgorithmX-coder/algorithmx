@@ -39,6 +39,10 @@ export function Frame({
   const b = live.current ?? visibleBounds(win);
   const anim = s.anim[win.id];
   const appName = win.app === "app" ? win.appKey ?? "app" : win.app;
+  const meet = s.teams.meeting;
+  const shared = meet?.stage === "in" && meet.share?.kind === "window" && meet.share.windowId === win.id;
+  /* Teams' small meeting window, while you share, stays on top of everything you share */
+  const onTop = (s.apps[win.id] as { mini?: boolean } | undefined)?.mini === true;
 
   const onTitleDown = (e: RPointerEvent) => {
     if (e.button !== 0) return;
@@ -163,6 +167,7 @@ export function Frame({
         data-max={win.maximised && !live.current}
         data-min={win.minimised}
         data-anim={anim}
+        data-shared={shared ? "true" : undefined}
         onAnimationEnd={() => anim && ctl.set((x) => {
           const a = { ...x.anim };
           delete a[win.id];
@@ -173,7 +178,7 @@ export function Frame({
           top: b.y,
           width: b.w,
           height: b.h,
-          zIndex: win.z,
+          zIndex: onTop ? 7000 + win.z : win.z,
           ["--w11-miny" as string]: `${720 - (b.y + b.h / 2)}px`,
         }}
         onPointerDownCapture={() => {
