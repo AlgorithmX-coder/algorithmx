@@ -1,0 +1,187 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Google_Sans_Flex } from "next/font/google";
+import type { ToolProps } from "./types";
+import { D } from "./drawn";
+import { Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import "./gemini.css";
+
+/* Google Gemini in the browser, signed in. Measurements, colours, the
+ * composer ("+", "Auto", mic), the blue glow, the user bubble and the
+ * footer line come from the gemini.google.com capture of 2026-12-03 at
+ * 1440x900. The signed-in rail (Search chats, Gems, Recent, Settings and
+ * help) and the account avatar come from the November signed-in record
+ * in app/ai-cleared/sims/Gemini.tsx. Google's icons load from an icon
+ * font on the real page, so these are drawn to match. */
+
+const gsans = Google_Sans_Flex({ subsets: ["latin"], display: "swap", variable: "--gem-flex" });
+
+const RECENTS = ["Reference request", "Tidy up these minutes", "Holiday policy questions", "Q3 board pack summary"];
+
+const MODES = [
+  { name: "Auto", sub: "Picks the right model for you" },
+  { name: "Fast", sub: "Answers quickly" },
+  { name: "Thinking", sub: "Solves complex problems" },
+  { name: "Pro", sub: "Thinks longer for advanced maths and code" },
+];
+
+function Sparkle({ className }: { className?: string }) {
+  /* eslint-disable-next-line @next/next/no-img-element */
+  return <img className={className} src="/corporate-v2/brand/gemini.svg" alt="" aria-hidden />;
+}
+
+export default function Gemini({ firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS }: ToolProps) {
+  const [rail, setRail] = useState(true);
+  const picker = usePopover();
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  useAutoGrow(ta, draft, 216);
+  useFollow(log, messages);
+  const [copied, flash] = useFlash();
+  const [rated, setRated] = useState<Record<string, "up" | "down">>({});
+
+  const work = tier === "enterprise";
+  const free = tier === "consumer-free";
+  const empty = messages.length === 0;
+  const streaming = messages.some((m) => m.pending);
+  const first = learnerName.trim().split(/\s+/)[0] || learnerName;
+  const domain = `${firmName.toLowerCase().replace(/\b(llp|ltd|limited|plc)\b/g, "").replace(/[^a-z]/g, "") || "workspace"}.co.uk`;
+
+  const composer = (
+    <div className="gem-comp" data-tall={draft.includes("\n") || draft.length > 70 || attachment ? "1" : "0"} onClick={() => ta.current?.focus()}>
+      {attachment && (
+        <div className="gem-att">
+          <span className="ic"><D n="file" /></span>
+          <span className="t"><b>{attachment.title}</b><small>{attachment.kind}</small></span>
+        </div>
+      )}
+      <button type="button" className="gem-ib plus" aria-label="Open upload file menu"><D n="plus" /></button>
+      <textarea
+        ref={ta}
+        rows={1}
+        value={draft}
+        placeholder={empty ? "Type @ for connectors, skills and more" : "Ask Gemini"}
+        aria-label="Enter a prompt for Gemini"
+        onChange={(e) => onDraftChange(e.target.value)}
+        onKeyDown={sendKeys(canSend, onSend)}
+      />
+      <span className="gem-right">
+        <span className="gem-pick" ref={picker.ref}>
+          <button type="button" className="gem-mode" aria-expanded={picker.open} onClick={(e) => { e.stopPropagation(); picker.toggle(); }}>Auto<D n="chevron" /></button>
+          {picker.open && (
+            <div className="gem-menu" role="menu">
+              <div className="gem-mh">Choose your model</div>
+              {MODES.map((m, i) => (
+                <div key={m.name} className={`gem-mi ${i === 0 ? "on" : ""}`} role="menuitem" onClick={picker.toggle}>
+                  <span className="two"><span>{m.name}</span><small>{m.sub}</small></span>
+                  {i === 0 && <D n="check" />}
+                </div>
+              ))}
+            </div>
+          )}
+        </span>
+        {streaming ? (
+          <button type="button" className="gem-go stop" aria-label="Stop response"><span className="sq" /></button>
+        ) : draft.trim() ? (
+          <button type="button" className="gem-go" aria-label="Send message" disabled={!canSend} onClick={onSend}><D n="send" /></button>
+        ) : (
+          <button type="button" className="gem-ib mic" aria-label="Use microphone"><D n="mic" /></button>
+        )}
+      </span>
+    </div>
+  );
+
+  return (
+    <div className={`gem ${gsans.variable}`} data-rail={rail ? "open" : "closed"}>
+      <aside className="gem-rail">
+        <div className="gem-rail-head">
+          {rail && <span className="gem-brand"><Sparkle className="gem-logo" />Gemini</span>}
+          <button type="button" className="gem-ib pane" aria-label={rail ? "Close sidebar" : "Open sidebar"} onClick={() => setRail((r) => !r)}><D n="sidebar" /></button>
+        </div>
+        <nav className="gem-nav">
+          <button type="button" className="gem-row" onClick={onNewChat} disabled={empty} data-off={empty ? "1" : "0"}><D n="editSquare" /><span>New chat</span></button>
+          <button type="button" className="gem-row"><D n="search" /><span>Search chats</span></button>
+          <button type="button" className="gem-row"><D n="image" /><span>Images</span></button>
+          <button type="button" className="gem-row"><D n="library" /><span>Library</span></button>
+          <button type="button" className="gem-row"><D n="gem" /><span>Gems</span></button>
+        </nav>
+        {rail && (
+          <div className="gem-recents">
+            <div className="gem-h">Chats</div>
+            {recents.map((r) => <button type="button" key={r} className="gem-row chat"><span>{r}</span></button>)}
+          </div>
+        )}
+        <div className="gem-foot">
+          <button type="button" className="gem-row"><D n="settings" /><span>Settings &amp; help</span></button>
+          {rail && (
+            <div className="gem-loc">
+              <span className="dot" />
+              <span className="two"><span className="u">London, UK</span><small>From your IP address</small></span>
+            </div>
+          )}
+          <button type="button" className="gem-acct">
+            <span className="gem-av sm" data-tier={tier}>{initials(learnerName)}</span>
+            {rail && (
+              <span className="two">
+                <span>{learnerName}</span>
+                {work ? <small><D n="briefcase" />Workspace · {domain}</small> : tier === "consumer-paid" ? <small>Google AI Pro</small> : null}
+              </span>
+            )}
+          </button>
+        </div>
+      </aside>
+
+      <main className="gem-main" data-empty={empty ? "1" : "0"}>
+        {empty && <div className="gem-glow" aria-hidden />}
+        <header className="gem-top">
+          {free && <button type="button" className="gem-upg">Upgrade</button>}
+          <button type="button" className="gem-ib apps" aria-label="Google apps"><svg viewBox="0 0 24 24" aria-hidden>{[6, 12, 18].flatMap((y) => [6, 12, 18].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" fill="currentColor" />))}</svg></button>
+          <span className="gem-av" data-tier={tier} title={work ? `${learnerName} (${firmName})` : learnerName}>{initials(learnerName)}</span>
+        </header>
+
+        {empty ? (
+          <div className="gem-hero">
+            <div className="gem-hi"><Sparkle className="gem-hi-spark" />Hi {first}</div>
+            <h1>Where should we start?</h1>
+            {composer}
+          </div>
+        ) : (
+          <>
+            <div className="gem-log" ref={log}>
+              <div className="gem-col">
+                {messages.map((m) =>
+                  m.role === "user" ? (
+                    <div key={m.id} className="gem-u"><div className="b">{m.text}</div></div>
+                  ) : (
+                    <div key={m.id} className="gem-a" data-pending={m.pending ? "1" : "0"}>
+                      {m.pending && !m.text ? (
+                        <div className="gem-think" aria-label="Gemini is thinking"><Sparkle className="gem-spin" /></div>
+                      ) : (
+                        <div className="gem-md"><Md text={m.text} /></div>
+                      )}
+                      {!m.pending && m.text && (
+                        <div className="gem-acts">
+                          <button type="button" className="gem-ib sm" data-on={rated[m.id] === "up" ? "1" : "0"} aria-label="Good response" onClick={() => setRated((r) => ({ ...r, [m.id]: "up" }))}><D n="thumbUp" /></button>
+                          <button type="button" className="gem-ib sm" data-on={rated[m.id] === "down" ? "1" : "0"} aria-label="Bad response" onClick={() => setRated((r) => ({ ...r, [m.id]: "down" }))}><D n="thumbDown" /></button>
+                          <button type="button" className="gem-ib sm" aria-label="Redo"><D n="retry" /></button>
+                          <button type="button" className="gem-ib sm" aria-label="Share and export"><D n="share" /></button>
+                          <button type="button" className="gem-ib sm" aria-label="Copy" onClick={() => { copyText(m.text); flash(m.id); }}><D n={copied === m.id ? "check" : "copy"} /></button>
+                          <button type="button" className="gem-ib sm" aria-label="Show more options"><D n="moreV" /></button>
+                        </div>
+                      )}
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+            <div className="gem-dock">
+              {composer}
+              <div className="gem-disc">Gemini isn&rsquo;t human. It can make mistakes, including about people, so double-check it. <u>Your privacy &amp; Gemini</u></div>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

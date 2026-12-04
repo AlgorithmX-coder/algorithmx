@@ -1,0 +1,93 @@
+/* The two desk documents. Edge's PDF viewer (prefix pdfv-, inv-) and
+ * Excel for the web in view mode (prefix xlw-). Read-only. */
+
+.pdfv { width: 100%; height: 100%; display: flex; flex-direction: column; background: #e6e6e6; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #1b1b1b; font-size: 13px; }
+.pdfv *, .xlw * { box-sizing: border-box; }
+.pdfv button, .xlw button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+.pdfv svg, .xlw svg { display: block; width: 18px; height: 18px; flex: none; }
+.pdfv-bar { height: 42px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px; background: #f9f9f9; border-bottom: 1px solid #e0e0e0; }
+.pdfv-l, .pdfv-c, .pdfv-r { display: flex; align-items: center; gap: 2px; }
+.pdfv-ib { width: 32px; height: 32px; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 4px; color: #424242; }
+.pdfv-ib:hover, .pdfv-tool:hover { background: #ececec; }
+.pdfv-tool { display: inline-flex !important; align-items: center; gap: 6px; height: 32px; padding: 0 8px !important; border-radius: 4px; color: #424242; font-size: 13px; }
+.pdfv-page { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px; color: #424242; }
+.pdfv-page input { width: 32px; height: 26px; border: 1px solid #d1d1d1; border-radius: 4px; text-align: center; font: inherit; color: #1b1b1b; background: #fff; }
+.pdfv-sep { width: 1px; height: 20px; background: #d6d6d6; margin: 0 6px; }
+.pdfv-scroll { flex: 1; min-height: 0; overflow: auto; padding: 20px 16px 28px; scrollbar-width: thin; }
+.pdfv-page-sheet { width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 1 / 1.414; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.08); padding: 7% 8% 5%; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; line-height: 1.55; color: #222; }
+.inv-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 18px; border-bottom: 2px solid #1d3557; }
+.inv-firm { font-family: Georgia, "Times New Roman", serif; font-size: 20px; color: #1d3557; letter-spacing: 0.01em; }
+.inv-addr { color: #555; margin-top: 2px; }
+.inv-title { font-size: 22px; font-weight: 700; letter-spacing: 0.18em; color: #1d3557; }
+.inv-meta { display: flex; justify-content: space-between; gap: 20px; margin: 22px 0; }
+.inv-lab { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #777; margin-bottom: 4px; }
+.inv-strong { font-weight: 700; }
+.inv-kv { border-collapse: collapse; align-self: flex-start; }
+.inv-kv th { text-align: left; font-weight: 400; color: #666; padding: 2px 16px 2px 0; }
+.inv-kv td { text-align: right; font-weight: 700; padding: 2px 0; }
+.inv-lines { width: 100%; border-collapse: collapse; margin: 6px 0 24px; }
+.inv-lines th, .inv-lines td { padding: 8px 6px; text-align: left; }
+.inv-lines thead th { background: #1d3557; color: #fff; font-weight: 700; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.inv-lines tbody td { border-bottom: 1px solid #ddd; }
+.inv-lines tfoot th { font-size: 13px; border-top: 2px solid #1d3557; }
+.inv-lines .num { text-align: right; }
+.inv-pay { padding: 12px 14px; background: #f4f6f9; border-left: 3px solid #1d3557; }
+.inv-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid #ddd; color: #888; font-size: 9.5px; text-align: center; }
+
+/* ---- Excel for the web, view mode ---- */
+.xlw { width: 100%; height: 100%; display: flex; flex-direction: column; background: #fff; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #242424; font-size: 13px; overflow: hidden; }
+.xlw-app { height: 46px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #fff; border-bottom: 1px solid #edebe9; }
+.xlw-waffle { color: #424242; }
+.xlw-logo svg { width: 20px; height: 20px; }
+.xlw-name { font-weight: 600; font-size: 15px; }
+.xlw-file { display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 4px; font-size: 14px; }
+.xlw-file svg { width: 14px; height: 14px; }
+.xlw-search { flex: 1; max-width: 460px; margin: 0 auto; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 4px; background: #f5f5f5; color: #616161; white-space: nowrap; overflow: hidden; }
+.xlw-search svg { width: 16px; height: 16px; }
+.xlw-me { width: 28px; height: 28px; border-radius: 50%; background: #5b5fc7; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-left: auto; flex: none; }
+.xlw-tabs { height: 36px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px; background: #f3f3f3; min-width: 0; }
+.xlw-tabs > span:not(.xlw-tabs-r) { padding: 6px 9px; border-radius: 4px; white-space: nowrap; }
+.xlw-tabs > span.on { font-weight: 600; color: #107c41; box-shadow: inset 0 -2px 0 #107c41; border-radius: 0; }
+.xlw-tabs-r { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.xlw-mode, .xlw-pill, .xlw-share { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 4px; white-space: nowrap; }
+.xlw-mode svg, .xlw-pill svg, .xlw-share svg { width: 15px; height: 15px; }
+.xlw-mode { border: 1px solid #d1d1d1; background: #fff; }
+.xlw-pill { border: 1px solid #d1d1d1; background: #fff; }
+.xlw-share { background: #107c41; color: #fff; }
+.xlw-ribbon { height: 40px; flex: none; display: flex; align-items: center; gap: 4px; margin: 4px 8px; padding: 0 8px; background: #fff; border-radius: 8px; box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.1); opacity: 0.55; }
+.xlw-rb { min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 600; }
+.xlw-rb.it { font-style: italic; font-family: Georgia, serif; }
+.xlw-rb.ul { text-decoration: underline; }
+.xlw-rb svg { width: 16px; height: 16px; }
+.xlw-font { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 26px; min-width: 110px; padding: 0 6px; border: 1px solid #d1d1d1; border-radius: 4px; }
+.xlw-font.sm { min-width: 48px; }
+.xlw-font svg { width: 12px; height: 12px; }
+.xlw-div { width: 1px; height: 22px; background: #e0e0e0; margin: 0 4px; }
+.xlw-fx { height: 30px; flex: none; display: flex; align-items: center; gap: 0; border-top: 1px solid #e1e1e1; border-bottom: 1px solid #e1e1e1; background: #fff; }
+.xlw-box { width: 84px; height: 100%; display: flex; align-items: center; padding: 0 8px; border-right: 1px solid #e1e1e1; }
+.xlw-fxic { padding: 0 10px; color: #616161; border-right: 1px solid #e1e1e1; height: 100%; display: flex; align-items: center; }
+.xlw-fxic svg { width: 16px; height: 16px; }
+.xlw-fxv { padding: 0 10px; }
+.xlw-grid { flex: 1; min-height: 0; overflow: auto; background: #fff; scrollbar-width: thin; }
+.xlw-grid table { border-collapse: collapse; table-layout: fixed; font-family: Aptos, Calibri, "Segoe UI", sans-serif; font-size: 14.5px; }
+.xlw-grid th { position: sticky; background: #f5f5f5; color: #424242; font-weight: 400; font-size: 12.5px; border: 1px solid #d4d4d4; text-align: center; height: 22px; }
+.xlw-grid thead th { top: 0; z-index: 2; width: 100px; }
+.xlw-grid thead th.corner { width: 44px; left: 0; z-index: 3; }
+.xlw-grid tbody th { left: 0; z-index: 1; width: 44px; }
+.xlw-grid th.sel { background: #e1e1e1; color: #107c41; font-weight: 600; border-bottom-color: #107c41; }
+.xlw-grid tbody th.sel { border-right-color: #107c41; border-bottom-color: #d4d4d4; }
+.xlw-grid td { height: 22px; padding: 0 5px; border: 1px solid #e1e1e1; white-space: nowrap; overflow: hidden; color: #000; }
+.xlw-grid td.hd { font-weight: 700; }
+.xlw-grid td.num { text-align: right; }
+.xlw-grid td.active { outline: 2px solid #107c41; outline-offset: -2px; }
+.xlw-grid thead th:nth-child(2) { width: 130px; }
+.xlw-grid thead th:nth-child(3) { width: 140px; }
+.xlw-grid thead th:nth-child(4) { width: 120px; }
+.xlw-grid thead th:nth-child(5) { width: 120px; }
+.xlw-sheets { height: 32px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: #f3f3f3; border-top: 1px solid #e1e1e1; }
+.xlw-add { width: 26px; text-align: center; font-size: 17px; color: #424242; }
+.xlw-menu svg { width: 16px; height: 16px; color: #424242; }
+.xlw-sheet { height: 100%; display: inline-flex; align-items: center; padding: 0 14px; color: #424242; }
+.xlw-sheet.on { background: #fff; color: #107c41; font-weight: 600; box-shadow: inset 0 -2px 0 #107c41; }
+.xlw-status { height: 24px; flex: none; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: #f3f3f3; font-size: 11.5px; color: #424242; border-top: 1px solid #e1e1e1; }
+.xlw-status-r { margin-left: auto; }

@@ -1,0 +1,195 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import "./v2.css";
+
+/* Corporate v2 shell. One rule holds the whole design together: the screen
+ * on the left is the real tool and shows only what the real tool would
+ * show. Every word the course says (the task, the marker's verdict, the
+ * firm's rules, Back and Next) lives in the coach strip on the right. */
+
+export type ToolId = "copilot" | "chatgpt" | "claude" | "gemini";
+
+export const TOOLS: Record<ToolId, { name: string; maker: string; logo: string; url: string; domain: string; tabTitle: string }> = {
+  copilot: { name: "Copilot", maker: "Microsoft", logo: "/corporate-v2/brand/copilot.png", url: "https://copilot.cloud.microsoft/chat", domain: "copilot.cloud.microsoft", tabTitle: "Chat | Microsoft Copilot" },
+  chatgpt: { name: "ChatGPT", maker: "OpenAI", logo: "/corporate-v2/brand/chatgpt.svg", url: "https://chatgpt.com/", domain: "chatgpt.com", tabTitle: "ChatGPT" },
+  claude: { name: "Claude", maker: "Anthropic", logo: "/corporate-v2/brand/claude.svg", url: "https://claude.ai/new", domain: "claude.ai", tabTitle: "Claude" },
+  gemini: { name: "Gemini", maker: "Google", logo: "/corporate-v2/brand/gemini.svg", url: "https://gemini.google.com/app", domain: "gemini.google.com", tabTitle: "Google Gemini" },
+};
+
+export function Workstation({
+  course,
+  firm,
+  where,
+  steps,
+  at,
+  tool,
+  onChangeTool,
+  exitHref,
+  coach,
+  children,
+}: {
+  course: string;
+  firm: string;
+  where: string;
+  /** How many steps this activity has, and which one is live (0-based). */
+  steps: number;
+  at: number;
+  tool?: ToolId;
+  onChangeTool?: () => void;
+  exitHref: string;
+  coach: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="cv2">
+      <header className="cv2-top">
+        <span className="cv2-word">{course}</span>
+        <span className="cv2-sep" />
+        <span className="cv2-firm">{firm}</span>
+        <span className="cv2-sep" />
+        <span className="cv2-where">{where}</span>
+        <span className="cv2-steps" aria-label={`Step ${at + 1} of ${steps}`}>
+          {Array.from({ length: steps }, (_, i) => (
+            <i key={i} className={i < at ? "done" : i === at ? "now" : ""} />
+          ))}
+        </span>
+        <span className="cv2-chip">Practice copy · nothing is sent</span>
+        {tool && (
+          <button type="button" className="cv2-toolchip" onClick={onChangeTool} title="Change the tool you practise on">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={TOOLS[tool].logo} alt="" />
+            {TOOLS[tool].name}
+            <small>Change</small>
+          </button>
+        )}
+        <Link href={exitHref} className="cv2-exit">Course</Link>
+      </header>
+      <div className="cv2-body">
+        <div className="cv2-screen">{children}</div>
+        {coach}
+      </div>
+    </div>
+  );
+}
+
+export type Verdict = { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode };
+
+export function Coach({
+  eyebrow,
+  title,
+  task,
+  children,
+  verdict,
+  rules,
+  hint,
+  back,
+  next,
+}: {
+  eyebrow: string;
+  title: string;
+  /** The one thing to do on the screen, in the learner's words. */
+  task?: ReactNode;
+  children?: ReactNode;
+  /** The marker's verdict. Shown here and nowhere else. */
+  verdict?: Verdict | null;
+  /** The firm's rules, folded away until wanted. */
+  rules?: ReactNode;
+  hint?: string;
+  back?: () => void;
+  next?: { label: string; onClick: () => void; disabled?: boolean };
+}) {
+  return (
+    <aside className="cv2-coach" aria-label="Your coach">
+      <div className="cv2-coach-scroll">
+        <div className="cv2-eyebrow">{eyebrow}</div>
+        <h1 className="cv2-title">{title}</h1>
+        {task && (
+          <p className="cv2-task">
+            <b>Do this</b>
+            {task}
+          </p>
+        )}
+        {children}
+        {verdict && (
+          <div className={`cv2-fb ${verdict.tone}`} role="status" aria-live="polite">
+            <b className="h">{verdict.title}</b>
+            {verdict.body}
+          </div>
+        )}
+        {rules && (
+          <details className="cv2-rules">
+            <summary>Your firm&rsquo;s rules</summary>
+            {rules}
+          </details>
+        )}
+      </div>
+      <div className="cv2-nav">
+        {back && <button type="button" className="cv2-btn" onClick={back}>Back</button>}
+        <span className="hint">{hint}</span>
+        {next && <button type="button" className="cv2-btn pri" onClick={next.onClick} disabled={next.disabled}>{next.label}</button>}
+      </div>
+    </aside>
+  );
+}
+
+export type BrowserTab = { id: string; title: string; icon: string; url: string };
+
+/* Microsoft Edge on Windows 11, as the learner's work browser. The address
+ * bar is part of the lesson: it is where a real page says who it is. */
+export function BrowserFrame({
+  tabs,
+  active,
+  onTab,
+  initials,
+  status,
+  children,
+}: {
+  tabs: BrowserTab[];
+  active: string;
+  onTab?: (id: string) => void;
+  initials: string;
+  /** Link target shown bottom-left while a link is hovered. */
+  status?: string | null;
+  children: ReactNode;
+}) {
+  const cur = tabs.find((t) => t.id === active) ?? tabs[0];
+  const m = cur.url.match(/^(https?:\/\/)([^/]+)(.*)$/);
+  return (
+    <div className="cv2-bf">
+      <div className="cv2-bf-tabs" role="tablist">
+        {tabs.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={t.id === cur.id} className={`cv2-bf-tab ${t.id === cur.id ? "on" : ""}`} onClick={() => onTab?.(t.id)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.icon} alt="" />
+            <span>{t.title}</span>
+            <i className="x" aria-hidden>×</i>
+          </button>
+        ))}
+        <span className="cv2-bf-plus" aria-hidden>+</span>
+        <span className="cv2-bf-win" aria-hidden>
+          <i><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" strokeWidth="1" /></svg></i>
+          <i><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="1" /></svg></i>
+          <i><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" strokeWidth="1" /></svg></i>
+        </span>
+      </div>
+      <div className="cv2-bf-bar">
+        <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M13 8H3M7 4L3 8l4 4" /></svg></span>
+        <span className="cv2-bf-ic off" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
+        <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4" /></svg></span>
+        <div className="cv2-bf-url" aria-label={`Address: ${cur.url}`}>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+          <span>{m ? (<>{m[1]}<b>{m[2]}</b>{m[3]}</>) : cur.url}</span>
+        </div>
+        <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"><path d="M8 2.2l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4L2.2 6.5l4-.6z" /></svg></span>
+        <span className="cv2-bf-me" aria-hidden>{initials}</span>
+        <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.1" /><circle cx="8" cy="8" r="1.1" /><circle cx="12.5" cy="8" r="1.1" /></svg></span>
+      </div>
+      <div className="cv2-bf-view">
+        {children}
+        {status && <div className="cv2-bf-status">{status}</div>}
+      </div>
+    </div>
+  );
+}

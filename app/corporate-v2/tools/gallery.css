@@ -1,0 +1,5 @@
+/* Tool gallery switches. Prefix gal-. */
+.gal-seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.gal-seg button { height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid #dcdfe6; background: #fff; font: 500 12.5px var(--cv2-sans); color: #2b2f36; cursor: pointer; }
+.gal-seg button:hover { border-color: #0a7085; }
+.gal-seg button.on { background: #14161d; border-color: #14161d; color: #fff; }

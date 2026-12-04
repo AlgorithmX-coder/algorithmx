@@ -1,0 +1,39 @@
+/* The paste test's coach pieces. Prefix pt-. Course colours only: nothing
+ * here is ever drawn inside the tool. */
+.pt-pane { display: flex; min-width: 0; min-height: 0; }
+.pt-pane[hidden] { display: none !important; }
+.pt-pane > * { flex: 1; min-width: 0; min-height: 0; }
+.pt-p { margin: 6px 0 0; }
+.pt-quote { margin: 0; padding: 12px 14px; border-left: 3px solid var(--cv2-accent); background: #f6f7f9; border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.45; color: var(--cv2-ink); }
+.pt-quote span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
+.pt-cls { display: inline-block; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; padding: 2px 6px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.pt-cls[data-cls="P"] { background: #e8eef7; color: #2d4f86; }
+.pt-cls[data-cls="I"] { background: #e7f4ec; color: #0e7a45; }
+.pt-cls[data-cls="C"] { background: #fbf1dd; color: #8a5400; }
+.pt-cls[data-cls="R"] { background: #fbe9e1; color: #a63a08; }
+.pt-found { list-style: none; margin: 8px 0 0; padding: 0 !important; display: flex; flex-direction: column; gap: 8px; }
+.pt-found li { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: rgba(255, 255, 255, 0.7); border-radius: 8px; }
+.pt-words { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--cv2-ink); }
+.pt-words q { font-weight: 600; quotes: "\201C" "\201D"; }
+.pt-words small { color: var(--cv2-muted); font-size: 11.5px; }
+.pt-why { font-size: 12px; color: var(--cv2-muted); }
+.pt-echo { margin: 0; padding: 10px 12px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fafbfc; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--cv2-ink); }
+.pt-echo mark { padding: 1px 2px; border-radius: 3px; color: inherit; }
+.pt-echo mark[data-cls="C"] { background: #fbe3b0; box-shadow: inset 0 -2px 0 #d99a20; }
+.pt-echo mark[data-cls="R"] { background: #f9cdb9; box-shadow: inset 0 -2px 0 #c8501c; }
+.pt-echo mark[data-cls="I"] { background: transparent; box-shadow: inset 0 -1px 0 #0e7a45; }
+.pt-echo mark[data-cls="P"] { background: transparent; }
+.pt-habit { padding: 10px 12px; border-radius: 8px; background: var(--cv2-accent-soft); font-size: 13px; color: var(--cv2-ink); }
+.pt-habit p { margin: 0; }
+.pt-habit p + p { margin-top: 6px; }
+.pt-eg { font-size: 12.5px; color: var(--cv2-muted); }
+.pt-eg summary { cursor: pointer; color: var(--cv2-accent); font-weight: 600; }
+.pt-eg p { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: #f6f7f9; color: var(--cv2-ink); }
+.pt-kbd { font-weight: 600; }
+.pt-gaps { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pt-gaps code { font: 500 12px var(--cv2-mono); padding: 3px 7px; border-radius: 6px; background: #f1f3f6; color: var(--cv2-ink); }
+.pt-result { padding: 14px; border-radius: 10px; background: var(--cv2-ok-soft); border: 1px solid rgba(14, 122, 69, 0.25); font-size: 13px; color: var(--cv2-ink); }
+.pt-result b.h { display: block; font: 600 15px var(--cv2-display); color: var(--cv2-ok); margin-bottom: 6px; }
+.pt-result ul { margin: 0 0 8px; padding-left: 18px; list-style: disc; }
+.pt-result p { margin: 0; }
+.pt-classes { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
