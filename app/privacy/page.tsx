@@ -115,10 +115,11 @@ export default function PrivacyPage() {
           <ul>
             <li>A teacher sees the pupils in their own classes. Whoever holds the
               school&rsquo;s licence sees every class in that school.</li>
-            <li>Other pupils see a first name only, on the list they sign in from.
-              Where two pupils have the same first name, the start of the family name
-              is added to tell them apart, and where even the full names are the same,
-              a number. Login cards show the same name and never a password.</li>
+            <li>Other pupils in the class see each pupil&rsquo;s full name (first name,
+              and family name if the school gives one) on the list they sign in from,
+              so every child can find their own. Where two pupils have exactly the same
+              name, a number is added. Login cards show the same name and never a
+              password.</li>
             <li>Another school sees nothing.</li>
             <li>The screens our own staff use show how many pupils a school has and
               how far they have got, not who they are.</li>

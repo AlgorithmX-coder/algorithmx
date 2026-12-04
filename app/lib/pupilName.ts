@@ -102,57 +102,26 @@ export function fullName(p: { name: string; familyName?: string | null }): strin
   return `${p.name} ${p.familyName ?? ""}`.trim();
 }
 
-/** The most of a family name a child is ever shown, in letters. */
-const SHOWN_MAX = 3;
-
 /**
- * What a child sees, per pupil. NEVER a whole family name: this is what an
- * unauthenticated pick list sends and what a printed card carries.
+ * What a child sees, per pupil: the full name, as the teacher typed it (owner,
+ * 2026-12-03: "it needs to display the full name, not just the first"). This
+ * is what the pick list sends and what a printed card carries. It used to be
+ * a first name alone, with as little of the family name as told two Toms
+ * apart; the privacy page now says full names (app/privacy/page.tsx).
  *
- * The first name, alone, unless at least two pupils in the list share it
- * (case-insensitively). Then each of those with a family name gets the
- * shortest start of it that sets them apart, up to three letters and always
- * at least one short of the whole name: "Tom B" and "Tom R", or "Tom Ba" and
- * "Tom Br". Where that is not enough (two Ada Okafors, or a Li beside a Lin)
- * they fall back to the initial and a number, "Ada O (1)" and "Ada O (2)"
- * (owner, 2026-11-29). Two with no family name are numbered too.
+ * Two children with the very same name are numbered, "Ada Okafor (1)" and
+ * "Ada Okafor (2)", by who was added first, so a number on a printed card
+ * does not change when somebody else joins.
  *
- * Numbers go by who was added first, so a number on a printed card does not
- * change when somebody else joins.
- *
- * Pass the WHOLE class: a sheet of only the new cards must still mark the
- * Tom who joined in January apart from the Tom who was already there.
+ * Pass the WHOLE class: a sheet of only the new cards must still number the
+ * Ada who joined in January apart from the Ada who was already there.
  */
 export function shownNames(
   pupils: readonly { id: string; name: string; familyName?: string | null; createdAt?: Date | null }[],
 ): Map<string, string> {
   const low = (v: string) => v.toLocaleLowerCase("en-GB");
-  const famOf = (p: { familyName?: string | null }) => p.familyName?.trim() ?? "";
-
-  const byFirst = new Map<string, (typeof pupils)[number][]>();
-  for (const p of pupils) {
-    const key = low(p.name.trim());
-    byFirst.set(key, [...(byFirst.get(key) ?? []), p]);
-  }
-
   const labels = new Map<string, string>();
-  for (const group of byFirst.values()) {
-    for (const p of group) {
-      const first = p.name.trim();
-      const fam = famOf(p);
-      if (group.length < 2 || !fam) {
-        labels.set(p.id, first);
-        continue;
-      }
-      const others = group.filter((o) => o.id !== p.id).map((o) => low(famOf(o))).filter(Boolean);
-      const most = Math.max(1, Math.min(SHOWN_MAX, fam.length - 1));
-      const clashes = (k: number) => others.some((o) => o.slice(0, k) === low(fam).slice(0, k));
-      let k = 1;
-      while (k < most && clashes(k)) k++;
-      if (clashes(k)) k = 1;
-      labels.set(p.id, `${first} ${fam.charAt(0).toLocaleUpperCase("en-GB")}${fam.slice(1, k)}`);
-    }
-  }
+  for (const p of pupils) labels.set(p.id, fullName({ name: p.name.trim(), familyName: p.familyName?.trim() || null }));
 
   /* Anything still the same gets a number, oldest first. */
   const byLabel = new Map<string, (typeof pupils)[number][]>();
