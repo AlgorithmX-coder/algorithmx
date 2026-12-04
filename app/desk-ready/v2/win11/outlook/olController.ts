@@ -48,6 +48,7 @@ export interface MailBase {
   closeTransient: () => void;
   openNotepadText: (name: string, text: string) => void;
   openExcelText: (name: string, content: string | undefined) => void;
+  openWordText: (name: string, content: string | undefined) => void;
 }
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -773,7 +774,7 @@ export function createMailController(b: MailBase) {
     if (!opener) return previewAttachment(winId, msgId, attId);
     emit({ type: "attachmentOpened", name: a.name, id: msgId, how: "open" });
     patch(winId, (o) => ({ ...o, preview: null }));
-    opener(a, { notepad: (name, text) => b.openNotepadText(name, text), excel: (name, content) => b.openExcelText(name, content), preview: () => previewAttachment(winId, msgId, attId) });
+    opener(a, { notepad: (name, text) => b.openNotepadText(name, text), excel: (name, content) => b.openExcelText(name, content), word: (name, content) => b.openWordText(name, content), preview: () => previewAttachment(winId, msgId, attId) });
   }
 
   /** Download: the Save As dialog, in Downloads. */

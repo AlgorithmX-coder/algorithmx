@@ -96,6 +96,7 @@ export const AppGlyph = ({ app, size = 24 }: P & { app: string }): ReactElement 
     case "notepad":
       return <NotepadGlyph size={size} />;
     case "browser":
+    case "edge":
       return <BrowserGlyph size={size} />;
     case "word":
       return docTile(size, "#1B5EBE", "#123E80");

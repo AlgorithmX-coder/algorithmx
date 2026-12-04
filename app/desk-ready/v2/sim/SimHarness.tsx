@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Win11, type SimEvent, type SimHandle } from "../win11";
 import { BOOKS, bookNeed } from "../win11/excel/books";
 import { buildBook } from "../win11/excel/books";
+import { DOCS, docNeed } from "../win11/word/docs";
 
 const PULSES = ["taskbar.start", "taskbar.explorer", "taskbar.outlook", "taskbar.excel", "excel.rb.autosum", "excel.fillHandle", "explorer.nav.Documents", "explorer.rename", "window.notepad.close", "notepad.menu.file", "saveas.save", "outlook.newMail", "outlook.rb.report", "keys.windows"];
 const PERFORMS: { label: string; action: string; arg?: unknown }[] = [
@@ -90,6 +91,7 @@ export default function SimHarness() {
     (window as unknown as { __w11?: SimHandle | null }).__w11 = handle.current;
     // For testing: put one of v1’s lesson workbooks on the computer, or a big one.
     (window as unknown as { __xlBook?: (name: string, path: string) => void }).__xlBook = (name, path) => handle.current?.restore({ files: [bookNeed(path, name as keyof typeof BOOKS)] });
+    (window as unknown as { __wdDoc?: (name: string, path: string) => void }).__wdDoc = (name, path) => handle.current?.restore({ files: [docNeed(path, name as keyof typeof DOCS)] });
     (window as unknown as { __xlBig?: (path: string, rows: number, cols: number) => void }).__xlBig = (path, rows, cols) => {
       const head = Array.from({ length: cols }, (_, c) => `Col ${c + 1}`);
       const body = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (c === 0 ? `Item ${r + 1}` : String(((r * 7 + c * 13) % 97) + 0.5))));

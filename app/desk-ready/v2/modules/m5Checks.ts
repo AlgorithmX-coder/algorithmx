@@ -159,7 +159,8 @@ export function boldStep(path: string, sheet: string, cells: string[]) {
     const sh = sheetOf(book, sheet);
     const plain = cells.filter((a) => !cellAt(sh, a)?.style.b);
     if (!plain.length) return pass();
-    const fmt = of(ctx, "formatApplied").filter((e) => e.what === "bold");
+    // Excel's own (Word's carry app: "word" and no range).
+    const fmt = of(ctx, "formatApplied").filter((e): e is Extract<typeof e, { range: string }> => "range" in e && e.what === "bold");
     if (fmt.length) {
       const last = fmt[fmt.length - 1];
       if (last.value === false) return fail(`That took bold off ${last.range}: it was bold already. Select ${cells[0]} to ${cells[cells.length - 1]} again and press Bold once more.`);

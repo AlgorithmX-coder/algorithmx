@@ -1,7 +1,7 @@
 /* Which app opens a file from an email, by extension. Text files open in
- * Notepad, workbooks in Excel; everything else shows Outlook's previewer.
- * When the Word and Excel copies arrive, register them here:
- *   registerOpenWith("docx", (f, api) => api.app("word", f));
+ * Notepad, workbooks in Excel, documents in Word; everything else shows
+ * Outlook's previewer. A new app registers here:
+ *   registerOpenWith("pdf", (f, api) => ...);
  * and nothing else in Outlook needs to change. */
 
 export interface OpenFile {
@@ -16,6 +16,8 @@ export interface OpenApi {
   notepad(name: string, text: string): void;
   /** Open a workbook in Excel (a temporary copy, in Protected View). */
   excel(name: string, content: string | undefined): void;
+  /** Open a document in Word (a temporary copy, in Protected View). */
+  word(name: string, content: string | undefined): void;
   /** Show Outlook's own previewer. */
   preview(): void;
 }
@@ -26,12 +28,14 @@ const REGISTRY: Record<string, Opener> = {
   txt: (f, api) => api.notepad(f.name, f.content ?? ""),
   xlsx: (f, api) => api.excel(f.name, f.content),
   csv: (f, api) => api.excel(f.name, f.content),
+  docx: (f, api) => api.word(f.name, f.content),
+  dotx: (f, api) => api.word(f.name, f.content),
 };
 
 /** The app an attachment opens in, for the "Open in ..." button. */
 export function appNameFor(name: string): string {
   const e = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
-  return e === "xlsx" || e === "csv" ? "Excel" : "Notepad";
+  return e === "xlsx" || e === "csv" ? "Excel" : e === "docx" || e === "dotx" ? "Word" : "Notepad";
 }
 
 export function registerOpenWith(ext: string, fn: Opener) {

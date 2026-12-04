@@ -47,6 +47,10 @@ glyph in a single flat colour is fine, the multi-colour Microsoft logo is not).
   - Part 2, Spreadsheets (Modules 4 to 7): `#0E7A5F` teal green, tint `#E3F2EC`,
     deep `#0A5845`. Next to Excel's green `#107C41` but never the same, and
     never the "good" green.
+  - Part 3, Documents (Module 8 on): `#A8492A` terracotta, tint `#F8EAE3`,
+    deep `#7A3219`. 5.8:1 on white, 4.9:1 on its tint (deep on the tint 7.8:1).
+    Warm, away from Word's blue `#185ABD`, and clear of the warn amber and
+    the bad red.
   Good `#1F8A4C`, warn `#B45309`, bad `#C2362F`.
 - Type: the existing Desk Ready sans for body at 17px/1.6 (bigger than v1),
   display face for headings. No mono "terminal" labels for learner copy; small

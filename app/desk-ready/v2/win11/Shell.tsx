@@ -36,7 +36,7 @@ export function Taskbar() {
     e.preventDefault();
     e.stopPropagation();
     const p = toDesign(e.clientX, e.clientY);
-    const name = app === "app" ? APP_NAMES[key ?? ""] : APP_NAMES[app];
+    const name = app === "app" ? APP_NAMES[key ?? ""] : app === "edge" ? "Microsoft Edge" : APP_NAMES[app];
     const mine = wins.filter((w) => w.app === app && (app !== "app" || w.appKey === key));
     ctl.openMenu({
       name: "taskbar.app",
@@ -44,9 +44,9 @@ export function Taskbar() {
       y: p.y - 10,
       dropdown: true,
       items: [
-        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "teams" ? ctl.teams.open() : ctl.openApp(key ?? "")) },
+        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "word" ? ctl.word.open() : app === "edge" ? ctl.edge.open() : app === "teams" ? ctl.teams.open() : ctl.openApp(key ?? "")) },
         { id: "s1", sep: true },
-        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "teams" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
+        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "word" || app === "teams" || app === "edge" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
         ...(mine.length ? [{ id: "close", label: mine.length > 1 ? "Close all windows" : "Close window", run: () => mine.forEach((w) => ctl.closeWin(w.id)) }] : []),
       ],
     });
@@ -106,7 +106,7 @@ export function Taskbar() {
           <TaskViewGlyph size={24} />
         </button>
         {tbb("taskbar.explorer", "File Explorer", "explorer", undefined, <ExplorerGlyph size={24} />)}
-        {tbb("taskbar.browser", "Microsoft Edge", "app", "browser", <BrowserGlyph size={24} />)}
+        {tbb("taskbar.edge", "Microsoft Edge", "edge", undefined, <BrowserGlyph size={24} />)}
         {tbb(
           "taskbar.outlook",
           unread ? `Outlook - ${unread} unread` : "Outlook",
@@ -121,6 +121,7 @@ export function Taskbar() {
             )}
           </span>,
         )}
+        {tbb("taskbar.word", "Word", "word", undefined, <AppGlyph app="word" size={24} />)}
         {tbb("taskbar.excel", "Excel", "excel", undefined, <AppGlyph app="excel" size={24} />)}
         {tbb(
           "taskbar.teams",

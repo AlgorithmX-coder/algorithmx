@@ -56,6 +56,7 @@ export function baseOf(name: string): string {
 const TYPE_NAMES: Record<string, string> = {
   txt: "Text Document",
   docx: "Microsoft Word Document",
+  dotx: "Microsoft Word Template",
   xlsx: "Microsoft Excel Worksheet",
   pptx: "Microsoft PowerPoint Presentation",
   pdf: "PDF Document",
@@ -86,6 +87,9 @@ export function sizeOf(node: FsNode): number {
   // A workbook saved by the practice Excel holds JSON: show what a real
   // .xlsx of that size would weigh (zipped XML), not the JSON's length.
   if (node.content?.startsWith('{"app":"practice-excel"')) return Math.round(8_704 + node.content.length * 0.22);
+  // Word documents and the PDFs made from them: a .docx or .pdf's weight.
+  if (node.content?.startsWith('{"app":"practice-word"')) return Math.round(11_900 + node.content.length * 0.12);
+  if (node.content?.startsWith('{"app":"practice-pdf"')) return Math.round(38_400 + node.content.length * 0.3);
   return new TextEncoder().encode(node.content ?? "").length;
 }
 

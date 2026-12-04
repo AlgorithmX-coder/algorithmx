@@ -1,0 +1,524 @@
+/* Microsoft Edge inside the Windows 11 simulator: light theme, tabs in the
+ * title bar, the toolbar and favourites bar, the PDF viewer, and
+ * Northfield's HR site. Scoped under .w11 .eg-win. Design pixels. */
+
+.w11 .eg-win {
+  --eg-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --eg-frame: #eeeeee;
+  --eg-brand: #0f6cbd;
+  background: var(--eg-frame);
+  font-family: var(--eg-ui);
+  color: #1b1b1b;
+}
+
+/* ---------- title bar: the tabs ---------- */
+
+.w11 .eg-titlebar {
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  background: var(--eg-frame);
+  padding-left: 8px;
+}
+.w11 .eg-win[data-focused="false"] .eg-titlebar {
+  background: #f5f5f5;
+}
+.w11 .eg-titlebar .w11-caps {
+  align-self: flex-start;
+  margin-left: auto;
+}
+.w11 .eg-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.w11 .eg-tab {
+  height: 34px;
+  width: 220px;
+  min-width: 80px;
+  flex: 0 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border-radius: 8px 8px 0 0;
+  font-size: 12px;
+  color: #3b3b3b;
+  cursor: default;
+  position: relative;
+}
+.w11 .eg-tab:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.w11 .eg-tab[data-on] {
+  background: #fff;
+  color: #1b1b1b;
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.06);
+}
+.w11 .eg-tab-ico {
+  display: inline-flex;
+  flex: none;
+}
+.w11 .eg-tab-t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.w11 .eg-tab-x {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #424242;
+  flex: none;
+}
+.w11 .eg-tab-x:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+.w11 .eg-newtab {
+  width: 30px;
+  height: 30px;
+  margin: 0 0 2px 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #424242;
+}
+.w11 .eg-newtab:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- toolbar and favourites ---------- */
+
+.w11 .eg {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.w11 .eg-toolbar {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: #fff;
+}
+.w11 .eg-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #242424;
+  flex: none;
+}
+.w11 .eg-btn:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+.w11 .eg-btn:disabled {
+  color: #b5b5b5;
+}
+.w11 .eg-address {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  margin: 0 6px;
+  background: #f5f5f5;
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+.w11 .eg-address:hover {
+  background: #eeeeee;
+}
+.w11 .eg-address[data-focus] {
+  background: #fff;
+  border-color: var(--eg-brand);
+  box-shadow: 0 0 0 1px var(--eg-brand);
+}
+.w11 .eg-addr-ico {
+  display: inline-flex;
+  color: #5c5c5c;
+}
+.w11 .eg-address input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: 13.5px var(--eg-ui);
+  color: #1b1b1b;
+}
+.w11 .eg-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #8e562e;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 4px;
+  flex: none;
+}
+.w11 .eg-favs {
+  height: 30px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.w11 .eg-fav {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #242424;
+}
+.w11 .eg-fav:hover {
+  background: #f0f0f0;
+}
+.w11 .eg-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  background: #fff;
+}
+
+/* ---------- new tab and messages ---------- */
+
+.w11 .eg-newtabpage {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 90px;
+  background: linear-gradient(180deg, #f4f7fb, #e8eef6);
+}
+.w11 .eg-search input {
+  width: 560px;
+  height: 46px;
+  border-radius: 23px;
+  border: 1px solid #d6d6d6;
+  padding: 0 20px;
+  font: 15px var(--eg-ui);
+  outline: none;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.w11 .eg-quick {
+  display: flex;
+  gap: 16px;
+  margin-top: 30px;
+}
+.w11 .eg-quicklink {
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.w11 .eg-quicklink:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+.w11 .eg-quick-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.w11 .eg-msgpage {
+  padding: 80px 0 0 120px;
+}
+.w11 .eg-msgpage h1 {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.w11 .eg-msgpage p {
+  font-size: 14px;
+  color: #424242;
+  max-width: 520px;
+}
+
+/* ---------- Northfield HR ---------- */
+
+.w11 .eg-hr {
+  min-height: 100%;
+  background: #f6f7f9;
+  font-family: var(--eg-ui);
+}
+.w11 .eg-hr-top {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 32px;
+  background: #1f4e79;
+  color: #fff;
+}
+.w11 .eg-hr-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.w11 .eg-hr-brand span {
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  font-weight: 400;
+}
+.w11 .eg-hr-top nav {
+  display: flex;
+  gap: 4px;
+}
+.w11 .eg-hr-top nav button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 4px;
+  color: #dce8f4;
+  font-size: 13.5px;
+}
+.w11 .eg-hr-top nav button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.w11 .eg-hr-top nav button[data-on] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+}
+.w11 .eg-hr-user {
+  margin-left: auto;
+  font-size: 13px;
+}
+.w11 .eg-hr-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+}
+.w11 .eg-hr-main h1 {
+  font-size: 26px;
+  font-weight: 600;
+  color: #1b2a3a;
+  margin: 0 0 8px;
+}
+.w11 .eg-hr-lead {
+  font-size: 14.5px;
+  color: #3d4a57;
+  margin: 0 0 22px;
+  line-height: 1.5;
+}
+.w11 .eg-hr-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.w11 .eg-hr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #3d4a57;
+  line-height: 1.45;
+}
+.w11 .eg-hr-card b {
+  font-size: 15.5px;
+  color: #1f4e79;
+}
+.w11 button.eg-hr-card:hover {
+  border-color: #1f4e79;
+  box-shadow: 0 2px 8px rgba(31, 78, 121, 0.12);
+}
+.w11 .eg-hr-card[data-dim] b {
+  color: #5a6a7a;
+}
+.w11 .eg-hr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+}
+.w11 .eg-hr-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1b2a3a;
+  margin-top: 4px;
+}
+.w11 .eg-hr-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px dashed #a9b6c4;
+  border-radius: 6px;
+  background: #fafbfc;
+}
+.w11 .eg-hr-choose {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #8a97a5;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 13px;
+}
+.w11 .eg-hr-choose:hover {
+  background: #f0f3f6;
+}
+.w11 .eg-hr-fname {
+  font-size: 13.5px;
+  color: #3d4a57;
+}
+.w11 .eg-hr-remove {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.w11 .eg-hr-remove:hover {
+  background: #e9edf1;
+}
+.w11 .eg-hr-note {
+  height: 70px;
+  resize: none;
+  border: 1px solid #c3ccd5;
+  border-radius: 4px;
+  padding: 8px;
+  font: 13.5px var(--eg-ui);
+  outline: none;
+}
+.w11 .eg-hr-note:focus {
+  border-color: #1f4e79;
+}
+.w11 .eg-hr-error {
+  margin: 0;
+  color: #a4262c;
+  font-size: 13px;
+}
+.w11 .eg-hr-btn {
+  align-self: flex-start;
+  margin-top: 8px;
+  height: 36px;
+  padding: 0 22px;
+  border-radius: 4px;
+  background: #1f4e79;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.w11 .eg-hr-btn:hover {
+  background: #183e60;
+}
+.w11 .eg-hr-btn2 {
+  background: #fff;
+  color: #1f4e79;
+  border: 1px solid #1f4e79;
+}
+.w11 .eg-hr-btn2:hover {
+  background: #eef3f8;
+}
+.w11 .eg-hr-receipt {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #c8e3c8;
+  border-left: 4px solid #107c10;
+  border-radius: 8px;
+}
+.w11 .eg-hr-receipt p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #3d4a57;
+}
+
+/* ---------- the PDF viewer ---------- */
+
+.w11 .eg-pdf {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #e6e6e6;
+}
+.w11 .eg-pdfbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 13px;
+}
+.w11 .eg-pdf-name {
+  font-weight: 600;
+}
+.w11 .eg-pdf-page {
+  color: #424242;
+}
+.w11 .eg-pdf-tools {
+  color: #616161;
+  font-size: 12.5px;
+}
+.w11 .eg-pdf-scroll {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 30px;
+}
+.w11 .eg-pdf-plain {
+  width: 635px;
+  min-height: 820px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  padding: 60px;
+  font-size: 13px;
+}
+.w11 .eg-pdf-plain pre {
+  margin: 0;
+  font: 12px Consolas, "Cascadia Mono", monospace;
+  white-space: pre-wrap;
+}

@@ -9,6 +9,8 @@ import type { Attachment, ComposeMode, MailSeed, MailState, Person } from "./out
 import type { Needs } from "./ensure";
 import type { ExcelEvent, ExcelState } from "./excel/state";
 import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState";
+import type { WordEvent, WordState } from "./word/state";
+import type { EdgeEvent, EdgeState } from "./edge/state";
 
 /* ---------- events ---------- */
 
@@ -148,6 +150,10 @@ export type Win11Event = Base &
     | { type: "meetingLeft"; eventId: string; early: boolean; how: "leave" | "close" }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
+    /* ----- Word (see word/state.ts) ----- */
+    | WordEvent
+    /* ----- Microsoft Edge (see edge/state.ts) ----- */
+    | EdgeEvent
   );
 
 /** The loose public event shape the shell's checks consume. */
@@ -359,7 +365,7 @@ export interface TeamsWinState {
   note: { title: string; body: string } | null;
 }
 
-export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | AppState;
+export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | AppState;
 
 /** A Windows notification (bottom right, above the clock). */
 export interface Toast {
@@ -376,10 +382,10 @@ export interface Toast {
 }
 
 /** Copied cells travel as text too, so Notepad and Outlook can paste them. */
-export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string } } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
+export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string }; word?: import("./word/doc").Para[] } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string } | { kind: "edgeUpload"; winId: string; tabId: string };
 
 export interface FileDialog {
   mode: "save" | "open";
@@ -390,7 +396,7 @@ export interface FileDialog {
   history: string[];
   index: number;
   fileName: string;
-  type: "txt" | "all" | "xlsx" | "csv" | "excel" | "img" | "pdf";
+  type: "txt" | "all" | "xlsx" | "csv" | "excel" | "img" | "pdf" | "docx" | "dotx" | "word";
   selection: string | null;
   confirm: { name: string } | null;
   error: string | null;
@@ -491,6 +497,9 @@ export interface SimHandle {
   /** A workbook: an open Excel window by id, a file by path (open or not),
    * or with no argument the Excel window in front. See excel/state.ts. */
   workbook(pathOrWindowId?: string): import("./excel/state").WorkbookView | null;
+  /** A document: an open Word window by id, a file by path (open or not),
+   * or with no argument the Word window in front. See word/state.ts. */
+  document(pathOrWindowId?: string): import("./word/state").DocView | null;
   /** Windows, focus, clipboard and the open documents. */
   state(): unknown;
   /** "Show me where": pulse a named target, e.g. "taskbar.explorer". */
@@ -521,6 +530,8 @@ export interface Win11Seed {
    * so the step starts on a clear desk. Without it they come back, as
    * Excel's Document Recovery would bring them. */
   closeExcel?: boolean;
+  /** The same for Word: documents left open are put away (saved work stays). */
+  closeWord?: boolean;
   /** Maximise the windows the seed opens (a big sheet at 1366x768). */
   maximise?: boolean;
   /** Set the lesson clock to this time today ("13:46"), for meetings and reminders. */

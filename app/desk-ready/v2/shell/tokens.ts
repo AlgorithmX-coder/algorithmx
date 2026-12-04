@@ -54,6 +54,11 @@ export const PART_ACCENTS: readonly Accent[] = [
    * button in the figures, and never as the "good" green either.
    * #0E7A5F is 5.3:1 on white; #0A5845 on the tint is 7.4:1. */
   { a: "#0E7A5F", tint: "#E3F2EC", deep: "#0A5845" },
+  /* Part 3, Documents (Module 8 on): a warm terracotta, away from Word's
+   * blue in the figures, and redder than the warn amber and browner than
+   * the bad red. #A8492A is 5.8:1 on white and 4.9:1 on its tint;
+   * #7A3219 on the tint is 7.8:1. */
+  { a: "#A8492A", tint: "#F8EAE3", deep: "#7A3219" },
 ];
 
 export function accentFor(part: number): Accent {
@@ -74,4 +79,8 @@ export const BRAND = Object.freeze({
   excel: "#107C41",
   /* Teams' purple */
   teams: "#5B5FC7",
+  /* Word's blue */
+  word: "#185ABD",
+  /* Edge's blue-green */
+  edge: "#0C8484",
 });
