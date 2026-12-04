@@ -704,7 +704,6 @@ export default function ExplorersPage() {
                             <i className="ch6-brk tl" aria-hidden="true" /><i className="ch6-brk tr" aria-hidden="true" /><i className="ch6-brk bl" aria-hidden="true" /><i className="ch6-brk br" aria-hidden="true" />
                           </>
                         )}
-                        {isClosed && <span className="ch6-stamp" aria-hidden="true">Case Closed</span>}
                         {locked && (
                           <>
                             <span className="ch6-lock" aria-hidden="true">
@@ -730,6 +729,7 @@ export default function ExplorersPage() {
                         <div className="ch6-cbody">
                           <div className="ch6-crow">
                             <span className="ch6-cglyph"><CaseGlyph id={m.id} size={24} color={isNext ? AMBER : caseAccent} /></span>
+                            {isClosed && <span className="ch6-stamp" aria-hidden="true">Case Closed</span>}
                             <span className="ch6-gauge" style={{ background: `conic-gradient(var(--c) ${b.sev * 20}%,rgba(255,255,255,.1) 0)`, margin: 0 }} aria-hidden="true"><i>{b.sev}/5</i></span>
                           </div>
                           <div className="ch6-ct">{m.title}</div>

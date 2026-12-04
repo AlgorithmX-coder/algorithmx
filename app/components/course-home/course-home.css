@@ -242,7 +242,7 @@ to{transform:rotate(360deg)}}
 .ch6 .ch6-cb .st.enc{opacity:.9}
 .ch6 .ch6-cb .st.play{color:var(--amber);animation:ch6-blink 1.1s steps(1) infinite}
 .ch6 .ch6-cbody{padding:11px 12px 12px;position:relative;z-index:2;display:flex;flex-direction:column;flex:1}
-.ch6 .ch6-crow{display:flex;justify-content:space-between;align-items:flex-start}
+.ch6 .ch6-crow{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
 .ch6 .ch6-cglyph{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:6px;border:1px solid var(--c);color:var(--c);background:var(--field);box-shadow:0 0 14px color-mix(in srgb,var(--c) 33%,transparent)}
 .ch6 .ch6-ct{font-family:var(--disp);font-size:16px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.15;margin-top:10px;color:var(--ink)}
 .ch6 .ch6-ct{color:var(--ct,var(--c));text-shadow:0 0 12px color-mix(in srgb,var(--ct,var(--c)) 40%,transparent)}
@@ -336,7 +336,7 @@ to{transform:translateY(240px)}}
 .ch6 .ch6-ret,.ch6 .ch6-ret-dash,.ch6 .cur,.ch6 .dot,.ch6 .ch6-sweep,.ch6 .ch6-lock,.ch6 .ch6-tile.next,.ch6 .ch6-cta .sheen,.ch6 .tstat i,.ch6 .fstat i,.ch6 .ch6-chip.live i,.ch6 .st.play,.ch6 .td i.next,.ch6 .rd i.next,.ch6 .ch6-key i.breath{animation:none!important}
 .ch6 .ch6-motion{display:none}
 }
-.ch6 .ch6-stamp{top:58px;left:auto;right:46px;transform:rotate(-8deg);padding:2px 7px;border-width:2px;font-size:10px;letter-spacing:.1em;z-index:2}
+.ch6 .ch6-stamp{top:21px;left:calc(42px + (100% - 72px) / 2);right:auto;transform:translate(-50%,-50%) rotate(-8deg);padding:2px 7px;border-width:2px;font-size:10px;letter-spacing:.1em;z-index:2}
 @media (min-width:1101px){
 .ch6 .ch6-cards{grid-template-columns:repeat(5,1fr)}}
 .ch6 .ch6-tape .tl{gap:8px}
@@ -350,7 +350,7 @@ to{transform:translateY(240px)}}
 @media (max-width:640px){
 .ch6 .ch6-link{min-height:44px}
 .ch6 .ch6-lockup{min-height:44px;min-width:44px;justify-content:center;margin:0;padding:0 4px}
-.ch6 .ch6-stamp{right:40px;top:56px;font-size:9px}
+.ch6 .ch6-stamp{font-size:8px;letter-spacing:.06em;padding:1px 4px}
 }
 @media (max-width:640px){}
 @media (max-width:640px){
