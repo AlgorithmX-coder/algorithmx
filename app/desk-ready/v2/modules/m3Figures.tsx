@@ -4,6 +4,10 @@ import type { CSSProperties, ReactNode } from "react";
 import { Figure, type FigPart } from "../shell/Figure";
 import { TI, ReactionGlyph, TeamsMark } from "../win11/teams/tmIcons";
 import { avatarColour, initials, type Person } from "../win11/outlook/mail";
+import { HARLOW_DAYS } from "../win11/teams/scripts";
+
+/* The deadlines agreed in the Harlow call, named with their dates (always working days). */
+const BY = HARLOW_DAYS.name;
 
 /* Module 3 figures: drawn copies of the new Microsoft Teams for Windows and
  * the new Outlook for Windows calendar, the same ones the practice computer
@@ -739,9 +743,9 @@ export function ActionsFigure({ focus }: { focus?: string[] }) {
         <Txt x={14} y={130} w={330} s={12}>
           Here are the actions from today's call with Tom:
         </Txt>
-        {L(158, "Sarah:", "clear bay C for Harlow's delivery", "by Wednesday")}
-        {L(178, "Priya:", "set Harlow up on the payment system", "by Friday")}
-        {L(198, "Me:", "update the delivery rota", "by tomorrow")}
+        {L(158, "Sarah:", "clear bay C for Harlow's delivery", `by ${BY.sarahBy}`)}
+        {L(178, "Priya:", "set Harlow up on the payment system", `by ${BY.priyaBy}`)}
+        {L(198, "Me:", "update the delivery rota", `by ${BY.tomorrow}`)}
         <Txt x={14} y={226} w={100} s={12}>
           Thanks,
         </Txt>
@@ -757,7 +761,7 @@ const RECAP_PARTS: FigPart[] = [
   { k: "chat", n: 1, name: "The meeting's chat", what: "Every Teams meeting has its own chat, named after the meeting.", at: [16, 80], side: "left", box: [8, 66, 200, 30] },
   { k: "recap", n: 2, name: "Recap", what: "After the meeting: the transcript of what everyone said.", at: [414, 50], side: "top", box: [396, 36, 40, 26] },
   { k: "said", n: 3, name: "Who said what", what: "Each line has the person's name. Look for anyone saying they'll do something.", at: [600, 104], side: "right", box: [224, 80, 384, 40] },
-  { k: "action", n: 4, name: "An action", what: "Who, what and by when, said out loud: Sarah will clear bay C by Wednesday.", at: [600, 170], side: "right", box: [224, 150, 384, 40] },
+  { k: "action", n: 4, name: "An action", what: `Who, what and by when, said out loud: Sarah will clear bay C by ${BY.sarahBy}.`, at: [600, 170], side: "right", box: [224, 150, 384, 40] },
 ];
 
 export function RecapFigure({ focus }: { focus?: string[] }) {
@@ -788,8 +792,8 @@ export function RecapFigure({ focus }: { focus?: string[] }) {
         </div>
         {line(86, P.tom, "Thanks, I can see the rota. Thursday mornings look clear.")}
         {line(120, P.daniel, "Perfect. You can stop sharing now, Jordan.")}
-        {line(156, P.sarah, "I'll clear bay C for Harlow's Thursday delivery, by Wednesday.")}
-        {line(190, P.priya, "And I'll set Harlow up on our payment system by Friday.")}
+        {line(156, P.sarah, `I'll clear bay C for Harlow's Thursday delivery, by ${BY.sarahBy}.`)}
+        {line(190, P.priya, `And I'll set Harlow up on our payment system by ${BY.priyaBy}.`)}
       </>
     </Figure>
   );

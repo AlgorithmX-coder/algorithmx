@@ -11,7 +11,27 @@
  * and good answers in several natural wordings pass (m3Checks.test.ts). */
 
 import { fail, pass, pending, type CheckResult, type SimEvent, type StepCtx } from "../shell/sim";
-import { HARLOW_ACTIONS } from "../win11/teams/scripts";
+import type { HarlowDays } from "../win11/teams/scripts";
+import { workdayName } from "../win11/outlook/cal";
+
+/** A day as people write it: its weekday (Wed, Weds, Wednesday), its date
+ *  (9 December, 9th Dec, 9/12), and "tomorrow" when that is what it is. */
+export function dayRe(t: number, tomorrow = false): RegExp {
+  const d = new Date(t);
+  const wd = d.toLocaleDateString("en-GB", { weekday: "long" }).toLowerCase();
+  const month = d.toLocaleDateString("en-GB", { month: "long" }).toLowerCase();
+  const n = d.getDate();
+  const m = d.getMonth() + 1;
+  const extra: Record<string, string> = { tuesday: "tues", wednesday: "weds", thursday: "thurs?" };
+  const parts = [
+    "\\b" + wd.slice(0, 3) + "(" + wd.slice(3) + ")?\\b",
+    ...(extra[wd] ? ["\\b" + extra[wd] + "\\b"] : []),
+    "\\b" + n + "(st|nd|rd|th)?\\s+(of\\s+)?" + month.slice(0, 3),
+    "\\b0?" + n + "[/.]0?" + m + "\\b",
+    ...(tomorrow ? ["\\btomorrow\\b"] : []),
+  ];
+  return new RegExp(parts.join("|"), "i");
+}
 
 /* ── reading the event log ─────────────────────────────────────────── */
 
@@ -364,7 +384,7 @@ export const pieces = (text: string) =>
     .filter(Boolean);
 
 const ME_WORD = /\b(i|i'll|i will|i'm|me|my|myself|jordan)\b/i;
-const DAY_WORD = /\b(mon|tue|tues|wed|weds|thu|thur|thurs|fri)(day)?\b|\btoday\b|\btomorrow\b|\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\b|\b\d{1,2}\/\d{1,2}\b/i;
+const DAY_WORD = /\b(monday|tuesday|wednesday|thursday|friday|mon|tue|tues|wed|weds|thu|thur|thurs|fri)\b|\btoday\b|\btomorrow\b|\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\b|\b\d{1,2}\/\d{1,2}\b/i;
 
 export interface ActionSpec {
   /** Who, as the email might name them. */
@@ -379,12 +399,11 @@ export interface ActionSpec {
 }
 
 /** The three actions agreed in the Harlow call (scripts.ts), as checks. */
-export function harlowActions(tomorrowName: string): ActionSpec[] {
-  const tom = new RegExp(`\\btomorrow\\b|\\b${tomorrowName.slice(0, 3)}(${tomorrowName.slice(3)})?\\b`, "i");
+export function harlowActions(d: HarlowDays): ActionSpec[] {
   return [
-    { who: /\bsarah\b/i, whoSay: "Sarah", what: /\bbay\s*c\b|\bclear\w*\b.*\bbay\b/i, whatSay: "clear bay C", by: /\bwed(s|nesday)?\b/i, bySay: `by ${HARLOW_ACTIONS[0].by}` },
-    { who: /\bpriya\b/i, whoSay: "Priya", what: /\bpayment\w*\b|\bset\s*(harlow\s+)?up\b|\bsupplier\s+account\b|\bpay\s+system\b/i, whatSay: "set Harlow up on the payment system", by: /\bfri(day)?\b/i, bySay: `by ${HARLOW_ACTIONS[1].by}` },
-    { who: ME_WORD, whoSay: "you (Me, or Jordan)", what: /\brota\b/i, whatSay: "update the delivery rota", by: tom, bySay: `by tomorrow (${tomorrowName})` },
+    { who: /\bsarah\b/i, whoSay: "Sarah", what: /\bbay\s*c\b|\bclear\w*\b.*\bbay\b/i, whatSay: "clear bay C", by: dayRe(d.sarahBy), bySay: `by ${d.name.sarahBy}` },
+    { who: /\bpriya\b/i, whoSay: "Priya", what: /\bpayment\w*\b|\bset\s*(harlow\s+)?up\b|\bsupplier\s+account\b|\bpay\s+system\b/i, whatSay: "set Harlow up on the payment system", by: dayRe(d.priyaBy), bySay: `by ${d.name.priyaBy}` },
+    { who: ME_WORD, whoSay: "you (Me, or Jordan)", what: /\brota\b/i, whatSay: "update the delivery rota", by: dayRe(d.tomorrow, d.tomorrowIsNextDay), bySay: `by ${d.name.tomorrow}` },
   ];
 }
 
@@ -452,7 +471,7 @@ export function ownReminderStep(day: number, about: RegExp, aboutSay: string) {
     const e = lastOf(ctx, "eventSaved");
     if (!e) return pending();
     if (e.sent || arr(e.attendees).length) return fail(`That invited ${arr(e.attendees).map(nameOf).join(" and ")}. This is a reminder just for you: delete it, then make it again with nobody in Invite attendees, and press Save.`);
-    if (dayStart(Number(e.start)) !== dayStart(day)) return fail(`It's on the wrong day. Daniel said by tomorrow, so put it tomorrow, ${new Date(day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}, in the morning.`);
+    if (dayStart(Number(e.start)) !== dayStart(day)) return fail(`It's on the wrong day. Daniel asked for it by ${workdayName(day)}, so put it on that day, in the morning.`);
     if (new Date(Number(e.start)).getHours() >= 12) return fail("Put it in the morning, so it's done well before the end of the day.");
     if (!about.test(str(e.title))) return fail(`Give it a title that says what to do, like "${aboutSay}".`);
     const clashes = (e.clashes as { who: string; title?: string }[] | undefined) ?? [];

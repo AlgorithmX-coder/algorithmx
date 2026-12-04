@@ -16,8 +16,8 @@ import type { SimSeed } from "../shell/sim";
 import type { Needs } from "../win11/ensure";
 import { MAIL_PEOPLE as P } from "../win11/seed";
 import { ME, msg, type ReplyRule } from "../win11/outlook/mail";
-import { DAY, at, dayStart, inviteMessage, type CalEvent, type FreeBusy } from "../win11/outlook/cal";
-import { HARLOW_SCRIPT } from "../win11/teams/scripts";
+import { at, inviteMessage, type CalEvent, type FreeBusy } from "../win11/outlook/cal";
+import { HARLOW_DAYS, HARLOW_SCRIPT } from "../win11/teams/scripts";
 import { meetingChatId } from "../win11/teams/teamsNeeds";
 import type { ChatRule, TeamsNeeds } from "../win11/teams/tmState";
 import {
@@ -25,6 +25,7 @@ import {
   actionsEmailStep,
   askThenLeaveStep,
   bookStep,
+  dayRe,
   harlowActions,
   inviteStep,
   joinStep,
@@ -43,10 +44,16 @@ import {
 
 /* ── the day ───────────────────────────────────────────────────────── */
 
-const NOW = Date.now();
-export const TODAY = dayStart(NOW);
-export const TOMORROW = dayStart(TODAY + DAY + 3 * 3_600_000);
-export const TOMORROW_NAME = new Date(TOMORROW).toLocaleDateString("en-GB", { weekday: "long" });
+/* Always a working day: on a Saturday or Sunday the practice day is the
+ * Monday after, and every deadline is a working day named with its date
+ * (scripts.ts harlowDays). The lesson clock moves to the same day. */
+export const DAYS = HARLOW_DAYS;
+export const TODAY = DAYS.today;
+/** The next working day. */
+export const TOMORROW = DAYS.tomorrow;
+/** "Monday 7 December". */
+export const TOMORROW_NAME = DAYS.name.tomorrow;
+const DENTIST = DAYS.name.dentist;
 const t = (h: number, m = 0) => at(TODAY, h, m);
 
 const SIG = {
@@ -114,8 +121,8 @@ export const M3_MAIL = {
 const answer = (id: string, from: { name: string; address: string }, body: string, when: ReplyRule["when"]): ReplyRule => ({ id, when, delayMs: 6000, once: false, reply: { id: `${id}-reply`, from, body } });
 
 export const M3_RULES = {
-  tomCredit: answer("r-m3-tom-credit", P.tom, "Hi Jordan,\n\nSorry about that. I'll send a credit note for the 2 pallets by Friday.\n\nKind regards,\nTom Hale\nAccount Manager, Harlow Packaging", { to: P.tom.address, bodyIncludes: "credit" }),
-  sarahActions: answer("r-m3-sarah-actions", P.sarah, `Thanks Jordan, bay C will be clear by Wednesday.\n\nSarah\n\n${SIG.sarah}`, { to: P.sarah.address, subjectIncludes: "harlow" }),
+  tomCredit: answer("r-m3-tom-credit", P.tom, "Hi Jordan,\n\nSorry about that. I'll send a credit note for the 2 pallets today.\n\nKind regards,\nTom Hale\nAccount Manager, Harlow Packaging", { to: P.tom.address, bodyIncludes: "credit" }),
+  sarahActions: answer("r-m3-sarah-actions", P.sarah, `Thanks Jordan, bay C will be clear by ${DAYS.name.sarahBy}.\n\nSarah\n\n${SIG.sarah}`, { to: P.sarah.address, subjectIncludes: "harlow" }),
 };
 
 /* ── Teams ─────────────────────────────────────────────────────────── */
@@ -413,13 +420,13 @@ export const CHAT_DO: DoIt = {
     {
       kind: "sim",
       id: "m3-chat-private",
-      say: "Last: you have a dentist appointment on Friday at 3pm and need to leave early. That's private, just for Emma in HR. Tell her in a one-to-one Teams chat (an email to her is fine too), not in a channel or a group chat.",
-      hints: ["Private things go to the one person who needs them, never to a channel or a group.", "Click Emma Clarke in the chat list (not Office team), say you have a dentist appointment on Friday at 3pm and need to leave early, and press Enter."],
-      didIt: "I opened Emma's own chat and told her about the dentist appointment on Friday at 3pm.",
+      say: `Last: you have a dentist appointment on ${DENTIST} at 3pm and need to leave early. That's private, just for Emma in HR. Tell her in a one-to-one Teams chat (an email to her is fine too), not in a channel or a group chat.`,
+      hints: ["Private things go to the one person who needs them, never to a channel or a group.", `Click Emma Clarke in the chat list (not Office team), say you have a dentist appointment on ${DENTIST} at 3pm and need to leave early, and press Enter.`],
+      didIt: `I opened Emma's own chat and told her about the dentist appointment on ${DENTIST} at 3pm.`,
       done: "Only Emma knows, which is how it should be.",
       seed: afternoon({}),
       showMe: "teams.chat.row.chat-emma",
-      perform: [{ action: "sendChat", arg: { chat: P.emma.address, text: "Hi Emma, I have a dentist appointment on Friday at 3pm, so I'd like to leave early that day. Is that OK?" } }],
+      perform: [{ action: "sendChat", arg: { chat: P.emma.address, text: `Hi Emma, I have a dentist appointment on ${DENTIST} at 3pm, so I'd like to leave early that day. Is that OK?` } }],
       commit: "auto",
       check: sendWayStep({
         how: "private",
@@ -427,7 +434,7 @@ export const CHAT_DO: DoIt = {
         toName: "Emma",
         needs: [
           { re: /dentist|appointment/i, say: "say it's for a dentist appointment" },
-          { re: /\bfri(day)?\b/i, say: "say which day, Friday" },
+          { re: dayRe(DAYS.dentist), say: `say which day, ${DENTIST}` },
         ],
         topic: /dentist|appointment/i,
         why: "A private matter goes to the one person who needs it.",
@@ -446,7 +453,7 @@ export const ACTIONS_WANT = {
   allowed: [P.daniel.address],
   subject: /harlow/i,
   subjectSay: "Actions from the Harlow Packaging visit",
-  actions: harlowActions(TOMORROW_NAME),
+  actions: harlowActions(DAYS),
 };
 
 export const ACTIONS_DO: DoIt = {
@@ -469,9 +476,9 @@ export const ACTIONS_DO: DoIt = {
     {
       kind: "sim",
       id: "m3-act-email",
-      say: `Email the actions from the call to everyone who has one: Sarah and Priya (Daniel on Cc if you like). Name the meeting in the subject. One line per action: who, what and by when. Your own action goes in too (by tomorrow, ${TOMORROW_NAME}).`,
-      hints: ["Read the Recap for three things: who, what, by when. Sarah, Priya and you each have one. Tom has none.", "To: Sarah Patel and Priya Shah. Subject: Actions from the Harlow Packaging visit. Then: Sarah: clear bay C by Wednesday. Priya: set Harlow up on the payment system by Friday. Me: update the delivery rota by tomorrow."],
-      didIt: "I emailed Sarah and Priya, Daniel on Cc, with the subject Actions from the Harlow Packaging visit and one line each: Sarah, bay C by Wednesday; Priya, the payment system by Friday; me, the delivery rota by tomorrow.",
+      say: `Email the actions from the call to everyone who has one: Sarah and Priya (Daniel on Cc if you like). Name the meeting in the subject. One line per action: who, what and by when. Your own action goes in too (by ${TOMORROW_NAME}).`,
+      hints: ["Read the Recap for three things: who, what, by when. Sarah, Priya and you each have one. Tom has none.", `To: Sarah Patel and Priya Shah. Subject: Actions from the Harlow Packaging visit. Then: Sarah: clear bay C by ${DAYS.name.sarahBy}. Priya: set Harlow up on the payment system by ${DAYS.name.priyaBy}. Me: update the delivery rota by ${TOMORROW_NAME}.`],
+      didIt: `I emailed Sarah and Priya, Daniel on Cc, with the subject Actions from the Harlow Packaging visit and one line each: Sarah, bay C by ${DAYS.name.sarahBy}; Priya, the payment system by ${DAYS.name.priyaBy}; me, the delivery rota by ${TOMORROW_NAME}.`,
       done: "Everyone with an action has it in writing, with a date.",
       seed: after({ rules: [M3_RULES.sarahActions] }),
       showMe: "taskbar.outlook",
@@ -482,7 +489,7 @@ export const ACTIONS_DO: DoIt = {
         { action: "addRecipient", arg: { text: "pri", field: "to", address: P.priya.address } },
         { action: "addRecipient", arg: { text: "dan", field: "cc", address: P.daniel.address } },
         { action: "typeSubject", arg: "Actions from the Harlow Packaging visit" },
-        { action: "typeBody", arg: "Hi Sarah and Priya,\nHere are the actions from today's call with Tom:\nSarah: clear bay C for Harlow's Thursday delivery by Wednesday.\nPriya: set Harlow up on the payment system by Friday.\nMe: update the delivery rota with Harlow on Thursday mornings by tomorrow.\nThanks,\nJordan" },
+        { action: "typeBody", arg: `Hi Sarah and Priya,\nHere are the actions from today's call with Tom:\nSarah: clear bay C for Harlow's Thursday delivery by ${DAYS.name.sarahBy}.\nPriya: set Harlow up on the payment system by ${DAYS.name.priyaBy}.\nMe: update the delivery rota with Harlow on Thursday mornings by ${TOMORROW_NAME}.\nThanks,\nJordan` },
         { action: "sendMail" },
       ],
       commit: "auto",
@@ -491,9 +498,9 @@ export const ACTIONS_DO: DoIt = {
     {
       kind: "sim",
       id: "m3-act-calendar",
-      say: `Put your own action in your calendar so it gets done: open Outlook's Calendar, press New event, title it Update the delivery rota, set it for tomorrow (${TOMORROW_NAME}) morning, 30 minutes, with nobody invited, and press Save.`,
-      hints: ["An event with nobody invited is a reminder just for you. The button says Save instead of Send.", "Calendar, New event, title Update the delivery rota, tomorrow's date, 09:30 to 10:00, then Save."],
-      didIt: `I made an event for tomorrow (${TOMORROW_NAME}), 09:30 to 10:00, called Update the delivery rota, and saved it.`,
+      say: `Put your own action in your calendar so it gets done: open Outlook's Calendar, press New event, title it Update the delivery rota, set it for ${TOMORROW_NAME} in the morning, 30 minutes, with nobody invited, and press Save.`,
+      hints: ["An event with nobody invited is a reminder just for you. The button says Save instead of Send.", `Calendar, New event, title Update the delivery rota, ${TOMORROW_NAME}, 09:30 to 10:00, then Save.`],
+      didIt: `I made an event for ${TOMORROW_NAME}, 09:30 to 10:00, called Update the delivery rota, and saved it.`,
       done: "Your own action has a slot in your calendar, and a reminder.",
       seed: after({}),
       showMe: "outlook.rail.calendar",

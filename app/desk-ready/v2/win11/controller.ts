@@ -32,6 +32,7 @@ import { createMailController } from "./outlook/olController";
 import { createExcelController, isDirty as xlDirty } from "./excel/xlController";
 import { northfieldMail } from "./seed";
 import { createCalController } from "./outlook/calController";
+import { practiceDay } from "./outlook/cal";
 import { createTeamsController } from "./teams/tmController";
 import { northfieldTeams } from "./teams/tmState";
 import type {
@@ -164,11 +165,13 @@ export function freshState(seed: Win11Seed): SimState {
   };
 }
 
-/** The lesson clock: "13:46" today, as an offset from the real time. */
+/** The lesson clock: "13:46" on the practice day, as an offset from the
+ * real time. The practice day is always a working day: on a Saturday or
+ * Sunday it is the Monday after. Steps without a clock keep the real time. */
 export function clockOffsetFor(clock: string | undefined, real = Date.now()): number {
   const m = clock ? /^(\d{1,2}):(\d{2})$/.exec(clock) : null;
   if (!m) return 0;
-  const d = new Date(real);
+  const d = new Date(practiceDay(real));
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(m[1]), Number(m[2])).getTime() - real;
 }
 

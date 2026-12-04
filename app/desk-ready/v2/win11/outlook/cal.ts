@@ -86,6 +86,21 @@ export function nextWorkday(t: number): number {
   while ([0, 6].includes(new Date(d).getDay())) d = addDays(d, 1);
   return d;
 }
+const isWeekend = (t: number) => [0, 6].includes(new Date(t).getDay());
+/** The practice day: today, or the Monday after when today is a Saturday or Sunday. */
+export function practiceDay(t: number): number {
+  let d = dayStart(t);
+  while (isWeekend(d)) d = addDays(d, 1);
+  return d;
+}
+/** `n` working days after `t` (Monday to Friday). */
+export function addWorkdays(t: number, n: number): number {
+  let d = dayStart(t);
+  for (let i = 0; i < n; i++) d = nextWorkday(d);
+  return d;
+}
+/** "Monday 7 December": a day named so it can't be mistaken. */
+export const workdayName = (t: number) => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const pad = (n: number) => String(n).padStart(2, "0");
 export const hm = (t: number) => `${pad(new Date(t).getHours())}:${pad(new Date(t).getMinutes())}`;
 export const span = (a: number, b: number) => `${hm(a)} to ${hm(b)}`;

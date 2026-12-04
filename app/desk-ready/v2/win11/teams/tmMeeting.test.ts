@@ -88,7 +88,7 @@ describe("the Harlow meeting script", () => {
   it("the whole transcript has every action in it", () => {
     const lines = fullTranscript(SCRIPTS[HARLOW_SCRIPT], "run", 0).map((x) => x.text).join(" ");
     expect(lines).toMatch(/bay C/);
-    expect(lines).toMatch(/payment system by Friday/);
+    expect(lines).toMatch(/payment system by \w+day \d+ \w+/);
     expect(lines).toMatch(/delivery rota/);
   });
 });

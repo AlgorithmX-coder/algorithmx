@@ -3,7 +3,10 @@
 import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
 import { ActionsFigure, BarSpot, CalendarFigure, CallBarFigure, CallFigure, ChannelFigure, InviteFigure, NewEventFigure, PreJoinFigure, RecapFigure, ReminderFigure, ShareFigure, SharingFigure, TeamsFigure } from "./m3Figures";
-import { ACTIONS_DO, CALL_DO, CHAT_DO, INVITES_DO, JOIN_DO } from "./m3Steps";
+import { ACTIONS_DO, CALL_DO, CHAT_DO, DAYS, INVITES_DO, JOIN_DO } from "./m3Steps";
+
+/* Deadlines in examples are the call's own, named with their dates. */
+const BY = DAYS.name;
 
 /* Module 3, v2: Meetings and messages, the Harlow Packaging visit.
  * Answering invitations and booking a meeting in Outlook's Calendar,
@@ -100,7 +103,7 @@ const m3: ModuleDefV2 = {
     { term: "chat", definition: "Short messages in Teams that pop up straight away, like texts.", example: "A quick question to Sarah about the printer." },
     { term: "status", definition: "The coloured dot on someone's picture in Teams saying whether they're free.", example: "Green is available, red is busy or in a call." },
     { term: "transcript", definition: "A written record of everything said in a meeting, made by Teams.", example: "The Recap of the Harlow call." },
-    { term: "actions", definition: "The jobs people agreed to do in a meeting: who, what and by when.", example: "Sarah: clear bay C by Wednesday." },
+    { term: "actions", definition: "The jobs people agreed to do in a meeting: who, what and by when.", example: `Sarah: clear bay C by ${BY.sarahBy}.` },
     { term: "Cc", definition: "Copies someone in on an email so they can see it, without it being for them.", example: "Daniel on Cc on the actions email." },
   ],
 
@@ -426,7 +429,7 @@ const m3: ModuleDefV2 = {
         {
           h: "One name per action, and a real date",
           body: ["Put one person's name on each action. \"We\" or \"someone\" means nobody does it. Your own actions go in too, with your name or \"Me\".", "Give each action the day that was said. \"Soon\" and \"next week\" mean different things to different people."],
-          good: [{ text: "Sarah: clear bay C by Wednesday" }, { text: "Me: update the delivery rota by tomorrow" }],
+          good: [{ text: `Sarah: clear bay C by ${BY.sarahBy}` }, { text: `Me: update the delivery rota by ${BY.tomorrow}` }],
           bad: [{ text: "Someone to sort bay C" }, { text: "We need to do the payments soon" }],
         },
         {
@@ -443,7 +446,7 @@ const m3: ModuleDefV2 = {
           q: "Which action is written well?",
           options: [
             { text: "Someone to chase Harlow at some point", why: "No name and no date: it's likely nobody does it." },
-            { text: "Priya: set Harlow up on the payment system by Friday", correct: true, why: "Who, what and by when, all in one line." },
+            { text: `Priya: set Harlow up on the payment system by ${BY.priyaBy}`, correct: true, why: "Who, what and by when, all in one line." },
             { text: "We should look into payments soon", why: "\"We\" and \"soon\" leave it to nobody, and to no particular day." },
           ],
         },
@@ -502,7 +505,7 @@ const m3: ModuleDefV2 = {
           { code: "Chat", what: "Quick, and nobody needs it later. One person or a small group.", example: "Is the printer fixed?" },
           { code: "Email", what: "Money, files, decisions, other companies, meeting actions.", example: "Invoice HP-2291: credit note." },
           { code: "Channel", what: "News the whole team needs. Never anything private.", example: "Harlow's van: Thursdays by 9am." },
-          { code: "Actions", what: "Who, what, by when, one line each, by email the same day.", example: "Sarah: clear bay C by Wednesday." },
+          { code: "Actions", what: "Who, what, by when, one line each, by email the same day.", example: `Sarah: clear bay C by ${BY.sarahBy}.` },
         ],
       },
     ],

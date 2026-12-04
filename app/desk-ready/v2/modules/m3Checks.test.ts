@@ -7,7 +7,15 @@ import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { TEAMS_ACTIONS } from "../win11/teams/perform";
 import { northfieldTeams, type TeamsState } from "../win11/teams/tmState";
 import { ADDR3, actionReason, pieces } from "./m3Checks";
-import { ACTIONS_WANT, EV, M3_DO, M3_SIM_STEPS, MEET_CHAT, TODAY, TOMORROW, TOMORROW_NAME } from "./m3Steps";
+import { ACTIONS_WANT, DAYS, EV, M3_DO, M3_SIM_STEPS, MEET_CHAT, TODAY, TOMORROW } from "./m3Steps";
+
+/* The call's deadlines as people write them: the weekday, a short weekday, the date. */
+const wd = (t: number) => new Date(t).toLocaleDateString("en-GB", { weekday: "long" });
+const dm = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const SW = wd(DAYS.sarahBy);
+const PW = wd(DAYS.priyaBy);
+const TW = wd(DAYS.tomorrow);
+const DW = wd(DAYS.dentist);
 
 /* Module 3's checks: every careless attempt the brief names is refused with
  * a reason that says what is wrong; good attempts, in a person's own words,
@@ -195,13 +203,14 @@ describe("Lesson 4: chat or email", () => {
   });
 
   it("the private matter: Emma's own chat or an email passes; the channel or the group chat is refused", () => {
-    expect(run("m3-chat-private", [chat(ADDR3.emma, "Hi Emma, I've got a dentist appointment on Friday at 3pm, could I leave early?")]).status).toBe("pass");
-    expect(run("m3-chat-private", [mail([ADDR3.emma], "Leaving early on Friday", "Hi Emma, I have a dental appointment on Friday afternoon.")]).status).toBe("pass");
-    expect(why(run("m3-chat-private", [post("General", "I have a dentist appointment on Friday at 3pm")]))).toMatch(/everyone in the General channel.*one-to-one/);
-    expect(why(run("m3-chat-private", [chat(ADDR3.emma, "Dentist appointment Friday 3pm", "group", "Office team")]))).toMatch(/group chat Office team/);
-    const leaked = { ...post("Deliveries", "Dentist appointment on Friday at 3pm"), postId: "tp9" };
-    expect(why(run("m3-chat-private", [leaked, chat(ADDR3.emma, "Hi Emma, dentist appointment on Friday, can I leave early?")]))).toMatch(/Delete the post straight away/);
-    expect(run("m3-chat-private", [leaked, ev("channelPostDeleted", { postId: "tp9" }), chat(ADDR3.emma, "Hi Emma, dentist appointment on Friday, can I leave early?")]).status).toBe("pass");
+    expect(run("m3-chat-private", [chat(ADDR3.emma, `Hi Emma, I've got a dentist appointment on ${DW} at 3pm, could I leave early?`)]).status).toBe("pass");
+    expect(run("m3-chat-private", [mail([ADDR3.emma], `Leaving early on ${DW}`, `Hi Emma, I have a dental appointment on ${dm(DAYS.dentist)} in the afternoon.`)]).status).toBe("pass");
+    expect(why(run("m3-chat-private", [post("General", `I have a dentist appointment on ${DW} at 3pm`)]))).toMatch(/everyone in the General channel.*one-to-one/);
+    expect(why(run("m3-chat-private", [chat(ADDR3.emma, `Dentist appointment ${DW} 3pm`, "group", "Office team")]))).toMatch(/group chat Office team/);
+    expect(why(run("m3-chat-private", [chat(ADDR3.emma, "Hi Emma, I have a dentist appointment, can I leave early?")]))).toMatch(new RegExp(`say which day, ${DAYS.name.dentist}`));
+    const leaked = { ...post("Deliveries", `Dentist appointment on ${DW} at 3pm`), postId: "tp9" };
+    expect(why(run("m3-chat-private", [leaked, chat(ADDR3.emma, `Hi Emma, dentist appointment on ${DW}, can I leave early?`)]))).toMatch(/Delete the post straight away/);
+    expect(run("m3-chat-private", [leaked, ev("channelPostDeleted", { postId: "tp9" }), chat(ADDR3.emma, `Hi Emma, dentist appointment on ${DW}, can I leave early?`)]).status).toBe("pass");
   });
 });
 
@@ -217,39 +226,39 @@ describe("Lesson 5: the actions", () => {
 
   it("good actions emails pass, in several natural phrasings", () => {
     const good = [
-      "Hi both,\nActions from today:\nSarah: clear bay C by Wednesday\nPriya: set Harlow up on the payment system by Friday\nMe: update the delivery rota by tomorrow\nThanks,\nJordan",
-      `Hello Sarah and Priya,\n- Sarah will clear bay C for the Harlow delivery by Wednesday.\n- Priya will set up Harlow on our payment system by Friday.\n- I'll update the delivery rota with Harlow on Thursdays by ${TOMORROW_NAME}.\nKind regards,\nJordan`,
-      "Hi all, thanks for today. Sarah, please clear bay C by Wed. Priya, please set Harlow up on the payment system by Fri. I will update the rota tomorrow. Thanks, Jordan",
-      "Hi,\nBay C cleared for Harlow: Sarah, by Wednesday\nPayment system set-up for Harlow: Priya, by Friday\nDelivery rota updated: Jordan, by tomorrow\nJordan",
+      `Hi both,\nActions from today:\nSarah: clear bay C by ${SW}\nPriya: set Harlow up on the payment system by ${PW}\nMe: update the delivery rota by ${TW}\nThanks,\nJordan`,
+      `Hello Sarah and Priya,\n- Sarah will clear bay C for the Harlow delivery by ${DAYS.name.sarahBy}.\n- Priya will set up Harlow on our payment system by ${DAYS.name.priyaBy}.\n- I'll update the delivery rota with Harlow on Thursdays by ${DAYS.name.tomorrow}.\nKind regards,\nJordan`,
+      `Hi all, thanks for today. Sarah, please clear bay C by ${SW.slice(0, 3)}. Priya, please set Harlow up on the payment system by ${PW.slice(0, 3)}. I will update the rota by ${dm(DAYS.tomorrow)}. Thanks, Jordan`,
+      `Hi,\nBay C cleared for Harlow: Sarah, by ${dm(DAYS.sarahBy)}\nPayment system set-up for Harlow: Priya, by ${new Date(DAYS.priyaBy).getDate()}/${new Date(DAYS.priyaBy).getMonth() + 1}\nDelivery rota updated: Jordan, by ${TW}\nJordan`,
     ];
     for (const own of good) expect(why(run("m3-act-email", [sent([S, P], "Actions from the Harlow Packaging visit", own)])) || "pass").toBe("pass");
     expect(run("m3-act-email", [sent([S, P], "Harlow call: actions", good[0], [ADDR3.daniel])]).status).toBe("pass");
   });
 
-  const own = "Hi both,\nSarah: clear bay C by Wednesday\nPriya: set Harlow up on the payment system by Friday\nMe: update the delivery rota by tomorrow\nJordan";
+  const own = `Hi both,\nSarah: clear bay C by ${SW}\nPriya: set Harlow up on the payment system by ${PW}\nMe: update the delivery rota by ${TW}\nJordan`;
 
   it("an action with no owner is refused", () => {
     const r = run("m3-act-email", [sent([S, P], "Harlow actions", own.replace("Sarah: clear bay C", "Clear bay C"))]);
     expect(why(r)).toMatch(/does not say who.*Sarah/);
   });
 
-  it("an action with no date, or the wrong date, is refused", () => {
-    expect(why(run("m3-act-email", [sent([S, P], "Harlow actions", own.replace("payment system by Friday", "payment system soon"))]))).toMatch(/Priya's action has no date.*Friday/);
-    expect(why(run("m3-act-email", [sent([S, P], "Harlow actions", own.replace("bay C by Wednesday", "bay C by Friday"))]))).toMatch(/Sarah's date is not the one agreed.*Wednesday/);
+  it("an action with no date, or the wrong date, is refused, naming the date agreed", () => {
+    expect(why(run("m3-act-email", [sent([S, P], "Harlow actions", own.replace(`payment system by ${PW}`, "payment system soon"))]))).toContain(`Priya's action has no date. Add when it is due: by ${DAYS.name.priyaBy}`);
+    expect(why(run("m3-act-email", [sent([S, P], "Harlow actions", own.replace(`bay C by ${SW}`, `bay C by ${PW}`))]))).toContain(`Sarah's date is not the one agreed in the call. Sarah said by ${DAYS.name.sarahBy}`);
   });
 
   it("a missing action, the wrong people, or no meeting in the subject is refused", () => {
-    expect(why(run("m3-act-email", [sent([S, P], "Harlow actions", own.replace("Me: update the delivery rota by tomorrow\n", ""))]))).toMatch(/you \(Me, or Jordan\)'s action is missing|action is missing/);
+    expect(why(run("m3-act-email", [sent([S, P], "Harlow actions", own.replace(`Me: update the delivery rota by ${TW}\n`, ""))]))).toMatch(/action is missing/);
     expect(why(run("m3-act-email", [sent([S], "Harlow actions", own)]))).toMatch(/Priya has an action but is not on it/);
     expect(why(run("m3-act-email", [sent([S, P, ADDR3.tom], "Harlow actions", own)]))).toMatch(/Tom works for Harlow/);
     expect(why(run("m3-act-email", [sent([ADDR3.allStaff, S, P], "Harlow actions", own)]))).toMatch(/whole company/);
     expect(why(run("m3-act-email", [sent([S, P], "Actions", own)]))).toMatch(/Name the meeting/);
-    expect(why(run("m3-act-email", [ev("chatSent", { kind: "group", to: [S, P], text: "Sarah: bay C by Wednesday" })]))).toMatch(/record/);
+    expect(why(run("m3-act-email", [ev("chatSent", { kind: "group", to: [S, P], text: `Sarah: bay C by ${SW}` })]))).toMatch(/record/);
   });
 
   it("splits a message into lines and sentences", () => {
     expect(pieces("Sarah: bay C. Priya: payments.\n- Me: rota")).toEqual(["Sarah: bay C.", "Priya: payments.", "Me: rota"]);
-    expect(actionReason("Sarah will clear bay C by Wednesday", ACTIONS_WANT.actions[0])).toBeNull();
+    expect(actionReason(`Sarah will clear bay C by ${SW}`, ACTIONS_WANT.actions[0])).toBeNull();
   });
 
   const saved = (x: Record<string, unknown>) => ev("eventSaved", { id: "e2", title: "Update the delivery rota", start: at(TOMORROW, 9, 30), end: at(TOMORROW, 10), attendees: [], teams: false, location: "", body: "", sent: false, clashes: [], ...x });

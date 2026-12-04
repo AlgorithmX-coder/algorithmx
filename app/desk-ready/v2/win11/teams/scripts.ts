@@ -6,19 +6,37 @@
  * writes up, so its checks read them from here. Pure data. */
 
 import { MAIL_PEOPLE as P } from "../seed";
+import { addWorkdays, practiceDay, workdayName } from "../outlook/cal";
 import type { MeetingScript } from "./tmMeeting";
 
 export const HARLOW_SCRIPT = "harlow";
 
-/** The actions agreed in the Harlow call: who, what, by when. */
-export const HARLOW_ACTIONS = [
-  { who: "Sarah Patel", what: "clear bay C for Harlow's Thursday delivery", by: "Wednesday" },
-  { who: "Priya Shah", what: "set Harlow up on the payment system", by: "Friday" },
-  { who: "Jordan Miles", what: "update the delivery rota with Harlow on Thursday mornings", by: "tomorrow" },
-];
+/** The practice day and the deadlines agreed on it. The practice day is
+ * always a working day (a Saturday or Sunday becomes the Monday after),
+ * and every deadline is a working day, named with its date. */
+export function harlowDays(real: number) {
+  const today = practiceDay(real);
+  const tomorrow = addWorkdays(today, 1);
+  const sarahBy = addWorkdays(today, 2);
+  const dentist = addWorkdays(today, 3);
+  const priyaBy = addWorkdays(today, 4);
+  return {
+    today,
+    /** The next working day (Monday after a Friday). */
+    tomorrow,
+    sarahBy,
+    priyaBy,
+    dentist,
+    /** The next working day really is the next day (not across a weekend). */
+    tomorrowIsNextDay: tomorrow - today < 36 * 3_600_000,
+    name: { today: workdayName(today), tomorrow: workdayName(tomorrow), sarahBy: workdayName(sarahBy), priyaBy: workdayName(priyaBy), dentist: workdayName(dentist) },
+  };
+}
+export type HarlowDays = ReturnType<typeof harlowDays>;
 
-export const SCRIPTS: Record<string, MeetingScript> = {
-  [HARLOW_SCRIPT]: {
+/** The Harlow call's script for a practice day. */
+export function harlowScript(d: HarlowDays): MeetingScript {
+  return {
     id: HARLOW_SCRIPT,
     organiser: P.daniel.address,
     people: [P.daniel.address, P.tom.address, P.sarah.address, P.priya.address],
@@ -65,8 +83,8 @@ export const SCRIPTS: Record<string, MeetingScript> = {
           text: "Perfect. You can stop sharing now, Jordan.",
           ask: { id: "stop-share", want: { kind: "stopShare" }, nudge: "Jordan, press Stop sharing on the bar at the top of your screen." },
         },
-        { who: P.sarah.address, text: "I'll clear bay C for Harlow's Thursday delivery. I'll have that done by Wednesday." },
-        { who: P.priya.address, text: "And I'll set Harlow up on our payment system by Friday." },
+        { who: P.sarah.address, text: `I'll clear bay C for Harlow's Thursday delivery. I'll have that done by ${d.name.sarahBy}.` },
+        { who: P.priya.address, text: `And I'll set Harlow up on our payment system by ${d.name.priyaBy}.` },
         {
           who: P.daniel.address,
           text: "Any questions before we wrap up? Raise your hand if you have one.",
@@ -78,7 +96,7 @@ export const SCRIPTS: Record<string, MeetingScript> = {
           ask: { id: "question", want: { kind: "speak", line: "Tom, can your van arrive before 10am on Thursdays?" }, nudge: "Jordan, you're muted. Click Mic, then ask your question." },
         },
         { who: P.tom.address, text: "Yes, we can be with you by 9am. I'll confirm that by email." },
-        { who: P.daniel.address, text: "Lovely. Jordan, can you update the delivery rota with Harlow on Thursday mornings, by tomorrow? And please send the actions round to everyone after this." },
+        { who: P.daniel.address, text: `Lovely. Jordan, can you update the delivery rota with Harlow on Thursday mornings, by ${d.name.tomorrow}? And please send the actions round to everyone after this.` },
         {
           who: P.daniel.address,
           text: "That's everything. Thanks all, have a good afternoon.",
@@ -86,5 +104,17 @@ export const SCRIPTS: Record<string, MeetingScript> = {
         },
       ],
     },
-  },
-};
+  };
+}
+
+/** Today's practice day and its deadlines (what the lessons and checks use). */
+export const HARLOW_DAYS = harlowDays(Date.now());
+
+/** The actions agreed in the Harlow call: who, what, by when. */
+export const HARLOW_ACTIONS = [
+  { who: "Sarah Patel", what: "clear bay C for Harlow's Thursday delivery", by: HARLOW_DAYS.name.sarahBy },
+  { who: "Priya Shah", what: "set Harlow up on the payment system", by: HARLOW_DAYS.name.priyaBy },
+  { who: "Jordan Miles", what: "update the delivery rota with Harlow on Thursday mornings", by: HARLOW_DAYS.name.tomorrow },
+];
+
+export const SCRIPTS: Record<string, MeetingScript> = { [HARLOW_SCRIPT]: harlowScript(HARLOW_DAYS) };
