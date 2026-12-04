@@ -22,7 +22,7 @@ const m9: ModuleDefV2 = {
   id: "m9",
   number: 9,
   part: 3,
-  partLabel: "Part 3: Documents",
+  partLabel: "Part 3: Documents and files",
   title: "Files and sharing",
 
   welcome: {

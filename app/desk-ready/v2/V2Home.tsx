@@ -1,7 +1,8 @@
 "use client";
 
 import "./shell/dr2.css";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { JetBrains_Mono } from "next/font/google";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import CourseSignOut from "@/app/components/CourseSignOut";
 import { DeskWordmark } from "../DeskHeader";
 import { useDone } from "../learn/progress";
@@ -11,58 +12,61 @@ import { COURSE_HOME, V2_READY, isV2, moduleHref } from "./shell/catalogue";
 import { L, accentFor } from "./shell/tokens";
 import { KEY, PC_STORE, clearKeys, readNum, readStr, writeNum } from "./shell/store";
 import { FINAL_DONE, finishedCount, nextUp, whereIn, whereInFirst, type Saved, type Where } from "./shell/home";
-import { Arrow, Btn, Tick } from "./shell/ui";
+import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel, type StopState } from "./shell/homeRoute";
+import HomeLaptop from "./shell/HomeLaptop";
+import { Btn, Tick } from "./shell/ui";
 
-/* The Desk Ready course home (/desk-ready/course, light theme): the whole
- * course, every module in its Part, how far the learner has got in each,
- * one big "Carry on", the final task, and, out of the way at the bottom,
- * the full reset of the shared practice computer. Where sign-in lands and
- * where every module's "Back to all modules" goes.
+/* The Desk Ready course home (/desk-ready/course): "Your desk". A light
+ * aurora page with one big Carry on card, a progress ring, and "Your
+ * route": the six Parts and the final task as seven stops on a line.
+ * Pressing a stop shows that Part's modules in one glass panel. The resets
+ * of the practice computer sit quietly at the bottom. Where sign-in lands
+ * and where every module's "Back to all modules" goes.
  *
  * Rebuilt modules (V2_READY) keep their progress in this browser's desk2
  * store; the ones still on their first version keep theirs in v1's list of
  * finished lessons (learn/progress.ts, synced to the account). To the
- * learner it is one course: the rows look the same either way. */
+ * learner it is one course. The sums are in shell/home.ts and
+ * shell/homeRoute.ts; this file only draws them. */
+
+const mono = JetBrains_Mono({ weight: ["500", "700"], subsets: ["latin"], variable: "--dr2h-mono", display: "swap" });
 
 const rebuilt = V2_READY.map((id) => MODULES[id]);
 const firstVersion = PARTS.flatMap((p) => p.modules).filter((m) => !isV2(m.id));
 const TOTAL = PARTS.reduce((n, p) => n + p.modules.length, 0);
+const FIN = PARTS.length;
+const RING_R = 42;
 const range = (ms: readonly { number: number }[]) => (ms.length ? (ms.length === 1 ? `Module ${ms[0].number}` : `Modules ${ms[0].number} to ${ms[ms.length - 1].number}`) : "");
-
-const accentVars = (part: number): CSSProperties => {
-  const a = accentFor(part);
-  return { ["--dr2-a" as string]: a.a, ["--dr2-tint" as string]: a.tint, ["--dr2-deep" as string]: a.deep };
-};
 const partOf = (id: string) => PARTS.findIndex((p) => p.modules.some((m) => m.id === id));
+/* The Parts' own colours, then the final task's ink. */
+const STOP_COLOURS = [...PARTS.map((_, i) => accentFor(i).a), L.ink];
+const RAIL_REST = "rgba(30, 50, 110, 0.14)";
 
-/** One module's row: the same design for a rebuilt module and one still on
- *  its first version. */
-function ModuleRow({ number, title, lessons, w, part, onOpen }: { number: number; title: string; lessons: string; w: Where | undefined; part: number; onOpen: () => void }) {
+const lessonCount = (id: string) => (isV2(id) ? MODULES[id].lessons.length : (firstVersion.find((m) => m.id === id) as DeskModule).topics.length);
+
+function ArrowIcon({ size = 16 }: { size?: number }) {
   return (
-    <li className="dr2-home-mod" data-status={w?.status} style={accentVars(part)}>
-      <span className="dr2-home-num" aria-hidden>
-        {w?.status === "done" ? <Tick size={22} /> : number}
-      </span>
-      <div className="dr2-home-body">
-        <h3 className="dr2-home-modtitle">
-          Module {number}: {title}
-        </h3>
-        <p className="dr2-home-lessons">{lessons}</p>
-        <div className="dr2-home-prog" aria-label={`${w?.pct ?? 0}% done`}>
-          <span className="dr2-home-bar">
-            <i style={{ width: `${w?.pct ?? 0}%` }} />
-          </span>
-          <span className="dr2-home-state">{w ? (w.status === "started" ? `${w.pct}% done. ${w.label}` : w.label) : ""}</span>
-        </div>
-      </div>
-      <div className="dr2-home-acts">
-        <Btn tone={w?.status === "started" ? "primary" : "ghost"} onClick={onOpen}>
-          {w?.status === "done" ? "Go through it again" : w?.status === "started" ? "Carry on" : "Start"} <Arrow />
-        </Btn>
-      </div>
-    </li>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="dr2-ico">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
   );
 }
+function TickIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="dr2-ico">
+      <path d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+function FlagIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="dr2-ico">
+      <path d="M5 21V4m0 1h11l-2 4 2 4H5" />
+    </svg>
+  );
+}
+
+const colour = (c: string): CSSProperties => ({ ["--c" as string]: c });
 
 export default function V2Home() {
   const done = useDone();
@@ -70,6 +74,12 @@ export default function V2Home() {
   const [last, setLast] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<null | "pc" | "all">(null);
   const [said, setSaid] = useState<string | null>(null);
+  /* the stop the learner pressed this visit; until then, Carry on's Part */
+  const [picked, setPicked] = useState<number | null>(null);
+  /* the stop keyboard focus is on (arrow keys move it; Enter selects) */
+  const [focusAt, setFocusAt] = useState<number | null>(null);
+  const stops = useRef<(HTMLButtonElement | null)[]>([]);
+  const panel = useRef<HTMLDivElement | null>(null);
 
   const read = () => {
     const s: Record<string, Saved> = {};
@@ -89,12 +99,28 @@ export default function V2Home() {
   const next = saved ? nextUp(rebuilt, saved, last, firstVersion, done) : undefined;
   const finished = saved ? finishedCount(rebuilt, saved, firstVersion, done) : 0;
   const passedFinal = done.includes(FINAL_DONE);
+  /* anything done anywhere yet: then a new module is "Up next", not "Start here" */
+  const begun = !!where && (Object.values(where).some((x) => x.status !== "new") || done.length > 0);
+
+  const hereStop = next === undefined ? 0 : firstStop(next, partOf, FIN);
+  const sel = picked ?? hereStop;
+  const focusStop = focusAt ?? sel;
+  const states: StopState[] = [
+    ...PARTS.map((p, i) => partStop(where ? p.modules.map((m) => where[m.id].status) : [], !!next && i === hereStop)),
+    finalStop(passedFinal, next?.kind === "final"),
+  ];
+  const reach = where ? railReach(states) : -1;
+  const arc = ringArc(finished, TOTAL, RING_R);
 
   /* A rebuilt module opens at the beat it remembers; one on its first
    * version opens at its own next lesson. */
   const open = (id: string, beat?: number) => {
     if (isV2(id) && beat !== undefined) writeNum(KEY.beat(id), beat);
     window.location.href = moduleHref(id);
+  };
+  const openFrom = (e: MouseEvent, id: string, beat?: number) => {
+    e.preventDefault();
+    open(id, beat);
   };
 
   const resetPc = () => {
@@ -105,6 +131,7 @@ export default function V2Home() {
   const resetAll = () => {
     clearKeys(() => true);
     setConfirm(null);
+    setPicked(null);
     setSaid(`Done. The practice computer and your progress through ${range(rebuilt)} are back to the start.`);
     read();
   };
@@ -112,162 +139,290 @@ export default function V2Home() {
    * only ever adds to them, so they cannot be cleared from here: say so. */
   const keptNote = firstVersion.length ? ` Lessons you have finished in ${range(firstVersion)}, and the final task, stay finished: they are saved on your account.` : "";
 
+  /* ── the rail: a tablist. Arrows move focus, Enter or Space selects. ── */
+  const choose = (i: number) => {
+    setPicked(i);
+    setFocusAt(i);
+    /* on a phone the panel sits under the list of stops: bring it into view */
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 980px)").matches) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }));
+    }
+  };
+  const onRailKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const n = FIN + 1;
+    const moves: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    let to: number | null = null;
+    if (e.key in moves) to = (focusStop + moves[e.key] + n) % n;
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = n - 1;
+    if (to === null) return;
+    e.preventDefault();
+    setFocusAt(to);
+    stops.current[to]?.focus();
+  };
+
+  /* ── the hero ── */
+  const herePart = next && next.kind !== "final" ? PARTS[partOf(next.id)] : null;
+  const eyebrow = begun ? "Welcome back" : "Welcome";
+  const lede = !where
+    ? ""
+    : next === null
+      ? "You have done it all. Go through any part again whenever you like."
+      : next?.kind === "final"
+        ? "Every module is behind you. Press the big button to start the final task."
+        : !begun
+          ? "One step at a time. Press the big button to start your first lesson."
+          : where[next!.id].status === "new"
+            ? "One step at a time. Press the big button to start your next module."
+            : "One step at a time. Press the big button and carry on from where you stopped.";
+  const whereLine =
+    next === null ? "The final task is passed too." : next?.kind === "final" ? "Next is the final task." : herePart ? `${begun ? "You are in" : "You start in"} ${herePart.label}: ${herePart.title}.` : "";
+
   const card = (() => {
-    if (!where || next === undefined) return null;
+    if (!where || next === undefined) return <div className="dr2h-glass dr2h-next" aria-hidden />;
     if (next === null)
       return (
-        <div className="dr2-home-carry" data-done="">
-          <span className="dr2-home-carry-k">All done</span>
-          <span className="dr2-home-carry-title">You have finished the whole course, final task and all.</span>
-          <span className="dr2-home-carry-where">Go through any module again below, whenever you like.</span>
+        <div className="dr2h-glass dr2h-next" data-done="">
+          <div className="dr2h-next-t">
+            <span className="dr2h-pill">All done</span>
+            <h2 className="dr2h-next-h">You have finished the whole course</h2>
+            <p className="dr2h-where">The final task and all. Press any part on your route below to go through it again.</p>
+          </div>
+          <div className="dr2h-screen" aria-hidden>
+            <HomeLaptop screen="office" />
+          </div>
         </div>
       );
     if (next.kind === "final")
       return (
-        <a className="dr2-home-carry" href={`/desk-ready/${FINAL.id}`} style={accentVars(PARTS.length - 1)}>
-          <span className="dr2-home-carry-k">Last of all</span>
-          <span className="dr2-home-carry-title">The final task: {FINAL.title}</span>
-          <span className="dr2-home-carry-where">{FINAL.promise}</span>
-          <span className="dr2-btn" data-tone="primary" data-size="lg">
-            Start the final task <Arrow />
-          </span>
-        </a>
+        <div className="dr2h-glass dr2h-next">
+          <div className="dr2h-next-t">
+            <span className="dr2h-pill">Last of all</span>
+            <h2 className="dr2h-next-h">The final task: {FINAL.title}</h2>
+            <p className="dr2h-where">Get through a whole morning at the desk and keep your scorecard.</p>
+            <a className="dr2h-go" href={`/desk-ready/${FINAL.id}`}>
+              Start the final task <ArrowIcon size={22} />
+            </a>
+          </div>
+          <div className="dr2h-screen" aria-hidden>
+            <HomeLaptop screen="office" />
+          </div>
+        </div>
       );
     const w = where[next.id];
     const fresh = w.status === "new";
-    /* anything done anywhere yet: then a new module is next, not the start */
-    const started = Object.values(where).some((x) => x.status !== "new") || done.length > 0;
     const m = isV2(next.id) ? MODULES[next.id] : null;
     const s = firstVersion.find((x) => x.id === next.id) as DeskModule;
     const number = m ? m.number : s.number;
     const title = m ? m.title : s.title;
-    const sub = m
-      ? fresh
-        ? `${m.lessons.length} short lessons, about ${m.lessons.reduce((n, l) => n + l.minutes, 0)} minutes`
-        : w.label
-      : fresh
-        ? `${s.topics.length} short lessons`
-        : w.label;
+    const sub = fresh ? (m ? `${m.lessons.length} short lessons, about ${m.lessons.reduce((n, l) => n + l.minutes, 0)} minutes` : `${s.topics.length} short lessons`) : w.label;
     return (
-      <a
-        className="dr2-home-carry"
-        href={moduleHref(next.id)}
-        onClick={(e) => {
-          e.preventDefault();
-          open(next.id, w.beat);
-        }}
-        style={accentVars(partOf(next.id))}
-      >
-        <span className="dr2-home-carry-k">{fresh ? (started ? "Up next" : "Start here") : "Carry on"}</span>
-        <span className="dr2-home-carry-title">
-          Module {number}: {title}
-        </span>
-        <span className="dr2-home-carry-where">{sub}</span>
-        <span className="dr2-btn" data-tone="primary" data-size="lg">
-          {fresh ? "Start" : "Carry on"} <Arrow />
-        </span>
-      </a>
+      <div className="dr2h-glass dr2h-next">
+        <div className="dr2h-next-t">
+          <span className="dr2h-pill">{fresh ? (begun ? "Up next" : "Start here") : "Carry on"}</span>
+          <h2 className="dr2h-next-h">
+            Module {number}: {title}
+          </h2>
+          <p className="dr2h-where">{sub}</p>
+          <a className="dr2h-go" href={moduleHref(next.id)} onClick={(e) => openFrom(e, next.id, w.beat)}>
+            {fresh ? "Start" : "Carry on"} <ArrowIcon size={22} />
+          </a>
+        </div>
+        <div className="dr2h-screen" aria-hidden>
+          <HomeLaptop screen={screenFor(partOf(next.id), next.id)} />
+        </div>
+      </div>
     );
   })();
 
+  /* ── one module's card in the panel ── */
+  const modCard = (s: DeskModule) => {
+    const w = where?.[s.id];
+    const here = !!next && next.kind !== "final" && next.id === s.id;
+    const st = w?.status === "done" ? "done" : w?.status === "started" || here ? "now" : "new";
+    const verb = w?.status === "done" ? "Go again" : w?.status === "started" ? "Carry on" : "Start";
+    const status = !w ? "" : w.status === "done" ? "Finished" : w.status === "started" ? shortLabel(w.label) : `${lessonCount(s.id)} short lessons`;
+    const beat = w?.status === "done" ? 0 : w?.beat;
+    return (
+      <article key={s.id} className="dr2h-mod" data-st={st}>
+        <div className="dr2h-mod-top">
+          <span className="dr2h-num" aria-hidden>
+            {st === "done" ? <TickIcon /> : s.number}
+          </span>
+          <div>
+            <div className="dr2h-lab">Module {s.number}</div>
+            <h4 className="dr2h-mod-h">{s.title}</h4>
+          </div>
+        </div>
+        <p className="dr2h-promise">{s.promise}</p>
+        <span className="dr2h-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={w?.pct ?? 0} aria-label={`Module ${s.number}: ${w?.pct ?? 0}% done`}>
+          <i style={{ width: `${w?.pct ?? 0}%` }} />
+        </span>
+        <div className="dr2h-foot">
+          <span>{status}</span>
+          <a className="dr2h-btn" href={moduleHref(s.id)} onClick={(e) => openFrom(e, s.id, isV2(s.id) ? beat : undefined)} aria-label={`${verb}: Module ${s.number}, ${s.title}`}>
+            {verb} <ArrowIcon />
+          </a>
+        </div>
+      </article>
+    );
+  };
+
+  const stopSub = (i: number) => {
+    if (i === FIN) return passedFinal ? "Passed" : "Monday morning";
+    if (states[i] === "done") return "Finished";
+    const p = PARTS[i];
+    const n = where ? p.modules.filter((m) => where[m.id].status === "done").length : 0;
+    return `${n} of ${p.modules.length} done`;
+  };
+
   return (
-    <div className="dr2 dr2-home" style={accentVars(0)}>
-      <header className="dr2-top">
-        <div className="dr2-top-in dr2-home-top">
-          <a className="dr2-home-lockup" href={COURSE_HOME} aria-label="Desk Ready: your desk">
+    <div className={`dr2 dr2h ${mono.variable}`}>
+      <div className="dr2h-sky" aria-hidden>
+        <i />
+        <i />
+        <i />
+        <b />
+      </div>
+      <div className="dr2h-wrap">
+        <header className="dr2h-head">
+          <a className="dr2h-lockup" href={COURSE_HOME} aria-label="Desk Ready: your desk">
             <DeskWordmark ink={L.ink} />
           </a>
-          <span className="dr2-home-trail">Your desk</span>
-          <CourseSignOut course="desk-ready" className="dr2-home-signout">
+          <CourseSignOut course="desk-ready" className="dr2h-out">
             Sign out
           </CourseSignOut>
-        </div>
-      </header>
+        </header>
 
-      <main className="dr2-home-main">
-        <section className="dr2-home-hero">
-          <div className="dr2-eyebrow">Desk Ready</div>
-          <h1 className="dr2-home-title">Your desk</h1>
-          <p className="dr2-home-lede">Each module is a short run of lessons, practised on one pretend work computer that remembers everything you do on it, from one module to the next.</p>
-          {where && (
-            <div className="dr2-home-overall" aria-label={`${finished} of ${TOTAL} modules finished`}>
-              <span className="dr2-home-overall-bar" aria-hidden>
-                <i style={{ width: `${(finished / TOTAL) * 100}%` }} />
-              </span>
-              <span>
-                <b>{finished}</b> of {TOTAL} modules finished{passedFinal ? ", and the final task passed" : ""}
-              </span>
+        <main>
+          <section className="dr2h-hero">
+            <div className="dr2h-hello">
+              <div className="dr2h-eyebrow">{where ? eyebrow : " "}</div>
+              <h1 className="dr2h-h1">Your desk</h1>
+              <p className="dr2h-lede">{lede}</p>
+              <div className="dr2h-meter" data-ready={where ? "" : undefined}>
+                <div className="dr2h-ring">
+                  <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden>
+                    <defs>
+                      <linearGradient id="dr2h-ring-g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stopColor="#2457D6" />
+                        <stop offset="1" stopColor="#8B5CF6" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="52" cy="52" r={RING_R} fill="rgba(255,255,255,.7)" stroke="rgba(30,50,110,.12)" strokeWidth="10" />
+                    {arc && <circle cx="52" cy="52" r={RING_R} fill="none" stroke="url(#dr2h-ring-g)" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${arc.dash} ${arc.circ}`} transform="rotate(-90 52 52)" />}
+                  </svg>
+                  <span className="dr2h-ring-n" aria-hidden>
+                    {finished}
+                  </span>
+                </div>
+                <p>
+                  <strong>
+                    {finished} of {TOTAL} modules finished
+                  </strong>
+                  {whereLine}
+                </p>
+              </div>
             </div>
-          )}
-        </section>
-
-        {card}
-
-        {PARTS.map((p, pi) => (
-          <section key={p.id} className="dr2-home-partblock" style={accentVars(pi)} aria-labelledby={`dr2-${p.id}`}>
-            <div className="dr2-home-parthead">
-              <span className="dr2-home-part">{p.label}</span>
-              <h2 id={`dr2-${p.id}`} className="dr2-home-parttitle">
-                {p.title}
-              </h2>
-              <p className="dr2-home-partblurb">{p.blurb}</p>
-            </div>
-            <ol className="dr2-home-list">
-              {p.modules.map((s) => {
-                const w = where?.[s.id];
-                if (isV2(s.id)) {
-                  const m = MODULES[s.id];
-                  return <ModuleRow key={s.id} number={m.number} title={m.title} lessons={m.lessons.map((l) => l.short).join(" · ")} w={w} part={pi} onOpen={() => open(s.id, w?.status === "done" ? 0 : w?.beat)} />;
-                }
-                return <ModuleRow key={s.id} number={s.number} title={s.title} lessons={s.topics.join(" · ")} w={w} part={pi} onOpen={() => open(s.id)} />;
-              })}
-            </ol>
+            {card}
           </section>
-        ))}
 
-        <section className="dr2-home-partblock" aria-labelledby="dr2-final">
-          <div className="dr2-home-parthead">
-            <span className="dr2-home-part">The final task</span>
-            <h2 id="dr2-final" className="dr2-home-parttitle">
-              {FINAL.title}
-            </h2>
-          </div>
-          <div className="dr2-home-mod dr2-home-final" data-status={passedFinal ? "done" : undefined}>
-            <span className="dr2-home-num" aria-hidden>
-              {passedFinal ? <Tick size={22} /> : <Arrow />}
-            </span>
-            <div className="dr2-home-body">
-              <p className="dr2-home-finaltext">{FINAL.promise}</p>
-              <span className="dr2-home-state">{passedFinal ? "Passed" : "Open whenever you are ready. It is best after the modules."}</span>
+          <section className="dr2h-route" aria-labelledby="dr2h-route-h">
+            <div className="dr2h-route-head">
+              <h2 id="dr2h-route-h">Your route</h2>
+              <p>Six parts, then one final task. Press a part to see what is inside.</p>
             </div>
-            <div className="dr2-home-acts">
-              <a className="dr2-btn" data-tone="ghost" href={`/desk-ready/${FINAL.id}`}>
-                {passedFinal ? "Do it again" : "Start the final task"} <Arrow />
-              </a>
+            <div className="dr2h-rail" role="tablist" aria-label="Parts of the course" onKeyDown={onRailKey}>
+              <span className="dr2h-line" aria-hidden style={{ background: railGradient(STOP_COLOURS, reach, RAIL_REST) }} />
+              {STOP_COLOURS.map((c, i) => {
+                const isFin = i === FIN;
+                const st = states[i];
+                return (
+                  <button
+                    key={i}
+                    ref={(el) => {
+                      stops.current[i] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`dr2h-stop-${i}`}
+                    aria-selected={i === sel}
+                    aria-controls="dr2h-panel"
+                    tabIndex={i === focusStop ? 0 : -1}
+                    className="dr2h-stop"
+                    data-st={st}
+                    data-here={where && i === hereStop && next !== null ? "" : undefined}
+                    style={colour(c)}
+                    onClick={() => choose(i)}
+                    onFocus={() => setFocusAt(i)}
+                  >
+                    <span className="dr2h-dot" aria-hidden>
+                      {st === "done" ? <TickIcon /> : isFin ? <FlagIcon /> : i}
+                    </span>
+                    <span className="dr2h-txt">
+                      <span className="dr2h-k">{isFin ? "Finish" : PARTS[i].label}</span>
+                      <span className="dr2h-nm">{isFin ? "The final task" : PARTS[i].title}</span>
+                      <span className="dr2h-sub">{where ? stopSub(i) : ""}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
-        </section>
 
-        <section className="dr2-home-pc">
-          <div className="dr2-home-pc-text">
-            <h2>Your practice computer</h2>
-            <p>Files you save, folders you make and emails you send stay on it, in this browser, from one module to the next. Got it into a muddle? Each step has its own Put this step back button. To start the whole computer again, use this.</p>
-          </div>
-          <div className="dr2-home-pc-acts">
+            <div ref={panel} className="dr2h-glass dr2h-panel" id="dr2h-panel" role="tabpanel" aria-labelledby={`dr2h-stop-${sel}`} style={colour(STOP_COLOURS[sel])}>
+              {sel === FIN ? (
+                <>
+                  <div className="dr2h-panel-h">
+                    <div>
+                      <div className="dr2h-k">The final task</div>
+                      <h3>{FINAL.title}</h3>
+                    </div>
+                  </div>
+                  <div className="dr2h-final">
+                    <p>
+                      {FINAL.promise} {passedFinal ? "You have passed it. Do it again whenever you like." : "It is best after the modules."}
+                    </p>
+                    <a className="dr2h-btn" data-fill={next?.kind === "final" ? "" : undefined} href={`/desk-ready/${FINAL.id}`}>
+                      {passedFinal ? "Do it again" : "Start the final task"} <ArrowIcon />
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="dr2h-panel-h">
+                    <div>
+                      <div className="dr2h-k">{PARTS[sel].label}</div>
+                      <h3>{PARTS[sel].title}</h3>
+                      <p>{PARTS[sel].blurb}</p>
+                    </div>
+                  </div>
+                  <div className="dr2h-mods">
+                    {PARTS[sel].modules.map((s) => (
+                      modCard(s)
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+
+          <section className="dr2h-pc" aria-label="Your practice computer">
             {confirm === null && (
               <>
-                <button type="button" className="dr2-putback" onClick={() => setConfirm("pc")}>
+                <span>Your practice computer remembers what you do on it.</span>
+                <button type="button" className="dr2h-quiet" onClick={() => { setConfirm("pc"); setSaid(null); }}>
                   Reset the practice computer
                 </button>
-                <button type="button" className="dr2-putback" onClick={() => setConfirm("all")}>
+                <button type="button" className="dr2h-quiet" onClick={() => { setConfirm("all"); setSaid(null); }}>
                   Start the whole course again
                 </button>
               </>
             )}
             {confirm && (
-              <div className="dr2-home-confirm" role="alertdialog" aria-label="Are you sure?">
+              <div className="dr2h-confirm" role="alertdialog" aria-label="Are you sure?">
                 <p>{confirm === "pc" ? "Put the practice computer back to how it was on your first morning? Everything you saved, sent or filed on it goes. Your progress through the modules is kept." : `Start again? The practice computer and your progress through ${range(rebuilt)} go back to the start.${keptNote}`}</p>
-                <span className="dr2-home-confirm-btns">
+                <span className="dr2h-confirm-btns">
                   <Btn tone="primary" onClick={confirm === "pc" ? resetPc : resetAll}>
                     Yes, {confirm === "pc" ? "reset it" : "start again"}
                   </Btn>
@@ -278,13 +433,13 @@ export default function V2Home() {
               </div>
             )}
             {said && (
-              <p className="dr2-msg" data-tone="good" aria-live="polite">
+              <p className="dr2-msg dr2h-said" data-tone="good" aria-live="polite">
                 <Tick /> <span>{said}</span>
               </p>
             )}
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
+      </div>
     </div>
   );
 }
