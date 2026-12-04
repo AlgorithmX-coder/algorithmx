@@ -2,8 +2,8 @@
 
 import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
-import { ButtonsSpot, DocFigure, SPOT } from "./m8Figures";
-import { HEADINGS_DO } from "./m8Steps";
+import { ButtonsSpot, DocFigure, LetterFigure, SPOT, TemplatesFigure } from "./m8Figures";
+import { HEADINGS_DO, LETTER_DO } from "./m8Steps";
 
 /* Module 8, v2: Documents. Real structure (a Title, headings, lists and a
  * table), a letter from the company template, checking spelling and a
@@ -77,6 +77,9 @@ const m8: ModuleDefV2 = {
     { term: "numbered list", definition: "Steps in order, numbered by Word: they renumber themselves when one is added or moved.", example: "1. Check the delivery note." },
     { term: "bulleted list", definition: "Points in no particular order, each with a bullet.", example: "Tell Accounts about any shortage." },
     { term: "table", definition: "Boxes in rows and columns, so facts line up.", example: "Name, Job, Phone." },
+    { term: "template", definition: "A starting point for new documents, saved as a .dotx. Opening it makes a new copy; the template stays as it was.", example: "Northfield letterhead." },
+    { term: "placeholder", definition: "Grey words in square brackets in a template, waiting to be typed over. One click chooses the whole of it.", example: "[Recipient name]." },
+    { term: "Save As (F12)", definition: "Saves a copy where you choose, with the name and file type you choose.", example: "Documents > Letters, Word Document." },
     { term: "Navigation pane", definition: "View, Navigation Pane: a list of the document's real headings. Click one to jump to it.", example: "Who to ask." },
   ],
 
@@ -150,6 +153,74 @@ const m8: ModuleDefV2 = {
         },
       ],
     },
+    {
+      id: "m8l2",
+      title: "Using a template",
+      short: "Template",
+      minutes: 11,
+      learn: [
+        {
+          h: "Here is a new letter from the template",
+          body: ["This is Northfield's letterhead template, just opened. The title bar says Document2 (1): a new, unsaved letter, not the template itself. The letterhead (2) is already in place.", "Every grey part in square brackets is a placeholder (4), waiting for you: the date (3), the address, the subject (5) and your name (6)."],
+          figure: <LetterFigure />,
+        },
+        {
+          h: "Opening a template makes a new copy",
+          body: ["A template (1) is a starting point, saved as a .dotx. Its Type in File Explorer says Microsoft Word Template (2). Double-click it and Word makes a new document from it, and the template stays exactly as it was.", "So every letter starts clean, with the right letterhead and nothing left over from the last one."],
+          figure: <TemplatesFigure />,
+          tip: "Never type a new letter over an old one (3). Start from the template every time, so nothing from the last letter sneaks in.",
+        },
+        {
+          h: "Click a placeholder, then type",
+          body: ["Click a placeholder once (4) and the whole of it is chosen, brackets and all. Just type: your words replace it.", "For the date (3), type today's date, or use Insert, Date & Time, which always has it right."],
+          figure: <LetterFigure focus={["date", "ph"]} />,
+          good: [{ text: "4 December 2026", note: "Today's date, written out: hard to misread." }],
+          bad: [{ text: "[Date]", note: "A letter that goes out with a placeholder in it looks careless." }],
+        },
+        {
+          h: "Say only what the source says",
+          body: ["Every fact in the letter comes from somewhere: here, Daniel's email. Copy the date, the reference and the address exactly as it gives them, and check each one against it.", "Do not add what you think is probably right: a delivery time nobody gave you, a guessed postcode. If a fact is missing, ask."],
+          good: [{ text: "Your delivery will arrive on Tuesday 22 December.", note: "Exactly what the email says." }],
+          bad: [{ text: "Your delivery will arrive on Tuesday 22 December at about 8am.", note: "Nobody said 8am." }],
+        },
+        {
+          h: "Check none are left, then Save As",
+          body: ["Read down the page from the top for anything grey or in square brackets, right down to your name (6).", "Then press F12 (Save As): choose the folder, type the name, and check Save as type says Word Document. Never Word Template, and never over the template itself."],
+          figure: <LetterFigure focus={["sign", "name"]} />,
+          tip: "Read it from the top, line by line. A missed placeholder is the most common slip with templates.",
+        },
+      ],
+      doIt: LETTER_DO,
+      check: [
+        {
+          kind: "choice",
+          q: "Where do you start a letter on the company letterhead?",
+          options: [
+            { text: "Double-click the letterhead template", correct: true, why: "A clean new letter, and the template stays as it was." },
+            { text: "Open last week's letter and change it", why: "Something from the old letter always slips through." },
+            { text: "A blank document, then copy the logo in", why: "The template already has it all, set out properly." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "You click [Date] once. What happens?",
+          options: [
+            { text: "The whole placeholder is chosen, ready to type over", correct: true, why: "Just type: your words replace it." },
+            { text: "The cursor goes into the middle of it", why: "A placeholder is chosen whole with one click." },
+            { text: "Today's date appears by itself", why: "You type it, or use Insert, Date & Time." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "Daniel's email gives the delivery date but no time. What goes in the letter?",
+          options: [
+            { text: "The date only, as the email says it", correct: true, why: "Say only what the source says. If a time is needed, ask." },
+            { text: "The date and 8am, as deliveries are usually early", why: "Nobody said 8am: a guess in writing becomes a promise." },
+            { text: "Leave the date out", why: "The date is the whole point of the letter." },
+          ],
+        },
+      ],
+    },
   ],
 
   cheatsheet: {
@@ -168,6 +239,15 @@ const m8: ModuleDefV2 = {
           { code: "Numbering, Bullets", what: "Select the lines, then the button. Numbers for steps in order.", example: "Never type 1." },
           { code: "Insert, Table", what: "Point at the size. Tab moves to the next box.", example: "3 by 3." },
           { code: "Navigation Pane", what: "View tab. Lists every real heading.", example: "Click one to jump." },
+        ],
+      },
+      {
+        heading: "Letters from the template",
+        entries: [
+          { code: "Double-click the .dotx", what: "A new document from the template. The template stays as it was.", example: "Northfield letterhead." },
+          { code: "Click a placeholder", what: "One click chooses it whole: just type.", example: "[Date]." },
+          { code: "Only the source", what: "Copy every fact exactly from where it came from. Missing? Ask.", example: "Tuesday 22 December." },
+          { code: "F12, Word Document", what: "Save As into the right folder, never over the template.", example: "Documents > Letters." },
         ],
       },
     ],

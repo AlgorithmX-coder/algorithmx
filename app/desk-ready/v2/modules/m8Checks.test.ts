@@ -7,8 +7,8 @@ import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { finalText, index, paraOf, paraText } from "../win11/word/doc";
 import type { WordState } from "../win11/word/state";
 import { findByPath } from "../win11/fs";
-import { M8_DO, M8_SIM_STEPS } from "./m8Steps";
-import { ARRIVE, AFTER, GOODS, H1S, WHO_TABLE } from "./m8Checks";
+import { LETTER_BODY, M8_DO, M8_SIM_STEPS } from "./m8Steps";
+import { ARRIVE, AFTER, GOODS, H1S, TEMPLATE, WHO_TABLE } from "./m8Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
 
 /* Module 8's strict checks, run against the REAL practice Word (headless):
@@ -201,5 +201,89 @@ describe("Lesson 1: headings, lists and a table", () => {
     const k = save(tabled(listed(headed(titled(start("m8-head-title"))))));
     expect(findByPath(k.get().fs, GOODS)).toBeTruthy();
     add(k, { type: "noop" });
+  });
+});
+
+/* ── 2. A letter from the template ─────────────────────────────────── */
+
+const openPath = (k: Kit, path: string) => {
+  const n = findByPath(k.get().fs, path)!;
+  k.ctl.openItem(n.id);
+  return k;
+};
+const over = (k: Kit, placeholder: string, text: string) => {
+  expect(k.ctl.word.selectText(wid(k), placeholder), placeholder).toBe(true);
+  return typeAt(k, text);
+};
+const TODAY = "30 November 2026"; // the kit's clock: Monday 30 November 2026
+const topDone = (k: Kit, date = TODAY) => {
+  over(k, "[Date]", date);
+  over(k, "[Reference]", "NS/4410");
+  over(k, "[Recipient name]", "Mr Imran Ahmed");
+  over(k, "[Company]", "Kent Bakery");
+  over(k, "[Street address]", "9 Mill Road");
+  return over(k, "[Town and postcode]", "Leicester LE2 7QT");
+};
+const bodyDone = (k: Kit, body = LETTER_BODY) => {
+  over(k, "[Name]", "Mr Ahmed");
+  over(k, "[Subject of the letter]", "Your Christmas delivery");
+  over(k, "[Write your letter here.]", body);
+  return over(k, "[Your name]", "Jordan Miles");
+};
+const saveAs = (k: Kit, folder: string, name: string, type: "docx" | "dotx" = "docx") => {
+  k.ctl.word.writeTo(wid(k), findByPath(k.get().fs, folder)!.id, `${name}.${type}`, type, true, "saveAs");
+  return k;
+};
+
+describe("Lesson 2: a letter from the template", () => {
+  it("double-clicking the template makes a new document and passes", () => {
+    const k = openPath(start("m8-tpl-new"), TEMPLATE);
+    expectPass(judge("m8-tpl-new", k));
+    expect(k.ctl.word.document()?.fromTemplate).toBe(TEMPLATE);
+  });
+  it("opening the template itself is refused", () => {
+    const k = start("m8-tpl-new");
+    k.ctl.word.openFile(findByPath(k.get().fs, TEMPLATE)!.id, undefined, true);
+    expectFail(judge("m8-tpl-new", k), /template file itself/, /Don't Save/);
+  });
+  it("the top of the letter: right passes; a wrong date, a left placeholder and a wrong reference are refused", () => {
+    expectPass(judge("m8-tpl-top", topDone(openPath(start("m8-tpl-new"), TEMPLATE))));
+    expectFail(judge("m8-tpl-top", topDone(openPath(start("m8-tpl-new"), TEMPLATE), "30 November 2025")), /today is 30 November 2026/);
+    expectPass(judge("m8-tpl-top", topDone(openPath(start("m8-tpl-new"), TEMPLATE), "30/11/2026")));
+    const k = openPath(start("m8-tpl-new"), TEMPLATE);
+    over(k, "[Date]", TODAY);
+    expectFail(judge("m8-tpl-top", k), /\[Reference\] is still there/);
+    over(k, "[Reference]", "NS/4401");
+    expectFail(judge("m8-tpl-top", k), /NS\/4410/);
+  });
+  it("the rest: right passes; a lost subject style, a made-up date and a left placeholder are refused", () => {
+    expectPass(judge("m8-tpl-body", bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE)))));
+    const k = topDone(openPath(start("m8-tpl-new"), TEMPLATE));
+    over(k, "[Name]", "Mr Ahmed");
+    expectFail(judge("m8-tpl-body", k), /\[Subject of the letter\] is still there/);
+    const k2 = bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE)), "Your delivery will arrive on Tuesday 22 December, or Wednesday 23 December if the roads are bad.");
+    expectFail(judge("m8-tpl-body", k2), /another date/);
+    const k3 = bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE)));
+    style(k3, "Your Christmas delivery", "Normal");
+    expectFail(judge("m8-tpl-body", k3), /Heading 2/);
+  });
+  it("saved in Letters with the template untouched passes", () => {
+    const k = saveAs(bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE))), "Documents/Letters", "Kent Bakery Christmas deliveries");
+    expectPass(judge("m8-tpl-save", k));
+  });
+  it("saving over the template is refused", () => {
+    const k = saveAs(bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE))), "Documents/Templates", "Northfield letterhead", "dotx");
+    expectFail(judge("m8-tpl-save", k), /over the template/, /Put this step back/);
+  });
+  it("Ctrl+S on the template opened itself is refused too", () => {
+    const k = start("m8-tpl-new");
+    k.ctl.word.openFile(findByPath(k.get().fs, TEMPLATE)!.id, undefined, true);
+    bodyDone(topDone(k));
+    save(k);
+    expectFail(judge("m8-tpl-save", k), /over the template/);
+  });
+  it("the wrong folder or name is refused", () => {
+    expectFail(judge("m8-tpl-save", saveAs(bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE))), "Documents", "Kent Bakery Christmas deliveries")), /Documents > Letters/);
+    expectFail(judge("m8-tpl-save", saveAs(bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE))), "Documents/Letters", "Letter")), /named Letter/);
   });
 });

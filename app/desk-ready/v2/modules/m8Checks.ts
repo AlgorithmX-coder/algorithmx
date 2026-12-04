@@ -290,17 +290,22 @@ const phReason = (d: DocOut, which: string[]) => {
 
 /** The top of the letter: the date, the reference and the address. */
 export function letterTopReason(d: DocOut, now: number): string | null {
-  const ph = phReason(d, ["[Date]", "[Reference]", "[Recipient name]", "[Company]", "[Street address]", "[Town and postcode]"]);
-  if (ph) return ph;
+  // in reading order: the date, the reference, then the address
+  const datePh = phReason(d, ["[Date]"]);
+  if (datePh) return datePh;
   const today = practiceDay(now);
   const day = new Date(today);
   const dp = d.body[0];
   const got = dp ? dateIn(dp.text) : null;
   if (!got) return `The first line should be today's date, for example ${longDate(today)}. It says ${quote(dp?.text ?? "")}.`;
   if (got[0] !== day.getFullYear() || got[1] !== day.getMonth() + 1 || got[2] !== day.getDate()) return `The date says ${quote(dp.text)}, but today is ${longDate(today)}. A letter carries the day it is written: type today's date, or use Insert, Date & Time.`;
+  const refPh = phReason(d, ["[Reference]"]);
+  if (refPh) return refPh;
   const ref = d.body.find((p) => /our ref/i.test(p.text));
   if (!ref) return `The line Our ref: has gone. Press Ctrl+Z until it is back, then type ${LETTER_REF} after it.`;
   if (!norm(ref.text).includes(norm(LETTER_REF))) return `The reference says ${quote(ref.text)}. Daniel's email gives it as ${LETTER_REF}: copy it exactly, so Kent Bakery can quote it back.`;
+  const addrPh = phReason(d, ["[Recipient name]", "[Company]", "[Street address]", "[Town and postcode]"]);
+  if (addrPh) return addrPh;
   for (const line of ADDRESS) {
     const want = norm(line);
     const hit = d.body.some((p) => norm(p.text) === want || (line.startsWith("Mr ") && norm(p.text) === norm(line.slice(3))));
@@ -332,7 +337,11 @@ export function letterBodyReason(d: DocOut): string | null {
   const subject = d.body.find((p) => p.style === "Heading 2");
   if (!subject) return "The subject line has lost its Heading 2 style, so it looks like the letter. Click in the subject and choose Heading 2 in Styles.";
   if (!/christmas|deliver/i.test(subject.text)) return `The subject says ${quote(subject.text)}. Say what the letter is about, for example Your Christmas deliveries.`;
-  const all = d.body.map((p) => p.text).join("\n");
+  // the letter itself: everything under the date line
+  const all = d.body
+    .slice(1)
+    .map((p) => p.text)
+    .join("\n");
   if (!/22(nd)?\s+december/i.test(all)) return "The letter does not give the delivery date. Daniel's email says Tuesday 22 December: say exactly that.";
   if (/2[0134]\s+december/i.test(all.replace(/22\s+december/gi, ""))) return "The letter gives another date in December too. Daniel's email only says Tuesday 22 December: keep to what it says.";
   if (!/tuesday\s+22(nd)?\s+december/i.test(all)) return "Give the day with the date, as Daniel's email does: Tuesday 22 December. A day and a date together are hard to misread.";

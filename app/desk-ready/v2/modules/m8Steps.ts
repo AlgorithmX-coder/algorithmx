@@ -134,9 +134,96 @@ export const HEADINGS_DO: DoIt = {
   ],
 };
 
+/* ── 2. Using a template ───────────────────────────────────────────── */
+
+/** Today, as a letter dates it ("4 December 2026"): the practice day. */
+export const TODAY_LONG = longDate(practiceDay(NOW));
+export const LETTER_BODY = "Thank you for your Christmas order. I am writing to confirm that your Christmas delivery will arrive on Tuesday 22 December. If you have any questions, please call me on 01632 960 400.";
+
+export const DANIEL_LETTER = msg({
+  id: "m8-daniel-letter",
+  from: MAIL_PEOPLE.daniel,
+  subject: "Letter to Kent Bakery: Christmas delivery",
+  time: NOW - 12 * 60_000,
+  body: `Hi Jordan,\n\nImran Ahmed at Kent Bakery would like their Christmas delivery confirmed in writing. Could you write him a letter on our letterhead? The template is in Documents > Templates.\n\nThe facts:\nTheir Christmas delivery is on Tuesday 22 December.\nOur reference is ${LETTER_REF}.\nAddress: Mr Imran Ahmed, Kent Bakery, 9 Mill Road, Leicester LE2 7QT.\n\nDear Mr Ahmed is right, and sign it from you. Please save it in Documents > Letters as Kent Bakery Christmas deliveries.\n\nThanks,\nDaniel\n\n${SIG}`,
+});
+
+export const LETTER_DO: DoIt = {
+  format: "Write a letter from the template",
+  intro: "Kent Bakery want their Christmas delivery date in writing. Daniel has emailed you the facts. Start from the company letterhead, fill in every gap from his email, and save the letter in Letters, leaving the template as it was.",
+  steps: [
+    {
+      kind: "sim",
+      id: "m8-tpl-new",
+      say: "Daniel's email with the facts is open in Outlook, behind. Start the letter the safe way: in File Explorer, Documents > Templates, double-click Northfield letterhead to make a new letter from it.",
+      hints: ["A template is a starting point. Double-clicking it gives you a new document, called Document, and leaves the template alone.", "File Explorer is open on Documents > Templates. Double-click Northfield letterhead (its Type says Microsoft Word Template). Word opens a new document with the letterhead in it."],
+      didIt: "I double-clicked Northfield letterhead in Documents > Templates, and Word opened a new document from it.",
+      done: "A new document from the template: look at the title bar, it says Document, not Northfield letterhead.",
+      seed: {
+        open: ["outlook", "explorer:Documents/Templates"],
+        closeWord: true,
+        maximise: true,
+        needs: { folders: ["Documents/Templates", "Documents/Letters"], files: [docNeed(TEMPLATE, "Northfield letterhead.dotx", { fresh: true })], clear: [LETTER], messages: [DANIEL_LETTER] },
+      },
+      showMe: `explorer.item.${TEMPLATE.split("/").pop()}`,
+      perform: [{ action: "openFile", arg: TEMPLATE }],
+      commit: "auto",
+      check: templateNewStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-tpl-top",
+      say: `Fill in the top of the letter from Daniel's email: today's date (${TODAY_LONG}) over [Date], ${LETTER_REF} over [Reference], then the four address lines: Mr Imran Ahmed, Kent Bakery, 9 Mill Road, Leicester LE2 7QT. Then press Check my answer.`,
+      hints: ["Click a grey placeholder once: the whole of it is chosen, so whatever you type replaces it. Copy the facts exactly as Daniel's email gives them.", `Click [Date] and type ${TODAY_LONG}. Click [Reference] and type ${LETTER_REF}. Then click [Recipient name] and type Mr Imran Ahmed, and the same for Kent Bakery, 9 Mill Road and Leicester LE2 7QT.`],
+      didIt: `I clicked each placeholder at the top and typed over it: ${TODAY_LONG}, ${LETTER_REF}, Mr Imran Ahmed, Kent Bakery, 9 Mill Road and Leicester LE2 7QT.`,
+      done: "The date, the reference and the address, exactly as the email gives them.",
+      showMe: "word.page",
+      perform: [
+        { action: "replaceText", arg: { text: "[Date]", with: TODAY_LONG } },
+        { action: "replaceText", arg: { text: "[Reference]", with: LETTER_REF } },
+        { action: "replaceText", arg: { text: "[Recipient name]", with: "Mr Imran Ahmed" } },
+        { action: "replaceText", arg: { text: "[Company]", with: "Kent Bakery" } },
+        { action: "replaceText", arg: { text: "[Street address]", with: "9 Mill Road" } },
+        { action: "replaceText", arg: { text: "[Town and postcode]", with: "Leicester LE2 7QT" } },
+      ],
+      commit: "button",
+      check: letterTopStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-tpl-body",
+      say: "Now the rest: Dear Mr Ahmed, a subject that says what it is about (it stays in Heading 2), a short letter confirming the delivery on Tuesday 22 December, and your name, Jordan Miles. Say only what Daniel's email says. Then press Check my answer.",
+      hints: ["Four placeholders are left: [Name], [Subject of the letter], [Write your letter here.] and [Your name]. Read down the page: none should be left grey.", `Click [Name] and type Mr Ahmed. Click the subject and type Your Christmas delivery. Click the letter placeholder and type, for example: ${LETTER_BODY} Then click [Your name] and type Jordan Miles.`],
+      didIt: "I typed over the last four placeholders: Mr Ahmed, Your Christmas delivery, a short letter confirming Tuesday 22 December, and Jordan Miles.",
+      done: "No placeholders left, the subject still a heading, and only the facts from the email.",
+      showMe: "word.page",
+      perform: [
+        { action: "replaceText", arg: { text: "[Name]", with: "Mr Ahmed" } },
+        { action: "replaceText", arg: { text: "[Subject of the letter]", with: "Your Christmas delivery" } },
+        { action: "replaceText", arg: { text: "[Write your letter here.]", with: LETTER_BODY } },
+        { action: "replaceText", arg: { text: "[Your name]", with: "Jordan Miles" } },
+      ],
+      commit: "button",
+      check: letterBodyStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-tpl-save",
+      say: "Save the letter as a Word Document in Documents > Letters, named Kent Bakery Christmas deliveries. Leave the template as it was.",
+      hints: ["A new document has never been saved, so Save asks where. Use F12 (Save As) to choose the folder and the name; Save as type stays Word Document.", "Press F12. Go to Documents, then Letters. Type Kent Bakery Christmas deliveries in File name, check Save as type says Word Document, and press Save."],
+      didIt: "I pressed F12, went to Documents > Letters, typed Kent Bakery Christmas deliveries and saved it as a Word Document.",
+      done: "Saved in Letters, and the template is untouched, ready for the next letter.",
+      showMe: "word.qat.save",
+      perform: [{ action: "wordSaveAs", arg: { folder: "Documents/Letters", name: "Kent Bakery Christmas deliveries", type: "docx" } }],
+      commit: "auto",
+      check: letterSaveStep(),
+    },
+  ],
+};
+
 /** Every Module 8 lesson's Do it, for the tests. */
-export const M8_DO = [HEADINGS_DO];
+export const M8_DO = [HEADINGS_DO, LETTER_DO];
 export const M8_SIM_STEPS: SimStep[] = M8_DO.flatMap((d) => d.steps.filter((s): s is SimStep => s.kind === "sim"));
 
-void [ADDR, openMailStep, MAIL_PEOPLE, msg, SIG, NOW, practiceDay, longDate, priceLetterDoc, writePdf, FIELDS, FORM, FORM_PDF, LETTER, LETTER_REF, NOTICE, PRICES, PRICES_PDF, REVIEW, TEMPLATE];
-void [editorStep, formFieldsStep, formPdfStep, letterBodyStep, letterSaveStep, letterTopStep, nameSaveStep, pdfMadeStep, pdfMailStep, pdfViewStep, priceFixStep, replySaveStep, reviewStep, templateNewStep, trackedEditStep, uploadStep];
+void [ADDR, openMailStep, priceLetterDoc, writePdf, FIELDS, FORM, FORM_PDF, NOTICE, PRICES, PRICES_PDF, REVIEW];
+void [editorStep, formFieldsStep, formPdfStep, nameSaveStep, pdfMadeStep, pdfMailStep, pdfViewStep, priceFixStep, replySaveStep, reviewStep, trackedEditStep, uploadStep];
