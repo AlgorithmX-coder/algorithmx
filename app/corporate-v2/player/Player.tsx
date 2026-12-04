@@ -271,7 +271,9 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
     const setAns = (v: string) => setProveAnswers((a) => a.map((x, k) => (k === screen.i ? v : x)));
     const right = isRight(q, picked);
     const sim = q.kind === "choose" ? q.sim : undefined;
-    const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · item ${screen.i + 1} of ${proveSet.length} · pass at ${manifest.passMark}`;
+    /* The coach carries where you are (its title says the item number); the
+     * question page shows only the question. */
+    const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · pass at ${manifest.passMark}`;
     where = `Module ${manifest.n} · ${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
     if (sim) {
       const tl = TOOLS[sim.tool];
@@ -284,7 +286,6 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
       left = (
         <article className="cvp-page" data-prove="true">
           <div className="cvp-page-in">
-            <div className="cvp-eyebrow">{eyebrow}</div>
             {q.kind === "classify" ? (
               <>
                 <h1 className="cvp-h1">Which class is this?</h1>
@@ -348,7 +349,9 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
     const left2 = courseMap.filter((m) => m.available && !m.done && m.n !== manifest.n);
     const lastInCourse = courseMap.every((m) => m.n <= manifest.n);
     const outro = passed ? manifest.outro : undefined;
-    const stamp = passed ? (isFinal ? "Course complete" : `Module ${doneWord}`) : `Not yet ${doneWord}`;
+    /* The live player stamps "Course complete" on the final module even when
+     * other modules are still open; here it says so only when it is true. */
+    const stamp = passed ? (isFinal && courseDone ? "Course complete" : `Module ${doneWord}`) : `Not yet ${doneWord}`;
     const lead = passed
       ? isFinal
         ? courseDone

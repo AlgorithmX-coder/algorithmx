@@ -41,7 +41,11 @@ type Ctx = {
   next: () => void;
 };
 
-function Page({ eyebrow, heading, lead, note, wide, children }: { eyebrow: string; heading: string; lead?: string; note?: string; wide?: boolean; children?: ReactNode }) {
+function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, children }: { eyebrow: string; heading: string; lead?: string; note?: string; wide?: boolean; children?: ReactNode }) {
+  /* Nothing here is tapped open, so a closing "Tap each…" sentence is
+   * dropped from the heading and the lead alike (withoutTapLine). */
+  const heading = withoutTapLine(rawHeading);
+  const lead = rawLead ? withoutTapLine(rawLead) || undefined : undefined;
   return (
     <article className="cvp-page" data-wide={wide ? "true" : undefined}>
       <div className="cvp-page-in">
