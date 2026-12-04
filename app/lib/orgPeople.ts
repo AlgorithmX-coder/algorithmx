@@ -13,7 +13,7 @@ import { peopleRows, type OrgPerson } from "@/app/lib/orgPeopleRule";
  * first. Never import from a client component.
  */
 export async function listOrgPeople(orgId: string): Promise<OrgPerson[]> {
-  const [members, invites] = await Promise.all([
+  const [members, invites, org] = await Promise.all([
     prisma.orgMember.findMany({
       where: { orgId, role: { in: ["ADMIN", "MANAGER"] } },
       orderBy: { createdAt: "asc" },
@@ -29,6 +29,7 @@ export async function listOrgPeople(orgId: string): Promise<OrgPerson[]> {
       orderBy: { invitedAt: "asc" },
       select: { id: true, role: true, email: true, invitedAt: true, inviteToken: true },
     }),
+    prisma.organisation.findUnique({ where: { id: orgId }, select: { contactName: true } }),
   ]);
-  return peopleRows(members, invites);
+  return peopleRows(members, invites, org?.contactName);
 }

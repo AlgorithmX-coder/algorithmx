@@ -58,9 +58,10 @@ export default function PeopleCard({ people, lead }: { people: PersonView[]; lea
               <td className="ad-cell-main">
                 <div className="ad-who">
                   <span className="ad-ava" aria-hidden="true">{initialOf(p.name ?? p.email)}</span>
+                  {/* The name first, the address under it (owner, 2026-12-04). */}
                   <span>
                     {p.name && <b>{p.name}</b>}
-                    {p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : !p.name && "No name or email"}
+                    {p.email ? (p.name ? <small><a href={`mailto:${p.email}`}>{p.email}</a></small> : <a href={`mailto:${p.email}`}>{p.email}</a>) : !p.name && "No name or email"}
                   </span>
                 </div>
               </td>

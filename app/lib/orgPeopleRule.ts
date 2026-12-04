@@ -37,7 +37,11 @@ export interface InviteInput {
 
 const key = (email: string | null) => (email ?? "").trim().toLowerCase();
 
-export function peopleRows(members: MemberInput[], invites: InviteInput[]): OrgPerson[] {
+/** `headName` is the contact name staff typed when they set the school up:
+ *  the licence holder's name until they join and give their own (owner,
+ *  2026-12-04: "mention the name, and then the email"). Other invites carry
+ *  no name until somebody joins. */
+export function peopleRows(members: MemberInput[], invites: InviteInput[], headName?: string | null): OrgPerson[] {
   const joined: OrgPerson[] = members.map((m) => ({
     id: m.id,
     name: m.user.name?.trim() || null,
@@ -61,7 +65,7 @@ export function peopleRows(members: MemberInput[], invites: InviteInput[]): OrgP
 
   const open: OrgPerson[] = waiting.map((i) => ({
     id: i.id,
-    name: null,
+    name: i.role === "ADMIN" ? headName?.trim() || null : null,
     email: i.email,
     isHead: i.role === "ADMIN",
     joinedAt: null,

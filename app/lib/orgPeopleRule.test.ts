@@ -23,6 +23,11 @@ describe("peopleRows", () => {
     expect(p).toMatchObject({ email: "head@oak.example", isHead: true, joinedAt: null, inviteToken: "tok" });
   });
 
+  it("names the licence holder from the contact staff typed until they join", () => {
+    const rows = peopleRows([], [invite({ role: "ADMIN", id: "h" }), invite({ id: "t", email: "x@oak.example" })], " Alex Paul ");
+    expect(rows.map((r) => r.name)).toEqual(["Alex Paul", null]);
+  });
+
   it("somebody who has joined carries no invite link", () => {
     const [p] = peopleRows([member({ role: "ADMIN", name: " Helen Marsh " })], []);
     expect(p).toMatchObject({ name: "Helen Marsh", isHead: true, inviteToken: null });
