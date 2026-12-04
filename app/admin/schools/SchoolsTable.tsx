@@ -7,6 +7,7 @@ import type { SchoolRow } from "@/app/lib/schoolOps";
 import { trialStatus } from "@/app/lib/trialStatus";
 import { paidState, paidLabel, canToggle, hasPaid } from "@/app/lib/paidState";
 import { SearchIcon } from "../icons";
+import { Fresh, NumMeter, initialOf } from "../bits";
 
 /* Client-side search/filter/sort over an already-fetched list. Schools
  * are a few dozen rows at most - no pagination or server-side query
@@ -65,6 +66,8 @@ const FILTER_LABEL: Record<Filter, string> = {
   expired: "Expired",
   revoked: "Revoked",
 };
+/* The filters worth flagging when something is in them. */
+const FILTER_TONE: Partial<Record<Filter, "warn" | "danger">> = { unpaid: "warn", trial: "warn", expired: "danger", revoked: "danger" };
 
 /** The tick itself. Optimistic, because staff tick down a list and a
  *  round trip per row would make that feel broken; it puts the old value
@@ -158,6 +161,13 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
     return out;
   }, [rows, q, status, sort]);
 
+  /* How many rows each filter would show, counted from the rows already
+     here, so a filter says what is in it before it is pressed. */
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((f) => [f, rows.filter((r) => matches(r, f)).length])) as Record<Filter, number>,
+    [rows],
+  );
+
   return (
     <div className="ad-card ad-table-wrap">
       <div className="ad-controls">
@@ -167,8 +177,16 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
         </label>
         <div className="ad-pills" role="group" aria-label="Filter">
           {FILTERS.map((s) => (
-            <button key={s} type="button" className="ad-pill" aria-pressed={status === s} onClick={() => setStatus(s)}>
-              {FILTER_LABEL[s]}
+            <button
+              key={s}
+              type="button"
+              className="ad-pill"
+              aria-pressed={status === s}
+              data-empty={s !== "all" && counts[s] === 0 ? "true" : undefined}
+              data-tone={counts[s] > 0 ? FILTER_TONE[s] : undefined}
+              onClick={() => setStatus(s)}
+            >
+              {FILTER_LABEL[s]} <span className="ad-pill-n">{counts[s]}</span>
             </button>
           ))}
         </div>
@@ -182,23 +200,31 @@ export default function SchoolsTable({ rows, basePath = "/admin/schools", noun =
             <option value="created-desc">Signed up, newest</option>
           </select>
         </label>
-        <span className="ad-count">{filtered.length} of {rows.length}</span>
+        <span className="ad-count"><b>{filtered.length}</b> of {rows.length}</span>
       </div>
 
-      <table className="ad-table">
+      <table className="ad-table ad-list">
         <thead>
-          <tr><th>School</th><th>Pupils</th><th>Classes</th><th>Status</th><th>Paid</th><th>Signed up</th><th>Last activity</th></tr>
+          <tr><th>School</th><th>Pupils</th><th className="ad-num">Classes</th><th>Status</th><th>Paid</th><th>Signed up</th><th>Last activity</th></tr>
         </thead>
         <tbody>
           {filtered.map((r) => (
             <tr key={r.id}>
-              <td><Link href={`${basePath}/${r.slug}`}><b>{r.name}</b></Link><small>{r.sector ?? "—"}{r.contactName ? ` · ${r.contactName}` : ""}</small></td>
-              <td>{r.pupilsUsed} / {r.seatsPurchased}</td>
-              <td>{r.classes}</td>
-              <td>{statusChip(r)}</td>
-              <td><PaidTick row={r} /></td>
-              <td>{day(r.createdAt)}</td>
-              <td>{day(r.lastActivity)}</td>
+              <td className="ad-cell-main">
+                <div className="ad-who">
+                  <span className="ad-ava" aria-hidden="true">{initialOf(r.name)}</span>
+                  <span>
+                    <Link href={`${basePath}/${r.slug}`}><b>{r.name}</b></Link>
+                    <small>{r.sector ?? "—"}{r.contactName ? ` · ${r.contactName}` : ""}</small>
+                  </span>
+                </div>
+              </td>
+              <td data-label="Pupils"><NumMeter used={r.pupilsUsed} of={r.seatsPurchased} label={`${r.pupilsUsed} of ${r.seatsPurchased} places used`} /></td>
+              <td data-label="Classes" className="ad-num"><span className="ad-numcell">{r.classes}</span></td>
+              <td data-label="Status">{statusChip(r)}</td>
+              <td data-label="Paid"><PaidTick row={r} /></td>
+              <td data-label="Signed up"><span className="ad-date">{day(r.createdAt)}</span></td>
+              <td data-label="Last activity"><Fresh at={r.lastActivity}>{day(r.lastActivity)}</Fresh></td>
             </tr>
           ))}
           {filtered.length === 0 && <tr><td colSpan={7} className="ad-empty">{rows.length === 0 ? `No ${noun}s yet. Create one below.` : "Nothing matches that search."}</td></tr>}

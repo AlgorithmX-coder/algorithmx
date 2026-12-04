@@ -3,11 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { getIndividual } from "@/app/lib/individualOps";
-import { prisma } from "@/app/lib/prisma";
 import { IndividualsIcon } from "../../icons";
 import { courseColor } from "../../courseColors";
+import { displayCourseName } from "../../courseNames";
+import { Fresh, Kpis, initialOf } from "../../bits";
 import RevokeEntitlementButton from "./RevokeEntitlementButton";
-import GrantCourseButton from "./GrantCourseButton";
 
 /* /admin/individuals/[id]: one person - their courses, how they got
  * each one, and any family children on their account. Styling in
@@ -22,66 +22,78 @@ export default async function AdminIndividualPage({ params }: { params: Promise<
   const person = await getIndividual(id);
   if (!person) notFound();
 
-  /* Only what they do not already hold. Offering a course somebody bought
-     would let a careless press rewrite a purchase as a freebie, which
-     grantEntitlement refuses anyway: better not to offer it. */
-  const held = new Set(person.products.map((p) => p.slug));
-  const grantable = (
-    await prisma.product.findMany({ orderBy: { name: "asc" }, select: { slug: true, name: true } })
-  ).filter((p) => !held.has(p.slug));
-
   const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
   return (
-    <div>
+    <div className="ad-page" data-section="individuals">
       <p className="ad-back"><Link href="/admin/individuals">All individuals</Link></p>
-      <span className="ad-eyebrow individuals"><IndividualsIcon /> Individual</span>
-      <h1 className="ad-h1">{person.name ?? person.email}</h1>
-      <p className="ad-note">
-        {person.name ? person.email : "No name on file"} &middot; signed up {day(person.createdAt)} &middot; last active {day(person.lastActive)}
-      </p>
+      <header className="ad-head">
+        <span className="ad-eyebrow individuals"><IndividualsIcon /> Individual</span>
+        <div className="ad-who ad-who-lg">
+          <span className="ad-ava" aria-hidden="true">{initialOf(person.name ?? person.email)}</span>
+          <h1 className="ad-h1">{person.name ?? person.email}</h1>
+        </div>
+        <dl className="ad-facts">
+          <div className="ad-fact">
+            <dt>{person.name ? "Email" : "Name"}</dt>
+            <dd>{person.name ? <a href={`mailto:${person.email}`}>{person.email}</a> : "No name on file"}</dd>
+          </div>
+          <div className="ad-fact"><dt>Signed up</dt><dd>{day(person.createdAt)}</dd></div>
+          <div className="ad-fact"><dt>Last active</dt><dd><Fresh at={person.lastActive}>{day(person.lastActive)}</Fresh></dd></div>
+        </dl>
+        <Kpis
+          items={[
+            { label: "Courses", value: person.products.length },
+            { label: "Children", value: person.children.length },
+          ]}
+        />
+      </header>
 
-      <div className="ad-card ad-table-wrap">
-        <table className="ad-table">
+      <section className="ad-card ad-table-wrap">
+        <div className="ad-panel-head">
+          <h2 className="ad-h2">Courses <span className="ad-n">{person.products.length}</span></h2>
+        </div>
+        <table className="ad-table ad-list">
           <thead>
-            <tr><th>Course</th><th>How they got it</th><th>Granted</th><th></th></tr>
+            <tr><th>Course</th><th>How they got it</th><th>Granted</th><th><span className="ad-sr">Actions</span></th></tr>
           </thead>
           <tbody>
             {person.products.map((p) => (
               <tr key={p.slug}>
-                <td><span className="ad-course" style={{ "--c": courseColor(p.name) } as CSSProperties}>{p.name}</span></td>
-                <td>{SOURCE_LABEL[p.source] ?? p.source}</td>
-                <td>{day(p.grantedAt)}</td>
-                <td><RevokeEntitlementButton userId={person.id} productSlug={p.slug} courseName={p.name} /></td>
+                <td className="ad-cell-main"><span className="ad-course" style={{ "--c": courseColor(p.name) } as CSSProperties}>{displayCourseName(p.name)}</span></td>
+                <td data-label="How they got it">{SOURCE_LABEL[p.source] ?? p.source}</td>
+                <td data-label="Granted"><span className="ad-date">{day(p.grantedAt)}</span></td>
+                <td className="ad-wide ad-num"><RevokeEntitlementButton userId={person.id} productSlug={p.slug} courseName={displayCourseName(p.name)} /></td>
               </tr>
             ))}
             {person.products.length === 0 && <tr><td colSpan={4} className="ad-empty">No courses.</td></tr>}
           </tbody>
         </table>
-      </div>
-
-      {/* The other half of Revoke, which shipped on its own: there was no
-          way to GIVE anybody a course from here. It is also what makes
-          gating a course safe, since a tester shut out by a new gate can be
-          let back in from this box. */}
-      <div className="ad-card ad-form" style={{ padding: "16px 20px" }}>
-        <h2 className="ad-h2" style={{ margin: 0 }}>Course access</h2>
-        <GrantCourseButton userId={person.id} courses={grantable} />
-      </div>
+      </section>
 
       {person.children.length > 0 && (
-        <div className="ad-card ad-table-wrap">
-          <table className="ad-table">
+        <section className="ad-card ad-table-wrap">
+          <div className="ad-panel-head">
+            <h2 className="ad-h2">Children <span className="ad-n">{person.children.length}</span></h2>
+          </div>
+          <table className="ad-table ad-list">
             <thead>
               <tr><th>Child</th></tr>
             </thead>
             <tbody>
               {person.children.map((c) => (
-                <tr key={c.id}><td><b>{c.name}</b></td></tr>
+                <tr key={c.id}>
+                  <td className="ad-cell-main">
+                    <div className="ad-who">
+                      <span className="ad-ava" aria-hidden="true">{initialOf(c.name)}</span>
+                      <b>{c.name}</b>
+                    </div>
+                  </td>
+                </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       )}
     </div>
   );

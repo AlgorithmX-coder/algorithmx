@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { initialOf } from "./bits";
 
 /** One adult, with the dates already written out by the server so staff and
  *  the server never disagree about which day it was. */
@@ -39,41 +40,46 @@ export default function PeopleCard({ people, lead }: { people: PersonView[]; lea
   }
 
   return (
-    <div className="ad-card ad-table-wrap">
-      <div style={{ padding: "16px 20px 12px" }}>
-        <h2 className="ad-h2" style={{ margin: 0 }}>People</h2>
-        <p className="ad-note" style={{ margin: "4px 0 0" }}>
-          Who has been set up here. An invite link only works for the address beside it.
-        </p>
-        {byHand && <div className="ad-err">The browser would not copy it. Copy this link by hand: {byHand}</div>}
+    <section className="ad-card ad-table-wrap">
+      <div className="ad-panel-head">
+        <div>
+          <h2 className="ad-h2">People <span className="ad-n">{people.length}</span></h2>
+          <p className="ad-note">Who has been set up here. An invite link only works for the address beside it.</p>
+        </div>
       </div>
-      <table className="ad-table">
+      {byHand && <div className="ad-err ad-inset">The browser would not copy it. Copy this link by hand: {byHand}</div>}
+      <table className="ad-table ad-list">
         <thead>
           <tr><th>Person</th><th>Role</th><th>Status</th><th>Last signed in</th><th>Invite link</th></tr>
         </thead>
         <tbody>
           {people.map((p) => (
             <tr key={p.id}>
-              <td>
-                {p.name && <b>{p.name}</b>}
-                {p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : !p.name && "No name or email"}
+              <td className="ad-cell-main">
+                <div className="ad-who">
+                  <span className="ad-ava" aria-hidden="true">{initialOf(p.name ?? p.email)}</span>
+                  <span>
+                    {p.name && <b>{p.name}</b>}
+                    {p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : !p.name && "No name or email"}
+                  </span>
+                </div>
               </td>
-              <td>{p.isHead ? "Licence holder" : lead}</td>
-              <td>
+              <td data-label="Role">{p.isHead ? "Licence holder" : lead}</td>
+              <td data-label="Status">
                 {p.joined ? (
                   <><span className="ad-chip paid">Joined</span><small>{p.joined}</small></>
                 ) : (
                   <><span className="ad-chip trial">Not joined yet</span><small>Invited {p.invited}</small></>
                 )}
               </td>
-              <td>{p.lastSignIn ?? (p.joined ? "Not recorded" : "Never")}</td>
-              <td>
+              <td data-label="Last signed in"><span className="ad-date">{p.lastSignIn ?? (p.joined ? "Not recorded" : "Never")}</span></td>
+              <td data-label="Invite link">
                 {p.inviteLink ? (
                   <button type="button" className="ad-link-btn" onClick={() => copy(p)} aria-label={`Copy the invite link for ${p.email}`}>
                     {copied === p.id ? "Copied" : "Copy invite link"}
                   </button>
                 ) : (
-                  "Not needed"
+                  <span className="dim">Not needed</span>
                 )}
               </td>
             </tr>
@@ -83,6 +89,6 @@ export default function PeopleCard({ people, lead }: { people: PersonView[]; lea
           )}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 }

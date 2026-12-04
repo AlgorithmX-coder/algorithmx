@@ -79,9 +79,9 @@ export default function CreditPlaces({
   }
 
   return (
-    <div className="ad-card ad-form" style={{ padding: "16px 20px" }}>
-      <h2 className="ad-h2" style={{ margin: 0 }}>Places held for {who} who have left</h2>
-      <p className="ad-note" style={{ margin: "4px 0 12px" }}>
+    <section className="ad-card ad-form ad-ctl">
+      <h2 className="ad-h2">Places held for {who} who have left {left.length > 0 && <span className="ad-n" data-tone="warn">{left.length}</span>}</h2>
+      <p className="ad-note">
         {left.length === 0
           ? "All back in the pool."
           : `${left.length} place${left.length === 1 ? " is" : "s are"} still counted against this licence. A place follows the ${learners || "learner"} it was spent on, so only we can put one back. Do it when a ${learners || "learner"} was added twice or added by mistake, not simply because they have left.`}
@@ -98,7 +98,7 @@ export default function CreditPlaces({
           <tbody>
             {left.map((p) => (
               <tr key={p.id}>
-                <td>{p.spentOn}</td>
+                <td><span className="ad-date">{p.spentOn}</span></td>
                 <td style={{ textAlign: "right" }}>
                   <button
                     type="button"
@@ -117,6 +117,6 @@ export default function CreditPlaces({
 
       {err && <div className="ad-err">{err}</div>}
       {done && <div className="ad-made">{done}</div>}
-    </div>
+    </section>
   );
 }

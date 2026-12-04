@@ -1,6 +1,7 @@
 import { staffPage } from "@/app/lib/staffPage";
 import { listLearnerOrgs, platformLearnerOrgTotals } from "@/app/lib/schoolOps";
 import { OrganisationIcon } from "../icons";
+import { Kpis } from "../bits";
 import SchoolsTable from "../schools/SchoolsTable";
 import AdminSchoolsPanel from "../schools/AdminSchoolsPanel";
 import { ORGANISATION_WORDS } from "../orgWords";
@@ -23,12 +24,19 @@ export default async function AdminOrganisationsPage() {
   const t = platformLearnerOrgTotals(rows);
 
   return (
-    <div>
-      <span className="ad-eyebrow organisations"><OrganisationIcon /> Organisations</span>
-      <h1 className="ad-h1">{t.schools} organisation{t.schools === 1 ? "" : "s"}</h1>
-      <p className="ad-note">
-        {t.seatsLicensed} places licensed &middot; {t.pupilsUsed} young people added &middot; {t.classes} groups &middot; Cyber Heroes only, for now.
-      </p>
+    <div className="ad-page" data-section="organisations">
+      <header className="ad-head ad-head-split">
+        <span className="ad-eyebrow organisations"><OrganisationIcon /> Organisations</span>
+        <h1 className="ad-h1"><span className="ad-h1-num">{t.schools}</span> organisation{t.schools === 1 ? "" : "s"}</h1>
+        <p className="ad-note">Cyber Heroes only, for now.</p>
+        <Kpis
+          items={[
+            { label: "Places licensed", value: t.seatsLicensed },
+            { label: "Young people added", value: t.pupilsUsed, sub: `of ${t.seatsLicensed} places`, meter: t.seatsLicensed ? t.pupilsUsed / t.seatsLicensed : 0 },
+            { label: "Groups", value: t.classes },
+          ]}
+        />
+      </header>
 
       <SchoolsTable rows={rows} basePath="/admin/organisations" noun="organisation" />
 

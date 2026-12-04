@@ -27,7 +27,7 @@ export default function AdminNav() {
   return (
     <nav className="admin-nav" aria-label="Admin sections">
       <div className="admin-nav-label">Console</div>
-      {SECTIONS.map((s) => (
+      {SECTIONS.map((s, i) => (
         <Link
           key={s.href}
           href={s.href}
@@ -38,7 +38,7 @@ export default function AdminNav() {
         >
           <s.Icon />
           <span>{s.label}</span>
-          {s.section !== "overview" && <i className="admin-nav-dot" aria-hidden="true" />}
+          <i className="admin-nav-idx" aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
         </Link>
       ))}
     </nav>

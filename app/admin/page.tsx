@@ -1,5 +1,6 @@
 import { staffPage } from "@/app/lib/staffPage";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { auth } from "@/app/lib/auth";
 import { getOverview, type Section } from "./overviewData";
 import { SchoolIcon, OrganisationIcon, FirmIcon, IndividualsIcon, ArrowIcon } from "./icons";
@@ -45,17 +46,44 @@ export default async function AdminIndexPage() {
   const today = london.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
   const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
   const thisMonth = Object.values(data.series).reduce((a, s) => a + s.slice(-4).reduce((x, y) => x + y, 0), 0);
+  const waiting = data.attention.length;
+  const share = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
 
   return (
-    <div>
+    <div className="ad-page" data-section="overview">
       <div className="ad-hero">
         <div>
           <p className="ad-kicker"><b>Mission control</b> &middot; {today}</p>
           <h1 className="ad-h1">{greeting}, {first}.</h1>
-          <p className="ad-note">
-            <b>{total}</b> customer{total === 1 ? "" : "s"} across four segments &middot; <b>{thisMonth}</b> new in the last four weeks &middot; every number here is read live.
-          </p>
+          <p className="ad-note">Every number here is read live.</p>
         </div>
+        {/* The three numbers the day starts with, from the same data the
+            tiles and lists below are drawn from. */}
+        <dl className="ad-readout">
+          <div>
+            <dt>Customer{total === 1 ? "" : "s"}, four segments</dt>
+            <dd><CountUp value={total} /></dd>
+          </div>
+          <div>
+            <dt>New, last four weeks</dt>
+            <dd>+<CountUp value={thisMonth} /></dd>
+          </div>
+          <div data-tone={waiting > 0 ? "warn" : "ok"}>
+            <dt>Needs attention</dt>
+            <dd><CountUp value={waiting} /></dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Every customer on one bar, split by segment. */}
+      <div
+        className="ad-segbar"
+        role="img"
+        aria-label={`Customers by segment: ${TILES.map((t) => `${data.counts[t.section]} ${t.label.toLowerCase()}`).join(", ")}`}
+      >
+        {TILES.map((t) => (
+          <span key={t.section} className={t.section} style={{ "--n": data.counts[t.section] } as CSSProperties} />
+        ))}
       </div>
 
       <div className="ad-tiles">
@@ -69,7 +97,7 @@ export default async function AdminIndexPage() {
                 <span className="ad-tile-arrow"><ArrowIcon /></span>
               </span>
               <span className="ad-tile-count"><CountUp value={data.counts[t.section]} /></span>
-              <span className="ad-tile-label">{t.label}</span>
+              <span className="ad-tile-label">{t.label}<span className="ad-tile-share">{share(data.counts[t.section])}%</span></span>
               <span className="ad-tile-note">{t.note}</span>
               <span className="ad-tile-foot">
                 <Sparkbars values={series} label={`${t.label} sign-ups, last 12 weeks`} />
@@ -81,6 +109,28 @@ export default async function AdminIndexPage() {
       </div>
 
       <div className="ad-grid-2">
+        {/* First, because it is the only list here with somebody waiting at
+            the other end of it. */}
+        <section className="ad-card">
+          <div className="ad-panel-head">
+            <h2 className="ad-h2">Needs attention {waiting > 0 && <span className="ad-n" data-tone="warn">{waiting}</span>}</h2>
+            <span className="ad-count">{waiting === 0 ? "Nothing waiting" : `${waiting} item${waiting === 1 ? "" : "s"}`}</span>
+          </div>
+          {waiting > 0 ? (
+            <div className="ad-attn">
+              {data.attention.map((a) => (
+                <Link key={a.key} href={a.href} className={`ad-attn-item ${a.tone}`}>
+                  <span className="ad-attn-dot" aria-hidden="true" />
+                  <span className="ad-attn-main"><b>{a.title}</b><small>{a.sub}</small></span>
+                  <span className="ad-attn-go">{a.go} &rarr;</span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="ad-clear"><span className="ad-attn-dot" aria-hidden="true" />All clear. No enquiries waiting, no trials about to end, nothing closed.</div>
+          )}
+        </section>
+
         <section className="ad-card">
           <div className="ad-panel-head">
             <h2 className="ad-h2">Recent</h2>
@@ -99,26 +149,6 @@ export default async function AdminIndexPage() {
             ))}
             {data.recent.length === 0 && <div className="ad-clear">Nobody has signed up yet.</div>}
           </div>
-        </section>
-
-        <section className="ad-card">
-          <div className="ad-panel-head">
-            <h2 className="ad-h2">Needs attention</h2>
-            <span className="ad-count">{data.attention.length === 0 ? "Nothing waiting" : `${data.attention.length} item${data.attention.length === 1 ? "" : "s"}`}</span>
-          </div>
-          {data.attention.length > 0 ? (
-            <div className="ad-attn">
-              {data.attention.map((a) => (
-                <Link key={a.key} href={a.href} className={`ad-attn-item ${a.tone}`}>
-                  <span className="ad-attn-dot" aria-hidden="true" />
-                  <span className="ad-attn-main"><b>{a.title}</b><small>{a.sub}</small></span>
-                  <span className="ad-attn-go">{a.go} &rarr;</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="ad-clear"><span className="ad-attn-dot" aria-hidden="true" />All clear. No enquiries waiting, no trials about to end, nothing closed.</div>
-          )}
         </section>
       </div>
     </div>

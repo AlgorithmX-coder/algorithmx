@@ -34,14 +34,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
      * for anyone whose browser still holds an ordinary customer session. */
     return (
       <div className="admin-ui admin-gate">
-        <BrandCube size={44} />
-        <p className="admin-gate-who">Signed in as {session.user.email}</p>
-        <p>This area is for AlgorithmX staff.</p>
-        <div className="admin-gate-actions">
-          <form action={handleSignOut}>
-            <button type="submit" className="ad-btn ad-btn-pri">Sign out and switch account</button>
-          </form>
-          <Link href="/">Back to the site</Link>
+        <div className="admin-gate-card">
+          <span className="admin-gate-mark"><BrandCube size={44} /></span>
+          <p className="admin-gate-kicker">Staff only</p>
+          <p className="admin-gate-title">This area is for AlgorithmX staff.</p>
+          <p className="admin-gate-who">Signed in as {session.user.email}</p>
+          <div className="admin-gate-actions">
+            <form action={handleSignOut}>
+              <button type="submit" className="ad-btn ad-btn-pri">Sign out and switch account</button>
+            </form>
+            <Link href="/">Back to the site</Link>
+          </div>
         </div>
       </div>
     );
