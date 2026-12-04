@@ -12,6 +12,7 @@ import { applyTeams, chatTitle, findChannel, nameOf, type Presence, type Reactio
 import { leavingEarly, newRun, react as scriptReact, startPart, tick as scriptTick, type Act, type MeetingRun, type Share } from "./tmMeeting";
 import { SCRIPTS } from "./scripts";
 import { meetingChatId } from "./teamsNeeds";
+import { advance as vmAdvanceBy, markHeard } from "./voicemail";
 
 type Get = () => SimState;
 type SetS = (fn: (s: SimState) => SimState) => void;
@@ -644,7 +645,59 @@ export function createTeamsController(b: TeamsBase) {
     if (run()?.share) shrink(true);
   }
 
+  /* ----- Calls: the desk phone and its voicemail ----- */
+
+  type VmView = NonNullable<TeamsWinState["vm"]>;
+  const vmOf = (winId: string): VmView => tmOf(winId)?.vm ?? { tab: "history", open: null, playing: false, pos: 0 };
+  const patchVm = (winId: string, fn: (v: VmView) => VmView) => patch(winId, (t) => ({ ...t, vm: fn(t.vm ?? { tab: "history", open: null, playing: false, pos: 0 }) }));
+  const voicemail = (id: string | null) => (id ? get().teams.voicemails?.find((v) => v.id === id) : undefined);
+
+  function callsTab(winId: string, tab: VmView["tab"]) {
+    patchVm(winId, (v) => ({ ...v, tab, playing: false }));
+  }
+  /** Choose a voicemail in the list: the player shows it, ready to play. */
+  function openVoicemail(winId: string, id: string) {
+    const v = voicemail(id);
+    if (!v) return;
+    patchVm(winId, (x) => ({ ...x, tab: "voicemail", open: id, playing: false, pos: 0 }));
+    emit({ type: "voicemailOpened", id, name: v.name });
+  }
+  function vmPlay(winId: string) {
+    const x = vmOf(winId);
+    const v = voicemail(x.open);
+    if (!v) return;
+    const from = x.pos >= v.seconds ? 0 : x.pos;
+    patchVm(winId, (y) => ({ ...y, playing: true, pos: from }));
+    emit({ type: "voicemailPlayed", id: v.id, name: v.name, number: v.number });
+  }
+  function vmPause(winId: string) {
+    patchVm(winId, (y) => ({ ...y, playing: false }));
+  }
+  /** Back to the start and play again. */
+  function vmRestart(winId: string) {
+    patchVm(winId, (y) => ({ ...y, pos: 0 }));
+    vmPlay(winId);
+  }
+  /** Playback moves on (the window's timer, or "Do it for me" hurrying it). */
+  function vmAdvance(winId: string, dt: number) {
+    const x = vmOf(winId);
+    const v = voicemail(x.open);
+    if (!v || !x.playing) return;
+    const r = vmAdvanceBy(v, x.pos, dt);
+    patchVm(winId, (y) => ({ ...y, pos: r.pos, playing: !r.ended }));
+    if (r.ended) {
+      set((s) => ({ ...s, teams: markHeard(s.teams, v.id) }));
+      emit({ type: "voicemailHeard", id: v.id, name: v.name, number: v.number });
+    }
+  }
+
   return {
+    callsTab,
+    openVoicemail,
+    vmPlay,
+    vmPause,
+    vmRestart,
+    vmAdvance,
     tmOf,
     mainId,
     meetingWinId,

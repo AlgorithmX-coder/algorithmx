@@ -154,6 +154,10 @@ export type Win11Event = Base &
     | { type: "meetingView"; view: string }
     | { type: "meetingHeard"; who: string; text: string; aside: boolean; chat: boolean }
     | { type: "meetingLeft"; eventId: string; early: boolean; how: "leave" | "close" }
+    /* ----- the desk phone in Teams (Calls) ----- */
+    | { type: "voicemailOpened"; id: string; name: string }
+    | { type: "voicemailPlayed"; id: string; name: string; number: string }
+    | { type: "voicemailHeard"; id: string; name: string; number: string }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
     /* ----- Word (see word/state.ts) ----- */
@@ -374,6 +378,8 @@ export interface TeamsWinState {
   mini?: boolean;
   /** A small card saying what a control does at work. */
   note: { title: string; body: string } | null;
+  /** Calls: the tab showing, the voicemail open, and where playback is (seconds). */
+  vm?: { tab: "history" | "voicemail" | "contacts"; open: string | null; playing: boolean; pos: number };
 }
 
 export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | AppState;
