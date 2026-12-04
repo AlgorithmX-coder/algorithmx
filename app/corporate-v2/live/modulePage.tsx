@@ -1,0 +1,58 @@
+import { notFound, redirect } from "next/navigation";
+import { auth } from "@/app/lib/auth";
+import { hasEntitlement } from "@/app/lib/entitlements";
+import { DB_TO_PHASE, DB_TO_TRACK, defaultToolFor, firmViewOf, firstNameOf, getEnrolment } from "@/app/lib/aiCleared";
+import { COURSES, type CourseSlug } from "@/app/ai-cleared/engine/courses";
+import type { ModuleManifest } from "@/app/ai-cleared/engine/types";
+import type { ModuleSummary } from "@/app/ai-cleared/manifests";
+import Player from "@/app/corporate-v2/player/Player";
+
+/* One live module page for the three workplace courses on the v2 player:
+ * /ai-cleared/m/[n], /ai-fluent/m/[n] and /cyber-awareness/m/[n] each call
+ * this with their own manifests. The same gate, firm view, track, course
+ * map and resume point the old pages fed ClearedPlayer; the tool chip's
+ * Change goes to the course's own picker (<base>/tool). Server only. */
+
+export async function liveModulePage({
+  course,
+  raw,
+  getModule,
+  list,
+}: {
+  course: CourseSlug;
+  raw: string;
+  getModule: (n: number) => ModuleManifest | null;
+  list: ModuleSummary[];
+}) {
+  const base = COURSES[course].base;
+  const n = Number(raw);
+  const manifest = Number.isInteger(n) ? getModule(n) : null;
+  if (!manifest) notFound();
+
+  const session = await auth();
+  if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${base}/m/${n}`)}`);
+  const userId = session.user.id;
+
+  const [entitled, enrolment] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course)]);
+  if (!entitled || !enrolment) redirect(base);
+
+  const firm = firmViewOf(enrolment);
+  const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
+  const mine = progress.get(n);
+  const courseMap = list.map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available, done: !!progress.get(m.n)?.completedAt }));
+
+  return (
+    <Player
+      manifest={manifest}
+      track={DB_TO_TRACK[enrolment.track]}
+      firm={firm}
+      firmTool={defaultToolFor(firm)}
+      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
+      courseMap={courseMap}
+      initialPhase={mine && !mine.completedAt ? DB_TO_PHASE[mine.phase] : undefined}
+      live
+      exitHref={base}
+      pickerHref={`${base}/tool`}
+    />
+  );
+}
