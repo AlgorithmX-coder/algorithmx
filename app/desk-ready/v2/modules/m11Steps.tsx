@@ -88,7 +88,7 @@ export const SCAM_DO: DoIt = {
       say: "Four left. Two are scams and two are real, though they sound alarming. For each one, check who really sent it and where any link goes. Report the two scams as phishing, and leave the real ones where they are.",
       hints: ["Real emails can sound urgent too. What gives a scam away is a sender's address that is not who it claims, a link to somewhere else, or a request for money, a password or secrecy.", `The scams are "${D.SCAM_PW.subject}" (it goes to ${D.FAKE_HOST}) and "${D.SCAM_PARCEL.subject}" (couriers never ask for a fee by email). Ravi's email and Hopwell's are real.`],
       didIt: `I reported "${D.SCAM_PW.subject}" and "${D.SCAM_PARCEL.subject}" as phishing, and left Ravi's and Hopwell's emails alone.`,
-      done: "Three scams reported, two real emails left alone.",
+      done: "Three scams reported, two real emails left alone. Alarming is not the same as fake.",
       showMe: "outlook.rb.report",
       perform: [
         { action: "reportMail", arg: { id: D.SCAM_PW.id, as: "phishing" } },
@@ -229,7 +229,7 @@ export const SIGNIN_DO: DoIt = {
       say: "Now sign in with your new password. Your phone, at the bottom right, asks if it is you: type the number the sign-in page shows, then choose Yes.",
       hints: ["The number on your screen is what proves the request on your phone is yours. A request with no number on your own screen is someone else's.", "Choose Sign in, type your new password, Sign in. The page shows a two-digit number: type it on the phone, then Yes."],
       didIt: `I signed in with ${D.DEMO_PASSWORD}, typed the number from the sign-in page on my phone and chose Yes.`,
-      done: "Signed in: the number matched, so it was you.",
+      done: "Signed in. The number matched, which proves the request on your phone was yours.",
       showMe: "hr.signin.password",
       perform: [
         { action: "hrUsePassword", arg: { password: D.DEMO_PASSWORD } },
@@ -245,8 +245,8 @@ export const SIGNIN_DO: DoIt = {
       say: "Later, you are working on something else and not signing in to anything. Watch your phone. When a sign-in request comes, you did not start it: choose No, it's not me.",
       hints: ["A request you did not start means someone has your password and is trying to get in. Your No stops them at the door.", "When the phone at the bottom right asks Are you trying to sign in?, choose No, it's not me. Do not type a number."],
       didIt: "A sign-in request came that I had not started, and I chose No, it's not me.",
-      done: "Nobody got in. Next: tell IT.",
-      seed: { open: ["outlook", `edge:${HR_HOME}`], maximise: true, needs: { contacts: D.CONTACTS, web: { mfa: [D.UNEXPECTED], freshMfa: true, phone: true } } },
+      done: "Nobody got in. A request you did not start means someone has your password: next, tell IT.",
+      seed: { open: ["outlook", `edge:${HR_HOME}`], maximise: true, closeEdge: true, closeExcel: true, closeWord: true, needs: { contacts: D.CONTACTS, web: { mfa: [D.UNEXPECTED], freshMfa: true, phone: true } } },
       showMe: "phone",
       perform: [{ action: "waitPrompt" }, { action: "phoneAnswer", arg: { answer: "no" } }],
       commit: "auto",
@@ -325,7 +325,7 @@ export const SEND_DO: DoIt = {
       say: "In Outlook, press New mail and start typing Sam in To: two Sams come up. Pick Sam Evans, Warehouse Operative (a line saying someone is outside your organisation means the wrong one). Attach Warehouse rota December (2), add a subject and send.",
       hints: ["Suggestions put the person you emailed most recently first, not the one you want. Read the whole entry before you pick, and watch for the line that says someone is outside your organisation.", "To: type Sam and choose Sam Evans (Warehouse Operative). Attach, Browse this computer, Documents, Rotas, Warehouse rota December (2). Subject: December rota. Send."],
       didIt: "I sent Sam Evans the December rota, Warehouse rota December (2), the copy without pay.",
-      done: "The right Sam, and the copy without pay.",
+      done: "The right Sam, and the copy without pay. Two checks before every Send: who, and what is attached.",
       showMe: "outlook.newMail",
       perform: [
         { action: "focus", arg: "outlook" },
@@ -384,7 +384,7 @@ export const SEND_DO: DoIt = {
       say: "One more. Yesterday at 16:20 you sent Kent Bakery's November statement to Daniel Price at Bright Cafe, the wrong customer. Tell your manager, Daniel Okafor, now: in Sent Items open that email, press Forward and send it to him, saying what went, to whom and when. Do not delete it.",
       hints: ["Owning up at once is what puts it right: your manager decides what happens next. Deleting your copy does not take it back from Daniel Price, and loses the record.", "Choose Sent Items on the left, open Your account statement for November, press Forward. To: Daniel Okafor. Say: yesterday at 16:20 I sent Kent Bakery's statement to Daniel Price at Bright Cafe by mistake."],
       didIt: "I forwarded the email to Daniel Okafor: yesterday at 16:20, Kent Bakery's statement went to Daniel Price at Bright Cafe.",
-      done: "Told straight away, with what, who and when.",
+      done: "Told straight away, with what, who and when. Owning up at once is what puts it right fastest.",
       showMe: "outlook.folders",
       perform: [
         { action: "selectFolder", arg: "Sent Items" },
@@ -423,7 +423,7 @@ export const DATA_DO: DoIt = {
       say: `Mark Benson says he is an old friend of Rita at Oak Street Deli, and asks for her address and phone number. Reply to Mark: say you cannot give out a customer's details. Then forward his email to Daniel, so he knows someone is asking.`,
       hints: ["Anyone can say they are a friend. Customers' details are only for the work we do for them, so the answer is a polite no, and your manager hears about it.", "Open Mark's email, Reply: Sorry, we can't give out our customers' details. Send. Then open it again, Forward, To: Daniel Okafor, Send."],
       didIt: "I replied to Mark that we cannot give out customers' details, and forwarded his email to Daniel.",
-      done: "Nothing given out, and Daniel knows.",
+      done: "Nothing given out, and Daniel knows someone was asking about Rita.",
       seed: { open: ["outlook"], maximise: true, closeExcel: true, closeEdge: true, closeWord: true, needs: L5_NEEDS },
       showMe: `outlook.msg.${D.MAIL_MARK.id}`,
       perform: [
@@ -488,9 +488,9 @@ export const DATA_DO: DoIt = {
       kind: "sim",
       id: "m11-data-sar",
       say: `Joan Hartley, a customer, asks for a copy of all the information we hold about her. That is not yours to answer: forward her email to Daniel today, so the company can answer it in time.`,
-      hints: ["Anyone can ask a company for the information it holds about them. The company must answer, and there is a time limit, so your part is to pass it on the same day.", `Open "${D.MAIL_SAR.subject}", press Forward, To: Daniel Okafor, and Send.`],
+      hints: ["Anyone can ask a company for the information it holds about them. The company must answer, and it cannot wait, so your part is to pass it on the same day.", `Open "${D.MAIL_SAR.subject}", press Forward, To: Daniel Okafor, and Send.`],
       didIt: "I forwarded Joan Hartley's request to Daniel the same day.",
-      done: "Daniel has it today: the company must answer, and there is a time limit.",
+      done: "Daniel has it today: the company must answer, and it cannot wait.",
       showMe: `outlook.msg.${D.MAIL_SAR.id}`,
       perform: [
         { action: "focus", arg: "outlook" },

@@ -196,7 +196,9 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   if (needs.remind?.length && mail.cal?.events.some((e) => needs.remind!.includes(e.id) && e.dismissed)) mail = { ...mail, cal: { ...mail.cal, events: mail.cal.events.map((e) => (needs.remind!.includes(e.id) ? { ...e, dismissed: false } : e)) } };
   const teams = needs.teams && pc.teams ? ensureTeams(pc.teams, needs.teams, now) : pc.teams;
 
-  const web = needs.web && pc.web ? ensureWeb(pc.web, needs.web) : pc.web;
+  let web = needs.web && pc.web ? ensureWeb(pc.web, needs.web) : pc.web;
+  /* the phone is on the desk only for the steps that put it there */
+  if (web?.phone && needs.web?.phone !== true) web = { ...web, phone: false };
 
   if (fs === pc.fs && mail === pc.mail && teams === pc.teams && web === pc.web) return pc;
   return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}) };

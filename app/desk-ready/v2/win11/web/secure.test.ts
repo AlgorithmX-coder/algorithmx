@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { answerMfa, newMatchNumber, pwFacts, pwPrint, siteRefuses, wordsIn, type MfaPrompt } from "./secure";
 import { ensureWeb, emptyWeb, readWeb, restoreWeb, resumeWeb } from "./webState";
+import { ensure } from "../ensure";
+import { northfieldFs, northfieldMail } from "../seed";
 
 const ME = { first: "Jordan", last: "Miles", company: ["northfield", "supplies"] };
 
@@ -80,5 +82,12 @@ describe("the account and the phone on the remembered computer", () => {
     expect(w.mfa).toEqual([ask]);
     expect(w.phone).toBe(true);
     expect(readWeb({ v: 1, bookings: [], leave: [], balance: 0, teamLeave: [] }).account).toBeUndefined();
+  });
+  it("takes the phone off the desk when a later step does not ask for it", () => {
+    const pc = ensure({ fs: northfieldFs(), mail: northfieldMail(0), web: emptyWeb() }, { web: { account: acc, phone: true } }, 0);
+    expect(pc.web?.phone).toBe(true);
+    expect(ensure(pc, { web: { account: acc, phone: true } }, 0).web?.phone).toBe(true);
+    expect(ensure(pc, { contacts: [] }, 0).web?.phone).toBe(false);
+    expect(ensure(pc, { web: { balance: 3 } }, 0).web?.phone).toBe(false);
   });
 });

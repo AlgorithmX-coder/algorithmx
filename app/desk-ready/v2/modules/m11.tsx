@@ -92,7 +92,7 @@ const m11: ModuleDefV2 = {
     { term: "Reply all", definition: "Replies to everyone the email went to. Use Reply when only the sender needs your answer.", example: "Your lunch choice to Emma only." },
     { term: "personal data", definition: "Any information about a living person who can be identified: names, addresses, phone numbers, dates of birth, notes.", example: "The Customer list." },
     { term: "data breach", definition: "Personal data lost, sent to the wrong person, or seen by someone who should not see it. Tell your manager straight away.", example: "A statement sent to the wrong customer." },
-    { term: "subject access request", definition: "Someone asking a company for a copy of the information it holds about them. The company must answer, and there is a time limit: pass it to your manager the same day.", example: "Joan Hartley's request." },
+    { term: "subject access request", definition: "Someone asking a company for a copy of the information it holds about them. The company must answer, and it cannot wait: pass it to your manager the same day.", example: "Joan Hartley's request." },
   ],
 
   lessons: [
@@ -377,7 +377,7 @@ const m11: ModuleDefV2 = {
         },
         {
           h: "Someone asks for their own information",
-          body: ["Anyone can ask a company for a copy of the information it holds about them. It is called a subject access request.", "The company must answer, and there is a time limit. Do not answer it yourself, and do not ignore it: pass it to your manager the same day."],
+          body: ["Anyone can ask a company for a copy of the information it holds about them. It is called a subject access request.", "The company must answer, and it cannot wait. Do not answer it yourself, and do not ignore it: pass it to your manager the same day."],
           good: [{ text: "Forward it to your manager today", note: "Your part, done." }],
         },
       ],
@@ -405,9 +405,9 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "A customer asks for a copy of all the information we hold about them. What do you do?",
           options: [
-            { text: "Pass it to your manager the same day", correct: true, why: "The company must answer, and there is a time limit." },
+            { text: "Pass it to your manager the same day", correct: true, why: "The company must answer, and it cannot wait." },
             { text: "Answer it yourself", why: "It goes to your manager, who makes sure it is answered properly." },
-            { text: "Leave it until it is quieter", why: "There is a time limit, so it goes on today." },
+            { text: "Leave it until it is quieter", why: "It cannot wait, so it goes on today." },
           ],
         },
       ],
@@ -467,7 +467,7 @@ const m11: ModuleDefV2 = {
           { code: "Save As, then trim", what: "A copy with only what is needed, named clearly.", example: "Delivery list December 2026." },
           { code: "Share by name", what: "Named people, Can view. Never a link for anyone.", example: "Tom Reid." },
           { code: "Empty the bin", what: "Delete stray copies, then empty the Recycle Bin.", example: "Downloads." },
-          { code: "Their own information", what: "The company must answer, with a time limit: to your manager the same day.", example: "Forward it today." },
+          { code: "Their own information", what: "The company must answer, and it cannot wait: to your manager the same day.", example: "Forward it today." },
         ],
       },
     ],

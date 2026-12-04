@@ -328,7 +328,7 @@ describe("Lesson 5: customer details", () => {
 
   it("a subject access request goes to Daniel the same day; never answered or deleted", () => {
     expectPass(judge("m11-data-sar", { raw: ev(sent({ mode: "forward", forwardOf: D.MAIL_SAR.id, to: [D.ADDR.daniel], ownBody: "Daniel, this came in today." })) }));
-    expectFail(judge("m11-data-sar", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_SAR.id, to: [D.ADDR.joan], ownBody: "Dear Joan, we hold your address." })) }), /Do not answer it yourself/, /time limit/);
-    expectFail(judge("m11-data-sar", {}, moveTo(D.MAIL_SAR.id, F.deleted)), /time limit/);
+    expectFail(judge("m11-data-sar", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_SAR.id, to: [D.ADDR.joan], ownBody: "Dear Joan, we hold your address." })) }), /Do not answer it yourself/, /cannot wait/);
+    expectFail(judge("m11-data-sar", {}, moveTo(D.MAIL_SAR.id, F.deleted)), /cannot wait/);
   });
 });

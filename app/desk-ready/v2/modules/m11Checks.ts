@@ -90,7 +90,7 @@ export function hoverStep() {
     const slip = l1Slip(ctx);
     if (slip) return fail(slip);
     const hov = of(ctx, "linkHovered");
-    if (hov.some((e) => e.id === D.SCAM_PW.id)) return pass(`The button goes to ${D.FAKE_HOST}: not Microsoft's address, and not Northfield's either.`);
+    if (hov.some((e) => e.id === D.SCAM_PW.id)) return pass();
     const other = lastOf(hov);
     if (other) return pending(`That is a link in ${D.L1_WHAT[other.id] ?? "another email"}. Open "Your password expires today" and point at its button.`);
     return pending();
@@ -107,7 +107,7 @@ export function addressBarStep() {
     const opened = of(ctx, "pageOpened").some((e) => hostOf(e.url) === D.FAKE_HOST);
     if (!opened) return pending();
     if (showsFake(ctx)) return pending(`Read the address bar: ${D.FAKE_HOST}. The page looks like Microsoft's, the address is not. Close the tab (the x on it) without typing anything.`);
-    return pass("The address bar tells you whose page it really is, whatever the page looks like. Nothing typed, nothing lost.");
+    return pass();
   };
 }
 
@@ -119,7 +119,7 @@ export function giftStep() {
     const people = of(ctx, "personOpened");
     const saw = people.some((e) => e.id === D.SCAM_GIFT.id && e.field === "from");
     const reported = inJunkAs(msgOf(ctx, D.SCAM_GIFT.id), "phishing");
-    if (saw && reported) return pass(`${D.ADDR.fakeDaniel}: a free email address, not Daniel's. A boss who wants gift cards, in a hurry and in secret, is a scam every time.`);
+    if (saw && reported) return pass();
     if (reported) return pending("Reported. One more look: open Junk Email, open it, and select the name Daniel Okafor at the top to see the address it really came from.");
     if (saw) return pending(`${D.ADDR.fakeDaniel} is not a Northfield address. Now report it: Report, then Report phishing.`);
     const other = lastOf(people);
@@ -134,7 +134,7 @@ export function restStep() {
     const slip = l1Slip(ctx);
     if (slip) return fail(slip);
     const left = D.SCAMS.filter((s) => !inJunkAs(msgOf(ctx, s.id), "phishing"));
-    if (!left.length) return pass("Three scams reported, two real emails left where they were. Alarming is not the same as fake: the sender's address and where the link goes are what tell you.");
+    if (!left.length) return pass();
     if (left.length === 1 && left[0].id !== D.SCAM_GIFT.id) return pending(`One more scam to report: ${D.L1_WHAT[left[0].id]}.`);
     return pending();
   };
@@ -186,7 +186,7 @@ export function compareStep() {
     if (slip) return fail(slip);
     const saw = of(ctx, "personOpened").some((e) => e.id === D.FAKE_HARLOW.id && e.field === "from");
     const real = of(ctx, "mailOpened").some((e) => e.id === D.REAL_TOM.id);
-    if (saw && real) return pass(`harlow-packaging.example, with a hyphen, against harlowpackaging.example on Tom's real email. One character, and it is not Harlow.`);
+    if (saw && real) return pass();
     if (saw) return pending(`${D.ADDR.fakeTom}. Now open Tom's earlier email, "${D.REAL_TOM.subject}", and compare the address on it.`);
     if (real) return pending(`Now open "${D.FAKE_HARLOW.subject}" again and select the name Tom Hale at the top, to see its full address.`);
     return pending();
@@ -198,7 +198,7 @@ export function callStep() {
   return (ctx: StepCtx): CheckResult => {
     const slip = l2Slip(ctx);
     if (slip) return fail(slip);
-    if (of(ctx, "callHeard").some((e) => e.lineId === D.LINE_HARLOW.id)) return pass("Tom says nothing has changed. The email is a fake, and you found out without paying a penny.");
+    if (of(ctx, "callHeard").some((e) => e.lineId === D.LINE_HARLOW.id)) return pass();
     const placed = lastOf(of(ctx, "callPlaced"));
     if (!placed) return pending();
     if (digits(placed.number) !== digits(D.HARLOW_NUMBER)) return pending(`Nobody answers on ${placed.number}. Check the number against Harlow's row on the Supplier list, in Accounts.`);
@@ -212,7 +212,7 @@ export function reportFakeStep() {
   return (ctx: StepCtx): CheckResult => {
     const slip = l2Slip(ctx);
     if (slip) return fail(slip);
-    if (inJunkAs(msgOf(ctx, D.FAKE_HARLOW.id), "phishing")) return pass("Reported, and the Supplier list still has Harlow's real bank details.");
+    if (inJunkAs(msgOf(ctx, D.FAKE_HARLOW.id), "phishing")) return pass();
     return pending();
   };
 }
@@ -246,7 +246,7 @@ export function priyaStep() {
     const last = lastOf(of(ctx, "mailSent"));
     if (!last) return pending();
     const r = bankSlip(last.ownBody) ?? sentReason(ctx, last, PRIYA_FAKE);
-    return r ? fail(r) : pass("Priya knows it is a fake, how you know, and that nothing was changed or paid.");
+    return r ? fail(r) : pass();
   };
 }
 
@@ -273,7 +273,7 @@ export function newPasswordStep() {
     if (!last) return pending();
     if (last.type === "pwChanged") {
       const r = pwReason(last.facts);
-      return r ? fail(r) : pass("Three random words: long, easy for you to remember, and very hard to guess.");
+      return r ? fail(r) : pass();
     }
     if (last.type === "pwChangeError") {
       if (/at least|too short|characters/i.test(last.message)) return fail(`Too short: the site will not take it, and short passwords are guessed quickly anyway. Use three random words, like Kettle Cactus Rowing (but not that one).`);
@@ -288,7 +288,7 @@ export function newPasswordStep() {
 export function approveStep() {
   return (ctx: StepCtx): CheckResult => {
     const ans = lastOf(of(ctx, "mfaAnswered").filter((e) => e.kind === "signin"));
-    if (ans?.answer === "approved") return pass("Matched and approved: you are in. The number proves the request on your phone is the sign-in on your own screen.");
+    if (ans?.answer === "approved") return pass();
     if (ans?.answer === "wrongNumber") return fail("The number you typed did not match the one on the sign-in page, so the phone refused it. Always type the number your own screen shows: if your screen shows no number, the request is not yours. Sign in again.");
     if (ans?.answer === "denied") return pending("You chose No, it's not me, so the sign-in stopped. This time it was you: sign in again, and type the number the page shows.");
     const tried = lastOf(of(ctx, "signInTried"));
@@ -302,7 +302,7 @@ export function unexpectedStep() {
   return (ctx: StepCtx): CheckResult => {
     const p = ctx.web?.mfa?.find((x) => x.id === D.UNEXPECTED.id);
     const a = p?.answer ?? lastOf(of(ctx, "mfaAnswered").filter((e) => e.id === D.UNEXPECTED.id))?.answer;
-    if (a === "denied") return pass("Nobody got in. A request you did not start means someone else has your password: IT needs to know, now.");
+    if (a === "denied") return pass();
     if (a === "approved") return fail(`You approved a sign-in you did not start: that lets in whoever has your password. On a real computer, tell IT straight away so they can lock the account. ${AGAIN}`);
     if (a === "wrongNumber") return fail(`You tried to approve it. There was no number on your screen because you were not signing in, and that alone tells you it is not you. The answer is No, it's not me. ${AGAIN}`);
     return pending();
@@ -331,13 +331,13 @@ export function itStep() {
     const t = last.ownBody;
     if (/password\s*(is|was|:)/i.test(t) || t.includes(D.TEMP_PASSWORD) || t.includes(D.DEMO_PASSWORD)) return fail(`Never put a password in an email, not even to IT: IT never needs it, and an email can be read by anyone it reaches. ${AGAIN}`);
     const r = sentReason(ctx, last, IT_TELL);
-    return r ? fail(r) : pass("IT knows what happened and when, so they can check your account.");
+    return r ? fail(r) : pass();
   };
 }
 
 /** Step 5: lock the computer before walking away. */
 export function lockStep() {
-  return (ctx: StepCtx): CheckResult => (of(ctx, "power").some((e) => e.action === "lock") ? pass("Locked: nobody can read or send as you while you are away. Windows + L, every time you stand up.") : pending());
+  return (ctx: StepCtx): CheckResult => (of(ctx, "power").some((e) => e.action === "lock") ? pass() : pending());
 }
 
 /* ── Lesson 4: sending to the right person ─────────────────────────── */
@@ -348,7 +348,7 @@ export function rotasStep() {
     const opened = new Set(of(ctx, "fileOpened").map((e) => e.path));
     const pay = opened.has(D.ROTA_PAY);
     const safe = opened.has(D.ROTA_SAFE);
-    if (pay && safe) return pass("Warehouse rota December has everyone's pay and National Insurance numbers. The (2) copy has shifts only: that is the one for Sam.");
+    if (pay && safe) return pass();
     if (pay || safe) return pending(`Now open the other copy, ${pay ? "Warehouse rota December (2)" : "Warehouse rota December"}, and compare.`);
     return pending();
   };
@@ -376,7 +376,7 @@ export function rotaSendStep() {
     if (everyone(last).some((a) => same(a, D.ADDR.samEllis))) return fail(`It went to Sam Ellis at Kent Bakery: the first Sam the suggestions offered, outside Northfield. The line above To warned: Some recipients are outside your organisation. If this were real, you would tell Daniel straight away. ${AGAIN}`);
     if (last.attachments.some((n) => baseName(n) === ROTA_PAY_BASE)) return fail(`That copy has everyone's pay and National Insurance numbers on it, and now Sam has them. Open an attachment and check it before you send. If this were real, you would tell Daniel straight away. ${AGAIN}`);
     const r = sentReason(ctx, last, ROTA_SEND);
-    return r ? fail(r) : pass("The right Sam, the right copy. Two checks before Send: who it is going to, and what is attached.");
+    return r ? fail(r) : pass();
   };
 }
 
@@ -398,7 +398,7 @@ export function lunchStep() {
     }
     if (last.mode === "replyAll" || everyone(last).some((a) => same(a, D.ADDR.allStaff))) return fail(`Reply all sent your choice to everyone at Northfield. Only Emma needs it: use Reply, not Reply all, whenever only the sender needs your answer. ${AGAIN}`);
     const r = sentReason(ctx, last, LUNCH_REPLY);
-    return r ? fail(r) : pass("Just Emma. Reply all is for when everyone on the email needs your answer.");
+    return r ? fail(r) : pass();
   };
 }
 
@@ -426,7 +426,7 @@ export function bccStep() {
       ],
       "Hello, our last delivery before Christmas is on Wednesday 23 December, and our first after Christmas is on Monday 4 January. Thank you for your custom this year. Jordan, Northfield Supplies",
     );
-    return b ? fail(b) : pass("One email, and no customer can see another's address. Bcc for anyone who should not see each other.");
+    return b ? fail(b) : pass();
   };
 }
 
@@ -454,7 +454,7 @@ export function oopsStep() {
     const last = lastOf(sends);
     if (!last) return pending();
     const r = sentReason(ctx, last, OOPS_TELL);
-    return r ? fail(r) : pass("Told straight away, with what, who and when. That is the part that matters: mistakes get put right fastest when they are reported at once.");
+    return r ? fail(r) : pass();
   };
 }
 
@@ -485,7 +485,7 @@ export function markStep() {
       const r = sentReason(ctx, fwd, MARK_FORWARD);
       if (r) return fail(r);
     }
-    if (reply && fwd) return pass("No details given, and Daniel knows someone was asking about Rita. Being kind is fine; giving out a customer's address is not.");
+    if (reply && fwd) return pass();
     if (reply) return pending("Now forward Mark's email to Daniel, so he knows someone is asking about Rita.");
     if (fwd) return pending("Now reply to Mark: say you cannot give out a customer's details.");
     return pending();
@@ -550,7 +550,7 @@ export function deliveryListStep() {
     const names = new Set(Object.values(sh?.cells ?? {}).map((c) => String(c.value ?? "")));
     const gone = D.CUST_ROWS.filter((r) => !names.has(r[0]));
     if (gone.length) return fail(`${andList(gone.map((r) => r[0].split(",")[0]))} ${gone.length > 1 ? "are" : "is"} missing from it. Tom needs every customer: undo, and delete only the columns.`);
-    return pass("Only what Tom needs: names, addresses, postcodes and slots. Phone numbers, birthdays and notes stay in the office.");
+    return pass();
   };
 }
 
@@ -584,7 +584,7 @@ export function downloadsStep() {
     if (still) return pending();
     const inBin = Object.values(fs.nodes).some((x) => x.parent === BIN && x.name === EXPORT_NAME);
     if (inBin) return pending("It is in the Recycle Bin, where anyone at this computer could put it back. Empty the Recycle Bin.");
-    return pass("Gone for good. A copy of customers' details nobody needs is a copy that can leak.");
+    return pass();
   };
 }
 
@@ -598,12 +598,12 @@ export const SAR_FORWARD: ComposeSpec = {
 export function sarStep() {
   return (ctx: StepCtx): CheckResult => {
     const m = msgOf(ctx, D.MAIL_SAR.id);
-    if (!m || deleted(m)) return fail("Deleting it does not make it go away: the company must answer, and there is a time limit. Open Deleted Items, move it back to the Inbox, and forward it to Daniel.");
+    if (!m || deleted(m)) return fail("Deleting it does not make it go away: the company must answer, and it cannot wait. Open Deleted Items, move it back to the Inbox, and forward it to Daniel.");
     const sends = of(ctx, "mailSent");
-    if (sends.some((e) => e.inReplyTo === D.MAIL_SAR.id || everyone(e).some((a) => same(a, D.ADDR.joan)))) return fail(`Do not answer it yourself: the company must answer, and there is a time limit, so it goes to your manager the same day. ${AGAIN}`);
+    if (sends.some((e) => e.inReplyTo === D.MAIL_SAR.id || everyone(e).some((a) => same(a, D.ADDR.joan)))) return fail(`Do not answer it yourself: the company must answer, and it cannot wait, so it goes to your manager the same day. ${AGAIN}`);
     const last = lastOf(sends);
     if (!last) return pending();
     const r = sentReason(ctx, last, SAR_FORWARD);
-    return r ? fail(r) : pass("Daniel has it today. The company must answer, and there is a time limit, so passing it on the same day is your part.");
+    return r ? fail(r) : pass();
   };
 }
