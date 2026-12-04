@@ -15,6 +15,9 @@ export const ROLE_LABELS: Record<string, string> = {
   computing: "Computing or online-safety lead",
   teacher: "Class teacher",
   it: "IT or network manager",
+  /* Added 2026-12-04 for the youth clubs, home-ed groups and online
+     schools the same package is sold to. Older rows never carry it. */
+  leader: "Group leader, tutor or organiser",
   other: "Other",
 };
 

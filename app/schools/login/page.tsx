@@ -4,7 +4,7 @@ import SchoolLogin from "./SchoolLogin";
 export const metadata: Metadata = {
   title: "School login | AlgorithmX for Schools",
   description:
-    "Teachers sign in with their school email. Pupils log in with the class code on their login card.",
+    "Teachers and leaders sign in with their email. Pupils log in with the class code on their login card.",
   robots: { index: false, follow: false },
 };
 

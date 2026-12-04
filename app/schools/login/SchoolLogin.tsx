@@ -211,7 +211,7 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
                       which URL is theirs, and this copy has to be true of
                       both of them. */}
                   <p className="say">
-                    Straight to your own classes, or your whole school if you hold the licence.
+                    Straight to your own classes, or your whole school or group if you hold the licence.
                   </p>
                   <div className="act">
                     <Link href="/login?callbackUrl=%2Fschools%2Foverview" className="sl-go teal">Sign in{GO}</Link>
