@@ -56,22 +56,20 @@ export function courseHomeFor(slug: string | null): string {
 }
 
 /**
- * The same four destinations for a SCHOOL PUPIL.
+ * The same destinations for a SCHOOL PUPIL.
  *
- * Only Cyber Heroes differs. A family buyer lands on /dashboard, which is
- * the adult's screen: it carries a sign-out and the account's children. A
- * child signed in on a classroom device is not that person, so they go to
- * their own hub instead. The other three portals are the child's screens
- * already, so they are shared.
+ * A Cyber Heroes pupil used to go to /cyberhq instead of /dashboard, on the
+ * grounds that the dashboard was the adult's screen. Owner, 2026-12-04:
+ * school pupils get the same full course home as a family child (welcome
+ * back, the rank path, the mission map). The dashboard already signs a
+ * pupil out to the school door, shows only their own profile, and links to
+ * Cyber HQ, so nothing on it is the adult's.
  *
  * The fallback is Cyber Heroes rather than the catalogue, because the
  * catalogue is a marketing page that invites you to buy a course, which is
  * not something to put in front of a nine year old.
  */
-const PUPIL_HOME: Record<string, string> = {
-  ...COURSE_HOME,
-  "cyber-heroes": "/cyberhq",
-};
+const PUPIL_HOME: Record<string, string> = { ...COURSE_HOME };
 
 export function pupilCourseHomeFor(slug: string | null): string {
   return (slug && PUPIL_HOME[slug]) || PUPIL_HOME["cyber-heroes"];
