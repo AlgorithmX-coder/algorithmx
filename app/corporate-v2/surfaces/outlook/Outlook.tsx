@@ -14,15 +14,18 @@
 
 import "@/app/corporate-v2/inbox/outlook.css";
 import "./outlook-x.css";
+import "./outlook-copilot.css";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { WinCaps } from "@/app/corporate-v2/inbox/Desktop";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
+import type { ToolId } from "@/app/corporate-v2/shell/Workstation";
 import { Av, bodyText } from "./bits";
 import { Compose } from "./Compose";
+import { CopilotPane, CopilotRibbonButton } from "./Copilot";
 import { Fx } from "./icons";
 import { PeopleFolders, PeopleList, PersonDetails } from "./People";
 import { Reading, ReportItems, type CardState } from "./Reading";
-import type { ComposeDraft, ComposeHandlers, MailFolder, MailItem, Person, ReportHow } from "./types";
+import type { ComposeDraft, ComposeHandlers, MailFolder, MailItem, OutlookCopilot, Person, ReportHow } from "./types";
 
 const FOLDERS: { id: MailFolder; name: string; icon: string }[] = [
   { id: "inbox", name: "Inbox", icon: "mail_inbox_20_regular" },
@@ -65,8 +68,24 @@ export type OutlookSurfaceProps = {
   /** New mail on the Home ribbon. */
   onNewMail?: () => void;
   /** A draft in the reading pane ("inline") or in its own window ("popped"). */
-  compose?: { draft: ComposeDraft; where: "inline" | "popped"; initialMenu?: boolean; collapseAfter?: number; expandMore?: boolean } | null;
+  compose?: {
+    draft: ComposeDraft;
+    where: "inline" | "popped";
+    initialMenu?: boolean;
+    collapseAfter?: number;
+    expandMore?: boolean;
+    /** A reply: the message replied to, quoted under the body. */
+    quoted?: MailItem;
+  } | null;
   composeHandlers?: ComposeHandlers;
+
+  /* ---------- O2: Copilot ---------- */
+  /** The learner's AI tool. Copilot's buttons, boxes and pane appear only
+   * when this is "copilot"; for any other tool Outlook shows none of them. */
+  tool?: ToolId;
+  /** What Copilot shows and the callbacks for it (used only with tool
+   * "copilot"). */
+  copilot?: OutlookCopilot;
 
   /* ---------- people ---------- */
   directory?: Person[];
@@ -87,6 +106,15 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
     const w = root.current?.clientWidth ?? 1200;
     if (w < 1000) setPane(false);
   }, []);
+  /* Copilot (O2), only when it is the learner's tool. */
+  const cp = props.tool === "copilot" ? props.copilot ?? {} : null;
+  const cpPane = cp?.pane ?? null;
+  /* Opening the Copilot pane on a window this size folds the folder pane
+   * away, as new Outlook does when the panes run out of room. */
+  const cpOpen = !!cpPane;
+  useLayoutEffect(() => {
+    if (cpOpen && (root.current?.clientWidth ?? 1400) < 1300) setPane(false);
+  }, [cpOpen]);
 
   const inline = compose?.where === "inline" ? compose : null;
   const popped = compose?.where === "popped" ? compose : null;
@@ -122,6 +150,10 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
     if (open) props.onReport?.(open.id, how);
   };
 
+  const cpButton = (drafting: boolean) =>
+    cp ? <CopilotRibbonButton paneOpen={cpOpen} canDraft={drafting} onPane={cp.onPane} onDraft={cp.draftHandlers?.onOpen} /> : null;
+  const cpCompose = cp ? { draft: cp.draft, handlers: cp.draftHandlers, helpMeWrite: cp.helpMeWrite } : undefined;
+
   let ribbon: ReactNode;
   let tabs: ReactNode;
   if (module === "people") {
@@ -129,14 +161,14 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
     ribbon = <PeopleRibbon on={!!chosen} />;
   } else if (inline) {
     tabs = <Tabs names={["Home", "View", "Help"]} extra={["Message", "Insert", "Format text", "Draw", "Options"]} active="Message" />;
-    ribbon = <MessageRibbon />;
+    ribbon = <MessageRibbon end={cpButton(true)} />;
   } else {
     tabs = <Tabs names={["Home", "View", "Help"]} active="Home" />;
-    ribbon = <HomeRibbon open={!!open} reportMenu={menu === "report"} onReportMenu={() => setMenu(menu === "report" ? null : "report")} onReport={report} onNewMail={props.onNewMail} />;
+    ribbon = <HomeRibbon open={!!open} reportMenu={menu === "report"} onReportMenu={() => setMenu(menu === "report" ? null : "report")} onReport={report} onNewMail={props.onNewMail} end={cpButton(false)} />;
   }
 
   return (
-    <div className="ibo olx" ref={root}>
+    <div className="ibo olx" ref={root} data-cp-pane={cpOpen || undefined}>
       <div className="ibo-titlebar">
         <div className="ibo-tb-left">
           <AppIcon app="outlook" s={16} />
@@ -224,7 +256,15 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
                 <MessageList items={items} folder={folder} folderName={folderName} openId={inline ? null : open?.id ?? null} onOpen={props.onOpen} />
                 <section className="ibo-read" aria-label="Reading pane">
                   {inline ? (
-                    <Compose draft={inline.draft} handlers={props.composeHandlers} initialMenu={inline.initialMenu} collapseAfter={inline.collapseAfter} expandMore={inline.expandMore} />
+                    <Compose
+                      draft={inline.draft}
+                      handlers={props.composeHandlers}
+                      initialMenu={inline.initialMenu}
+                      collapseAfter={inline.collapseAfter}
+                      expandMore={inline.expandMore}
+                      copilot={cpCompose}
+                      quoted={inline.quoted}
+                    />
                   ) : open ? (
                     <Reading
                       key={open.id}
@@ -240,6 +280,7 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
                       onReport={report}
                       onLink={(href) => props.onLink?.(open.id, href)}
                       onStatus={setStatus}
+                      copilot={cp ?? undefined}
                     />
                   ) : (
                     <div className="ibo-read-empty">
@@ -253,6 +294,7 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
             )}
           </div>
         </div>
+        {cpPane && <CopilotPane p={cpPane} onClose={() => cp?.onPane?.(false)} />}
       </div>
       {popped && (
         <div className="olx-popwin" role="dialog" aria-label={popped.draft.subject || "Untitled"}>
@@ -267,10 +309,19 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
             <Tabs names={[]} extra={["Message", "Insert", "Format text", "Draw", "Options"]} active="Message" />
           </div>
           <div className="ibo-ribbon olx-pop-ribbon">
-            <MessageRibbon />
+            <MessageRibbon end={cpButton(true)} />
           </div>
           <div className="olx-pop-body">
-            <Compose draft={popped.draft} handlers={props.composeHandlers} popped initialMenu={popped.initialMenu} collapseAfter={popped.collapseAfter} expandMore={popped.expandMore} />
+            <Compose
+              draft={popped.draft}
+              handlers={props.composeHandlers}
+              popped
+              initialMenu={popped.initialMenu}
+              collapseAfter={popped.collapseAfter}
+              expandMore={popped.expandMore}
+              copilot={cpCompose}
+              quoted={popped.quoted}
+            />
           </div>
         </div>
       )}
@@ -384,7 +435,22 @@ function Rb({ icon, label, k, off, chev, tint, hide }: { icon: string; label: st
 }
 
 /** Home, as in the approved inbox Outlook. */
-function HomeRibbon({ open, reportMenu, onReportMenu, onReport, onNewMail }: { open: boolean; reportMenu: boolean; onReportMenu: () => void; onReport: (how: ReportHow) => void; onNewMail?: () => void }) {
+function HomeRibbon({
+  open,
+  reportMenu,
+  onReportMenu,
+  onReport,
+  onNewMail,
+  end,
+}: {
+  open: boolean;
+  reportMenu: boolean;
+  onReportMenu: () => void;
+  onReport: (how: ReportHow) => void;
+  onNewMail?: () => void;
+  /** Drawn at the ribbon's right end (Copilot, when it is the tool). */
+  end?: ReactNode;
+}) {
   return (
     <>
       <span className="ibo-newmail">
@@ -437,12 +503,13 @@ function HomeRibbon({ open, reportMenu, onReportMenu, onReport, onNewMail }: { o
       <span className="ibo-rb ibo-rb-more" title="More options">
         <Fx n="more_horizontal_20_regular" s={20} />
       </span>
+      {end}
     </>
   );
 }
 
 /** Message, the tab Outlook switches to while a draft is open. */
-function MessageRibbon() {
+function MessageRibbon({ end }: { end?: ReactNode }) {
   return (
     <>
       <span className="ibo-rb olx-split" data-k="paste" title="Paste">
@@ -476,6 +543,7 @@ function MessageRibbon() {
       <span className="ibo-rb ibo-rb-more" title="More options">
         <Fx n="more_horizontal_20_regular" s={20} />
       </span>
+      {end}
     </>
   );
 }

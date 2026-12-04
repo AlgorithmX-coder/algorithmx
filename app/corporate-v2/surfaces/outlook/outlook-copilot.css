@@ -1,0 +1,846 @@
+/* Copilot in the new Outlook (O2): Draft with Copilot, Summary by Copilot,
+ * the Copilot pane and the ribbon's Copilot button. Prefix olc-. Colours
+ * and shapes come from Microsoft's support screenshots (2025, 2026): white
+ * cards with Fluent's 8px radius and soft shadow, the Windows selection
+ * blue behind a generated draft, Outlook's accent blue for icons. Nothing
+ * here touches a class the existing states use. */
+
+.olc-grow {
+  flex: 1;
+  min-width: 0;
+}
+.olc-mark {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.olc-blue {
+  display: inline-grid;
+  color: var(--ibo-accent);
+}
+.olc-green {
+  color: #107c10;
+}
+.olc-ib {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ibo-text2);
+  cursor: default;
+}
+.olc-ib-sm {
+  width: 28px;
+  height: 28px;
+}
+.olc-ib:hover {
+  background: var(--ibo-hover);
+  color: var(--ibo-accent);
+}
+.olc-ib[aria-pressed="true"],
+.olc-ib[data-open="true"] {
+  color: var(--ibo-accent);
+}
+
+/* ---------- menus (Fluent menu: 8px radius, 4px padding) ---------- */
+.olc-menu {
+  position: absolute;
+  z-index: 60;
+  min-width: 180px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  animation: ibo-pop 0.12s ease-out;
+}
+.olc-menu-opts {
+  right: 0;
+  top: calc(100% + 4px);
+}
+.olc-menu-rb {
+  right: 0;
+  top: calc(100% + 4px);
+}
+.olc-submenu {
+  left: calc(100% - 4px);
+  top: -4px;
+  min-width: 170px;
+}
+.olc-mh {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ibo-text2);
+}
+.olc-msep {
+  display: block;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ibo-stroke2);
+}
+.olc-mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 14px;
+  color: var(--ibo-text);
+  text-align: left;
+  cursor: pointer;
+}
+.olc-mi svg {
+  flex: none;
+  color: var(--ibo-text2);
+}
+.olc-mi .olc-blue svg {
+  color: var(--ibo-accent);
+}
+.olc-mi:hover:not(:disabled) {
+  background: var(--ibo-hover);
+}
+.olc-mi:disabled {
+  color: #bdbdbd;
+  cursor: default;
+}
+.olc-mi:disabled svg {
+  color: #bdbdbd;
+}
+.olc-mi-check {
+  width: 16px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ibo-accent);
+}
+.olc-mi-chev {
+  margin-left: auto;
+}
+.olc-subwrap {
+  position: relative;
+  display: block;
+}
+
+/* ---------- Draft with Copilot ---------- */
+.olc-draft {
+  position: relative;
+  margin: 0 0 14px;
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ibo-text);
+  cursor: default;
+}
+.olc-box {
+  position: relative;
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+}
+.olc-box-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 6px 6px 12px;
+  border-bottom: 2px solid var(--ibo-accent);
+  border-radius: 8px 8px 0 0;
+}
+.olc-box-in[data-busy="true"] {
+  border-bottom-color: var(--ibo-stroke);
+}
+.olc-box-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 22px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ibo-text);
+}
+.olc-box-input:focus,
+.olc-box-input:focus-visible,
+.olc-pc-input:focus,
+.olc-pc-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.olc-box-input::placeholder {
+  color: var(--ibo-text3);
+}
+.olc-optwrap {
+  position: relative;
+  display: inline-flex;
+}
+.olc-go {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #8a8a8a;
+  cursor: default;
+}
+.olc-go[data-on="true"] {
+  color: var(--ibo-accent);
+  cursor: pointer;
+}
+.olc-go[data-on="true"]:hover {
+  color: var(--ibo-accent-hover);
+}
+.olc-stop {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+.olc-stop i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ibo-text2);
+  display: grid;
+  place-items: center;
+}
+.olc-stop i::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: var(--ibo-text2);
+}
+.olc-sugg {
+  padding: 4px;
+}
+.olc-sugg .olc-mh {
+  padding-top: 6px;
+}
+.olc-working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ibo-text2);
+}
+.olc-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.olc-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ibo-accent);
+  animation: olc-dot 1.1s ease-in-out infinite;
+}
+.olc-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.olc-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes olc-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* the draft Copilot wrote, selected in the body */
+.olc-gen {
+  font-family: Aptos, "Aptos Display", Calibri, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #000;
+}
+.olc-gen p {
+  margin: 0 0 14px;
+}
+.olc-sel {
+  background: #cce4f9;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.olc-gen-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 8px;
+  min-width: 0;
+}
+.olc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 55%;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--ibo-stroke);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ibo-text2);
+  white-space: nowrap;
+}
+.olc-chip svg {
+  flex: none;
+}
+.olc-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olc-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 34%;
+  font-size: 12px;
+  color: var(--ibo-text2);
+  white-space: nowrap;
+}
+.olc-ai span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olc-ai svg {
+  flex: none;
+}
+.olc-thumbs {
+  display: inline-flex;
+  flex: none;
+}
+.olc-refine .olc-sugg {
+  max-height: 232px;
+  overflow-y: auto;
+}
+
+/* "Start typing or Help me write" */
+.olc-hmw {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ibo-text3);
+}
+.olc-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ibo-accent) !important;
+  cursor: pointer;
+}
+.olc-link:hover {
+  text-decoration: underline;
+}
+
+/* the original under a reply */
+.olc-quote {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid #e1e1e1;
+  font-family: Aptos, "Aptos Display", Calibri, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #000;
+}
+.olc-quote-head {
+  margin: 0 0 14px;
+}
+.olc-quote-head div {
+  margin: 0;
+}
+.olc-quote p {
+  margin: 0 0 12px;
+}
+
+/* ---------- Summary by Copilot ---------- */
+.olc-subject {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.olc-subject h1 {
+  flex: 1;
+  min-width: 0;
+}
+.olc-summarize {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  font-size: 14px;
+  color: var(--ibo-text);
+  cursor: pointer;
+}
+.olc-summarize svg {
+  color: var(--ibo-text2);
+}
+.olc-summarize:hover {
+  background: var(--ibo-hover);
+}
+.olc-summarize[data-on="true"] {
+  background: #f0f0f0;
+  cursor: default;
+}
+.olc-sum {
+  margin: 0 12px 10px;
+  padding: 12px 14px 8px 16px;
+  border: 1px solid var(--ibo-stroke2);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.olc-sum-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+.olc-sum-head > svg {
+  color: var(--ibo-text2);
+}
+.olc-sum-body {
+  padding: 6px 4px 2px 26px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.olc-sum-p p {
+  margin: 0 0 12px;
+}
+.olc-sum-p strong {
+  font-weight: 600;
+}
+.olc-cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 1px solid #8a8a8a;
+  border-radius: 3px;
+  background: #fff;
+  font-size: 9.5px;
+  line-height: 12px;
+  color: var(--ibo-text2);
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+  cursor: pointer;
+}
+.olc-cite:hover {
+  border-color: var(--ibo-accent);
+  color: var(--ibo-accent);
+}
+.olc-sum-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+  font-size: 12px;
+  color: var(--ibo-text3);
+}
+.olc-shimmer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 4px 12px 26px;
+}
+.olc-shimmer i {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f3 0%, #dde4ee 40%, #eef0f3 80%);
+  background-size: 300% 100%;
+  animation: olc-shim 1.4s linear infinite;
+}
+@keyframes olc-shim {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- ribbon button ---------- */
+.olc-rb {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 4px;
+}
+.olc-rb-main,
+.olc-rb-chev {
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ibo-text2);
+  cursor: pointer;
+}
+.olc-rb-main {
+  width: 34px;
+  border-radius: 4px 0 0 4px;
+}
+.olc-rb-chev {
+  width: 20px;
+  border-radius: 0 4px 4px 0;
+}
+.olc-rb-main:hover,
+.olc-rb-chev:hover {
+  background: var(--ibo-hover);
+}
+.olc-rb[data-open="true"] .olc-rb-main {
+  background: var(--ibo-tint);
+}
+
+/* With the pane open the ribbon has less room: it drops its labels, as the
+ * simplified ribbon does when its window narrows. */
+.olx[data-cp-pane="true"] .ibo-ribbon .ibo-rb-label {
+  display: none;
+}
+/* and the message list gives up some width, as it does when dragged */
+.olx[data-cp-pane="true"] .ibo-list {
+  width: 250px;
+}
+/* On a narrow window the ribbon's lesser buttons go into More options and
+   the list narrows again, so the reading pane keeps a readable width. */
+@container ibo (max-width: 1100px) {
+  .olx[data-cp-pane="true"] .ibo-ribbon [data-k="sweep"],
+  .olx[data-cp-pane="true"] .ibo-ribbon [data-k="move"],
+  .olx[data-cp-pane="true"] .ibo-ribbon [data-k="read"],
+  .olx[data-cp-pane="true"] .ibo-ribbon [data-k="flag"] {
+    display: none;
+  }
+  .olx[data-cp-pane="true"] .ibo-list {
+    width: 220px;
+  }
+}
+
+/* ---------- the Copilot pane ---------- */
+.olc-pane {
+  width: 330px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 8px 8px 0;
+  background: #fafafa;
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+@container ibo (max-width: 1100px) {
+  .olc-pane {
+    width: 300px;
+  }
+}
+.olc-pane-head {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 14px;
+}
+.olc-pane-head b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.olc-pane-bar {
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 8px;
+}
+.olc-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 6px;
+  background: #ebebeb;
+}
+.olc-seg button {
+  width: 30px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ibo-text2);
+  cursor: pointer;
+}
+.olc-seg button[data-on="true"] {
+  background: #fff;
+  color: var(--ibo-accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.olc-new {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ibo-accent);
+  color: #fff !important;
+  cursor: pointer;
+}
+.olc-new:hover {
+  background: var(--ibo-accent-hover);
+}
+.olc-pane-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 8px;
+  overflow-y: auto;
+}
+.olc-pane-empty h2 {
+  margin: 13% 0 18px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ibo-text);
+}
+.olc-pc {
+  flex: none;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 2px rgba(0, 0, 0, 0.1);
+  padding: 10px 8px 6px 12px;
+}
+.olc-pc-input {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ibo-text);
+}
+.olc-pc-input::placeholder {
+  color: var(--ibo-text3);
+}
+.olc-pc-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  margin-left: -6px;
+  min-width: 0;
+}
+.olc-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 120px;
+  height: 26px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  background: #f0f0f0;
+  font-size: 12px;
+  color: var(--ibo-text2);
+}
+.olc-ctx-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.olc-ctx-x {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ibo-text2);
+  cursor: pointer;
+}
+.olc-ctx-x:hover {
+  background: #e0e0e0;
+}
+.olc-send {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ibo-accent);
+  cursor: pointer;
+}
+.olc-send:disabled {
+  color: #bdbdbd;
+  cursor: default;
+}
+.olc-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.olc-starter {
+  padding: 9px 12px;
+  border: 1px solid var(--ibo-stroke);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ibo-text);
+  cursor: pointer;
+}
+.olc-starter:hover {
+  background: #f5f5f5;
+}
+.olc-pane-foot {
+  flex: none;
+  padding: 6px 0 0;
+  font-size: 11px;
+  text-align: center;
+  color: var(--ibo-text3);
+}
+.olc-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 12px 8px;
+}
+.olc-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ibo-text2);
+}
+.olc-day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ibo-stroke);
+}
+.olc-user {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ebebeb;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.olc-reply {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.olc-reply-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--ibo-text2);
+}
+.olc-reply-head b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ibo-text);
+}
+.olc-reply-text p,
+.olc-reply-text ul,
+.olc-reply-text ol {
+  margin: 0 0 8px;
+}
+.olc-reply-text ul,
+.olc-reply-text ol {
+  padding-left: 20px;
+}
+.olc-reply-text strong {
+  font-weight: 600;
+}
+.olc-dots-pane {
+  padding: 6px 0;
+}
+.olc-acts {
+  display: flex;
+  gap: 2px;
+  margin-left: -6px;
+}
+.olc-chips {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px 12px 8px;
+}
+.olc-chip2 {
+  max-width: 92%;
+  padding: 5px 12px;
+  border: 1px solid var(--ibo-stroke);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ibo-text);
+  cursor: pointer;
+}
+.olc-chip2:hover {
+  background: #f5f5f5;
+}
+.olc-pane-compose {
+  flex: none;
+  padding: 0 12px 8px;
+}

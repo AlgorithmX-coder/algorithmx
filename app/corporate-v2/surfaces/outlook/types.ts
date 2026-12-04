@@ -1,6 +1,8 @@
 /* Props for the Outlook surfaces. Everything shown comes in through these:
  * the surfaces hold no course content and decide nothing. */
 
+import type { ToolMessage } from "@/app/corporate-v2/tools/types";
+
 /** Someone in the address book, the directory or a message header. */
 export type Person = {
   name: string;
@@ -107,3 +109,97 @@ export type MailItem = {
 };
 
 export type MailFolder = "inbox" | "drafts" | "sent" | "deleted" | "junk" | "archive";
+
+/* ---------- O2: Copilot in Outlook ----------
+ * Drawn only when the surface's `tool` is "copilot". For ChatGPT, Claude
+ * and Gemini the learner's tool is open in Edge instead, and Outlook shows
+ * nothing of Copilot. */
+
+/** Draft with Copilot's tone choices, in Outlook's own order. */
+export type CopilotTone = "direct" | "neutral" | "casual" | "formal" | "poem";
+export type CopilotLength = "short" | "medium" | "long";
+
+/** Draft with Copilot inside a compose form (a new message or a reply). */
+export type CopilotDraft =
+  /** The prompt box: what to draft, the suggested prompts while it is
+   * empty, and the tone and length options. */
+  | { stage: "prompt"; prompt: string; tone?: CopilotTone; length?: CopilotLength; suggestions?: string[] }
+  /** Generate pressed: Copilot is writing. */
+  | { stage: "generating"; prompt: string }
+  /** What Copilot wrote, in the body (selected, as Outlook shows it), with
+   * the prompt it came from and the box to keep, discard or refine it.
+   * `refine` is the text typed into that box. */
+  | { stage: "draft"; prompt: string; body: string[]; refine?: string };
+
+/** A refine choice under a generated draft. */
+export type CopilotAdjust = { kind: "shorter" } | { kind: "longer" } | { kind: "tone"; tone: CopilotTone } | { kind: "custom"; text: string };
+
+export type CopilotDraftHandlers = {
+  /** "Help me write" in an empty body, or Copilot > Draft on the ribbon. */
+  onOpen?: () => void;
+  /** The prompt box closed with Escape or by a click elsewhere while empty. */
+  onClose?: () => void;
+  onPromptChange?: (v: string) => void;
+  onTone?: (t: CopilotTone) => void;
+  onLength?: (l: CopilotLength) => void;
+  /** Generate (the arrow, or Enter). */
+  onGenerate?: () => void;
+  /** Keep it: the caller moves the draft into the body. */
+  onKeep?: () => void;
+  onDiscard?: () => void;
+  /** Retry (Outlook's word for regenerate). */
+  onRegenerate?: () => void;
+  onRefineChange?: (v: string) => void;
+  onAdjust?: (a: CopilotAdjust) => void;
+  onFeedback?: (up: boolean) => void;
+};
+
+/** Summary by Copilot at the top of an open message. */
+export type CopilotSummary = {
+  /** "ready": the Summarize button; "loading": Copilot is reading the
+   * thread; "shown": the summary card. */
+  state: "ready" | "loading" | "shown";
+  /** One entry per paragraph. **Name** is drawn bold and [n] becomes a
+   * citation number pointing at the nth message of the thread. */
+  paragraphs?: string[];
+};
+
+/** The Copilot pane at the right of Outlook. */
+export type CopilotPaneState = {
+  messages: ToolMessage[];
+  draft: string;
+  onDraftChange: (v: string) => void;
+  onSend: () => void;
+  canSend: boolean;
+  onNewChat?: () => void;
+  /** Suggested prompts: under the composer while the chat is empty, then
+   * as chips above it. */
+  suggestions?: string[];
+  onSuggestion?: (s: string) => void;
+  /** What Copilot is looking at, shown as a chip in the composer: the open
+   * message or the draft being written. */
+  context?: { kind: "mail" | "draft"; label: string };
+  placeholder?: string;
+  /** A reply drawn as sentences (ToolMessage.sentences) can be picked. */
+  onPickSentence?: (messageId: string, index: number) => void;
+  onFeedback?: (messageId: string, up: boolean) => void;
+};
+
+export type OutlookCopilot = {
+  /** Draft with Copilot in the compose form shown (new mail or reply). */
+  draft?: CopilotDraft | null;
+  draftHandlers?: CopilotDraftHandlers;
+  /** Offer "Help me write" in an empty body (default true). */
+  helpMeWrite?: boolean;
+  /** Summary by Copilot for the open message. */
+  summary?: CopilotSummary | null;
+  onSummarize?: () => void;
+  onSummaryClose?: () => void;
+  /** A citation number in the summary was clicked. */
+  onCite?: (n: number) => void;
+  onSummaryFeedback?: (up: boolean) => void;
+  /** The Copilot pane: open when set. */
+  pane?: CopilotPaneState | null;
+  /** The ribbon's Copilot button, Copilot > Chat, or the pane's close. */
+  onPane?: (open: boolean) => void;
+};

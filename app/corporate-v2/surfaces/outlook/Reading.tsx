@@ -12,8 +12,9 @@
 import { useEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react";
 import { AttachmentChip, Av } from "./bits";
 import { ContactCard } from "./ContactCard";
+import { SummarizeButton, SummaryCard } from "./Copilot";
 import { Fx } from "./icons";
-import type { MailItem, MailLink, Person, Recipient, ReportHow } from "./types";
+import type { MailItem, MailLink, OutlookCopilot, Person, Recipient, ReportHow } from "./types";
 
 export type CardState = { address: string; full: boolean } | null;
 
@@ -30,6 +31,7 @@ export function Reading({
   onReport,
   onLink,
   onStatus,
+  copilot,
 }: {
   m: MailItem;
   /** Everyone whose card can open, by address (sender and recipients). */
@@ -48,6 +50,9 @@ export function Reading({
   onLink?: (href: string) => void;
   /** The browser-style status line: the address under the pointer, or null. */
   onStatus?: (href: string | null) => void;
+  /** O2: Summarize beside the subject and Summary by Copilot over the
+   * message. Only when the tool is Copilot. */
+  copilot?: Pick<OutlookCopilot, "summary" | "onSummarize" | "onSummaryClose" | "onCite" | "onSummaryFeedback">;
 }) {
   const [card, setCard] = useState<CardState>(initialCard);
   const [tip, setTip] = useState<{ href: string; x: number; y: number } | null>(null);
@@ -154,9 +159,19 @@ export function Reading({
 
   return (
     <div className="ibo-read-scroll" ref={pane}>
-      <div className="ibo-read-subject">
-        <h1>{m.subject}</h1>
-      </div>
+      {copilot ? (
+        <>
+          <div className="ibo-read-subject olc-subject">
+            <h1>{m.subject}</h1>
+            <SummarizeButton on={!!copilot.summary && copilot.summary.state !== "ready"} onClick={copilot.onSummarize} />
+          </div>
+          {copilot.summary && <SummaryCard s={copilot.summary} onClose={copilot.onSummaryClose} onCite={copilot.onCite} onFeedback={copilot.onSummaryFeedback} />}
+        </>
+      ) : (
+        <div className="ibo-read-subject">
+          <h1>{m.subject}</h1>
+        </div>
+      )}
       <article className="ibo-card">
         {junk && (
           <div className="ibo-banner">

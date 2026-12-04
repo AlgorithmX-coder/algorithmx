@@ -8,4 +8,6 @@ export { ContactCard } from "./ContactCard";
 export { Reading, type CardState } from "./Reading";
 export { matchPeople } from "./People";
 export { AttachmentChip, Av, avatarColour, bodyText, initialsOf } from "./bits";
+export { CopilotMark, CopilotPane, DraftWithCopilot, SummaryCard } from "./Copilot";
 export type { ComposeDraft, ComposeHandlers, ComposePick, MailAttachment, MailFolder, MailItem, MailLink, MailPara, Person, Recipient, RecipientField, ReportHow } from "./types";
+export type { CopilotAdjust, CopilotDraft, CopilotDraftHandlers, CopilotLength, CopilotPaneState, CopilotSummary, CopilotTone, OutlookCopilot } from "./types";

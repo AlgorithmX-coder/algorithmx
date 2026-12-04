@@ -12,8 +12,9 @@
 
 import { useEffect, useState } from "react";
 import { AttachmentChip, Av } from "./bits";
+import { DraftWithCopilot, HelpMeWrite } from "./Copilot";
 import { Fx } from "./icons";
-import type { ComposeDraft, ComposeHandlers, Recipient, RecipientField } from "./types";
+import type { ComposeDraft, ComposeHandlers, CopilotDraft, CopilotDraftHandlers, MailItem, MailPara, Recipient, RecipientField } from "./types";
 
 const LABEL: Record<RecipientField, string> = { to: "To", cc: "Cc", bcc: "Bcc" };
 
@@ -45,6 +46,8 @@ export function Compose({
   largeAudience = LARGE_AUDIENCE,
   initialMenu = false,
   expandMore = true,
+  copilot,
+  quoted,
 }: {
   draft: ComposeDraft;
   handlers?: ComposeHandlers;
@@ -56,6 +59,10 @@ export function Compose({
   expandMore?: boolean;
   largeAudience?: number;
   initialMenu?: boolean;
+  /** O2: Draft with Copilot in this form. Only when the tool is Copilot. */
+  copilot?: { draft?: CopilotDraft | null; handlers?: CopilotDraftHandlers; helpMeWrite?: boolean };
+  /** A reply: the original message, quoted under the body as Outlook adds it. */
+  quoted?: MailItem;
 }) {
   const h = handlers;
   const [bcc, setBcc] = useState(!!draft.bccOpen || draft.bcc.length > 0);
@@ -237,13 +244,54 @@ export function Compose({
           </div>
         )}
         <div className="olx-c-body" role="textbox" aria-multiline="true" aria-label="Message body">
-          {draft.body.map((p, i) => (
-            <p key={i} onClick={() => h.onPick?.({ kind: "body", line: i })}>
-              {p || <br />}
-            </p>
-          ))}
+          {copilot && draft.body.every((p) => !p.trim())
+            ? null
+            : draft.body.map((p, i) => (
+                <p key={i} onClick={() => h.onPick?.({ kind: "body", line: i })}>
+                  {p || <br />}
+                </p>
+              ))}
+        </div>
+        {copilot?.draft ? (
+          <DraftWithCopilot d={copilot.draft} h={copilot.handlers} />
+        ) : copilot && copilot.helpMeWrite !== false && draft.body.every((p) => !p.trim()) ? (
+          <HelpMeWrite onOpen={copilot.handlers?.onOpen} />
+        ) : null}
+        {quoted && <Quoted m={quoted} />}
+      </div>
+    </div>
+  );
+}
+
+const paraText = (p: MailPara) => (typeof p === "string" ? p : p.label);
+
+/** The original under a reply, with the header block Outlook writes. */
+function Quoted({ m }: { m: MailItem }) {
+  const names = (rs: Recipient[]) => rs.map((r) => r.name || r.address).join("; ");
+  return (
+    <div className="olc-quote" aria-label="Original message">
+      <div className="olc-quote-head">
+        <div>
+          <b>From:</b> {m.from.name} &lt;{m.from.address}&gt;
+        </div>
+        <div>
+          <b>Sent:</b> {m.when}
+        </div>
+        <div>
+          <b>To:</b> {names(m.to)}
+        </div>
+        {m.cc && m.cc.length > 0 && (
+          <div>
+            <b>Cc:</b> {names(m.cc)}
+          </div>
+        )}
+        <div>
+          <b>Subject:</b> {m.subject}
         </div>
       </div>
+      {m.body.map((p, i) => (
+        <p key={i}>{paraText(p)}</p>
+      ))}
     </div>
   );
 }
