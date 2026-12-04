@@ -1,0 +1,69 @@
+/* AI Cleared Module 2 on the v2 player. Prefix cc2-. The screen part (panes,
+ * the Outlook on the web tab) draws only what the real software draws; the
+ * coach part is the approved paste test's coach pieces (cleared-m2/paste.css,
+ * prefix pt-), in the shell's colours, never drawn inside an app. */
+
+/* ---- the screen ---- */
+.cc2 { display: flex; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.cc2 > .cv2-bf { flex: 1; min-width: 0; min-height: 0; }
+.cc2-pane { display: flex; min-width: 0; min-height: 0; }
+.cc2-pane[hidden] { display: none !important; }
+.cc2-pane > * { flex: 1; min-width: 0; min-height: 0; }
+
+/* Outlook on the web, one message in its own tab */
+.cc2-owa { width: 100%; height: 100%; display: flex; flex-direction: column; }
+.cc2-owa-bar { height: 48px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 15px; color: var(--ibo-text); }
+.cc2-owa-bar svg { width: 20px; height: 20px; display: block; flex: none; }
+.cc2-owa-bar img { display: block; flex: none; }
+.cc2-owa-bar b { font-weight: 600; }
+.cc2-owa-waffle { color: var(--ibo-text2); display: inline-flex; }
+.cc2-owa-search { flex: 1; max-width: 520px; margin: 0 auto; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #fff; color: var(--ibo-text3); font-size: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04); }
+.cc2-owa-search svg { width: 16px; height: 16px; }
+.cc2-owa-r { display: flex; align-items: center; gap: 6px; }
+.cc2-owa-ib { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; color: var(--ibo-text2); }
+.cc2-owa-me { width: 30px; height: 30px; border-radius: 50%; background: #5b5fc7; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-left: 4px; }
+.cc2-owa-body { flex: 1; min-height: 0; display: flex; padding: 0 12px 12px; }
+.cc2-owa-body > .ibo-read { flex: 1; }
+
+/* ---- coach ---- */
+.cc2-p { margin: 6px 0 0; }
+.cc2-lead { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--cv2-body); }
+.cc2-quote { margin: 0; padding: 12px 14px; border-left: 3px solid var(--cv2-accent); background: #f6f7f9; border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.45; color: var(--cv2-ink); }
+.cc2-quote span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
+.cc2-cls { display: inline-block; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; padding: 2px 6px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.cc2-cls[data-cls="P"] { background: #e8eef7; color: #2d4f86; }
+.cc2-cls[data-cls="I"] { background: #e7f4ec; color: #0e7a45; }
+.cc2-cls[data-cls="C"] { background: #fbf1dd; color: #8a5400; }
+.cc2-cls[data-cls="R"] { background: #fbe9e1; color: #a63a08; }
+.cc2-found { list-style: none; margin: 8px 0 0; padding: 0 !important; display: flex; flex-direction: column; gap: 8px; }
+.cc2-found li { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: rgba(255, 255, 255, 0.7); border-radius: 8px; }
+.cc2-words { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--cv2-ink); }
+.cc2-words q { font-weight: 600; quotes: "\201C" "\201D"; }
+.cc2-words small { color: var(--cv2-muted); font-size: 11.5px; }
+.cc2-why { font-size: 12px; color: var(--cv2-muted); }
+.cc2-echo { margin: 0; padding: 10px 12px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fafbfc; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--cv2-ink); }
+.cc2-echo mark { padding: 1px 2px; border-radius: 3px; color: inherit; }
+.cc2-echo mark[data-cls="C"] { background: #fbe3b0; box-shadow: inset 0 -2px 0 #d99a20; }
+.cc2-echo mark[data-cls="R"] { background: #f9cdb9; box-shadow: inset 0 -2px 0 #c8501c; }
+.cc2-echo mark[data-cls="I"] { background: transparent; box-shadow: inset 0 -1px 0 #0e7a45; }
+.cc2-echo mark[data-cls="P"] { background: transparent; }
+.cc2-habit { padding: 10px 12px; border-radius: 8px; background: var(--cv2-accent-soft); font-size: 13px; color: var(--cv2-ink); }
+.cc2-habit p { margin: 0; }
+.cc2-habit p + p { margin-top: 6px; }
+.cc2-eg { font-size: 12.5px; color: var(--cv2-muted); }
+.cc2-eg summary { cursor: pointer; color: var(--cv2-accent); font-weight: 600; }
+.cc2-eg p { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: #f6f7f9; color: var(--cv2-ink); }
+.cc2-kbd { font-weight: 600; }
+.cc2-note { margin: 0; font-size: 12.5px; color: var(--cv2-warn, #8a5400); }
+.cc2-gaps { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cc2-gaps code { font: 500 12px var(--cv2-mono); padding: 3px 7px; border-radius: 6px; background: #f1f3f6; color: var(--cv2-ink); }
+.cc2-result { padding: 14px; border-radius: 10px; background: var(--cv2-ok-soft); border: 1px solid rgba(14, 122, 69, 0.25); font-size: 13px; color: var(--cv2-ink); }
+.cc2-result b.h { display: block; font: 600 15px var(--cv2-display); color: var(--cv2-ok); margin-bottom: 6px; }
+.cc2-result ul { margin: 0 0 8px; padding-left: 18px; list-style: disc; }
+.cc2-result p { margin: 0; }
+
+/* Learn compare: the live player's marks. A redacted part is a black bar
+ * over the words (ClearedPlayer's cl-rd); a placeholder stands out in the
+ * accent (cl-phd, Fluent's phd). */
+.cc2-says .cc2-rd { background: var(--cv2-ink); color: var(--cv2-ink); border-radius: 2px; padding-inline: 2px; }
+.cc2-says .cc2-phd { color: var(--cv2-accent); font-weight: 600; }

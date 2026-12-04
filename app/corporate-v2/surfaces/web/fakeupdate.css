@@ -1,0 +1,31 @@
+/* A broken-into news site with a fake browser update pop-up. Prefix fup-. */
+
+.fup { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; color: #1d1d1f; font-family: Georgia, "Times New Roman", serif; }
+.fup-page { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; }
+.fup-mast { display: flex; align-items: baseline; justify-content: space-between; max-width: 1040px; margin: 0 auto; padding: 22px 32px 12px; border-bottom: 3px solid #111; }
+.fup-name { font: 700 34px/1 Georgia, "Times New Roman", serif; letter-spacing: -0.02em; }
+.fup-date { font: 600 13px Arial, Helvetica, sans-serif; color: #fff; background: #b3121f; padding: 6px 12px; border-radius: 3px; }
+.fup-nav { display: flex; gap: 22px; max-width: 1040px; margin: 0 auto; padding: 10px 32px; border-bottom: 1px solid #ddd; font: 600 13px Arial, Helvetica, sans-serif; color: #333; white-space: nowrap; overflow: hidden; }
+.fup-nav .on { color: #b3121f; }
+.fup-cols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 36px; max-width: 1040px; margin: 0 auto; padding: 24px 32px 48px; }
+.fup-art h1 { margin: 0 0 10px; font: 700 32px/1.15 Georgia, "Times New Roman", serif; letter-spacing: -0.01em; }
+.fup-stand { margin: 0 0 10px; font-size: 18px; line-height: 1.45; color: #444; }
+.fup-by { margin: 0 0 16px; font: 13px Arial, Helvetica, sans-serif; color: #666; }
+.fup-hero { aspect-ratio: 16 / 8; border-radius: 2px; margin-bottom: 18px; background: linear-gradient(160deg, #9fb7c9 0%, #c9d6de 42%, #8a9a7c 43%, #6f7f5f 70%, #5b6a4c 100%); }
+.fup-art p { font-size: 17px; line-height: 1.65; margin: 0 0 16px; }
+.fup-side { display: flex; flex-direction: column; gap: 20px; }
+.fup-ad { height: 250px; display: grid; place-items: center; background: #f2f2f2; color: #999; font: 11px Arial, Helvetica, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.fup-more b { display: block; font: 700 15px Arial, Helvetica, sans-serif; padding-bottom: 8px; border-bottom: 2px solid #111; margin-bottom: 8px; }
+.fup-more ol { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; gap: 10px; }
+
+.fup-veil { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(0, 0, 0, 0.72); padding: 20px; }
+.fup-card { width: 460px; max-width: 100%; padding: 36px 40px 30px; background: #fff; border-radius: 8px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); text-align: center; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #242424; }
+.fup-logo { display: block; width: 72px; height: 72px; margin: 0 auto 10px; }
+.fup-brand { font-size: 14px; color: #616161; margin-bottom: 18px; }
+.fup-title { margin: 0 0 10px; font-size: 28px; line-height: 1.2; font-weight: 600; }
+.fup-body { margin: 0 0 24px; font-size: 15px; line-height: 1.5; color: #424242; }
+.fup-btn { min-width: 180px; height: 40px; padding: 0 24px; border: none; border-radius: 4px; background: #0f6cbd; color: #fff; font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.fup-btn:hover { background: #115ea3; }
+.fup-note { margin: 14px 0 0; font-size: 12px; color: #707070; }
+
+@media (max-width: 900px) { .fup-cols { grid-template-columns: minmax(0, 1fr); } .fup-side { display: none; } }

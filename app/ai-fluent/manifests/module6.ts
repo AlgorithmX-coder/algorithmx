@@ -28,7 +28,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
       eyebrow: "Module 6 of 9 · about 22 minutes",
       heading: "\"Analyse this\" is not a question.",
       lead: "Given a table and no question, the tool describes the table. Given a question, it answers it, and sometimes it answers with a figure that is not in the table: a hallucination with a decimal point. This module is the workflow for numbers: ask for the comparison you actually want, ask for the workings, and check the one figure that matters before it goes anywhere.",
-      note: "The practice runs inside Excel, with the aged debtors sheet open and Copilot in the pane.",
+      note: "The practice runs inside Excel, with the aged debtors sheet open and {{tool}} beside it.",
       cta: "Show me the difference",
     },
     {
@@ -78,7 +78,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
       practises: [
         {
           kind: "spot",
-          task: "Read Copilot's reply about the debtors sheet. One sentence states something the sheet does not say. Tap it.",
+          task: "Read {{tool}}'s reply about the debtors sheet. One sentence states something the sheet does not say. Tap it.",
           prompt: "Summarise what this sheet says about the over-60-day accounts",
           sentences: [
             "Total outstanding is £82,870 across four clients.",
@@ -94,12 +94,12 @@ export const FLUENT_MODULE_6: ModuleManifest = {
         {
           kind: "loop",
           task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
-          brief: "You want to know, from the sheet alone, what Oakhurst's plan status is and how much of the over-60 total it accounts for. Ask for the figures and the workings from named columns, and ask Copilot to say if anything it states is not in the sheet.",
+          brief: "You want to know, from the sheet alone, what Oakhurst's plan status is and how much of the over-60 total it accounts for. Ask for the figures and the workings from named columns, and ask {{tool}} to say if anything it states is not in the sheet.",
           material: AGED_DEBTORS,
           office: "excel",
           followUp: false,
           turns: [
-            { instruction: "One send: a question with a definite answer, the workings from named columns, and an instruction to mark anything not in the sheet.", rubric: { requires: ["task", "format", "constraints", "material"], goal: "A figure for Oakhurst's share of the over-60 total, worked from the Amount and Status columns, with any statement not in the sheet marked." }, placeholder: "From the Amount and Status columns, how much of the over-60 total is Oakhurst, and what does the sheet say about its plan? Show the arithmetic and mark anything…" },
+            { instruction: "One send: a question with a definite answer, the workings from named columns, and an instruction to mark anything not in the sheet.", rubric: { requires: ["task", "format", "constraints", "material"], goal: "A figure for Oakhurst's share of the over-60 total, worked from the Amount and Status columns, with any statement not in the sheet marked." }, placeholder: "From the Amount and Status columns, how much of the over-60 total is the client on a payment plan, and what does the sheet say about that plan? Show the arithmetic and mark anything…" },
           ],
           playbook: { workflow: "Analyse", whenToUse: "Any question of a table: ask the question, name the columns, ask for the workings, and ask it to mark anything not in the sheet.", check: "Check the one figure that matters against the cells it came from, and look for any statement the sheet does not make." },
         },

@@ -1,0 +1,90 @@
+/* Claude additions (account menu, Settings > Privacy, incognito chat,
+ * citations, web search). Same prefix and tokens as claude.css. Only new
+ * elements, plus position: relative on the rail foot so the menu anchors. */
+
+.cld-foot { position: relative; }
+.cld-acct[aria-expanded="true"] { background: var(--cld-hover); }
+.cld-who2 { display: flex; flex-direction: column; min-width: 0; line-height: 17px; }
+.cld-who2 .cld-who .n { font-size: 15px; }
+.cld-who2 small { font-size: 12px; color: var(--cld-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cld-foot[data-two="1"] { height: 52px; }
+
+/* account menu, opens upward over the rail foot */
+.cld-am { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 2px); z-index: 30; padding: 6px; background: var(--cld-menu); border: 1px solid var(--cld-field-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14); }
+.cld-am-mail { padding: 6px 10px 8px; font-size: 13px; color: var(--cld-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cld-am-i { display: flex !important; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 10px !important; border-radius: 8px; font-size: 14px; color: var(--cld-ink) !important; }
+.cld-am-i:hover { background: var(--cld-hover) !important; }
+.cld-am-i .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cld-am-i.org { min-height: 44px; }
+.cld-am-i .grow small { font-size: 12px; color: var(--cld-muted); }
+.cld-am-i svg.d { width: 15px; height: 15px; color: var(--cld-muted); }
+.cld-am-i.org svg.d { color: var(--cld-accent); }
+.cld-am-i kbd { font: inherit; font-size: 12px; color: var(--cld-faint); }
+.cld-am-org { width: 26px; height: 26px; border-radius: 7px; background: var(--cld-toggle); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none; }
+.cld-am-org.firm { background: #7a5ce0; color: #fff; }
+
+/* Settings page, over the main column as claude.ai/settings does */
+.cld-setp { position: absolute; inset: 0; z-index: 20; background: var(--cld-bg); overflow-y: auto; scrollbar-width: thin; }
+.cld-setp-in { max-width: 860px; margin: 0 auto; padding: 34px 32px 40px; }
+.cld-setp-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.cld-setp-top h1 { margin: 0; font-family: var(--cld-serif); font-size: 30px; line-height: 36px; font-weight: 400; letter-spacing: -0.01em; }
+.cld-setp-grid { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 36px; }
+.cld-setp-nav { display: flex; flex-direction: column; gap: 2px; }
+.cld-setp-tab { height: 34px; padding: 0 12px !important; border-radius: 8px; font-size: 14.5px; color: var(--cld-ink2) !important; }
+.cld-setp-tab:hover { background: var(--cld-hover) !important; }
+.cld-setp-tab[data-on="1"] { background: var(--cld-sel) !important; color: var(--cld-ink) !important; }
+.cld-setp-pane h2 { margin: 2px 0 10px; font-size: 18px; line-height: 24px; font-weight: 600; }
+.cld-setp-pane .lead { margin: 0 0 24px; font-size: 14px; line-height: 21px; color: var(--cld-muted); }
+.cld-setp-pane .lead u { text-underline-offset: 2px; }
+.cld-setp-pane h3 { margin: 0 0 4px; font-size: 15px; line-height: 22px; font-weight: 600; }
+.cld-setp-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 58px; padding: 12px 0; border-bottom: 1px solid var(--cld-line); }
+.cld-setp-row:last-child { border-bottom: none; }
+.cld-setp-row .l { display: flex; flex-direction: column; gap: 3px; font-size: 14px; min-width: 0; }
+.cld-setp-row .l b { font-weight: 500; }
+.cld-setp-row .l small { font-size: 13px; line-height: 18px; color: var(--cld-muted); }
+.cld-setp-btn { height: 32px; padding: 0 12px !important; border-radius: 8px; border: 1px solid var(--cld-field-line) !important; background: var(--cld-field) !important; font-size: 14px; color: var(--cld-ink) !important; flex: none; }
+.cld-setp-btn:hover { background: var(--cld-hover) !important; }
+
+/* switch: Claude's blue when on */
+.cld-sw { position: relative; flex: none; width: 36px; height: 20px; border-radius: 999px !important; background: #c9c7bf !important; transition: background-color 0.15s; }
+.cld[data-theme="dark"] .cld-sw { background: #555 !important; }
+.cld-sw[data-on="1"] { background: #2c84db !important; }
+.cld-sw i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.cld-sw[data-on="1"] i { transform: translateX(16px); }
+
+/* incognito: dark border round the chat area and the label at the top */
+.cld-main[data-incognito="1"]::after { content: ""; position: absolute; inset: 0; border: 3px solid #1f1e1d; border-radius: 10px; pointer-events: none; z-index: 15; }
+.cld[data-theme="dark"] .cld-main[data-incognito="1"]::after { border-color: #e6e4dd; }
+.cld-inc-tag { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: #1f1e1d; color: #fff; font-size: 13px; font-weight: 500; }
+.cld-inc-tag svg.d { width: 15px; height: 15px; }
+.cld-ib.ghost[data-on="1"] { background: #1f1e1d; color: #fff; }
+.cld-inc-hero { display: flex; flex-direction: column; align-items: center; margin-bottom: 22px; text-align: center; }
+.cld-inc-ic { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; background: var(--cld-toggle); margin-bottom: 12px; }
+.cld-inc-ic svg.d { width: 24px; height: 24px; }
+.cld-inc-h { margin: 0 0 6px !important; font-family: var(--cld-serif); font-size: 32px !important; line-height: 40px; font-weight: 400; }
+.cld-inc-p { margin: 0; font-size: 14.5px; color: var(--cld-muted); }
+
+/* citations: a small rounded box with the source name */
+.cld-cite-wrap { position: relative; display: inline-block; vertical-align: 1px; margin-left: 4px; font-family: var(--cld-sans); }
+.cld-cite { display: inline-flex !important; align-items: center; gap: 3px; height: 20px; padding: 0 6px !important; border-radius: 6px; border: 0.5px solid var(--cld-field-line) !important; background: var(--cld-bubble) !important; color: var(--cld-muted) !important; font-size: 12px !important; line-height: 20px; white-space: nowrap; }
+.cld-cite:hover, .cld-cite-wrap:hover .cld-cite { background: var(--cld-sel) !important; color: var(--cld-ink) !important; }
+.cld-cite .more { opacity: 0.8; }
+.cld-cite-card { position: absolute; left: 0; top: calc(100% + 4px); z-index: 25; width: 300px; padding: 6px; background: var(--cld-menu); border: 1px solid var(--cld-field-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); line-height: 18px; }
+.cld-cite-row { display: flex !important; flex-direction: column; gap: 3px; width: 100%; padding: 8px 10px !important; border-radius: 8px; }
+.cld-cite-row:hover { background: var(--cld-hover) !important; }
+.cld-cite-row .site { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--cld-muted); }
+.cld-cite-row .site img { width: 14px; height: 14px; border-radius: 3px; }
+.cld-cite-row b { font-size: 13.5px; font-weight: 500; color: var(--cld-ink); }
+
+/* web search on: the globe in Claude's blue beside the plus */
+.cld-bar-l { display: flex; align-items: center; gap: 2px; }
+.cld-ib.web { color: #2c84db; background: rgba(44, 132, 219, 0.1); }
+.cld-ib.web:hover { color: #2c84db; background: rgba(44, 132, 219, 0.16); }
+.cld-searching { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-family: var(--cld-sans); font-size: 14.5px; color: var(--cld-muted); }
+.cld-searching img { width: 22px; height: 22px; animation: cld-breathe 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .cld-searching img { animation: none; } }
+
+/* a file sent with a message: its thumbnail card above the bubble,
+ * right-aligned, the same card the composer shows (opt-in) */
+.cld-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
+.cld-u-att { margin: 0; }

@@ -1,0 +1,428 @@
+/* Excel surface: what the Desk Ready Excel stylesheet (xl-, imported)
+ * leaves to its own window manager or controller: the outer window, a
+ * static grid, the sheet-tab menu and the Unhide dialog. The dialog is
+ * drawn from Microsoft's support-article capture of Excel's Unhide dialog
+ * (Windows); the menu from Office's 2023+ context menus. Prefix: xlx-. */
+
+.xlx {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container: xlx / inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where(.xlx) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: default;
+}
+.xlx svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.xlx-win {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.xlx-caps {
+  display: flex;
+  align-self: stretch;
+  margin-left: 4px;
+}
+.xlx-caps .ibw-cap {
+  color: #fff;
+}
+.xlx-caps .ibw-cap:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.xlx-caps .ibw-cap[data-cap="close"]:hover {
+  background: #c42b1c;
+}
+.xlx-search-ph {
+  font-size: 12.5px;
+  color: #616161;
+}
+.xlx-tab {
+  display: inline-flex;
+  align-items: center;
+}
+.xlx-combo {
+  justify-content: space-between;
+}
+.xlx-col-tight {
+  gap: 0;
+}
+.xlx-col-tight .xl-small {
+  height: 24px;
+}
+@container xlx (max-width: 1200px) {
+  .xl-group[data-k="Analysis"] {
+    display: none;
+  }
+}
+@container xlx (max-width: 1100px) {
+  .xl-group[data-k="Undo"] {
+    display: none;
+  }
+}
+@container xlx (max-width: 1000px) {
+  .xl-group[data-k="Cells"] {
+    display: none;
+  }
+}
+@container xlx (max-width: 1080px) {
+  .xl-group[data-k="Editing"] {
+    display: none;
+  }
+}
+@container xlx (max-width: 900px) {
+  .xl-group[data-k="Styles"] {
+    display: none;
+  }
+}
+.xlx-nb {
+  flex: 1;
+  padding: 0 6px;
+  font-size: 12.5px;
+}
+.xlx-off {
+  opacity: 0.4;
+}
+.xlx-fval {
+  position: absolute;
+  inset: 0;
+  padding: 0 8px;
+  font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  line-height: 24px;
+  white-space: pre;
+  overflow: hidden;
+}
+.xlx-nav,
+.xlx-sarrow,
+.xlx-view,
+.xlx-z {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+}
+.xlx-nav:hover,
+.xlx-view:hover,
+.xlx-z:hover {
+  background: var(--xl-hover);
+}
+.xlx-view[data-on="true"] {
+  background: var(--xl-press);
+}
+.xlx-sarrow {
+  width: 15px;
+}
+.xlx-zpct {
+  width: 40px;
+  text-align: right;
+  font-size: 12px;
+}
+.w11 .xl-stab {
+  user-select: none;
+}
+
+/* ---------- the grid ---------- */
+.xlx-grid {
+  --hh: 20px;
+}
+.xlx-corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--hw);
+  height: var(--hh);
+  z-index: 3;
+  background: var(--xl-head);
+  border-right: 1px solid var(--xl-head-line);
+  border-bottom: 1px solid var(--xl-head-line);
+}
+.xlx-corner::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  border-left: 9px solid transparent;
+  border-bottom: 9px solid #c8c8c8;
+}
+.xlx-colheads,
+.xlx-rowheads {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--xl-head);
+  font-family: var(--xl-ui);
+  font-size: 12.5px;
+  color: #444;
+}
+.xlx-colheads {
+  left: var(--hw);
+  right: 0;
+  top: 0;
+  height: var(--hh);
+  border-bottom: 1px solid var(--xl-head-line);
+}
+.xlx-rowheads {
+  left: 0;
+  top: var(--hh);
+  bottom: 0;
+  width: var(--hw);
+  border-right: 1px solid var(--xl-head-line);
+}
+.xlx-ch,
+.xlx-rh {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+}
+.xlx-ch {
+  top: 0;
+  height: 100%;
+  border-right: 1px solid var(--xl-head-line);
+}
+.xlx-rh {
+  left: 0;
+  width: 100%;
+  height: 20px;
+  border-bottom: 1px solid var(--xl-head-line);
+  justify-items: end;
+  padding-right: 5px;
+}
+.xlx-ch[data-sel],
+.xlx-rh[data-sel] {
+  background: #e1e1e1;
+  color: var(--xl-brand);
+  font-weight: 600;
+}
+.xlx-ch[data-sel] {
+  box-shadow: inset 0 -2px 0 var(--xl-brand);
+}
+.xlx-rh[data-sel] {
+  box-shadow: inset -2px 0 0 var(--xl-brand);
+}
+.xlx-cells {
+  position: absolute;
+  left: var(--hw);
+  top: var(--hh);
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", sans-serif;
+  font-size: 14.5px;
+  color: #000;
+}
+.xlx-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  stroke: var(--xl-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.xlx-c {
+  position: absolute;
+  box-sizing: border-box;
+  height: 19px;
+  padding: 0 3px;
+  line-height: 20px;
+  white-space: pre;
+}
+.xlx-c[data-clip] {
+  overflow: hidden;
+}
+.xlx-c[data-align="right"] {
+  text-align: right;
+}
+.xlx-c[data-align="center"] {
+  text-align: center;
+}
+.xlx-active {
+  position: absolute;
+  z-index: 1;
+  border: 2px solid var(--xl-brand);
+  pointer-events: none;
+}
+.xlx-active i {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 6px;
+  height: 6px;
+  background: var(--xl-brand);
+  border: 1px solid #fff;
+}
+.xlx-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M7 1h6v6h6v6h-6v6H7v-6H1V7h6z' fill='white' stroke='black' stroke-width='1.2'/></svg>") 10 10, cell;
+}
+
+/* ---------- the sheet-tab menu ---------- */
+.xlx-menu {
+  position: absolute;
+  z-index: 50;
+  width: 228px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #242424;
+  animation: xlx-pop 0.1s ease-out;
+}
+@keyframes xlx-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.xlx .xlx-mi {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 6px;
+  border-radius: 4px;
+  text-align: left;
+}
+.xlx .xlx-mi:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+.xlx .xlx-mi:disabled {
+  color: #a6a6a6;
+}
+.xlx-mi-ico {
+  width: 20px;
+  display: grid;
+  place-items: center;
+  color: #424242;
+}
+.xlx-mi-label {
+  flex: 1;
+}
+.xlx-mi-sub {
+  display: grid;
+  place-items: center;
+}
+.xlx-sep {
+  display: block;
+  height: 1px;
+  margin: 4px -4px;
+  background: #e0e0e0;
+}
+
+/* ---------- the Unhide dialog ---------- */
+.xlx-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+}
+.xlx-dlg {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  width: 434px;
+  background: #fff;
+  border: 1px solid #a8a8a8;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.26), 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #000;
+  overflow: hidden;
+  animation: xlx-pop 0.12s ease-out;
+}
+.xlx-dlg-title {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  font-size: 13px;
+}
+.xlx-dlg-title > span:first-child {
+  flex: 1;
+}
+.xlx-dlg-help,
+.xlx .xlx-dlg-x {
+  width: 46px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: #1b1b1b;
+}
+.xlx-dlg-help:hover {
+  background: #e5e5e5;
+}
+.xlx .xlx-dlg-x:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.xlx-dlg-body {
+  padding: 6px 10px 0;
+}
+.xlx-dlg-label {
+  margin-bottom: 4px;
+}
+.xlx-list {
+  height: 140px;
+  overflow-y: auto;
+  border: 1px solid #828790;
+  padding: 1px;
+  background: #fff;
+}
+.xlx-opt {
+  height: 19px;
+  line-height: 19px;
+  padding: 0 3px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.xlx-opt[data-on="true"] {
+  background: #0078d7;
+  color: #fff;
+}
+.xlx-dlg-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 22px 10px 12px;
+}
+.xlx .xlx-dbtn {
+  min-width: 100px;
+  height: 30px;
+  border: 1px solid #adadad;
+  background: #e1e1e1;
+  font-size: 13px;
+  text-align: center;
+  color: #000;
+}
+.xlx .xlx-dbtn:hover {
+  background: #e5f1fb;
+  border-color: #0078d7;
+}
+.xlx .xlx-dbtn[data-default="true"] {
+  border: 2px solid #0078d7;
+  background: #e5f1fb;
+}

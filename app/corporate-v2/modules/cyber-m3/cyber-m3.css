@@ -1,0 +1,353 @@
+/* Cyber Awareness Module 3, the phone practice. Prefix: cm3-.
+ * The centre-stage layout is the phone gallery's "Centre stage" size
+ * (app/dev/corporate-v2/surfaces/phone/gallery.css): the laptop fills the
+ * screen area inside its bezel, dimmed and softened, the phone in front. */
+
+.cm3 {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+.cm3-monitor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 7px solid #17181b;
+  border-radius: 12px;
+  background: #17181b;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(20, 22, 29, 0.18), 0 2px 6px rgba(20, 22, 29, 0.1);
+}
+.cm3-monitor > .ibw {
+  border-radius: 4px;
+}
+.cm3-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: rgba(12, 14, 20, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+/* at the desk the laptop is what you are looking at too */
+.cm3[data-desk="true"] .cm3-dim {
+  opacity: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The phone fits the space above the laptop's taskbar (the 7px bezel and
+ * the 48px taskbar) with 20px clear above and below, centred in that
+ * space, as Module 7's calls do. The IPhone zooms to its container's width,
+ * and the handset is 0.4615 as wide as it is tall. */
+.cm3-phone {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 24px);
+  left: 50%;
+  width: min(420px, calc((100cqh - 14px - 48px - 40px) * 0.4615));
+  transform: translate(-50%, -50%);
+  transition: left 0.5s cubic-bezier(0.3, 0.8, 0.3, 1), transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.cm3[data-desk="true"] .cm3-phone {
+  left: 3.5%;
+  transform: translate(0, -50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm3-phone,
+  .cm3-dim {
+    transition: none;
+  }
+}
+
+/* Teams opens beside the docked phone, not under it: the window starts
+ * 12px right of the phone (its 3.5% inset and width as above, less the
+ * monitor's 7px bezel). */
+.cm3-teams {
+  display: flex;
+  padding: 10px 10px 10px calc(3.5cqw + min(420px, calc((100cqh - 14px - 48px - 40px) * 0.4615)) + 5px);
+}
+.cm3-teams > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+/* the phone's screen: the surface, and a banner over it */
+.cm3-scr {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cm3-banner {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 42px;
+  z-index: 40;
+}
+.cm3-banner .iph-note {
+  background: rgba(246, 246, 248, 0.95);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.8), 0 6px 22px rgba(0, 0, 0, 0.22);
+}
+
+/* the page behind the passkey sheet (copied from the phone gallery) */
+.cm3-hr {
+  height: 100%;
+  background: #f5f6f8;
+  font-family: system-ui, sans-serif;
+}
+.cm3-hr-bar {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: #1f3a5f;
+  color: #fff;
+  font-size: 11px;
+}
+.cm3-hr-bar b {
+  font-size: 13px;
+}
+.cm3-hr-body {
+  margin: 18px 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+}
+.cm3-hr-body b {
+  font-size: 15px;
+}
+.cm3-hr-field {
+  padding: 7px 8px;
+  border: 1px solid #d3d6db;
+  border-radius: 6px;
+}
+.cm3-hr-btn {
+  padding: 8px;
+  border-radius: 6px;
+  background: #1f3a5f;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+}
+
+
+/* ---- Outlook's sign-in window at the number-matching step ---- */
+.cm3-wam-at {
+  position: absolute;
+  top: 50%;
+  right: 7%;
+  transform: translateY(-50%);
+}
+.cm3-wam {
+  width: 380px;
+  max-width: calc(100cqw - 48px);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.28), 0 2px 21px rgba(0, 0, 0, 0.22);
+  color: #1b1b1b;
+  font-family: "Segoe UI Webfont", -apple-system, "Helvetica Neue", "Lucida Grande", Roboto, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+  animation: cm3-pop 0.28s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+@keyframes cm3-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.cm3-wam-bar {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-left: 12px;
+  font: 12px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: #1b1b1b;
+}
+.cm3-wam-bar span {
+  flex: 1;
+}
+.cm3-wam-x {
+  width: 46px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: #1b1b1b;
+  cursor: default;
+}
+.cm3-wam-x:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.cm3-wam-card {
+  padding: 22px 36px 30px;
+}
+.cm3-wam-logo {
+  display: block;
+  width: 108px;
+  height: 24px;
+}
+.cm3-wam-ident {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm3-wam-title {
+  margin: 12px 0 12px;
+  font-family: "Segoe UI", "Helvetica Neue", "Lucida Grande", Roboto, sans-serif;
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.cm3-wam-text {
+  margin: 0 0 12px;
+}
+.cm3-wam-num {
+  margin: 4px 0 16px;
+  font-family: "Segoe UI", "Helvetica Neue", Roboto, sans-serif;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.cm3-wam-row {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.cm3-wam-link {
+  color: #0067b8;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cm3-wam-link:hover {
+  color: #666;
+  text-decoration: underline;
+}
+
+/* ---- coach parts ---- */
+.cm3-doing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm3-doing .cv2-p {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--cv2-ink);
+}
+.cm3-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cm3-where {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cv2-muted);
+}
+.cm3-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--cv2-line);
+  border-radius: 9px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: var(--cv2-ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cm3-act b {
+  font: 600 14px var(--cv2-display);
+}
+.cm3-act small {
+  font-size: 12.5px;
+  color: var(--cv2-muted);
+}
+.cm3-act:hover {
+  border-color: var(--cv2-accent);
+  background: var(--cv2-accent-soft);
+}
+.cm3-act:focus-visible {
+  outline: 2px solid var(--cv2-accent);
+  outline-offset: 2px;
+}
+
+.cm3-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cm3-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm3-log li {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cv2-line);
+  border-left: 3px solid var(--cv2-ok);
+  font-size: 13px;
+}
+.cm3-log li[data-right="false"] {
+  border-left-color: var(--cv2-crit);
+}
+.cm3-log-time {
+  font: 600 12px var(--cv2-mono);
+  color: var(--cv2-faint);
+  padding-top: 1px;
+}
+.cm3-log-t {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--cv2-ink);
+  font-weight: 600;
+}
+.cm3-log-t small {
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--cv2-muted);
+}
+.cm3-log-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--cv2-body);
+}

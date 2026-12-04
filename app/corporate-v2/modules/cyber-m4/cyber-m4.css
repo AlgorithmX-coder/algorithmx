@@ -1,0 +1,227 @@
+/* Cyber Awareness Module 4, "spot the risk". Prefix cm4-. The café's
+ * spots keep the live player's look (ClearedPlayer, .cl-sc-spot); the
+ * laptop is the approved surfaces as they are; the coach pieces follow the
+ * inbox showpiece's (inbox.css, ibc-) in the shell's tokens. */
+
+.cm4 {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.cm4-place {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.cm4-place > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.cm4-place[data-on="false"] {
+  visibility: hidden;
+}
+
+/* ---- the café ---- */
+.cm4-cafe {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+}
+.cm4-pic {
+  position: relative;
+  width: min(100cqw, 160cqh);
+  aspect-ratio: 640 / 400;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(20, 22, 29, 0.16), 0 2px 6px rgba(20, 22, 29, 0.08);
+}
+.cm4-pic > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.cm4-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--cv2-grad);
+  color: #fff;
+  font: 700 14px var(--cv2-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(20, 22, 29, 0.35);
+  animation: cm4-pulse 2.4s ease-in-out infinite;
+}
+.cm4-spot:hover {
+  filter: brightness(1.1);
+}
+.cm4-spot[data-state="right"] {
+  background: var(--cv2-ok);
+  animation: none;
+}
+.cm4-spot[data-state="wrong"] {
+  background: var(--cv2-warn);
+  animation: none;
+}
+.cm4-spot[data-open="true"] {
+  outline: 3px solid var(--cv2-ink);
+  outline-offset: 2px;
+  animation: none;
+}
+.cm4-spot:focus-visible {
+  outline: 3px solid var(--cv2-ink);
+  outline-offset: 2px;
+}
+@keyframes cm4-pulse {
+  0%,
+  100% {
+    box-shadow: 0 2px 10px rgba(20, 22, 29, 0.35), 0 0 0 0 rgba(87, 68, 201, 0.45);
+  }
+  50% {
+    box-shadow: 0 2px 10px rgba(20, 22, 29, 0.35), 0 0 0 8px rgba(87, 68, 201, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm4-spot {
+    animation: none;
+  }
+}
+
+/* ---- the laptop ---- */
+.cm4-laptop {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(20, 22, 29, 0.16), 0 2px 6px rgba(20, 22, 29, 0.08);
+}
+/* Edge fills the desktop, maximised: no rounded corners or shadow. */
+.cm4-edge {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.cm4-edge .cv2-bf {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+/* The frame has no border here, so the flyout moves up by one pixel. */
+.cm4-edge .edx-fly {
+  top: 77px;
+}
+/* The Windows toasts stay up at the right of the screen (a real one would
+ * slide into the notification centre after a few seconds), so the page's
+ * pop-up sits in the space beside them instead of under them. */
+.cm4-edge .fup-veil {
+  padding-right: 388px;
+}
+
+/* ---- the coach ---- */
+.cm4-seen {
+  margin: 0;
+  color: var(--cv2-body);
+}
+.cm4-calls {
+  display: flex;
+  gap: 8px;
+}
+.cm4-call {
+  flex: 1 1 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cv2-line);
+  background: #fff;
+  font: 600 13px var(--cv2-sans);
+  color: var(--cv2-ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cm4-call:hover:not(:disabled) {
+  border-color: var(--cv2-accent);
+  background: var(--cv2-accent-soft);
+}
+.cm4-call:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.cm4-call[data-state="right"] {
+  opacity: 1;
+  border-color: rgba(14, 122, 69, 0.45);
+  background: var(--cv2-ok-soft);
+  color: var(--cv2-ok);
+}
+.cm4-call[data-state="wrong"] {
+  opacity: 1;
+  border-color: rgba(166, 58, 8, 0.4);
+  background: var(--cv2-crit-soft);
+  color: var(--cv2-crit);
+}
+.cm4-call:focus-visible {
+  outline: 2px solid var(--cv2-accent);
+  outline-offset: 2px;
+}
+.cm4-fb p {
+  margin: 0;
+}
+.cm4-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cv2-line);
+}
+.cm4-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font: 600 10px var(--cv2-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cv2-faint);
+}
+.cm4-group-head span {
+  margin-left: auto;
+  letter-spacing: 0;
+}
+.cm4-row {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm4-row:hover {
+  color: var(--cv2-accent);
+  text-decoration: underline;
+}
+.cm4-row:focus-visible {
+  outline: 2px solid var(--cv2-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

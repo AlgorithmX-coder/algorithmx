@@ -1,0 +1,211 @@
+/* Cyber Awareness M5, "check the outbox". Prefix cm5-. The screen reuses
+ * the inbox showpiece's monitor (ibx-) and the coach its list (ibc-). */
+
+/* ---------- the screen ---------- */
+.cm5-fill {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.cm5-fill > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+/* Edge maximised on the desktop: no rounded corners or shadow of its own. */
+.cm5-edge {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.cm5-edge > .cv2-bf {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The desktop turns text selection off; a PDF's text layer selects, as in Edge. */
+.cm5-edge .pdx-doc {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ---------- coach additions ---------- */
+.cm5-meant {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cm5-cls {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cv2-line);
+  font-size: 11.5px;
+  color: var(--cv2-muted);
+}
+.cm5-cls b {
+  font-weight: 600;
+  color: var(--cv2-ink);
+}
+.cm5-cls[data-cls="R"] {
+  border-color: rgba(166, 58, 8, 0.35);
+  background: var(--cv2-crit-soft);
+}
+.cm5-cls[data-cls="C"] {
+  border-color: rgba(138, 84, 0, 0.3);
+  background: var(--cv2-warn-soft);
+}
+
+.cm5-looks ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cm5-looks li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--cv2-line);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.cm5-looks li[data-seen="true"] {
+  border-left-color: var(--cv2-accent);
+}
+.cm5-look-k {
+  font-weight: 600;
+  color: var(--cv2-ink);
+}
+.cm5-look-v {
+  color: var(--cv2-body);
+}
+.cm5-look-how {
+  color: var(--cv2-muted);
+}
+.cm5-copied {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f3f4f7;
+  font-family: var(--cv2-mono);
+  font-size: 11.5px;
+  color: var(--cv2-ink);
+  quotes: none;
+}
+.cm5-table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.cm5-table th,
+.cm5-table td {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--cv2-line);
+}
+.cm5-table th {
+  font-weight: 600;
+  color: var(--cv2-muted);
+}
+
+.cm5-sel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cv2-accent);
+  background: var(--cv2-accent-soft);
+}
+.cm5-sel .cv2-p {
+  font-size: 13px;
+  word-break: break-word;
+}
+.cm5-ext {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #fde7e9;
+  color: #a4262c;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.cm5-now,
+.cv2-fb .cm5-now {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm5-now li {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.cm5-now li span {
+  display: block;
+  font-size: 11px;
+  color: var(--cv2-muted);
+}
+
+.cm5-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cm5-log li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cv2-line);
+  border-left-width: 3px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.cm5-log li[data-ok="true"] {
+  border-left-color: var(--cv2-ok);
+}
+.cm5-log li[data-ok="false"] {
+  border-left-color: var(--cv2-crit);
+}
+.cm5-log-n {
+  font: 600 10px var(--cv2-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cv2-faint);
+}
+.cm5-log-t {
+  font-weight: 600;
+  color: var(--cv2-ink);
+}
+.cm5-log-t small {
+  display: block;
+  font-weight: 400;
+  color: var(--cv2-muted);
+}
+.cm5-log-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--cv2-body);
+}

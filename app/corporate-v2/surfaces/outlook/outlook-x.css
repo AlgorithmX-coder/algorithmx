@@ -1,0 +1,822 @@
+/* Outlook surfaces: what the approved inbox Outlook (inbox/outlook.css,
+ * prefix ibo-) does not already draw. Compose, MailTips, recipient pills,
+ * the suggestion list, attachment chips, the popped-out window, the full
+ * profile card and People. Measurements from Microsoft's own captures of
+ * Outlook on the web (external recipient MailTip, pill styling) and the
+ * Desk Ready Outlook; Fluent 2 colours. Prefix: olx-. State in data-*. */
+
+/* Zero specificity, so every ibo- and olx- class still sets its own box. */
+:where(.olx) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: default;
+  text-align: inherit;
+}
+.olx-grow {
+  flex: 1;
+}
+
+/* title bar search as a real box in People */
+.olx-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+.olx-search input::placeholder {
+  color: var(--ibo-text3);
+}
+.olx-search:focus-within {
+  border-color: var(--ibo-accent);
+  box-shadow: inset 0 -1px 0 var(--ibo-accent);
+}
+
+/* rail buttons that switch module */
+.olx .olx-rail:not([data-active="true"]) {
+  background: none;
+}
+.olx .olx-rail:not([data-active="true"]):hover {
+  background: var(--ibo-frame-hover);
+}
+
+.olx-clip {
+  vertical-align: -2px;
+  margin-right: 3px;
+  color: var(--ibo-text3);
+}
+
+/* ---------- Message ribbon ---------- */
+.olx-split {
+  gap: 2px;
+  padding: 0 6px;
+}
+.olx-combo {
+  height: 28px;
+  min-width: 110px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px 0 8px;
+  margin: 0 2px;
+  border: 1px solid #d1d1d1;
+  border-bottom-color: #616161;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--ibo-text);
+}
+.olx-combo:hover {
+  border-color: #c7c7c7;
+  border-bottom-color: #575757;
+}
+.olx-combo-sm {
+  min-width: 52px;
+}
+@container ibo (max-width: 1140px) {
+  .ibo-rb[data-k="dictate"] {
+    display: none;
+  }
+}
+@container ibo (max-width: 1000px) {
+  .ibo-rb[data-k="dictate"],
+  .ibo-rb[data-k="hl"],
+  .ibo-rb[data-k="num"] {
+    display: none;
+  }
+  .ibo-rb[data-k="sig"] .ibo-rb-label,
+  .ibo-rb[data-k="link"] .ibo-rb-label {
+    display: none;
+  }
+  .olx-combo {
+    min-width: 84px;
+  }
+}
+@container ibo (max-width: 800px) {
+  .ibo-rb[data-k="fc"],
+  .ibo-rb[data-k="bul"],
+  .olx-combo-sm {
+    display: none;
+  }
+}
+
+/* ---------- compose ---------- */
+.olx-compose {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.olx-tips {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.olx-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px 7px 14px;
+  background: #f0f0f0;
+  color: #242424;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.olx-tip > svg {
+  flex: none;
+  margin-top: 1px;
+  color: #616161;
+}
+.olx-tip > span {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+.olx-tip-x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #616161;
+}
+.olx-tip-x:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.olx-c-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 10px 0 16px;
+}
+.olx-send {
+  position: relative;
+  display: inline-flex;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--ibo-accent);
+  margin-right: 4px;
+}
+.olx .olx-send-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 12px;
+  border-radius: 4px 0 0 4px;
+  color: #fff;
+  font-weight: 600;
+}
+.olx .olx-send-chev {
+  width: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 0 4px 4px 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+.olx .olx-send-main:hover,
+.olx .olx-send-chev:hover,
+.olx .olx-send-chev[aria-expanded="true"] {
+  background: var(--ibo-accent-hover);
+}
+.olx-send .ibo-menu {
+  min-width: 180px;
+}
+.olx-c-saved {
+  font-size: 12px;
+  color: var(--ibo-text3);
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.olx-c-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+.olx-c-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--ibo-stroke2);
+}
+.olx-c-from {
+  min-height: 34px;
+  border-bottom: 0;
+}
+.olx .olx-c-fromlabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.olx .olx-c-fromlabel:hover {
+  background: var(--ibo-hover);
+}
+.olx-c-fromaddr {
+  font-size: 14px;
+  color: var(--ibo-text2);
+}
+.olx .olx-c-label {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 6px;
+  min-width: 52px;
+  height: 30px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+.olx .olx-c-label:hover {
+  background: var(--ibo-hover);
+  border-color: #c7c7c7;
+}
+.olx-c-wells {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  cursor: text;
+}
+.olx-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 26px;
+  border-radius: 4px;
+  background: #f0f0f0;
+  border: 1px solid transparent;
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+.olx-pill:hover {
+  background: #e6e6e6;
+}
+.olx-pill[data-external="true"] {
+  background: #fff4ce;
+  border-color: #f2c661;
+}
+.olx-pill[data-external="true"]:hover {
+  background: #fdeab0;
+}
+.olx .olx-pill-main {
+  min-width: 0;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px 0 7px;
+  line-height: 24px;
+}
+.olx .olx-pill-x {
+  width: 20px;
+  height: 20px;
+  margin-right: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  color: var(--ibo-text2);
+}
+.olx .olx-pill-x:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+.olx .olx-c-more {
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ibo-accent);
+}
+.olx .olx-c-more:hover {
+  background: var(--ibo-tint);
+}
+.olx-c-input {
+  flex: 1;
+  min-width: 60px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+}
+.olx-caret {
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  margin-left: 1px;
+  background: #242424;
+  animation: olx-blink 1.05s steps(1) infinite;
+}
+@keyframes olx-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.olx .olx-c-toggle {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 7px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--ibo-text2);
+}
+.olx .olx-c-toggle:hover {
+  background: var(--ibo-hover);
+  color: var(--ibo-accent);
+}
+.olx-c-subject {
+  min-height: 44px;
+}
+.olx .olx-c-subjtext {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  font-size: 16px;
+  color: var(--ibo-text);
+  cursor: text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.olx .olx-c-subjtext[data-empty="true"] {
+  color: var(--ibo-text3);
+}
+.olx-c-body {
+  padding: 14px 0 0;
+  font-family: Aptos, "Aptos Display", Calibri, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #000;
+  cursor: text;
+  word-break: break-word;
+}
+.olx-c-body p {
+  margin: 0 0 14px;
+}
+
+/* suggestion list under a recipient line */
+.olx-suggest {
+  position: absolute;
+  left: 60px;
+  top: calc(100% - 4px);
+  width: min(380px, calc(100% - 60px));
+  z-index: 40;
+  padding: 4px 0;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  animation: ibo-pop 0.12s ease-out;
+}
+.olx-suggest-head {
+  padding: 6px 14px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ibo-text3);
+}
+.olx .olx-suggest-row {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+.olx .olx-suggest-row:hover,
+.olx .olx-suggest-row[data-active="true"] {
+  background: var(--ibo-hover);
+}
+.olx-suggest-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  font-size: 14px;
+}
+.olx-suggest-text b {
+  font-weight: 400;
+  color: var(--ibo-text);
+}
+.olx-suggest-text span {
+  font-size: 12px;
+  color: var(--ibo-text3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- attachment chips ---------- */
+.olx-atts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 0;
+}
+.olx-atts-read {
+  margin-left: 52px;
+  padding-top: 14px;
+}
+.olx-att {
+  display: inline-flex;
+  align-items: stretch;
+  height: 48px;
+  max-width: 280px;
+  border: 1px solid var(--ibo-stroke);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+.olx-att:hover {
+  border-color: #c7c7c7;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.olx .olx-att-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 8px;
+}
+.olx .olx-att-main:hover {
+  background: var(--ibo-hover);
+}
+.olx-att-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.olx-att-name {
+  font-size: 13px;
+  color: var(--ibo-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.olx-att-size {
+  font-size: 12px;
+  color: var(--ibo-text3);
+}
+.olx .olx-att-end {
+  width: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--ibo-stroke2);
+  color: var(--ibo-text2);
+}
+.olx .olx-att-end:hover {
+  background: var(--ibo-hover);
+}
+
+/* ---------- a draft popped out into its own window ---------- */
+.olx-popwin {
+  position: absolute;
+  z-index: 70;
+  left: 9%;
+  right: 9%;
+  top: 34px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+  background: var(--ibo-frame);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.28), 0 2px 21px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  container: olxpop / inline-size;
+}
+.olx-pop-title {
+  margin: 0 -8px;
+  height: 40px;
+}
+.olx-pop-title .ibo-tb-left {
+  min-width: 0;
+  flex: 1;
+}
+.olx-pop-tabs {
+  padding-left: 4px;
+}
+.olx-pop-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: 8px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+@container olxpop (max-width: 960px) {
+  .olx-pop-ribbon .ibo-rb[data-k="dictate"],
+  .olx-pop-ribbon .ibo-rb[data-k="hl"],
+  .olx-pop-ribbon .ibo-rb[data-k="num"],
+  .olx-pop-ribbon .ibo-rb[data-k="fc"] {
+    display: none;
+  }
+  .olx-pop-ribbon .ibo-rb[data-k="sig"] .ibo-rb-label,
+  .olx-pop-ribbon .ibo-rb[data-k="link"] .ibo-rb-label {
+    display: none;
+  }
+}
+
+/* ---------- reading pane additions ---------- */
+.olx-to .ibo-person {
+  font-weight: 400;
+}
+.olx .olx-pc-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ibo-accent);
+}
+.olx .olx-pc-more:hover {
+  text-decoration: underline;
+}
+
+/* the full profile card */
+.olx-pcard-full {
+  width: 380px;
+  max-width: calc(100cqw - 120px);
+  max-height: 460px;
+  overflow-y: auto;
+}
+.olx-pcf-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 20px 10px;
+}
+.olx-pcf-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.olx-pcf-who b {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ibo-text);
+}
+.olx-pcf-who span {
+  font-size: 14px;
+  color: var(--ibo-text2);
+}
+.olx-pcard-full .ibo-pcard-acts {
+  padding-left: 104px;
+}
+.olx-pcf-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--ibo-stroke2);
+}
+.olx-pcf-tab {
+  position: relative;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--ibo-text2);
+}
+.olx-pcf-tab[data-active="true"] {
+  color: var(--ibo-text);
+  font-weight: 600;
+}
+.olx-pcf-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ibo-accent);
+}
+.olx-pcf-sec {
+  padding: 14px 20px 16px;
+}
+.olx-pcf-sec + .olx-pcf-sec {
+  border-top: 1px solid var(--ibo-stroke2);
+}
+.olx-pcf-sec > b {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ibo-text);
+}
+.olx-pcf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 6px 0;
+  color: var(--ibo-text2);
+}
+.olx-pcf-row > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.olx-pcf-row > span:not(.ibo-ibtn) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.olx-pcf-row small,
+.olx-pd-row small,
+.olx-pd-small {
+  font-size: 12px;
+  color: var(--ibo-text3);
+}
+.olx-pcf-val {
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+.olx-pcf-mail {
+  font-size: 15px;
+  color: var(--ibo-accent);
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.olx .olx-pcf-link {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--ibo-accent);
+  cursor: pointer;
+}
+.olx .olx-pcf-link:hover {
+  text-decoration: underline;
+}
+.olx-pcf-copy {
+  width: 28px;
+  height: 28px;
+}
+.olx-pcf-mgr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+
+/* ---------- People ---------- */
+.olx-fp-n {
+  font-size: 12px;
+  color: var(--ibo-text3);
+}
+.olx-letter {
+  color: var(--ibo-accent);
+}
+.olx .olx-prow {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px 9px 14px;
+}
+.olx .olx-prow:hover {
+  background: var(--ibo-hover);
+}
+.olx .olx-prow[data-selected="true"] {
+  background: var(--ibo-select);
+}
+.olx .olx-prow[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ibo-accent);
+}
+.olx-prow-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.olx-prow-name {
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+.olx-prow-sub {
+  font-size: 12.5px;
+  color: var(--ibo-text3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.olx-pd {
+  padding: 28px 28px 20px;
+}
+.olx-pd-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.olx-pd-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.olx-pd-who h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--ibo-text);
+}
+.olx-pd-who span {
+  font-size: 14px;
+  color: var(--ibo-text2);
+}
+.olx-pd-co {
+  color: var(--ibo-text3) !important;
+}
+.olx-pd-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 22px;
+}
+.olx-pd-card {
+  max-width: 560px;
+  margin-bottom: 12px;
+  padding: 14px 18px 12px;
+  border: 1px solid var(--ibo-stroke2);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.olx-pd-card > b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.olx-pd-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 7px 0;
+  color: var(--ibo-text2);
+}
+.olx-pd-row > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.olx-pd-row > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  color: var(--ibo-text);
+}
+@container ibo (max-width: 860px) {
+  .olx-pd {
+    padding: 20px 18px;
+  }
+  .olx-pd-top .ibo-av {
+    width: 72px !important;
+    height: 72px !important;
+    font-size: 27px !important;
+  }
+}

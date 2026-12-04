@@ -1,0 +1,243 @@
+/* AI Fluent `loop` on the v2 player. Prefix fll-. The screen is the
+ * Windows desktop (surfaces/windows) with the apps maximised; the coach
+ * pieces sit in the shell's coach strip (cv2-). */
+
+/* ---------- the screen ---------- */
+.fll {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--cv2-line, #dcdfe6);
+}
+.fll > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+/* The desktop rings every focused control; an app's own composer shows its
+ * focus with its own frame, as the real apps do, so no ring there. */
+.fll .ibw textarea:focus-visible,
+.fll .ibw input:focus-visible,
+.fll .ibw [contenteditable]:focus-visible {
+  outline: none;
+}
+.fll-fill {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.fll-fill > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+/* Edge maximised on the desktop: no rounded corners or shadow of its own. */
+.fll-edge {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.fll-edge > .cv2-bf {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* The desktop turns text selection off; the tool's chat and a PDF select. */
+.fll .cv2-bf-view {
+  user-select: text;
+}
+
+/* ---------- the coach ---------- */
+.fll-p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--cv2-body);
+}
+.fll-muted {
+  color: var(--cv2-muted);
+  font-size: 13px;
+}
+.fll-attach {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--cv2-line);
+  border-radius: 8px;
+  background: var(--cv2-desk);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cv2-ink);
+}
+.fll-scored {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--cv2-muted);
+}
+.fll-eg {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--cv2-line);
+  font-size: 13px;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--cv2-muted);
+}
+.fll-stop {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--cv2-warn-soft);
+  color: var(--cv2-warn);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fll-brief {
+  margin: 4px 0 12px;
+  border: 1px solid var(--cv2-line);
+  border-radius: 8px;
+  padding: 0 10px;
+}
+.fll-brief > summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font: 600 10.5px var(--cv2-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cv2-muted);
+}
+.fll-brief[open] > summary {
+  margin-bottom: 2px;
+}
+.fll-brief .fll-p {
+  font-size: 13px;
+}
+
+/* The rubric feedback, moved out of the chat (FluentPieces.tsx). */
+.fll-grade {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.fll-line {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.fll-els,
+.fll-finds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fll-els li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fll-els b,
+.fll-finds b,
+.fll-move b {
+  color: var(--cv2-ink);
+  font-weight: 600;
+}
+.fll-dots {
+  flex: none;
+  display: inline-flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+.fll-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--cv2-faint);
+}
+.fll-els li[data-score="0"] .fll-dots i {
+  border-color: var(--cv2-crit);
+}
+.fll-els li[data-score="1"] .fll-dots i:first-child {
+  background: var(--cv2-warn);
+  border-color: var(--cv2-warn);
+}
+.fll-els li[data-score="2"] .fll-dots i {
+  background: var(--cv2-ok);
+  border-color: var(--cv2-ok);
+}
+.fll-move {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fll-finds li {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fll-rewrite {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.fll-rewrite p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cv2-ink);
+}
+.fll-rewrite .cv2-btn,
+.fll-save {
+  align-self: flex-start;
+}
+.fll-save {
+  margin: 2px 0 10px;
+}
+
+/* ---------- the playbook page ---------- */
+.fll-pbform {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+  max-width: 720px;
+}
+.fll-pbform label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fll-pbform textarea,
+.fll-pbform input {
+  font: 400 14.5px/1.5 var(--cv2-sans);
+  color: var(--cv2-ink);
+  background: #fff;
+  border: 1px solid var(--cv2-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.fll-pbform textarea:focus,
+.fll-pbform input:focus {
+  outline: 2px solid var(--cv2-accent-soft);
+  border-color: var(--cv2-accent);
+}
+.fll-pbform :disabled {
+  background: var(--cv2-desk);
+  color: var(--cv2-body);
+}

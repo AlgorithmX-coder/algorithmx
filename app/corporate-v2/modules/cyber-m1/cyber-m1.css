@@ -1,0 +1,25 @@
+/* Cyber Awareness Module 1's practice ("moments") on the v2 player.
+ * The screen uses the inbox showpiece's own layout (ibx-) and coach
+ * pieces (ibc-); Outlook and Teams are the shared surfaces. This file adds
+ * only the coach's pieces for the morning. Prefix cm1-. */
+
+/* coach */
+.cm1-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cm1-row {
+  align-items: center;
+}
+.cm1-row-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+.cm1-early {
+  display: flex;
+  justify-content: flex-end;
+}

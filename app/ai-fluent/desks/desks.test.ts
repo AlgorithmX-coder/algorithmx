@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TRACKS, practisesOf, resolveTrack, type Practise, type Track } from "@/app/ai-cleared/engine/types";
 import { getFluentModule as fluentManifest } from "../manifests";
+import { realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
 
 /* Every desk's content has the shape the player and the grader expect:
  * a block for every track on every module, a rubric on every scored
@@ -66,6 +67,29 @@ describe("AI Fluent desks", () => {
         expect(r.track, `module ${n} ${track}`).toBe(track === "finance" ? "finance" : "general");
       }
     }
+  });
+
+  /* An example prompt a learner can copy must pass the desk's own leak
+   * check, or the course stops the learner for following its example. */
+  it("no example prompt trips its own desk's leak check", () => {
+    const bad: string[] = [];
+    for (const n of MODULES) {
+      const manifest = fluentManifest(n)!;
+      for (const track of TRACKS) {
+        const { block } = resolveTrack(manifest, track);
+        if (!block.dataPack) continue;
+        for (const p of practisesOf(block)) {
+          if (p.kind !== "loop") continue;
+          for (const t of p.turns) {
+            if (!t.placeholder) continue;
+            const eg = t.placeholder.replace(/…/g, "");
+            const hits = ruleFindings(eg, block.dataPack);
+            if (realDataCheck(eg, block.dataPack) || verdictOf(hits) !== "ok") bad.push(`module ${n}, ${track}: ${hits.map((h) => h.text).join(", ")} in "${eg}"`);
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
   });
 
   it("the final assessment draws from every module", () => {

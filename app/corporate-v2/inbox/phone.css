@@ -1,0 +1,609 @@
+/* iPhone on iOS 26, Messages, light mode. System colours from Apple's
+ * Human Interface Guidelines: label #000, secondary label rgba(60,60,67,.6),
+ * separator rgba(60,60,67,.29), systemBlue #007AFF, systemRed #FF3B30,
+ * received bubble #E9E9EB, grouped background #F2F2F7. Liquid Glass
+ * controls drawn as frosted white pills. SF is Apple-only, so the stack
+ * falls back to Inter, the closest open face. Prefix: ibp-. */
+
+.ibp {
+  --ibp-blue: #007aff;
+  --ibp-red: #ff3b30;
+  --ibp-label: #000;
+  --ibp-label2: rgba(60, 60, 67, 0.6);
+  --ibp-sep: rgba(60, 60, 67, 0.18);
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", var(--font-inter), Inter, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ibp-label);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ibp *,
+.ibp *::before,
+.ibp *::after {
+  box-sizing: border-box;
+}
+:where(.ibp) button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+/* the handset: natural titanium band, black border, rounded screen */
+.ibp-frame {
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+  width: 100%;
+  border-radius: 40px;
+  padding: 4px;
+  background: linear-gradient(135deg, #d9d5ce 0%, #a9a49b 40%, #cfcac2 60%, #8f8a82 100%);
+  box-shadow: 0 30px 50px -20px rgba(10, 20, 40, 0.55), 0 8px 18px rgba(10, 20, 40, 0.22);
+}
+.ibp-btn {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #a7a29a;
+}
+.ibp-btn-action {
+  left: -2px;
+  top: 17%;
+  height: 4%;
+}
+.ibp-btn-up {
+  left: -2px;
+  top: 24%;
+  height: 8%;
+}
+.ibp-btn-down {
+  left: -2px;
+  top: 34%;
+  height: 8%;
+}
+.ibp-btn-side {
+  right: -2px;
+  top: 27%;
+  height: 12%;
+}
+.ibp-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 36px;
+  border: 5px solid #0b0b0c;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+/* Two ears either side of the Dynamic Island: the time centred in the
+ * left ear, signal, Wi-Fi and battery centred in the right, drawn at 0.8
+ * so they keep iOS's proportions and clear space from the island. The
+ * zoomed box is 50px tall, 40px on screen. */
+.ibp-status {
+  position: relative;
+  height: 50px;
+  flex: none;
+  zoom: 0.8;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 100px;
+  align-items: center;
+  justify-items: center;
+  padding: 6px 4px 0;
+  font-weight: 600;
+  font-size: 13px;
+  z-index: 3;
+}
+.ibp-island {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 74px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: #000;
+  z-index: 40;
+}
+.ibp-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ibp-home {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 36%;
+  height: 4px;
+  border-radius: 3px;
+  background: #000;
+  transform: translateX(-50%);
+  z-index: 9;
+  pointer-events: none;
+}
+
+/* Liquid Glass control */
+.ibp-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #000;
+}
+.ibp-round {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ibp-pill {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* list */
+.ibp-app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ibp-navrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 12px 0;
+}
+.ibp-title {
+  margin: 8px 16px 6px;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.ibp-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ibp-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  padding: 9px 12px 0 18px;
+  cursor: default !important;
+}
+.ibp-row:active {
+  background: #e5e5ea;
+}
+.ibp-row[data-unread="true"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 24px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ibp-blue);
+}
+.ibp-row .ibp-av {
+  margin-top: 2px;
+}
+.ibp-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 9px;
+  border-bottom: 0.5px solid var(--ibp-sep);
+}
+.ibp-row-l1 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ibp-row-l1 b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.ibp-row-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ibp-label2);
+}
+.ibp-row-prev {
+  font-size: 13.5px;
+  color: var(--ibp-label2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ibp-av {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #a5abb8 0%, #858a95 100%);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ibp-bottom {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ibp-searchbar {
+  flex: 1;
+  height: 36px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: rgba(60, 60, 67, 0.75);
+  font-size: 14px;
+}
+.ibp-newmsg {
+  width: 36px;
+  height: 36px;
+}
+
+/* thread */
+.ibp-thread {
+  background: #fff;
+}
+.ibp-thead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 10px;
+  height: 74px;
+  flex: none;
+}
+.ibp-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  cursor: pointer;
+}
+.ibp-whopill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 140px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ibp-msgs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 10px 60px;
+  display: flex;
+  flex-direction: column;
+}
+.ibp-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: 6px 0 8px;
+  font-size: 10.5px;
+  color: var(--ibp-label2);
+}
+.ibp-stamp b {
+  font-weight: 600;
+}
+.ibp-bubble {
+  position: relative;
+  align-self: flex-start;
+  max-width: 84%;
+  padding: 7px 11px 8px;
+  border-radius: 17px;
+  background: #e9e9eb;
+  font-size: 14px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.ibp-bubble::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: #e9e9eb;
+  border-bottom-right-radius: 12px;
+}
+.ibp-bubble::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  bottom: 0;
+  width: 9px;
+  height: 14px;
+  background: #fff;
+  border-bottom-right-radius: 8px;
+}
+.ibp-link {
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+.ibp-unknown {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ibp-label2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.ibp-reportlink {
+  color: var(--ibp-blue) !important;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ibp-reportlink:hover {
+  opacity: 0.75;
+}
+.ibp-compose {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ibp-plus {
+  width: 32px;
+  height: 32px;
+}
+.ibp-input {
+  flex: 1;
+  height: 34px;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 13px;
+  color: rgba(60, 60, 67, 0.5);
+}
+
+/* press and hold a link */
+.ibp-peek {
+  position: absolute;
+  inset: -40px 0 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 10px 30px;
+  background: rgba(236, 236, 242, 0.72);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  animation: ibp-fade 0.18s ease-out;
+}
+@keyframes ibp-fade {
+  from {
+    opacity: 0;
+  }
+}
+.ibp-peek-card {
+  align-self: stretch;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  animation: ibp-grow 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes ibp-grow {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+.ibp-peek-url {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ibp-label2);
+  word-break: break-all;
+}
+.ibp-peek-menu {
+  align-self: flex-start;
+  width: 92%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(250, 250, 252, 0.92);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  animation: ibp-grow 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.ibp-peek-menu button {
+  width: 100%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  border-bottom: 0.5px solid var(--ibp-sep) !important;
+  cursor: default;
+}
+.ibp-peek-menu button:last-child {
+  border-bottom: 0 !important;
+}
+.ibp-peek-menu button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Report Spam action sheet */
+.ibp-dim {
+  position: absolute;
+  inset: -40px 0 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 8px 22px;
+  background: rgba(0, 0, 0, 0.25);
+  animation: ibp-fade 0.18s ease-out;
+}
+.ibp-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: ibp-up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes ibp-up {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+.ibp-sheet-group {
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(250, 250, 252, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.ibp-sheet-group button {
+  width: 100%;
+  height: 46px;
+  text-align: center;
+  font-size: 16px;
+}
+.ibp-sheet-group button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.ibp-sheet-red {
+  color: var(--ibp-red) !important;
+}
+.ibp-sheet-cancel {
+  color: var(--ibp-blue) !important;
+  font-weight: 600;
+}
+
+/* contact */
+.ibp-contact {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #f2f2f7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px;
+  animation: ibp-fade 0.2s ease-out;
+}
+.ibp-contact-top {
+  align-self: stretch;
+  padding: 0 0 8px;
+}
+.ibp-contact-name {
+  margin: 8px 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+.ibp-contact-acts {
+  display: flex;
+  gap: 6px;
+  align-self: stretch;
+  margin-bottom: 12px;
+}
+.ibp-contact-act {
+  flex: 1;
+  height: 48px;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ibp-blue);
+}
+.ibp-contact-act small {
+  font-size: 10px;
+}
+.ibp-contact-card {
+  align-self: stretch;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ibp-contact-card small {
+  font-size: 12px;
+}
+.ibp-contact-num {
+  color: var(--ibp-blue);
+  font-size: 15px;
+}
+.ibp-contact-list {
+  padding: 0 12px;
+  gap: 0;
+}
+.ibp-contact-list span {
+  padding: 10px 0;
+  color: var(--ibp-blue);
+  font-size: 14.5px;
+  border-bottom: 0.5px solid var(--ibp-sep);
+}
+.ibp-contact-list span:last-child {
+  border-bottom: 0;
+}
+.ibp-red {
+  color: var(--ibp-red) !important;
+}

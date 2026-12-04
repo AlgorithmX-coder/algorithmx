@@ -1,0 +1,81 @@
+/* Edge toolbar extras and flyouts, over the shell's BrowserFrame. Prefix edx-.
+ * Geometry follows v2.css: the frame has a 1px border, a 40px tab row and a
+ * 40px toolbar; the favourites star's left edge is 109px from the right. */
+
+.edx { position: relative; width: 100%; height: 100%; display: flex; min-width: 0; min-height: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.edx > .cv2-bf { flex: 1; min-width: 0; min-height: 0; }
+:where(.edx-tools, .edx-fly) button { font: inherit; color: inherit; }
+
+.edx-tools { position: absolute; top: 41px; right: 113px; height: 40px; display: flex; align-items: center; gap: 4px; padding-left: 25px; background: #fff; z-index: 45; }
+.edx-tools::before { content: ""; position: absolute; left: 0; top: 5px; width: 15px; height: 30px; background: #f1f3f6; border-radius: 0 15px 15px 0; }
+.edx-tb { position: relative; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: none; border-radius: 6px; background: transparent; color: #55585e; cursor: pointer; }
+.edx-tb:hover { background: rgba(0, 0, 0, 0.06); }
+.edx-tb.on { background: rgba(0, 0, 0, 0.09); }
+.edx-tb svg { display: block; }
+.edx-ring { position: absolute; inset: 0; width: 30px; height: 30px; }
+.edx-exticon { display: inline-grid; place-items: center; font-weight: 700; line-height: 1; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; flex: none; }
+
+.edx-scrim { position: absolute; inset: 81px 1px 1px 1px; z-index: 40; }
+.edx-fly { position: absolute; top: 78px; z-index: 50; background: #fff; border-radius: 8px; box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14); color: #242424; font-size: 14px; line-height: 20px; animation: edx-in 0.12s ease-out; }
+@keyframes edx-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .edx-fly { animation: none; } }
+
+.edx-ib { width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; border: none; border-radius: 4px; background: transparent; color: #424242; cursor: pointer; flex: none; }
+.edx-ib.sm { width: 28px; height: 28px; }
+.edx-ib:hover { background: #f0f0f0; }
+.edx-ib svg { display: block; }
+.edx-fly .edx-link { padding: 0; border: none; background: none; color: #0f6cbd; cursor: pointer; font-size: 14px; }
+.edx-fly .edx-link:hover { text-decoration: underline; }
+
+/* downloads */
+.edx-dl { width: 360px; padding: 4px 0 8px; }
+.edx-dl-head { display: flex; align-items: center; height: 44px; padding: 0 8px 0 16px; }
+.edx-dl-title { flex: 1; font-size: 16px; font-weight: 600; }
+.edx-dl-tools { display: flex; gap: 2px; }
+.edx-dl-list { max-height: 360px; overflow-y: auto; }
+.edx-dl-item { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 16px; }
+.edx-dl-item:hover { background: #f5f5f5; }
+.edx-dl-icon { width: 32px; height: 32px; flex: none; }
+.edx-dl-icon svg { display: block; }
+.edx-dl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.edx-dl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #242424; }
+.edx-dl-item[data-state="cancelled"] .edx-dl-name { color: #616161; text-decoration: line-through; }
+.edx-dl-bar { display: block; height: 4px; border-radius: 2px; background: #e0e0e0; overflow: hidden; }
+.edx-dl-bar i { display: block; height: 100%; border-radius: 2px; background: #0f6cbd; }
+.edx-dl-item[data-state="paused"] .edx-dl-bar i { background: #8a8886; }
+.edx-dl-meta { font-size: 12px; line-height: 16px; color: #616161; }
+.edx-fly .edx-dl-open { align-self: flex-start; padding: 0; border: none; background: none; font-size: 12px; line-height: 16px; color: #0f6cbd; cursor: pointer; }
+.edx-dl-open:hover { text-decoration: underline; }
+.edx-dl-acts { display: flex; gap: 2px; opacity: 0; }
+.edx-dl-item:hover .edx-dl-acts, .edx-dl-item:focus-within .edx-dl-acts { opacity: 1; }
+.edx-dl-foot { padding: 8px 16px 2px; border-top: 1px solid #ebebeb; margin-top: 4px; }
+
+/* extensions menu */
+.edx-ext { width: 320px; padding: 8px 0; }
+.edx-ext-title { padding: 6px 16px 10px; font-size: 16px; font-weight: 600; }
+.edx-ext-row { display: flex; align-items: center; gap: 2px; padding: 0 8px 0 4px; height: 40px; }
+.edx-ext-row:hover { background: #f5f5f5; }
+.edx-ext-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border: none; background: none; cursor: pointer; text-align: left; font-size: 14px; color: #242424; }
+.edx-ext-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edx-ext-sep { height: 1px; background: #e0e0e0; margin: 8px 0; }
+.edx-ext-link { width: 100%; display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 16px; border: none; background: none; cursor: pointer; text-align: left; font-size: 14px; color: #242424; }
+.edx-ext-link:hover { background: #f5f5f5; }
+.edx-ext-link svg { color: #424242; }
+
+/* a third-party extension's pop-up */
+.edx-pop { width: 360px; overflow: hidden; }
+.edx-xp { display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 16px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.edx-xp-head { display: flex; align-items: center; gap: 10px; }
+.edx-xp-name { flex: 1; font-size: 15px; font-weight: 650; letter-spacing: -0.005em; color: #16171d; }
+.edx-xp-page { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #f4f4f7; color: #4a4c57; font-size: 13px; }
+.edx-xp-page span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edx-xp-page svg { flex: none; }
+.edx-fly .edx-xp-run { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: none; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+.edx-fly .edx-xp-run:hover { filter: brightness(1.08); }
+.edx-xp-reading { display: flex; align-items: center; gap: 10px; height: 40px; color: #4a4c57; font-size: 13.5px; }
+.edx-xp-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e3e3ea; animation: edx-spin 0.8s linear infinite; }
+@keyframes edx-spin { to { transform: rotate(360deg); } }
+.edx-xp-out { font-size: 13.5px; line-height: 1.5; color: #23242b; }
+.edx-xp-h { font-weight: 650; margin-bottom: 4px; }
+.edx-xp-out ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.edx-xp-acts { display: flex; justify-content: flex-end; margin-top: 6px; }

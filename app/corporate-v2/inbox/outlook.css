@@ -1,0 +1,1001 @@
+/* New Outlook for Windows, light theme. Colours from the Fluent 2 palette
+ * Outlook uses (brand #0F6CBD, neutrals #242424 / #424242 / #616161,
+ * strokes #E0E0E0) on the soft blue-grey frame, as in the Desk Ready
+ * Outlook. Report shield red and junk amber from Microsoft's own captures.
+ * Prefix: ibo-. State in data-* attributes. */
+
+.ibo {
+  --ibo-frame: #eef2f8;
+  --ibo-frame-hover: #e2e8f1;
+  --ibo-pane: #ffffff;
+  --ibo-accent: #0f6cbd;
+  --ibo-accent-hover: #115ea3;
+  --ibo-accent-press: #0f548c;
+  --ibo-tint: #ebf3fc;
+  --ibo-select: #cfe4fa;
+  --ibo-select-hover: #c4ddf6;
+  --ibo-hover: #f5f5f5;
+  --ibo-text: #242424;
+  --ibo-text2: #424242;
+  --ibo-text3: #616161;
+  --ibo-stroke: #e0e0e0;
+  --ibo-stroke2: #ebebeb;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ibo-frame);
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ibo-text);
+  container: ibo / inline-size;
+}
+.ibo button,
+.ibo a {
+  font: inherit;
+  color: inherit;
+}
+.ibo a {
+  cursor: pointer;
+}
+
+/* ---------- title bar ---------- */
+.ibo-titlebar {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  position: relative;
+  font-size: 13px;
+}
+.ibo-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+  white-space: nowrap;
+}
+.ibo-search {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  width: min(42%, 520px);
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #d6d6d6;
+  border-bottom-color: #c4c4c4;
+  border-radius: 6px;
+  color: var(--ibo-text3);
+  font-size: 14px;
+}
+.ibo-search:hover {
+  border-color: #c7c7c7;
+}
+.ibo-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding-right: 4px;
+}
+.ibo-tbi {
+  width: 34px;
+  height: 32px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--ibo-text2);
+}
+.ibo-tbi:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- body ---------- */
+.ibo-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ibo-rail {
+  width: 52px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+.ibo-rail-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: #424242;
+}
+.ibo-rail-btn:hover {
+  background: var(--ibo-frame-hover);
+}
+.ibo-rail-btn[data-active="true"] {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.ibo-rail-btn[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ibo-accent);
+}
+.ibo-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-right: 8px;
+}
+.ibo-tabs {
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ibo-tab {
+  position: relative;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 4px;
+  color: var(--ibo-text2);
+}
+.ibo-tab:hover {
+  background: var(--ibo-frame-hover);
+  color: var(--ibo-text);
+}
+.ibo-tab[data-active="true"] {
+  color: var(--ibo-text);
+  font-weight: 600;
+}
+.ibo-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ibo-accent);
+}
+
+/* ---------- simplified ribbon ---------- */
+.ibo-ribbon {
+  flex: none;
+  height: 44px;
+  background: var(--ibo-pane);
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  white-space: nowrap;
+  position: relative;
+  z-index: 5;
+}
+.ibo-ribbon > * {
+  flex: none;
+}
+.ibo-rb {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 0;
+  background: none;
+  color: var(--ibo-text);
+  cursor: default;
+}
+.ibo-rb-ico {
+  display: grid;
+  place-items: center;
+  color: var(--ibo-text2);
+}
+.ibo-rb:hover:not(:disabled),
+.ibo-rb[data-open="true"] {
+  background: var(--ibo-hover);
+}
+.ibo-rb:hover:not(:disabled) .ibo-rb-ico:not(.ibo-red):not([class*="ibo-t-"]) {
+  color: var(--ibo-accent);
+}
+.ibo-rb:active:not(:disabled) {
+  background: #e6e6e6;
+}
+.ibo-rb:disabled {
+  color: #bdbdbd;
+}
+.ibo-rb:disabled .ibo-rb-ico {
+  color: #c7c7c7 !important;
+}
+.ibo-rb-more {
+  padding: 0 6px;
+  color: var(--ibo-text2);
+}
+.ibo-rb-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--ibo-stroke);
+  margin: 0 5px;
+}
+.ibo-red {
+  color: #c50f1f !important;
+  display: inline-grid;
+}
+.ibo-amber {
+  color: #d29200 !important;
+  display: inline-grid;
+}
+.ibo-t-purple {
+  color: #8764b8 !important;
+  display: inline-grid;
+}
+.ibo-t-blue {
+  color: #0f6cbd !important;
+  display: inline-grid;
+}
+.ibo-t-red {
+  color: #c50f1f !important;
+}
+.ibo-newmail {
+  display: inline-flex;
+  height: 32px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ibo-accent);
+  color: #fff;
+  margin-right: 2px;
+}
+.ibo-newmail-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+.ibo-newmail-chev {
+  width: 26px;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+}
+.ibo-newmail-main:hover,
+.ibo-newmail-chev:hover {
+  background: var(--ibo-accent-hover);
+}
+@container ibo (max-width: 1100px) {
+  .ibo-rb[data-k="sweep"] .ibo-rb-label,
+  .ibo-rb[data-k="read"] .ibo-rb-label,
+  .ibo-rb[data-k="flag"] .ibo-rb-label,
+  .ibo-rb[data-k="move"] .ibo-rb-label,
+  .ibo-rb[data-k="archive"] .ibo-rb-label {
+    display: none;
+  }
+}
+@container ibo (max-width: 860px) {
+  .ibo-rb[data-k="replyall"] .ibo-rb-label,
+  .ibo-rb[data-k="delete"] .ibo-rb-label,
+  .ibo-rb[data-k="forward"] .ibo-rb-label,
+  .ibo-rb[data-k="read"],
+  .ibo-rb[data-k="flag"] {
+    display: none;
+  }
+  .ibo-search {
+    width: 34%;
+  }
+}
+@container ibo (max-width: 700px) {
+  .ibo-rb[data-k="sweep"],
+  .ibo-rb[data-k="replyall"],
+  .ibo-rb[data-k="reply"] .ibo-rb-label {
+    display: none;
+  }
+}
+
+/* menus (Fluent: white, 8px radius, soft shadow) */
+.ibo-menuwrap {
+  position: relative;
+  display: inline-flex;
+}
+.ibo-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  min-width: 200px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  animation: ibo-pop 0.12s ease-out;
+}
+.ibo-menu-right {
+  left: auto;
+  right: 0;
+}
+.ibo-submenu {
+  top: -4px;
+  left: auto;
+  right: calc(100% + 2px);
+}
+@keyframes ibo-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ibo-mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 14px;
+  color: var(--ibo-text);
+  white-space: nowrap;
+  text-align: left;
+  cursor: default;
+}
+.ibo-mi > svg {
+  color: var(--ibo-text2);
+}
+.ibo-mi:hover,
+.ibo-mi[aria-expanded="true"] {
+  background: var(--ibo-hover);
+}
+.ibo-mi-chev {
+  margin-left: auto;
+}
+.ibo-mi-sep {
+  display: block;
+  height: 1px;
+  background: var(--ibo-stroke);
+  margin: 4px -4px;
+}
+.ibo-mi-wrap {
+  position: relative;
+  display: block;
+}
+
+/* ---------- panes ---------- */
+.ibo-panes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+}
+.ibo-folders {
+  width: 200px;
+  flex: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.ibo-fp-head {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  font-weight: 600;
+  min-width: 0;
+}
+.ibo-fp-item {
+  position: relative;
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+  cursor: default;
+}
+.ibo-fp-item:hover {
+  background: var(--ibo-frame-hover);
+}
+.ibo-fp-item[data-active="true"] {
+  background: #d9e4f3;
+  font-weight: 600;
+}
+.ibo-fp-item[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ibo-accent);
+}
+.ibo-fp-ico {
+  display: grid;
+  place-items: center;
+  color: var(--ibo-text2);
+}
+.ibo-fp-item[data-active="true"] .ibo-fp-ico {
+  color: var(--ibo-accent);
+}
+.ibo-fp-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ibo-fp-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ibo-accent);
+}
+
+/* message list */
+.ibo-list {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ibo-pane);
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+@container ibo (max-width: 860px) {
+  .ibo-list {
+    width: 250px;
+  }
+}
+.ibo-list-head {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  border-bottom: 1px solid var(--ibo-stroke2);
+}
+.ibo-list-title {
+  font-size: 15px;
+  font-weight: 600;
+  padding-left: 4px;
+}
+.ibo-pivots {
+  display: flex;
+  gap: 2px;
+}
+.ibo-pivot {
+  position: relative;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--ibo-text2);
+  border-radius: 4px;
+}
+.ibo-pivot:hover {
+  background: var(--ibo-hover);
+}
+.ibo-pivot[data-active="true"] {
+  font-weight: 600;
+  color: var(--ibo-text);
+}
+.ibo-pivot[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ibo-accent);
+}
+.ibo-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.ibo-group {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ibo-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--ibo-stroke2);
+  background: none;
+  text-align: left;
+  cursor: default;
+}
+.ibo-item:hover {
+  background: var(--ibo-hover);
+}
+.ibo-item[data-selected="true"] {
+  background: var(--ibo-select);
+}
+.ibo-item[data-selected="true"]:hover {
+  background: var(--ibo-select-hover);
+}
+.ibo-item[data-unread="true"]::before,
+.ibo-item[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ibo-accent);
+}
+.ibo-item .ibo-av {
+  margin-top: 2px;
+}
+.ibo-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ibo-item-from,
+.ibo-item-subject,
+.ibo-item-l3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ibo-item-from {
+  font-size: 14px;
+  line-height: 20px;
+}
+.ibo-item[data-unread="true"] .ibo-item-from {
+  font-weight: 600;
+}
+.ibo-item-l2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 20px;
+}
+.ibo-item-subject {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.ibo-item[data-unread="true"] .ibo-item-subject,
+.ibo-item[data-unread="true"] .ibo-item-time {
+  color: var(--ibo-accent);
+  font-weight: 600;
+}
+.ibo-item-time {
+  font-size: 12px;
+  color: var(--ibo-text2);
+  white-space: nowrap;
+}
+.ibo-item-l3 {
+  font-size: 13px;
+  color: var(--ibo-text3);
+}
+.ibo-empty,
+.ibo-read-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ibo-text3);
+}
+.ibo-empty b,
+.ibo-read-empty b {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ibo-text);
+}
+
+/* reading pane */
+.ibo-read {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ibo-pane);
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.ibo-read-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+.ibo-read-subject {
+  padding: 16px 20px 10px;
+}
+.ibo-read-subject h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--ibo-text);
+  word-break: break-word;
+}
+.ibo-card {
+  margin: 0 12px;
+  border: 1px solid var(--ibo-stroke2);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  padding: 14px 16px;
+  background: #fff;
+}
+.ibo-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ibo-card-who {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.ibo-card-from {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  white-space: nowrap;
+  min-width: 0;
+  font-size: 15px;
+}
+.ibo-person {
+  border: 0;
+  background: none;
+  padding: 0 1px;
+  margin: 0;
+  border-radius: 3px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ibo-person:hover {
+  background: var(--ibo-tint);
+  text-decoration: underline;
+}
+.ibo-addr {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--ibo-text3);
+}
+.ibo-card-to {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ibo-text2);
+}
+.ibo-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+}
+.ibo-card-acts {
+  display: flex;
+}
+.ibo-card-time {
+  font-size: 12px;
+  color: var(--ibo-text2);
+  padding-right: 6px;
+  white-space: nowrap;
+}
+@container ibo (max-width: 860px) {
+  .ibo-card-acts > .ibo-ibtn:not([aria-haspopup]):nth-child(-n + 3) {
+    display: none;
+  }
+}
+.ibo-body-text {
+  margin: 16px 0 0 52px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ibo-body-text p {
+  margin: 0 0 14px;
+}
+.ibo-link {
+  color: var(--ibo-accent);
+  text-decoration: underline;
+}
+.ibo-link:hover {
+  color: var(--ibo-accent-hover);
+}
+/* a button inside an HTML email: whatever the sender styled */
+.ibo-mailbtn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 4px;
+  background: #1d5aa8;
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ibo-mailbtn:hover {
+  background: #184d91;
+}
+.ibo-mailbtn[data-tone="ms"] {
+  background: #0f6cbd;
+}
+.ibo-share p {
+  margin: 0 0 14px;
+}
+.ibo-sharefile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #e1e1e1;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--ibo-text) !important;
+  font-weight: 600;
+}
+.ibo-sharefile:hover {
+  background: #fafafa;
+  border-color: #c7c7c7;
+}
+.ibo-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0 52px;
+}
+.ibo-btn {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid #d1d1d1;
+  background: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ibo-btn:hover {
+  background: var(--ibo-hover);
+  border-color: #c7c7c7;
+}
+.ibo-btn-sm {
+  height: 26px;
+  font-size: 13px;
+  margin-left: auto;
+}
+.ibo-ibtn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ibo-text2);
+  cursor: default;
+}
+.ibo-ibtn:hover {
+  background: var(--ibo-hover);
+}
+.ibo-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ibo-av {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+}
+.ibo-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -2px 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #f5f5f5;
+}
+
+/* the contact card (Microsoft's profile card) */
+.ibo-pcard {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 30;
+  width: 300px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  color: var(--ibo-text2);
+  animation: ibo-pop 0.14s ease-out;
+}
+.ibo-pcard-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 10px;
+}
+.ibo-pcard-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ibo-pcard-who b {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ibo-text);
+}
+.ibo-pcard-acts {
+  display: flex;
+  gap: 4px;
+  padding: 0 12px 12px 82px;
+  color: var(--ibo-accent);
+}
+.ibo-pcard-acts span {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.ibo-pcard-acts span:hover {
+  background: var(--ibo-hover);
+}
+.ibo-pcard-sec {
+  border-top: 1px solid var(--ibo-stroke2);
+  padding: 12px 16px 14px;
+}
+.ibo-pcard-sec > b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ibo-text);
+  margin-bottom: 8px;
+}
+.ibo-pcard-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: var(--ibo-text2);
+}
+.ibo-pcard-row > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ibo-pcard-row small {
+  font-size: 12px;
+  color: var(--ibo-text3);
+}
+.ibo-pcard-mail {
+  color: var(--ibo-accent);
+  word-break: break-all;
+}
+
+/* link hover: Outlook's tooltip and the WebView status bubble */
+.ibo-tip {
+  position: absolute;
+  z-index: 35;
+  max-width: calc(100% - 24px);
+  padding: 5px 10px 6px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  color: var(--ibo-text);
+  word-break: break-all;
+  pointer-events: none;
+}
+.ibo-status {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 60;
+  max-width: 70%;
+  padding: 3px 10px 4px;
+  background: #f7f7f7;
+  border: 1px solid #d0d0d0;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 6px 0 0;
+  font-size: 12px;
+  color: #3b3b3b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+@container ibo (max-width: 760px) {
+  .ibo-search {
+    width: 210px;
+    left: 46%;
+  }
+  .ibo-tbi:nth-child(-n + 2) {
+    display: none;
+  }
+}
+.ibo-panes {
+  position: relative;
+}
+@container ibo (max-width: 1000px) {
+  .ibo-folders {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 12;
+    width: 230px;
+    padding: 8px 6px;
+    background: var(--ibo-frame);
+    border-radius: 0 8px 8px 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+}

@@ -65,7 +65,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
         {
           kind: "loop",
           task: "Turn the aged-debtors export into a one-page board note with three actions, inside Excel, in three turns.",
-          brief: "The board meets Thursday. They want one page: the position in a paragraph, what changed since last month, and three actions with an owner each. Plain English; they are not all finance people. The export is open in Excel; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+          brief: "The board meets Thursday. They want one page: the position in a paragraph, what changed since last month, and three actions with an owner each. Plain English; they are not all finance people. The export is open in Excel; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
           material: AGED_DEBTORS,
           office: "excel",
           followUp: true,

@@ -101,7 +101,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the probation file for the people partner, inside Word, then find out what the summary left out.",
-      brief: "Nadia has five minutes before she meets the line manager. She needs the targets as numbers, the employee's side, the manager's recommendation and nothing about the background. The file is open in Word; Copilot has it.",
+      brief: "Nadia has five minutes before she meets the line manager. She needs the targets as numbers, the employee's side, the manager's recommendation and nothing about the background. The file is open in Word; {{tool}} has it.",
       material: PROBATION_FILE,
       office: "word",
       followUp: true,
@@ -123,7 +123,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that thanks him, confirms Thursday's meeting and the two-month deadline, and commits to no outcome." }, placeholder: "Reply as the people team to Omar… the one thing it must do is… do not say whether it will be approved…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that thanks him, confirms Thursday's meeting and the two-month deadline, and commits to no outcome." }, placeholder: "Reply as the people team to the employee… the one thing it must do is… do not say whether it will be approved…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Warmer, and cut the paragraph about policy…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to promise.", check: "Read it as the recipient would; check every date against the thread." },
@@ -135,7 +135,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the absence figures. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the absence figures. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this sheet says about absence last quarter",
         sentences: [
           "131 days were lost across 36 people last quarter, 3.6 days per head.",
@@ -151,7 +151,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
-        brief: "Leadership want to know, from the sheet alone, which team has the highest short-term absence per head once the long-term case is set aside, and how many days that is. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "Leadership want to know, from the sheet alone, which team has the highest short-term absence per head once the long-term case is set aside, and how many days that is. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: ABSENCE_TABLE,
         office: "excel",
         followUp: false,
@@ -233,7 +233,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the probation file into a one-page recommendation for the managing partner, inside Word, in three turns.",
-        brief: "The managing partner signs off probation decisions. They want one page: the facts as numbers, the employee's side, the recommendation, and the plan with measures and dates. Fair, plain, nothing about health or anyone else. The file is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "The managing partner signs off probation decisions. They want one page: the facts as numbers, the employee's side, the recommendation, and the plan with measures and dates. Fair, plain, nothing about health or anyone else. The file is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: PROBATION_FILE,
         office: "word",
         followUp: true,

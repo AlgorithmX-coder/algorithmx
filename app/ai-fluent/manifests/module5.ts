@@ -33,7 +33,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       kind: "beforeAfter",
       eyebrow: "Learn · a bare brief, a full brief",
       heading: "Same supplier email. Two briefs.",
-      lead: "A supplier is chasing payment for chairs that were never delivered. On the left, a bare instruction. On the right, the brief a fluent person gives.",
+      lead: "A supplier is chasing payment for chairs that were never delivered. Before: a bare instruction. After: the brief a fluent person gives.",
       sim: { tool: "copilot", tier: "enterprise" },
       before: {
         prompt: "Reply to this email",
@@ -67,7 +67,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       eyebrow: "Learn · three switches",
       heading: "Flip each one and read what it changes in the draft.",
       toggles: [
-        { label: "Give it the thread", off: "Off: the draft answers an email the tool has not read. It guesses the facts, and guesses politely.", on: "On: inside Outlook the thread is in front of Copilot. The draft replies to what Marion actually wrote and quotes the right PO number." },
+        { label: "Give it the thread", off: "Off: the draft answers an email the tool has not read. It guesses the facts, and guesses politely.", on: "On: the tool has read the thread, in Outlook or pasted into the chat. The draft replies to what Marion actually wrote and quotes the right PO number." },
         { label: "Give it the voice", off: "Off: the draft sounds like every other AI email: \"I hope this finds you well\", \"please do not hesitate\".", on: "On: \"friendly and firm, plain English\" or an example of your own gets a draft that sounds like your firm." },
         { label: "Say what not to do", off: "Off: the tool apologises for a late payment that is not late, and offers a refund nobody asked for.", on: "On: \"do not apologise, do not offer a refund\" and the draft holds its line." },
       ],
@@ -93,7 +93,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
         office: "outlook",
         followUp: true,
         turns: [
-          { instruction: "Send 1: brief Copilot. Who it is from and to, the one thing the reply must achieve, the tone, the length, and anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that states the chairs were returned undelivered, asks for a redelivery date, says payment follows delivery, keeps the relationship, and does not apologise." }, placeholder: "Reply as our accounts team to Marion… the one thing it must do is…" },
+          { instruction: "Send 1: brief {{tool}}. Who it is from and to, the one thing the reply must achieve, the tone, the length, and anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that states the chairs were returned undelivered, asks for a redelivery date, says payment follows delivery, keeps the relationship, and does not apologise." }, placeholder: "Reply as our accounts team to Marion… the one thing it must do is…" },
           { instruction: "Send 2: fix the tone or the length in one line. Warmer, firmer, shorter, or take out a sentence that should not be there.", placeholder: "Firmer on the delivery point, and cut the last sentence…" },
         ],
         playbook: { workflow: "Draft", whenToUse: "Any reply with one job: say who it is from and to, the one thing it must achieve, the voice, the length, and what not to do.", check: "Read it as the recipient would; check every fact against the thread; make sure the one thing is in the first two lines." },

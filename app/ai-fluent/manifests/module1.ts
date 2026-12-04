@@ -49,7 +49,7 @@ export const FLUENT_MODULE_1: ModuleManifest = {
       kind: "beforeAfter",
       eyebrow: "Learn · the same task, twice",
       heading: "Same document, same tool, two prompts.",
-      lead: "On the left, the prompt most people type. On the right, the prompt someone fluent types. Read the two replies.",
+      lead: "Before: the prompt most people type. After: the prompt someone fluent types. Read the two replies.",
       sim: { tool: "copilot", tier: "enterprise" },
       before: {
         prompt: "Summarise the aged debtors report",

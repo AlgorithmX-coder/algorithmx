@@ -1,0 +1,131 @@
+import { describe, expect, it } from "vitest";
+import type { CallsPractise } from "@/app/ai-cleared/engine/types";
+import { AWARENESS_MODULE_7 } from "@/app/cyber-awareness/manifests/module7";
+import { clockOf, coachOptionsAt, displayName, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
+
+const CALLS = (Object.values(AWARENESS_MODULE_7.tracks)[0]!.practise as CallsPractise).calls;
+const byCaller = (name: string, genuine?: boolean) => CALLS.findIndex((c) => c.caller === name && (genuine === undefined || c.genuine === genuine));
+const DEV = byCaller("Dev Sharma");
+const FAKE_HELEN = byCaller("Helen Ashworth", false);
+const REAL_HELEN = byCaller("Helen Ashworth", true);
+const MARCUS = byCaller("Marcus Reid");
+const GRACE = byCaller("Grace Mensah");
+
+describe("the red button", () => {
+  it("is the best response that ends the call to ring back, at every turn that has one", () => {
+    const found: string[] = [];
+    CALLS.forEach((c) =>
+      c.turns.forEach((tn, ti) => {
+        const h = hangUpAt(c, ti);
+        if (h === null) return;
+        expect(tn.options[h].grade).toBe("best");
+        expect(tn.options[h].next).toBeUndefined();
+        found.push(tn.options[h].label);
+      }),
+    );
+    expect(found).toEqual([
+      "Call the service desk back",
+      "Hang up and ring the desk yourself",
+      "End the call and ring Helen's usual number",
+      "Call her back on her mobile",
+      "Ring his usual mobile",
+      "Hang up and ring his usual mobile",
+      "Call the service desk back",
+    ]);
+  });
+
+  it("works at every turn of every call", () => {
+    CALLS.forEach((c) => c.turns.forEach((_, ti) => expect(redButtonAt(c, ti)).not.toBeNull()));
+  });
+
+  it("says you will call back where the best move keeps the call going (fake Helen, first turn)", () => {
+    const c = CALLS[FAKE_HELEN];
+    expect(hangUpAt(c, 0)).toBeNull();
+    const oi = redButtonAt(c, 0)!;
+    expect(c.turns[0].options[oi].label).toBe("Say you'll call her back");
+    expect(c.turns[0].options[oi].next).toBe(1);
+    // and it stays a coach choice there too
+    expect(coachOptionsAt(c, 0)).toContain(oi);
+  });
+
+  it("is not repeated in the coach where it ends the call", () => {
+    CALLS.forEach((c) =>
+      c.turns.forEach((tn, ti) => {
+        const h = hangUpAt(c, ti);
+        const opts = coachOptionsAt(c, ti);
+        expect(opts.length).toBe(tn.options.length - (h === null ? 0 : 1));
+        if (h !== null) expect(opts).not.toContain(h);
+      }),
+    );
+  });
+
+  it("never stands for a wrong hang-up (the genuine Helen's 'Hang up and report a deepfake')", () => {
+    const c = CALLS[REAL_HELEN];
+    const oi = redButtonAt(c, 0)!;
+    expect(c.turns[0].options[oi].label).toBe("Call her back on her mobile");
+    expect(coachOptionsAt(c, 0).map((i) => c.turns[0].options[i].label)).toContain("Hang up and report a deepfake");
+  });
+});
+
+describe("walking a call (the live player's rules)", () => {
+  it("ends on a pick without next and scores the worst pick", () => {
+    const c = CALLS[DEV];
+    const w = walkCall(c, [2, 1]); // ticket (ok) then say no (ok)
+    expect(w.ended).toBe(true);
+    expect(rightOn(w)).toBe(true);
+    expect(stampOf(w)).toBe("safe");
+    const bad = walkCall(c, [1]); // go along with it
+    expect(bad.ended).toBe(true);
+    expect(rightOn(bad)).toBe(false);
+    expect(stampOf(bad)).toBe("wrong");
+    const best = walkCall(c, [0, 2]);
+    expect(stampOf(best)).toBe("best");
+  });
+
+  it("words the verdict exactly as the live player", () => {
+    const c = CALLS[DEV];
+    expect(headline(c, c.turns[0].options[0], 0)).toBe("Correct.");
+    expect(headline(c, c.turns[0].options[2], 0)).toBe("Safe, but not the strongest move. Best: Ask something only Dev would know.");
+    expect(headline(c, c.turns[0].options[1], 0)).toBe("Not quite. Best: Ask something only Dev would know.");
+  });
+});
+
+describe("the captions", () => {
+  it("are the opening, then your line and their reply for each pick", () => {
+    const c = CALLS[DEV];
+    const { lines, ends } = scriptOf(c, walkCall(c, [0, 2]));
+    expect(lines.map((l) => l.who)).toEqual(["them", "them", "you", "them", "you", "them"]);
+    expect(lines[2].text).toBe(c.turns[0].options[0].say);
+    expect(lines[3].text).toBe(c.turns[0].options[0].reply);
+    expect(ends).toEqual([4, 6]);
+  });
+
+  it("skip a reply the manifest does not give", () => {
+    const c = CALLS[DEV];
+    const { lines, ends } = scriptOf(c, walkCall(c, [0, 0])); // give him the code: no reply
+    expect(lines.length).toBe(5);
+    expect(ends).toEqual([4, 5]);
+  });
+});
+
+describe("what the screens show", () => {
+  it("shows a contact by its contact name and an unknown number as the number", () => {
+    expect(phoneDisplay(CALLS[DEV])).toMatchObject({ name: "IT Service Desk", number: "01632 960100", contact: true, label: "work" });
+    expect(phoneDisplay(CALLS[GRACE])).toMatchObject({ name: "Grace Mensah", number: "01632 960118", contact: true });
+    expect(phoneDisplay(CALLS[MARCUS])).toMatchObject({ name: "07700 900374", number: "07700 900374", contact: false, maybe: "Marcus Reid" });
+  });
+
+  it("marks the new account as External in Teams, and the firm account not", () => {
+    expect(teamsExternal(CALLS[FAKE_HELEN])).toBe(true);
+    expect(teamsExternal(CALLS[REAL_HELEN])).toBe(false);
+  });
+
+  it("shows people by name only", () => {
+    expect(displayName("Tom Hale, Finance Director")).toBe("Tom Hale");
+  });
+
+  it("puts each call on its day in the week ending Friday 4 December 2026", () => {
+    expect(clockOf("Mon 09:10")).toEqual({ time: "09:10", date: "30/11/2026" });
+    expect(clockOf("Fri 10:20")).toEqual({ time: "10:20", date: "04/12/2026" });
+  });
+});

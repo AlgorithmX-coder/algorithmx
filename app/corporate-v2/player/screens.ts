@@ -1,0 +1,169 @@
+import type { FirmView, LearnCard, LearnScreen, ModuleManifest, Phase, Practise, Tool } from "@/app/ai-cleared/engine/types";
+import { TOOL_LABEL } from "@/app/ai-cleared/engine/types";
+import { VENDORS } from "@/app/ai-cleared/content/vendors";
+import { isReadingToggles } from "@/app/corporate-v2/modules/cyber-toggles/logic";
+
+/* The v2 player's screen list. Same order as ClearedPlayer: every Learn
+ * screen, then each practice, then every Prove item, then the result.
+ * Two differences, both from the rollout design (section 4):
+ *  - cards, reveal and tiles show all their items at once, at most four
+ *    to a screen; a screen with more (or, for cards, with more words than
+ *    one screen holds) is split into parts;
+ *  - a practice is one screen here whatever its kind: the practice
+ *    component runs its own steps inside it.
+ * Each screen carries `legacy`, the index the same place has in the live
+ * player's list, so the progress row records the same number. */
+
+export const MAX_ITEMS = 4;
+
+export type V2Screen =
+  | { kind: "learn"; i: number; part: number; parts: number; phase: "learn"; legacy: number }
+  | { kind: "practise"; p: number; phase: "practise"; legacy: number }
+  | { kind: "prove"; i: number; phase: "prove"; legacy: number }
+  | { kind: "result"; phase: "done"; legacy: number };
+
+/* Learn screens about something visible in software: the left screen will
+ * be that software at full size. Until those are built they render as a
+ * named placeholder (learn/Placeholders.tsx). Cyber Awareness M7's and
+ * M8's toggles are not about software: they are reading pages, each item
+ * a switch, split like cards (isReadingToggles, learn/Learn.tsx). */
+export type SoftwareLearn = "toggles" | "sources" | "injection" | "beforeAfter" | "compare" | "simCards";
+export function softwareKind(L: LearnScreen): SoftwareLearn | null {
+  if (isReadingToggles(L)) return null;
+  if (L.kind === "toggles" || L.kind === "sources" || L.kind === "injection" || L.kind === "beforeAfter" || L.kind === "compare") return L.kind;
+  if (L.kind === "cards" && (L.cards ?? []).some((c) => c.sim)) return "simCards";
+  return null;
+}
+
+/* How many screens a list of n items takes: one up to four, otherwise
+ * split evenly (five is three then two). */
+export function partsFor(n: number): number {
+  return n <= MAX_ITEMS ? 1 : Math.ceil(n / MAX_ITEMS);
+}
+
+/* The items of part `part` of `parts`, balanced, earlier parts larger. */
+export function sliceFor<T>(items: T[], part: number, parts: number): T[] {
+  const base = Math.floor(items.length / parts);
+  const extra = items.length % parts;
+  const start = part * base + Math.min(part, extra);
+  const size = base + (part < extra ? 1 : 0);
+  return items.slice(start, start + size);
+}
+
+/* The cards a cards screen shows. Copied from ClearedPlayer.tsx line 936
+ * (cardsFor), wording unchanged: the firm's rules and the vendor matrix
+ * build their cards at render time. */
+export function cardsFor(L: Extract<LearnScreen, { kind: "cards" }>, firm: FirmView): LearnCard[] {
+  if (L.cards) return L.cards;
+  if (L.source === "firm.rules") {
+    return [
+      { title: "Approved", tint: "ok", tag: "Use on your work account", body: firm.approvedTools.length ? firm.approvedTools.join(" · ") : "Nothing listed yet.", detail: "Under a contract the firm signed: not used for training, kept in the firm's tenant, usage visible to your admin. INTERNAL is allowed here. CONFIDENTIAL still needs placeholders and RESTRICTED never goes in." },
+      { title: "Ask first", tint: "warn", tag: `Ask ${firm.contactName}`, body: firm.askFirstTools.length ? firm.askFirstTools.join(" · ") : "Nothing listed yet.", detail: "Fine for some tasks, not for others. The firm decides case by case, so the question goes to the named contact, not to your own judgement on the day." },
+      { title: "Not allowed", tint: "crit", tag: "Not on any account, any device", body: firm.bannedTools.length ? firm.bannedTools.join(" · ") : "Nothing listed yet.", detail: "No contract, no visibility, no control. This includes personal accounts of tools the firm has approved on work accounts." },
+    ];
+  }
+  if (L.source === "vendors.terms") {
+    const tools: Tool[] = ["copilot", "chatgpt", "gemini", "claude"];
+    return tools.map((tl) => {
+      const facts = VENDORS.filter((v) => v.tool === tl);
+      const ent = facts.find((v) => v.tier === "enterprise");
+      const con = facts.find((v) => v.tier === "consumer-free");
+      if (!facts.length) return { title: TOOL_LABEL[tl], tag: "Being verified", body: "The vendor's page is being checked. Ask your admin for the current terms until it is.", tint: "I" as const };
+      const verified = facts.map((v) => v.verifiedOn).sort().reverse()[0];
+      return {
+        title: TOOL_LABEL[tl],
+        tag: `Checked ${verified}`,
+        tint: "I" as const,
+        body: `${con ? `Consumer: ${con.trains}` : ""}${con && ent ? " " : ""}${ent ? `Enterprise: ${ent.trains}` : ""}`,
+        detail: `Look for: “${(ent ?? con)?.terms.find ?? ""}”`,
+        link: { label: (ent ?? con)?.terms.title ?? "", href: (ent ?? con)?.terms.url ?? "" },
+      };
+    });
+  }
+  return [];
+}
+
+/* How many items a Learn screen splits on, or 0 when it does not split. */
+export function itemCount(L: LearnScreen, firm: FirmView): number {
+  if (softwareKind(L)) return 0;
+  if (L.kind === "cards") return cardsFor(L, firm).length;
+  if (L.kind === "reveal") return L.items.length;
+  if (L.kind === "tiles") return L.tiles.length;
+  if (L.kind === "toggles") return L.toggles.length;
+  return 0;
+}
+
+/* Four long cards do not fit a 1366x768 screen with every detail open, so
+ * a cards screen also splits when its words run past one screen's worth.
+ * The weight is characters, with a line's worth for each source link;
+ * BUDGET was measured on every Cyber Awareness cards screen at 1366x768
+ * (the heaviest that fits weighs about 2,430, the lightest that does not
+ * about 2,500). Still never more than four to a screen. */
+export const CARD_BUDGET = 2450;
+export function cardWeight(c: LearnCard): number {
+  return 60 + c.title.length + c.body.length + (c.detail?.length ?? 0) + 110 * ((c.sources?.length ?? 0) + (c.link ? 1 : 0));
+}
+export function screenWeight(L: LearnScreen, firm: FirmView): number {
+  if (L.kind !== "cards" || softwareKind(L)) return 0;
+  return (L.lead?.length ?? 0) + cardsFor(L, firm).reduce((n, c) => n + cardWeight(c), 0);
+}
+
+/* How many screens one Learn screen becomes. */
+export function partsOf(L: LearnScreen, firm: FirmView): number {
+  const n = itemCount(L, firm);
+  if (!n) return 1;
+  return Math.min(n, Math.max(partsFor(n), Math.ceil(screenWeight(L, firm) / CARD_BUDGET)));
+}
+
+/* How many screens the live player gives one practice. Copied from the
+ * screen builder in ClearedPlayer.tsx lines 544-580. */
+export function legacyPractiseScreens(pr: Practise): number {
+  switch (pr.kind) {
+    case "sandbox": return 5;
+    case "sort": return pr.items.length;
+    case "situations": return pr.situations.length;
+    case "triage": return pr.incidents.length;
+    case "inspect": return 3;
+    case "loop": return 1 + pr.turns.length + (pr.playbook ? 1 : 0);
+    default: return 1;
+  }
+}
+
+export function buildScreens(manifest: ModuleManifest, practises: Practise[], proveCount: number, firm: FirmView): V2Screen[] {
+  const out: V2Screen[] = [];
+  let legacy = 0;
+  manifest.learn.forEach((L, i) => {
+    const parts = partsOf(L, firm);
+    for (let part = 0; part < parts; part++) out.push({ kind: "learn", i, part, parts, phase: "learn", legacy });
+    legacy++;
+  });
+  practises.forEach((pr, p) => {
+    out.push({ kind: "practise", p, phase: "practise", legacy });
+    legacy += legacyPractiseScreens(pr);
+  });
+  for (let i = 0; i < proveCount; i++) out.push({ kind: "prove", i, phase: "prove", legacy: legacy++ });
+  out.push({ kind: "result", phase: "done", legacy });
+  return out;
+}
+
+/* Where a resumed learner starts: the first screen of the saved phase,
+ * never a later one (as ClearedPlayer.tsx line 587). */
+export function startOf(screens: V2Screen[], phase: Phase): number {
+  return Math.max(0, screens.findIndex((s) => s.phase === phase));
+}
+export function initialIndex(screens: V2Screen[], initialPhase?: Phase): number {
+  return initialPhase && initialPhase !== "done" ? startOf(screens, initialPhase) : 0;
+}
+
+/* The manifests' headings still tell the learner to tap each card open
+ * ("Three reports. Tap each one."). With every card open, that sentence is
+ * wrong, so it is dropped; nothing is written in its place. */
+export function withoutTapLine(heading: string): string {
+  return heading.replace(/\s*\bTap (each|to)\b[^.]*\.\s*$/, "").trim();
+}
+
+/* The line under Practise in the live player's rail. Copied from
+ * ClearedPlayer.tsx line 921 (practiseSub), wording unchanged. */
+export function practiseSub(pr: Practise): string {
+  return pr.kind === "sandbox" ? "in the simulator" : pr.kind === "sort" ? "which tier is this" : pr.kind === "situations" ? "ten situations" : pr.kind === "inspect" ? "a document to check" : pr.kind === "triage" ? "six incidents" : pr.kind === "loop" ? `${pr.turns.length} send${pr.turns.length === 1 ? "" : "s"}, scored on the rubric` : pr.kind === "spot" ? "find the planted mistake" : pr.kind === "moments" ? "spot the moment" : pr.kind === "inbox" ? "triage the inbox" : pr.kind === "phone" ? "a day of sign-in prompts" : pr.kind === "scene" ? "spot the risk" : pr.kind === "outbox" ? "check the outbox" : pr.kind === "payments" ? "a week of payment requests" : pr.kind === "calls" ? "a week of incoming calls" : pr.kind === "reports" ? "a day of reports to write" : "check the sources";
+}
