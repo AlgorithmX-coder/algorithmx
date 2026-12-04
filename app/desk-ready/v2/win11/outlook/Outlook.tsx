@@ -361,6 +361,8 @@ function Ribbon({ o, id, menuAt }: { o: OutlookState; id: string; menuAt: MenuAt
             label="Attach file"
             onClick={(e) =>
               menuAt("outlook.attach", e, [
+                ...m.suggestedFiles().map((f) => ({ id: `attach.suggest.${f.name}`, label: f.name, icon: `file:${f.name}`, run: () => m.attachCloud(id, f.id) })),
+                { id: "s-sug", sep: true },
                 { id: "attach.browse", label: "Browse this computer", icon: "olComputer", run: () => m.browseToAttach(id) },
                 { id: "attach.cloud", label: "Upload and share", icon: "olCloud", run: () => m.note(id, "Upload and share", "Upload and share puts the file on OneDrive and sends a link to it instead of a copy.") },
               ])

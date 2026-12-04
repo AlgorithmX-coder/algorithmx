@@ -3,7 +3,8 @@
  * method that updates the mailbox through the pure reducer in mail.ts and
  * writes the event log. No React here. */
 
-import { getNode, knownFolderId, pathOf, type SimFs } from "../fs";
+import { findByPath, getNode, isInBin, knownFolderId, pathOf, type SimFs } from "../fs";
+import { applyShare, linkRoleOf, placeOf, scopeOf, sharingOf } from "../cloud";
 import type { WmAction } from "../wm";
 import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookSettings, OutlookState, Recipient, RecipientField, SettingsSection, SimState, Toast } from "../types";
 import {
@@ -24,6 +25,7 @@ import {
   sigFor,
   sigsOf,
   type Attachment,
+  type CloudAccess,
   type ComposeMode,
   type MailAction,
   type MailLink,
@@ -744,6 +746,51 @@ export function createMailController(b: MailBase) {
     changed(winId);
     emit({ type: "attachmentAdded", name: a.name, path: a.path, draftId: c.id, via });
   }
+  /** Attach file > a suggested file from OneDrive or the team's library: a
+   * link to it, with who it works for from the file's own link settings. */
+  function attachCloud(winId: string, nodeId: string) {
+    const fs = get().fs;
+    const n = getNode(fs, nodeId);
+    const c = olOf(winId)?.compose;
+    if (!n || n.kind !== "file" || !c || placeOf(fs, n.id) === "pc") return;
+    const sh = sharingOf(n);
+    const access: CloudAccess = scopeOf(sh) === "people" ? "recipientsEdit" : linkRoleOf(sh) === "view" ? "orgView" : "orgEdit";
+    const a: Attachment = { id: `a${++seq}`, name: n.name, path: pathOf(fs, n.id), bytes: n.bytes ?? 0, cloud: { access } };
+    patchCompose(winId, (x) => ({ ...x, attachments: [...x.attachments, a], dirty: true }));
+    changed(winId);
+    emit({ type: "attachmentAdded", name: a.name, path: a.path, draftId: c.id, via: "cloud", access });
+  }
+  /** The chip's Manage access: who the link works for. */
+  function setCloudAccess(winId: string, attId: string, access: CloudAccess) {
+    const c = olOf(winId)?.compose;
+    const a = c?.attachments.find((x) => x.id === attId);
+    if (!c || !a?.cloud) return;
+    patchCompose(winId, (x) => ({ ...x, attachments: x.attachments.map((y) => (y.id === attId ? { ...y, cloud: { access } } : y)), dirty: true }));
+    changed(winId);
+    emit({ type: "cloudAccessSet", name: a.name, path: a.path, draftId: c.id, access });
+  }
+  /** The chip's Attach as a copy: the file itself goes, as it is now. */
+  function attachAsCopy(winId: string, attId: string) {
+    const c = olOf(winId)?.compose;
+    const a = c?.attachments.find((x) => x.id === attId);
+    if (!c || !a?.cloud || !a.path) return;
+    const n = findByPath(get().fs, a.path);
+    if (!n) return;
+    const copy: Attachment = { id: a.id, name: n.name, path: a.path, ...(typeof n.content === "string" ? { content: n.content } : { bytes: n.bytes ?? 0 }) };
+    patchCompose(winId, (x) => ({ ...x, attachments: x.attachments.map((y) => (y.id === attId ? copy : y)), dirty: true }));
+    changed(winId);
+    emit({ type: "attachedAsCopy", name: a.name, path: a.path, draftId: c.id });
+  }
+  /** Suggested files for Attach file: the newest in OneDrive and the team's library. */
+  function suggestedFiles(): { id: string; name: string; where: string }[] {
+    const fs = get().fs;
+    return Object.values(fs.nodes)
+      .filter((n) => n.kind === "file" && placeOf(fs, n.id) !== "pc" && !isInBin(fs, n.id))
+      .sort((p, q) => q.modified - p.modified)
+      .slice(0, 6)
+      .map((n) => ({ id: n.id, name: n.name, where: pathOf(fs, n.id) }));
+  }
+
   function removeAttachment(winId: string, attId: string) {
     const c = olOf(winId)?.compose;
     const a = c?.attachments.find((x) => x.id === attId);
@@ -864,6 +911,38 @@ export function createMailController(b: MailBase) {
     if (t) clearTimeout(t);
     saveTimers.delete(c.id);
     const m = draftMessage(c);
+    // A link attached from OneDrive or the library: sending it shares the file
+    // with the recipients, or makes the company-wide link, as the chip said.
+    const links = m.attachments.filter((a) => a.cloud && a.path);
+    for (const a of links) {
+      const node = findByPath(get().fs, a.path!);
+      if (!node) continue;
+      const acc = a.cloud!.access;
+      if (acc === "recipientsEdit" || acc === "recipientsView") {
+        const people = [...m.to, ...m.cc, ...m.bcc].map((p) => ({ address: p.address, name: p.name }));
+        const r = applyShare(get().fs, { type: "grant", id: node.id, people, role: acc === "recipientsEdit" ? "edit" : "view", now: now() });
+        if (r.ok) set((s) => ({ ...s, fs: r.fs }));
+      } else {
+        const role = acc === "orgEdit" ? "edit" : "view";
+        const sh = sharingOf(node);
+        if (!sh.links.some((l) => l.scope === "org" && l.role === role)) {
+          const before = { scope: sh.linkScope, role: sh.linkRole };
+          let fs2 = applyShare(get().fs, { type: "setLinkScope", id: node.id, scope: "org", role }).fs;
+          fs2 = applyShare(fs2, { type: "copyLink", id: node.id, now: now() }).fs;
+          const n2 = fs2.nodes[node.id];
+          // The file's own link settings stay as they were.
+          if (n2?.share) {
+            const share = { ...n2.share };
+            if (before.scope) share.linkScope = before.scope;
+            else delete share.linkScope;
+            if (before.role) share.linkRole = before.role;
+            else delete share.linkRole;
+            fs2 = { ...fs2, nodes: { ...fs2.nodes, [node.id]: { ...n2, share } } };
+          }
+          set((s) => ({ ...s, fs: fs2 }));
+        }
+      }
+    }
     mailDo({ type: "send", message: m, now: now() });
     emit({
       type: "mailSent",
@@ -876,6 +955,7 @@ export function createMailController(b: MailBase) {
       body: m.body,
       ownBody: m.ownBody ?? "",
       attachments: m.attachments.map((a) => a.name),
+      files: m.attachments.map((a) => ({ name: a.name, path: a.path ?? "", kind: a.cloud ? "link" : "copy", ...(a.cloud ? { access: a.cloud.access } : {}) })),
       ...(m.inReplyTo ? { inReplyTo: m.inReplyTo } : {}),
       ...(m.forwardOf ? { forwardOf: m.forwardOf } : {}),
     });
@@ -1180,6 +1260,10 @@ export function createMailController(b: MailBase) {
     browseToAttach,
     attachNode,
     removeAttachment,
+    attachCloud,
+    setCloudAccess,
+    attachAsCopy,
+    suggestedFiles,
     previewAttachment,
     closePreview,
     openAttachment,

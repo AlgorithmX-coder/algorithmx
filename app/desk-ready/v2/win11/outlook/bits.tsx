@@ -7,7 +7,7 @@ import type { MouseEvent as RMouseEvent, ReactNode } from "react";
 import { FileGlyph, OutlookMark } from "../icons";
 
 export { OutlookMark };
-import { avatarColour, fmtSize, initials, type Attachment, type Person } from "./mail";
+import { CLOUD_ACCESS_LABEL, avatarColour, fmtSize, initials, type Attachment, type Person } from "./mail";
 import { OI } from "./olIcons";
 import type { OutlookPrompt } from "../types";
 
@@ -33,12 +33,21 @@ export function AttachmentChip({
   onRemove?: () => void;
 }) {
   return (
-    <div className="olk-att" data-sim={sim} title={a.name} onContextMenu={(e) => onMenu?.(e)}>
+    <div className="olk-att" data-sim={sim} data-cloud={a.cloud ? a.cloud.access : undefined} title={a.name} onContextMenu={(e) => onMenu?.(e)}>
       <button className="olk-att-main" onClick={onOpen} data-sim={`${sim}.open`}>
-        <FileGlyph name={a.name} size={28} />
+        <span className="olk-att-ico">
+          <FileGlyph name={a.name} size={28} />
+          {a.cloud && (
+            <span className="olk-att-cloud" aria-label="Cloud attachment">
+              <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden>
+                <path d="M4.6 12.5h7.2a2.8 2.8 0 0 0 .5-5.6 4 4 0 0 0-7.4-1A3.3 3.3 0 0 0 4.6 12.5z" fill="#0F6CBD" stroke="#fff" strokeWidth="1" />
+              </svg>
+            </span>
+          )}
+        </span>
         <span className="olk-att-text">
           <span className="olk-att-name">{a.name}</span>
-          <span className="olk-att-size">{fmtSize(a)}</span>
+          <span className="olk-att-size" data-sim={`${sim}.access`}>{a.cloud ? CLOUD_ACCESS_LABEL[a.cloud.access] : fmtSize(a)}</span>
         </span>
       </button>
       {onMenu && (

@@ -9,6 +9,7 @@
 import "./excel.css";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSim } from "../ctx";
+import { placeOf } from "../cloud";
 import { Frame } from "../Frame";
 import type { MenuItem } from "../types";
 import { visibleBounds, type Win } from "../wm";
@@ -141,7 +142,7 @@ export function Excel({ win }: { win: Win }) {
               <button className="xl-comments" data-sim="excel.comments" onClick={() => xl.message(id, "Comments", "Comments are notes and conversations about cells, for working on a workbook with colleagues. This workbook has no comments.", undefined, "info")}>
                 {XI.comments(15)} Comments
               </button>
-              <button className="xl-share" data-sim="excel.share" onClick={() => xl.message(id, "Share", "Share sends a link to this workbook from OneDrive. To send this file today, attach it to an email in Outlook.", undefined, "info")}>
+              <button className="xl-share" data-sim="excel.share" onClick={() => (x.fileId && placeOf(s.fs, x.fileId) !== "pc" ? ctl.cloud.openShare(x.fileId, "excel") : xl.message(id, "Share", x.fileId ? "This workbook is only on this PC, so nobody else can open it. To share it, save it into your OneDrive or your team's library first, then press Share." : "Save this workbook into your OneDrive or your team's library first, then press Share.", undefined, "info"))}>
                 {XI.share(15)} Share
                 <span className="xl-share-chev">{XI.chevron(8)}</span>
               </button>

@@ -79,7 +79,19 @@ export interface Attachment {
   preview?: string;
   /** Where it came from on this computer, when attached from a file. */
   path?: string;
+  /** A link to a file in OneDrive or a team library, not a copy of it:
+   * who the link works for, set from the chip's Manage access. */
+  cloud?: { access: CloudAccess };
 }
+
+/** Who an Outlook cloud attachment's link works for. */
+export type CloudAccess = "recipientsEdit" | "recipientsView" | "orgEdit" | "orgView";
+export const CLOUD_ACCESS_LABEL: Record<CloudAccess, string> = {
+  recipientsEdit: "Recipients can edit",
+  recipientsView: "Recipients can view",
+  orgEdit: "Anyone in my organisation can edit",
+  orgView: "Anyone in my organisation can view",
+};
 
 export interface MailLink {
   id: string;

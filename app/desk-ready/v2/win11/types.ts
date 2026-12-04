@@ -5,7 +5,7 @@
 import type { SimFs, SortKey } from "./fs";
 import type { NoteDoc } from "./notepadDoc";
 import type { AppKind, WmState } from "./wm";
-import type { Attachment, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
+import type { Attachment, CloudAccess, ComposeMode, MailSeed, MailState, Person } from "./outlook/mail";
 import type { Needs } from "./ensure";
 import type { ExcelEvent, ExcelState } from "./excel/state";
 import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState";
@@ -66,7 +66,9 @@ export type Win11Event = Base &
     /** A name on an email's From / To / Cc line was selected: its contact card opened. */
     | { type: "personOpened"; id: string; address: string; name: string; field: "from" | "to" | "cc" }
     | { type: "recipientRemoved"; field: RecipientField; address: string; draftId: string }
-    | { type: "attachmentAdded"; name: string; path?: string; draftId: string; via: "computer" | "forward" | "share" }
+    | { type: "attachmentAdded"; name: string; path?: string; draftId: string; via: "computer" | "forward" | "share" | "cloud"; access?: CloudAccess }
+    | { type: "cloudAccessSet"; name: string; path?: string; draftId: string; access: CloudAccess }
+    | { type: "attachedAsCopy"; name: string; path?: string; draftId: string }
     | { type: "attachmentRemoved"; name: string; draftId: string }
     | {
         type: "mailSent";
@@ -79,6 +81,8 @@ export type Win11Event = Base &
         body: string;
         ownBody: string;
         attachments: string[];
+        /** Each attachment: a copy of the file, or a link to it in OneDrive or the library. */
+        files?: { name: string; path: string; kind: "copy" | "link"; access?: CloudAccess }[];
         inReplyTo?: string;
         forwardOf?: string;
       }

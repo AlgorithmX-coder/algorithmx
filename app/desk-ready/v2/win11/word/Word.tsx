@@ -14,6 +14,7 @@ import { useSim } from "../ctx";
 import { fmtDate } from "../controller";
 import { Frame } from "../Frame";
 import { formatSize, getNode } from "../fs";
+import { placeOf } from "../cloud";
 import type { Win } from "../wm";
 import { XI } from "../excel/xlIcons";
 import { WordRibbon } from "./WordRibbon";
@@ -123,7 +124,7 @@ export function Word({ win }: { win: Win }) {
               <button className="xl-comments" data-sim="word.comments" data-on={w.pane === "comments" || undefined} onClick={() => wd.setPane(id, "comments")}>
                 {XI.comments(15)} Comments
               </button>
-              <button className="xl-share" data-sim="word.share" onClick={() => wd.message(id, "Share", "Share sends a link to this document from OneDrive. To send this file today, attach it to an email in Outlook.")}>
+              <button className="xl-share" data-sim="word.share" onClick={() => (w.fileId && placeOf(s.fs, w.fileId) !== "pc" ? ctl.cloud.openShare(w.fileId, "word") : wd.message(id, "Share", w.fileId ? "This document is only on this PC, so nobody else can open it. To share it, save it into your OneDrive or your team's library first, then press Share." : "Save this document into your OneDrive or your team's library first, then press Share."))}>
                 {XI.share(15)} Share
                 <span className="xl-share-chev">{XI.chevron(8)}</span>
               </button>

@@ -2142,3 +2142,20 @@
   gap: 8px;
   margin-top: 10px;
 }
+
+/* A link attached from OneDrive or the team's library: the cloud badge,
+ * and the "can't open" MailTip. */
+.w11 .olk-att-ico {
+  position: relative;
+  display: inline-grid;
+}
+.w11 .olk-att-cloud {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  display: grid;
+}
+.w11 .olk-mailtip[data-tone="warn"] {
+  background: #fde7e9;
+  color: #751d1f;
+}
