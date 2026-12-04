@@ -20,6 +20,7 @@ import { performWord, WORD_ACTIONS } from "./word/perform";
 import { isDirty as wdDirty, type WordSnap } from "./word/wdController";
 import { performMail, MAIL_ACTIONS } from "./outlook/perform";
 import { performTeams, TEAMS_ACTIONS } from "./teams/perform";
+import { performShare, SHARE_ACTIONS } from "./sharePerform";
 import { Teams, PresenterBar, ScreenShareFrame } from "./teams/TeamsApp";
 import { teamsView } from "./teams/view";
 import type { TeamsState } from "./teams/tmState";
@@ -30,7 +31,7 @@ import { Desktop, Wallpaper, winPath } from "./Desktop";
 import { Explorer, propsDialog } from "./Explorer";
 import { FileDialog } from "./FileDialog";
 import { ShareBox, VersionsBox } from "./ShareBox";
-import { BIN, findByPath, knownFolderId, pathOf, type SimFs } from "./fs";
+import { BIN, findByPath, isInBin, knownFolderId, pathOf, type SimFs } from "./fs";
 import { AppGlyph } from "./icons";
 import { isDirty } from "./notepadDoc";
 import { Notepad, combo } from "./Notepad";
@@ -1140,6 +1141,11 @@ function usePerform(
           await sleep(450);
           return;
         }
+        if (SHARE_ACTIONS.has(action)) {
+          await performShare(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
+          await sleep(450);
+          return;
+        }
         if (MAIL_ACTIONS.has(action)) {
           await performMail(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
           await sleep(450);
@@ -1206,8 +1212,22 @@ function usePerform(
             const w = await ensureExplorer();
             const n = await selectPath(w, a.path);
             if (!n) break;
-            await point("explorer.rename", "Choosing Rename");
-            ctl.startRename({ win: w }, n.id);
+            if (a.via === "F2") {
+              setGhost({ ...last, label: "Pressing F2", press: true });
+              await sleep(650);
+              runKey({ key: "F2", ctrlKey: false, shiftKey: false, altKey: false, metaKey: false }, "keyboard");
+            } else if (a.via === "menu") {
+              const c = centreOf(`explorer.item.${n.name}`);
+              if (c) c.el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: c.cx, clientY: c.cy, button: 2 }));
+              await settle();
+              await point("menu.rename", "Choosing Rename");
+              ctl.closeMenu();
+              ctl.emit({ type: "menuChosen", menu: "explorer.item", item: "rename" });
+              ctl.startRename({ win: w }, n.id);
+            } else {
+              await point("explorer.rename", "Choosing Rename");
+              ctl.startRename({ win: w }, n.id);
+            }
             await sleep(500);
             setGhost((g) => (g ? { ...g, label: `Typing ${a.to}`, press: false } : g));
             await sleep(900);
@@ -1255,6 +1275,75 @@ function usePerform(
             await point("menu.new.folder", "Choosing Folder");
             ctl.closeMenu();
             ctl.newFolder({ win: w }, undefined, a.name || undefined);
+            break;
+          }
+          case "dragItem": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, a.path);
+            const to = findByPath(st().fs, a.to);
+            if (!n || !to) throw new Error(`Cannot drag ${a.path} to ${a.to}`);
+            const from = { ...last };
+            const dest = centreOf(`explorer.item.${to.name}`) ?? centreOf(`explorer.nav.${to.name}`);
+            if (!dest) throw new Error(`No ${to.name} to drop on`);
+            setGhost({ ...from, label: `Pressing and holding on ${n.name}`, press: true });
+            await sleep(400);
+            for (let i = 1; i <= 14; i++) {
+              setGhost({ x: from.x + ((dest.x - from.x) * i) / 14, y: from.y + ((dest.y - from.y) * i) / 14, label: `Dragging it onto ${to.name}`, press: true });
+              await sleep(55);
+            }
+            await sleep(250);
+            setGhost({ x: dest.x, y: dest.y, label: "Letting go", press: false });
+            last = { x: dest.x, y: dest.y };
+            ctl.dropFiles([n.id], to.id, false);
+            await sleep(400);
+            break;
+          }
+          case "sortBy": {
+            const w = await ensureExplorer();
+            if (a.in) await goTo(w, a.in);
+            const key = (a.key || "modified") as "name" | "modified" | "size" | "type";
+            const dir = (a.dir || "desc") as "asc" | "desc";
+            await point(`explorer.col.${key}`, `Clicking the ${key === "modified" ? "Date modified" : key} heading`);
+            ctl.setSort(w, key);
+            await settle();
+            const ex = st().apps[w] as ExplorerState;
+            if (ex.sort.dir !== dir) {
+              await point(`explorer.col.${key}`, "Clicking it again to turn it round");
+              ctl.setSort(w, key);
+            }
+            break;
+          }
+          case "searchFor": {
+            const w = await ensureExplorer();
+            if (a.in) await goTo(w, a.in);
+            await point("explorer.search", "Clicking the search box");
+            let q = "";
+            for (const ch of a.query ?? "") {
+              q += ch;
+              ctl.search(w, q);
+              await sleep(90);
+            }
+            await settle();
+            if (a.open) {
+              const n = Object.values(st().fs.nodes).find((x) => x.name === a.open && !isInBin(st().fs, x.id));
+              if (!n) throw new Error(`No ${a.open}`);
+              await point(`explorer.item.${n.name}`, `Double-clicking ${n.name}`);
+              ctl.select(w, n.id);
+              ctl.openItem(n.id, w);
+            }
+            break;
+          }
+          case "explorerShare": {
+            const w = await ensureExplorer();
+            const n = await selectPath(w, str || a.path);
+            if (!n) throw new Error(`Nothing at ${str || a.path}`);
+            const c = centreOf(`explorer.item.${n.name}`);
+            if (c) c.el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: c.cx, clientY: c.cy, button: 2 }));
+            await settle();
+            await point("menu.share", "Choosing Share");
+            ctl.closeMenu();
+            ctl.emit({ type: "menuChosen", menu: "explorer.item", item: "share" });
+            ctl.share([n.id]);
             break;
           }
           case "copy":
