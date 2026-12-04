@@ -565,6 +565,8 @@ export interface Win11Seed {
   closeExcel?: boolean;
   /** The same for Word: documents left open are put away (saved work stays). */
   closeWord?: boolean;
+  /** The same for Edge: tabs left open from before are put away. */
+  closeEdge?: boolean;
   /** Maximise the windows the seed opens (a big sheet at 1366x768). */
   maximise?: boolean;
   /** Set the lesson clock to this time today ("13:46"), for meetings and reminders. */

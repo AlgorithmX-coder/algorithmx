@@ -62,6 +62,8 @@ export interface SimSeed {
   closeExcel?: boolean;
   /** The same for Word documents left open from before. */
   closeWord?: boolean;
+  /** The same for Edge tabs left open from before. */
+  closeEdge?: boolean;
   /** Maximise the windows the seed opens. */
   maximise?: boolean;
   /** The lesson clock for the step: this time today ("13:46"). */

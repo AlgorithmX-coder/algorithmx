@@ -73,7 +73,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   // Built once: useRef(value) would work the value out again on every render,
   // and the seeded computer (with its workbooks) is not cheap to build.
   const seedRef = useRef<Win11Seed>(null as unknown as Win11Seed);
-  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, closeWord: seed?.closeWord, maximise: seed?.maximise, clock: seed?.clock };
+  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, closeWord: seed?.closeWord, closeEdge: seed?.closeEdge, maximise: seed?.maximise, clock: seed?.clock };
   const state = useRef<SimState>(null as unknown as SimState);
   if (!state.current) {
     const st = freshState(seedRef.current);
@@ -195,7 +195,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             // Documents too, the same way.
             const keepWd = seedRef.current.closeWord ? [] : (Array.isArray(data.wd) ? data.wd : []).filter((k) => !(k.fileId && data.fs.nodes[k.fileId] && fresh.has(pathOf(data.fs, k.fileId))));
             if (keepWd.length) ctl.word.restoreWindows(keepWd);
-            if (Array.isArray(data.ed) && data.ed.length) ctl.edge.restoreWindows(data.ed);
+            if (!seedRef.current.closeEdge && Array.isArray(data.ed) && data.ed.length) ctl.edge.restoreWindows(data.ed);
           }
         }
       } catch {
