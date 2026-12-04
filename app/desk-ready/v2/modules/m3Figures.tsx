@@ -401,18 +401,25 @@ const BAR = [
 ];
 const barX = (i: number) => 96 + i * 64 + (i >= 6 ? 12 : 0);
 
+/* The whole call: the controls (named one by one in the next figure), who is talking, captions, you, and Leave. */
 const CALL_PARTS: FigPart[] = [
-  { k: "chat", n: 1, name: "Chat", what: "Type to everyone in the meeting: a hello, a link, or \"you've frozen\".", at: [barX(0) + 18, 10], side: "top", box: [barX(0), 4, 38, 40] },
-  { k: "people", n: 2, name: "People", what: "Who is in the meeting, and whose microphone is on.", at: [barX(1) + 18, 10], side: "top", box: [barX(1), 4, 38, 40] },
-  { k: "raise", n: 3, name: "Raise", what: "Puts up your hand when you'd like to speak, so you don't talk over anyone.", at: [barX(2) + 18, 10], side: "top", box: [barX(2), 4, 38, 40] },
-  { k: "more", n: 4, name: "More", what: "More choices, such as Captions: the words people say, written along the bottom.", at: [barX(5) + 18, 10], side: "top", box: [barX(5), 4, 38, 40] },
-  { k: "camera", n: 5, name: "Camera", what: "Turns your camera on or off. Off, people see your initials.", at: [barX(6) + 18, 10], side: "top", box: [barX(6), 4, 38, 40] },
-  { k: "mic", n: 6, name: "Mic", what: "Mutes or unmutes you. A line through it means nobody can hear you.", at: [barX(7) + 18, 10], side: "top", box: [barX(7), 4, 38, 40] },
-  { k: "share", n: 7, name: "Share", what: "Shows people your screen or one window.", at: [barX(8) + 18, 10], side: "top", box: [barX(8), 4, 38, 40] },
-  { k: "leave", n: 8, name: "Leave", what: "Takes you out of the meeting. It carries on for everyone else.", at: [748, 24], side: "right", box: [688, 12, 64, 26] },
-  { k: "speaker", n: 9, name: "Who's talking", what: "A coloured outline goes round whoever is talking.", at: [10, 110], side: "left", box: [8, 54, 368, 112] },
-  { k: "captions", n: 10, name: "Live captions", what: "What people say, written as they say it. Useful when the sound is poor.", at: [140, 250], side: "left", box: [138, 234, 440, 34] },
-  { k: "you", n: 11, name: "You", what: "Your own picture. A crossed-out microphone means you're muted.", at: [750, 248], side: "right", box: [618, 218, 134, 70] },
+  { k: "controls", n: 1, name: "The controls", what: "Every button you need in a call sits along the top. The next picture names each one.", at: [380, 10], side: "top", box: [90, 4, 590, 40] },
+  { k: "leave", n: 2, name: "Leave", what: "Takes you out of the meeting. It carries on for everyone else.", at: [748, 24], side: "right", box: [688, 12, 64, 26] },
+  { k: "speaker", n: 3, name: "Who's talking", what: "A coloured outline goes round whoever is talking.", at: [10, 110], side: "left", box: [8, 54, 368, 112] },
+  { k: "captions", n: 4, name: "Live captions", what: "What people say, written as they say it. Useful when the sound is poor.", at: [140, 250], side: "left", box: [138, 234, 440, 34] },
+  { k: "you", n: 5, name: "You", what: "Your own picture. A crossed-out microphone means you're muted.", at: [750, 248], side: "right", box: [618, 218, 134, 70] },
+];
+
+/* The control bar on its own, every button named. Labels alternate above and below, so each has room. */
+const BAR_PARTS: FigPart[] = [
+  { k: "chat", n: 1, name: "Chat", what: "Type to everyone in the meeting: a hello, a link, or \"you've frozen\".", at: [barX(0) + 18, 6], side: "top", box: [barX(0), 4, 38, 40] },
+  { k: "people", n: 2, name: "People", what: "Who is in the meeting, and whose microphone is on.", at: [barX(1) + 18, 44], side: "bottom", box: [barX(1), 4, 38, 40] },
+  { k: "raise", n: 3, name: "Raise", what: "Puts up your hand when you'd like to speak, so you don't talk over anyone.", at: [barX(2) + 18, 6], side: "top", box: [barX(2), 4, 38, 40] },
+  { k: "more", n: 4, name: "More", what: "More choices, such as Captions: the words people say, written along the bottom.", at: [barX(5) + 18, 44], side: "bottom", box: [barX(5), 4, 38, 40] },
+  { k: "camera", n: 5, name: "Camera", what: "Turns your camera on or off. Off, people see your initials.", at: [barX(6) + 18, 6], side: "top", box: [barX(6), 4, 38, 40] },
+  { k: "mic", n: 6, name: "Mic", what: "Mutes or unmutes you. A line through it means nobody can hear you.", at: [barX(7) + 18, 44], side: "bottom", box: [barX(7), 4, 38, 40] },
+  { k: "share", n: 7, name: "Share", what: "Shows people your screen or one window.", at: [barX(8) + 18, 6], side: "top", box: [barX(8), 4, 38, 40] },
+  { k: "leave", n: 8, name: "Leave", what: "Takes you out of the meeting. It carries on for everyone else.", at: [748, 25], side: "right", box: [688, 12, 64, 26] },
 ];
 
 export function CallPicture({ hand, sharing }: { hand?: boolean; sharing?: boolean }) {
@@ -449,6 +456,17 @@ export function CallPicture({ hand, sharing }: { hand?: boolean; sharing?: boole
       </div>
       {sharing && <span />}
     </>
+  );
+}
+
+/** Just the control bar of a call, every button named. */
+export function CallBarFigure({ focus, hand }: { focus?: string[]; hand?: boolean }) {
+  return (
+    <Figure caption={`${TEAMS_CAP} These are the controls along the top of a meeting.`} width={760} height={48} parts={BAR_PARTS} focus={focus} label="The controls of a Teams meeting, numbered">
+      <div style={abs(0, 0, 760, 48, { overflow: "hidden", borderRadius: 8 })}>
+        <CallPicture hand={hand} />
+      </div>
+    </Figure>
   );
 }
 

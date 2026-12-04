@@ -2,7 +2,7 @@
 
 import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
-import { ActionsFigure, BarSpot, CalendarFigure, CallFigure, ChannelFigure, InviteFigure, NewEventFigure, PreJoinFigure, RecapFigure, ReminderFigure, ShareFigure, SharingFigure, TeamsFigure } from "./m3Figures";
+import { ActionsFigure, BarSpot, CalendarFigure, CallBarFigure, CallFigure, ChannelFigure, InviteFigure, NewEventFigure, PreJoinFigure, RecapFigure, ReminderFigure, ShareFigure, SharingFigure, TeamsFigure } from "./m3Figures";
 import { ACTIONS_DO, CALL_DO, CHAT_DO, INVITES_DO, JOIN_DO } from "./m3Steps";
 
 /* Module 3, v2: Meetings and messages, the Harlow Packaging visit.
@@ -265,23 +265,28 @@ const m3: ModuleDefV2 = {
       learn: [
         {
           h: "Here is a Teams call",
-          body: ["This is what a call looks like once you're in. The buttons along the top do everything you'll need.", "Every part is numbered. Here you're muted, with your camera on, and Daniel is talking."],
+          body: ["This is what a call looks like once you're in. The controls along the top (1) do everything you'll need, and Leave (2) sits at the end of them.", "Every part is numbered. Here you're muted, with your camera on, and Daniel is talking."],
           figure: <CallFigure />,
         },
         {
+          h: "The controls, one by one",
+          body: ["These are the buttons along the top of the call. You'll use Mic (6), Camera (5) and Share (7) the most.", "The names sit under each button in Teams too, so you never have to guess."],
+          figure: <CallBarFigure />,
+        },
+        {
           h: "Mute when you're not talking",
-          body: ["Click Mic (6) to mute or unmute. A line through it means nobody can hear you.", "Your own picture (11) shows a crossed-out microphone too. Glance at it before you speak: talking while muted is the most common slip in any call, and Teams pops up \"Your microphone is muted\" when it hears you."],
-          figure: <CallFigure focus={["mic", "you"]} />,
+          body: ["Click Mic (6) to mute or unmute. A line through it means nobody can hear you.", "Your own picture, at the bottom right of the call, shows a crossed-out microphone too. Glance at it before you speak: talking while muted is the most common slip in any call, and Teams pops up \"Your microphone is muted\" when it hears you."],
+          figure: <CallBarFigure focus={["mic"]} />,
           tip: "Mute whenever you're not talking. Keyboards, coffee cups and lorries outside are louder than you think.",
         },
         {
           h: "Who's talking, and what they said",
-          body: ["A coloured outline goes round whoever is talking (9). Live captions (10) write their words along the bottom, which helps when someone's sound is poor. Turn them on or off under More (4).", "Camera (5) turns your picture on or off. With it off, people see your initials."],
-          figure: <CallFigure focus={["speaker", "captions", "more", "camera"]} />,
+          body: ["A coloured outline goes round whoever is talking (3). Live captions (4) write their words along the bottom, which helps when someone's sound is poor. Turn them on or off under More, at the top.", "Your own picture (5) shows what the others see. Camera, at the top, turns it on or off. With it off, people see your initials."],
+          figure: <CallFigure focus={["speaker", "captions", "you"]} />,
         },
         {
           h: "Share one window, not your whole screen",
-          body: ["Press Share (7 on the call). Screen (2) shows everything on your screen, including your email. A window (3) shows only that window.", "Pick the one window people need to see, like the rota in Excel. Your inbox (4) is never one of them."],
+          body: ["Press Share (7 on the controls). Screen (2) shows everything on your screen, including your email. A window (3) shows only that window.", "Pick the one window people need to see, like the rota in Excel. Your inbox (4) is never one of them."],
           figure: <ShareFigure />,
           tip: "Before a call where you'll share, close anything private. Then a slip can't show it.",
         },
@@ -293,7 +298,7 @@ const m3: ModuleDefV2 = {
         {
           h: "Raise, chat and leave",
           body: ["Raise (3) puts up your hand when you'd like to speak, so you don't talk over anyone. Wait for the person running the meeting to say go ahead, then unmute and talk.", "Leave (8) takes you out of the call. Leave when the meeting ends, not halfway through: if you have to go early, say so in the chat first."],
-          figure: <CallFigure hand focus={["raise", "chat", "leave"]} />,
+          figure: <CallBarFigure hand focus={["raise", "chat", "leave"]} />,
         },
       ],
       doIt: CALL_DO,
@@ -467,7 +472,7 @@ const m3: ModuleDefV2 = {
     sample: {
       title: "A Teams call, with its controls named",
       caption: "The numbers here are the ones the cards below point to. Tap a row under the picture to light that part up.",
-      picture: <CallFigure />,
+      picture: <CallBarFigure />,
     },
     groups: [
       {
