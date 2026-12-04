@@ -5,18 +5,22 @@ import type { DataClass, FirmView, LearnCard, LearnScreen, Tool } from "@/app/ai
 import { VENDOR_TERMS_INTRO } from "@/app/ai-cleared/content/vendors";
 import { cardsFor, sliceFor, softwareKind, withoutTapLine } from "../screens";
 import { SoftwareLearnPlaceholder } from "./Placeholders";
+import FlipList from "@/app/corporate-v2/modules/cyber-toggles/FlipList";
 import type { LearnCoach, LearnVerdict } from "./types";
 
 export type { LearnCoach, SoftwareLearnProps } from "./types";
 
 /* Learn screens in the v2 look (rollout design section 4). Reading pages
- * (intro, cards, reveal, tiles, timeline, contact) fill the screen area as
- * one calm page; cards, reveal and tiles show every item at once, nothing
- * to tap open. A screen about something visible in software renders its
+ * (intro, cards, reveal, tiles, timeline, contact, and the toggles that
+ * are not about software) fill the screen area as one calm page; cards,
+ * reveal, tiles and those toggles show every item at once, nothing to tap
+ * open. A screen about something visible in software renders its
  * named placeholder until that software view is built. Every word comes
  * from the manifest or, where the live player wrote it, the live player. */
 
-export type LearnState = { pick?: DataClass; shown?: boolean };
+/* `flipped`: the switches flipped on a toggles page, by item; an item
+ * that has a key has been flipped at least once (the live player's gate). */
+export type LearnState = { pick?: DataClass; shown?: boolean; flipped?: Record<number, boolean> };
 
 /* What one Learn screen puts on the left and in the coach. */
 export type LearnView = {
@@ -221,6 +225,28 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
             ? { tone: picked === L.check.answer ? "ok" : "warn", title: picked === L.check.answer ? "Correct." : `It is ${names[L.check.answer]}.`, body: <p className="cvp-fb-p">{t(L.check.why)}</p> }
             : null,
         next: { label: "Continue", disabled: ask && picked === undefined },
+      };
+    }
+
+    case "toggles": {
+      /* Not about software (cyber-toggles/logic.ts): a reading page. Every
+       * switch starts off, as in the live player; flipping one turns its
+       * first words into the second. Continue waits until each switch on
+       * this part has been flipped once (the live player's gate, and its
+       * hint); the note goes in the coach on the last part, as for cards. */
+      const flipped = st.flipped ?? {};
+      const offset = sliceFor(L.toggles.map((_, k) => k), part, parts)[0] ?? 0;
+      const items = sliceFor(L.toggles, part, parts);
+      const touched = items.every((_, k) => offset + k in flipped);
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={part === 0 && L.lead ? t(L.lead) : undefined} wide>
+            <FlipList items={items} offset={offset} flipped={flipped} t={t} onFlip={(i) => setSt({ flipped: { ...flipped, [i]: !flipped[i] } })} />
+          </Page>
+        ),
+        coachNote: lastPart && L.note ? t(L.note) : undefined,
+        next: { label: "Continue", disabled: !touched },
+        hint: touched ? undefined : "Flip each switch once",
       };
     }
 

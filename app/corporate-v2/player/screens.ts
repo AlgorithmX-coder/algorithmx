@@ -1,6 +1,7 @@
 import type { FirmView, LearnCard, LearnScreen, ModuleManifest, Phase, Practise, Tool } from "@/app/ai-cleared/engine/types";
 import { TOOL_LABEL } from "@/app/ai-cleared/engine/types";
 import { VENDORS } from "@/app/ai-cleared/content/vendors";
+import { isReadingToggles } from "@/app/corporate-v2/modules/cyber-toggles/logic";
 
 /* The v2 player's screen list. Same order as ClearedPlayer: every Learn
  * screen, then each practice, then every Prove item, then the result.
@@ -23,9 +24,12 @@ export type V2Screen =
 
 /* Learn screens about something visible in software: the left screen will
  * be that software at full size. Until those are built they render as a
- * named placeholder (learn/Placeholders.tsx). */
+ * named placeholder (learn/Placeholders.tsx). Cyber Awareness M7's and
+ * M8's toggles are not about software: they are reading pages, each item
+ * a switch, split like cards (isReadingToggles, learn/Learn.tsx). */
 export type SoftwareLearn = "toggles" | "sources" | "injection" | "beforeAfter" | "compare" | "simCards";
 export function softwareKind(L: LearnScreen): SoftwareLearn | null {
+  if (isReadingToggles(L)) return null;
   if (L.kind === "toggles" || L.kind === "sources" || L.kind === "injection" || L.kind === "beforeAfter" || L.kind === "compare") return L.kind;
   if (L.kind === "cards" && (L.cards ?? []).some((c) => c.sim)) return "simCards";
   return null;
@@ -85,6 +89,7 @@ export function itemCount(L: LearnScreen, firm: FirmView): number {
   if (L.kind === "cards") return cardsFor(L, firm).length;
   if (L.kind === "reveal") return L.items.length;
   if (L.kind === "tiles") return L.tiles.length;
+  if (L.kind === "toggles") return L.toggles.length;
   return 0;
 }
 

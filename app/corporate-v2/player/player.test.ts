@@ -8,6 +8,7 @@ vi.mock("next/font/google", () => {
 });
 import { DEFAULT_FIRM, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_LIST, getAwarenessModule } from "@/app/cyber-awareness/manifests";
+import { MODULE_2 } from "@/app/ai-cleared/manifests/module2";
 import { buildScreens, CARD_BUDGET, initialIndex, itemCount, legacyPractiseScreens, partsFor, partsOf, screenWeight, sliceFor, startOf, withoutTapLine } from "./screens";
 import { drawProve, isRight, scoreProve, stableProve } from "./prove";
 import { bestOfFluent, bestOfVerdict, screenBody } from "./progress";
@@ -185,5 +186,14 @@ describe("the practice registry", () => {
     expect(PRACTICES.inbox.ownsShell?.(m2)).toBe(true);
     const other = { ...m2, messages: [] } as typeof m2;
     expect(isShowpieceInbox(other)).toBe(false);
+  });
+
+  it("runs AI Cleared Module 2's sandbox on the paste test, in the player's shell", () => {
+    expect(PRACTICES.sandbox.component).not.toBe(PRACTICES.sort.component);
+    for (const m of modules()) for (const pr of practisesOf(resolveTrack(m, "general").block)) {
+      if (pr.kind !== "sandbox") continue;
+      expect(PRACTICES.sandbox.built(pr)).toBe(true);
+      expect(PRACTICES.sandbox.ownsShell).toBeUndefined();
+    }
   });
 });

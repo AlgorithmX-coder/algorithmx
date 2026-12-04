@@ -5,12 +5,15 @@ import type { LearnScreen } from "@/app/ai-cleared/engine/types";
 import { TIER_LABEL, TOOL_LABEL } from "@/app/ai-cleared/engine/types";
 import type { SoftwareLearn } from "../screens";
 import ClearedM1Toggles, { isToolSwitches } from "@/app/corporate-v2/modules/cleared-m1/TogglesLearn";
+import ClearedM2Compare from "@/app/corporate-v2/modules/cleared-m2/CompareLearn";
+import { isClearedM2Compare } from "@/app/corporate-v2/modules/cleared-m2/logic";
 import ClearedM4Sources from "@/app/corporate-v2/modules/cleared-m4/SourcesLearn";
 import ClearedM4Injection from "@/app/corporate-v2/modules/cleared-m4/InjectionLearn";
 import { isClearedM4Sources } from "@/app/corporate-v2/modules/cleared-m4/cites";
 import FluentBeforeAfter from "@/app/corporate-v2/modules/fluent-learn/BeforeAfterLearn";
 import FluentCompare from "@/app/corporate-v2/modules/fluent-learn/CompareLearn";
 import FluentToggles from "@/app/corporate-v2/modules/fluent-learn/TogglesLearn";
+import CyberM2Tells, { isCyberM2Tells } from "@/app/corporate-v2/modules/cyber-m2/TellsLearn";
 import FluentSources from "@/app/corporate-v2/modules/fluent-learn/SourcesLearn";
 import { isFluentCompare, toggleRecipe } from "@/app/corporate-v2/modules/fluent-learn/logic";
 import type { SoftwareLearnProps } from "./types";
@@ -126,8 +129,11 @@ export function SimCardsLearn({ screen, t }: Props<"cards">) {
 export function SoftwareLearnPlaceholder({ kind, screen, ...p }: { kind: SoftwareLearn } & SoftwareLearnProps<LearnScreen["kind"]>) {
   if (kind === "toggles" && screen.kind === "toggles") {
     if (isToolSwitches(screen.toggles)) return <ClearedM1Toggles screen={screen} {...p} />;
-    /* AI Fluent's prompt-element switches (M2, M5); Cyber Awareness's keep the placeholder. */
+    /* AI Fluent's prompt-element switches (M2, M5). */
     if (toggleRecipe(screen)) return <FluentToggles screen={screen} {...p} />;
+    /* Cyber Awareness M2's five tells, on Outlook. (M7's and M8's are
+     * reading pages, learn/Learn.tsx, and never come here.) */
+    if (isCyberM2Tells(screen)) return <CyberM2Tells screen={screen} {...p} />;
     return <TogglesLearn screen={screen} {...p} />;
   }
   /* AI Cleared M4's sources, else AI Fluent M7's (the only other one). */
@@ -135,8 +141,12 @@ export function SoftwareLearnPlaceholder({ kind, screen, ...p }: { kind: Softwar
   if (kind === "injection" && screen.kind === "injection") return <ClearedM4Injection screen={screen} {...p} />;
   /* beforeAfter is AI Fluent's alone. */
   if (kind === "beforeAfter" && screen.kind === "beforeAfter") return <FluentBeforeAfter screen={screen} {...p} />;
-  /* AI Fluent M3 and M8; AI Cleared M2's compare keeps its placeholder. */
-  if (kind === "compare" && screen.kind === "compare") return isFluentCompare(screen) ? <FluentCompare screen={screen} {...p} /> : <CompareLearn screen={screen} {...p} />;
+  /* AI Fluent M3 and M8, and AI Cleared M2's; any other keeps its placeholder. */
+  if (kind === "compare" && screen.kind === "compare") {
+    if (isFluentCompare(screen)) return <FluentCompare screen={screen} {...p} />;
+    if (isClearedM2Compare(screen)) return <ClearedM2Compare screen={screen} {...p} />;
+    return <CompareLearn screen={screen} {...p} />;
+  }
   if (kind === "simCards" && screen.kind === "cards") return <SimCardsLearn screen={screen} {...p} />;
   return <Shell name={`${kind}Learn`} what="Software view to come." />;
 }

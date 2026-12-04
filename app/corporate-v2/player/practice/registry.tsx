@@ -12,6 +12,7 @@ import CyberM8Reports from "@/app/corporate-v2/modules/cyber-m8/ReportsPractice"
 import CyberM3Phone from "@/app/corporate-v2/modules/cyber-m3/PhonePractice";
 import CyberM7Calls from "@/app/corporate-v2/modules/cyber-m7/Calls";
 import ClearedM1Sort from "@/app/corporate-v2/modules/cleared-m1/SortEntry";
+import ClearedM2Paste from "@/app/corporate-v2/modules/cleared-m2/PasteEntry";
 import ClearedM4Inspect from "@/app/corporate-v2/modules/cleared-m4/InspectEntry";
 import ClearedM5Triage from "@/app/corporate-v2/modules/cleared-m5/TriagePractice";
 import ClearedM3Situations from "@/app/corporate-v2/modules/cleared-m3/SituationsPractice";
@@ -46,7 +47,7 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   calls: { component: CyberM7Calls as PracticeComponent, built: () => true },
   reports: { component: CyberM8Reports as PracticeComponent, built: () => true },
   /* AI Cleared */
-  sandbox: placeholder,
+  sandbox: { component: ClearedM2Paste as PracticeComponent, built: () => true },
   sort: { component: ClearedM1Sort as PracticeComponent, built: () => true },
   situations: { component: ClearedM3Situations as PracticeComponent, built: () => true },
   triage: { component: ClearedM5Triage as PracticeComponent, built: () => true },
