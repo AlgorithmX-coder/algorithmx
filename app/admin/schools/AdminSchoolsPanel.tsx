@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TRIAL_LENGTHS, DEFAULT_TRIAL_DAYS, DEFAULT_TRIAL_PLACES } from "@/app/lib/trialTerms";
+import { orgWordsFor } from "../orgWords";
 
 /**
  * Two separate things, in two separate boxes.
@@ -17,6 +18,11 @@ import { TRIAL_LENGTHS, DEFAULT_TRIAL_DAYS, DEFAULT_TRIAL_PLACES } from "@/app/l
  * Both boxes post to /api/admin/schools, which creates the Organisation,
  * the SchoolProfile and the first teacher's invite. The trial box then calls
  * /api/admin/trial to stamp the expiry.
+ *
+ * Each box starts with its type, school or other learning group, which is
+ * posted as `kind` (the API has always accepted it). Since 2026-12-04 there
+ * is one Schools tab for both, so the choice moved from the tab into the
+ * form, and the words below the choice follow it.
  */
 
 type Made = { name: string; slug: string; link: string; emailed: boolean; trialDays?: number };
@@ -44,7 +50,7 @@ function MadeBox({ made }: { made: Made }) {
       <code>{made.link}</code>
       <span>
         <button type="button" className="ad-btn" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
-        <a className="ad-btn" href={`/admin/schools/${made.slug}`}>Open the school</a>
+        <a className="ad-btn" href={`/admin/schools/${made.slug}`}>Open its page</a>
       </span>
       {fallback && <div className="ad-err">Copy this link: {fallback}</div>}
     </div>
@@ -53,10 +59,42 @@ function MadeBox({ made }: { made: Made }) {
 
 const BLANK = { name: "", country: "", city: "", sector: "", contactName: "", contactRole: "", contactPhone: "", teacherEmail: "" };
 
+type Kind = OrgWords["kind"];
+const KINDS: { kind: Kind; label: string }[] = [
+  { kind: "SCHOOL", label: "School" },
+  { kind: "ORGANISATION", label: "Other learning group" },
+];
+
+/** School or other learning group. Two choices, so a pair of radio
+ *  buttons rather than a menu: both are visible at once. */
+function KindPick({ id, kind, setKind }: { id: string; kind: Kind; setKind: (k: Kind) => void }) {
+  return (
+    <div className="ad-kind-pick">
+      <span className="ad-kind-pick-label" id={`${id}-kind`}>Type</span>
+      <div className="ad-pills" role="radiogroup" aria-labelledby={`${id}-kind`}>
+        {KINDS.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            role="radio"
+            className="ad-pill"
+            data-kind={k.kind}
+            aria-checked={kind === k.kind}
+            onClick={() => setKind(k.kind)}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Everything both boxes ask for. Only the places and the term differ. */
-function SharedFields({ f, set, w }: { f: typeof BLANK; set: (k: keyof typeof BLANK, v: string) => void; w: OrgWords }) {
+function SharedFields({ id, f, set, w, setKind }: { id: string; f: typeof BLANK; set: (k: keyof typeof BLANK, v: string) => void; w: OrgWords; setKind: (k: Kind) => void }) {
   return (
     <>
+      <KindPick id={id} kind={w.kind} setKind={setKind} />
       <div className="ad-row">
         <label>{w.Noun} name <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder={w.namePlaceholder} /></label>
         <label>Sector <input value={f.sector} onChange={(e) => set("sector", e.target.value)} placeholder={w.sectorPlaceholder} /></label>
@@ -67,7 +105,7 @@ function SharedFields({ f, set, w }: { f: typeof BLANK; set: (k: keyof typeof BL
       </div>
       <div className="ad-row">
         <label>Contact name <input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} placeholder={w.contactPlaceholder} /></label>
-        <label>Contact role <input value={f.contactRole} onChange={(e) => set("contactRole", e.target.value)} placeholder="Head of Computing" /></label>
+        <label>Contact role <input value={f.contactRole} onChange={(e) => set("contactRole", e.target.value)} placeholder={w.kind === "ORGANISATION" ? "Group leader" : "Head of Computing"} /></label>
       </div>
       <label>Contact number <input type="tel" value={f.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} placeholder="0161 496 0000" /></label>
       <label>{w.firstPerson}&rsquo;s email <input type="email" value={f.teacherEmail} onChange={(e) => set("teacherEmail", e.target.value)} placeholder={w.emailHint} /></label>
@@ -75,13 +113,13 @@ function SharedFields({ f, set, w }: { f: typeof BLANK; set: (k: keyof typeof BL
   );
 }
 
-/** The words a tab uses. Schools and organisations run on the same
- *  machinery, so only the vocabulary and the examples change. */
+/** The words for one kind. Schools and other learning groups run on the
+ *  same machinery, so only the vocabulary and the examples change. */
 export interface OrgWords {
   kind: "SCHOOL" | "ORGANISATION";
-  /** "School" / "Organisation", for headings. */
+  /** "School" / "Group", for headings. */
   Noun: string;
-  /** "school" / "organisation", mid-sentence. */
+  /** "school" / "group", mid-sentence. */
   noun: string;
   namePlaceholder: string;
   sectorPlaceholder: string;
@@ -89,15 +127,17 @@ export interface OrgWords {
   emailHint: string;
   /** What the first person invited is called. */
   firstPerson: string;
-  /** "a" / "an". Without it every sentence built around `noun` reads
-   *  "a organisation" on the organisations side of the console. */
+  /** "a" / "an", so a sentence built around `noun` never reads
+   *  "a organisation". */
   article: "a" | "an";
 }
 
-export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
+export default function AdminSchoolsPanel() {
   const router = useRouter();
 
   /* A licence: a school that has bought a number of places. */
+  const [lKind, setLKind] = useState<Kind>("SCHOOL");
+  const wl = orgWordsFor(lKind);
   const [lf, setLf] = useState({ ...BLANK });
   const [places, setPlaces] = useState("50");
   const [lBusy, setLBusy] = useState(false);
@@ -105,6 +145,8 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
   const [lErr, setLErr] = useState<string | null>(null);
 
   /* A trial: a look at the product, for a set number of days. */
+  const [tKind, setTKind] = useState<Kind>("SCHOOL");
+  const wt = orgWordsFor(tKind);
   const [tf, setTf] = useState({ ...BLANK });
   const [trialDays, setTrialDays] = useState(String(DEFAULT_TRIAL_DAYS));
   const [trialPlaces, setTrialPlaces] = useState(String(DEFAULT_TRIAL_PLACES));
@@ -126,7 +168,7 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
   async function createLicence() {
     setLBusy(true); setLErr(null); setLMade(null);
     try {
-      setLMade(await post({ ...lf, kind: w.kind, seatsPurchased: Number(places) }));
+      setLMade(await post({ ...lf, kind: lKind, seatsPurchased: Number(places) }));
       setLf({ ...BLANK }); setPlaces("50");
       router.refresh();
     } catch (e) {
@@ -140,14 +182,14 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
       const days = Number(trialDays);
       /* trialDays rides along so the invite email leads with the trial
          rather than announcing places nobody agreed to buy. */
-      const made = await post({ ...tf, kind: w.kind, seatsPurchased: Number(trialPlaces), trialDays: days });
+      const made = await post({ ...tf, kind: tKind, seatsPurchased: Number(trialPlaces), trialDays: days });
       const tRes = await fetch("/api/admin/trial", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug: made.slug, days }),
       });
       if (!tRes.ok) {
-        setTErr("The school was created but the trial expiry did not save. Set it from the school's page.");
+        setTErr(`The ${wt.noun} was created but the trial expiry did not save. Set it from its own page.`);
       }
       setTMade({ ...made, trialDays: tRes.ok ? days : undefined });
       setTf({ ...BLANK }); setTrialDays(String(DEFAULT_TRIAL_DAYS)); setTrialPlaces(String(DEFAULT_TRIAL_PLACES));
@@ -167,9 +209,9 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
      stray click on the other tab. */
   const [tab, setTab] = useState<"licence" | "trial">("licence");
   /** "A" / "An", for the start of a sentence. */
-  const A = w.article === "an" ? "An" : "A";
+  const A = wl.article === "an" ? "An" : "A";
   const TABS = [
-    { id: "licence" as const, label: `Onboard ${w.article} ${w.noun}` },
+    { id: "licence" as const, label: "Onboard on a licence" },
     { id: "trial" as const, label: "Grant a free trial" },
   ];
 
@@ -190,7 +232,7 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
 
   return (
     <div className="ad-card ad-form ad-tabbed">
-      <div className="ad-tabs" role="tablist" aria-label={`Add ${w.article} ${w.noun}`}>
+      <div className="ad-tabs" role="tablist" aria-label="Add a school or learning group">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -217,13 +259,13 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
         className="ad-form-split"
       >
         <div className="ad-form-intro">
-          <h2 className="ad-h2">New {w.noun}, on a licence</h2>
+          <h2 className="ad-h2">New {wl.noun}, on a licence</h2>
           <p className="ad-note">
-            {A} {w.noun} that has agreed to buy. Set the pupil places they bought. The {w.firstPerson.toLowerCase()} gets an invite by email, and the link shows here too.
+            {A} {wl.noun} that has agreed to buy. Set the pupil places they bought. The {wl.firstPerson.toLowerCase()} gets an invite by email, and the link shows here too.
           </p>
         </div>
         <div className="ad-form-fields">
-          <SharedFields f={lf} set={(k, v) => setLf({ ...lf, [k]: v })} w={w} />
+          <SharedFields id="ad-licence" f={lf} set={(k, v) => setLf({ ...lf, [k]: v })} w={wl} setKind={setLKind} />
           <label>Pupil places <input type="number" min={1} value={places} onChange={(e) => setPlaces(e.target.value)} /></label>
           <button
             type="button"
@@ -231,7 +273,7 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
             onClick={createLicence}
             disabled={lBusy || !ready(lf) || Number(places) < 1}
           >
-            {lBusy ? "Creating…" : `Create ${w.noun} and invite`}
+            {lBusy ? "Creating…" : `Create ${wl.noun} and invite`}
           </button>
           {lMade && <MadeBox made={lMade} />}
           {lErr && <div className="ad-err">{lErr}</div>}
@@ -250,11 +292,11 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
           <p className="ad-note">
             A look at the product for a set number of days, with places to try with. Nothing has been
             bought, and the invite email says so. A personal address is fine here. When the days run
-            out the {w.noun} is locked out until you set a licence up on its own page.
+            out the {wt.noun} is locked out until you set a licence up on its own page.
           </p>
         </div>
         <div className="ad-form-fields">
-          <SharedFields f={tf} set={(k, v) => setTf({ ...tf, [k]: v })} w={w} />
+          <SharedFields id="ad-trial" f={tf} set={(k, v) => setTf({ ...tf, [k]: v })} w={wt} setKind={setTKind} />
           <div className="ad-row">
             <label>
               Trial length

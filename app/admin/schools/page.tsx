@@ -6,22 +6,26 @@ import { Kpis } from "../bits";
 import SchoolsTable from "./SchoolsTable";
 import AdminSchoolsPanel from "./AdminSchoolsPanel";
 import EnquiriesPanel from "./EnquiriesPanel";
-import { SCHOOL_WORDS } from "../orgWords";
+import { parseKindFilter } from "./kindFilter";
 
-/* /admin/schools: every school, staff-wide. Rolled up from
- * Class/ChildProfile/Progress rather than Seat/Enrolment.
+/* /admin/schools: every school and every other learning group, staff-wide.
+ * Rolled up from Class/ChildProfile/Progress rather than Seat/Enrolment.
  *
- * Organisations that are not schools (youth clubs, councils, charities,
- * training providers) are the same thing underneath and live under their own
- * tab at /admin/organisations, which renders this same table and panel with
- * a different vocabulary. Search/filter/sort lives in SchoolsTable.tsx;
- * styling in ../admin.css. */
+ * One tab since 2026-12-04 (owner): there is one school package, sold to
+ * everyone who teaches children, so youth clubs, scout groups, home-ed
+ * co-ops, online schools, charities and councils sit in this list beside
+ * the schools. SchoolProfile.kind still tells them apart: each row is
+ * marked, the table filters by it, and `?type=groups` opens on the groups
+ * (the old /admin/organisations address lands there). Search/filter/sort
+ * lives in SchoolsTable.tsx; styling in ../admin.css. */
 export const dynamic = "force-dynamic";
 
-export default async function AdminSchoolsPage() {
+export default async function AdminSchoolsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   if (!(await staffPage())) return null;
-  const rows = await listLearnerOrgs("SCHOOL");
+  const initialKind = parseKindFilter((await searchParams).type);
+  const rows = await listLearnerOrgs();
   const t = platformLearnerOrgTotals(rows);
+  const groups = rows.filter((r) => r.kind === "ORGANISATION").length;
   /* The schools asking to be sold to, which until now existed only as an
      email. Unanswered ones only: this is a list of work. */
   const enquiries = await listSchoolEnquiries({ handled: false });
@@ -33,7 +37,11 @@ export default async function AdminSchoolsPage() {
       <header className="ad-head ad-head-split">
         <span className="ad-eyebrow schools"><SchoolIcon /> Schools</span>
         <h1 className="ad-h1"><span className="ad-h1-num">{t.schools}</span> school{t.schools === 1 ? "" : "s"}</h1>
-        <p className="ad-note">Cyber Heroes only, for now.</p>
+        <p className="ad-note">
+          {/* Two short lines, so the readouts beside the title keep one row. */}
+          {groups > 0 && <>{groups === 1 ? "One of them is a learning group." : `${groups} of them are learning groups.`}<br /></>}
+          Cyber Heroes only, for now.
+        </p>
         <Kpis
           items={[
             { label: "Pupil places licensed", value: t.seatsLicensed },
@@ -64,9 +72,9 @@ export default async function AdminSchoolsPage() {
         />
       )}
 
-      <SchoolsTable rows={rows} basePath="/admin/schools" noun="school" />
+      <SchoolsTable rows={rows} basePath="/admin/schools" initialKind={initialKind} />
 
-      <AdminSchoolsPanel w={SCHOOL_WORDS} />
+      <AdminSchoolsPanel />
     </div>
   );
 }

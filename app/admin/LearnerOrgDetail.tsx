@@ -23,13 +23,14 @@ import { listOrgPeople } from "@/app/lib/orgPeople";
 import { ensureStaffLink } from "@/app/lib/staffLink";
 
 /**
- * One school, or one organisation: its classes, pupil counts and status.
+ * One school, or one other learning group: its classes, pupil counts and
+ * status.
  *
- * Both tabs render this. They are the same record with the same machinery,
- * so duplicating the screen would have meant two of every later fix; only
- * the words and the colour differ. Scoped by `kind` as well as slug, so an
- * organisation's slug typed under /admin/schools is a 404 rather than a
- * school page with the wrong words on it.
+ * Both kinds open here, under /admin/schools (one tab since 2026-12-04).
+ * They are the same record with the same machinery; only the words and the
+ * eyebrow differ, and those follow the record's own SchoolProfile.kind, so
+ * a youth club's page says "leader" and "groups" without the address
+ * having to say which kind it is.
  *
  * Staff see counts and classes. There is deliberately no way from here to a
  * named child's progress: that belongs to their own teacher.
@@ -38,23 +39,21 @@ import { ensureStaffLink } from "@/app/lib/staffLink";
  * then the people, every control that changes the account side by side,
  * the classes, and last of all the danger zone.
  */
-export default async function LearnerOrgDetail({
-  slug,
-  kind,
-}: {
-  slug: string;
-  kind: "SCHOOL" | "ORGANISATION";
-}) {
+export default async function LearnerOrgDetail({ slug }: { slug: string }) {
+  /* Only an organisation with a SchoolProfile: a firm's slug typed under
+     /admin/schools is a 404 rather than a school page about a firm. */
   const org = await prisma.organisation.findFirst({
-    where: { slug, school: { kind } },
+    where: { slug, school: { isNot: null } },
     include: { school: true },
   });
   if (!org) notFound();
 
-  const isSchool = kind === "SCHOOL";
+  const isSchool = org.school?.kind !== "ORGANISATION";
+  /* `section` is the console colour (one tab, so always the schools one);
+     `eyebrow` marks the kind, emerald for a group as it is on the list. */
   const w = isSchool
-    ? { back: "/admin/schools", backLabel: "All schools", eyebrow: "schools", Noun: "School", learners: "pupil", group: "Class", groups: "classes", lead: "teacher" }
-    : { back: "/admin/organisations", backLabel: "All organisations", eyebrow: "organisations", Noun: "Organisation", learners: "", group: "Group", groups: "groups", lead: "leader" };
+    ? { back: "/admin/schools", backLabel: "All schools", section: "schools", eyebrow: "schools", Noun: "School", learners: "pupil", group: "Class", groups: "classes", lead: "teacher" }
+    : { back: "/admin/schools", backLabel: "All schools", section: "schools", eyebrow: "organisations", Noun: "Learning group", learners: "", group: "Group", groups: "groups", lead: "leader" };
 
   const classes = await listClasses({ orgId: org.id });
   /* The ledger, not a count of pupils sitting in live classes. Those are
@@ -134,7 +133,7 @@ export default async function LearnerOrgDetail({
   }
 
   return (
-    <div className="ad-page" data-section={w.eyebrow}>
+    <div className="ad-page" data-section={w.section}>
       <p className="ad-back"><Link href={w.back}>{w.backLabel}</Link></p>
 
       <header className="ad-head">
@@ -200,7 +199,7 @@ export default async function LearnerOrgDetail({
         {org.trialExpiresAt && (
           <TrialControl
             orgId={org.id}
-            noun={w.Noun.toLowerCase()}
+            noun={isSchool ? "school" : "group"}
             ended={status === "expired"}
             endsOn={day(org.trialExpiresAt)}
             places={org.seatsPurchased}
@@ -260,8 +259,8 @@ export default async function LearnerOrgDetail({
           <DeleteOrgButton
             orgId={org.id}
             name={org.name}
-            noun={w.Noun.toLowerCase()}
-            backTo={w.back}
+            noun={isSchool ? "school" : "group"}
+            backTo="/admin/schools"
             closed={!!org.revokedAt}
             pupils={pupilsUsed}
             classes={classes.length}
