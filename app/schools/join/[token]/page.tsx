@@ -123,7 +123,7 @@ export default async function SchoolJoinPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { token } = await params;
-  const invite = await prisma.teacherInvite.findUnique({ where: { inviteToken: token }, include: { org: { select: { name: true, revokedAt: true, trialExpiresAt: true } } } });
+  const invite = await prisma.teacherInvite.findUnique({ where: { inviteToken: token }, include: { org: { select: { name: true, contactName: true, revokedAt: true, trialExpiresAt: true } } } });
 
   /* Not a per-email invite: the school's one staff join link, if it is one. */
   if (!invite && token.startsWith("staff-")) {
@@ -151,7 +151,7 @@ export default async function SchoolJoinPage({
 
   /* The same rule the join itself runs, so the page never offers a button
      the server will refuse. */
-  const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, role: true } });
+  const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, role: true, name: true } });
   const refused = inviteRefusal({
     userId: session.user.id,
     userEmail: account?.email,
@@ -185,7 +185,16 @@ export default async function SchoolJoinPage({
       title={`Welcome to ${invite.org.name}`}
       email={session.user.email ?? null}
       pass={{ org: invite.org.name, role: "Teacher" }}
-      actions={<TeacherJoinButton token={token} orgName={invite.org.name} />}
+      actions={
+        /* The name the school sees on Who has access and on each class. For
+           the school's first teacher, the contact staff typed when they set
+           the school up; otherwise whatever the account already says. */
+        <TeacherJoinButton
+          token={token}
+          orgName={invite.org.name}
+          askName={(invite.role === "ADMIN" ? invite.org.contactName?.trim() : "") || account?.name?.trim() || ""}
+        />
+      }
     >
       <p>One click sets up your teacher account. You can add more teachers and your first class once you are in.</p>
     </Room>
@@ -283,6 +292,7 @@ async function StaffLinkLanding({ token, confirm }: { token: string; confirm?: s
           token={token}
           orgName={target.orgName}
           confirm={byEmail ? undefined : confirm}
+          askName={byEmail ? undefined : session.user.name?.trim() ?? ""}
           label={byEmail ? `Email me a link to confirm` : `Set up my ${w.staff} account at ${target.orgName}`}
         />
       }

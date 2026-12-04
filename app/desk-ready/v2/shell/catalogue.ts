@@ -4,7 +4,7 @@
 
 export const V2_HOME = "/desk-ready/v2";
 
-export const V2_READY = ["m0", "m1", "m4", "m5", "m6", "m7"] as const;
+export const V2_READY = ["m0", "m1", "m2", "m4", "m5", "m6", "m7"] as const;
 export type V2Id = (typeof V2_READY)[number];
 
 export const isV2 = (id: string): id is V2Id => (V2_READY as readonly string[]).includes(id);

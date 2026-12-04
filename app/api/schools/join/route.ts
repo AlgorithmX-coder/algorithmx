@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { claimTeacherInvite } from "@/app/lib/schoolOps";
 import { joinByStaffLink, type StaffLinkRefusal } from "@/app/lib/staffLink";
+import { prisma } from "@/app/lib/prisma";
 
 /* POST /api/schools/join
  * Claims a teacher invite for the signed-in user. The invite landing page
@@ -18,7 +19,15 @@ import { joinByStaffLink, type StaffLinkRefusal } from "@/app/lib/staffLink";
 const Body = z.object({
   token: z.string().min(6).max(120),
   confirm: z.string().max(120).optional(),
+  /* The teacher's name as the school sees it, asked on the join page. */
+  name: z.string().trim().min(1).max(80).optional(),
 });
+
+/** Once they are in, keep the name they gave. Only after a join succeeds,
+ *  so a refused or bounced post changes nothing on the account. */
+async function keepName(userId: string, name: string | undefined) {
+  if (name) await prisma.user.update({ where: { id: userId }, data: { name } });
+}
 
 const REFUSED: Record<StaffLinkRefusal, string> = {
   not_found: "That link is not valid any more. Ask whoever sent it for the new one.",
@@ -36,7 +45,10 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
   const result = await claimTeacherInvite(parsed.data.token, session.user.id);
-  if (result.ok) return Response.json({ ok: true, orgName: result.orgName, redirect: "/schools/classes" });
+  if (result.ok) {
+    await keepName(session.user.id, parsed.data.name);
+    return Response.json({ ok: true, orgName: result.orgName, redirect: "/schools/classes" });
+  }
   if (result.error === "claimed_by_other") {
     return Response.json({ error: "That invite has already been claimed by someone else." }, { status: 409 });
   }
@@ -60,6 +72,7 @@ export async function POST(req: NextRequest) {
   switch (done.state) {
     case "ready":
     case "already":
+      await keepName(session.user.id, parsed.data.name);
       return Response.json({ ok: true, orgName: done.target.orgName, redirect: "/schools/classes" });
     case "confirm_by_email":
       if (!done.emailed) {

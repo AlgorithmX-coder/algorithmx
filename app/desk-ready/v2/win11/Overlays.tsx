@@ -65,6 +65,8 @@ const MENU_ICONS: Record<string, () => ReactNode> = {
   olQuick: () => OI.quickSteps(16),
   olRead: () => OI.readAloud(16),
   olClock: () => OI.myDay(16),
+  olSignature: () => OI.signature(16),
+  olGear: () => OI.gear(16),
 };
 
 /* ---------- context menu ---------- */

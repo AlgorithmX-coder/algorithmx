@@ -24,11 +24,13 @@ import {
   listTime,
   previewLine,
   searchMail,
+  sigsOf,
   suggest,
   type Message,
 } from "./mail";
 import { OI, Rail } from "./olIcons";
 import { Reading, Preview } from "./Reading";
+import { SettingsPanel } from "./Settings";
 
 const FOLDER_ICON: Record<string, (s?: number) => React.ReactElement> = {
   [F.inbox]: OI.inbox,
@@ -104,7 +106,7 @@ export function Outlook({ win }: { win: Win }) {
             <button className="olk-tbi" title="Tips" aria-label="Tips" data-sim="outlook.title.tips" onClick={() => m.note(id, "Tips", "Tips show you new things you can do in Outlook.")}>
               {OI.bulb(18)}
             </button>
-            <button className="olk-tbi" title="Settings" aria-label="Settings" data-sim="outlook.title.settings" onClick={() => m.note(id, "Settings", "Settings change how Outlook looks and works, for example your signature and when messages are marked as read.")}>
+            <button className="olk-tbi" title="Settings" aria-label="Settings" data-sim="outlook.title.settings" onClick={() => m.openSettings(id)}>
               {OI.gear(18)}
             </button>
           </div>
@@ -281,6 +283,13 @@ function Ribbon({ o, id, menuAt }: { o: OutlookState; id: string; menuAt: MenuAt
   const one = msgs.length === 1 ? msgs[0] : undefined;
   const sep = (k: string) => <span key={k} className="olk-rb-sep" />;
 
+  /** Message > Signature: the saved signatures to put in, then Signatures... to change them. */
+  const sigMenu = (): MenuItem[] => [
+    ...sigsOf(s.mail).list.map((x) => ({ id: `sig.${x.name}`, label: x.name, icon: "olSignature", run: () => m.insertSignature(id, x.name) })),
+    { id: "sig.sep", sep: true },
+    { id: "sig.settings", label: "Signatures...", icon: "olGear", run: () => m.openSettings(id, "accounts", "Signatures") },
+  ];
+
   const moveItems = (): MenuItem[] =>
     folderTree(s.mail)
       .filter((f) => f.folder.id !== o.folder && f.folder.id !== F.drafts)
@@ -354,7 +363,7 @@ function Ribbon({ o, id, menuAt }: { o: OutlookState; id: string; menuAt: MenuAt
             }
           />
           <RibbonButton sim="outlook.rb.link" icon={OI.link(18)} label="Link" onClick={() => m.note(id, "Link", "Link turns words in your message into a link to a website or a file.")} />
-          <RibbonButton sim="outlook.rb.signature" icon={OI.signature(18)} label="Signature" onClick={() => m.note(id, "Signature", "Your signature is already added to every new message. Change it in Settings, under Mail, then Compose and reply.")} />
+          <RibbonButton sim="outlook.rb.signature" icon={OI.signature(18)} label="Signature" onClick={(e) => menuAt("outlook.signature", e, sigMenu())} />
           {sep("c")}
           <RibbonButton sim="outlook.rb.discard" icon={OI.trash(18)} label="Discard" onClick={() => m.discard(id)} />
         </>
@@ -364,7 +373,7 @@ function Ribbon({ o, id, menuAt }: { o: OutlookState; id: string; menuAt: MenuAt
           <RibbonButton sim="outlook.rb.insertLink" icon={OI.link(18)} label="Link" onClick={() => m.note(id, "Link", "Link turns words in your message into a link to a website or a file.")} />
           <RibbonButton sim="outlook.rb.picture" icon={OI.image(18)} label="Pictures" onClick={() => m.note(id, "Pictures", "Pictures puts a photo inside your message, such as a photo of a delivery note.")} />
           <RibbonButton sim="outlook.rb.emoji" icon={OI.emoji(18)} label="Emoji" onClick={() => m.note(id, "Emoji", "Emoji adds small pictures to a message. Keep them for friendly notes to colleagues.")} />
-          <RibbonButton sim="outlook.rb.insertSig" icon={OI.signature(18)} label="Signature" onClick={() => m.note(id, "Signature", "Your signature is already added to every new message. Change it in Settings, under Mail, then Compose and reply.")} />
+          <RibbonButton sim="outlook.rb.insertSig" icon={OI.signature(18)} label="Signature" onClick={(e) => menuAt("outlook.signature", e, sigMenu())} />
         </>
       );
   } else {
@@ -855,6 +864,7 @@ function Overlays({ o, id }: { o: OutlookState; id: string }) {
         </div>
       )}
       {o.preview && <Preview o={o} id={id} />}
+      {o.settings && <SettingsPanel o={o} id={id} />}
       {o.prompt && <Prompt p={o.prompt} onButton={(b) => m.closePrompt(id, b)} />}
     </>
   );

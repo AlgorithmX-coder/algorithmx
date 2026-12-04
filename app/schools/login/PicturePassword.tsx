@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import {
-  PICTURE_FILE,
   PICTURE_KEYS,
   PICTURE_LABEL,
   SEQUENCE_LENGTH,
   type PictureKey,
 } from "@/app/lib/pictures";
+import PictureGlyph, { PICTURE_COLOUR } from "./PictureGlyph";
+import type { CSSProperties } from "react";
 
 /**
  * A password a six year old can use.
@@ -103,7 +104,7 @@ export default function PicturePassword({
   return (
     <section className="sl-room" aria-labelledby="sxa-pupil-h">
       <div className="sl-ask">
-        <p className="k">{pupilName}</p>
+        <p className="k"><i className="live" aria-hidden="true" />{pupilName}</p>
         <h1 id="sxa-pupil-h">{heading}</h1>
         <p className="say">{under}</p>
 
@@ -131,9 +132,10 @@ export default function PicturePassword({
             onClick={() => tap(k)}
             disabled={busy}
             aria-label={PICTURE_LABEL[k]}
+            style={{ "--c": PICTURE_COLOUR[k] } as CSSProperties}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/cyberheroes/icons/${PICTURE_FILE[k]}.png`} alt="" />
+            <PictureGlyph k={k} />
+            <span className="lb" aria-hidden="true">{PICTURE_LABEL[k]}</span>
           </button>
         ))}
       </div>

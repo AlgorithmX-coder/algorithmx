@@ -491,8 +491,14 @@ model Organisation {
   /// a phone number. Free text in the seller's own words, not a code list:
   /// what a country is called is not a thing to be opinionated about.
   country          String?
+  /// The town or city, asked alongside the country when staff set the
+  /// organisation up. Free text, same reasoning as country.
+  city             String?
   contactName      String?
   contactRole      String?
+  /// The named contact's phone number, for staff to call. Shown on the staff
+  /// console only, never to learners.
+  contactPhone     String?
   /// Cyber Secured seats: one per person, every track. The cap inviteSeats
   /// enforces, counted in people rather than seat rows.
   seatsPurchased   Int      @default(0)

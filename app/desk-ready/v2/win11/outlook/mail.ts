@@ -17,6 +17,57 @@ export const ME: Person = { name: "Jordan Miles", address: `jordan.miles@${DOMAI
 
 export const SIGNATURE = "Jordan Miles\nOffice Administrator | Northfield Supplies\n01632 960 409";
 
+/** Saved signatures, as Settings > Accounts > Signatures keeps them in the
+ * new Outlook: each has a name, and the boxes at the bottom choose which
+ * one goes on new messages and which on replies and forwards. */
+export interface Signature {
+  name: string;
+  text: string;
+}
+export interface Signatures {
+  list: Signature[];
+  /** The name of the one added to new messages, or null for none. */
+  onNew: string | null;
+  /** The name of the one added to replies and forwards, or null for none. */
+  onReply: string | null;
+}
+
+/** The signature IT set up on Jordan's first day: on everything. */
+export const DEFAULT_SIGS: Signatures = { list: [{ name: "Jordan Miles", text: SIGNATURE }], onNew: "Jordan Miles", onReply: "Jordan Miles" };
+
+/** The signatures a mailbox has (a mailbox from before Settings had them uses the default). */
+export function sigsOf(m: Pick<MailState, "sigs">): Signatures {
+  return m.sigs ?? DEFAULT_SIGS;
+}
+
+/** The signature text Outlook adds to a new message, or to a reply or forward ("" for none). */
+export function sigFor(m: Pick<MailState, "sigs">, mode: ComposeMode): string {
+  const s = sigsOf(m);
+  const name = mode === "new" ? s.onNew : s.onReply;
+  return (name && s.list.find((x) => x.name === name)?.text) || "";
+}
+
+/** Save one signature (new, or replacing `orig`), and choose where it goes.
+ * Unticking a box only takes the signature off where it was the one used. */
+export function saveSignature(m: Pick<MailState, "sigs">, orig: string | null, sig: Signature, forNew: boolean, forReply: boolean): { sigs: Signatures; error?: string } {
+  const s = sigsOf(m);
+  const name = sig.name.trim();
+  if (!name) return { sigs: s, error: "Give your signature a name." };
+  if (s.list.some((x) => x.name.toLowerCase() === name.toLowerCase() && x.name !== orig)) return { sigs: s, error: `You already have a signature called ${name}. Give this one a different name.` };
+  const text = sig.text.replace(/\r\n/g, "\n").replace(/\s+$/, "");
+  const list = orig !== null && s.list.some((x) => x.name === orig) ? s.list.map((x) => (x.name === orig ? { name, text } : x)) : [...s.list, { name, text }];
+  const was = (v: string | null) => (v !== null && v === orig ? name : v);
+  const onNew = forNew ? name : was(s.onNew) === name ? null : was(s.onNew);
+  const onReply = forReply ? name : was(s.onReply) === name ? null : was(s.onReply);
+  return { sigs: { list, onNew, onReply } };
+}
+
+/** Take a signature away (and off wherever it was used). */
+export function deleteSignature(m: Pick<MailState, "sigs">, name: string): Signatures {
+  const s = sigsOf(m);
+  return { list: s.list.filter((x) => x.name !== name), onNew: s.onNew === name ? null : s.onNew, onReply: s.onReply === name ? null : s.onReply };
+}
+
 export interface Attachment {
   id: string;
   name: string;
@@ -132,6 +183,8 @@ export interface MailState {
   rules: ReplyRule[];
   pending: Pending[];
   nextId: number;
+  /** Settings > Accounts > Signatures. Left out: the default (DEFAULT_SIGS). */
+  sigs?: Signatures;
 }
 
 /* ---------- folders ---------- */
@@ -440,7 +493,8 @@ export type MailAction =
   | { type: "receive"; message: Message }
   | { type: "tick"; now: number }
   | { type: "clickLink"; id: string; linkId: string }
-  | { type: "addContacts"; contacts: Contact[] };
+  | { type: "addContacts"; contacts: Contact[] }
+  | { type: "setSignatures"; sigs: Signatures };
 
 export interface MailResult {
   mail: MailState;
@@ -617,6 +671,8 @@ export function applyMail(m: MailState, a: MailAction): MailResult {
       const add = a.contacts.filter((c) => !m.contacts.some((x) => sameAddr(x.address, c.address)));
       return { mail: { ...m, contacts: [...m.contacts, ...add] }, ok: true, ids: [] };
     }
+    case "setSignatures":
+      return { mail: { ...m, sigs: { list: a.sigs.list.map((x) => ({ ...x })), onNew: a.sigs.onNew, onReply: a.sigs.onReply } }, ok: true, ids: [] };
   }
 }
 

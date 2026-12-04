@@ -34,7 +34,6 @@ import AgentWardrobe from "@/app/components/cyberhq/AgentWardrobe";
 import PlaySignatureOnMount from "@/app/components/lesson/PlaySignatureOnMount";
 import PlayHubAmbientOnMount from "@/app/components/PlayHubAmbientOnMount";
 import PixIcon from "@/app/components/lesson/PixIcon";
-import PupilSignOut from "@/app/components/PupilSignOut";
 import CourseSignOut from "@/app/components/CourseSignOut";
 import CarryOn from "@/app/components/cyberhq/CarryOn";
 import HeroesShell, { CertIcon, Icon, KidChip, OutIcon } from "@/app/components/heroes-portal/HeroesShell";
@@ -140,9 +139,6 @@ export default async function CyberHQPage() {
           hub. Client island; fades out on leave and honors the global
           mute. Only the hub gets BGM (see BGM_ALLOWLIST in sounds.ts). */}
       <PlayHubAmbientOnMount />
-      {/* Only for a school pupil on a shared machine; renders nothing
-          for a parent's child. */}
-      <PupilSignOut />
 
       <div className="hlm-wrap hq-main">
         <section className="hq-head" aria-labelledby="hq-h1">
