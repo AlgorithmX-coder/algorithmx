@@ -47,6 +47,10 @@ const RULES: Rule[] = [
   { prefix: "/desk-ready/learn", href: "/desk-ready/course", label: COURSE },
   { prefix: "/desk-ready/lessons", href: "/desk-ready/course", label: COURSE },
   { prefix: "/desk-ready/office", href: "/desk-ready/course", label: COURSE },
+  { prefix: "/desk-ready/final", href: "/desk-ready/course", label: COURSE },
+  { prefix: "/desk-ready/v2", href: "/desk-ready/course", label: COURSE },
+  // The fourteen module pages, /desk-ready/m0 to /desk-ready/m13.
+  ...Array.from({ length: 14 }, (_, n): Rule => ({ prefix: `/desk-ready/m${n}`, href: "/desk-ready/course", label: COURSE })),
   { prefix: "/ai-cleared", below: true, label: COURSE },
   { prefix: "/ai-fluent", below: true, label: COURSE },
   { prefix: "/cyber-awareness", below: true, label: COURSE },

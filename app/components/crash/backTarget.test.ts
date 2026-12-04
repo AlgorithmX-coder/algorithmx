@@ -21,6 +21,11 @@ describe("backTarget", () => {
     ["/desk-ready/learn/1", "/desk-ready/course", "Back to the course"],
     ["/desk-ready/lessons/4", "/desk-ready/course", "Back to the course"],
     ["/desk-ready/office/mail", "/desk-ready/course", "Back to the course"],
+    ["/desk-ready/m3", "/desk-ready/course", "Back to the course"],
+    ["/desk-ready/m1", "/desk-ready/course", "Back to the course"],
+    ["/desk-ready/m13", "/desk-ready/course", "Back to the course"],
+    ["/desk-ready/final/morning", "/desk-ready/course", "Back to the course"],
+    ["/desk-ready/v2/m3", "/desk-ready/course", "Back to the course"],
     ["/ai-cleared/m/1", "/ai-cleared", "Back to the course"],
     ["/ai-fluent/desks/3", "/ai-fluent", "Back to the course"],
     ["/cyber-awareness/m/2", "/cyber-awareness", "Back to the course"],
@@ -40,6 +45,8 @@ describe("backTarget", () => {
     expect(backTarget("/administer")).toEqual(HOME);
     expect(backTarget("/dashboards")).toEqual(HOME);
     expect(backTarget("/pro/courses")).toEqual(HOME);
+    expect(backTarget("/desk-ready/m14")).toEqual(HOME);
+    expect(backTarget("/desk-ready/m1x")).toEqual(HOME);
   });
 
   it("falls back one level when the area's home is what crashed", () => {

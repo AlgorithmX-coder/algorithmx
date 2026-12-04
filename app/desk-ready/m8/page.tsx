@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ModuleEight from "./ModuleEight";
 import { requireCourse } from "@/app/lib/courseAccess";
+import { deskModule } from "../modulePage";
 
 /**
  * /desk-ready/m8 - Module 8: Documents (5 lessons in the office's own Word,
@@ -15,5 +16,5 @@ export const metadata: Metadata = {
 
 export default async function DeskModuleEightPage() {
   await requireCourse("desk-ready", "/desk-ready/m8");
-  return <ModuleEight />;
+  return deskModule("m8", <ModuleEight />);
 }

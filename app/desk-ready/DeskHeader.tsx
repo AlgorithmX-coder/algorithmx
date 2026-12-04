@@ -5,7 +5,10 @@ import { D } from "./tokens";
 /* The course's top bar: the same DESK READY lockup as the landing, a trail
  * of where you are, and one link back. Dark glass, sticky. Sizes are inline
  * (not styled-jsx) so nothing jumps on first paint. */
-export function DeskWordmark() {
+/* `ink` is the colour of the words: the light text of the dark course by
+ * default, the page ink on a light page (the course home). The glyph and
+ * READY keep their own blue either way. */
+export function DeskWordmark({ ink = D.ink }: { ink?: string } = {}) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 11, whiteSpace: "nowrap" }}>
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden style={{ display: "block", flexShrink: 0, filter: "drop-shadow(0 0 6px rgba(95,141,255,0.55))" }}>
@@ -14,10 +17,10 @@ export function DeskWordmark() {
         <path d="M7.5 10 L10.2 12.6 L15.8 7.4" stroke="#8fd3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span style={{ display: "flex", flexDirection: "column", gap: 3, lineHeight: 1 }}>
-        <span style={{ fontFamily: D.mono, fontWeight: 700, fontSize: 14, letterSpacing: "0.2em", color: D.ink }}>
+        <span style={{ fontFamily: D.mono, fontWeight: 700, fontSize: 14, letterSpacing: "0.2em", color: ink }}>
           DESK <span style={{ color: "#5f8dff" }}>READY</span>
         </span>
-        <span style={{ fontFamily: D.mono, fontWeight: 500, fontSize: 8.5, letterSpacing: "0.24em", textTransform: "uppercase", color: D.ink, display: "inline-flex", alignItems: "center" }}>
+        <span style={{ fontFamily: D.mono, fontWeight: 500, fontSize: 8.5, letterSpacing: "0.24em", textTransform: "uppercase", color: ink, display: "inline-flex", alignItems: "center" }}>
           <ByAlgorithmX wordStyle={{ opacity: 0.6 }} />
         </span>
       </span>

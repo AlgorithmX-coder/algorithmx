@@ -59,6 +59,16 @@ export const PART_ACCENTS: readonly Accent[] = [
    * the bad red. #A8492A is 5.8:1 on white and 4.9:1 on its tint;
    * #7A3219 on the tint is 7.8:1. */
   { a: "#A8492A", tint: "#F8EAE3", deep: "#7A3219" },
+  /* Part 4, The everyday office (Modules 10 to 12): a calm berry, pinker
+   * than the terracotta before it and well away from the bad red.
+   * #9A3D6B is 6.5:1 on white and 5.5:1 on its tint; #6E2A4C on the tint
+   * is 8.5:1. */
+  { a: "#9A3D6B", tint: "#F7E8EF", deep: "#6E2A4C" },
+  /* Part 5, Getting the job (Module 13): a quiet slate blue, greyer than
+   * Part 0's blue so the two never read as the same Part.
+   * #3D5A80 is 7.1:1 on white and 5.9:1 on its tint; #2A3F5C on the tint
+   * is 9.0:1. */
+  { a: "#3D5A80", tint: "#E6ECF4", deep: "#2A3F5C" },
 ];
 
 export function accentFor(part: number): Accent {

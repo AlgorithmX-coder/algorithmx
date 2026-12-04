@@ -1,24 +1,14 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { requireCourse } from "@/app/lib/courseAccess";
-import { isV2 } from "../shell/catalogue";
-import ModuleV2 from "./ModuleV2";
+import { notFound, redirect } from "next/navigation";
+import { ALL_MODULES } from "../../syllabus";
 
 /**
- * /desk-ready/v2/[module] - Desk Ready v2 (docs/desk-ready/v2-module-spec.md).
- * The modules moved to v2 so far are listed in shell/catalogue.ts. v1
- * (/desk-ready/m0 ...) stays live and nothing links here from v1 yet. Same
- * access rule as every course page; noindex.
+ * /desk-ready/v2/[module] - the old address of a rebuilt module, used while
+ * it was being tested. Every module now lives at /desk-ready/mN, so an old
+ * link goes there (that page has its own sign-in check). Anything that is
+ * not one of the course's modules is not found.
  */
-
-export const metadata: Metadata = {
-  title: "Desk Ready (pilot)",
-  robots: { index: false, follow: false },
-};
-
 export default async function DeskReadyV2Page({ params }: { params: Promise<{ module: string }> }) {
   const { module } = await params;
-  if (!isV2(module)) notFound();
-  await requireCourse("desk-ready", `/desk-ready/v2/${module}`);
-  return <ModuleV2 id={module} />;
+  if (!ALL_MODULES.some((m) => m.id === module)) notFound();
+  redirect(`/desk-ready/${module}`);
 }

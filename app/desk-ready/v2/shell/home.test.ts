@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { carryOn, whereIn } from "./home";
+import { carryOn, finishedCount, lessonsDone, nextUp, whereIn, whereInFirst } from "./home";
+import { ALL_MODULES } from "../../syllabus";
 
 const m0 = { id: "m0", lessons: Array.from({ length: 6 }, (_, i) => ({ title: `L${i + 1}` })) };
 const m1 = { id: "m1", lessons: Array.from({ length: 5 }, (_, i) => ({ title: `M1 L${i + 1}` })) };
@@ -22,5 +23,44 @@ describe("v2 home", () => {
     expect(carryOn([m0, m1], { m0: { beat: 0, reached: 20 } }, "m0")).toBe("m1");
     expect(carryOn([m0, m1], { m1: { beat: 0, reached: 17 } }, "m1")).toBe("m0");
     expect(carryOn([m0, m1], { m0: { beat: 0, reached: 20 }, m1: { beat: 0, reached: 17 } }, "m1")).toBeNull();
+  });
+});
+
+/* The whole course on one home: rebuilt modules (v2 store) and the ones still
+ * on their first version (v1 list of finished lessons). */
+const m9 = ALL_MODULES.find((m) => m.id === "m9")!;
+const m10 = ALL_MODULES.find((m) => m.id === "m10")!;
+const firsts = [m9, m10];
+const all5 = (id: string) => [1, 2, 3, 4, 5].map((n) => `${id}t${n}`);
+const both = { m0: { beat: 0, reached: 20 }, m1: { beat: 0, reached: 17 } };
+
+describe("course home across both versions", () => {
+  it("counts a first-version module from its own finished lessons", () => {
+    expect(lessonsDone(m9, ["m9t1", "m9t3", "m10t1", "m9j1"])).toBe(2);
+    expect(lessonsDone(ALL_MODULES.find((m) => m.id === "m1")!, ["m10t1", "m11t2"])).toBe(0);
+    expect(whereInFirst(m9, [])).toMatchObject({ status: "new", pct: 0, label: "Not started yet" });
+    expect(whereInFirst(m9, ["m9t1", "m9t2"])).toMatchObject({ status: "started", pct: 40, label: `Lesson 3 of 5: ${m9.topics[2]}` });
+    expect(whereInFirst(m9, all5("m9"))).toMatchObject({ status: "done", pct: 100, label: "Finished" });
+  });
+  it("finishes the rebuilt modules first, whatever was done in the others", () => {
+    expect(nextUp([m0, m1], {}, null, firsts, ["m10t1"])).toEqual({ kind: "rebuilt", id: "m0" });
+    expect(nextUp([m0, m1], { m0: { beat: 0, reached: 20 } }, "m0", firsts, [])).toEqual({ kind: "rebuilt", id: "m1" });
+  });
+  it("then the first unfinished first-version module, at its next lesson", () => {
+    expect(nextUp([m0, m1], both, "m1", firsts, [])).toEqual({ kind: "first", id: "m9", lesson: 0 });
+    expect(nextUp([m0, m1], both, "m1", firsts, ["m9t1", "m9t2"])).toEqual({ kind: "first", id: "m9", lesson: 2 });
+    // last worked in m10: carry on there, as the first version's own resume does
+    expect(nextUp([m0, m1], both, "m1", firsts, ["m9t1", "m10t1"])).toEqual({ kind: "first", id: "m10", lesson: 1 });
+    expect(nextUp([m0, m1], both, "m1", firsts, all5("m9"))).toEqual({ kind: "first", id: "m10", lesson: 0 });
+  });
+  it("then the final task, and only then all done", () => {
+    const every = [...all5("m9"), ...all5("m10")];
+    expect(nextUp([m0, m1], both, "m1", firsts, every)).toEqual({ kind: "final" });
+    expect(nextUp([m0, m1], both, "m1", firsts, [...every, "finalj1"])).toBeNull();
+  });
+  it("counts finished modules over the whole course", () => {
+    expect(finishedCount([m0, m1], {}, firsts, [])).toBe(0);
+    expect(finishedCount([m0, m1], { m0: { beat: 0, reached: 20 } }, firsts, all5("m9"))).toBe(2);
+    expect(finishedCount([m0, m1], both, firsts, [...all5("m9"), ...all5("m10")])).toBe(4);
   });
 });

@@ -2,14 +2,14 @@
 
 import type { ModuleDefV2 } from "./types";
 import { Arrow, Btn, Tick } from "./ui";
-import { V2_HOME, moduleHref } from "./catalogue";
+import { COURSE_HOME, moduleHref } from "./catalogue";
 
 /* Wrap up (spec section 8): the one line to take away, what you can now
  * do, what is next, and the big "Back to all modules" button beside
  * "Go through it again". */
 
-/** "Back to all modules" goes to the v2 home. */
-export const ALL_MODULES = V2_HOME;
+/** "Back to all modules" goes to the course home. */
+export const ALL_MODULES = COURSE_HOME;
 
 export function WrapUp({ mod, onAgain }: { mod: ModuleDefV2; onAgain: () => void }) {
   return (
