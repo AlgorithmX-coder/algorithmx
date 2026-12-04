@@ -1558,7 +1558,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (f) openItem(f.id);
     },
   });
-  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content), openEdgeText });
+  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content), openEdgeText, openUrl: (url) => void edge.open(url) });
   const teams = createTeamsController({
     get,
     set,

@@ -274,7 +274,7 @@ export function mergeNeeds(list: (Needs | undefined)[]): Needs {
     add("busy", n.busy);
     if (n.teams) {
       const t = out.teams ?? {};
-      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting };
+      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting, voicemails: [...(t.voicemails ?? []), ...(n.teams.voicemails ?? [])], calls: [...(t.calls ?? []), ...(n.teams.calls ?? [])], lines: [...(t.lines ?? []), ...(n.teams.lines ?? [])] };
     }
     if (n.web) out.web = mergeWebNeeds(out.web, n.web);
   }

@@ -38,6 +38,7 @@ import { AppGlyph } from "./icons";
 import { isDirty } from "./notepadDoc";
 import { Notepad, combo } from "./Notepad";
 import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, SnapAssist, Toasts } from "./Overlays";
+import { PhonePanel } from "./PhonePanel";
 import { StartMenu, Taskbar } from "./Shell";
 import { northfieldFs } from "./seed";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
@@ -266,6 +267,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     const t = setInterval(() => {
       ctl.teams.tick();
       ctl.cal.tickReminders();
+      ctl.edge.secure.tick();
     }, 400);
     return () => clearInterval(t);
   }, [ctl]);
@@ -705,6 +707,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
               <SnapAssist />
               <DragGhost />
               <PowerLayer />
+              <PhonePanel />
               {ghost && (
                 <>
                   <div className="w11-blocker" />

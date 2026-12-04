@@ -22,7 +22,7 @@ import { webUrlFor } from "../cloud";
 import { MeetingWin, MiniAvatar, PresenterBar, ScreenShareFrame } from "./MeetingWindow";
 import { PRESENCE_LABEL, REACTIONS, TEAMS_PEOPLE, chatTitle, findChannel, myPresence, nameOf, sortedChats, suggestPeople, unreadChannels, unreadChats, type Presence, type ReactionKind, type TChat, type TMessage, type TPost } from "./tmState";
 import { ReactionGlyph, TeamsMark, TI } from "./tmIcons";
-import { callsOf, clockOf, lengthOf, linesAt, reachedEnd, unheard, voicemailsOf } from "./voicemail";
+import { callsOf, clockOf, lengthOf, linesAt, reachedEnd, saidAt, unheard, voicemailsOf } from "./voicemail";
 
 export { PresenterBar, ScreenShareFrame };
 
@@ -1166,7 +1166,8 @@ function Calls({ id, st }: { id: string; st: TeamsWinState }) {
   const { ctl, s, clock } = useSim();
   const t = ctl.teams;
   const vm = st.vm ?? { tab: "history" as const, open: null, playing: false, pos: 0 };
-  const [num, setNum] = useState("");
+  const num = st.dial ?? "";
+  const setNum = (f: string | ((x: string) => string)) => t.setDial(id, typeof f === "function" ? f(num) : f);
   const [pad, setPad] = useState(false);
   const badge = unheard(s.teams);
   const tabs: { k: "history" | "voicemail" | "contacts"; label: string }[] = [
@@ -1185,7 +1186,12 @@ function Calls({ id, st }: { id: string; st: TeamsWinState }) {
             Make a call
           </label>
           <div className="tm-ph-field">
-            <input id={`${id}-dial`} data-sim="calls.dial" placeholder="Type a name or number" value={num} spellCheck={false} onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+            <input id={`${id}-dial`} data-sim="calls.dial" placeholder="Type a name or number" value={num} spellCheck={false} onChange={(e) => setNum(e.target.value)}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") t.dial(id, num);
+              }}
+            />
             <button className="tm-ibtn" aria-label="Dial pad" title="Dial pad" data-sim="calls.dialpad" data-on={pad || undefined} onClick={() => setPad((x) => !x)}>
               <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
                 {[5, 10, 15].flatMap((y) => [5, 10, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y - 1} r="1.4" fill="currentColor" />))}
@@ -1202,7 +1208,7 @@ function Calls({ id, st }: { id: string; st: TeamsWinState }) {
               ))}
             </div>
           )}
-          <button className="tm-btn" data-primary="true" data-sim="calls.call" onClick={() => t.note(id, "Call", `${num.trim() ? `Calling ${num.trim()}: ` : ""}${NO_LINE}`)}>
+          <button className="tm-btn" data-primary="true" data-sim="calls.call" onClick={() => t.dial(id, num)}>
             {TI.calls(16)} Call
           </button>
         </div>
@@ -1232,7 +1238,9 @@ function Calls({ id, st }: { id: string; st: TeamsWinState }) {
             </button>
           ))}
         </div>
-        {vm.tab === "history" ? (
+        {st.call ? (
+          <CallPanel id={id} call={st.call} />
+        ) : vm.tab === "history" ? (
           <div className="tm-ph-history" data-sim="calls.history">
             {callsOf(s.teams).length === 0 && <div className="tm-empty">No calls yet.</div>}
             {callsOf(s.teams).map((c) => (
@@ -1247,7 +1255,7 @@ function Calls({ id, st }: { id: string; st: TeamsWinState }) {
                   {c.way === "missed" ? "Missed" : `${c.way === "in" ? "Incoming" : "Outgoing"}, ${callLength(c.seconds)}`}
                 </span>
                 <span className="tm-ph-when">{dayWhen(c.at, clock)}</span>
-                <button className="tm-ibtn" aria-label={`Call back ${c.name}`} title="Call back" data-sim={`calls.callback.${c.id}`} onClick={() => t.note(id, "Call back", `On a real desk phone this rings ${c.number}. The practice computer has no phone line, so write the number down instead.`)}>
+                <button className="tm-ibtn" aria-label={`Call back ${c.name}`} title="Call back" data-sim={`calls.callback.${c.id}`} onClick={() => t.dial(id, c.number)}>
                   {TI.calls(16)}
                 </button>
               </div>
@@ -1330,7 +1338,7 @@ function VoicemailTab({ id, vm }: { id: string; vm: NonNullable<TeamsWinState["v
               <span className="tm-muted">Left {dayWhen(v.at, clock)}</span>
             </span>
             <span className="tm-ph-pacts">
-              <button className="tm-btn" data-sim={`calls.callback.${v.id}`} onClick={() => t.note(id, "Call back", `On a real desk phone this rings ${v.number}. The practice computer has no phone line, so write the number down instead.`)}>
+              <button className="tm-btn" data-sim={`calls.callback.${v.id}`} onClick={() => t.dial(id, v.number)}>
                 {TI.calls(15)} Call back
               </button>
               <button className="tm-btn" data-sim="vm.forward" onClick={() => t.note(id, "Forward", "Forward sends the voicemail on to a colleague in Teams. When you take a message for someone, an email with the facts written out is easier for them to act on.")}>
@@ -1383,6 +1391,61 @@ function VoicemailTab({ id, vm }: { id: string; vm: NonNullable<TeamsWinState["v
           <p className="tm-muted">{list.length ? "Choose a voicemail to play it." : "When someone leaves you a message, it shows here."}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+/** A call in progress: who answered, the time on the call, what each side
+ *  says as it is said (there is no sound), and End call. */
+function CallPanel({ id, call }: { id: string; call: NonNullable<TeamsWinState["call"]> }) {
+  const { ctl, s } = useSim();
+  const t = ctl.teams;
+  const line = call.lineId ? s.teams.lines?.find((l) => l.id === call.lineId) : undefined;
+  useEffect(() => {
+    if (call.ended) return;
+    let last = performance.now();
+    const timer = setInterval(() => {
+      const nowMs = performance.now();
+      t.callAdvance(id, (nowMs - last) / 1000);
+      last = nowMs;
+    }, 200);
+    return () => clearInterval(timer);
+  }, [call.ended, id, t]);
+  const said = line ? saidAt(line, call.pos) : [];
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [said.length]);
+  const who = line?.name ?? call.number;
+  return (
+    <div className="tm-ph-player tm-ph-incall" data-sim="calls.inCall" data-ended={call.ended || undefined}>
+      <div className="tm-ph-phead">
+        <MiniAvatar address={avatarFor(who)} size={44} />
+        <span className="tm-ph-who">
+          <b>{who}</b>
+          <span className="tm-muted">{[line?.company, call.number].filter(Boolean).join(" · ")}</span>
+          <span className="tm-muted" data-sim="calls.inCall.time">
+            {call.ended ? "They have finished. End the call when you are ready." : `On the call ${clockOf(call.pos)}`}
+          </span>
+        </span>
+        <span className="tm-ph-pacts">
+          <button className="tm-btn tm-ph-hang" data-sim="calls.hangup" onClick={() => t.hangUp(id)}>
+            End call
+          </button>
+        </span>
+      </div>
+      <p className="tm-ph-hint">There is no sound on the practice computer: what each of you says shows here as the call goes on.</p>
+      <div className="tm-ph-transcript" data-sim="calls.transcript" ref={box}>
+        <b>On the call</b>
+        {said.length === 0 && <p className="tm-muted">Ringing...</p>}
+        {said.map((l, i) => (
+          <p key={i} data-sim={`calls.line.${i}`} data-who={l.who}>
+            <span className="tm-ph-at">{l.who === "me" ? "You" : (line?.name.split(" ")[0] ?? "Them")}</span>
+            {l.text}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

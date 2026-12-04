@@ -10,6 +10,8 @@ import type { EdgeState, EdgeTab } from "./state";
 import { HW_HOME, courierTitle, isCourierUrl } from "./courier/courierData";
 import { BANK_HOLIDAYS, isWorkingDay, longDay, shiftMonth, workingDays, ymd } from "../web/leave";
 import { createCourierController } from "./courier/courierController";
+import { createSecureController } from "./secure/secureController";
+import { isHrSignIn, isLookalike, secureTitle } from "./secure/secureData";
 
 type Get = () => SimState;
 type SetS = (fn: (s: SimState) => SimState) => void;
@@ -76,6 +78,7 @@ const newTab = (url: string): EdgeTab => ({ id: `et${++seq}`, history: [url], in
 export function pageTitle(url: string, get?: Get): string {
   if (PAGES[url]) return PAGES[url].title;
   if (isCourierUrl(url)) return courierTitle(url);
+  if (isHrSignIn(url) || isLookalike(url)) return secureTitle(url);
   const cloud = pathForUrl(url);
   if (cloud) {
     const parts = cloud.split("/");
@@ -158,6 +161,7 @@ export function createEdgeController(b: EdgeBase) {
   function closeTab(id: string, i: number) {
     const e = edOf(id);
     if (!e) return;
+    if (e.tabs[i]) emit({ type: "tabClosed", windowId: id, url: urlOf(e.tabs[i]) });
     if (e.tabs.length === 1) return b.closeWin(id, true);
     patch(id, (x) => {
       const tabs = x.tabs.filter((_, k) => k !== i);
@@ -397,6 +401,7 @@ export function createEdgeController(b: EdgeBase) {
   }
 
   const courier = createCourierController({ get, set, emit, now: b.now, edOf, patch, navigate });
+  const secure = createSecureController({ get, set, emit, now: b.now, edOf, patch, navigate });
 
-  return { leave, courier, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  return { leave, courier, secure, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }

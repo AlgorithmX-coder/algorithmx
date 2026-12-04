@@ -160,6 +160,11 @@ export type Win11Event = Base &
     | { type: "voicemailOpened"; id: string; name: string }
     | { type: "voicemailPlayed"; id: string; name: string; number: string }
     | { type: "voicemailHeard"; id: string; name: string; number: string }
+    /** A number rung from the desk phone; lineId when someone answers. */
+    | { type: "callPlaced"; number: string; lineId?: string; name?: string }
+    /** A call heard to the end of what the other person says. */
+    | { type: "callHeard"; number: string; lineId: string; name: string }
+    | { type: "callEnded"; number: string; lineId?: string; seconds: number }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
     /* ----- Word (see word/state.ts) ----- */
@@ -384,6 +389,11 @@ export interface TeamsWinState {
   note: { title: string; body: string } | null;
   /** Calls: the tab showing, the voicemail open, and where playback is (seconds). */
   vm?: { tab: "history" | "voicemail" | "contacts"; open: string | null; playing: boolean; pos: number };
+  /** Calls: what is typed in Make a call. */
+  dial?: string;
+  /** A call in progress from the desk phone: the line it reached (null when
+   *  nobody the practice knows answers), and how far into it (seconds). */
+  call?: { number: string; lineId: string | null; pos: number; ended: boolean };
 }
 
 export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | AppState;

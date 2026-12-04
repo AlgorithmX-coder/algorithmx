@@ -2812,3 +2812,20 @@
   padding-top: 2px;
   flex-shrink: 0;
 }
+
+/* A call in progress: End call in red, and what Jordan says set apart. */
+.w11 .tm-ph-hang {
+  background: #c4314b;
+  border-color: #c4314b;
+  color: #fff;
+}
+.w11 .tm-ph-hang:hover {
+  background: #a4262c;
+}
+.w11 .tm-ph-transcript p[data-who="me"] {
+  color: #424242;
+  font-style: italic;
+}
+.w11 .tm-ph-incall .tm-ph-at {
+  min-width: 44px;
+}

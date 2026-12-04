@@ -4,6 +4,8 @@
  * leave calendar. Pure: the types, the empty state, and what a step's
  * needs add (ensure) or put back (restore). Unit-tested. */
 
+import type { MfaPrompt, PwFacts } from "./secure";
+
 /** An address on a booking or in the carrier's address book. */
 export interface PostalAddress {
   name: string;
@@ -70,6 +72,13 @@ export interface WebState {
   /** Days of annual leave Jordan has left this year. */
   balance: number;
   teamLeave: TeamLeave[];
+  /** Jordan's account on the HR site: a fingerprint of the password (never
+   *  the password), and whether the site makes Jordan change it first. */
+  account?: { print: string; mustChange: boolean };
+  /** Sign-in requests sent to the Authenticator app, oldest first. */
+  mfa?: MfaPrompt[];
+  /** Jordan's phone is on the desk, beside the screen. */
+  phone?: boolean;
 }
 
 /** What a step needs on the websites. */
@@ -83,6 +92,14 @@ export interface WebNeeds {
   freshLeave?: boolean;
   balance?: number;
   teamLeave?: TeamLeave[];
+  /** The HR account the step starts from: set when there is none, or always with freshAccount. */
+  account?: { print: string; mustChange: boolean };
+  freshAccount?: boolean;
+  /** The sign-in requests the step starts with: set when there are none, or always with freshMfa. */
+  mfa?: MfaPrompt[];
+  freshMfa?: boolean;
+  /** Put the phone on the desk. */
+  phone?: boolean;
 }
 
 export type WebEvent =
@@ -91,7 +108,16 @@ export type WebEvent =
   | { type: "courierFormError"; message: string }
   | { type: "leaveRequested"; request: LeaveRequest }
   | { type: "leaveCancelled"; id: string }
-  | { type: "leaveFormError"; message: string };
+  | { type: "leaveFormError"; message: string }
+  /* signing in (see secure.ts): facts only, never what was typed */
+  | { type: "pwChangeError"; message: string }
+  | { type: "pwChanged"; facts: PwFacts }
+  | { type: "signInTried"; ok: boolean; site: string; why?: "wrong" | "empty" }
+  | { type: "signedIn"; site: string }
+  | { type: "mfaShown"; id: string; kind: MfaPrompt["kind"] }
+  | { type: "mfaAnswered"; id: string; kind: MfaPrompt["kind"]; answer: NonNullable<MfaPrompt["answer"]> }
+  | { type: "fakeTyped"; url: string; field: "email" | "password" }
+  | { type: "fakeSubmitted"; url: string; password: boolean };
 
 export const emptyWeb = (): WebState => ({ v: 1, bookings: [], leave: [], balance: 0, teamLeave: [] });
 
@@ -105,6 +131,9 @@ export function readWeb(raw: unknown): WebState {
     leave: Array.isArray(w.leave) ? w.leave : [],
     balance: typeof w.balance === "number" ? w.balance : 0,
     teamLeave: Array.isArray(w.teamLeave) ? w.teamLeave : [],
+    ...(w.account && typeof w.account.print === "string" ? { account: { print: w.account.print, mustChange: !!w.account.mustChange } } : {}),
+    ...(Array.isArray(w.mfa) ? { mfa: w.mfa } : {}),
+    ...(w.phone ? { phone: true } : {}),
   };
 }
 
@@ -128,6 +157,9 @@ export function ensureWeb(w: WebState, n: WebNeeds | undefined): WebState {
   /* the days left before any request: requests are taken off as they are shown */
   if (typeof n.balance === "number" && out.balance !== n.balance) out = { ...out, balance: n.balance };
   if (n.teamLeave && JSON.stringify(n.teamLeave) !== JSON.stringify(out.teamLeave)) out = { ...out, teamLeave: copy(n.teamLeave) };
+  if (n.account && (n.freshAccount || !out.account)) out = { ...out, account: { ...n.account } };
+  if (n.mfa && (n.freshMfa || !out.mfa)) out = { ...out, mfa: copy(n.mfa) };
+  if (typeof n.phone === "boolean" && !!out.phone !== n.phone) out = { ...out, phone: n.phone };
   return out;
 }
 
@@ -139,7 +171,7 @@ export function ensureWeb(w: WebState, n: WebNeeds | undefined): WebState {
  *  reference): that is this step's work from last time. */
 export function restoreWeb(w: WebState, n: WebNeeds | undefined): WebState {
   if (!n) return w;
-  let out = ensureWeb(w, n);
+  let out = ensureWeb(w, { ...n, freshAccount: !!n.account, freshMfa: !!n.mfa });
   if (!n.freshBookings && n.bookings?.length) {
     const mine = new Map(n.bookings.map((b) => [b.ref, b]));
     const job = (b: CourierBooking) => `${b.deliver.name}|${b.deliver.postcode}|${b.reference.trim().toLowerCase()}`;
@@ -168,9 +200,14 @@ export function mergeWebNeeds(a: WebNeeds | undefined, b: WebNeeds | undefined):
     freshLeave: a.freshLeave || b.freshLeave,
     balance: b.balance ?? a.balance,
     teamLeave: b.teamLeave ?? a.teamLeave,
+    account: a.account ?? b.account,
+    freshAccount: a.freshAccount || b.freshAccount,
+    mfa: a.mfa ?? b.mfa,
+    freshMfa: a.freshMfa || b.freshMfa,
+    phone: b.phone ?? a.phone,
   };
 }
 
 /** A step's needs as they carry on into the next steps of its run: the
  *  fresh flags only apply when the run starts. */
-export const resumeWeb = (n: WebNeeds | undefined): WebNeeds | undefined => n && { ...n, freshBookings: false, freshLeave: false };
+export const resumeWeb = (n: WebNeeds | undefined): WebNeeds | undefined => n && { ...n, freshBookings: false, freshLeave: false, freshAccount: false, freshMfa: false };

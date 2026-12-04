@@ -101,6 +101,9 @@ export interface MailLink {
   href: string;
   /** False for a scam's link. Clicking any link is recorded; none navigates. */
   safe: boolean;
+  /** A page on the practice web this link really opens in Edge (a lookalike
+   *  sign-in page, a courier's tracking page). Without it nothing opens. */
+  opens?: string;
 }
 
 export type ComposeMode = "new" | "reply" | "replyAll" | "forward";

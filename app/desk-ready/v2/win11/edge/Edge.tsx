@@ -21,6 +21,8 @@ import { FAVOURITES, HR_BOOK, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pa
 import { CloudPage } from "./CloudPage";
 import { CourierSite, HopwellMark } from "./courier/CourierSite";
 import { isCourierUrl } from "./courier/courierData";
+import { FakeSignIn, HrSignIn } from "./secure/SecurePages";
+import { isHrSignIn, isLookalike } from "./secure/secureData";
 import { OD_HOST, SP_HOST, pathForUrl } from "../cloud";
 import type { EdgeState, EdgeTab } from "./state";
 
@@ -264,6 +266,8 @@ function PageView({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
     );
   if (pathForUrl(url)) return <CloudPage id={id} tab={tab} url={url} />;
   if (isCourierUrl(url)) return <CourierSite id={id} tab={tab} url={url} />;
+  if (isHrSignIn(url)) return <HrSignIn id={id} />;
+  if (isLookalike(url)) return <FakeSignIn id={id} tab={tab} />;
   const path = pathFromUrl(url);
   if (path) return <FileView path={path} />;
   return (
