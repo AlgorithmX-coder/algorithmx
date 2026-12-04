@@ -21,7 +21,7 @@ const m8: ModuleDefV2 = {
   id: "m8",
   number: 8,
   part: 3,
-  partLabel: "Part 3: Documents",
+  partLabel: "Part 3: Documents and files",
   title: "Documents",
 
   welcome: {
