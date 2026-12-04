@@ -306,7 +306,8 @@ export default async function ClassPage({
           <div className="sp-in-foot">
             <p>
               {Who} pick their name and tap their three pictures. The first time in they choose
-              the pictures, so there is nothing to set up.
+              the pictures, so there is nothing to set up. Forgotten them? Press Reset pictures
+              next to their name below and they choose new ones next time.
             </p>
             {/* The way out of reading a seven character code aloud to
                 thirty children. */}
@@ -433,7 +434,7 @@ export default async function ClassPage({
                     <form action={resetPicturesAction}>
                       <input type="hidden" name="childProfileId" value={p.id} />
                       <input type="hidden" name="classId" value={id} />
-                      <button type="submit" className="axbtn">Forgotten pictures</button>
+                      <button type="submit" className="axbtn">Reset pictures</button>
                     </form>
                   )}
                   {others.length > 0 && (
