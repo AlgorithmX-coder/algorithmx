@@ -11,6 +11,7 @@ import type { ExcelEvent, ExcelState } from "./excel/state";
 import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState";
 import type { WordEvent, WordState } from "./word/state";
 import type { EdgeEvent, EdgeState } from "./edge/state";
+import type { CloudEvent, ShareBoxState, VersionsBoxState } from "./cloudState";
 
 /* ---------- events ---------- */
 
@@ -154,6 +155,9 @@ export type Win11Event = Base &
     | WordEvent
     /* ----- Microsoft Edge (see edge/state.ts) ----- */
     | EdgeEvent
+    /* ----- OneDrive and SharePoint: sharing and versions (see cloudState.ts) ----- */
+    | CloudEvent
+    | { type: "explorerSorted"; windowId: string; key: SortKey; dir: "asc" | "desc"; path: string }
   );
 
 /** The loose public event shape the shell's checks consume. */
@@ -481,6 +485,10 @@ export interface SimState {
   teams: TeamsState;
   /** The lesson clock: added to the real time (ms). */
   clockOffset: number;
+  /** The Share box (and Manage access), when it is open. */
+  shareBox?: ShareBoxState | null;
+  /** Version history, when it is open. */
+  versionsBox?: VersionsBoxState | null;
 }
 
 /* ---------- public handle ---------- */

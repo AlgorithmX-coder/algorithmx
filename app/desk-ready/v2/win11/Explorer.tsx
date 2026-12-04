@@ -30,11 +30,22 @@ import {
   type SimFs,
   type SortKey,
 } from "./fs";
-import { BinGlyph, DriveGlyph, ExplorerGlyph, GalleryGlyph, HomeGlyph, Ico, KnownFolderGlyph, NodeGlyph, ThisPcGlyph } from "./icons";
+import { BinGlyph, DriveGlyph, ExplorerGlyph, GalleryGlyph, HomeGlyph, Ico, KnownFolderGlyph, NodeGlyph, SharedGlyph, SyncGlyph, ThisPcGlyph } from "./icons";
+import { ONEDRIVE_ROOT, ORG_ROOT, childrenOf, inCloud, sortNodes } from "./fs";
+import { sharingOf } from "./cloud";
 import type { ExplorerState, MenuItem } from "./types";
 import type { Win } from "./wm";
 
 const COLS = "minmax(220px, 1fr) 148px 170px 84px";
+/** In OneDrive and the team libraries Windows adds a Status column. */
+const CLOUD_COLS = "minmax(200px, 1fr) 64px 140px 160px 76px";
+
+/** OneDrive's state for a file, as the Status column draws it. */
+function syncState(n: FsNode, now: number): "online" | "local" | "always" | "syncing" {
+  if (n.syncAt && now - n.syncAt < 2500) return "syncing";
+  return n.sync ?? "local";
+}
+const SYNC_WORDS = { online: "Available when online", local: "Available on this device", always: "Always available on this device", syncing: "Sync pending" };
 const BIN_COLS = "minmax(180px, 1fr) 150px 128px 70px 140px";
 
 export function propsDialog(ctl: Controller, fs: SimFs, id: string) {
@@ -172,6 +183,23 @@ export function Explorer({ win }: { win: Win }) {
                 ],
               },
             ]),
+        ...(inCloud(fs, n.id) && n.parent !== ROOT
+          ? [
+              {
+                id: "onedrive",
+                label: "OneDrive",
+                icon: "share",
+                submenu: [
+                  { id: "od.share", label: "Share", icon: "share", run: () => ctl.share([n.id]) },
+                  { id: "od.view", label: "View online", run: () => ctl.viewOnline(n.id) },
+                  ...(n.kind === "file" ? [{ id: "od.versions", label: "Version history", run: () => ctl.cloud.openVersions(n.id, "explorer") }] : []),
+                  { id: "s.od", sep: true },
+                  { id: "od.keep", label: "Always keep on this device", checked: n.sync === "always", run: () => ctl.cloud.setSync(n.id, n.sync === "always" ? "local" : "always") },
+                  { id: "od.free", label: "Free up space", run: () => ctl.cloud.setSync(n.id, "online") },
+                ],
+              } as MenuItem,
+            ]
+          : []),
         { id: "zip", label: "Compress to ZIP file", icon: "zip", disabled: locked, run: () => zip(ctl, n) },
         { id: "copyPath", label: "Copy as path", icon: "copyPath", shortcut: "Ctrl+Shift+C", run: () => ctl.copyText(winPath(pathOf(fs, n.id)), "explorer") },
         { id: "properties", label: "Properties", icon: "properties", shortcut: "Alt+Enter", run: () => propsDialog(ctl, fs, n.id) },
@@ -629,6 +657,7 @@ function NavPane({
   const { ctl, s } = useSim();
   const fs = s.fs;
   const drive = knownFolderId(fs, "Local Disk (C:)");
+  const [cloudOpen, setCloudOpen] = useState<Record<string, boolean>>({});
   const item = (id: string, label: string, glyph: ReactNode, opts: { pin?: boolean; drop?: boolean; indent?: number } = {}) => (
     <button
       key={id}
@@ -646,16 +675,47 @@ function NavPane({
       {opts.pin && <span className="w11-pin">{Ico.pin(12)}</span>}
     </button>
   );
+  /* OneDrive and the synced team libraries: a top node that opens to show
+   * its folders (a library's folders open one level further). */
+  const cloudNode = (name: string) => {
+    const id = knownFolderId(fs, name as never);
+    if (!id) return null;
+    const open = cloudOpen[name] ?? true;
+    const kids = sortNodes(childrenOf(fs, id).filter((n) => n.kind === "folder"));
+    return (
+      <div key={name}>
+        <div style={{ position: "relative" }}>
+          <span className="w11-nav-chev" role="button" aria-label={open ? "Collapse" : "Expand"} onClick={(e) => (e.stopPropagation(), setCloudOpen((o) => ({ ...o, [name]: !open })))}>
+            {open ? Ico.chevronDown(10) : Ico.chevronRight(10)}
+          </span>
+          {item(id, name, <KnownFolderGlyph name={name} size={16} />, { drop: true })}
+        </div>
+        {open &&
+          kids.map((k) =>
+            name === ORG_ROOT ? (
+              <div key={k.id}>
+                {item(k.id, k.name, <KnownFolderGlyph name="Shared folder" size={16} />, { indent: 14, drop: true })}
+                {sortNodes(childrenOf(fs, k.id).filter((n) => n.kind === "folder")).map((f) => item(f.id, f.name, <KnownFolderGlyph name="Folder" size={16} />, { indent: 28, drop: true }))}
+              </div>
+            ) : (
+              item(k.id, k.name, <KnownFolderGlyph name="Folder" size={16} />, { indent: 14, drop: true })
+            ),
+          )}
+      </div>
+    );
+  };
   return (
     <nav className="w11-navpane" onContextMenu={(e) => e.preventDefault()}>
       {item("home", "Home", <HomeGlyph size={16} />)}
       {item("gallery", "Gallery", <GalleryGlyph size={16} />)}
+      {cloudNode(ONEDRIVE_ROOT)}
       <div className="w11-nav-sep" />
       {KNOWN_FOLDERS.map((name) => {
         const id = knownFolderId(fs, name);
         return id ? item(id, name, <KnownFolderGlyph name={name} size={16} />, { pin: true, drop: true }) : null;
       })}
       <div className="w11-nav-sep" />
+      {cloudNode(ORG_ROOT)}
       <div style={{ position: "relative" }}>
         <span
           className="w11-nav-chev"
@@ -802,6 +862,14 @@ function FolderView({
   const { ctl, s } = useSim();
   const fs = s.fs;
   const inBin = loc === "bin";
+  // Redraw while a file shows the "syncing" arrows, so they turn to a tick.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t0 = ctl.now();
+    if (!items.some((n) => n.syncAt && t0 - n.syncAt < 2500)) return;
+    const t = setTimeout(() => tick((x) => x + 1), 700);
+    return () => clearTimeout(t);
+  });
   const arrow = (k: SortKey) => (ex.sort.key === k ? <span className="w11-col-arrow">{ex.sort.dir === "asc" ? Ico.chevronUp(8) : Ico.chevronDown(8)}</span> : null);
   if (!items.length) {
     return (
@@ -851,7 +919,9 @@ function FolderView({
       </div>
     );
   }
-  const cols = inBin ? BIN_COLS : COLS;
+  const cloud = !inBin && inCloud(fs, loc);
+  const cols = inBin ? BIN_COLS : cloud ? CLOUD_COLS : COLS;
+  const now = ctl.now();
   return (
     <>
       <div className="w11-details-head" style={{ gridTemplateColumns: cols }}>
@@ -873,6 +943,7 @@ function FolderView({
           </>
         ) : (
           <>
+            {cloud && <span className="w11-col">Status</span>}
             <button className="w11-col" data-sim="explorer.col.modified" onClick={() => ctl.setSort(win.id, "modified")}>
               Date modified{arrow("modified")}
             </button>
@@ -915,6 +986,16 @@ function FolderView({
               </>
             ) : (
               <>
+                {cloud && (
+                  <span className="w11-cell w11-cell-status" data-sim={`explorer.status.${n.name}`} data-sync={syncState(n, now)} title={SYNC_WORDS[syncState(n, now)]}>
+                    <SyncGlyph state={syncState(n, now)} />
+                    {(sharingOf(n).people.length > 0 || sharingOf(n).links.length > 0) && (
+                      <span title="Shared">
+                        <SharedGlyph />
+                      </span>
+                    )}
+                  </span>
+                )}
                 <span className="w11-cell">{fmtDate(n.modified)}</span>
                 <span className="w11-cell">{typeName(n)}</span>
                 <span className="w11-cell" style={{ textAlign: "right" }}>

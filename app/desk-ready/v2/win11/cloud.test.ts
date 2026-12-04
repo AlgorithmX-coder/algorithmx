@@ -54,16 +54,20 @@ describe("one store behind OneDrive, SharePoint and Teams", () => {
     const od = id(fs, `${ONEDRIVE_ROOT}/Drafts/Plan.docx`);
     expect(accessFor(fs, od, SARAH)).toBeNull();
   });
-  it("counts a company-wide link as wide, and Only people added as no new access", () => {
+  it("copies a company-wide edit link by default; Only people added makes no new access", () => {
     let fs = pc();
     const f = id(fs, STOCK);
-    let r = applyShare(fs, { type: "copyLink", id: f, role: "edit", now: 1 });
-    expect(wideLinks(r.fs, f)).toHaveLength(0);
-    fs = applyShare(fs, { type: "setLinkScope", id: f, scope: "org" }).fs;
-    r = applyShare(fs, { type: "copyLink", id: f, role: "edit", now: 1 });
+    let r = applyShare(fs, { type: "copyLink", id: f, now: 1 });
     expect(wideLinks(r.fs, f)).toHaveLength(1);
     expect(accessList(r.fs, f).some((x) => x.kind === "link" && x.name === "People in Northfield Supplies with the link can edit")).toBe(true);
+    // the same link again is reused, not doubled
+    expect(wideLinks(applyShare(r.fs, { type: "copyLink", id: f, now: 2 }).fs, f)).toHaveLength(1);
+    fs = applyShare(fs, { type: "setLinkScope", id: f, scope: "people" }).fs;
+    r = applyShare(fs, { type: "copyLink", id: f, now: 1 });
+    expect(wideLinks(r.fs, f)).toHaveLength(0);
     expect(applyShare(fs, { type: "setLinkScope", id: f, scope: "anyone" }).ok).toBe(false);
+    fs = applyShare(fs, { type: "setLinkScope", id: f, scope: "org", role: "view" }).fs;
+    expect(wideLinks(applyShare(fs, { type: "copyLink", id: f, now: 1 }).fs, f)[0].role).toBe("view");
   });
   it("will not share a file that is only on this PC", () => {
     const fs = pc();

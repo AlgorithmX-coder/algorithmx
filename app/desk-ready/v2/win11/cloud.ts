@@ -118,9 +118,18 @@ export interface ShareLink {
 export interface Sharing {
   people: Grant[];
   links: ShareLink[];
-  /** What Copy link makes ("File link settings"). Left out: only people added. */
+  /** What Copy link makes ("File link settings"). Left out: Northfield's
+   * default, People in Northfield Supplies. */
   linkScope?: LinkScope;
+  /** Whether a link for the whole company lets people edit. Left out: edit. */
+  linkRole?: "edit" | "view";
 }
+
+/** Northfield's default for new links, as an admin set it: anyone signed in
+ * at Northfield, who can edit. It is the thing to check before copying. */
+export const DEFAULT_SCOPE: LinkScope = "org";
+export const scopeOf = (sh: Sharing): LinkScope => sh.linkScope ?? DEFAULT_SCOPE;
+export const linkRoleOf = (sh: Sharing): "edit" | "view" => sh.linkRole ?? "edit";
 
 export interface Version {
   no: number;
@@ -130,7 +139,7 @@ export interface Version {
   bytes?: number;
 }
 
-export const sharingOf = (n: FsNode | undefined): Sharing => ({ people: n?.share?.people ?? [], links: n?.share?.links ?? [], ...(n?.share?.linkScope ? { linkScope: n.share.linkScope } : {}) });
+export const sharingOf = (n: FsNode | undefined): Sharing => ({ ...(n?.share ?? {}), people: n?.share?.people ?? [], links: n?.share?.links ?? [] });
 
 export type Access = "owner" | Role | null;
 
@@ -211,9 +220,9 @@ export type ShareAction =
   | { type: "setRole"; id: string; address: string; role: Role }
   | { type: "removeAccess"; id: string; address: string }
   /** File link settings: what Copy link makes. */
-  | { type: "setLinkScope"; id: string; scope: LinkScope }
-  /** Copy link: the link for the current scope and role (an existing one is reused). */
-  | { type: "copyLink"; id: string; role: "edit" | "view"; now: number; by?: string }
+  | { type: "setLinkScope"; id: string; scope: LinkScope; role?: "edit" | "view" }
+  /** Copy link: the link for the file link settings (an existing one is reused). */
+  | { type: "copyLink"; id: string; now: number; by?: string }
   | { type: "setLinkRole"; id: string; linkId: string; role: "edit" | "view" }
   | { type: "deleteLink"; id: string; linkId: string }
   /** Stop sharing: every person added and every link, gone. */
@@ -254,14 +263,15 @@ export function applyShare(fs: SimFs, a: ShareAction): ShareResult {
       return { fs: withShare(fs, n, { ...sh, people: sh.people.filter((g) => low(g.address) !== low(a.address)) }), ok: true };
     case "setLinkScope":
       if (a.scope === "anyone") return { fs, ok: false, error: `Your organisation doesn't allow links that work for anyone. Choose People in ${ORG_NAME} or Only people added.` };
-      return { fs: withShare(fs, n, { ...sh, linkScope: a.scope }), ok: true };
+      return { fs: withShare(fs, n, { ...sh, linkScope: a.scope, ...(a.role ? { linkRole: a.role } : {}) }), ok: true };
     case "copyLink": {
-      const scope = sh.linkScope ?? "people";
+      const scope = scopeOf(sh);
+      const role = linkRoleOf(sh);
       // A link for only the people added makes no new access, so it is not listed.
-      if (scope === "people") return { fs, ok: true, link: { id: "people", scope, role: a.role, at: a.now, by: a.by ?? ME_PERSON.name } };
-      const had = sh.links.find((l) => l.scope === scope && l.role === a.role);
+      if (scope === "people") return { fs, ok: true, link: { id: "people", scope, role, at: a.now, by: a.by ?? ME_PERSON.name } };
+      const had = sh.links.find((l) => l.scope === scope && l.role === role);
       if (had) return { fs, ok: true, link: had };
-      const link: ShareLink = { id: `lnk${sh.links.length + 1}${n.id}`, scope, role: a.role, at: a.now, by: a.by ?? ME_PERSON.name };
+      const link: ShareLink = { id: `lnk${sh.links.length + 1}${n.id}`, scope, role, at: a.now, by: a.by ?? ME_PERSON.name };
       return { fs: withShare(fs, n, { ...sh, links: [...sh.links, link] }), ok: true, link };
     }
     case "setLinkRole":

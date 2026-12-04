@@ -29,6 +29,7 @@ import { DragGhost } from "./Dnd";
 import { Desktop, Wallpaper, winPath } from "./Desktop";
 import { Explorer, propsDialog } from "./Explorer";
 import { FileDialog } from "./FileDialog";
+import { ShareBox, VersionsBox } from "./ShareBox";
 import { BIN, findByPath, knownFolderId, pathOf, type SimFs } from "./fs";
 import { AppGlyph } from "./icons";
 import { isDirty } from "./notepadDoc";
@@ -681,6 +682,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
               <StartMenu />
               <Taskbar />
               <FileDialog />
+              <ShareBox />
+              <VersionsBox />
               <Dialogs />
               <MenuLayer />
               <AltTab />

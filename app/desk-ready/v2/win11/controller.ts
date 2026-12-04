@@ -36,6 +36,8 @@ import { practiceDay } from "./outlook/cal";
 import { createTeamsController } from "./teams/tmController";
 import { createWordController } from "./word/wdController";
 import { createEdgeController } from "./edge/edgeController";
+import { createCloudController } from "./cloudController";
+import { placeOf, webUrlFor } from "./cloud";
 import { northfieldTeams } from "./teams/tmState";
 import type {
   ContextMenu,
@@ -104,6 +106,7 @@ export const APP_NAMES: Record<string, string> = {
 /** Topics for controls that are out of scope: a small, real-looking panel
  * that says what the control does at work. */
 export const INFO: Record<string, { title: string; body: string }> = {
+  shareOne: { title: "Share", body: "Share one file at a time from OneDrive or your team's library, so you can see exactly who each one goes to." },
   share: { title: "Share", body: "Share sends a file to a colleague, for example by email or Teams. Pick a person and Windows sends it for you." },
   widgets: { title: "Widgets", body: "Widgets show the weather, news and your calendar at a glance. Point at the weather on the left of the taskbar to see them." },
   taskviewDesktop: { title: "New desktop", body: "A second desktop is a clean screen for a different job. Most people use just one." },
@@ -162,6 +165,8 @@ export function freshState(seed: Win11Seed): SimState {
     desktopExtra: seed.desktopIcons,
     mail: seedMail(seed.mail),
     toasts: [],
+    shareBox: null,
+    versionsBox: null,
     teams: northfieldTeams(Date.now()),
     clockOffset: clockOffsetFor(seed.clock),
   };
@@ -695,6 +700,8 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       else openExplorer(n.id);
       return;
     }
+    // An online-only file comes down from OneDrive as it opens.
+    if (n.sync === "online") set((s) => ({ ...s, fs: { ...s.fs, nodes: { ...s.fs.nodes, [n.id]: { ...n, sync: "local" } } } }));
     if (isTextFile(n)) {
       emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "notepad" });
       openNotepad(n.id);
@@ -934,6 +941,8 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       ...ex,
       sort: { key, dir: dir ?? (ex.sort.key === key ? (ex.sort.dir === "asc" ? "desc" : "asc") : key === "modified" || key === "size" ? "desc" : "asc") },
     }));
+    const ex = exOf(id);
+    if (ex?.kind === "explorer") emit({ type: "explorerSorted", windowId: id, key: ex.sort.key, dir: ex.sort.dir, path: locPath(get().fs, curLoc(id)) });
   }
   function setView(id: string, view: ExplorerState["view"]) {
     patchApp<ExplorerState>(id, (ex) => ({ ...ex, view }));
@@ -1437,11 +1446,30 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
   function share(ids: string[]) {
     const fs = get().fs;
     const nodes = ids.map((i) => getNode(fs, i)).filter((n): n is FsNode => !!n);
+    // A file in OneDrive or a team library: OneDrive's Share box.
+    if (nodes.length === 1 && placeOf(fs, nodes[0].id) !== "pc") return cloud.openShare(nodes[0].id, "explorer");
+    if (nodes.length && nodes.some((n) => placeOf(fs, n.id) !== "pc")) return info("shareOne");
     if (!nodes.length || nodes.some((n) => n.kind !== "file")) return info("share");
     closeTransient();
     mail.shareFiles(nodes.map((n) => n.id));
   }
 
+  /** OneDrive's "View online": the file's place on the web, in Edge. */
+  function viewOnline(id: string) {
+    const url = webUrlFor(get().fs, id);
+    if (!url) return info("share");
+    closeTransient();
+    edge.open(url);
+  }
+  const cloud = createCloudController({
+    get,
+    set,
+    emit,
+    now,
+    closeTransient,
+    copyText: (text) => copyText(text, "explorer"),
+    explain: (title, body) => dialog({ title, icon: "info", body, buttons: [{ id: "ok", label: "OK", primary: true }] }),
+  });
   const excel = createExcelController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, info });
   const edge = createEdgeController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient });
   const word = createWordController({
@@ -1486,8 +1514,10 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     edge,
     teams,
     cal,
+    cloud,
     now,
     share,
+    viewOnline,
     openNotepadText,
     // dialogs and chrome
     dialog,
