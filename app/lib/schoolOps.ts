@@ -3,7 +3,6 @@ import { schoolMail } from "./schoolMail";
 import { sendEmail } from "@/app/lib/resend";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { newInviteToken } from "@/app/lib/aiClearedAdmin";
-import { createClass } from "@/app/lib/schoolClasses";
 import { lockPlaces } from "@/app/lib/schoolPlaces";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { inviteRefusal, roleAfterInvite, type InviteRefusal } from "@/app/lib/inviteRule";
@@ -280,29 +279,10 @@ export async function claimTeacherInvite(
     ]);
   }
 
-  const classCount = await prisma.class.count({ where: { orgId: invite.orgId, archivedAt: null } });
-  if (classCount === 0) {
-    /* A class now has to say which course it runs, and nobody has chosen one
-       at this point: the first teacher has only just claimed their invite.
-       Cyber Heroes is the default because it is what every school class was
-       before courses were selectable, and the teacher can make classes on
-       any of the four from their own page. If the product is missing (a bare
-       database with no seed), skip the starter class rather than fail the
-       claim: landing with no class is recoverable, not being able to sign in
-       at all is not. */
-    const starter = await prisma.product.findUnique({
-      where: { slug: "cyber-heroes" },
-      select: { id: true },
-    });
-    if (starter) {
-      await createClass({
-        orgId: invite.orgId,
-        teacherId: userId,
-        name: "Class 1",
-        productId: starter.id,
-      });
-    }
-  }
+  /* No starter class. One used to be made here, always on Cyber Heroes,
+     before anybody had chosen a course (owner, 2026-12-04: "not all of them
+     are going to be assigned to Cyber Heroes"). The teacher lands on an
+     empty classes page whose make-a-class panel asks which course. */
   return { ok: true, orgId: invite.orgId, orgName: invite.org.name };
 }
 
