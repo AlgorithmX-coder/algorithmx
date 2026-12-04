@@ -5,6 +5,7 @@ import { CYBER_AWARENESS_SLUG, DB_TO_TRACK, firstNameOf, getEnrolment } from "@/
 import { AWARENESS_MODULE_LIST } from "./manifests";
 import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
 import IndividualOffer from "@/app/ai-cleared/IndividualOffer";
+import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 
 /* /cyber-awareness: the Cyber Awareness course home. Gated by the
  * entitlement, same as AI Cleared and AI Fluent. Modules ship one at a
@@ -18,7 +19,10 @@ export default async function CyberAwarenessHome() {
 
   const [entitled, enrolment] = await Promise.all([hasEntitlement(userId, CYBER_AWARENESS_SLUG), getEnrolment(userId, "cyber-awareness")]);
 
-  if (!entitled || !enrolment) return <IndividualOffer course="cyber-awareness" email={session.user.email ?? ""} />;
+  if (!entitled || !enrolment) {
+    if (await testerEnrolWorkplace(userId, CYBER_AWARENESS_SLUG)) redirect("/cyber-awareness");
+    return <IndividualOffer course="cyber-awareness" email={session.user.email ?? ""} />;
+  }
 
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const modules = AWARENESS_MODULE_LIST.map((m) => {

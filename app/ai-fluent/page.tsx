@@ -7,6 +7,7 @@ import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "./manifests";
 import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
 import IndividualOffer from "@/app/ai-cleared/IndividualOffer";
+import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 
 /* /ai-fluent: the AI Fluent course home. Gated by the entitlement; a
@@ -35,6 +36,7 @@ export default async function AiFluentHome() {
     if (staff) redirect("/admin/firms");
     /* Anyone else, including someone who bought AI Cleared for themselves:
        AI Fluent is theirs to buy too. */
+    if (await testerEnrolWorkplace(userId, AI_FLUENT_SLUG)) redirect("/ai-fluent");
     return <IndividualOffer course="ai-fluent" email={session.user.email ?? ""} />;
   }
 
