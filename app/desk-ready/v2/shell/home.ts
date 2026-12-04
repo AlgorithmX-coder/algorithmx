@@ -1,10 +1,17 @@
-/* The v2 home's sums: how far through each module the learner is, and
+/* The course home's sums: how far through each module the learner is, and
  * where "Carry on" sends them. The same idea as v1's course/resume.ts:
  * carry on in the module they were last in, or once that is finished, in
  * the next unfinished module after it; with nothing started, the first.
- * Pure, so it is unit-tested. */
+ *
+ * The home lists the whole course. Rebuilt modules keep their progress in
+ * the v2 store (beat and furthest beat reached); the ones still on their
+ * first version keep theirs in v1's list of finished lessons ("m9t2").
+ * "Carry on" finishes the rebuilt modules first, then the first-version
+ * ones, then the final task. Pure, so it is unit-tested. */
 
 import { beatName, buildBeats, resumeBeat } from "./beats";
+import { resumeAt } from "../../course/resume";
+import type { DeskModule } from "../../syllabus";
 
 export interface HomeModule {
   id: string;
@@ -57,4 +64,46 @@ export function carryOn(mods: HomeModule[], saved: Record<string, Saved>, last: 
     if (next) return next.id;
   }
   return open[0].id;
+}
+
+/* ── modules still on their first version ─────────────────────────── */
+
+/** v1 marks the final task passed with this id (office/jobs/monday/data.ts
+ *  MORNING_ID; not imported, as the office jobs must stay out of pages). */
+export const FINAL_DONE = "finalj1";
+
+/** How many of a first-version module's lessons are finished ("m9t2").
+ *  "m1t" cannot match "m10t1". Same sum as v1's progress.ts doneIn. */
+export function lessonsDone(m: Pick<DeskModule, "id" | "topics">, done: readonly string[]): number {
+  return m.topics.filter((_, i) => done.includes(`${m.id}t${i + 1}`)).length;
+}
+
+/** Where a learner is in a module still on its first version. It opens at
+ *  its own next lesson, so there is no beat to remember. */
+export function whereInFirst(m: Pick<DeskModule, "id" | "topics">, done: readonly string[]): Where {
+  const total = m.topics.length;
+  const n = lessonsDone(m, done);
+  if (n === 0) return { status: "new", pct: 0, beat: 0, label: "Not started yet" };
+  if (n >= total) return { status: "done", pct: 100, beat: 0, label: "Finished" };
+  const next = m.topics.findIndex((_, i) => !done.includes(`${m.id}t${i + 1}`));
+  return { status: "started", pct: Math.round((n / total) * 100), beat: 0, label: `Lesson ${next + 1} of ${total}: ${m.topics[next]}` };
+}
+
+/** Where "Carry on" goes, across the whole course. */
+export type NextUp = { kind: "rebuilt"; id: string } | { kind: "first"; id: string; lesson: number } | { kind: "final" } | null;
+
+export function nextUp(rebuilt: HomeModule[], saved: Record<string, Saved>, last: string | null, first: readonly DeskModule[], done: readonly string[]): NextUp {
+  const r = carryOn(rebuilt, saved, last);
+  if (r) return { kind: "rebuilt", id: r };
+  const f = resumeAt(first, done);
+  if (f) return { kind: "first", id: f.module.id, lesson: f.lesson };
+  if (!done.includes(FINAL_DONE)) return { kind: "final" };
+  return null;
+}
+
+/** How many modules are finished, of the whole course. */
+export function finishedCount(rebuilt: HomeModule[], saved: Record<string, Saved>, first: readonly DeskModule[], done: readonly string[]): number {
+  const a = rebuilt.filter((m) => whereIn(m, saved[m.id] ?? { beat: null, reached: null }).status === "done").length;
+  const b = first.filter((m) => lessonsDone(m, done) >= m.topics.length).length;
+  return a + b;
 }

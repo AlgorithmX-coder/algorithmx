@@ -2615,7 +2615,7 @@
   cursor: default;
 }
 
-/* ── the v2 home (/desk-ready/v2) ─────────────────────────────────── */
+/* ── the course home (/desk-ready/course) ─────────────────────────────────── */
 .dr2-home-main {
   max-width: 1040px;
   margin: 0 auto;
@@ -2814,6 +2814,110 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* the course home's header: the Desk Ready lockup, where you are, sign out */
+.dr2-home-top {
+  padding: 12px 24px;
+}
+.dr2-home-lockup {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  border-radius: 8px;
+}
+.dr2-home-lockup:focus-visible {
+  outline: 3px solid var(--dr2-a);
+  outline-offset: 4px;
+}
+.dr2-home-trail {
+  flex: 1;
+  min-width: 0;
+  padding-left: 18px;
+  border-left: 1px solid var(--dr2-line);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dr2-muted);
+  white-space: nowrap;
+}
+.dr2-home-signout {
+  flex: none;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--dr2-line2);
+  background: var(--dr2-card);
+  color: var(--dr2-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dr2-home-signout:hover {
+  background: #f1eee7;
+}
+.dr2-home-signout:focus-visible {
+  outline: 3px solid var(--dr2-a);
+  outline-offset: 2px;
+}
+/* how far through the whole course */
+.dr2-home-overall {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  color: var(--dr2-body);
+}
+.dr2-home-overall b {
+  color: var(--dr2-ink);
+}
+.dr2-home-overall-bar {
+  flex: none;
+  width: 220px;
+  height: 10px;
+  border-radius: 999px;
+  background: #ece8df;
+  overflow: hidden;
+}
+.dr2-home-overall-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dr2-good);
+}
+/* one Part: its label, title and blurb, then its modules */
+.dr2-home-partblock {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dr2-home-parthead {
+  padding-left: 14px;
+  border-left: 4px solid var(--dr2-a);
+}
+.dr2-home-parttitle {
+  margin-top: 2px !important;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--dr2-ink);
+}
+.dr2-home-partblurb {
+  margin-top: 4px !important;
+  max-width: 680px;
+  font-size: 15.5px;
+  color: var(--dr2-body);
+}
+.dr2-home-finaltext {
+  font-size: 16px;
+  color: var(--dr2-ink);
+}
+.dr2-home-final .dr2-home-state {
+  display: block;
+  margin-top: 8px;
+}
+
 @media (max-width: 720px) {
   .dr2-home-main {
     padding: 24px 16px 56px;
@@ -2845,6 +2949,43 @@
   }
   .dr2-home-pc {
     flex-direction: column;
+  }
+  .dr2-home-top {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+  .dr2-home-trail {
+    display: none;
+  }
+  .dr2-home-lockup {
+    flex: 1;
+    min-width: 0;
+  }
+  .dr2-home-parttitle {
+    font-size: 22px;
+  }
+  .dr2-home-overall {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .dr2-home-overall-bar {
+    width: 100%;
+  }
+  .dr2-home-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    font-size: 18px;
+  }
+  .dr2-home-mod {
+    gap: 14px;
+  }
+  .dr2-home-prog {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dr2-home-prog .dr2-home-bar {
+    width: 100%;
   }
 }
 
