@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import type { LearnScreen } from "@/app/ai-cleared/engine/types";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { GEMINI_HISTORY_URL, GeminiHistoryPage, ToolApp, signedInEmail, type ToolSettingsOpen, type ToolTier } from "@/app/corporate-v2/tools";
-import { WHERE, allTouched, isOn, switchKind, toolFromLabel, type SwitchKind } from "./logic";
+import type { SoftwareLearnProps } from "@/app/corporate-v2/player/learn/types";
+import { WHERE, allTouched, isOn, switchKind, type SwitchKind } from "./logic";
 import "./cleared-m1.css";
 
 export { isToolSwitches } from "./logic";
@@ -17,31 +16,12 @@ export { isToolSwitches } from "./logic";
  * settings (Gemini: on the Gemini History page, open in its own tab), the
  * temporary or incognito chat button, and the account menu's switch to the
  * firm's work account. The coach lists the three with what each does in
- * the state the tool is in now, in the manifest's words.
- *
- * Same props as the player's TogglesLearn placeholder: the screen and the
- * player's fill. The player does not hand a Learn screen the tool, the
- * learner's name or a way to set the coach, so:
- *  - the tool is read back from the player's own {{tool}} fill, the firm
- *    from {{firm.name}};
- *  - the learner's name is an optional prop (the dev preview's name until
- *    the player passes it);
- *  - the coach part is portalled into the coach strip, between the lead
- *    and the note. The clean fix is a coach hook for software Learn
- *    screens in player/learn/Learn.tsx (see the builder's report). */
+ * the state the tool is in now, in the manifest's words, between the lead
+ * and the note (the Learn hook's body). Continue waits until each switch
+ * has been flipped once, as in the live player. */
 
-type Props = {
-  screen: Extract<LearnScreen, { kind: "toggles" }>;
-  t: (s: string) => string;
-  learnerName?: string;
-};
-
-/* The dev preview's learner, until the player passes the real one. */
-const FALLBACK_NAME = "Hannah";
-
-export default function TogglesLearn({ screen, t, learnerName = FALLBACK_NAME }: Props) {
-  const tool = toolFromLabel(t("{{tool}}"));
-  const firmName = t("{{firm.name}}");
+export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCoach }: SoftwareLearnProps<"toggles">) {
+  const firmName = firm.name;
   const gemini = tool === "gemini";
 
   const [tier, setTier] = useState<ToolTier>("consumer-free");
@@ -75,31 +55,36 @@ export default function TogglesLearn({ screen, t, learnerName = FALLBACK_NAME }:
   }, []);
 
   const kinds = useMemo(() => screen.toggles.map((g, i) => switchKind(g.label, i)), [screen.toggles]);
-  const world = { training, temporary, work: tier === "enterprise" };
+  const work = tier === "enterprise";
   const done = allTouched(kinds, touched);
 
-  /* ---- the coach part, portalled into the coach strip ---- */
-  const slot = useCoachSlot();
-  const coach = (
-    <div className="cc1-sws">
-      <span className="cv2-label">In {TOOLS[tool].name}</span>
-      {screen.toggles.map((g, i) => {
-        const k = kinds[i];
-        const on = isOn(k, world);
-        return (
-          <section key={i} className="cc1-sw" data-on={on ? "1" : "0"} data-touched={touched[k] ? "1" : "0"} data-last={last === k ? "1" : "0"}>
-            <div className="cc1-sw-head">
-              <b>{t(g.label)}</b>
-              <span className="cc1-sw-state">{on ? "On" : "Off"}</span>
-            </div>
-            <small className="cc1-sw-where">{WHERE[tool][k]}</small>
-            <p className="cc1-sw-says">{t(on ? g.on : g.off)}</p>
-          </section>
-        );
-      })}
-      {!done && <p className="cc1-sw-hint">Flip each switch once</p>}
-    </div>
-  );
+  /* ---- the coach part: the three switches, and the gate ---- */
+  useEffect(() => {
+    const world = { training, temporary, work };
+    setCoach({
+      hold: !done,
+      body: (
+        <div className="cc1-sws">
+          <span className="cv2-label">In {TOOLS[tool].name}</span>
+          {screen.toggles.map((g, i) => {
+            const k = kinds[i];
+            const on = isOn(k, world);
+            return (
+              <section key={i} className="cc1-sw" data-on={on ? "1" : "0"} data-touched={touched[k] ? "1" : "0"} data-last={last === k ? "1" : "0"}>
+                <div className="cc1-sw-head">
+                  <b>{t(g.label)}</b>
+                  <span className="cc1-sw-state">{on ? "On" : "Off"}</span>
+                </div>
+                <small className="cc1-sw-where">{WHERE[tool][k]}</small>
+                <p className="cc1-sw-says">{t(on ? g.on : g.off)}</p>
+              </section>
+            );
+          })}
+          {!done && <p className="cc1-sw-hint">Flip each switch once</p>}
+        </div>
+      ),
+    });
+  }, [setCoach, done, training, temporary, work, tool, screen.toggles, kinds, touched, last, t]);
 
   const tl = TOOLS[tool];
   const tabs: BrowserTab[] = [{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }];
@@ -145,32 +130,10 @@ export default function TogglesLearn({ screen, t, learnerName = FALLBACK_NAME }:
         </div>
         {historyTab && (
           <div className="cc1-pane" data-on={active === "history" ? "1" : "0"}>
-            <GeminiHistoryPage learnerName={learnerName} email={email} training={training} onTrainingChange={onTraining} />
+            <GeminiHistoryPage learnerName={learnerName} tier={tier} email={email} training={training} onTrainingChange={onTraining} />
           </div>
         )}
       </BrowserFrame>
-      {slot && createPortal(coach, slot)}
     </div>
   );
-}
-
-/* A place in the coach strip for this screen's part: after the lead, before
- * the note (or the firm's rules). Removed when the screen goes. */
-function useCoachSlot(): HTMLElement | null {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const scroll = document.querySelector(".cv2-coach .cv2-coach-scroll");
-    if (!scroll) return;
-    const el = document.createElement("div");
-    el.className = "cc1-coach-slot";
-    const before = scroll.querySelector(":scope > .cvp-coach-note") ?? scroll.querySelector(":scope > .cv2-rules");
-    if (before) scroll.insertBefore(el, before);
-    else scroll.appendChild(el);
-    setSlot(el);
-    return () => {
-      el.remove();
-      setSlot(null);
-    };
-  }, []);
-  return slot;
 }

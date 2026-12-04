@@ -38,7 +38,14 @@ export type ToolMessage = {
   sentenceLayout?: "paragraph" | "lines";
   /** T4: a photo attached to a user message. */
   photo?: ToolPhoto;
+  /** A file sent with a user message, drawn as the tool draws a sent file:
+   * its file chip with the message ("Report.pdf", "PDF"). Opt-in: left
+   * out, the message is drawn exactly as before. */
+  attachment?: ToolAttachment;
 };
+
+/** A file in the composer or on a sent message. */
+export type ToolAttachment = { title: string; kind: string };
 
 export type ToolTier = "consumer-free" | "consumer-paid" | "enterprise";
 
@@ -58,7 +65,7 @@ export type ToolProps = {
   onSend: () => void;
   canSend: boolean;
   onNewChat?: () => void;
-  attachment?: { title: string; kind: string };
+  attachment?: ToolAttachment;
   recents?: string[];
   /** Copilot and Claude only. Light is the default. */
   theme?: "light" | "dark";

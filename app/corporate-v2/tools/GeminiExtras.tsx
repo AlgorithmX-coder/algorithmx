@@ -1,7 +1,7 @@
 "use client";
 
 import { Google_Sans_Flex } from "next/font/google";
-import type { ToolCitation, ToolMessage, ToolProps } from "./types";
+import type { ToolCitation, ToolMessage, ToolProps, ToolTier } from "./types";
 import { D } from "./drawn";
 import { CiteChip, Switch, citeLookup, faviconFor, firmDomain, signedInEmail, useDismiss, useMaybe } from "./extras";
 import { initials } from "./shared";
@@ -104,10 +104,13 @@ export function gemCite(m: ToolMessage, onOpen?: (c: ToolCitation, id: string) =
 
 /** The Gemini History page (myactivity.google.com/product/gemini) as it
  * opens in its own tab: the History control and the training switches.
- * Its state is the same training state the tool holds, passed in. */
-export function GeminiHistoryPage({ learnerName, email, training, onTrainingChange, history, onHistoryChange }: {
+ * Its state is the same training state the tool holds, passed in. `tier`
+ * is the account it is signed in to, as in the tool (default personal,
+ * free): the avatar is that account's. */
+export function GeminiHistoryPage({ learnerName, email, tier = "consumer-free", training, onTrainingChange, history, onHistoryChange }: {
   learnerName: string;
   email: string;
+  tier?: ToolTier;
   training?: boolean;
   onTrainingChange?: (on: boolean) => void;
   history?: boolean;
@@ -122,7 +125,7 @@ export function GeminiHistoryPage({ learnerName, email, training, onTrainingChan
         <span className="gemh-burger"><D n="menu" /></span>
         <span className="gemh-brand"><b>Google</b> My Activity</span>
         <span className="gemh-sp" />
-        <span className="gem-av" data-tier="consumer-free" title={email}>{initials(learnerName)}</span>
+        <span className="gem-av" data-tier={tier} title={email}>{initials(learnerName)}</span>
       </header>
       <main className="gemh-main">
         <div className="gemh-col">

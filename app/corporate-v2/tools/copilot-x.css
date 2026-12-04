@@ -97,3 +97,8 @@
 @keyframes cop-shim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .cop-searching { animation: none; color: var(--cop-muted); } }
 .cop-acct[role="button"] { cursor: pointer; }
+
+/* a file sent with a message: its chip above the bubble, right-aligned,
+ * the same chip the composer shows (opt-in: ToolMessage.attachment) */
+.cop-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
+.cop-u-att { margin: 0; max-width: 75%; }

@@ -1,4 +1,4 @@
-import { TIER_LABEL, TOOL_LABEL, type SimTier, type Tool } from "@/app/ai-cleared/engine/types";
+import { TIER_LABEL, type SimTier, type Tool } from "@/app/ai-cleared/engine/types";
 
 /* AI Cleared Module 1 on the v2 player: the plain logic behind the
  * toggles Learn screen and the sort practice, kept out of the components
@@ -34,14 +34,6 @@ function strictKind(label: string): SwitchKind | null {
 export function isToolSwitches(toggles: { label: string }[]): boolean {
   const kinds = toggles.map((g) => strictKind(g.label));
   return kinds.length === 3 && ORDER.every((k) => kinds.includes(k));
-}
-
-/* The learner's tool, read back from the player's own {{tool}} fill (the
- * Learn screen is handed `t`, not the tool). Copilot when unknown, as the
- * player itself defaults. */
-export function toolFromLabel(label: string): Tool {
-  const hit = (Object.keys(TOOL_LABEL) as Tool[]).find((k) => TOOL_LABEL[k] === label);
-  return hit ?? "copilot";
 }
 
 /* Where each switch is in each tool, in the tool's own words. Setting

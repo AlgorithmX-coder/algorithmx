@@ -182,7 +182,15 @@ export default function Copilot(props: ToolProps) {
               <div className="cop-col">
                 {messages.map((m) =>
                   m.role === "user" ? (
-                    <div key={m.id} className="cop-u"><div className="b">{m.text}</div></div>
+                    <div key={m.id} className="cop-u" data-att={m.attachment ? "1" : undefined}>
+                      {m.attachment && (
+                        <div className="cop-att cop-u-att">
+                          <span className="ic"><D n="file" /></span>
+                          <span className="t"><b>{m.attachment.title}</b><small>{m.attachment.kind}</small></span>
+                        </div>
+                      )}
+                      <div className="b">{m.text}</div>
+                    </div>
                   ) : (
                     <div key={m.id} className="cop-a">
                       {m.pending && !m.text ? (

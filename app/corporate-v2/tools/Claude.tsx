@@ -194,7 +194,15 @@ export default function Claude(props: ToolProps) {
               <div className="cld-col">
                 {messages.map((m, i) =>
                   m.role === "user" ? (
-                    <div key={m.id} className="cld-u"><div className="b">{m.text}</div></div>
+                    <div key={m.id} className="cld-u" data-att={m.attachment ? "1" : undefined}>
+                      {m.attachment && (
+                        <div className="cld-att cld-u-att">
+                          <b>{m.attachment.title}</b>
+                          <small>{m.attachment.kind}</small>
+                        </div>
+                      )}
+                      <div className="b">{m.text}</div>
+                    </div>
                   ) : (
                     <div key={m.id} className="cld-a">
                       {m.sentences && !m.pending ? (

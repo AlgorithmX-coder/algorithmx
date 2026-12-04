@@ -173,7 +173,15 @@ export default function Gemini(props: ToolProps) {
               <div className="gem-col">
                 {messages.map((m) =>
                   m.role === "user" ? (
-                    <div key={m.id} className="gem-u"><div className="b">{m.text}</div></div>
+                    <div key={m.id} className="gem-u" data-att={m.attachment ? "1" : undefined}>
+                      {m.attachment && (
+                        <div className="gem-att gem-u-att">
+                          <span className="ic"><D n="file" /></span>
+                          <span className="t"><b>{m.attachment.title}</b><small>{m.attachment.kind}</small></span>
+                        </div>
+                      )}
+                      <div className="b">{m.text}</div>
+                    </div>
                   ) : (
                     <div key={m.id} className="gem-a" data-pending={m.pending ? "1" : "0"}>
                       {m.pending && !m.text ? (

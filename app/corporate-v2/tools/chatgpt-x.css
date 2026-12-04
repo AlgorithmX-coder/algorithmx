@@ -97,3 +97,8 @@
 .gpt-searching { display: inline-block; font-size: 15px; color: transparent; background: linear-gradient(90deg, #8f8f8f 0%, #d6d6d6 40%, #8f8f8f 80%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: gpt-shim 1.8s linear infinite; }
 @keyframes gpt-shim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .gpt-searching { animation: none; color: var(--gpt-faint); } }
+
+/* a file sent with a message: its card above the bubble, right-aligned,
+ * the same card the composer shows (opt-in: ToolMessage.attachment) */
+.gpt-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
+.gpt-u-att { max-width: 70%; }

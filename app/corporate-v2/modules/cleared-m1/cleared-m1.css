@@ -11,7 +11,6 @@
 .cc1-pane[data-on="0"] { display: none; }
 
 /* ---- toggles: the three switches, in the coach ---- */
-.cc1-coach-slot { display: contents; }
 .cc1-sws { display: flex; flex-direction: column; gap: 7px; }
 .cc1-sw { padding: 9px 11px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
 .cc1-sw[data-last="1"] { border-color: var(--cv2-accent); box-shadow: 0 0 0 3px var(--cv2-accent-soft); }

@@ -83,3 +83,8 @@
 .cld-searching { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-family: var(--cld-sans); font-size: 14.5px; color: var(--cld-muted); }
 .cld-searching img { width: 22px; height: 22px; animation: cld-breathe 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .cld-searching img { animation: none; } }
+
+/* a file sent with a message: its thumbnail card above the bubble,
+ * right-aligned, the same card the composer shows (opt-in) */
+.cld-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
+.cld-u-att { margin: 0; }

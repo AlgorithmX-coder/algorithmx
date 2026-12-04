@@ -25,7 +25,7 @@ import { buildScreens, initialIndex, practiseSub, startOf, type V2Screen } from 
 import { drawProve, isRight, scoreProve, stableProve } from "./prove";
 import { bestOfFluent, bestOfVerdict, screenBody, sendAttempt, sendScreen } from "./progress";
 import { useLearnerTool } from "./tool";
-import { learnView, type LearnState } from "./learn/Learn";
+import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
 import "./player.css";
@@ -93,6 +93,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
 
   const [learnState, setLearnState] = useState<Record<number, LearnState>>({});
   const [practiceCoach, setPracticeCoach] = useState<PracticeCoach | null>(null);
+  const [learnCoach, setLearnCoach] = useState<LearnCoach | null>(null);
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
   const [bestFluent, setBestFluent] = useState<FluentVerdict | undefined>(undefined);
 
@@ -119,6 +120,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
   const go = useCallback(
     (i: number) => {
       setPracticeCoach(null);
+      setLearnCoach(null);
       setCur(Math.max(0, Math.min(screens.length - 1, i)));
     },
     [screens.length],
@@ -198,7 +200,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
     const L = manifest.learn[screen.i];
     const st = learnState[screen.i] ?? {};
     const setSt = (patch: LearnState) => setLearnState((all) => ({ ...all, [screen.i]: { ...(all[screen.i] ?? {}), ...patch } }));
-    const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next });
+    const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach });
     where = `Module ${manifest.n} · Learn ${learnAt} of ${learnScreens.length}`;
     left = v.page;
     coach = (

@@ -179,7 +179,15 @@ export default function ChatGPT(props: ToolProps) {
               <div className="gpt-col">
                 {messages.map((m) =>
                   m.role === "user" ? (
-                    <div key={m.id} className="gpt-u"><div className="b">{m.text}</div></div>
+                    <div key={m.id} className="gpt-u" data-att={m.attachment ? "1" : undefined}>
+                      {m.attachment && (
+                        <div className="gpt-att gpt-u-att">
+                          <span className="ic"><D n="file" /></span>
+                          <span className="t"><b>{m.attachment.title}</b><small>{m.attachment.kind}</small></span>
+                        </div>
+                      )}
+                      <div className="b">{m.text}</div>
+                    </div>
                   ) : (
                     <div key={m.id} className="gpt-a">
                       {m.pending && !m.text ? (

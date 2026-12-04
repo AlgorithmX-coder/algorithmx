@@ -16,7 +16,8 @@ Dev preview: `/dev/corporate-v2/cyber-awareness?m=1..8` (also `&track=`, `&done=
 | `progress.ts` | The progress and attempt calls (see below). |
 | `toolChoice.ts`, `tool.ts` | The learner's tool (see below). |
 | `learn/Learn.tsx` | Learn screens as calm reading pages. |
-| `learn/Placeholders.tsx` | Named placeholders for software-shaped Learn screens. |
+| `learn/Placeholders.tsx` | Named placeholders for software-shaped Learn screens, and the switch to the built ones. |
+| `learn/types.ts` | The Learn hook (`SoftwareLearnProps`, `LearnCoach`). |
 | `practice/types.ts` | The practice contract (`PracticeProps`). |
 | `practice/registry.tsx` | Practice kind to component. |
 | `practice/Placeholder.tsx` | The labelled stand-in for an unbuilt practice. |
@@ -36,7 +37,30 @@ The manifests' headings still say "Tap each". With every card open that sentence
 Learn kinds:
 
 - Reading pages (`learn/Learn.tsx`): `intro`, `cards`, `reveal`, `tiles`, `timeline`, `contact`. Full width in the screen area; the coach carries the module, the three phases and Back / Next. The `tiles` quick check is asked in the coach (it has no real-world control). `timeline` keeps its reveal: the coach's Next reads the manifest's `revealLabel` first.
-- Software-shaped (`learn/Placeholders.tsx`): `toggles` (`TogglesLearn`), `sources` (`SourcesLearn`), `injection` (`InjectionLearn`), `beforeAfter` (`BeforeAfterLearn`), `compare` (`CompareLearn`), and any `cards` screen with a `sim` (`SimCardsLearn`). Each is a clearly labelled placeholder that lists what the screen holds; the coach carries its heading, lead and note. Fill one by giving its named component a real body; the props stay the same.
+- Software-shaped (`learn/Placeholders.tsx`): `toggles` (`TogglesLearn`), `sources` (`SourcesLearn`), `injection` (`InjectionLearn`), `beforeAfter` (`BeforeAfterLearn`), `compare` (`CompareLearn`), and any `cards` screen with a `sim` (`SimCardsLearn`). Each is a clearly labelled placeholder that lists what the screen holds; the coach carries its heading, lead and note. Fill one by giving its named component a real body; the props stay the same (the Learn hook, below). Built so far: AI Cleared M1's `toggles` and M4's `sources` and `injection` (see "AI Cleared" below); `SoftwareLearnPlaceholder` sends those screens to their module's component and every other one to its placeholder.
+
+## The Learn hook
+
+A software-shaped Learn screen receives `SoftwareLearnProps<K>` (`learn/types.ts`), the Learn counterpart of the practice contract:
+
+| Prop | What |
+|---|---|
+| `screen` | The manifest's Learn screen, unfilled. |
+| `t` | The live player's fill, as `fill` on a practice. |
+| `learnerName` | For the software's own chrome (account names, initials, the Downloads path). |
+| `firm` | The firm view; `firm.name` for the software's chrome. |
+| `tool` | The learner's tool (see "The learner's tool"). The first render has the firm's tool and the stored pick lands after mount, so the player keys the screen on the tool: it starts again in the tool it now shows. |
+| `setCoach(coach)` | What the screen adds to the coach (`LearnCoach`, below). Call it from an effect keyed on the screen's own state, not on every render. The player clears it on every screen change. |
+
+`LearnCoach`:
+
+| Field | What |
+|---|---|
+| `body` | The screen's own coach lines. They go after the manifest's lead and before its note, the order the live player puts them in. |
+| `verdict` | The verdict box, under the body, as on a practice (`tone`, `title`, `body`). |
+| `hold` | True holds Continue (`next.disabled`), for the live player's gate on that screen. |
+
+The player keeps the rest: the screen's heading as the coach title, the lead and the note, the firm's rules, Back, the Continue label (`cta`, else "Continue") and the "n of N" hint. A screen that never calls `setCoach` gets the plain coach with Continue open, as the placeholders do.
 
 ## Prove
 
@@ -94,6 +118,45 @@ Cyber Awareness M4's `scene` (spot the risk) is `app/corporate-v2/modules/cyber-
 ### The calls
 
 Cyber Awareness M7's `calls` is `app/corporate-v2/modules/cyber-m7/Calls.tsx`. Voice calls ring on the iPhone, centre stage over the dimmed Windows desktop (incoming, then in-call with Live Captions, then the lock screen). Video calls ring as a Teams toast on the desktop, then open the Teams Meeting with captions on and the participants pane open; a caller on a new account and anyone with them carry External. The caller's lines come up as captions one at a time; your own line shows at once. Replies are coach choices. The call's red button (iPhone End, Teams Leave) gives the best response that ends the call to ring a number you hold, and that response is left out of the coach list (`hangUpAt` in `logic.ts`); at a turn without one it gives the "call back" response (`redButtonAt`). Verdicts, "What happens", the truth, the week strip and the summary are the live player's wording. Video tiles show a photo per caller (`PHOTOS` in `pictures.tsx`, files in `public/corporate-v2/photos/`), falling back to CallArt (`noSelf`, a room each). `onComplete({})` is the summary's "Continue to Prove", reached once all five calls have ended: the live player's gate.
+
+## AI Cleared
+
+The Cleared modules run on the four full-size AI tools (`app/corporate-v2/tools`, see "The AI tools" below) in Edge (`BrowserFrame`), plus the shared surfaces where a moment happens elsewhere. Every word the course says is in the coach; the tools show only what they would show.
+
+### The three switches (Learn)
+
+Cleared M1's `toggles` Learn screen is `app/corporate-v2/modules/cleared-m1/TogglesLearn.tsx`, chosen when the screen's switches are exactly the three tool controls (`isToolSwitches`; the Fluent and Cyber Awareness `toggles` screens keep their placeholder). The learner's tool at full size on a personal free account, its settings open on the data controls. The three switches are the tool's own controls: the training switch in settings (Gemini: on the Gemini History page, open in its own tab, which shows the account the tool is signed in to), the temporary or incognito chat button, and the account menu's switch to the firm's work account. Through the Learn hook the coach lists the three, where each lives in that tool (`WHERE` in `logic.ts`) and what it does in its current state, in the manifest's words. Continue is held until each switch has been flipped once, as in the live player.
+
+### The sources and the injection (Learn)
+
+Cleared M4's `sources` and `injection` Learn screens are `modules/cleared-m4/SourcesLearn.tsx` and `InjectionLearn.tsx`, on the learner's tool at the manifest's tier.
+
+- **Sources**: the manifest's prompt and the cited reply, with web search on. Each citation opens its source in a new tab as the real tool does: the real ones open their pages, the invented journal's address does not resolve (Edge's "can't reach" page). The coach lists the three sources; each shows "Exists" or "Does not exist" and the manifest's note once its tab has been opened. Continue is held until every source has been opened, the live player's gate.
+- **Injection**: the prompt is sent with the supplier's PDF attached (the tool's sent-file chip), the five-point summary under it, and the PDF in the next tab in Edge's viewer. The planted line is white on the page, so the PDF looks clean until its text is selected (drag, Ctrl+A, or Find for the address in point 5). The coach's reveal button (the manifest's `revealLabel`) selects it for the learner; then the coach quotes the line and where it is. Continue is held until the line has been shown, as the live player shows Continue only after the reveal.
+
+### The sort
+
+Cleared M1's `sort` is `modules/cleared-m1/SortPractice.tsx` (registered lazily through `SortEntry.tsx`, so the registry test can import the registry without the tools' fonts). The six windows one at a time, each in its item's tool and tier at full size, with the plan spelled out as the signed-in apps show it (`tierDetail`); the account menu and settings open as for real, so the learner can look closer. The three tiers are coach buttons, one pick per window; the feedback is worded as the live player's (`sortHeading`, `sortTone`) with the item's tell. Sorting scores nothing: `onComplete({})` is the last window's "Continue to Prove".
+
+### The situations
+
+Cleared M3's `situations` is `modules/cleared-m3/SituationsPractice.tsx`. Ten situations, one at a time, each where it happens: the AI tool in Edge in the stated tier (a situation about the firm's approved tool shows the tool the filled line names, on the work account), ChatGPT on the learner's iPhone with the contract photographed, the firm's case system with a browser extension's pop-up over it, a supplier's portal with its own assistant, and Outlook forwarding a work email to a personal address. Each stops at the moment of decision: nothing is sent. The manifest's line, Fine, Ask first and Not here, and the verdict are in the coach, marked as the live player marks them against the firm's own list (`scenes.ts`). `onComplete({})` is the last situation's "Continue to Prove".
+
+### The inspect
+
+Cleared M4's `inspect` is `modules/cleared-m4/InspectPractice.tsx` (lazy, through `InspectEntry.tsx`), on the paste-test pattern: the learner's tool with the desk's document attached in the composer, and the same document in the next tab in Edge's PDF viewer. Three steps, as the live player has them: send the summary prompt (the scripted summary carries the injected instruction); in the PDF, click the paragraph that put it there and confirm it in the coach; send the sources prompt, open each citation (the invented one opens its publisher's "Page not found", the document's own citation opens the document tab), then mark the invented one in the coach. Verdicts are worded as the live player's. `onComplete({})` is "Continue to Prove", open once the invented source is marked: the live player scores nothing here.
+
+### The triage
+
+Cleared M5's `triage` is `modules/cleared-m5/TriagePractice.tsx`. Six things that happened this month, each where it happened, at full size on the learner's laptop: a browser extension in Edge reading the firm's web app, a draft in the firm's approved tool on the work account, a note-taker bot in a Teams client call, a quarter's total in personal ChatGPT, a photo in the ChatGPT app on the iPhone, a public FAQ in the learner's tool on a free account, and the desk's own incident. The three columns are coach buttons (the software has no control for "who do I tell"); a strip in the coach shows the month, each incident ticked right or wrong once answered. Marking, verdict wording and the reason are the live player's (`logic.ts`). `onComplete({})` is the last incident's "Continue to Prove" ("Start the final assessment" on a final module).
+
+## The AI tools
+
+`app/corporate-v2/tools` draws Copilot, ChatGPT, Claude and Gemini (`ToolApp`, props in `tools/types.ts`). Everything beyond the approved showpiece look is opt-in, so a screen that passes nothing new looks exactly as approved:
+
+- `ToolMessage.attachment` (`{ title, kind }`): a file sent with a user message, drawn as that tool draws a sent file, its file chip above the bubble on the right (the same chip the composer shows for `ToolProps.attachment`).
+- `GeminiHistoryPage` takes `tier` (default personal, free): its avatar is the account the tool is signed in to, so a work account shows the work account.
+- T1 to T3 (tiers spelled out, settings, account menu, temporary chat, citations, clickable sentences): see the comments in `tools/types.ts` and the gallery at `/dev/corporate-v2/tools`.
 
 ## Shared surfaces
 

@@ -234,7 +234,7 @@ export default function Gallery({ initialTool, initialTier, initialState, initia
         {cur && (
           <div className="gal-pane" data-on="1">
             {cur.history ? (
-              <GeminiHistoryPage learnerName="Hannah" email={signedInEmail({ learnerName: "Hannah", firmName: "Marlow Fenwick LLP", tier })} training={training} onTrainingChange={setTraining} />
+              <GeminiHistoryPage learnerName="Hannah" tier={tier} email={signedInEmail({ learnerName: "Hannah", firmName: "Marlow Fenwick LLP", tier })} training={training} onTrainingChange={setTraining} />
             ) : cur.citation ? (
               <SourcePage citation={cur.citation} body={M7_BODY[cur.citation.n] && state === "citations" ? M7_BODY[cur.citation.n] : []} date={cur.citation.site === "gov.uk" ? "6 April 2026" : undefined} />
             ) : null}

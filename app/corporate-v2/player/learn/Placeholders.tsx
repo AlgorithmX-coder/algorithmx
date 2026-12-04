@@ -8,15 +8,18 @@ import ClearedM1Toggles, { isToolSwitches } from "@/app/corporate-v2/modules/cle
 import ClearedM4Sources from "@/app/corporate-v2/modules/cleared-m4/SourcesLearn";
 import ClearedM4Injection from "@/app/corporate-v2/modules/cleared-m4/InjectionLearn";
 import { isClearedM4Sources } from "@/app/corporate-v2/modules/cleared-m4/cites";
+import type { SoftwareLearnProps } from "./types";
 
 /* Learn screens about something visible in software (rollout design
  * section 4): the left screen will be that software at full size, the
  * coach carrying the words. Until a later builder fills each one, it is a
  * clearly named placeholder that lists what the screen holds, so the
  * module can still be walked end to end. Replace a placeholder by giving
- * its named component a real body; the props stay the same. */
+ * its named component a real body; the props stay the same
+ * (SoftwareLearnProps: the screen, the fill, the learner's name, the firm,
+ * the learner's tool and setCoach, the Learn hook in learn/types.ts). */
 
-type Props<K extends LearnScreen["kind"]> = { screen: Extract<LearnScreen, { kind: K }>; t: (s: string) => string };
+type Props<K extends LearnScreen["kind"]> = SoftwareLearnProps<K>;
 
 function Shell({ name, what, children }: { name: string; what: string; children?: ReactNode }) {
   return (
@@ -115,12 +118,12 @@ export function SimCardsLearn({ screen, t }: Props<"cards">) {
   );
 }
 
-export function SoftwareLearnPlaceholder({ kind, screen, t }: { kind: SoftwareLearn; screen: LearnScreen; t: (s: string) => string }) {
-  if (kind === "toggles" && screen.kind === "toggles") return isToolSwitches(screen.toggles) ? <ClearedM1Toggles screen={screen} t={t} /> : <TogglesLearn screen={screen} t={t} />;
-  if (kind === "sources" && screen.kind === "sources") return isClearedM4Sources(screen) ? <ClearedM4Sources screen={screen} t={t} /> : <SourcesLearn screen={screen} t={t} />;
-  if (kind === "injection" && screen.kind === "injection") return <ClearedM4Injection screen={screen} t={t} />;
-  if (kind === "beforeAfter" && screen.kind === "beforeAfter") return <BeforeAfterLearn screen={screen} t={t} />;
-  if (kind === "compare" && screen.kind === "compare") return <CompareLearn screen={screen} t={t} />;
-  if (kind === "simCards" && screen.kind === "cards") return <SimCardsLearn screen={screen} t={t} />;
+export function SoftwareLearnPlaceholder({ kind, screen, ...p }: { kind: SoftwareLearn } & SoftwareLearnProps<LearnScreen["kind"]>) {
+  if (kind === "toggles" && screen.kind === "toggles") return isToolSwitches(screen.toggles) ? <ClearedM1Toggles screen={screen} {...p} /> : <TogglesLearn screen={screen} {...p} />;
+  if (kind === "sources" && screen.kind === "sources") return isClearedM4Sources(screen) ? <ClearedM4Sources screen={screen} {...p} /> : <SourcesLearn screen={screen} {...p} />;
+  if (kind === "injection" && screen.kind === "injection") return <ClearedM4Injection screen={screen} {...p} />;
+  if (kind === "beforeAfter" && screen.kind === "beforeAfter") return <BeforeAfterLearn screen={screen} {...p} />;
+  if (kind === "compare" && screen.kind === "compare") return <CompareLearn screen={screen} {...p} />;
+  if (kind === "simCards" && screen.kind === "cards") return <SimCardsLearn screen={screen} {...p} />;
   return <Shell name={`${kind}Learn`} what="Software view to come." />;
 }

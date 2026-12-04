@@ -7,7 +7,7 @@ import ChatGPT from "./ChatGPT";
 import Claude from "./Claude";
 import Gemini from "./Gemini";
 
-export type { ToolMessage, ToolProps, ToolTier, ToolCitation, ToolPhoto, ToolSettingsOpen } from "./types";
+export type { ToolAttachment, ToolMessage, ToolProps, ToolTier, ToolCitation, ToolPhoto, ToolSettingsOpen } from "./types";
 export { useToolChat } from "./useToolChat";
 /* T2: what a citation opens in its new tab. T1: Gemini's History page,
  * which Gemini opens in its own tab rather than a dialog. */

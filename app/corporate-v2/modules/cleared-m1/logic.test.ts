@@ -3,7 +3,7 @@ import { MODULE_1 } from "@/app/ai-cleared/manifests/module1";
 import { FLUENT_MODULE_2 } from "@/app/ai-fluent/manifests/module2";
 import type { LearnScreen, SortPractise } from "@/app/ai-cleared/engine/types";
 import { TOOL_LABEL, type Tool } from "@/app/ai-cleared/engine/types";
-import { WHERE, allTouched, isOn, isToolSwitches, sortHeading, sortTone, switchKind, toolFromLabel } from "./logic";
+import { WHERE, allTouched, isOn, isToolSwitches, sortHeading, sortTone, switchKind } from "./logic";
 
 const toggles = MODULE_1.learn.find((l) => l.kind === "toggles") as Extract<LearnScreen, { kind: "toggles" }>;
 const sort = MODULE_1.tracks.general!.practise as SortPractise;
@@ -18,11 +18,6 @@ describe("cleared M1 toggles", () => {
     const other = FLUENT_MODULE_2.learn.find((l) => l.kind === "toggles") as Extract<LearnScreen, { kind: "toggles" }> | undefined;
     expect(other).toBeDefined();
     expect(isToolSwitches(other!.toggles)).toBe(false);
-  });
-
-  it("reads the tool back from the player's {{tool}} fill", () => {
-    for (const k of Object.keys(TOOL_LABEL) as Tool[]) expect(toolFromLabel(TOOL_LABEL[k])).toBe(k);
-    expect(toolFromLabel("{{tool}}")).toBe("copilot");
   });
 
   it("names a place for every switch in every tool, in plain text", () => {

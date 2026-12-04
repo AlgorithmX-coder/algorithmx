@@ -91,3 +91,8 @@
 .gemh-sw i { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: #747775; transition: transform 0.15s, width 0.15s, height 0.15s; }
 .gemh-sw[data-on="1"] { background: #0b57d0 !important; border-color: #0b57d0 !important; }
 .gemh-sw[data-on="1"] i { transform: translate(18px, -4px); width: 24px; height: 24px; background: #fff; }
+
+/* a file sent with a message: its chip above the bubble, right-aligned,
+ * the same chip the composer shows (opt-in: ToolMessage.attachment) */
+.gem-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
+.gem-u-att { margin: 0; max-width: 82%; }

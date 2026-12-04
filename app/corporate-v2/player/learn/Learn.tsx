@@ -1,10 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { DataClass, FirmView, LearnCard, LearnScreen } from "@/app/ai-cleared/engine/types";
+import type { DataClass, FirmView, LearnCard, LearnScreen, Tool } from "@/app/ai-cleared/engine/types";
 import { VENDOR_TERMS_INTRO } from "@/app/ai-cleared/content/vendors";
 import { cardsFor, sliceFor, softwareKind, withoutTapLine } from "../screens";
 import { SoftwareLearnPlaceholder } from "./Placeholders";
+import type { LearnCoach, LearnVerdict } from "./types";
+
+export type { LearnCoach, SoftwareLearnProps } from "./types";
 
 /* Learn screens in the v2 look (rollout design section 4). Reading pages
  * (intro, cards, reveal, tiles, timeline, contact) fill the screen area as
@@ -22,7 +25,7 @@ export type LearnView = {
    * itself, and a verdict once answered. */
   coachTitle?: string;
   coachBody?: ReactNode;
-  verdict?: { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode } | null;
+  verdict?: LearnVerdict | null;
   /* A manifest note shown in the coach above the module outline. */
   coachNote?: string;
   next: { label: string; disabled?: boolean; onClick?: () => void };
@@ -39,6 +42,11 @@ type Ctx = {
   st: LearnState;
   setSt: (patch: LearnState) => void;
   next: () => void;
+  /* For software Learn screens (the Learn hook, learn/types.ts). */
+  learnerName: string;
+  tool: Tool;
+  coach: LearnCoach | null;
+  setCoach: (coach: LearnCoach | null) => void;
 };
 
 function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, children }: { eyebrow: string; heading: string; lead?: string; note?: string; wide?: boolean; children?: ReactNode }) {
@@ -93,7 +101,7 @@ function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string; layout
   );
 }
 
-export function learnView({ L, part, parts, firm, names, t, st, setSt, next }: Ctx): LearnView {
+export function learnView({ L, part, parts, firm, names, t, st, setSt, next, learnerName, tool, coach, setCoach }: Ctx): LearnView {
   const lastPart = part === parts - 1;
   const eyebrow = t(L.eyebrow) + (parts > 1 ? ` · ${part + 1} of ${parts}` : "");
   const sw = softwareKind(L);
@@ -101,16 +109,21 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next }: C
   if (sw) {
     const lead = "lead" in L && L.lead ? t(L.lead) : undefined;
     const note = "note" in L && typeof L.note === "string" ? t(L.note) : undefined;
+    /* The screen sets its own coach lines, verdict and gate through
+     * setCoach (learn/types.ts). Keyed on the tool: the stored pick lands
+     * after mount, and a screen starts again in the tool it now shows. */
     return {
-      page: <SoftwareLearnPlaceholder kind={sw} screen={L} t={t} />,
+      page: <SoftwareLearnPlaceholder key={tool} kind={sw} screen={L} t={t} learnerName={learnerName} firm={firm} tool={tool} setCoach={setCoach} />,
       coachTitle: t(L.heading),
       coachBody: (
         <>
           {lead && <p className="cv2-p">{lead}</p>}
+          {coach?.body}
           {note && <p className="cvp-coach-note">{note}</p>}
         </>
       ),
-      next: { label: "cta" in L && L.cta ? L.cta : "Continue" },
+      verdict: coach?.verdict ?? null,
+      next: { label: "cta" in L && L.cta ? L.cta : "Continue", disabled: !!coach?.hold },
     };
   }
 
