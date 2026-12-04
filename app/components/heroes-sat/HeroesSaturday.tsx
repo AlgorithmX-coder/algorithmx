@@ -245,8 +245,10 @@ function TvCard({ wk, i }: { wk: Week; i: number }) {
   const W = AXH.weekSection;
   return (
     <article className="tv" data-reveal style={vars({ "--d": `${(i % 4) * 90}ms`, "--c": accent(wk.w) })}>
-      <Image src={weekArtSrc(wk.w)} alt={W.artAlt(wk.title)} fill sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 300px" style={{ objectFit: "cover", objectPosition: weekArtPosition(wk.w) }} />
-      <span className="num sticker peel" aria-hidden="true">{num(wk.w)}</span>
+      <div className="pic">
+        <Image src={weekArtSrc(wk.w)} alt={W.artAlt(wk.title)} fill sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 300px" style={{ objectFit: "cover", objectPosition: weekArtPosition(wk.w) }} />
+        <span className="num sticker peel" aria-hidden="true">{num(wk.w)}</span>
+      </div>
       <div className="cap">
         <div className="ey"><i />{W.eyebrow(wk.w)}</div>
         <h3>{wk.title}</h3>
