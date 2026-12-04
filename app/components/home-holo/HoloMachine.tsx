@@ -52,7 +52,10 @@ export default function HoloMachine({ drive }: { drive: MotionValue<number> }) {
   const sweepX = useTransform(progress, (p) => `${-160 + 330 * smoothstep(0.08, 0.44, p)}%`);
   const sweepOpacity = useTransform(progress, (p) => Math.sin(Math.PI * smoothstep(0.08, 0.44, p)) * 0.6);
   const ignition = useTransform(progress, (p) => Math.sin(Math.PI * smoothstep(0.4, 0.58, p)) * 0.7);
-  const keyOpacity = useTransform(kbGlow, (g) => 0.55 + 0.45 * g);
+  /* The keys are out of sight while the lid is shut and fade in only once it
+     has lifted clear. A shut laptop never shows its keyboard, and on iPad
+     Safari can draw the deck over a 3D lid, so they must not be there to show. */
+  const keyOpacity = useTransform([progress, kbGlow] as const, ([p, g]: number[]) => smoothstep(0.12, 0.3, p) * (0.55 + 0.45 * g));
 
   /* mouse parallax, as before: the whole rig tilts a little toward the cursor */
   const pointerX = useMotionValue(0), pointerY = useMotionValue(0);
@@ -70,8 +73,8 @@ export default function HoloMachine({ drive }: { drive: MotionValue<number> }) {
   const glass = "linear-gradient(148deg, rgba(250,252,255,.96) 0%, rgba(232,240,249,.9) 38%, rgba(214,226,240,.92) 72%, rgba(226,236,248,.94) 100%)";
   const edge = "linear-gradient(180deg, rgba(214,226,240,.99) 0%, rgba(172,190,212,.99) 50%, rgba(138,160,188,.99) 100%)";
   const chamfer = "inset 0 1px 0 rgba(255,255,255,.98), inset 0 0 0 1px rgba(168,190,214,.6), inset 0 -1px 0 rgba(140,165,195,.55), 0 0 0 1px rgba(150,172,198,.55)";
-  /* the lid top is a touch more opaque than the deck so the keys only ghost through it when shut */
-  const lidGlass = "linear-gradient(148deg, rgba(252,253,255,.98) 0%, rgba(236,243,251,.96) 40%, rgba(218,229,242,.97) 74%, rgba(230,238,249,.98) 100%)";
+  /* the lid top is solid: the same frosted colours, but nothing behind it shows through when shut */
+  const lidGlass = "linear-gradient(148deg, rgb(252,253,255) 0%, rgb(236,243,251) 40%, rgb(218,229,242) 74%, rgb(230,238,249) 100%)";
 
   /* The body is a rounded rectangle (radius 16) but its edge faces are straight,
    * so a straight face running the full length pokes out past each rounded
