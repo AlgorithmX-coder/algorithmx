@@ -77,7 +77,7 @@ const live = (fs: SimFs | undefined, path: string): FsNode | undefined => {
 };
 const nice = (path: string) =>
   path
-    .replace(`${LIB_PATH}`, "Operations Team > Documents")
+    .replace(`${LIB_PATH}`, "Operations Team - Documents")
     .replace(ONEDRIVE_ROOT, "OneDrive")
     .split("/")
     .join(" > ");

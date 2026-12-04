@@ -787,7 +787,7 @@ export function createMailController(b: MailBase) {
     return Object.values(fs.nodes)
       .filter((n) => n.kind === "file" && placeOf(fs, n.id) !== "pc" && !isInBin(fs, n.id))
       .sort((p, q) => q.modified - p.modified)
-      .slice(0, 6)
+      .slice(0, 10)
       .map((n) => ({ id: n.id, name: n.name, where: pathOf(fs, n.id) }));
   }
 

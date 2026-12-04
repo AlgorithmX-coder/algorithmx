@@ -111,13 +111,13 @@ function ExplorerPicture({ search = false }: { search?: boolean }) {
 }
 const EXPLORER_PARTS: FigPart[] = [
   { k: "places", n: 1, name: "Navigation pane", what: "Your places: OneDrive, the team's library (Northfield Supplies), Documents and the rest. Click one to go there.", at: [20, 206], side: "left", box: [0, 112, NAV_W, EH - 136] },
-  { k: "path", n: 2, name: "Address bar", what: "Where you are: Documents, then Deliveries. Click any step to go back up to it.", at: [60, 91], side: "top", box: [10, 78, 440, 26] },
+  { k: "path", n: 2, name: "Address bar", what: "Where you are: Documents, then Deliveries. Click any step to go back up to it.", at: [12, 91], side: "left", box: [10, 78, 440, 26] },
   { k: "new", n: 3, name: "New", what: "New, then Folder, makes a folder here. Type its name straight away and press Enter.", at: [24, 57], side: "top", box: [10, 44, 56, 26] },
   { k: "edit", n: 4, name: "Cut, Copy, Paste, Rename, Share, Delete", what: "Click a file first, then one of these. Cut and Paste moves it; Copy and Paste makes a second one.", at: [150, 57], side: "top", box: [78, 44, 152, 26] },
-  { k: "sort", n: 5, name: "Column headings", what: "Click one to sort by it; click again to turn it round. Date modified, newest first, shows today's work at the top.", at: [LIST_X + 270, 127], side: "right", box: [LIST_X, 116, LIST_W, 22] },
-  { k: "search", n: 6, name: "Search box", what: "Searches this folder and every folder inside it. Part of a name is enough.", at: [560, 91], side: "right", box: [458, 78, 192, 26] },
-  { k: "folder", n: 7, name: "A folder", what: "Drag a file onto it to move the file inside. It lights up when you are over it.", at: [LIST_X + 40, 154], side: "right", box: [LIST_X, 142, LIST_W, 48] },
-  { k: "file", n: 8, name: "A file", what: "Its name, when it was last saved, and what kind of file it is.", at: [LIST_X + 120, 202], side: "right", box: [LIST_X, 190, LIST_W, 72] },
+  { k: "sort", n: 5, name: "Column headings", what: "Click one to sort by it; click again to turn it round. Date modified, newest first, shows today's work at the top.", at: [640, 127], side: "right", box: [LIST_X, 116, LIST_W, 22] },
+  { k: "search", n: 6, name: "Search box", what: "Searches this folder and every folder inside it. Part of a name is enough.", at: [645, 91], side: "right", box: [458, 78, 192, 26] },
+  { k: "folder", n: 7, name: "A folder", what: "Drag a file onto it to move the file inside. It lights up when you are over it.", at: [645, 154], side: "right", box: [LIST_X, 142, LIST_W, 48] },
+  { k: "file", n: 8, name: "A file", what: "Its name, when it was last saved, and what kind of file it is.", at: [645, 202], side: "right", box: [LIST_X, 190, LIST_W, 72] },
 ];
 export function ExplorerFigure({ focus }: { focus?: string[] }) {
   return (
