@@ -2,8 +2,8 @@
 
 import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
-import { ButtonsSpot, DocFigure, LetterFigure, SPOT, TemplatesFigure } from "./m8Figures";
-import { HEADINGS_DO, LETTER_DO } from "./m8Steps";
+import { ButtonsSpot, DocFigure, LetterFigure, ProofFigure, ReviewFigure, SPOT, TemplatesFigure } from "./m8Figures";
+import { HEADINGS_DO, LETTER_DO, PROOF_DO } from "./m8Steps";
 
 /* Module 8, v2: Documents. Real structure (a Title, headings, lists and a
  * table), a letter from the company template, checking spelling and a
@@ -80,6 +80,10 @@ const m8: ModuleDefV2 = {
     { term: "template", definition: "A starting point for new documents, saved as a .dotx. Opening it makes a new copy; the template stays as it was.", example: "Northfield letterhead." },
     { term: "placeholder", definition: "Grey words in square brackets in a template, waiting to be typed over. One click chooses the whole of it.", example: "[Recipient name]." },
     { term: "Save As (F12)", definition: "Saves a copy where you choose, with the name and file type you choose.", example: "Documents > Letters, Word Document." },
+    { term: "Editor", definition: "Word's spelling and grammar check, on the Review tab. It shows each slip in turn with a suggestion.", example: "remeber: remember." },
+    { term: "Track Changes", definition: "While it is on, every edit is marked with the name of whoever made it, for others to accept or reject.", example: "412 struck through, 415 underlined." },
+    { term: "Accept, Reject", definition: "Accept keeps a tracked change; Reject undoes it. Next goes to the next one.", example: "Reject \"second\"." },
+    { term: "comment", definition: "A note in the margin, joined to the words it is about. Answer it with Reply.", example: "My extension has changed to 415." },
     { term: "Navigation pane", definition: "View, Navigation Pane: a list of the document's real headings. Click one to jump to it.", example: "Who to ask." },
   ],
 
@@ -221,6 +225,75 @@ const m8: ModuleDefV2 = {
         },
       ],
     },
+    {
+      id: "m8l3",
+      title: "Checking and tracked changes",
+      short: "Checking",
+      minutes: 12,
+      learn: [
+        {
+          h: "Here is Word's spelling and grammar check",
+          body: ["This is Sarah's fire drill notice with Editor (1) open, on the Review tab. A red wavy line (2) marks a word Word does not know; a blue double line (3) marks grammar.", "The Editor pane shows each one in turn, with Word's suggestion (4) underneath. But look at the last line (5): nothing is marked, and the name is wrong."],
+          figure: <ProofFigure />,
+        },
+        {
+          h: "Read the suggestion, then click it",
+          body: ["Click the suggestion (4) and the word is put right; Editor moves on to the next one. Read it first: now and then Word suggests the wrong word.", "Ignore Once and Ignore All are for words that really are right, such as a product name. Never press Ignore on a real slip just to make the line go away."],
+          figure: <ProofFigure focus={["editor", "red", "blue", "suggest"]} />,
+          bad: [{ text: "Ignore All on remeber", note: "The slip stays in, just no longer marked." }],
+        },
+        {
+          h: "Names, dates and numbers are yours to check",
+          body: ["Word cannot know a person's name (5), a delivery date or a phone number. Patal looks fine to it.", "So check every name, date and number against where it came from: the person's own email, the order, the staff list. Never guess."],
+          figure: <ProofFigure focus={["name"]} />,
+          good: [{ text: "Sarah Patel", note: "As her own email signs it." }],
+          bad: [{ text: "Sarah Patal", note: "No red line, still wrong." }],
+        },
+        {
+          h: "Tracked changes: someone else's edits, marked",
+          body: ["When Track Changes (1) is on, every edit is marked with the person's name: added words underlined (3), removed words struck through (4), and a bar in the margin (5).", "Go through them with Next, one at a time, and choose Accept or Reject (2) for each. Check each one against what was agreed, here Daniel's email, before you choose."],
+          figure: <ReviewFigure />,
+          tip: "Accept All takes in every change without you reading any of them. Only use it once you have checked each one.",
+        },
+        {
+          h: "Your own changes, and replying to a comment",
+          body: ["When someone asks you to change their document with Track Changes on, turn it on (1) first, then edit: your change is marked with your name, so they can see what you did.", "A comment (6) is a note in the margin. Answer it with Reply, underneath, so question and answer stay together. New Comment would start a separate note."],
+          figure: <ReviewFigure focus={["track", "comment"]} />,
+          good: [{ text: "Reply: Done, changed to 415 with Track Changes on.", note: "The answer sits under the question." }],
+        },
+      ],
+      doIt: PROOF_DO,
+      check: [
+        {
+          kind: "spot",
+          q: "Sarah's changes include one Daniel did not agree. Which button do you NOT use?",
+          picture: (p) => <ButtonsSpot {...p} buttons={[SPOT.track, SPOT.acceptAll, SPOT.editor]} />,
+          spots: [
+            { id: "acceptAll", label: "Accept All", correct: true, why: "It would take in the change nobody agreed. Go one at a time." },
+            { id: "track", label: "Track Changes", why: "That marks your own edits. It is fine to have it on." },
+            { id: "editor", label: "Editor", why: "That checks spelling and grammar: always worth doing." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "Word does not mark Sarah Patal. Is it right?",
+          options: [
+            { text: "Check her own email or the staff list", correct: true, why: "Word cannot check names. The source can: Patel." },
+            { text: "Yes: no red line means it is right", why: "Word does not know people's names, so it never marks them." },
+            { text: "Add it to the dictionary", why: "That would teach Word the wrong spelling." },
+          ],
+        },
+        {
+          kind: "choice",
+          q: "Sarah's comment asks you to change her number. How do you answer it?",
+          options: [
+            { text: "Reply under her comment", correct: true, why: "The answer stays in the same thread, next to her question." },
+            { text: "Start a New Comment", why: "That makes a separate note, away from her question." },
+            { text: "Delete her comment once it is done", why: "Then nobody can see what was asked or done." },
+          ],
+        },
+      ],
+    },
   ],
 
   cheatsheet: {
@@ -248,6 +321,16 @@ const m8: ModuleDefV2 = {
           { code: "Click a placeholder", what: "One click chooses it whole: just type.", example: "[Date]." },
           { code: "Only the source", what: "Copy every fact exactly from where it came from. Missing? Ask.", example: "Tuesday 22 December." },
           { code: "F12, Word Document", what: "Save As into the right folder, never over the template.", example: "Documents > Letters." },
+        ],
+      },
+      {
+        heading: "Checking",
+        entries: [
+          { code: "Review, Editor", what: "Each slip in turn. Read the suggestion, then click it.", example: "remeber: remember." },
+          { code: "Names and numbers", what: "Word cannot check them. Check against the source.", example: "Sarah Patel." },
+          { code: "Accept, Reject, Next", what: "One change at a time, each against what was agreed.", example: "Not Accept All." },
+          { code: "Ctrl+Shift+E", what: "Track Changes on or off. On: your edits are marked with your name.", example: "412 to 415." },
+          { code: "Reply", what: "Under the comment, so the answer stays with the question.", example: "Done, changed to 415." },
         ],
       },
     ],

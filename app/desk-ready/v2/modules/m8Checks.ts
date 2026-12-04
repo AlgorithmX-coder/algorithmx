@@ -438,10 +438,10 @@ export function nameSaveStep() {
   return (ctx: StepCtx): CheckResult => {
     const d = docAt(ctx, NOTICE);
     if (!d) return pending();
+    const warden = /Ask Sarah (\S+?),/.exec(d.text)?.[1];
+    if (warden && warden !== "Patal" && warden !== "Patel") return fail(`The name now says Sarah ${warden}. Her surname is Patel, as her email signs it: check names there, never guess.`);
     const stray = noticeStray(d.text);
     if (stray) return fail(stray);
-    const warden = /Ask Sarah (\S+?),/.exec(d.text)?.[1];
-    if (warden && warden !== "Patal" && warden !== "Patel") return fail(`The name now says Sarah ${warden}. Her surname is Patel, as her emails and the staff list say: check it there, never guess.`);
     if (/Patal/.test(d.text)) return pending();
     const disk = diskDoc(ctx.fs, NOTICE);
     if (!disk || norm(disk.text) !== norm(NOTICE_FIXED)) return pending("Right. Now press Ctrl+S to save it.");

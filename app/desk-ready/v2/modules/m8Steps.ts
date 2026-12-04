@@ -221,9 +221,106 @@ export const LETTER_DO: DoIt = {
   ],
 };
 
+/* ── 3. Checking a document, and someone's changes ─────────────────── */
+
+const SARAH_SIG = "Sarah Patel\nWarehouse Supervisor | Northfield Supplies\n01632 960 412";
+
+export const SARAH_NOTICE = msg({
+  id: "m8-sarah-notice",
+  from: MAIL_PEOPLE.sarah,
+  subject: "Fire drill notice",
+  time: NOW - 20 * 60_000,
+  body: `Hi Jordan,\n\nI've typed up the notice for Thursday's fire drill. It's in Documents > Notices. Could you check it over and fix any slips before it goes on the board?\n\nThanks,\nSarah\n\n${SARAH_SIG}`,
+});
+
+export const DANIEL_REVIEW = msg({
+  id: "m8-daniel-review",
+  from: MAIL_PEOPLE.daniel,
+  subject: "Sarah's changes to the goods-in procedure",
+  time: NOW - 8 * 60_000,
+  body: `Hi Jordan,\n\nSarah has been through the goods-in procedure with Track Changes on. I've talked it through with her, and this is what we agreed:\n\nAdd the step to check the delivery note against our purchase order.\nTell Accounts about a shortage on the same day, not within 5 days.\nWe don't fax delivery notes any more, so that step goes.\nWe still count every pallet, not every second one.\n\nCould you go through her changes, and do what she asks in her comment?\n\nThanks,\nDaniel\n\n${SIG}`,
+});
+
+export const REVIEW_REPLY = "Done: I've changed it to 01632 960 415 with Track Changes on.";
+
+export const PROOF_DO: DoIt = {
+  format: "Check a document, and a colleague's changes",
+  intro: "Sarah has typed the fire drill notice and wants it checked. Then she has been through the goods-in procedure with Track Changes, and Daniel has emailed what was agreed. Fix the slips, check the name, deal with each of her changes against Daniel's email, and answer her comment.",
+  steps: [
+    {
+      kind: "sim",
+      id: "m8-proof-editor",
+      say: "Sarah's fire drill notice is open. Word has marked three slips. Open Editor on the Review tab and go through them: click each suggestion that is right.",
+      hints: ["Editor is on the Review tab. It shows one slip at a time, with what Word suggests underneath.", "Press Review, then Editor. For remeber, click remember. For a extra, click an extra. For recieve, click receive. Read each suggestion before you click it."],
+      didIt: "I opened Editor on the Review tab and clicked the suggestion for each slip: remember, an extra and receive.",
+      done: "Three slips fixed. But Word cannot check everything: read the last line.",
+      seed: inWord(NOTICE, "Fire drill notice.docx", { messages: [SARAH_NOTICE] }, ["outlook"]),
+      showMe: "word.rb.editor",
+      perform: [{ action: "fixSpelling", arg: { all: true } }],
+      commit: "auto",
+      check: editorStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-proof-name",
+      say: "Word did not mark the last line, but it is wrong: the notice says Sarah Patal. Check her surname in her email in Outlook (it is Patel), fix it, then save with Ctrl+S.",
+      hints: ["The spelling check does not know people's names, so it cannot mark them. Check a name against where it came from: Sarah's own email signs it Sarah Patel.", "Double-click Patal in the last line to choose it, type Patel, then press Ctrl+S."],
+      didIt: "I chose Patal in the last line, typed Patel, and pressed Ctrl+S.",
+      done: "Saved, slips and name fixed. Names, dates and numbers are yours to check: Word cannot.",
+      showMe: "word.page",
+      perform: [{ action: "replaceText", arg: { text: "Patal", with: "Patel" } }, { action: "wordSave" }],
+      commit: "auto",
+      check: nameSaveStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-review-changes",
+      say: "Now Sarah's review of the goods-in procedure, with her 5 tracked changes. Daniel's email, behind, says which were agreed. Go through them one at a time: Accept the ones his email agrees, and Reject the one it does not.",
+      hints: ["Read Daniel's email first. On the Review tab, Next takes you to each change in turn. Accept keeps it; Reject undoes it. Do not use Accept All: one change was not agreed.", "Accept the purchase order step, Reject \"second\" in Count every second pallet, Accept taking out the fax step, Accept taking out within 5 days, and Accept on the same day."],
+      didIt: "I went through Sarah's changes one at a time: I accepted the purchase order step, taking out the fax step, taking out within 5 days and on the same day, and rejected \"second\".",
+      done: "Four changes accepted, one rejected, each checked against Daniel's email: every pallet is still counted.",
+      seed: inWord(REVIEW, "Goods-in procedure - Sarah's review.docx", { messages: [DANIEL_REVIEW] }, ["outlook"]),
+      showMe: "word.rb.accept",
+      perform: [
+        { action: "acceptChange", arg: { text: "purchase order" } },
+        { action: "rejectChange", arg: { text: "second " } },
+        { action: "acceptChange", arg: { text: "Fax a copy" } },
+        { action: "acceptChange", arg: { text: "within 5 days" } },
+        { action: "acceptChange", arg: { text: "on the same day" } },
+      ],
+      commit: "auto",
+      check: reviewStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-review-track",
+      say: "Sarah's comment asks you to change her number to 01632 960 415 with Track Changes on, so Daniel can see it. Turn on Track Changes on the Review tab, then change 412 to 415.",
+      hints: ["Track Changes is on the Review tab. When it is on, the button is shaded and whatever you change is marked with your name.", "Press Review, then Track Changes. Then double-click 412 at the end of the last line and type 415."],
+      didIt: "I turned on Track Changes on the Review tab, chose 412 and typed 415.",
+      done: "Changed, and marked with your name: Daniel can see exactly what changed.",
+      showMe: "word.rb.trackChanges",
+      perform: [{ action: "trackChanges", arg: true }, { action: "replaceText", arg: { text: "412", with: "415" } }],
+      commit: "auto",
+      check: trackedEditStep(),
+    },
+    {
+      kind: "sim",
+      id: "m8-review-reply",
+      say: "Reply to Sarah's comment to say it is done, so the answer sits under her question. Then save with Ctrl+S.",
+      hints: ["Under Sarah's comment, in the margin, there is a Reply box. A New Comment would start a separate note of your own.", `Click Reply under Sarah's comment, type something like: ${REVIEW_REPLY} Press the arrow to post it, then press Ctrl+S.`],
+      didIt: `I clicked Reply under Sarah's comment, typed "${REVIEW_REPLY}", posted it and pressed Ctrl+S.`,
+      done: "Your reply sits under her comment, and the change and the reply are saved for Daniel to see.",
+      showMe: "word.comment.reply.k1",
+      perform: [{ action: "replyComment", arg: { id: "k1", text: REVIEW_REPLY } }, { action: "wordSave" }],
+      commit: "auto",
+      check: replySaveStep(),
+    },
+  ],
+};
+
 /** Every Module 8 lesson's Do it, for the tests. */
-export const M8_DO = [HEADINGS_DO, LETTER_DO];
+export const M8_DO = [HEADINGS_DO, LETTER_DO, PROOF_DO];
 export const M8_SIM_STEPS: SimStep[] = M8_DO.flatMap((d) => d.steps.filter((s): s is SimStep => s.kind === "sim"));
 
-void [ADDR, openMailStep, priceLetterDoc, writePdf, FIELDS, FORM, FORM_PDF, NOTICE, PRICES, PRICES_PDF, REVIEW];
-void [editorStep, formFieldsStep, formPdfStep, nameSaveStep, pdfMadeStep, pdfMailStep, pdfViewStep, priceFixStep, replySaveStep, reviewStep, trackedEditStep, uploadStep];
+void [ADDR, openMailStep, priceLetterDoc, writePdf, FIELDS, FORM, FORM_PDF, PRICES, PRICES_PDF];
+void [formFieldsStep, formPdfStep, pdfMadeStep, pdfMailStep, pdfViewStep, priceFixStep, uploadStep];

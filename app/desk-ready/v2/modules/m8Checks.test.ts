@@ -7,7 +7,8 @@ import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { finalText, index, paraOf, paraText } from "../win11/word/doc";
 import type { WordState } from "../win11/word/state";
 import { findByPath } from "../win11/fs";
-import { LETTER_BODY, M8_DO, M8_SIM_STEPS } from "./m8Steps";
+import { LETTER_BODY, M8_DO, M8_SIM_STEPS, REVIEW_REPLY } from "./m8Steps";
+import { docIssues } from "../win11/word/spell";
 import { ARRIVE, AFTER, GOODS, H1S, TEMPLATE, WHO_TABLE } from "./m8Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
 
@@ -285,5 +286,105 @@ describe("Lesson 2: a letter from the template", () => {
   it("the wrong folder or name is refused", () => {
     expectFail(judge("m8-tpl-save", saveAs(bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE))), "Documents", "Kent Bakery Christmas deliveries")), /Documents > Letters/);
     expectFail(judge("m8-tpl-save", saveAs(bodyDone(topDone(openPath(start("m8-tpl-new"), TEMPLATE))), "Documents/Letters", "Letter")), /named Letter/);
+  });
+});
+
+/* ── 3. Checking a document, and someone's changes ─────────────────── */
+
+const fixAll = (k: Kit) => {
+  for (let g = 0; g < 10; g++) {
+    const is = docIssues(wd(k).doc)[0];
+    if (!is) break;
+    k.ctl.word.fixIssue(wid(k), is, is.suggestions[0], "editor");
+  }
+  return k;
+};
+const patel = (k: Kit) => over(k, "Patal", "Patel");
+const choose = (k: Kit, t: string, accept: boolean) => {
+  expect(k.ctl.word.selectText(wid(k), t), t).toBe(true);
+  k.ctl.word.resolve(wid(k), accept);
+  return k;
+};
+const reviewed = (k: Kit) => {
+  choose(k, "purchase order", true);
+  choose(k, "second ", false);
+  choose(k, "Fax a copy", true);
+  choose(k, "within 5 days", true);
+  return choose(k, "on the same day", true);
+};
+const tracked415 = (k: Kit) => {
+  if (!wd(k).doc.track) k.ctl.word.toggleTrack(wid(k));
+  return over(k, "412", "415");
+};
+const reply = (k: Kit, t = REVIEW_REPLY) => {
+  k.ctl.word.startReply(wid(k), "k1");
+  k.ctl.word.setDraft(wid(k), t);
+  k.ctl.word.postDraft(wid(k));
+  return k;
+};
+
+describe("Lesson 3: checking a document, and someone's changes", () => {
+  it("fixing the three slips passes; fixing by hand passes too", () => {
+    const k = start("m8-proof-editor");
+    expectPending(judge("m8-proof-editor", k));
+    expectPass(judge("m8-proof-editor", fixAll(k)));
+    const k2 = start("m8-proof-editor");
+    over(k2, "remeber", "remember");
+    over(k2, "a extra", "an extra");
+    expectPending(judge("m8-proof-editor", k2));
+    over(k2, "recieve", "receive");
+    expectPass(judge("m8-proof-editor", k2));
+  });
+  it("Ignore on a real slip is refused", () => {
+    const k = start("m8-proof-editor");
+    const is = docIssues(wd(k).doc).find((x) => x.word === "remeber")!;
+    k.ctl.word.ignoreIssue(wid(k), is, true);
+    expectFail(judge("m8-proof-editor", k), /Ignore on "remeber"/, /type "remember"/);
+  });
+  it("changing more than the slips is refused", () => {
+    const k = fixAll(start("m8-proof-editor"));
+    over(k, "11:00", "10:00");
+    expectFail(judge("m8-proof-editor", k), /Something else in the notice changed/);
+  });
+  it("Patel, saved, passes; a guessed surname is refused; unsaved waits", () => {
+    const k = patel(fixAll(start("m8-proof-editor")));
+    expectPending(judge("m8-proof-name", k));
+    expectPass(judge("m8-proof-name", save(k)));
+    const k2 = over(fixAll(start("m8-proof-editor")), "Patal", "Patil");
+    expectFail(judge("m8-proof-name", k2), /Sarah Patil/, /Patel/);
+  });
+  it("Sarah's changes one at a time, as Daniel agreed, pass", () => {
+    const k = start("m8-review-changes");
+    expectPending(judge("m8-review-changes", k));
+    expectPass(judge("m8-review-changes", reviewed(k)));
+  });
+  it("Accept All, which takes in the wrong change too, is refused", () => {
+    const k = start("m8-review-changes");
+    k.ctl.word.resolve(wid(k), true, "all");
+    expectFail(judge("m8-review-changes", k), /Accept All took in every change/, /Reject "second"/);
+  });
+  it("accepting \"second\" by itself, or rejecting an agreed change, is refused", () => {
+    expectFail(judge("m8-review-changes", choose(start("m8-review-changes"), "second ", true)), /every second pallet/);
+    expectFail(judge("m8-review-changes", choose(start("m8-review-changes"), "Fax a copy", false)), /taking out the fax step/, /Accept it/);
+  });
+  it("the number changed with Track Changes on passes; with it off is refused", () => {
+    const k = tracked415(reviewed(start("m8-review-changes")));
+    expectPass(judge("m8-review-track", k));
+    const k2 = over(reviewed(start("m8-review-changes")), "412", "415");
+    expectFail(judge("m8-review-track", k2), /Track Changes was off/);
+    const k3 = tracked415(reviewed(start("m8-review-changes")));
+    over(k3, "415", "451");
+    expectFail(judge("m8-review-track", k3), /01632 960 415/);
+  });
+  it("a reply under Sarah's comment, saved, passes; a new comment instead is refused", () => {
+    const k = reply(tracked415(reviewed(start("m8-review-changes"))));
+    expectPending(judge("m8-review-reply", k));
+    expectPass(judge("m8-review-reply", save(k)));
+    const k2 = tracked415(reviewed(start("m8-review-changes")));
+    k2.ctl.word.selectText(wid(k2), "Who to ask");
+    k2.ctl.word.newComment(wid(k2));
+    k2.ctl.word.setDraft(wid(k2), REVIEW_REPLY);
+    k2.ctl.word.postDraft(wid(k2));
+    expectFail(judge("m8-review-reply", k2), /new comment of your own/, /Reply under Sarah's comment/);
   });
 });
