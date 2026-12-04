@@ -116,6 +116,12 @@ export default function HomeHolo() {
     const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting && !counted.has(en.target)) { counted.add(en.target); countUp(en.target as HTMLElement, (en.target as HTMLElement).dataset.count || "", 1400); io.unobserve(en.target); } }), { threshold: 0.5 });
     root.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
     stops.push(() => io.disconnect());
+    /* a part of the page out of view stops animating (home.css [data-off]) so
+       the parts on screen get the frames; it picks up again as it comes back */
+    const parts = Array.from(root.querySelectorAll<HTMLElement>(":scope > main > *, :scope > footer"));
+    const off = new IntersectionObserver((ents) => ents.forEach((en) => en.target.toggleAttribute("data-off", !en.isIntersecting)), { rootMargin: "200px 0px" });
+    parts.forEach((el) => off.observe(el));
+    stops.push(() => off.disconnect());
     root.querySelectorAll<HTMLElement>(".panesWrap").forEach((wrap) => {
       const svg = wrap.querySelector<SVGSVGElement>(".wires"), cards = Array.from(wrap.querySelectorAll<HTMLElement>(".pane-card"));
       if (!svg) return;
