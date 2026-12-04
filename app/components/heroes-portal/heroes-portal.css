@@ -243,6 +243,13 @@
 .hlm .db-up p{color:var(--hlm-body);font-size:16px;line-height:1.5}
 .hlm .db-up .meta{font-size:14px;color:var(--hlm-dim);font-weight:700}
 .hlm .db-up .hlm-btn{align-self:flex-start;margin-top:auto}
+/* The button never leaves its card (owner, 2026-12-04: "Start Your First
+   Mission" hung off the right edge on a laptop). The text column is only
+   about half the card, so when it is narrow the button takes its full width
+   at a smaller size, and may wrap rather than overflow. */
+.hlm .db-up .txt{container-type:inline-size;min-width:0}
+.hlm .db-up .hlm-btn{max-width:100%;white-space:normal;text-align:center;line-height:1.15}
+@container (max-width:400px){.hlm .db-up .hlm-btn.big{align-self:stretch;padding:10px 18px;gap:8px;font-size:19px}}
 /* stats band */
 .hlm .db-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
 .hlm .db-stat{padding:16px 18px 16px;border-radius:20px;overflow:hidden}
