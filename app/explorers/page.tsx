@@ -170,7 +170,7 @@ function RankGlyph({ name, size, color }: { name: string; size: number; color: s
     case "RECRUIT":
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" style={{ position: "relative" }}>
-          <path d="M7 15l5-4 5 4" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7 14l5-4 5 4" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "OPERATIVE":
