@@ -135,15 +135,18 @@ export const OPS_TEAM: TTeam = {
   channels: [
     { id: "ch-ops-general", name: "General", unread: 0, posts: [{ id: "ops-g1", from: WHO.daniel, subject: "Our files live here", text: "Everything the team works on goes in the Shared tab of its channel, so we all open the same file. Please don't keep your own copies.", time: at(2026, 11, 2, 9, 5), replies: [] }] },
     { id: "ch-ops-deliveries", name: "Deliveries", unread: 0, posts: [] },
-    { id: "ch-ops-stock", name: "Stock", unread: 0, posts: [] },
+    { id: "ch-ops-stock", name: "Stock", unread: 1, posts: [] },
   ],
 };
 export const SARAH_COUNT: TPost = { id: "ops-s1", from: WHO.sarahPatel, text: "Bay C count is done: 240 large cardboard boxes. Jordan, can you put it in the stock sheet, in this channel's Shared tab? Thanks.", time: NOW - 9 * 60_000, replies: [], mentions: [`jordan.miles@northfieldsupplies.example`] };
 
+/** The OneDrive and the team library are on this PC from day one, as on a real work PC. */
+const CLOUD_FOLDERS = [OD_DRAFTS, LIB_DELIV, LIB_STOCK, LIB_GENERAL];
+
 /* ── 1. Folders that make sense ────────────────────────────────────── */
 
 const L1_NEEDS: Needs = {
-  folders: [DELIV, Y2026, LETTERS],
+  folders: [DELIV, Y2026, LETTERS, ...CLOUD_FOLDERS],
   clear: [Y2025, `${LETTERS}/${HARLOW_LETTER}`],
   files: [
     file(`${DELIV}/${R25A}`, report([["DN-71204", "Harlow Packaging", "Cardboard boxes, large", 200, 200]]), at(2025, 12, 1, 17, 10)),
@@ -291,7 +294,7 @@ export const KENT_NAME: NameSpec = { want: "2026-11-30 Kent Bakery order.xlsx", 
 export const LETTER_NAME: NameSpec = { want: "2026-11-28 Letter to Bright Cafe.docx", date: "2026-11-28", dateSays: "28 November 2026", doc: "the letter", words: "Letter to Bright Cafe" };
 
 const L2_NEEDS: Needs = {
-  folders: [TO_FILE],
+  folders: [TO_FILE, ...CLOUD_FOLDERS],
   clear: [`${TO_FILE}/${PO_NAME.want}`, `${TO_FILE}/${KENT_NAME.want}`, `${TO_FILE}/${LETTER_NAME.want}`],
   files: [
     file(`${TO_FILE}/scan002.pdf`, undefined, at(2026, 12, 2, 15, 12)),

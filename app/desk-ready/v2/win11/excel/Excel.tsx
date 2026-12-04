@@ -46,7 +46,8 @@ export function Excel({ win }: { win: Win }) {
   const dirty = isDirty(x);
   const saved = !!x.fileId && !dirty;
   const nameShown = x.start ? "Excel" : x.name;
-  const status = x.start ? "" : !x.fileId ? "" : saved ? "Saved to this PC" : "";
+  const place = x.fileId && s.fs.nodes[x.fileId] ? placeOf(s.fs, x.fileId) : "pc";
+  const status = x.start ? "" : !x.fileId ? "" : saved ? (place === "library" ? "Saved to SharePoint" : place === "onedrive" ? "Saved to OneDrive" : "Saved to this PC") : "";
   const sh = x.wb.sheets[x.wb.active];
   const inTable = !x.start && sh.tables.some((t) => {
     const a = (x.sel[sh.id] ?? { active: { r: 0, c: 0 } }).active;

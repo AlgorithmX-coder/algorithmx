@@ -732,7 +732,7 @@ function TeamsTab({ id, st }: { id: string; st: TeamsWinState }) {
         </div>
         <div className="tm-list-sec">Your teams</div>
         {s.teams.teams.map((tm) => (
-          <div key={tm.id}>
+          <div key={tm.id} style={{ display: "flex", flexDirection: "column" }}>
             <div className="tm-team" data-sim={`teams.team.${tm.name}`}>
               <span className="tm-team-ico" data-tile={tile(tm)}>
                 {tile(tm)}

@@ -50,7 +50,8 @@ export function Word({ win }: { win: Win }) {
   const wd = ctl.word;
   const dirty = isDirty(w);
   const nameShown = w.start ? "Word" : baseName(w.name);
-  const status = w.start || !w.fileId ? "" : !dirty ? "Saved to this PC" : "";
+  const place = w.fileId && s.fs.nodes[w.fileId] ? placeOf(s.fs, w.fileId) : "pc";
+  const status = w.start || !w.fileId ? "" : !dirty ? (place === "library" ? "Saved to SharePoint" : place === "onedrive" ? "Saved to OneDrive" : "Saved to this PC") : "";
   const inTable = !w.start && whereOf(w.doc, w.sel.f.p)?.r !== undefined;
   const tabs: { id: WdTab; label: string }[] = [...TABS, ...(inTable ? [{ id: "tableDesign" as WdTab, label: "Table Design" }, { id: "tableLayout" as WdTab, label: "Layout" }] : []), ...(w.zone !== "body" ? [{ id: "headerFooter" as WdTab, label: "Header & Footer" }] : [])];
   const tab = (w.tab === "tableDesign" || w.tab === "tableLayout") && !inTable ? "home" : w.tab === "headerFooter" && w.zone === "body" ? "home" : w.tab;
