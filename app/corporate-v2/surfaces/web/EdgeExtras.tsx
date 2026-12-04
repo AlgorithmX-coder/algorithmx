@@ -48,6 +48,9 @@ export type EdgeExtrasProps = {
   renderPopup?: (extensionId: string) => ReactNode;
   /** Hover status for the browser frame's status line. */
   onHover?: (text: string | null) => void;
+  /** False when the toolbar buttons are placed in BrowserFrame's own
+   * `actions` (DownloadsButton); the flyouts still open here. Default true. */
+  drawButtons?: boolean;
 };
 
 export function ExtIcon({ ext, s = 16 }: { ext: EdgeExtension; s?: number }) {
@@ -100,9 +103,21 @@ function Ring({ progress }: { progress: number }) {
   );
 }
 
-export default function EdgeExtras({ children, downloads = [], extensions = [], open, onOpen, onDownloadAction, renderPopup, onHover }: EdgeExtrasProps) {
-  const pinned = extensions.filter((e) => e.pinned);
+/** Edge's Downloads toolbar button, with the progress ring while a file is
+ * under way. For BrowserFrame's `actions`, beside an EdgeExtras with
+ * drawButtons={false} that opens the flyout. */
+export function DownloadsButton({ downloads, open, onClick }: { downloads: EdgeDownload[]; open: boolean; onClick: () => void }) {
   const active = downloads.find((d) => d.state === "downloading" || d.state === "paused");
+  return (
+    <button type="button" className={`edx-tb ${open ? "on" : ""}`} aria-label="Downloads" title="Downloads" onClick={onClick}>
+      {active && <Ring progress={active.progress ?? 0} />}
+      <Ic n="arrow_download_20_regular" s={active ? 14 : 18} />
+    </button>
+  );
+}
+
+export default function EdgeExtras({ children, downloads = [], extensions = [], open, onOpen, onDownloadAction, renderPopup, onHover, drawButtons = true }: EdgeExtrasProps) {
+  const pinned = extensions.filter((e) => e.pinned);
   const showDownloads = downloads.length > 0;
   const toggle = (f: Exclude<EdgeFlyout, null>) => {
     const same = typeof f === "string" ? open === f : typeof open === "object" && open !== null && open.extension === f.extension;
@@ -209,7 +224,7 @@ export default function EdgeExtras({ children, downloads = [], extensions = [], 
   return (
     <div className="edx">
       {children}
-      {order.length > 0 && (
+      {drawButtons && order.length > 0 && (
         <div className="edx-tools">
           {pinned.map((e) => (
             <button
@@ -228,12 +243,7 @@ export default function EdgeExtras({ children, downloads = [], extensions = [], 
               <Ic n="puzzle_piece_20_regular" s={18} />
             </button>
           )}
-          {showDownloads && (
-            <button type="button" className={`edx-tb ${open === "downloads" ? "on" : ""}`} aria-label="Downloads" title="Downloads" onClick={() => toggle("downloads")}>
-              {active && <Ring progress={active.progress ?? 0} />}
-              <Ic n="arrow_download_20_regular" s={active ? 14 : 18} />
-            </button>
-          )}
+          {showDownloads && <DownloadsButton downloads={downloads} open={open === "downloads"} onClick={() => toggle("downloads")} />}
         </div>
       )}
       {flyout}

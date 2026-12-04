@@ -44,7 +44,25 @@ function Figure({ cx, top, scale, skin, coat }: { cx: number; top: number; scale
   );
 }
 
-export default function CallArt({ kind, name, ringing, label }: { kind: "voice" | "video"; name: string; ringing?: boolean; label: string }) {
+export default function CallArt({
+  kind,
+  name,
+  ringing,
+  label,
+  noSelf = false,
+  room: roomAt,
+}: {
+  kind: "voice" | "video";
+  name: string;
+  ringing?: boolean;
+  label: string;
+  /* Leave out the "You" preview in the corner (for a call window that
+   * draws your own preview as a separate tile). Off by default. */
+  noSelf?: boolean;
+  /* Which room is behind them, as an index into the rooms. By default the
+   * room follows the name, so two callers can share one. */
+  room?: number;
+}) {
   const s = seedOf(name);
   if (kind === "voice" || ringing) {
     const ink = VOICE[s % VOICE.length];
@@ -58,7 +76,7 @@ export default function CallArt({ kind, name, ringing, label }: { kind: "voice" 
       </svg>
     );
   }
-  const room = ROOMS[s % ROOMS.length];
+  const room = ROOMS[roomAt === undefined ? s % ROOMS.length : ((roomAt % ROOMS.length) + ROOMS.length) % ROOMS.length];
   const skin = SKIN[(s >> 3) % SKIN.length];
   return (
     <svg className="cl-call-art video" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid slice">
@@ -75,13 +93,13 @@ export default function CallArt({ kind, name, ringing, label }: { kind: "voice" 
       {/* them */}
       <Figure cx={W / 2} top={46} scale={1} skin={skin} coat={room.coat} />
       {/* you, in the corner */}
-      <g>
+      {!noSelf && <g>
         <rect x={W - 76} y={H - 56} width="66" height="46" rx="6" fill="#2a3040" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.5" />
         <svg x={W - 76} y={H - 56} width="66" height="46" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
           <Figure cx={W / 2} top={50} scale={1} skin="#b88d6c" coat="#46506a" />
         </svg>
         <text x={W - 70} y={H - 15} fontFamily={K.sans} fontSize="9" fontWeight="700" fill="#ffffff">You</text>
-      </g>
+      </g>}
     </svg>
   );
 }

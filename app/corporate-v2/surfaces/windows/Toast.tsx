@@ -81,6 +81,7 @@ export function RestartToast({
   onPickTime,
   onTonight,
   onDismiss,
+  onOpen,
 }: {
   /** As Windows writes it in the user's region, for example "18/12/2026". */
   deadline: string;
@@ -90,6 +91,8 @@ export function RestartToast({
   onPickTime?: () => void;
   onTonight?: () => void;
   onDismiss?: () => void;
+  /** A click on the toast's body (Windows opens Settings > Windows Update). */
+  onOpen?: () => void;
 }) {
   return (
     <WinToast
@@ -102,6 +105,7 @@ export function RestartToast({
         { label: "Restart tonight", icon: "arrow_clockwise_20_regular", onClick: onTonight },
       ]}
       onDismiss={onDismiss}
+      onOpen={onOpen}
     />
   );
 }

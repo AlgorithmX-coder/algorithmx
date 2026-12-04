@@ -13,7 +13,7 @@
 
 export { default as MicrosoftSignIn, type SignInStep, type MicrosoftSignInProps } from "./MicrosoftSignIn";
 export { default as FakeUpdatePage, type NewsSite, type FakeUpdatePopup } from "./FakeUpdatePage";
-export { default as EdgeExtras, ExtensionPopup, ExtIcon, type EdgeDownload, type EdgeExtension, type EdgeFlyout, type EdgeExtrasProps } from "./EdgeExtras";
+export { default as EdgeExtras, DownloadsButton, ExtensionPopup, ExtIcon, type EdgeDownload, type EdgeExtension, type EdgeFlyout, type EdgeExtrasProps } from "./EdgeExtras";
 export { default as ShareDialog, OneDriveFiles, type ShareAudience, type ShareRole, type SharePerson, type ShareLink, type ShareState, type ShareDialogProps } from "./ShareDialog";
 export { default as PdfViewer, parseMarks, plainText, countMatches, type PdfBlock, type PdfPage, type PdfViewerProps } from "./PdfViewer";
 export { default as FinanceApp, type FinSupplier, type FinOrder, type FinInvoice, type FinRun, type FinRunItem, type FinView, type FinChange, type FinanceAppProps } from "./FinanceApp";

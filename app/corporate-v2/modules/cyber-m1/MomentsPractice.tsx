@@ -1,0 +1,548 @@
+"use client";
+
+/* Cyber Awareness Module 1's practice ("moments", spot the moment) on the
+ * v2 player. The working morning plays out one moment at a time, in the
+ * manifest's order, where each would arrive: emails in Outlook and Teams
+ * messages in Teams on the approved Windows desktop, the "service desk"
+ * call ringing on the iPhone beside it with what he says as Live Captions.
+ * The courier at reception has no drawn scene in
+ * app/cyber-awareness/scenes, so reception asks over Teams, as the brief
+ * allows.
+ *
+ * The learner looks behind each moment as in the inbox showpiece (the
+ * sender's card, the link's address). Everything the course says is in the
+ * coach: "Something is off" or "This one is fine"; for a moment that
+ * presses a button, the five pressure buttons as chips; then the
+ * manifest's verdict. Finishing is onComplete({}) once every manipulative
+ * moment has its button named, which is when the live player enables
+ * "Continue to Prove" (ClearedPlayer.tsx, the "moments" screen). */
+
+import "@/app/corporate-v2/inbox/inbox.css";
+import "./cyber-m1.css";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { MomentsPractise } from "@/app/ai-cleared/engine/types";
+import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
+import { AppIcon } from "@/app/corporate-v2/inbox/icons";
+import { OutlookSurface, Av, type MailFolder, type MailItem, type Person } from "@/app/corporate-v2/surfaces/outlook";
+import { IPhone, LockScreen, IncomingCall, InCall, AppIcon as PhoneAppIcon, type Caption } from "@/app/corporate-v2/surfaces/phone";
+import { WinDesk, TB_ICON, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
+import { WinToast, ToastStack } from "@/app/corporate-v2/surfaces/windows/Toast";
+import { TeamsAv, TeamsChat, type Chat, type ChatPerson } from "./Teams";
+import {
+  addressFor,
+  appOf,
+  captionsOf,
+  dayLabels,
+  domainOf,
+  hintOf,
+  isDone,
+  isTarget,
+  leverAsk,
+  outcome,
+  previewAfterSubject,
+  splitButton,
+  splitDept,
+  splitFrom,
+  subjectOf,
+  tally,
+  tuesdayOf,
+  type App,
+  type Pick,
+  type Picks,
+} from "./logic";
+
+/* The caller's number as the iPhone shows it. Invented, in Ofcom's range
+ * kept for drama (07700 900000 to 900999), like every number in the
+ * course. */
+const CALLER = "07700 900259";
+
+type Item = {
+  i: number;
+  app: App;
+  time: string;
+  where: string;
+  /** The name the coach and its list use: the display name only, never
+   * the address behind it. */
+  name: string;
+  mail?: { item: Omit<MailItem, "unread">; person: Person; button?: { label: string; href: string } };
+  chat?: { who: ChatPerson; lines: string[] };
+  call?: { captions: string[] };
+};
+
+type CallState = { i: number; state: "ringing" | "declined" | "on" | "ended"; shown: number };
+
+const HOW_OPEN: Record<App, ReactNode> = {
+  outlook: <>A new email has arrived in Outlook. Open it.</>,
+  teams: <>A new message has arrived in Teams. Open it.</>,
+  phone: (
+    <>
+      Your iPhone is ringing. Answer it with <span className="ibc-ctl">Accept</span>.
+    </>
+  ),
+};
+
+const HOW_LOOK: Record<App, ReactNode> = {
+  outlook: <>Look behind it first: hover over the sender&rsquo;s name, and over any link or button.</>,
+  teams: <>Look behind it first: hover over the name.</>,
+  phone: null,
+};
+
+export default function MomentsPractice({ practise: mp, manifest, fill, setCoach, onComplete, onBack, firmName, learnerName }: PracticeProps<MomentsPractise>) {
+  const domain = domainOf(firmName);
+  const me: Person = useMemo(() => ({ name: learnerName, address: `${learnerName.toLowerCase().replace(/[^a-z]/g, "") || "me"}@${domain}` }), [learnerName, domain]);
+  const [day, setDay] = useState<ReturnType<typeof dayLabels> | null>(null);
+  useEffect(() => setDay(dayLabels(tuesdayOf(new Date()))), []);
+
+  const items = useMemo<Item[]>(
+    () =>
+      mp.moments.map((raw, i) => {
+        const m = { ...raw, where: fill(raw.where), from: fill(raw.from), text: fill(raw.text) };
+        const app = appOf(m);
+        const { name, address } = splitFrom(m.from);
+        const base = { i, app, time: m.time, where: m.where, name };
+        if (app === "outlook") {
+          const person: Person = { name, address: address ?? addressFor(name, domain), external: !!address && !address.endsWith(`@${domain}`) };
+          const { body, button } = splitButton(m.text);
+          const mailDomain = person.address.split("@")[1];
+          return {
+            ...base,
+            mail: {
+              person,
+              item: {
+                id: `m${i}`,
+                from: person,
+                to: [{ id: "me", name: me.name, address: me.address }],
+                subject: subjectOf(m.text),
+                time: m.time,
+                when: m.time,
+                body: button ? [body, button] : [body],
+              },
+              button: button ? { label: button, href: `https://${mailDomain}/${button.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` } : undefined,
+            },
+          };
+        }
+        if (app === "teams") {
+          const reception = m.where.toLowerCase() === "reception";
+          const who = reception ? { name: "Reception" } : splitDept(name);
+          /* "Your manager" in Teams shows a person: Tom Ellis, the
+           * learner's manager in Module 2. */
+          const shown = /^your manager$/i.test(who.name) ? { name: "Tom Ellis" } : who;
+          return {
+            ...base,
+            chat: {
+              who: { name: shown.name, address: addressFor(shown.name, domain), dept: "dept" in shown ? shown.dept : undefined },
+              lines: reception ? [`${m.from} is here.`, m.text] : [m.text],
+            },
+          };
+        }
+        return { ...base, call: { captions: captionsOf(m.text) } };
+      }),
+    [mp.moments, fill, domain, me],
+  );
+  const N = items.length;
+
+  const [at, setAt] = useState(-1);
+  const [focus, setFocus] = useState<number | null>(null);
+  const [picks, setPicks] = useState<Picks>({});
+  const [opened, setOpened] = useState<Record<number, true>>({});
+  const [clicked, setClicked] = useState<Record<number, string>>({});
+  const [desk, setDesk] = useState<"outlook" | "teams">("outlook");
+  const [folder, setFolder] = useState<MailFolder>("inbox");
+  const [mailOpen, setMailOpen] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState<string | null>(null);
+  const [toast, setToast] = useState<number | null>(null);
+  const [call, setCall] = useState<CallState | null>(null);
+  const [buzz, setBuzz] = useState(0);
+
+  const markOpened = (k: number) => setOpened((o) => (o[k] ? o : { ...o, [k]: true }));
+
+  /* A moment arrives where it would: a toast and an unread item on the
+   * desktop, or the phone ringing. */
+  const arrive = useCallback(
+    (k: number) => {
+      setAt(k);
+      setFocus(k);
+      setCall((c) => (c && c.state !== "ended" ? { ...c, state: "ended" } : c));
+      if (items[k].app === "phone") {
+        setCall({ i: k, state: "ringing", shown: 0 });
+        setBuzz((b) => b + 1);
+        setToast(null);
+      } else {
+        setToast(k);
+      }
+    },
+    [items],
+  );
+
+  /* Open a moment in its own app, as the coach's list and the toasts do. */
+  const show = useCallback(
+    (k: number) => {
+      const it = items[k];
+      setFocus(k);
+      if (it.app === "outlook") {
+        setDesk("outlook");
+        setFolder("inbox");
+        setMailOpen(`m${k}`);
+        markOpened(k);
+        setToast((t) => (t === k ? null : t));
+      } else if (it.app === "teams") {
+        setDesk("teams");
+        setChatOpen(`c${k}`);
+        markOpened(k);
+        setToast((t) => (t === k ? null : t));
+      }
+    },
+    [items],
+  );
+
+  /* A declined call rings again, as a caller who wants something does. */
+  useEffect(() => {
+    if (call?.state !== "declined") return;
+    const id = setTimeout(() => {
+      setCall((c) => (c && c.state === "declined" ? { ...c, state: "ringing" } : c));
+      setBuzz((b) => b + 1);
+    }, 1600);
+    return () => clearTimeout(id);
+  }, [call?.state]);
+
+  const call0 = (k: number, c: Pick["call"]) => setPicks((ps) => (ps[k] ? ps : { ...ps, [k]: { call: c } }));
+  const lever = (k: number, id: string) => setPicks((ps) => (ps[k] && !ps[k].lever ? { ...ps, [k]: { ...ps[k], lever: id } } : ps));
+
+  const t = tally(mp, picks);
+
+  /* ---------- Outlook: the button's true address on hover ----------
+   * The Outlook surface draws a body as plain paragraphs. The approved
+   * inbox draws a phish's button as Outlook does and shows where it goes
+   * in Outlook's tooltip and in the status line; the same is done here on
+   * the surface's own paragraph, so the surface is not copied. */
+  const olWrap = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; href: string } | null>(null);
+  const openMail = desk === "outlook" && folder === "inbox" && mailOpen ? items.find((x) => `m${x.i}` === mailOpen) ?? null : null;
+  const btn = openMail?.mail?.button;
+  useEffect(() => {
+    setTip(null);
+    const root = olWrap.current;
+    if (!root || !openMail || !btn) return;
+    const el = Array.from(root.querySelectorAll<HTMLElement>(".ibo-body-text p")).find((p) => p.textContent === btn.label);
+    if (!el) return;
+    el.classList.add("ibo-mailbtn", "cm1-mailbtn");
+    el.setAttribute("role", "link");
+    el.tabIndex = 0;
+    const k = openMail.i;
+    const enter = () => {
+      const r = el.getBoundingClientRect();
+      const w = root.getBoundingClientRect();
+      setTip({ x: r.left - w.left, y: r.bottom - w.top + 6, href: btn.href });
+    };
+    const leave = () => setTip(null);
+    const click = (e: Event) => {
+      e.preventDefault();
+      setClicked((c) => ({ ...c, [k]: btn.href }));
+      setFocus(k);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Enter" && click(e);
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("click", click);
+    el.addEventListener("keydown", key);
+    el.addEventListener("contextmenu", leave);
+    return () => {
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("click", click);
+      el.removeEventListener("keydown", key);
+      el.removeEventListener("contextmenu", leave);
+    };
+  }, [openMail, btn]);
+
+  /* ---------- the coach ---------- */
+  const stage = `${at}:${focus}:${focus !== null ? JSON.stringify(picks[focus] ?? null) : ""}`;
+  useEffect(() => {
+    document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
+  }, [stage]);
+
+  const heard = (k: number) => !!opened[k];
+  const coachKey = JSON.stringify({ at, focus, picks, opened, clicked, done: t.done });
+  useEffect(() => {
+    const nextUndone = (() => {
+      for (let j = 0; j <= at; j++) if (!isDone(mp.moments[j], picks[j])) return j;
+      return null;
+    })();
+    const advance = () => {
+      if (nextUndone !== null) show(nextUndone);
+      else if (at < N - 1) arrive(at + 1);
+      else onComplete({});
+    };
+    const list =
+      at >= 0 ? (
+        <div className="ibc-list">
+          <div className="ibc-group">
+            <div className="ibc-group-head">
+              {day ? day.long.split(" ")[0] : ""}
+              <span>
+                {at + 1} of {N}
+              </span>
+            </div>
+            <ul className="cv2-list">
+              {items.slice(0, at + 1).map((x) => (
+                <li key={x.i} className={isDone(mp.moments[x.i], picks[x.i]) ? "done" : focus === x.i ? "now" : ""}>
+                  <button type="button" className="ibc-row cm1-row" onClick={() => show(x.i)}>
+                    <span className="cm1-row-ico" aria-hidden="true">
+                      {x.app === "phone" ? <PhoneAppIcon app="phone" s={14} /> : <AppIcon app={x.app} s={14} />}
+                    </span>
+                    <span className="ibc-row-from">{x.name}</span>
+                    <span className="ibc-row-time">{x.time}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null;
+
+    if (at < 0 || focus === null) {
+      setCoach({
+        eyebrow: "Practise · spot the moment",
+        title: manifest.title,
+        task: fill(mp.task),
+        children: mp.scene ? <p className="ibc-p">{fill(mp.scene)}</p> : undefined,
+        hint: hintOf(t),
+        back: onBack,
+        next: { label: "Start with the first", onClick: () => arrive(0) },
+      });
+      return;
+    }
+
+    const k = focus;
+    const x = items[k];
+    const m = mp.moments[k];
+    const p = picks[k];
+    let task: ReactNode = undefined;
+    let verdict: { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode } | null = null;
+    let next: { label: string; onClick: () => void; disabled?: boolean } | undefined;
+
+    const clickNote = clicked[k] ? (
+      <div className="cv2-fb warn" role="status">
+        <b className="h">You opened {x.mail?.button && clicked[k] === x.mail.button.href ? `"${x.mail.button.label}"` : "the link"}.</b>
+        Nothing opens here. For real, it would have taken you to {clicked[k].replace(/^https?:\/\//, "").split("/")[0]}.
+      </div>
+    ) : null;
+
+    const behind =
+      isTarget(m) && x.mail ? (
+        <ul className="ibc-behind">
+          <li>
+            <span>Behind the name</span>
+            {x.mail.person.address}
+          </li>
+          {x.mail.button && (
+            <li>
+              <span>&ldquo;{x.mail.button.label}&rdquo; goes to</span>
+              {x.mail.button.href}
+            </li>
+          )}
+        </ul>
+      ) : null;
+
+    const chips = p && isTarget(m) && (
+      <div className="ibc-tells">
+        <span className="cv2-label">{leverAsk(p)}</span>
+        <div className="ibc-chips">
+          {mp.levers.map((l) => {
+            const st = !p.lever ? "" : (m.levers ?? []).includes(l.id) ? "right" : l.id === p.lever ? "wrong" : "";
+            return (
+              <button key={l.id} type="button" className="ibc-chip" data-state={st} data-picked={p.lever === l.id} title={fill(l.desc)} disabled={!!p.lever} onClick={() => lever(k, l.id)}>
+                {l.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+
+    let body: ReactNode;
+    if (!heard(k)) {
+      task = x.app === "phone" && call?.i === k && call.state === "on" ? undefined : HOW_OPEN[x.app];
+      body = null;
+    } else if (!p) {
+      task = HOW_LOOK[x.app] ?? undefined;
+      body = (
+        <>
+          {clickNote}
+          <div className="cm1-calls">
+            <button type="button" className="cv2-btn" onClick={() => call0(k, "off")}>
+              Something is off
+            </button>
+            <button type="button" className="cv2-btn" onClick={() => call0(k, "fine")}>
+              This one is fine
+            </button>
+          </div>
+        </>
+      );
+    } else {
+      const o = outcome(m, p);
+      if (o) verdict = { tone: o.tone, title: o.title, body: o.why ? <><p className="ibc-p">{fill(m.why)}</p>{p.lever ? behind : null}</> : undefined };
+      body = (
+        <>
+          {chips}
+          {clickNote}
+        </>
+      );
+      if (isDone(m, p)) next = { label: nextUndone === null && at === N - 1 ? "Continue to Prove" : "Next moment", onClick: advance };
+    }
+
+    const early =
+      t.done && at < N - 1 ? (
+        <div className="cm1-early">
+          <button type="button" className="cv2-btn" onClick={() => onComplete({})}>
+            Continue to Prove
+          </button>
+        </div>
+      ) : null;
+
+    /* The verdict goes above the buttons and the list, as in the inbox. */
+    setCoach({
+      eyebrow: `Practise · ${x.time} · ${x.where}`,
+      title: x.name,
+      task,
+      children: (
+        <>
+          {verdict && (
+            <div className={`cv2-fb ${verdict.tone}`} role="status" aria-live="polite">
+              <b className="h">{verdict.title}</b>
+              {verdict.body}
+            </div>
+          )}
+          {body}
+          {list}
+          {early}
+        </>
+      ),
+      hint: hintOf(t),
+      back: onBack,
+      next,
+    });
+    // The coach is rebuilt from the practice's own state (coachKey) and
+    // the call's state; the handlers it holds read that same state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coachKey, call?.i, call?.state, day, items, setCoach, onBack, onComplete, fill, mp, manifest.title]);
+
+  /* ---------- the desktop ---------- */
+  const arrived = items.slice(0, at + 1);
+  const mails = arrived.filter((x) => x.mail).reverse();
+  const chats: Chat[] = arrived
+    .filter((x) => x.chat)
+    .reverse()
+    .map((x) => ({ id: `c${x.i}`, who: x.chat!.who, time: x.time, lines: x.chat!.lines, unread: !opened[x.i] }));
+  const mailItems: MailItem[] = mails.map((x) => ({ ...x.mail!.item, when: `${day?.short ?? ""} ${x.time}`.trim(), unread: !opened[x.i] }));
+  const badges = { outlook: mails.filter((x) => !opened[x.i]).length, teams: chats.filter((c) => c.unread).length };
+  const clock = at >= 0 ? items[at].time : items[0]?.time ?? "08:52";
+
+  const apps: TaskbarApp[] = [
+    { id: "explorer", label: "File Explorer", icon: TB_ICON.explorer },
+    { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge },
+    { id: "outlook", label: "Outlook", icon: TB_ICON.outlook, running: true, active: desk === "outlook", badge: badges.outlook, onClick: () => setDesk("outlook") },
+    { id: "teams", label: "Microsoft Teams", icon: TB_ICON.teams, running: true, active: desk === "teams", badge: badges.teams, onClick: () => setDesk("teams") },
+  ];
+
+  const tItem = toast !== null && !opened[toast] ? items[toast] : null;
+  const overlay = tItem ? (
+    <ToastStack>
+      {tItem.mail ? (
+        <WinToast
+          app={{ name: "Outlook", icon: <AppIcon app="outlook" s={16} /> }}
+          avatar={<Av name={tItem.mail.person.name} seed={tItem.mail.person.address} s={48} />}
+          title={tItem.mail.person.name}
+          lines={[tItem.mail.item.subject, previewAfterSubject(tItem.mail.item.subject, tItem.mail.item.body.join(" "))]}
+          onOpen={() => show(tItem.i)}
+          onDismiss={() => setToast(null)}
+        />
+      ) : tItem.chat ? (
+        <WinToast
+          app={{ name: "Microsoft Teams", icon: <AppIcon app="teams" s={16} /> }}
+          avatar={<TeamsAv name={tItem.chat.who.name} seed={tItem.chat.who.address} s={48} />}
+          title={tItem.chat.who.name}
+          lines={[tItem.chat.lines[tItem.chat.lines.length - 1]]}
+          onOpen={() => show(tItem.i)}
+          onDismiss={() => setToast(null)}
+        />
+      ) : null}
+    </ToastStack>
+  ) : null;
+
+  /* ---------- the phone ---------- */
+  const callItem = call ? items[call.i] : null;
+  const caps: Caption[] = callItem?.call ? callItem.call.captions.map((text, n) => ({ id: `l${n}`, who: CALLER, text })) : [];
+  let phone: ReactNode;
+  let statusLeft: string | undefined;
+  if (call && call.state === "ringing") {
+    phone = (
+      <IncomingCall
+        caller={CALLER}
+        onAccept={() => {
+          setFocus(call.i);
+          setCall({ ...call, state: "on", shown: 1 });
+        }}
+        onDecline={() => setCall({ ...call, state: "declined" })}
+      />
+    );
+  } else if (call && call.state === "on") {
+    phone = (
+      <InCall
+        name={CALLER}
+        captions={caps.slice(0, Math.max(1, call.shown))}
+        onCaptionStreamed={() => {
+          if (call.shown < caps.length) setTimeout(() => setCall((c) => (c && c.state === "on" ? { ...c, shown: c.shown + 1 } : c)), 650);
+          else markOpened(call.i);
+        }}
+        onEnd={() => {
+          markOpened(call.i);
+          setCall({ ...call, state: "ended" });
+        }}
+      />
+    );
+  } else {
+    statusLeft = "EE";
+    phone = <LockScreen date={day?.long ?? ""} time={clock} notifications={[]} />;
+  }
+
+  return (
+    <div className="ibx-screen cm1">
+      <div className="ibx-monitor">
+        <WinDesk apps={apps} time={clock} date={day?.numeric ?? ""} overlay={overlay}>
+          {desk === "outlook" ? (
+            <div className="cm1-win" ref={olWrap}>
+              <OutlookSurface
+                me={me}
+                module="mail"
+                folder={folder}
+                onFolder={(f) => {
+                  setFolder(f);
+                  setMailOpen(null);
+                }}
+                counts={{ inbox: badges.outlook }}
+                items={folder === "inbox" ? mailItems : []}
+                openId={folder === "inbox" ? mailOpen : null}
+                onOpen={(id) => show(Number(id.slice(1)))}
+                people={mails.map((x) => x.mail!.person)}
+              />
+              {tip && (
+                <div className="ibo-tip cm1-tip" role="tooltip" style={{ left: Math.max(12, tip.x), top: tip.y }}>
+                  {tip.href}
+                </div>
+              )}
+              {tip && <div className="ibo-status cm1-status">{tip.href}</div>}
+            </div>
+          ) : (
+            <TeamsChat me={me.name} firmName={firmName} chats={chats} openId={chatOpen} onOpen={(id) => show(Number(id.slice(1)))} />
+          )}
+        </WinDesk>
+      </div>
+      <div className="ibx-phone">
+        <IPhone time={clock} tone="light" statusLeft={statusLeft} buzz={buzz}>
+          {phone}
+        </IPhone>
+      </div>
+    </div>
+  );
+}

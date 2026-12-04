@@ -22,9 +22,9 @@
 }
 .wxs button,
 .wxp button,
-.wx-toast button,
-.wx-dlg-veil button,
-.wx button {
+/* :where() keeps this reset at zero specificity, so surfaces hosted on the
+ * desktop (Edge pages, Company Portal) keep their own button styles. */
+:where(.wx-toast, .wx-dlg-veil, .wx) button {
   font: inherit;
   color: inherit;
   background: none;

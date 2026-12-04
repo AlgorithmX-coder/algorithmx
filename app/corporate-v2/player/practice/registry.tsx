@@ -1,0 +1,55 @@
+"use client";
+
+import type { Practise } from "@/app/ai-cleared/engine/types";
+import type { PracticeComponent, PracticeEntry, PracticeProps } from "./types";
+import PracticePlaceholder from "./Placeholder";
+import InboxAdapter, { isShowpieceInbox } from "./InboxAdapter";
+import ScenePractice from "@/app/corporate-v2/modules/cyber-m4/ScenePractice";
+import CyberM6Payments, { isCyberM6Payments } from "@/app/corporate-v2/modules/cyber-m6/Payments";
+import CyberM5Outbox from "@/app/corporate-v2/modules/cyber-m5/Outbox";
+import CyberM1Moments from "@/app/corporate-v2/modules/cyber-m1/MomentsPractice";
+import CyberM8Reports from "@/app/corporate-v2/modules/cyber-m8/ReportsPractice";
+import CyberM3Phone from "@/app/corporate-v2/modules/cyber-m3/PhonePractice";
+import CyberM7Calls from "@/app/corporate-v2/modules/cyber-m7/Calls";
+
+/* Every practice kind the manifests use, mapped to its v2 component. A
+ * kind still on the placeholder shows a clearly labelled stand-in. To add
+ * one: write a component that takes PracticeProps (./types.ts, documented
+ * in ../README.md) and point its kind at it here. */
+
+const placeholder: PracticeEntry = { component: PracticePlaceholder, built: () => false };
+
+/* The inbox showpiece draws Module 2's own eight messages. Any other inbox
+ * (none exists today) falls back to the placeholder. */
+function InboxEntry(props: PracticeProps) {
+  if (props.practise.kind === "inbox" && isShowpieceInbox(props.practise)) {
+    return <InboxAdapter {...(props as PracticeProps<Extract<Practise, { kind: "inbox" }>>)} />;
+  }
+  return <PracticePlaceholder {...props} />;
+}
+
+export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
+  /* Cyber Awareness */
+  moments: { component: CyberM1Moments as PracticeComponent, built: () => true },
+  inbox: { component: InboxEntry as PracticeComponent, ownsShell: isShowpieceInbox, built: isShowpieceInbox },
+  phone: { component: CyberM3Phone as PracticeComponent, built: () => true },
+  scene: { component: ScenePractice as PracticeComponent, built: () => true },
+  outbox: { component: CyberM5Outbox as PracticeComponent, built: () => true },
+  payments: { component: CyberM6Payments as PracticeComponent, built: isCyberM6Payments },
+  calls: { component: CyberM7Calls as PracticeComponent, built: () => true },
+  reports: { component: CyberM8Reports as PracticeComponent, built: () => true },
+  /* AI Cleared */
+  sandbox: placeholder,
+  sort: placeholder,
+  situations: placeholder,
+  triage: placeholder,
+  inspect: placeholder,
+  /* AI Fluent */
+  loop: placeholder,
+  spot: placeholder,
+  sources: placeholder,
+};
+
+export function practiceEntry(pr: Practise): PracticeEntry {
+  return PRACTICES[pr.kind] ?? placeholder;
+}
