@@ -7,8 +7,13 @@ import ChatGPT from "./ChatGPT";
 import Claude from "./Claude";
 import Gemini from "./Gemini";
 
-export type { ToolMessage, ToolProps, ToolTier } from "./types";
+export type { ToolMessage, ToolProps, ToolTier, ToolCitation, ToolPhoto, ToolSettingsOpen } from "./types";
 export { useToolChat } from "./useToolChat";
+/* T2: what a citation opens in its new tab. T1: Gemini's History page,
+ * which Gemini opens in its own tab rather than a dialog. */
+export { SourcePage, sourceTab, sourceKind } from "./SourcePage";
+export { GeminiHistoryPage, GEMINI_HISTORY_URL } from "./GeminiExtras";
+export { faviconFor, signedInEmail } from "./extras";
 
 /* Mount one of the four full-size tools by id. */
 export function ToolApp({ tool, ...props }: ToolProps & { tool: ToolId }) {

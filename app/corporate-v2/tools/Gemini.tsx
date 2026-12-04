@@ -5,6 +5,8 @@ import { Google_Sans_Flex } from "next/font/google";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
 import { Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import { Sentences, useToolExtras } from "./extras";
+import { GemAccountCard, GemSettingsMenu, GemTemporaryHero, gemCite } from "./GeminiExtras";
 import "./gemini.css";
 
 /* Google Gemini in the browser, signed in. Measurements, colours, the
@@ -31,7 +33,10 @@ function Sparkle({ className }: { className?: string }) {
   return <img className={className} src="/corporate-v2/brand/gemini.svg" alt="" aria-hidden />;
 }
 
-export default function Gemini({ firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS }: ToolProps) {
+export default function Gemini(props: ToolProps) {
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, webSearch, onOpenCitation, onPickSentence } = props;
+  const x = useToolExtras(props);
+  const tempShown = props.temporary !== undefined || !!props.onTemporaryChange;
   const [rail, setRail] = useState(true);
   const picker = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -49,14 +54,21 @@ export default function Gemini({ firmName, learnerName, tier = "enterprise", mes
   const domain = `${firmName.toLowerCase().replace(/\b(llp|ltd|limited|plc)\b/g, "").replace(/[^a-z]/g, "") || "workspace"}.co.uk`;
 
   const composer = (
-    <div className="gem-comp" data-tall={draft.includes("\n") || draft.length > 70 || attachment ? "1" : "0"} onClick={() => ta.current?.focus()}>
+    <div className="gem-comp" data-tall={draft.includes("\n") || draft.length > 70 || attachment || webSearch ? "1" : "0"} onClick={() => ta.current?.focus()}>
       {attachment && (
         <div className="gem-att">
           <span className="ic"><D n="file" /></span>
           <span className="t"><b>{attachment.title}</b><small>{attachment.kind}</small></span>
         </div>
       )}
-      <button type="button" className="gem-ib plus" aria-label="Open upload file menu"><D n="plus" /></button>
+      {webSearch ? (
+        <span className="gem-tool">
+          <button type="button" className="gem-ib plus" aria-label="Open upload file menu"><D n="plus" /></button>
+          <button type="button" className="gem-chip"><D n="globe" />Search</button>
+        </span>
+      ) : (
+        <button type="button" className="gem-ib plus" aria-label="Open upload file menu"><D n="plus" /></button>
+      )}
       <textarea
         ref={ta}
         rows={1}
@@ -113,7 +125,8 @@ export default function Gemini({ firmName, learnerName, tier = "enterprise", mes
           </div>
         )}
         <div className="gem-foot">
-          <button type="button" className="gem-row"><D n="settings" /><span>Settings &amp; help</span></button>
+          {x.settings && <GemSettingsMenu p={props} close={() => x.setSettings(false)} />}
+          <button type="button" className="gem-row" aria-expanded={!!x.settings} onClick={() => x.setSettings(x.settings ? false : "data")}><D n="settings" /><span>Settings &amp; help</span></button>
           {rail && (
             <div className="gem-loc">
               <span className="dot" />
@@ -135,15 +148,23 @@ export default function Gemini({ firmName, learnerName, tier = "enterprise", mes
       <main className="gem-main" data-empty={empty ? "1" : "0"}>
         {empty && <div className="gem-glow" aria-hidden />}
         <header className="gem-top">
+          {tempShown && <button type="button" className="gem-ib temp" data-on={x.temporary ? "1" : undefined} aria-label="Temporary chat" onClick={() => x.setTemporary(!x.temporary)}><D n="chatDashed" dashed /></button>}
           {free && <button type="button" className="gem-upg">Upgrade</button>}
           <button type="button" className="gem-ib apps" aria-label="Google apps"><svg viewBox="0 0 24 24" aria-hidden>{[6, 12, 18].flatMap((y) => [6, 12, 18].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" fill="currentColor" />))}</svg></button>
-          <span className="gem-av" data-tier={tier} title={work ? `${learnerName} (${firmName})` : learnerName}>{initials(learnerName)}</span>
+          <span className="gem-av" data-tier={tier} role="button" tabIndex={0} aria-expanded={x.menu} onClick={() => x.setMenu(!x.menu)} title={work ? `${learnerName} (${firmName})` : learnerName}>{initials(learnerName)}</span>
+          {x.menu && <GemAccountCard p={props} close={() => x.setMenu(false)} />}
         </header>
 
         {empty ? (
           <div className="gem-hero">
-            <div className="gem-hi"><Sparkle className="gem-hi-spark" />Hi {first}</div>
-            <h1>Where should we start?</h1>
+            {x.temporary ? (
+              <GemTemporaryHero />
+            ) : (
+              <>
+                <div className="gem-hi"><Sparkle className="gem-hi-spark" />Hi {first}</div>
+                <h1>Where should we start?</h1>
+              </>
+            )}
             {composer}
           </div>
         ) : (
@@ -156,9 +177,11 @@ export default function Gemini({ firmName, learnerName, tier = "enterprise", mes
                   ) : (
                     <div key={m.id} className="gem-a" data-pending={m.pending ? "1" : "0"}>
                       {m.pending && !m.text ? (
-                        <div className="gem-think" aria-label="Gemini is thinking"><Sparkle className="gem-spin" /></div>
+                        <div className="gem-think" aria-label="Gemini is thinking"><Sparkle className="gem-spin" />{webSearch && <span className="shimmer">Searching the web</span>}</div>
+                      ) : m.sentences && !m.pending ? (
+                        <div className="gem-md"><Sentences m={m} onPick={onPickSentence} /></div>
                       ) : (
-                        <div className="gem-md"><Md text={m.text} /></div>
+                        <div className="gem-md"><Md text={m.text} cite={m.citations ? gemCite(m, onOpenCitation) : undefined} markers={m.citeMarkers} /></div>
                       )}
                       {!m.pending && m.text && (
                         <div className="gem-acts">

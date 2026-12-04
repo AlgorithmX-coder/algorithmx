@@ -1,0 +1,99 @@
+/* ChatGPT additions (account menu, Settings, Temporary Chat, citations,
+ * Search). Same prefix and tokens as chatgpt.css. Only rules for new
+ * elements, plus position: relative on two existing boxes so the popovers
+ * anchor; neither moves anything. */
+
+.gpt { position: relative; }
+.gpt-foot { position: relative; }
+
+/* account menu: opens upward from the account row */
+.gpt-am { position: absolute; left: 0; right: 0; bottom: calc(100% - 4px); z-index: 30; padding: 6px; background: #fff; border: 1px solid rgba(13, 13, 13, 0.08); border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.06); }
+.gpt-am-mail { display: flex; align-items: center; gap: 8px; padding: 8px 10px; color: var(--gpt-muted); font-size: 14px; }
+.gpt-am-mail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gpt-am-mail svg.d { width: 18px; height: 18px; }
+.gpt-am-sep { height: 1px; margin: 4px 6px; background: var(--gpt-line); }
+.gpt-am-h { padding: 6px 10px 2px; font-size: 12px; color: var(--gpt-faint); }
+.gpt-am-i { display: flex !important; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 10px !important; border-radius: 10px; font-size: 14px; }
+.gpt-am-i:hover { background: var(--gpt-hover) !important; }
+.gpt-am-i .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gpt-am-i svg.d { width: 18px; height: 18px; stroke-width: 1.6; }
+.gpt-am-i svg.tail { width: 14px; height: 14px; color: var(--gpt-faint); }
+.gpt-am-ws { width: 22px; height: 22px; border-radius: 6px; background: #e8e8e8; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex: none; }
+.gpt-am-ws.firm { background: #1f9d55; color: #fff; }
+.gpt-row.acct[aria-expanded="true"] { background: var(--gpt-hover); }
+.gpt-row.acct .two small[data-wrap="1"] { white-space: normal; }
+
+/* Settings dialog: dim, 680 x 520 card, nav left */
+.gpt-dim { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.34); padding: 16px; }
+.gpt-dim.inner { z-index: 60; border-radius: 16px; background: rgba(0, 0, 0, 0.24); }
+.gpt-set { position: relative; width: min(680px, 100%); height: min(520px, 100%); display: grid; grid-template-columns: 188px minmax(0, 1fr); background: #fff; border-radius: 16px; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.22); overflow: hidden; }
+.gpt-set-nav { display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; background: #f9f9f9; border-right: 1px solid var(--gpt-line); }
+.gpt-set-x { margin: 0 0 6px 0; color: var(--gpt-muted) !important; }
+.gpt-set-x svg.d { width: 18px; height: 18px; }
+.gpt-set-tab { display: flex !important; align-items: center; gap: 8px; height: 36px; padding: 0 10px !important; border-radius: 10px; font-size: 14px; }
+.gpt-set-tab:hover { background: var(--gpt-hover) !important; }
+.gpt-set-tab[data-on="1"] { background: #ececec !important; }
+.gpt-set-tab svg.d { width: 18px; height: 18px; stroke-width: 1.6; }
+.gpt-set-pane { padding: 22px 24px; overflow-y: auto; }
+.gpt-set-pane h2 { margin: 0 0 8px; padding-bottom: 14px; border-bottom: 1px solid var(--gpt-line); font-size: 18px; line-height: 24px; font-weight: 500; }
+.gpt-set-row { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 8px 0 !important; border-bottom: 1px solid var(--gpt-line) !important; font-size: 14px; }
+.gpt-set-row:last-child { border-bottom: none !important; }
+.gpt-set-row.link:hover .v { color: var(--gpt-ink); }
+.gpt-set-row .v { display: inline-flex; align-items: center; gap: 4px; color: var(--gpt-muted); }
+.gpt-set-row .v svg.d { width: 16px; height: 16px; }
+.gpt-set-btn { height: 36px; padding: 0 14px !important; border-radius: 999px; border: 1px solid #dcdcdc !important; font-size: 14px; font-weight: 500; }
+.gpt-set-btn:hover { background: var(--gpt-hover) !important; }
+.gpt-set-btn.red { color: #e02e2a !important; border-color: #f4c7c6 !important; }
+.gpt-set-btn.red:hover { background: #fdf1f1 !important; }
+
+.gpt-mi-dlg { width: min(460px, 100%); background: #fff; border-radius: 16px; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.25); padding: 20px 22px 18px; }
+.gpt-mi-head { display: flex; align-items: center; justify-content: space-between; margin: -6px -8px 10px 0; }
+.gpt-mi-head h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; }
+.gpt-mi-row { display: flex; align-items: flex-start; gap: 18px; padding: 10px 0 16px; }
+.gpt-mi-row b { display: block; font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+.gpt-mi-row p { margin: 0; font-size: 13.5px; line-height: 19px; color: var(--gpt-muted); }
+.gpt-mi-row u { text-underline-offset: 2px; color: var(--gpt-ink); }
+.gpt-mi-foot { display: flex; justify-content: flex-end; }
+.gpt-mi-done { height: 38px; padding: 0 18px !important; border-radius: 999px; background: #0d0d0d !important; color: #fff !important; font-weight: 500; font-size: 14px; }
+.gpt-mi-done:hover { background: #333 !important; }
+
+/* switch: 32 x 20 pill, ChatGPT blue when on */
+.gpt-sw { position: relative; flex: none; width: 32px; height: 20px; margin-top: 2px; border-radius: 999px !important; background: #d9d9d9 !important; transition: background-color 0.15s; }
+.gpt-sw[data-on="1"] { background: var(--gpt-blue) !important; }
+.gpt-sw i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 0.15s; }
+.gpt-sw[data-on="1"] i { transform: translateX(12px); }
+
+/* Temporary Chat */
+.gpt-ib[data-temp="1"] { background: #ececec; }
+.gpt-temp-h { margin: 0 0 10px !important; }
+.gpt-temp-p { max-width: 540px; margin: 0 0 28px; font-size: 14px; line-height: 21px; color: var(--gpt-muted); text-align: center; }
+
+/* citations: grey pill, the site name; inverts on hover */
+.gpt-cite-wrap { position: relative; display: inline-block; vertical-align: 1px; margin-left: 4px; }
+.gpt-cite { display: inline-flex !important; align-items: center; gap: 3px; height: 19px; padding: 0 7px !important; border-radius: 10px; background: #f0f0f0 !important; color: var(--gpt-muted) !important; font-size: 11.5px !important; line-height: 19px; font-weight: 500; white-space: nowrap; }
+.gpt-cite .more { opacity: 0.8; }
+.gpt-cite:hover, .gpt-cite-wrap:hover .gpt-cite { background: #0d0d0d !important; color: #fff !important; }
+.gpt-cite-card, .gpt-src-list { position: absolute; z-index: 25; width: 300px; padding: 6px; background: #fff; border: 1px solid rgba(13, 13, 13, 0.08); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14); line-height: 18px; }
+.gpt-cite-card { left: 0; top: calc(100% + 4px); }
+.gpt-cite-row { display: flex !important; flex-direction: column; gap: 3px; width: 100%; padding: 8px 10px !important; border-radius: 10px; text-align: left; }
+.gpt-cite-row:hover { background: var(--gpt-hover) !important; }
+.gpt-cite-row .site { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gpt-muted); }
+.gpt-cite-row .site img, .gpt-src-btn img { width: 14px; height: 14px; border-radius: 50%; }
+.gpt-cite-row b { font-size: 13.5px; font-weight: 500; color: var(--gpt-ink); }
+.gpt-src { position: relative; margin-left: 4px; }
+.gpt-src-btn { display: inline-flex !important; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 8px !important; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--gpt-ink); }
+.gpt-src-btn:hover, .gpt-src-btn[aria-expanded="true"] { background: var(--gpt-hover) !important; }
+.gpt-src-btn .stack { display: inline-flex; }
+.gpt-src-btn .stack img { box-shadow: 0 0 0 1.5px #fff; }
+.gpt-src-btn .stack img + img { margin-left: -5px; }
+.gpt-src-list { left: 0; bottom: calc(100% + 4px); }
+.gpt-src-h { padding: 6px 10px 4px; font-size: 13px; font-weight: 600; }
+
+/* Search chip in the composer (web search on) */
+.gpt-tool { grid-area: plus; display: flex; align-items: center; gap: 6px; }
+.gpt-chip { display: inline-flex !important; align-items: center; gap: 5px; height: 36px; padding: 0 12px 0 10px !important; border-radius: 999px; color: var(--gpt-blue) !important; font-size: 14px; font-weight: 500; }
+.gpt-chip:hover { background: #edf3fe !important; }
+.gpt-chip svg.d { width: 18px; height: 18px; stroke-width: 1.6; }
+.gpt-searching { display: inline-block; font-size: 15px; color: transparent; background: linear-gradient(90deg, #8f8f8f 0%, #d6d6d6 40%, #8f8f8f 80%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: gpt-shim 1.8s linear infinite; }
+@keyframes gpt-shim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .gpt-searching { animation: none; color: var(--gpt-faint); } }

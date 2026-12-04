@@ -7,7 +7,11 @@ import type { ToolMessage } from "./types";
 
 /* Simple markdown, as the real apps render it: paragraphs, **bold**,
  * "- " bullets and "1. " numbered lists. Each vendor styles the tags. */
-export function Md({ text }: { text: string }) {
+/** Draws a run of citation markers ([1][3]) in the vendor's own style. */
+export type CiteRender = (ns: number[], key: string) => ReactNode;
+
+export function Md({ text, cite, markers }: { text: string; cite?: CiteRender; markers?: "brackets" | "parens" }) {
+  const inline = (t: string) => (cite ? <CiteInline text={t} cite={cite} markers={markers} /> : <PlainInline text={t} />);
   const blocks = text.replace(/\r/g, "").split(/\n{2,}/);
   const out: ReactNode[] = [];
   blocks.forEach((b, i) => {
@@ -19,21 +23,41 @@ export function Md({ text }: { text: string }) {
     let k = 0;
     const para: string[] = [];
     while (k < lines.length && !isNum(lines[k]) && !isBul(lines[k])) para.push(lines[k++]);
-    if (para.length) out.push(<p key={`${i}p`}>{para.map((l, j) => <span key={j}>{j > 0 && <br />}<Inline text={l} /></span>)}</p>);
+    if (para.length) out.push(<p key={`${i}p`}>{para.map((l, j) => <span key={j}>{j > 0 && <br />}{inline(l)}</span>)}</p>);
     if (k < lines.length) {
       const numbered = isNum(lines[k]);
       const items = lines.slice(k).map((l) => l.replace(/^\s*(\d+[.)]|[-*•])\s/, ""));
       out.push(numbered
-        ? <ol key={`${i}l`}>{items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ol>
-        : <ul key={`${i}l`}>{items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>);
+        ? <ol key={`${i}l`}>{items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ol>
+        : <ul key={`${i}l`}>{items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ul>);
     }
   });
   return <>{out}</>;
 }
 
-function Inline({ text }: { text: string }) {
+function PlainInline({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return <>{parts.map((p, i) => (p.startsWith("**") && p.endsWith("**") && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong> : <span key={i}>{p}</span>))}</>;
+}
+
+/* Inline text with citation markers. A run of markers with nothing
+ * between them ("[1][3]") is one group, as the vendors draw it. The space
+ * before a marker is dropped: the vendor's chip carries its own margin. */
+function CiteInline({ text, cite, markers }: { text: string; cite: CiteRender; markers?: "brackets" | "parens" }) {
+  const run = markers === "parens" ? /(\s?(?:\(\d+\))+)/g : /(\s?(?:\[\d+\])+)/g;
+  const one = markers === "parens" ? /\((\d+)\)/g : /\[(\d+)\]/g;
+  const parts = text.split(run);
+  return (
+    <>
+      {parts.map((p, i) => {
+        if (i % 2 === 1) {
+          const ns = [...p.matchAll(one)].map((m) => Number(m[1]));
+          return <span key={i}>{cite(ns, `c${i}`)}</span>;
+        }
+        return <PlainInline key={i} text={p} />;
+      })}
+    </>
+  );
 }
 
 /* A verbatim vendor icon: the SVG markup exactly as captured. */

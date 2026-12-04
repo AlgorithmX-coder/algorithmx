@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
 import { Md, copyText, sendKeys, timeGreeting, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import { Sentences, useToolExtras } from "./extras";
+import { CldAccountMenu, CldIncognitoHero, CldSettings, cldCite } from "./ClaudeExtras";
 import "./claude.css";
 
 /* Claude in the browser (claude.ai/new), signed in. Structure, wording and
@@ -39,7 +41,9 @@ function ChatToggleIcon() {
   );
 }
 
-export default function Claude({ firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light" }: ToolProps) {
+export default function Claude(props: ToolProps) {
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence } = props;
+  const x = useToolExtras(props);
   const [rail, setRail] = useState(true);
   const picker = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -50,7 +54,7 @@ export default function Claude({ firmName, learnerName, tier = "enterprise", mes
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
 
   const work = tier === "enterprise";
-  const plan = work ? firmName : tier === "consumer-paid" ? "Pro" : "Free";
+  const plan = work ? (tierDetail ? "Team" : firmName) : tier === "consumer-paid" ? "Pro" : "Free";
   const model = tier === "consumer-free" ? "Sonnet 5" : "Opus 5.5";
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
@@ -75,7 +79,14 @@ export default function Claude({ firmName, learnerName, tier = "enterprise", mes
           onKeyDown={sendKeys(canSend, onSend)}
         />
         <div className="cld-bar">
-          <button type="button" className="cld-ib" aria-label="Add files, connectors, and more"><D n="plus" /></button>
+          {webSearch ? (
+            <span className="cld-bar-l">
+              <button type="button" className="cld-ib" aria-label="Add files, connectors, and more"><D n="plus" /></button>
+              <button type="button" className="cld-ib web" aria-label="Web search"><D n="globe" /></button>
+            </span>
+          ) : (
+            <button type="button" className="cld-ib" aria-label="Add files, connectors, and more"><D n="plus" /></button>
+          )}
           <span className="cld-bar-r">
             <button type="button" className="cld-ib mic" aria-label="Dictate"><D n="mic" /><D n="chevron" className="chev" /></button>
             {streaming ? (
@@ -148,18 +159,24 @@ export default function Claude({ firmName, learnerName, tier = "enterprise", mes
             ))}
           </div>
         )}
-        <div className="cld-foot">
-          <button type="button" className="cld-acct">
+        <div className="cld-foot" data-two={tierDetail && work && rail ? "1" : undefined}>
+          {x.menu && <CldAccountMenu p={props} close={() => x.setMenu(false)} openSettings={() => x.setSettings("data")} />}
+          <button type="button" className="cld-acct" aria-expanded={x.menu} onClick={() => x.setMenu(!x.menu)}>
             <span className="cld-av">{(first[0] || "Y").toUpperCase()}</span>
-            {rail && <span className="cld-who"><span className="n">{first}</span><span className="p">&middot; {plan}</span><D n="chevron" /></span>}
+            {rail && (tierDetail && work ? (
+              <span className="cld-who2"><span className="cld-who"><span className="n">{first}</span><span className="p">&middot; {plan}</span><D n="chevron" /></span><small>{firmName}</small></span>
+            ) : (
+              <span className="cld-who"><span className="n">{first}</span><span className="p">&middot; {plan}</span><D n="chevron" /></span>
+            ))}
           </button>
           {rail && <button type="button" className="cld-ib" aria-label="Get apps and extensions"><D n="devices" /></button>}
         </div>
       </aside>
 
-      <main className="cld-main">
+      <main className="cld-main" data-incognito={x.temporary ? "1" : undefined}>
+        {x.temporary && !empty && <span className="cld-inc-tag"><D n="ghost" />Incognito chat</span>}
         {empty ? (
-          <button type="button" className="cld-ib ghost" aria-label="Incognito chat"><D n="ghost" /></button>
+          <button type="button" className="cld-ib ghost" data-on={x.temporary ? "1" : undefined} aria-label="Incognito chat" onClick={() => x.setTemporary(!x.temporary)}><D n="ghost" /></button>
         ) : (
           <header className="cld-top">
             <button type="button" className="cld-title"><span>{(messages[0]?.text ?? "").split(/\s+/).join(" ").slice(0, 48)}</span><D n="chevron" /></button>
@@ -168,7 +185,7 @@ export default function Claude({ firmName, learnerName, tier = "enterprise", mes
         )}
         {empty ? (
           <div className="cld-hero">
-            <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>
+            {x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}
             {composer}
           </div>
         ) : (
@@ -180,9 +197,17 @@ export default function Claude({ firmName, learnerName, tier = "enterprise", mes
                     <div key={m.id} className="cld-u"><div className="b">{m.text}</div></div>
                   ) : (
                     <div key={m.id} className="cld-a">
-                      {m.text && <div className="cld-md"><Md text={m.text} /></div>}
+                      {m.sentences && !m.pending ? (
+                        <div className="cld-md"><Sentences m={m} onPick={onPickSentence} /></div>
+                      ) : (
+                        m.text && <div className="cld-md"><Md text={m.text} cite={m.citations ? cldCite(m, onOpenCitation) : undefined} markers={m.citeMarkers} /></div>
+                      )}
                       {m.pending ? (
-                        <Spark className="cld-spark think" />
+                        webSearch && !m.text ? (
+                          <div className="cld-searching"><Spark />Searching the web</div>
+                        ) : (
+                          <Spark className="cld-spark think" />
+                        )
                       ) : (
                         <div className="cld-acts">
                           {i === messages.length - 1 && <Spark className="cld-spark rest" />}
@@ -205,6 +230,7 @@ export default function Claude({ firmName, learnerName, tier = "enterprise", mes
             </div>
           </>
         )}
+        <CldSettings p={props} open={x.settings} setOpen={x.setSettings} training={x.training} setTraining={x.setTraining} />
       </main>
     </div>
   );

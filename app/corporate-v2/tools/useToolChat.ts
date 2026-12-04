@@ -11,13 +11,16 @@ import type { ToolMessage } from "./types";
 let seq = 0;
 const nextId = () => `m${Date.now().toString(36)}${(seq++).toString(36)}`;
 
-export function useToolChat({ reply, onSent, thinkMs = 1300, wordMs = 28 }: {
+export function useToolChat({ reply, onSent, thinkMs = 1300, wordMs = 28, replyExtras }: {
   /** What the tool answers to this prompt. */
   reply: (prompt: string) => string;
   /** Called with the prompt the moment it is sent (marking hooks in here). */
   onSent?: (prompt: string) => void;
   thinkMs?: number;
   wordMs?: number;
+  /** Optional: citations or sentences that belong to the reply to this
+   * prompt. Applied to the assistant message as it starts to stream. */
+  replyExtras?: (prompt: string) => Partial<ToolMessage>;
 }) {
   const [messages, setMessages] = useState<ToolMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -33,14 +36,14 @@ export function useToolChat({ reply, onSent, thinkMs = 1300, wordMs = 28 }: {
 
   const wait = (ms: number) => new Promise<void>((res) => { timers.current.push(window.setTimeout(res, ms)); });
 
-  const send = useCallback(async () => {
+  const sendWith = useCallback(async (extra?: Partial<ToolMessage>) => {
     const prompt = draft.trim();
-    if (!prompt || busy) return;
+    if ((!prompt && !extra?.photo) || busy) return;
     const my = ++run.current;
     const aiId = nextId();
     setDraft("");
     setBusy(true);
-    setMessages((m) => [...m, { id: nextId(), role: "user", text: prompt }, { id: aiId, role: "assistant", text: "", pending: true }]);
+    setMessages((m) => [...m, { ...extra, id: nextId(), role: "user", text: prompt }, { ...replyExtras?.(prompt), id: aiId, role: "assistant", text: "", pending: true }]);
     onSent?.(prompt);
     await wait(thinkMs);
     if (run.current !== my) return;
@@ -58,7 +61,9 @@ export function useToolChat({ reply, onSent, thinkMs = 1300, wordMs = 28 }: {
     }
     setMessages((m) => m.map((x) => (x.id === aiId ? { ...x, pending: false } : x)));
     setBusy(false);
-  }, [draft, busy, reply, onSent, thinkMs, wordMs]);
+  }, [draft, busy, reply, onSent, thinkMs, wordMs, replyExtras]);
+
+  const send = useCallback(() => { void sendWith(); }, [sendWith]);
 
   const newChat = useCallback(() => {
     run.current++;
@@ -68,5 +73,5 @@ export function useToolChat({ reply, onSent, thinkMs = 1300, wordMs = 28 }: {
     setBusy(false);
   }, []);
 
-  return { messages, setMessages, draft, setDraft, send, newChat, busy, canSend: !!draft.trim() && !busy };
+  return { messages, setMessages, draft, setDraft, send, sendWith, newChat, busy, canSend: !!draft.trim() && !busy };
 }

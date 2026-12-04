@@ -5,6 +5,8 @@ import type { ToolProps } from "./types";
 import { GPT } from "./gptIcons";
 import { D } from "./drawn";
 import { Md, Svg, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
+import { Sentences, useToolExtras } from "./extras";
+import { GptAccountMenu, GptSettings, GptSources, GptTemporaryHero, gptCite } from "./ChatGPTExtras";
 import "./chatgpt.css";
 
 /* ChatGPT in the browser, signed in. Measurements, colours and the rail
@@ -23,7 +25,9 @@ const MODELS = [
   { name: "Pro", sub: "Research-grade intelligence" },
 ];
 
-export default function ChatGPT({ firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS }: ToolProps) {
+export default function ChatGPT(props: ToolProps) {
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, tierDetail, webSearch, onOpenCitation, onPickSentence } = props;
+  const x = useToolExtras(props);
   const [rail, setRail] = useState(true);
   const picker = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -37,7 +41,9 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
   const work = tier === "enterprise";
   const free = tier === "consumer-free";
   const model = free ? "ChatGPT" : "ChatGPT 5.5";
-  const plan = work ? `${firmName} · Business` : tier === "consumer-paid" ? "Plus" : "Free";
+  const plan = tierDetail
+    ? work ? `${firmName} · Business workspace` : tier === "consumer-paid" ? "Personal · Plus" : "Personal · Free"
+    : work ? `${firmName} · Business` : tier === "consumer-paid" ? "Plus" : "Free";
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
 
@@ -52,14 +58,21 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
   );
 
   const composer = (
-    <div className="gpt-comp" data-multi={multi || !!attachment ? "1" : "0"}>
+    <div className="gpt-comp" data-multi={multi || !!attachment || webSearch ? "1" : "0"}>
       {attachment && (
         <div className="gpt-att">
           <span className="ic"><D n="file" /></span>
           <span className="t"><b>{attachment.title}</b><small>{attachment.kind}</small></span>
         </div>
       )}
-      <button type="button" className="gpt-ib plus" aria-label="Add files and more"><D n="plus" /></button>
+      {webSearch ? (
+        <span className="gpt-tool">
+          <button type="button" className="gpt-ib plus" aria-label="Add files and more"><D n="plus" /></button>
+          <button type="button" className="gpt-chip"><D n="globe" />Search</button>
+        </span>
+      ) : (
+        <button type="button" className="gpt-ib plus" aria-label="Add files and more"><D n="plus" /></button>
+      )}
       <textarea
         ref={ta}
         rows={1}
@@ -112,9 +125,10 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
               <span className="two"><span>Upgrade plan</span><small>More access to the best models</small></span>
             </button>
           )}
-          <button type="button" className="gpt-row acct">
+          {x.menu && <GptAccountMenu p={props} close={() => x.setMenu(false)} openSettings={() => x.setSettings("data")} />}
+          <button type="button" className="gpt-row acct" aria-expanded={x.menu} onClick={() => x.setMenu(!x.menu)}>
             <span className="gpt-av" data-tier={tier}>{initials(learnerName)}</span>
-            {rail && <span className="two"><span>{learnerName}</span><small>{plan}</small></span>}
+            {rail && <span className="two"><span>{learnerName}</span><small data-wrap={tierDetail && work ? "1" : undefined}>{plan}</small></span>}
           </button>
         </div>
       </aside>
@@ -150,13 +164,13 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
             {free && <button type="button" className="gpt-upgrade">Upgrade</button>}
             {!empty && <button type="button" className="gpt-share"><D n="share" />Share</button>}
             {!empty && <button type="button" className="gpt-ib" aria-label="Open conversation options"><D n="more" /></button>}
-            {empty && <button type="button" className="gpt-ib" aria-label="Turn on temporary chat"><D n="chatDashed" dashed /></button>}
+            {empty && <button type="button" className="gpt-ib" data-temp={x.temporary ? "1" : undefined} aria-label={x.temporary ? "Turn off temporary chat" : "Turn on temporary chat"} onClick={() => x.setTemporary(!x.temporary)}><D n="chatDashed" dashed /></button>}
           </div>
         </header>
 
         {empty ? (
           <div className="gpt-hero">
-            <h1>Where should we begin?</h1>
+            {x.temporary ? <GptTemporaryHero /> : <h1>Where should we begin?</h1>}
             {composer}
           </div>
         ) : (
@@ -169,9 +183,11 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
                   ) : (
                     <div key={m.id} className="gpt-a">
                       {m.pending && !m.text ? (
-                        <span className="gpt-think" aria-label="ChatGPT is thinking" />
+                        webSearch ? <span className="gpt-searching">Searching the web</span> : <span className="gpt-think" aria-label="ChatGPT is thinking" />
+                      ) : m.sentences && !m.pending ? (
+                        <div className="gpt-md"><Sentences m={m} onPick={onPickSentence} /></div>
                       ) : (
-                        <div className="gpt-md"><Md text={m.text} />{m.pending && <span className="gpt-caret" />}</div>
+                        <div className="gpt-md"><Md text={m.text} cite={m.citations ? gptCite(m, onOpenCitation) : undefined} markers={m.citeMarkers} />{m.pending && <span className="gpt-caret" />}</div>
                       )}
                       {!m.pending && m.text && (
                         <div className="gpt-acts">
@@ -181,6 +197,7 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
                           <button type="button" className="gpt-ib sm" aria-label="Share"><D n="share" /></button>
                           <button type="button" className="gpt-ib sm" aria-label="Try again"><D n="retry" /></button>
                           <button type="button" className="gpt-ib sm" aria-label="More actions"><D n="more" /></button>
+                          {m.citations && <GptSources m={m} onOpen={onOpenCitation} />}
                         </div>
                       )}
                     </div>
@@ -195,6 +212,7 @@ export default function ChatGPT({ firmName, learnerName, tier = "enterprise", me
           </>
         )}
       </main>
+      <GptSettings p={props} open={x.settings} setOpen={x.setSettings} training={x.training} setTraining={x.setTraining} />
     </div>
   );
 }

@@ -1,0 +1,93 @@
+/* Gemini additions (Settings & help menu, account card, temporary chat,
+ * source chips, Search chip) and the Gemini History page. Same prefix and
+ * tokens as gemini.css; the History page uses gemh-. Only new elements,
+ * plus position: relative on the rail foot and the root. */
+
+.gem { position: relative; }
+.gem-foot { position: relative; }
+.gem-row[aria-expanded="true"] { background: var(--gem-rail-hover); }
+
+/* Settings & help menu: a Material menu beside the rail foot */
+.gem-sm { position: absolute; left: 4px; bottom: calc(100% - 4px); z-index: 30; width: 240px; padding: 8px 0; background: #fff; border-radius: 12px; box-shadow: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3); }
+.gem-sm-i { display: flex !important; align-items: center; justify-content: space-between; width: 100%; height: 40px; padding: 0 16px 0 20px !important; font-size: 14px; color: var(--gem-ink); }
+.gem-sm-i:hover { background: var(--gem-hover) !important; }
+.gem-sm-i svg.d { width: 18px; height: 18px; color: var(--gem-ink2); }
+.gem-sm-sep { height: 1px; margin: 6px 0; background: #e3e3e3; }
+
+/* Google account card */
+.gem-top { position: relative; }
+.gem-av[role="button"] { cursor: pointer; }
+.gem-ac { position: absolute; top: 58px; right: 10px; z-index: 40; width: 390px; padding: 14px 14px 12px; border-radius: 28px; background: #e9eef6; box-shadow: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--gem-ink); }
+.gem-ac-mail { font-size: 14px; font-weight: 500; margin-top: 4px; }
+.gem-ac-managed { font-size: 12px; color: var(--gem-muted); margin-top: 2px; }
+.gem-ac-av { width: 76px; height: 76px; margin: 18px 0 10px; border-radius: 50%; background: #0b57d0; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 30px; }
+.gem-ac-av[data-tier="consumer-free"] { background: #1e8e3e; }
+.gem-ac-av[data-tier="consumer-paid"] { background: #a142f4; }
+.gem-ac-hi { font-size: 22px; line-height: 28px; margin-bottom: 14px; }
+.gem-ac-manage { height: 40px; padding: 0 24px !important; border-radius: 999px; border: 1px solid #747775 !important; color: #0b57d0 !important; font-size: 14px; font-weight: 500 !important; margin-bottom: 14px; }
+.gem-ac-manage:hover { background: rgba(11, 87, 208, 0.06) !important; }
+.gem-ac-box { width: 100%; border-radius: 20px; background: #fff; overflow: hidden; }
+.gem-ac-row { display: flex !important; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 8px 20px !important; text-align: left; border-bottom: 2px solid #e9eef6 !important; }
+.gem-ac-row:last-child { border-bottom: none !important; }
+.gem-ac-row:hover { background: #f3f6fb !important; }
+.gem-ac-row .t { display: flex; flex-direction: column; min-width: 0; line-height: 18px; }
+.gem-ac-row b { font-weight: 500; font-size: 14px; }
+.gem-ac-row small { font-size: 12.5px; color: var(--gem-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gem-ac-sm { width: 30px; height: 30px; border-radius: 50%; background: #1e8e3e; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
+.gem-ac-plus { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--gem-ink2); flex: none; }
+.gem-ac-foot { margin-top: 12px; font-size: 12px; color: var(--gem-ink2); }
+.gem-ac-foot span { margin: 0 6px; }
+
+/* temporary chat */
+.gem-ib.temp svg.d { width: 20px; height: 20px; }
+.gem-ib.temp[data-on="1"] { background: #d3e3fd; color: #041e49; }
+.gem-temp-h { margin-bottom: 10px !important; }
+.gem-temp-p { width: 100%; max-width: 560px; margin: 0 0 28px; text-align: center; font-size: 14px; line-height: 20px; color: var(--gem-ink2); }
+
+/* source chips: favicon and site in a soft grey pill */
+.gem-cite-wrap { position: relative; display: inline-block; vertical-align: 1px; margin-left: 4px; }
+.gem-cite { display: inline-flex !important; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 4px !important; border-radius: 11px; background: #e9eef6 !important; color: var(--gem-ink2) !important; font-size: 12px !important; line-height: 22px; white-space: nowrap; }
+.gem-cite img { width: 14px; height: 14px; border-radius: 50%; }
+.gem-cite .more { opacity: 0.8; }
+.gem-cite:hover, .gem-cite-wrap:hover .gem-cite { background: #d3e3fd !important; color: #041e49 !important; }
+.gem-cite-card { position: absolute; left: 0; top: calc(100% + 4px); z-index: 25; width: 300px; padding: 8px 0; background: #fff; border-radius: 16px; box-shadow: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3); line-height: 18px; }
+.gem-cite-row { display: flex !important; flex-direction: column; gap: 3px; width: 100%; padding: 8px 16px !important; }
+.gem-cite-row:hover { background: var(--gem-hover) !important; }
+.gem-cite-row .site { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gem-muted); }
+.gem-cite-row .site img { width: 14px; height: 14px; border-radius: 50%; }
+.gem-cite-row b { font-size: 14px; font-weight: 500; color: var(--gem-ink); }
+
+/* Search chip in the composer */
+.gem-tool { grid-area: plus; display: flex; align-items: center; gap: 4px; }
+.gem-chip { display: inline-flex !important; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px !important; border-radius: 999px; background: #d3e3fd !important; color: #041e49 !important; font-size: 14px; font-weight: 500 !important; }
+.gem-chip svg.d { width: 18px; height: 18px; }
+.gem-chip:hover { background: #c2d7fb !important; }
+
+/* ---------- Gemini History page (myactivity.google.com) ---------- */
+.gemh { width: 100%; height: 100%; display: flex; flex-direction: column; background: #fff; color: #1f1f1f; font-family: var(--gem-flex), "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif; font-size: 14px; line-height: 20px; overflow: hidden; text-align: left; color-scheme: light; }
+.gemh *, .gemh *::before, .gemh *::after { box-sizing: border-box; }
+:where(.gemh) button { font: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.gemh svg.d { width: 22px; height: 22px; stroke-width: 1.6; display: block; }
+.gemh-top { flex: none; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid #e3e3e3; }
+.gemh-burger { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #444746; }
+.gemh-brand { font-size: 22px; color: #444746; }
+.gemh-brand b { font-weight: 500; color: #444746; }
+.gemh-sp { flex: 1; }
+.gemh-main { flex: 1; min-height: 0; overflow-y: auto; padding: 32px 16px 40px; }
+.gemh-col { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.gemh-icon img { width: 48px; height: 48px; display: block; }
+.gemh-col h1 { margin: 12px 0 26px; font-size: 32px; line-height: 40px; font-weight: 400; }
+.gemh-card { width: 100%; padding: 8px 24px; margin-bottom: 16px; border: 1px solid #dadce0; border-radius: 12px; }
+.gemh-card h2 { margin: 14px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+.gemh-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; border-bottom: 1px solid #e3e3e3; }
+.gemh-row:last-child { border-bottom: none; }
+.gemh-row .l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gemh-row .l b { font-weight: 500; font-size: 15px; }
+.gemh-row .l small { font-size: 13.5px; line-height: 19px; color: #444746; }
+.gemh-dd select { height: 40px; padding: 0 34px 0 14px; border: 1px solid #747775; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 500; color: #0b57d0; cursor: pointer; }
+.gemh-note { margin: 6px 0 0; font-size: 13px; color: #444746; }
+.gemh-note u { color: #0b57d0; text-decoration: none; }
+.gemh-sw { position: relative; flex: none; width: 52px; height: 32px; border-radius: 999px !important; border: 2px solid #747775 !important; background: #e1e3e1 !important; }
+.gemh-sw i { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: #747775; transition: transform 0.15s, width 0.15s, height 0.15s; }
+.gemh-sw[data-on="1"] { background: #0b57d0 !important; border-color: #0b57d0 !important; }
+.gemh-sw[data-on="1"] i { transform: translate(18px, -4px); width: 24px; height: 24px; background: #fff; }
