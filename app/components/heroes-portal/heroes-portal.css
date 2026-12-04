@@ -130,6 +130,7 @@
 .hlm .ob-input{width:100%;height:64px;border-radius:18px;border:2px solid var(--hlm-line2);background:var(--hlm-field);color:var(--hlm-ink);font:800 22px/1 var(--hlm-sans);padding:0 20px 0 60px;transition:border-color .2s,box-shadow .2s}
 .hlm .ob-input::placeholder{color:var(--hlm-dim);font-weight:700}
 .hlm .ob-input:focus{outline:none;border-color:var(--hlm-acc);box-shadow:0 0 0 5px rgba(var(--hlm-acc-rgb),.18)}
+.hlm span.ob-input{display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hlm .ob-field{position:relative}
 .hlm .ob-field svg{position:absolute;left:20px;top:50%;width:26px;height:26px;transform:translateY(-50%);color:var(--hlm-acc)}
 .hlm .ob-hint{color:var(--hlm-dim);font-size:14.5px;margin-top:10px}

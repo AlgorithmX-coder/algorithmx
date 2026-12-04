@@ -1,6 +1,7 @@
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { NextResponse } from "next/server";
+import { HERO_COLOURS } from "@/app/lib/heroColours";
 
 export async function GET() {
   const session = await auth();
@@ -86,6 +87,12 @@ export async function POST(req: Request) {
     );
   }
 
+  /* A school pupil answers through PATCH, which updates the profile their
+     teacher made. A second profile here would split them from their class. */
+  if (await prisma.childProfile.count({ where: { userId: session.user.id, classId: { not: null } } })) {
+    return NextResponse.json({ error: "A school pupil already has a profile" }, { status: 403 });
+  }
+
   const child = await prisma.childProfile.create({
     data: {
       userId: session.user.id,
@@ -96,4 +103,43 @@ export async function POST(req: Request) {
   });
 
   return NextResponse.json(child, { status: 201 });
+}
+
+/**
+ * A school pupil's answers to the Cyber Heroes welcome questions (owner,
+ * 2026-12-04: school pupils get the same first sign-in as a family child).
+ *
+ * A pupil already has a profile, made by their teacher and tied to their
+ * class, so this UPDATES that one rather than making a second: a second
+ * profile would carry no class and become the "newest" child, splitting the
+ * pupil from their class and their progress. Only the colour is asked; the
+ * name is the one the teacher typed, and a pupil is never asked their age
+ * (the privacy page promises schools that). Family accounts keep POST.
+ */
+export async function PATCH(req: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = (await req.json().catch(() => null)) as { favouriteColour?: unknown } | null;
+  const slug = typeof body?.favouriteColour === "string" ? body.favouriteColour.trim() : "";
+  if (!HERO_COLOURS.some((c) => c.slug === slug)) {
+    return NextResponse.json({ error: "Pick a colour" }, { status: 400 });
+  }
+
+  const pupil = await prisma.childProfile.findFirst({
+    where: { userId: session.user.id, classId: { not: null } },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+  });
+  if (!pupil) {
+    return NextResponse.json({ error: "Not a school pupil" }, { status: 403 });
+  }
+
+  await prisma.childProfile.update({
+    where: { id: pupil.id },
+    data: { favouriteColour: slug, welcomedAt: new Date() },
+  });
+  return NextResponse.json({ ok: true });
 }
