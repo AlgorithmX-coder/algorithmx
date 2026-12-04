@@ -3256,17 +3256,35 @@
     font-size: 48px;
   }
   .dr2h-next {
-    min-height: 270px;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 260px;
   }
   .dr2h-next-t {
-    padding: 26px 8px 26px 30px;
+    padding: 24px 8px 24px 30px;
     gap: 10px;
+  }
+  .dr2h-screen {
+    padding: 14px 22px 14px 0;
   }
   .dr2h-go {
     padding: 15px 26px;
   }
   .dr2h-route {
-    margin-top: 24px;
+    margin-top: 20px;
+  }
+  .dr2h-route-head {
+    margin-bottom: 8px;
+  }
+  .dr2h-stop {
+    padding: 6px 4px 8px;
+    gap: 6px;
+  }
+  .dr2h-dot {
+    width: 46px;
+    height: 46px;
+  }
+  .dr2h-line {
+    top: 28px;
   }
   .dr2h-panel {
     padding: 20px 24px 22px;
