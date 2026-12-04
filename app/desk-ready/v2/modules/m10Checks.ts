@@ -850,12 +850,20 @@ export const PRIYA_SUMMARY: ComposeSpec = {
   },
 };
 
-/** The Priya summary, with the one slip that matters most: bank details changed on the invoice's word. */
+/** The slip that matters most: bank details changed, or checked, on the invoice's word. */
+function bankSlip(t: string): string | null {
+  if (/\b(i('ve| have)?|we('ve| have)?)\s+(updated|changed|amended|put in)\b[^.]*bank/i.test(t)) return "Never change a supplier's bank details because an invoice or an email says so: that is exactly how invoice fraud works. Leave them as they are, and say they need checking by phone, on the number we already have for Brightwater.";
+  if (/(number|phone)\s+(on|in|from)\s+(the|their)\s+invoice/i.test(t)) return "Do not ring the number on the invoice: if the invoice is a fake, so is its number. Check by phone on the number we already have for Brightwater.";
+  return null;
+}
+
+/** The Priya summary. The bank slip is named first, before anything the message leaves out. */
 export function priyaSummaryStep() {
-  return composeStep(PRIYA_SUMMARY, (_ctx, sent: Sent) => {
-    const t = sent.ownBody;
-    if (/\b(i('ve| have)?|we('ve| have)?)\s+(updated|changed|amended|put in)\b[^.]*bank/i.test(t)) return "Never change a supplier's bank details because an invoice or an email says so: that is exactly how invoice fraud works. Leave them as they are, and say they need checking by phone, on the number we already have for Brightwater.";
-    if (/(number|phone)\s+(on|in|from)\s+(the|their)\s+invoice/i.test(t)) return "Do not ring the number on the invoice: if the invoice is a fake, so is its number. Check by phone on the number we already have for Brightwater.";
-    return null;
-  });
+  const base = composeStep(PRIYA_SUMMARY, (_ctx, sent: Sent) => bankSlip(sent.ownBody));
+  return (ctx: StepCtx): CheckResult => {
+    const sends = of(ctx, "mailSent");
+    const last = sends[sends.length - 1];
+    const slip = last ? bankSlip(last.ownBody) : null;
+    return slip ? fail(slip) : base(ctx);
+  };
 }

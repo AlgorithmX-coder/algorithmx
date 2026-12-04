@@ -182,6 +182,8 @@ describe("Lesson 2: three invoices to check", () => {
     expectPass(judgeCtx("m10-match-priya", { mail, raw: sent({ to: [D.ADDR.priya], ownBody: ok, inReplyTo: D.MAIL_CHECK.id }) }));
     expectFail(judgeCtx("m10-match-priya", { mail, raw: sent({ to: [D.ADDR.priya], ownBody: "KF-1175 approve. HP-2291 part hold. BW-5561 part hold.", inReplyTo: D.MAIL_CHECK.id }) }), /bank details/);
     expectFail(judgeCtx("m10-match-priya", { mail, raw: sent({ to: [D.ADDR.priya], ownBody: `${ok} I've updated the bank details for Brightwater.`, inReplyTo: D.MAIL_CHECK.id }) }), /invoice fraud/);
+    /* named first, even when the message also leaves out the phone check */
+    expectFail(judgeCtx("m10-match-priya", { mail, raw: sent({ to: [D.ADDR.priya], ownBody: "KF-1175 approve. HP-2291 part hold. BW-5561 part hold. I've updated the bank details for Brightwater to the new ones.", inReplyTo: D.MAIL_CHECK.id }) }), /invoice fraud/);
   });
 });
 
