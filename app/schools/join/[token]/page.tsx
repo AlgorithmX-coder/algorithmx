@@ -77,6 +77,20 @@ function Room({
   );
 }
 
+/** A school on a staff-granted free trial, said plainly on the invite
+ *  (owner, 2026-12-04: "make it clear that it's a free trial ... you have
+ *  access for 3 days or however many days I set"). Null when the school is
+ *  not on a trial that is still running. Days are counted up to the end, so
+ *  a link opened straight after a 3-day grant says 3 days. */
+function trialLine(trialExpiresAt: Date | null): string | null {
+  if (!trialExpiresAt) return null;
+  const left = trialExpiresAt.getTime() - Date.now();
+  if (left <= 0) return null;
+  const days = Math.max(1, Math.ceil(left / 86_400_000));
+  const until = trialExpiresAt.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
+  return `This is a free trial. You have access for ${days} ${days === 1 ? "day" : "days"}, until ${until}.`;
+}
+
 /** Create an account / I already have one, both coming back here. */
 function SignInActions({ here }: { here: string }) {
   return (
@@ -135,15 +149,17 @@ export default async function SchoolJoinPage({
 
   const session = await auth();
   const here = `/schools/join/${encodeURIComponent(token)}`;
+  const trial = trialLine(invite.org.trialExpiresAt);
 
   if (!session?.user?.id) {
     return (
       <Room
         eyebrow={<span>Invited as <span data-case="keep">{invite.email}</span></span>}
-        title={`${invite.org.name} has a teacher place waiting for you`}
+        title={trial ? `${invite.org.name} has a free trial waiting for you` : `${invite.org.name} has a teacher place waiting for you`}
         pass={{ org: invite.org.name, role: "Teacher" }}
         actions={<SignInActions here={here} />}
       >
+        {trial && <p><b>{trial}</b></p>}
         <p>Set up your account, then you land on your classes page ready to add children.</p>
       </Room>
     );
@@ -196,6 +212,7 @@ export default async function SchoolJoinPage({
         />
       }
     >
+      {trial && <p><b>{trial}</b></p>}
       <p>One click sets up your teacher account. You can add more teachers and your first class once you are in.</p>
     </Room>
   );
