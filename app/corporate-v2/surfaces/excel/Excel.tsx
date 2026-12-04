@@ -9,23 +9,29 @@
  * What works for real: switching sheets; right-clicking a sheet tab opens
  * Excel's sheet-tab menu; Unhide... opens Excel's Unhide dialog listing the
  * hidden sheets; OK reports which were chosen through onUnhide. Whether a
- * sheet is hidden is the caller's state. */
+ * sheet is hidden is the caller's state.
+ *
+ * Also (X1): clicking a cell, dragging or Shift+clicking a range (reported
+ * through onSelect); the formula bar shows the active cell's formula or
+ * the value as Excel keeps it; cells can hold numbers shown as £, % or
+ * dd/mm/yyyy (see sheet.ts); the status bar shows Average, Count and Sum
+ * for a range. With tool="copilot" and a `copilot` prop, the Copilot
+ * button floats in the sheet's corner and opens the Copilot pane on the
+ * right (CopilotPane.tsx). Without them the surface is exactly as before. */
 
 import "@/app/desk-ready/v2/win11/excel/excel.css";
 import "./excel-x.css";
+import "./excel-copilot.css";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { WinCaps } from "@/app/corporate-v2/inbox/Desktop";
 import { ExcelMark, XI } from "@/app/desk-ready/v2/win11/excel/xlIcons";
 import { Fx } from "../outlook/icons";
+import { CopilotButton, CopilotMark, CopilotPane, type XlCopilotProps } from "./CopilotPane";
+import { cellAddress, cellText, colName, formulaBarText, isSingle, numericText, parseRange, rangeAddress, rangeOf, statusStats, type XlCell, type XlRange, type XlSelection, type XlSheet } from "./sheet";
 
-export type XlCell = string | { v: string; b?: boolean; align?: "left" | "center" | "right"; fill?: string; color?: string };
-export type XlSheet = {
-  name: string;
-  hidden?: boolean;
-  /** Column widths in pixels (Excel's default is 64). */
-  widths?: number[];
-  rows: XlCell[][];
-};
+export type { XlCell, XlRange, XlSelection, XlSheet };
+export type { XlCopilotAction, XlCopilotBlock, XlCopilotMessage, XlCopilotMode, XlCopilotProps } from "./CopilotPane";
+export { DATE, GBP, GBP0, NUM0, PCT, PCT1, splitSentences, xlDate } from "./sheet";
 
 export type ExcelSurfaceProps = {
   /** The file name, as in the title bar ("Tate project costs.xlsx"). */
@@ -42,27 +48,45 @@ export type ExcelSurfaceProps = {
   status?: string;
   /** The tab menu or the Unhide dialog open from the start (for review). */
   initialUi?: { menuFor?: number; dialog?: boolean };
+  /** A click, a drag or a Shift+click in the sheet, once the button is
+   * released: the range, its address and the active cell. */
+  onSelect?: (s: XlSelection) => void;
+  /** The selection on first show and after a sheet change: "B5:C8", "C9". */
+  initialSelection?: string;
+  /** The learner's AI tool. Only "copilot" brings the Copilot button and
+   * pane, and only with the `copilot` prop; any other tool works in its
+   * own window, as it really would. */
+  tool?: string;
+  copilot?: XlCopilotProps;
 };
 
 const TABS = ["File", "Home", "Insert", "Draw", "Page Layout", "Formulas", "Data", "Review", "View", "Help"];
 const DEFAULT_W = 64;
 const ROW_H = 20;
-const colName = (i: number) => {
-  let s = "";
-  for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
-  return s;
+type Sel = { a: { r: number; c: number }; b: { r: number; c: number } };
+const startSel = (address?: string): Sel => {
+  const g = address ? parseRange(address) : undefined;
+  return g ? { a: { r: g.r1, c: g.c1 }, b: { r: g.r2, c: g.c2 } } : { a: { r: 0, c: 0 }, b: { r: 0, c: 0 } };
 };
-const textOf = (c: XlCell | undefined) => (c === undefined ? "" : typeof c === "string" ? c : c.v);
-const numeric = (t: string) => /^[-(]?[£$€]?[0-9,]+([.][0-9]+)?%?[)]?$/.test(t.trim());
 
 export function ExcelSurface(p: ExcelSurfaceProps) {
   const root = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; sheet: number } | null>(null);
   const [dialog, setDialog] = useState<number[] | null>(null);
-  const [cell, setCell] = useState({ r: 0, c: 0 });
+  const [sel, setSel] = useState<Sel>(() => startSel(p.initialSelection));
+  const cell = sel.a;
+  const range = rangeOf(sel.a, sel.b);
   const hidden = p.sheets.map((s, i) => (s.hidden ? i : -1)).filter((i) => i >= 0);
   const visible = p.sheets.map((s, i) => (s.hidden ? -1 : i)).filter((i) => i >= 0);
   const sh = p.sheets[p.active] ?? p.sheets[visible[0] ?? 0];
+  const cp = p.tool === "copilot" ? p.copilot : undefined;
+  const stats = statusStats(sh, range);
+  const onSel = (next: Sel, done: boolean) => {
+    setSel(next);
+    if (!done) return;
+    const g = rangeOf(next.a, next.b);
+    p.onSelect?.({ ...g, address: rangeAddress(g), active: next.a });
+  };
 
   /* For review: open the menu over a tab, or the dialog, once mounted. */
   useLayoutEffect(() => {
@@ -79,7 +103,14 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => setCell({ r: 0, c: 0 }), [p.active]);
+  const firstSheet = useRef(true);
+  useEffect(() => {
+    if (firstSheet.current) {
+      firstSheet.current = false;
+      return;
+    }
+    setSel(startSel(p.initialSelection));
+  }, [p.active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!menu) return;
@@ -173,10 +204,12 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
               <span className="xl-share-chev">{XI.chevron(8)}</span>
             </span>
           </div>
-          <HomeRibbon />
+          <HomeRibbon copilot={cp && cp.button === "ribbon" ? () => cp.onOpen?.(!cp.open) : undefined} />
+          <div className="xlx-body">
+          <div className="xlx-main">
           <div className="xl-fbar">
             <div className="xl-namebox">
-              <span className="xlx-nb">{`${colName(cell.c)}${cell.r + 1}`}</span>
+              <span className="xlx-nb">{cellAddress(cell.r, cell.c)}</span>
               <span className="xl-nb-drop">{XI.chevron(9)}</span>
             </div>
             <span className="xl-fbar-grip" aria-hidden="true">
@@ -186,11 +219,13 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
             <span className="xl-fbtn-x xlx-off">{XI.tick(14)}</span>
             <span className="xl-fbtn-x">{XI.fxSmall(15)}</span>
             <div className="xl-fbar-input">
-              <span className="xlx-fval">{textOf(sh.rows[cell.r]?.[cell.c])}</span>
+              <span className="xlx-fval">{formulaBarText(sh.rows[cell.r]?.[cell.c])}</span>
             </div>
             <span className="xl-fbar-expand">{XI.chevron(9)}</span>
           </div>
-          <Grid sheet={sh} cell={cell} onCell={setCell} />
+          <Grid sheet={sh} sel={sel} onSel={onSel}>
+            {cp && !cp.open && cp.button !== "ribbon" && <CopilotButton onOpen={() => cp.onOpen?.(true)} />}
+          </Grid>
           <div className="xl-sheetbar">
             <div className="xl-sheetnav">
               <span className="xlx-nav">{XI.chevronLeft(10)}</span>
@@ -237,10 +272,20 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
               </span>
             </div>
           </div>
+          </div>
+          {cp && cp.open && <CopilotPane {...cp} />}
+          </div>
           <div className="xl-status">
             <span className="xl-st-mode">Ready</span>
             <span className="xl-st-item xl-st-access">{XI.access(14)} Accessibility: Investigate</span>
             <span style={{ flex: 1 }} />
+            {stats && (
+              <span className="xlx-st-stats">
+                {stats.average !== undefined && <span>Average: {stats.average}</span>}
+                <span>Count: {stats.count}</span>
+                {stats.sum !== undefined && <span>Sum: {stats.sum}</span>}
+              </span>
+            )}
             <span className="xl-st-btn">{XI.display(15)} Display Settings</span>
             <span className="xl-st-views">
               <span className="xlx-view" data-on="true">
@@ -391,8 +436,9 @@ function UnhideDialog({
   );
 }
 
-/* The Home ribbon, drawn with the Desk Ready Excel's classes and icons. */
-function HomeRibbon() {
+/* The Home ribbon, drawn with the Desk Ready Excel's classes and icons.
+ * `copilot`, when given, is the Copilot button moved to the ribbon. */
+function HomeRibbon({ copilot }: { copilot?: () => void }) {
   const Group = ({ label, children, launch }: { label: string; children: ReactNode; launch?: boolean }) => (
     <div className="xl-group" data-k={label}>
       <div className="xl-group-body">{children}</div>
@@ -524,6 +570,14 @@ function HomeRibbon() {
         <Group label="Analysis">
           <Big icon={XI.analyze(32)} label={<>Analyse<br />Data</>} />
         </Group>
+        {copilot && (
+          <Group label="Copilot">
+            <button type="button" className="xl-big xlx-rb-copilot" onClick={copilot} title="Copilot (Alt+C)">
+              <CopilotMark s={30} />
+              <span className="xl-big-label">Copilot</span>
+            </button>
+          </Group>
+        )}
         <span className="xl-rb-collapse">{XI.chevron(9)}</span>
       </div>
     </div>
@@ -531,9 +585,10 @@ function HomeRibbon() {
 }
 
 /* The sheet: column letters, row numbers and the cells, with the active
- * cell's green border. Fills the space it is given; more columns and rows
- * than fit are simply cut off, as on screen. */
-function Grid({ sheet, cell, onCell }: { sheet: XlSheet; cell: { r: number; c: number }; onCell: (c: { r: number; c: number }) => void }) {
+ * cell's green border, or a range's tint and border. Fills the space it is
+ * given; more columns and rows than fit are simply cut off, as on screen.
+ * Press, drag and release selects a range; Shift+click stretches it. */
+function Grid({ sheet, sel, onSel, children }: { sheet: XlSheet; sel: Sel; onSel: (s: Sel, done: boolean) => void; children?: ReactNode }) {
   const cols = 30;
   const rows = 60;
   const w = (c: number) => sheet.widths?.[c] ?? DEFAULT_W;
@@ -544,19 +599,61 @@ function Grid({ sheet, cell, onCell }: { sheet: XlSheet; cell: { r: number; c: n
     acc += w(c);
   }
   const headW = 34;
+  const cell = sel.a;
+  const g = rangeOf(sel.a, sel.b);
+  const multi = !isSingle(g);
+  const drag = useRef(false);
+  const at = (e: React.PointerEvent<HTMLDivElement>) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - b.left;
+    const y = e.clientY - b.top;
+    let c = lefts.findIndex((l, i) => x >= l && x < l + w(i));
+    if (c < 0) c = x < 0 ? 0 : cols - 1;
+    return { r: Math.min(rows - 1, Math.max(0, Math.floor(y / ROW_H))), c };
+  };
+
+  /* A range: the tint over every cell but the active one, and one border. */
+  let range: ReactNode = null;
+  if (multi) {
+    const x1 = lefts[g.c1];
+    const x2 = lefts[g.c2] + w(g.c2);
+    const y1 = g.r1 * ROW_H;
+    const y2 = (g.r2 + 1) * ROW_H;
+    const ax1 = lefts[cell.c];
+    const ax2 = ax1 + w(cell.c);
+    const ay1 = cell.r * ROW_H;
+    const ay2 = ay1 + ROW_H;
+    const rects = [
+      [x1, y1, x2, ay1],
+      [x1, ay2, x2, y2],
+      [x1, ay1, ax1, ay2],
+      [ax2, ay1, x2, ay2],
+    ].filter(([a, b, c, d]) => c > a && d > b);
+    range = (
+      <>
+        {rects.map(([a, b, c, d]) => (
+          <span key={`${a}:${b}`} className="xlx-rfill" style={{ left: a, top: b, width: c - a, height: d - b }} aria-hidden="true" />
+        ))}
+        <span className="xlx-rbox" style={{ left: x1 - 1, top: y1 - 1, width: x2 - x1 + 1, height: y2 - y1 + 1 }} aria-hidden="true">
+          <i />
+        </span>
+      </>
+    );
+  }
+
   return (
     <div className="xl-gridbox xlx-grid" style={{ ["--hw" as string]: `${headW}px` }}>
       <div className="xlx-corner" />
       <div className="xlx-colheads">
         {Array.from({ length: cols }, (_, c) => (
-          <span key={c} className="xlx-ch" data-sel={c === cell.c || undefined} style={{ left: lefts[c], width: w(c) }}>
+          <span key={c} className="xlx-ch" data-sel={(c >= g.c1 && c <= g.c2) || undefined} style={{ left: lefts[c], width: w(c) }}>
             {colName(c)}
           </span>
         ))}
       </div>
       <div className="xlx-rowheads">
         {Array.from({ length: rows }, (_, r) => (
-          <span key={r} className="xlx-rh" data-sel={r === cell.r || undefined} style={{ top: r * ROW_H }}>
+          <span key={r} className="xlx-rh" data-sel={(r >= g.r1 && r <= g.r2) || undefined} style={{ top: r * ROW_H }}>
             {r + 1}
           </span>
         ))}
@@ -573,13 +670,13 @@ function Grid({ sheet, cell, onCell }: { sheet: XlSheet; cell: { r: number; c: n
         </svg>
         {sheet.rows.map((row, r) =>
           row.map((v, c) => {
-            const t = textOf(v);
+            const t = cellText(v);
             if (!t && (typeof v === "string" || !v?.fill)) return null;
             const o: Exclude<XlCell, string> = typeof v === "string" ? { v } : v;
-            const align = o.align ?? (numeric(t) ? "right" : "left");
+            const align = o.align ?? (o.n !== undefined || numericText(t) ? "right" : "left");
             /* Left-aligned text runs on over empty cells to its right, as
              * in Excel; otherwise it is cut at the cell's edge. */
-            const spill = align === "left" && !textOf(row[c + 1]);
+            const spill = align === "left" && !cellText(row[c + 1]);
             return (
               <span
                 key={`${r}:${c}`}
@@ -593,25 +690,41 @@ function Grid({ sheet, cell, onCell }: { sheet: XlSheet; cell: { r: number; c: n
             );
           }),
         )}
-        <span
-          className="xlx-active"
-          style={{ left: lefts[cell.c] - 1, top: cell.r * ROW_H - 1, width: w(cell.c) + 1, height: ROW_H + 1 }}
-          aria-hidden="true"
-        >
-          <i />
-        </span>
+        {range}
+        {!multi && (
+          <span
+            className="xlx-active"
+            style={{ left: lefts[cell.c] - 1, top: cell.r * ROW_H - 1, width: w(cell.c) + 1, height: ROW_H + 1 }}
+            aria-hidden="true"
+          >
+            <i />
+          </span>
+        )}
         <div
           className="xlx-hit"
           onPointerDown={(e) => {
-            const b = e.currentTarget.getBoundingClientRect();
-            const x = e.clientX - b.left;
-            const y = e.clientY - b.top;
-            let c = lefts.findIndex((l, i) => x >= l && x < l + w(i));
-            if (c < 0) c = 0;
-            onCell({ r: Math.max(0, Math.floor(y / ROW_H)), c });
+            if (e.button !== 0) return;
+            const p = at(e);
+            drag.current = true;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            onSel(e.shiftKey ? { a: sel.a, b: p } : { a: p, b: p }, false);
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            const p = at(e);
+            if (p.r !== sel.b.r || p.c !== sel.b.c) onSel({ a: sel.a, b: p }, false);
+          }}
+          onPointerUp={(e) => {
+            if (!drag.current) return;
+            drag.current = false;
+            onSel({ a: sel.a, b: at(e) }, true);
+          }}
+          onPointerCancel={() => {
+            drag.current = false;
           }}
         />
       </div>
+      {children}
     </div>
   );
 }

@@ -1,0 +1,533 @@
+/* Excel surface, part two: the range selection, the status bar totals, the
+ * Copilot button and the Copilot pane (Excel for Windows, 2026). Same
+ * prefix as excel-x.css: xlx-. Sizes and colours are measured from
+ * Microsoft's support captures listed in CopilotPane.tsx. */
+
+/* ---------- the body row: sheet on the left, pane on the right ---------- */
+.xlx-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.xlx-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- a selected range ---------- */
+.xlx-rfill {
+  position: absolute;
+  z-index: 1;
+  background: rgba(16, 124, 65, 0.1);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.xlx-rbox {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 2px solid var(--xl-brand);
+  pointer-events: none;
+}
+.xlx-rbox i {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 6px;
+  height: 6px;
+  background: var(--xl-brand);
+  border: 1px solid #fff;
+}
+.xlx-st-stats {
+  display: inline-flex;
+  gap: 22px;
+  margin-right: 6px;
+}
+
+/* ---------- the Copilot button, floating in the sheet's corner ---------- */
+.xlx .xlx-dab {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, transform 0.12s ease;
+}
+.xlx .xlx-dab:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 0 2px rgba(0, 0, 0, 0.14);
+}
+.xlx .xlx-dab:active {
+  transform: scale(0.96);
+}
+.xlx-cp-mark {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* The button moved to the ribbon: the logo over the word, like the other
+ * large buttons. */
+.xlx-rb-copilot .xlx-cp-mark {
+  margin: 2px 0 1px;
+}
+/* The extra group takes the room of the next group to fold away. */
+@container xlx (max-width: 1100px) {
+  .xl-ribbon:has(.xlx-rb-copilot) .xl-group[data-k="Cells"] {
+    display: none;
+  }
+}
+@container xlx (max-width: 1000px) {
+  .xl-ribbon:has(.xlx-rb-copilot) .xl-group[data-k="Styles"] {
+    display: none;
+  }
+}
+
+/* ---------- the pane ---------- */
+.xlx-cp {
+  --cp-text: #242424;
+  --cp-text2: #616161;
+  --cp-line: #e0e0e0;
+  --cp-hover: #f0f0f0;
+  flex: none;
+  width: clamp(300px, 34cqw, 400px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fafafa;
+  border-top: 1px solid #e1e1e1;
+  border-left: 1px solid #e1e1e1;
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cp-text);
+  user-select: text;
+  -webkit-user-select: text;
+  position: relative;
+}
+.xlx-cp button {
+  cursor: pointer;
+}
+.xlx-cp-head {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 16px;
+}
+.xlx-cp-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  user-select: none;
+}
+.xlx-cp-auto {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  border: 1px solid #d1d1d1;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  user-select: none;
+}
+.xlx-cp-auto:hover {
+  background: var(--cp-hover);
+}
+.xlx .xlx-cp-new {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--xl-brand);
+  color: #fff;
+}
+.xlx .xlx-cp-new:hover {
+  background: var(--xl-brand-dark);
+}
+.xlx .xlx-cp-x,
+.xlx .xlx-cp-ib {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #424242;
+  flex: none;
+}
+.xlx .xlx-cp-x:hover,
+.xlx .xlx-cp-ib:hover {
+  background: var(--cp-hover);
+}
+.xlx .xlx-cp-ib.sm {
+  width: 28px;
+  height: 28px;
+}
+.xlx .xlx-cp-ib[data-on] {
+  color: var(--cp-text);
+  background: #ebebeb;
+}
+
+/* ---------- empty: the composer, then the suggestion cards ---------- */
+.xlx-cp-welcome {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 0 16px;
+}
+.xlx-cp-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+.xlx .xlx-cp-card {
+  min-height: 46px;
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cp-text);
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.xlx .xlx-cp-card:hover {
+  background: #f7f7f7;
+  border-color: #d1d1d1;
+}
+.xlx-cp-slot {
+  color: var(--xl-brand);
+}
+
+/* ---------- the thread ---------- */
+.xlx-cp-log {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 16px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c7c7c7 transparent;
+}
+.xlx-cp-user {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 0 18px 36px;
+}
+.xlx-cp-bubble {
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #f0f0f0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.xlx-cp-reply {
+  margin-bottom: 14px;
+}
+.xlx-cp-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: var(--cp-text);
+}
+.xlx-cp-md {
+  color: #3d3d3d;
+  overflow-wrap: anywhere;
+}
+.xlx-cp-md p {
+  margin: 0 0 10px;
+}
+.xlx-cp-md ul,
+.xlx-cp-md ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+  list-style: disc;
+}
+.xlx-cp-md ol {
+  list-style: decimal;
+}
+.xlx-cp-md li {
+  margin: 0 0 4px;
+}
+.xlx-cp-md strong {
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+/* A sentence that can be picked: plain text until hovered, then the light
+ * blue Edge paints a text selection with on Windows (as the AI tools do). */
+.xlx-cp-sent {
+  cursor: pointer;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.08s linear;
+}
+.xlx-cp-sent:hover,
+.xlx-cp-sent:focus-visible {
+  background-color: rgba(10, 116, 218, 0.22);
+  outline: none;
+}
+
+.xlx-cp-tablewrap {
+  margin: 2px 0 10px;
+  overflow-x: auto;
+}
+.xlx-cp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--cp-text);
+  background: #fff;
+}
+.xlx-cp-table th,
+.xlx-cp-table td {
+  padding: 4px 6px;
+  border: 1px solid #d6d6d6;
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.xlx-cp-table th {
+  background: #f0f0f0;
+}
+.xlx-cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.xlx .xlx-cp-action {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 8px;
+  font-size: 12.5px;
+  color: var(--cp-text);
+  background: #fff;
+  border: 1px solid #d1d1d1;
+  border-radius: 6px;
+}
+.xlx .xlx-cp-action:hover {
+  background: var(--cp-hover);
+}
+.xlx-cp-acts {
+  display: flex;
+  gap: 2px;
+  margin-left: -6px;
+}
+.xlx-cp-thinking {
+  display: inline-block;
+  font-size: 14px;
+  color: transparent;
+  background: linear-gradient(90deg, #616161 0%, #616161 35%, #c7c7c7 50%, #616161 65%, #616161 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: xlx-shimmer 1.6s linear infinite;
+}
+@keyframes xlx-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.xlx-cp-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 6px 0 2px;
+}
+.xlx .xlx-cp-chip {
+  max-width: 100%;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  line-height: 18px;
+  text-align: right;
+  color: var(--cp-text);
+  background: #fff;
+  border: 1px solid #d1d1d1;
+  border-radius: 6px;
+}
+.xlx .xlx-cp-chip:hover {
+  background: var(--cp-hover);
+}
+
+/* ---------- the composer ---------- */
+.xlx-cp-compose {
+  flex: none;
+  position: relative;
+  padding: 4px 16px 8px;
+}
+.xlx-cp-moderow {
+  position: relative;
+  display: flex;
+  margin: 0 0 6px;
+}
+.xlx .xlx-cp-modechip {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--cp-text2);
+  user-select: none;
+}
+.xlx .xlx-cp-modechip:hover,
+.xlx .xlx-cp-modechip[aria-expanded="true"] {
+  background: #ebebeb;
+  color: var(--cp-text);
+}
+.xlx-cp-modes {
+  position: absolute;
+  left: 0;
+  bottom: 32px;
+  z-index: 20;
+  width: min(296px, calc(100% + 0px));
+  padding: 6px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.12);
+  animation: xlx-pop 0.1s ease-out;
+}
+/* With nothing above it yet, the menu drops down over the composer. */
+.xlx-cp-compose[data-empty] .xlx-cp-modes {
+  bottom: auto;
+  top: 30px;
+}
+.xlx .xlx-cp-mode {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  border: 2px solid transparent;
+}
+.xlx .xlx-cp-mode:hover {
+  background: #f5f5f5;
+}
+.xlx .xlx-cp-mode[data-on] {
+  background: #f5f5f5;
+  border-color: #242424;
+}
+.xlx-cp-mode-ico {
+  padding-top: 1px;
+  color: #242424;
+}
+.xlx-cp-mode-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--cp-text2);
+}
+.xlx-cp-mode-txt b {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+.xlx-cp-mode-tick {
+  padding-top: 1px;
+}
+.xlx-cp-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 6px 6px 6px 8px;
+  background: #fff;
+  border: 1px solid #c7c7c7;
+  border-radius: 24px;
+  cursor: text;
+}
+.xlx-cp-box:focus-within {
+  border-color: #8a8a8a;
+}
+.xlx-cp-box[data-tall] {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  min-height: 96px;
+  padding: 10px 8px 8px 12px;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.xlx-cp-box[data-tall] .xlx-cp-ta {
+  order: -1;
+  flex: 1 0 100%;
+  margin-bottom: 8px;
+}
+.xlx-cp-box[data-tall] .xlx-cp-send-slot {
+  margin-left: auto;
+}
+.xlx-cp-ta {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: 0;
+  padding: 4px 2px;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--cp-text);
+  max-height: 140px;
+}
+.xlx-cp-ta::placeholder {
+  color: #707070;
+}
+.xlx-cp-send-slot {
+  display: flex;
+  align-items: center;
+}
+.xlx .xlx-cp-send {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #242424;
+  color: #fff;
+}
+.xlx .xlx-cp-send:hover {
+  background: #3d3d3d;
+}
+.xlx .xlx-cp-send:disabled {
+  background: #e0e0e0;
+  color: #a6a6a6;
+}
+.xlx-cp-note {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 14px;
+  color: #707070;
+  user-select: none;
+}
