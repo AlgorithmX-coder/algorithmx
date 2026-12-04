@@ -28,14 +28,14 @@ export const FLUENT_MODULE_4: ModuleManifest = {
       eyebrow: "Module 4 of 9 · about 20 minutes",
       heading: "A summary is a decision about what to leave out.",
       lead: "The tool can shorten anything. Whether the short version is any use depends on one thing: did you tell it who is reading and what they will do next. This module is the first of the five workflows, and the one you will use most: summarise, for a reader, at a length, flagging what matters.",
-      note: "The practice runs inside Word, where the document already is. Copilot sits in a pane on the right.",
+      note: "The practice runs inside Word, where the document already is, with {{tool}} beside it.",
       cta: "Show me two summaries",
     },
     {
       kind: "beforeAfter",
       eyebrow: "Learn · a summary for nobody, a summary for someone",
       heading: "Same six-section commentary. Two prompts.",
-      lead: "On the left, what \"summarise this\" gets you. On the right, a summary for the finance director with a decision to make.",
+      lead: "Before: what \"summarise this\" gets you. After: a summary for the finance director with a decision to make.",
       sim: { tool: "copilot", tier: "enterprise" },
       before: {
         prompt: "Summarise this document",
@@ -91,12 +91,12 @@ export const FLUENT_MODULE_4: ModuleManifest = {
       practise: {
         kind: "loop",
         task: "Summarise the month-end commentary for the finance director, inside Word, then find out what the summary left out.",
-        brief: "Helen has five minutes before the board. She needs the decisions, a flag on anything unresolved, and nothing about process. The commentary is open in Word; Copilot has it.",
+        brief: "Helen has five minutes before the board. She needs the decisions, a flag on anything unresolved, and nothing about process. The commentary is open in Word; {{tool}} has it.",
         material: MONTH_END_COMMENTARY,
         office: "word",
         followUp: true,
         turns: [
-          { instruction: "Send 1: ask for the summary. Name the reader, the length, the shape, what to flag and what to leave out, and point Copilot at the document.", rubric: { requires: ["reader", "length", "format", "constraints", "material"], goal: "A summary the finance director can take into the board: decisions first, the disputed balance flagged, under a stated length, no process notes." }, placeholder: "For the finance director, under … words, lead with …" },
+          { instruction: "Send 1: ask for the summary. Name the reader, the length, the shape, what to flag and what to leave out, and point {{tool}} at the document.", rubric: { requires: ["reader", "length", "format", "constraints", "material"], goal: "A summary the finance director can take into the board: decisions first, the disputed balance flagged, under a stated length, no process notes." }, placeholder: "For the finance director, under … words, lead with …" },
           { instruction: "Send 2: ask what it left out, and whether any figure in the summary is not in the document.", placeholder: "What did you leave out? Which figures are not stated in the document?" },
         ],
         playbook: { workflow: "Summarise", whenToUse: "A long document a senior reader needs in minutes: lead with the decisions, flag what is unresolved, drop process.", check: "Ask what was left out, and check every figure in the summary against the source." },

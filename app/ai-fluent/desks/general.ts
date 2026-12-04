@@ -215,7 +215,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the office week plan for your manager, inside Word, then find out what the summary left out.",
-      brief: "Your manager has five minutes. They need what is at risk, the decisions, and nothing about facilities. The plan is open in Word; Copilot has it.",
+      brief: "Your manager has five minutes. They need what is at risk, the decisions, and nothing about facilities. The plan is open in Word; {{tool}} has it.",
       material: WEEK_PLAN,
       office: "word",
       followUp: true,
@@ -237,7 +237,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that confirms the order, says artwork comes Thursday, asks whether the 15th still earns the discount, and commits to nothing else." }, placeholder: "Reply as the office team to Jon… the one thing it must do is…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that confirms the order, says artwork comes Thursday, asks whether the 15th still earns the discount, and commits to nothing else." }, placeholder: "Reply as the office team to Jon… the one thing it must do is…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Warmer, and cut the second paragraph…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to do.", check: "Read it as the recipient would; check every date and figure against the thread." },
@@ -249,7 +249,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the client-day quotes. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the client-day quotes. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this sheet says about the client day costs",
         sentences: [
           "Total quoted for the client day is £7,690 across four items.",
@@ -265,7 +265,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
-        brief: "You want to know, from the sheet alone, what is still outstanding on the client day and what it would cost if the brochure discount is lost. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "You want to know, from the sheet alone, what is still outstanding on the client day and what it would cost if the brochure discount is lost. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: SUPPLIER_QUOTE_TABLE,
         office: "excel",
         followUp: false,

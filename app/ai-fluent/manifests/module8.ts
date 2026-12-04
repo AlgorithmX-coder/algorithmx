@@ -58,7 +58,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
       kind: "compare",
       eyebrow: "Learn · a one-off prompt, a template",
       heading: "The same prompt, written to be reused.",
-      lead: "On the left, the prompt as it was typed on Monday. On the right, the same prompt with slots, saved to the playbook.",
+      lead: "First, the prompt as it was typed on Monday. Then the same prompt with slots, saved to the playbook.",
       before: { label: "Typed on Monday", parts: [{ text: "Recap the month-end stand-up for Helen, who missed it: three bullets on what was decided, then actions with owner and date, under 100 words, flag anything blocked." }] },
       after: { label: "Saved as a template", parts: [{ text: "Recap the " }, { text: "[meeting]", mark: "placeholder" }, { text: " for " }, { text: "[reader, who missed it]", mark: "placeholder" }, { text: ": three bullets on what was decided, then actions as a list with owner and date, under " }, { text: "[length]", mark: "placeholder" }, { text: " words, flag anything blocked. Check: every owner and date is in the transcript." }], note: "Three slots and the check written into the prompt. Next Monday it takes ten seconds and the check is already in it." },
       revealLabel: "Show the template",

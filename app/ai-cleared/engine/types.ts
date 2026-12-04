@@ -173,6 +173,9 @@ export type LearnScreen =
       after: { label: string; parts: TextPart[]; note: string };
       revealLabel: string;
       cta: string;
+      /* The chat the screen is about, already on screen: the prompt and
+       * the reply. The v2 player shows it in the learner's tool. */
+      chat?: { prompt: string; reply: string };
     }
   | {
       /* A grid of cards. With `reveal`, each card's detail opens on tap

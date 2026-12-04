@@ -19,6 +19,17 @@ export default function CompareLearn({ screen, t, learnerName, firm, tool, setCo
   const [side, setSide] = useState<Side>("before");
   const [shown, setShown] = useState(false);
   const cur = sides[side];
+  /* M3: the chat the fix is typed into, prompt and long reply on screen. */
+  const messages = useMemo(
+    () =>
+      screen.chat
+        ? [
+            { id: "cmp-q", role: "user" as const, text: t(screen.chat.prompt) },
+            { id: "cmp-a", role: "assistant" as const, text: t(screen.chat.reply) },
+          ]
+        : [],
+    [screen.chat, t],
+  );
 
   useEffect(() => {
     setCoach({
@@ -50,7 +61,7 @@ export default function CompareLearn({ screen, t, learnerName, firm, tool, setCo
 
   return (
     <div className="fln" data-learn="compare" data-side={side} data-tool={tool}>
-      <ToolInEdge key={side} tool={tool} tier="enterprise" firmName={firm.name} learnerName={learnerName} messages={[]} draft={t(cur.composer)} />
+      <ToolInEdge key={side} tool={tool} tier="enterprise" firmName={firm.name} learnerName={learnerName} messages={messages} draft={t(cur.composer)} />
     </div>
   );
 }

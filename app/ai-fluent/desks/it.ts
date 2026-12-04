@@ -107,7 +107,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the incident report for the partner, inside Word, then find out what the summary left out.",
-      brief: "Rowan has five minutes and is not technical. He needs what customers experienced, why it took twelve days, what changes, and the open questions that need him. Nothing about the schema. The report is open in Word; Copilot has it.",
+      brief: "Rowan has five minutes and is not technical. He needs what customers experienced, why it took twelve days, what changes, and the open questions that need him. Nothing about the schema. The report is open in Word; {{tool}} has it.",
       material: INCIDENT_REPORT,
       office: "word",
       followUp: true,
@@ -129,7 +129,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A friendly, short reply that sets out the four terms as the firm's position and gives no reason for refusing two years." }, placeholder: "Reply as Dev to Jude… the one thing it must do is put our four terms… do not explain why not two years…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A friendly, short reply that sets out the four terms as the firm's position and gives no reason for refusing two years." }, placeholder: "Reply as Dev to Jude… the one thing it must do is put our four terms… do not explain why not two years…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Put the four terms as bullets, and drop the thanks at the end…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to explain.", check: "Read it as the vendor would; check every figure and term against the partner's email." },
@@ -141,7 +141,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the patch status. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the patch status. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this sheet says about patching",
         sentences: [
           "Eight hosts are listed; ten critical patches are pending across five of them.",
@@ -157,7 +157,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
-        brief: "Dev wants to know, from the sheet alone, which hosts breach the 14-day critical standard, how many criticals each owner has, and which host is furthest behind. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "Dev wants to know, from the sheet alone, which hosts breach the 14-day critical standard, how many criticals each owner has, and which host is furthest behind. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: PATCH_STATUS,
         office: "excel",
         followUp: false,
@@ -239,7 +239,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the incident report into the one-page note that goes to the partners, inside Word, in three turns.",
-        brief: "The partners want one page: what customers experienced with dates, the cost, why it took twelve days in plain words, the three actions with owners and dates, and the two decisions they need to make. Nothing about hosts, accounts or releases by number. The report is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "The partners want one page: what customers experienced with dates, the cost, why it took twelve days in plain words, the three actions with owners and dates, and the two decisions they need to make. Nothing about hosts, accounts or releases by number. The report is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: INCIDENT_REPORT,
         office: "word",
         followUp: true,

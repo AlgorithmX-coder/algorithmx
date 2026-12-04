@@ -107,7 +107,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the board pack for a non-executive director, inside Word, then find out what the summary left out.",
-      brief: "The new non-executive has five minutes before the board call and has not seen the business before. She needs the two decisions, the numbers that bear on each, and the risks. Nothing on operations. The pack is open in Word; Copilot has it.",
+      brief: "The new non-executive has five minutes before the board call and has not seen the business before. She needs the two decisions, the numbers that bear on each, and the risks. Nothing on operations. The pack is open in Word; {{tool}} has it.",
       material: BOARD_PACK,
       office: "word",
       followUp: true,
@@ -129,7 +129,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A warm, short counter that accepts valuation and board seat, proposes the information right and consultation in place of the veto, and mentions neither the accountants nor declining." }, placeholder: "Reply as Rowan to Isla… the one thing it must do is replace the veto with… do not mention our advisers or that we might decline…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A warm, short counter that accepts valuation and board seat, proposes the information right and consultation in place of the veto, and mentions neither the accountants nor declining." }, placeholder: "Reply as Rowan to Isla… the one thing it must do is replace the veto with… do not mention our advisers or that we might decline…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Warmer opening, and cut the paragraph about the board…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to reveal.", check: "Read it as the investor would; check every figure and term against the thread and the partners' decision." },
@@ -141,7 +141,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the management accounts. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the management accounts. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what these accounts say about the quarter",
         sentences: [
           "Revenue of £1,420,000 was £30,000 below budget and 6% up on last year, because the largest deal slipped.",
@@ -157,7 +157,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the accounts the question that would have caught that guess, inside Excel.",
-        brief: "The partners want to know, from the sheet alone, what operating profit and margin would have been without the move costs, and what cash is once the late receipts are added. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "The partners want to know, from the sheet alone, what operating profit and margin would have been without the move costs, and what cash is once the late receipts are added. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: MANAGEMENT_ACCOUNTS,
         office: "excel",
         followUp: false,
@@ -239,12 +239,12 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the draft board pack into the one-page cover note for the board, inside Word, in three turns.",
-        brief: "The board gets one page on top of the pack: the two decisions with the partners' recommendation on each, the three numbers that matter with the late receipts reflected, and the one risk the board should hold. Plain English, nothing on operations, and the people matter described only as \"a proposed consultation\" with no team or numbers. The pack is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "The board gets one page on top of the pack: the two decisions with the partners' recommendation on each, the three numbers that matter with the late receipts reflected, and the one risk the board should hold. Plain English, nothing on operations, and the people matter described only as \"a proposed consultation\" with no team or numbers. The pack is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: BOARD_PACK,
         office: "word",
         followUp: true,
         turns: [
-          { instruction: "Turn 1: the full ask. Who it is for, the shape, the length, what to flag and leave out, from the pack.", rubric: { requires: ["reader", "task", "format", "length", "constraints", "material"], goal: "A one-page cover note: two decisions with recommendations, three figures with receipts reflected, one risk, plain English, nothing operational, the consultation unnamed, from the pack." }, placeholder: "For the board: one page with the two decisions and our recommendation on each, the three numbers that matter with the late receipts reflected, and the one risk to hold, under … words, nothing on operations, the people matter only as a proposed consultation, from the pack…" },
+          { instruction: "Turn 1: the full ask. Who it is for, the shape, the length, what to flag and leave out, from the pack.", rubric: { requires: ["reader", "task", "format", "length", "constraints", "material"], goal: "A one-page cover note: two decisions with recommendations, three figures with receipts reflected, one risk, plain English, nothing operational, the consultation unnamed, from the pack." }, placeholder: "For the board: one page with the two decisions and our recommendation on each, the three numbers that matter with the late receipts reflected, and the one risk to hold, under … words, nothing on operations, the people matter in one line with no detail, from the pack…" },
           { instruction: "Turn 2: look at it as a board member would. Say what was wrong or narrow it.", placeholder: "The recommendations must be explicit; the cash figure needs the receipts; cut the sales detail…" },
           { instruction: "Turn 3: ask it to check every figure and date against the pack and mark anything it stated that the pack does not.", placeholder: "Check every figure and date in the note against the pack and mark anything not stated in it…" },
         ],

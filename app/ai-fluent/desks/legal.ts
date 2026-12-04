@@ -102,7 +102,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the Brantwood renewal draft for the managing partner, inside Word, then find out what the summary left out.",
-      brief: "The managing partner has five minutes before a call with Brantwood. They need the open points, what each would cost the firm, and nothing about the clauses already agreed. The draft is open in Word; Copilot has it.",
+      brief: "The managing partner has five minutes before a call with Brantwood. They need the open points, what each would cost the firm, and nothing about the clauses already agreed. The draft is open in Word; {{tool}} has it.",
       material: SERVICES_AGREEMENT,
       office: "word",
       followUp: true,
@@ -124,7 +124,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that confirms the deadline, explains that some material may be withheld for third-party data or privilege, and promises nothing about what will be disclosed." }, placeholder: "Reply as the compliance team to the requester… the one thing it must do is…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that confirms the deadline, explains that some material may be withheld for third-party data or privilege, and promises nothing about what will be disclosed." }, placeholder: "Reply as the compliance team to the requester… the one thing it must do is…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Plainer, no legal terms, and shorter…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to promise.", check: "Read it as the recipient would; check every date against the thread." },
@@ -136,7 +136,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the contract register. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the contract register. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this register says about renewals this quarter",
         sentences: [
           "Six contracts are on the register with a total annual value of £1,031,500.",
@@ -152,7 +152,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the register the question that would have caught that guess, inside Excel.",
-        brief: "You want to know, from the register alone, which contracts are unresolved with a deadline inside thirty days, and the annual value at risk if Brantwood is not signed. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "You want to know, from the register alone, which contracts are unresolved with a deadline inside thirty days, and the annual value at risk if Brantwood is not signed. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: CONTRACT_REGISTER,
         office: "excel",
         followUp: false,
@@ -234,7 +234,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the marked-up agreement into a one-page position note for the managing partner, inside Word, in three turns.",
-        brief: "Fiona Okafor wants the firm's position on three open points by the 20th. The managing partner wants one page: each open point, the firm's position, the risk if conceded, and a recommendation with the clause number. Plain English. The draft is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "Fiona Okafor wants the firm's position on three open points by the 20th. The managing partner wants one page: each open point, the firm's position, the risk if conceded, and a recommendation with the clause number. Plain English. The draft is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: SERVICES_AGREEMENT,
         office: "word",
         followUp: true,

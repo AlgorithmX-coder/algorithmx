@@ -106,7 +106,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the escalated complaint for the support lead, inside Word, then find out what the summary left out.",
-      brief: "Sam has five minutes before calling the customer. She needs what went wrong in the firm's handling, what the customer is asking for, and what she can offer within her authority. Nothing about the fault itself. The ticket history is open in Word; Copilot has it.",
+      brief: "Sam has five minutes before calling the customer. She needs what went wrong in the firm's handling, what the customer is asking for, and what she can offer within her authority. Nothing about the fault itself. The ticket history is open in Word; {{tool}} has it.",
       material: COMPLAINT_FILE,
       office: "word",
       followUp: true,
@@ -128,7 +128,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A kind, short reply that offers the credit note or the transfer, says no cash refund without arguing, and asks which he prefers." }, placeholder: "Reply as the support team to Greg… the one thing it must do is give him the two options… do not apologise for the terms…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A kind, short reply that offers the credit note or the transfer, says no cash refund without arguing, and asks which he prefers." }, placeholder: "Reply as the support team to Greg… the one thing it must do is give him the two options… do not apologise for the terms…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Warmer, and lose the sentence about policy…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to do.", check: "Read it as the customer would; check every figure and date against the thread." },
@@ -140,7 +140,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about last week's tickets. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about last week's tickets. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this export says about last week",
         sentences: [
           "Eight tickets were closed; four were within SLA and four outside.",
@@ -156,7 +156,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the export the question that would have caught that guess, inside Excel.",
-        brief: "Sam wants to know, from the sheet alone, which breaches were first-response and which were resolution, and the average first response across all eight. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "Sam wants to know, from the sheet alone, which breaches were first-response and which were resolution, and the average first response across all eight. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: TICKET_EXPORT,
         office: "excel",
         followUp: false,
@@ -238,7 +238,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the ticket history into the written explanation that goes to the customer, inside Word, in three turns.",
-        brief: "Elena Voss asked for a written explanation. The support lead wants one page she can send: what happened with dates, what the firm got wrong, what the firm is doing about it, and what Corvid are offered. Honest, plain, no excuses, nothing about internal staffing. The ticket history is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "Elena Voss asked for a written explanation. The support lead wants one page she can send: what happened with dates, what the firm got wrong, what the firm is doing about it, and what Corvid are offered. Honest, plain, no excuses, nothing about internal staffing. The ticket history is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: COMPLAINT_FILE,
         office: "word",
         followUp: true,

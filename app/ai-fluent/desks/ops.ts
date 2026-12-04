@@ -104,7 +104,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the move plan for the managing partner, inside Word, then find out what the summary left out.",
-      brief: "The managing partner has five minutes. They need the dates that matter, what is at risk, and who owns each risk. Nothing about the fit-out detail. The plan is open in Word; Copilot has it.",
+      brief: "The managing partner has five minutes. They need the dates that matter, what is at risk, and who owns each risk. Nothing about the fit-out detail. The plan is open in Word; {{tool}} has it.",
       material: MOVE_PLAN,
       office: "word",
       followUp: true,
@@ -126,7 +126,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A firm, short reply that restates the £420 credit and £840 proposal, requires the visits reinstated, sets Friday, and does not threaten or apologise." }, placeholder: "Reply as Tom to BrightSpace accounts… the one thing it must do is get an answer by Friday on the proposal… do not threaten…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A firm, short reply that restates the £420 credit and £840 proposal, requires the visits reinstated, sets Friday, and does not threaten or apologise." }, placeholder: "Reply as Tom to the supplier's accounts team… the one thing it must do is get an answer by Friday on the proposal… do not threaten…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Firmer, and cut the paragraph restating the evidence…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to do.", check: "Read it as the supplier would; check every figure and date against the thread." },
@@ -138,7 +138,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the delivery log. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the delivery log. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this log says about the client day deliveries",
         sentences: [
           "Seven deliveries are logged for the event on the 24th: four complete, two short and one outstanding.",
@@ -154,7 +154,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the log the question that would have caught that guess, inside Excel.",
-        brief: "Tom wants to know, from the sheet alone, which lines are not complete and the total shortfall in quantity by supplier. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "Tom wants to know, from the sheet alone, which lines are not complete and the total shortfall in quantity by supplier. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: DELIVERY_LOG,
         office: "excel",
         followUp: false,
@@ -236,7 +236,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the move plan into the one-page briefing that goes to all staff, inside Word, in three turns.",
-        brief: "Every member of staff needs one page: what happens when, what they must do, what they must not do, and who to ask. Plain, friendly, no alarm code, no supplier names or prices. The plan is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "Every member of staff needs one page: what happens when, what they must do, what they must not do, and who to ask. Plain, friendly, no alarm code, no supplier names or prices. The plan is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: MOVE_PLAN,
         office: "word",
         followUp: true,

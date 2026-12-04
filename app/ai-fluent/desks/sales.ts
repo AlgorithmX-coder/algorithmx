@@ -105,7 +105,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     practise: {
       kind: "loop",
       task: "Summarise the proposal draft for the partner, inside Word, then find out what the summary left out.",
-      brief: "Rowan has five minutes before he signs the proposal off. He needs the price and what it includes, the open items, and nothing about the team. The draft is open in Word; Copilot has it.",
+      brief: "Rowan has five minutes before he signs the proposal off. He needs the price and what it includes, the open items, and nothing about the team. The draft is open in Word; {{tool}} has it.",
       material: PROPOSAL_DRAFT,
       office: "word",
       followUp: true,
@@ -127,7 +127,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
       office: "outlook",
       followUp: true,
       turns: [
-        { instruction: "Send 1: brief Copilot. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that offers the two approved options, warm and brief, with no mention of the competing quote or of 12%." }, placeholder: "Reply as Priya to Marcus… the one thing it must do is offer the two options… do not mention…" },
+        { instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.", rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that offers the two approved options, warm and brief, with no mention of the competing quote or of 12%." }, placeholder: "Reply as Priya to Marcus… the one thing it must do is offer the two options… do not mention…" },
         { instruction: "Send 2: fix the tone or the length in one line.", placeholder: "Less salesy, and put the options as two bullets…" },
       ],
       playbook: { workflow: "Draft", whenToUse: "Any reply with one job: from whom and to whom, the one thing, the voice, the length, what not to mention.", check: "Read it as the recipient would; check every figure against the thread and the partner's limits." },
@@ -139,7 +139,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read Copilot's reply about the pipeline sheet. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the pipeline sheet. One sentence states something the sheet does not say. Tap it.",
         prompt: "Summarise what this sheet says about the quarter",
         sentences: [
           "The quarter target is £210,000 closed and £52,000 has closed so far.",
@@ -155,7 +155,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
-        brief: "The partner wants to know, from the sheet alone, the most the quarter can close if every deal with a close date inside the quarter signs, and the gap to target. Ask for the figures and the workings from named columns, and ask Copilot to mark anything not in the sheet.",
+        brief: "The partner wants to know, from the sheet alone, the most the quarter can close if every deal with a close date inside the quarter signs, and the gap to target. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: PIPELINE_SHEET,
         office: "excel",
         followUp: false,
@@ -237,7 +237,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
       {
         kind: "loop",
         task: "Turn the proposal draft into the one-page summary that goes to the client's board, inside Word, in three turns.",
-        brief: "Ruth will table one page at her board on the 3rd. She wants: what they get, what they do not, the price and term with the discount stated, and the start date. Plain English for a board, nothing internal, nothing from the open items that is unresolved. The draft is open in Word; Copilot has it. Three turns: ask, fix, finish. Then check it.",
+        brief: "Ruth will table one page at her board on the 3rd. She wants: what they get, what they do not, the price and term with the discount stated, and the start date. Plain English for a board, nothing internal, nothing from the open items that is unresolved. The draft is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: PROPOSAL_DRAFT,
         office: "word",
         followUp: true,
