@@ -57,7 +57,7 @@ const Frame = ({ w, h, children, bg = "#fff" }: { w: number; h: number; children
 const INVITE_PARTS: FigPart[] = [
   { k: "title", n: 1, name: "What it is", what: "The meeting's name, and who sent it. It arrives in your Inbox like an email.", at: [20, 26], side: "left", box: [16, 12, 330, 40] },
   { k: "answer", n: 2, name: "Your answer", what: "Accept if you're free and will go. Tentative means maybe. Decline means no. Your answer goes back to the organiser.", at: [20, 82], side: "left", box: [16, 68, 300, 30] },
-  { k: "propose", n: 3, name: "Propose new time", what: "When it clashes but you should be there: offer a time you are free.", at: [372, 82], side: "right", box: [322, 68, 132, 30] },
+  { k: "propose", n: 3, name: "Propose new time", what: "When it clashes but you should be there: offer a time you are free.", at: [372, 70], side: "top", box: [276, 68, 170, 30] },
   { k: "join", n: 4, name: "Join", what: "A Teams meeting has a Join button. Press it a minute or two before it starts.", at: [580, 82], side: "right", box: [528, 68, 72, 30] },
   { k: "when", n: 5, name: "When", what: "The day and the time. This is the part to check against your calendar.", at: [20, 125], side: "left", box: [16, 114, 330, 22] },
   { k: "where", n: 6, name: "Where", what: "A room, or Microsoft Teams Meeting for a video call.", at: [20, 153], side: "left", box: [16, 142, 260, 22] },
@@ -211,7 +211,7 @@ const NEW_PARTS: FigPart[] = [
   { k: "time", n: 5, name: "Date and time", what: "The day, the start and the end. Moving the start keeps the length.", at: [16, 132], side: "left", box: [10, 120, 330, 26] },
   { k: "assistant", n: 6, name: "Scheduling Assistant", what: "Shows everyone's day on one line, so you can see when they are all free.", at: [600, 132], side: "right", box: [430, 120, 150, 26] },
   { k: "busy", n: 7, name: "Busy times", what: "Blue bars are times people are already busy.", at: [600, 200], side: "right", box: [110, 168, 470, 78] },
-  { k: "slot", n: 8, name: "Your meeting", what: "The box is your meeting. Green: everyone is free. Red: someone is busy.", at: [396, 206], side: "left", box: [394, 166, 44, 82] },
+  { k: "slot", n: 8, name: "Your meeting", what: "The box is your meeting. Green: everyone is free. Red: someone is busy.", at: [416, 247], side: "bottom", box: [394, 166, 44, 82] },
 ];
 
 export function NewEventPicture({ bad }: { bad?: boolean }) {
@@ -399,7 +399,7 @@ const BAR = [
   { k: "mic", label: "Mic", icon: TI.micOff(17) },
   { k: "share", label: "Share", icon: TI.share(17) },
 ];
-const barX = (i: number) => 214 + i * 50 + (i >= 6 ? 12 : 0);
+const barX = (i: number) => 96 + i * 64 + (i >= 6 ? 12 : 0);
 
 const CALL_PARTS: FigPart[] = [
   { k: "chat", n: 1, name: "Chat", what: "Type to everyone in the meeting: a hello, a link, or \"you've frozen\".", at: [barX(0) + 18, 10], side: "top", box: [barX(0), 4, 38, 40] },
@@ -420,8 +420,8 @@ export function CallPicture({ hand, sharing }: { hand?: boolean; sharing?: boole
     <>
       <div style={abs(0, 0, 760, 296, { background: "#1f1f1f", borderRadius: 8, overflow: "hidden" })} />
       <div style={abs(0, 0, 760, 48, { background: C.bg, borderBottom: `1px solid ${C.line}`, borderRadius: "8px 8px 0 0" })} />
-      <Txt x={10} y={15} w={170} s={11.5} b>
-        06:12 Harlow Packaging visit
+      <Txt x={10} y={15} w={70} s={11.5} b>
+        06:12
       </Txt>
       {BAR.map((b, i) => (
         <span key={b.k} style={abs(barX(i), 6, 38, 38, { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontSize: 9, color: b.k === "raise" && hand ? C.purple : C.ink })}>
@@ -479,7 +479,7 @@ export function BarSpot({ pick, marks }: { pick: (id: string) => void; marks: Re
 const SHARE_PARTS: FigPart[] = [
   { k: "sound", n: 1, name: "Include sound", what: "Only for sharing a video with sound. Leave it off for a spreadsheet.", at: [16, 26], side: "left", box: [12, 12, 380, 28] },
   { k: "screen", n: 2, name: "Screen", what: "Your whole screen: every window on it, including your email. Avoid it.", at: [16, 100], side: "left", box: [12, 54, 132, 92] },
-  { k: "window", n: 3, name: "Window", what: "One window only. Pick the one people need to see, like the rota in Excel.", at: [270, 160], side: "bottom", box: [150, 54, 136, 92] },
+  { k: "window", n: 3, name: "Window", what: "One window only. Pick the one people need to see, like the rota in Excel.", at: [218, 127], side: "bottom", box: [150, 54, 136, 92] },
   { k: "private", n: 4, name: "A private window", what: "Your inbox: never share it. A new email could pop up for everyone to read.", at: [400, 100], side: "right", box: [292, 54, 104, 92] },
 ];
 
@@ -635,7 +635,7 @@ const CHANNEL_PARTS: FigPart[] = [
   { k: "channel", n: 2, name: "Channels", what: "A channel is a topic the whole team can read, like Deliveries.", at: [62, 110], side: "left", box: [58, 84, 196, 76] },
   { k: "post", n: 3, name: "A post", what: "News for everyone in the channel. Never put private things here.", at: [600, 100], side: "right", box: [268, 72, 340, 58] },
   { k: "reply", n: 4, name: "Reply", what: "Answers that post, so the conversation stays together.", at: [600, 148], side: "right", box: [268, 136, 80, 20] },
-  { k: "files", n: 5, name: "Files", what: "The team's shared files, such as the rota.", at: [380, 16], side: "top", box: [352, 36, 36, 26] },
+  { k: "files", n: 5, name: "Files", what: "The team's shared files, such as the rota.", at: [368, 50], side: "top", box: [352, 36, 36, 26] },
   { k: "start", n: 6, name: "Start a post", what: "Writes a new post in this channel, for the whole team.", at: [600, 236], side: "right", box: [268, 224, 112, 28] },
 ];
 
@@ -686,8 +686,8 @@ const ACT_PARTS: FigPart[] = [
   { k: "opening", n: 3, name: "One opening line", what: "Says what this is. No need to write up everything that was said.", at: [16, 140], side: "left", box: [12, 130, 330, 20] },
   { k: "who", n: 4, name: "Who", what: "One named person per action. Never \"we\" or \"someone\".", at: [40, 214], side: "bottom", box: [12, 156, 56, 62] },
   { k: "what", n: 5, name: "What", what: "What they agreed to do, in a few words.", at: [200, 214], side: "bottom", box: [70, 156, 270, 62] },
-  { k: "when", n: 6, name: "By when", what: "A real day, as it was said in the meeting. Never \"soon\".", at: [600, 186], side: "right", box: [344, 156, 120, 62] },
-  { k: "signoff", n: 7, name: "Sign-off", what: "Thanks, and your name.", at: [600, 232], side: "right", box: [12, 224, 80, 30] },
+  { k: "when", n: 6, name: "By when", what: "A real day, as it was said in the meeting. Never \"soon\".", at: [468, 186], side: "right", box: [344, 156, 120, 62] },
+  { k: "signoff", n: 7, name: "Sign-off", what: "Thanks, and your name.", at: [12, 238], side: "left", box: [12, 224, 80, 30] },
 ];
 
 export function ActionsFigure({ focus }: { focus?: string[] }) {
@@ -737,7 +737,7 @@ export function ActionsFigure({ focus }: { focus?: string[] }) {
 
 const RECAP_PARTS: FigPart[] = [
   { k: "chat", n: 1, name: "The meeting's chat", what: "Every Teams meeting has its own chat, named after the meeting.", at: [16, 80], side: "left", box: [8, 66, 200, 30] },
-  { k: "recap", n: 2, name: "Recap", what: "After the meeting: the transcript of what everyone said.", at: [380, 16], side: "top", box: [356, 34, 50, 26] },
+  { k: "recap", n: 2, name: "Recap", what: "After the meeting: the transcript of what everyone said.", at: [414, 50], side: "top", box: [396, 36, 40, 26] },
   { k: "said", n: 3, name: "Who said what", what: "Each line has the person's name. Look for anyone saying they'll do something.", at: [600, 104], side: "right", box: [224, 80, 384, 40] },
   { k: "action", n: 4, name: "An action", what: "Who, what and by when, said out loud: Sarah will clear bay C by Wednesday.", at: [600, 170], side: "right", box: [224, 150, 384, 40] },
 ];
