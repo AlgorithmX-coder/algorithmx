@@ -563,16 +563,22 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
           const fid = ctl.excel.xlOf(w.id)?.fileId;
           if (fid && state.current.fs.nodes[fid] && back.has(pathOf(state.current.fs, fid))) ctl.closeWin(w.id, true);
         }
+        // Put back mid-call: the old meeting window goes quietly (closing it
+        // the usual way would leave the call), then follows what the step needs.
+        const oldMeet = needs.teams?.meeting ? ctl.teams.meetingWinId() : undefined;
+        if (oldMeet) {
+          ctl.wm({ type: "close", id: oldMeet });
+          ctl.set((x) => {
+            const apps = { ...x.apps };
+            delete apps[oldMeet];
+            return { ...x, apps };
+          });
+        }
         const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail, teams: state.current.teams }, needs, Date.now());
-        // Put back mid-call: the meeting window follows what the step needs.
         const evIds = new Set((needs.events ?? []).map((e) => e.id));
         for (const id of evIds) ctl.cal.forgetReminder(id);
         state.current = { ...state.current, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? state.current.teams, toasts: state.current.toasts.filter((t) => !t.eventId || !evIds.has(t.eventId)) };
-        if (needs.teams?.meeting) {
-          const mw = ctl.teams.meetingWinId();
-          if (mw) ctl.closeWin(mw, true);
-          ctl.teams.restoreMeeting();
-        }
+        if (needs.teams?.meeting) ctl.teams.restoreMeeting();
         setTick((n) => n + 1);
         persist();
       },

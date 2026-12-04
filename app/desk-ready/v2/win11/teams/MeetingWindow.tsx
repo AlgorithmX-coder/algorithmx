@@ -553,9 +553,11 @@ function Stage({ run, winId }: { run: MeetingRun; winId: string }) {
   const ask = currentAsk(run, SCRIPTS);
   const meTalking = !!run.talkingAt && now - run.talkingAt < 4500;
   const lines = run.said.filter((x) => !x.chat).slice(-2);
-  const showLines = lines.filter((x) => now - x.at < 12_000);
+  const recent = lines.filter((x) => now - x.at < 12_000);
   const speakerFirst = run.view === "speaker" && who && who !== ME.address ? [who, ...people.filter((p) => p !== who)] : people;
   const grid = galleryGrid(people.length);
+  // With a panel open or the Talk card showing, the strip is narrower: just the latest line.
+  const showLines = run.panel || ask?.want.kind === "speak" ? recent.slice(-1) : recent;
   return (
     <div className="tm-stagewrap">
       <div className="tm-stage" data-view={run.view} data-count={people.length}>
