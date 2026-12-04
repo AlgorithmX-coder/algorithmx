@@ -30,7 +30,8 @@ export default async function DevCorporateV2AiCleared({
     name: "Marlow Fenwick LLP",
     contactName: "Priya Nair",
     contactRole: "Data Protection Officer",
-    approvedTools: ["Microsoft 365 Copilot on your work account"],
+    /* A tool name only: the manifests add "with your work account". */
+    approvedTools: ["Microsoft 365 Copilot"],
     askFirstTools: ["Claude Team", "Gemini in Google Workspace"],
     bannedTools: ["Personal ChatGPT", "Browser extensions that read the page", "Meeting note-takers"],
   };

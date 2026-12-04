@@ -1,0 +1,203 @@
+/* AI Cleared Module 5, the triage practice (TriagePractice.tsx). Prefix
+ * cc5-. The screen is the learner's laptop; the coach carries the rest. */
+
+.cc5 {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.cc5-desk {
+  position: absolute;
+  inset: 0;
+  /* Its own stacking context, so the taskbar stays under the dimming and
+   * the phone. */
+  z-index: 0;
+  display: flex;
+}
+.cc5-desk > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Edge, maximised on the desktop: no rounded frame or shadow. */
+.cc5-edge {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.cc5-edge > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.cc5-edge .cv2-bf {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+/* The frame has no border here, so Edge's own buttons and flyouts move up
+ * by one pixel. */
+.cc5-edge .edx-tools {
+  top: 40px;
+}
+.cc5-edge .edx-fly {
+  top: 77px;
+}
+
+/* The iPhone, centre stage over the dimmed laptop, sized to the space
+ * above the 48px taskbar with 20px clear above and below (as Cyber
+ * Awareness M7's calls). */
+.cc5-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(12, 14, 20, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.cc5-phone {
+  position: relative;
+  z-index: 2;
+  width: min(420px, calc((100cqh - 48px - 40px) * 0.4615));
+  margin-bottom: 48px;
+}
+
+/* A drawn camera picture in a Teams video tile. */
+.cc5-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cc5-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- the coach ---------- */
+
+.cc5-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cc5-strip button {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--cv2-line);
+  background: #fff;
+  font: 600 11px var(--cv2-mono);
+  color: var(--cv2-muted);
+  cursor: pointer;
+}
+.cc5-strip button:disabled {
+  cursor: default;
+}
+.cc5-strip button[data-state="upcoming"] {
+  color: var(--cv2-faint);
+  border-style: dashed;
+}
+.cc5-strip button[data-state="current"] {
+  background: var(--cv2-ink);
+  border-color: var(--cv2-ink);
+  color: #fff;
+}
+.cc5-strip button[data-state="right"] {
+  color: var(--cv2-ok);
+  border-color: rgba(14, 122, 69, 0.35);
+  background: var(--cv2-ok-soft);
+}
+.cc5-strip button[data-state="wrong"] {
+  color: var(--cv2-warn);
+  border-color: rgba(138, 84, 0, 0.35);
+  background: var(--cv2-warn-soft);
+}
+.cc5-strip button:not(:disabled):hover {
+  border-color: var(--cv2-ink);
+}
+.cc5-strip button:focus-visible {
+  outline: 2px solid var(--cv2-accent);
+  outline-offset: 2px;
+}
+
+.cc5-body {
+  padding-left: 11px;
+  border-left: 2px solid var(--cv2-line);
+  color: var(--cv2-ink);
+}
+
+.cc5-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cc5-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--cv2-line);
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cc5-col b {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--cv2-ink);
+}
+.cc5-col small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cv2-muted);
+}
+.cc5-col:hover:not(:disabled) {
+  border-color: var(--cv2-accent);
+  background: var(--cv2-accent-soft);
+}
+.cc5-col:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.cc5-col[data-state="right"] {
+  opacity: 1;
+  border-color: rgba(14, 122, 69, 0.45);
+  background: var(--cv2-ok-soft);
+}
+.cc5-col[data-state="right"] b {
+  color: var(--cv2-ok);
+}
+.cc5-col[data-state="wrong"] {
+  opacity: 1;
+  border-color: rgba(166, 58, 8, 0.4);
+  background: var(--cv2-crit-soft);
+}
+.cc5-col[data-state="wrong"] b {
+  color: var(--cv2-crit);
+}
+.cc5-col:focus-visible {
+  outline: 2px solid var(--cv2-accent);
+  outline-offset: 2px;
+}
+
+.cc5-why {
+  margin: 0;
+}

@@ -1,0 +1,51 @@
+/* AI Cleared M4 "Trust but verify" on the v2 player. Prefix cc4-.
+ * The panes hold the real software; everything else here is coach-strip
+ * styling in the course's own colours (never drawn inside an app). */
+
+.cc4 { display: flex; min-width: 0; min-height: 0; }
+.cc4 > .cv2-bf { flex: 1; min-width: 0; min-height: 0; }
+.cc4-pane { display: flex; min-width: 0; min-height: 0; }
+.cc4-pane[hidden] { display: none !important; }
+.cc4-pane > * { flex: 1; min-width: 0; min-height: 0; }
+.cc4-pane[data-kind="page"] { overflow-y: auto; scrollbar-width: thin; background: #fff; }
+.cc4-pane[data-kind="page"] > * { flex: none; width: 100%; min-height: 100%; }
+
+/* A paragraph clicked in the PDF: drawn as Edge draws a selected
+ * paragraph (a triple-click), so the screen shows nothing the viewer would
+ * not. A line written in white shows on the selection colour. */
+.cc4-doc { display: flex; min-width: 0; min-height: 0; }
+.cc4-doc > * { flex: 1; min-width: 0; min-height: 0; }
+.cc4-doc .pdx-p { cursor: text; }
+.cc4-doc .pdx-p[data-cc4="pick"] > span { background: rgba(0, 120, 215, 0.32); }
+.cc4-doc .pdx-p[data-cc4="pick"] .pdx-hid { background: rgba(0, 120, 215, 0.55); color: #fff; }
+
+/* ---- coach pieces ---- */
+.cc4-cx { display: flex; flex-direction: column; gap: 10px; }
+.cc4-cx:empty { display: none; }
+.cc4-p { margin: 0; color: var(--cv2-body); }
+.cc4-srcs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cc4-src { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; width: 100%; text-align: left; padding: 9px 10px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fff; font: inherit; font-size: 13px; color: var(--cv2-ink); }
+button.cc4-src { cursor: pointer; }
+button.cc4-src:hover:not(:disabled) { border-color: var(--cv2-accent); background: var(--cv2-accent-soft); }
+button.cc4-src:disabled { cursor: default; }
+.cc4-src .n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #eef0f3; font: 600 11px var(--cv2-mono); color: var(--cv2-muted); }
+.cc4-src b { display: block; font-weight: 600; line-height: 1.35; }
+.cc4-src small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--cv2-body); }
+.cc4-src small.hint { color: var(--cv2-faint); }
+.cc4-src[data-state="ok"] { border-color: rgba(14, 122, 69, 0.35); background: var(--cv2-ok-soft); }
+.cc4-src[data-state="ok"] .n { background: var(--cv2-ok); color: #fff; }
+.cc4-src[data-state="bad"] { border-color: rgba(166, 58, 8, 0.35); background: var(--cv2-crit-soft); }
+.cc4-src[data-state="bad"] .n { background: var(--cv2-crit); color: #fff; }
+.cc4-src[data-state="picked"] { border-color: var(--cv2-warn); }
+.cc4-tag { display: inline-block; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-right: 4px; vertical-align: 1px; }
+.cc4-tag[data-real="1"] { background: #d5eedf; color: var(--cv2-ok); }
+.cc4-tag[data-real="0"] { background: #f7d6c8; color: var(--cv2-crit); }
+.cc4-open { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cv2-faint); }
+.cc4-quote { margin: 0; padding: 10px 12px; border-left: 3px solid var(--cv2-accent); background: #f6f7f9; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; color: var(--cv2-ink); }
+.cc4-quote span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
+.cc4-quote[data-tone="crit"] { border-left-color: var(--cv2-crit); }
+.cc4-btn { align-self: flex-start; }
+.cc4-hint { margin: 0; font-size: 12px; color: var(--cv2-faint); }
+.cc4-done { padding: 12px 14px; border-radius: 10px; background: var(--cv2-ok-soft); border: 1px solid rgba(14, 122, 69, 0.25); font-size: 13px; color: var(--cv2-ink); }
+.cc4-done b.h { display: block; font: 600 15px var(--cv2-display); color: var(--cv2-ok); margin-bottom: 6px; }
+.cc4-done ul { margin: 0; padding-left: 18px; list-style: disc; }

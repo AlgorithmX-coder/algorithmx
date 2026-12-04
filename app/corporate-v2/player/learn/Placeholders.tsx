@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import type { LearnScreen } from "@/app/ai-cleared/engine/types";
 import { TIER_LABEL, TOOL_LABEL } from "@/app/ai-cleared/engine/types";
 import type { SoftwareLearn } from "../screens";
+import ClearedM1Toggles, { isToolSwitches } from "@/app/corporate-v2/modules/cleared-m1/TogglesLearn";
+import ClearedM4Sources from "@/app/corporate-v2/modules/cleared-m4/SourcesLearn";
+import ClearedM4Injection from "@/app/corporate-v2/modules/cleared-m4/InjectionLearn";
+import { isClearedM4Sources } from "@/app/corporate-v2/modules/cleared-m4/cites";
 
 /* Learn screens about something visible in software (rollout design
  * section 4): the left screen will be that software at full size, the
@@ -112,9 +116,9 @@ export function SimCardsLearn({ screen, t }: Props<"cards">) {
 }
 
 export function SoftwareLearnPlaceholder({ kind, screen, t }: { kind: SoftwareLearn; screen: LearnScreen; t: (s: string) => string }) {
-  if (kind === "toggles" && screen.kind === "toggles") return <TogglesLearn screen={screen} t={t} />;
-  if (kind === "sources" && screen.kind === "sources") return <SourcesLearn screen={screen} t={t} />;
-  if (kind === "injection" && screen.kind === "injection") return <InjectionLearn screen={screen} t={t} />;
+  if (kind === "toggles" && screen.kind === "toggles") return isToolSwitches(screen.toggles) ? <ClearedM1Toggles screen={screen} t={t} /> : <TogglesLearn screen={screen} t={t} />;
+  if (kind === "sources" && screen.kind === "sources") return isClearedM4Sources(screen) ? <ClearedM4Sources screen={screen} t={t} /> : <SourcesLearn screen={screen} t={t} />;
+  if (kind === "injection" && screen.kind === "injection") return <ClearedM4Injection screen={screen} t={t} />;
   if (kind === "beforeAfter" && screen.kind === "beforeAfter") return <BeforeAfterLearn screen={screen} t={t} />;
   if (kind === "compare" && screen.kind === "compare") return <CompareLearn screen={screen} t={t} />;
   if (kind === "simCards" && screen.kind === "cards") return <SimCardsLearn screen={screen} t={t} />;

@@ -1,0 +1,30 @@
+/* AI Cleared Module 1 on the v2 player. Prefix cc1-. The left screen is
+ * the tool in Edge and nothing else; the coach parts sit in the shell's
+ * coach strip and use its colours. */
+
+.cc1 { display: flex; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.cc1 > .cv2-bf { flex: 1; min-width: 0; min-height: 0; }
+
+/* each browser tab's page: the tool stays mounted while another tab is up */
+.cc1-pane { display: flex; min-width: 0; min-height: 0; }
+.cc1-pane > * { flex: 1; min-width: 0; min-height: 0; }
+.cc1-pane[data-on="0"] { display: none; }
+
+/* ---- toggles: the three switches, in the coach ---- */
+.cc1-coach-slot { display: contents; }
+.cc1-sws { display: flex; flex-direction: column; gap: 7px; }
+.cc1-sw { padding: 9px 11px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
+.cc1-sw[data-last="1"] { border-color: var(--cv2-accent); box-shadow: 0 0 0 3px var(--cv2-accent-soft); }
+.cc1-sw-head { display: flex; align-items: baseline; gap: 8px; }
+.cc1-sw-head b { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--cv2-ink); line-height: 1.35; }
+.cc1-sw-state { flex: none; font: 600 10px var(--cv2-mono); letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; color: var(--cv2-muted); background: var(--cv2-desk); }
+.cc1-sw[data-on="1"] .cc1-sw-state { color: var(--cv2-accent); background: var(--cv2-accent-soft); }
+.cc1-sw-where { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--cv2-faint); }
+.cc1-sw-says { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--cv2-body); }
+.cc1-sw-hint { margin: 0; font-size: 12.5px; color: var(--cv2-muted); }
+
+/* ---- sort: the three tiers, in the coach ---- */
+.cc1-bins .cc1-bin { display: flex; flex-direction: column; gap: 1px; }
+.cc1-bin b { font-weight: 600; }
+.cc1-bin small { font-size: 12px; font-weight: 400; color: var(--cv2-muted); }
+.cc1-bin[data-state="right"] small, .cc1-bin[data-state="wrong"] small { color: inherit; opacity: 0.85; }

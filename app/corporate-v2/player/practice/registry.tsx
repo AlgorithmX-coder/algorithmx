@@ -11,6 +11,10 @@ import CyberM1Moments from "@/app/corporate-v2/modules/cyber-m1/MomentsPractice"
 import CyberM8Reports from "@/app/corporate-v2/modules/cyber-m8/ReportsPractice";
 import CyberM3Phone from "@/app/corporate-v2/modules/cyber-m3/PhonePractice";
 import CyberM7Calls from "@/app/corporate-v2/modules/cyber-m7/Calls";
+import ClearedM1Sort from "@/app/corporate-v2/modules/cleared-m1/SortEntry";
+import ClearedM4Inspect from "@/app/corporate-v2/modules/cleared-m4/InspectEntry";
+import ClearedM5Triage from "@/app/corporate-v2/modules/cleared-m5/TriagePractice";
+import ClearedM3Situations from "@/app/corporate-v2/modules/cleared-m3/SituationsPractice";
 
 /* Every practice kind the manifests use, mapped to its v2 component. A
  * kind still on the placeholder shows a clearly labelled stand-in. To add
@@ -40,10 +44,10 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   reports: { component: CyberM8Reports as PracticeComponent, built: () => true },
   /* AI Cleared */
   sandbox: placeholder,
-  sort: placeholder,
-  situations: placeholder,
-  triage: placeholder,
-  inspect: placeholder,
+  sort: { component: ClearedM1Sort as PracticeComponent, built: () => true },
+  situations: { component: ClearedM3Situations as PracticeComponent, built: () => true },
+  triage: { component: ClearedM5Triage as PracticeComponent, built: () => true },
+  inspect: { component: ClearedM4Inspect as PracticeComponent, built: () => true },
   /* AI Fluent */
   loop: placeholder,
   spot: placeholder,
