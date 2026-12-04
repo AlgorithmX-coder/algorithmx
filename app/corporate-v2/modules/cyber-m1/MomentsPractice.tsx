@@ -3,7 +3,8 @@
 /* Cyber Awareness Module 1's practice ("moments", spot the moment) on the
  * v2 player. The working morning plays out one moment at a time, in the
  * manifest's order, where each would arrive: emails in Outlook and Teams
- * messages in Teams on the approved Windows desktop, the "service desk"
+ * messages in Teams on the approved Windows desktop (the shared Outlook
+ * and Teams surfaces), the "service desk"
  * call ringing on the iPhone beside it with what he says as Live Captions.
  * The courier at reception has no drawn scene in
  * app/cyber-awareness/scenes, so reception asks over Teams, as the brief
@@ -19,15 +20,15 @@
 
 import "@/app/corporate-v2/inbox/inbox.css";
 import "./cyber-m1.css";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { MomentsPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
-import { OutlookSurface, Av, type MailFolder, type MailItem, type Person } from "@/app/corporate-v2/surfaces/outlook";
+import { OutlookSurface, Av, bodyText, type MailFolder, type MailItem, type Person, type ReportHow } from "@/app/corporate-v2/surfaces/outlook";
 import { IPhone, LockScreen, IncomingCall, InCall, AppIcon as PhoneAppIcon, type Caption } from "@/app/corporate-v2/surfaces/phone";
 import { WinDesk, TB_ICON, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { WinToast, ToastStack } from "@/app/corporate-v2/surfaces/windows/Toast";
-import { TeamsAv, TeamsChat, type Chat, type ChatPerson } from "./Teams";
+import { TeamsAvatar, TeamsSurface, type TeamsChat, type TeamsPerson } from "@/app/corporate-v2/surfaces/teams";
 import {
   addressFor,
   appOf,
@@ -65,7 +66,7 @@ type Item = {
    * the address behind it. */
   name: string;
   mail?: { item: Omit<MailItem, "unread">; person: Person; button?: { label: string; href: string } };
-  chat?: { who: ChatPerson; lines: string[] };
+  chat?: { who: TeamsPerson; lines: string[] };
   call?: { captions: string[] };
 };
 
@@ -104,6 +105,7 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
           const person: Person = { name, address: address ?? addressFor(name, domain), external: !!address && !address.endsWith(`@${domain}`) };
           const { body, button } = splitButton(m.text);
           const mailDomain = person.address.split("@")[1];
+          const link = button ? { label: button, href: `https://${mailDomain}/${button.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` } : undefined;
           return {
             ...base,
             mail: {
@@ -115,9 +117,11 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
                 subject: subjectOf(m.text),
                 time: m.time,
                 when: m.time,
-                body: button ? [body, button] : [body],
+                /* The sender's button, drawn as Outlook draws one in an
+                 * HTML email, with its true address behind it. */
+                body: link ? [body, { ...link, style: "button" as const }] : [body],
               },
-              button: button ? { label: button, href: `https://${mailDomain}/${button.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` } : undefined,
+              button: link,
             },
           };
         }
@@ -151,6 +155,10 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
   const [mailOpen, setMailOpen] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState<string | null>(null);
   const [toast, setToast] = useState<number | null>(null);
+  /* Emails reported with Outlook's Report menu: Report phishing moves the
+   * message to Deleted Items, Report junk to Junk Email, as Outlook does. */
+  const [reported, setReported] = useState<Record<number, ReportHow>>({});
+  const folderOfMail = useCallback((k: number): MailFolder => (reported[k] === "phishing" ? "deleted" : reported[k] === "junk" ? "junk" : "inbox"), [reported]);
   const [call, setCall] = useState<CallState | null>(null);
   const [buzz, setBuzz] = useState(0);
 
@@ -181,7 +189,7 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
       setFocus(k);
       if (it.app === "outlook") {
         setDesk("outlook");
-        setFolder("inbox");
+        setFolder(folderOfMail(k));
         setMailOpen(`m${k}`);
         markOpened(k);
         setToast((t) => (t === k ? null : t));
@@ -192,7 +200,7 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
         setToast((t) => (t === k ? null : t));
       }
     },
-    [items],
+    [items, folderOfMail],
   );
 
   /* A declined call rings again, as a caller who wants something does. */
@@ -210,50 +218,28 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
 
   const t = tally(mp, picks);
 
-  /* ---------- Outlook: the button's true address on hover ----------
-   * The Outlook surface draws a body as plain paragraphs. The approved
-   * inbox draws a phish's button as Outlook does and shows where it goes
-   * in Outlook's tooltip and in the status line; the same is done here on
-   * the surface's own paragraph, so the surface is not copied. */
-  const olWrap = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<{ x: number; y: number; href: string } | null>(null);
-  const openMail = desk === "outlook" && folder === "inbox" && mailOpen ? items.find((x) => `m${x.i}` === mailOpen) ?? null : null;
-  const btn = openMail?.mail?.button;
-  useEffect(() => {
-    setTip(null);
-    const root = olWrap.current;
-    if (!root || !openMail || !btn) return;
-    const el = Array.from(root.querySelectorAll<HTMLElement>(".ibo-body-text p")).find((p) => p.textContent === btn.label);
-    if (!el) return;
-    el.classList.add("ibo-mailbtn", "cm1-mailbtn");
-    el.setAttribute("role", "link");
-    el.tabIndex = 0;
-    const k = openMail.i;
-    const enter = () => {
-      const r = el.getBoundingClientRect();
-      const w = root.getBoundingClientRect();
-      setTip({ x: r.left - w.left, y: r.bottom - w.top + 6, href: btn.href });
-    };
-    const leave = () => setTip(null);
-    const click = (e: Event) => {
-      e.preventDefault();
-      setClicked((c) => ({ ...c, [k]: btn.href }));
-      setFocus(k);
-    };
-    const key = (e: KeyboardEvent) => e.key === "Enter" && click(e);
-    el.addEventListener("pointerenter", enter);
-    el.addEventListener("pointerleave", leave);
-    el.addEventListener("click", click);
-    el.addEventListener("keydown", key);
-    el.addEventListener("contextmenu", leave);
-    return () => {
-      el.removeEventListener("pointerenter", enter);
-      el.removeEventListener("pointerleave", leave);
-      el.removeEventListener("click", click);
-      el.removeEventListener("keydown", key);
-      el.removeEventListener("contextmenu", leave);
-    };
-  }, [openMail, btn]);
+  /* ---------- the apps' own controls ----------
+   * A click on the email's button is recorded (nothing opens; the coach
+   * says where it would have gone). Reporting with the app's own Report
+   * (Outlook's Report menu, Teams' Report this message) is calling the
+   * moment "Something is off", as the coach's button does. */
+  const onMailLink = (id: string, href: string) => {
+    const k = Number(id.slice(1));
+    setClicked((c) => ({ ...c, [k]: href }));
+    setFocus(k);
+  };
+  const onMailReport = (id: string, how: ReportHow) => {
+    const k = Number(id.slice(1));
+    setReported((r) => ({ ...r, [k]: how }));
+    setMailOpen(null);
+    call0(k, "off");
+    setFocus(k);
+  };
+  const onChatReport = (chatId: string) => {
+    const k = Number(chatId.slice(1));
+    call0(k, "off");
+    setFocus(k);
+  };
 
   /* ---------- the coach ---------- */
   const stage = `${at}:${focus}:${focus !== null ? JSON.stringify(picks[focus] ?? null) : ""}`;
@@ -430,12 +416,15 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
   /* ---------- the desktop ---------- */
   const arrived = items.slice(0, at + 1);
   const mails = arrived.filter((x) => x.mail).reverse();
-  const chats: Chat[] = arrived
+  const chats: TeamsChat[] = arrived
     .filter((x) => x.chat)
     .reverse()
-    .map((x) => ({ id: `c${x.i}`, who: x.chat!.who, time: x.time, lines: x.chat!.lines, unread: !opened[x.i] }));
-  const mailItems: MailItem[] = mails.map((x) => ({ ...x.mail!.item, when: `${day?.short ?? ""} ${x.time}`.trim(), unread: !opened[x.i] }));
-  const badges = { outlook: mails.filter((x) => !opened[x.i]).length, teams: chats.filter((c) => c.unread).length };
+    .map((x) => ({ id: `c${x.i}`, who: x.chat!.who, time: x.time, messages: [{ id: `c${x.i}-1`, time: x.time, lines: x.chat!.lines }], unread: !opened[x.i] }));
+  const mailItems: MailItem[] = mails
+    .filter((x) => folderOfMail(x.i) === folder)
+    .map((x) => ({ ...x.mail!.item, when: `${day?.short ?? ""} ${x.time}`.trim(), unread: !opened[x.i] }));
+  const unreadIn = (f: MailFolder) => mails.filter((x) => folderOfMail(x.i) === f && !opened[x.i]).length;
+  const badges = { outlook: unreadIn("inbox"), teams: chats.filter((c) => c.unread).length };
   const clock = at >= 0 ? items[at].time : items[0]?.time ?? "08:52";
 
   const apps: TaskbarApp[] = [
@@ -453,14 +442,14 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
           app={{ name: "Outlook", icon: <AppIcon app="outlook" s={16} /> }}
           avatar={<Av name={tItem.mail.person.name} seed={tItem.mail.person.address} s={48} />}
           title={tItem.mail.person.name}
-          lines={[tItem.mail.item.subject, previewAfterSubject(tItem.mail.item.subject, tItem.mail.item.body.join(" "))]}
+          lines={[tItem.mail.item.subject, previewAfterSubject(tItem.mail.item.subject, bodyText(tItem.mail.item.body))]}
           onOpen={() => show(tItem.i)}
           onDismiss={() => setToast(null)}
         />
       ) : tItem.chat ? (
         <WinToast
           app={{ name: "Microsoft Teams", icon: <AppIcon app="teams" s={16} /> }}
-          avatar={<TeamsAv name={tItem.chat.who.name} seed={tItem.chat.who.address} s={48} />}
+          avatar={<TeamsAvatar name={tItem.chat.who.name} seed={tItem.chat.who.address} s={48} />}
           title={tItem.chat.who.name}
           lines={[tItem.chat.lines[tItem.chat.lines.length - 1]]}
           onOpen={() => show(tItem.i)}
@@ -511,30 +500,24 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
       <div className="ibx-monitor">
         <WinDesk apps={apps} time={clock} date={day?.numeric ?? ""} overlay={overlay}>
           {desk === "outlook" ? (
-            <div className="cm1-win" ref={olWrap}>
-              <OutlookSurface
-                me={me}
-                module="mail"
-                folder={folder}
-                onFolder={(f) => {
-                  setFolder(f);
-                  setMailOpen(null);
-                }}
-                counts={{ inbox: badges.outlook }}
-                items={folder === "inbox" ? mailItems : []}
-                openId={folder === "inbox" ? mailOpen : null}
-                onOpen={(id) => show(Number(id.slice(1)))}
-                people={mails.map((x) => x.mail!.person)}
-              />
-              {tip && (
-                <div className="ibo-tip cm1-tip" role="tooltip" style={{ left: Math.max(12, tip.x), top: tip.y }}>
-                  {tip.href}
-                </div>
-              )}
-              {tip && <div className="ibo-status cm1-status">{tip.href}</div>}
-            </div>
+            <OutlookSurface
+              me={me}
+              module="mail"
+              folder={folder}
+              onFolder={(f) => {
+                setFolder(f);
+                setMailOpen(null);
+              }}
+              counts={{ inbox: badges.outlook, junk: unreadIn("junk"), deleted: unreadIn("deleted") }}
+              items={mailItems}
+              openId={mailOpen}
+              onOpen={(id) => show(Number(id.slice(1)))}
+              people={mails.map((x) => x.mail!.person)}
+              onLink={onMailLink}
+              onReport={onMailReport}
+            />
           ) : (
-            <TeamsChat me={me.name} firmName={firmName} chats={chats} openId={chatOpen} onOpen={(id) => show(Number(id.slice(1)))} />
+            <TeamsSurface me={me} firmName={firmName} chats={chats} openId={chatOpen} onOpen={(id) => show(Number(id.slice(1)))} onReport={onChatReport} reported={Object.fromEntries(chats.filter((c) => !!picks[Number(c.id.slice(1))]).map((c) => [`${c.id}-1`, true]))} />
           )}
         </WinDesk>
       </div>

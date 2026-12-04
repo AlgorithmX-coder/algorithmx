@@ -8,7 +8,7 @@
  * alert, the fake IT WhatsApp, the passkey sheet in Safari. Moments that
  * happen at the desk light the laptop up: the learner's own Outlook
  * sign-in shows the number to type, and Sam's Teams message arrives as a
- * Windows notification.
+ * Windows notification that opens his chat in Teams (surfaces/teams).
  *
  * Answers, with the real controls where they exist (number matching,
  * Microsoft's only push form since 2023):
@@ -35,7 +35,6 @@ import {
   PasskeySheet,
   SafariPage,
   WhatsAppChat,
-  monogram,
   useArrivals,
   waNumber,
   type PhoneNotification,
@@ -43,6 +42,7 @@ import {
 import { TB_ICON, WinDesk } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { ToastStack, WinToast } from "@/app/corporate-v2/surfaces/windows/Toast";
 import { AppIcon as WinAppIcon } from "@/app/corporate-v2/inbox/icons";
+import { TeamsAvatar, TeamsSurface } from "@/app/corporate-v2/surfaces/teams";
 import { SignInRequest } from "./SignInRequest";
 import {
   arrivalGap,
@@ -100,6 +100,7 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
   const [number, setNumber] = useState("");
   const [toastShut, setToastShut] = useState(false);
   const [wamShut, setWamShut] = useState(false);
+  const [teamsOpen, setTeamsOpen] = useState(false);
   const [dates, setDates] = useState({ lock: "", desk: "" });
 
   const summary = at >= total;
@@ -175,6 +176,7 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
     setBanner(null);
     setToastShut(false);
     setWamShut(false);
+    setTeamsOpen(false);
     setNumber(matchNumber());
   }, []);
 
@@ -290,6 +292,11 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
 
   /* ---- the laptop behind ---- */
   const desk = !summary && isDeskMoment(ev);
+  const senderAddress = sender ? `${sender.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/\s+/g, ".")}@${firmDomain(firmName)}` : "";
+  const openTeams = () => {
+    setTeamsOpen(true);
+    setToastShut(true);
+  };
   const showWam = desk && isOwnSignIn(ev) && !pick && !wamShut && !!number;
   const overlay = (
     <>
@@ -298,19 +305,33 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
           <SignInRequest account={me} number={number} onClose={() => setWamShut(true)} />
         </div>
       )}
-      {desk && teamsIn && !toastShut && sender && ev.message && (
+      {desk && teamsIn && !toastShut && !teamsOpen && sender && ev.message && (
         <ToastStack>
           <WinToast
             app={{ name: "Microsoft Teams", icon: <WinAppIcon app="teams" s={16} /> }}
-            avatar={<span className="cm3-av">{monogram(sender.name)}</span>}
+            avatar={<TeamsAvatar name={sender.name} seed={senderAddress} s={48} />}
             title={sender.name}
             lines={[fill(ev.message.text)]}
+            onOpen={openTeams}
             onDismiss={() => setToastShut(true)}
           />
         </ToastStack>
       )}
     </>
   );
+  /* The colleague's message opens in Teams on the laptop: the toast, or
+   * Teams on the taskbar. */
+  const teamsChat =
+    desk && teamsIn && teamsOpen && sender && ev.message ? (
+      <div className="cm3-teams">
+        <TeamsSurface
+          me={{ name: learnerName }}
+          firmName={firmName}
+          chats={[{ id: "c", who: { name: sender.name, address: senderAddress, dept: sender.detail }, messages: [{ id: "m", time: ev.time, lines: [fill(ev.message.text)] }] }]}
+          openId="c"
+        />
+      </div>
+    ) : null;
 
   /* ---- the coach ---- */
   const eyebrow = `Practise · ${practiseSub(pp)}`;
@@ -409,12 +430,22 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
           apps={[
             { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge },
             { id: "outlook", label: "Outlook", icon: TB_ICON.outlook, running: true, active: desk && isOwnSignIn(ev) },
-            { id: "teams", label: "Microsoft Teams", icon: TB_ICON.teams, running: true, badge: desk && teamsIn ? 1 : 0 },
+            {
+              id: "teams",
+              label: "Microsoft Teams",
+              icon: TB_ICON.teams,
+              running: true,
+              active: !!teamsChat,
+              badge: desk && teamsIn && !teamsOpen ? 1 : 0,
+              onClick: desk && teamsIn ? openTeams : undefined,
+            },
           ]}
           time={time}
           date={dates.desk}
           overlay={overlay}
-        />
+        >
+          {teamsChat}
+        </WinDesk>
         <div className="cm3-dim" />
       </div>
       <div className="cm3-phone">

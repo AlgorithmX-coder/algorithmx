@@ -1,0 +1,117 @@
+/* The shared Teams surface (Teams.tsx). Prefix tmx-. The look is the
+ * approved inbox Teams' own stylesheet (inbox/teams.css); this adds only
+ * what that one has no need of: several bubbles from one person, the
+ * learner's own message, the empty new chat, and a compose box that is
+ * filled and sent. */
+
+/* Inside the rollout desktop (surfaces/windows) the ".wx button" reset
+ * outranks the inbox Teams' one-class rules for a chat row, so the row's
+ * own spacing is put back here, exactly as inbox/teams.css has it. */
+.tmx.ibt .ibt-row {
+  margin: 0 4px;
+  padding: 8px 10px 8px 14px;
+  text-align: left;
+}
+
+/* A second line from the same person sits under the first. */
+.tmx-col .ibt-bubble + .ibt-bubble {
+  margin-top: 4px;
+}
+
+/* The learner's own message, right-aligned on Teams' brand tint. */
+.tmx-mine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  margin: 0 0 12px auto;
+  max-width: min(560px, 82%);
+}
+.tmx-mine .ibt-msg-time {
+  margin-right: 2px;
+}
+.tmx-bubble {
+  padding: 8px 14px 10px;
+  border-radius: 6px;
+  background: var(--ibt-brand-tint);
+  color: var(--ibt-text);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.tmx-bubble p {
+  margin: 0;
+}
+.tmx-bubble p + p {
+  margin-top: 4px;
+}
+.tmx-seen {
+  display: inline-flex;
+  color: var(--ibt-text3);
+  margin-right: 2px;
+}
+
+/* A chat with no messages yet. */
+.tmx-start {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ibt-text3);
+  font-size: 13px;
+}
+.tmx-start b {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ibt-text);
+}
+
+/* The compose box: text the caller fills, and Send. */
+.tmx-box {
+  align-items: flex-end;
+}
+.tmx-box[data-filled="true"] {
+  border-bottom-color: var(--ibt-brand);
+}
+.tmx-input {
+  align-self: center;
+  padding: 11px 0;
+  max-height: 160px;
+  overflow-y: auto;
+  outline: none;
+}
+.tmx-box[data-filled="true"] .tmx-input {
+  color: var(--ibt-text);
+}
+.tmx-input p {
+  margin: 0;
+}
+.tmx-box .ibt-box-tools {
+  height: 42px;
+}
+.tmx-box .ibt-box-tools > span {
+  display: inline-flex;
+}
+.tmx-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ibt-text3);
+  cursor: default;
+}
+.tmx-send[data-on="true"] {
+  color: var(--ibt-brand);
+  cursor: pointer;
+}
+.tmx-send[data-on="true"]:hover {
+  background: var(--ibt-hover);
+  color: var(--ibt-brand-hover);
+}

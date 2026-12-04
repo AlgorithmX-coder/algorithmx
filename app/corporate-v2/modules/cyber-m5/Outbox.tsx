@@ -95,7 +95,6 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
   const [book, setBook] = useState<number | null>(null);
   const [books, setBooks] = useState<Record<number, XlSheet[]>>({});
   const [sheet, setSheet] = useState(0);
-  const lastHit = useRef<string | null>(null);
 
   const faultOf = (i: number) => items[i].fault ?? [];
   const fixedOn = (i: number) => !!picks[i] && faultOf(i).length > 0;
@@ -185,12 +184,19 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
   const composeHandlers: ComposeHandlers = {
     onPick: (p) => {
       const i = draftOpen;
-      const hit = lastHit.current;
-      lastHit.current = null;
       if (i === null) return;
       if (p.kind === "attachment") {
-        if (hit === "att-end") point(i, "file");
+        /* The chip's × points at the attachment line; the chip opens it. */
+        if (p.part === "remove") point(i, "file");
         else openAttachment(i);
+        return;
+      }
+      if (p.kind === "more") {
+        /* The +N on a folded line points at that line rather than listing
+         * addresses the manifest only counts (the line stays folded). */
+        const id = fieldPart(p.field);
+        if (lookOf(items[i], id) === "more" && !picks[i]) look(i, id);
+        point(i, id);
         return;
       }
       if (p.kind === "recipient" || p.kind === "field") {
@@ -203,25 +209,6 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
     onShowBcc: () => draftOpen !== null && point(draftOpen, "bcc"),
     onSend: () => draftOpen !== null && decide(draftOpen, { act: "send" }),
   };
-  /* Which part of a chip was pressed (Compose reports both the same way),
-   * and the +N on a folded line, which points at that line rather than
-   * listing addresses the manifest only counts. */
-  const outlookCapture = (e: MouseEvent) => {
-    const t = e.target as HTMLElement;
-    lastHit.current = t.closest(".olx-att-end") ? "att-end" : null;
-    const more = t.closest(".olx-c-more");
-    if (more) {
-      e.stopPropagation();
-      e.preventDefault();
-      const f = (more.closest(".olx-c-row") as HTMLElement | null)?.dataset.field as RecipientField | undefined;
-      if (f && draftOpen !== null) {
-        const id = fieldPart(f);
-        if (lookOf(items[draftOpen], id) === "more" && !picks[draftOpen]) look(draftOpen, id);
-        point(draftOpen, id);
-      }
-    }
-  };
-
   /* ---------- the share dialog ---------- */
   const shareModel = shareOpen !== null && now ? shareOf(items[shareOpen], ctx, fixedOn(shareOpen)) : null;
   const shareStart = useRef<ShareState | null>(null);
@@ -642,9 +629,9 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
       </div>
     );
   } else {
-    const compose = draftOpen !== null && folder === "drafts" ? { draft: draftOf(items[draftOpen], ctx, fixedOn(draftOpen)), where: "inline" as const, collapseAfter: 3 } : null;
+    const compose = draftOpen !== null && folder === "drafts" ? { draft: draftOf(items[draftOpen], ctx, fixedOn(draftOpen)), where: "inline" as const, collapseAfter: 3, expandMore: false } : null;
     win = (
-      <div className="cm5-fill" onClickCapture={outlookCapture}>
+      <div className="cm5-fill">
         <OutlookSurface
           key={`ol:${draftOpen ?? "-"}:${draftOpen !== null && fixedOn(draftOpen)}`}
           me={{ name: ctx.me.name, address: ctx.me.address, company: firmName }}

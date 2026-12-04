@@ -355,22 +355,38 @@ function Stage({
   const n = people.length;
   // Fit n 16:9 tiles into the stage, as Teams' gallery does.
   let tile = { w: 0, h: 0, cols: 1 };
+  /* Room kept under the gallery for your own preview (.tmc-self, 104px
+   * high and 184px wide, 8px in from the corner) when the tiles would
+   * otherwise run under it, as Teams keeps the gallery clear of it. */
+  let selfPad = 0;
   if (n > 1 && box.w) {
     const gap = 6;
-    let best = { w: 0, h: 0, cols: 1 };
-    for (let cols = 1; cols <= n; cols++) {
-      const rows = Math.ceil(n / cols);
-      // Teams lays a gallery out landscape: never more rows than columns.
-      if (rows > cols) continue;
-      const w = Math.min((box.w - gap * (cols - 1)) / cols, ((box.h - gap * (rows - 1)) / rows) * (16 / 9));
-      if (w > best.w) best = { w, h: (w * 9) / 16, cols };
+    const fit = (h: number) => {
+      let best = { w: 0, h: 0, cols: 1 };
+      for (let cols = 1; cols <= n; cols++) {
+        const rows = Math.ceil(n / cols);
+        // Teams lays a gallery out landscape: never more rows than columns.
+        if (rows > cols) continue;
+        const w = Math.min((box.w - gap * (cols - 1)) / cols, ((h - gap * (rows - 1)) / rows) * (16 / 9));
+        if (w > best.w) best = { w, h: (w * 9) / 16, cols };
+      }
+      return best;
+    };
+    tile = fit(box.h);
+    const rows = Math.ceil(n / tile.cols);
+    const gridH = rows * tile.h + gap * (rows - 1);
+    const gridW = tile.cols * tile.w + gap * (tile.cols - 1);
+    const SELF_H = 120;
+    const SELF_W = 200;
+    if ((box.h + gridH) / 2 > box.h - SELF_H && (box.w + gridW) / 2 > box.w - SELF_W) {
+      selfPad = SELF_H;
+      tile = fit(box.h - SELF_H);
     }
-    tile = best;
   }
   const shown = (captions ?? []).slice(-2);
   return (
     <div className="tmc-stage" data-captions={!!captions}>
-      <div className="tmc-gal" ref={ref}>
+      <div className="tmc-gal" ref={ref} style={selfPad ? { paddingBottom: selfPad } : undefined}>
       {n === 1 ? (
         <Tile p={people[0]} full />
       ) : (

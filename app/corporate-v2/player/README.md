@@ -63,6 +63,26 @@ A practice component receives `PracticeProps<P>` (`practice/types.ts`):
 
 The practice draws only the left screen (the real software, `width:100%; height:100%`). Register it in `practice/registry.tsx` under its kind. Every kind the manifests use has an entry: `moments`, `inbox`, `phone`, `scene`, `outbox`, `payments`, `calls`, `reports` (Cyber Awareness); `sandbox`, `sort`, `situations`, `triage`, `inspect` (Cleared); `loop`, `spot`, `sources` (Fluent). Kinds without a v2 component show the labelled placeholder.
 
+### The moments
+
+Cyber Awareness M1's `moments` (spot the moment) is `app/corporate-v2/modules/cyber-m1/MomentsPractice.tsx`. The working morning plays out one moment at a time, in the manifest's order, where each would arrive: emails in Outlook and Teams messages in Teams (the shared `surfaces/outlook` and `surfaces/teams`) on the Windows desktop, and the "service desk" call ringing on the iPhone beside it, with what he says as Live Captions. The courier at reception asks over Teams. The learner looks behind each moment with the real controls: the sender's profile card, the link or button's true address (Outlook's tooltip and status line), Outlook's Report > Report phishing or Report junk, and Teams' "Report this message". The coach carries "Something is off" or "This one is fine", the five pressure buttons as chips for a moment that presses one, and the manifest's verdict. `onComplete({})` is called once every manipulative moment has its button named: the live player's gate.
+
+### The phone
+
+Cyber Awareness M3's `phone` is `app/corporate-v2/modules/cyber-m3/PhonePractice.tsx`. The iPhone is at centre stage over the dimmed laptop, sized to fit above the laptop's taskbar (as M7's calls are). Each moment shows the lock screen at its time, then what arrives: the Authenticator prompt (five in a row when prompt bombing), the account alert, the fake IT WhatsApp, the passkey sheet in Safari. Desk moments light the laptop up: Outlook's sign-in window shows the number to type, and Sam's Teams message arrives as a Windows notification that opens his chat in Teams. Approve and Deny are the real controls (number matching and Yes, "No, it's not me", the sheet's Continue or Close); Report, and the account alert's answers, are coach buttons. `onComplete({})` is the summary's "Continue to Prove", after the last moment.
+
+### The outbox
+
+Cyber Awareness M5's `outbox` (check the outbox) is `app/corporate-v2/modules/cyber-m5/Outbox.tsx`. Five drafts wait in Outlook and two shares in OneDrive in Edge. Attachments open in their own apps: workbooks in Excel (the hidden tab is found with the real Unhide), PDFs in Edge's viewer (selecting across a black box shows the words are still there). The learner uses the real control (Send, Copy link or Share, or changing who can open it in the share dialog), or clicks the wrong line on the screen (a recipient pill, its "+N", an attachment) through Compose's `onPick` and confirms it with "Fix this" in the coach. Marking, headlines and the summary are the live player's (`logic.ts`). `onComplete({})` is the summary's "Continue to Prove", after all seven.
+
+### The payments
+
+Cyber Awareness M6's `payments` is `app/corporate-v2/modules/cyber-m6/Payments.tsx`. Six payment requests arrive where they would: five emails in Outlook and one text on the iPhone (opened from its Home Screen). Each check is done where it is really done: the purchase order, supplier record and payment run in the firm's finance system (`surfaces/web/FinanceApp.tsx`, Ledgerwell) in Edge; invoices and the change-of-bank letter as PDFs in Edge; the address on Outlook's profile card; the directory in Outlook People; the call to the number on file from the iPhone. Pay and Hold are the payment run's own Approve and Hold; Report on an emailed request is Outlook's Report menu, and the coach also carries Report. Marking and totals are the live player's (`logic.ts`). `onComplete({})` is the week's "Continue to Prove", once all six are decided.
+
+### The reports
+
+Cyber Awareness M8's `reports` (Report It) is `app/corporate-v2/modules/cyber-m8/ReportsPractice.tsx`. Four things go wrong across one Thursday, each opening where it happened: the lookalike sign-in page in Edge going blank, the email to the wrong Sam in Outlook's Sent Items, the call in the iPhone's Recents, the empty luggage rack (a photo). The learner builds the report as the live player has it: who to tell and how (coach), and the route's real channel opens (the contact on the iPhone, a Teams chat, a new Outlook email); the details picked in the coach are written into the real message, or said as the call's Live Captions; then the real Send or End. After the fourth, the day's result; its Next is "Continue to Prove", and only then is `onComplete({})` called.
+
 ### The inbox
 
 Cyber Awareness M2's `inbox` runs on the approved showpiece `app/corporate-v2/inbox/Inbox.tsx`, not edited. The showpiece draws its own `Workstation` and coach and reads Module 2's manifest itself, so the registry marks it `ownsShell` and the player renders it alone. It has no way to hand control back, so `InboxAdapter` listens on the way down for two clicks: the result's "Back to the start" (shown only once all eight are sorted with a tell for every phish, the same gate as the live player) calls `onComplete({})`, and the top bar's "Course" goes to the player's exit. The clean fix, for the inbox's owner: give `Inbox` an `onDone?: () => void` and an `exitHref?: string` (and ideally an `embedded` mode that renders only the screen and calls `setCoach`), then drop the click listener.
@@ -73,7 +93,21 @@ Cyber Awareness M4's `scene` (spot the risk) is `app/corporate-v2/modules/cyber-
 
 ### The calls
 
-Cyber Awareness M7's `calls` is `app/corporate-v2/modules/cyber-m7/Calls.tsx`. Voice calls ring on the iPhone, centre stage over the dimmed Windows desktop (incoming, then in-call with Live Captions, then the lock screen). Video calls ring as a Teams toast on the desktop, then open the Teams Meeting with captions on and the participants pane open; a caller on a new account and anyone with them carry External. The caller's lines come up as captions one at a time; your own line shows at once. Replies are coach choices. The call's red button (iPhone End, Teams Leave) gives the best response that ends the call to ring a number you hold, and that response is left out of the coach list (`hangUpAt` in `logic.ts`); at a turn without one it gives the "call back" response (`redButtonAt`). Verdicts, "What happens", the truth, the week strip and the summary are the live player's wording. Video tiles show CallArt (`noSelf`, a room each) through `pictures.tsx`, keyed per caller so photos can replace them. `onComplete({})` is the summary's "Continue to Prove", reached once all five calls have ended: the live player's gate.
+Cyber Awareness M7's `calls` is `app/corporate-v2/modules/cyber-m7/Calls.tsx`. Voice calls ring on the iPhone, centre stage over the dimmed Windows desktop (incoming, then in-call with Live Captions, then the lock screen). Video calls ring as a Teams toast on the desktop, then open the Teams Meeting with captions on and the participants pane open; a caller on a new account and anyone with them carry External. The caller's lines come up as captions one at a time; your own line shows at once. Replies are coach choices. The call's red button (iPhone End, Teams Leave) gives the best response that ends the call to ring a number you hold, and that response is left out of the coach list (`hangUpAt` in `logic.ts`); at a turn without one it gives the "call back" response (`redButtonAt`). Verdicts, "What happens", the truth, the week strip and the summary are the live player's wording. Video tiles show a photo per caller (`PHOTOS` in `pictures.tsx`, files in `public/corporate-v2/photos/`), falling back to CallArt (`noSelf`, a room each). `onComplete({})` is the summary's "Continue to Prove", reached once all five calls have ended: the live player's gate.
+
+## Shared surfaces
+
+Every practice draws its software from `app/corporate-v2/surfaces/`. Surfaces are props-driven and carry no course wording; the module passes data in and gets clicks back.
+
+| Surface | What it gives |
+|---|---|
+| `windows/` | `WinDesk` (the Windows 11 desktop, taskbar, clock), `Toast`, `CompanyPortal`, `SettingsUpdate`. |
+| `outlook/` | `OutlookSurface`: folders, list, reading pane (`Reading`), profile cards, People, `Compose`. Body paragraphs may be links or buttons (`MailLink`) with the true address in a tooltip and the status line; clicks go to `onLink`. Report > Report phishing / Report junk (ribbon and More actions) go to `onReport(id, how)`; Junk Email shows Outlook's banner. `onNewMail` makes New mail live. Compose's `onPick` reports a pill's name (`part: "pill"`), its × (`part: "remove"`), the "+N" (`kind: "more"`, set `expandMore: false` to keep it closed) and an attachment's open or remove, separately. |
+| `teams/` | `TeamsSurface`: chat list with unread, the thread, the profile card, External tag and banner, a link's tooltip, file cards, "Report this message" with Teams' dialog (`onReport`), and a compose box that can be filled (`draft`) and sent (`onSend`). Same look as the approved inbox Teams, which is left as it is. |
+| `teamscall/` | Teams incoming call and Meeting (captions, participants, `CameraArt`). |
+| `phone/` | `IPhone`, `LockScreen`, `HomeScreen`, `Authenticator`, `Messages`, `WhatsApp`, `Call`, `PhoneApp`, `Passkey`, `useArrivals`. |
+| `web/` | Edge pages: `MicrosoftSignIn`, `FakeUpdatePage`, `PdfViewer`, `ShareDialog`, `FinanceApp` (Ledgerwell; a narrow layout below 960px of width, so it fits beside the docked phone at 1366x768), `EdgeExtras`. |
+| `excel/` | Excel with real hidden sheets and Unhide. |
 
 ## Progress, resume and completion
 

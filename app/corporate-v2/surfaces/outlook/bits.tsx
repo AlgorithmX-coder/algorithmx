@@ -6,7 +6,13 @@
 
 import { FileGlyph } from "@/app/desk-ready/v2/win11/icons";
 import { Fx } from "./icons";
-import type { MailAttachment } from "./types";
+import type { MailAttachment, MailPara } from "./types";
+
+/** A message body as plain text, as the message list's preview line and a
+ * Windows notification show it. */
+export function bodyText(body: MailPara[]): string {
+  return body.map((p) => (typeof p === "string" ? p : p.label)).join(" ");
+}
 
 /* The approved Outlook's avatar palette and hash (inbox/Outlook.tsx), so a
  * person has the same colour on every surface. */

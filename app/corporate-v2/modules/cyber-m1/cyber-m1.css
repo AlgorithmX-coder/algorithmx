@@ -1,44 +1,7 @@
 /* Cyber Awareness Module 1's practice ("moments") on the v2 player.
  * The screen uses the inbox showpiece's own layout (ibx-) and coach
- * pieces (ibc-); this file adds only what the morning needs. Prefix cm1-. */
-
-/* The Outlook window: the surface fills it, and the button's tooltip and
- * the status line sit over it as the inbox's do. */
-.cm1-win {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-.cm1-tip {
-  color: #242424;
-}
-.cm1-status {
-  color: #242424;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-}
-.cm1-win .ibo-body-text p.cm1-mailbtn {
-  margin-top: 4px;
-  cursor: pointer;
-  user-select: none;
-}
-.cm1-win .ibo-body-text p.cm1-mailbtn:focus-visible {
-  outline: 2px solid #0f6cbd;
-  outline-offset: 2px;
-}
-
-/* Teams inside the rollout desktop (surfaces/windows): its ".wx button"
- * reset outranks the inbox Teams' one-class rules for a chat row, so the
- * row's own spacing is put back here, exactly as inbox/teams.css has it. */
-.cm1 .ibt .ibt-row {
-  margin: 0 4px;
-  padding: 8px 10px 8px 14px;
-  text-align: left;
-}
-
-/* Teams: a second message from the same person sits under the first. */
-.cm1-tm-col .ibt-bubble + .ibt-bubble {
-  margin-top: 4px;
-}
+ * pieces (ibc-); Outlook and Teams are the shared surfaces. This file adds
+ * only the coach's pieces for the morning. Prefix cm1-. */
 
 /* coach */
 .cm1-calls {

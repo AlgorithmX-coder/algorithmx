@@ -10,7 +10,8 @@
  * Outlook People; the call to the number on file from the iPhone. Pay and
  * Hold are the payment run's own Approve and Hold; the decisions with no
  * real control (Report, and Pay or Hold on the two requests that are in no
- * run) are coach buttons. Every word the course says is in the coach.
+ * run) are coach buttons. Report on an emailed request is also Outlook's own
+ * Report menu. Every word the course says is in the coach.
  *
  * Marking, totals and the gate for "Continue to Prove" are the live
  * player's (logic.ts). Data the screens need is built in data.ts. */
@@ -22,9 +23,9 @@ import type { PaymentDecision, PaymentsPractise } from "@/app/ai-cleared/engine/
 import { BrowserFrame, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
-import { OutlookSurface, type OutlookModule } from "@/app/corporate-v2/surfaces/outlook";
+import { OutlookSurface, type MailFolder, type OutlookModule, type ReportHow } from "@/app/corporate-v2/surfaces/outlook";
 import { FinanceApp, PdfViewer, type FinRun, type FinView } from "@/app/corporate-v2/surfaces/web";
-import { formatDialled, InCall, IPhone, Messages, PhoneApp, sameNumber, type PhoneAppId } from "@/app/corporate-v2/surfaces/phone";
+import { formatDialled, HomeScreen, InCall, IPhone, Messages, PhoneApp, sameNumber, type PhoneAppId } from "@/app/corporate-v2/surfaces/phone";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { buildWorld, TODAY } from "./data";
 import {
@@ -47,7 +48,6 @@ import {
   type Evidence,
   type Picks,
 } from "./logic";
-import { PhoneHome } from "./PhoneHome";
 
 const svg = (s: string) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`;
 /* The finance system's tab icon, as the approved web surfaces gallery draws it. */
@@ -77,6 +77,11 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
 
   const [desk, setDesk] = useState<Desk>("outlook");
   const [olModule, setOlModule] = useState<OutlookModule>("mail");
+  /* Emails reported with Outlook's Report menu leave the Inbox, as they do
+   * for real: Report phishing to Deleted Items, Report junk to Junk Email. */
+  const [olFolder, setOlFolder] = useState<MailFolder>("inbox");
+  const [olReported, setOlReported] = useState<Record<string, ReportHow>>({});
+  const folderOfMail = useCallback((id: string): MailFolder => (olReported[id] === "phishing" ? "deleted" : olReported[id] === "junk" ? "junk" : "inbox"), [olReported]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [read, setRead] = useState<Record<string, true>>({});
   const [query, setQuery] = useState("");
@@ -141,10 +146,11 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
       else {
         setDesk("outlook");
         setOlModule("mail");
+        setOlFolder(folderOfMail(`r${i}`));
         openMail(`r${i}`);
       }
     },
-    [openMail, openSms],
+    [openMail, openSms, folderOfMail],
   );
 
   /* ---------- deciding ---------- */
@@ -159,6 +165,16 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     },
     [],
   );
+
+  /* Outlook's own Report on a request email is the Report decision, as the
+   * coach's Report button is. The message leaves the Inbox as it really
+   * does. Reporting any other email only moves it. */
+  const onMailReport = (id: string, how: ReportHow) => {
+    setOlReported((r) => ({ ...r, [id]: how }));
+    setOpenId(null);
+    const m = id.match(/^r(\d)$/);
+    if (m) decide(Number(m[1]), "report");
+  };
 
   const onRunAction = (ids: string[], a: "approve" | "hold" | "remove") => {
     const fresh = ids.map(requestOfRunItem).filter((i): i is number => i !== null && !picks[i]);
@@ -222,7 +238,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   let tone: "dark" | "light" = "dark";
   if (ph.app === "home") {
     tone = "light";
-    phoneScreen = <PhoneHome badges={{ messages: ev.sms ? 0 : 1 }} onOpen={openApp} />;
+    phoneScreen = <HomeScreen badges={{ messages: ev.sms ? 0 : 1 }} onOpen={openApp} />;
   } else if (ph.app === "messages") {
     phoneScreen = (
       <Messages
@@ -266,7 +282,8 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     setDesk("edge");
   };
 
-  const unread = w.mail.filter((m) => m.unread && !read[m.id]).length;
+  const unreadIn = (f: MailFolder) => w.mail.filter((m) => folderOfMail(m.id) === f && m.unread && !read[m.id]).length;
+  const unread = unreadIn("inbox");
   const apps: TaskbarApp[] = [
     { id: "explorer", label: "File Explorer", icon: TB_ICON.explorer },
     { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge, running: true, active: desk === "edge", onClick: () => setDesk("edge") },
@@ -504,9 +521,14 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
         me={w.me}
         module={olModule}
         onModule={setOlModule}
-        folder="inbox"
-        counts={{ inbox: unread }}
-        items={w.mail.map((m) => ({ ...m, unread: m.unread && !read[m.id] }))}
+        folder={olFolder}
+        onFolder={(f) => {
+          setOlFolder(f);
+          setOpenId(null);
+        }}
+        counts={{ inbox: unread, junk: unreadIn("junk"), deleted: unreadIn("deleted") }}
+        items={w.mail.filter((m) => folderOfMail(m.id) === olFolder).map((m) => ({ ...m, unread: m.unread && !read[m.id] }))}
+        onReport={onMailReport}
         openId={openId}
         onOpen={openMail}
         people={w.people}

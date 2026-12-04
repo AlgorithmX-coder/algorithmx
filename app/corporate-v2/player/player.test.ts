@@ -1,4 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+/* The registry reaches the AI tools, and Gemini loads its typeface through
+ * next/font, which only runs under Next. */
+vi.mock("next/font/google", () => {
+  const font = () => ({ variable: "font-var", className: "font-class", style: { fontFamily: "font" } });
+  return { Google_Sans_Flex: font };
+});
 import { DEFAULT_FIRM, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_LIST, getAwarenessModule } from "@/app/cyber-awareness/manifests";
 import { buildScreens, CARD_BUDGET, initialIndex, itemCount, legacyPractiseScreens, partsFor, partsOf, screenWeight, sliceFor, startOf, withoutTapLine } from "./screens";

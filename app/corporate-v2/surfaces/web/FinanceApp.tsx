@@ -404,7 +404,7 @@ export default function FinanceApp({ appName = "Ledgerwell", entity, user, suppl
           <h1>Payment run {run.id}</h1>
           <Badge s={run.status} />
           <span className="fin-sp" />
-          <span className="fin-muted">Payment date {run.date}</span>
+          <span className="fin-muted fin-when">Payment date {run.date}</span>
         </div>
         <div className="fin-toolbar">
           <button type="button" className="fin-btn pri" disabled={!picked.length} onClick={() => act("approve")}><Ic n="checkmark_20_regular" s={16} />Approve</button>
@@ -417,15 +417,15 @@ export default function FinanceApp({ appName = "Ledgerwell", entity, user, suppl
             <thead>
               <tr>
                 <th className="cb"><input type="checkbox" aria-label="Select all" checked={allOn} onChange={(e) => setPicked(e.target.checked ? live.map((i) => i.id) : [])} /></th>
-                <th>Payee</th><th>Reference</th><th>Pay to</th><th className="num">Amount</th><th>Status</th>
+                <th>Payee</th><th className="wide">Reference</th><th>Pay to</th><th className="num">Amount</th><th>Status</th>
               </tr>
             </thead>
             <tbody>
               {run.items.map((i) => (
                 <tr key={i.id} className={i.status === "Removed" ? "gone" : picked.includes(i.id) ? "on" : ""}>
                   <td className="cb"><input type="checkbox" aria-label={`Select ${i.payee}`} disabled={i.status === "Removed"} checked={picked.includes(i.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, i.id] : p.filter((x) => x !== i.id)))} /></td>
-                  <td>{i.supplierId ? <button type="button" className="fin-a" onClick={() => go({ page: "supplier", id: i.supplierId! })}>{i.payee}</button> : i.payee}</td>
-                  <td className="mono">{i.ref}</td>
+                  <td>{i.supplierId ? <button type="button" className="fin-a" onClick={() => go({ page: "supplier", id: i.supplierId! })}>{i.payee}</button> : i.payee}<span className="fin-sub mono">{i.ref}</span></td>
+                  <td className="mono wide">{i.ref}</td>
                   <td className="mono nowrap">{i.account}</td>
                   <td className="num">{i.amount}</td>
                   <td><Badge s={i.status} /></td>
@@ -463,14 +463,14 @@ export default function FinanceApp({ appName = "Ledgerwell", entity, user, suppl
       <div className="fin-body">
         <nav className="fin-nav" aria-label={appName}>
           {NAV.map((n) => (
-            <button key={n.page} type="button" className={navOn === n.page ? "on" : ""} onClick={() => { if (n.page === "suppliers") setQuery(""); go(n.page === "suppliers" ? { page: "suppliers" } : ({ page: n.page } as FinView)); }}>
+            <button key={n.page} type="button" title={n.label} className={navOn === n.page ? "on" : ""} onClick={() => { if (n.page === "suppliers") setQuery(""); go(n.page === "suppliers" ? { page: "suppliers" } : ({ page: n.page } as FinView)); }}>
               <Ic n={n.icon} s={18} />
-              {n.label}
+              <span>{n.label}</span>
             </button>
           ))}
           <span className="fin-navsep" />
-          <button type="button"><Ic n="data_bar_vertical_20_regular" s={18} />Reports</button>
-          <button type="button"><Ic n="settings_20_regular" s={18} />Settings</button>
+          <button type="button" title="Reports"><Ic n="data_bar_vertical_20_regular" s={18} /><span>Reports</span></button>
+          <button type="button" title="Settings"><Ic n="settings_20_regular" s={18} /><span>Settings</span></button>
         </nav>
         <main className="fin-main">{body}</main>
       </div>

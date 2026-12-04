@@ -39,12 +39,16 @@
   -webkit-backdrop-filter: none;
 }
 
+/* The phone fits the space above the laptop's taskbar (the 7px bezel and
+ * the 48px taskbar) with 20px clear above and below, centred in that
+ * space, as Module 7's calls do. The IPhone zooms to its container's width,
+ * and the handset is 0.4615 as wide as it is tall. */
 .cm3-phone {
   position: absolute;
   z-index: 2;
-  top: 50%;
+  top: calc(50% - 24px);
   left: 50%;
-  width: min(420px, calc((100cqh - 16px) * 0.4615));
+  width: min(420px, calc((100cqh - 14px - 48px - 40px) * 0.4615));
   transform: translate(-50%, -50%);
   transition: left 0.5s cubic-bezier(0.3, 0.8, 0.3, 1), transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
@@ -57,6 +61,22 @@
   .cm3-dim {
     transition: none;
   }
+}
+
+/* Teams opens beside the docked phone, not under it: the window starts
+ * 12px right of the phone (its 3.5% inset and width as above, less the
+ * monitor's 7px bezel). */
+.cm3-teams {
+  display: flex;
+  padding: 10px 10px 10px calc(3.5cqw + min(420px, calc((100cqh - 14px - 48px - 40px) * 0.4615)) + 5px);
+}
+.cm3-teams > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
 }
 
 /* the phone's screen: the surface, and a banner over it */
@@ -124,17 +144,6 @@
   font-weight: 600;
 }
 
-/* Teams sender picture in the Windows notification */
-.cm3-av {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #8764b8;
-  color: #fff;
-  font: 600 12px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-}
 
 /* ---- Outlook's sign-in window at the number-matching step ---- */
 .cm3-wam-at {

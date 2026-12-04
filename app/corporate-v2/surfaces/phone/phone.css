@@ -1928,3 +1928,111 @@ button.iph-card-field:hover {
 .iph-wa-unknown .iph-wa-red {
   color: #ff3b30 !important;
 }
+
+/* ---------- Home Screen (HomeScreen.tsx) ---------- */
+.iph-hs {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  color: #fff;
+}
+.iph-hs-grid {
+  position: absolute;
+  left: 17px;
+  right: 17px;
+  top: 46px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 14px;
+  z-index: 2;
+}
+.iph-hs-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.iph-hs-icon {
+  position: relative;
+  display: block;
+  line-height: 0;
+  transition: transform 0.12s ease;
+}
+.iph-hs-app:hover .iph-hs-icon {
+  transform: scale(1.04);
+}
+.iph-hs-app:active .iph-hs-icon {
+  transform: scale(0.94);
+  filter: brightness(0.85);
+}
+.iph-hs-icon .iph-appicon {
+  display: block;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.iph-hs-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+}
+.iph-hs-label {
+  font-size: 7.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  text-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+.iph-hs-search {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 19px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  font-size: 8.5px;
+  font-weight: 500;
+}
+.iph-hs-dock {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 14px;
+  z-index: 2;
+  height: 62px;
+  padding: 0 14px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+.iph-hs-dock .iph-hs-app {
+  width: 25%;
+}
+

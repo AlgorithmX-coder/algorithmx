@@ -76,11 +76,11 @@ export function TrustBadge({ trust, small, iconOnly, dark }: { trust: Trust; sma
 /** What a caller's camera shows: the course's own drawn caller picture
  * (app/cyber-awareness/scenes/CallArt.tsx), used as it is. CallArt draws a
  * "You" preview in its corner for the phone; Teams shows your own preview
- * as a separate tile, so teamscall.css hides that corner group here. */
+ * as a separate tile, so it is drawn here without one (`noSelf`). */
 export function CameraArt({ name, label }: { name: string; label?: string }): ReactNode {
   return (
     <span className="tmc-art">
-      <CallArt kind="video" name={name} label={label ?? `${name}'s camera`} />
+      <CallArt kind="video" name={name} noSelf label={label ?? `${name}'s camera`} />
     </span>
   );
 }

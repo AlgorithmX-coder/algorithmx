@@ -5,8 +5,9 @@
  * draw them), Send with its dropdown, Discard, From, To / Cc and Bcc (Bcc
  * appears when its button is pressed), recipient pills with the external
  * styling, the suggestion list under a recipient line, Subject, attachment
- * chips and the body. Every click on a pill, a line or an attachment goes
- * back to the caller through onPick; Send goes back through onSend.
+ * chips and the body. Every click on a pill (its name or its ×), the "+N"
+ * of a folded line, a line or an attachment (the file or its ×) goes back
+ * to the caller through onPick; Send goes back through onSend.
  * Nothing is sent and nothing is decided here. */
 
 import { useEffect, useState } from "react";
@@ -43,12 +44,16 @@ export function Compose({
   collapseAfter = 6,
   largeAudience = LARGE_AUDIENCE,
   initialMenu = false,
+  expandMore = true,
 }: {
   draft: ComposeDraft;
   handlers?: ComposeHandlers;
   popped?: boolean;
   /** With more pills than this, the line shows the first few and "+N". */
   collapseAfter?: number;
+  /** "+N" unfolds the line, as Outlook does (default). False keeps it
+   * folded; the click is still reported through onPick. */
+  expandMore?: boolean;
   largeAudience?: number;
   initialMenu?: boolean;
 }) {
@@ -77,14 +82,14 @@ export function Compose({
 
   const pill = (field: RecipientField, r: Recipient) => (
     <span key={r.id} className="olx-pill" data-external={!!r.external} title={r.name ? `${r.name} <${r.address}>` : r.address}>
-      <button type="button" className="olx-pill-main" onClick={() => h.onPick?.({ kind: "recipient", field, id: r.id })}>
+      <button type="button" className="olx-pill-main" onClick={() => h.onPick?.({ kind: "recipient", field, id: r.id, part: "pill" })}>
         {r.name || r.address}
       </button>
       <button
         type="button"
         className="olx-pill-x"
         aria-label={`Remove ${r.name || r.address}`}
-        onClick={() => h.onPick?.({ kind: "recipient", field, id: r.id })}
+        onClick={() => h.onPick?.({ kind: "recipient", field, id: r.id, part: "remove" })}
       >
         <Fx n="dismiss_12_regular" s={10} />
       </button>
@@ -104,7 +109,14 @@ export function Compose({
         <div className="olx-c-wells">
           {shown.map((r) => pill(field, r))}
           {!open && (
-            <button type="button" className="olx-c-more" onClick={() => setExpanded((e) => ({ ...e, [field]: true }))}>
+            <button
+              type="button"
+              className="olx-c-more"
+              onClick={() => {
+                if (expandMore) setExpanded((e) => ({ ...e, [field]: true }));
+                h.onPick?.({ kind: "more", field, hidden: list.length - collapseAfter });
+              }}
+            >
               +{list.length - collapseAfter}
             </button>
           )}
@@ -214,7 +226,13 @@ export function Compose({
         {draft.attachments.length > 0 && (
           <div className="olx-atts">
             {draft.attachments.map((a) => (
-              <AttachmentChip key={a.id} a={a} end="remove" onOpen={() => h.onPick?.({ kind: "attachment", id: a.id })} onEnd={() => h.onPick?.({ kind: "attachment", id: a.id })} />
+              <AttachmentChip
+                key={a.id}
+                a={a}
+                end="remove"
+                onOpen={() => h.onPick?.({ kind: "attachment", id: a.id, part: "open" })}
+                onEnd={() => h.onPick?.({ kind: "attachment", id: a.id, part: "remove" })}
+              />
             ))}
           </div>
         )}

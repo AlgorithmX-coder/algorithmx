@@ -28,9 +28,14 @@ export type MailAttachment = { id: string; name: string; size: string };
 
 /** What the learner clicked inside a compose window, for "fix this line". */
 export type ComposePick =
-  | { kind: "recipient"; field: RecipientField; id: string }
+  /** A recipient pill: its name ("pill") or its × ("remove"). */
+  | { kind: "recipient"; field: RecipientField; id: string; part: "pill" | "remove" }
+  /** The "+N" at the end of a folded recipient line (N = `hidden`). */
+  | { kind: "more"; field: RecipientField; hidden: number }
+  /** The line's label (To, Cc, Bcc). */
   | { kind: "field"; field: RecipientField }
-  | { kind: "attachment"; id: string }
+  /** An attachment chip: the file ("open") or its × ("remove"). */
+  | { kind: "attachment"; id: string; part: "open" | "remove" }
   | { kind: "subject" }
   | { kind: "body"; line: number }
   | { kind: "from" };
@@ -66,6 +71,22 @@ export type ComposeHandlers = {
   onPopOut?: () => void;
 };
 
+/** A link or a button in a message body, and where it really goes. The
+ * address shows in Outlook's tooltip and the status line on hover; a click
+ * goes back to the caller (onLink) and opens nothing. */
+export type MailLink = {
+  label: string;
+  href: string;
+  /** "button": a button the sender styled into an HTML email. "link" (default): a link in the text. */
+  style?: "link" | "button";
+};
+
+/** One paragraph of a message body: text, or a link or button on its own line. */
+export type MailPara = string | MailLink;
+
+/** How a message was reported with Outlook's Report menu. */
+export type ReportHow = "phishing" | "junk";
+
 /** A message in a folder (Inbox, Sent Items). */
 export type MailItem = {
   id: string;
@@ -79,7 +100,8 @@ export type MailItem = {
   time: string;
   /** Shown on the message: "Thu 04/12/2026 11:14". */
   when: string;
-  body: string[];
+  /** One entry per paragraph; a link or button sits on its own line. */
+  body: MailPara[];
   attachments?: MailAttachment[];
   unread?: boolean;
 };

@@ -14,15 +14,15 @@
 
 import "@/app/corporate-v2/inbox/outlook.css";
 import "./outlook-x.css";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { WinCaps } from "@/app/corporate-v2/inbox/Desktop";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
-import { Av } from "./bits";
+import { Av, bodyText } from "./bits";
 import { Compose } from "./Compose";
 import { Fx } from "./icons";
 import { PeopleFolders, PeopleList, PersonDetails } from "./People";
-import { Reading, type CardState } from "./Reading";
-import type { ComposeDraft, ComposeHandlers, MailFolder, MailItem, Person } from "./types";
+import { Reading, ReportItems, type CardState } from "./Reading";
+import type { ComposeDraft, ComposeHandlers, MailFolder, MailItem, Person, ReportHow } from "./types";
 
 const FOLDERS: { id: MailFolder; name: string; icon: string }[] = [
   { id: "inbox", name: "Inbox", icon: "mail_inbox_20_regular" },
@@ -56,8 +56,16 @@ export type OutlookSurfaceProps = {
   initialCard?: CardState;
   onCard?: (address: string, full: boolean) => void;
   onAttachment?: (id: string) => void;
+  /** Report > Report phishing or Report junk, from the ribbon or the
+   * message's More actions, on the open message. Moving it to Deleted Items
+   * or Junk Email is the caller's (pass the folder's items). */
+  onReport?: (id: string, how: ReportHow) => void;
+  /** A link or button in the open message was clicked. Nothing opens. */
+  onLink?: (id: string, href: string) => void;
+  /** New mail on the Home ribbon. */
+  onNewMail?: () => void;
   /** A draft in the reading pane ("inline") or in its own window ("popped"). */
-  compose?: { draft: ComposeDraft; where: "inline" | "popped"; initialMenu?: boolean; collapseAfter?: number } | null;
+  compose?: { draft: ComposeDraft; where: "inline" | "popped"; initialMenu?: boolean; collapseAfter?: number; expandMore?: boolean } | null;
   composeHandlers?: ComposeHandlers;
 
   /* ---------- people ---------- */
@@ -87,6 +95,33 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
   const people = props.directory ?? [];
   const chosen = module === "people" ? people.find((p) => p.address === props.selected) ?? null : null;
 
+  /* Report's menu (ribbon) and the message's More actions, as the approved
+   * inbox Outlook has them; and the status line for a hovered link. */
+  const [menu, setMenu] = useState<null | "report" | "more">(null);
+  const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest?.("[data-ibo-menu]")) setMenu(null);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [menu]);
+  const openKey = open?.id ?? null;
+  useEffect(() => {
+    setMenu(null);
+    setStatus(null);
+  }, [openKey, module, folder]);
+  const report = (how: ReportHow) => {
+    setMenu(null);
+    if (open) props.onReport?.(open.id, how);
+  };
+
   let ribbon: ReactNode;
   let tabs: ReactNode;
   if (module === "people") {
@@ -97,7 +132,7 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
     ribbon = <MessageRibbon />;
   } else {
     tabs = <Tabs names={["Home", "View", "Help"]} active="Home" />;
-    ribbon = <HomeRibbon open={!!open} />;
+    ribbon = <HomeRibbon open={!!open} reportMenu={menu === "report"} onReportMenu={() => setMenu(menu === "report" ? null : "report")} onReport={report} onNewMail={props.onNewMail} />;
   }
 
   return (
@@ -189,7 +224,7 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
                 <MessageList items={items} folder={folder} folderName={folderName} openId={inline ? null : open?.id ?? null} onOpen={props.onOpen} />
                 <section className="ibo-read" aria-label="Reading pane">
                   {inline ? (
-                    <Compose draft={inline.draft} handlers={props.composeHandlers} initialMenu={inline.initialMenu} collapseAfter={inline.collapseAfter} />
+                    <Compose draft={inline.draft} handlers={props.composeHandlers} initialMenu={inline.initialMenu} collapseAfter={inline.collapseAfter} expandMore={inline.expandMore} />
                   ) : open ? (
                     <Reading
                       key={open.id}
@@ -199,6 +234,12 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
                       onCard={props.onCard}
                       onAttachment={props.onAttachment}
                       onCall={(n) => props.onCall?.(n)}
+                      junk={folder === "junk"}
+                      menuOpen={menu === "more"}
+                      onMenu={() => setMenu(menu === "more" ? null : "more")}
+                      onReport={report}
+                      onLink={(href) => props.onLink?.(open.id, href)}
+                      onStatus={setStatus}
                     />
                   ) : (
                     <div className="ibo-read-empty">
@@ -229,10 +270,11 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
             <MessageRibbon />
           </div>
           <div className="olx-pop-body">
-            <Compose draft={popped.draft} handlers={props.composeHandlers} popped initialMenu={popped.initialMenu} collapseAfter={popped.collapseAfter} />
+            <Compose draft={popped.draft} handlers={props.composeHandlers} popped initialMenu={popped.initialMenu} collapseAfter={popped.collapseAfter} expandMore={popped.expandMore} />
           </div>
         </div>
       )}
+      {status && <div className="ibo-status">{status}</div>}
     </div>
   );
 }
@@ -315,7 +357,7 @@ function MessageList({ items, folder, folderName, openId, onOpen }: { items: Mai
                       </span>
                       <span className="ibo-item-time">{m.time}</span>
                     </span>
-                    <span className="ibo-item-l3">{m.body.join(" ")}</span>
+                    <span className="ibo-item-l3">{bodyText(m.body)}</span>
                   </span>
                 </button>,
               ];
@@ -342,11 +384,23 @@ function Rb({ icon, label, k, off, chev, tint, hide }: { icon: string; label: st
 }
 
 /** Home, as in the approved inbox Outlook. */
-function HomeRibbon({ open }: { open: boolean }) {
+function HomeRibbon({ open, reportMenu, onReportMenu, onReport, onNewMail }: { open: boolean; reportMenu: boolean; onReportMenu: () => void; onReport: (how: ReportHow) => void; onNewMail?: () => void }) {
   return (
     <>
       <span className="ibo-newmail">
-        <span className="ibo-newmail-main">
+        <span
+          className="ibo-newmail-main"
+          role={onNewMail ? "button" : undefined}
+          tabIndex={onNewMail ? 0 : undefined}
+          style={onNewMail ? { cursor: "pointer" } : undefined}
+          onClick={onNewMail}
+          onKeyDown={(e) => {
+            if (onNewMail && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              onNewMail();
+            }
+          }}
+        >
           <Fx n="mail_add_20_regular" s={20} />
           <span>New mail</span>
         </span>
@@ -357,13 +411,20 @@ function HomeRibbon({ open }: { open: boolean }) {
       <i className="ibo-rb-sep" />
       <Rb icon="delete_20_regular" label="Delete" off={!open} k="delete" />
       <Rb icon="archive_20_regular" label="Archive" off={!open} k="archive" />
-      <button type="button" className="ibo-rb" data-k="report" disabled={!open} title="Report">
-        <span className="ibo-rb-ico ibo-red">
-          <Fx n="shield_error_20_regular" s={20} />
-        </span>
-        <span className="ibo-rb-label">Report</span>
-        <Fx n="chevron_down_12_regular" s={12} />
-      </button>
+      <span className="ibo-menuwrap" data-ibo-menu="">
+        <button type="button" className="ibo-rb" data-k="report" disabled={!open} aria-haspopup="menu" aria-expanded={reportMenu} data-open={reportMenu} title="Report" onClick={onReportMenu}>
+          <span className="ibo-rb-ico ibo-red">
+            <Fx n="shield_error_20_regular" s={20} />
+          </span>
+          <span className="ibo-rb-label">Report</span>
+          <Fx n="chevron_down_12_regular" s={12} />
+        </button>
+        {reportMenu && open && (
+          <div className="ibo-menu" role="menu">
+            <ReportItems onReport={onReport} />
+          </div>
+        )}
+      </span>
       <Rb icon="broom_20_regular" label="Sweep" off={!open} k="sweep" />
       <Rb icon="folder_arrow_right_20_regular" label="Move to" off={!open} k="move" chev />
       <i className="ibo-rb-sep" />
