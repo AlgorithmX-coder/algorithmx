@@ -13,6 +13,8 @@ export interface EdgeTab {
   web?: { sel: string | null; menu: string | null; naming: string | null };
   /** Hopwell Couriers: the booking form on the address it belongs to, its errors, and a Cancel being confirmed. */
   courier?: import("./courier/courierController").CourierTab;
+  /** The HR site's Book time off page: the month shown, the days picked, the note. */
+  leave?: { month: string; from: string | null; to: string | null; note: string; error: string | null; confirm: string | null; sent: string | null };
 }
 
 export interface EdgeState {

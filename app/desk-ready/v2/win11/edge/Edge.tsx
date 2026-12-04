@@ -16,7 +16,8 @@ import { readPdf } from "../word/file";
 import { DocPages } from "../word/PrintView";
 import { readPaper } from "./paper";
 import { PaperPdf, PaperPhoto } from "./PaperView";
-import { FAVOURITES, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
+import { HrBook } from "./HrBook";
+import { FAVOURITES, HR_BOOK, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pathFromUrl } from "./edgeController";
 import { CloudPage } from "./CloudPage";
 import { CourierSite, HopwellMark } from "./courier/CourierSite";
 import { isCourierUrl } from "./courier/courierData";
@@ -255,6 +256,12 @@ function PageView({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
   if (page?.kind === "newtab") return <NewTab id={id} />;
   if (page?.kind === "hrHome") return <HrHome id={id} />;
   if (page?.kind === "hrHoliday") return <HrHoliday id={id} tab={tab} />;
+  if (page?.kind === "hrBook")
+    return (
+      <HrChrome id={id} here="book">
+        <HrBook id={id} tab={tab} />
+      </HrChrome>
+    );
   if (pathForUrl(url)) return <CloudPage id={id} tab={tab} url={url} />;
   if (isCourierUrl(url)) return <CourierSite id={id} tab={tab} url={url} />;
   const path = pathFromUrl(url);
@@ -297,7 +304,7 @@ function NewTab({ id }: { id: string }) {
   );
 }
 
-function HrChrome({ id, children, here }: { id: string; children: React.ReactNode; here: "home" | "holiday" }) {
+function HrChrome({ id, children, here }: { id: string; children: React.ReactNode; here: "home" | "holiday" | "book" }) {
   const { ctl } = useSim();
   return (
     <div className="eg-hr">
@@ -311,8 +318,11 @@ function HrChrome({ id, children, here }: { id: string; children: React.ReactNod
           <button data-on={here === "home" || undefined} data-sim="edge.hr.nav.home" onClick={() => ctl.edge.navigate(id, HR_HOME)}>
             Home
           </button>
+          <button data-on={here === "book" || undefined} data-sim="edge.hr.nav.book" onClick={() => ctl.edge.navigate(id, HR_BOOK)}>
+            Time off
+          </button>
           <button data-on={here === "holiday" || undefined} data-sim="edge.hr.nav.holiday" onClick={() => ctl.edge.navigate(id, HR_HOLIDAY)}>
-            Holiday
+            Holiday forms
           </button>
           <button onClick={() => ctl.info("properties")}>Payslips</button>
           <button onClick={() => ctl.info("properties")}>Policies</button>
@@ -331,8 +341,12 @@ function HrHome({ id }: { id: string }) {
       <h1>Hello, Jordan</h1>
       <p className="eg-hr-lead">Everything HR in one place. Your holiday, payslips and the staff handbook.</p>
       <div className="eg-hr-cards">
+        <button className="eg-hr-card" data-sim="edge.hr.book" onClick={() => ctl.edge.navigate(id, HR_BOOK)}>
+          <b>Book time off</b>
+          <span>See the days you have left and who is off, then send a request to your manager.</span>
+        </button>
         <button className="eg-hr-card" data-sim="edge.hr.holiday" onClick={() => ctl.edge.navigate(id, HR_HOLIDAY)}>
-          <b>Book holiday</b>
+          <b>Upload a holiday form</b>
           <span>Upload your completed holiday request form. Your manager approves it here.</span>
         </button>
         <div className="eg-hr-card" data-dim>
