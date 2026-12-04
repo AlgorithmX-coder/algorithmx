@@ -39,6 +39,8 @@ export function Frame({
   const b = live.current ?? visibleBounds(win);
   const anim = s.anim[win.id];
   const appName = win.app === "app" ? win.appKey ?? "app" : win.app;
+  const meet = s.teams.meeting;
+  const shared = meet?.stage === "in" && meet.share?.kind === "window" && meet.share.windowId === win.id;
 
   const onTitleDown = (e: RPointerEvent) => {
     if (e.button !== 0) return;
@@ -163,6 +165,7 @@ export function Frame({
         data-max={win.maximised && !live.current}
         data-min={win.minimised}
         data-anim={anim}
+        data-shared={shared ? "true" : undefined}
         onAnimationEnd={() => anim && ctl.set((x) => {
           const a = { ...x.anim };
           delete a[win.id];

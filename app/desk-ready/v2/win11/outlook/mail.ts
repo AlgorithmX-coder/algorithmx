@@ -128,6 +128,8 @@ export interface Message {
   movedFrom?: string;
   /** For drafts: what kind of message it is and what it answers. */
   draft?: { mode: ComposeMode; sourceId?: string; savedAt: number };
+  /** A meeting invitation, or an answer to one (see cal.ts). */
+  invite?: { eventId: string; kind: import("./cal").InviteKind };
 }
 
 export interface Folder {
@@ -185,6 +187,8 @@ export interface MailState {
   nextId: number;
   /** Settings > Accounts > Signatures. Left out: the default (DEFAULT_SIGS). */
   sigs?: Signatures;
+  /** The calendar: events and other people's busy times (see cal.ts). */
+  cal?: import("./cal").CalState;
 }
 
 /* ---------- folders ---------- */

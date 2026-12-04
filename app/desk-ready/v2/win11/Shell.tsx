@@ -9,6 +9,7 @@ import { pathOf, type FsNode } from "./fs";
 import { AppGlyph, Avatar, BrowserGlyph, ExplorerGlyph, Ico, NodeGlyph, StartGlyph, TaskViewGlyph } from "./icons";
 import type { AppKind } from "./wm";
 import { unreadInbox } from "./outlook/mail";
+import { unreadChannels, unreadChats } from "./teams/tmState";
 
 /* ---------- taskbar ---------- */
 
@@ -26,6 +27,7 @@ export function Taskbar() {
     if (w.app === "app" && w.appKey !== "browser" && !extra.some((x) => x.key === w.appKey)) extra.push({ app: "app", key: w.appKey });
   }
   const unread = unreadInbox(s.mail);
+  const tmUnread = unreadChats(s.teams) + unreadChannels(s.teams);
   const d = new Date(clock);
   const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const date = d.toLocaleDateString("en-GB");
@@ -42,9 +44,9 @@ export function Taskbar() {
       y: p.y - 10,
       dropdown: true,
       items: [
-        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : ctl.openApp(key ?? "")) },
+        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "teams" ? ctl.teams.open() : ctl.openApp(key ?? "")) },
         { id: "s1", sep: true },
-        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
+        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "teams" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
         ...(mine.length ? [{ id: "close", label: mine.length > 1 ? "Close all windows" : "Close window", run: () => mine.forEach((w) => ctl.closeWin(w.id)) }] : []),
       ],
     });
@@ -120,6 +122,20 @@ export function Taskbar() {
           </span>,
         )}
         {tbb("taskbar.excel", "Excel", "excel", undefined, <AppGlyph app="excel" size={24} />)}
+        {tbb(
+          "taskbar.teams",
+          tmUnread ? `Microsoft Teams - ${tmUnread} unread` : "Microsoft Teams",
+          "teams",
+          undefined,
+          <span className="w11-tbb-glyph">
+            <AppGlyph app="teams" size={24} />
+            {tmUnread > 0 && (
+              <span className="w11-badge" data-sim="taskbar.teams.badge">
+                {tmUnread}
+              </span>
+            )}
+          </span>,
+        )}
         {extra.map((x) => tbb(x.app === "notepad" ? "taskbar.notepad" : `taskbar.app.${x.key}`, x.app === "notepad" ? "Notepad" : APP_NAMES[x.key ?? ""], x.app, x.key, <AppGlyph app={x.app === "notepad" ? "notepad" : x.key ?? ""} size={24} />))}
       </div>
       <div className="w11-tb-right">

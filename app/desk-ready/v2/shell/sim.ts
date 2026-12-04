@@ -12,6 +12,7 @@
 import type { Needs } from "../win11/ensure";
 import type { MailState } from "../win11/outlook/mail";
 import type { WorkbookView } from "../win11/excel/state";
+import type { TeamsState } from "../win11/teams/tmState";
 
 /* The simulator's agreed interface, copied here so this file compiles
  * before the simulator exists. */
@@ -25,6 +26,10 @@ export interface SimHandle {
   /** A workbook: an open Excel window by id, a file by path (the open
    *  window when it is open, otherwise the file), or the front window. */
   workbook?(pathOrWindowId?: string): WorkbookView | null;
+  /** Teams: chats, channels, status and the meeting. */
+  teams?(): TeamsState;
+  /** The lesson clock now (ms). */
+  now?(): number;
   state(): unknown;
   pulse(target: string): void;
   perform(action: string, arg?: unknown): Promise<void>;
@@ -48,6 +53,8 @@ export interface SimSeed {
   closeExcel?: boolean;
   /** Maximise the windows the seed opens. */
   maximise?: boolean;
+  /** The lesson clock for the step: this time today ("13:46"). */
+  clock?: string;
 }
 
 /* The apps the course uses, by the id the checks expect. */
@@ -164,6 +171,10 @@ export interface StepCtx {
   /** For the Excel steps: a workbook as Excel has it now (the open window
    *  for a path that is open, otherwise the file on disk). */
   book?: (pathOrWindowId?: string) => WorkbookView | null;
+  /** For the Teams steps: Teams as it is now (chats, channels, the meeting). */
+  teams?: TeamsState;
+  /** The lesson clock now (ms). */
+  now?: number;
 }
 
 /** pass: the step is done. pending: not yet, optionally with a gentle
