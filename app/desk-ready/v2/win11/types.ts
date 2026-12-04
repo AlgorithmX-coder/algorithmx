@@ -12,6 +12,7 @@ import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState"
 import type { WordEvent, WordState } from "./word/state";
 import type { EdgeEvent, EdgeState } from "./edge/state";
 import type { CloudEvent, ShareBoxState, VersionsBoxState } from "./cloudState";
+import type { WebEvent, WebState } from "./web/webState";
 
 /* ---------- events ---------- */
 
@@ -161,6 +162,8 @@ export type Win11Event = Base &
     | EdgeEvent
     /* ----- OneDrive and SharePoint: sharing and versions (see cloudState.ts) ----- */
     | CloudEvent
+    /* ----- Northfield's websites: the courier and HR (see web/webState.ts) ----- */
+    | WebEvent
     | { type: "explorerSorted"; windowId: string; key: SortKey; dir: "asc" | "desc"; path: string }
   );
 
@@ -493,6 +496,8 @@ export interface SimState {
   shareBox?: ShareBoxState | null;
   /** Version history, when it is open. */
   versionsBox?: VersionsBoxState | null;
+  /** What the websites remember: courier bookings, holiday requests. */
+  web: WebState;
 }
 
 /* ---------- public handle ---------- */
@@ -504,6 +509,8 @@ export interface SimHandle {
   mail(): MailState;
   /** Teams: chats, channels, status and the meeting (see teams/teams.ts). */
   teams(): TeamsState;
+  /** The websites: courier bookings, holiday requests, the leave calendar. */
+  web(): WebState;
   /** The lesson clock now (ms). */
   now(): number;
   /** A workbook: an open Excel window by id, a file by path (open or not),

@@ -36,6 +36,7 @@ import { practiceDay } from "./outlook/cal";
 import { createTeamsController } from "./teams/tmController";
 import { createWordController } from "./word/wdController";
 import { createEdgeController } from "./edge/edgeController";
+import { emptyWeb } from "./web/webState";
 import { createCloudController } from "./cloudController";
 import { placeOf, webUrlFor } from "./cloud";
 import { northfieldTeams } from "./teams/tmState";
@@ -169,6 +170,7 @@ export function freshState(seed: Win11Seed): SimState {
     shareBox: null,
     versionsBox: null,
     teams: northfieldTeams(Date.now()),
+    web: emptyWeb(),
     clockOffset: clockOffsetFor(seed.clock),
   };
 }

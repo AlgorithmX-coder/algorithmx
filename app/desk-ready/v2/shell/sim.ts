@@ -13,6 +13,7 @@ import type { Needs } from "../win11/ensure";
 import type { MailState } from "../win11/outlook/mail";
 import type { WorkbookView } from "../win11/excel/state";
 import type { TeamsState } from "../win11/teams/tmState";
+import type { WebState } from "../win11/web/webState";
 import type { DocView } from "../win11/word/state";
 
 /* The simulator's agreed interface, copied here so this file compiles
@@ -32,6 +33,8 @@ export interface SimHandle {
   document?(pathOrWindowId?: string): DocView | null;
   /** Teams: chats, channels, status and the meeting. */
   teams?(): TeamsState;
+  /** The websites: courier bookings, holiday requests, the leave calendar. */
+  web?(): WebState;
   /** The lesson clock now (ms). */
   now?(): number;
   state(): unknown;
@@ -182,6 +185,8 @@ export interface StepCtx {
   doc?: (pathOrWindowId?: string) => DocView | null;
   /** For the Teams steps: Teams as it is now (chats, channels, the meeting). */
   teams?: TeamsState;
+  /** The websites as they are now: courier bookings, holiday requests. */
+  web?: WebState;
   /** The lesson clock now (ms). */
   now?: number;
 }
