@@ -7,7 +7,7 @@ export const SCREEN_H = 720;
 export const TASKBAR_H = 48;
 export const DESK_H = SCREEN_H - TASKBAR_H;
 
-export type AppKind = "explorer" | "notepad" | "outlook" | "excel" | "teams" | "app";
+export type AppKind = "explorer" | "notepad" | "outlook" | "excel" | "teams" | "word" | "edge" | "app";
 
 export interface Bounds {
   x: number;
@@ -63,6 +63,8 @@ const DEFAULT_SIZE: Record<AppKind, { w: number; h: number; minW: number; minH: 
   outlook: { w: 1180, h: 640, minW: 720, minH: 440 },
   excel: { w: 1180, h: 640, minW: 640, minH: 400 },
   teams: { w: 1180, h: 640, minW: 720, minH: 440 },
+  word: { w: 1180, h: 640, minW: 640, minH: 400 },
+  edge: { w: 1120, h: 640, minW: 560, minH: 360 },
   app: { w: 560, h: 380, minW: 360, minH: 240 },
 };
 

@@ -34,6 +34,7 @@ import { northfieldMail } from "./seed";
 import { createCalController } from "./outlook/calController";
 import { practiceDay } from "./outlook/cal";
 import { createTeamsController } from "./teams/tmController";
+import { createWordController } from "./word/wdController";
 import { northfieldTeams } from "./teams/tmState";
 import type {
   ContextMenu,
@@ -52,7 +53,6 @@ import type {
 
 export const PLACEHOLDER_APPS: Record<string, { title: string; blurb: string }> = {
   browser: { title: "Microsoft Edge", blurb: "Edge is the web browser. At work you use it to visit websites and online systems." },
-  word: { title: "Word", blurb: "Word is for writing letters and documents." },
   excel: { title: "Excel", blurb: "Excel is for lists and tables of numbers, such as timesheets and stock counts." },
   powerpoint: { title: "PowerPoint", blurb: "PowerPoint is for slides you show in a meeting." },
   outlook: { title: "Outlook", blurb: "Outlook is for work email and your calendar." },
@@ -96,6 +96,7 @@ export const PINNED = [
 export const APP_NAMES: Record<string, string> = {
   explorer: "File Explorer",
   notepad: "Notepad",
+  word: "Word",
   ...Object.fromEntries(Object.entries(PLACEHOLDER_APPS).map(([k, v]) => [k, v.title])),
 };
 
@@ -349,6 +350,13 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     if (app === "outlook" || app === "mail") return mail.open();
     if (app === "teams") return teams.open();
     if (app === "calendar") return cal.openCalendar();
+    if (app === "word") {
+      if (arg) {
+        const f = findFile(arg);
+        if (f) return word.openFile(f.id);
+      }
+      return word.open();
+    }
     if (app === "excel") {
       if (arg) {
         const f = findFile(arg);
@@ -502,6 +510,10 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         excel.requestClose(id);
         return;
       }
+    }
+    if (w.app === "word" && !force) {
+      word.requestClose(id);
+      return;
     }
     if (w.app === "teams" && teams.tmOf(id)?.role === "meeting") teams.closingMeetingWindow();
     if (w.app === "outlook") {
@@ -681,12 +693,17 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       return;
     }
     const e = extOf(n.name);
+    if (e === "docx" || e === "dotx") {
+      emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "word" });
+      word.openFile(n.id);
+      return;
+    }
     if (e === "xlsx" || e === "csv") {
       emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "excel" });
       excel.openFile(n.id);
       return;
     }
-    const app = e === "docx" ? "word" : e === "xlsx" || e === "csv" ? "excel" : e === "pptx" ? "powerpoint" : ["jpg", "jpeg", "png"].includes(e) ? "photos" : ["mp3", "mp4"].includes(e) ? "media" : e === "pdf" ? "browser" : "";
+    const app = e === "xlsx" || e === "csv" ? "excel" : e === "pptx" ? "powerpoint" : ["jpg", "jpeg", "png"].includes(e) ? "photos" : ["mp3", "mp4"].includes(e) ? "media" : e === "pdf" ? "browser" : "";
     emit({ type: "fileOpened", path: p(n.id), name: n.name, app: app ? "app" : "none" });
     const appName = app ? PLACEHOLDER_APPS[app].title : "another app";
     dialog({
@@ -1105,6 +1122,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     set((s) => ({ ...s, fileDialog: null }));
     if (f?.purpose) {
       if (f.purpose.kind === "excelSave") excel.patch(f.ownerId, (x) => ({ ...x, closing: false }));
+      if (f.purpose.kind === "wordSave") word.patch(f.ownerId, (x) => ({ ...x, closing: false }));
       focusWin(f.ownerId);
       return;
     }
@@ -1147,6 +1165,19 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (f.purpose?.kind === "excelPicture") {
         excel.insertPicture(f.purpose.winId, hit.id);
         focusWin(f.ownerId);
+        return null;
+      }
+      if (f.purpose?.kind === "wordPicture") {
+        word.insertPicture(f.purpose.winId, hit.id);
+        focusWin(f.ownerId);
+        return null;
+      }
+      if (f.purpose?.kind === "wordOpen") {
+        const e = extOf(hit.name);
+        if (e === "docx" || e === "dotx" || e === "doc") {
+          emit({ type: "fileOpened", path: p(hit.id), name: hit.name, app: "word" });
+          word.openFile(hit.id, f.purpose.winId, true);
+        } else openItem(hit.id);
         return null;
       }
       if (f.purpose?.kind === "excelOpen") {
@@ -1201,6 +1232,38 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     if (f.purpose?.kind === "excelPdf") {
       if (extOf(name) !== "pdf") name = `${name}.pdf`;
       const r = excel.writePdf(f.purpose.winId, f.folder, name, replace);
+      if (r === "clash") {
+        patchFd((x) => ({ ...x, confirm: { name } }));
+        return "clash";
+      }
+      if (r !== "ok") {
+        patchFd((x) => ({ ...x, error: r }));
+        return r;
+      }
+      set((s) => ({ ...s, fileDialog: null }));
+      focusWin(f.ownerId);
+      return null;
+    }
+    if (f.purpose?.kind === "wordPdf" || (f.purpose?.kind === "wordSave" && f.type === "pdf")) {
+      if (extOf(name) !== "pdf") name = `${name.replace(/.(docx|dotx)$/i, "")}.pdf`;
+      const r = word.writePdfFile(f.purpose.winId, f.folder, name, replace);
+      if (r === "clash") {
+        patchFd((x) => ({ ...x, confirm: { name } }));
+        return "clash";
+      }
+      if (r !== "ok") {
+        patchFd((x) => ({ ...x, error: r }));
+        return r;
+      }
+      set((s) => ({ ...s, fileDialog: null }));
+      focusWin(f.ownerId);
+      return null;
+    }
+    if (f.purpose?.kind === "wordSave") {
+      // Word adds the ending for the type chosen in Save as type.
+      const want = f.type === "dotx" ? "dotx" : "docx";
+      if (extOf(name) !== want) name = `${name.replace(/.(docx|dotx)$/i, "")}.${want}`;
+      const r = word.writeTo(f.purpose.winId, f.folder, name, want, replace, "saveAs");
       if (r === "clash") {
         patchFd((x) => ({ ...x, confirm: { name } }));
         return "clash";
@@ -1362,7 +1425,22 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
   }
 
   const excel = createExcelController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, info });
-  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content) });
+  const word = createWordController({
+    get,
+    set,
+    emit,
+    now,
+    wm,
+    focusWin,
+    closeWin,
+    closeTransient,
+    info,
+    openPath: (path: string) => {
+      const f = findFile(path);
+      if (f) openItem(f.id);
+    },
+  });
+  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content) });
   const teams = createTeamsController({
     get,
     set,
@@ -1385,6 +1463,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     emit,
     mail,
     excel,
+    word,
     teams,
     cal,
     now,

@@ -21,16 +21,16 @@ import type { ExcelState, XlTab } from "./state";
 const noop = () => undefined;
 type Ctl = ReturnType<typeof useSim>["ctl"];
 
-const FONTS = ["Aptos Narrow", "Aptos", "Aptos Display", "Arial", "Calibri", "Cambria", "Georgia", "Segoe UI", "Times New Roman", "Verdana"];
-const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
-const THEME = [
+export const FONTS = ["Aptos Narrow", "Aptos", "Aptos Display", "Arial", "Calibri", "Cambria", "Georgia", "Segoe UI", "Times New Roman", "Verdana"];
+export const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+export const THEME = [
   ["#FFFFFF", "#000000", "#E8E8E8", "#0E2841", "#156082", "#E97132", "#196B24", "#0F9ED5", "#A02B93", "#4EA72E"],
   ["#F2F2F2", "#7F7F7F", "#D0D0D0", "#C0D5ED", "#C1E4F5", "#FBE2D5", "#C1F0C8", "#CAEEFB", "#F2CEEF", "#D9F2D0"],
   ["#D9D9D9", "#595959", "#AEAEAE", "#83A6D9", "#83CBEB", "#F7C7AC", "#83E28E", "#95DCF7", "#E59EDD", "#B4E5A2"],
   ["#BFBFBF", "#404040", "#747474", "#4675C4", "#45B0E1", "#F1A983", "#47D359", "#61CBF3", "#D86DCB", "#8ED973"],
   ["#A6A6A6", "#262626", "#3A3A3A", "#1A3561", "#104862", "#C04F15", "#124F1A", "#0B76A0", "#782170", "#3A7D22"],
 ];
-const STANDARD = ["#C00000", "#FF0000", "#FFC000", "#FFFF00", "#92D050", "#00B050", "#00B0F0", "#0070C0", "#002060", "#7030A0"];
+export const STANDARD = ["#C00000", "#FF0000", "#FFC000", "#FFFF00", "#92D050", "#00B050", "#00B0F0", "#0070C0", "#002060", "#7030A0"];
 
 type Pop = { kind: "fill" | "font" | "tables" | "styles" | "numfmt"; x: number; y: number } | null;
 
@@ -240,7 +240,7 @@ function RibbonImpl({ id, x, tab, ctl, toDesign }: { id: string; x: ExcelState; 
 
 /* ---------- building blocks ---------- */
 
-function Group({ label, launch, children, sim, className }: { label: string; launch?: () => void; children: ReactNode; sim?: string; className?: string }) {
+export function Group({ label, launch, children, sim, className }: { label: string; launch?: () => void; children: ReactNode; sim?: string; className?: string }) {
   return (
     <div className={`xl-group ${className ?? ""}`} data-sim={sim}>
       <div className="xl-group-body">{children}</div>
@@ -256,7 +256,7 @@ function Group({ label, launch, children, sim, className }: { label: string; lau
   );
 }
 
-function Big({ icon, label, sim, onClick, drop, on, disabled }: { icon: ReactNode; label: ReactNode; sim: string; onClick?: (e: React.MouseEvent) => void; drop?: (e: React.MouseEvent) => void; on?: boolean; disabled?: boolean }) {
+export function Big({ icon, label, sim, onClick, drop, on, disabled }: { icon: ReactNode; label: ReactNode; sim: string; onClick?: (e: React.MouseEvent) => void; drop?: (e: React.MouseEvent) => void; on?: boolean; disabled?: boolean }) {
   if (drop && onClick) {
     return (
       <div className="xl-big xl-big-split" data-on={on || undefined}>
@@ -281,7 +281,7 @@ function Big({ icon, label, sim, onClick, drop, on, disabled }: { icon: ReactNod
   );
 }
 
-function Small({ icon, label, sim, onClick, drop, on, title, disabled }: { icon?: ReactNode; label?: ReactNode; sim: string; onClick?: (e: React.MouseEvent) => void; drop?: (e: React.MouseEvent) => void; on?: boolean; title?: string; disabled?: boolean }) {
+export function Small({ icon, label, sim, onClick, drop, on, title, disabled }: { icon?: ReactNode; label?: ReactNode; sim: string; onClick?: (e: React.MouseEvent) => void; drop?: (e: React.MouseEvent) => void; on?: boolean; title?: string; disabled?: boolean }) {
   if (drop && onClick) {
     return (
       <span className="xl-small-split" data-on={on || undefined}>
@@ -1332,7 +1332,7 @@ function TableDesignTab({ id, x, ctl, note }: TabProps) {
 
 /* ---------- a box with a drop-down list (font, size) ---------- */
 
-function Combo({ value, width, items, onPick, sim, itemStyle, ctl, toDesign }: { value: string; width: number; items: string[]; onPick: (v: string) => void; sim: string; itemStyle?: (v: string) => React.CSSProperties; ctl: Ctl; toDesign: ToDesign }) {
+export function Combo({ value, width, items, onPick, sim, itemStyle, ctl, toDesign }: { value: string; width: number; items: string[]; onPick: (v: string) => void; sim: string; itemStyle?: (v: string) => React.CSSProperties; ctl: Ctl; toDesign: ToDesign }) {
   const [text, setText] = useState<string | null>(null);
   return (
     <span className="xl-combo" style={{ width }}>

@@ -1,0 +1,1099 @@
+/* Word for Microsoft 365 inside the Windows 11 simulator. The window shares
+ * Excel's chrome (.xl-win / .xl) and turns it Word blue; everything of
+ * Word's own is scoped under .w11 .wd-win. Page text uses the Office 2023
+ * theme (Aptos body, Aptos Display headings, accent #0F4761). State lives
+ * in data-* attributes. Design pixels: 96 px to the inch, 4/3 px a point. */
+
+.w11 .wd-win {
+  --xl-brand: #185abd;
+  --xl-brand-dark: #103f91;
+  --wd-body: Aptos, Calibri, "Segoe UI", system-ui, sans-serif;
+  --wd-head: "Aptos Display", Aptos, "Calibri Light", Calibri, "Segoe UI", sans-serif;
+  --wd-accent: #0f4761;
+  --wd-canvas: #e9e9e9;
+}
+.w11 .wd-win[data-focused="false"] .xl-titlebar {
+  background: #4a7fd0;
+}
+.w11 .wd-win .xl-bs-place[data-on] {
+  background: #e7eef9;
+}
+.w11 .wd-win .xl-tab[data-ctx] {
+  color: var(--xl-brand);
+}
+
+/* ---------- body: panes either side of the pages ---------- */
+
+.w11 .wd-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--wd-canvas);
+  border-top: 1px solid #dcdcdc;
+}
+.w11 .wd-canvas {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+  background: var(--wd-canvas);
+}
+.w11 .wd-zoomer {
+  position: relative;
+  margin: 0 auto;
+  padding: 20px 40px 28px;
+  box-sizing: content-box;
+}
+.w11 .wd-zoom {
+  position: relative;
+  transform-origin: 0 0;
+}
+.w11 .wd-sheet {
+  position: absolute;
+  left: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px #d4d4d4, 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- the text ---------- */
+
+.w11 .wd-flow,
+.w11 .wd-hf,
+.w11 .wd-preview-inner {
+  font-family: var(--wd-body);
+  font-size: 16px;
+  line-height: 1.38;
+  color: #000;
+}
+.w11 .wd-flow {
+  position: absolute;
+  outline: none;
+  caret-color: #000;
+  cursor: text;
+  z-index: 2;
+}
+.w11 .wd-flow[data-dim] {
+  opacity: 0.5;
+}
+.w11 .wd-flow[data-painter] {
+  cursor: copy;
+}
+.w11 .wd-flow ::selection,
+.w11 .wd-hf ::selection {
+  background: #b9d3f0;
+}
+.w11 .wd-p {
+  position: relative;
+  margin: 0 0 10.67px;
+  min-height: 1.38em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.w11 .wd-p[data-style="No Spacing"] {
+  margin-bottom: 0;
+  line-height: 1.2;
+  min-height: 1.2em;
+}
+.w11 .wd-p[data-style="Title"] {
+  font-family: var(--wd-head);
+  font-size: 37.33px;
+  line-height: 1.1;
+  letter-spacing: -0.4px;
+  margin-bottom: 5.33px;
+}
+.w11 .wd-p[data-style="Subtitle"] {
+  font-size: 18.67px;
+  color: #595959;
+  letter-spacing: 0.8px;
+  margin-bottom: 10.67px;
+}
+.w11 .wd-p[data-style="Heading 1"] {
+  font-family: var(--wd-head);
+  font-size: 26.67px;
+  line-height: 1.2;
+  color: var(--wd-accent);
+  margin: 24px 0 5.33px;
+}
+.w11 .wd-p[data-style="Heading 2"] {
+  font-family: var(--wd-head);
+  font-size: 21.33px;
+  line-height: 1.2;
+  color: var(--wd-accent);
+  margin: 10.67px 0 5.33px;
+}
+.w11 .wd-p[data-style="Heading 3"] {
+  font-size: 18.67px;
+  line-height: 1.25;
+  color: var(--wd-accent);
+  margin: 10.67px 0 5.33px;
+}
+.w11 .wd-p[data-style="Quote"] {
+  font-style: italic;
+  color: #404040;
+  text-align: center;
+  margin: 13.33px 57.6px;
+}
+/* List items sit close together (contextual spacing), the label hangs in
+ * the indent. */
+.w11 .wd-p[data-list] {
+  margin-bottom: 0;
+}
+.w11 .wd-p[data-label]::before {
+  content: attr(data-label);
+  display: inline-block;
+  width: 24px;
+  margin-left: -24px;
+}
+.w11 .wd-p[data-cell] {
+  margin: 0;
+  line-height: 1.2;
+  min-height: 1.2em;
+}
+.w11 .wd-p[data-changed]::after {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: #404040;
+}
+.w11 .wd-p[data-cell][data-changed]::after {
+  left: -10px;
+}
+.w11 .wd-p[data-mark="ins"]::after,
+.w11 .wd-p[data-mark="del"]::after {
+  width: 2px;
+}
+
+.w11 .wd-ins {
+  text-decoration-line: underline;
+}
+.w11 .wd-del {
+  text-decoration-line: line-through;
+}
+.w11 .wd-gone {
+  display: none;
+}
+.w11 .wd-ph {
+  color: #595959;
+  background: #ededed;
+}
+.w11 .wd-cc {
+  box-shadow: 0 0 0 1px #c6c6c6;
+  background: #f6f6f6;
+  border-radius: 1px;
+}
+.w11 .wd-cc.wd-ph {
+  color: #6b6b6b;
+  background: #ececec;
+}
+.w11 .wd-cmt {
+  background: #fbe6bd;
+}
+.w11 .wd-sp {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #e3242b;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+.w11 .wd-gr {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-color: #2b62c4;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+.w11 .wd-selbox {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- tables, pictures, breaks ---------- */
+
+.w11 .wd-tablewrap {
+  margin: 0 0 10.67px;
+}
+.w11 .wd-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.w11 .wd-table td {
+  border: 1px solid #000;
+  padding: 0 7px;
+  vertical-align: top;
+}
+.w11 .wd-table[data-header] tr:first-child td {
+  font-weight: 700;
+}
+.w11 .wd-picwrap {
+  margin: 0 0 10.67px;
+  user-select: none;
+}
+.w11 .wd-pic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  background: #eef3fa;
+  border: 1px solid #c3d1e6;
+  color: #3b5b8a;
+  font: 12px var(--xl-ui);
+}
+.w11 .wd-brk {
+  height: 0;
+}
+
+/* ---------- header and footer ---------- */
+
+.w11 .wd-hf-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.w11 .wd-hf-top {
+  top: 0;
+}
+.w11 .wd-hf-bottom {
+  bottom: 0;
+}
+.w11 .wd-hf {
+  position: absolute;
+  outline: none;
+  color: #000;
+  z-index: 1;
+}
+.w11 .wd-hf-top .wd-hf {
+  top: 48px;
+}
+.w11 .wd-hf-bottom .wd-hf {
+  bottom: 48px;
+}
+.w11 .wd-canvas:not([data-zone="body"]) .wd-hf {
+  z-index: 3;
+}
+.w11 .wd-canvas[data-zone="body"] .wd-hf {
+  opacity: 0.55;
+}
+.w11 .wd-hf .wd-p {
+  margin: 0;
+  line-height: 1.2;
+}
+.w11 .wd-hf[data-editing] {
+  caret-color: #000;
+}
+.w11 .wd-hf-top .wd-hf[data-editing] {
+  border-bottom: 1px dashed #2b579a;
+  padding-bottom: 4px;
+}
+.w11 .wd-hf-bottom .wd-hf[data-editing] {
+  border-top: 1px dashed #2b579a;
+  padding-top: 4px;
+}
+.w11 .wd-hf-tag {
+  position: absolute;
+  left: -2px;
+  padding: 1px 6px;
+  background: #dfe8f6;
+  color: #24456e;
+  font: 11px var(--xl-ui);
+  border-radius: 2px;
+  user-select: none;
+  pointer-events: none;
+}
+.w11 .wd-hf-top .wd-hf-tag {
+  bottom: -19px;
+}
+.w11 .wd-hf-bottom .wd-hf-tag {
+  top: -19px;
+}
+.w11 .wd-hf-empty {
+  color: #7a7a7a;
+}
+
+/* ---------- comments in the margin ---------- */
+
+.w11 .wd-cmcol {
+  position: absolute;
+  top: 0;
+  width: 280px;
+  z-index: 4;
+  font-family: var(--xl-ui);
+}
+.w11 .wd-cm {
+  position: absolute;
+  left: 0;
+  width: 280px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #242424;
+}
+.w11 .wd-cm[data-active] {
+  border-color: var(--xl-brand);
+  box-shadow: 0 0 0 1px var(--xl-brand), 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.w11 .wd-cm-resolved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  color: #616161;
+}
+.w11 .wd-cm-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.w11 .wd-cm-av {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: #8e562e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.w11 .wd-cm-av[data-me] {
+  background: #185abd;
+}
+.w11 .wd-cm-av-s {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+.w11 .wd-cm-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.w11 .wd-cm-who b {
+  font-weight: 600;
+}
+.w11 .wd-cm-who small {
+  color: #616161;
+  font-size: 11.5px;
+}
+.w11 .wd-cm-more {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #424242;
+}
+.w11 .wd-cm-more:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-cm-text {
+  margin: 6px 0 0;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.w11 .wd-cm-reply {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #ededed;
+}
+.w11 .wd-cm-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.w11 .wd-cm-replybtn {
+  flex: 1;
+  height: 30px;
+  text-align: left;
+  padding: 0 10px;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  color: #616161;
+  font-size: 13px;
+}
+.w11 .wd-cm-replybtn:hover {
+  border-color: #8a8a8a;
+}
+.w11 .wd-link {
+  color: #185abd;
+  font-size: 13px;
+}
+.w11 .wd-link:hover {
+  text-decoration: underline;
+}
+.w11 .wd-cm-tag {
+  margin-left: auto;
+  font-size: 11.5px;
+  background: #f0f0f0;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.w11 .wd-cm-box,
+.w11 .wd-cm-new {
+  margin-top: 10px;
+}
+.w11 .wd-cm-box textarea,
+.w11 .wd-cm-new textarea {
+  width: 100%;
+  min-height: 60px;
+  resize: none;
+  border: 1px solid #c8c8c8;
+  border-bottom: 2px solid var(--xl-brand);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font: 13px var(--xl-ui);
+  outline: none;
+}
+.w11 .wd-cm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+.w11 .wd-post,
+.w11 .wd-cancel {
+  width: 30px;
+  height: 28px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.w11 .wd-post {
+  color: var(--xl-brand);
+}
+.w11 .wd-post:disabled {
+  color: #b5b5b5;
+}
+.w11 .wd-post:not(:disabled):hover,
+.w11 .wd-cancel:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-tip {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #616161;
+}
+
+/* ---------- drop-down list and calendar on a form ---------- */
+
+.w11 .wd-pick-back {
+  position: absolute;
+  inset: -4000px;
+  z-index: 19;
+}
+.w11 .wd-pick {
+  position: absolute;
+  z-index: 20;
+  min-width: 180px;
+  background: #fff;
+  border: 1px solid #c8c8c8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  padding: 2px 0;
+  font: 14px var(--xl-ui);
+  display: flex;
+  flex-direction: column;
+}
+.w11 .wd-pick > button {
+  text-align: left;
+  padding: 4px 10px;
+}
+.w11 .wd-pick > button:hover {
+  background: #cce4f7;
+}
+.w11 .wd-cal {
+  width: 230px;
+  padding: 8px;
+}
+.w11 .wd-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.w11 .wd-cal-head button {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-size: 18px;
+  line-height: 1;
+}
+.w11 .wd-cal-head button:hover,
+.w11 .wd-cal-grid button:hover {
+  background: #e5f1fb;
+}
+.w11 .wd-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+  font-size: 12.5px;
+}
+.w11 .wd-cal-grid button {
+  height: 26px;
+  border-radius: 3px;
+}
+.w11 .wd-cal-dow {
+  color: #616161;
+  font-size: 11.5px;
+  padding: 2px 0;
+}
+.w11 .wd-cal-today {
+  margin-top: 6px;
+  align-self: flex-start;
+  padding: 3px 10px !important;
+  border: 1px solid #c8c8c8;
+  border-radius: 3px;
+}
+
+/* ---------- side panes ---------- */
+
+.w11 .wd-pane {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  font-family: var(--xl-ui);
+  font-size: 13px;
+  color: #242424;
+  min-height: 0;
+}
+.w11 .wd-nav {
+  border-right: 1px solid #dcdcdc;
+}
+.w11 .wd-editor,
+.w11 .wd-cmpane {
+  border-left: 1px solid #dcdcdc;
+}
+.w11 .wd-pane-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+  font-size: 18px;
+}
+.w11 .wd-pane-h b {
+  font-weight: 600;
+}
+.w11 .wd-pane-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.w11 .wd-pane-x:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-pane-p {
+  margin: 8px 0;
+  color: #424242;
+  line-height: 1.45;
+}
+.w11 .wd-nav-search {
+  margin: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #c8c8c8;
+  border-bottom-color: #616161;
+  border-radius: 4px;
+  padding: 0 8px;
+  height: 32px;
+}
+.w11 .wd-nav-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font: 13px var(--xl-ui);
+}
+.w11 .wd-nav-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 14px 0;
+  font-size: 12.5px;
+}
+.w11 .wd-nav-count button {
+  width: 24px;
+  height: 22px;
+  border-radius: 3px;
+  font-size: 9px;
+  color: #424242;
+}
+.w11 .wd-nav-count button:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-nav-tabs {
+  display: flex;
+  gap: 16px;
+  margin: 10px 14px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+.w11 .wd-nav-tabs button {
+  padding: 6px 0;
+  font-size: 13px;
+  color: #424242;
+  position: relative;
+}
+.w11 .wd-nav-tabs button[data-on] {
+  color: #242424;
+  font-weight: 600;
+}
+.w11 .wd-nav-tabs button[data-on]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--xl-brand);
+}
+.w11 .wd-nav-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .wd-nav-head,
+.w11 .wd-nav-hit {
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 4px;
+  line-height: 1.35;
+}
+.w11 .wd-nav-head[data-level="2"] {
+  padding-left: 22px;
+}
+.w11 .wd-nav-head[data-level="3"] {
+  padding-left: 36px;
+}
+.w11 .wd-nav-head:hover,
+.w11 .wd-nav-hit:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-nav-hit[data-on] {
+  background: #e7eef9;
+}
+.w11 .wd-nav-hit b {
+  background: #fff100;
+  font-weight: 600;
+}
+
+.w11 .wd-ed-done,
+.w11 .wd-ed-issue {
+  padding: 4px 14px 14px;
+  overflow: auto;
+  min-height: 0;
+}
+.w11 .wd-ed-score {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 6px solid #107c41;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.w11 .wd-ed-counts {
+  display: flex;
+  gap: 18px;
+  font-size: 12.5px;
+  color: #424242;
+  margin-bottom: 8px;
+}
+.w11 .wd-ed-issue h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 6px 0 2px;
+}
+.w11 .wd-ed-context {
+  margin: 8px 0 12px;
+  padding: 10px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  line-height: 1.5;
+  font-family: var(--wd-body);
+  font-size: 14px;
+}
+.w11 .wd-ed-context u[data-kind="spelling"] {
+  text-decoration: underline wavy #e3242b;
+  text-underline-offset: 3px;
+}
+.w11 .wd-ed-context u[data-kind="grammar"] {
+  text-decoration: underline double #2b62c4;
+  text-underline-offset: 3px;
+}
+.w11 .wd-ed-h {
+  font-size: 12px;
+  color: #616161;
+  margin-bottom: 4px;
+}
+.w11 .wd-ed-sug {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.w11 .wd-ed-sug:hover {
+  background: #f0f6fd;
+  border-color: var(--xl-brand);
+}
+.w11 .wd-ed-link {
+  display: block;
+  padding: 6px 2px;
+  color: #185abd;
+}
+.w11 .wd-ed-link:hover {
+  text-decoration: underline;
+}
+.w11 .wd-ed-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+.w11 .wd-ed-nav button {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-size: 18px;
+}
+.w11 .wd-ed-nav button:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+.w11 .wd-ed-nav button:disabled {
+  color: #c2c2c2;
+}
+.w11 .wd-btn {
+  height: 30px;
+  padding: 0 18px;
+  border-radius: 4px;
+  background: var(--xl-brand);
+  color: #fff;
+  font-weight: 600;
+}
+.w11 .wd-cm-list {
+  padding: 6px 14px;
+  overflow: auto;
+  min-height: 0;
+}
+.w11 .wd-cm-row {
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f0f0;
+  line-height: 1.4;
+}
+.w11 .wd-cm-row[data-resolved] {
+  color: #8a8a8a;
+}
+.w11 .wd-cmpane .wd-cm {
+  position: static;
+  width: auto;
+  margin: 0 14px;
+}
+
+/* ---------- status bar ---------- */
+
+.w11 .wd-st-proof {
+  position: relative;
+}
+.w11 .wd-st-x {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  font-size: 8px;
+  color: #c42b1c;
+  font-weight: 700;
+}
+
+/* ---------- ribbon pieces of Word's own ---------- */
+
+.w11 .wd-gallery {
+  display: flex;
+  height: 66px;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.w11 .wd-style {
+  width: 70px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+.w11 .wd-style:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-style[data-on] {
+  border-color: #8aaee0;
+  background: #e7eef9;
+}
+.w11 .wd-style-sample {
+  font-family: var(--wd-body);
+  font-size: 14px;
+  white-space: nowrap;
+  color: #000;
+  line-height: 1.2;
+}
+.w11 .wd-style[data-style="Title"] .wd-style-sample {
+  font-size: 19px;
+}
+.w11 .wd-style[data-style="Heading 1"] .wd-style-sample,
+.w11 .wd-style[data-style="Heading 2"] .wd-style-sample,
+.w11 .wd-style[data-style="Heading 3"] .wd-style-sample {
+  color: var(--wd-accent);
+  font-size: 15px;
+}
+.w11 .wd-style[data-style="Subtitle"] .wd-style-sample {
+  color: #595959;
+}
+.w11 .wd-style[data-style="Quote"] .wd-style-sample {
+  font-style: italic;
+  color: #404040;
+}
+.w11 .wd-style-name {
+  font-size: 11.5px;
+  color: #242424;
+  white-space: nowrap;
+}
+.w11 .wd-gal-more {
+  width: 18px;
+  flex: none;
+  border-left: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #424242;
+}
+.w11 .wd-gal-more:hover {
+  background: #f0f0f0;
+}
+.w11 .wd-stylepop {
+  padding: 6px;
+}
+.w11 .wd-gallery-big {
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(5, 70px);
+  grid-auto-rows: 64px;
+}
+.w11 .wd-grid {
+  padding: 6px 8px 4px;
+  font-size: 12.5px;
+}
+.w11 .wd-grid-h {
+  padding: 2px 0 6px;
+  font-weight: 600;
+}
+.w11 .wd-grid-cells {
+  display: grid;
+  grid-template-columns: repeat(10, 18px);
+  gap: 2px;
+}
+.w11 .wd-grid-cells button {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #c6c6c6;
+  background: #fff;
+}
+.w11 .wd-grid-cells button[data-on] {
+  border-color: #e3730d;
+  background: #fde3c8;
+}
+.w11 .wd-grid-sep {
+  height: 1px;
+  background: #e0e0e0;
+  margin: 8px -8px 4px;
+}
+.w11 .wd-tstyles {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  background: #fff;
+}
+.w11 .wd-tstyle {
+  width: 52px;
+  height: 40px;
+  border: 1px solid transparent;
+}
+.w11 .wd-tstyle:hover {
+  border-color: #8aaee0;
+}
+.w11 .wd-checks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.w11 .wd-closehf {
+  color: #c42b1c;
+}
+
+/* ---------- dialogs ---------- */
+
+.w11 .wd-dlg .xl-dlg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.w11 .wd-dlg-p {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.w11 .wd-dlg-label {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.w11 .wd-dlg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.w11 .wd-dlg-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.w11 .wd-dlg-row input,
+.w11 .wd-dlg-row select {
+  height: 30px;
+  border: 1px solid #c8c8c8;
+  border-bottom-color: #616161;
+  border-radius: 4px;
+  padding: 0 8px;
+  font: 13px var(--xl-ui);
+  outline: none;
+  min-width: 0;
+}
+.w11 .wd-dlg-row:not(.wd-dlg-col) input {
+  width: 250px;
+}
+.w11 .wd-dlg-row input[type="number"] {
+  width: 80px;
+}
+.w11 .wd-dlg-inrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.w11 .wd-dlg-inrow input {
+  flex: 1;
+}
+.w11 .wd-dlg-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.w11 .wd-dlg-checks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+.w11 .wd-dlg-note {
+  margin: 0;
+  padding: 8px 10px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.w11 .wd-dtabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid #e0e0e0;
+}
+.w11 .wd-dtabs button {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.w11 .wd-dtabs button[data-on] {
+  border-bottom-color: var(--xl-brand);
+  font-weight: 600;
+}
+.w11 .wd-datelist {
+  height: 180px;
+  overflow: auto;
+  border: 1px solid #c8c8c8;
+  display: flex;
+  flex-direction: column;
+}
+.w11 .wd-datelist button {
+  text-align: left;
+  padding: 3px 8px;
+  font-size: 13px;
+}
+.w11 .wd-datelist button[data-on] {
+  background: #0078d4;
+  color: #fff;
+}
+
+/* ---------- File (Backstage) and Print ---------- */
+
+.w11 .wd-thumb svg {
+  display: block;
+}
+.w11 .wd-preview {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px #d4d4d4, 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.w11 .wd-preview-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+}
+.w11 .wd-prev-hf {
+  color: #404040;
+  margin-bottom: 18px !important;
+}

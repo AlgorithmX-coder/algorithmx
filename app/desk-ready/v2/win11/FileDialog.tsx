@@ -11,6 +11,9 @@ import { trackDrag, useSim } from "./ctx";
 import { KNOWN_FOLDERS, ROOT, chainOf, childrenOf, extOf, formatSize, getNode, knownFolderId, sortNodes, typeName } from "./fs";
 import { Caption, DriveGlyph, Ico, KnownFolderGlyph, NodeGlyph, ThisPcGlyph } from "./icons";
 import { SCREEN_W } from "./wm";
+import type { FileDialog as FileDialogState } from "./types";
+
+type FileDialogType = FileDialogState["type"];
 
 const COLS = "minmax(200px, 1fr) 140px 150px 70px";
 
@@ -52,6 +55,7 @@ export function FileDialog() {
     if (fd.type === "all") return true;
     if (fd.type === "excel") return e === "xlsx" || e === "csv" || e === "xltx";
     if (fd.type === "img") return ["jpg", "jpeg", "png", "gif", "bmp"].includes(e);
+    if (fd.type === "word") return e === "docx" || e === "dotx" || e === "doc";
     return e === fd.type;
   };
   const visible = sortNodes(all.filter((n) => n.kind === "folder" || showType(n.name))).filter((n) =>
@@ -286,9 +290,24 @@ export function FileDialog() {
             }}
           />
           <label htmlFor="w11-fd-type">{isSave ? "Save as type:" : "Files of type:"}</label>
-          {fd.purpose?.kind === "excelPicture" || fd.purpose?.kind === "excelPdf" ? (
+          {fd.purpose?.kind === "excelPicture" || fd.purpose?.kind === "excelPdf" || fd.purpose?.kind === "wordPicture" || fd.purpose?.kind === "wordPdf" ? (
             <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={() => undefined}>
-              <option value={fd.type}>{fd.purpose.kind === "excelPdf" ? "PDF (*.pdf)" : "All Pictures (*.jpg;*.jpeg;*.png;*.gif;*.bmp)"}</option>
+              <option value={fd.type}>{fd.purpose.kind === "excelPdf" || fd.purpose.kind === "wordPdf" ? "PDF (*.pdf)" : "All Pictures (*.jpg;*.jpeg;*.png;*.gif;*.bmp)"}</option>
+            </select>
+          ) : fd.purpose?.kind === "wordSave" || fd.purpose?.kind === "wordOpen" ? (
+            <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={(e) => ctl.fdSetType(e.target.value as FileDialogType)}>
+              {fd.purpose.kind === "wordSave" ? (
+                <>
+                  <option value="docx">Word Document (*.docx)</option>
+                  <option value="dotx">Word Template (*.dotx)</option>
+                  <option value="pdf">PDF (*.pdf)</option>
+                </>
+              ) : (
+                <>
+                  <option value="word">All Word Documents (*.docx;*.dotx;*.doc)</option>
+                  <option value="all">All Files (*.*)</option>
+                </>
+              )}
             </select>
           ) : fd.purpose?.kind === "excelSave" || fd.purpose?.kind === "excelOpen" ? (
             <select id="w11-fd-type" className="w11-field" data-sim="saveas.type" value={fd.type} onChange={(e) => ctl.fdSetType(e.target.value as "xlsx" | "csv" | "excel" | "all")}>

@@ -44,9 +44,9 @@ export function Taskbar() {
       y: p.y - 10,
       dropdown: true,
       items: [
-        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "teams" ? ctl.teams.open() : ctl.openApp(key ?? "")) },
+        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "word" ? ctl.word.open() : app === "teams" ? ctl.teams.open() : ctl.openApp(key ?? "")) },
         { id: "s1", sep: true },
-        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "teams" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
+        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "word" || app === "teams" || key === "browser" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
         ...(mine.length ? [{ id: "close", label: mine.length > 1 ? "Close all windows" : "Close window", run: () => mine.forEach((w) => ctl.closeWin(w.id)) }] : []),
       ],
     });
@@ -121,6 +121,7 @@ export function Taskbar() {
             )}
           </span>,
         )}
+        {tbb("taskbar.word", "Word", "word", undefined, <AppGlyph app="word" size={24} />)}
         {tbb("taskbar.excel", "Excel", "excel", undefined, <AppGlyph app="excel" size={24} />)}
         {tbb(
           "taskbar.teams",
