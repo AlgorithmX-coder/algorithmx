@@ -144,6 +144,8 @@ export function BrowserFrame({
   onTab,
   initials,
   status,
+  actions,
+  onCloseTab,
   children,
 }: {
   tabs: BrowserTab[];
@@ -152,10 +154,15 @@ export function BrowserFrame({
   initials: string;
   /** Link target shown bottom-left while a link is hovered. */
   status?: string | null;
+  /** Toolbar buttons between the address bar and the star (extensions, downloads). */
+  actions?: ReactNode;
+  /** The tab's × closes it. Without this the × is inert. */
+  onCloseTab?: (id: string) => void;
   children: ReactNode;
 }) {
   const cur = tabs.find((t) => t.id === active) ?? tabs[0];
   const m = cur.url.match(/^(https?:\/\/)([^/]+)(.*)$/);
+  const secure = cur.url.startsWith("https://");
   return (
     <div className="cv2-bf">
       <div className="cv2-bf-tabs" role="tablist">
@@ -164,7 +171,20 @@ export function BrowserFrame({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={t.icon} alt="" />
             <span>{t.title}</span>
-            <i className="x" aria-hidden>×</i>
+            <i
+              className="x"
+              aria-hidden
+              onClick={
+                onCloseTab
+                  ? (e) => {
+                      e.stopPropagation();
+                      onCloseTab(t.id);
+                    }
+                  : undefined
+              }
+            >
+              ×
+            </i>
           </button>
         ))}
         <span className="cv2-bf-plus" aria-hidden>+</span>
@@ -179,9 +199,15 @@ export function BrowserFrame({
         <span className="cv2-bf-ic off" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
         <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4" /></svg></span>
         <div className="cv2-bf-url" aria-label={`Address: ${cur.url}`}>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+          {secure ? (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+          ) : (
+            /* Edge shows an info icon, not a padlock, for local files and plain http. */
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><circle cx="8" cy="8" r="5.6" /><path d="M8 7.3v3.6" /><circle cx="8" cy="5.2" r="0.4" fill="currentColor" /></svg>
+          )}
           <span>{m ? (<>{m[1]}<b>{m[2]}</b>{m[3]}</>) : cur.url}</span>
         </div>
+        {actions}
         <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"><path d="M8 2.2l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4L2.2 6.5l4-.6z" /></svg></span>
         <span className="cv2-bf-me" aria-hidden>{initials}</span>
         <span className="cv2-bf-ic" aria-hidden><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.1" /><circle cx="8" cy="8" r="1.1" /><circle cx="12.5" cy="8" r="1.1" /></svg></span>

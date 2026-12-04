@@ -18,7 +18,14 @@ export default function Picker() {
     } catch {
       /* storage blocked: the query string carries the choice instead */
     }
-    router.push(`/dev/corporate-v2/paste?tool=${id}`);
+    /* "Change" in a module sends ?back=<path>; return there. Same-site paths only. */
+    let back: string | null = null;
+    try {
+      back = new URLSearchParams(window.location.search).get("back");
+    } catch {
+      back = null;
+    }
+    router.push(back && back.startsWith("/") && !back.startsWith("//") ? back : `/dev/corporate-v2/paste?tool=${id}`);
   };
   return (
     <main className="pick">

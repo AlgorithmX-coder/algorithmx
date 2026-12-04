@@ -1,0 +1,51 @@
+/* Edge's PDF viewer with a text layer. Prefix pdx-; the toolbar reuses the
+ * approved pdfv- classes from cleared-m2/documents.css. */
+
+.pdx { position: relative; }
+.pdx .pdfv-ib:disabled { opacity: 0.4; cursor: default; background: none; }
+.pdx .pdfv-ib.pdx-on { background: #e5e5e5; }
+.pdx-find { position: absolute; top: 46px; right: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 6px 0 10px; background: #fff; border-radius: 8px; box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.16); }
+.pdx-find input { width: 220px; height: 30px; padding: 0 8px; border: 1px solid #d1d1d1; border-bottom-color: #616161; border-radius: 4px; font: inherit; color: #1b1b1b; outline: none; }
+.pdx-find input:focus { border-bottom: 2px solid #0f6cbd; }
+.pdx-count { min-width: 44px; padding: 0 6px; text-align: right; color: #616161; font-size: 12px; font-variant-numeric: tabular-nums; }
+.pdx-fsep { width: 1px; height: 20px; background: #e0e0e0; margin: 0 4px; }
+
+.pdx-doc { --pdx-z: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pdx-sheet { width: calc(640px * var(--pdx-z)); max-width: none; min-height: calc(905px * var(--pdx-z)); flex: none; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.08); padding: 7% 8% 5%; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; font-size: calc(11.5px * var(--pdx-z)); line-height: 1.55; color: #222; cursor: text; }
+.pdx-sheet.serif { font-family: "Times New Roman", Times, Georgia, serif; font-size: calc(12.5px * var(--pdx-z)); }
+
+/* Selection as Edge's PDF viewer draws it: a translucent blue over whatever
+ * is painted there, so a drawn black box turns dark blue and white text
+ * shows on the blue. */
+.pdx-sheet ::selection { background: rgba(0, 120, 215, 0.32); }
+.pdx-red { background: #000; color: #000; padding: 0.08em 0.12em; margin: 0 -0.04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pdx-red::selection, .pdx-red ::selection { background: rgba(38, 120, 230, 0.5); color: transparent; }
+.pdx-hid { color: #fff; }
+.pdx-hid::selection, .pdx-hid ::selection { background: rgba(0, 120, 215, 0.55); color: #fff; }
+.pdx-hit { background: #ffeb3b; color: inherit; padding: 0; }
+.pdx-hit.cur { background: #ff9632; }
+.pdx-red .pdx-hit { background: #6b3f12; color: #6b3f12; }
+.pdx-red .pdx-hit.cur { background: #8c5219; color: #8c5219; }
+.pdx-hid .pdx-hit { color: #fff; }
+
+.pdx-lh { padding-bottom: 1.4em; margin-bottom: 1.6em; border-bottom: 0.17em solid #1d3557; color: #555; }
+.pdx-lh-name { font-family: Georgia, "Times New Roman", serif; font-size: 1.75em; line-height: 1.25; color: #1d3557; margin-bottom: 0.2em; }
+.pdx-title { margin: 0 0 0.9em; font-size: 1.6em; line-height: 1.25; font-weight: 700; color: #1d3557; letter-spacing: 0.02em; }
+.pdx-h { margin: 1.3em 0 0.45em; font-size: 1em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #1d3557; }
+.pdx-p { margin: 0 0 0.85em; }
+.pdx-small { margin: 0 0 0.6em; font-size: 0.85em; color: #666; }
+.pdx-kv { border-collapse: collapse; margin: 0 0 1em; }
+.pdx-kv th { text-align: left; font-weight: 400; color: #666; padding: 0.15em 1.4em 0.15em 0; vertical-align: top; }
+.pdx-kv td { font-weight: 700; padding: 0.15em 0; }
+.pdx-tbl { width: 100%; border-collapse: collapse; margin: 0.4em 0 1.4em; }
+.pdx-tbl th, .pdx-tbl td { padding: 0.6em 0.5em; text-align: left; vertical-align: top; }
+.pdx-tbl thead th { background: #1d3557; color: #fff; font-weight: 700; font-size: 0.9em; letter-spacing: 0.05em; text-transform: uppercase; }
+.pdx-tbl tbody td { border-bottom: 1px solid #ddd; }
+.pdx-tbl tfoot th { border-top: 0.17em solid #1d3557; font-size: 1.1em; }
+.pdx-tbl .num { text-align: right; }
+.pdx-sign { margin-top: 1.4em; }
+.pdx-sig { height: 2.6em; display: flex; align-items: flex-end; user-select: none; }
+.pdx-sig::before { content: attr(data-sig); font: italic 2em/1 "Segoe Script", "Brush Script MT", cursive; color: #1d2b6b; }
+.pdx-sign-name { font-weight: 700; margin-top: 0.2em; }
+.pdx-rule { border: none; border-top: 1px solid #ddd; margin: 1em 0; }
+.pdx-foot { margin-top: auto; padding-top: 1em; border-top: 1px solid #ddd; color: #888; font-size: 0.82em; text-align: center; }

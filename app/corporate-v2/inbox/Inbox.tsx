@@ -45,7 +45,9 @@ const HOW: Record<AppId, (m: Msg) => ReactNode> = {
 
 const WHAT: Record<AppId, string> = { outlook: "Email", teams: "Teams message", phone: "Text" };
 
-export default function Inbox() {
+/* onDone: when the inbox runs inside the course player, the result's
+ * button hands control back instead of going to the showpiece start. */
+export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitHref?: string } = {}) {
   const router = useRouter();
   const [picks, setPicks] = useState<Picks>({});
   const [read, setRead] = useState<Record<number, true>>({});
@@ -172,7 +174,7 @@ export default function Inbox() {
         <p>Pause. Then check through a channel you already trust.</p>
       </div>
     );
-    next = { label: "Back to the start", onClick: () => router.push(START) };
+    next = onDone ? { label: "Continue to Prove", onClick: onDone } : { label: "Back to the start", onClick: () => router.push(START) };
   } else if (m) {
     eyebrow = `Practise · ${APP_NAME[m.app]}`;
     title = `${WHAT[m.app]} from ${m.from}`;
@@ -306,7 +308,7 @@ export default function Inbox() {
       where="Module 2 · Practise · triage the inbox"
       steps={MSGS.length}
       at={MSGS.filter((x) => isDone(x, picks[x.i])).length}
-      exitHref={START}
+      exitHref={exitHref ?? START}
       coach={
         <Coach eyebrow={eyebrow} title={title} task={task} rules={rules} hint={`${MSGS.filter((x) => isDone(x, picks[x.i])).length} of ${MSGS.length} sorted`} next={next}>
           {verdict && (

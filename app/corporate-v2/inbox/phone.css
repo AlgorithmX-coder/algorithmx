@@ -85,14 +85,21 @@
   display: flex;
   flex-direction: column;
 }
+/* Two ears either side of the Dynamic Island: the time centred in the
+ * left ear, signal, Wi-Fi and battery centred in the right, drawn at 0.8
+ * so they keep iOS's proportions and clear space from the island. The
+ * zoomed box is 50px tall, 40px on screen. */
 .ibp-status {
   position: relative;
-  height: 40px;
+  height: 50px;
   flex: none;
-  display: flex;
+  zoom: 0.8;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 100px;
   align-items: center;
-  justify-content: space-between;
-  padding: 4px 20px 0 26px;
+  justify-items: center;
+  padding: 6px 4px 0;
   font-weight: 600;
   font-size: 13px;
   z-index: 3;

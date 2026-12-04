@@ -1,0 +1,261 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type { DataClass, FirmView, LearnCard, LearnScreen } from "@/app/ai-cleared/engine/types";
+import { VENDOR_TERMS_INTRO } from "@/app/ai-cleared/content/vendors";
+import { cardsFor, sliceFor, softwareKind, withoutTapLine } from "../screens";
+import { SoftwareLearnPlaceholder } from "./Placeholders";
+
+/* Learn screens in the v2 look (rollout design section 4). Reading pages
+ * (intro, cards, reveal, tiles, timeline, contact) fill the screen area as
+ * one calm page; cards, reveal and tiles show every item at once, nothing
+ * to tap open. A screen about something visible in software renders its
+ * named placeholder until that software view is built. Every word comes
+ * from the manifest or, where the live player wrote it, the live player. */
+
+export type LearnState = { pick?: DataClass; shown?: boolean };
+
+/* What one Learn screen puts on the left and in the coach. */
+export type LearnView = {
+  page: ReactNode;
+  /* Coach additions: a title when the coach asks something, the asking
+   * itself, and a verdict once answered. */
+  coachTitle?: string;
+  coachBody?: ReactNode;
+  verdict?: { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode } | null;
+  /* A manifest note shown in the coach above the module outline. */
+  coachNote?: string;
+  next: { label: string; disabled?: boolean; onClick?: () => void };
+  hint?: string;
+};
+
+type Ctx = {
+  L: LearnScreen;
+  part: number;
+  parts: number;
+  firm: FirmView;
+  names: Record<DataClass, string>;
+  t: (s: string) => string;
+  st: LearnState;
+  setSt: (patch: LearnState) => void;
+  next: () => void;
+};
+
+function Page({ eyebrow, heading, lead, note, wide, children }: { eyebrow: string; heading: string; lead?: string; note?: string; wide?: boolean; children?: ReactNode }) {
+  return (
+    <article className="cvp-page" data-wide={wide ? "true" : undefined}>
+      <div className="cvp-page-in">
+        <div className="cvp-eyebrow">{eyebrow}</div>
+        <h1 className="cvp-h1">{heading}</h1>
+        {lead && <p className="cvp-lead">{lead}</p>}
+        {children}
+        {note && <p className="cvp-note">{note}</p>}
+      </div>
+    </article>
+  );
+}
+
+function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string; layout: "row" | "grid" }) {
+  return (
+    <section className="cvp-card" data-tint={c.tint ?? "accent"} data-layout={layout}>
+      <div className="cvp-card-main">
+        <div className="cvp-card-head">
+          <h2 className="cvp-card-title">{t(c.title)}</h2>
+          {c.tag && <span className="cvp-card-tag">{t(c.tag)}</span>}
+        </div>
+        <p className="cvp-card-body">{t(c.body)}</p>
+      </div>
+      {(c.detail || c.link || c.sources) && (
+        <div className="cvp-card-more">
+          {c.detail && <p className="cvp-card-detail">{t(c.detail)}</p>}
+          {c.link && (
+            <a className="cvp-link" href={c.link.href} target="_blank" rel="noopener noreferrer">
+              {c.link.label} <span aria-hidden>↗</span>
+            </a>
+          )}
+          {c.sources && (
+            <div className="cvp-srcs">
+              <span className="cvp-srcs-h">Sources</span>
+              {c.sources.map((s) => (
+                <a key={s.href} className="cvp-link" href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label} <span aria-hidden>↗</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function learnView({ L, part, parts, firm, names, t, st, setSt, next }: Ctx): LearnView {
+  const lastPart = part === parts - 1;
+  const eyebrow = t(L.eyebrow) + (parts > 1 ? ` · ${part + 1} of ${parts}` : "");
+  const sw = softwareKind(L);
+
+  if (sw) {
+    const lead = "lead" in L && L.lead ? t(L.lead) : undefined;
+    const note = "note" in L && typeof L.note === "string" ? t(L.note) : undefined;
+    return {
+      page: <SoftwareLearnPlaceholder kind={sw} screen={L} t={t} />,
+      coachTitle: t(L.heading),
+      coachBody: (
+        <>
+          {lead && <p className="cv2-p">{lead}</p>}
+          {note && <p className="cvp-coach-note">{note}</p>}
+        </>
+      ),
+      next: { label: "cta" in L && L.cta ? L.cta : "Continue" },
+    };
+  }
+
+  switch (L.kind) {
+    case "intro":
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={t(L.lead)} note={L.note ? t(L.note) : undefined}>
+            {null}
+          </Page>
+        ),
+        next: { label: L.cta },
+        hint: "Each screen has one thing to do.",
+      };
+
+    case "cards": {
+      const all = cardsFor(L, firm);
+      const cards = sliceFor(all, part, parts);
+      const lead = L.source === "vendors.terms" ? VENDOR_TERMS_INTRO : L.lead;
+      const layout = L.columns === 1 || all.length === 1 ? "row" : "grid";
+      /* The screen's closing note is the point of the cards: it goes in
+       * the coach, under the module, so the cards keep the page. */
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={withoutTapLine(t(L.heading))} lead={part === 0 && lead ? t(lead) : undefined} wide>
+            <div className="cvp-cards" data-layout={layout} data-count={cards.length}>
+              {cards.map((c, k) => <Card key={k} c={c} t={t} layout={layout} />)}
+            </div>
+          </Page>
+        ),
+        coachNote: lastPart && L.note ? t(L.note) : undefined,
+        next: { label: "Continue" },
+      };
+    }
+
+    case "reveal": {
+      const offset = sliceFor(L.items.map((_, k) => k), part, parts)[0] ?? 0;
+      const items = sliceFor(L.items, part, parts);
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={part === 0 && L.lead ? t(L.lead) : undefined} wide>
+            <ol className="cvp-reveal">
+              {items.map((it, k) => (
+                <li key={k}>
+                  <span className="cvp-n">{offset + k + 1}</span>
+                  <div>
+                    <b>{t(it.title)}</b>
+                    <p>{t(it.body)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Page>
+        ),
+        next: { label: "Continue" },
+      };
+    }
+
+    case "tiles": {
+      const tiles = sliceFor(L.tiles, part, parts);
+      const picked = st.pick;
+      const ask = lastPart;
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} wide>
+            <div className="cvp-tiles" data-count={tiles.length}>
+              {tiles.map((tile) => (
+                <section key={tile.cls} className="cvp-tile" data-cls={tile.cls}>
+                  <span className="cvp-cls" data-cls={tile.cls}>{names[tile.cls]}</span>
+                  <b>{t(tile.title)}</b>
+                  <p>{t(tile.body)}</p>
+                </section>
+              ))}
+            </div>
+          </Page>
+        ),
+        coachTitle: ask ? L.check.question : undefined,
+        coachBody: ask ? (
+          <>
+            <blockquote className="cvp-snip">&ldquo;{L.check.snippet}&rdquo;</blockquote>
+            <div className="cvp-opts" role="group" aria-label={L.check.question}>
+              {L.check.options.map((o) => {
+                const state = picked === undefined ? "" : o === L.check.answer ? "right" : o === picked ? "wrong" : "";
+                return (
+                  <button key={o} type="button" className="cvp-opt" data-state={state} disabled={picked !== undefined} onClick={() => setSt({ pick: o })}>
+                    {names[o]}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : undefined,
+        verdict:
+          ask && picked !== undefined
+            ? { tone: picked === L.check.answer ? "ok" : "warn", title: picked === L.check.answer ? "Correct." : `It is ${names[L.check.answer]}.`, body: <p className="cvp-fb-p">{t(L.check.why)}</p> }
+            : null,
+        next: { label: "Continue", disabled: ask && picked === undefined },
+      };
+    }
+
+    case "timeline": {
+      const shown = !!st.shown;
+      const Line = ({ label, steps, tone }: { label: string; steps: string[]; tone: "before" | "after" }) => (
+        <section className="cvp-tl" data-tone={tone}>
+          <div className="cvp-label">{label}</div>
+          <ol>
+            {steps.map((s, k) => (
+              <li key={k}>
+                <span className="cvp-tl-n">{k + 1}</span>
+                <span>{t(s)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={L.lead ? t(L.lead) : undefined} note={shown ? t(L.note) : undefined} wide>
+            <div className="cvp-tls" data-shown={shown ? "true" : "false"}>
+              <Line label={L.before.label} steps={L.before.steps} tone="before" />
+              {shown ? <Line label={L.after.label} steps={L.after.steps} tone="after" /> : <div className="cvp-tl-wait" aria-hidden />}
+            </div>
+          </Page>
+        ),
+        next: shown ? { label: "Continue" } : { label: L.revealLabel, onClick: () => setSt({ shown: true }) },
+      };
+    }
+
+    case "contact":
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={t(L.lead)} note={L.note ? t(L.note) : undefined}>
+            <div className="cvp-contact">
+              <span className="cvp-contact-av" aria-hidden>{firm.contactName.slice(0, 1).toUpperCase()}</span>
+              <div>
+                <b>{firm.contactName}</b>
+                <small>{firm.contactRole || "Data protection lead"} · {firm.name}</small>
+              </div>
+            </div>
+            <div className="cvp-label">What to say</div>
+            <ol className="cvp-script">
+              {L.script.map((s, k) => <li key={k}>{t(s)}</li>)}
+            </ol>
+          </Page>
+        ),
+        next: { label: "Continue to Practise" },
+      };
+  }
+
+  /* Unreachable: every other kind is software-shaped (handled above). */
+  return { page: null, next: { label: "Continue", onClick: next } };
+}

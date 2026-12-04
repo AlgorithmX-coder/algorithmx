@@ -1,0 +1,97 @@
+/* The firm's finance system (invented product "Ledgerwell"). Prefix fin-.
+ * Deliberately plain: the look of an ordinary accounts-payable web app. */
+
+.fin { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: #f3f4f6; color: #1f2933; font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; line-height: 1.45; }
+.fin *, .fin *::before, .fin *::after { box-sizing: border-box; }
+:where(.fin) button, :where(.fin) input { font: inherit; color: inherit; }
+.fin svg { display: block; flex: none; }
+.fin .mono { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.fin .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin .nowrap { white-space: nowrap; }
+.fin-sp { flex: 1; }
+
+.fin-top { height: 48px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; background: #1f2d3d; color: #e8edf3; }
+.fin-waffle { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; color: #c7d1dc; }
+.fin-brand { font-size: 16px; font-weight: 600; letter-spacing: 0.01em; color: #fff; }
+.fin-entity { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; margin-left: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); color: #dfe6ee; font-size: 13px; white-space: nowrap; }
+.fin-gsearch { display: flex; align-items: center; gap: 8px; width: 380px; max-width: 34%; height: 32px; margin-left: 18px; padding: 0 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); color: #b9c4d0; }
+.fin-gsearch input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: #fff; }
+.fin-gsearch input::placeholder { color: #a9b5c2; }
+.fin-gsearch:focus-within { background: #fff; color: #52606d; }
+.fin-gsearch:focus-within input { color: #1f2933; }
+.fin-tic { width: 32px; height: 32px; display: grid; place-items: center; color: #c7d1dc; border-radius: 4px; }
+.fin-me { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #3e7cb1; color: #fff; font-size: 11.5px; font-weight: 600; margin-left: 4px; }
+
+.fin-body { flex: 1; min-height: 0; display: flex; }
+.fin-nav { width: 196px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; background: #fff; border-right: 1px solid #e1e4e8; }
+.fin-nav button { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: none; border-radius: 4px; background: none; text-align: left; color: #3e4c59; cursor: pointer; white-space: nowrap; }
+.fin-nav button:hover { background: #f1f3f5; }
+.fin-nav button.on { background: #e6eef7; color: #174f86; font-weight: 600; box-shadow: inset 3px 0 0 #1d5fa8; }
+.fin-navsep { height: 1px; background: #e7e9ec; margin: 8px 6px; }
+
+.fin-main { flex: 1; min-width: 0; overflow-y: auto; padding: 16px 22px 28px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; }
+.fin-crumbs { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: #616e7c; margin-bottom: -6px; }
+.fin-crumbs span { display: inline-flex; align-items: center; gap: 4px; }
+.fin-crumbs button { padding: 0; border: none; background: none; color: #1d5fa8; cursor: pointer; }
+.fin-crumbs button:hover { text-decoration: underline; }
+.fin-crumbs b { font-weight: 400; color: #3e4c59; }
+.fin-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.fin-head h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600; color: #1f2933; }
+.fin-head h1.mono { font-size: 19px; }
+.fin-code { color: #616e7c; }
+.fin-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #cbd2d9; border-radius: 4px; background: #fff; color: #323f4b; cursor: pointer; white-space: nowrap; }
+.fin-btn:hover:not(:disabled) { background: #f5f7fa; border-color: #9aa5b1; }
+.fin-btn.pri { background: #1d5fa8; border-color: #1d5fa8; color: #fff; }
+.fin-btn.pri:hover:not(:disabled) { background: #174f8c; }
+.fin-btn:disabled { opacity: 0.45; cursor: default; }
+.fin-toolbar { display: flex; align-items: center; gap: 10px; }
+.fin-search { display: flex; align-items: center; gap: 8px; width: 320px; height: 32px; padding: 0 8px 0 10px; border: 1px solid #cbd2d9; border-radius: 4px; background: #fff; color: #7b8794; }
+.fin-search:focus-within { border-color: #1d5fa8; box-shadow: 0 0 0 1px #1d5fa8; }
+.fin-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: #1f2933; }
+.fin-search button { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: none; background: none; border-radius: 3px; cursor: pointer; color: #616e7c; }
+.fin-filter { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid #cbd2d9; border-radius: 4px; background: #fff; color: #3e4c59; }
+.fin-count { margin-left: auto; color: #616e7c; font-size: 12.5px; }
+
+.fin-card { background: #fff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 14px 16px; }
+.fin-card h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #1f2933; }
+.fin-card h2 svg { color: #7b8794; }
+.fin-tablecard { padding: 0; overflow: hidden; }
+.fin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fin-dl { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+.fin-dl dt { color: #616e7c; }
+.fin-dl dd { margin: 0; color: #1f2933; min-width: 0; overflow-wrap: anywhere; }
+.fin-muted { color: #7b8794; margin: 0; }
+.fin-p { display: flex; gap: 8px; margin: 0; }
+.fin-okic { color: #2f8132; margin-top: 2px; }
+.fin-note { margin: 12px 0 0; padding: 8px 10px; border-radius: 4px; background: #f5f7fa; color: #3e4c59; font-size: 12.5px; }
+
+.fin-table { width: 100%; border-collapse: collapse; }
+.fin-table th { height: 36px; padding: 0 12px; text-align: left; font-size: 12px; font-weight: 600; color: #52606d; background: #f8f9fb; border-bottom: 1px solid #e1e4e8; white-space: nowrap; }
+.fin-card:not(.fin-tablecard) .fin-table th { background: none; padding-left: 0; }
+.fin-card:not(.fin-tablecard) .fin-table td { padding-left: 0; }
+.fin-table td { height: 40px; padding: 6px 12px; border-bottom: 1px solid #eef0f2; vertical-align: middle; color: #323f4b; }
+.fin-table td.clip { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-table tbody tr:last-child td { border-bottom: none; }
+.fin-table tr.click { cursor: pointer; }
+.fin-table tr.click:hover td, .fin-table tr.on td { background: #f5f8fc; }
+.fin-table tr.gone td { color: #9aa5b1; text-decoration: line-through; }
+.fin-table tr.has-note td { border-bottom: none; }
+.fin-noterow td { height: auto; padding-top: 0; padding-bottom: 10px; color: #52606d; font-size: 12.5px; }
+.fin-noterow td svg { display: inline-block; vertical-align: -2px; margin-right: 6px; color: #7b8794; }
+.fin-table tfoot td { height: 30px; border-bottom: none; color: #52606d; }
+.fin-table tfoot tr.tot td { font-weight: 600; color: #1f2933; border-top: 1px solid #e1e4e8; }
+.fin-table .cb { width: 40px; padding-right: 0; }
+.fin-table input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #1d5fa8; display: block; }
+.fin-tfoot { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 14px; border-top: 1px solid #e1e4e8; background: #f8f9fb; color: #52606d; font-size: 12.5px; }
+.fin-a { padding: 0; border: none; background: none; color: #1d5fa8; cursor: pointer; text-align: left; }
+.fin-a:hover { text-decoration: underline; }
+.fin-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 20px 40px; color: #616e7c; border-top: 1px solid #eef0f2; }
+.fin-empty svg { color: #9aa5b1; margin-bottom: 4px; }
+.fin-empty b { color: #323f4b; font-weight: 600; }
+
+.fin-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; white-space: nowrap; background: #eef0f2; color: #3e4c59; }
+.fin-badge.ok { background: #e3f4e4; color: #23652a; }
+.fin-badge.warn { background: #fdf0d8; color: #8a5300; }
+.fin-badge.wait { background: #e6eef7; color: #174f86; }
+
+@media (max-width: 1400px) { .fin-nav { width: 172px; } .fin-gsearch { width: 280px; } }

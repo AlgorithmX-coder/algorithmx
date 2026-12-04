@@ -1,0 +1,36 @@
+/* Dev review page for the Teams call and Windows extras surfaces. Prefix: sxd-. */
+.sxd-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sxd-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sxd-seg button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  font: 500 12px var(--cv2-sans, system-ui);
+  color: #2b2f36;
+  cursor: pointer;
+}
+.sxd-seg button:hover {
+  border-color: #0a7085;
+}
+.sxd-seg button.on {
+  background: #14161d;
+  border-color: #14161d;
+  color: #fff;
+}
+.sxd-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #444;
+}

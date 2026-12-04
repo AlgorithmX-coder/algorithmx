@@ -1,0 +1,158 @@
+/* Dev gallery for the iPhone surfaces. Prefix: iphg-. */
+
+.iphg-screen {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  container-type: size;
+}
+.iphg-monitor {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 7px solid #17181b;
+  border-radius: 12px;
+  background: #17181b;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(20, 22, 29, 0.18), 0 2px 6px rgba(20, 22, 29, 0.1);
+}
+.iphg-monitor > .ibw {
+  border-radius: 4px;
+}
+.iphg-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 14, 20, 0.42);
+  pointer-events: none;
+}
+.iphg-phone {
+  flex: none;
+  width: min(250px, calc(100cqh * 0.455));
+  padding-bottom: 2px;
+}
+.iphg-screen[data-size="centre"] .iphg-monitor {
+  position: absolute;
+  inset: 0;
+}
+.iphg-screen[data-size="centre"] .iphg-dim {
+  background: rgba(12, 14, 20, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.iphg-screen[data-size="centre"] .iphg-phone {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto;
+  align-self: center;
+  width: min(420px, calc((100cqh - 16px) * 0.4615));
+  padding: 0;
+}
+
+.iphg-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.iphg-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: -6px;
+}
+.iphg-seg button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  font: 500 12px var(--cv2-sans);
+  color: #2b2f36;
+  cursor: pointer;
+}
+.iphg-seg button:hover {
+  border-color: #0a7085;
+}
+.iphg-seg button.on {
+  background: #14161d;
+  border-color: #14161d;
+  color: #fff;
+}
+.iphg-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--cv2-muted);
+}
+.iphg-log .cv2-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.iphg-log code {
+  font: 11.5px var(--cv2-mono);
+  color: var(--cv2-ink);
+  word-break: break-all;
+}
+.iphg-replay {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  font: 500 11.5px var(--cv2-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #2b2f36;
+  cursor: pointer;
+}
+
+/* sample page behind the passkey sheet */
+.iphg-hr {
+  height: 100%;
+  background: #f5f6f8;
+  font-family: system-ui, sans-serif;
+}
+.iphg-hr-bar {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: #1f3a5f;
+  color: #fff;
+  font-size: 11px;
+}
+.iphg-hr-bar b {
+  font-size: 13px;
+}
+.iphg-hr-body {
+  margin: 18px 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+}
+.iphg-hr-body b {
+  font-size: 15px;
+}
+.iphg-hr-field {
+  padding: 7px 8px;
+  border: 1px solid #d3d6db;
+  border-radius: 6px;
+}
+.iphg-hr-btn {
+  padding: 8px;
+  border-radius: 6px;
+  background: #1f3a5f;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+}
