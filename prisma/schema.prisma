@@ -252,6 +252,10 @@ model ChildProfile {
   /// Set for a school pupil, null for a child on a family account. This one
   /// field is the whole difference between the two.
   classId         String?
+  /// When a school pupil answered the Cyber Heroes welcome questions (name
+  /// and favourite colour) on their first sign-in. Null until then, and
+  /// always null on a family profile, which is made by those questions.
+  welcomedAt      DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

@@ -20,7 +20,7 @@ export default async function DashboardPage() {
 
   const childProfiles = await prisma.childProfile.findMany({
     where: { userId },
-    select: { id: true, name: true, dateOfBirth: true, favouriteColour: true },
+    select: { id: true, name: true, dateOfBirth: true, favouriteColour: true, classId: true, welcomedAt: true },
     orderBy: { createdAt: "desc" },
   });
   if (childProfiles.length === 0) redirect("/onboarding");
@@ -41,6 +41,11 @@ export default async function DashboardPage() {
         select: { week: true, screen: true, stars: true, completedAt: true },
       })
     : [];
+
+  /* A school pupil who has not started yet answers the welcome questions
+     first, the same as a family child (owner, 2026-12-04). A pupil already
+     part way through the course is not stopped to be asked. */
+  if (activeChild.classId && !activeChild.welcomedAt && progressRows.length === 0) redirect("/onboarding");
 
   const progressByWeek = new Map(progressRows.map((p) => [p.week, p]));
 
