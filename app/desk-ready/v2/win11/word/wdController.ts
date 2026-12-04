@@ -1348,6 +1348,8 @@ export function createWordController(b: WordBase) {
     if (wdOf(pathOrId)) return view(pathOrId);
     const n = findByPath(s.fs, pathOrId);
     if (!n || n.kind !== "file") return null;
+    const open = openWindowFor(n.id);
+    if (open) return view(open);
     const doc = docFromFile(n.name, n.content);
     return { ...docOut(doc), windowId: null, path: pathOf(s.fs, n.id), name: n.name, dirty: false, editingTemplate: false, fromTemplate: null, protectedView: false, selection: null };
   }

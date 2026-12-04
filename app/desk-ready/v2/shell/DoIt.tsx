@@ -29,7 +29,7 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   if (!seed) return seed;
   /* a call in progress carries on: only the step that begins the run starts it afresh */
   const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
-  return { ...seed, closeExcel: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, ...(teams ? { teams } : {}) } };
+  return { ...seed, closeExcel: false, closeWord: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {

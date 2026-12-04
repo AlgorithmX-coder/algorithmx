@@ -1,0 +1,205 @@
+import { describe, expect, it } from "vitest";
+import type { CheckResult, SimEvent, StepCtx } from "../shell/sim";
+import type { SimStep } from "../shell/types";
+import { WORD_ACTIONS } from "../win11/word/perform";
+import { EDGE_ACTIONS } from "../win11/edge/perform";
+import { MAIL_ACTIONS } from "../win11/outlook/perform";
+import { finalText, index, paraOf, paraText } from "../win11/word/doc";
+import type { WordState } from "../win11/word/state";
+import { findByPath } from "../win11/fs";
+import { M8_DO, M8_SIM_STEPS } from "./m8Steps";
+import { ARRIVE, AFTER, GOODS, H1S, WHO_TABLE } from "./m8Checks";
+import { NOW, kit, type Kit } from "./xlTestKit";
+
+/* Module 8's strict checks, run against the REAL practice Word (headless):
+ * every careless attempt the brief lists is refused with a kind, specific
+ * reason; the right work, done more than one way, passes. */
+
+const step = (id: string) => M8_SIM_STEPS.find((s) => s.id === id)!;
+function seedFor(id: string) {
+  for (const d of M8_DO) {
+    const i = d.steps.findIndex((s) => s.id === id);
+    if (i < 0) continue;
+    for (let j = i; j >= 0; j--) {
+      const s = d.steps[j] as SimStep;
+      if (s.seed) return s.seed;
+    }
+  }
+  throw new Error(id);
+}
+const start = (id: string) => kit(seedFor(id));
+const ctxOf = (k: Kit): StepCtx => ({ ...k.ctx(), doc: (p?: string) => k.ctl.word.document(p), now: NOW });
+const judge = (id: string, k: Kit): CheckResult => {
+  const w = wid(k);
+  if (w) k.ctl.word.flush(w);
+  return step(id).check(ctxOf(k));
+};
+const text = (r: CheckResult) => (r.status === "fail" ? r.reason : r.status === "pending" ? (r.nudge ?? "") : (r.note ?? ""));
+const expectPass = (r: CheckResult) => expect(r.status, text(r)).toBe("pass");
+const expectFail = (r: CheckResult, ...says: (string | RegExp)[]) => {
+  expect(r.status, `expected a refusal, got ${r.status}: ${text(r)}`).toBe("fail");
+  for (const s of says) expect(text(r)).toMatch(s);
+};
+const expectPending = (r: CheckResult) => expect(r.status, text(r)).toBe("pending");
+const add = (k: Kit, e: Record<string, unknown>) => k.log.push({ ...e, t: k.log.length + 1000 } as unknown as SimEvent);
+
+/* driving the practice Word as a learner would */
+const wid = (k: Kit) => k.get().wm.wins.filter((w) => w.app === "word").sort((a, b) => b.z - a.z)[0]?.id ?? "";
+const wd = (k: Kit) => k.get().apps[wid(k)] as WordState;
+const paraId = (k: Kit, t: string) => {
+  const d = wd(k).doc;
+  const ids = index(d).order;
+  return ids.find((id) => finalText(paraOf(d, id)!) === t) ?? ids.find((id) => finalText(paraOf(d, id)!).includes(t))!;
+};
+const caretIn = (k: Kit, t: string, at: "start" | "end" = "start") => {
+  const p = paraId(k, t);
+  const o = at === "start" ? 0 : paraText(paraOf(wd(k).doc, p)!).length;
+  k.ctl.word.setSel(wid(k), { a: { p, o }, f: { p, o } });
+  return k;
+};
+const selParas = (k: Kit, from: string, to: string) => {
+  const a = paraId(k, from);
+  const b = paraId(k, to);
+  k.ctl.word.setSel(wid(k), { a: { p: a, o: 0 }, f: { p: b, o: paraText(paraOf(wd(k).doc, b)!).length } });
+  return k;
+};
+const style = (k: Kit, t: string, s: Parameters<Kit["ctl"]["word"]["style"]>[1]) => {
+  caretIn(k, t);
+  k.ctl.word.style(wid(k), s);
+  return k;
+};
+const typeAt = (k: Kit, t: string) => {
+  k.ctl.word.type(wid(k), t);
+  k.ctl.word.flush(wid(k));
+  return k;
+};
+const save = (k: Kit) => {
+  k.ctl.word.save(wid(k));
+  return k;
+};
+
+describe("Module 8 steps are well formed", () => {
+  it("every step has hints, a Show me target and a Do it for me the practice computer knows", () => {
+    const known = new Set([...WORD_ACTIONS, ...EDGE_ACTIONS, ...MAIL_ACTIONS, "openFile", "openExplorer", "navigate", "openApp"]);
+    for (const s of M8_SIM_STEPS) {
+      expect(s.hints.length, s.id).toBeGreaterThanOrEqual(2);
+      expect(s.showMe, s.id).toBeTruthy();
+      for (const p of s.perform) expect(known.has(p.action), `${s.id}: ${p.action}`).toBe(true);
+    }
+  });
+  it("no lesson's copy has an em-dash", () => {
+    expect(JSON.stringify(M8_DO)).not.toMatch(/—/);
+  });
+});
+
+/* ── 1. Headings, lists and a table ────────────────────────────────── */
+
+const titled = (k: Kit) => style(k, "Goods-in procedure", "Title");
+const headed = (k: Kit) => {
+  for (const h of H1S) style(k, h, "Heading 1");
+  return k;
+};
+const listed = (k: Kit) => {
+  selParas(k, ARRIVE[0], ARRIVE[3]);
+  k.ctl.word.list(wid(k), "number");
+  selParas(k, AFTER[0], AFTER[1]);
+  k.ctl.word.list(wid(k), "bullet");
+  return k;
+};
+const tabled = (k: Kit, rows = WHO_TABLE) => {
+  // the empty line under Who to ask
+  const d = wd(k).doc;
+  const order = index(d).order;
+  const empty = order[order.indexOf(paraId(k, "Who to ask")) + 1];
+  k.ctl.word.setSel(wid(k), { a: { p: empty, o: 0 }, f: { p: empty, o: 0 } });
+  k.ctl.word.insertTable(wid(k), rows.length, rows[0].length, "grid");
+  const flat = rows.flat();
+  flat.forEach((c, i) => {
+    if (c) k.ctl.word.type(wid(k), c);
+    if (i < flat.length - 1) k.ctl.word.tab(wid(k));
+  });
+  k.ctl.word.flush(wid(k));
+  return k;
+};
+
+describe("Lesson 1: headings, lists and a table", () => {
+  it("the title: Title passes, Heading 1 is refused", () => {
+    expectPending(judge("m8-head-title", start("m8-head-title")));
+    expectPass(judge("m8-head-title", titled(start("m8-head-title"))));
+    expectFail(judge("m8-head-title", style(start("m8-head-title"), "Goods-in procedure", "Heading 1")), /Title style/);
+  });
+  it("bold instead of Heading 1 is refused", () => {
+    const k = titled(start("m8-head-title"));
+    k.ctl.word.selectText(wid(k), "When a delivery arrives");
+    k.ctl.word.toggle(wid(k), "b");
+    expectFail(judge("m8-head-h1", k), /bold now/, /Heading 1/);
+  });
+  it("Heading 2 for one section is refused; all three Heading 1s pass", () => {
+    const k = titled(start("m8-head-title"));
+    style(k, H1S[0], "Heading 1");
+    expectPending(judge("m8-head-h1", k));
+    style(k, H1S[1], "Heading 2");
+    expectFail(judge("m8-head-h1", k), /same level/);
+    expectPass(judge("m8-head-h1", headed(k)));
+  });
+  it("bold AND Heading 1 still passes (the style is what counts)", () => {
+    const k = titled(start("m8-head-title"));
+    k.ctl.word.selectText(wid(k), "Who to ask");
+    k.ctl.word.toggle(wid(k), "b");
+    expectPass(judge("m8-head-h1", headed(k)));
+  });
+  it("a typed 1. is refused", () => {
+    const k = headed(titled(start("m8-head-title")));
+    caretIn(k, ARRIVE[0]);
+    typeAt(k, "1. ");
+    expectFail(judge("m8-head-lists", k), /typed by hand/, /Numbering/);
+  });
+  it("bullets on the steps are refused; numbers and bullets the right way round pass", () => {
+    const k = headed(titled(start("m8-head-title")));
+    selParas(k, ARRIVE[0], ARRIVE[3]);
+    k.ctl.word.list(wid(k), "bullet");
+    expectFail(judge("m8-head-lists", k), /happen in order/);
+    k.ctl.word.undo(wid(k));
+    expectPass(judge("m8-head-lists", listed(k)));
+  });
+  it("numbering the after-delivery lines too is refused", () => {
+    const k = headed(titled(start("m8-head-title")));
+    selParas(k, ARRIVE[0], AFTER[1]);
+    k.ctl.word.list(wid(k), "number");
+    expectFail(judge("m8-head-lists", k), /went into the list|not steps in order/);
+  });
+  it("the table under Who to ask, saved, passes", () => {
+    const k = tabled(listed(headed(titled(start("m8-head-title")))));
+    expectPending(judge("m8-head-table", k));
+    save(k);
+    expectPass(judge("m8-head-table", k));
+  });
+  it("names typed as lines instead of a table are refused", () => {
+    const k = listed(headed(titled(start("m8-head-title"))));
+    caretIn(k, "Who to ask", "end");
+    k.ctl.word.enter(wid(k));
+    typeAt(k, "Sarah Patel    Warehouse Supervisor    01632 960 412");
+    expectFail(judge("m8-head-table", k), /not in a table/);
+  });
+  it("a wrong number in the table is refused once saved", () => {
+    const rows = WHO_TABLE.map((r) => r.slice());
+    rows[1][2] = "01632 960 415";
+    const k = save(tabled(listed(headed(titled(start("m8-head-title")))), rows));
+    expectFail(judge("m8-head-table", k), /Row 2, column 3/);
+  });
+  it("a 4-row table with an empty row is refused", () => {
+    const k = save(tabled(listed(headed(titled(start("m8-head-title")))), [...WHO_TABLE, ["", "", ""]]));
+    expectFail(judge("m8-head-table", k), /empty/, /Delete Rows/);
+  });
+  it("saving before the headings are done says so", () => {
+    const k = save(tabled(titled(start("m8-head-title"))));
+    const r = judge("m8-head-table", k);
+    expectPending(r);
+    expect(text(r)).toMatch(/not everything is done/);
+  });
+  it("what was saved is on disk at the same path", () => {
+    const k = save(tabled(listed(headed(titled(start("m8-head-title"))))));
+    expect(findByPath(k.get().fs, GOODS)).toBeTruthy();
+    add(k, { type: "noop" });
+  });
+});

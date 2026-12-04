@@ -28,6 +28,7 @@ const MISSPELT: Record<string, string[]> = {
   neccessary: ["necessary"],
   necesary: ["necessary"],
   decmber: ["December"],
+  janury: ["January"],
   wedensday: ["Wednesday"],
   wenesday: ["Wednesday"],
   febuary: ["February"],

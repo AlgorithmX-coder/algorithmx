@@ -164,9 +164,18 @@ export async function performWord(action: string, arg: unknown, k: PerformKit) {
     await scrollTo(id, pos);
     const at = screenAt(id, pos);
     if (at) await ghostTo(at.x, at.y, label);
+    await focusFlow(id);
     wd.setSel(id, { a: pos, f: pos });
-    flowOf(id)?.focus({ preventScroll: true });
     await sleep(150);
+  };
+  /** Give the page the keyboard first, and let the browser report its old
+   *  selection, so it cannot land on top of the one set next. */
+  const focusFlow = async (id: string) => {
+    const flow = flowOf(id);
+    if (flow && document.activeElement !== flow) {
+      flow.focus({ preventScroll: true });
+      await sleep(60);
+    }
   };
   const dragSel = async (id: string, from: { p: string; o: number }, to: { p: string; o: number }, label: string) => {
     await scrollTo(id, from);
@@ -174,6 +183,7 @@ export async function performWord(action: string, arg: unknown, k: PerformKit) {
     if (p0) await ghostTo(p0.x, p0.y, label);
     const p1 = screenAt(id, to);
     if (p1) await ghostMove(p1.x, p1.y, label, true);
+    await focusFlow(id);
     wd.setSel(id, { a: from, f: to });
     await sleep(250);
   };
@@ -370,7 +380,9 @@ export async function performWord(action: string, arg: unknown, k: PerformKit) {
         if (!p) break;
         await clickPos(id, { p: p.id, o: 0 }, `Clicking in "${s("text")}"`);
       }
+      const chosen = w(id).sel;
       await point(kind === "number" ? "word.rb.numbering" : "word.rb.bullets", kind === "number" ? "Choosing Numbering" : "Choosing Bullets");
+      wd.setSel(id, chosen);
       wd.list(id, kind);
       break;
     }
@@ -570,7 +582,21 @@ export async function performWord(action: string, arg: unknown, k: PerformKit) {
       } else if (c.type === "drop" || c.type === "date") {
         await sleep(250);
         if (c.type === "drop") await point(`word.cc.option.${value}`, `Choosing ${value}`);
-        else await point(`word.cal.day.${Number(value.split("/")[0])}`, `Choosing ${value}`);
+        else {
+          // The calendar opens on this month: step to the month of the date first.
+          const [dd, mm, yy] = value.split("/").map(Number);
+          const now = new Date(ctl.now());
+          let steps = (yy - now.getFullYear()) * 12 + (mm - 1 - now.getMonth());
+          while (steps > 0) {
+            await point("word.cal.next", "Next month");
+            steps--;
+          }
+          while (steps < 0) {
+            await point("word.cal.prev", "Previous month");
+            steps++;
+          }
+          await point(`word.cal.day.${dd}`, `Choosing ${value}`);
+        }
         wd.setControl(id, c.id, value);
       } else {
         wd.setControl(id, c.id, value);

@@ -55,6 +55,8 @@ export interface SimSeed {
   /** Put away Excel windows left open from before (unsaved), so the step
    *  starts on a clear desk. */
   closeExcel?: boolean;
+  /** The same for Word documents left open from before. */
+  closeWord?: boolean;
   /** Maximise the windows the seed opens. */
   maximise?: boolean;
   /** The lesson clock for the step: this time today ("13:46"). */
