@@ -378,6 +378,12 @@ describe("Lesson 3: checking a document, and someone's changes", () => {
     over(k3, "415", "451");
     expectFail(judge("m8-review-track", k3), /01632 960 415/);
   });
+  it("415 typed next to 412, without choosing 412 first, is refused", () => {
+    const k = reviewed(start("m8-review-changes"));
+    k.ctl.word.toggleTrack(wid(k));
+    over(k, "412", "412415");
+    expectFail(judge("m8-review-track", k), /412415/, /only the last 2 becomes a 5/);
+  });
   it("a reply under Sarah's comment, saved, passes; a new comment instead is refused", () => {
     const k = reply(tracked415(reviewed(start("m8-review-changes"))));
     expectPending(judge("m8-review-reply", k));

@@ -500,10 +500,10 @@ export function trackedEditStep() {
     if (!d) return pending();
     const s = reviewState(d);
     if (Object.values(s).some((v) => v === "open") || s.s2 === "accepted") return fail("Some of Sarah's changes are back to waiting. Press Ctrl+Z until all five are dealt with again.");
-    const has415 = /01632\s*960\s*415/.test(d.text);
+    const has415 = /01632\s*960\s*415(?!\d)/.test(d.text);
     const mine = d.changes.filter((c) => c.author === ME);
     if (!has415) {
-      if (/01632\s*960\s*412/.test(d.text)) return pending();
+      if (/01632\s*960\s*412(?!\d)/.test(d.text)) return pending();
       const ph = d.paras.find((p) => /ask sarah patel/i.test(p.text));
       return fail(`The number now says ${quote(ph?.text ?? "something else")}. Sarah's comment asks for 01632 960 415: only the last 2 becomes a 5.`);
     }
