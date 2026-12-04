@@ -8,6 +8,11 @@ import ClearedM1Toggles, { isToolSwitches } from "@/app/corporate-v2/modules/cle
 import ClearedM4Sources from "@/app/corporate-v2/modules/cleared-m4/SourcesLearn";
 import ClearedM4Injection from "@/app/corporate-v2/modules/cleared-m4/InjectionLearn";
 import { isClearedM4Sources } from "@/app/corporate-v2/modules/cleared-m4/cites";
+import FluentBeforeAfter from "@/app/corporate-v2/modules/fluent-learn/BeforeAfterLearn";
+import FluentCompare from "@/app/corporate-v2/modules/fluent-learn/CompareLearn";
+import FluentToggles from "@/app/corporate-v2/modules/fluent-learn/TogglesLearn";
+import FluentSources from "@/app/corporate-v2/modules/fluent-learn/SourcesLearn";
+import { isFluentCompare, toggleRecipe } from "@/app/corporate-v2/modules/fluent-learn/logic";
 import type { SoftwareLearnProps } from "./types";
 
 /* Learn screens about something visible in software (rollout design
@@ -119,11 +124,19 @@ export function SimCardsLearn({ screen, t }: Props<"cards">) {
 }
 
 export function SoftwareLearnPlaceholder({ kind, screen, ...p }: { kind: SoftwareLearn } & SoftwareLearnProps<LearnScreen["kind"]>) {
-  if (kind === "toggles" && screen.kind === "toggles") return isToolSwitches(screen.toggles) ? <ClearedM1Toggles screen={screen} {...p} /> : <TogglesLearn screen={screen} {...p} />;
-  if (kind === "sources" && screen.kind === "sources") return isClearedM4Sources(screen) ? <ClearedM4Sources screen={screen} {...p} /> : <SourcesLearn screen={screen} {...p} />;
+  if (kind === "toggles" && screen.kind === "toggles") {
+    if (isToolSwitches(screen.toggles)) return <ClearedM1Toggles screen={screen} {...p} />;
+    /* AI Fluent's prompt-element switches (M2, M5); Cyber Awareness's keep the placeholder. */
+    if (toggleRecipe(screen)) return <FluentToggles screen={screen} {...p} />;
+    return <TogglesLearn screen={screen} {...p} />;
+  }
+  /* AI Cleared M4's sources, else AI Fluent M7's (the only other one). */
+  if (kind === "sources" && screen.kind === "sources") return isClearedM4Sources(screen) ? <ClearedM4Sources screen={screen} {...p} /> : <FluentSources screen={screen} {...p} />;
   if (kind === "injection" && screen.kind === "injection") return <ClearedM4Injection screen={screen} {...p} />;
-  if (kind === "beforeAfter" && screen.kind === "beforeAfter") return <BeforeAfterLearn screen={screen} {...p} />;
-  if (kind === "compare" && screen.kind === "compare") return <CompareLearn screen={screen} {...p} />;
+  /* beforeAfter is AI Fluent's alone. */
+  if (kind === "beforeAfter" && screen.kind === "beforeAfter") return <FluentBeforeAfter screen={screen} {...p} />;
+  /* AI Fluent M3 and M8; AI Cleared M2's compare keeps its placeholder. */
+  if (kind === "compare" && screen.kind === "compare") return isFluentCompare(screen) ? <FluentCompare screen={screen} {...p} /> : <CompareLearn screen={screen} {...p} />;
   if (kind === "simCards" && screen.kind === "cards") return <SimCardsLearn screen={screen} {...p} />;
   return <Shell name={`${kind}Learn`} what="Software view to come." />;
 }
