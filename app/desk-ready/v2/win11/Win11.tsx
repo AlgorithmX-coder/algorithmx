@@ -1318,6 +1318,7 @@ function usePerform(
             if (a.in) await goTo(w, a.in);
             await point("explorer.search", "Clicking the search box");
             let q = "";
+            if (!a.query) ctl.search(w, "");
             for (const ch of a.query ?? "") {
               q += ch;
               ctl.search(w, q);

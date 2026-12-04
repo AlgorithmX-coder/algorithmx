@@ -423,7 +423,13 @@ export interface AccessSpec {
 export function accessReason(fs: SimFs, spec: AccessSpec, ctx?: StepCtx): string | null {
   const n = findByPath(fs, spec.path);
   if (!n || isInBin(fs, n.id)) return `The file has gone from ${nice(spec.path.split("/").slice(0, -1).join("/"))}. Press Ctrl+Z, or restore it from the Recycle Bin.`;
-  for (const [addr, why] of Object.entries(spec.never ?? {})) if (accessFor(fs, n.id, addr)) return why;
+  // Someone who must not have it: a slip (with why), or, with no why, the job still to do.
+  let toDo = false;
+  for (const [addr, why] of Object.entries(spec.never ?? {})) {
+    if (!accessFor(fs, n.id, addr)) continue;
+    if (why) return why;
+    toDo = true;
+  }
   for (const [addr, role] of Object.entries(spec.keep ?? {})) {
     const got = accessFor(fs, n.id, addr);
     if (!got) {
@@ -434,6 +440,7 @@ export function accessReason(fs: SimFs, spec: AccessSpec, ctx?: StepCtx): string
     }
     if (got !== role && got !== "owner") return `${nameOf(addr)} was ${ROLE_WORDS[role]} and is ${ROLE_WORDS[got as Role]} now. Put ${first(addr)} back to ${ROLE_WORDS[role]} in Manage access.`;
   }
+  if (toDo) return "";
   const wide = wideLinks(fs, n.id);
   if (spec.noWideLinks && wide.length) {
     const l = wide[0];
@@ -450,16 +457,21 @@ export function accessReason(fs: SimFs, spec: AccessSpec, ctx?: StepCtx): string
   return null;
 }
 
+const SHARE_CHANGES = new Set(["sharedWith", "linkDeleted", "accessRemoved", "sharingStopped", "shareRoleChanged", "linkScopeSet", "linkRoleChanged", "linkCopied", "deleted", "moved"]);
+
 /** Sharing that ends exactly right. */
 export function accessStep(spec: AccessSpec, nudge: (missing: string[]) => string | undefined) {
   return (ctx: StepCtx): CheckResult => {
     const fs = fsOf(ctx);
     if (!fs) return pending();
+    // Judged once the learner has changed who can open it, so a link that was
+    // there at the start is the job, not a slip.
+    if (!evs(ctx).some((e) => SHARE_CHANGES.has(e.type))) return pending();
     const r = accessReason(fs, spec, ctx);
     if (r === null) return pass();
     if (r) return fail(r);
     const n = findByPath(fs, spec.path);
     const missing = n ? Object.keys(spec.want).filter((a) => !accessFor(fs, n.id, a)) : [];
-    return pending(of(ctx, "sharedWith").length || of(ctx, "linkDeleted").length ? nudge(missing.map(nameOf)) : undefined);
+    return pending(nudge(missing.map(nameOf)));
   };
 }

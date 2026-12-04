@@ -15,7 +15,7 @@
  * Each lesson's first step lays out its files fresh, so it can be played on
  * its own. */
 
-import type { DoIt, PaperDoc } from "../shell/types";
+import type { DoIt, PaperDoc, SimStep } from "../shell/types";
 import type { FileNeed, Needs } from "../win11/ensure";
 import { LIB_PATH, LIB_URL, type Sharing, type Version } from "../win11/cloud";
 import { buildBook } from "../win11/excel/books";
@@ -463,6 +463,7 @@ const L4_FILES: FileNeed[] = [
   file(ROUTE, xl([["Stop", "Customer", "Town", "Time"], [1, "Kent Bakery", "Leicester", "07:30"], [2, "Oak Street Deli", "Oadby", "08:15"], [3, "Bright Cafe", "Leicester", "09:00"]], [60, 160, 110, 70]), NOW - 50 * 60_000, { meta: { by: "Daniel Okafor" } }),
   file(REFUND_DOCX, doc(["3 December 2026", "Oak Street Deli", "Dear Ms Fenwick,", "Refund for order 4405", "We have refunded £42.60 to your account for the napkins that arrived damaged."]), NOW - 30 * 60_000, { meta: { by: "Jordan Miles" } }),
   file(REFUND_PDF, undefined, NOW - 28 * 60_000),
+  file(STOCK_LOCAL, STOCK_BOOK, at(2026, 12, 1, 9, 12)),
 ];
 const L4_NEEDS = (m: ReturnType<typeof msg>): Needs => ({ folders: [LIB_STOCK, LIB_DELIV, OD_DRAFTS, LETTERS], files: L4_FILES, messages: [m], contacts: [{ ...RITA, lastUsed: NOW - 86_400_000, detail: "Oak Street Deli" }, { ...TOM_REID, lastUsed: NOW - 3 * 86_400_000, detail: "Delivery Driver" }] });
 const replySay = (who: string) => `Open ${who}'s email in Outlook and press Reply.`;
@@ -700,8 +701,11 @@ export const SHARE_DO: DoIt = {
           noWideLinks: true,
           what: "the stock sheet",
         },
-        () => undefined,
+        () => "Kai Morgan can still open the stock sheet. Press the role beside his name and choose Remove access: a lower role still lets him in.",
       ),
     },
   ],
 };
+
+export const M9_DO = [FOLDERS_DO, NAMES_DO, PLACES_DO, SEND_DO, SHARE_DO];
+export const M9_SIM_STEPS: SimStep[] = M9_DO.flatMap((d) => d.steps.filter((s): s is SimStep => s.kind === "sim"));
