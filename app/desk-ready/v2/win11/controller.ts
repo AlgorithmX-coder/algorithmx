@@ -35,6 +35,7 @@ import { createCalController } from "./outlook/calController";
 import { practiceDay } from "./outlook/cal";
 import { createTeamsController } from "./teams/tmController";
 import { createWordController } from "./word/wdController";
+import { createEdgeController } from "./edge/edgeController";
 import { northfieldTeams } from "./teams/tmState";
 import type {
   ContextMenu,
@@ -52,7 +53,6 @@ import type {
 } from "./types";
 
 export const PLACEHOLDER_APPS: Record<string, { title: string; blurb: string }> = {
-  browser: { title: "Microsoft Edge", blurb: "Edge is the web browser. At work you use it to visit websites and online systems." },
   excel: { title: "Excel", blurb: "Excel is for lists and tables of numbers, such as timesheets and stock counts." },
   powerpoint: { title: "PowerPoint", blurb: "PowerPoint is for slides you show in a meeting." },
   outlook: { title: "Outlook", blurb: "Outlook is for work email and your calendar." },
@@ -97,6 +97,7 @@ export const APP_NAMES: Record<string, string> = {
   explorer: "File Explorer",
   notepad: "Notepad",
   word: "Word",
+  browser: "Microsoft Edge",
   ...Object.fromEntries(Object.entries(PLACEHOLDER_APPS).map(([k, v]) => [k, v.title])),
 };
 
@@ -350,6 +351,13 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     if (app === "outlook" || app === "mail") return mail.open();
     if (app === "teams") return teams.open();
     if (app === "calendar") return cal.openCalendar();
+    if (app === "browser" || app === "edge") {
+      if (arg) {
+        const f = findFile(arg);
+        return f ? edge.openFile(f.id) : edge.open(arg);
+      }
+      return edge.open();
+    }
     if (app === "word") {
       if (arg) {
         const f = findFile(arg);
@@ -698,12 +706,17 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       word.openFile(n.id);
       return;
     }
+    if (e === "pdf") {
+      emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "edge" });
+      edge.openFile(n.id);
+      return;
+    }
     if (e === "xlsx" || e === "csv") {
       emit({ type: "fileOpened", path: p(n.id), name: n.name, app: "excel" });
       excel.openFile(n.id);
       return;
     }
-    const app = e === "xlsx" || e === "csv" ? "excel" : e === "pptx" ? "powerpoint" : ["jpg", "jpeg", "png"].includes(e) ? "photos" : ["mp3", "mp4"].includes(e) ? "media" : e === "pdf" ? "browser" : "";
+    const app = e === "xlsx" || e === "csv" ? "excel" : e === "pptx" ? "powerpoint" : ["jpg", "jpeg", "png"].includes(e) ? "photos" : ["mp3", "mp4"].includes(e) ? "media" : "";
     emit({ type: "fileOpened", path: p(n.id), name: n.name, app: app ? "app" : "none" });
     const appName = app ? PLACEHOLDER_APPS[app].title : "another app";
     dialog({
@@ -1167,6 +1180,11 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
         focusWin(f.ownerId);
         return null;
       }
+      if (f.purpose?.kind === "edgeUpload") {
+        edge.fileChosen(f.purpose.winId, f.purpose.tabId, hit.id);
+        focusWin(f.ownerId);
+        return null;
+      }
       if (f.purpose?.kind === "wordPicture") {
         word.insertPicture(f.purpose.winId, hit.id);
         focusWin(f.ownerId);
@@ -1425,6 +1443,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
   }
 
   const excel = createExcelController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, info });
+  const edge = createEdgeController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient });
   const word = createWordController({
     get,
     set,
@@ -1464,6 +1483,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     mail,
     excel,
     word,
+    edge,
     teams,
     cal,
     now,

@@ -14,6 +14,8 @@ import { performExcel, EXCEL_ACTIONS } from "./excel/perform";
 import { isDirty as xlDirty, type ExcelSnap } from "./excel/xlController";
 import { addr as xlAddr } from "./excel/addr";
 import { Word } from "./word/Word";
+import { Edge } from "./edge/Edge";
+import { performEdge, EDGE_ACTIONS } from "./edge/perform";
 import { performWord, WORD_ACTIONS } from "./word/perform";
 import { isDirty as wdDirty, type WordSnap } from "./word/wdController";
 import { performMail, MAIL_ACTIONS } from "./outlook/perform";
@@ -169,7 +171,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       try {
         const raw = window.localStorage.getItem(storeKey);
         if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; teams?: TeamsState };
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState };
           if (data?.v === 1 && data.fs?.nodes?.root) {
             const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
             const teams0 = data.teams?.v === 1 && Array.isArray(data.teams.chats) ? data.teams : state.current.teams;
@@ -186,6 +188,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             // Documents too, the same way.
             const keepWd = seedRef.current.closeWord ? [] : (Array.isArray(data.wd) ? data.wd : []).filter((k) => !(k.fileId && data.fs.nodes[k.fileId] && fresh.has(pathOf(data.fs, k.fileId))));
             if (keepWd.length) ctl.word.restoreWindows(keepWd);
+            if (Array.isArray(data.ed) && data.ed.length) ctl.edge.restoreWindows(data.ed);
           }
         }
       } catch {
@@ -209,7 +212,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const persist = useCallback(() => {
     if (!storeKey) return;
     try {
-      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
     } catch {
       /* storage full or blocked */
     }
@@ -537,7 +540,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     let el = pick(`[data-sim="${esc(target)}"]`) ?? pick(`[data-sim^="${esc(target)}"]`);
     if (!el) {
       // Point at the way in: the app's taskbar button or the Start button.
-      const fallback = target.startsWith("excel") ? "taskbar.excel" : target.startsWith("word") ? "taskbar.word" : target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
+      const fallback = target.startsWith("excel") ? "taskbar.excel" : target.startsWith("word") ? "taskbar.word" : target.startsWith("edge") ? "taskbar.edge" : target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
       el = pick(`[data-sim="${fallback}"]`) ?? pick(`[data-sim="taskbar.start"]`);
     }
     if (!el) return;
@@ -663,6 +666,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
                   <Excel key={w.id} win={w} />
                 ) : w.app === "word" ? (
                   <Word key={w.id} win={w} />
+                ) : w.app === "edge" ? (
+                  <Edge key={w.id} win={w} />
                 ) : w.app === "teams" ? (
                   <Teams key={w.id} win={w} />
                 ) : (
@@ -1114,6 +1119,11 @@ function usePerform(
         }
         if (EXCEL_ACTIONS.has(action)) {
           await performExcel(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
+          await sleep(450);
+          return;
+        }
+        if (EDGE_ACTIONS.has(action)) {
+          await performEdge(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
           await sleep(450);
           return;
         }

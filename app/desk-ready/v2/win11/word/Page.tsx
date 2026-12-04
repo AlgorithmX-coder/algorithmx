@@ -103,7 +103,7 @@ interface ParaProps {
 
 const AUTHOR_COLOURS = ["#B5082E", "#2B579A", "#107C41", "#8764B8"];
 
-const ParaView = memo(function ParaView({ p, label, issues, markup, pageNo, pages, author, dataP = true, cell }: ParaProps) {
+export const ParaView = memo(function ParaView({ p, label, issues, markup, pageNo, pages, author, dataP = true, cell }: ParaProps) {
   const segs = segments(p, issues);
   const changed = p.runs.some((r) => r.ins || r.del) || !!p.ins || !!p.del;
   const st: CSSProperties = {};

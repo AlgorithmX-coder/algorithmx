@@ -4,7 +4,8 @@
  * theme (Aptos body, Aptos Display headings, accent #0F4761). State lives
  * in data-* attributes. Design pixels: 96 px to the inch, 4/3 px a point. */
 
-.w11 .wd-win {
+.w11 .wd-win,
+.w11 .wd-print {
   --xl-brand: #185abd;
   --xl-brand-dark: #103f91;
   --wd-body: Aptos, Calibri, "Segoe UI", system-ui, sans-serif;
@@ -1096,4 +1097,31 @@
 .w11 .wd-prev-hf {
   color: #404040;
   margin-bottom: 18px !important;
+}
+
+/* ---------- a document as it prints (Print, and Edge's PDF viewer) ---------- */
+
+.w11 .wd-print {
+  position: relative;
+  flex: none;
+}
+.w11 .wd-print-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+}
+.w11 .wd-printflow {
+  cursor: default;
+  caret-color: transparent;
+  user-select: text;
+}
+.w11 .wd-print .wd-hf {
+  opacity: 1;
+}
+.w11 .wd-bs-preview {
+  justify-content: flex-start;
+  overflow: auto;
+  min-height: 0;
 }

@@ -17,7 +17,8 @@ import { formatSize, getNode } from "../fs";
 import type { Win } from "../wm";
 import { XI } from "../excel/xlIcons";
 import { WordRibbon } from "./WordRibbon";
-import { WordPage, pageBox } from "./Page";
+import { WordPage } from "./Page";
+import { DocPages } from "./PrintView";
 import { WI, WordMark } from "./wdIcons";
 import { findAll, finalText, index, paraOf, whereOf } from "./doc";
 import { docIssues } from "./spell";
@@ -447,8 +448,6 @@ function StatusBar({ id, w }: { id: string; w: WordState }) {
   const text = w.start ? "" : index(w.doc).order.map((p) => finalText(paraOf(w.doc, p)!)).join(" ");
   const words = text.split(/\s+/).filter(Boolean).length;
   const issues = w.start ? 0 : docIssues(w.doc).length;
-  const box = pageBox(w.doc);
-  void box;
   const zoomPos = w.zoom <= 100 ? ((w.zoom - 10) / 90) * 50 : 50 + ((w.zoom - 100) / 400) * 50;
   return (
     <div className="xl-status wd-status">
@@ -1144,7 +1143,6 @@ function pathOfQuick(ctl: ReturnType<typeof useSim>["ctl"], nodeId: string): str
 
 function PrintPage({ id, w }: { id: string; w: WordState }) {
   const { ctl } = useSim();
-  const box = pageBox(w.doc);
   return (
     <div className="xl-bs-page xl-bs-print">
       <div className="xl-bs-printleft">
@@ -1168,48 +1166,10 @@ function PrintPage({ id, w }: { id: string; w: WordState }) {
         ))}
         <p className="xl-bs-p xl-muted">The preview shows the document as it will print: tracked changes and comments print as they are shown on screen.</p>
       </div>
-      <div className="xl-bs-preview" data-sim="word.bs.printPreview">
-        <PrintPreview w={w} scale={0.5} />
-        <div className="xl-bs-pagecount">1 of 1</div>
+      <div className="xl-bs-preview wd-bs-preview" data-sim="word.bs.printPreview">
+        <DocPages doc={w.doc} scale={0.5} />
       </div>
-      <span hidden>{box.w}</span>
     </div>
   );
 }
 
-/** The first page drawn small and read-only (Print preview). */
-export function PrintPreview({ w, scale }: { w: WordState; scale: number }) {
-  const box = pageBox(w.doc);
-  const ix = index(w.doc);
-  return (
-    <div className="wd-preview" style={{ width: box.w * scale, height: box.h * scale }}>
-      <div className="wd-preview-inner" style={{ width: box.w, height: box.h, transform: `scale(${scale})`, padding: `${box.m.t}px ${box.m.r}px ${box.m.b}px ${box.m.l}px` }}>
-        {w.doc.header.map((p) => (
-          <div key={p.id} className="wd-p wd-prev-hf" style={{ textAlign: p.align }}>
-            {finalText(p)}
-          </div>
-        ))}
-        {w.doc.blocks.map((b) =>
-          b.kind === "p" ? (
-            <div key={b.id} className="wd-p" data-style={b.style} data-list={b.list?.kind} style={{ textAlign: b.align }}>
-              {finalText(b) || " "}
-            </div>
-          ) : b.kind === "table" ? (
-            <table key={b.id} className="wd-table">
-              <tbody>
-                {b.rows.map((r, i) => (
-                  <tr key={i}>
-                    {r.map((c) => (
-                      <td key={c.id}>{finalText(c)}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null,
-        )}
-        <span hidden>{ix.order.length}</span>
-      </div>
-    </div>
-  );
-}

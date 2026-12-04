@@ -10,6 +10,7 @@ import type { Needs } from "./ensure";
 import type { ExcelEvent, ExcelState } from "./excel/state";
 import type { Presence, ReactionKind, TFile, TeamsState } from "./teams/tmState";
 import type { WordEvent, WordState } from "./word/state";
+import type { EdgeEvent, EdgeState } from "./edge/state";
 
 /* ---------- events ---------- */
 
@@ -149,8 +150,10 @@ export type Win11Event = Base &
     | { type: "meetingLeft"; eventId: string; early: boolean; how: "leave" | "close" }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
-    /* ----- Word and Edge (see word/state.ts) ----- */
+    /* ----- Word (see word/state.ts) ----- */
     | WordEvent
+    /* ----- Microsoft Edge (see edge/state.ts) ----- */
+    | EdgeEvent
   );
 
 /** The loose public event shape the shell's checks consume. */
@@ -362,7 +365,7 @@ export interface TeamsWinState {
   note: { title: string; body: string } | null;
 }
 
-export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | AppState;
+export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | AppState;
 
 /** A Windows notification (bottom right, above the clock). */
 export interface Toast {
@@ -382,7 +385,7 @@ export interface Toast {
 export type Clip = { kind: "text"; text: string; excel?: import("./excel/workbook").Clip & { winId: string }; word?: import("./word/doc").Para[] } | { kind: "files"; ids: string[]; mode: "copy" | "cut" } | null;
 
 /** What a file dialog is for, when it is not Notepad's. */
-export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string };
+export type FilePurpose = { kind: "attach"; winId: string } | { kind: "teamsAttach"; winId: string; box: string } | { kind: "saveAttachment"; winId: string; msgId: string; attId: string } | { kind: "excelSave"; winId: string } | { kind: "excelOpen"; winId: string } | { kind: "excelPicture"; winId: string } | { kind: "excelPdf"; winId: string } | { kind: "wordSave"; winId: string } | { kind: "wordOpen"; winId: string } | { kind: "wordPicture"; winId: string } | { kind: "wordPdf"; winId: string } | { kind: "edgeUpload"; winId: string; tabId: string };
 
 export interface FileDialog {
   mode: "save" | "open";
