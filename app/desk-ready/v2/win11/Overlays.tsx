@@ -543,7 +543,17 @@ export function SnapAssist() {
   const wins = s.wm.wins.filter((w) => w.id !== sa.from && !w.minimised).sort((a, b) => b.z - a.z);
   if (!wins.length) return null;
   return (
-    <div className="w11-snapassist" data-side={sa.side} data-sim="snapassist" onPointerDown={(e) => e.target === e.currentTarget && ctl.closeSnapAssist()}>
+    <div
+      className="w11-snapassist"
+      data-side={sa.side}
+      data-sim="snapassist"
+      onPointerDown={(e) => {
+        // The screen under it closes menus, Snap Assist included, on pointerdown:
+        // let that through and a picture is gone before its click lands.
+        e.stopPropagation();
+        if (e.target === e.currentTarget) ctl.closeSnapAssist();
+      }}
+    >
       {wins.map((w) => {
         const app = w.app === "app" ? w.appKey ?? "app" : w.app;
         return (
