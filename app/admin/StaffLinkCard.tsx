@@ -35,20 +35,20 @@ export default function StaffLinkCard({
   }
 
   return (
-    <div className="ad-card" style={{ padding: "16px 20px" }}>
-      <h2 className="ad-h2" style={{ margin: 0 }}>Staff join link</h2>
-      <p className="ad-note" style={{ margin: "4px 0 12px" }}>
+    <section className="ad-card ad-ctl">
+      <h2 className="ad-h2">Staff join link</h2>
+      <p className="ad-note">
         The one link the lead forwards to their {staffs}. Anyone who opens it and signs in joins as
         a {staffs.replace(/s$/, "")}
         {lockedTo ? `, if their address is at @${lockedTo} (checked by email)` : ", from any address"}.
       </p>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <code style={{ wordBreak: "break-all", flex: "1 1 280px", minWidth: 0, userSelect: "all" }}>{link}</code>
+      <div className="ad-linkbox">
+        <code>{link}</code>
         <button type="button" className="ad-btn ad-btn-pri" onClick={copy}>
           {copied ? "Copied" : "Copy link"}
         </button>
       </div>
       {failed && <div className="ad-err">The browser would not copy it. Select the link and copy it by hand.</div>}
-    </div>
+    </section>
   );
 }

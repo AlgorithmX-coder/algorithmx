@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Meter } from "./bits";
 
 /**
  * Change what a school has bought, from the school's own page.
@@ -66,14 +67,18 @@ export default function PlacesControl({
   }
 
   return (
-    <div className="ad-card ad-form" style={{ padding: "16px 20px" }}>
-      <h2 className="ad-h2" style={{ margin: 0 }}>Licensed {word}</h2>
-      <p className="ad-note" style={{ margin: "4px 0 12px" }}>
+    <section className="ad-card ad-form ad-ctl">
+      <h2 className="ad-h2">Licensed {word}</h2>
+      <p className="ad-note">
         {spent === 0
           ? `Nothing spent yet, so this can be set to anything.`
           : `${spent} already spent, so it cannot go below ${spent}.`}
       </p>
-      <div className="ad-row">
+      <div className="ad-ctl-meter">
+        <span><b>{spent}</b> spent of <b>{places}</b></span>
+        <Meter used={spent} of={places} label={`${spent} of ${places} ${word} spent`} />
+      </div>
+      <div className="ad-ctl-row">
         <label>
           {word.charAt(0).toUpperCase() + word.slice(1)}
           <input
@@ -88,19 +93,17 @@ export default function PlacesControl({
             }}
           />
         </label>
-        <div style={{ display: "flex", alignItems: "flex-end" }}>
-          <button
-            type="button"
-            className="ad-btn ad-btn-pri"
-            onClick={save}
-            disabled={busy || !valid || unchanged}
-          >
-            {busy ? "Saving…" : unchanged ? "Saved" : "Save"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="ad-btn ad-btn-pri"
+          onClick={save}
+          disabled={busy || !valid || unchanged}
+        >
+          {busy ? "Saving…" : unchanged ? "Saved" : "Save"}
+        </button>
       </div>
       {err && <div className="ad-err">{err}</div>}
       {done && <div className="ad-made">{done}</div>}
-    </div>
+    </section>
   );
 }

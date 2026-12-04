@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { FirmRow } from "@/app/lib/aiClearedOps";
 import { trialStatus } from "@/app/lib/trialStatus";
 import { SearchIcon } from "../icons";
+import { Fresh, NumMeter, initialOf } from "../bits";
 
 /* Client-side search/filter/sort over an already-fetched list. See
  * SchoolsTable.tsx for why this stays in-browser rather than a new
@@ -15,6 +16,9 @@ type SortKey = "activity-desc" | "activity-asc" | "name-asc" | "seats-desc" | "c
 
 const PLAN: Record<string, string> = { TEAM: "Team", FIRM: "Firm", ENTERPRISE: "Enterprise" };
 const STATUS_LABEL: Record<StatusFilter, string> = { all: "All", paid: "Paid", trial: "Trial", expired: "Expired", revoked: "Revoked" };
+const STATUSES = ["all", "paid", "trial", "expired", "revoked"] as const;
+/* The filters worth flagging when something is in them. */
+const STATUS_TONE: Partial<Record<StatusFilter, "warn" | "danger">> = { trial: "warn", expired: "danger", revoked: "danger" };
 
 function statusOf(r: FirmRow): StatusFilter {
   if (r.revokedAt) return "revoked";
@@ -73,6 +77,12 @@ export default function FirmsTable({ rows }: { rows: FirmRow[] }) {
     return out;
   }, [rows, q, status, sort]);
 
+  /* How many firms each filter would show, from the rows already here. */
+  const counts = useMemo(
+    () => Object.fromEntries(STATUSES.map((s) => [s, s === "all" ? rows.length : rows.filter((r) => statusOf(r) === s).length])) as Record<StatusFilter, number>,
+    [rows],
+  );
+
   return (
     <div className="ad-card ad-table-wrap">
       <div className="ad-controls">
@@ -81,9 +91,17 @@ export default function FirmsTable({ rows }: { rows: FirmRow[] }) {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search firms…" aria-label="Search firms" />
         </label>
         <div className="ad-pills" role="group" aria-label="Filter by status">
-          {(["all", "paid", "trial", "expired", "revoked"] as const).map((s) => (
-            <button key={s} type="button" className="ad-pill" aria-pressed={status === s} onClick={() => setStatus(s)}>
-              {STATUS_LABEL[s]}
+          {STATUSES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className="ad-pill"
+              aria-pressed={status === s}
+              data-empty={s !== "all" && counts[s] === 0 ? "true" : undefined}
+              data-tone={counts[s] > 0 ? STATUS_TONE[s] : undefined}
+              onClick={() => setStatus(s)}
+            >
+              {STATUS_LABEL[s]} <span className="ad-pill-n">{counts[s]}</span>
             </button>
           ))}
         </div>
@@ -98,26 +116,38 @@ export default function FirmsTable({ rows }: { rows: FirmRow[] }) {
             <option value="created-desc">Signed up, newest</option>
           </select>
         </label>
-        <span className="ad-count">{filtered.length} of {rows.length}</span>
+        <span className="ad-count"><b>{filtered.length}</b> of {rows.length}</span>
       </div>
 
-      <table className="ad-table">
+      <table className="ad-table ad-list ad-dense">
         <thead>
-          <tr><th>Firm</th><th>Plan</th><th>Seats</th><th>Claimed</th><th>Cleared</th><th>Fluent</th><th>Certs</th><th>Status</th><th>Last activity</th><th>Team link</th></tr>
+          <tr>
+            <th>Firm</th><th>Plan</th><th>Seats</th>
+            <th className="ad-num">Claimed</th><th className="ad-num">Cleared</th><th className="ad-num">Fluent</th><th className="ad-num">Certs</th>
+            <th>Status</th><th>Last activity</th><th>Team link</th>
+          </tr>
         </thead>
         <tbody>
           {filtered.map((r) => (
             <tr key={r.id}>
-              <td><Link href={`/ai-cleared/ops/${r.slug}`}><b>{r.name}</b></Link><small>{r.sector ?? "—"}{r.contactName ? ` · ${r.contactName}` : ""}</small></td>
-              <td>{PLAN[r.plan]}</td>
-              <td>{r.invited} / {r.seatsPurchased}</td>
-              <td>{r.claimed}</td>
-              <td>{r.cleared}</td>
-              <td>{r.fluentDone}</td>
-              <td>{r.certificates}</td>
-              <td>{statusChip(r)}</td>
-              <td>{day(r.lastActivity)}</td>
-              <td>
+              <td className="ad-cell-main">
+                <div className="ad-who">
+                  <span className="ad-ava" aria-hidden="true">{initialOf(r.name)}</span>
+                  <span>
+                    <Link href={`/ai-cleared/ops/${r.slug}`}><b>{r.name}</b></Link>
+                    <small>{r.sector ?? "—"}{r.contactName ? ` · ${r.contactName}` : ""}</small>
+                  </span>
+                </div>
+              </td>
+              <td data-label="Plan">{PLAN[r.plan]}</td>
+              <td data-label="Seats"><NumMeter used={r.invited} of={r.seatsPurchased} label={`${r.invited} of ${r.seatsPurchased} seats invited`} /></td>
+              <td data-label="Claimed" className="ad-num"><span className="ad-numcell">{r.claimed}</span></td>
+              <td data-label="Cleared" className="ad-num"><span className="ad-numcell">{r.cleared}</span></td>
+              <td data-label="Fluent" className="ad-num"><span className="ad-numcell">{r.fluentDone}</span></td>
+              <td data-label="Certs" className="ad-num"><span className="ad-numcell">{r.certificates}</span></td>
+              <td data-label="Status">{statusChip(r)}</td>
+              <td data-label="Last activity"><Fresh at={r.lastActivity}>{day(r.lastActivity)}</Fresh></td>
+              <td data-label="Team link">
                 {r.teamToken
                   ? <button type="button" className="ad-link-btn" onClick={() => copyTeam(r.teamToken!)}>{copied === r.teamToken ? "Copied" : "Copy"}</button>
                   : <Link href={`/ai-cleared/ops/${r.slug}`} className="ad-link-btn" title="Opening the firm makes its team link">Make one</Link>}

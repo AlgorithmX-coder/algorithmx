@@ -214,23 +214,28 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
         id="ad-panel-licence"
         aria-labelledby="ad-tab-licence"
         hidden={tab !== "licence"}
+        className="ad-form-split"
       >
-        <h2 className="ad-h2">New {w.noun}, on a licence</h2>
-        <p className="ad-note">
-          {A} {w.noun} that has agreed to buy. Set the pupil places they bought. The {w.firstPerson.toLowerCase()} gets an invite by email, and the link shows here too.
-        </p>
-        <SharedFields f={lf} set={(k, v) => setLf({ ...lf, [k]: v })} w={w} />
-        <label>Pupil places <input type="number" min={1} value={places} onChange={(e) => setPlaces(e.target.value)} /></label>
-        <button
-          type="button"
-          className="ad-btn ad-btn-pri"
-          onClick={createLicence}
-          disabled={lBusy || !ready(lf) || Number(places) < 1}
-        >
-          {lBusy ? "Creating…" : `Create ${w.noun} and invite`}
-        </button>
-        {lMade && <MadeBox made={lMade} />}
-        {lErr && <div className="ad-err">{lErr}</div>}
+        <div className="ad-form-intro">
+          <h2 className="ad-h2">New {w.noun}, on a licence</h2>
+          <p className="ad-note">
+            {A} {w.noun} that has agreed to buy. Set the pupil places they bought. The {w.firstPerson.toLowerCase()} gets an invite by email, and the link shows here too.
+          </p>
+        </div>
+        <div className="ad-form-fields">
+          <SharedFields f={lf} set={(k, v) => setLf({ ...lf, [k]: v })} w={w} />
+          <label>Pupil places <input type="number" min={1} value={places} onChange={(e) => setPlaces(e.target.value)} /></label>
+          <button
+            type="button"
+            className="ad-btn ad-btn-pri"
+            onClick={createLicence}
+            disabled={lBusy || !ready(lf) || Number(places) < 1}
+          >
+            {lBusy ? "Creating…" : `Create ${w.noun} and invite`}
+          </button>
+          {lMade && <MadeBox made={lMade} />}
+          {lErr && <div className="ad-err">{lErr}</div>}
+        </div>
       </div>
 
       <div
@@ -238,38 +243,43 @@ export default function AdminSchoolsPanel({ w }: { w: OrgWords }) {
         id="ad-panel-trial"
         aria-labelledby="ad-tab-trial"
         hidden={tab !== "trial"}
+        className="ad-form-split"
       >
-        <h2 className="ad-h2">Grant a free trial</h2>
-        <p className="ad-note">
-          A look at the product for a set number of days, with places to try with. Nothing has been
-          bought, and the invite email says so. A personal address is fine here. When the days run
-          out the {w.noun} is locked out until you set a licence up on its own page.
-        </p>
-        <SharedFields f={tf} set={(k, v) => setTf({ ...tf, [k]: v })} w={w} />
-        <div className="ad-row">
-          <label>
-            Trial length
-            <select value={trialDays} onChange={(e) => setTrialDays(e.target.value)}>
-              {TRIAL_LENGTHS.map((d) => (
-                <option key={d} value={String(d)}>{d === 1 ? "1 day" : `${d} days`}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Pupil places to try with
-            <input type="number" min={1} value={trialPlaces} onChange={(e) => setTrialPlaces(e.target.value)} />
-          </label>
+        <div className="ad-form-intro">
+          <h2 className="ad-h2">Grant a free trial</h2>
+          <p className="ad-note">
+            A look at the product for a set number of days, with places to try with. Nothing has been
+            bought, and the invite email says so. A personal address is fine here. When the days run
+            out the {w.noun} is locked out until you set a licence up on its own page.
+          </p>
         </div>
-        <button
-          type="button"
-          className="ad-btn ad-btn-pri"
-          onClick={createTrial}
-          disabled={tBusy || !ready(tf) || Number(trialPlaces) < 1}
-        >
-          {tBusy ? "Creating…" : "Grant trial and send invite"}
-        </button>
-        {tMade && <MadeBox made={tMade} />}
-        {tErr && <div className="ad-err">{tErr}</div>}
+        <div className="ad-form-fields">
+          <SharedFields f={tf} set={(k, v) => setTf({ ...tf, [k]: v })} w={w} />
+          <div className="ad-row">
+            <label>
+              Trial length
+              <select value={trialDays} onChange={(e) => setTrialDays(e.target.value)}>
+                {TRIAL_LENGTHS.map((d) => (
+                  <option key={d} value={String(d)}>{d === 1 ? "1 day" : `${d} days`}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Pupil places to try with
+              <input type="number" min={1} value={trialPlaces} onChange={(e) => setTrialPlaces(e.target.value)} />
+            </label>
+          </div>
+          <button
+            type="button"
+            className="ad-btn ad-btn-pri"
+            onClick={createTrial}
+            disabled={tBusy || !ready(tf) || Number(trialPlaces) < 1}
+          >
+            {tBusy ? "Creating…" : "Grant trial and send invite"}
+          </button>
+          {tMade && <MadeBox made={tMade} />}
+          {tErr && <div className="ad-err">{tErr}</div>}
+        </div>
       </div>
     </div>
   );

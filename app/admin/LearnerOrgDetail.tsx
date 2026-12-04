@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { prisma } from "@/app/lib/prisma";
 import { listClasses } from "@/app/lib/schoolClasses";
 import { trialStatus } from "@/app/lib/orgTrial";
@@ -8,6 +9,9 @@ import { courseName, listCreditablePlaces, placesUsed } from "@/app/lib/schoolPl
 import { getOrgStats } from "@/app/lib/orgStats";
 import { paidState, paidLabel } from "@/app/lib/paidState";
 import { SchoolIcon, OrganisationIcon } from "./icons";
+import { Kpis, type Kpi } from "./bits";
+import { displayCourseName } from "./courseNames";
+import { courseColor } from "./courseColors";
 import RevokeButton from "./schools/[slug]/RevokeButton";
 import DeleteOrgButton from "./DeleteOrgButton";
 import PlacesControl from "./PlacesControl";
@@ -29,6 +33,10 @@ import { ensureStaffLink } from "@/app/lib/staffLink";
  *
  * Staff see counts and classes. There is deliberately no way from here to a
  * named child's progress: that belongs to their own teacher.
+ *
+ * Laid out as a record: who they are and where they stand across the top,
+ * then the people, every control that changes the account side by side,
+ * the classes, and last of all the danger zone.
  */
 export default async function LearnerOrgDetail({
   slug,
@@ -83,13 +91,21 @@ export default async function LearnerOrgDetail({
       : status === "expired"
         ? `Trial ended ${day(org.trialExpiresAt)}`
         : "Licence";
+  const termTone = org.revokedAt || status === "expired" ? "danger" : status === "active" ? "warn" : "ok";
+  const usedCourses = stats.courses.map(displayCourseName);
 
-  const tiles: { label: string; value: string; sub?: string }[] = [
-    { label: "Places licensed", value: String(stats.placesLicensed), sub: `${stats.placesSpent} spent · ${stats.placesLeft} left` },
+  const tiles: Kpi[] = [
+    {
+      label: "Places licensed",
+      value: String(stats.placesLicensed),
+      sub: `${stats.placesSpent} spent · ${stats.placesLeft} left`,
+      meter: stats.placesLicensed > 0 ? stats.placesSpent / stats.placesLicensed : 0,
+    },
     {
       label: `${w.learners ? "Pupils" : "Learners"} added`,
       value: String(stats.pupilsInLiveClasses),
       sub: `${stats.pupilsStarted} have started a lesson`,
+      meter: stats.pupilsInLiveClasses > 0 ? stats.pupilsStarted / stats.pupilsInLiveClasses : 0,
     },
     {
       label: w.groups.charAt(0).toUpperCase() + w.groups.slice(1),
@@ -98,10 +114,10 @@ export default async function LearnerOrgDetail({
     },
     {
       label: "Courses in use",
-      value: String(stats.courses.length),
-      sub: stats.courses.length ? stats.courses.join(", ") : "none yet",
+      value: String(usedCourses.length),
+      sub: usedCourses.length ? usedCourses.join(", ") : "none yet",
     },
-    { label: "Term", value: term, sub: paidLabel(paid) },
+    { label: "Term", value: term, sub: paidLabel(paid), tone: termTone },
     {
       label: "Last activity",
       value: stats.lastActivity ? day(stats.lastActivity) : "None",
@@ -113,43 +129,47 @@ export default async function LearnerOrgDetail({
       label: "Held by leavers",
       value: String(stats.placesHeldByLeavers),
       sub: "places spent on pupils since removed",
+      tone: "warn",
     });
   }
 
   return (
-    <div>
+    <div className="ad-page" data-section={w.eyebrow}>
       <p className="ad-back"><Link href={w.back}>{w.backLabel}</Link></p>
-      <span className={`ad-eyebrow ${w.eyebrow}`}>{isSchool ? <SchoolIcon /> : <OrganisationIcon />} {w.Noun}</span>
-      <h1 className="ad-h1">{org.name}</h1>
-      {/* Who they are. Every number that used to be crammed in here - places
-          spent, pupils, the trial, paid or not - is a tile below, where it
-          can be read at a glance instead of picked out of a sentence. */}
-      <p className="ad-note">
-        {org.sector ?? "sector not set"}
-        {org.city || org.country ? ` · ${[org.city, org.country].filter(Boolean).join(", ")}` : ""} &middot; contact {org.contactName ?? "not set"}{org.contactRole ? `, ${org.contactRole}` : ""}{org.contactPhone ? `, ${org.contactPhone}` : ""} &middot; created {day(org.createdAt)}
-        {org.revokedAt && <> &middot; <span className="ad-chip expired">Access closed</span></>}
-      </p>
-      {org.school?.safeguardingContact && (
-        <p className="ad-note">
-          Safeguarding contact: {org.school.safeguardingContact}
-          {org.school.childLineNumber ? ` · ${org.school.childLineNumber}` : ""}
-        </p>
-      )}
 
-      {/* The account at a glance, so staff stop having to read the run-on
-          sentence above or count rows in the table below. Counts only. */}
-      <div className="ad-stats">
-        {tiles.map((t) => (
-          <div key={t.label} className="ad-stat">
-            <span className="ad-stat-label">{t.label}</span>
-            {/* A count gets the big numeral; a phrase like "Trial, to 24 Nov
-                2026" does not, or it wraps to three lines and drags its tile
-                taller than every other one in the row. */}
-            <b className={`ad-stat-value${/^\d+$/.test(t.value) ? "" : " is-text"}`}>{t.value}</b>
-            {t.sub && <small className="ad-stat-sub">{t.sub}</small>}
+      <header className="ad-head">
+        <span className={`ad-eyebrow ${w.eyebrow}`}>{isSchool ? <SchoolIcon /> : <OrganisationIcon />} {w.Noun}</span>
+        <h1 className="ad-h1">{org.name}</h1>
+        <div className="ad-head-chips">
+          <span className={`ad-chip ${termTone === "ok" ? "paid" : termTone === "warn" ? "trial" : "expired"}`}>{term}</span>
+          <span className={`ad-chip ${paid === "unpaid" ? "neutral" : "paid"}`}>{paidLabel(paid)}</span>
+        </div>
+        {/* Who they are, as labelled facts. Every number is a readout below,
+            where it can be read at a glance instead of picked out of a
+            sentence. */}
+        <dl className="ad-facts">
+          <div className="ad-fact"><dt>Sector</dt><dd>{org.sector ?? "sector not set"}</dd></div>
+          {(org.city || org.country) && (
+            <div className="ad-fact"><dt>Where</dt><dd>{[org.city, org.country].filter(Boolean).join(", ")}</dd></div>
+          )}
+          <div className="ad-fact">
+            <dt>Contact</dt>
+            <dd>
+              {org.contactName ?? "not set"}
+              {org.contactRole && <small>{org.contactRole}</small>}
+              {org.contactPhone && <small>{org.contactPhone}</small>}
+            </dd>
           </div>
-        ))}
-      </div>
+          <div className="ad-fact"><dt>Created</dt><dd>{day(org.createdAt)}</dd></div>
+          {org.school?.safeguardingContact && (
+            <div className="ad-fact">
+              <dt>Safeguarding contact</dt>
+              <dd>{org.school.safeguardingContact}{org.school.childLineNumber && <small>{org.school.childLineNumber}</small>}</dd>
+            </div>
+          )}
+        </dl>
+        <Kpis items={tiles} />
+      </header>
 
       {/* Who they are and how to reach them. Adults only. */}
       <PeopleCard
@@ -166,60 +186,70 @@ export default async function LearnerOrgDetail({
         }))}
       />
 
-      {staffLink && (
-        <StaffLinkCard
-          link={`${proto}://${host}/schools/join/${staffLink.token}`}
-          lockedTo={staffLink.lockedTo}
-          staffs={isSchool ? "teachers" : "leaders"}
-        />
-      )}
+      {/* Every control that changes the account, side by side, so none of
+          them has to be scrolled to. */}
+      <div className="ad-ctl-grid" aria-label="Account controls">
+        {staffLink && (
+          <StaffLinkCard
+            link={`${proto}://${host}/schools/join/${staffLink.token}`}
+            lockedTo={staffLink.lockedTo}
+            staffs={isSchool ? "teachers" : "leaders"}
+          />
+        )}
 
-      {org.trialExpiresAt && (
-        <TrialControl
+        {org.trialExpiresAt && (
+          <TrialControl
+            orgId={org.id}
+            noun={w.Noun.toLowerCase()}
+            ended={status === "expired"}
+            endsOn={day(org.trialExpiresAt)}
+            places={org.seatsPurchased}
+          />
+        )}
+
+        <PlacesControl orgId={org.id} places={org.seatsPurchased} spent={spent} learners={w.learners} />
+
+        {/* Dates formatted here rather than in the browser, so staff and the
+            server never disagree about which day a place was spent. */}
+        <CreditPlaces
           orgId={org.id}
-          noun={w.Noun.toLowerCase()}
-          ended={status === "expired"}
-          endsOn={day(org.trialExpiresAt)}
-          places={org.seatsPurchased}
+          learners={w.learners}
+          places={creditable.map((p) => ({ id: p.id, spentOn: day(p.redeemedAt) }))}
         />
-      )}
+      </div>
 
-      <PlacesControl orgId={org.id} places={org.seatsPurchased} spent={spent} learners={w.learners} />
-
-      {/* Dates formatted here rather than in the browser, so staff and the
-          server never disagree about which day a place was spent. */}
-      <CreditPlaces
-        orgId={org.id}
-        learners={w.learners}
-        places={creditable.map((p) => ({ id: p.id, spentOn: day(p.redeemedAt) }))}
-      />
-
-      <div className="ad-card ad-table-wrap">
-        <table className="ad-table">
+      <section className="ad-card ad-table-wrap">
+        <div className="ad-panel-head">
+          <h2 className="ad-h2">{w.groups.charAt(0).toUpperCase() + w.groups.slice(1)} <span className="ad-n">{classes.length}</span></h2>
+        </div>
+        <table className="ad-table ad-list">
           <thead>
-            <tr><th>{w.group}</th><th>Course</th><th>Year</th><th>Pupils</th><th>Code</th><th>{w.lead === "teacher" ? "Teacher" : "Leader"}</th></tr>
+            <tr><th>{w.group}</th><th>Course</th><th>Year</th><th className="ad-num">Pupils</th><th>Code</th><th>{w.lead === "teacher" ? "Teacher" : "Leader"}</th></tr>
           </thead>
           <tbody>
-            {classes.map((c) => (
-              <tr key={c.id}>
-                <td><b>{c.name}</b></td>
-                <td>{courseName(c.product.slug, c.product.name)}</td>
-                <td>{c.yearGroup ?? "—"}</td>
-                <td>{c._count.pupils}</td>
-                <td><code>{c.code}</code></td>
-                <td>{c.teacher.name ?? c.teacher.email}</td>
-              </tr>
-            ))}
+            {classes.map((c) => {
+              const course = displayCourseName(courseName(c.product.slug, c.product.name));
+              return (
+                <tr key={c.id}>
+                  <td className="ad-cell-main"><b>{c.name}</b></td>
+                  <td data-label="Course"><span className="ad-course" style={{ "--c": courseColor(course) } as CSSProperties}>{course}</span></td>
+                  <td data-label="Year">{c.yearGroup ?? "—"}</td>
+                  <td data-label="Pupils" className="ad-num"><span className="ad-numcell">{c._count.pupils}</span></td>
+                  <td data-label="Code"><code>{c.code}</code></td>
+                  <td data-label={w.lead === "teacher" ? "Teacher" : "Leader"}>{c.teacher.name ?? c.teacher.email}</td>
+                </tr>
+              );
+            })}
             {classes.length === 0 && (
               <tr><td colSpan={6} className="ad-empty">No {w.groups} yet - the first {w.lead} hasn&rsquo;t claimed their invite.</td></tr>
             )}
           </tbody>
         </table>
-      </div>
+      </section>
 
-      {/* Both account-ending controls in one place, last on the page, so
-          neither sits next to everyday buttons. Delete is always visible
-          but only works once access is closed: the gate is the closed state
+      {/* Both account-ending controls in one place, last, so neither
+          sits next to everyday buttons. Delete is always visible but
+          only works once access is closed: the gate is the closed state
           itself, not a dialog, and the server checks it again. See
           DeleteOrgButton. */}
       <section className="ad-card ad-danger-zone" aria-labelledby="ad-danger-zone-h">

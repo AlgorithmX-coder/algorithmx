@@ -1,71 +1,80 @@
 /*
-  AlgorithmX Admin: "Mission Control".
+  AlgorithmX Admin: "Command Deck".
 
   The one stylesheet for everything under /admin and /admin-login. Every
   selector is scoped under .admin-ui: Next.js keeps a route stylesheet
   loaded after you navigate away, so an unscoped rule here would follow a
   visitor out to the public site. Scoped, a lingering sheet matches nothing.
 
-  Dark on purpose. The public site is dark + cyan neon and the admin was
-  the one light outlier; this brings it home, lets the real animated brand
-  cube (BrandCube) sit in the sidebar, and makes the four segment colours
-  read as colour instead of fighting a cream page.
+  Light, on purpose (owner, 2026-11-22 and 2026-12-03): white ground, ink
+  type, and the futuristic part done with precision rather than darkness:
+  a fine instrument grid, hairline gradients, mono readouts, corner ticks,
+  meters and one live pulse. Everything a person needs to act on is a
+  number, a chip or a bar, so it reads without being read.
 
-  Two layers of colour: the BRAND light (cyan -> violet) is the constant
-  (links, focus, primary button, lit edges); each SECTION keeps its own
-  hue (schools orange, organisations emerald, firms cyan, individuals
-  violet) for the nav, eyebrow tags and overview tiles only.
+  Two layers of colour. The BRAND light (cyan to violet) is the constant:
+  links, focus, primary buttons, lit edges. Each SECTION keeps its own hue
+  (schools orange, organisations emerald, firms cyan, individuals violet).
+  A page says which section it is with .ad-page[data-section]; the whole
+  console, nav and atmosphere included, picks the hue up from there.
 
-  Motion is transform/opacity only, and prefers-reduced-motion switches
-  every animation and transition off at the bottom of this file.
+  Every text colour here clears WCAG AA (4.5:1) on white and on the tints
+  it sits on. The bright "glow" hues are decoration only, never text.
+
+  Motion is transform and opacity only, short, and prefers-reduced-motion
+  switches every animation and transition off at the foot of this file.
 */
 
-:root:has(.admin-ui) { background: #ffffff; color-scheme: light; }
+:root:has(.admin-ui) { background: #f3f5f9; color-scheme: light; }
 
 .admin-ui {
-  /* WHITE, on every page (owner, 2026-11-22). The console was built dark a
-     day before and the owner asked for the opposite: white, and clear.
-     Nothing structural changed to do it. Every colour in this file was
-     already a token, so the console goes light by re-pointing the tokens
-     and dropping the two pieces of atmosphere that only work on black: the
-     glow behind the page, and panels made of white at four per cent. On
-     white the borders carry the shape instead of the fills. */
-  --bg: #ffffff;
-  --bg-2: #f6f7fb;
+  --bg: #f3f5f9;
   --panel: #ffffff;
-  --panel-2: #f4f6fa;
-  --panel-solid: #ffffff;
-  --line: rgba(15, 23, 42, 0.11);
-  --line-2: rgba(15, 23, 42, 0.2);
+  --panel-2: #f6f8fb;
+  --panel-3: #eef1f6;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-2: rgba(15, 23, 42, 0.16);
+  --line-3: rgba(15, 23, 42, 0.26);
 
-  --ink: #0f172a;
-  --body: #334155;
-  --muted: #5b6678;
-  --faint: #93a0b4;
+  --ink: #0b1220;
+  --body: #263043;
+  --muted: #465163;
+  --faint: #596578;
+  /* Decoration only: rules, empty dots, dashes. Never text. */
+  --ghost: #b6bfcc;
 
-  /* Darkened to clear 4.5:1 on white. A dark console can use neon; a white
-     one cannot, and a number nobody can read is worse than a duller one. */
-  --cyan: #0e7490;
+  --cyan: #0c6a84;
+  --cyan-glow: #06b6d4;
   --violet: #6d28d9;
+  --violet-glow: #8b5cf6;
   --accent: var(--cyan);
-  --accent-soft: rgba(14, 116, 144, 0.1);
+  --accent-soft: rgba(12, 106, 132, 0.09);
   --on-accent: #ffffff;
-  --ok: #047857;
-  --ok-soft: rgba(4, 120, 87, 0.1);
-  --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, 0.12);
-  --danger: #be123c;
-  --danger-soft: rgba(190, 18, 60, 0.09);
+  --brand-grad: linear-gradient(135deg, #0891b2, #6d28d9);
 
-  /* The same four section identities, taken down to ink weight. */
-  --schools: #c2410c;
-  --schools-soft: rgba(194, 65, 12, 0.1);
-  --organisations: #047857;
-  --organisations-soft: rgba(4, 120, 87, 0.1);
-  --firms: #0e7490;
-  --firms-soft: rgba(14, 116, 144, 0.1);
+  --ok: #036c4f;
+  --ok-glow: #10b981;
+  --ok-soft: rgba(3, 108, 79, 0.08);
+  --warn: #9a4507;
+  --warn-glow: #f59e0b;
+  --warn-soft: rgba(217, 119, 6, 0.1);
+  --danger: #be123c;
+  --danger-glow: #f43f5e;
+  --danger-soft: rgba(190, 18, 60, 0.07);
+
+  --schools: #b4400d;
+  --schools-glow: #fb923c;
+  --organisations: #036c4f;
+  --organisations-glow: #34d399;
+  --firms: #0c6a84;
+  --firms-glow: #22d3ee;
   --individuals: #6d28d9;
-  --individuals-soft: rgba(109, 40, 217, 0.1);
+  --individuals-glow: #a78bfa;
+
+  /* The section this page belongs to. Overview and the sign-in use the
+     brand cyan; a section page re-points these below. */
+  --sec: var(--cyan);
+  --sec-glow: var(--cyan-glow);
 
   --sans: var(--font-inter), Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: var(--font-space-grotesk), "Space Grotesk", var(--font-inter), Inter, system-ui, sans-serif;
@@ -77,15 +86,15 @@
   --sp-lg: 16px;
   --sp-xl: 24px;
   --sp-xxl: 32px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 18px;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
   --r-full: 999px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* A real shadow rather than an inner highlight: on white, depth is the
-     only thing separating a card from the page behind it. */
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 14px 30px -22px rgba(15, 23, 42, 0.45);
-  --shadow-hover: 0 1px 2px rgba(15, 23, 42, 0.07), 0 22px 44px -24px rgba(15, 23, 42, 0.5);
+  --topbar-h: 60px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.22);
+  --shadow-hover: 0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 40px -22px rgba(15, 23, 42, 0.38);
 
   position: relative;
   isolation: isolate;
@@ -94,249 +103,417 @@
   color: var(--body);
   font-family: var(--sans);
   font-weight: 500;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
+.admin-ui:has(.ad-page[data-section="schools"]) { --sec: var(--schools); --sec-glow: var(--schools-glow); }
+.admin-ui:has(.ad-page[data-section="organisations"]) { --sec: var(--organisations); --sec-glow: var(--organisations-glow); }
+.admin-ui:has(.ad-page[data-section="firms"]) { --sec: var(--firms); --sec-glow: var(--firms-glow); }
+.admin-ui:has(.ad-page[data-section="individuals"]) { --sec: var(--individuals); --sec-glow: var(--individuals-glow); }
+
 .admin-ui * { box-sizing: border-box; }
 .admin-ui a { color: inherit; }
 .admin-ui :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.admin-ui ::selection { background: rgba(14, 116, 144, 0.18); color: var(--ink); }
+.admin-ui ::selection { background: rgba(6, 182, 212, 0.2); color: var(--ink); }
+.admin-ui .ad-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* ── Atmosphere: a whisper of grid, and nothing else ─────────────
-   The dark console had four corner glows and a slow rotating aurora. On
-   black they read as depth. On white they read as a smudge, and the owner
-   asked for clear, so the glows are gone and the grid is barely there. */
+/* ── Atmosphere ──────────────────────────────────────────────────────
+   An instrument grid that fades out down the page, and one soft wash of
+   the section's hue behind the header. Fixed, behind everything, and
+   never in the way of text. */
 .admin-ui::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.028) 0 1px, transparent 1px 48px),
-    repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.028) 0 1px, transparent 1px 48px),
-    linear-gradient(180deg, #f7f9fc, var(--bg) 42%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0, 0, 0, 0.25) 100%);
+    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px) 0 0 / 32px 32px;
+  mask-image: radial-gradient(120% 80% at 60% 0%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
 }
-/* The aurora is retired rather than deleted: its keyframes stay defined at
-   the foot of this file, so nothing that referenced them breaks. */
-.admin-ui::after { content: none; }
+.admin-ui::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  top: -280px; right: -160px; width: 860px; height: 620px; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sec-glow) 22%, transparent), transparent);
+  opacity: 0.9;
+}
 
-/* ── Shell: sidebar + body ──────────────────────────────────────── */
-.admin-ui .admin-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+/* ── Shell: sidebar + body ───────────────────────────────────────── */
+.admin-ui .admin-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
 
 .admin-ui .admin-side {
   position: sticky; top: 0; height: 100vh; z-index: 20;
-  display: flex; flex-direction: column; gap: var(--sp-xl);
-  padding: 22px 16px 18px;
+  display: flex; flex-direction: column; gap: 22px;
+  padding: 18px 14px 16px;
   border-right: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.03), rgba(15, 23, 42, 0.01) 40%, transparent);
-  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(1.3);
 }
-.admin-ui .admin-brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px; text-decoration: none; color: var(--ink); }
+/* A lit seam down the sidebar's edge, in the brand light. */
+.admin-ui .admin-side::after {
+  content: ""; position: absolute; top: 0; bottom: 0; right: -1px; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(6, 182, 212, 0.55) 18%, rgba(139, 92, 246, 0.45) 55%, transparent 90%);
+}
+.admin-ui .admin-brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px 14px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
 .admin-ui .admin-wordmark { display: flex; flex-direction: column; line-height: 1; }
-.admin-ui .admin-wordmark-main { font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: 0.02em; color: var(--ink); }
-.admin-ui .admin-wordmark-main b { color: var(--cyan); font-weight: 800; text-shadow: 0 0 14px rgba(0, 229, 255, 0.6); }
-.admin-ui .admin-badge { margin-top: 5px; align-self: flex-start; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); background: var(--accent-soft); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: var(--r-full); padding: 2px 8px; }
+.admin-ui .admin-wordmark-main { font-family: var(--display); font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink); }
+.admin-ui .admin-wordmark-main b { font-weight: 800; background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.admin-ui .admin-badge {
+  margin-top: 6px; align-self: flex-start;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--cyan); background: var(--accent-soft); border: 1px solid rgba(12, 106, 132, 0.22);
+  border-radius: var(--r-xs); padding: 3px 7px;
+}
 
-.admin-ui .admin-nav { display: flex; flex-direction: column; gap: 4px; }
-.admin-ui .admin-nav-label { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+.admin-ui .admin-nav { display: flex; flex-direction: column; gap: 3px; }
+.admin-ui .admin-nav-label { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); padding: 0 10px 8px; }
+.admin-ui .admin-nav-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .admin-ui .admin-nav-item {
-  position: relative; display: flex; align-items: center; gap: 12px;
-  min-height: 42px; padding: 0 12px; border-radius: 12px;
+  --tone: var(--cyan); --tone-glow: var(--cyan-glow);
+  position: relative; display: flex; align-items: center; gap: 11px;
+  min-height: 42px; padding: 0 10px; border-radius: var(--r-md);
   font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none;
-  transition: color 180ms var(--ease), background-color 180ms var(--ease), transform 180ms var(--ease);
+  border: 1px solid transparent;
+  transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.admin-ui .admin-nav-item[data-section="schools"] { --tone: var(--schools); --tone-glow: var(--schools-glow); }
+.admin-ui .admin-nav-item[data-section="organisations"] { --tone: var(--organisations); --tone-glow: var(--organisations-glow); }
+.admin-ui .admin-nav-item[data-section="firms"] { --tone: var(--firms); --tone-glow: var(--firms-glow); }
+.admin-ui .admin-nav-item[data-section="individuals"] { --tone: var(--individuals); --tone-glow: var(--individuals-glow); }
+.admin-ui .admin-nav-item svg { width: 17px; height: 17px; flex-shrink: 0; color: var(--tone); }
+.admin-ui .admin-nav-idx { font-family: var(--mono); font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 0.06em; color: var(--faint); margin-left: auto; }
+.admin-ui .admin-nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--tone-glow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone-glow) 18%, transparent); }
+.admin-ui .admin-nav-item:hover { color: var(--ink); background: var(--panel-2); border-color: var(--line); transform: translateX(2px); }
+.admin-ui .admin-nav-item[aria-current="page"] {
+  color: var(--ink); background: #ffffff;
+  border-color: color-mix(in srgb, var(--tone) 30%, transparent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 22px -16px color-mix(in srgb, var(--tone-glow) 80%, transparent);
 }
 .admin-ui .admin-nav-item::before {
-  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px;
-  background: var(--sec, var(--cyan)); transform: scaleY(0); transform-origin: center;
-  transition: transform 220ms var(--ease);
-  box-shadow: 0 0 12px var(--sec, var(--cyan));
+  content: ""; position: absolute; left: -15px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--tone-glow); transform: scaleY(0); transition: transform 220ms var(--ease);
 }
-.admin-ui .admin-nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.85; transition: opacity 180ms; }
-.admin-ui .admin-nav-item:hover { color: var(--ink); background: var(--panel-2); transform: translateX(2px); }
-.admin-ui .admin-nav-item:hover svg { opacity: 1; }
-.admin-ui .admin-nav-item[aria-current="page"] { color: var(--ink); background: color-mix(in srgb, var(--sec, var(--cyan)) 13%, transparent); }
 .admin-ui .admin-nav-item[aria-current="page"]::before { transform: scaleY(1); }
-.admin-ui .admin-nav-item[aria-current="page"] svg { color: var(--sec, var(--cyan)); opacity: 1; }
-.admin-ui .admin-nav-item[data-section="schools"] { --sec: var(--schools); }
-.admin-ui .admin-nav-item[data-section="organisations"] { --sec: var(--organisations); }
-.admin-ui .admin-nav-item[data-section="firms"] { --sec: var(--firms); }
-.admin-ui .admin-nav-item[data-section="individuals"] { --sec: var(--individuals); }
-.admin-ui .admin-nav-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--sec, var(--cyan)); box-shadow: 0 0 10px var(--sec, var(--cyan)); opacity: 0.55; transition: opacity 180ms; }
-.admin-ui .admin-nav-item[aria-current="page"] .admin-nav-dot,
-.admin-ui .admin-nav-item:hover .admin-nav-dot { opacity: 1; }
+.admin-ui .admin-nav-item[aria-current="page"] .admin-nav-idx { color: var(--tone); }
 
-.admin-ui .admin-account { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+.admin-ui .admin-account { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: #ffffff; box-shadow: var(--shadow); }
 .admin-ui .admin-account-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.admin-ui .admin-avatar { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #0891b2, #6d28d9); box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 8px 20px -10px rgba(124, 92, 255, 0.8); }
-.admin-ui .admin-who { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-ui .admin-who small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
-.admin-ui .admin-signout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; font-size: 13px; font-weight: 700; color: var(--body); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; transition: border-color 180ms, color 180ms, background-color 180ms; }
+.admin-ui .admin-avatar { width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-size: 13px; font-weight: 800; color: #fff; background: var(--brand-grad); box-shadow: 0 6px 16px -8px rgba(109, 40, 217, 0.7); }
+.admin-ui .admin-who { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-ui .admin-who small { display: block; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.admin-ui .admin-signout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 34px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--body); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r-sm); cursor: pointer; transition: border-color 160ms, color 160ms, background-color 160ms; }
 .admin-ui .admin-signout svg { width: 15px; height: 15px; }
-.admin-ui .admin-signout:hover { border-color: rgba(251, 113, 133, 0.6); color: var(--danger); background: rgba(251, 113, 133, 0.1); }
+.admin-ui .admin-signout:hover { border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); background: var(--danger-soft); }
 
 .admin-ui .admin-body { min-width: 0; display: flex; flex-direction: column; }
 .admin-ui .admin-topbar {
-  position: sticky; top: 0; z-index: 10;
+  position: sticky; top: 0; z-index: 15; height: var(--topbar-h);
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-lg);
-  padding: 12px 36px; border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(16px) saturate(1.4);
+  padding: 0 32px; border-bottom: 1px solid var(--line);
+  background: rgba(243, 245, 249, 0.82); backdrop-filter: blur(16px) saturate(1.4);
 }
-.admin-ui .admin-crumb { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
-.admin-ui .admin-crumb b { color: var(--ink); font-weight: 700; }
-.admin-ui .admin-crumb i { font-style: normal; color: var(--faint); }
+.admin-ui .admin-crumb { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+.admin-ui .admin-crumb b { color: var(--ink); font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+.admin-ui .admin-crumb b::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--sec-glow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sec-glow) 20%, transparent); }
+.admin-ui .admin-crumb i { font-style: normal; }
+.admin-ui .admin-crumb > span[aria-hidden] { color: var(--ghost); }
 .admin-ui .admin-right { display: flex; align-items: center; gap: var(--sp-sm); }
-.admin-ui .admin-live { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--panel); font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
-.admin-ui .admin-live b { color: var(--ink); font-weight: 700; }
-.admin-ui .admin-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: ad-pulse 2.2s ease-out infinite; }
-.admin-ui .admin-refresh { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--r-full); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--muted); cursor: pointer; transition: color 180ms, border-color 180ms, background-color 180ms, transform 180ms var(--ease); }
+.admin-ui .admin-live { display: inline-flex; align-items: center; gap: 9px; min-height: 34px; padding: 0 12px; border-radius: var(--r-full); border: 1px solid var(--line); background: #ffffff; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+.admin-ui .admin-live b { color: var(--ink); font-weight: 700; letter-spacing: 0.04em; }
+/* The one heartbeat: a dot with a ring that grows and fades. Scale and
+   opacity only. */
+.admin-ui .admin-live-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--ok-glow); flex-shrink: 0; }
+.admin-ui .admin-live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ok-glow); opacity: 0; animation: ad-ping 2.2s var(--ease) infinite; }
+.admin-ui .admin-refresh { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--r-full); border: 1px solid var(--line-2); background: #ffffff; color: var(--muted); cursor: pointer; transition: color 160ms, border-color 160ms, background-color 160ms, transform 200ms var(--ease); }
 .admin-ui .admin-refresh svg { width: 15px; height: 15px; }
-.admin-ui .admin-refresh:hover { color: var(--cyan); border-color: rgba(0, 229, 255, 0.5); background: var(--accent-soft); transform: rotate(20deg); }
+.admin-ui .admin-refresh:hover { color: var(--cyan); border-color: rgba(12, 106, 132, 0.45); background: var(--accent-soft); transform: rotate(25deg); }
 .admin-ui .admin-refresh:disabled { opacity: 0.6; cursor: default; }
 .admin-ui .admin-refresh-spin { animation: admin-spin 600ms var(--ease); }
 
-.admin-ui .admin-main { padding: 30px 36px 90px; width: 100%; max-width: 1280px; margin: 0 auto; }
+.admin-ui .admin-main { padding: 26px 32px 80px; width: 100%; max-width: 1360px; margin: 0 auto; }
 /* Anything scrolled or focused into view clears the sticky top bar. */
-.admin-ui .admin-main * { scroll-margin-top: 84px; }
-.admin-ui .admin-main > div { animation: ad-rise 550ms var(--ease) both; }
+.admin-ui .admin-main * { scroll-margin-top: calc(var(--topbar-h) + 24px); }
+.admin-ui .admin-main > div { animation: ad-rise 420ms var(--ease) both; }
 
-.admin-ui.admin-gate { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-sm); text-align: center; padding: var(--sp-xl); color: var(--body); }
-.admin-ui .admin-gate .admin-gate-who { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-bottom: var(--sp-sm); }
-.admin-ui .admin-gate a { color: var(--cyan); font-weight: 700; }
-.admin-ui .admin-gate .admin-gate-actions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-md); margin-top: var(--sp-md); }
+/* ── The staff gate (signed in, not staff) ──────────────────────── */
+.admin-ui.admin-gate { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-xl); }
+.admin-ui .admin-gate-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  width: 100%; max-width: 440px; padding: 34px 32px 28px; border-radius: 20px;
+  background: #ffffff; border: 1px solid var(--line-2); box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 30px 70px -40px rgba(15, 23, 42, 0.45);
+  animation: ad-rise 520ms var(--ease) both;
+}
+.admin-ui .admin-gate-card::before { content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, transparent, var(--warn-glow), transparent); }
+.admin-ui .admin-gate-mark { position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 10px; border-radius: 50%; border: 1px dashed var(--line-3); }
+.admin-ui .admin-gate-mark::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid var(--line); }
+.admin-ui .admin-gate-kicker { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warn); margin: 0; }
+.admin-ui .admin-gate-title { font-family: var(--display); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); margin: 2px 0 0; }
+.admin-ui .admin-gate-who { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 4px 0 0; padding: 6px 12px; border-radius: var(--r-sm); background: var(--panel-2); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.admin-ui .admin-gate-card p { margin: 0; }
+.admin-ui .admin-gate a { color: var(--cyan); font-weight: 700; font-size: 13.5px; }
+.admin-ui .admin-gate-actions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-md); margin-top: 16px; width: 100%; }
+.admin-ui .admin-gate-actions form { width: 100%; display: flex; justify-content: center; }
 
-/* ── Headings / notes ───────────────────────────────────────────── */
-.admin-ui .ad-eyebrow { --sec: var(--cyan); display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sec); background: color-mix(in srgb, var(--sec) 12%, transparent); border: 1px solid color-mix(in srgb, var(--sec) 32%, transparent); border-radius: var(--r-full); padding: 5px 12px 5px 9px; margin-bottom: 12px; }
+/* ── Page header ─────────────────────────────────────────────────── */
+.admin-ui .ad-page { display: flex; flex-direction: column; }
+.admin-ui .ad-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--tone, var(--sec)); background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--sec)) 28%, transparent); border-radius: var(--r-full);
+  padding: 5px 12px 5px 8px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
 .admin-ui .ad-eyebrow svg { width: 14px; height: 14px; }
-.admin-ui .ad-eyebrow.schools { --sec: var(--schools); }
-.admin-ui .ad-eyebrow.organisations { --sec: var(--organisations); }
-.admin-ui .ad-eyebrow.firms { --sec: var(--firms); }
-.admin-ui .ad-eyebrow.individuals { --sec: var(--individuals); }
-.admin-ui .ad-h1 { font-family: var(--display); font-size: 38px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 10px; color: var(--ink); }
-.admin-ui .ad-h2 { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 var(--sp-xs); color: var(--ink); }
-.admin-ui .ad-note { font-size: 14.5px; font-weight: 500; line-height: 1.6; color: var(--muted); margin: 0 0 var(--sp-sm); max-width: 78ch; }
-.admin-ui .ad-note b { color: var(--body); }
+.admin-ui .ad-eyebrow.schools { --tone: var(--schools); }
+.admin-ui .ad-eyebrow.organisations { --tone: var(--organisations); }
+.admin-ui .ad-eyebrow.firms { --tone: var(--firms); }
+.admin-ui .ad-eyebrow.individuals { --tone: var(--individuals); }
+.admin-ui .ad-h1 { font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin: 0 0 8px; color: var(--ink); overflow-wrap: anywhere; }
+.admin-ui .ad-h1-num { font-weight: 800; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, var(--ink) 30%, var(--sec)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.admin-ui .ad-h2 { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 var(--sp-xs); color: var(--ink); }
+.admin-ui .ad-note { font-size: 14px; font-weight: 500; line-height: 1.6; color: var(--muted); margin: 0 0 var(--sp-sm); max-width: 80ch; }
+.admin-ui .ad-note b { color: var(--ink); }
 .admin-ui .ad-kicker { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
 .admin-ui .ad-kicker b { color: var(--cyan); font-weight: 700; }
-.admin-ui .ad-back { margin: 0 0 var(--sp-md); font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
-.admin-ui .ad-back a { color: var(--muted); text-decoration: none; transition: color 150ms; }
-.admin-ui .ad-back a::before { content: "\2190\00a0"; }
-.admin-ui .ad-back a:hover { color: var(--cyan); }
+.admin-ui .ad-back { margin: 0 0 14px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.admin-ui .ad-back a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; padding: 5px 10px 5px 8px; border-radius: var(--r-sm); border: 1px solid transparent; transition: color 150ms, border-color 150ms, background-color 150ms; }
+.admin-ui .ad-back a::before { content: ""; width: 7px; height: 7px; border-left: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor; transform: rotate(45deg); margin-left: 3px; }
+.admin-ui .ad-back a:hover { color: var(--ink); border-color: var(--line); background: #ffffff; }
 .admin-ui .dim { color: var(--faint); }
 
-/* ── Cards ──────────────────────────────────────────────────────── */
+.admin-ui .ad-head { position: relative; margin-bottom: 18px; }
+.admin-ui .ad-head-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-xl); flex-wrap: wrap; }
+.admin-ui .ad-head-id { min-width: 0; flex: 1 1 420px; display: flex; flex-direction: column; }
+.admin-ui .ad-head-id .ad-note:last-child { margin-bottom: 0; }
+
+/* Status chips under a record's name: what it is, at a glance. */
+.admin-ui .ad-head-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+
+/* Facts about a record, as a labelled row rather than a sentence. */
+.admin-ui .ad-facts { display: flex; flex-wrap: wrap; gap: 0; margin: 14px 0 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.8); overflow: hidden; }
+.admin-ui .ad-fact { flex: 1 1 160px; min-width: 0; padding: 10px 14px; border-right: 1px solid var(--line); margin: -1px 0 0; border-top: 1px solid var(--line); }
+.admin-ui .ad-fact:last-child { border-right: 0; }
+.admin-ui .ad-fact dt { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); margin: 0 0 3px; }
+.admin-ui .ad-fact dd { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.admin-ui .ad-fact dd small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.admin-ui .ad-fact dd a { color: var(--cyan); text-decoration: none; }
+.admin-ui .ad-fact dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Readouts: the numbers a section is about ───────────────────────
+   One strip of cells, each a label, a big tabular number and a line of
+   context, with corner ticks in the section's hue. */
+.admin-ui .ad-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; }
+.admin-ui .ad-kpi {
+  --tick: color-mix(in srgb, var(--sec-glow) 85%, transparent);
+  position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0;
+  padding: 13px 15px 12px; border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.92); border: 1px solid var(--line); box-shadow: var(--shadow);
+  animation: ad-rise 460ms var(--ease) both;
+}
+.admin-ui .ad-kpi::before {
+  content: ""; position: absolute; inset: -1px; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(var(--tick), var(--tick)) top left / 10px 2px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top left / 2px 10px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 10px 2px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 2px 10px no-repeat;
+}
+.admin-ui .ad-kpi:nth-child(2) { animation-delay: 40ms; }
+.admin-ui .ad-kpi:nth-child(3) { animation-delay: 80ms; }
+.admin-ui .ad-kpi:nth-child(4) { animation-delay: 120ms; }
+.admin-ui .ad-kpi:nth-child(5) { animation-delay: 160ms; }
+.admin-ui .ad-kpi:nth-child(6) { animation-delay: 200ms; }
+.admin-ui .ad-kpi:nth-child(7) { animation-delay: 240ms; }
+.admin-ui .ad-kpi dt { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); line-height: 1.35; }
+.admin-ui .ad-kpi dd { margin: 0; }
+.admin-ui .ad-kpi-value { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.admin-ui .ad-kpi-value.is-text { font-size: 15.5px; font-weight: 700; letter-spacing: -0.005em; line-height: 1.3; padding-top: 4px; }
+.admin-ui .ad-kpi[data-tone="ok"] .ad-kpi-value { color: var(--ok); }
+.admin-ui .ad-kpi[data-tone="warn"] .ad-kpi-value { color: var(--warn); }
+.admin-ui .ad-kpi[data-tone="danger"] .ad-kpi-value { color: var(--danger); }
+.admin-ui .ad-kpi-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.4; }
+.admin-ui .ad-kpi .ad-meter { margin-top: 6px; }
+
+/* An info line that is worth knowing but is not a number. */
+.admin-ui .ad-callout { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; padding: 11px 14px; border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--sec) 20%, transparent); background: color-mix(in srgb, var(--sec-glow) 7%, #ffffff); font-size: 13px; line-height: 1.55; color: var(--body); max-width: none; }
+.admin-ui .ad-callout::before { content: "i"; flex-shrink: 0; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; font-family: var(--mono); font-size: 11px; font-weight: 800; color: #ffffff; background: var(--sec); }
+
+/* ── Meter ───────────────────────────────────────────────────────── */
+.admin-ui .ad-meter { display: block; position: relative; height: 5px; min-width: 48px; border-radius: 3px; background: var(--panel-3); overflow: hidden; }
+.admin-ui .ad-meter i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--sec-glow) 70%, #ffffff), var(--sec)); transform-origin: left center; transform: scaleX(var(--v, 0)); animation: ad-fill 800ms var(--ease) both 120ms; }
+.admin-ui .ad-meter[data-full="true"] i { background: linear-gradient(90deg, var(--warn-glow), var(--warn)); }
+.admin-ui .ad-meter[data-over="true"] i { background: linear-gradient(90deg, var(--danger-glow), var(--danger)); }
+.admin-ui .ad-num-meter { display: flex; flex-direction: column; gap: 6px; min-width: 76px; }
+.admin-ui .ad-num-meter b { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; display: block; }
+.admin-ui .ad-num-meter b small, .admin-ui .ad-table .ad-num-meter b small { display: inline; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--faint); margin: 0; }
+
+/* ── Cards ───────────────────────────────────────────────────────── */
 .admin-ui .ad-card {
-  position: relative; overflow: hidden;
+  position: relative;
+  /* clip, not hidden: hidden would make the card a scroll container and
+     a table header could no longer stick to the top of the window. */
+  overflow: clip;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg);
-  box-shadow: var(--shadow); backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
   margin-top: var(--sp-lg);
-  transition: border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
-.admin-ui .ad-card::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.55), rgba(124, 92, 255, 0.55), transparent); opacity: 0.8; }
-.admin-ui .ad-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-hover); }
+.admin-ui .ad-card::before { content: ""; position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--sec-glow), color-mix(in srgb, var(--violet-glow) 70%, transparent) 45%, transparent 85%); opacity: 0.75; pointer-events: none; }
+.admin-ui .ad-card:hover { border-color: var(--line-2); }
 
-/* ── Overview: hero, tiles, feed, attention ─────────────────────── */
-.admin-ui .ad-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-xl); flex-wrap: wrap; margin-bottom: 26px; }
-.admin-ui .ad-hero .ad-h1 { font-size: 44px; margin-bottom: 6px; }
-.admin-ui .ad-hero .ad-note { margin: 0; }
-
-.admin-ui .ad-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--sp-lg); }
-.admin-ui .ad-tile {
-  --tile-colour: var(--cyan);
-  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px;
-  min-height: 200px; padding: 22px 20px 18px; text-decoration: none; color: var(--body);
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); backdrop-filter: blur(10px);
-  animation: ad-rise 600ms var(--ease) both;
-  transition: transform 260ms var(--ease), border-color 260ms var(--ease), box-shadow 260ms var(--ease);
-}
-.admin-ui .ad-tile:nth-child(1) { animation-delay: 60ms; }
-.admin-ui .ad-tile:nth-child(2) { animation-delay: 140ms; }
-.admin-ui .ad-tile:nth-child(3) { animation-delay: 220ms; }
-.admin-ui .ad-tile:nth-child(4) { animation-delay: 300ms; }
-.admin-ui .ad-tile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--tile-colour), transparent 80%); }
-.admin-ui .ad-tile::after { content: ""; position: absolute; width: 220px; height: 220px; right: -90px; top: -110px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tile-colour) 28%, transparent), transparent); opacity: 0.7; transition: opacity 260ms, transform 400ms var(--ease); }
-.admin-ui .ad-tile:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--tile-colour) 55%, transparent); box-shadow: 0 14px 30px -20px color-mix(in srgb, var(--tile-colour) 60%, transparent); }
-.admin-ui .ad-tile:hover::after { opacity: 1; transform: scale(1.15); }
-.admin-ui .ad-tile.schools { --tile-colour: var(--schools); }
-.admin-ui .ad-tile.organisations { --tile-colour: var(--organisations); }
-.admin-ui .ad-tile.firms { --tile-colour: var(--firms); }
-.admin-ui .ad-tile.individuals { --tile-colour: var(--individuals); }
-.admin-ui .ad-tile-top { display: flex; align-items: center; justify-content: space-between; }
-.admin-ui .ad-tile-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--tile-colour), color-mix(in srgb, var(--tile-colour) 55%, var(--violet))); box-shadow: 0 10px 24px -12px var(--tile-colour), 0 0 0 1px rgba(15, 23, 42, 0.06) inset; }
-.admin-ui .ad-tile-icon svg { width: 20px; height: 20px; }
-.admin-ui .ad-tile-arrow { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); border: 1px solid var(--line); transition: transform 260ms var(--ease), color 200ms, border-color 200ms, background-color 200ms; }
-.admin-ui .ad-tile-arrow svg { width: 14px; height: 14px; }
-.admin-ui .ad-tile:hover .ad-tile-arrow { transform: translateX(3px); color: var(--ink); border-color: var(--tile-colour); background: color-mix(in srgb, var(--tile-colour) 18%, transparent); }
-.admin-ui .ad-tile-count { font-family: var(--display); font-size: 50px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--ink); margin-top: 10px; font-variant-numeric: tabular-nums; }
-.admin-ui .ad-tile-label { font-size: 16px; font-weight: 700; color: var(--ink); }
-.admin-ui .ad-tile-note { font-size: 12.5px; color: var(--muted); }
-.admin-ui .ad-tile-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 12px; }
-.admin-ui .ad-tile-trend { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--faint); text-transform: uppercase; }
-.admin-ui .ad-tile-trend b { color: var(--tile-colour); font-weight: 700; }
-
-.admin-ui .ad-spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
-.admin-ui .ad-tile-foot .ad-spark { flex: 1 1 auto; max-width: 62%; }
-.admin-ui .ad-feed-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.admin-ui .ad-spark span { flex: 1 1 0; min-width: 4px; height: var(--h, 8%); min-height: 3px; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--tile-colour, var(--cyan)), color-mix(in srgb, var(--tile-colour, var(--cyan)) 35%, transparent)); opacity: 0.85; transform-origin: bottom; animation: ad-grow 700ms var(--ease) both; }
-.admin-ui .ad-spark span:nth-child(1) { animation-delay: 300ms; } .admin-ui .ad-spark span:nth-child(2) { animation-delay: 340ms; }
-.admin-ui .ad-spark span:nth-child(3) { animation-delay: 380ms; } .admin-ui .ad-spark span:nth-child(4) { animation-delay: 420ms; }
-.admin-ui .ad-spark span:nth-child(5) { animation-delay: 460ms; } .admin-ui .ad-spark span:nth-child(6) { animation-delay: 500ms; }
-.admin-ui .ad-spark span:nth-child(7) { animation-delay: 540ms; } .admin-ui .ad-spark span:nth-child(8) { animation-delay: 580ms; }
-.admin-ui .ad-spark span:nth-child(9) { animation-delay: 620ms; } .admin-ui .ad-spark span:nth-child(10) { animation-delay: 660ms; }
-.admin-ui .ad-spark span:nth-child(11) { animation-delay: 700ms; } .admin-ui .ad-spark span:nth-child(12) { animation-delay: 740ms; opacity: 1; }
-
-.admin-ui .ad-grid-2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--sp-lg); align-items: start; }
 .admin-ui .ad-panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-md); padding: 16px 20px 12px; }
-.admin-ui .ad-panel-head .ad-h2 { margin: 0; }
+.admin-ui .ad-panel-head .ad-h2 { margin: 0; display: flex; align-items: center; gap: 10px; }
+.admin-ui .ad-panel-head .ad-note { margin: 3px 0 0; font-size: 13px; }
 .admin-ui .ad-panel-head .ad-count { margin: 0; }
+.admin-ui .ad-panel-head + .ad-table-wrap .ad-table th, .admin-ui .ad-panel-head + .ad-table th { border-top: 1px solid var(--line); }
+.admin-ui .ad-n { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--r-full); font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink); background: var(--panel-3); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.admin-ui .ad-n[data-tone="warn"] { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+
+/* ── Overview ────────────────────────────────────────────────────── */
+.admin-ui .ad-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sp-xl); margin-bottom: 22px; }
+.admin-ui .ad-hero .ad-h1 { font-size: 40px; margin-bottom: 4px; }
+.admin-ui .ad-hero .ad-note { margin: 0; }
+.admin-ui .ad-readout { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(120px, auto); border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.9); box-shadow: var(--shadow); margin: 0; overflow: hidden; }
+.admin-ui .ad-readout > div { padding: 11px 18px 10px; border-left: 1px solid var(--line); }
+.admin-ui .ad-readout > div:first-child { border-left: 0; }
+.admin-ui .ad-readout dt { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+.admin-ui .ad-readout dd { margin: 2px 0 0; font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.admin-ui .ad-readout [data-tone="warn"] dd { color: var(--warn); }
+.admin-ui .ad-readout [data-tone="ok"] dd { color: var(--ok); }
+
+/* Every customer on one bar, split by segment. */
+.admin-ui .ad-segbar { display: flex; gap: 3px; height: 8px; margin: 0 0 14px; border-radius: 4px; overflow: hidden; background: var(--panel-3); }
+.admin-ui .ad-segbar span { flex: var(--n) 1 0; min-width: 0; transform-origin: left center; animation: ad-fill 900ms var(--ease) both 100ms; }
+.admin-ui .ad-segbar .schools { background: var(--schools-glow); }
+.admin-ui .ad-segbar .organisations { background: var(--organisations-glow); }
+.admin-ui .ad-segbar .firms { background: var(--firms-glow); }
+.admin-ui .ad-segbar .individuals { background: var(--individuals-glow); }
+.admin-ui .ad-tile-share { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--tile-colour); margin-left: 8px; }
+
+.admin-ui .ad-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.admin-ui .ad-tile {
+  --tile-colour: var(--cyan); --tile-glow: var(--cyan-glow);
+  position: relative; overflow: clip; display: flex; flex-direction: column; gap: 4px;
+  min-height: 196px; padding: 18px 18px 16px; text-decoration: none; color: var(--body);
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow);
+  animation: ad-rise 520ms var(--ease) both;
+  transition: transform 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease);
+}
+.admin-ui .ad-tile:nth-child(1) { animation-delay: 40ms; }
+.admin-ui .ad-tile:nth-child(2) { animation-delay: 100ms; }
+.admin-ui .ad-tile:nth-child(3) { animation-delay: 160ms; }
+.admin-ui .ad-tile:nth-child(4) { animation-delay: 220ms; }
+.admin-ui .ad-tile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--tile-glow), transparent 85%); }
+.admin-ui .ad-tile::after { content: ""; position: absolute; width: 240px; height: 240px; right: -110px; top: -120px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tile-glow) 26%, transparent), transparent); opacity: 0.8; transition: opacity 240ms, transform 400ms var(--ease); pointer-events: none; }
+.admin-ui .ad-tile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tile-colour) 40%, transparent); box-shadow: var(--shadow-hover); }
+.admin-ui .ad-tile:hover::after { opacity: 1; transform: scale(1.12); }
+.admin-ui .ad-tile.schools { --tile-colour: var(--schools); --tile-glow: var(--schools-glow); }
+.admin-ui .ad-tile.organisations { --tile-colour: var(--organisations); --tile-glow: var(--organisations-glow); }
+.admin-ui .ad-tile.firms { --tile-colour: var(--firms); --tile-glow: var(--firms-glow); }
+.admin-ui .ad-tile.individuals { --tile-colour: var(--individuals); --tile-glow: var(--individuals-glow); }
+.admin-ui .ad-tile-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+.admin-ui .ad-tile-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--tile-colour); background: color-mix(in srgb, var(--tile-glow) 14%, #ffffff); border: 1px solid color-mix(in srgb, var(--tile-colour) 22%, transparent); }
+.admin-ui .ad-tile-icon svg { width: 19px; height: 19px; }
+.admin-ui .ad-tile-arrow { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); border: 1px solid var(--line); background: #ffffff; transition: transform 240ms var(--ease), color 200ms, border-color 200ms; }
+.admin-ui .ad-tile-arrow svg { width: 14px; height: 14px; }
+.admin-ui .ad-tile:hover .ad-tile-arrow { transform: translateX(3px); color: var(--tile-colour); border-color: color-mix(in srgb, var(--tile-colour) 45%, transparent); }
+.admin-ui .ad-tile-count { font-family: var(--display); font-size: 48px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--ink); margin-top: 14px; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+.admin-ui .ad-tile-label { font-size: 15px; font-weight: 700; color: var(--ink); }
+.admin-ui .ad-tile-note { font-size: 12.5px; color: var(--muted); }
+.admin-ui .ad-tile-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.admin-ui .ad-tile-trend { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; color: var(--faint); text-transform: uppercase; white-space: nowrap; }
+.admin-ui .ad-tile-trend b { color: var(--tile-colour); font-weight: 700; font-size: 13px; letter-spacing: 0; }
+
+.admin-ui .ad-spark { display: flex; align-items: flex-end; gap: 3px; height: 32px; }
+.admin-ui .ad-tile-foot .ad-spark { flex: 1 1 auto; max-width: 64%; }
+.admin-ui .ad-spark span { flex: 1 1 0; min-width: 4px; height: var(--h, 8%); min-height: 3px; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--tile-glow, var(--cyan-glow)), color-mix(in srgb, var(--tile-colour, var(--cyan)) 45%, transparent)); opacity: 0.9; transform-origin: bottom; animation: ad-grow 640ms var(--ease) both; }
+.admin-ui .ad-spark span:nth-child(1) { animation-delay: 260ms; } .admin-ui .ad-spark span:nth-child(2) { animation-delay: 290ms; }
+.admin-ui .ad-spark span:nth-child(3) { animation-delay: 320ms; } .admin-ui .ad-spark span:nth-child(4) { animation-delay: 350ms; }
+.admin-ui .ad-spark span:nth-child(5) { animation-delay: 380ms; } .admin-ui .ad-spark span:nth-child(6) { animation-delay: 410ms; }
+.admin-ui .ad-spark span:nth-child(7) { animation-delay: 440ms; } .admin-ui .ad-spark span:nth-child(8) { animation-delay: 470ms; }
+.admin-ui .ad-spark span:nth-child(9) { animation-delay: 500ms; } .admin-ui .ad-spark span:nth-child(10) { animation-delay: 530ms; }
+.admin-ui .ad-spark span:nth-child(11) { animation-delay: 560ms; } .admin-ui .ad-spark span:nth-child(12) { animation-delay: 590ms; }
+
+.admin-ui .ad-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .admin-ui .ad-feed { display: flex; flex-direction: column; }
-.admin-ui .ad-feed-item { --sec: var(--cyan); display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 20px; border-top: 1px solid var(--line); text-decoration: none; color: var(--body); transition: background-color 160ms; animation: ad-rise 500ms var(--ease) both; }
-.admin-ui .ad-feed-item:hover { background: rgba(15, 23, 42, 0.035); }
-.admin-ui .ad-feed-item.schools { --sec: var(--schools); } .admin-ui .ad-feed-item.organisations { --sec: var(--organisations); }
-.admin-ui .ad-feed-item.firms { --sec: var(--firms); } .admin-ui .ad-feed-item.individuals { --sec: var(--individuals); }
-.admin-ui .ad-feed-item:nth-child(1) { animation-delay: 200ms; } .admin-ui .ad-feed-item:nth-child(2) { animation-delay: 250ms; }
-.admin-ui .ad-feed-item:nth-child(3) { animation-delay: 300ms; } .admin-ui .ad-feed-item:nth-child(4) { animation-delay: 350ms; }
-.admin-ui .ad-feed-item:nth-child(5) { animation-delay: 400ms; } .admin-ui .ad-feed-item:nth-child(6) { animation-delay: 450ms; }
-.admin-ui .ad-feed-item:nth-child(7) { animation-delay: 500ms; } .admin-ui .ad-feed-item:nth-child(8) { animation-delay: 550ms; }
-.admin-ui .ad-feed-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-size: 13px; font-weight: 800; color: var(--sec); background: color-mix(in srgb, var(--sec) 16%, transparent); border: 1px solid color-mix(in srgb, var(--sec) 35%, transparent); }
+.admin-ui .ad-feed-item { --tone: var(--cyan); --tone-glow: var(--cyan-glow); display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--line); text-decoration: none; color: var(--body); transition: background-color 140ms; animation: ad-rise 420ms var(--ease) both; }
+.admin-ui .ad-feed-item:hover { background: var(--panel-2); }
+.admin-ui .ad-feed-item.schools { --tone: var(--schools); --tone-glow: var(--schools-glow); } .admin-ui .ad-feed-item.organisations { --tone: var(--organisations); --tone-glow: var(--organisations-glow); }
+.admin-ui .ad-feed-item.firms { --tone: var(--firms); --tone-glow: var(--firms-glow); } .admin-ui .ad-feed-item.individuals { --tone: var(--individuals); --tone-glow: var(--individuals-glow); }
+.admin-ui .ad-feed-item:nth-child(2) { animation-delay: 40ms; } .admin-ui .ad-feed-item:nth-child(3) { animation-delay: 80ms; }
+.admin-ui .ad-feed-item:nth-child(4) { animation-delay: 120ms; } .admin-ui .ad-feed-item:nth-child(5) { animation-delay: 160ms; }
+.admin-ui .ad-feed-item:nth-child(6) { animation-delay: 200ms; } .admin-ui .ad-feed-item:nth-child(7) { animation-delay: 240ms; }
+.admin-ui .ad-feed-item:nth-child(8) { animation-delay: 280ms; }
+.admin-ui .ad-feed-avatar { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-size: 13px; font-weight: 800; color: var(--tone); background: color-mix(in srgb, var(--tone-glow) 13%, #ffffff); border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent); }
 .admin-ui .ad-feed-main { min-width: 0; }
 .admin-ui .ad-feed-main b { display: block; color: var(--ink); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-ui .ad-feed-main small { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-ui .ad-feed-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .admin-ui .ad-feed-when { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
-.admin-ui .ad-feed-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sec); }
+.admin-ui .ad-feed-tag { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tone); }
 .admin-ui .ad-attn { display: flex; flex-direction: column; }
-.admin-ui .ad-attn-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); text-decoration: none; color: var(--body); transition: background-color 160ms; }
-.admin-ui .ad-attn-item:hover { background: rgba(15, 23, 42, 0.035); }
-.admin-ui .ad-attn-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--tone, var(--warn)); box-shadow: 0 0 12px var(--tone, var(--warn)); }
-.admin-ui .ad-attn-item.warn { --tone: var(--warn); } .admin-ui .ad-attn-item.danger { --tone: var(--danger); } .admin-ui .ad-attn-item.ok { --tone: var(--ok); }
+.admin-ui .ad-attn-item { --tone: var(--warn); --tone-glow: var(--warn-glow); position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid var(--line); text-decoration: none; color: var(--body); transition: background-color 140ms; }
+.admin-ui .ad-attn-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tone-glow); opacity: 0.9; }
+.admin-ui .ad-attn-item:hover { background: color-mix(in srgb, var(--tone-glow) 6%, #ffffff); }
+.admin-ui .ad-attn-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--tone-glow, var(--warn-glow)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone-glow, var(--warn-glow)) 18%, transparent); }
+.admin-ui .ad-attn-item.warn { --tone: var(--warn); --tone-glow: var(--warn-glow); } .admin-ui .ad-attn-item.danger { --tone: var(--danger); --tone-glow: var(--danger-glow); } .admin-ui .ad-attn-item.ok { --tone: var(--ok); --tone-glow: var(--ok-glow); }
 .admin-ui .ad-attn-main { flex: 1; min-width: 0; }
 .admin-ui .ad-attn-main b { display: block; color: var(--ink); font-weight: 700; }
 .admin-ui .ad-attn-main small { display: block; font-size: 12px; color: var(--muted); }
-.admin-ui .ad-attn-go { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); white-space: nowrap; }
-.admin-ui .ad-clear { padding: 18px 20px 22px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13.5px; }
-.admin-ui .ad-clear .ad-attn-dot { --tone: var(--ok); }
+.admin-ui .ad-attn-go { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tone); white-space: nowrap; padding: 5px 10px; border-radius: var(--r-sm); border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent); background: #ffffff; }
+.admin-ui .ad-clear { padding: 18px 20px 20px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13.5px; }
+.admin-ui .ad-clear .ad-attn-dot { --tone-glow: var(--ok-glow); }
 
-/* ── Tables ─────────────────────────────────────────────────────── */
-.admin-ui .ad-table-wrap { padding: 0 0 var(--sp-xs); overflow-x: auto; }
-.admin-ui .ad-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
-.admin-ui .ad-table th { text-align: left; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding: 12px 18px; background: rgba(15, 23, 42, 0.03); border-bottom: 1px solid var(--line); }
-.admin-ui .ad-table td { padding: 13px 18px; border-top: 1px solid var(--line); color: var(--body); vertical-align: top; }
-.admin-ui .ad-table tbody tr { position: relative; transition: background-color 160ms; animation: ad-rise 450ms var(--ease) both; }
+/* ── Tables ──────────────────────────────────────────────────────── */
+.admin-ui .ad-table-wrap { padding: 0; }
+.admin-ui .ad-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+/* The header row sticks under the top bar, so a long list keeps its
+   column names in view all the way down. */
+.admin-ui .ad-table th {
+  position: sticky; top: var(--topbar-h); z-index: 2;
+  text-align: left; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+  color: var(--faint); padding: 10px 16px; background: #f8f9fc; border-bottom: 1px solid var(--line);
+}
+.admin-ui .ad-table th.ad-num, .admin-ui .ad-table td.ad-num { text-align: right; }
+.admin-ui .ad-table td { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--body); vertical-align: middle; }
+.admin-ui .ad-table td.ad-top { vertical-align: top; }
+.admin-ui .ad-table tbody tr { position: relative; transition: background-color 140ms; animation: ad-fade 380ms var(--ease) both; }
 .admin-ui .ad-table tbody tr:first-child td { border-top: 0; }
-.admin-ui .ad-table tbody tr:hover { background: rgba(0, 229, 255, 0.045); box-shadow: inset 2px 0 0 var(--cyan); }
-.admin-ui .ad-table tbody tr:nth-child(1) { animation-delay: 40ms; } .admin-ui .ad-table tbody tr:nth-child(2) { animation-delay: 75ms; }
-.admin-ui .ad-table tbody tr:nth-child(3) { animation-delay: 110ms; } .admin-ui .ad-table tbody tr:nth-child(4) { animation-delay: 145ms; }
-.admin-ui .ad-table tbody tr:nth-child(5) { animation-delay: 180ms; } .admin-ui .ad-table tbody tr:nth-child(6) { animation-delay: 215ms; }
-.admin-ui .ad-table tbody tr:nth-child(7) { animation-delay: 250ms; } .admin-ui .ad-table tbody tr:nth-child(8) { animation-delay: 285ms; }
-.admin-ui .ad-table tbody tr:nth-child(9) { animation-delay: 320ms; } .admin-ui .ad-table tbody tr:nth-child(10) { animation-delay: 355ms; }
-.admin-ui .ad-table tbody tr:nth-child(11) { animation-delay: 390ms; } .admin-ui .ad-table tbody tr:nth-child(12) { animation-delay: 425ms; }
-.admin-ui .ad-table tbody tr:nth-child(13) { animation-delay: 460ms; } .admin-ui .ad-table tbody tr:nth-child(14) { animation-delay: 495ms; }
+.admin-ui .ad-table tbody tr:hover { background: color-mix(in srgb, var(--sec-glow) 5%, #ffffff); }
+.admin-ui .ad-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--sec-glow); }
+.admin-ui .ad-table tbody tr:nth-child(2) { animation-delay: 25ms; } .admin-ui .ad-table tbody tr:nth-child(3) { animation-delay: 50ms; }
+.admin-ui .ad-table tbody tr:nth-child(4) { animation-delay: 75ms; } .admin-ui .ad-table tbody tr:nth-child(5) { animation-delay: 100ms; }
+.admin-ui .ad-table tbody tr:nth-child(6) { animation-delay: 125ms; } .admin-ui .ad-table tbody tr:nth-child(7) { animation-delay: 150ms; }
+.admin-ui .ad-table tbody tr:nth-child(8) { animation-delay: 175ms; } .admin-ui .ad-table tbody tr:nth-child(n+9) { animation-delay: 200ms; }
 .admin-ui .ad-table td a { text-decoration: none; color: var(--cyan); font-weight: 600; }
 .admin-ui .ad-table td a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .admin-ui .ad-table td b { display: block; color: var(--ink); font-weight: 700; }
 .admin-ui .ad-table td small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-.admin-ui .ad-table td code { font-family: var(--mono); font-size: 12px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 2px 8px; border-radius: 8px; }
-.admin-ui .ad-empty { color: var(--muted); text-align: center; padding: 28px 18px !important; }
+.admin-ui .ad-table td code { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); padding: 3px 8px; border-radius: var(--r-xs); }
+.admin-ui .ad-table .ad-numcell { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.admin-ui .ad-table .ad-date { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--body); }
+.admin-ui .ad-empty { color: var(--muted); text-align: center; padding: 36px 18px !important; font-size: 13.5px; }
+.admin-ui .ad-empty::before { content: ""; display: block; width: 34px; height: 34px; margin: 0 auto 10px; border-radius: 10px; border: 1.5px dashed var(--line-3); background: var(--panel-2); }
 
-/* ── Search / sort / filter controls ────────────────────────────── */
-.admin-ui .ad-controls { display: flex; align-items: center; gap: var(--sp-md); flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); background: rgba(15, 23, 42, 0.02); }
-.admin-ui .ad-search { flex: 1 1 240px; min-width: 180px; position: relative; }
+/* A person or an account in a row: an initial and two lines. */
+.admin-ui .ad-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.admin-ui .ad-who > span:last-child { min-width: 0; }
+.admin-ui .ad-ava { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-size: 13px; font-weight: 800; color: var(--sec); background: color-mix(in srgb, var(--sec-glow) 13%, #ffffff); border: 1px solid color-mix(in srgb, var(--sec) 20%, transparent); }
+.admin-ui .ad-who a { display: inline-flex; align-items: center; gap: 6px; }
+.admin-ui .ad-who a b { color: var(--ink); transition: color 140ms; }
+.admin-ui .ad-who a:hover b { color: var(--cyan); }
+.admin-ui .ad-who a::after { content: ""; width: 6px; height: 6px; border-top: 1.75px solid var(--cyan); border-right: 1.75px solid var(--cyan); transform: translateX(-4px) rotate(45deg); opacity: 0; transition: opacity 140ms, transform 160ms var(--ease); }
+.admin-ui .ad-table tbody tr:hover .ad-who a::after, .admin-ui .ad-who a:focus-visible::after { opacity: 1; transform: translateX(0) rotate(45deg); }
+.admin-ui .ad-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
+
+/* How recently something happened, as a dot beside the date. */
+.admin-ui .ad-fresh { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-ui .ad-fresh::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--ghost); }
+.admin-ui .ad-fresh[data-fresh="week"]::before { background: var(--ok-glow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-glow) 20%, transparent); }
+.admin-ui .ad-fresh[data-fresh="month"]::before { background: var(--warn-glow); }
+.admin-ui .ad-fresh[data-fresh="never"]::before { background: transparent; border: 1.5px solid var(--ghost); }
+.admin-ui .ad-fresh[data-fresh="never"] { color: var(--faint); }
+
+/* ── Search, filter and sort ─────────────────────────────────────── */
+.admin-ui .ad-controls { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #ffffff, #fbfcfd); }
+.admin-ui .ad-search { flex: 1 1 220px; min-width: 180px; max-width: 340px; position: relative; }
 .admin-ui .ad-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--faint); pointer-events: none; }
 .admin-ui .ad-search input,
 .admin-ui .ad-sort select,
@@ -344,220 +521,375 @@
 .admin-ui .ad-form select,
 .admin-ui .al-card input,
 .admin-ui .ad-confirm input {
-  width: 100%; min-height: 40px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink);
-  background: #ffffff; border: 1px solid var(--line-2); border-radius: 12px; padding: 8px 12px;
-  transition: border-color 160ms, box-shadow 160ms, background-color 160ms;
+  width: 100%; min-height: 40px; font: inherit; font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--ink);
+  background: #ffffff; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 8px 12px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 140ms, box-shadow 140ms;
 }
 .admin-ui .ad-search input { padding-left: 36px; }
-.admin-ui input::placeholder { color: var(--faint); }
+.admin-ui .ad-form select, .admin-ui .ad-sort select { cursor: pointer; }
+.admin-ui input::placeholder { color: #7b8698; }
+.admin-ui .ad-search input:hover, .admin-ui .ad-sort select:hover, .admin-ui .ad-form input:hover, .admin-ui .ad-form select:hover { border-color: var(--line-3); }
 .admin-ui .ad-search input:focus, .admin-ui .ad-sort select:focus, .admin-ui .ad-form input:focus, .admin-ui .ad-form select:focus, .admin-ui .al-card input:focus, .admin-ui .ad-confirm input:focus {
-  outline: none; border-color: var(--accent); background: #ffffff; box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.16);
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
 }
-.admin-ui .ad-sort { display: flex; align-items: center; gap: var(--sp-sm); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
-.admin-ui .ad-sort select { width: auto; min-height: 38px; font-size: 13px; cursor: pointer; }
+.admin-ui .ad-sort { display: flex; align-items: center; gap: var(--sp-sm); font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.admin-ui .ad-sort select { width: auto; min-height: 36px; font-size: 13px; padding: 6px 10px; }
 .admin-ui .ad-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-.admin-ui .ad-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r-full); padding: 6px 12px; cursor: pointer; transition: all 160ms var(--ease); }
-.admin-ui .ad-pill:hover { border-color: rgba(0, 229, 255, 0.6); color: var(--ink); transform: translateY(-1px); }
+.admin-ui .ad-controls .ad-pills { order: 5; flex: 1 1 100%; }
+.admin-ui .ad-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  font: inherit; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--muted); background: #ffffff; border: 1px solid var(--line-2); border-radius: var(--r-full);
+  min-height: 32px; padding: 0 12px; cursor: pointer;
+  transition: border-color 140ms, color 140ms, background-color 140ms, transform 140ms var(--ease);
+}
+.admin-ui .ad-pill:hover { border-color: var(--line-3); color: var(--ink); transform: translateY(-1px); }
 .admin-ui .ad-pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
-.admin-ui .ad-pill[data-course] { color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent); }
-.admin-ui .ad-pill[data-course]:hover { border-color: var(--c); }
+.admin-ui .ad-pill-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-full); font-size: 10.5px; color: var(--ink); background: var(--panel-3); font-variant-numeric: tabular-nums; }
+.admin-ui .ad-pill[aria-pressed="true"] .ad-pill-n { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+.admin-ui .ad-pill[data-empty="true"]:not([aria-pressed="true"]) { color: var(--faint); border-style: dashed; }
+.admin-ui .ad-pill[data-tone="warn"]:not([aria-pressed="true"]) .ad-pill-n { background: var(--warn-soft); color: var(--warn); }
+.admin-ui .ad-pill[data-tone="danger"]:not([aria-pressed="true"]) .ad-pill-n { background: var(--danger-soft); color: var(--danger); }
+.admin-ui .ad-pill[data-course]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.admin-ui .ad-pill[data-course] { color: var(--c); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
+.admin-ui .ad-pill[data-course]:hover { border-color: var(--c); color: var(--c); }
 .admin-ui .ad-pill[data-course][aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #ffffff; }
-.admin-ui .ad-count { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--faint); margin-left: auto; }
+.admin-ui .ad-pill[data-course][aria-pressed="true"]::before { background: #ffffff; }
+.admin-ui .ad-count { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--faint); margin-left: auto; white-space: nowrap; }
+.admin-ui .ad-count b { color: var(--ink); font-weight: 700; }
 
-/* ── Status chips / course chips ────────────────────────────────── */
-.admin-ui .ad-chip { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: var(--r-full); padding: 4px 10px 4px 8px; white-space: nowrap; border: 1px solid transparent; }
-.admin-ui .ad-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
-.admin-ui .ad-chip.paid { color: var(--ok); background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.35); }
-.admin-ui .ad-chip.trial { color: var(--warn); background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.35); }
-.admin-ui .ad-chip.expired { color: var(--danger); background: var(--danger-soft); border-color: rgba(251, 113, 133, 0.35); }
+/* The course mix on the Individuals list: one bar, one segment per course,
+   as wide as its share of all the courses held. */
+.admin-ui .ad-mix { display: flex; gap: 2px; height: 6px; margin: 0; padding: 0; border-bottom: 1px solid var(--line); background: var(--panel-3); }
+.admin-ui .ad-mix span { flex: var(--n) 1 0; background: var(--c); transform-origin: left; animation: ad-fill 700ms var(--ease) both 150ms; }
+
+/* ── Chips ───────────────────────────────────────────────────────── */
+.admin-ui .ad-chip { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: var(--r-xs); padding: 4px 9px 4px 8px; white-space: nowrap; border: 1px solid transparent; line-height: 1.3; }
+.admin-ui .ad-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--chip-glow, currentColor); }
+.admin-ui .ad-chip.paid { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 22%, transparent); --chip-glow: var(--ok-glow); }
+.admin-ui .ad-chip.trial { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 24%, transparent); --chip-glow: var(--warn-glow); }
+.admin-ui .ad-chip.expired { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 22%, transparent); --chip-glow: var(--danger-glow); }
+.admin-ui .ad-chip.neutral { color: var(--muted); background: var(--panel-2); border-color: var(--line-2); --chip-glow: var(--ghost); }
+.admin-ui .ad-chip.trial::before { animation: ad-blink 1.8s ease-in-out infinite; }
 .admin-ui .ad-course-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.admin-ui .ad-course { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: var(--r-full); padding: 3px 10px; white-space: nowrap; }
+.admin-ui .ad-course { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 7%, #ffffff); border: 1px solid color-mix(in srgb, var(--c) 26%, transparent); border-radius: var(--r-xs); padding: 3px 9px 3px 8px; white-space: nowrap; }
+.admin-ui .ad-course::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--c); }
+.admin-ui .ad-kids { display: flex; align-items: center; gap: 8px; }
+.admin-ui .ad-kids .ad-n { flex-shrink: 0; }
+.admin-ui .ad-kids span:last-child { font-size: 13px; color: var(--body); }
 
-/* ── One account at a glance ────────────────────────────────────
-   A tile grid that wraps rather than a fixed column count, so the seven
-   tiles a busy school shows and the five a new one shows both sit evenly
-   at any width, down to one column on a phone. */
-.admin-ui .ad-stats {
-  display: grid; gap: var(--sp-md); margin: var(--sp-lg) 0;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-.admin-ui .ad-stat {
-  display: flex; flex-direction: column; gap: 4px; min-width: 0;
-  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--panel); box-shadow: var(--shadow);
-}
-.admin-ui .ad-stat-label { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
-.admin-ui .ad-stat-value { font-family: var(--display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1.15; }
-.admin-ui .ad-stat-value.is-text { font-size: 16px; letter-spacing: -0.005em; margin-top: 2px; }
-.admin-ui .ad-stat-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-
-/* ── The paid tick ──────────────────────────────────────────────
+/* ── The paid tick ───────────────────────────────────────────────────
    A switch, not a chip: staff set it, so it has to look pressable and
    carry its own state. Ticked goes green and says so in words, because
    colour alone is not an answer to "have they paid?". */
 .admin-ui .ad-paid {
   display: inline-flex; align-items: center; gap: 8px;
-  appearance: none; border: 0; background: none; cursor: pointer; padding: 4px 6px;
-  margin: -4px -6px; border-radius: 9px;
-  font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted);
-  transition: color 180ms var(--ease), background-color 180ms var(--ease);
+  appearance: none; border: 1px solid transparent; background: none; cursor: pointer; padding: 4px 8px;
+  margin: -5px -9px; border-radius: var(--r-sm);
+  font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap;
+  transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
 }
-.admin-ui .ad-paid:hover { color: var(--ink); background: var(--panel-2); }
+.admin-ui .ad-paid:hover { color: var(--ink); background: #ffffff; border-color: var(--line-2); }
 .admin-ui .ad-paid:disabled { cursor: default; opacity: 0.6; }
 .admin-ui .ad-paid-box {
   display: grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0;
-  border: 1.5px solid var(--line-2); border-radius: 5px; background: var(--panel);
-  color: #fff; transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+  border: 1.5px solid var(--line-3); border-radius: 5px; background: #ffffff;
+  color: #fff; transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
 }
 .admin-ui .ad-paid-box svg { width: 13px; height: 13px; }
 .admin-ui .ad-paid[aria-checked="true"] { color: var(--ok); }
 .admin-ui .ad-paid[aria-checked="true"] .ad-paid-box { background: var(--ok); border-color: var(--ok); }
 /* Stripe set this one, so there is nothing to press. */
-.admin-ui .ad-paid.is-card { color: var(--ok); cursor: default; font-weight: 700; }
+.admin-ui .ad-paid.is-card { color: var(--ok); cursor: default; font-weight: 700; border-color: color-mix(in srgb, var(--ok) 22%, transparent); background: var(--ok-soft); margin: 0; }
+.admin-ui .ad-paid.is-card:hover { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 22%, transparent); }
 .admin-ui .ad-paid-err { display: block; margin-top: 4px; font-size: 11.5px; color: var(--danger); }
 
-/* ── Forms, buttons, notices ────────────────────────────────────── */
-.admin-ui .ad-form { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: var(--sp-md); max-width: 680px; }
+/* ── Forms, buttons, notices ─────────────────────────────────────── */
+.admin-ui .ad-form { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: var(--sp-md); }
+.admin-ui .ad-form > .ad-h2 { margin: 0; }
+.admin-ui .ad-form > .ad-note { margin: -6px 0 2px; font-size: 13px; }
 
-/* A form card that holds more than one form, one tab each. The card loses
-   its own padding and gap: the chosen panel supplies both, so the tab strip
-   can sit flush against the card's top edge. */
+/* A create form: what it is on the left, the fields on the right. */
+.admin-ui .ad-form-split { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 20px 36px; align-items: start; }
+.admin-ui .ad-form-intro { position: relative; padding-left: 16px; }
+.admin-ui .ad-form-intro::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2px; border-radius: 2px; background: linear-gradient(180deg, var(--sec-glow), transparent); }
+.admin-ui .ad-form-intro .ad-h2 { font-size: 18px; margin: 0 0 6px; }
+.admin-ui .ad-form-intro .ad-note { font-size: 13px; margin: 0; }
+.admin-ui .ad-form-fields { display: flex; flex-direction: column; gap: var(--sp-md); min-width: 0; max-width: 720px; }
+.admin-ui .ad-form-tag { display: inline-block; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+
+/* A form card that holds more than one form, one tab each. The tabs are a
+   segmented switch across the top; the chosen panel supplies the padding. */
 .admin-ui .ad-tabbed { padding: 0; gap: 0; }
-.admin-ui .ad-tabs { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid var(--line); }
+.admin-ui .ad-tabs { display: flex; gap: 4px; margin: 16px 22px 0; padding: 4px; border-radius: var(--r-md); background: var(--panel-3); border: 1px solid var(--line); align-self: flex-start; flex-wrap: wrap; }
 .admin-ui .ad-tab {
-  appearance: none; border: 0; background: none; cursor: pointer; position: relative;
-  font-family: inherit; font-size: 14px; font-weight: 700; color: var(--muted);
-  padding: 10px 14px; border-radius: 10px 10px 0 0;
-  transition: color 180ms var(--ease), background-color 180ms var(--ease);
+  appearance: none; border: 1px solid transparent; background: none; cursor: pointer; position: relative;
+  font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--muted);
+  padding: 8px 16px; border-radius: var(--r-sm); min-height: 36px;
+  transition: color 160ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease);
 }
-.admin-ui .ad-tab:hover { color: var(--ink); background: var(--panel-2); }
-.admin-ui .ad-tab[aria-selected="true"] { color: var(--ink); }
-/* The underline sits on the strip's own border, so the chosen tab reads as
-   joined to the panel below it. */
-.admin-ui .ad-tab[aria-selected="true"]::after {
-  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
-  border-radius: 2px; background: var(--accent);
-}
-.admin-ui .ad-tabbed [role="tabpanel"] { display: flex; flex-direction: column; gap: var(--sp-md); padding: 22px 24px 24px; }
-/* Needed explicitly: the rule above would otherwise beat the browser's own
+.admin-ui .ad-tab:hover { color: var(--ink); }
+.admin-ui .ad-tab[aria-selected="true"] { color: var(--ink); background: #ffffff; border-color: var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 14px -10px rgba(15, 23, 42, 0.4); }
+.admin-ui .ad-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--brand-grad); }
+.admin-ui .ad-tabbed [role="tabpanel"] { padding: 20px 22px 24px; }
+/* Needed explicitly: the grid rule would otherwise beat the browser's own
    [hidden] { display: none }, and both panels would show at once. */
 .admin-ui .ad-tabbed [role="tabpanel"][hidden] { display: none; }
 
 .admin-ui .ad-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-md); }
 .admin-ui .ad-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.admin-ui .ad-form label, .admin-ui .al-card label { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.admin-ui .ad-check { flex-direction: row !important; align-items: center; gap: var(--sp-sm) !important; font-family: var(--sans) !important; font-size: 13.5px !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--body) !important; font-weight: 600 !important; }
-.admin-ui .ad-check input { width: 18px; height: 18px; min-height: 0; accent-color: var(--cyan); cursor: pointer; }
+.admin-ui .ad-form label, .admin-ui .al-card label { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.admin-ui .ad-check { flex-direction: row !important; align-items: center; gap: 10px !important; font-family: var(--sans) !important; font-size: 13.5px !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--body) !important; font-weight: 600 !important; padding: 10px 12px; border-radius: var(--r-sm); border: 1px dashed var(--line-2); background: var(--panel-2); cursor: pointer; }
+.admin-ui .ad-check input { width: 18px; height: 18px; min-height: 0; accent-color: var(--cyan); cursor: pointer; flex-shrink: 0; box-shadow: none; }
 
 .admin-ui .ad-btn {
   position: relative; overflow: hidden; align-self: flex-start;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 13.5px; font-weight: 700; min-height: 40px; padding: 0 var(--sp-lg); border-radius: 12px;
-  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--ink); cursor: pointer; text-decoration: none;
-  transition: border-color 180ms, background-color 180ms, color 180ms, transform 180ms var(--ease), box-shadow 180ms var(--ease), opacity 180ms;
+  font: inherit; font-size: 13.5px; font-weight: 700; min-height: 38px; padding: 0 16px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); background: #ffffff; color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: border-color 160ms, background-color 160ms, color 160ms, transform 160ms var(--ease), box-shadow 160ms var(--ease), opacity 160ms;
 }
-.admin-ui .ad-btn:hover { border-color: rgba(0, 229, 255, 0.55); background: var(--accent-soft); transform: translateY(-1px); }
+.admin-ui .ad-btn:hover { border-color: rgba(12, 106, 132, 0.45); background: #f4fbfd; color: var(--cyan); transform: translateY(-1px); }
 .admin-ui .ad-btn:active { transform: translateY(0); }
-.admin-ui .ad-btn-pri, .admin-ui .al-btn { background: linear-gradient(135deg, #0891b2, #6d28d9); border-color: transparent; color: #fff; box-shadow: 0 12px 24px -14px rgba(109, 40, 217, 0.55); }
-.admin-ui .ad-btn-pri::after, .admin-ui .al-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: translateX(-120%) skewX(-18deg); }
-.admin-ui .ad-btn-pri:hover, .admin-ui .al-btn:hover { background: linear-gradient(135deg, #0ea5e9, #7c3aed); border-color: transparent; box-shadow: 0 16px 36px -14px rgba(124, 92, 255, 1); }
+.admin-ui .ad-btn-pri, .admin-ui .al-btn { background: var(--brand-grad); border-color: transparent; color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 10px 22px -12px rgba(109, 40, 217, 0.65); }
+.admin-ui .ad-btn-pri::after, .admin-ui .al-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent); transform: translateX(-140%) skewX(-18deg); pointer-events: none; }
+.admin-ui .ad-btn-pri:hover, .admin-ui .al-btn:hover { background: linear-gradient(135deg, #0e7490, #5b21b6); border-color: transparent; color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 14px 28px -12px rgba(109, 40, 217, 0.8); }
 .admin-ui .ad-btn-pri:hover::after, .admin-ui .al-btn:hover::after { animation: ad-sheen 700ms var(--ease); }
-.admin-ui .ad-btn-danger { background: var(--danger-soft); border-color: rgba(251, 113, 133, 0.5); color: var(--danger); }
-.admin-ui .ad-btn-danger:hover { background: #e11d48; border-color: #e11d48; color: #fff; }
+.admin-ui .ad-btn-danger { background: #ffffff; border-color: color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
+.admin-ui .ad-btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
 .admin-ui .ad-btn:disabled, .admin-ui .al-btn:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: none; }
 .admin-ui .ad-btn:disabled::after { display: none; }
 .admin-ui .ad-actions { display: flex; gap: var(--sp-sm); flex-wrap: wrap; align-items: flex-start; margin: 6px 0 var(--sp-md); }
 
-.admin-ui .ad-made { display: flex; flex-direction: column; gap: var(--sp-sm); padding: 14px 18px; border-radius: 14px; background: var(--ok-soft); border: 1px solid rgba(52, 211, 153, 0.35); color: var(--body); font-size: 14px; margin-top: var(--sp-sm); animation: ad-pop 320ms var(--ease) both; }
+.admin-ui .ad-made { display: flex; flex-direction: column; gap: var(--sp-sm); padding: 14px 16px; border-radius: var(--r-md); background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 26%, transparent); color: var(--body); font-size: 13.5px; line-height: 1.55; margin-top: var(--sp-sm); animation: ad-pop 280ms var(--ease) both; }
 .admin-ui .ad-made b { color: var(--ink); }
-.admin-ui .ad-made.warn { background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.4); }
-.admin-ui .ad-made.danger { background: var(--danger-soft); border-color: rgba(251, 113, 133, 0.45); }
-.admin-ui .ad-made code { font-family: var(--mono); font-size: 12.5px; word-break: break-all; color: var(--cyan); background: rgba(0, 0, 0, 0.3); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+.admin-ui .ad-made.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 28%, transparent); }
+.admin-ui .ad-made.danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 28%, transparent); }
+.admin-ui .ad-made code { font-family: var(--mono); font-size: 12px; word-break: break-all; color: var(--ink); background: #ffffff; padding: 7px 10px; border-radius: var(--r-xs); border: 1px solid var(--line-2); }
 .admin-ui .ad-made span { display: flex; gap: var(--sp-sm); flex-wrap: wrap; align-items: center; }
 .admin-ui .ad-confirm { display: block; font-size: 13px; font-weight: 600; color: var(--body); }
 .admin-ui .ad-confirm b { color: var(--ink); }
-.admin-ui .ad-confirm input { display: block; margin-top: 8px; max-width: 340px; border-color: rgba(251, 113, 133, 0.5); }
-.admin-ui .ad-confirm input:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18); }
-.admin-ui .ad-err { padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; background: var(--danger-soft); border: 1px solid rgba(251, 113, 133, 0.4); color: var(--danger); animation: ad-pop 320ms var(--ease) both; }
-/* Danger zone: revoke and delete together, last on an organisation page. */
-.admin-ui .ad-danger-zone { padding: 16px 20px; border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
-.admin-ui .ad-danger-zone::before { background: linear-gradient(90deg, transparent, var(--danger), transparent); opacity: 0.5; }
-.admin-ui .ad-danger-zone:hover { border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
-.admin-ui .ad-danger-zone .ad-h2 { margin: 0; }
-.admin-ui .ad-danger-zone > .ad-note { margin: 4px 0 12px; }
-.admin-ui .ad-danger-controls { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-sm); }
+.admin-ui .ad-confirm input { display: block; margin-top: 8px; max-width: 340px; border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.admin-ui .ad-confirm input:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18); }
+.admin-ui .ad-err { padding: 10px 14px; border-radius: var(--r-sm); font-size: 13.5px; font-weight: 600; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 26%, transparent); color: var(--danger); animation: ad-pop 280ms var(--ease) both; overflow-wrap: anywhere; }
+
+/* Small control cards down the side of a record. */
+.admin-ui .ad-ctl { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.admin-ui .ad-ctl > .ad-h2 { margin: 0; font-size: 15.5px; display: flex; align-items: center; gap: 9px; }
+.admin-ui .ad-ctl > .ad-h2::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--sec-glow); }
+.admin-ui .ad-ctl > .ad-note { margin: 0; font-size: 13px; line-height: 1.55; }
+.admin-ui .ad-ctl .ad-table th { position: static; }
+.admin-ui .ad-ctl .ad-table td, .admin-ui .ad-ctl .ad-table th { padding-left: 0; padding-right: 0; background: none; }
+.admin-ui .ad-ctl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.admin-ui .ad-ctl-row > label { flex: 1 1 140px; }
+.admin-ui .ad-ctl-row > .ad-btn { align-self: flex-end; }
+.admin-ui .ad-linkbox { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.admin-ui .ad-linkbox code { flex: 1 1 220px; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); word-break: break-all; user-select: all; background: var(--panel-2); border: 1px dashed var(--line-3); border-radius: var(--r-sm); padding: 9px 11px; line-height: 1.45; }
+
+/* Danger zone: revoke and delete together, last on an organisation page,
+   behind a hazard stripe. */
+.admin-ui .ad-danger-zone { padding: 22px 18px 18px; border-color: color-mix(in srgb, var(--danger) 26%, transparent); }
+.admin-ui .ad-danger-zone::before { height: 6px; opacity: 1; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--danger-glow) 75%, transparent) 0 8px, transparent 8px 16px); }
+.admin-ui .ad-danger-zone:hover { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.admin-ui .ad-danger-zone .ad-h2 { margin: 0; color: var(--danger); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.admin-ui .ad-danger-zone > .ad-note { margin: 6px 0 14px; font-size: 13px; }
+.admin-ui .ad-danger-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .admin-ui .ad-danger-controls > .ad-made { margin-top: 0; align-self: stretch; }
 .admin-ui .ad-danger-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-sm); }
-.admin-ui .ad-danger-row .ad-note { margin: 0; font-size: 13.5px; }
+.admin-ui .ad-danger-row .ad-note { margin: 0; font-size: 12.5px; }
 .admin-ui .ad-btn[aria-disabled="true"], .admin-ui .ad-btn[aria-disabled="true"]:hover { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
-.admin-ui .ad-btn-danger[aria-disabled="true"]:hover { background: var(--danger-soft); border-color: rgba(251, 113, 133, 0.5); color: var(--danger); }
+.admin-ui .ad-btn-danger[aria-disabled="true"]:hover { background: #ffffff; border-color: color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
 
-/* ── Staff sign-in (/admin-login) ───────────────────────────────── */
+.admin-ui .ad-ctl-meter { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--panel-2); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.admin-ui .ad-ctl-meter b { color: var(--ink); font-family: var(--display); font-size: 14px; font-variant-numeric: tabular-nums; }
+.admin-ui .ad-ctl-trial { border-color: color-mix(in srgb, var(--warn) 28%, transparent); }
+.admin-ui .ad-ctl-trial::before { background: linear-gradient(90deg, var(--warn-glow), transparent 80%); opacity: 1; }
+.admin-ui .ad-ctl-trial[data-ended="true"] { border-color: color-mix(in srgb, var(--danger) 26%, transparent); }
+.admin-ui .ad-ctl-trial[data-ended="true"]::before { background: linear-gradient(90deg, var(--danger-glow), transparent 80%); }
+.admin-ui .ad-ctl-trial > .ad-h2::before { background: var(--warn-glow); }
+.admin-ui .ad-ctl-trial[data-ended="true"] > .ad-h2::before { background: var(--danger-glow); }
+.admin-ui .ad-inset { margin: 0 20px 14px; }
+
+/* Enquiries: the one list with somebody waiting, so it carries the amber. */
+.admin-ui .ad-enquiries[data-waiting="true"] { border-color: color-mix(in srgb, var(--warn) 26%, transparent); }
+.admin-ui .ad-enquiries[data-waiting="true"]::before { background: linear-gradient(90deg, var(--warn-glow), transparent 70%); opacity: 1; }
+.admin-ui .ad-enquiries .ad-panel-head .ad-h2 { gap: 10px; }
+.admin-ui .ad-message { white-space: pre-wrap; min-width: 260px; line-height: 1.55; }
+.admin-ui .ad-table td small.ad-flag { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 7px 10px; border-radius: var(--r-xs); font-weight: 700; color: var(--warn); background: var(--warn-soft); white-space: normal; }
+
+/* A person's own page: their initial beside their name. */
+.admin-ui .ad-who-lg { gap: 14px; }
+.admin-ui .ad-who-lg .ad-ava { width: 48px; height: 48px; border-radius: 14px; font-size: 20px; }
+.admin-ui .ad-who-lg .ad-h1 { margin: 0; }
+
+/* ── A record's page: every account control side by side ────────── */
+.admin-ui .ad-ctl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; align-items: start; margin-top: var(--sp-lg); }
+.admin-ui .ad-ctl-grid > .ad-card { margin-top: 0; }
+.admin-ui .ad-danger-zone .ad-danger-controls { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.admin-ui .ad-danger-zone .ad-danger-controls > .ad-made { flex: 1 1 100%; }
+
+/* A list page: the title on the left, its readouts beside it. */
+.admin-ui .ad-head-split { display: grid; grid-template-columns: minmax(220px, auto) minmax(0, 1fr); column-gap: 32px; align-items: end; }
+.admin-ui .ad-head-split > * { grid-column: 1; }
+.admin-ui .ad-head-split > .ad-eyebrow { justify-self: start; }
+.admin-ui .ad-head-split > .ad-h1 { margin-bottom: 4px; }
+.admin-ui .ad-head-split > .ad-note { margin: 0; }
+.admin-ui .ad-head-split > .ad-kpis { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: end; }
+.admin-ui .ad-head-split > .ad-callout { grid-column: 1 / -1; }
+
+/* ── Staff sign-in (/admin-login) ────────────────────────────────── */
 .admin-ui.al-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--sp-xl); }
-.admin-ui .al-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: var(--sp-md); width: 100%; max-width: 420px; background: #ffffff; border: 1px solid var(--line-2); border-radius: 22px; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 30px 70px -36px rgba(15, 23, 42, 0.5); backdrop-filter: blur(18px); padding: 36px 34px 30px; animation: ad-rise 700ms var(--ease) both; }
-.admin-ui .al-card::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.8), rgba(124, 92, 255, 0.8), transparent); }
-.admin-ui .al-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
-.admin-ui .al-brand .admin-wordmark-main { font-size: 20px; }
-.admin-ui .al-h1 { font-family: var(--display); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 0; color: var(--ink); }
+.admin-ui .al-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--sp-md); width: 100%; max-width: 420px;
+  background: #ffffff; border: 1px solid var(--line-2); border-radius: 20px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 40px 80px -40px rgba(15, 23, 42, 0.45);
+  padding: 34px 32px 26px; animation: ad-rise 560ms var(--ease) both;
+}
+.admin-ui .al-card::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, transparent, var(--cyan-glow), var(--violet-glow), transparent); }
+.admin-ui .al-card::after {
+  content: ""; position: absolute; inset: -9px; pointer-events: none; border-radius: 26px;
+  --tick: rgba(6, 182, 212, 0.7);
+  background:
+    linear-gradient(var(--tick), var(--tick)) top left / 16px 2px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top left / 2px 16px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top right / 16px 2px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) top right / 2px 16px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 16px 2px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 2px 16px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 16px 2px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 2px 16px no-repeat;
+}
+.admin-ui .al-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.admin-ui .al-brand .admin-wordmark-main { font-size: 19px; }
+.admin-ui .al-h1 { font-family: var(--display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0 0; color: var(--ink); }
 .admin-ui .al-note { font-size: 13.5px; color: var(--muted); margin: 0 0 var(--sp-sm); }
-.admin-ui .al-btn { position: relative; overflow: hidden; margin-top: var(--sp-xs); font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 var(--sp-lg); border-radius: 12px; border: 1px solid transparent; cursor: pointer; transition: box-shadow 180ms var(--ease), transform 180ms var(--ease); }
+.admin-ui .al-btn { position: relative; overflow: hidden; margin-top: var(--sp-xs); font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 var(--sp-lg); border-radius: var(--r-sm); border: 1px solid transparent; cursor: pointer; transition: box-shadow 160ms var(--ease), transform 160ms var(--ease); }
 .admin-ui .al-btn:hover { transform: translateY(-1px); }
-.admin-ui .al-forgot { align-self: center; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--muted); text-decoration: none; margin-top: var(--sp-xs); transition: color 150ms; }
+.admin-ui .al-forgot { align-self: center; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); text-decoration: none; margin-top: var(--sp-xs); transition: color 150ms; }
 .admin-ui .al-forgot:hover { color: var(--cyan); }
-.admin-ui .al-err { font-size: 13px; font-weight: 600; color: var(--danger); background: var(--danger-soft); border: 1px solid rgba(251, 113, 133, 0.4); border-radius: 12px; padding: 10px 14px; animation: ad-pop 320ms var(--ease) both; }
-.admin-ui .al-foot { margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
-.admin-ui .al-foot .admin-live-dot { width: 6px; height: 6px; }
+.admin-ui .al-err { font-size: 13px; font-weight: 600; color: var(--danger); background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 26%, transparent); border-radius: var(--r-sm); padding: 10px 14px; animation: ad-pop 280ms var(--ease) both; }
+.admin-ui .al-foot { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line-2); display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
 
-/* ── Keyframes ──────────────────────────────────────────────────── */
-@keyframes ad-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes ad-pop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+/* A firm's team link in the Firms table, and an invite link in People: a
+   quiet text button, like the row's links. */
+.admin-ui .ad-table .ad-link-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--cyan); background: #ffffff; border: 1px solid color-mix(in srgb, var(--cyan) 25%, transparent); border-radius: var(--r-xs); padding: 4px 9px; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background-color 140ms, border-color 140ms; }
+.admin-ui .ad-table .ad-link-btn:hover { background: var(--accent-soft); border-color: color-mix(in srgb, var(--cyan) 45%, transparent); text-decoration: none; }
+
+/* ── Keyframes ───────────────────────────────────────────────────── */
+@keyframes ad-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ad-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ad-pop { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 @keyframes ad-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes ad-pulse { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); } 70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
-@keyframes ad-sheen { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
-@keyframes ad-aurora { 0% { transform: translate3d(-8%, -4%, 0) rotate(0deg); } 50% { transform: translate3d(8%, 6%, 0) rotate(180deg); } 100% { transform: translate3d(-8%, -4%, 0) rotate(360deg); } }
+@keyframes ad-fill { from { transform: scaleX(0); } }
+@keyframes ad-ping { 0% { transform: scale(0.6); opacity: 0.8; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes ad-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes ad-sheen { from { transform: translateX(-140%) skewX(-18deg); } to { transform: translateX(340%) skewX(-18deg); } }
 @keyframes admin-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-/* ── Smaller screens ────────────────────────────────────────────── */
+/* ── Smaller screens ─────────────────────────────────────────────── */
+@media (max-width: 1240px) {
+  .admin-ui .ad-head-split { grid-template-columns: 1fr; }
+  .admin-ui .ad-head-split > .ad-kpis { grid-column: 1; grid-row: auto; margin-top: 16px; }
+  .admin-ui .ad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 1100px) {
-  .admin-ui .admin-shell { grid-template-columns: 76px minmax(0, 1fr); }
-  .admin-ui .admin-side { padding: 18px 10px; gap: var(--sp-lg); }
-  .admin-ui .admin-brand { justify-content: center; padding: 4px 0; }
-  .admin-ui .admin-wordmark, .admin-ui .admin-nav-label, .admin-ui .admin-nav-dot, .admin-ui .admin-who { display: none; }
+  .admin-ui .admin-shell { grid-template-columns: 72px minmax(0, 1fr); }
+  .admin-ui .admin-side { padding: 16px 10px; gap: var(--sp-lg); }
+  .admin-ui .admin-brand { justify-content: center; padding: 4px 0 12px; }
+  .admin-ui .admin-wordmark, .admin-ui .admin-nav-label, .admin-ui .admin-nav-idx, .admin-ui .admin-nav-dot, .admin-ui .admin-who { display: none; }
   .admin-ui .admin-nav-item { justify-content: center; padding: 0; min-height: 44px; }
   .admin-ui .admin-nav-item span { display: none; }
   .admin-ui .admin-nav-item svg { width: 19px; height: 19px; }
+  .admin-ui .admin-nav-item::before { left: -11px; }
   .admin-ui .admin-account { padding: 8px; align-items: center; }
   .admin-ui .admin-signout span { display: none; }
   .admin-ui .admin-signout { width: 36px; padding: 0; }
-  .admin-ui .admin-topbar { padding: 10px 20px; }
-  .admin-ui .admin-main { padding: 24px 20px 80px; }
+  .admin-ui .admin-topbar { padding: 0 20px; }
+  .admin-ui .admin-main { padding: 22px 20px 72px; }
   .admin-ui .ad-grid-2 { grid-template-columns: 1fr; }
+  .admin-ui .ad-hero { grid-template-columns: 1fr; }
+  .admin-ui .ad-form-split { grid-template-columns: 1fr; }
+  /* Wide tables scroll sideways here rather than squash. */
+  .admin-ui .ad-table-wrap { overflow-x: auto; }
+  .admin-ui .ad-table th { position: static; }
 }
 @media (max-width: 720px) {
-  .admin-ui .admin-shell { grid-template-columns: 1fr; }
-  .admin-ui .admin-side { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .admin-ui .admin-nav { flex-direction: row; overflow-x: auto; flex: 1 1 100%; gap: 6px; padding-bottom: 2px; }
-  .admin-ui .admin-nav-item { flex-direction: row; gap: 8px; padding: 0 12px; min-height: 38px; }
+  .admin-ui { --topbar-h: 52px; }
+  .admin-ui .admin-shell { grid-template-columns: minmax(0, 1fr); }
+  .admin-ui .admin-side, .admin-ui .admin-nav { min-width: 0; }
+  .admin-ui .admin-nav-idx { display: none; }
+  .admin-ui .admin-side { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .admin-ui .admin-side::after { display: none; }
+  .admin-ui .admin-brand { border-bottom: 0; padding: 0; }
+  .admin-ui .admin-wordmark { display: flex; }
+  .admin-ui .admin-nav { order: 3; flex-direction: row; overflow-x: auto; flex: 1 1 100%; gap: 6px; padding: 2px 0 4px; scrollbar-width: none; }
+  .admin-ui .admin-nav::-webkit-scrollbar { display: none; }
+  .admin-ui .admin-nav-item { flex-direction: row; flex-shrink: 0; gap: 8px; padding: 0 12px; min-height: 38px; border-color: var(--line); background: #ffffff; }
   .admin-ui .admin-nav-item span { display: inline; font-size: 13px; }
+  .admin-ui .admin-nav-item svg { width: 16px; height: 16px; }
   .admin-ui .admin-nav-item::before { display: none; }
-  .admin-ui .admin-account { margin-top: 0; margin-left: auto; flex-direction: row; padding: 4px; border: 0; background: none; }
+  .admin-ui .admin-nav-item:hover { transform: none; }
+  .admin-ui .admin-account { margin: 0 0 0 auto; flex-direction: row; padding: 0; border: 0; background: none; box-shadow: none; }
   .admin-ui .admin-avatar { display: none; }
-  .admin-ui .admin-crumb { display: none; }
-  .admin-ui .admin-topbar { justify-content: flex-end; }
-  .admin-ui .admin-main { padding: 18px 16px 70px; }
-  .admin-ui .ad-h1 { font-size: 30px; }
-  .admin-ui .ad-hero .ad-h1 { font-size: 34px; }
+  .admin-ui .admin-crumb { font-size: 10.5px; }
+  .admin-ui .admin-crumb > i, .admin-ui .admin-crumb > span[aria-hidden]:first-of-type { display: none; }
+  .admin-ui .admin-topbar { padding: 0 16px; }
+  .admin-ui .admin-live { padding: 0 10px; }
+  .admin-ui .admin-main { padding: 18px 16px 64px; }
+  .admin-ui::after { width: 420px; height: 360px; top: -160px; right: -160px; }
+  .admin-ui .ad-h1 { font-size: 27px; }
+  .admin-ui .ad-hero .ad-h1 { font-size: 30px; }
+  .admin-ui .ad-readout { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; }
+  .admin-ui .ad-readout > div { padding: 10px 12px; }
+  .admin-ui .ad-readout dd { font-size: 20px; }
+  .admin-ui .ad-tiles { grid-template-columns: 1fr; }
+  .admin-ui .ad-tile { min-height: 0; }
+  .admin-ui .ad-tile-count { font-size: 40px; margin-top: 8px; }
+  .admin-ui .ad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-ui .ad-kpi-value { font-size: 22px; }
   .admin-ui .ad-row, .admin-ui .ad-row.three { grid-template-columns: 1fr; }
-  .admin-ui .ad-controls { flex-direction: column; align-items: stretch; }
+  .admin-ui .ad-controls { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  /* In a column a flex-basis is a height: let each control be its own size. */
+  .admin-ui .ad-controls > *, .admin-ui .ad-controls .ad-pills { flex: 0 0 auto; min-width: 0; }
+  .admin-ui .ad-search { max-width: none; }
+  .admin-ui .ad-pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .admin-ui .ad-pill { flex-shrink: 0; }
+  .admin-ui .ad-sort select { flex: 1; }
   .admin-ui .ad-count { margin-left: 0; }
-  .admin-ui::after { display: none; }
+  .admin-ui .ad-facts { flex-direction: column; }
+  .admin-ui .ad-fact { border-right: 0; flex: 0 0 auto; }
+  .admin-ui .ad-tabs { margin: 14px 14px 0; }
+  .admin-ui .ad-tabbed [role="tabpanel"] { padding: 18px 16px 20px; }
+  .admin-ui .ad-form { padding: 18px 16px 20px; }
+
+  /* Lists become a stack of cards: one record per card, every value
+     labelled, nothing to scroll sideways for. */
+  .admin-ui .ad-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .admin-ui .ad-list, .admin-ui .ad-list tbody { display: block; }
+  .admin-ui .ad-table-wrap:has(.ad-list) { overflow: visible; }
+  .admin-ui .ad-list tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 14px 16px; border-top: 1px solid var(--line); }
+  .admin-ui .ad-list tbody tr:first-child { border-top: 0; }
+  .admin-ui .ad-list tbody tr:hover td:first-child { box-shadow: none; }
+  .admin-ui .ad-list td { display: block; padding: 0; border: 0; min-width: 0; text-align: left !important; }
+  .admin-ui .ad-list td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+  .admin-ui .ad-list td.ad-cell-main, .admin-ui .ad-list td.ad-wide, .admin-ui .ad-list td.ad-empty { grid-column: 1 / -1; }
+  .admin-ui .ad-list td:empty { display: none; }
+  .admin-ui .ad-who small { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .admin-ui *, .admin-ui *::before, .admin-ui *::after { animation: none !important; transition: none !important; }
-  .admin-ui .ad-tile:hover, .admin-ui .ad-btn:hover, .admin-ui .admin-nav-item:hover { transform: none; }
+  .admin-ui .ad-tile:hover, .admin-ui .ad-btn:hover, .admin-ui .admin-nav-item:hover, .admin-ui .ad-pill:hover, .admin-ui .admin-refresh:hover { transform: none; }
 }
 
-/* A firm's team link in the Firms table: a quiet text button, like the row's links. */
-.admin-ui .ad-table .ad-link-btn { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--cyan); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.admin-ui .ad-table .ad-link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* A wide list (Firms: ten columns) packs its cells closer so every column
+   fits the window without scrolling sideways. */
+@media (min-width: 721px) {
+  .admin-ui .ad-table.ad-dense th, .admin-ui .ad-table.ad-dense td { padding-left: 10px; padding-right: 10px; }
+  .admin-ui .ad-table.ad-dense th:first-child, .admin-ui .ad-table.ad-dense td:first-child { padding-left: 16px; }
+  .admin-ui .ad-table.ad-dense th:last-child, .admin-ui .ad-table.ad-dense td:last-child { padding-right: 16px; }
+  .admin-ui .ad-table.ad-dense th { letter-spacing: 0.1em; }
+  .admin-ui .ad-table.ad-dense .ad-who small { max-width: 24ch; }
+}

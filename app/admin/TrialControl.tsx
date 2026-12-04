@@ -52,9 +52,9 @@ export default function TrialControl({
   }
 
   return (
-    <div className="ad-card ad-form" style={{ padding: "16px 20px" }}>
-      <h2 className="ad-h2" style={{ margin: 0 }}>{ended ? "Trial ended" : "On a trial"}</h2>
-      <p className="ad-note" style={{ margin: "4px 0 12px" }}>
+    <section className="ad-card ad-form ad-ctl ad-ctl-trial" data-ended={ended ? "true" : undefined}>
+      <h2 className="ad-h2">{ended ? "Trial ended" : "On a trial"}</h2>
+      <p className="ad-note">
         {ended
           ? `It ended on ${endsOn}. Nobody at this ${noun} can get in until it is a licence or the trial runs longer. Nothing has been deleted.`
           : `It ends on ${endsOn}. After that nobody at this ${noun} can get in.`}
@@ -71,28 +71,26 @@ export default function TrialControl({
           </span>
         </div>
       ) : (
-        <div className="ad-row" style={{ alignItems: "flex-end" }}>
-          <div>
-            <button type="button" className="ad-btn ad-btn-pri" onClick={() => setSure(true)} disabled={busy !== null}>
-              Make it a licence
-            </button>
-          </div>
-          <label>
-            Or run the trial from today for
-            <select value={days} onChange={(e) => setDays(e.target.value)}>
-              {TRIAL_LENGTHS.map((d) => (
-                <option key={d} value={String(d)}>{d === 1 ? "1 day" : `${d} days`}</option>
-              ))}
-            </select>
-          </label>
-          <div>
+        <>
+          <button type="button" className="ad-btn ad-btn-pri" onClick={() => setSure(true)} disabled={busy !== null}>
+            Make it a licence
+          </button>
+          <div className="ad-ctl-row">
+            <label>
+              Or run the trial from today for
+              <select value={days} onChange={(e) => setDays(e.target.value)}>
+                {TRIAL_LENGTHS.map((d) => (
+                  <option key={d} value={String(d)}>{d === 1 ? "1 day" : `${d} days`}</option>
+                ))}
+              </select>
+            </label>
             <button type="button" className="ad-btn" onClick={() => call("extend")} disabled={busy !== null}>
               {busy === "extend" ? "Saving…" : "Set the trial"}
             </button>
           </div>
-        </div>
+        </>
       )}
       {err && <div className="ad-err">{err}</div>}
-    </div>
+    </section>
   );
 }

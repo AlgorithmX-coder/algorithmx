@@ -1,6 +1,8 @@
 import { staffPage } from "@/app/lib/staffPage";
 import { listIndividuals, platformIndividualTotals } from "@/app/lib/individualOps";
 import { IndividualsIcon } from "../icons";
+import { Kpis, freshness } from "../bits";
+import { displayCourseName } from "../courseNames";
 import IndividualsTable from "./IndividualsTable";
 
 /* /admin/individuals: everyone who signed up for a course directly,
@@ -14,17 +16,27 @@ export default async function AdminIndividualsPage() {
   if (!(await staffPage())) return null;
   const rows = await listIndividuals();
   const t = platformIndividualTotals(rows);
+  /* Counted from the rows already loaded for the table, not a new query. */
+  const courses = new Set(rows.flatMap((r) => r.products.map((p) => displayCourseName(p.name)))).size;
+  const activeWeek = rows.filter((r) => freshness(r.lastActive) === "week").length;
 
   return (
-    <div>
-      <span className="ad-eyebrow individuals"><IndividualsIcon /> Individuals</span>
-      <h1 className="ad-h1">{t.individuals} individual{t.individuals === 1 ? "" : "s"}</h1>
-      <p className="ad-note">
-        {t.withChildren} with a child profile &middot; {t.entitlements} course entitlement{t.entitlements === 1 ? "" : "s"} across them all.
-      </p>
-      <p className="ad-note">
-        Worth knowing: today every consumer course is free on signup or a zero-payment click-through (real card payment for Cyber Pro is still pending) - &ldquo;Bought&rdquo; below records how they got access, not that money changed hands yet.
-      </p>
+    <div className="ad-page" data-section="individuals">
+      <header className="ad-head ad-head-split">
+        <span className="ad-eyebrow individuals"><IndividualsIcon /> Individuals</span>
+        <h1 className="ad-h1"><span className="ad-h1-num">{t.individuals}</span> individual{t.individuals === 1 ? "" : "s"}</h1>
+        <Kpis
+          items={[
+            { label: "With a child profile", value: t.withChildren, meter: t.individuals ? t.withChildren / t.individuals : 0 },
+            { label: "Course entitlements", value: t.entitlements, sub: "across them all" },
+            { label: "Courses held", value: courses, sub: "different courses" },
+            { label: "Active this week", value: activeWeek, meter: t.individuals ? activeWeek / t.individuals : 0 },
+          ]}
+        />
+        <p className="ad-callout">
+          Worth knowing: today every consumer course is free on signup or a zero-payment click-through (real card payment for Cyber Pro is still pending) - &ldquo;Bought&rdquo; below records how they got access, not that money changed hands yet.
+        </p>
+      </header>
 
       <IndividualsTable rows={rows} />
     </div>

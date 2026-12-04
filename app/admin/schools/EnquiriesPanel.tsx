@@ -58,22 +58,24 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
   }
 
   return (
-    /* ad-card, NOT ad-form: a form is capped at 640px, and the first
-       render of this squeezed a head teacher's message into a column one
-       word wide. This one is as wide as the page. */
-    <div className="ad-card" style={{ padding: "16px 20px" }}>
-      <h2 className="ad-h2" style={{ margin: 0 }}>
-        Enquiries waiting{left.length > 0 ? ` (${left.length})` : ""}
-      </h2>
-      <p className="ad-note" style={{ margin: "4px 0 12px" }}>
-        {left.length === 0
-          ? "Nothing waiting. Every enquiry from the schools page has been answered."
-          : "From the form on the schools page. Reply from your own inbox, then tick it off here."}
-      </p>
+    /* As wide as the page: the first render of this squeezed a head
+       teacher's message into a column one word wide. */
+    <section className="ad-card ad-table-wrap ad-enquiries" data-waiting={left.length > 0 ? "true" : undefined}>
+      <div className="ad-panel-head">
+        <div>
+          <h2 className="ad-h2">
+            Enquiries waiting{left.length > 0 && <span className="ad-n" data-tone="warn">{left.length}</span>}
+          </h2>
+          <p className="ad-note">
+            {left.length === 0
+              ? "Nothing waiting. Every enquiry from the schools page has been answered."
+              : "From the form on the schools page. Reply from your own inbox, then tick it off here."}
+          </p>
+        </div>
+      </div>
 
       {left.length > 0 && (
-        <div className="ad-table-wrap">
-        <table className="ad-table">
+        <table className="ad-table ad-list">
           <thead>
             <tr>
               <th style={{ width: "20%" }}>School</th>
@@ -82,37 +84,37 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
                   the only part of this that cannot be summarised. */}
               <th style={{ width: "42%" }}>About</th>
               <th>Came</th>
-              <th />
+              <th><span className="ad-sr">Done</span></th>
             </tr>
           </thead>
           <tbody>
             {left.map((e) => (
               <tr key={e.id}>
-                <td>
+                <td className="ad-cell-main ad-top">
                   <b>{e.school}</b>
                   <small>
                     {e.phase}
                     {e.size === "Not given" ? "" : ` · ${e.size}`}
                   </small>
                 </td>
-                <td>
+                <td className="ad-top" data-label="Who">
                   {e.name}
                   <small>
                     <a href={`mailto:${e.email}`}>{e.email}</a>
                   </small>
                   <small>{e.role}</small>
                 </td>
-                <td style={{ whiteSpace: "pre-wrap", minWidth: 260 }}>
+                <td className="ad-top ad-wide ad-message" data-label="About">
                   {e.message || <span className="dim">No message</span>}
                   {/* The one thing staff cannot find out any other way. */}
                   {!e.emailed && (
-                    <small style={{ fontWeight: 700, color: "var(--warn)" }}>
+                    <small className="ad-flag">
                       No email went out for this one, so nobody is looking for it in their inbox.
                     </small>
                   )}
                 </td>
-                <td style={{ whiteSpace: "nowrap" }}>{e.came}</td>
-                <td style={{ textAlign: "right" }}>
+                <td className="ad-top" data-label="Came"><span className="ad-date">{e.came}</span></td>
+                <td className="ad-top ad-num">
                   <button
                     type="button"
                     className="ad-btn"
@@ -126,10 +128,9 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
             ))}
           </tbody>
         </table>
-        </div>
       )}
 
-      {err && <div className="ad-err">{err}</div>}
-    </div>
+      {err && <div className="ad-err ad-inset">{err}</div>}
+    </section>
   );
 }
