@@ -62,7 +62,13 @@ describe("web state", () => {
   });
 
   it("putting a step back without it books the step's own again and keeps the learner's", () => {
-    const w = { ...emptyWeb(), bookings: [booking("A", { status: "cancelled" }), booking("MINE")] };
+    const w = { ...emptyWeb(), bookings: [booking("A", { status: "cancelled" }), booking("MINE", { reference: "RMA 5561" })] };
+    const out = restoreWeb(w, { bookings: [booking("A")] });
+    expect(out.bookings.map((b) => `${b.ref}:${b.status}`)).toEqual(["A:booked", "MINE:booked"]);
+  });
+
+  it("putting a step back drops the learner's booking again of one the step lays out", () => {
+    const w = { ...emptyWeb(), bookings: [booking("A", { status: "cancelled" }), booking("AGAIN", { date: "2026-12-09" }), booking("MINE", { reference: "RMA 5561" })] };
     const out = restoreWeb(w, { bookings: [booking("A")] });
     expect(out.bookings.map((b) => `${b.ref}:${b.status}`)).toEqual(["A:booked", "MINE:booked"]);
   });

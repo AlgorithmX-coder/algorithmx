@@ -413,6 +413,8 @@ export const ADMIN_DO: DoIt = {
 /* ── 4. Booking systems ────────────────────────────────────────────── */
 
 const L4_NEEDS: Needs = { messages: [D.MAIL_RETURN, D.MAIL_KAI, D.MAIL_CAFE], web: { bookings: D.SEEDED_BOOKINGS, freshBookings: true } };
+/* moving the samples starts after Kai's duplicate is cancelled: putting that step back must not book it again */
+const AFTER_DUP = D.SEEDED_BOOKINGS.map((b) => (b.ref === D.KAI_2.ref ? { ...b, status: "cancelled" as const } : b));
 
 export const BOOK_DO: DoIt = {
   format: "Book, cancel and rebook a courier",
@@ -451,7 +453,7 @@ export const BOOK_DO: DoIt = {
       hints: ["Book again fills the form from the old booking, so only the date needs choosing. Cancel the old one too, or a van still comes on the old day.", `Cancel beside ${D.CAFE.ref}, Yes, cancel it. Then Book again beside it, choose ${D.D2_SHORT} and press Book collection.`],
       didIt: `I cancelled ${D.CAFE.ref}, pressed Book again, chose ${D.D2_SHORT} and booked it.`,
       done: "Moved: the old booking is cancelled and the new one is for the right day.",
-      seed: { open: ["outlook", `edge:${HW_BOOKINGS}`], maximise: true, closeEdge: true, needs: { messages: [D.MAIL_RETURN, D.MAIL_KAI, D.MAIL_CAFE], web: { bookings: D.SEEDED_BOOKINGS } } },
+      seed: { open: ["outlook", `edge:${HW_BOOKINGS}`], maximise: true, closeEdge: true, needs: { messages: [D.MAIL_RETURN, D.MAIL_KAI, D.MAIL_CAFE], web: { bookings: AFTER_DUP } } },
       showMe: `courier.cancel.${D.CAFE.ref}`,
       perform: [
         { action: "courierCancel", arg: D.CAFE.ref },

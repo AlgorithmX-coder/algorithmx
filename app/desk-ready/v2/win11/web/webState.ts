@@ -134,13 +134,17 @@ export function ensureWeb(w: WebState, n: WebNeeds | undefined): WebState {
 /** "Put this step back to the start": the step's own bookings and holiday
  *  requests exactly as it began (one the learner cancelled is booked again).
  *  With a fresh flag, the learner's own from last time go as well; without
- *  one they stay, since an earlier step may have made them. */
+ *  one they stay, since an earlier step may have made them, all but a
+ *  booking again of one the step lays out (the same delivery, the same
+ *  reference): that is this step's work from last time. */
 export function restoreWeb(w: WebState, n: WebNeeds | undefined): WebState {
   if (!n) return w;
   let out = ensureWeb(w, n);
   if (!n.freshBookings && n.bookings?.length) {
     const mine = new Map(n.bookings.map((b) => [b.ref, b]));
-    out = { ...out, bookings: out.bookings.map((b) => (mine.has(b.ref) ? copy(mine.get(b.ref)!) : b)) };
+    const job = (b: CourierBooking) => `${b.deliver.name}|${b.deliver.postcode}|${b.reference.trim().toLowerCase()}`;
+    const jobs = new Set(n.bookings.map(job));
+    out = { ...out, bookings: out.bookings.filter((b) => mine.has(b.ref) || !jobs.has(job(b))).map((b) => (mine.has(b.ref) ? copy(mine.get(b.ref)!) : b)) };
   }
   if (!n.freshLeave && n.leave?.length) {
     const mine = new Map(n.leave.map((l) => [l.id, l]));
