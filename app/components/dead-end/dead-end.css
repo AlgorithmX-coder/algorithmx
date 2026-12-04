@@ -132,6 +132,11 @@
 .r8-msg[data-tone="err"] { color: var(--err); background: rgba(180, 35, 24, 0.05); border: 1px solid rgba(180, 35, 24, 0.28); }
 .r8-msg[data-tone="ok"] { color: var(--acc2); background: rgba(var(--acc-rgb), 0.06); border: 1px solid rgba(var(--acc-rgb), 0.28); }
 .r8-msg svg { flex: none; margin-top: 2px; }
+/* the join button's one question: the teacher's name as the school sees it */
+.r8-field { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.r8-field span { font: 700 11px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.r8-field input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line2); background: #fff; font: 500 16px var(--sans); color: var(--ink); }
+.r8-field input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 4px rgba(var(--acc-rgb), 0.18); }
 .r8-dots { display: inline-flex; gap: 4px; margin-left: 8px; }
 .r8-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4; animation: r8dot 1.1s ease-in-out infinite; }
 .r8-dots i:nth-child(2) { animation-delay: 0.15s; }
