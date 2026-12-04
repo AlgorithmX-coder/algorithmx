@@ -3,7 +3,7 @@
 import "./shell/dr2.css";
 import { useEffect, useMemo, useState } from "react";
 import { MODULES } from "./modules";
-import { V2_READY, V2_HOME } from "./shell/catalogue";
+import { V2_READY, moduleHref } from "./shell/catalogue";
 import { accentFor } from "./shell/tokens";
 import { KEY, PC_STORE, clearKeys, readNum, readStr, writeNum } from "./shell/store";
 import { carryOn, whereIn, type Saved, type Where } from "./shell/home";
@@ -37,7 +37,7 @@ export default function V2Home() {
   /* "Carry on" opens the module at the beat it remembers. */
   const open = (id: string, beat?: number) => {
     if (beat !== undefined) writeNum(KEY.beat(id), beat);
-    window.location.href = `${V2_HOME}/${id}`;
+    window.location.href = moduleHref(id);
   };
 
   const resetPc = () => {
@@ -77,7 +77,7 @@ export default function V2Home() {
         {where && nextMod && (
           <a
             className="dr2-home-carry"
-            href={`${V2_HOME}/${nextMod.id}`}
+            href={moduleHref(nextMod.id)}
             onClick={(e) => {
               e.preventDefault();
               open(nextMod.id, where[nextMod.id].beat);

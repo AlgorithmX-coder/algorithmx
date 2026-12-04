@@ -201,6 +201,8 @@ bare.describe("No launch gate", () => {
     ["/operators/portfolio", "/ops/login"],
     ["/pro/module01", "/pro/login"],
     ["/desk-ready/course", "/desk-ready/login"],
+    ["/desk-ready/v2", "/desk-ready/login"],
+    ["/desk-ready/m3", "/desk-ready/login"],
     ["/cyberhq", "/cyberheroes/login"],
   ] as const) {
     bare(`${path} sends a signed-out visitor to ${signIn}`, async ({ page }) => {
