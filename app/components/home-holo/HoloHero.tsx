@@ -31,7 +31,11 @@ const SCAN = { line: 1400, gap: 200, pause: 900, ahead: 40, behind: 120 };
 
 interface Pt { x: number; y: number; vx: number; vy: number; j: number; s: number; tx: number; ty: number; c: number; line: number; o?: [number, number, number]; depth?: number; }
 interface Glyph { w: string; x: number; y: number; lead: boolean; }
-interface Line { min: number; max: number; top: number; bottom: number; }
+/* clipTop / clipBottom: the band a line may change while it is re-printed.
+ * The lines sit close, so their DOM boxes overlap the letters above and
+ * below; the band runs from halfway between the letters of one line and the
+ * next, so the scan never cuts into a neighbour. */
+interface Line { min: number; max: number; top: number; bottom: number; clipTop: number; clipBottom: number; }
 
 function makeCubePoints(cyan: number, lite: number, mag: number): Pt[] {
   const out: Pt[] = [];
@@ -92,6 +96,9 @@ export default function HoloHero() {
       const oc = document.createElement("canvas"); oc.width = W; oc.height = Hh; const o = oc.getContext("2d")!;
       o.font = font; if ("letterSpacing" in o) (o as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = letterSpacing; o.textBaseline = "alphabetic";
       const asc = o.measureText("H").fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.78;
+      /* how far the letters actually reach above and below the baseline */
+      const inkUp = o.measureText("Hdfhklb").actualBoundingBoxAscent || parseFloat(cs.fontSize) * 0.76;
+      const inkDown = o.measureText("gjpqy,").actualBoundingBoxDescent || parseFloat(cs.fontSize) * 0.22;
       const lr = wordRects(lead!), ar = wordRects(acc!); if (!lr.length || !ar.length) return;
       glyphs = [...lr.map(({ w, r }) => ({ w, x: r.left - ox, y: r.top - oy + asc, lead: true })), ...ar.map(({ w, r }) => ({ w, x: r.left - ox, y: r.top - oy + asc, lead: false }))];
       o.fillStyle = "#ff0000"; lr.forEach(({ w, r }) => o.fillText(w, r.left - ox, r.top - oy + asc));
@@ -112,13 +119,22 @@ export default function HoloHero() {
       center = { x: (bx0 + bx1) / 2, y: (by0 + by1) / 2 };
       /* lines: top/bottom from the word rects, min/max x from the points */
       const tops = [...new Set(all.map((r) => Math.round(r.top - oy)))].sort((a, b) => a - b);
-      lines = tops.map((top) => { const rs = all.filter((r) => Math.round(r.top - oy) === top); return { min: 1e9, max: -1e9, top, bottom: Math.max(...rs.map((r) => r.bottom - oy)) }; });
+      lines = tops.map((top) => { const rs = all.filter((r) => Math.round(r.top - oy) === top); return { min: 1e9, max: -1e9, top, bottom: Math.max(...rs.map((r) => r.bottom - oy)), clipTop: top - 10, clipBottom: 0 }; });
+      lines.forEach((L, k) => {
+        L.clipBottom = L.bottom + 10;
+        const inkTop = L.top + asc - inkUp, inkBot = L.top + asc + inkDown;
+        const prev = lines[k - 1], next = lines[k + 1];
+        if (prev) { const pBot = prev.top + asc + inkDown; L.clipTop = Math.max(L.clipTop, Math.min(pBot, (pBot + inkTop) / 2)); }
+        if (next) { const nTop = next.top + asc - inkUp; L.clipBottom = Math.min(L.clipBottom, Math.max(nTop, (inkBot + nTop) / 2)); }
+      });
       const prev = pts;
       pts = list.map((t, i) => {
         const p: Pt = prev[i] || { x: center.x + rand(-W * 0.45, W * 0.45), y: center.y + rand(-Hh * 0.5, Hh * 0.5), vx: 0, vy: 0, j: Math.random() * Math.PI * 2, s: Math.random() < 0.2 ? 2.5 : 1.8, tx: 0, ty: 0, c: 0, line: 0 };
         p.tx = t[0] + rand(-0.5, 0.5); p.ty = t[1] + rand(-0.5, 0.5);
         p.c = t[2] === 0 ? (Math.random() < 0.07 ? 1 : 0) : 2 + Math.max(0, Math.min(NB - 1, Math.round(((t[0] - minX) / span) * (NB - 1))));
-        let li = 0; for (let k = 0; k < tops.length; k++) if (p.ty >= tops[k] - 2) li = k; p.line = li;
+        /* the line whose letters this point is part of: a descender that dips
+           into the next line's box still belongs to the line above */
+        let li = lines.findIndex((L) => p.ty <= L.clipBottom); if (li < 0) li = lines.length - 1; p.line = li;
         lines[li].min = Math.min(lines[li].min, p.tx); lines[li].max = Math.max(lines[li].max, p.tx);
         return p;
       });
@@ -144,7 +160,7 @@ export default function HoloHero() {
       const x0 = headX - SCAN.behind, x1 = headX + SCAN.ahead, w = x1 - x0;
       const g = ctx!.createLinearGradient(x0, 0, x1, 0);
       g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop((SCAN.behind - 24) / w, "rgba(0,0,0,1)"); g.addColorStop(SCAN.behind / w, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx!.save(); ctx!.globalCompositeOperation = "destination-out"; ctx!.fillStyle = g; ctx!.fillRect(x0, L.top - 10, w, L.bottom - L.top + 20); ctx!.restore();
+      ctx!.save(); ctx!.globalCompositeOperation = "destination-out"; ctx!.fillStyle = g; ctx!.fillRect(x0, L.clipTop, w, L.clipBottom - L.clipTop); ctx!.restore();
     }
     function step(now: number) {
       raf = 0;
