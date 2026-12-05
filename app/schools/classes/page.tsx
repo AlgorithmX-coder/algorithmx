@@ -11,7 +11,7 @@ import PortalShell, { SP_CORNERS, SP_GO } from "@/app/components/school-portal/P
 import { UsedRing } from "@/app/components/school-house/SchoolHouse";
 import { courseLook } from "@/app/components/school-house/courseArt";
 import CourseLockup from "@/app/components/CourseLockup";
-import Locked from "../teach/Locked";
+import Locked from "../Locked";
 import { closedScreen } from "../closedScreen";
 import NewClass from "./NewClass";
 import SchoolNav from "../SchoolNav";

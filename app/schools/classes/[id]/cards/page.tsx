@@ -8,7 +8,7 @@ import { getClassProgress } from "@/app/lib/classProgress";
 import { shownNames } from "@/app/lib/pupilName";
 import PortalShell, { SP_BACK } from "@/app/components/school-portal/PortalShell";
 import SchoolNav from "../../../SchoolNav";
-import Locked from "../../../teach/Locked";
+import Locked from "../../../Locked";
 import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
 import { courseLook } from "@/app/components/school-house/courseArt";
