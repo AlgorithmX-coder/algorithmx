@@ -19,7 +19,7 @@ import { setupHiDpiCanvas } from "@/app/lib/gameEngine/canvas";
  * is hidden and when the page's Pause is pressed; under reduced motion it
  * draws one still frame and never starts. */
 
-type Script = { file: string; ok: string; lines: string[] };
+export type Script = { file: string; ok: string; lines: string[] };
 const SCRIPTS: Script[] = [
   { file: "scan.py", ok: "scan complete · 2 open ports", lines: ["# port scan, lab range only", "import socket", "for port in range(20, 1024):", "    s = socket.socket()", "    s.settimeout(0.2)", "    if s.connect_ex((host, port)) == 0:", "        print(f\"open {port}\")", "    s.close()"] },
   { file: "auth.ts", ok: "build passed · 48/48 tests", lines: ["// session check", "const ok = await verify(token, {", "  issuer: \"algorithmx.io\",", "  maxAge: \"15m\",", "});", "if (!ok) throw new AuthError(401);", "session.rotate();"] },
@@ -53,7 +53,7 @@ type Pane = {
   li: number; ci: number; state: "type" | "ok" | "hold"; next: number; speed: number; lines: string[]; dirty: boolean; ok: number; okAt: number;
 };
 
-export default function CodeDeck({ paused }: { paused: boolean }) {
+export default function CodeDeck({ paused, scripts = SCRIPTS }: { paused: boolean; scripts?: Script[] }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
@@ -75,7 +75,7 @@ export default function CodeDeck({ paused }: { paused: boolean }) {
     const CODEFONT = `500 10.5px ${family}`, FILEFONT = `500 9px ${family}`, OKFONT = `700 9.5px ${family}`;
 
     const mk = () => { const c = document.createElement("canvas"); return [c, c.getContext("2d") as CanvasRenderingContext2D] as const; };
-    const panes: Pane[] = SCRIPTS.map((sc, i) => {
+    const panes: Pane[] = scripts.map((sc, i) => {
       const [off, oc] = mk(), [base, bc] = mk();
       const start = Math.floor(sc.lines.length * ((i * 0.37) % 1));
       const p: Pane = { sc, off, oc, base, bc, baseKey: "", li: start, ci: 0, state: "type", next: 0, speed: 48 + (i % 3) * 14, lines: sc.lines.slice(0, start), dirty: true, ok: 0, okAt: 0 };
