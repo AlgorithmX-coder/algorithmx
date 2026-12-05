@@ -204,6 +204,11 @@ jobs:
       AUTH_TRUST_HOST: "true"
       NEXTAUTH_URL: http://localhost:3100
       E2E_TESTS: "1"
+      # The production build type-checks the whole app in one Node process and
+      # has started running out of heap on the default limit (2026-12-05: main
+      # and several branches died with "JavaScript heap out of memory" before
+      # a single spec ran). Same 6 GB the typecheck job already uses.
+      NODE_OPTIONS: --max-old-space-size=6144
 
     steps:
       - uses: actions/checkout@v4
