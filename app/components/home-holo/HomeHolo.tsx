@@ -77,32 +77,6 @@ const Brackets = () => <><span className="brk tl" /><span className="brk tr" /><
 /* FAQ: a two-column spread, heading on the left, questions in a glass panel on
  * the right. Open state is React state only; the items carry no data-reveal
  * (a re-render used to wipe the imperative .in class and the item vanished). */
-function Faq() {
-  const [open, setOpen] = useState(0);
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.querySelectorAll<HTMLElement>(".faq-a").forEach((a, i) => { a.style.maxHeight = i === open ? a.scrollHeight + "px" : "0px"; });
-  }, [open]);
-  const F = AX.faq;
-  return (
-    <section className="s wrap" id="faq">
-      <div className="faq2">
-        <div className="faq2-head" data-reveal><span className="kicker"><i />{F.kicker}</span><h2 className="t">{F.title}</h2><p className="lead">{F.sub}</p></div>
-        <div className="glass faq2-panel" data-reveal style={{ "--d": ".1s" } as React.CSSProperties}>
-          <div className="faq" ref={listRef}>
-            {F.items.map((it, i) => (
-              <div className={`faq-item ${i === open ? "open" : ""}`} key={it.q}>
-                <button aria-expanded={i === open} onClick={() => setOpen(i === open ? -1 : i)}><span className="n">{String(i + 1).padStart(2, "0")}</span><span className="q">{it.q}</span><span className="pm"><Icon name="plus" size={14} sw={2.2} /></span></button>
-                <div className="faq-a"><p>{it.a}</p></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function HomeHolo() {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -200,7 +174,6 @@ export default function HomeHolo() {
           <div className="marq" data-reveal><div className="track">{logos}{logos.map((l, i) => <span className="logo" key={`dup-${i}`} aria-hidden="true">{l.props.children}</span>)}</div></div>
         </section>
 
-        <Faq />
       </main>
 
       <HoloFooter />
