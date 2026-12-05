@@ -1032,6 +1032,9 @@ model SchoolEnquiry {
   phase   String
   size    String?
   message String?
+  /// Optional, so the onboarding officer can ring them (owner, 2026-12-05).
+  /// As typed, after a light shape check; never used for anything else.
+  phone   String?
   /// Whether the notification email actually went out. False means the lead
   /// is safely here but nobody was told, which is precisely the case staff
   /// need to be able to find.

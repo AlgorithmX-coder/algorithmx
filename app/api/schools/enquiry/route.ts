@@ -29,6 +29,9 @@ import { PHASE_LABELS, roleLabel, sizeLabel } from "@/app/lib/schoolEnquiries";
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** A plausible phone number as people type them: digits, spaces, brackets,
+ *  dashes, an optional leading +, and 7 to 15 digits in all. */
+const PHONE_RE = /^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$/;
 
 /* The labels moved to app/lib/schoolEnquiries.ts when the staff console
    started reading these rows too. Two readers of the same stored key have
@@ -67,6 +70,8 @@ export async function POST(req: Request) {
   const phase = str("phase");
   const size = str("size");
   const message = str("message", 2000);
+  /* Optional (owner, 2026-12-05: "so we can possibly call them"). */
+  const phone = str("phone", 30);
 
   if (name.length < 2) {
     return NextResponse.json({ error: "Please tell us your name." }, { status: 400 });
@@ -80,9 +85,13 @@ export async function POST(req: Request) {
   if (!(phase in PHASES)) {
     return NextResponse.json({ error: "Please choose primary, secondary or both." }, { status: 400 });
   }
+  if (phone && !PHONE_RE.test(phone)) {
+    return NextResponse.json({ error: "Please check the phone number, or leave it blank." }, { status: 400 });
+  }
   const record = {
     name,
     email,
+    phone,
     school,
     role: roleLabel(role),
     phase: PHASES[phase],
@@ -108,6 +117,7 @@ export async function POST(req: Request) {
         phase,
         size: size || null,
         message: message || null,
+        phone: phone || null,
       },
       select: { id: true },
     });
@@ -129,6 +139,7 @@ export async function POST(req: Request) {
   const rows: Array<[string, string]> = [
     ["Name", name],
     ["Email", email],
+    ["Phone", phone || "(not given)"],
     ["School", school],
     ["Role", record.role],
     ["Phase", record.phase],

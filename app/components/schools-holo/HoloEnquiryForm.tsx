@@ -31,6 +31,7 @@ const SIZES = [
 type Form = {
   name: string;
   email: string;
+  phone: string;
   school: string;
   role: string;
   phase: "primary" | "secondary" | "both";
@@ -40,9 +41,11 @@ type Form = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/* The API's check: 7 to 15 digits, with the spaces, brackets and dashes people type. */
+const PHONE_RE = /^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$/;
 
 export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "primary" | "secondary" }) {
-  const [f, setF] = useState<Form>({ name: "", email: "", school: "", role: "", phase: defaultPhase, size: "", message: "", website: "" });
+  const [f, setF] = useState<Form>({ name: "", email: "", phone: "", school: "", role: "", phase: defaultPhase, size: "", message: "", website: "" });
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -63,6 +66,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
     if (state === "loading" || state === "success") return;
     if (f.name.trim().length < 2) return fail("Please tell us your name.");
     if (!EMAIL_RE.test(f.email)) return fail("Please enter a valid email address.");
+    if (f.phone.trim() && !PHONE_RE.test(f.phone.trim())) return fail("Please check the phone number, or leave it blank.");
     if (f.school.trim().length < 2) return fail("Please tell us the name of your school or group.");
     setState("loading");
     setError("");
@@ -100,6 +104,10 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
           <input id="sch-email" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" required />
         </div>
         <div className="field">
+          <label htmlFor="sch-phone">Phone (optional)</label>
+          <input id="sch-phone" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" maxLength={30} />
+        </div>
+        <div className="field">
           <label htmlFor="sch-school">School or group</label>
           <input id="sch-school" value={f.school} onChange={(e) => set("school", e.target.value)} autoComplete="organization" required />
         </div>
@@ -111,19 +119,20 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
           </select>
         </div>
         <div className="field">
+          <label htmlFor="sch-size">Number of children</label>
+          <select id="sch-size" value={f.size} onChange={(e) => set("size", e.target.value)}>
+            <option value="">Choose one</option>
+            {SIZES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+        {/* A row of its own since the phone field went in, so the grid stays two by two. */}
+        <div className="field span">
           <span className="lab" id="sch-phase-label">Age group</span>
           <div role="radiogroup" aria-labelledby="sch-phase-label" className="radios">
             {(["primary", "secondary", "both"] as const).map((p) => (
               <button key={p} type="button" role="radio" aria-checked={f.phase === p} onClick={() => set("phase", p)} className={f.phase === p ? "on" : ""}>{p}</button>
             ))}
           </div>
-        </div>
-        <div className="field">
-          <label htmlFor="sch-size">Number of children</label>
-          <select id="sch-size" value={f.size} onChange={(e) => set("size", e.target.value)}>
-            <option value="">Choose one</option>
-            {SIZES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
         </div>
         <div className="field span">
           <label htmlFor="sch-message">Anything else (optional)</label>

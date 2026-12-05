@@ -48,6 +48,8 @@ export interface EnquiryRow {
   id: string;
   name: string;
   email: string;
+  /** Empty when they left it blank. */
+  phone: string;
   school: string;
   role: string;
   phase: string;
@@ -78,6 +80,7 @@ export async function listSchoolEnquiries(args?: {
     id: r.id,
     name: r.name,
     email: r.email,
+    phone: r.phone ?? "",
     school: r.school,
     role: roleLabel(r.role),
     phase: phaseLabel(r.phase),
