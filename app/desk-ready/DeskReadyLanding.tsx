@@ -59,7 +59,6 @@ const SECTIONS: ReadonlyArray<readonly [id: string, label: string]> = [
   ["learn", "What you learn"],
   ["how", "How it works"],
   ["price", "Price"],
-  ["questions", "Questions"],
 ];
 
 /* The four "who it is for" graphics. Each is a small animated SVG in the
@@ -193,15 +192,6 @@ const STEPS = [
   { n: "02", colour: "#0a7085", title: "Do it in a pretend office", text: "Straight away you try it in a pretend Outlook, a pretend Excel or a pretend desktop. Nothing breaks and nothing is ever sent." },
   { n: "03", colour: "#0e7a45", title: "See what to fix", text: "Press Send or Check and every point is marked on the spot, with a plain hint for anything that needs another go." },
   { n: "04", colour: "#8a5400", title: "Keep the proof", text: "Finish with a real Monday morning at the desk: emails, a spreadsheet, a meeting and one scam to spot." },
-];
-
-const FAQS = [
-  { q: "Is it for beginners, or for people already at a desk?", a: "Both. It starts from the fundamentals and builds up, so anyone new to office work gets a solid start, and anyone already at a desk fills the gaps and picks up faster ways of working. Already know a module? Skip it." },
-  { q: "Do I need Microsoft Office?", a: "All you need is a web browser. Everything you practise on is built into the course, so there is nothing to install or buy. It looks and works like Microsoft 365, because that is what most UK offices use." },
-  { q: "How long does it take?", a: "About fifteen hours in all, in lessons of around ten minutes. Do one on your lunch break or a few in an evening, and pick up where you stopped." },
-  { q: "Can I do it on my phone?", a: "It works on a phone, and a laptop or desktop is better, because that is what you will use at work. Most libraries have computers you can use for free." },
-  { q: "Will it help my career?", a: "It covers the skills desk jobs ask for, and the final module helps you show them: a CV that says what you can do, and practice for the typing and Excel tests agencies set." },
-  { q: "What does it cost?", a: "One payment, VAT included, for every module and every update, for as long as you want it." },
 ];
 
 /* The /desk-ready header mark: the course glyph (a monitor with a tick) and
@@ -565,7 +555,8 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
         </section>
 
         {/* PRICE ──────────────────────────────────────────── */}
-        <section id="price" className="dr-section">
+        {/* the last section: the extra room at the foot sits above the footer */}
+        <section id="price" className="dr-section" style={{ paddingBottom: "calc(var(--lv2-rail) * 2.2)" }}>
           <span className="dr-glow dr-glow-blue" aria-hidden />
           <div className="dr-price-wrap">
             <FadeUp>
@@ -599,24 +590,6 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
               </article>
             </FadeUp>
           </div>
-        </section>
-
-        {/* QUESTIONS ──────────────────────────────────────── */}
-        <section id="questions" className="dr-section" style={{ paddingBottom: "calc(var(--lv2-rail) * 2.2)" }}>
-          <FadeUp>
-            <p style={sectionMark}>{"// Questions"}</p>
-            <h2 style={h2}>Good to know.</h2>
-          </FadeUp>
-          <FadeUp delay={0.08}>
-            <div className="dr-faq-grid">
-              {FAQS.map((f) => (
-                <details key={f.q} className="dr-faq">
-                  <summary>{f.q}</summary>
-                  <p>{f.q === "What does it cost?" ? `${price}, once. ${f.a}` : f.a}</p>
-                </details>
-              ))}
-            </div>
-          </FadeUp>
         </section>
       </main>
       <Footer tone="sand" />
@@ -932,16 +905,6 @@ ${PREVIEW_CSS}
         .dr-price-fine { margin: 14px 0 0; text-align: center; font-family: var(--lv2-font-display); font-size: 14px; color: rgba(17,22,38,0.7); }
         .dr-price-fine a { color: #2b59c3; font-weight: 600; }
 
-        /* questions */
-        .dr-faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; margin-top: 30px; }
-        .dr-faq { border-radius: 14px; border: 1px solid rgba(20,22,29,0.2); background: linear-gradient(180deg, rgba(244,239,231,0.7), rgba(255,253,248,0.7)); padding: 0 18px; }
-        .dr-faq[open] { border-color: rgba(20,22,29,0.45); }
-        .dr-faq summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; position: relative; font-family: var(--lv2-font-display); font-size: 15.5px; font-weight: 600; color: #14161d; }
-        .dr-faq summary::-webkit-details-marker { display: none; }
-        .dr-faq summary::after { content: "+"; position: absolute; right: 2px; top: 12px; font-size: 22px; color: #2b59c3; transition: transform .2s ease; }
-        .dr-faq[open] summary::after { transform: rotate(45deg); }
-        .dr-faq p { margin: 0; padding: 0 0 16px; font-family: var(--lv2-font-display); font-size: 14.5px; line-height: 1.6; color: rgba(17,22,38,0.82); }
-
         @media (max-width: 980px) {
           .dr-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
           .dr-sim { max-width: 620px; }
@@ -949,7 +912,6 @@ ${PREVIEW_CSS}
           .dr-grid-3 { grid-template-columns: 1fr; }
           .dr-how-head, .dr-price-wrap { grid-template-columns: 1fr; }
         }
-        @media (max-width: 820px) { .dr-faq-grid { grid-template-columns: 1fr; } }
         /* below 375px the header cannot fit the brand, Sign in and the Purchase
            pill; Sign in stays reachable from the price card */
         @media (max-width: 374px) { .dr-page .lv2-nav-aside { display: none; } }
