@@ -168,6 +168,10 @@ are actually happening.
 
 ### 5b. Set Vercel env
 
+# The per-site script id Plausible shows under Site settings > Site
+# installation (public by design). With it set the page loads the new
+# pa-<id>.js snippet; without it the older data-domain script is used.
+NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID=pa-xxxxxxxxxxxxxxxxxxxx
 ```
 NEXT_PUBLIC_PLAUSIBLE_DOMAIN=algorithmx.io
 ```
