@@ -28,7 +28,9 @@
 .sl .acc { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .sl-ground { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.sl-ground .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(201, 210, 224, 0.55) 1px, transparent 1px), linear-gradient(90deg, rgba(201, 210, 224, 0.55) 1px, transparent 1px); background-size: 64px 64px; background-position: center top; -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 22%, transparent 78%); mask-image: radial-gradient(ellipse at 50% 30%, #000 22%, transparent 78%); }
+/* The homepage circuit traces (owner, 2026-12-05: "a nice subtle something in the background").
+   Strongest at the screen edges, gone behind the cards, so nothing competes with what children read. */
+.sl-ground .grid { position: absolute; inset: 0; background-image: url(/home-bg/circuit-school.svg); background-size: 200px 200px; opacity: 0.85; -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, transparent 30%, #000 92%); mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, transparent 30%, #000 92%); }
 .sl-ground i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.6; }
 .sl-ground .c { width: 58vw; height: 58vw; left: -22vw; top: -28vw; background: radial-gradient(circle, rgba(0, 229, 255, 0.36), transparent 60%); }
 .sl-ground .g { width: 52vw; height: 52vw; right: -18vw; top: 22vh; background: radial-gradient(circle, rgba(240, 180, 41, 0.34), transparent 60%); }

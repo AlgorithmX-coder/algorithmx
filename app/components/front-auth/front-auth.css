@@ -240,7 +240,9 @@
 .fra[data-house="school"]{--fra-bg:#f6f8fc;--fra-ink:#0b1020;--fra-body:#2b3346;--fra-line:#dde3ee;--fra-line2:#c9d2e0;--fra-title-fs:33px;--fra-field-h:54px;--fra-btn-h:56px;
   --disp:var(--fra-disp-f);--mono:var(--fra-mono-f);--sans:var(--fra-sans-f)}
 .fra[data-house="school"] .fra-idle,.fra[data-house="school"] .fra-motion{display:none}
-.fra[data-house="school"] .fra-grid{opacity:.55}
+/* the school sign-in screens' circuit traces, as on /schools/login: at the edges, gone behind the console */
+.fra[data-house="school"] .fra-grid{opacity:.85;background-image:url(/home-bg/circuit-school.svg);background-size:200px 200px;background-position:0 0;
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 46%,transparent 30%,#000 92%);mask-image:radial-gradient(ellipse 62% 58% at 50% 46%,transparent 30%,#000 92%)}
 .fra[data-house="school"] .fra-chrome{padding-top:14px}
 .fra[data-house="school"] .fra-stage{padding:26px 24px 60px}
 .fra[data-house="school"] .fra-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:28px clamp(32px,5vw,84px);align-items:center;width:min(1160px,100%)}
