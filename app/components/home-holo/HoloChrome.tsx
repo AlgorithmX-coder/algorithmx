@@ -10,7 +10,7 @@ import { AX } from "./content";
  * Shared by the homepage (.hv4) and the /cybersecurity catalogue (.cs6); each
  * page styles the same class names inside its own scoped stylesheet.
  *
- * `streamsHref` re-points the STREAMS tab for a page that carries the streams
+ * `streamsHref` re-points the COURSES tab for a page that carries the streams
  * itself (the catalogue sends it to its own age rail and marks it current). */
 export function HoloNav({ streamsHref, streamsCurrent = false }: { streamsHref?: string; streamsCurrent?: boolean }) {
   const segRef = useRef<HTMLElement>(null);
@@ -24,7 +24,7 @@ export function HoloNav({ streamsHref, streamsCurrent = false }: { streamsHref?:
         <nav className="seg" ref={segRef} aria-label="Site" onPointerLeave={() => segRef.current?.classList.remove("lit")}>
           <span className="glow" ref={glowRef} />
           {AX.nav.tabs.map((t) => {
-            const streams = t.label === "STREAMS";
+            const streams = t.label === "COURSES";
             return <a key={t.label} href={streams && streamsHref ? streamsHref : t.href} aria-current={streams && streamsCurrent ? "page" : undefined} onPointerEnter={(e) => lit(e.currentTarget)} onFocus={(e) => lit(e.currentTarget)}>{t.label}</a>;
           })}
         </nav>

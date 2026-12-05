@@ -138,16 +138,7 @@ export default function HomeHolo() {
         </section>
 
         <section className="s wrap" id="subjects">
-          <div className="pick" data-reveal>
-            <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
-            <nav className="pickList" aria-label="Streams">{ST.picks.map((p) => (
-              <a className="pickRow" key={p.n} href={p.href} style={{ "--a": p.accent } as React.CSSProperties}>
-                <span className="n">{p.n}</span>
-                <span className="mid"><b>{p.name}</b><span className="ln">{p.line}</span><span className="meta"><i>{p.who}</i><i className={p.live ? "on" : ""}>{p.state}</i></span></span>
-                <span className="go"><Icon name={p.live ? "chevron" : "lock"} size={16} sw={2.2} /></span>
-              </a>
-            ))}</nav>
-          </div>
+          <div data-reveal><h2 className="t">{ST.title}</h2></div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
             <div className="head"><div className="hex"><Icon name="shield" size={34} sw={1.6} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>

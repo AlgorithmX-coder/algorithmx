@@ -23,7 +23,7 @@ export const AX = {
     ],
     "tabs": [
       {
-        "label": "STREAMS",
+        "label": "COURSES",
         "href": "#subjects"
       },
       {
@@ -170,15 +170,7 @@ export const AX = {
     }
   },
   "streams": {
-    "kicker": "SEVEN STREAMS · TWO LIVE NOW",
-    "title": "Pick your stream. ",
-    "titleAccent": "Start today.",
-    "intro": "Two streams are live and five more are on the way. Every one is built on real projects, from a six year old’s first safe password to an adult’s first job in tech.",
-    "picks": [
-      { "n": "01", "name": "Cybersecurity", "line": "Spot scams at 6. Run real security work at 18.", "who": "AGES 6 TO ADULT", "state": "4 TRACKS LIVE", "live": true, "href": "#cyberPanel", "accent": "#0b8f5a" },
-      { "n": "02", "name": "Workplace Skills", "line": "Email, spreadsheets and AI, practised in a pretend office.", "who": "ADULTS AND FIRMS", "state": "4 TRACKS LIVE", "live": true, "href": "#workPanel", "accent": "#2f5fe0" },
-      { "n": "03", "name": "Five more streams", "line": "In development, locked until launch day.", "who": "COMING NEXT", "state": "UNLOCKS IN 2027", "live": false, "href": "#roadmap", "accent": "#7a5cf0" }
-    ],
+    "title": "Courses",
     "cyber": {
       "tag": "AX // CYBER.SEC",
       "meta": "ENC:256 · STATUS:SECURE · TRACKS:4/4",
