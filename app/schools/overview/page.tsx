@@ -15,7 +15,7 @@ import { UsedRing } from "@/app/components/school-house/SchoolHouse";
 import { courseLook } from "@/app/components/school-house/courseArt";
 import CourseLockup from "@/app/components/CourseLockup";
 import { initials } from "../initials";
-import Locked from "../teach/Locked";
+import Locked from "../Locked";
 import { closedScreen } from "../closedScreen";
 import StaffLink from "./StaffLink";
 import RemoveStaff from "./RemoveStaff";

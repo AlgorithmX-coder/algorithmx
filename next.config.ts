@@ -12,8 +12,14 @@ const nextConfig: NextConfig = {
   // The Cyber Ops landing moved from /cyberstart to /ops. Keep old links
   // and bookmarks working (temporary redirect - the working name is still
   // subject to change). The internal course slug stays "cyberstart".
+  // Teacher packs were taken out (owner, 2026-12-04). A bookmarked pack goes
+  // to the teacher's classes; a pack link someone was sent goes to /schools.
   async redirects() {
-    return [{ source: "/cyberstart", destination: "/ops", permanent: false }];
+    return [
+      { source: "/cyberstart", destination: "/ops", permanent: false },
+      { source: "/schools/teach/shared/:token", destination: "/schools", permanent: false },
+      { source: "/schools/teach/:path*", destination: "/schools/classes", permanent: false },
+    ];
   },
 
   // Security headers on every response (app/lib/securityHeaders.ts says
