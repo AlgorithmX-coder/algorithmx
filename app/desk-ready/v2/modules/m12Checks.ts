@@ -17,6 +17,7 @@ import { findByPath, type SimFs } from "../win11/fs";
 import { andList, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { cellAt, diskBook, evs, of, openBook, sheetOf } from "./xlChecks";
 import { COUNT_WRONG, SUMMARY_FAULTS } from "../win11/copilot/jobs";
+import { prompts, replyTo } from "../win11/copilot/cpState";
 import * as D from "./m12Data";
 
 type Ev = ReturnType<typeof evs>[number];
@@ -32,6 +33,13 @@ const everyone = (s: Sent) => [...s.to, ...s.cc, ...s.bcc];
 const asksFor = (ctx: StepCtx, job: string): Asked[] => of(ctx, "copilotAsked").filter((e) => e.job === job);
 /** Has this reply finished typing out? */
 const replied = (ctx: StepCtx, replyId: string) => of(ctx, "copilotReplied").some((e) => e.msgId === replyId);
+/** Copilot as it is now has a finished reply to a prompt for this job (a
+ *  reload loses the step's events, never the chats). */
+const inChats = (ctx: StepCtx, job: string, good = true): boolean => {
+  const c = ctx.copilot;
+  if (!c) return false;
+  return prompts(c).some((p) => p.job === job && (!good || p.quality === "good") && replyTo(c, p.id)?.shown === undefined && !!replyTo(c, p.id));
+};
 /** The last prompt sent that no lesson job knew. */
 const lastOff = (ctx: StepCtx) => lastOf(of(ctx, "copilotAsked").filter((e) => e.quality === "off"));
 
@@ -42,7 +50,7 @@ function jobStep(job: string, nudges: { missing: (a: Asked) => string; none?: st
   return (ctx: StepCtx): CheckResult => {
     const asks = asksFor(ctx, job);
     const good = asks.find((a) => a.quality === "good" && replied(ctx, a.replyId));
-    if (good) return pass();
+    if (good || (!asks.length && inChats(ctx, job))) return pass();
     const last = lastOf(asks);
     if (last?.quality === "good") return pending();
     if (last) return pending(nudges.missing(last));
@@ -104,7 +112,7 @@ export function phoneStep() {
 export function vagueStep() {
   return (ctx: StepCtx): CheckResult => {
     const asks = asksFor(ctx, "m12-delivery");
-    if (asks.some((a) => replied(ctx, a.replyId))) return pass();
+    if (asks.some((a) => replied(ctx, a.replyId)) || (!asks.length && inChats(ctx, "m12-delivery", false))) return pass();
     if (asks.length) return pending();
     if (lastOff(ctx)) return pending(OFF_NUDGE);
     return pending();
@@ -198,17 +206,17 @@ const refsCol = (f: string, col: string) => new RegExp(`countif\\(\\s*\\$?${col}
 /** Step 3: Copilot's COUNTIF, tested, noticed, corrected, saved. */
 export function countStep() {
   return (ctx: StepCtx): CheckResult => {
-    const asked = asksFor(ctx, "m12-count-hold");
+    const didAsk = asksFor(ctx, "m12-count-hold").length > 0 || inChats(ctx, "m12-count-hold", false);
     const book = openBook(ctx, D.INVOICE_LOG);
     const g5 = cellAt(sheetOf(book, D.INVOICE_SHEET), "G5");
     const disk = cellAt(sheetOf(diskBook(ctx.fs, D.INVOICE_LOG), D.INVOICE_SHEET), "G5");
     const saves = of(ctx, "workbookSaved").filter((e) => e.path === D.INVOICE_LOG);
     if (disk && !disk.formula && num(disk.value) !== null && saves.length) return fail(`G5 has the number ${disk.value} typed in, not a formula. A typed number stays the same when an invoice changes: put a COUNTIF formula in G5, then save again.`);
     if (disk?.formula && refsCol(disk.formula, "D") && saves.length) return fail(`You saved Copilot's formula, and it counts 0. ${COUNT_WRONG} looks in column D, the Amounts, and no amount says Hold. The Status is in column E: change D2:D9 to E2:E9, check G5 shows ${D.ON_HOLD}, then save again.`);
-    if (!g5 || g5.raw === "") return asked.length ? pending() : pending("Ask Copilot for a formula that counts the invoices on hold.");
+    if (!g5 || g5.raw === "") return didAsk ? pending() : pending("Ask Copilot for a formula that counts the invoices on hold.");
     if (!g5.formula) return fail(`G5 has ${g5.raw} typed in, not a formula. A typed number does not change when the list does: put a COUNTIF formula in G5.`);
     if (refsCol(g5.formula, "D")) return pending("G5 shows 0. Look down the Status column: are there really no invoices on hold?");
-    if (!asked.length) return pending("Ask Copilot for the formula first: the step is about checking what it gives you.");
+    if (!didAsk) return pending("Ask Copilot for the formula first: the step is about checking what it gives you.");
     if (num(g5.value) !== D.ON_HOLD) return pending(`G5 shows ${g5.value}. Count the Hold rows yourself: there are ${D.ON_HOLD}. Check which column the formula looks in.`);
     if (!disk?.formula || num(disk.value) !== D.ON_HOLD) return pending(`G5 shows ${D.ON_HOLD}. Save the workbook (Ctrl+S).`);
     return pass();

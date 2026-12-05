@@ -224,3 +224,14 @@ describe("Lesson 5: never paste in", () => {
     expect(rulesReason(D.RULES_EXAMPLE)).toBeNull();
   });
 });
+
+describe("after a reload", () => {
+  it("the step's events are gone, but a finished good reply in the remembered chats still passes", () => {
+    const l = lesson("m12-meet-notes");
+    l.ask(`Turn these notes into three bullet points: ${NOTES_TEXT}`);
+    expectPass(l.judge({ raw: [] }));
+    const v = lesson("m12-meet-notes");
+    v.ask("tidy my notes please");
+    expectPending(v.judge({ raw: [] }));
+  });
+});
