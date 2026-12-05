@@ -144,8 +144,7 @@ export default function PrivacyPage() {
             For the adults at a school we hold a name, a work email address, a scrambled
             password, and the classes they run. Whoever holds the school&rsquo;s licence
             sees the name and email address of everyone on its staff, and can invite and
-            remove them. Teacher packs can be shared by a link; we count how often a
-            link is opened and when, not who opened it.
+            remove them.
           </p>
         </Section>
 
