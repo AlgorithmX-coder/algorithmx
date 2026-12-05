@@ -407,3 +407,25 @@
 .hv4 .hm-face{backface-visibility:visible}
 .hv4 .hm-gloss{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.65) 0%,rgba(255,255,255,.18) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22) 100%)}
 .hv4 .hm-rim{padding:1px;opacity:.55}
+
+/* ── Dusk office photography: one office at blue hour runs down the page (owner 12-05).
+   The hero photo is masked, not colour-faded, so it melts into any page
+   colour: strongest behind the laptop, faint behind the headline. It runs
+   150px past the hero so the nearest desk is not cut off. Three sections
+   then sit on washed photos of the same office. All light theme. ── */
+.hv4 .hero::before{content:"";position:absolute;top:0;bottom:-150px;left:50%;width:100vw;transform:translateX(-50%);z-index:0;pointer-events:none;background:url(/home-bg/dusk-office.webp) right bottom/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%),linear-gradient(90deg,rgba(0,0,0,.05) 0,rgba(0,0,0,.14) 14%,rgba(0,0,0,.36) 34%,rgba(0,0,0,.72) 56%,rgba(0,0,0,.94) 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%),linear-gradient(90deg,rgba(0,0,0,.05) 0,rgba(0,0,0,.14) 14%,rgba(0,0,0,.36) 34%,rgba(0,0,0,.72) 56%,rgba(0,0,0,.94) 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.hv4 .hero .copy{position:relative;z-index:1}
+.hv4 .hero .copy p{text-shadow:0 0 10px #f7f8fb,0 0 4px #f7f8fb,0 0 18px #f7f8fb}
+.hv4 .atmo{opacity:.55}
+.hv4 #the-state-of-play{position:relative}
+.hv4 #the-state-of-play>*{position:relative;z-index:1}
+.hv4 #the-state-of-play::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:0;pointer-events:none;background:linear-gradient(rgba(247,248,251,.5),rgba(247,248,251,.5)),url(/home-bg/dusk-skyline.webp) center 60%/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%)}
+.hv4 #testimonials{position:relative}
+.hv4 #testimonials>*{position:relative;z-index:1}
+.hv4 #testimonials::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:0;pointer-events:none;background:linear-gradient(rgba(247,248,251,.6),rgba(247,248,251,.6)),url(/home-bg/dusk-desk.webp) center/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%)}
+.hv4 #faq{position:relative}
+.hv4 #faq>*{position:relative;z-index:1}
+.hv4 #faq::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:0;pointer-events:none;background:linear-gradient(rgba(247,248,251,.68),rgba(247,248,251,.68)),url(/home-bg/dusk-team.webp) left center/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%)}
+.hv4 #faq::before{transform:translateX(-50%) scaleX(-1)}
+/* one column: the photo sits behind the laptop only, the text keeps a clean page */
+@media (max-width:900px){.hv4 .hero::before{top:auto;height:620px;bottom:-90px;background-image:url(/home-bg/dusk-office-sm.webp);background-position:62% bottom;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.8) 30%,rgba(0,0,0,.8) 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.8) 30%,rgba(0,0,0,.8) 78%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}.hv4 .hero .copy p{text-shadow:none}.hv4 #the-state-of-play::before{background-image:linear-gradient(rgba(247,248,251,.58),rgba(247,248,251,.58)),url(/home-bg/dusk-skyline-sm.webp)}.hv4 #testimonials::before{background-image:linear-gradient(rgba(247,248,251,.66),rgba(247,248,251,.66)),url(/home-bg/dusk-desk-sm.webp)}.hv4 #faq::before{background-image:linear-gradient(rgba(247,248,251,.78),rgba(247,248,251,.78)),url(/home-bg/dusk-team-sm.webp)}}
