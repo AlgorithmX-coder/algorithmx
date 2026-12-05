@@ -155,7 +155,7 @@ export const JOBS: Record<string, Job> = {
     parts: [
       { id: "who", label: "who it is to (Rita at Oak Street Deli)", re: /rita|oak street/ },
       { id: "day", label: "the new day (Friday 11 December)", re: /friday/ },
-      { id: "time", label: "the time (8am to 10am)", re: /\b8(:00)?\s*(am|a\.m\.)?\s*(to|-|until|till|and|\u2013)\s*10\b|\b8-10\b/ },
+      { id: "time", label: "the time (8am to 10am)", re: /\b8(:00)?\s*(am|a\.m\.)?\s*(to|-|until|till|and|\u2013)\s*10(?![0-9])|\b8-10\b/ },
       { id: "tone", label: "the tone (friendly, or polite)", re: /friendly|polite|warm|kind|apolog|sorry|professional|cheerful/ },
       { id: "short", label: "how long (short)", re: /short|brief|concise|few lines|quick|not long/ },
     ],

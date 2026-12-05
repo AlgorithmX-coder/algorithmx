@@ -121,8 +121,8 @@ export function goodDraftStep() {
 const PLACEHOLDER = /\[[^\]\n]{1,40}\]/;
 const VAGUE_DRAFT = /\[insert|update regarding your recent delivery|\[customer name\]/i;
 const CHATTER = /here'?s a draft|here is a draft|^\s*subject\s*:/im;
-const WRONG_TIME = /\b9\s*(am|a\.m\.)?\s*(to|-|and|until|–)\s*11\b/i;
-const RIGHT_TIME = /\b8\s*(:00)?\s*(am|a\.m\.)?\s*(to|-|and|until|till|–)\s*10\b/i;
+const WRONG_TIME = /\b9\s*(am|a\.m\.)?\s*(to|-|and|until|\u2013)\s*11(?![0-9])/i;
+const RIGHT_TIME = /\b8\s*(:00)?\s*(am|a\.m\.)?\s*(to|-|and|until|till|\u2013)\s*10(?![0-9])/i;
 
 /** Why a delivery email is not ready to go, or null. */
 export function deliveryReason(sent: Sent): string | null {

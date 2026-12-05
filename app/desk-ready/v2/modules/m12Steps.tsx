@@ -16,7 +16,7 @@
  * writes down three rules. Each lesson's first step lays out its own work,
  * so it can be played on its own. */
 
-import type { DoIt } from "../shell/types";
+import type { DoIt, SimStep } from "../shell/types";
 import type { Needs } from "../win11/ensure";
 import { COUNT_RIGHT, SUMIF_FORMULA } from "../win11/copilot/jobs";
 import * as C from "./m12Checks";
@@ -376,3 +376,6 @@ export const NEVER_DO: DoIt = {
     },
   ],
 };
+
+export const M12_DO = [GOOD_BAD_DO, DRAFT_DO, FORMULA_DO, CHECK_DO, NEVER_DO];
+export const M12_SIM_STEPS: SimStep[] = M12_DO.flatMap((d) => d.steps.filter((s): s is SimStep => s.kind === "sim"));
