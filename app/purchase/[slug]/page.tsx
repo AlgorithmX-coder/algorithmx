@@ -39,6 +39,7 @@ import FadeIn from "./FadeIn";
 import BuyForm from "./BuyForm";
 import AwaitPayment from "./AwaitPayment";
 import { startCheckoutAction } from "./actions";
+import PlausibleGoal from "@/app/components/PlausibleGoal";
 
 const C = CYBER_PALETTE;
 
@@ -174,7 +175,7 @@ function BuyView({
             </p>
           )}
 
-          <BuyForm action={startCheckoutAction.bind(null, course.slug)} price={price} />
+          <BuyForm action={startCheckoutAction.bind(null, course.slug)} price={price} course={course.slug} />
 
           <p style={{ ...bodyText, fontSize: 12.5, margin: 0, opacity: 0.8 }}>
             Payment is handled securely by Stripe. Your receipt goes to {email || "the address on your account"}.
@@ -260,6 +261,7 @@ function Processing({ course }: { course: ConsumerCourse }) {
 function SuccessView({ course, product }: { course: ConsumerCourse; product: ProductView }) {
   return (
     <PurchaseFrame>
+      <PlausibleGoal name="Purchase" props={{ course: course.slug }} revenuePence={course.pence} once={`purchase:${course.slug}`} />
       <FadeIn>
         <section
           data-purchase-state="success"

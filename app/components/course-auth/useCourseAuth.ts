@@ -18,6 +18,7 @@ import { signIn } from "next-auth/react";
 import { LOGIN_LIMITED_CODE, TOO_MANY } from "@/app/lib/rateLimitWords";
 import { courseHomeFor, safeCourseSlug } from "@/app/lib/courseIntent";
 import { passwordProblem } from "@/app/lib/passwordPolicy";
+import { trackGoal } from "@/app/lib/plausible";
 import { SHARED, authPack, type AuthPackKey } from "./content";
 
 export type AuthMode = "login" | "signup";
@@ -117,6 +118,7 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
           setBusy(false);
           return;
         }
+        trackGoal("Sign Up", { props: { course: t.slug } });
         /* A callback (the buy page, say) survives the hop to sign-in. */
         router.push(`${t.base}/login?registered=true${callback ? `&callbackUrl=${encodeURIComponent(callback)}` : ""}`);
       }

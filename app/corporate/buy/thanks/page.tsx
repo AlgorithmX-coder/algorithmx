@@ -5,6 +5,7 @@ import { CYBER_SECURED_NAME, liveTrackNames } from "@/app/lib/cyberSecured";
 import { purchaseFromMetadata } from "@/app/lib/cyberSecuredPricing";
 import OrderDesk, { ArrowIcon, CheckIcon, TrustPlates } from "@/app/components/order-desk/OrderDesk";
 import { CORP_FOOT_LEFT, CORP_FOOT_RIGHT } from "../parts";
+import PlausibleGoal from "@/app/components/PlausibleGoal";
 
 /* /corporate/buy/thanks: after Stripe. The webhook does the work; this
  * page only says what happens next, naming the firm, the seat count and
@@ -23,12 +24,14 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   let firm: string | null = null;
   let email: string | null = null;
   let seats = 0;
+  let amountTotal: number | undefined;
   if (session_id && stripeConfigured()) {
     try {
       const s = await stripe().checkout.sessions.retrieve(session_id);
       firm = s.metadata?.firmName ?? null;
       email = s.metadata?.adminEmail ?? s.customer_details?.email ?? null;
       seats = purchaseFromMetadata(s.metadata ?? {}).people;
+      amountTotal = s.amount_total ?? undefined;
     } catch (err) {
       console.error("[corporate/buy/thanks] could not read the session", err instanceof Error ? err.message : err);
     }
@@ -37,6 +40,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   const seatLine = seats > 0 ? `${seats} ${CYBER_SECURED_NAME} ${seats === 1 ? "seat" : "seats"}` : null;
   return (
     <OrderDesk family="corp" thanks footLeft={CORP_FOOT_LEFT} footRight={CORP_FOOT_RIGHT}>
+      <PlausibleGoal name="Firm Purchase" props={{ seats }} revenuePence={amountTotal} once={session_id ? `firm:${session_id}` : undefined} />
       <div className="odk-grid">
         <div>
           <span className="odk-eyebrow" data-rise><i />Payment received</span>
