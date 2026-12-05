@@ -170,14 +170,16 @@
 /* A Look Inside: TV guide */
 .hv4sat .guide{background:linear-gradient(180deg,var(--cream) 0%,var(--sky2) 30%,var(--sky2) 70%,var(--cream) 100%)}
 .hv4sat .tv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
-.hv4sat .tv{position:relative;min-height:352px;aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:#0a0e1e;box-shadow:0 0 0 5px #fff,0 0 0 6.5px rgba(27,27,42,.08),0 24px 46px -24px rgba(27,27,42,.5);transition:transform .5s var(--ease),box-shadow .5s var(--ease);display:flex;flex-direction:column;justify-content:flex-end;padding:10px}
+.hv4sat .tv{position:relative;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 6.5px rgba(27,27,42,.08),0 24px 46px -24px rgba(27,27,42,.5);transition:transform .5s var(--ease),box-shadow .5s var(--ease);display:flex;flex-direction:column}
+/* The art gets its own window above the words, 4:3 like the dashboard tiles (owner 12-04: the caption box was covering the pictures). */
+.hv4sat .tv .pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0a0e1e}
 .hv4sat .tv[data-in]:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 0 0 5px #fff,0 0 0 6.5px rgba(27,27,42,.1),0 34px 56px -26px rgba(27,27,42,.55)}
 .hv4sat .tv img{transition:transform 1.2s var(--ease)}
 .hv4sat .tv:hover img{transform:scale(1.04)}
-.hv4sat .tv::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,12,28,.15) 0%,rgba(8,12,28,0) 30%,rgba(8,12,28,0) 60%,rgba(8,12,28,.35) 100%);pointer-events:none}
+.hv4sat .tv .pic::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,12,28,.15) 0%,rgba(8,12,28,0) 30%,rgba(8,12,28,0) 80%,rgba(8,12,28,.2) 100%);pointer-events:none}
 .hv4sat .tv .num{position:absolute;left:12px;top:12px;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 26px/1 var(--display);color:var(--ink);box-shadow:0 8px 18px -8px rgba(27,27,42,.6);--r:-6deg;z-index:2}
 .hv4sat .tv .num::before{content:"";position:absolute;inset:4px;border-radius:50%;border:3px solid var(--c)}
-.hv4sat .tv .cap{position:relative;z-index:2;background:#fff;border-radius:18px;padding:14px 16px 15px;box-shadow:0 10px 24px -14px rgba(27,27,42,.5)}
+.hv4sat .tv .cap{position:relative;z-index:2;flex:1;background:#fff;padding:14px 18px 17px;border-top:3px solid var(--c)}
 .hv4sat .tv .cap .ey{display:flex;align-items:center;gap:8px;font:700 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .hv4sat .tv .cap .ey i{width:18px;height:4px;border-radius:999px;background:var(--c)}
 .hv4sat .tv .cap h3{font:600 17.5px/1.25 var(--display);color:var(--ink);margin-top:6px}

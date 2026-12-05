@@ -48,6 +48,10 @@ function makeCubePoints(cyan: number, lite: number, mag: number): Pt[] {
   return out;
 }
 
+/* Owner 12-05: the page felt too animated. The headline prints once and then
+ * holds still; the repeating scan pass is switched off, not deleted. */
+const RESCAN: boolean = false;
+
 export default function HoloHero() {
   const sc = AX.hero.screen;
   const heroRef = useRef<HTMLElement>(null);
@@ -180,7 +184,7 @@ export default function HoloHero() {
       else { aCol = 0; typeA = 1; jitter = 0; }
       /* the scan head */
       let scanLine = -1, headX = 0;
-      if (phase === "scan" && lines.length) {
+      if (RESCAN && phase === "scan" && lines.length) {
         const sEl = el - T.construct - T.settle, per = SCAN.line + SCAN.gap, cyc = lines.length * per + SCAN.pause, u = sEl % cyc, li = Math.floor(u / per);
         if (li < lines.length) { const w = (u - li * per) / SCAN.line; if (w <= 1) { scanLine = li; const L = lines[li]; headX = L.min - SCAN.ahead - 10 + (L.max - L.min + SCAN.ahead + SCAN.behind + 20) * w; } }
       }

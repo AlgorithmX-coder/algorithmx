@@ -1,0 +1,281 @@
+/* Business paperwork in the PDF viewer and Outlook's previewer, and photos
+ * of receipts. Prefix: pp-. */
+
+.pp-fit {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 24px;
+}
+.pp-slot {
+  position: relative;
+  flex: none;
+}
+.pp-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.12);
+  padding: 46px 50px 40px;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #1f1f1f;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  text-align: left;
+}
+.pp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1f1f1f;
+  padding-bottom: 16px;
+}
+.pp-firm {
+  display: flex;
+  gap: 12px;
+}
+.pp-firm > div {
+  display: flex;
+  flex-direction: column;
+}
+.pp-firm span {
+  color: #555;
+  font-size: 11.5px;
+}
+.pp-mark {
+  display: block;
+  flex: none;
+}
+.pp-firm-name {
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+.pp-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1f1f;
+}
+.pp-row {
+  display: flex;
+  gap: 26px;
+  align-items: flex-start;
+}
+.pp-row > * {
+  flex: 1;
+}
+.pp-party {
+  display: flex;
+  flex-direction: column;
+}
+.pp-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b6b6b;
+  margin-bottom: 3px;
+}
+.pp-facts {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.pp-facts th {
+  text-align: left;
+  font-weight: 400;
+  color: #555;
+  padding: 3px 10px 3px 0;
+  white-space: nowrap;
+}
+.pp-facts td {
+  font-weight: 700;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.pp-lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.pp-lines th {
+  background: #f0f0f0;
+  text-align: left;
+  padding: 7px 8px;
+  border-top: 1px solid #bbb;
+  border-bottom: 1px solid #bbb;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pp-lines td {
+  padding: 8px;
+  border-bottom: 1px solid #e3e3e3;
+  vertical-align: top;
+}
+.pp-lines .pp-fill td {
+  height: 90px;
+  border-bottom: 1px solid #bbb;
+}
+.pp-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+.pp-unit {
+  color: #666;
+}
+.pp-end {
+  align-items: flex-start;
+}
+.pp-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.pp-bank {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ccc;
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+.pp-bank[data-notice] {
+  border: 2px solid #b4232a;
+}
+.pp-notice {
+  color: #b4232a;
+  margin-bottom: 4px;
+}
+.pp-sums {
+  flex: 0 0 230px !important;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-left: auto;
+}
+.pp-sums th {
+  text-align: left;
+  font-weight: 400;
+  padding: 5px 8px;
+}
+.pp-sums td {
+  text-align: right;
+  padding: 5px 8px;
+}
+.pp-sum-total th,
+.pp-sum-total td {
+  font-weight: 700;
+  border-top: 2px solid #1f1f1f;
+  font-size: 14px;
+}
+.pp-foot {
+  margin-top: auto;
+  border-top: 1px solid #ccc;
+  padding-top: 8px;
+  font-size: 10px;
+  color: #777;
+  text-align: center;
+}
+.pp-sign {
+  position: relative;
+  border: 1px solid #bbb;
+  padding: 12px 14px 18px;
+}
+.pp-sign-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto 0.7fr;
+  gap: 10px;
+  align-items: end;
+  margin-top: 16px;
+  font-size: 11.5px;
+}
+.pp-sign-line {
+  border-bottom: 1px solid #555;
+  height: 26px;
+  position: relative;
+}
+.pp-print {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  font-family: "Ink Free", "Segoe Print", "Bradley Hand", cursive;
+  color: #1d3a8a;
+  font-size: 14px;
+}
+.pp-hand {
+  font-family: "Segoe Script", "Segoe Print", "Bradley Hand", "Brush Script MT", cursive;
+  color: #1d3a8a;
+}
+.pp-hand-sig {
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  font-size: 19px;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+}
+.pp-hand-date {
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pp-hand-note {
+  position: absolute;
+  right: 18px;
+  top: -34px;
+  font-size: 20px;
+  transform: rotate(-6deg);
+  white-space: nowrap;
+}
+.pp-hand-wrap {
+  position: relative;
+  display: inline-block;
+  padding: 0 6px;
+}
+.pp-hand-ring {
+  position: absolute;
+  inset: -6px -4px;
+  border: 2px solid #1d3a8a;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+}
+
+/* A photo: fills the viewer, like an image opened in Edge. */
+.pp-photo {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f1f1f;
+}
+.pp-photo-svg {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+}
+.pp-hand-wrap[data-struck]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px solid #1d3a8a;
+  transform: rotate(-12deg);
+}
+.pp-hand-qty {
+  font-size: 20px;
+  margin-left: 8px;
+  display: inline-block;
+  transform: rotate(-6deg);
+}

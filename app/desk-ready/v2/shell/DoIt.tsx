@@ -5,10 +5,12 @@ import type { DoStep, Lesson, SimStep } from "./types";
 import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type SimSeed, type StepCtx, type StepEvent } from "./sim";
 import { KEY, PC, readList, writeList } from "./store";
 import { mergeNeeds } from "../win11/ensure";
+import { resumeWeb } from "../win11/web/webState";
 import { SimSlot } from "./SimSlot";
 import { OrderBoard } from "./OrderBoard";
 import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
+import { difmEnd, showNext } from "./difm";
 
 /* Do it (spec section 6): the hands-on frame around the Windows 11
  * simulator, laid out so the simulated screen gets as much room as the
@@ -29,12 +31,15 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   if (!seed) return seed;
   /* a call in progress carries on: only the step that begins the run starts it afresh */
   const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
-  return { ...seed, closeExcel: false, closeWord: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, ...(teams ? { teams } : {}) } };
+  /* nor does what the run clears at its start: by now that is the learner's own work */
+  return { ...seed, closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
   const steps = lesson.doIt.steps;
   const [at, setAt] = useState(0);
+  const atRef = useRef(at);
+  atRef.current = at;
   const [passed, setPassed] = useState<boolean[]>(() => steps.map(() => false));
   const passedRef = useRef(passed);
   passedRef.current = passed;
@@ -140,7 +145,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
 
   /** What a check reads: the events since the step began, and the
    *  remembered computer's mailbox and files as they are now. */
-  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), now: handle.current?.now?.() }), []);
+  const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), web: handle.current?.web?.(), screen: handle.current?.screen?.(), now: handle.current?.now?.() }), []);
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {
@@ -210,6 +215,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       events.current = [];
       raw.current = [];
     }
+    const startedAt = at;
     busyRef.current = true;
     setBusy(true);
     setMsg(null);
@@ -222,7 +228,9 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     busyRef.current = false;
     setBusy(false);
     const r = (step as SimStep).check(ctxNow());
-    if (r.status === "pass") {
+    const end = difmEnd(startedAt, atRef.current, r.status);
+    if (end === "skip") return; // the learner has moved on: say nothing over the new step
+    if (end === "did") {
       markPassed(at);
       setMsg({ tone: "did", text: `Done for you. ${step.didIt}` });
     } else {
@@ -290,12 +298,12 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
               Check my answer
             </Btn>
           )}
-          {done && at < steps.length - 1 && (
+          {showNext(done, busy, at, steps.length) && (
             <Btn onClick={() => goStep(at + 1)}>
               Next step <Arrow />
             </Btn>
           )}
-          {finished && (
+          {finished && !busy && (
             <Btn tone="good" onClick={onNext}>
               On to the quick check <Arrow />
             </Btn>

@@ -18,6 +18,9 @@ export interface OpenApi {
   excel(name: string, content: string | undefined): void;
   /** Open a document in Word (a temporary copy, in Protected View). */
   word(name: string, content: string | undefined): void;
+  /** Open a PDF or a picture in Microsoft Edge (a copy in Downloads, as a
+   *  browser keeps what it opens). */
+  edge(name: string, content: string | undefined): void;
   /** Show Outlook's own previewer. */
   preview(): void;
 }
@@ -30,12 +33,15 @@ const REGISTRY: Record<string, Opener> = {
   csv: (f, api) => api.excel(f.name, f.content),
   docx: (f, api) => api.word(f.name, f.content),
   dotx: (f, api) => api.word(f.name, f.content),
+  pdf: (f, api) => api.edge(f.name, f.content),
+  /* a photo of a receipt or a ticket; a picture with nothing to show stays in the previewer */
+  jpg: (f, api) => (f.content?.startsWith('{"app":"practice-paper"') ? api.edge(f.name, f.content) : api.preview()),
 };
 
 /** The app an attachment opens in, for the "Open in ..." button. */
 export function appNameFor(name: string): string {
   const e = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
-  return e === "xlsx" || e === "csv" ? "Excel" : e === "docx" || e === "dotx" ? "Word" : "Notepad";
+  return e === "xlsx" || e === "csv" ? "Excel" : e === "docx" || e === "dotx" ? "Word" : e === "pdf" || e === "jpg" ? "Microsoft Edge" : "Notepad";
 }
 
 export function registerOpenWith(ext: string, fn: Opener) {

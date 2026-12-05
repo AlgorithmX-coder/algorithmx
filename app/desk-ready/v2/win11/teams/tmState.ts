@@ -139,6 +139,47 @@ export interface TPending {
   msg: TMessage;
 }
 
+/** A voicemail left on Jordan's desk phone (Teams Phone). There is no
+ * sound in the practice course: the transcript shows line by line as it plays. */
+export interface Voicemail {
+  id: string;
+  name: string;
+  company?: string;
+  number: string;
+  /** When it was left (ms). */
+  at: number;
+  /** How long the message is (seconds). */
+  seconds: number;
+  /** The transcript: each line shows once playback passes `at` seconds. */
+  lines: { at: number; text: string }[];
+  /** Played to the end at least once. */
+  heard: boolean;
+}
+
+/** One call in the desk phone's History. */
+export interface CallRecord {
+  id: string;
+  name: string;
+  company?: string;
+  number: string;
+  at: number;
+  way: "in" | "out" | "missed";
+  seconds: number;
+}
+
+/** Someone the desk phone really reaches on this practice computer: ringing
+ * the number plays the call, its words shown line by line as it goes.
+ * "me" lines are what Jordan says, scripted. */
+export interface PhoneLine {
+  id: string;
+  /** As written: "01632 960 552". Matched on the digits only. */
+  number: string;
+  name: string;
+  company?: string;
+  seconds: number;
+  lines: { at: number; who: "them" | "me"; text: string }[];
+}
+
 export interface TeamsState {
   v: 1;
   me: { presence: Presence; auto: boolean };
@@ -148,6 +189,11 @@ export interface TeamsState {
   pending: TPending[];
   nextId: number;
   meeting: MeetingRun | null;
+  /** The desk phone: voicemails and call history. */
+  voicemails?: Voicemail[];
+  calls?: CallRecord[];
+  /** Numbers that answer when rung. */
+  lines?: PhoneLine[];
 }
 
 /* ---------- the Northfield team ---------- */
@@ -449,4 +495,11 @@ export interface TeamsNeeds {
    * and microphone as given) on that part of the script, unless already
    * there; "left" means it has happened; "none" means no meeting is open. */
   meeting?: { eventId: string; title: string; script?: string; state: "prejoin" | "in" | "left" | "none"; part?: string; camera?: boolean; mic?: boolean };
+  /** Voicemails on the desk phone, added when missing (by id). Putting the
+   * step back makes them unheard again. */
+  voicemails?: Voicemail[];
+  /** Calls in the phone's History, added when missing (by id). */
+  calls?: CallRecord[];
+  /** Numbers that answer when rung, kept up to date (by id). */
+  lines?: PhoneLine[];
 }

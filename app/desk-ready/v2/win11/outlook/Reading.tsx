@@ -12,6 +12,8 @@ import { AttachmentChip, Avatar } from "./bits";
 import { F, fmtSize, fullTime, type MailLink, type Message, type Person } from "./mail";
 import { OI } from "./olIcons";
 import { appNameFor, openerFor } from "./openWith";
+import { readPaper } from "../edge/paper";
+import { PaperPdf, PaperPhoto } from "../edge/PaperView";
 import { previewRows } from "../excel/file";
 import { attachmentLines } from "./previewText";
 import { EmptyArt } from "./Outlook";
@@ -330,7 +332,19 @@ export function Preview({ o, id }: { o: OutlookState; id: string }) {
   if (!a) return null;
   const ext = a.name.split(".").pop()?.toLowerCase() ?? "";
   let page: ReactNode;
-  if (ext === "txt") page = <pre className="olk-pv-text">{a.content}</pre>;
+  const paper = readPaper(a.content);
+  if (paper)
+    page =
+      ext === "pdf" ? (
+        <div className="olk-pv-paper" data-sim="outlook.preview.paper">
+          <PaperPdf doc={paper} />
+        </div>
+      ) : (
+        <div className="olk-pv-photo" data-sim="outlook.preview.photo">
+          <PaperPhoto doc={paper} />
+        </div>
+      );
+  else if (ext === "txt") page = <pre className="olk-pv-text">{a.content}</pre>;
   else if (ext === "xlsx" || ext === "csv") {
     const rows = previewRows(a.content, a.name) ?? (a.preview ? a.preview.split("\n").map((r) => r.split(",")) : [["Name", "Mon", "Tue", "Wed", "Thu", "Fri", "Total"], ["Jordan Miles", "7.5", "7.5", "7.5", "7.5", "7.5", "37.5"]]);
     page = (

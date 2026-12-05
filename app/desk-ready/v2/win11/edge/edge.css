@@ -522,3 +522,13 @@
   font: 12px Consolas, "Cascadia Mono", monospace;
   white-space: pre-wrap;
 }
+
+/* A picture (.jpg) opened in Edge: on a dark page, fitted to the window. */
+.w11 .eg-img {
+  height: 100%;
+  min-height: 100%;
+  background: #1f1f1f;
+}
+.w11 .eg-pdf-scroll .pp-fit {
+  padding: 0;
+}

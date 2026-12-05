@@ -12,6 +12,7 @@ import { F, applyMail, withFolders, type Contact, type MailState, type Message, 
 import { withCal, type CalEvent, type FreeBusy } from "./outlook/cal";
 import { ensureTeams, restoreTeams } from "./teams/teamsNeeds";
 import type { TeamsNeeds, TeamsState } from "./teams/tmState";
+import { ensureWeb, mergeWebNeeds, restoreWeb, type WebNeeds, type WebState } from "./web/webState";
 
 export interface FileNeed {
   /** "Documents/Invoices/Invoice 4420.pdf". */
@@ -62,6 +63,8 @@ export interface Needs {
   teams?: TeamsNeeds;
   /** Events whose reminder comes back when the step starts (dismissed last time). */
   remind?: string[];
+  /** The websites: courier bookings, holiday requests and the team's leave. */
+  web?: WebNeeds;
 }
 
 export interface Computer {
@@ -69,6 +72,8 @@ export interface Computer {
   mail: MailState;
   /** Teams (left out on a computer from before Teams). */
   teams?: TeamsState;
+  /** What the websites remember (left out on a computer from before them). */
+  web?: WebState;
 }
 
 function ensureFolder(fs: SimFs, path: string, now: number): SimFs {
@@ -115,6 +120,13 @@ function writeNeed(fs: SimFs, f: FileNeed, now: number, replace: boolean): SimFs
     delete node.syncAt;
     if (!f.meta?.versions) delete node.versions;
     out = { ...out, nodes: { ...out.nodes, [n.id]: node } };
+  }
+  /* written afresh, it is shared only as the step says: last go's sharing goes */
+  const w = replace && !f.meta?.share ? getNode(out, r.ids[0]) : undefined;
+  if (w?.share) {
+    const node: FsNode = { ...w };
+    delete node.share;
+    out = { ...out, nodes: { ...out.nodes, [w.id]: node } };
   }
   return out;
 }
@@ -191,8 +203,12 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   if (needs.remind?.length && mail.cal?.events.some((e) => needs.remind!.includes(e.id) && e.dismissed)) mail = { ...mail, cal: { ...mail.cal, events: mail.cal.events.map((e) => (needs.remind!.includes(e.id) ? { ...e, dismissed: false } : e)) } };
   const teams = needs.teams && pc.teams ? ensureTeams(pc.teams, needs.teams, now) : pc.teams;
 
-  if (fs === pc.fs && mail === pc.mail && teams === pc.teams) return pc;
-  return { fs, mail, ...(teams ? { teams } : {}) };
+  let web = needs.web && pc.web ? ensureWeb(pc.web, needs.web) : pc.web;
+  /* the phone is on the desk only for the steps that put it there */
+  if (web?.phone && needs.web?.phone !== true) web = { ...web, phone: false };
+
+  if (fs === pc.fs && mail === pc.mail && teams === pc.teams && web === pc.web) return pc;
+  return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}) };
 }
 
 /**
@@ -241,7 +257,8 @@ export function restore(pc: Computer, needs: Needs, now: number): Computer {
     mail = { ...mail, messages: mail.messages.filter((m) => !(m.invite && ids.has(m.invite.eventId) && m.folder === F.sent)) };
   }
   const teams = needs.teams && pc.teams ? restoreTeams(pc.teams, needs.teams, now) : pc.teams;
-  return { fs, mail, ...(teams ? { teams } : {}) };
+  const web = needs.web && pc.web ? restoreWeb(pc.web, needs.web) : pc.web;
+  return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}) };
 }
 
 /** Several steps' needs as one (for putting back a run of steps). */
@@ -266,8 +283,9 @@ export function mergeNeeds(list: (Needs | undefined)[]): Needs {
     add("busy", n.busy);
     if (n.teams) {
       const t = out.teams ?? {};
-      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting };
+      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting, voicemails: [...(t.voicemails ?? []), ...(n.teams.voicemails ?? [])], calls: [...(t.calls ?? []), ...(n.teams.calls ?? [])], lines: [...(t.lines ?? []), ...(n.teams.lines ?? [])] };
     }
+    if (n.web) out.web = mergeWebNeeds(out.web, n.web);
   }
   return out;
 }

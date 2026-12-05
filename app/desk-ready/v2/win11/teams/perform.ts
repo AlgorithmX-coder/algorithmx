@@ -11,6 +11,7 @@ import { F } from "../outlook/mail";
 import { currentAsk, type Want } from "./tmMeeting";
 import { SCRIPTS } from "./scripts";
 import { chatWith, findChannel, nameOf, type Presence, type ReactionKind } from "./tmState";
+import { lineFor } from "./voicemail";
 
 export const TEAMS_ACTIONS = new Set([
   "openTeams", //            view? ("chat" | "teams" | "calendar" ...)
@@ -50,6 +51,9 @@ export const TEAMS_ACTIONS = new Set([
   "removeCancelled", //      { msgId }
   "dismissReminder", //      eventId
   "joinFromReminder", //     eventId
+  "openCalls", //            "history" | "voicemail" | "contacts"  (Calls on the rail, then the tab)
+  "playVoicemail", //        voicemail id  (opens it, Play, and hurries it to the end)
+  "placeCall", //            "01632 960 552" | { number, hangUp?: false }  (Calls, types the number, Call, hurries the call to the end, End call)
 ]);
 
 type A = Record<string, unknown>;
@@ -133,7 +137,83 @@ export async function performTeams(action: string, arg: unknown, k: PerformKit) 
     return w;
   };
 
+  const openCalls = async (w: string, tab: "history" | "voicemail" | "contacts") => {
+    if (tm(w).view !== "calls") {
+      await point("teams.rail.calls", "Opening Calls");
+      t.setView(w, "calls");
+      await settle();
+    }
+    if ((tm(w).vm?.tab ?? "history") !== tab) {
+      await point(`calls.tab.${tab}`, `Choosing ${tab[0].toUpperCase()}${tab.slice(1)}`);
+      t.callsTab(w, tab);
+      await settle();
+    }
+  };
+
   switch (action) {
+    case "placeCall": {
+      const w = await ensureTeams();
+      const number = str || s("number");
+      if (tm(w).view !== "calls") {
+        await point("teams.rail.calls", "Opening Calls");
+        t.setView(w, "calls");
+        await settle();
+      }
+      if (tm(w).call) {
+        await point("calls.hangup", "Ending the call that was on");
+        t.hangUp(w);
+        await settle();
+      }
+      await point("calls.dial", `Typing ${number}`);
+      await typeChars(number, (x) => t.setDial(w, x), 40);
+      await point("calls.call", "Choosing Call");
+      t.dial(w, number);
+      await settle();
+      const line = lineFor(st().teams, number);
+      if (!line) return;
+      /* the call plays quickly here, about four seconds in all, so every line shows */
+      const steps = 16;
+      for (let i = 0; i < steps && tm(w).call && !tm(w).call!.ended; i++) {
+        await sleep(250);
+        t.callAdvance(w, line.seconds / steps + 0.01);
+      }
+      await settle();
+      if (a.hangUp !== false) {
+        await point("calls.hangup", "Choosing End call");
+        t.hangUp(w);
+        await settle();
+      }
+      return;
+    }
+    case "openCalls": {
+      const w = await ensureTeams();
+      const tab = str === "voicemail" || str === "contacts" ? str : "history";
+      await openCalls(w, tab);
+      return;
+    }
+    case "playVoicemail": {
+      const w = await ensureTeams();
+      const id = str || s("id");
+      const v = st().teams.voicemails?.find((x) => x.id === id);
+      if (!v) throw new Error(`No voicemail ${id}`);
+      await openCalls(w, "voicemail");
+      if (tm(w).vm?.open !== id) {
+        await point(`vm.item.${id}`, `Opening the voicemail from ${v.name}`);
+        t.openVoicemail(w, id);
+        await settle();
+      }
+      await point("vm.play", "Choosing Play");
+      if (tm(w).vm?.pos && tm(w).vm!.pos >= v.seconds) t.vmRestart(w);
+      else if (!tm(w).vm?.playing) t.vmPlay(w);
+      /* The message plays quickly here, about three seconds in all, so every line shows. */
+      const steps = 12;
+      for (let i = 0; i < steps && tm(w).vm?.playing; i++) {
+        await sleep(250);
+        t.vmAdvance(w, v.seconds / steps + 0.01);
+      }
+      await settle();
+      return;
+    }
     case "openTeams": {
       const w = await ensureTeams();
       if (str) {

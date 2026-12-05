@@ -22,6 +22,7 @@ import { webUrlFor } from "../cloud";
 import { MeetingWin, MiniAvatar, PresenterBar, ScreenShareFrame } from "./MeetingWindow";
 import { PRESENCE_LABEL, REACTIONS, TEAMS_PEOPLE, chatTitle, findChannel, myPresence, nameOf, sortedChats, suggestPeople, unreadChannels, unreadChats, type Presence, type ReactionKind, type TChat, type TMessage, type TPost } from "./tmState";
 import { ReactionGlyph, TeamsMark, TI } from "./tmIcons";
+import { callsOf, clockOf, lengthOf, linesAt, reachedEnd, saidAt, unheard, voicemailsOf } from "./voicemail";
 
 export { PresenterBar, ScreenShareFrame };
 
@@ -90,7 +91,7 @@ function MainTeams({ win, st }: { win: Win; st: TeamsWinState }) {
   const [statusOpen, setStatusOpen] = useState(false);
   const [q, setQ] = useState("");
   const pres = myPresence(s.teams);
-  const badges: Partial<Record<TeamsView, number>> = { chat: unreadChats(s.teams), teams: unreadChannels(s.teams) };
+  const badges: Partial<Record<TeamsView, number>> = { chat: unreadChats(s.teams), teams: unreadChannels(s.teams), calls: unheard(s.teams) };
   return (
     <Frame
       win={win}
@@ -185,7 +186,7 @@ function MainTeams({ win, st }: { win: Win; st: TeamsWinState }) {
           </button>
         </nav>
         <div className="tm-main">
-          {st.view === "chat" ? <ChatView id={id} st={st} /> : st.view === "teams" ? <TeamsTab id={id} st={st} /> : st.view === "calendar" ? <TeamsCalendar id={id} st={st} /> : st.view === "calls" ? <Calls id={id} /> : st.view === "onedrive" ? <OneDrive /> : <Activity id={id} />}
+          {st.view === "chat" ? <ChatView id={id} st={st} /> : st.view === "teams" ? <TeamsTab id={id} st={st} /> : st.view === "calendar" ? <TeamsCalendar id={id} st={st} /> : st.view === "calls" ? <Calls id={id} st={st} /> : st.view === "onedrive" ? <OneDrive /> : <Activity id={id} />}
         </div>
         {statusOpen && <StatusCard onClose={() => setStatusOpen(false)} />}
         {st.note && (
@@ -1131,45 +1132,320 @@ function TeamsEventCard({ id, ev }: { id: string; ev: CalEvent }) {
 
 /* ---------- calls, activity, OneDrive ---------- */
 
-function Calls({ id }: { id: string }) {
-  const { ctl } = useSim();
+/* The desk phone (Teams Phone): make a call, speed dial, History,
+ * Voicemail with a player and its transcript, and Contacts. There is no
+ * phone line and no sound: calling explains itself, and a voicemail plays
+ * as its transcript, line by line, on a real timer. */
+
+const SPEED_DIAL: { name: string; ext: string }[] = [
+  { name: "Daniel Okafor", ext: "Ext 401" },
+  { name: "Priya Shah", ext: "Ext 405" },
+  { name: "Sarah Patel", ext: "Ext 412" },
+  { name: "Emma Clarke", ext: "Ext 420" },
+];
+const MY_NUMBER = "01632 960 418";
+const avatarFor = (name: string) => TEAMS_PEOPLE.find((p) => p.name === name)?.address ?? name;
+const NO_LINE = "The practice computer has no phone line, so nothing rings. At work, this button rings the number from your desk phone or headset.";
+const dayWhen = (t: number, now: number) => {
+  if (dayStart(t) === dayStart(now)) return hm(t);
+  if (dayStart(t) === dayStart(now) - DAY) return `Yesterday ${hm(t)}`;
+  return `${new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} ${hm(t)}`;
+};
+const callLength = (sec: number) => (sec >= 60 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${sec}s`);
+
+function CallWay({ way }: { way: "in" | "out" | "missed" }) {
+  const d = way === "out" ? "M5 15 15 5M8 5h7v7" : "M15 5 5 15M12 15H5V8";
+  return (
+    <svg className="tm-ph-way" data-way={way} width="14" height="14" viewBox="0 0 20 20" aria-label={way === "in" ? "Incoming" : way === "out" ? "Outgoing" : "Missed"}>
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Calls({ id, st }: { id: string; st: TeamsWinState }) {
+  const { ctl, s, clock } = useSim();
   const t = ctl.teams;
-  const history = [
-    { who: TEAMS_PEOPLE[0].address, what: "Outgoing, 3m 12s", when: "Yesterday" },
-    { who: TEAMS_PEOPLE[1].address, what: "Missed call", when: "Monday" },
+  const vm = st.vm ?? { tab: "history" as const, open: null, playing: false, pos: 0 };
+  const num = st.dial ?? "";
+  const setNum = (f: string | ((x: string) => string)) => t.setDial(id, typeof f === "function" ? f(num) : f);
+  const [pad, setPad] = useState(false);
+  const badge = unheard(s.teams);
+  const tabs: { k: "history" | "voicemail" | "contacts"; label: string }[] = [
+    { k: "history", label: "History" },
+    { k: "voicemail", label: "Voicemail" },
+    { k: "contacts", label: "Contacts" },
   ];
   return (
-    <div className="tm-calls">
-      <section className="tm-list">
+    <div className="tm-calls tm-phone" data-sim="calls">
+      <section className="tm-list tm-ph-side">
         <div className="tm-list-h">
           <b>Calls</b>
         </div>
-        <div className="tm-dial">
-          <div className="tm-dial-box">Type a name or number</div>
-          <button className="tm-btn" data-primary="true" onClick={() => t.note(id, "Call", "Call rings a colleague on Teams, or a phone number if your company has Teams phone numbers.")}>
+        <div className="tm-ph-make">
+          <label className="tm-ph-label" htmlFor={`${id}-dial`}>
+            Make a call
+          </label>
+          <div className="tm-ph-field">
+            <input id={`${id}-dial`} data-sim="calls.dial" placeholder="Type a name or number" value={num} spellCheck={false} onChange={(e) => setNum(e.target.value)}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") t.dial(id, num);
+              }}
+            />
+            <button className="tm-ibtn" aria-label="Dial pad" title="Dial pad" data-sim="calls.dialpad" data-on={pad || undefined} onClick={() => setPad((x) => !x)}>
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                {[5, 10, 15].flatMap((y) => [5, 10, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y - 1} r="1.4" fill="currentColor" />))}
+                <circle cx="10" cy="18.4" r="1.4" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          {pad && (
+            <div className="tm-ph-pad" data-sim="calls.pad">
+              {["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((k) => (
+                <button key={k} data-sim={`calls.key.${k}`} onClick={() => setNum((x) => x + k)}>
+                  {k}
+                </button>
+              ))}
+            </div>
+          )}
+          <button className="tm-btn" data-primary="true" data-sim="calls.call" onClick={() => t.dial(id, num)}>
             {TI.calls(16)} Call
           </button>
         </div>
-      </section>
-      <section className="tm-conv">
-        <div className="tm-conv-h">
-          <b>History</b>
-        </div>
-        <div className="tm-msgs">
-          {history.map((h, i) => (
-            <div key={i} className="tm-callrow">
-              <MiniAvatar address={h.who} size={32} />
-              <span>
-                <b>{nameOf(h.who)}</b>
-                <span className="tm-muted">{h.what}</span>
+        <div className="tm-list-sec">Speed dial</div>
+        <div className="tm-list-body">
+          {SPEED_DIAL.map((p) => (
+            <button key={p.name} className="tm-row tm-ph-speed" data-sim={`calls.speed.${p.name}`} onClick={() => t.note(id, `Call ${p.name}`, `Speed dial rings a colleague with one click. ${NO_LINE}`)}>
+              <MiniAvatar address={avatarFor(p.name)} size={28} />
+              <span className="tm-row-text">
+                <span className="tm-row-name">{p.name}</span>
+                <span className="tm-row-prev">{p.ext}</span>
               </span>
-              <span className="tm-muted" style={{ marginLeft: "auto" }}>
-                {h.when}
-              </span>
-            </div>
+              <span className="tm-ph-speedcall">{TI.calls(15)}</span>
+            </button>
           ))}
         </div>
+        <div className="tm-ph-mine">
+          Your number <b>{MY_NUMBER}</b>
+        </div>
       </section>
+      <section className="tm-conv tm-ph-main">
+        <div className="tm-conv-h tm-ph-tabs" role="tablist">
+          {tabs.map((x) => (
+            <button key={x.k} role="tab" aria-selected={vm.tab === x.k} className="tm-ph-tab" data-on={vm.tab === x.k || undefined} data-sim={`calls.tab.${x.k}`} onClick={() => t.callsTab(id, x.k)}>
+              {x.label}
+              {x.k === "voicemail" && badge > 0 && <i className="tm-ph-count">{badge}</i>}
+            </button>
+          ))}
+        </div>
+        {st.call ? (
+          <CallPanel id={id} call={st.call} />
+        ) : vm.tab === "history" ? (
+          <div className="tm-ph-history" data-sim="calls.history">
+            {callsOf(s.teams).length === 0 && <div className="tm-empty">No calls yet.</div>}
+            {callsOf(s.teams).map((c) => (
+              <div key={c.id} className="tm-ph-call" data-way={c.way} data-sim={`calls.item.${c.id}`}>
+                <MiniAvatar address={avatarFor(c.name)} size={32} />
+                <span className="tm-ph-who">
+                  <b>{c.name}</b>
+                  <span className="tm-muted">{[c.company, c.number].filter(Boolean).join(" · ")}</span>
+                </span>
+                <span className="tm-ph-what">
+                  <CallWay way={c.way} />
+                  {c.way === "missed" ? "Missed" : `${c.way === "in" ? "Incoming" : "Outgoing"}, ${callLength(c.seconds)}`}
+                </span>
+                <span className="tm-ph-when">{dayWhen(c.at, clock)}</span>
+                <button className="tm-ibtn" aria-label={`Call back ${c.name}`} title="Call back" data-sim={`calls.callback.${c.id}`} onClick={() => t.dial(id, c.number)}>
+                  {TI.calls(16)}
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : vm.tab === "voicemail" ? (
+          <VoicemailTab id={id} vm={vm} />
+        ) : (
+          <div className="tm-ph-history" data-sim="calls.contacts">
+            {TEAMS_PEOPLE.map((p) => (
+              <div key={p.address} className="tm-ph-call">
+                <MiniAvatar address={p.address} size={32} />
+                <span className="tm-ph-who">
+                  <b>{p.name}</b>
+                  <span className="tm-muted">{p.title}</span>
+                </span>
+                <span className="tm-ph-what">{SPEED_DIAL.find((x) => x.name === p.name)?.ext ?? ""}</span>
+                <span className="tm-ph-when" />
+                <button className="tm-ibtn" aria-label={`Call ${p.name}`} title="Call" data-sim={`calls.contact.${p.name}`} onClick={() => t.note(id, `Call ${p.name}`, NO_LINE)}>
+                  {TI.calls(16)}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function VoicemailTab({ id, vm }: { id: string; vm: NonNullable<TeamsWinState["vm"]> }) {
+  const { ctl, s, clock } = useSim();
+  const t = ctl.teams;
+  const list = voicemailsOf(s.teams);
+  const v = list.find((x) => x.id === vm.open);
+  /* Playback: a real timer at normal speed. Pause keeps the place. */
+  useEffect(() => {
+    if (!vm.playing) return;
+    let last = performance.now();
+    const timer = setInterval(() => {
+      const nowMs = performance.now();
+      t.vmAdvance(id, (nowMs - last) / 1000);
+      last = nowMs;
+    }, 200);
+    return () => clearInterval(timer);
+  }, [vm.playing, id, t]);
+  const shown = v ? linesAt(v, vm.pos) : [];
+  const ended = !!v && reachedEnd(v, vm.pos);
+  const transcript = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = transcript.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [shown.length]);
+  return (
+    <div className="tm-ph-vm">
+      <div className="tm-ph-vmlist" data-sim="vm.list">
+        {list.length === 0 && <div className="tm-empty">No voicemail.</div>}
+        {list.map((x) => (
+          <button key={x.id} className="tm-ph-vmrow" data-on={x.id === vm.open || undefined} data-unheard={!x.heard || undefined} data-sim={`vm.item.${x.id}`} onClick={() => t.openVoicemail(id, x.id)}>
+            <span className="tm-ph-dot" aria-label={x.heard ? undefined : "Not played"} />
+            <MiniAvatar address={avatarFor(x.name)} size={32} />
+            <span className="tm-ph-who">
+              <b>{x.name}</b>
+              <span className="tm-muted">{[x.company, x.number].filter(Boolean).join(" · ")}</span>
+            </span>
+            <span className="tm-ph-vmmeta">
+              <span>{dayWhen(x.at, clock)}</span>
+              <span className="tm-muted">{lengthOf(x)}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {v ? (
+        <div className="tm-ph-player" data-sim="vm.player" data-playing={vm.playing || undefined} data-ended={ended || undefined}>
+          <div className="tm-ph-phead">
+            <MiniAvatar address={avatarFor(v.name)} size={44} />
+            <span className="tm-ph-who">
+              <b>{v.name}</b>
+              <span className="tm-muted">{[v.company, v.number].filter(Boolean).join(" · ")}</span>
+              <span className="tm-muted">Left {dayWhen(v.at, clock)}</span>
+            </span>
+            <span className="tm-ph-pacts">
+              <button className="tm-btn" data-sim={`calls.callback.${v.id}`} onClick={() => t.dial(id, v.number)}>
+                {TI.calls(15)} Call back
+              </button>
+              <button className="tm-btn" data-sim="vm.forward" onClick={() => t.note(id, "Forward", "Forward sends the voicemail on to a colleague in Teams. When you take a message for someone, an email with the facts written out is easier for them to act on.")}>
+                Forward
+              </button>
+              <button className="tm-btn" data-sim="vm.delete" onClick={() => t.note(id, "Delete", "Delete removes the voicemail from your phone. Keep it until the message has reached the right person, so the practice keeps it here.")}>
+                Delete
+              </button>
+            </span>
+          </div>
+          <div className="tm-ph-controls">
+            {vm.playing ? (
+              <button className="tm-ph-play" aria-label="Pause" title="Pause" data-sim="vm.pause" onClick={() => t.vmPause(id)}>
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="5" y="4" width="3.4" height="12" rx="1" fill="currentColor" />
+                  <rect x="11.6" y="4" width="3.4" height="12" rx="1" fill="currentColor" />
+                </svg>
+              </button>
+            ) : (
+              <button className="tm-ph-play" aria-label={ended ? "Play again" : "Play"} title={ended ? "Play again" : "Play"} data-sim="vm.play" onClick={() => (ended ? t.vmRestart(id) : t.vmPlay(id))}>
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M6 4.2v11.6L15.5 10z" fill="currentColor" />
+                </svg>
+              </button>
+            )}
+            <span className="tm-ph-time" data-sim="vm.time">
+              {clockOf(vm.pos)} / {lengthOf(v)}
+            </span>
+            <span className="tm-ph-bar" aria-hidden="true">
+              <i style={{ width: `${Math.min(100, (vm.pos / Math.max(1, v.seconds)) * 100)}%` }} />
+            </span>
+            <button className="tm-btn" data-sim="vm.restart" onClick={() => t.vmRestart(id)}>
+              {ended ? "Play again" : "Restart"}
+            </button>
+          </div>
+          <p className="tm-ph-hint">Read the transcript as it plays.</p>
+          <div className="tm-ph-transcript" data-sim="vm.transcript" ref={transcript}>
+            <b>Transcript</b>
+            {shown.length === 0 && <p className="tm-muted">{vm.pos > 0 ? "..." : "Press Play to hear the message. The words show here as it plays."}</p>}
+            {shown.map((l, i) => (
+              <p key={i} data-sim={`vm.line.${i}`}>
+                <span className="tm-ph-at">{clockOf(l.at)}</span>
+                {l.text}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="tm-ph-player tm-ph-none">
+          <p className="tm-muted">{list.length ? "Choose a voicemail to play it." : "When someone leaves you a message, it shows here."}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A call in progress: who answered, the time on the call, what each side
+ *  says as it is said (there is no sound), and End call. */
+function CallPanel({ id, call }: { id: string; call: NonNullable<TeamsWinState["call"]> }) {
+  const { ctl, s } = useSim();
+  const t = ctl.teams;
+  const line = call.lineId ? s.teams.lines?.find((l) => l.id === call.lineId) : undefined;
+  useEffect(() => {
+    if (call.ended) return;
+    let last = performance.now();
+    const timer = setInterval(() => {
+      const nowMs = performance.now();
+      t.callAdvance(id, (nowMs - last) / 1000);
+      last = nowMs;
+    }, 200);
+    return () => clearInterval(timer);
+  }, [call.ended, id, t]);
+  const said = line ? saidAt(line, call.pos) : [];
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [said.length]);
+  const who = line?.name ?? call.number;
+  return (
+    <div className="tm-ph-player tm-ph-incall" data-sim="calls.inCall" data-ended={call.ended || undefined}>
+      <div className="tm-ph-phead">
+        <MiniAvatar address={avatarFor(who)} size={44} />
+        <span className="tm-ph-who">
+          <b>{who}</b>
+          <span className="tm-muted">{[line?.company, call.number].filter(Boolean).join(" · ")}</span>
+          <span className="tm-muted" data-sim="calls.inCall.time">
+            {call.ended ? "They have finished. End the call when you are ready." : `On the call ${clockOf(call.pos)}`}
+          </span>
+        </span>
+        <span className="tm-ph-pacts">
+          <button className="tm-btn tm-ph-hang" data-sim="calls.hangup" onClick={() => t.hangUp(id)}>
+            End call
+          </button>
+        </span>
+      </div>
+      <p className="tm-ph-hint">There is no sound on the practice computer: what each of you says shows here as the call goes on.</p>
+      <div className="tm-ph-transcript" data-sim="calls.transcript" ref={box}>
+        <b>On the call</b>
+        {said.length === 0 && <p className="tm-muted">Ringing...</p>}
+        {said.map((l, i) => (
+          <p key={i} data-sim={`calls.line.${i}`} data-who={l.who}>
+            <span className="tm-ph-at">{l.who === "me" ? "You" : (line?.name.split(" ")[0] ?? "Them")}</span>
+            {l.text}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

@@ -32,7 +32,7 @@ export function Frame({
   blocked?: boolean;
 }) {
   const { ctl, s, scale, toDesign } = useSim();
-  const [snap, setSnap] = useState(false);
+  const [snap, setSnap] = useState<"max" | "left" | "right" | null>(null);
   const live = useRef<Bounds | null>(null);
   const [, force] = useState(0);
   const focused = s.wm.focus === win.id;
@@ -67,14 +67,14 @@ export function Frame({
         }
         moved = true;
         const p = toDesign(ev.clientX, ev.clientY);
-        setSnap(p.y <= 2);
+        setSnap(p.y <= 2 ? "max" : p.x <= 2 ? "left" : p.x >= SCREEN_W - 2 ? "right" : null);
         live.current = { ...start, x: Math.round(start.x + dx), y: Math.max(0, Math.round(start.y + dy)) };
         force((n) => n + 1);
       },
       (_dx, _dy, ev) => {
         const fin = live.current;
         live.current = null;
-        setSnap(false);
+        setSnap(null);
         if (!moved || !fin) {
           force((n) => n + 1);
           return;
@@ -85,6 +85,9 @@ export function Frame({
           ctl.wm({ type: "maximise", id: win.id });
           ctl.emit({ type: "windowMoved", app: win.app, windowId: win.id, x: 0, y: 0, snapped: "max" });
           ctl.emit({ type: "maximised", app: win.app, windowId: win.id });
+        } else if (p.x <= 2 || p.x >= SCREEN_W - 2) {
+          ctl.wm({ type: "move", id: win.id, x: fin.x, y: fin.y });
+          ctl.snapWin(win.id, p.x <= 2 ? "left" : "right", "drag");
         } else {
           ctl.wm({ type: "move", id: win.id, x: fin.x, y: fin.y });
           const w = ctl.get().wm.wins.find((x) => x.id === win.id)!;
@@ -158,7 +161,7 @@ export function Frame({
 
   return (
     <>
-      {snap && <div className="w11-snap-preview" style={{ zIndex: win.z }} />}
+      {snap && <div className="w11-snap-preview" data-side={snap} style={{ zIndex: win.z }} />}
       <div
         className={`w11-win ${className ?? ""}`}
         data-sim={`window.${appName}`}
