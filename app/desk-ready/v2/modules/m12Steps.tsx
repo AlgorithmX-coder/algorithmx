@@ -233,9 +233,11 @@ export const FORMULA_DO: DoIt = {
 
 /* ── 4. Checking what it wrote ─────────────────────────────────────── */
 
+/* No date on the policy: it is saved as the lesson opens, so it sits at the
+ * top of Copilot's Files list (the eight most recent files). */
 const L4_NEEDS: Needs = {
   folders: ["Documents"],
-  files: [{ path: D.POLICY_PATH, content: D.POLICY_DOC, modified: NOW - 40 * DAY, fresh: true }],
+  files: [{ path: D.POLICY_PATH, content: D.POLICY_DOC, fresh: true }],
   messages: [D.MAIL_POLICY],
   contacts: D.CONTACTS,
   copilot: { jobs: ["m12-summary"], fresh: true },

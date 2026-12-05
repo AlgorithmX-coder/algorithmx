@@ -179,6 +179,10 @@ describe("Lesson 4: checking a summary", () => {
     l.ask("Summarise this", [D.POLICY_NAME]);
     expectPass(l.judge());
   });
+  it("the Files picker offers the policy among its recent files", () => {
+    const l = lesson("m12-check-summary");
+    expect(l.ctl.copilot.fileChoices().map((c) => c.name)).toContain(D.POLICY_NAME);
+  });
   it("side by side", () => {
     const l = lesson("m12-check-snap");
     const w = (app: string, title: string, snap?: "left" | "right") => ({ id: app, app, title, minimised: false, ...(snap ? { snap } : {}) }) as unknown as ScreenWin;
