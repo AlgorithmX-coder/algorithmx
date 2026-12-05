@@ -164,7 +164,16 @@ export default function HomeHolo() {
         </section>
 
         <section className="s wrap" id="subjects">
-          <div data-reveal><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}</h2><p className="lead">{ST.intro}</p></div>
+          <div className="pick" data-reveal>
+            <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
+            <nav className="pickList" aria-label="Streams">{ST.picks.map((p) => (
+              <a className="pickRow" key={p.n} href={p.href} style={{ "--a": p.accent } as React.CSSProperties}>
+                <span className="n">{p.n}</span>
+                <span className="mid"><b>{p.name}</b><span className="ln">{p.line}</span><span className="meta"><i>{p.who}</i><i className={p.live ? "on" : ""}>{p.state}</i></span></span>
+                <span className="go"><Icon name={p.live ? "chevron" : "lock"} size={16} sw={2.2} /></span>
+              </a>
+            ))}</nav>
+          </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
             <div className="head"><div className="hex"><Icon name="shield" size={34} sw={1.6} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>
@@ -177,7 +186,7 @@ export default function HomeHolo() {
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
-          <div className="road">
+          <div className="road" id="roadmap">
             <div data-reveal><span className="kicker"><i />{R.kicker}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>
             <div className="vaults">{R.cards.map((c, i) => (
               <article className="vault" key={c.accent} data-reveal style={{ "--a": c.accent, "--d": `${i * 0.09}s` } as React.CSSProperties}>
