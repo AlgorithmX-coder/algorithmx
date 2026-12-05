@@ -138,7 +138,10 @@ export default function HomeHolo() {
         </section>
 
         <section className="s wrap" id="subjects">
-          <div data-reveal><h2 className="t">{ST.title}</h2></div>
+          <div className="crs" data-reveal>
+            <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
+            <ul className="crsStats">{ST.stats.map((x) => <li key={x.label}><b>{x.n}</b><span>{x.label}</span><em>{x.note}</em></li>)}</ul>
+          </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
             <div className="head"><div className="hex"><Icon name="shield" size={34} sw={1.6} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>

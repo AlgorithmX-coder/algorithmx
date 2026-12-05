@@ -170,7 +170,15 @@ export const AX = {
     }
   },
   "streams": {
-    "title": "Courses",
+    "kicker": "8 COURSES · LIVE NOW",
+    "title": "Courses that keep you ",
+    "titleAccent": "one step ahead.",
+    "intro": "Eight courses across cybersecurity and workplace skills. Every one is built on real projects, from a six year old’s first safe password to an adult’s first job in tech.",
+    "stats": [
+      { "n": "8", "label": "COURSES LIVE", "note": "Four in cyber, four for work." },
+      { "n": "6+", "label": "AGES 6 TO ADULT", "note": "A course for every stage." },
+      { "n": "100%", "label": "HANDS-ON", "note": "Real projects, never videos." }
+    ],
     "cyber": {
       "tag": "AX // CYBER.SEC",
       "meta": "ENC:256 · STATUS:SECURE · TRACKS:4/4",
