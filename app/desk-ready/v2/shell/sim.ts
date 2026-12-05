@@ -14,6 +14,7 @@ import type { MailState } from "../win11/outlook/mail";
 import type { WorkbookView } from "../win11/excel/state";
 import type { TeamsState } from "../win11/teams/tmState";
 import type { WebState } from "../win11/web/webState";
+import type { CopilotState } from "../win11/copilot/cpState";
 import type { ScreenWin } from "../win11/screen";
 import type { DocView } from "../win11/word/state";
 
@@ -36,6 +37,8 @@ export interface SimHandle {
   teams?(): TeamsState;
   /** The websites: courier bookings, holiday requests, the leave calendar. */
   web?(): WebState;
+  /** Copilot: the chats, prompts and replies. */
+  copilot?(): CopilotState;
   screen?(): ScreenWin[];
   /** The lesson clock now (ms). */
   now?(): number;
@@ -191,6 +194,8 @@ export interface StepCtx {
   teams?: TeamsState;
   /** The websites as they are now: courier bookings, holiday requests. */
   web?: WebState;
+  /** Copilot as it is now: the chats, prompts and replies. */
+  copilot?: CopilotState;
   /** The lesson clock now (ms). */
   now?: number;
   /** The windows on the screen (snapped, maximised, Edge's addresses). */

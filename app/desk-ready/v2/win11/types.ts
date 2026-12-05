@@ -13,6 +13,8 @@ import type { WordEvent, WordState } from "./word/state";
 import type { EdgeEvent, EdgeState } from "./edge/state";
 import type { CloudEvent, ShareBoxState, VersionsBoxState } from "./cloudState";
 import type { WebEvent, WebState } from "./web/webState";
+import type { CopilotState } from "./copilot/cpState";
+import type { CopilotWinState } from "./copilot/cpController";
 
 /* ---------- events ---------- */
 
@@ -34,8 +36,8 @@ export type Win11Event = Base &
     /** Notepad text changed by the user. `text` is the whole text now. */
     | { type: "typed"; windowId: string; text: string; inserted: string; removed: string }
     | { type: "undone" | "redone"; app: "notepad" | "explorer"; windowId?: string; text?: string; before?: string; what?: string }
-    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop" | "outlook" | "excel"; text?: string; paths?: string[] }
-    | { type: "pasted"; target: "notepad" | "explorer" | "desktop" | "outlook" | "excel"; text?: string; paths?: string[]; to?: string; mode?: "copy" | "cut" }
+    | { type: "copied" | "cut"; source: "notepad" | "explorer" | "desktop" | "outlook" | "excel" | "copilot"; text?: string; paths?: string[] }
+    | { type: "pasted"; target: "notepad" | "explorer" | "desktop" | "outlook" | "excel" | "copilot"; text?: string; paths?: string[]; to?: string; mode?: "copy" | "cut" }
     | { type: "saved"; path: string; name: string; folder: string; content: string; replaced: boolean; via: "save" | "saveAs" }
     | { type: "renamed"; from: string; to: string; path: string; folder: string }
     | { type: "moved"; name: string; from: string; to: string; path: string; how: "drag" | "paste" | "copy" }
@@ -165,6 +167,17 @@ export type Win11Event = Base &
     /** A call heard to the end of what the other person says. */
     | { type: "callHeard"; number: string; lineId: string; name: string }
     | { type: "callEnded"; number: string; lineId?: string; seconds: number }
+    /* ----- Copilot (see copilot/cpController.ts) ----- */
+    | { type: "copilotNewChat" }
+    | { type: "copilotShield" }
+    | { type: "copilotAttached"; name: string }
+    /** A prompt sent: the lesson job it was taken as, how good a prompt, and what it left out. */
+    | { type: "copilotAsked"; chatId: string; msgId: string; replyId: string; prompt: string; files: string[]; job?: string; quality: string; missing: string[] }
+    /** A prompt the practice copy held back: the guarded details it saw. */
+    | { type: "copilotHeld"; prompt: string; found: string[] }
+    | { type: "copilotReplied"; msgId: string; job?: string }
+    | { type: "copilotCopied"; msgId: string; job?: string; code: boolean; text: string }
+    | { type: "copilotRegenerated"; msgId: string }
     /* ----- Excel (see excel/state.ts) ----- */
     | ExcelEvent
     /* ----- Word (see word/state.ts) ----- */
@@ -396,7 +409,7 @@ export interface TeamsWinState {
   call?: { number: string; lineId: string | null; pos: number; ended: boolean };
 }
 
-export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | AppState;
+export type WinAppState = ExplorerState | NotepadState | OutlookState | ExcelState | TeamsWinState | WordState | EdgeState | CopilotWinState | AppState;
 
 /** A Windows notification (bottom right, above the clock). */
 export interface Toast {
@@ -518,6 +531,8 @@ export interface SimState {
   versionsBox?: VersionsBoxState | null;
   /** What the websites remember: courier bookings, holiday requests. */
   web: WebState;
+  /** Copilot: the chats, and this lesson's jobs (see copilot/cpState.ts). */
+  copilot: CopilotState;
   /** Snap Assist: the other windows offered for the empty half. */
   snapAssist?: { side: "left" | "right"; from: string } | null;
 }
@@ -533,6 +548,8 @@ export interface SimHandle {
   teams(): TeamsState;
   /** The websites: courier bookings, holiday requests, the leave calendar. */
   web(): WebState;
+  /** Copilot: the chats and their prompts and replies. */
+  copilot(): CopilotState;
   /** The windows on the screen: snapped, maximised, and Edge's addresses. */
   screen(): import("./screen").ScreenWin[];
   /** The lesson clock now (ms). */

@@ -33,11 +33,46 @@ export function formatCmd(winId: string, cmd: string) {
   el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+/** The typed part: every line above the signature and the quoted email.
+ * Usually one block; after Ctrl+A, Delete and retyping, the browser splits
+ * it into a block per line, and every one of them is the learner's. */
+function ownLines(el: HTMLDivElement): string {
+  const STOP = "[data-sig], [data-quote]";
+  const lines: string[] = [];
+  let cur: string | null = null;
+  const flush = () => {
+    if (cur !== null) lines.push(cur);
+    cur = null;
+  };
+  for (const n of Array.from(el.childNodes)) {
+    if (n instanceof HTMLElement) {
+      if (n.matches(STOP)) break;
+      const inner = n.querySelector(STOP);
+      if (inner) {
+        const r = document.createRange();
+        r.selectNodeContents(n);
+        r.setEndBefore(inner);
+        cur = (cur ?? "") + r.toString();
+        break;
+      }
+      if (n.tagName === "BR") {
+        lines.push(cur ?? "");
+        cur = null;
+      } else if (n.tagName === "DIV" || n.tagName === "P") {
+        flush();
+        lines.push(n.innerText);
+      } else cur = (cur ?? "") + n.innerText;
+    } else if (n.nodeType === Node.TEXT_NODE) cur = (cur ?? "") + (n.textContent ?? "");
+  }
+  flush();
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
 /** Read the editor: its HTML, all its text, and just the typed part. */
 function readEditor(el: HTMLDivElement) {
   const own = el.querySelector<HTMLElement>("[data-own]");
   let ownBody = "";
-  if (own) ownBody = own.innerText;
+  if (own) ownBody = ownLines(el);
   else {
     const stop = el.querySelector("[data-sig], [data-quote]");
     const r = document.createRange();

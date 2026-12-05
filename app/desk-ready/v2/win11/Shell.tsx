@@ -44,9 +44,9 @@ export function Taskbar() {
       y: p.y - 10,
       dropdown: true,
       items: [
-        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "word" ? ctl.word.open() : app === "edge" ? ctl.edge.open() : app === "teams" ? ctl.teams.open() : ctl.openApp(key ?? "")) },
+        { id: "open", label: name, icon: undefined, run: () => (app === "explorer" ? ctl.openExplorer() : app === "notepad" ? ctl.openNotepad() : app === "outlook" ? ctl.mail.open() : app === "excel" ? ctl.excel.open() : app === "word" ? ctl.word.open() : app === "edge" ? ctl.edge.open() : app === "teams" ? ctl.teams.open() : app === "copilot" ? ctl.copilot.open() : ctl.openApp(key ?? "")) },
         { id: "s1", sep: true },
-        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "word" || app === "teams" || app === "edge" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
+        { id: "pin", label: app === "explorer" || app === "outlook" || app === "excel" || app === "word" || app === "teams" || app === "edge" || app === "copilot" ? "Unpin from taskbar" : "Pin to taskbar", icon: "pin", run: () => ctl.info("pinStart") },
         ...(mine.length ? [{ id: "close", label: mine.length > 1 ? "Close all windows" : "Close window", run: () => mine.forEach((w) => ctl.closeWin(w.id)) }] : []),
       ],
     });
@@ -137,6 +137,7 @@ export function Taskbar() {
             )}
           </span>,
         )}
+        {tbb("taskbar.copilot", "Copilot", "copilot", undefined, <AppGlyph app="copilot" size={24} />)}
         {extra.map((x) => tbb(x.app === "notepad" ? "taskbar.notepad" : `taskbar.app.${x.key}`, x.app === "notepad" ? "Notepad" : APP_NAMES[x.key ?? ""], x.app, x.key, <AppGlyph app={x.app === "notepad" ? "notepad" : x.key ?? ""} size={24} />))}
       </div>
       <div className="w11-tb-right">

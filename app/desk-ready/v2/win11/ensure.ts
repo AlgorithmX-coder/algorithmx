@@ -13,6 +13,7 @@ import { withCal, type CalEvent, type FreeBusy } from "./outlook/cal";
 import { ensureTeams, restoreTeams } from "./teams/teamsNeeds";
 import type { TeamsNeeds, TeamsState } from "./teams/tmState";
 import { ensureWeb, mergeWebNeeds, restoreWeb, type WebNeeds, type WebState } from "./web/webState";
+import { ensureCopilot, restoreCopilot, type CopilotNeeds, type CopilotState } from "./copilot/cpState";
 
 export interface FileNeed {
   /** "Documents/Invoices/Invoice 4420.pdf". */
@@ -65,6 +66,8 @@ export interface Needs {
   remind?: string[];
   /** The websites: courier bookings, holiday requests and the team's leave. */
   web?: WebNeeds;
+  /** Copilot: this lesson's jobs, the details it guards, a fresh start. */
+  copilot?: CopilotNeeds;
 }
 
 export interface Computer {
@@ -74,6 +77,8 @@ export interface Computer {
   teams?: TeamsState;
   /** What the websites remember (left out on a computer from before them). */
   web?: WebState;
+  /** Copilot's chats (left out on a computer from before it). */
+  copilot?: CopilotState;
 }
 
 function ensureFolder(fs: SimFs, path: string, now: number): SimFs {
@@ -207,8 +212,10 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   /* the phone is on the desk only for the steps that put it there */
   if (web?.phone && needs.web?.phone !== true) web = { ...web, phone: false };
 
-  if (fs === pc.fs && mail === pc.mail && teams === pc.teams && web === pc.web) return pc;
-  return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}) };
+  const copilot = needs.copilot && pc.copilot ? ensureCopilot(pc.copilot, needs.copilot) : pc.copilot;
+
+  if (fs === pc.fs && mail === pc.mail && teams === pc.teams && web === pc.web && copilot === pc.copilot) return pc;
+  return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}), ...(copilot ? { copilot } : {}) };
 }
 
 /**
@@ -258,7 +265,8 @@ export function restore(pc: Computer, needs: Needs, now: number): Computer {
   }
   const teams = needs.teams && pc.teams ? restoreTeams(pc.teams, needs.teams, now) : pc.teams;
   const web = needs.web && pc.web ? restoreWeb(pc.web, needs.web) : pc.web;
-  return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}) };
+  const copilot = needs.copilot && pc.copilot ? restoreCopilot(pc.copilot, needs.copilot) : pc.copilot;
+  return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}), ...(copilot ? { copilot } : {}) };
 }
 
 /** Several steps' needs as one (for putting back a run of steps). */
@@ -286,6 +294,7 @@ export function mergeNeeds(list: (Needs | undefined)[]): Needs {
       out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting, voicemails: [...(t.voicemails ?? []), ...(n.teams.voicemails ?? [])], calls: [...(t.calls ?? []), ...(n.teams.calls ?? [])], lines: [...(t.lines ?? []), ...(n.teams.lines ?? [])] };
     }
     if (n.web) out.web = mergeWebNeeds(out.web, n.web);
+    if (n.copilot) out.copilot = { ...out.copilot, ...n.copilot, fresh: !!(out.copilot?.fresh || n.copilot.fresh) };
   }
   return out;
 }

@@ -9,6 +9,9 @@ import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, use
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
 import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
 import { readWeb } from "./web/webState";
+import { readCopilot } from "./copilot/cpState";
+import { CopilotApp } from "./copilot/CopilotApp";
+import { performCopilot, COPILOT_ACTIONS } from "./copilot/perform";
 import { screenOf } from "./screen";
 import { Outlook } from "./outlook/Outlook";
 import { Excel } from "./excel/Excel";
@@ -63,6 +66,9 @@ export interface Win11Props {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** A step that starts with something on the practice clipboard (Copilot lessons). */
+const clipFor = (needs: Needs | undefined, clip: SimState["clip"]): SimState["clip"] => (needs?.copilot?.clip ? { kind: "text", text: needs.copilot.clip } : clip);
+
 interface Ghost {
   x: number;
   y: number;
@@ -78,8 +84,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const state = useRef<SimState>(null as unknown as SimState);
   if (!state.current) {
     const st = freshState(seedRef.current);
-    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web }, seedRef.current.needs, Date.now()) : st;
-    state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web };
+    const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, seedRef.current.needs, Date.now()) : st;
+    state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(seedRef.current.needs, st.clip) };
   }
   const events = useRef<Win11Event[]>([]);
   const auto = useRef(false);
@@ -178,14 +184,15 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       try {
         const raw = window.localStorage.getItem(storeKey);
         if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState; web?: unknown };
+          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState; web?: unknown; copilot?: unknown };
           if (data?.v === 1 && data.fs?.nodes?.root) {
             const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
             const teams0 = data.teams?.v === 1 && Array.isArray(data.teams.chats) ? data.teams : state.current.teams;
             const needs = seedRef.current.needs;
             const web0 = data.web ? readWeb(data.web) : state.current.web;
-            const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0, web: web0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0, web: web0 };
-            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? teams0, web: pc.web ?? web0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+            const cp0 = data.copilot ? readCopilot(data.copilot) : state.current.copilot;
+            const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 };
+            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
             // file the step has just put back as it was (its old window
@@ -220,7 +227,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const persist = useCallback(() => {
     if (!storeKey) return;
     try {
-      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), web: state.current.web, teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), web: state.current.web, copilot: state.current.copilot, teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
     } catch {
       /* storage full or blocked */
     }
@@ -229,7 +236,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     if (!storeKey) return;
     const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, s.teams, s.web, storeKey, persist]);
+  }, [s.fs, s.desktop.positions, s.mail, s.apps, s.wm.wins, s.teams, s.web, s.copilot, storeKey, persist]);
   /* Leaving a step (or the page) inside the 400ms wait used to drop the
    * last change: the next step's simulator then loaded the computer as it
    * was before it. Write it out on the way out instead. */
@@ -271,6 +278,13 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     }, 400);
     return () => clearInterval(t);
   }, [ctl]);
+  /* A Copilot reply typing out: a quicker beat while one is. */
+  const cpTyping = ctl.copilot.typing();
+  useEffect(() => {
+    if (!cpTyping) return;
+    const t = setInterval(() => ctl.copilot.tick(), 60);
+    return () => clearInterval(t);
+  }, [cpTyping, ctl]);
 
   /* ----- keyboard ----- */
 
@@ -472,7 +486,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       e.preventDefault();
     }
     // Excel's shortcuts (Ctrl+N, Ctrl+W, Ctrl+D, F5, F12...) belong to Excel, not the browser.
-    if ((((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform, .wd-field")) {
+    // While a cell is being edited, Ctrl+A, Ctrl+C and Ctrl+X work on the
+    // text, as in Excel: that is how a formula is copied out of the formula bar.
+    const textKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && ["a", "c", "x"].includes(e.key.toLowerCase()) && !!(e.target as HTMLElement).closest?.(".xl-fbar-input, .xl-editor-input");
+    if (!textKey && (((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform, .wd-field")) {
       e.preventDefault();
     }
     // Outlook's own shortcuts would otherwise reload or bookmark the page.
@@ -556,7 +573,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     let el = pick(`[data-sim="${esc(target)}"]`) ?? pick(`[data-sim^="${esc(target)}"]`);
     if (!el) {
       // Point at the way in: the app's taskbar button or the Start button.
-      const fallback = target.startsWith("excel") ? "taskbar.excel" : target.startsWith("word") ? "taskbar.word" : target.startsWith("edge") ? "taskbar.edge" : target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
+      const fallback = target.startsWith("excel") ? "taskbar.excel" : target.startsWith("word") ? "taskbar.word" : target.startsWith("edge") ? "taskbar.edge" : target.startsWith("outlook") ? "taskbar.outlook" : target.startsWith("copilot") ? "taskbar.copilot" : target.startsWith("notepad") || target.startsWith("window.notepad") || target.startsWith("saveas") ? "taskbar.notepad" : target.startsWith("explorer") || target.startsWith("window.explorer") ? "taskbar.explorer" : "taskbar.start";
       el = pick(`[data-sim="${fallback}"]`) ?? pick(`[data-sim="taskbar.start"]`);
     }
     if (!el) return;
@@ -578,6 +595,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       mail: () => state.current.mail,
       teams: () => state.current.teams,
       web: () => state.current.web,
+      copilot: () => state.current.copilot,
       screen: () => screenOf(state.current),
       now: () => ctl.now(),
       workbook: (pathOrWindowId?: string) => ctl.excel.workbook(pathOrWindowId),
@@ -595,8 +613,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         }
         const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs(), mail: seedMail(seed?.mail) };
         const st = freshState(fresh);
-        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web }, fresh.needs, Date.now()) : st;
-        state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web };
+        const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, fresh.needs, Date.now()) : st;
+        state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(fresh.needs, st.clip) };
         events.current = [];
         setTick((n) => n + 1);
         applyOpen(fresh.open);
@@ -624,10 +642,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             return { ...x, apps };
           });
         }
-        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail, teams: state.current.teams, web: state.current.web }, needs, Date.now());
+        const pc = restoreNeeds({ fs: state.current.fs, mail: state.current.mail, teams: state.current.teams, web: state.current.web, copilot: state.current.copilot }, needs, Date.now());
         const evIds = new Set((needs.events ?? []).map((e) => e.id));
         for (const id of evIds) ctl.cal.forgetReminder(id);
-        state.current = { ...state.current, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? state.current.teams, web: pc.web ?? state.current.web, toasts: state.current.toasts.filter((t) => !t.eventId || !evIds.has(t.eventId)) };
+        state.current = { ...state.current, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? state.current.teams, web: pc.web ?? state.current.web, copilot: pc.copilot ?? state.current.copilot, clip: clipFor(needs, state.current.clip), toasts: state.current.toasts.filter((t) => !t.eventId || !evIds.has(t.eventId)) };
         if (needs.teams?.meeting) ctl.teams.restoreMeeting();
         setTick((n) => n + 1);
         persist();
@@ -637,6 +655,16 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   );
   handleObj.current = handle;
   useImperativeHandle(handleRef, () => handle, [handle]);
+
+  /* One clipboard, as on a real computer: text copied the browser's own way
+   * (a formula selected in Excel's formula bar, words in a reply) is what
+   * Ctrl+V pastes in the practice apps too. Apps that copy for themselves
+   * (Notepad, Excel cells) stop the browser's copy, so never come here. */
+  const onNativeCopy = (e: { target: EventTarget | null }) => {
+    const el = e.target as HTMLElement | null;
+    const text = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0) : (window.getSelection()?.toString() ?? "");
+    if (text) ctl.set((x) => ({ ...x, clip: { kind: "text", text } }));
+  };
 
   const ctx: SimCtxValue = { ctl, s, toDesign, scale: scaleFn, clock };
   const fw = s.wm.wins;
@@ -666,6 +694,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
           const t = simTarget(e.target);
           if (t) emit({ type: "rightClicked", target: t });
         }}
+        onCopyCapture={onNativeCopy}
+        onCutCapture={onNativeCopy}
         style={fit === "width" ? { height: "auto" } : undefined}
       >
         <div className="w11-stagewrap" style={{ width: SCREEN_W * scale, height: SCREEN_H * scale, visibility: scale ? "visible" : "hidden" }}>
@@ -688,6 +718,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
                   <Edge key={w.id} win={w} />
                 ) : w.app === "teams" ? (
                   <Teams key={w.id} win={w} />
+                ) : w.app === "copilot" ? (
+                  <CopilotApp key={w.id} win={w} />
                 ) : (
                   <PlaceholderApp key={w.id} id={w.id} />
                 ),
@@ -1198,6 +1230,11 @@ function usePerform(
         }
         if (TEAMS_ACTIONS.has(action)) {
           await performTeams(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
+          await sleep(450);
+          return;
+        }
+        if (COPILOT_ACTIONS.has(action)) {
+          await performCopilot(action, arg, { ctl, point, settle, sleep, setGhost, find, st, root, last: () => last, setLast: (p) => (last = p), toDesign });
           await sleep(450);
           return;
         }

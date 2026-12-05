@@ -1,0 +1,712 @@
+/* The practice Microsoft 365 Copilot app (light, work account). Every rule
+ * is scoped under .cop-, so nothing leaks into the rest of the simulator.
+ * Colours and spacing follow the AI Cleared Copilot practice sim. */
+
+.w11 .cop-win {
+  --cop-bg: #ffffff;
+  --cop-rail: #f5f5f5;
+  --cop-rail-on: #e6e6e6;
+  --cop-edge: #e3e3e3;
+  --cop-ink: #1b1b1b;
+  --cop-muted: #5f5f5f;
+  --cop-faint: #8c8c8c;
+  --cop-bubble: #f2f2f2;
+  --cop-pill: #f0f0f0;
+  --cop-chip-edge: #dadada;
+  --cop-green: #107c10;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: var(--cop-ink);
+  background: var(--cop-bg);
+  line-height: 1.5;
+}
+
+/* ---------- title bar ---------- */
+
+.w11 .cop-titlebar {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  flex: none;
+  background: var(--cop-rail);
+  font-size: 12px;
+}
+.w11 .cop-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  height: 100%;
+  color: var(--cop-ink);
+}
+.w11 .w11-win[data-focused="false"] .cop-title {
+  color: #8a8a8a;
+}
+
+/* ---------- body ---------- */
+
+.w11 .cop-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+.w11 .cop-ibtn {
+  border: 0;
+  background: transparent;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--cop-ink);
+}
+.w11 .cop-ibtn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- left pane ---------- */
+
+.w11 .cop-rail {
+  background: var(--cop-rail);
+  border-right: 1px solid var(--cop-edge);
+  padding: 8px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden;
+}
+.w11 .cop-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 10px;
+}
+.w11 .cop-wordmark {
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.w11 .cop-rail-icons {
+  display: inline-flex;
+  gap: 10px;
+}
+.w11 .cop-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.w11 .cop-rail-item:hover,
+.w11 .cop-chat:hover {
+  background: #ececec;
+}
+.w11 .cop-rail-item[data-on="true"] {
+  background: var(--cop-rail-on);
+  font-weight: 600;
+}
+.w11 .cop-rail-label {
+  font-size: 11.5px;
+  color: var(--cop-muted);
+  padding: 12px 10px 4px;
+}
+.w11 .cop-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.w11 .cop-rail-empty {
+  font-size: 12.5px;
+  color: var(--cop-faint);
+  padding: 4px 10px;
+}
+.w11 .cop-chat {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  flex: none;
+}
+.w11 .cop-chat[data-on="true"] {
+  background: var(--cop-rail-on);
+}
+.w11 .cop-account {
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+.w11 .cop-account-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  min-width: 0;
+}
+.w11 .cop-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dcdcdc;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  flex: none;
+}
+.w11 .cop-account-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .cop-account-gear {
+  margin-left: auto;
+  color: var(--cop-muted);
+  display: inline-flex;
+}
+.w11 .cop-account-org {
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--cop-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .cop-tag {
+  align-self: flex-start;
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--cop-rail-on);
+  color: var(--cop-muted);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- main ---------- */
+
+.w11 .cop-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.w11 .cop-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  flex: none;
+}
+.w11 .cop-workiq {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--cop-pill);
+  font-size: 13px;
+  font-weight: 500;
+}
+.w11 .cop-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+}
+.w11 .cop-top-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.w11 .cop-top-ico {
+  display: inline-flex;
+  padding: 4px;
+}
+.w11 .cop-shield {
+  border: 0;
+  background: transparent;
+  color: var(--cop-green);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.w11 .cop-shield:hover,
+.w11 .cop-shield[data-open="true"] {
+  background: #e9f4e9;
+}
+.w11 .cop-card {
+  position: absolute;
+  top: 46px;
+  right: 16px;
+  width: 320px;
+  z-index: 5;
+  background: #fff;
+  border: 1px solid var(--cop-edge);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  padding: 14px 16px 12px;
+  font-size: 13px;
+}
+.w11 .cop-card-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.w11 .cop-card-shield {
+  color: var(--cop-green);
+  display: inline-flex;
+}
+.w11 .cop-card p {
+  margin: 0 0 8px;
+  color: var(--cop-muted);
+}
+.w11 .cop-card-ok {
+  display: block;
+  margin-left: auto;
+  border: 1px solid var(--cop-chip-edge);
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+
+/* the empty chat: greeting, box, pills */
+
+.w11 .cop-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 28px 24px;
+}
+.w11 .cop-greet {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 20px;
+  padding-left: 6px;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.w11 .cop-composer-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.w11 .cop-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--cop-edge);
+  border-radius: 24px;
+  padding: 12px 12px 8px 16px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+.w11 .cop-composer:focus-within {
+  border-color: #c8c8c8;
+}
+.w11 .cop-composer textarea {
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--cop-ink);
+  padding: 0 0 6px;
+  max-height: 120px;
+}
+.w11 .cop-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.w11 .cop-push {
+  margin-left: auto;
+}
+.w11 .cop-seg {
+  display: inline-flex;
+  background: var(--cop-pill);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  font-size: 13px;
+}
+.w11 .cop-seg span {
+  padding: 3px 12px;
+  border-radius: 8px;
+}
+.w11 .cop-seg span[data-on="true"] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+.w11 .cop-send {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--cop-ink);
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.w11 .cop-send[data-off="true"] {
+  background: var(--cop-pill);
+  color: var(--cop-ink);
+  cursor: default;
+}
+.w11 .cop-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.w11 .cop-filechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  border: 1px solid var(--cop-edge);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12.5px;
+}
+.w11 .cop-filechip button {
+  border: 0;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--cop-muted);
+}
+.w11 .cop-files-sent {
+  justify-content: flex-end;
+}
+.w11 .cop-picker {
+  position: absolute;
+  left: 8px;
+  bottom: calc(100% + 6px);
+  width: 420px;
+  max-height: 290px;
+  overflow-y: auto;
+  z-index: 4;
+  background: #fff;
+  border: 1px solid var(--cop-edge);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  padding: 6px;
+}
+.w11 .cop-picker-h {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cop-muted);
+  padding: 4px 8px 6px;
+}
+.w11 .cop-picker-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.w11 .cop-picker-row > svg {
+  grid-row: 1 / span 2;
+}
+.w11 .cop-picker-row:hover {
+  background: var(--cop-pill);
+}
+.w11 .cop-picker-name {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .cop-picker-path {
+  font-size: 11.5px;
+  color: var(--cop-muted);
+}
+.w11 .cop-picker-empty {
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: var(--cop-muted);
+}
+.w11 .cop-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.w11 .cop-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--cop-chip-edge);
+  background: var(--cop-pill);
+  font-size: 13px;
+  cursor: pointer;
+}
+.w11 .cop-pill:hover,
+.w11 .cop-pill[data-on="true"] {
+  background: #e4e4e4;
+}
+.w11 .cop-pill-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  color: var(--cop-muted);
+}
+.w11 .cop-note {
+  max-width: 720px;
+  margin: 10px auto 0;
+  font-size: 12.5px;
+  color: var(--cop-muted);
+  text-align: center;
+}
+.w11 .cop-disclaimer {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--cop-muted);
+  text-align: center;
+}
+.w11 .cop-held {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 24px;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 8px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid #e5c07b;
+  background: #fff8e6;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #5c3c00;
+}
+.w11 .cop-held > svg {
+  color: #b7791f;
+  margin-top: 1px;
+}
+.w11 .cop-held > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .cop-held .cop-ibtn {
+  width: 24px;
+  height: 24px;
+  color: #5c3c00;
+}
+
+/* the thread */
+
+.w11 .cop-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 28px 12px;
+}
+.w11 .cop-thread {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.w11 .cop-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.w11 .cop-bubble {
+  max-width: 80%;
+  background: var(--cop-bubble);
+  border-radius: 18px;
+  padding: 9px 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.w11 .cop-reply {
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.w11 .cop-reply-body p {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+.w11 .cop-reply-body ul,
+.w11 .cop-reply-body ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+.w11 .cop-reply-body li {
+  margin: 3px 0;
+}
+.w11 .cop-code-in {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 0.92em;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.w11 .cop-codeblock {
+  margin: 0 0 10px;
+  border: 1px solid var(--cop-edge);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.w11 .cop-codehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 12px;
+  background: #f7f7f7;
+  font-size: 12px;
+  color: var(--cop-muted);
+}
+.w11 .cop-codeblock pre {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.w11 .cop-codecopy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--cop-ink);
+}
+.w11 .cop-codecopy:hover {
+  background: var(--cop-rail-on);
+}
+.w11 .cop-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.w11 .cop-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--cop-ink);
+}
+.w11 .cop-act:hover {
+  background: var(--cop-pill);
+}
+.w11 .cop-act[data-on="true"] {
+  color: #0f6cbd;
+}
+.w11 .cop-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--cop-ink);
+  opacity: 0.5;
+  border-radius: 1px;
+}
+.w11 .cop-dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 22px;
+}
+.w11 .cop-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cop-muted);
+  animation: cop-dot 1.2s ease-in-out infinite;
+}
+.w11 .cop-dots span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.w11 .cop-dots span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes cop-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w11 .cop-dots span {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+.w11 .cop-foot {
+  flex: none;
+  padding: 6px 28px 12px;
+}
