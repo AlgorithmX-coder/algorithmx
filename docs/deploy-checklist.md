@@ -175,6 +175,20 @@ NEXT_PUBLIC_PLAUSIBLE_DOMAIN=algorithmx.io
 That's it. No banner needed (no cookies, no PII = COPPA-compliant
 out of the box for a kids' site).
 
+### 5c. Traffic on the staff console (optional)
+
+The Analytics tab at `/admin/analytics` reads traffic from the Plausible
+Stats API. It needs a Stats API key, which is a Business plan feature
+(Plausible: Account settings, API keys, "Stats API"):
+
+```
+# Server-only Stats API key (Business plan). Never prefix NEXT_PUBLIC_.
+PLAUSIBLE_API_KEY=
+```
+
+Without it the tab still shows sign-ups and enquiries, and its traffic
+panel says "Not connected".
+
 ---
 
 ## 6. Vercel deploy hooks

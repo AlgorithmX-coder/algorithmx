@@ -8,9 +8,11 @@ import { INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
  * recent feed come from createdAt alone. Never import from a client
  * component. */
 
-const SMOKE_DOMAIN = "@algorithmx-ci.invalid";
-const WEEKS = 12;
-const WEEK_MS = 7 * 86400000;
+/* The CI smoke runs sign up with this domain; they are never customers.
+   Exported for the Analytics tab, which leaves them out the same way. */
+export const SMOKE_DOMAIN = "@algorithmx-ci.invalid";
+export const WEEKS = 12;
+export const WEEK_MS = 7 * 86400000;
 
 /* Three segments since 2026-12-04: youth clubs, home-ed co-ops and the other
    learning groups are schools customers, counted and coloured as schools.
@@ -50,7 +52,8 @@ const INDIVIDUAL_WHERE = {
   entitlements: { some: {} },
 };
 
-function bucket(dates: Date[], now: number): number[] {
+/** Count dates into twelve weekly buckets, oldest first, this week last. */
+export function bucket(dates: Date[], now: number): number[] {
   const out = new Array<number>(WEEKS).fill(0);
   for (const d of dates) {
     const i = Math.floor((now - d.getTime()) / WEEK_MS);
