@@ -61,6 +61,7 @@ export default async function AdminSchoolsPage({ searchParams }: { searchParams:
             id: e.id,
             name: e.name,
             email: e.email,
+            phone: e.phone,
             school: e.school,
             role: e.role,
             phase: e.phase,

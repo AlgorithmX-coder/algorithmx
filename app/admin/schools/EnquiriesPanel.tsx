@@ -7,6 +7,8 @@ export interface EnquiryItem {
   id: string;
   name: string;
   email: string;
+  /** Empty when they left it blank. */
+  phone: string;
   school: string;
   role: string;
   phase: string;
@@ -102,6 +104,11 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
                   <small>
                     <a href={`mailto:${e.email}`}>{e.email}</a>
                   </small>
+                  {e.phone && (
+                    <small>
+                      <a href={`tel:${e.phone.replace(/[^\d+]/g, "")}`}>{e.phone}</a>
+                    </small>
+                  )}
                   <small>{e.role}</small>
                 </td>
                 <td className="ad-top ad-wide ad-message" data-label="About">
