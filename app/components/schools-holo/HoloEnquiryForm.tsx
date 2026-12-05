@@ -83,7 +83,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
       <div className="glass success" role="status">
         <div className="eyeb">Received</div>
         <h3>Thanks, {f.name.trim().split(" ")[0]}.</h3>
-        <p>We&rsquo;ll reply to {f.email} within two working days with next steps for {f.school.trim()}.</p>
+        <p>Our onboarding officer will be in touch at {f.email} within two working days with next steps for {f.school.trim()}.</p>
       </div>
     );
   }
@@ -140,7 +140,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
         <button className="btn primary" type="submit" disabled={state === "loading"} aria-busy={state === "loading"}>
           {state === "loading" ? "Sending…" : "Send enquiry"}
         </button>
-        <span className="help">A real person replies within two working days.</span>
+        <span className="help">Our onboarding officer will be in touch within two working days.</span>
       </div>
 
       {state === "error" && <p role="alert" className="ferr">{error}</p>}
