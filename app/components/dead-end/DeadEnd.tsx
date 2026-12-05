@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { Fredoka, Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import SecuredShield from "@/app/components/SecuredShield";
 import { SchoolHolo, SchoolLockup, StaffPass } from "@/app/components/school-house/SchoolHouse";
 import DeadEndPause from "./DeadEndPause";
 import "./dead-end.css";
@@ -75,7 +76,7 @@ function Lockup({ kind, link }: { kind: R8Lockup; link: boolean }) {
   const label = "Cyber Secured by AlgorithmX";
   const inner = (
     <>
-      <span className="mark">{R8_ICON.shield}</span>
+      <SecuredShield size={34} />
       <span className="col">
         <span className="name">Cyber <em>Secured</em></span>
         <span className="by"><ByAlgorithmX /></span>

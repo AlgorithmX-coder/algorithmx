@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import SecuredShield from "@/app/components/SecuredShield";
 import { INDIVIDUAL_WORKPLACE_COURSE_PENCE, poundsFigure } from "@/app/lib/individualCoursePrice";
 import { SHARED, authPack } from "./content";
 import { DOOR_PRICE, DOOR_SIDE, DOOR_UI, SECURED_FORM, SECURED_SIDE, type DoorCourse, type DoorKey } from "./doorContent";
@@ -46,7 +47,7 @@ export const DOOR_ICON = {
   key: svg("M8 11a4 4 0 100 8 4 4 0 000-8z M11 12l9-9 M16 5l3 3 M13 8l3 3", 2.2),
 } as const;
 
-const MARK: Record<DoorKey, ReactNode> = { cleared: DOOR_ICON.shield, fluent: DOOR_ICON.bolt, awareness: DOOR_ICON.lens, secured: DOOR_ICON.shield };
+const MARK: Record<DoorKey, ReactNode> = { cleared: DOOR_ICON.shield, fluent: DOOR_ICON.bolt, awareness: DOOR_ICON.lens, secured: null /* drawn by SecuredShield */ };
 const TRACK_ICON = { cleared: DOOR_ICON.shield, fluent: DOOR_ICON.bolt, awareness: DOOR_ICON.lens } as const;
 
 const rise = (i: number) => ({ "data-rise": "", style: { "--i": i } as Vars });
@@ -185,7 +186,7 @@ export default function DoorShell({
 
       <header className="r8-top">
         <Link className="r8-lock" href={landing} aria-label={`${t.courseName} by AlgorithmX`}>
-          <span className="mark">{MARK[course]}</span>
+          {firm ? <SecuredShield size={34} /> : <span className="mark">{MARK[course]}</span>}
           <span className="col">
             <span className="name">{plain} <em>{acc}</em></span>
             <span className="by"><ByAlgorithmX /></span>
