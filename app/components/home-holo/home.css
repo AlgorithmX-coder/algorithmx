@@ -66,7 +66,11 @@
 @keyframes hv-fadeIn{to{opacity:1}}
 @keyframes hv-rise{to{opacity:1;transform:none}}
 @keyframes hv-sheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-.hv4 .sub{max-width:520px;font-size:17px;line-height:1.6;color:var(--body);opacity:0;animation:hv-rise .9s 1s cubic-bezier(.2,.7,.2,1) forwards}
+.hv4 .sub{max-width:540px;font-size:17px;line-height:1.6;color:var(--body);opacity:0;animation:hv-rise .9s 1s cubic-bezier(.2,.7,.2,1) forwards}
+/* hero paragraph (owner 12-05): a bold lead line, its punchline in the brand gradient, then one supporting line */
+.hv4 .sub p{margin:0;font-size:16.5px}
+.hv4 .sub .subLead{margin-bottom:10px;font-family:var(--disp);font-weight:600;font-size:clamp(20px,1.75vw,25px);line-height:1.28;letter-spacing:-.012em;color:var(--ink)}
+.hv4 .sub .subLead b{font-weight:600;background:linear-gradient(100deg,var(--teal),var(--indigo) 55%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important}
 .hv4 .cta{display:inline-flex;align-items:center;gap:12px;margin-top:30px;padding:14px 22px 14px 24px;border-radius:999px;font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:#fff;background:linear-gradient(90deg,var(--teal),#0d8aa3);box-shadow:0 0 0 1px rgba(10,112,133,.4),0 14px 40px -10px rgba(10,112,133,.5),0 0 30px rgba(0,229,255,.25);opacity:0;animation:hv-rise .9s 1.25s cubic-bezier(.2,.7,.2,1) forwards;transition:transform .25s,box-shadow .25s}
 .hv4 .cta:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(10,112,133,.6),0 20px 50px -10px rgba(10,112,133,.6),0 0 40px rgba(0,229,255,.4)}
 .hv4 .cta .chev{animation:hv-bob 1.6s ease-in-out infinite}

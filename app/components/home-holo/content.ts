@@ -39,7 +39,9 @@ export const AX = {
   "hero": {
     "headlineLead": "Cyber and AI skills for ",
     "headlineAccent": "people, schools and firms.",
-    "sub": "A new kind of platform, built for the age of AI. As AI rewrites every industry, we teach the cyber and AI skills that keep you a step ahead, from age 6 right through to adulthood, on real projects not videos.",
+    "subLead": "AI is rewriting every job. ",
+    "subPunch": "Be the one who is ready.",
+    "sub": "Hands-on cyber and AI skills from age 6 to adulthood. You learn by doing real projects, never by watching videos.",
     "cta": "SCROLL TO CONTINUE",
     "screen": {
       "os": "ALGORITHMX_OS",
