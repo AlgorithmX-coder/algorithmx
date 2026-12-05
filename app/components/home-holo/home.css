@@ -376,6 +376,9 @@
 @media (max-width:900px){.hv4 .stage.holo{height:420px}.hv4 .stage.holo .hm-scale{transform:scale(.5)}}
 @media (max-width:640px){.hv4 .stage.holo{height:360px}.hv4 .stage.holo .hm-scale{transform:scale(.38)}}
 @media (prefers-reduced-motion:reduce){.hv4 .hm-key::after,.hv4 .hm-led,.hv4 .hm-scan,.hv4 .hm-rim::before,.hv4 .atmo .floor::before{animation:none}}
+/* Calm hero (owner 12-05): one thing moves, the globe. Key pulse, scan band, rim light, floor grid, glow pools, eyebrow dot, chevron and LED hold still. */
+.hv4 .hm-key::after,.hv4 .hm-rim::before,.hv4 .atmo .floor::before,.hv4 .atmo .pool,.hv4 .eyebrow i,.hv4 .cta .chev,.hv4 .hm-led{animation:none!important}
+.hv4 .hm-scan{display:none}
 /* a part of the page scrolled out of view stops animating until it is back (HomeHolo sets data-off) */
 .hv4 [data-off] *,.hv4 [data-off] *::before,.hv4 [data-off] *::after{animation-play-state:paused!important}
 
