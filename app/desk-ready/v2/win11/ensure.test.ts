@@ -84,6 +84,15 @@ describe("restore: put this step back to the start", () => {
     expect(back.mail.rules.find((r) => r.id === "r-step")?.fired).toBeUndefined();
     expect(back.mail.messages.some((m) => m.id === "m-sarah-4417")).toBe(true);
   });
+  it("takes off the sharing the learner added to a file the step puts back", () => {
+    const file = { path: "Documents/Customers.xlsx", content: "c", fresh: true, meta: { by: "Daniel Okafor" } };
+    let c = ensure(pc(), { files: [file] }, NOW);
+    const n = findByPath(c.fs, file.path)!;
+    c = { ...c, fs: { ...c.fs, nodes: { ...c.fs.nodes, [n.id]: { ...n, share: { people: [{ address: "tom@x.example", role: "edit" }], links: [] } as never } } } };
+    expect(findByPath(restore(c, { files: [file] }, NOW).fs, file.path)?.share).toBeUndefined();
+    expect(findByPath(ensure(c, { files: [file] }, NOW).fs, file.path)?.share).toBeUndefined();
+    expect(findByPath(ensure(c, { files: [{ ...file, fresh: false }] }, NOW).fs, file.path)?.share).toBeDefined();
+  });
   it("merges a run of steps' needs", () => {
     const m = mergeNeeds([{ files: [{ path: "a" }] }, undefined, { files: [{ path: "b" }], messages: [lesson] }]);
     expect(m.files?.map((f) => f.path)).toEqual(["a", "b"]);

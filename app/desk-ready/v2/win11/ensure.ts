@@ -121,6 +121,13 @@ function writeNeed(fs: SimFs, f: FileNeed, now: number, replace: boolean): SimFs
     if (!f.meta?.versions) delete node.versions;
     out = { ...out, nodes: { ...out.nodes, [n.id]: node } };
   }
+  /* written afresh, it is shared only as the step says: last go's sharing goes */
+  const w = replace && !f.meta?.share ? getNode(out, r.ids[0]) : undefined;
+  if (w?.share) {
+    const node: FsNode = { ...w };
+    delete node.share;
+    out = { ...out, nodes: { ...out.nodes, [w.id]: node } };
+  }
   return out;
 }
 
