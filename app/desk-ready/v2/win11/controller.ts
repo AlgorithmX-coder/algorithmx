@@ -37,6 +37,8 @@ import { createTeamsController } from "./teams/tmController";
 import { createWordController } from "./word/wdController";
 import { createEdgeController } from "./edge/edgeController";
 import { emptyWeb } from "./web/webState";
+import { emptyCopilot } from "./copilot/cpState";
+import { createCopilotController } from "./copilot/cpController";
 import { isPaperContent } from "./edge/paper";
 import { createCloudController } from "./cloudController";
 import { placeOf, webUrlFor } from "./cloud";
@@ -102,6 +104,7 @@ export const APP_NAMES: Record<string, string> = {
   notepad: "Notepad",
   word: "Word",
   browser: "Microsoft Edge",
+  copilot: "Copilot",
   ...Object.fromEntries(Object.entries(PLACEHOLDER_APPS).map(([k, v]) => [k, v.title])),
 };
 
@@ -180,6 +183,7 @@ export function freshState(seed: Win11Seed): SimState {
     versionsBox: null,
     teams: northfieldTeams(Date.now()),
     web: emptyWeb(),
+    copilot: emptyCopilot(),
     clockOffset: clockOffsetFor(seed.clock),
   };
 }
@@ -368,6 +372,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     if (app === "bin") return openExplorer("bin");
     if (app === "outlook" || app === "mail") return mail.open();
     if (app === "teams") return teams.open();
+    if (app === "copilot") return copilot.open();
     if (app === "calendar") return cal.openCalendar();
     if (app === "browser" || app === "edge") {
       if (arg) {
@@ -1573,6 +1578,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (f) openItem(f.id);
     },
   });
+  const copilot = createCopilotController({ get, set, emit, now, wm, focusWin, closeTransient });
   const cal = createCalController({ get, set, emit, now, wm, focusWin, openOutlook: () => mail.open(), join: (eventId, from) => teams.prejoin(eventId, from) });
 
   return {
@@ -1584,6 +1590,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     word,
     edge,
     teams,
+    copilot,
     cal,
     cloud,
     now,

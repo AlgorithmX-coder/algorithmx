@@ -78,6 +78,21 @@ export const BrowserGlyph = ({ size = 24 }: P) =>
     <circle key="g" cx="24" cy="24" r="19" fill="none" stroke="#0E4FA8" strokeOpacity=".25" />,
   ]);
 
+/** The practice Copilot mark: a white four-point sparkle on a teal-to-violet
+ * disc. A neutral stand-in, not the real app's artwork. */
+export const CopilotGlyph = ({ size = 24 }: P) =>
+  svg(size, "0 0 48 48", [
+    <defs key="d">
+      <linearGradient id="w11cp" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#2BB8C9" />
+        <stop offset=".5" stopColor="#4C6FE0" />
+        <stop offset="1" stopColor="#9A4FD6" />
+      </linearGradient>
+    </defs>,
+    <circle key="c" cx="24" cy="24" r="19" fill="url(#w11cp)" />,
+    <path key="s" d="M24 11c1.2 7.4 5.6 11.8 13 13-7.4 1.2-11.8 5.6-13 13-1.2-7.4-5.6-11.8-13-13 7.4-1.2 11.8-5.6 13-13z" fill="#fff" />,
+  ]);
+
 const tile = (size: number, bg: string, inner: ReactElement | ReactElement[], fg2?: string) =>
   svg(size, "0 0 48 48", [<rect key="bg" x="5" y="5" width="38" height="38" rx="8" fill={bg} />, ...(Array.isArray(inner) ? inner : [inner]), ...(fg2 ? [] : [])]);
 
@@ -98,6 +113,8 @@ export const AppGlyph = ({ app, size = 24 }: P & { app: string }): ReactElement 
     case "browser":
     case "edge":
       return <BrowserGlyph size={size} />;
+    case "copilot":
+      return <CopilotGlyph size={size} />;
     case "word":
       return docTile(size, "#1B5EBE", "#123E80");
     case "excel":

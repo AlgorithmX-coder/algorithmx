@@ -18,8 +18,8 @@ export const NOW = new Date(2026, 10, 30, 10, 0).getTime();
 export function kit(seed?: SimSeed, prepare?: (s: SimState) => SimState) {
   let s: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
   if (seed?.needs) {
-    const pc = ensure({ fs: s.fs, mail: s.mail, web: s.web }, seed.needs, NOW);
-    s = { ...s, fs: pc.fs, mail: pc.mail, ...(pc.web ? { web: pc.web } : {}) };
+    const pc = ensure({ fs: s.fs, mail: s.mail, web: s.web, copilot: s.copilot }, seed.needs, NOW);
+    s = { ...s, fs: pc.fs, mail: pc.mail, ...(pc.web ? { web: pc.web } : {}), ...(pc.copilot ? { copilot: pc.copilot } : {}), ...(seed.needs.copilot?.clip ? { clip: { kind: "text" as const, text: seed.needs.copilot.clip } } : {}) };
   }
   if (prepare) s = prepare(s);
   let tick = 0;
@@ -46,7 +46,7 @@ export function kit(seed?: SimSeed, prepare?: (s: SimState) => SimState) {
     ctl,
     get: () => s,
     log,
-    ctx: (): StepCtx => ({ events: [], raw: log, fs: s.fs, mail: s.mail, web: s.web, teams: s.teams, screen: screenOf(s), book: (p?: string) => ctl.excel.workbook(p) }),
+    ctx: (): StepCtx => ({ events: [], raw: log, fs: s.fs, mail: s.mail, web: s.web, teams: s.teams, copilot: s.copilot, screen: screenOf(s), book: (p?: string) => ctl.excel.workbook(p) }),
     xl,
     /** Click a cell (a click, as a learner's mouse does). */
     click(cell: string, on?: string) {
