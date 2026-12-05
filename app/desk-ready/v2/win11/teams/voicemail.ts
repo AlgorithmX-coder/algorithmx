@@ -3,7 +3,7 @@
  * voicemail counts as heard. There is no sound: the transcript is the
  * message. No React here. Unit-tested. */
 
-import type { CallRecord, TeamsState, Voicemail } from "./tmState";
+import type { CallRecord, PhoneLine, TeamsState, Voicemail } from "./tmState";
 
 /** "0:07" for 7 seconds. */
 export function clockOf(seconds: number): string {
@@ -66,3 +66,26 @@ export function markHeard(t: TeamsState, id: string): TeamsState {
 /** A voicemail's length, as Teams shows it: "0:24". */
 export const lengthOf = (v: Voicemail) => clockOf(v.seconds);
 
+/* ---------- calls out: numbers that answer ---------- */
+
+/** Only the digits of a phone number, so "01632 960 552" and "01632960552" match. */
+export const digitsOf = (n: string) => n.replace(/\D/g, "");
+
+/** The line a number reaches, if anyone the practice knows answers it. */
+export function lineFor(t: TeamsState, number: string): PhoneLine | undefined {
+  const d = digitsOf(number);
+  return d ? (t.lines ?? []).find((l) => digitsOf(l.number) === d) : undefined;
+}
+
+/** What has been said by a point in the call (seconds). */
+export function saidAt(line: PhoneLine, pos: number): PhoneLine["lines"] {
+  if (pos >= line.seconds) return line.lines;
+  return line.lines.filter((l) => l.at <= pos);
+}
+
+/** A step's lines, added or brought up to date (by id). */
+export function addLines(t: TeamsState, need: PhoneLine[] | undefined): TeamsState {
+  if (!need?.length) return t;
+  const ids = new Set(need.map((l) => l.id));
+  return { ...t, lines: [...(t.lines ?? []).filter((l) => !ids.has(l.id)), ...need.map((l) => ({ ...l, lines: l.lines.map((x) => ({ ...x })) }))] };
+}

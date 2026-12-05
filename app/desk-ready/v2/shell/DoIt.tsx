@@ -10,6 +10,7 @@ import { SimSlot } from "./SimSlot";
 import { OrderBoard } from "./OrderBoard";
 import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
+import { difmEnd, showNext } from "./difm";
 
 /* Do it (spec section 6): the hands-on frame around the Windows 11
  * simulator, laid out so the simulated screen gets as much room as the
@@ -30,12 +31,15 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   if (!seed) return seed;
   /* a call in progress carries on: only the step that begins the run starts it afresh */
   const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
-  return { ...seed, closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), remind: undefined, web: resumeWeb(seed.needs.web), ...(teams ? { teams } : {}) } };
+  /* nor does what the run clears at its start: by now that is the learner's own work */
+  return { ...seed, closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
   const steps = lesson.doIt.steps;
   const [at, setAt] = useState(0);
+  const atRef = useRef(at);
+  atRef.current = at;
   const [passed, setPassed] = useState<boolean[]>(() => steps.map(() => false));
   const passedRef = useRef(passed);
   passedRef.current = passed;
@@ -211,6 +215,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       events.current = [];
       raw.current = [];
     }
+    const startedAt = at;
     busyRef.current = true;
     setBusy(true);
     setMsg(null);
@@ -223,7 +228,9 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     busyRef.current = false;
     setBusy(false);
     const r = (step as SimStep).check(ctxNow());
-    if (r.status === "pass") {
+    const end = difmEnd(startedAt, atRef.current, r.status);
+    if (end === "skip") return; // the learner has moved on: say nothing over the new step
+    if (end === "did") {
       markPassed(at);
       setMsg({ tone: "did", text: `Done for you. ${step.didIt}` });
     } else {
@@ -291,12 +298,12 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
               Check my answer
             </Btn>
           )}
-          {done && at < steps.length - 1 && (
+          {showNext(done, busy, at, steps.length) && (
             <Btn onClick={() => goStep(at + 1)}>
               Next step <Arrow />
             </Btn>
           )}
-          {finished && (
+          {finished && !busy && (
             <Btn tone="good" onClick={onNext}>
               On to the quick check <Arrow />
             </Btn>

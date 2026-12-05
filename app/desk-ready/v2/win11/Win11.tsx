@@ -38,6 +38,7 @@ import { AppGlyph } from "./icons";
 import { isDirty } from "./notepadDoc";
 import { Notepad, combo } from "./Notepad";
 import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, SnapAssist, Toasts } from "./Overlays";
+import { PhonePanel } from "./PhonePanel";
 import { StartMenu, Taskbar } from "./Shell";
 import { northfieldFs } from "./seed";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
@@ -266,6 +267,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     const t = setInterval(() => {
       ctl.teams.tick();
       ctl.cal.tickReminders();
+      ctl.edge.secure.tick();
     }, 400);
     return () => clearInterval(t);
   }, [ctl]);
@@ -705,6 +707,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
               <SnapAssist />
               <DragGhost />
               <PowerLayer />
+              <PhonePanel />
               {ghost && (
                 <>
                   <div className="w11-blocker" />
@@ -1393,7 +1396,18 @@ function usePerform(
           }
           case "explorerShare": {
             const w = await ensureExplorer();
-            const n = await selectPath(w, str || a.path);
+            /* { path, like }: when nothing is at path, the newest file beside it whose name has `like` in it (a file the learner named) */
+            let p: string = str || a.path;
+            if (!findByPath(st().fs, p) && typeof a.like === "string") {
+              const dir = p.split("/").slice(0, -1).join("/");
+              const d = findByPath(st().fs, dir);
+              const like = String(a.like).toLowerCase();
+              const kin = Object.values(st().fs.nodes)
+                .filter((x) => d && x.parent === d.id && x.kind === "file" && x.name.toLowerCase().includes(like))
+                .sort((x, y) => y.modified - x.modified)[0];
+              if (kin) p = `${dir}/${kin.name}`;
+            }
+            const n = await selectPath(w, p);
             if (!n) throw new Error(`Nothing at ${str || a.path}`);
             const c = centreOf(`explorer.item.${n.name}`);
             if (c) c.el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: c.cx, clientY: c.cy, button: 2 }));

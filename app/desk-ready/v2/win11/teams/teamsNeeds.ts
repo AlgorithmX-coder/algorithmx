@@ -4,7 +4,7 @@
  * ("Put this step back to the start") puts the step's own things back. */
 
 import { fullTranscript, newRun, startPart, type MeetingRun } from "./tmMeeting";
-import { addCalls, addVoicemails, putBackVoicemails } from "./voicemail";
+import { addCalls, addLines, addVoicemails, putBackVoicemails } from "./voicemail";
 import { SCRIPTS } from "./scripts";
 import type { TChat, TeamsNeeds, TeamsState } from "./tmState";
 
@@ -70,6 +70,7 @@ export function ensureTeams(t0: TeamsState, needs: TeamsNeeds, now: number): Tea
   }
   t = addVoicemails(t, needs.voicemails);
   t = addCalls(t, needs.calls);
+  t = addLines(t, needs.lines);
   return setMeeting(t, needs.meeting, now, false);
 }
 
@@ -86,5 +87,6 @@ export function restoreTeams(t0: TeamsState, needs: TeamsNeeds, now: number): Te
   if (ids.size) t = { ...t, rules: [...t.rules.filter((r) => !ids.has(r.id)), ...(needs.rules ?? []).map((r) => ({ ...r, fired: undefined }))], pending: t.pending.filter((p) => !ids.has(p.ruleId)) };
   t = putBackVoicemails(t, needs.voicemails);
   t = addCalls(t, needs.calls);
+  t = addLines(t, needs.lines);
   return setMeeting(t, needs.meeting, now, true);
 }

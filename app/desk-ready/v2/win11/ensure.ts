@@ -121,6 +121,13 @@ function writeNeed(fs: SimFs, f: FileNeed, now: number, replace: boolean): SimFs
     if (!f.meta?.versions) delete node.versions;
     out = { ...out, nodes: { ...out.nodes, [n.id]: node } };
   }
+  /* written afresh, it is shared only as the step says: last go's sharing goes */
+  const w = replace && !f.meta?.share ? getNode(out, r.ids[0]) : undefined;
+  if (w?.share) {
+    const node: FsNode = { ...w };
+    delete node.share;
+    out = { ...out, nodes: { ...out.nodes, [w.id]: node } };
+  }
   return out;
 }
 
@@ -196,7 +203,9 @@ export function ensure(pc: Computer, needs: Needs, now: number): Computer {
   if (needs.remind?.length && mail.cal?.events.some((e) => needs.remind!.includes(e.id) && e.dismissed)) mail = { ...mail, cal: { ...mail.cal, events: mail.cal.events.map((e) => (needs.remind!.includes(e.id) ? { ...e, dismissed: false } : e)) } };
   const teams = needs.teams && pc.teams ? ensureTeams(pc.teams, needs.teams, now) : pc.teams;
 
-  const web = needs.web && pc.web ? ensureWeb(pc.web, needs.web) : pc.web;
+  let web = needs.web && pc.web ? ensureWeb(pc.web, needs.web) : pc.web;
+  /* the phone is on the desk only for the steps that put it there */
+  if (web?.phone && needs.web?.phone !== true) web = { ...web, phone: false };
 
   if (fs === pc.fs && mail === pc.mail && teams === pc.teams && web === pc.web) return pc;
   return { fs, mail, ...(teams ? { teams } : {}), ...(web ? { web } : {}) };
@@ -274,7 +283,7 @@ export function mergeNeeds(list: (Needs | undefined)[]): Needs {
     add("busy", n.busy);
     if (n.teams) {
       const t = out.teams ?? {};
-      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting };
+      out.teams = { chats: [...(t.chats ?? []), ...(n.teams.chats ?? [])], messages: [...(t.messages ?? []), ...(n.teams.messages ?? [])], posts: [...(t.posts ?? []), ...(n.teams.posts ?? [])], rules: [...(t.rules ?? []), ...(n.teams.rules ?? [])], meeting: n.teams.meeting ?? t.meeting, voicemails: [...(t.voicemails ?? []), ...(n.teams.voicemails ?? [])], calls: [...(t.calls ?? []), ...(n.teams.calls ?? [])], lines: [...(t.lines ?? []), ...(n.teams.lines ?? [])] };
     }
     if (n.web) out.web = mergeWebNeeds(out.web, n.web);
   }

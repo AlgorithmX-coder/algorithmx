@@ -1,0 +1,161 @@
+/* Jordan's phone on the desk: a small handset at the right of the screen
+ * with an Authenticator app. Above every window, and above the lock screen. */
+
+.w11 .w11-phone {
+  position: absolute;
+  right: 18px;
+  bottom: 62px;
+  width: 214px;
+  height: 404px;
+  z-index: 9992;
+  border-radius: 30px;
+  background: #1c1c1e;
+  padding: 9px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px #3a3a3c;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.w11 .w11-phone-body {
+  height: 100%;
+  border-radius: 23px;
+  background: #f4f6fa;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.w11 .w11-phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #111;
+}
+.w11 .w11-phone-bars {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+.w11 .w11-phone-bars i {
+  width: 3px;
+  background: #111;
+  border-radius: 1px;
+}
+.w11 .w11-phone-bars i:nth-child(1) {
+  height: 4px;
+}
+.w11 .w11-phone-bars i:nth-child(2) {
+  height: 7px;
+}
+.w11 .w11-phone-bars i:nth-child(3) {
+  height: 10px;
+}
+.w11 .w11-phone-app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.w11 .w11-phone-apphead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 10px;
+  background: #2b5797;
+  color: #fff;
+  font-size: 14px;
+}
+.w11 .w11-phone-appicon {
+  display: inline-flex;
+}
+.w11 .w11-phone-ask,
+.w11 .w11-phone-done,
+.w11 .w11-phone-idle {
+  margin: 12px 10px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #333;
+}
+.w11 .w11-phone-q {
+  font-size: 14.5px;
+  color: #111;
+  margin-bottom: 4px;
+}
+.w11 .w11-phone-org {
+  font-weight: 600;
+}
+.w11 .w11-phone-acct {
+  word-break: break-all;
+  color: #555;
+}
+.w11 .w11-phone-where {
+  color: #555;
+  margin-bottom: 6px;
+}
+.w11 .w11-phone-label {
+  font-size: 12px;
+  color: #111;
+}
+.w11 .w11-phone-num {
+  height: 38px;
+  border: 1px solid #8a96a3;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: 4px;
+  margin: 4px 0 8px;
+}
+.w11 .w11-phone-num:focus {
+  outline: 2px solid #2b5797;
+  outline-offset: -1px;
+}
+.w11 .w11-phone-acts {
+  display: flex;
+  gap: 6px;
+}
+.w11 .w11-phone-acts button {
+  flex: 1;
+  height: 34px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.w11 .w11-phone-no {
+  background: #fff;
+  border: 1px solid #8a96a3;
+  color: #111;
+}
+.w11 .w11-phone-yes {
+  background: #2b5797;
+  border: 1px solid #2b5797;
+  color: #fff;
+}
+.w11 .w11-phone-done b {
+  font-size: 14px;
+  color: #111;
+}
+.w11 .w11-phone-done[data-answer="denied"] b,
+.w11 .w11-phone-done[data-answer="wrongNumber"] b {
+  color: #a4262c;
+}
+.w11 .w11-phone-acc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .w11-phone-acc span {
+  word-break: break-all;
+  color: #555;
+}
+.w11 .w11-phone-hint {
+  margin-top: 8px;
+  color: #777;
+}

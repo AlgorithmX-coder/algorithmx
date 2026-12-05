@@ -52,6 +52,8 @@ export interface MailBase {
   openExcelText: (name: string, content: string | undefined) => void;
   openWordText: (name: string, content: string | undefined) => void;
   openEdgeText?: (name: string, content: string | undefined) => void;
+  /** Open an address in Edge (a link that really opens a page). */
+  openUrl?: (url: string) => void;
 }
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1029,6 +1031,10 @@ export function createMailController(b: MailBase) {
   function clickLink(winId: string, msgId: string, link: MailLink) {
     mailDo({ type: "clickLink", id: msgId, linkId: link.id });
     emit({ type: "linkClicked", id: msgId, linkId: link.id, href: link.href, safe: link.safe });
+    if (link.opens && b.openUrl) {
+      leaveLink(winId);
+      return b.openUrl(link.opens);
+    }
     note(winId, "This link didn't open", `On a work computer this would open ${link.href.replace(/^https?:\/\//, "").split("/")[0]} in your web browser. Links never open on this practice computer.`);
   }
 

@@ -1,0 +1,334 @@
+import { describe, expect, it } from "vitest";
+import type { CheckResult, SimEvent, StepCtx } from "../shell/sim";
+import type { SimStep } from "../shell/types";
+import { EDGE_ACTIONS } from "../win11/edge/perform";
+import { EXCEL_ACTIONS } from "../win11/excel/perform";
+import { MAIL_ACTIONS } from "../win11/outlook/perform";
+import { TEAMS_ACTIONS } from "../win11/teams/perform";
+import { SHARE_ACTIONS } from "../win11/sharePerform";
+import { F, type MailState, type Message } from "../win11/outlook/mail";
+import { pwFacts } from "../win11/web/secure";
+import { ME_FOR_PASSWORDS } from "../win11/edge/secure/secureData";
+import { findByPath } from "../win11/fs";
+import type { ScreenWin } from "../win11/screen";
+import * as D from "./m11Data";
+import { M11_DO, M11_SIM_STEPS } from "./m11Steps";
+import { pwReason } from "./m11Checks";
+import { NOW, kit, type Kit } from "./xlTestKit";
+
+/* Module 11's strict checks: the safe choice passes, and every careless
+ * choice the brief lists is refused with a reason that names it. The
+ * mailbox, the files and the workbooks are the REAL practice computer
+ * (headless); the phone, the windows and the calls are given to the checks
+ * as the simulator reports them. */
+
+const step = (id: string) => M11_SIM_STEPS.find((s) => s.id === id)!;
+function seedFor(id: string) {
+  for (const d of M11_DO) {
+    const i = d.steps.findIndex((s) => s.id === id);
+    if (i < 0) continue;
+    for (let j = i; j >= 0; j--) {
+      const s = d.steps[j] as SimStep;
+      if (s.kind === "sim" && s.seed) return s.seed;
+    }
+  }
+  throw new Error(id);
+}
+/* the seed of the lesson's first step too: later steps that bring their own seed keep the lesson's work */
+function lessonKit(id: string): Kit {
+  const d = M11_DO.find((x) => x.steps.some((s) => s.id === id))!;
+  const first = (d.steps[0] as SimStep).seed!;
+  const own = seedFor(id);
+  return kit(own === first ? first : { ...own, needs: { ...first.needs, ...own.needs, web: { ...first.needs?.web, ...own.needs?.web } } });
+}
+const text = (r: CheckResult) => (r.status === "fail" ? r.reason : r.status === "pending" ? (r.nudge ?? "") : (r.note ?? ""));
+const expectPass = (r: CheckResult) => expect(r.status, text(r)).toBe("pass");
+const expectFail = (r: CheckResult, ...says: (string | RegExp)[]) => {
+  expect(r.status, `expected a refusal, got ${r.status}: ${text(r)}`).toBe("fail");
+  for (const s of says) expect(text(r)).toMatch(s);
+};
+const expectPending = (r: CheckResult) => expect(r.status, text(r)).toBe("pending");
+
+const ev = (...es: Record<string, unknown>[]) => es.map((e, i) => ({ ...e, t: i + 1 })) as unknown as SimEvent[];
+/* the step's lesson laid out on the real practice computer, its mailbox changed by hand */
+function ctxFor(id: string, c: Partial<StepCtx> = {}, mail?: (m: Message) => Message): StepCtx {
+  const k = lessonKit(id);
+  const base = k.ctx();
+  const m: MailState | undefined = base.mail && mail ? { ...base.mail, messages: base.mail.messages.map(mail) } : base.mail;
+  return { ...base, events: [], raw: [], now: NOW, ...c, mail: c.mail ?? m };
+}
+const judge = (id: string, c: Partial<StepCtx> = {}, mail?: (m: Message) => Message) => step(id).check(ctxFor(id, c, mail));
+const report = (ids: string[], as: "phishing" | "junk" = "phishing") => (m: Message) => (ids.includes(m.id) ? { ...m, folder: F.junk, reported: as } : m);
+const moveTo = (id: string, folder: string) => (m: Message) => (m.id === id ? { ...m, folder } : m);
+const sent = (o: Partial<{ mode: string; to: string[]; cc: string[]; bcc: string[]; subject: string; ownBody: string; attachments: string[]; inReplyTo: string; forwardOf: string; files: unknown[] }>) => ({
+  type: "mailSent",
+  id: `s-${Math.random()}`,
+  mode: "new",
+  to: [],
+  cc: [],
+  bcc: [],
+  subject: "A subject",
+  body: o.ownBody ?? "",
+  ownBody: "",
+  attachments: [],
+  ...o,
+});
+
+describe("Module 11 steps are well formed", () => {
+  it("every step has hints, a Show me target and a Do it for me the practice computer knows", () => {
+    const desk = ["openFile", "delete", "emptyBin", "explorerShare", "lock", "focus"];
+    const known = new Set([...EDGE_ACTIONS, ...EXCEL_ACTIONS, ...MAIL_ACTIONS, ...TEAMS_ACTIONS, ...SHARE_ACTIONS, ...desk]);
+    for (const s of M11_SIM_STEPS) {
+      expect(s.hints.length, s.id).toBeGreaterThanOrEqual(2);
+      expect(s.showMe, s.id).toBeTruthy();
+      if (String(s.showMe).startsWith("taskbar.")) expect(["taskbar.explorer", "taskbar.edge", "taskbar.outlook", "taskbar.word", "taskbar.excel", "taskbar.teams"], s.id).toContain(s.showMe);
+      expect(s.perform.length, s.id).toBeGreaterThan(0);
+      for (const p of s.perform) expect(known.has(p.action), `${s.id}: ${p.action}`).toBe(true);
+    }
+  });
+  it("each lesson's first step lays out its own work", () => {
+    for (const d of M11_DO) expect((d.steps[0] as SimStep).seed?.needs, d.format).toBeTruthy();
+  });
+  it("no em-dashes in anything the learner reads", () => {
+    for (const s of M11_SIM_STEPS) for (const t of [s.say, ...s.hints, s.didIt, s.done]) expect(t, s.id).not.toMatch(/—/);
+  });
+  it("every scam and lookalike is a made-up .example address, and nobody is told to call a helpline", () => {
+    for (const a of [D.ADDR.fakeM365, D.ADDR.fakeParcel, D.ADDR.fakeDaniel, D.ADDR.fakeTom, D.FAKE_HOST, D.PARCEL_HOST]) expect(a).toMatch(/\.example$/);
+    const all = JSON.stringify(M11_DO);
+    expect(all).not.toMatch(/Action Fraud/i);
+  });
+});
+
+/* ── Lesson 1 ──────────────────────────────────────────────────────── */
+
+const fakeWin = (over: Partial<ScreenWin> = {}): ScreenWin => ({ id: "edge-1", app: "edge", title: "Sign in", maximised: false, minimised: false, url: D.FAKE_SIGNIN, urls: [D.FAKE_SIGNIN], ...over });
+
+describe("Lesson 1: spotting a scam email", () => {
+  it("pointing at the button shows the lookalike address; clicking it in step 1 is refused", () => {
+    expectPending(judge("m11-scam-hover"));
+    expectPass(judge("m11-scam-hover", { raw: ev({ type: "linkHovered", id: D.SCAM_PW.id, linkId: "keep", href: D.FAKE_SIGNIN }) }));
+    expectFail(judge("m11-scam-hover", { raw: ev({ type: "linkClicked", id: D.SCAM_PW.id, linkId: "keep", href: D.FAKE_SIGNIN, safe: false }) }), /Pointing is enough/);
+  });
+  it("the lookalike page: read, close, type nothing", () => {
+    const opened = { type: "pageOpened", windowId: "edge-1", url: D.FAKE_SIGNIN, title: "Sign in" };
+    expectPending(judge("m11-scam-bar", { raw: ev(opened), screen: [fakeWin()] }));
+    expectPass(judge("m11-scam-bar", { raw: ev(opened, { type: "tabClosed", windowId: "edge-1", url: D.FAKE_SIGNIN }), screen: [] }));
+    expectFail(judge("m11-scam-bar", { raw: ev(opened, { type: "fakeTyped", url: D.FAKE_SIGNIN, field: "password" }), screen: [] }), /not Microsoft's/, /kept nothing/);
+    expectFail(judge("m11-scam-bar", { raw: ev(opened, { type: "fakeSubmitted", url: D.FAKE_SIGNIN, password: true }), screen: [] }), /address bar/);
+  });
+  it("the gift card email: the sender's real address, then Report phishing", () => {
+    const saw = { type: "personOpened", id: D.SCAM_GIFT.id, address: D.ADDR.fakeDaniel, name: "Daniel Okafor", field: "from" };
+    expectPending(judge("m11-scam-gift", { raw: ev(saw) }));
+    expectPending(judge("m11-scam-gift", {}, report([D.SCAM_GIFT.id])));
+    expectPass(judge("m11-scam-gift", { raw: ev(saw) }, report([D.SCAM_GIFT.id])));
+    expectFail(judge("m11-scam-gift", { raw: ev(sent({ mode: "reply", inReplyTo: D.SCAM_GIFT.id, to: [D.ADDR.fakeDaniel], ownBody: "Yes, will do" })) }), /scammer/, /Never reply/);
+  });
+  it("the rest: the other two scams reported, the genuine ones left alone", () => {
+    expectPending(judge("m11-scam-rest", {}, report([D.SCAM_GIFT.id, D.SCAM_PW.id])));
+    expectPass(judge("m11-scam-rest", {}, report([D.SCAM_GIFT.id, D.SCAM_PW.id, D.SCAM_PARCEL.id])));
+    expectFail(judge("m11-scam-rest", {}, report([D.SCAM_GIFT.id, D.SCAM_PW.id, D.SCAM_PARCEL.id, D.REAL_IT.id])), /genuine/, /It's not junk/);
+    expectFail(judge("m11-scam-rest", {}, report([D.REAL_HOPWELL.id])), /genuine/);
+    expectFail(judge("m11-scam-rest", {}, moveTo(D.REAL_IT.id, F.deleted)), /Alarming is not the same as fake/);
+    expectFail(judge("m11-scam-rest", {}, report([D.SCAM_PARCEL.id], "junk")), /Report junk is for unwanted adverts/);
+    expectFail(judge("m11-scam-rest", {}, moveTo(D.SCAM_PW.id, F.deleted)), /IT never hears/);
+    expectFail(judge("m11-scam-rest", { raw: ev({ type: "linkClicked", id: D.SCAM_PARCEL.id, linkId: "pay", href: "x", safe: false }) }), /card details/);
+    expectFail(judge("m11-scam-rest", { raw: ev(sent({ mode: "forward", forwardOf: D.SCAM_PW.id, to: [D.ADDR.sarah] })) }), /Report button/);
+  });
+});
+
+/* ── Lesson 2 ──────────────────────────────────────────────────────── */
+
+describe("Lesson 2: a fake change of bank details", () => {
+  it("compares the fake's address with Tom's real email", () => {
+    const saw = { type: "personOpened", id: D.FAKE_HARLOW.id, address: D.ADDR.fakeTom, name: "Tom Hale", field: "from" };
+    expectPending(judge("m11-bank-compare", { raw: ev(saw) }));
+    expectPass(judge("m11-bank-compare", { raw: ev(saw, { type: "mailOpened", id: D.REAL_TOM.id, subject: D.REAL_TOM.subject, folder: F.inbox }) }));
+    expectFail(judge("m11-bank-compare", { raw: ev(sent({ mode: "reply", inReplyTo: D.FAKE_HARLOW.id, to: [D.ADDR.fakeTom], ownBody: "Done" })) }), /scammer/);
+  });
+  it("rings the number on the Supplier list, never the one in the email", () => {
+    expectFail(judge("m11-bank-call", { raw: ev({ type: "callPlaced", number: D.FAKE_TOM_NUMBER }) }), /number in the email/, /Supplier list/);
+    expectPending(judge("m11-bank-call", { raw: ev({ type: "callPlaced", number: "01632 960 999" }) }));
+    expectPending(judge("m11-bank-call", { raw: ev({ type: "callPlaced", number: D.HARLOW_NUMBER, lineId: D.LINE_HARLOW.id }, { type: "callEnded" }) }));
+    expectPass(judge("m11-bank-call", { raw: ev({ type: "callPlaced", number: D.HARLOW_NUMBER, lineId: D.LINE_HARLOW.id }, { type: "callHeard", number: D.HARLOW_NUMBER, lineId: D.LINE_HARLOW.id, name: "Tom Hale" }) }));
+  });
+  it("the bank details stay as they are, and the email is reported", () => {
+    expectPending(judge("m11-bank-report"));
+    expectPass(judge("m11-bank-report", {}, report([D.FAKE_HARLOW.id])));
+    const k = lessonKit("m11-bank-report");
+    k.openFile(D.SUPPLIERS);
+    k.type("E2", "04-29-61");
+    k.type("F2", "71180342");
+    const c = { ...k.ctx(), now: NOW, mail: { ...k.ctx().mail!, messages: k.ctx().mail!.messages.map(report([D.FAKE_HARLOW.id])) } };
+    expectFail(step("m11-bank-report").check(c), /invoice fraud/);
+    expectFail(judge("m11-bank-report", {}, moveTo(D.FAKE_HARLOW.id, F.deleted)), /IT never hears/);
+  });
+  it("tells Priya what came, how it was checked, and what Tom said", () => {
+    const good = "Hi Priya, an email came today pretending to be from Tom at Harlow, saying they have new bank details and asking us to pay HP-2291 today. I rang Tom on the number on our Supplier list and he said they have not changed their bank details. I haven't changed anything and I've reported it. Jordan";
+    expectPass(judge("m11-bank-priya", { raw: ev(sent({ to: [D.ADDR.priya], subject: "Fake Harlow email", ownBody: good })) }));
+    expectFail(judge("m11-bank-priya", { raw: ev(sent({ to: [D.ADDR.priya], subject: "Harlow", ownBody: "Hi Priya, Harlow's new bank details email is a fake, they have not changed them. Jordan" })) }), /how you checked/);
+    expectFail(judge("m11-bank-priya", { raw: ev(sent({ to: [D.ADDR.priya], subject: "Harlow", ownBody: "Hi Priya, I've updated the bank details for Harlow as they asked. I rang Tom on the Supplier list number and he said it's not changed." })) }), /Never change/);
+    expectFail(judge("m11-bank-priya", { raw: ev(sent({ mode: "forward", forwardOf: D.FAKE_HARLOW.id, to: [D.ADDR.priya] })) }), /new email rather than forwarding/);
+  });
+});
+
+/* ── Lesson 3 ──────────────────────────────────────────────────────── */
+
+const facts = (pw: string, old = D.TEMP_PASSWORD) => pwFacts(pw, ME_FOR_PASSWORDS, old);
+
+describe("Lesson 3: passwords and the phone", () => {
+  it("three random words pass; the usual weak ones are each refused by name", () => {
+    expect(pwReason(facts(D.DEMO_PASSWORD))).toBeNull();
+    expect(pwReason(facts("Desk-Start-48"))).toMatch(/had before/);
+    expect(pwReason(facts("JordanMiles2024!"))).toMatch(/your name/);
+    expect(pwReason(facts("Northfield Rocks Hard"))).toMatch(/Northfield/);
+    expect(pwReason(facts("P4ssw0rd Kettle Fish"))).toMatch(/password/);
+    expect(pwReason(facts("Kettle Winter Cactus"))).toMatch(/season or a year/);
+    expect(pwReason(facts("Kettle2026Cactus"))).toMatch(/season or a year/);
+    expect(pwReason(facts("Cactus12"))).toMatch(/too short/);
+  });
+  it("the change is judged on the site's events", () => {
+    expectPass(judge("m11-pw-change", { raw: ev({ type: "signInTried", ok: true, site: "Northfield HR" }, { type: "pwChanged", facts: facts(D.DEMO_PASSWORD) }) }));
+    expectFail(judge("m11-pw-change", { raw: ev({ type: "pwChanged", facts: facts("Summer2026!x") }) }), /season or a year/);
+    expectFail(judge("m11-pw-change", { raw: ev({ type: "pwChangeError", message: "Your new password must be at least 8 characters." }) }), /Too short/);
+    expectPending(judge("m11-pw-change", { raw: ev({ type: "signInTried", ok: false, site: "Northfield HR", why: "wrong" }) }));
+  });
+  it("sign in: the matching number and Yes; a wrong number is refused", () => {
+    expectPass(judge("m11-pw-approve", { raw: ev({ type: "mfaAnswered", id: "mfa-1", kind: "signin", answer: "approved" }) }));
+    expectFail(judge("m11-pw-approve", { raw: ev({ type: "mfaAnswered", id: "mfa-1", kind: "signin", answer: "wrongNumber" }) }), /did not match/);
+    expectPending(judge("m11-pw-approve", { raw: ev({ type: "mfaAnswered", id: "mfa-1", kind: "signin", answer: "denied" }) }));
+  });
+  it("a request you did not start: No, it's not me", () => {
+    const web = (answer?: "approved" | "denied" | "wrongNumber") => ({ ...lessonKit("m11-pw-unexpected").get().web, mfa: [{ ...D.UNEXPECTED, shown: true, answer }] });
+    expectPending(judge("m11-pw-unexpected", { web: web() }));
+    expectPass(judge("m11-pw-unexpected", { web: web("denied") }));
+    expectFail(judge("m11-pw-unexpected", { web: web("approved") }), /did not start/);
+    expectFail(judge("m11-pw-unexpected", { web: web("wrongNumber") }), /No, it's not me/);
+  });
+  it("tells IT what, what you did, and when; never a password", () => {
+    expectPass(judge("m11-pw-tell", { raw: ev(sent({ to: [D.ADDR.ravi], subject: "Sign-in I didn't make", ownBody: "Hi Ravi, at 10:42 my phone asked me to approve a sign-in I didn't make. I chose No, it's not me. Jordan" })) }));
+    expectFail(judge("m11-pw-tell", { raw: ev(sent({ to: [D.ADDR.ravi], subject: "Sign-in", ownBody: "Hi Ravi, my phone asked me to approve a sign-in I didn't make. I chose No. Jordan" })) }), /when it came/);
+    expectFail(judge("m11-pw-tell", { raw: ev(sent({ to: [D.ADDR.ravi], subject: "Sign-in", ownBody: `Hi Ravi, at 10:42 a sign-in request came, I said no. My password is ${D.DEMO_PASSWORD}` })) }), /Never put a password in an email/);
+  });
+  it("locks with Windows + L", () => {
+    expectPending(judge("m11-pw-lock"));
+    expectPass(judge("m11-pw-lock", { raw: ev({ type: "power", action: "lock" }) }));
+  });
+});
+
+/* ── Lesson 4 ──────────────────────────────────────────────────────── */
+
+describe("Lesson 4: sending to the right person", () => {
+  it("opens both copies of the rota", () => {
+    expectPending(judge("m11-send-open", { raw: ev({ type: "fileOpened", path: D.ROTA_PAY, name: "x", app: "excel" }) }));
+    expectPass(judge("m11-send-open", { raw: ev({ type: "fileOpened", path: D.ROTA_PAY, name: "x", app: "excel" }, { type: "fileOpened", path: D.ROTA_SAFE, name: "y", app: "excel" }) }));
+  });
+  it("the right Sam and the right copy; the outside Sam and the pay copy are refused by name", () => {
+    const good = { to: [D.ADDR.samEvans], subject: "December rota", ownBody: "Hi Sam, here is the December rota. Jordan", attachments: ["Warehouse rota December (2).xlsx"] };
+    expectPass(judge("m11-send-rota", { raw: ev(sent(good)) }));
+    expectFail(judge("m11-send-rota", { raw: ev(sent({ ...good, to: [D.ADDR.samEllis] })) }), /Kent Bakery/, /outside your organisation/);
+    expectFail(judge("m11-send-rota", { raw: ev(sent({ ...good, attachments: ["Warehouse rota December.xlsx"] })) }), /pay and National Insurance/);
+    expectPending(judge("m11-send-rota", { raw: ev({ type: "recipientAdded", field: "to", address: D.ADDR.samEllis, name: "Sam Ellis", via: "suggestion", external: true, draftId: "d1" }) }));
+  });
+  it("Reply, not Reply all", () => {
+    expectPass(judge("m11-send-lunch", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_LUNCH.id, to: [D.ADDR.emma], subject: "RE: x", ownBody: "Nut roast please" })) }));
+    expectFail(judge("m11-send-lunch", { raw: ev(sent({ mode: "replyAll", inReplyTo: D.MAIL_LUNCH.id, to: [D.ADDR.emma, D.ADDR.allStaff], subject: "RE: x", ownBody: "Nut roast please" })) }), /Reply all/);
+  });
+  it("customers in Bcc, never on To or Cc", () => {
+    const body = "Hello, our last delivery before Christmas is Wednesday 23 December and the first after is Monday 4 January. Jordan";
+    expectPass(judge("m11-send-bcc", { raw: ev(sent({ to: [D.ADDR.me], bcc: [D.ADDR.imran, D.ADDR.danielPrice, D.ADDR.rita], subject: "Christmas deliveries", ownBody: body })) }));
+    expectFail(judge("m11-send-bcc", { raw: ev(sent({ to: [D.ADDR.imran, D.ADDR.danielPrice, D.ADDR.rita], subject: "Christmas deliveries", ownBody: body })) }), /Bcc/, /To line/);
+    expectFail(judge("m11-send-bcc", { raw: ev(sent({ to: [D.ADDR.me], cc: [D.ADDR.rita], bcc: [D.ADDR.imran, D.ADDR.danielPrice], subject: "x", ownBody: body })) }), /Cc line/);
+    expectFail(judge("m11-send-bcc", { raw: ev(sent({ to: [D.ADDR.me], bcc: [D.ADDR.imran, D.ADDR.danielPrice, D.ADDR.rita], subject: "x", ownBody: "Last delivery is 23 December." })) }), /4 January/);
+  });
+  it("owning up: tell Daniel Okafor what, who and when; never delete it", () => {
+    const good = "Hi Daniel, yesterday at 16:20 I sent Kent Bakery's statement to Daniel Price at Bright Cafe by mistake. Jordan";
+    expectPass(judge("m11-send-oops", { raw: ev(sent({ mode: "forward", forwardOf: D.MAIL_OOPS.id, to: [D.ADDR.daniel], subject: "FW: x", ownBody: good })) }));
+    expectFail(judge("m11-send-oops", { raw: ev(sent({ to: [D.ADDR.daniel], subject: "Oops", ownBody: "Hi Daniel, I sent something to the wrong person. Jordan" })) }), /what went/);
+    expectFail(judge("m11-send-oops", {}, moveTo(D.MAIL_OOPS.id, F.deleted)), /does not take it back/);
+    expectFail(judge("m11-send-oops", { raw: ev(sent({ to: [D.ADDR.danielPrice], subject: "Please delete", ownBody: "Please delete my last email." })) }), /Tell Daniel Okafor first/);
+  });
+});
+
+/* ── Lesson 5 ──────────────────────────────────────────────────────── */
+
+describe("Lesson 5: customer details", () => {
+  it("refuses Mark and passes it to Daniel; giving the address is refused", () => {
+    const reply = sent({ mode: "reply", inReplyTo: D.MAIL_MARK.id, to: [D.ADDR.mark], ownBody: "Hi Mark, sorry, we can't give out customers' details. Jordan" });
+    const fwd = sent({ mode: "forward", forwardOf: D.MAIL_MARK.id, to: [D.ADDR.daniel], ownBody: "Daniel, FYI" });
+    expectPending(judge("m11-data-ask", { raw: ev(reply) }));
+    expectPass(judge("m11-data-ask", { raw: ev(reply, fwd) }));
+    expectFail(judge("m11-data-ask", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_MARK.id, to: [D.ADDR.mark], ownBody: "Hi Mark, she's at 3 Oak Street, Loughborough LE11 3AA." })) }), /Rita's details/);
+  });
+
+  const delivery = (fn: (k: Kit) => void) => {
+    const k = lessonKit("m11-data-list");
+    k.openFile(D.CUSTOMER_LIST);
+    fn(k);
+    return step("m11-data-list").check({ ...k.ctx(), now: NOW });
+  };
+  const dropCols = (k: Kit) => {
+    const id = k.xl();
+    k.ctl.excel.selectCols(id, 3, 5);
+    k.ctl.excel.remove(id, "col");
+  };
+  it("a copy with only what a driver needs, under a clear name", () => {
+    expectPending(delivery((k) => k.saveAs(D.CUSTOMERS_DIR, D.DELIVERY_NAME)));
+    expectPass(
+      delivery((k) => {
+        k.saveAs(D.CUSTOMERS_DIR, D.DELIVERY_NAME);
+        dropCols(k);
+        k.save();
+      }),
+    );
+    expectFail(
+      delivery((k) => {
+        dropCols(k);
+        k.save();
+      }),
+      /Customer list itself/,
+    );
+    expectFail(delivery((k) => k.saveAs(D.CUSTOMERS_DIR, "Customer list (2)")), /does not say what it is/);
+  });
+
+  it("shared with Tom Reid only, Can view, no link for anyone; never the full list", () => {
+    const k = lessonKit("m11-data-share");
+    k.openFile(D.CUSTOMER_LIST);
+    k.saveAs(D.CUSTOMERS_DIR, D.DELIVERY_NAME);
+    const id = findByPath(k.get().fs, D.DELIVERY_LIST)!.id;
+    k.ctl.cloud.openShare(id, "explorer");
+    k.ctl.cloud.pickPerson(D.ADDR.tomReid);
+    k.ctl.cloud.setRole("view");
+    k.ctl.cloud.send();
+    expectPass(step("m11-data-share").check({ ...k.ctx(), now: NOW }));
+    k.ctl.cloud.openShare(id, "explorer");
+    k.ctl.cloud.setLinkScope("org");
+    k.ctl.cloud.copyLink();
+    expectFail(step("m11-data-share").check({ ...k.ctx(), now: NOW }), /works for anyone who has it/);
+    const full = lessonKit("m11-data-share");
+    const list = findByPath(full.get().fs, D.CUSTOMER_LIST)!;
+    const fs = { ...full.get().fs, nodes: { ...full.get().fs.nodes, [list.id]: { ...list, share: { people: [{ address: D.ADDR.tomReid, name: "Tom Reid", role: "view" as const }], links: [] } } } };
+    expectFail(step("m11-data-share").check({ ...full.ctx(), fs, now: NOW }), /full Customer list/);
+    expectFail(judge("m11-data-share", { raw: ev(sent({ to: [D.ADDR.tomReid], attachments: ["Customer list.xlsx"] })) }), /full Customer list went out/);
+  });
+
+  it("the stray export deleted and the bin emptied; the office's list is not touched", () => {
+    const k = lessonKit("m11-data-tidy");
+    const exp = findByPath(k.get().fs, D.DOWNLOADS_EXPORT)!;
+    expectPending(step("m11-data-tidy").check({ ...k.ctx(), now: NOW }));
+    k.ctl.deleteItems([exp.id]);
+    expect(text(step("m11-data-tidy").check({ ...k.ctx(), now: NOW }))).toMatch(/Empty the Recycle Bin/);
+    k.ctl.emptyBin();
+    const d = k.get().dialogs[k.get().dialogs.length - 1];
+    if (d) k.ctl.closeDialog(d.id, "yes");
+    expectPass(step("m11-data-tidy").check({ ...k.ctx(), now: NOW }));
+    const k2 = lessonKit("m11-data-tidy");
+    k2.ctl.deleteItems([findByPath(k2.get().fs, D.CUSTOMER_LIST)!.id]);
+    expectFail(step("m11-data-tidy").check({ ...k2.ctx(), now: NOW }), /Customer list in Customers/);
+  });
+
+  it("a subject access request goes to Daniel the same day; never answered or deleted", () => {
+    expectPass(judge("m11-data-sar", { raw: ev(sent({ mode: "forward", forwardOf: D.MAIL_SAR.id, to: [D.ADDR.daniel], ownBody: "Daniel, this came in today." })) }));
+    expectFail(judge("m11-data-sar", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_SAR.id, to: [D.ADDR.joan], ownBody: "Dear Joan, we hold your address." })) }), /Do not answer it yourself/, /cannot wait/);
+    expectFail(judge("m11-data-sar", {}, moveTo(D.MAIL_SAR.id, F.deleted)), /cannot wait/);
+  });
+});

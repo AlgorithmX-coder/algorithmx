@@ -12,7 +12,7 @@ import { applyTeams, chatTitle, findChannel, nameOf, type Presence, type Reactio
 import { leavingEarly, newRun, react as scriptReact, startPart, tick as scriptTick, type Act, type MeetingRun, type Share } from "./tmMeeting";
 import { SCRIPTS } from "./scripts";
 import { meetingChatId } from "./teamsNeeds";
-import { advance as vmAdvanceBy, markHeard } from "./voicemail";
+import { advance as vmAdvanceBy, lineFor, markHeard } from "./voicemail";
 
 type Get = () => SimState;
 type SetS = (fn: (s: SimState) => SimState) => void;
@@ -691,7 +691,50 @@ export function createTeamsController(b: TeamsBase) {
     }
   }
 
+  /* ----- Calls: ringing a number ----- */
+
+  function setDial(winId: string, text: string) {
+    patch(winId, (t) => ({ ...t, dial: text }));
+  }
+  /** Ring a number from the desk phone. A number the practice knows is
+   *  answered, and the call plays with its words on screen; any other
+   *  rings out with the card saying the practice has no phone line. */
+  function dial(winId: string, number: string) {
+    const n = number.trim();
+    if (!n) return note(winId, "Call", "Type a number first, or choose someone from Speed dial.");
+    if (tmOf(winId)?.call && !tmOf(winId)!.call!.ended) return;
+    const line = lineFor(get().teams, n);
+    emit({ type: "callPlaced", number: n, ...(line ? { lineId: line.id, name: line.name } : {}) });
+    if (!line) return note(winId, "Call", `Calling ${n}: nobody answers on the practice computer. At work, this button rings the number from your desk phone or headset.`);
+    patch(winId, (t) => ({ ...t, dial: n, call: { number: n, lineId: line.id, pos: 0, ended: false }, vm: { ...(t.vm ?? { tab: "history", open: null, playing: false, pos: 0 }), playing: false } }));
+  }
+  /** The call moves on (the window's timer, or "Do it for me" hurrying it). */
+  function callAdvance(winId: string, dt: number) {
+    const c = tmOf(winId)?.call;
+    if (!c || c.ended || !c.lineId) return;
+    const line = get().teams.lines?.find((l) => l.id === c.lineId);
+    if (!line) return;
+    const pos = Math.min(line.seconds, c.pos + dt);
+    const ended = pos >= line.seconds;
+    patch(winId, (t) => ({ ...t, call: t.call && { ...t.call, pos, ended } }));
+    if (ended) emit({ type: "callHeard", number: c.number, lineId: line.id, name: line.name });
+  }
+  /** End call: it goes in the History. */
+  function hangUp(winId: string) {
+    const c = tmOf(winId)?.call;
+    if (!c) return;
+    const line = c.lineId ? get().teams.lines?.find((l) => l.id === c.lineId) : undefined;
+    const seconds = Math.round(c.pos);
+    patch(winId, (t) => ({ ...t, call: undefined, dial: "" }));
+    set((s) => ({ ...s, teams: { ...s.teams, calls: [...(s.teams.calls ?? []), { id: `call-out-${now()}`, name: line?.name ?? c.number, company: line?.company, number: c.number, at: now(), way: "out" as const, seconds }] } }));
+    emit({ type: "callEnded", number: c.number, ...(c.lineId ? { lineId: c.lineId } : {}), seconds });
+  }
+
   return {
+    setDial,
+    dial,
+    callAdvance,
+    hangUp,
     callsTab,
     openVoicemail,
     vmPlay,
