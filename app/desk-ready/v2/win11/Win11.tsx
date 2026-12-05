@@ -486,7 +486,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       e.preventDefault();
     }
     // Excel's shortcuts (Ctrl+N, Ctrl+W, Ctrl+D, F5, F12...) belong to Excel, not the browser.
-    if ((((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform, .wd-field")) {
+    // While a cell is being edited, Ctrl+A, Ctrl+C and Ctrl+X work on the
+    // text, as in Excel: that is how a formula is copied out of the formula bar.
+    const textKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && ["a", "c", "x"].includes(e.key.toLowerCase()) && !!(e.target as HTMLElement).closest?.(".xl-fbar-input, .xl-editor-input");
+    if (!textKey && (((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform, .wd-field")) {
       e.preventDefault();
     }
     // Outlook's own shortcuts would otherwise reload or bookmark the page.
