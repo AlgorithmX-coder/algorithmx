@@ -39,7 +39,9 @@ export const AX = {
   "hero": {
     "headlineLead": "Cyber and AI skills for ",
     "headlineAccent": "people, schools and firms.",
-    "sub": "A new kind of platform, built for the age of AI. As AI rewrites every industry, we teach the cyber and AI skills that keep you a step ahead, from age 6 right through to adulthood, on real projects not videos.",
+    "subLead": "AI is rewriting every job. ",
+    "subPunch": "Be the one who is ready.",
+    "sub": "Hands-on cyber and AI skills from age 6 to adulthood. You learn by doing real projects, never by watching videos.",
     "cta": "SCROLL TO CONTINUE",
     "screen": {
       "os": "ALGORITHMX_OS",
@@ -168,9 +170,15 @@ export const AX = {
     }
   },
   "streams": {
-    "kicker": "SEVEN STREAMS",
-    "title": "Pick your stream.",
-    "intro": "The IT world our children will work in is being built right now. Cyber Security is live today across every age, Workplace Skills is live for adults, and five more subjects are in development, every one built on real projects: a six year old’s first safe password, an adult’s first job in tech.",
+    "kicker": "SEVEN STREAMS · TWO LIVE NOW",
+    "title": "Pick your stream. ",
+    "titleAccent": "Start today.",
+    "intro": "Two streams are live and five more are on the way. Every one is built on real projects, from a six year old’s first safe password to an adult’s first job in tech.",
+    "picks": [
+      { "n": "01", "name": "Cybersecurity", "line": "Spot scams at 6. Run real security work at 18.", "who": "AGES 6 TO ADULT", "state": "4 TRACKS LIVE", "live": true, "href": "#cyberPanel", "accent": "#0b8f5a" },
+      { "n": "02", "name": "Workplace Skills", "line": "Email, spreadsheets and AI, practised in a pretend office.", "who": "ADULTS AND FIRMS", "state": "4 TRACKS LIVE", "live": true, "href": "#workPanel", "accent": "#2f5fe0" },
+      { "n": "03", "name": "Five more streams", "line": "In development, locked until launch day.", "who": "COMING NEXT", "state": "UNLOCKS IN 2027", "live": false, "href": "#roadmap", "accent": "#7a5cf0" }
+    ],
     "cyber": {
       "tag": "AX // CYBER.SEC",
       "meta": "ENC:256 · STATUS:SECURE · TRACKS:4/4",
@@ -300,8 +308,8 @@ export const AX = {
       "ages": "ADULTS · 4 TRACKS LIVE",
       "blurb": "The fundamentals every desk job runs on: email, spreadsheets, files and AI, practised in a pretend office, plus the AI and cyber training firms give every seat.",
       "badge": "PRACTISE IN A PRETEND OUTLOOK, EXCEL AND DESKTOP",
-      "cta": "View course",
-      "href": "/desk-ready",
+      "cta": "View streams",
+      "href": "/workplace-skills",
       "live": {
         "family": "Desk",
         "label": "Ready",

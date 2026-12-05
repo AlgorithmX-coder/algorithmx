@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Cyber Secured",
   description: "Your firm's Cyber Secured courses from AlgorithmX, every one on a single seat.",
   robots: { index: false, follow: false },
+  icons: { icon: "/cyber-secured/icon.svg" },
 };
 
 export default function CyberSecuredLayout({ children }: { children: ReactNode }) {

@@ -240,7 +240,7 @@ export default function HoloHero() {
           <canvas id="hcanvas" ref={cvRef} aria-hidden="true" />
         </div>
         <noscript><style>{`.hv4 h1.h .txt,.hv4 h1.h .cubeSlot{opacity:1}`}</style></noscript>
-        <p className="sub">{AX.hero.sub}</p>
+        <div className="sub"><p className="subLead">{AX.hero.subLead}<b>{AX.hero.subPunch}</b></p><p>{AX.hero.sub}</p></div>
         <a className="cta" href="#accreditations">{AX.hero.cta}<span className="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS.chevron} /></svg></span></a>
       </div>
       <div className="stage holo" aria-label="AlgorithmX laptop">

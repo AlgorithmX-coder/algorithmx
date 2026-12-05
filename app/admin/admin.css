@@ -70,6 +70,9 @@
   --firms-glow: #22d3ee;
   --individuals: #6d28d9;
   --individuals-glow: #a78bfa;
+  /* Analytics is the business as a whole, so it wears the brand cyan. */
+  --analytics: #0c6a84;
+  --analytics-glow: #22d3ee;
 
   /* The section this page belongs to. Overview and the sign-in use the
      brand cyan; a section page re-points these below. */
@@ -110,6 +113,7 @@
 .admin-ui:has(.ad-page[data-section="organisations"]) { --sec: var(--organisations); --sec-glow: var(--organisations-glow); }
 .admin-ui:has(.ad-page[data-section="firms"]) { --sec: var(--firms); --sec-glow: var(--firms-glow); }
 .admin-ui:has(.ad-page[data-section="individuals"]) { --sec: var(--individuals); --sec-glow: var(--individuals-glow); }
+.admin-ui:has(.ad-page[data-section="analytics"]) { --sec: var(--analytics); --sec-glow: var(--analytics-glow); }
 
 .admin-ui * { box-sizing: border-box; }
 .admin-ui a { color: inherit; }
@@ -177,6 +181,7 @@
 .admin-ui .admin-nav-item[data-section="organisations"] { --tone: var(--organisations); --tone-glow: var(--organisations-glow); }
 .admin-ui .admin-nav-item[data-section="firms"] { --tone: var(--firms); --tone-glow: var(--firms-glow); }
 .admin-ui .admin-nav-item[data-section="individuals"] { --tone: var(--individuals); --tone-glow: var(--individuals-glow); }
+.admin-ui .admin-nav-item[data-section="analytics"] { --tone: var(--analytics); --tone-glow: var(--analytics-glow); }
 .admin-ui .admin-nav-item svg { width: 17px; height: 17px; flex-shrink: 0; color: var(--tone); }
 .admin-ui .admin-nav-idx { font-family: var(--mono); font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 0.06em; color: var(--faint); margin-left: auto; }
 .admin-ui .admin-nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--tone-glow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone-glow) 18%, transparent); }
@@ -801,6 +806,38 @@
 @keyframes ad-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes ad-sheen { from { transform: translateX(-140%) skewX(-18deg); } to { transform: translateX(340%) skewX(-18deg); } }
 @keyframes admin-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ── Analytics ───────────────────────────────────────────────────────
+   Two sections, Traffic then People, each a heading row, a readout strip
+   and cards. The range switch is a row of pills that are links, so the
+   chosen one is marked aria-current rather than aria-pressed. Every
+   readout value is a number, so they all take the big size even when it
+   arrives as a count-up or a formatted string. */
+.admin-ui .ad-an-section { margin-top: 30px; }
+.admin-ui .ad-an-section:first-of-type { margin-top: 8px; }
+.admin-ui .ad-an-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-md); flex-wrap: wrap; }
+.admin-ui .ad-an-head > .ad-h2 { margin: 0; font-size: 20px; }
+.admin-ui .ad-an-head .ad-pills { margin-left: auto; }
+.admin-ui .ad-pill[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.admin-ui a.ad-pill { text-decoration: none; }
+.admin-ui .ad-an-kpis .ad-kpis { margin-top: 14px; }
+.admin-ui .ad-an-kpis .ad-kpi-value.is-text { font-size: 26px; letter-spacing: -0.02em; line-height: 1.1; padding-top: 0; }
+.admin-ui .ad-an-kpis .ad-kpi-sub a { color: var(--cyan); font-weight: 700; text-decoration: none; }
+.admin-ui .ad-an-kpis .ad-kpi-sub a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.admin-ui .ad-an-daily { padding: 4px 20px 18px; }
+.admin-ui .ad-an-daily .ad-spark { height: 96px; gap: 4px; }
+.admin-ui .ad-an-axis { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint); }
+.admin-ui .ad-an-sub { margin: 4px 20px 2px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+.admin-ui .ad-an-sub + .ad-rank { padding-top: 4px; }
+.admin-ui .ad-an-empty { margin: 0; padding: 6px 20px 18px; font-size: 13px; color: var(--muted); }
+.admin-ui .ad-an-off .ad-note { padding: 0 20px 18px; margin: 0; }
+.admin-ui .ad-rank { list-style: none; margin: 0; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.admin-ui .ad-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.admin-ui .ad-rank-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.admin-ui .ad-rank-num { font-family: var(--display); font-size: 14.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.admin-ui .ad-rank-num small { margin-left: 8px; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--muted); }
+.admin-ui .ad-rank .ad-meter { grid-column: 1 / -1; height: 4px; }
+.admin-ui .ad-an-section .ad-count { white-space: normal; text-align: right; }
 
 /* ── Smaller screens ─────────────────────────────────────────────── */
 @media (max-width: 1240px) {

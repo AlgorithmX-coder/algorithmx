@@ -13,9 +13,9 @@ import "./catalogue.css";
 /* /cybersecurity in the Hologram house (landing lab round 6, cat v1 "Code
  * Deck", owner 2026-11-23). Light homepage style; the hero carries the 3D
  * live-typing code panes. Below it: the age rail over the four track cards
- * (real catalogue rows from page.tsx), the Workplace Skills row (the
- * homepage's own `workplace` block, so it always matches the homepage),
- * accreditations, four FAQs and the closing line, all homepage copy.
+ * (real catalogue rows from page.tsx), accreditations and the closing line,
+ * all homepage copy. Workplace Skills has its own page, /workplace-skills
+ * (owner 12-05); the Log in button and the Questions block were removed.
  * Everything is scoped under .cs6; reveal and pause state are data-* attributes. */
 
 export type CatalogueTrack = {
@@ -38,16 +38,6 @@ const LOOK: Record<string, { lockup: LockupId; art: string; pos: string; accent:
   "cyberstart-pro": { lockup: "pro", art: "/characters/cyberpro-card.jpg", pos: "62% 42%", accent: "#a63a08", home: "Pro" },
 };
 
-/* The Workplace row: art and accents per card; copy comes from AX.streams.workplace. */
-const WORK_LOOK: Record<string, { art: string; pos: string; accent: string; icon: keyof typeof ICONS }> = {
-  Ready: { art: "/desk-ready/card.webp", pos: "50% 34%", accent: "#1d4ed8", icon: "monitor" },
-  Fluent: { art: "/corporate/cards/ai-fluent.webp", pos: "50% 30%", accent: "#5744c9", icon: "bolt" },
-  Cleared: { art: "/corporate/cards/ai-cleared.webp", pos: "50% 30%", accent: "#0a7085", icon: "shield" },
-  Awareness: { art: "/corporate/cards/cyber-awareness.webp", pos: "50% 30%", accent: "#c0157f", icon: "search" },
-};
-
-const FAQ_PICK = [0, 1, 2, 3];
-
 function Icon({ name, size = 16, sw = 2.2 }: { name: keyof typeof ICONS; size?: number; sw?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
 }
@@ -57,7 +47,6 @@ type CSSVars = React.CSSProperties & Record<`--${string}`, string | number>;
 export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  const [open, setOpen] = useState(0);
 
   /* reveal: data-in attributes, never classes. Threshold 0 plus a first-frame
    * pass, so a tall block (the stacked rail on a phone) shows as soon as its
@@ -74,9 +63,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
   }, []);
 
   const homeTracks = AX.streams.cyber.tracks;
-  const W = AX.streams.workplace;
-  const workCards = [W.live, ...W.firm];
-  const A = AX.accreditations, F = AX.faq, S = AX.stats.closing;
+  const A = AX.accreditations, S = AX.stats.closing;
 
   return (
     <div className="cs6" ref={rootRef} data-paused={paused ? "" : undefined}>
@@ -93,7 +80,6 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
               <p className="sub">From spotting scams at age 6 to portfolio-grade pen-testing at 18+. Four tracks, one subject, one continuous arc. Start your child&rsquo;s journey, or your own.</p>
               <div className="ctas">
                 <a className="btn" href="#tracks">Choose by age<Icon name="chevron" size={14} /></a>
-                <Link className="btn ghost" href="/login">Already enrolled? Log in<Icon name="arrow" /></Link>
               </div>
               {/* Aligned with the NCSC (alignment, not endorsement). The crest is white artwork, so its plate stays dark. */}
               <span className="ncsc">Aligned with UK&rsquo;s National Cyber Security Centre<i /><img src="/logos/ncsc.svg" alt="National Cyber Security Centre" /></span>
@@ -143,33 +129,6 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
           </div>
         </section>
 
-        <section className="s wrap" id="work" aria-label="Workplace Skills">
-          <div className="shead" data-reveal>
-            <div><span className="kicker"><i />{"// WORKPLACE SKILLS · ADULTS · 4 TRACKS LIVE"}</span><h2 className="t">{W.name}</h2><p className="lead">{W.blurb}</p></div>
-            <span className="badge2">{W.badge}</span>
-          </div>
-          <div className="panes" data-reveal>
-            {workCards.map((c, i) => {
-              const look = WORK_LOOK[c.label];
-              return (
-                <article className="tcard" key={c.label} style={{ "--a": look.accent, "--i": i, "--pos": look.pos } as CSSVars}>
-                  <div className="art">
-                    <img src={look.art} alt="" loading="lazy" />
-                    <span className="live">{c.status}</span>
-                    <h3 className="plate"><span className="lk"><span className="ic"><Icon name={look.icon} size={16} sw={2} /></span><span className="w">{c.family} <span>{c.label}</span></span></span></h3>
-                  </div>
-                  <div className="body">
-                    <div className="chips"><span className="agePill">{c.ages}</span><span className="verb"><i />{c.verb}</span></div>
-                    <ul>{c.items.map((it) => <li key={it[0] + it[1]}><span>{it[0]}</span>{it[1]}</li>)}</ul>
-                    <div className="more">{W.more}</div>
-                    <Link className="cta2" href={c.href} aria-label={`${W.cta}: ${c.family} ${c.label}`}>{W.cta}<Icon name="arrow" /></Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
         <section className="s wrap" id="accreditations" aria-label="Accreditations">
           <div data-reveal><span className="kicker"><i />{A.kicker}</span></div>
           <div className="acc-grid">
@@ -182,23 +141,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
           </div>
         </section>
 
-        <section className="s wrap" id="faq" aria-label="Questions">
-          <div className="faq2">
-            <div data-reveal><span className="kicker"><i />{F.kicker}</span><h2 className="t">{F.title}</h2><p className="lead">{F.sub}</p></div>
-            <div className="glass faq2-panel" data-reveal style={{ "--d": ".1s" } as CSSVars}>
-              {FAQ_PICK.map((k, i) => {
-                const it = F.items[k], on = i === open;
-                return (
-                  <div className="faq-item" key={it.q} data-open={on ? "" : undefined}>
-                    <button type="button" aria-expanded={on} aria-controls={`cs6-faq-${i}`} id={`cs6-faqb-${i}`} onClick={() => setOpen(on ? -1 : i)}>
-                      <span className="n">{String(i + 1).padStart(2, "0")}</span><span className="q">{it.q}</span><span className="pm"><Icon name="plus" size={14} /></span>
-                    </button>
-                    <div className="faq-a" id={`cs6-faq-${i}`} role="region" aria-labelledby={`cs6-faqb-${i}`}><div><p>{it.a}</p></div></div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        <section className="s wrap" id="next" aria-label="Choose a track">
           <div className="glass close" data-reveal>
             <p>{S.lead}<b>{S.brand}</b>{S.tail}</p>
             <div className="ctas">
