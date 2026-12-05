@@ -15,7 +15,7 @@ export default function PrivacyPage() {
      words too: pupilName.ts, classScope.ts, schoolPlaces.ts, deviceOwner.ts,
      and every route that calls a model. */
   return (
-    <ReadingRoom variant="plain" route="/privacy" title="Privacy Policy" updated="Last updated: November 2026">
+    <ReadingRoom variant="plain" route="/privacy" title="Privacy Policy" updated="Last updated: December 2026">
 
         <Section title="What we collect">
           <p>
