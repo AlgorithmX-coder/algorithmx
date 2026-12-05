@@ -300,8 +300,8 @@ export const AX = {
       "ages": "ADULTS · 4 TRACKS LIVE",
       "blurb": "The fundamentals every desk job runs on: email, spreadsheets, files and AI, practised in a pretend office, plus the AI and cyber training firms give every seat.",
       "badge": "PRACTISE IN A PRETEND OUTLOOK, EXCEL AND DESKTOP",
-      "cta": "View course",
-      "href": "/desk-ready",
+      "cta": "View streams",
+      "href": "/workplace-skills",
       "live": {
         "family": "Desk",
         "label": "Ready",
