@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { CYBER_GRAD, CYBER_PALETTE, CYBER_SHADOW } from "@/app/components/scene/cyberTokens";
+import { trackGoal } from "@/app/lib/plausible";
 
 const C = CYBER_PALETTE;
 
@@ -14,10 +15,10 @@ const C = CYBER_PALETTE;
  * agreed by the owner, 2026-11-26; do not change it without them. */
 export const WAIVER_TEXT = "Start my course now. I understand I lose my 14-day right to cancel once I start.";
 
-export default function BuyForm({ action, price }: { action: (formData: FormData) => void | Promise<void>; price: string }) {
+export default function BuyForm({ action, price, course }: { action: (formData: FormData) => void | Promise<void>; price: string; course: string }) {
   const [ticked, setTicked] = useState(false);
   return (
-    <form action={action} style={{ display: "grid", gap: 14 }}>
+    <form action={action} onSubmit={() => trackGoal("Checkout Started", { props: { course } })} style={{ display: "grid", gap: 14 }}>
       <label
         style={{
           display: "flex",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackGoal } from "@/app/lib/plausible";
 
 /**
  * The one form on /schools, restyled for the Hologram Campus page (glass
@@ -76,6 +77,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
         const data = await res.json().catch(() => ({}));
         throw new Error(data?.error || "Something went wrong. Please try again.");
       }
+      trackGoal("School Enquiry");
       setState("success");
     } catch (err) {
       fail(err instanceof Error ? err.message : "Something went wrong. Please try again.");
