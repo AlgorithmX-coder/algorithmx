@@ -1,0 +1,195 @@
+/* The Desk Ready hero laptop (DeskHeroScreens.tsx). Everything is scoped
+ * under .drh. The laptop is drawn here: a thin dark bezel, a light screen
+ * that glows a little against the dark hero, and a slim base.
+ *
+ * It is the hero's centrepiece, so on a wide screen it is wider than its
+ * grid column: it grows to the right into the page margin (stopping short
+ * of the window and its scrollbar) and a little into the grid gap (never
+ * into the headline's column), so the practice screen on it is about 610px
+ * across at 1440 and 575px at 1366. */
+
+.drh {
+  --drh-bleed: clamp(0px, calc((100vw - 1180px) / 2 + var(--lv2-rail, 48px) - 22px), 160px);
+  --drh-pull: 20px;
+  margin: 0 0 0 calc(-1 * var(--drh-pull));
+  width: calc(100% + var(--drh-bleed) + var(--drh-pull));
+  color: #eef2f5;
+  font-family: var(--lv2-font-display, system-ui, sans-serif);
+}
+
+/* the laptop */
+.drh-laptop { position: relative; width: 100%; }
+.drh-lid {
+  position: relative;
+  width: 95%;
+  margin: 0 auto;
+  padding: 1.7% 1.7% 2.2%;
+  border-radius: 14px 14px 5px 5px;
+  background: linear-gradient(180deg, #23272e 0%, #121418 60%, #0c0d10 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 0 80px -6px rgba(140, 182, 255, 0.36),
+    0 30px 60px -24px rgba(0, 0, 0, 0.85);
+}
+.drh-cam {
+  position: absolute;
+  top: 0.6%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3c4a5e 0%, #0b0d10 70%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.drh-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 3px;
+  background: #dbe5f1;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 24px rgba(170, 205, 255, 0.22);
+}
+.drh-screen > picture { position: absolute; inset: 0; display: block; }
+.drh-shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+}
+/* a faint sheen across the glass, so it reads as a screen, not a picture */
+.drh-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(255, 255, 255, 0) 46%);
+}
+.drh-base {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 2.1%;
+  border-radius: 2px 2px 18px 18px / 2px 2px 12px 12px;
+  background: linear-gradient(180deg, #c9cfd8 0%, #8d949e 18%, #5a6069 62%, #2c3036 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.drh-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 15%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(180deg, #5b616a 0%, #7c838d 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+/* the shadow it casts on the desk */
+.drh-laptop::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -18px;
+  height: 22px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 70%);
+  filter: blur(4px);
+  z-index: -1;
+}
+
+/* the caption carries its own dark glass, so it reads wherever it lands:
+ * over the photograph on a laptop, over the fade into sand on a phone */
+.drh-cap {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px auto 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(238, 242, 245, 0.92);
+  background: rgba(8, 13, 18, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* one app at a time: the screens sit on top of each other and crossfade */
+.drh-stack { position: absolute; inset: 0; }
+.drh[data-variant="tour"] .drh-shot { opacity: 0; transition: opacity 0.7s ease; }
+.drh[data-variant="tour"] .drh-shot.on { opacity: 1; }
+
+/* the tabs sit straight under the laptop; the chosen one is solid white */
+.drh-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 26px;
+}
+.drh[data-variant="tour"] .drh-cap { margin-top: 12px; }
+.drh-tab {
+  position: relative;
+  overflow: hidden;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(14, 20, 26, 0.6);
+  color: rgba(238, 242, 245, 0.9);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.drh-tab:hover { border-color: rgba(255, 255, 255, 0.6); color: #ffffff; }
+.drh-tab[aria-selected="true"] {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #0e1626;
+  box-shadow: 0 8px 24px -8px rgba(127, 178, 255, 0.75);
+}
+.drh-tab:focus-visible { outline: 2px solid #9fc4ff; outline-offset: 3px; }
+/* the timer bar inside the chosen tab: when it fills, the next screen shows */
+.drh-tick {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: #2b59c3;
+  transform-origin: left center;
+  animation: drh-tick 5.5s linear forwards;
+}
+.drh[data-held="true"] .drh-tick { animation-play-state: paused; }
+@keyframes drh-tick {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* one column: the laptop sits under the buttons, the full width */
+@media (max-width: 980px) {
+  .drh { --drh-bleed: 0px; --drh-pull: 0px; max-width: 680px; }
+}
+@media (max-width: 480px) {
+  .drh-lid { width: 96%; border-radius: 10px 10px 4px 4px; }
+  .drh-cap { margin-top: 18px; font-size: 13px; border-radius: 14px; }
+  .drh-tabs { gap: 4px; margin-top: 20px; }
+  .drh-tab { height: 34px; padding: 0 11px; font-size: 13px; }
+  .drh-tick { left: 10px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drh[data-variant="tour"] .drh-shot { transition: none; }
+}
