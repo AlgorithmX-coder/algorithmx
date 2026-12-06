@@ -20,6 +20,9 @@ import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } fr
 import { Chakra_Petch, Fredoka, Inter, JetBrains_Mono } from "next/font/google";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import { DeskTile } from "@/app/desk-ready/DeskLogo";
+import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
+import ClearedChip from "@/app/components/course-marks/ClearedChip";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { COURSE_AUTH_CONTENT, SHARED, type CourseAuthKey } from "./content";
 import { awarenessIdle, clearedIdle, deskIdle, explorersIdle, fluentIdle, heroesIdle, keyLight, opsIdle, proIdle, reduced, type Idle } from "./nightFx";
 import "./night-console.css";
@@ -33,11 +36,8 @@ export type NightMode = "login" | "signup" | "forgot" | "reset";
 export type NightLight = { flash: () => void };
 
 /* ── lockups: the canonical course marks (CourseLockup.tsx glyphs; the four
-   adult courses use the homepage card icons) with the stacked
+   adult courses use their own chips) with the stacked
    "by AlgorithmX [cube]" byline the landings carry ── */
-const ico = (d: string, size: number, color: string, sw = 1.8) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-);
 const MARK: Record<CourseAuthKey, ReactNode> = {
   cyberheroes: (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -68,11 +68,12 @@ const MARK: Record<CourseAuthKey, ReactNode> = {
       <path d="M13 15.5 H16.2" strokeLinecap="round" />
     </svg>
   ),
-  /* Desk Ready's own logo tile (app/desk-ready/DeskLogo.tsx) */
+  /* Desk Ready and the three firm courses: each course's own chip
+     (app/desk-ready/DeskLogo.tsx, app/components/course-marks) */
   desk: <DeskTile size={30} />,
-  cleared: ico("M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5l8-3z M9 12l2 2 4-4", 23, "#2bbdd0"),
-  fluent: ico("M13 2L3 14h7l-1 8 10-12h-7l1-8z", 22, "#8b7bff"),
-  awareness: ico("M11 4a7 7 0 100 14 7 7 0 000-14z M20 20l-3.5-3.5", 22, "#f06ab8"),
+  cleared: <ClearedChip size={30} />,
+  fluent: <FluentSpark size={30} />,
+  awareness: <AwarenessRadar size={30} />,
 };
 /* wordmark [plain part, accented part] */
 const WORD: Record<CourseAuthKey, [string, string]> = {

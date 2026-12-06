@@ -16,6 +16,8 @@
 
 import Link from "next/link";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import ClearedChip from "@/app/components/course-marks/ClearedChip";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { useEffect, useState } from "react";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import type { CertifiedCourseSlug } from "../engine/courses";
@@ -54,9 +56,10 @@ const PRINT = I(<path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0
 const COPY = I(<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 012-2h10" /></>, 14, 2);
 const TICK = I(<path d="M5 12l5 5L20 7" />, 14, 2.6);
 
+/* each course's own chip (owner picks 2026-12-06) */
 const MARK: Record<CertifiedCourseSlug, React.ReactNode> = {
-  "ai-cleared": I(<path d="M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5l8-3z M9 12l2 2 4-4" />, 23, 1.8),
-  "ai-fluent": I(<path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />, 22, 1.8),
+  "ai-cleared": <ClearedChip size={30} />,
+  "ai-fluent": <FluentSpark size={30} />,
 };
 /* the AlgorithmX cube as a solid blue mark, for paper */
 const CUBE = (

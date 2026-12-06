@@ -1,12 +1,15 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AX } from "@/app/components/home-holo/content";
 import { HoloFooter, HoloNav } from "@/app/components/home-holo/HoloChrome";
 import { ICONS } from "@/app/components/home-holo/fx";
 import { DeskTile } from "@/app/desk-ready/DeskLogo";
+import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
+import ClearedChip from "@/app/components/course-marks/ClearedChip";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import CodeDeck, { type Script } from "@/app/cybersecurity/CodeDeck";
 import "@/app/cybersecurity/catalogue.css";
 
@@ -26,6 +29,14 @@ const LOOK: Record<string, { art: string; pos: string; accent: string; icon: key
     blurb: "Use AI at work and keep what matters private. Staff learn what is safe to paste, which tools your firm has approved and when to ask first." },
   Awareness: { art: "/corporate/cards/cyber-awareness.webp", pos: "50% 30%", accent: "#c0157f", icon: "search", who: "FOR FIRMS",
     blurb: "Spot the scam before it costs the firm. Phishing, passwords, invoice fraud and how to report it, in short practical modules." },
+};
+
+/* Each course's own mark on its card plate (owner picks 2026-12-06). */
+const MARK: Record<string, ReactNode> = {
+  Ready: <DeskTile size={28} />,
+  Fluent: <FluentSpark size={28} />,
+  Cleared: <ClearedChip size={28} />,
+  Awareness: <AwarenessRadar size={28} />,
 };
 
 /* What the hero panes type: office work, in the same glass panes as /cybersecurity. */
@@ -106,7 +117,7 @@ export default function WorkplaceDeck() {
                     <div className="art">
                       <img src={look.art} alt="" loading={i < 2 ? "eager" : "lazy"} />
                       <span className="live">{c.status}</span>
-                      <h3 className="plate"><span className="lk">{c.label === "Ready" ? <DeskTile size={28} /> : <span className="ic"><Icon name={look.icon} size={16} sw={2} /></span>}<span className="w">{c.family} <span>{c.label}</span></span></span></h3>
+                      <h3 className="plate"><span className="lk">{MARK[c.label] ?? <span className="ic"><Icon name={look.icon} size={16} sw={2} /></span>}<span className="w">{c.family} <span>{c.label}</span></span></span></h3>
                     </div>
                     <div className="body">
                       <div className="chips"><span className="agePill">{c.ages}</span><span className="verb"><i />{c.verb}</span></div>

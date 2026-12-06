@@ -4,22 +4,21 @@ import { DeskLockup, DeskTile, DESK_READY_BLUE } from "./DeskLogo";
 import { DeskWordmark } from "./DeskHeader";
 
 describe("Desk Ready logo", () => {
-  it("draws the tile with a gradient id of its own, so two tiles never clash", () => {
-    const html = renderToStaticMarkup(
-      <>
-        <DeskTile />
-        <DeskTile size={16} />
-      </>,
-    );
-    const ids = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
-    for (const id of ids) expect(html).toContain(`url(#${id})`);
+  it("draws the click mark: a ringed tick, a ripple and a pointer on a night chip", () => {
+    const html = renderToStaticMarkup(<DeskTile />);
+    expect(html).toContain("xcm-desk");
+    expect(html).toContain("xcm-d-tick");
+    expect(html).toContain("xcm-d-rip");
+    expect(html).toContain("xcm-d-ptr");
+    expect(html).toContain("width:30px");
   });
 
-  it("draws the tick and desk line heavier at small sizes", () => {
-    expect(renderToStaticMarkup(<DeskTile size={16} />)).toContain('stroke-width="4.6"');
-    expect(renderToStaticMarkup(<DeskTile size={30} />)).toContain('stroke-width="4"');
+  it("drops the ripple and draws heavier at small sizes", () => {
+    const small = renderToStaticMarkup(<DeskTile size={16} />);
+    expect(small).toContain("data-small");
+    expect(small).not.toContain("xcm-d-rip");
+    expect(small).toContain('stroke-width="5"');
+    expect(renderToStaticMarkup(<DeskTile size={30} />)).toContain('stroke-width="3.4"');
   });
 
   it("reads Desk Ready, with the by AlgorithmX byline", () => {
