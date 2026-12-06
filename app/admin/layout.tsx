@@ -51,7 +51,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   const email = session.user.email ?? "";
-  const initial = (session.user.name ?? email).trim().charAt(0).toUpperCase() || "A";
+  const initial = email.trim().charAt(0).toUpperCase() || "A";
 
   return (
     <div className="admin-ui">
