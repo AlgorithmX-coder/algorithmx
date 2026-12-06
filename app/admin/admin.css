@@ -207,6 +207,30 @@
 .admin-ui .admin-signout svg { width: 15px; height: 15px; }
 .admin-ui .admin-signout:hover { border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); background: var(--danger-soft); }
 
+/* Your own name on the card, and the inline form that changes it. The row
+ * is a grid so the name, the "Signed in" line and the change control sit
+ * beside the avatar, and the open form can take the card's full width. */
+.admin-ui .admin-account-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; row-gap: 1px; align-items: center; }
+.admin-ui .admin-account-row > .admin-avatar { grid-column: 1; grid-row: 1 / 4; }
+.admin-ui .admin-account-row > .admin-who { grid-column: 2; grid-row: 2; }
+.admin-ui .admin-name { display: contents; }
+.admin-ui .admin-name-text { grid-column: 2; grid-row: 1; min-width: 0; font-size: 13px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-ui .admin-name-text[data-empty] { font-weight: 600; color: var(--faint); }
+.admin-ui .admin-name-change { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 3px; padding: 2px 0; font: inherit; font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); background: none; border: 0; border-radius: 3px; cursor: pointer; transition: color 160ms var(--ease); }
+.admin-ui .admin-name-change:hover { color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }
+.admin-ui .admin-name-change:focus-visible { outline: 2px solid var(--cyan-glow); outline-offset: 2px; }
+.admin-ui .admin-account-row:has(.admin-name-edit) { row-gap: 10px; }
+.admin-ui .admin-account-row:has(.admin-name-edit) > .admin-avatar { grid-row: 2; }
+.admin-ui .admin-name-edit { grid-column: 1 / -1; grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.admin-ui .admin-name-input { width: 100%; min-height: 34px; font: inherit; font-family: var(--sans); font-size: 12.5px; font-weight: 600; color: var(--ink); background: #ffffff; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04); transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+.admin-ui .admin-name-input:hover { border-color: var(--line-3); }
+.admin-ui .admin-name-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18); }
+.admin-ui .admin-name-edit[data-error] .admin-name-input { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.admin-ui .admin-name-edit[data-error] .admin-name-input:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18); }
+.admin-ui .admin-name-error { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--danger); }
+.admin-ui .admin-name-btns { display: flex; gap: 6px; }
+.admin-ui .admin-name-btns .ad-btn { flex: 1 1 0; min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+
 .admin-ui .admin-body { min-width: 0; display: flex; flex-direction: column; }
 .admin-ui .admin-topbar {
   position: sticky; top: 0; z-index: 15; height: var(--topbar-h);
@@ -905,6 +929,9 @@
   .admin-ui .admin-side { padding: 16px 10px; gap: var(--sp-lg); }
   .admin-ui .admin-brand { justify-content: center; padding: 4px 0 12px; }
   .admin-ui .admin-wordmark, .admin-ui .admin-nav-label, .admin-ui .admin-nav-idx, .admin-ui .admin-nav-dot, .admin-ui .admin-who { display: none; }
+  /* No room to read or edit a name in the icon rail: the avatar stays. */
+  .admin-ui .admin-name-text, .admin-ui .admin-name-change, .admin-ui .admin-name-edit { display: none; }
+  .admin-ui .admin-account-row { display: flex; }
   .admin-ui .admin-nav-item { justify-content: center; padding: 0; min-height: 44px; }
   .admin-ui .admin-nav-item span { display: none; }
   .admin-ui .admin-nav-item svg { width: 19px; height: 19px; }
