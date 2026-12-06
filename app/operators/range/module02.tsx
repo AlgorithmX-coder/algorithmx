@@ -199,7 +199,7 @@ const ACT_STAGES: Stage[] = [
     kind: "intel", title: "Subdomains", goal: "Stage 2 - Map the infrastructure. Certificate transparency logs list every HTTPS certificate a company ever issued - including subdomains never linked anywhere. Find the internal staff portal.",
     cfg: {
       sourceTag: "CERT TRANSPARENCY", via: "crt.sh · calderafreight.range",
-      lines: [{ t: "www.calderafreight.range" }, { t: "mail.calderafreight.range" }, { t: "shop.calderafreight.range" }, { t: "portal.calderafreight.range", leak: true }, { t: "vpn-test.calderafreight.range", leak: true }],
+      lines: [{ t: "www.calderafreight.range" }, { t: "shop.calderafreight.range" }, { t: "mail.calderafreight.range" }, { t: "portal.calderafreight.range", leak: true }, { t: "tracking.calderafreight.range" }, { t: "status.calderafreight.range" }],
       question: "Which subdomain is the internal staff portal (the sysadmin's target)?", placeholder: "something.calderafreight.range",
       accept: (v) => v.trim() === "portal.calderafreight.range",
       hint: "Internal tools are usually named portal / admin / vpn. The job ad already named this one.", reveal: "portal.calderafreight.range",
@@ -327,7 +327,7 @@ const DRILLS: DrillCfg[] = [
   {
     client: "Tideway Council",
     brief: "Tideway's certificate transparency log lists a subdomain they forgot about. Find the test/admin one.",
-    stages: [{ kind: "intel", title: "Subdomains", goal: "Find the exposed non-production subdomain.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · tideway.range", lines: [{ t: "www.tideway.range" }, { t: "pay.tideway.range" }, { t: "staging-admin.tideway.range", leak: true }], question: "Which subdomain shouldn't be public?", placeholder: "x.tideway.range", accept: (v) => v.trim() === "staging-admin.tideway.range", hint: "staging / admin names leak internal tools: staging-admin.tideway.range", reveal: "staging-admin.tideway.range" } }],
+    stages: [{ kind: "intel", title: "Subdomains", goal: "Find the exposed non-production subdomain.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · tideway.range", lines: [{ t: "www.tideway.range" }, { t: "pay.tideway.range" }, { t: "council-tax.tideway.range" }, { t: "staging-admin.tideway.range", leak: true }, { t: "libraries.tideway.range" }, { t: "bin-collections.tideway.range" }], question: "Which subdomain shouldn't be public?", placeholder: "x.tideway.range", accept: (v) => v.trim() === "staging-admin.tideway.range", hint: "staging / admin names leak internal tools: staging-admin.tideway.range", reveal: "staging-admin.tideway.range" } }],
     success: "Found a staging admin host in the public certificate logs - never linked, still exposed. Finding logged.",
   },
   {
@@ -340,7 +340,7 @@ const DRILLS: DrillCfg[] = [
     client: "Oakline Store",
     brief: "The full field job to finish on. Oakline exposes a subdomain AND a dev pasted a secret. Find the subdomain, then dork out the leaked key. Chain it yourself.",
     stages: [
-      { kind: "intel", title: "Subdomain", goal: "Step 1: find the internal subdomain in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · oakline.range", lines: [{ t: "shop.oakline.range" }, { t: "internal-api.oakline.range", leak: true }], question: "Which subdomain is internal?", placeholder: "x.oakline.range", accept: (v) => v.trim() === "internal-api.oakline.range", hint: "internal-api.oakline.range", reveal: "internal-api.oakline.range" } },
+      { kind: "intel", title: "Subdomain", goal: "Step 1: find the internal subdomain in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · oakline.range", lines: [{ t: "www.oakline.range" }, { t: "shop.oakline.range" }, { t: "order-tracking.oakline.range" }, { t: "internal-api.oakline.range", leak: true }, { t: "help.oakline.range" }, { t: "cdn.oakline.range" }], question: "Which subdomain is internal?", placeholder: "x.oakline.range", accept: (v) => v.trim() === "internal-api.oakline.range", hint: "internal-api.oakline.range", reveal: "internal-api.oakline.range" } },
       { kind: "intel", title: "Leaked key", goal: "Step 2: a developer pasted a config file somewhere public. Pick the right file-type operator (a config is usually a .env) to surface it, then read the API key it leaks.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/k2a · 'oakline test'", search: { placeholder: "filetype:env oakline", dork: "oakline filetype:env" }, lines: [{ t: "API_HOST=internal-api.oakline.range" }, { t: "API_KEY=ok_live_9fA2bC7dE1", leak: true }], question: "The leaked API key?", placeholder: "the key", accept: (v) => v.trim() === "ok_live_9fA2bC7dE1", hint: "API_KEY line: ok_live_9fA2bC7dE1", reveal: "ok_live_9fA2bC7dE1" } },
     ],
     success: "Mapped a hidden subdomain then dorked out a live API key - the full recon chain, unguided. Finding logged.",
