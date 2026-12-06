@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
 import { KeepScope, useFrameLabel, useKeep } from "./keep";
+import { dorkVerdict, wrongOnlyByCapitals, LOWERCASE_NOTE } from "./answerChecks";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -57,7 +58,7 @@ function AnswerBox({ question, placeholder, accept, hint, reveal, onSolved }: { 
   const [v, setV] = useKeep("input", "");
   const [msg, setMsg] = useKeep<{ ok: boolean; text: string } | null>("msg", null);
   const [solved, setSolved] = useKeep("solved", false);
-  function check() { if (accept(v)) { setSolved(true); setMsg({ ok: true, text: "✓ That's it - pieced straight from public sources." }); onSolved(); } else setMsg({ ok: false, text: "Not quite. Read the source again and combine the clues." }); }
+  function check() { if (accept(v)) { setSolved(true); setMsg({ ok: true, text: "✓ That's it - pieced straight from public sources." }); onSolved(); } else if (wrongOnlyByCapitals(v, accept)) setMsg({ ok: false, text: LOWERCASE_NOTE }); else setMsg({ ok: false, text: "Not quite. Read the source again and combine the clues." }); }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: "16px 18px" }}>
       <label style={lab}>{question}</label>
@@ -112,7 +113,7 @@ function SourceBoard({ sources, question, placeholder, accept, hint, reveal, onS
 type IntelLine = { t: string; leak?: boolean };
 type IntelCfg = {
   sourceTag: string; via: string; lines: IntelLine[];
-  search?: { placeholder: string; match: (q: string) => boolean; dork: string };
+  search?: { placeholder: string; dork: string };
   question: string; placeholder: string; accept: (v: string) => boolean; hint: string; reveal: string;
 };
 
@@ -120,7 +121,9 @@ function IntelSurface({ cfg, onSolved }: { cfg: IntelCfg; onSolved: () => void }
   const [revealed, setRevealed] = useKeep("revealed", !cfg.search);
   const [q, setQ] = useKeep("query", "");
   const [smsg, setSmsg] = useKeep<string | null>("smsg", null);
-  function runSearch() { if (cfg.search && cfg.search.match(q)) { setRevealed(true); setSmsg(null); } else setSmsg("No useful results. Try a search operator (site:, filetype:) or the company name plus what you want."); }
+  // Only the env file type surfaces the pasted config; every other file type
+  // gets its own believable "nothing useful" result (see dorkVerdict).
+  function runSearch() { const v = dorkVerdict(q); if (v.ok) { setRevealed(true); setSmsg(null); } else setSmsg(v.text); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
       {cfg.search && (
@@ -189,16 +192,16 @@ const ACT_STAGES: Stage[] = [
   {
     kind: "board", title: "People", goal: "Stage 1 - Footprint the people. Open each public source, then piece together the new systems admin's most likely login email.",
     sources: SOURCES, question: "What is the new systems admin's most likely login email?", placeholder: "name@calderafreight.range",
-    accept: (v) => v.trim().toLowerCase() === "marcus.bell@calderafreight.range",
+    accept: (v) => v.trim() === "marcus.bell@calderafreight.range",
     hint: "One source gives the email format (first.last@...), another names the admin (Marcus Bell). Combine them.", reveal: "marcus.bell@calderafreight.range",
   },
   {
     kind: "intel", title: "Subdomains", goal: "Stage 2 - Map the infrastructure. Certificate transparency logs list every HTTPS certificate a company ever issued - including subdomains never linked anywhere. Find the internal staff portal.",
     cfg: {
       sourceTag: "CERT TRANSPARENCY", via: "crt.sh · calderafreight.range",
-      lines: [{ t: "www.calderafreight.range" }, { t: "mail.calderafreight.range" }, { t: "shop.calderafreight.range" }, { t: "portal.calderafreight.range", leak: true }, { t: "vpn-test.calderafreight.range", leak: true }],
+      lines: [{ t: "www.calderafreight.range" }, { t: "shop.calderafreight.range" }, { t: "mail.calderafreight.range" }, { t: "portal.calderafreight.range", leak: true }, { t: "tracking.calderafreight.range" }, { t: "status.calderafreight.range" }],
       question: "Which subdomain is the internal staff portal (the sysadmin's target)?", placeholder: "something.calderafreight.range",
-      accept: (v) => v.trim().toLowerCase() === "portal.calderafreight.range",
+      accept: (v) => v.trim() === "portal.calderafreight.range",
       hint: "Internal tools are usually named portal / admin / vpn. The job ad already named this one.", reveal: "portal.calderafreight.range",
     },
   },
@@ -208,7 +211,7 @@ const ACT_STAGES: Stage[] = [
       sourceTag: "FILE METADATA", via: "Caldera_Fleet_Policy_v3.pdf · properties",
       lines: [{ t: "Title:    Caldera Fleet Policy" }, { t: "Author:   m.bell", leak: true }, { t: "Producer: Microsoft Word 2019" }, { t: "Created:  2026-02-11" }, { t: "Path:     \\\\caldera-fs01\\hr\\drafts\\", leak: true }],
       question: "What is the author's username from the document metadata?", placeholder: "username",
-      accept: (v) => v.trim().toLowerCase() === "m.bell",
+      accept: (v) => v.trim() === "m.bell",
       hint: "The Author field holds it: m.bell (and note it matches Marcus Bell - a second login format to try).", reveal: "m.bell",
     },
   },
@@ -216,7 +219,7 @@ const ACT_STAGES: Stage[] = [
     kind: "intel", title: "Leaked secret", goal: "Stage 4 - Dork out a leak. Developers paste things they shouldn't. Use a precise search to surface a leaked config file, and read the password it exposes.",
     cfg: {
       sourceTag: "SEARCH RESULT", via: "paste.range/x8f2 · 'caldera test creds'",
-      search: { placeholder: "try a search operator, e.g. filetype:env calderafreight", match: (q) => /filetype:|\.env|password|cred|calderafreight/i.test(q), dork: "calderafreight filetype:env password" },
+      search: { placeholder: "try a search operator, e.g. filetype:env calderafreight", dork: "calderafreight filetype:env password" },
       lines: [{ t: "# caldera test environment" }, { t: "DB_HOST=portal.calderafreight.range" }, { t: "SMTP_USER=m.bell" }, { t: "SMTP_PASS=Caldera_Test!23", leak: true }],
       question: "What password did the leaked paste expose?", placeholder: "the leaked password",
       accept: (v) => v.trim() === "Caldera_Test!23",
@@ -268,7 +271,9 @@ function ReconAct({ onCapture }: { onCapture: () => void }) {
 
 function CombineLab({ onDone }: { onDone: () => void }) {
   const [v, setV] = useKeep("input", "");
-  const ok = v.trim().toLowerCase() === "jordan.vale@acme.range";
+  const accept = (x: string) => x.trim() === "jordan.vale@acme.range";
+  const ok = accept(v);
+  const nearly = wrongOnlyByCapitals(v, accept);
   useEffect(() => { if (ok) onDone(); }, [ok, onDone]);
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: "15px 16px" }}>
@@ -278,6 +283,7 @@ function CombineLab({ onDone }: { onDone: () => void }) {
         about page: emails look like first.last@acme.range<br />new starter: &quot;excited to be Acme&apos;s new analyst!&quot; - Jordan Vale
       </div>
       <input style={inp} value={v} onChange={(e) => setV(e.target.value)} placeholder="derive the email: name@acme.range" />
+      {nearly && <div style={{ marginTop: 11, fontFamily: MONO, fontSize: 12.5, color: C.amber, lineHeight: 1.5 }}>{LOWERCASE_NOTE}</div>}
       {ok && <div style={{ marginTop: 11, fontSize: 13, color: C.ink, lineHeight: 1.5 }}>That&apos;s it. No system was touched - you built a valid login out of two public posts. That is <b>OSINT</b>.</div>}
     </div>
   );
@@ -315,27 +321,27 @@ const DRILLS: DrillCfg[] = [
     stages: [{ kind: "board", title: "People", goal: "Derive the editor's login email.", sources: [
       { tag: "WEBSITE", via: "brightpost.range/team", title: "Our team", body: (<p style={{ ...para, fontFamily: MONO, color: C.indigo2 }}>Reach us: j.doe@brightpost.range (initial.last)</p>), clue: "Scheme = initial.last@brightpost.range" },
       { tag: "SOCIAL", via: "public post", title: "Aisha Rahman", body: (<p style={para}>Proud to be Brightpost&apos;s new <b style={{ color: C.ink }}>Editor</b>.</p>), clue: "Aisha Rahman is the new editor" },
-    ], question: "The editor's login email?", placeholder: "x@brightpost.range", accept: (v) => v.trim().toLowerCase() === "a.rahman@brightpost.range", hint: "initial.last: a.rahman@brightpost.range", reveal: "a.rahman@brightpost.range" }],
+    ], question: "The editor's login email?", placeholder: "x@brightpost.range", accept: (v) => v.trim() === "a.rahman@brightpost.range", hint: "initial.last: a.rahman@brightpost.range", reveal: "a.rahman@brightpost.range" }],
     success: "Derived a valid login from two public pages - no system touched. Finding logged.",
   },
   {
     client: "Tideway Council",
     brief: "Tideway's certificate transparency log lists a subdomain they forgot about. Find the test/admin one.",
-    stages: [{ kind: "intel", title: "Subdomains", goal: "Find the exposed non-production subdomain.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · tideway.range", lines: [{ t: "www.tideway.range" }, { t: "pay.tideway.range" }, { t: "staging-admin.tideway.range", leak: true }], question: "Which subdomain shouldn't be public?", placeholder: "x.tideway.range", accept: (v) => v.trim().toLowerCase() === "staging-admin.tideway.range", hint: "staging / admin names leak internal tools: staging-admin.tideway.range", reveal: "staging-admin.tideway.range" } }],
+    stages: [{ kind: "intel", title: "Subdomains", goal: "Find the exposed non-production subdomain.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · tideway.range", lines: [{ t: "www.tideway.range" }, { t: "pay.tideway.range" }, { t: "council-tax.tideway.range" }, { t: "staging-admin.tideway.range", leak: true }, { t: "libraries.tideway.range" }, { t: "bin-collections.tideway.range" }], question: "Which subdomain shouldn't be public?", placeholder: "x.tideway.range", accept: (v) => v.trim() === "staging-admin.tideway.range", hint: "staging / admin names leak internal tools: staging-admin.tideway.range", reveal: "staging-admin.tideway.range" } }],
     success: "Found a staging admin host in the public certificate logs - never linked, still exposed. Finding logged.",
   },
   {
     client: "Flux Fitness",
     brief: "A Flux PDF leaks more than its contents. Pull the author's username from its metadata. Trickier.",
-    stages: [{ kind: "intel", title: "Metadata", goal: "Lift the author's username from the file metadata.", cfg: { sourceTag: "FILE METADATA", via: "Flux_Pricing.pdf · properties", lines: [{ t: "Title:   Pricing 2026" }, { t: "Author:  k.obrien", leak: true }, { t: "Company: Flux Fitness" }], question: "The author's username?", placeholder: "username", accept: (v) => v.trim().toLowerCase() === "k.obrien", hint: "The Author field: k.obrien", reveal: "k.obrien" } }],
+    stages: [{ kind: "intel", title: "Metadata", goal: "Lift the author's username from the file metadata.", cfg: { sourceTag: "FILE METADATA", via: "Flux_Pricing.pdf · properties", lines: [{ t: "Title:   Pricing 2026" }, { t: "Author:  k.obrien", leak: true }, { t: "Company: Flux Fitness" }], question: "The author's username?", placeholder: "username", accept: (v) => v.trim() === "k.obrien", hint: "The Author field: k.obrien", reveal: "k.obrien" } }],
     success: "Recovered a staff username straight from a public document's metadata. Finding logged.",
   },
   {
     client: "Oakline Store",
     brief: "The full field job to finish on. Oakline exposes a subdomain AND a dev pasted a secret. Find the subdomain, then dork out the leaked key. Chain it yourself.",
     stages: [
-      { kind: "intel", title: "Subdomain", goal: "Step 1: find the internal subdomain in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · oakline.range", lines: [{ t: "shop.oakline.range" }, { t: "internal-api.oakline.range", leak: true }], question: "Which subdomain is internal?", placeholder: "x.oakline.range", accept: (v) => v.trim().toLowerCase() === "internal-api.oakline.range", hint: "internal-api.oakline.range", reveal: "internal-api.oakline.range" } },
-      { kind: "intel", title: "Leaked key", goal: "Step 2: a developer pasted a config file somewhere public. Pick the right file-type operator (a config is usually a .env) to surface it, then read the API key it leaks.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/k2a · 'oakline test'", search: { placeholder: "filetype:env oakline", match: (q) => /filetype:|\.env|oakline|key|cred/i.test(q), dork: "oakline filetype:env" }, lines: [{ t: "API_HOST=internal-api.oakline.range" }, { t: "API_KEY=ok_live_9fA2bC7dE1", leak: true }], question: "The leaked API key?", placeholder: "the key", accept: (v) => v.trim() === "ok_live_9fA2bC7dE1", hint: "API_KEY line: ok_live_9fA2bC7dE1", reveal: "ok_live_9fA2bC7dE1" } },
+      { kind: "intel", title: "Subdomain", goal: "Step 1: find the internal subdomain in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · oakline.range", lines: [{ t: "www.oakline.range" }, { t: "shop.oakline.range" }, { t: "order-tracking.oakline.range" }, { t: "internal-api.oakline.range", leak: true }, { t: "help.oakline.range" }, { t: "cdn.oakline.range" }], question: "Which subdomain is internal?", placeholder: "x.oakline.range", accept: (v) => v.trim() === "internal-api.oakline.range", hint: "internal-api.oakline.range", reveal: "internal-api.oakline.range" } },
+      { kind: "intel", title: "Leaked key", goal: "Step 2: a developer pasted a config file somewhere public. Pick the right file-type operator (a config is usually a .env) to surface it, then read the API key it leaks.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/k2a · 'oakline test'", search: { placeholder: "filetype:env oakline", dork: "oakline filetype:env" }, lines: [{ t: "API_HOST=internal-api.oakline.range" }, { t: "API_KEY=ok_live_9fA2bC7dE1", leak: true }], question: "The leaked API key?", placeholder: "the key", accept: (v) => v.trim() === "ok_live_9fA2bC7dE1", hint: "API_KEY line: ok_live_9fA2bC7dE1", reveal: "ok_live_9fA2bC7dE1" } },
     ],
     success: "Mapped a hidden subdomain then dorked out a live API key - the full recon chain, unguided. Finding logged.",
   },
@@ -397,9 +403,9 @@ const CAP_STAGES: Stage[] = [
   { kind: "board", title: "People", goal: "Sableline Group is your target. Read the public sources and derive the IT lead's login email.", sources: [
     { tag: "WEBSITE", via: "sableline.range/about", title: "Leadership", body: (<p style={{ ...para, fontFamily: MONO, color: C.indigo2 }}>press@sableline.range · format: first.last@sableline.range</p>), clue: "Scheme = first.last@sableline.range" },
     { tag: "SOCIAL", via: "public post", title: "Elena Ruiz", body: (<p style={para}>Excited to lead IT at <b style={{ color: C.ink }}>Sableline Group</b>.</p>), clue: "Elena Ruiz leads IT" },
-  ], question: "The IT lead's login email?", placeholder: "x@sableline.range", accept: (v) => v.trim().toLowerCase() === "elena.ruiz@sableline.range", hint: "first.last: elena.ruiz@sableline.range", reveal: "elena.ruiz@sableline.range" },
-  { kind: "intel", title: "Subdomain", goal: "Find Sableline's internal console in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · sableline.range", lines: [{ t: "www.sableline.range" }, { t: "mail.sableline.range" }, { t: "console.sableline.range", leak: true }, { t: "cdn.sableline.range" }, { t: "status.sableline.range" }], question: "The internal subdomain?", placeholder: "x.sableline.range", accept: (v) => v.trim().toLowerCase() === "console.sableline.range", hint: "console.sableline.range", reveal: "console.sableline.range" } },
-  { kind: "intel", title: "Leaked secret", goal: "Finish it: dork out the pasted secret and read the password.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/s9 · 'sableline test'", search: { placeholder: "filetype:env sableline", match: (q) => /filetype:|\.env|sableline|password|cred/i.test(q), dork: "sableline filetype:env" }, lines: [{ t: "HOST=console.sableline.range" }, { t: "USER=elena.ruiz" }, { t: "PASS=Sab1eline_Dev!", leak: true }], question: "The leaked password?", placeholder: "the password", accept: (v) => v.trim() === "Sab1eline_Dev!", hint: "PASS line: Sab1eline_Dev!", reveal: "Sab1eline_Dev!" } },
+  ], question: "The IT lead's login email?", placeholder: "x@sableline.range", accept: (v) => v.trim() === "elena.ruiz@sableline.range", hint: "first.last: elena.ruiz@sableline.range", reveal: "elena.ruiz@sableline.range" },
+  { kind: "intel", title: "Subdomain", goal: "Find Sableline's internal console in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · sableline.range", lines: [{ t: "www.sableline.range" }, { t: "mail.sableline.range" }, { t: "console.sableline.range", leak: true }, { t: "cdn.sableline.range" }, { t: "status.sableline.range" }], question: "The internal subdomain?", placeholder: "x.sableline.range", accept: (v) => v.trim() === "console.sableline.range", hint: "console.sableline.range", reveal: "console.sableline.range" } },
+  { kind: "intel", title: "Leaked secret", goal: "Finish it: dork out the pasted secret and read the password.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/s9 · 'sableline test'", search: { placeholder: "filetype:env sableline", dork: "sableline filetype:env" }, lines: [{ t: "HOST=console.sableline.range" }, { t: "USER=elena.ruiz" }, { t: "PASS=Sab1eline_Dev!", leak: true }], question: "The leaked password?", placeholder: "the password", accept: (v) => v.trim() === "Sab1eline_Dev!", hint: "PASS line: Sab1eline_Dev!", reveal: "Sab1eline_Dev!" } },
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {

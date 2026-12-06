@@ -16,7 +16,23 @@ import { KeepScope, useFrameLabel, useKeep } from "./keep";
 
 /* ───────────────────────── real transforms ───────────────────────── */
 
-function b64decode(s: string): string { try { return atob(s.trim()); } catch { return ""; } }
+// Bytes outside plain printable ASCII show as a dot, so a wrong decode looks like
+// the garbage it really is.
+function shownBytes(bin: string): string { let o = ""; for (const c of bin) { const x = c.charCodeAt(0); o += x >= 32 && x <= 126 ? c : "·"; } return o; }
+function tryBase64(s: string): string {
+  const t = s.trim();
+  const bad = t.replace(/=+$/, "").match(/[^A-Za-z0-9+/]/);
+  if (bad) return `(not valid base64: "${bad[0]}" is not a base64 character)`;
+  try { return shownBytes(atob(t)); } catch { return "(not valid base64: the length is wrong)"; }
+}
+function tryHex(s: string): string {
+  const t = s.trim();
+  const bad = t.match(/[^0-9a-f]/i);
+  if (bad) return `(not valid hex: "${bad[0]}" is not 0-9 or a-f)`;
+  if (t.length % 2) return "(not valid hex: odd number of characters)";
+  let o = ""; for (let i = 0; i < t.length; i += 2) o += String.fromCharCode(parseInt(t.slice(i, i + 2), 16));
+  return shownBytes(o);
+}
 function caesar(s: string, n: number): string { return s.replace(/[a-z]/gi, (c) => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode(((c.charCodeAt(0) - b + n) % 26) + b); }); }
 function xorHex(hex: string, key: number): string {
   const h = hex.replace(/[^0-9a-f]/gi, "");
@@ -27,6 +43,26 @@ function xorHex(hex: string, key: number): string {
 function printableRatio(s: string): number { if (!s) return 0; let n = 0; for (const c of s) { const x = c.charCodeAt(0); if (x >= 32 && x <= 126) n++; } return n / s.length; }
 
 const B64_TOKEN = "YWRtaW46U3VuZjFzaCE5Mg=="; // "admin:Sunf1sh!92"
+
+/* The "decode the token" instances. The learn stage stays base64; the drills and
+ * the capstone use a different login and a different encoding each time. Every
+ * token was computed with Node (Buffer / a ROT13 one-liner), never hand-written. */
+type Enc = "b64" | "rot13" | "hex";
+type TokenCfg = { token: string; answer: Enc; plain: string; who: string; source: string; hint: string };
+const LEARN_TOKEN: TokenCfg = { token: B64_TOKEN, answer: "b64", plain: "admin:Sunf1sh!92", who: "admin", source: 'intercepted from a config file, labelled "encrypted auth token"', hint: "It ends in = and uses only base64 characters. Try base64 - encoding needs no key." };
+const BRIGHTPOST_TOKEN: TokenCfg = { token: "rqvgbe:Xrfgery-Ynzc58", answer: "rot13", plain: "editor:Kestrel-Lamp58", who: "editor", source: 'taken from Brightpost\'s "secure session cookie"', hint: "It already looks like name:password, but the letters are nonsense while the digits and symbols are untouched. That is ROT13: every letter moved 13 places along the alphabet, no key." };
+const OAKLINE_TOKEN: TokenCfg = { token: "c3RvY2tyb29tOkNvcHBlcipEcmlmdDYz", answer: "b64", plain: "stockroom:Copper*Drift63", who: "stockroom", source: 'found in Oakline\'s shop settings file, labelled "encrypted token"', hint: "It mixes capital letters, small letters and digits, with no spaces. That is the shape of base64, even without an = on the end." };
+const SABLELINE_TOKEN: TokenCfg = { token: "7361626c656f70733a4c616e7465726e233437", answer: "hex", plain: "sableops:Lantern#47", who: "service", source: 'from Sableline\'s config, labelled "encrypted service login"', hint: "It only uses the digits 0-9 and the letters a-f, and every two characters make one letter. That is hex: no key needed." };
+export const M08_TOKENS = { LEARN_TOKEN, BRIGHTPOST_TOKEN, OAKLINE_TOKEN, SABLELINE_TOKEN };
+const ENC_NAME: Record<Enc, string> = { b64: "base64", rot13: "ROT13", hex: "hex" };
+
+/** What each button genuinely produces for a token. Exported for the test. */
+export function runTransform(kind: Enc | "enc", token: string): string {
+  if (kind === "b64") return tryBase64(token);
+  if (kind === "rot13") return caesar(token, 13);
+  if (kind === "hex") return tryHex(token);
+  return "If it were truly encrypted you'd need the key, and you don't have one. Before you give up, look at its shape: which characters does it use, and how does it end?";
+}
 const CAESAR_CT = "aol chbsa jvkl pz 7741";    // caesar(+7); decode at shift 19
 const XOR_HEX = "4f535e1b5f49544b1b4b5452554f1b52481b4b525e491b5552555e"; // XOR key 0x3b -> "the drop point is pier nine"
 
@@ -71,35 +107,35 @@ function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?
 }
 
 /* ── stage 1: pick the right transform (encoding is not encryption) ── */
-function TransformSurface({ onSolved }: { onSolved: () => void }) {
+const TRANSFORM_LABEL: Record<Enc | "enc", string> = { b64: "base64 decode", rot13: "ROT13", hex: "hex decode", enc: "assume encrypted" };
+function TransformSurface({ onSolved, tok = LEARN_TOKEN }: { onSolved: () => void; tok?: TokenCfg }) {
   const [out, setOut] = useKeep<{ kind: string; label: string; text: string; readable: boolean } | null>("out", null);
   const [solved, setSolved] = useKeep("solved", false);
   const [wrong, setWrong] = useKeep("wrong", false);
-  // Trying a transform only SHOWS its output; it never wins. Try as many as you
-  // like, see which one turns the token into something readable, then confirm it.
-  function go(kind: "b64" | "rot13" | "hex" | "enc") {
+  // Trying a transform only SHOWS its genuine output; it never wins. Try as many
+  // as you like, see which one turns the token into something readable, then
+  // confirm it. Every button is labelled the same way ("Try ..."), in a fixed
+  // order, while the right one changes from instance to instance.
+  function go(kind: Enc | "enc") {
     if (solved) return;
-    if (kind === "b64") { const t = b64decode(B64_TOKEN); setOut({ kind, label: "base64 decode", text: t || "(not valid base64)", readable: t.includes(":") }); }
-    else if (kind === "rot13") setOut({ kind, label: "ROT13", text: caesar(B64_TOKEN, 13), readable: false });
-    else if (kind === "hex") setOut({ kind, label: "hex decode", text: "(not valid hex - it's base64)", readable: false });
-    else setOut({ kind, label: "assume encrypted", text: "If it were truly encrypted you'd need the key. But look at the shape: it ends in = and uses only base64 characters.", readable: false });
+    setOut({ kind, label: TRANSFORM_LABEL[kind], text: runTransform(kind, tok.token), readable: kind === tok.answer });
     setWrong(false);
   }
   function confirm() { if (!out || solved) return; if (out.readable) { setSolved(true); onSolved(); } else setWrong(true); }
-  const B = (kind: "b64" | "rot13" | "hex" | "enc", label: string) => <Btn tone={out?.kind === kind ? "i" : "ghost"} onClick={() => go(kind)} disabled={solved}>{label}</Btn>;
+  const B = (kind: Enc | "enc", label: string) => <Btn tone={out?.kind === kind ? "i" : "ghost"} onClick={() => go(kind)} disabled={solved}>{label}</Btn>;
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 18 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{"//"} intercepted from a config file, labelled &quot;encrypted auth token&quot;</div>
-      <div style={{ ...box, color: C.amber }}>{B64_TOKEN}</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{"//"} {tok.source}</div>
+      <div style={{ ...box, color: C.amber }}>{tok.token}</div>
       <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute, margin: "12px 0 8px" }}>try a few ways to read it, then confirm the one that actually works</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {B("b64", "Decode base64")}{B("rot13", "Try ROT13")}{B("hex", "Try hex")}{B("enc", "Assume encrypted")}
+        {B("b64", "Try base64")}{B("rot13", "Try ROT13")}{B("hex", "Try hex")}{B("enc", "Assume encrypted")}
       </div>
       {out && (
         <div style={{ marginTop: 14, ...box, borderColor: solved && out.readable ? C.green : C.lineSoft }}>
           <div style={{ fontSize: 10.5, letterSpacing: ".1em", color: C.mute, marginBottom: 7 }}>{out.label.toUpperCase()}</div>
           <div style={{ color: solved && out.readable ? C.green : "#8fa0c8" }}>{out.text}</div>
-          {solved && out.readable && <div style={{ color: C.green, marginTop: 9 }}>✓ Only base64 - reversible by anyone, no key. The &quot;token&quot; is a plaintext admin credential.</div>}
+          {solved && out.readable && <div style={{ color: C.green, marginTop: 9 }}>✓ Only {ENC_NAME[tok.answer]} - reversible by anyone, no key. The &quot;token&quot; is a plaintext {tok.who} credential.</div>}
         </div>
       )}
       {!solved && (
@@ -108,7 +144,7 @@ function TransformSurface({ onSolved }: { onSolved: () => void }) {
           {wrong && <span style={{ fontFamily: MONO, fontSize: 11.5, color: C.amber }}>that output still isn&apos;t readable. Try another transform.</span>}
         </div>
       )}
-      <Hints hints={["It ends in = and uses only base64 characters. Decode base64 - encoding needs no key."]} />
+      <Hints hints={[tok.hint]} />
     </div>
   );
 }
@@ -236,7 +272,7 @@ function ClassifySurface({ items, onSolved }: { items: ClassItem[]; onSolved: ()
 
 /* ── a stage ── */
 type Stage =
-  | { kind: "transform"; title: string; goal: string }
+  | { kind: "transform"; title: string; goal: string; tok?: TokenCfg }
   | { kind: "caesar"; title: string; goal: string; ct?: string; win?: string; answerShift?: number }
   | { kind: "xor"; title: string; goal: string; hex?: string; win?: string; answerKey?: number }
   | { kind: "classify"; title: string; goal: string; items: ClassItem[] };
@@ -245,7 +281,7 @@ function StageView({ stage, onSolved }: { stage: Stage; onSolved: () => void }) 
   return (
     <div style={{ display: "grid", gap: 12 }}>
       <div style={{ fontSize: 14, color: C.soft, lineHeight: 1.55, padding: "11px 14px", borderRadius: 10, background: "rgba(139,123,255,0.05)", border: `1px solid ${C.line}` }}>{G(stage.goal, `stage-${stage.title}`)}</div>
-      {stage.kind === "transform" && <TransformSurface onSolved={onSolved} />}
+      {stage.kind === "transform" && <TransformSurface onSolved={onSolved} tok={stage.tok} />}
       {stage.kind === "caesar" && <CaesarSurface onSolved={onSolved} ct={stage.ct} win={stage.win} answerShift={stage.answerShift} />}
       {stage.kind === "xor" && <XorSurface onSolved={onSolved} hex={stage.hex} win={stage.win} answerKey={stage.answerKey} />}
       {stage.kind === "classify" && <ClassifySurface items={stage.items} onSolved={onSolved} />}
@@ -337,11 +373,11 @@ function PickProtectionLab({ onDone }: { onDone: () => void }) {
 
 type DrillCfg = { client: string; brief: string; stages: Stage[]; success: string };
 const DRILLS: DrillCfg[] = [
-  { client: "Brightpost Media", brief: "Brightpost's 'secure cookie' is suspicious. Read it. No walkthrough.", stages: [{ kind: "transform", title: "Encoding", goal: "Read the 'encrypted' token." }], success: "Decoded a base64 'token' - encoding never protected it. Finding logged." },
+  { client: "Brightpost Media", brief: "Brightpost's 'secure cookie' is suspicious. Read it. No walkthrough.", stages: [{ kind: "transform", title: "Encoding", goal: "Read the 'encrypted' token.", tok: BRIGHTPOST_TOKEN }], success: "Decoded a ROT13 'cookie' - moving letters 13 places never protected it. Finding logged." },
   { client: "Tideway Council", brief: "An intercepted memo used a classic shift cipher. Break it.", stages: [{ kind: "caesar", title: "Caesar", goal: "Brute-force the Caesar shift until it reads as English.", ct: "iwt wpcsdktg xh pi bxscxvwi", win: "handover", answerShift: 11 }], success: "Broke a 25-key cipher by trying shifts - tiny keyspaces fall instantly. Finding logged." },
   { client: "Flux Fitness", brief: "Flux XOR'd a note with one byte. Recover it. Trickier.", stages: [{ kind: "xor", title: "XOR", goal: "Brute-force the one-byte XOR key and read the message.", hex: "2b352e397c2834397c38392c332f35287c3e257c323333327c3a2e35383d25", win: "deposit", answerKey: 0x5c }], success: "Recovered a single-byte-XOR message - 256 keys is no keyspace at all. Finding logged." },
   { client: "Oakline Store", brief: "The full field job. Decode the token, then tell real crypto from fake. Chain it yourself.", stages: [
-    { kind: "transform", title: "Encoding", goal: "Step 1: decode the token." },
+    { kind: "transform", title: "Encoding", goal: "Step 1: decode the token.", tok: OAKLINE_TOKEN },
     { kind: "classify", title: "Real vs fake", goal: "Step 2: mark which values actually need a key.", items: [
       { label: "base64", sample: "dG9rZW4=", encrypted: false, note: "base64 - no key." },
       { label: "AES-GCM", sample: "a1f9…c2 (random bytes)", encrypted: true, note: "Real encryption - needs the key." },
@@ -402,7 +438,7 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
 /* ───────────────────────── capstone ───────────────────────── */
 
 const CAP_STAGES: Stage[] = [
-  { kind: "transform", title: "Encoding", goal: "Sableline's config has an 'encrypted' token. Decode it." },
+  { kind: "transform", title: "Encoding", goal: "Sableline's config has an 'encrypted' token. Decode it.", tok: SABLELINE_TOKEN },
   { kind: "caesar", title: "Caesar", goal: "Their ops note used a Caesar cipher. Break the shift.", ct: "nkpwpa pda gauo aranu jejapu zwuo", win: "rotate", answerShift: 4 },
   { kind: "xor", title: "XOR", goal: "Finish it: a one-byte-XOR message. Brute-force the key and read it.", hex: "5945480d5e485f5b485f0d5f4242590d5d4c5e5e5a425f490d445e0d404c5d4148", win: "password", answerKey: 0x2d },
 ];
