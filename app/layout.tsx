@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Space_Grotesk, DM_Sans } from "next/font/google";
+import BackStep from "./components/back-step/BackStep";
 import DevFpsCounter from "./components/DevFpsCounter";
 import PlausibleScript from "./components/PlausibleScript";
 import "./globals.css";
@@ -82,6 +83,8 @@ export default function RootLayout({
         {/* The App Router does not server-render styled-jsx without this.
             Everything that uses it goes inside; the scripts below do not. */}
         <StyledJsxRegistry>{children}</StyledJsxRegistry>
+        {/* "Back to <page>" on the public pages only; the list is in back-step/backStepRules.ts. */}
+        <BackStep />
         <PlausibleScript />
         <DevFpsCounter />
       </body>

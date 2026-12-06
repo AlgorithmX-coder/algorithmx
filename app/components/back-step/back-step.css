@@ -1,0 +1,45 @@
+/* The "back a step" button (BackStep.tsx). Bottom RIGHT on purpose: the
+   bottom-left corner is where the landing pages keep their pause-motion
+   button. A white capsule like the homepage nav, readable on the light
+   pages and the dark ones alike. */
+.axb {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: calc(100vw - 32px);
+  padding: 0 18px 0 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d5dce8;
+  box-shadow: 0 12px 32px -14px rgba(16, 24, 48, 0.42), inset 0 1px 0 #fff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #0b1020;
+  font: 600 14px/1 var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  animation: axb-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both;
+  transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.axb span { overflow: hidden; text-overflow: ellipsis; }
+.axb svg { display: block; flex: none; color: #0a7085; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.axb:hover { border-color: #0a7085; color: #0a7085; box-shadow: 0 14px 34px -14px rgba(10, 112, 133, 0.5), inset 0 1px 0 #fff; }
+.axb:hover svg { transform: translateX(-2px); }
+.axb:focus-visible { outline: 2px solid #0a7085; outline-offset: 3px; }
+
+@keyframes axb-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .axb { font-size: 13px; padding: 0 15px 0 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .axb { animation: none; }
+  .axb svg { transition: none; }
+}
+@media print { .axb { display: none; } }
