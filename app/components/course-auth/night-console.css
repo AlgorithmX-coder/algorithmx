@@ -206,10 +206,14 @@
 .na1[data-course="ops"] .na1-lockup>svg{filter:drop-shadow(0 0 8px rgba(139,123,255,.4))}
 .na1[data-course="pro"] .na1-lockup{--na1-lk-font:var(--na1-chakra),"Chakra Petch",var(--na1-sans);--na1-lk-fs:15px;--na1-lk-ls:.07em}
 .na1[data-course="pro"] .na1-lockup>svg{filter:drop-shadow(0 0 9px rgba(255,122,61,.35))}
-.na1[data-course="desk"] .na1-lockup{--na1-lk-font:var(--na1-inter),Inter,var(--na1-sans);--na1-lk-fs:14.5px;--na1-lk-ls:.1em}
-.na1[data-course="desk"] .na1-lockup .lk-name{font-weight:800}
+/* Desk Ready: its own logo (app/desk-ready/DeskLogo.tsx), the badge tile and "Desk Ready" in the display face */
+.na1[data-course="desk"] .na1-lockup{--na1-lk-font:var(--na1-inter),Inter,var(--na1-sans);--na1-lk-fs:21px;--na1-lk-ls:-.02em;gap:11px}
+.na1[data-course="desk"] .na1-lockup .lk-col{gap:4px}
+.na1[data-course="desk"] .na1-lockup .lk-name{font-weight:650}
+.na1[data-course="desk"] .na1-lockup .lk-name b{color:#7fa6ff}
+.na1[data-course="desk"] .na1-lockup .lk-by{font-size:9px;letter-spacing:.22em}
 .na1[data-course="cleared"] .na1-lockup,.na1[data-course="fluent"] .na1-lockup,.na1[data-course="awareness"] .na1-lockup{--na1-lk-font:var(--font-geist-mono),"Geist Mono",var(--na1-mono);--na1-lk-fs:12.5px;--na1-lk-ls:.16em}
-.na1[data-course="desk"] .na1-lockup>svg{filter:drop-shadow(0 0 8px rgba(127,178,255,.45))}
+.na1[data-course="desk"] .na1-lockup>svg{filter:drop-shadow(0 4px 12px rgba(63,116,234,.45))}
 .na1[data-course="cleared"] .na1-lockup>svg{filter:drop-shadow(0 0 8px rgba(43,189,208,.45))}
 .na1[data-course="fluent"] .na1-lockup>svg{filter:drop-shadow(0 0 8px rgba(139,123,255,.45))}
 .na1[data-course="awareness"] .na1-lockup>svg{filter:drop-shadow(0 0 8px rgba(240,106,184,.45))}

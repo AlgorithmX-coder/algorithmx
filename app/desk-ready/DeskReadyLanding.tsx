@@ -4,12 +4,12 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import Link from "next/link";
 
 import Nav from "@/app/components/landing-v2/Nav";
-import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
 import DeskHeroSim from "./DeskHeroSim";
+import { DESK_READY_BLUE, DeskLockup } from "./DeskLogo";
 import PartPreview, { PREVIEW_CSS, type PreviewKind } from "./PartPreview";
 import { FINAL, PARTS } from "./syllabus";
 import { enrolHref } from "@/app/lib/consumerCatalogue";
@@ -151,28 +151,12 @@ const INCLUDED: ReadonlyArray<readonly [title: string, text: string]> = [
   ["Nothing to install", "Any laptop or desktop with a web browser. You do not need Microsoft Office."],
 ];
 
-/* The /desk-ready header mark: the course glyph (a monitor with a tick) and
- * the mono wordmark with "by AlgorithmX", the same lockup the other courses
- * wear. It sits on night over the hero and sand below, so the words use the
- * nav's tone-aware ink and the glyph a blue that reads on both. */
+/* The /desk-ready header mark: the Desk Ready logo (DeskLogo.tsx). It sits
+ * on night over the hero and sand below, so the words use the nav's
+ * tone-aware ink and "Ready" a blue picked per tone (--dr-ready, set on the
+ * sand nav below); the tile reads on both. */
 function DeskBrand() {
-  return (
-    <>
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0, filter: "drop-shadow(0 0 6px rgba(95,141,255,0.55))" }}>
-        <rect x="3" y="4" width="18" height="12" rx="2" fill="rgba(95,141,255,0.14)" stroke="#5f8dff" strokeWidth="1.8" />
-        <path d="M9 20 H15 M12 16 V20" stroke="#5f8dff" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M7.5 10 L10.2 12.6 L15.8 7.4" stroke="#8fd3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span style={{ display: "flex", flexDirection: "column", gap: 2, lineHeight: 1 }}>
-        <span style={{ fontFamily: "var(--lv2-font-mono)", fontWeight: 700, fontSize: 14, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--lv2-word-mark, #eaf1ff)" }}>
-          DESK <span style={{ color: "#5f8dff" }}>READY</span>
-        </span>
-        <span style={{ fontFamily: "var(--lv2-font-mono)", fontWeight: 500, fontSize: 8.5, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--lv2-word-mark, #eaf1ff)", display: "inline-flex", alignItems: "center" }}>
-          <ByAlgorithmX wordStyle={{ opacity: 0.6 }} />
-        </span>
-      </span>
-    </>
-  );
+  return <DeskLockup ink="var(--lv2-word-mark, #eaf1ff)" ready={`var(--dr-ready, ${DESK_READY_BLUE.dark})`} />;
 }
 
 /* How it works, the body: the four steps are tabs down the left (click one,
@@ -571,6 +555,8 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
         /* doubled class: .dr-section (declared below) would otherwise win */
         .dr-section.dr-hero-section { padding-top: calc(68px + clamp(26px, 2.4vw, 48px)); padding-bottom: calc(var(--lv2-rail) * 1.2 + 40px); }
         .dr-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 48px; align-items: start; }
+        /* the logo's "Ready": light blue over the night hero, deeper on sand */
+        .dr-page nav[data-tone="sand"] { --dr-ready: ${DESK_READY_BLUE.light}; }
         .dr-hero-eyebrow { color: #7fb2ff !important; }
         .dr-h1 { margin: 18px 0 0; font-family: var(--lv2-font-display); font-size: clamp(2.5rem, 5vw, 4.3rem); line-height: 1.0; letter-spacing: -0.03em; font-weight: 500; color: #ffffff; text-shadow: 0 2px 30px rgba(0,0,0,0.35); }
         .dr-grad-night { background: linear-gradient(92deg, #7fb2ff 0%, #5fd0d8 50%, #9d8cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }

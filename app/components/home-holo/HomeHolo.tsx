@@ -1,9 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import BrandCube from "@/app/components/BrandCube";
 import CourseLockup, { type LockupId } from "@/app/components/CourseLockup";
+import { DeskTile } from "@/app/desk-ready/DeskLogo";
 import HoloHero from "./HoloHero";
 import { HoloFooter, HoloNav } from "./HoloChrome";
 import { AX } from "./content";
@@ -42,8 +43,10 @@ const TRACK_ART: Record<string, { art: string; lockup?: LockupId; pos?: string }
   Awareness: { art: "/corporate/cards/cyber-awareness.webp", pos: "50% 30%" },
 };
 
-function TrackCard({ t, i, icon, more }: { t: Track; i: number; icon: keyof typeof ICONS; more: string }) {
+function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyof typeof ICONS; mark?: ReactNode; more: string }) {
   const a = TRACK_ART[t.label];
+  /* a course with a logo of its own (Desk Ready) shows it in place of the icon chip */
+  const chip = mark ?? <span className="ic"><Icon name={icon} size={18} sw={1.9} /></span>;
   /* Structure (owner: "the images need to be structured better"): a fixed
    * picture window at the top with the lockup on a plate at its foot, then a
    * clean body with the chips and the modules. Nothing overlaps the picture. */
@@ -56,12 +59,12 @@ function TrackCard({ t, i, icon, more }: { t: Track; i: number; icon: keyof type
           <div className="artFade" aria-hidden="true" />
           {t.status ? <span className="live">{t.status}</span> : <span className="n">{t.n}</span>}
           <div className="lockupPlate">
-            {a.lockup ? <CourseLockup id={a.lockup} tone="night" size={0.86} /> : <><span className="ic"><Icon name={icon} size={18} sw={1.9} /></span><span className="nm">{t.family} <span>{t.label}</span></span></>}
+            {a.lockup ? <CourseLockup id={a.lockup} tone="night" size={0.86} /> : <>{chip}<span className="nm">{t.family} <span>{t.label}</span></span></>}
           </div>
         </div>
       )}
       <div className="inner">
-        {!a && <div className="top"><span className="ic"><Icon name={icon} size={18} sw={1.9} /></span><span className="nm">{t.family} <span>{t.label}</span></span>{t.status ? <span className="live">{t.status}</span> : <span className="n">{t.n}</span>}</div>}
+        {!a && <div className="top">{chip}<span className="nm">{t.family} <span>{t.label}</span></span>{t.status ? <span className="live">{t.status}</span> : <span className="n">{t.n}</span>}</div>}
         <div className="chips"><span className="agePill">{t.ages}</span><span className="verb"><i />{t.verb}</span></div>
         <div className="syll">
           <ul>{t.items.map((it) => <li key={it[0] + it[1]}><span>{it[0]}</span>{it[1]}</li>)}</ul>
@@ -151,7 +154,7 @@ export default function HomeHolo() {
           <article className="dossier blue" data-reveal id="workPanel"><Brackets />
             <div className="hud"><span>{W.tag}</span><span>{W.meta}</span></div>
             <div className="head"><div className="hex"><Icon name="monitor" size={34} sw={1.6} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><span className="badge2">{W.badge}</span></div>
-            <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} more={W.more} />)}</div></div>
+            <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <div className="road" id="roadmap">
