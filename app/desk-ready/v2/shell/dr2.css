@@ -2442,6 +2442,141 @@
 .dr2-simslot[data-fill] .w11-fit {
   height: 100%;
 }
+/* the simulator's two wrappers pass the full height straight through */
+.dr2-simview,
+.dr2-simview-in {
+  height: 100%;
+}
+
+/* ── small screens: the bigger-screen card, panning, the tablet tip ── */
+
+/* a tablet held upright: a slim tip above the screen, the screen below */
+.dr2-simslot[data-fill][data-tip] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dr2-simslot[data-tip] .dr2-simview {
+  flex: 1;
+  min-height: 0;
+}
+.dr2-tip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 2px 16px;
+  border-radius: 14px;
+  background: var(--dr2-tint);
+  color: var(--dr2-deep);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.dr2-tip span {
+  flex: 1;
+}
+.dr2-tip-x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--dr2-deep);
+  cursor: pointer;
+}
+.dr2-tip-x:hover {
+  background: var(--dr2-card);
+}
+
+/* a phone: the slot becomes a card, a cropped picture of the screen on top */
+.dr2-simslot[data-small="peek"] {
+  height: auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dr2-card);
+  border: 1px solid var(--dr2-line);
+  box-shadow: var(--dr2-shadow);
+}
+.dr2-simview[data-view="peek"] {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.dr2-simview[data-view="peek"] .dr2-simview-in {
+  height: auto;
+}
+.dr2-simview[data-view="peek"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 64px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--dr2-card));
+}
+.dr2-small {
+  padding: 4px 20px 20px;
+}
+.dr2 .dr2-small-h {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--dr2-ink);
+}
+.dr2-small-p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--dr2-body);
+}
+
+/* "Show it anyway": the screen at 0.6 (768px wide), panned with a finger */
+.dr2-simslot[data-small="pan"] {
+  height: auto;
+}
+.dr2-pan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--dr2-muted);
+}
+.dr2-pan-hide {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--dr2-deep);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.dr2-simview[data-view="pan"] {
+  height: auto;
+  max-height: min(520px, 70dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  border-radius: 14px;
+  border: 1px solid var(--dr2-line);
+  background: var(--dr2-page);
+}
+.dr2-simview[data-view="pan"] .dr2-simview-in {
+  width: 768px;
+  height: auto;
+}
+
 .dr2-rail {
   min-width: 0;
   display: flex;
@@ -3464,6 +3599,24 @@
   }
   .dr2h-mods {
     grid-template-columns: 1fr;
+  }
+}
+/* the phone line under the intro, and the small mono labels a little larger */
+.dr2h-phone {
+  display: none;
+}
+@media (max-width: 599px) {
+  .dr2 .dr2h-phone {
+    display: block;
+    margin: -4px 0 0;
+    max-width: 34ch;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--h-ink3);
+  }
+  .dr2h-k,
+  .dr2h-lab {
+    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

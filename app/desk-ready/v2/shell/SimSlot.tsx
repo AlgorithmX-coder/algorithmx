@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ComponentType, type Ref } from "react";
 import type { SimEvent, SimHandle, SimSeed } from "./sim";
+import { Btn } from "./ui";
+import { SMALL_KEY, readSession, screenMode, writeSession } from "./screenMode";
 
 /* The thin adapter that mounts the Windows 11 simulator
  * (app/desk-ready/v2/win11, built separately). It loads the simulator on the
@@ -65,6 +67,15 @@ export function SimSlot({
   const [sim, setSim] = useState<Loaded>(cache);
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
+  const [win, setWin] = useState({ w: 0, h: 0 });
+  /* "Show it anyway" on a phone, and the closed tablet tip: once a session */
+  const [showAnyway, setShowAnyway] = useState(false);
+  const [tipClosed, setTipClosed] = useState(false);
+
+  useEffect(() => {
+    setShowAnyway(readSession(SMALL_KEY.showAnyway));
+    setTipClosed(readSession(SMALL_KEY.tipClosed));
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -82,11 +93,19 @@ export function SimSlot({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () => setW(el.clientWidth);
+    const measure = () => {
+      setW(el.clientWidth);
+      setWin((p) => (p.w === window.innerWidth && p.h === window.innerHeight ? p : { w: window.innerWidth, h: window.innerHeight }));
+    };
     measure();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     ro?.observe(el);
-    return () => ro?.disconnect();
+    /* turning a tablet changes the window's shape before the slot's width */
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   /* 16:9, limited by the height we are allowed */
@@ -96,15 +115,69 @@ export function SimSlot({
   const phone = w > 0 && w < 600;
 
   if (fill) {
+    /* A phone cannot do the practice: the slot turns into a kind "bigger
+     * screen" card with a cropped, untouchable picture of the screen, and
+     * "Show it anyway" pans a 0.6 screen inside a box. The simulator stays
+     * mounted in the same place throughout, so the step's checks, hints and
+     * "Do it for me" carry on exactly as before. */
+    const mode = idle ? "normal" : screenMode(w, win.w, win.h);
+    const peek = mode === "phone" && !showAnyway;
+    const pan = mode === "phone" && showAnyway;
+    const tip = mode === "tabletPortrait" && !tipClosed;
+    const setShow = (on: boolean) => {
+      writeSession(SMALL_KEY.showAnyway, on);
+      setShowAnyway(on);
+    };
     return (
-      <div ref={box} className="dr2-simslot" data-fill="" data-phone={phone ? "" : undefined}>
-        {sim && sim !== "missing" && w > 0 ? (
-          <sim.Win11 seed={seed} storageKey={storageKey} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
-        ) : (
-          <div className="dr2-simscreen" style={{ width: "100%", aspectRatio: "16 / 9" }}>
-            <SimPlaceholder loading={sim === null} />
+      <div ref={box} className="dr2-simslot" data-fill="" data-phone={phone ? "" : undefined} data-small={peek ? "peek" : pan ? "pan" : undefined} data-tip={tip ? "" : undefined}>
+        {tip ? (
+          <div className="dr2-tip" role="note">
+            <span>Turn your tablet sideways for a bigger practice screen.</span>
+            <button
+              type="button"
+              className="dr2-tip-x"
+              aria-label="Close this tip"
+              onClick={() => {
+                writeSession(SMALL_KEY.tipClosed, true);
+                setTipClosed(true);
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
           </div>
-        )}
+        ) : null}
+        {pan ? (
+          <div className="dr2-pan-head">
+            <span>Drag to move around the screen.</span>
+            <button type="button" className="dr2-pan-hide" onClick={() => setShow(false)}>
+              Hide the screen
+            </button>
+          </div>
+        ) : null}
+        <div className="dr2-simview" data-view={peek ? "peek" : pan ? "pan" : "full"} inert={peek} aria-hidden={peek ? true : undefined}>
+          <div className="dr2-simview-in">
+            {sim && sim !== "missing" && w > 0 ? (
+              <sim.Win11 seed={seed} storageKey={storageKey} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
+            ) : (
+              <div className="dr2-simscreen" style={{ width: "100%", aspectRatio: "16 / 9" }}>
+                <SimPlaceholder loading={sim === null} />
+              </div>
+            )}
+          </div>
+        </div>
+        {peek ? (
+          <div className="dr2-small">
+            <h2 className="dr2-small-h">This part needs a bigger screen</h2>
+            <p className="dr2-small-p">
+              The practice computer is a full Windows desktop. On a phone its buttons are too small to press. Open Desk Ready on a laptop, a desktop computer, or a tablet turned sideways. Your place is saved: sign in there and carry on from this step.
+            </p>
+            <Btn tone="ghost" onClick={() => setShow(true)}>
+              Show it anyway
+            </Btn>
+          </div>
+        ) : null}
       </div>
     );
   }
