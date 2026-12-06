@@ -1,26 +1,28 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
-import HeroSim from "../HeroSim";
 import HeroVideo from "../HeroVideo";
+import HeroPortal from "./HeroPortal";
 import { AXC } from "./content";
 import { holoAccent, tilt } from "./fx";
 
-/* The Hologram Office hero.
+/* The Hologram Office hero (owner 2026-12-05: "the background more full").
  *
- * Left: eyebrow, the headline whose accent ("We have your firm covered.") is
- * drawn from coloured points that settle into the gradient type (the DOM text
- * stays underneath for assistive tech and search), the lede with its four
+ * The office film fills the whole hero behind everything, as the homepage's
+ * office photograph does: a bright open-plan floor, people working desk by
+ * desk, its calm window wall under the words on the left. The film is the
+ * REAL HeroVideo (poster, muted, loop, Pause video remembered, still under
+ * reduced motion); a wash in the page colour keeps the words readable and
+ * the bottom fades into the page.
+ *
+ * Left: eyebrow, the headline whose accent ("We have your firm covered.")
+ * is drawn from coloured points that settle into the gradient type (the DOM
+ * text stays underneath for assistive tech and search), the lede with its
  * bold spans, the two CTAs and the trust lines.
  *
- * Right: the office stage. The desk-row loop (the REAL HeroVideo: poster,
- * muted, loop, the Pause video control, remembered in localStorage, paused
- * under reduced motion) as a large rounded picture in a platinum frame, and
- * floating above it in CSS 3D a frosted glass pane
- * carrying the REAL Copilot practice window (HeroSim, the course's own
- * simulator scaled to the pane). The pane tilts to the pointer with the
- * photograph following at a third of the angle; a scan band crosses the pane
- * every 6 s and corner brackets mark it as a hologram. */
+ * Right: the portal. The course's real v2 workstation (HeroPortal), on a
+ * glass pane that tilts a little to the pointer, with the tool chips under
+ * it. */
 
 const Arrow = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 
@@ -52,6 +54,9 @@ export default function OfficeHero({ checkoutLive }: { checkoutLive: boolean }) 
 
   return (
     <section className="hero" id="top" ref={heroRef}>
+      <div className="hbg">
+        <HeroVideo src="/corporate/office-day.mp4" poster="/corporate/office-day.jpg" />
+      </div>
       <div className="wrap hgrid">
         <div className="copy">
           <div className="eyebrow">{H.eyebrow}</div>
@@ -73,12 +78,7 @@ export default function OfficeHero({ checkoutLive }: { checkoutLive: boolean }) 
 
         <div className="stage">
           <div className="rig" ref={rigRef}>
-            <div className="photo"><HeroVideo /></div>
-            <div className="pane">
-              <span className="scan" aria-hidden="true" />
-              <span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" />
-              <HeroSim baseHeight={470} />
-            </div>
+            <HeroPortal />
           </div>
         </div>
       </div>

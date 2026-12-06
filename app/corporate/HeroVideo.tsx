@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
  */
 const MOTION_KEY = "ax-corporate-motion";
 
-export default function HeroVideo() {
+export default function HeroVideo({ src = "/corporate/desk-row.mp4", poster = "/corporate/desk-row.jpg" }: { src?: string; poster?: string } = {}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
 
@@ -58,11 +58,11 @@ export default function HeroVideo() {
         loop
         playsInline
         preload="metadata"
-        poster="/corporate/desk-row.jpg"
+        poster={poster}
         aria-hidden
         tabIndex={-1}
       >
-        <source src="/corporate/desk-row.mp4" type="video/mp4" />
+        <source src={src} type="video/mp4" />
       </video>
       <button
         type="button"
