@@ -20,6 +20,9 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import SecuredShield from "@/app/components/SecuredShield";
+import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
+import ClearedChip from "@/app/components/course-marks/ClearedChip";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { INDIVIDUAL_WORKPLACE_COURSE_PENCE, poundsFigure } from "@/app/lib/individualCoursePrice";
 import { SHARED, authPack } from "./content";
 import { DOOR_PRICE, DOOR_SIDE, DOOR_UI, SECURED_FORM, SECURED_SIDE, type DoorCourse, type DoorKey } from "./doorContent";
@@ -47,8 +50,15 @@ export const DOOR_ICON = {
   key: svg("M8 11a4 4 0 100 8 4 4 0 000-8z M11 12l9-9 M16 5l3 3 M13 8l3 3", 2.2),
 } as const;
 
-const MARK: Record<DoorKey, ReactNode> = { cleared: DOOR_ICON.shield, fluent: DOOR_ICON.bolt, awareness: DOOR_ICON.lens, secured: null /* drawn by SecuredShield */ };
-const TRACK_ICON = { cleared: DOOR_ICON.shield, fluent: DOOR_ICON.bolt, awareness: DOOR_ICON.lens } as const;
+/* Each course's own chip (owner picks 2026-12-06), in the lockup and on the
+   firm door's three track rows. Each carries its own ground, so it replaces
+   the tinted icon box rather than sitting inside it. */
+const MARK: Record<DoorKey, (size: number) => ReactNode> = {
+  cleared: (size) => <ClearedChip size={size} />,
+  fluent: (size) => <FluentSpark size={size} />,
+  awareness: (size) => <AwarenessRadar size={size} />,
+  secured: (size) => <SecuredShield size={size} />,
+};
 
 const rise = (i: number) => ({ "data-rise": "", style: { "--i": i } as Vars });
 
@@ -133,7 +143,7 @@ function SecuredSide() {
       <ul className="r8-tracks" {...rise(3)}>
         {SECURED_SIDE.tracks.map((tr, n) => (
           <li key={tr.key} className="r8-track" style={{ "--t": tr.rgb, "--n": n } as Vars}>
-            <span className="ic">{TRACK_ICON[tr.key]}</span>
+            <span className="ic-chip">{MARK[tr.key](36)}</span>
             <div><b>{tr.name}</b><span>{tr.line}</span></div>
             <small>{tr.count}</small>
           </li>
@@ -186,7 +196,7 @@ export default function DoorShell({
 
       <header className="r8-top">
         <Link className="r8-lock" href={landing} aria-label={`${t.courseName} by AlgorithmX`}>
-          {firm ? <SecuredShield size={34} /> : <span className="mark">{MARK[course]}</span>}
+          {MARK[course](34)}
           <span className="col">
             <span className="name">{plain} <em>{acc}</em></span>
             <span className="by"><ByAlgorithmX /></span>

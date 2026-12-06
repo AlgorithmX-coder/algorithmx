@@ -1,0 +1,107 @@
+/* The course chips: DeskClick, FluentSpark, AwarenessRadar and ClearedChip
+ * (owner picks 2026-12-06, logo lab D2, F3, A2 and C4). Drawn like the Cyber
+ * Secured shield (secured-shield.css): a chip with its own ground, so each
+ * keeps its colour on light and dark pages alike. Motion is pure CSS; a
+ * parent marked data-still or data-paused, or reduced motion, holds each in
+ * a resting frame with its tick, spark or blip showing. */
+span.xcm {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+span.xcm > svg {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+
+/* grounds */
+span.xcm-desk {
+  background: radial-gradient(90% 90% at 50% 35%, rgba(90, 140, 255, 0.38), #0a1430 72%);
+  border: 1px solid rgba(110, 160, 255, 0.55);
+  box-shadow: 0 6px 18px -6px rgba(60, 110, 240, 0.75), inset 0 0 12px rgba(120, 170, 255, 0.2);
+}
+span.xcm-desk > svg { filter: drop-shadow(0 0 3px rgba(150, 200, 255, 0.9)) drop-shadow(0 0 8px rgba(110, 160, 255, 0.45)); }
+
+span.xcm-fluent {
+  background: linear-gradient(145deg, #6b58e0, #3f2fa8);
+  box-shadow: 0 6px 16px -6px rgba(87, 68, 201, 0.75);
+}
+
+span.xcm-aware {
+  background: radial-gradient(90% 90% at 50% 35%, rgba(240, 106, 184, 0.38), #2a0720 72%);
+  border: 1px solid rgba(240, 120, 190, 0.55);
+  box-shadow: 0 6px 18px -6px rgba(200, 40, 140, 0.7), inset 0 0 12px rgba(240, 120, 190, 0.2);
+}
+span.xcm-aware > svg { filter: drop-shadow(0 0 3px rgba(255, 150, 210, 0.9)) drop-shadow(0 0 8px rgba(240, 106, 184, 0.5)); }
+
+span.xcm-clear {
+  background: radial-gradient(90% 90% at 50% 35%, rgba(0, 200, 230, 0.36), #03202a 72%);
+  border: 1px solid rgba(60, 210, 235, 0.55);
+  box-shadow: 0 6px 18px -6px rgba(0, 160, 200, 0.7), inset 0 0 12px rgba(80, 220, 240, 0.2);
+}
+span.xcm-clear > svg { filter: drop-shadow(0 0 3px rgba(120, 235, 250, 0.9)) drop-shadow(0 0 8px rgba(0, 200, 230, 0.45)); }
+
+/* small chips: a tighter glow, so the art does not blur into the ground */
+span.xcm[data-small] { box-shadow: 0 3px 8px -4px rgba(10, 20, 60, 0.6); }
+span.xcm-desk[data-small] > svg { filter: drop-shadow(0 0 1.5px rgba(150, 200, 255, 0.8)); }
+span.xcm-aware[data-small] > svg { filter: drop-shadow(0 0 1.5px rgba(255, 150, 210, 0.8)); }
+span.xcm-clear[data-small] > svg { filter: drop-shadow(0 0 1.5px rgba(120, 235, 250, 0.8)); }
+
+/* Desk Ready: the click */
+.xcm-d-ptr { animation: xcm-d-ptr 3.2s ease-in-out infinite; transform-origin: 40px 40px; transform-box: view-box; }
+.xcm-d-rip { animation: xcm-d-rip 3.2s ease-out infinite; transform-origin: 27px 27px; transform-box: view-box; }
+.xcm-d-tick { stroke-dasharray: 24; animation: xcm-d-tick 3.2s ease-in-out infinite; }
+@keyframes xcm-d-ptr { 0%, 20% { transform: translate(6px, 6px); } 32% { transform: translate(0, 0) scale(0.9); } 40%, 100% { transform: translate(0, 0); } }
+@keyframes xcm-d-rip { 0%, 30% { transform: scale(0.2); opacity: 0; } 34% { opacity: 0.9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes xcm-d-tick { 0%, 34% { stroke-dashoffset: 24; } 52%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 24; } }
+
+/* AI Fluent: prompt to spark */
+.xcm-f-car { animation: xcm-f-car 3.4s steps(1) infinite; }
+.xcm-f-sp { animation: xcm-f-sp 3.4s ease-in-out infinite; transform-origin: 47px 36px; transform-box: view-box; }
+@keyframes xcm-f-car { 0%, 12%, 24%, 36% { opacity: 1; } 6%, 18%, 30% { opacity: 0; } 42%, 100% { opacity: 0; } }
+@keyframes xcm-f-sp { 0%, 40% { transform: scale(0); opacity: 0; } 52% { transform: scale(1.25); opacity: 1; } 62%, 90% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+
+/* Cyber Awareness: radar lens */
+.xcm-a-sw { animation: xcm-a-sw 3s linear infinite; transform-origin: 31px 31px; transform-box: view-box; }
+.xcm-a-blip { animation: xcm-a-blip 3s ease-out infinite; }
+@keyframes xcm-a-sw { to { transform: rotate(360deg); } }
+@keyframes xcm-a-blip { 0%, 30% { opacity: 0; } 34% { opacity: 1; } 80%, 100% { opacity: 0; } }
+
+/* AI Cleared: the AI chip */
+.xcm-c-pin { animation: xcm-c-pin 2.4s ease-in-out infinite; }
+.xcm-c-pin[data-late] { animation-delay: 0.6s; }
+.xcm-c-tick { stroke-dasharray: 28; animation: xcm-c-tick 3.6s ease-in-out infinite; }
+@keyframes xcm-c-pin { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes xcm-c-tick { 0%, 20% { stroke-dashoffset: 28; } 42%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 28; } }
+
+/* the resting frame: tick drawn, spark lit, blip showing, every pin on */
+[data-still] .xcm-d-ptr, [data-still] .xcm-d-rip, [data-still] .xcm-d-tick,
+[data-still] .xcm-f-car, [data-still] .xcm-f-sp,
+[data-still] .xcm-a-sw, [data-still] .xcm-a-blip,
+[data-still] .xcm-c-pin, [data-still] .xcm-c-tick,
+[data-paused] .xcm-d-ptr, [data-paused] .xcm-d-rip, [data-paused] .xcm-d-tick,
+[data-paused] .xcm-f-car, [data-paused] .xcm-f-sp,
+[data-paused] .xcm-a-sw, [data-paused] .xcm-a-blip,
+[data-paused] .xcm-c-pin, [data-paused] .xcm-c-tick { animation: none !important; transform: none; }
+[data-still] .xcm-d-rip, [data-paused] .xcm-d-rip,
+[data-still] .xcm-f-car, [data-paused] .xcm-f-car { opacity: 0; }
+[data-still] .xcm-d-tick, [data-paused] .xcm-d-tick,
+[data-still] .xcm-c-tick, [data-paused] .xcm-c-tick { stroke-dashoffset: 0; }
+[data-still] .xcm-f-sp, [data-paused] .xcm-f-sp,
+[data-still] .xcm-a-blip, [data-paused] .xcm-a-blip,
+[data-still] .xcm-c-pin, [data-paused] .xcm-c-pin { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xcm-d-ptr, .xcm-d-rip, .xcm-d-tick,
+  .xcm-f-car, .xcm-f-sp,
+  .xcm-a-sw, .xcm-a-blip,
+  .xcm-c-pin, .xcm-c-tick { animation: none !important; transform: none; }
+  .xcm-d-rip, .xcm-f-car { opacity: 0; }
+  .xcm-d-tick, .xcm-c-tick { stroke-dashoffset: 0; }
+  .xcm-f-sp, .xcm-a-blip, .xcm-c-pin { opacity: 1; }
+}

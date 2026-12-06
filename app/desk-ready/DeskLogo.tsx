@@ -1,38 +1,25 @@
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import DeskClick from "@/app/components/course-marks/DeskClick";
 import { D } from "./tokens";
 
-/* The Desk Ready logo (owner pick 2026-12-05, option A "the badge"): a blue
- * rounded tile with a white tick resting on a desk line, the wordmark
+/* The Desk Ready logo: the mark is "the click" (owner pick 2026-12-06, logo
+ * lab D2, app/components/course-marks/DeskClick.tsx), a mouse pointer
+ * clicking a ringed tick on a dark blue night chip; beside it the wordmark
  * "Desk Ready" in the display face with "Ready" in blue, and the real
  * "by AlgorithmX" byline underneath. Every Desk Ready lockup draws from
  * here: the landing nav, the course header and home, the sign-in pages and
  * the homepage card.
  *
- * The tile carries its own colours, so it reads the same on dark and light.
- * At 20px and under the tick and the desk line are drawn a little heavier
- * so they hold up. */
+ * The chip carries its own colours, so it reads the same on dark and light.
+ * At 20px and under it draws a heavier, simpler version of itself. */
 
 /** Blue of "Ready" on a dark ground and on a light one. */
 export const DESK_READY_BLUE = Object.freeze({ dark: "#7fa6ff", light: "#3a6ee0" });
 
+/** The Desk Ready mark. It keeps its old name and props so every caller still works. */
 export function DeskTile({ size = 30, style }: { size?: number; style?: CSSProperties }) {
-  /* a gradient id per tile, so two tiles on one page never share one */
-  const id = `drt${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const small = size <= 20;
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ display: "block", flexShrink: 0, ...style }}>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3f74ea" />
-          <stop offset="1" stopColor="#22479e" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill={`url(#${id})`} />
-      <path d="M11.5 18.5 17.5 24.5 29 12.5" fill="none" stroke="#ffffff" strokeWidth={small ? 4.6 : 4} strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="9" y="29" width="22" height={small ? 3.6 : 3.2} rx={small ? 1.8 : 1.6} fill="#ffffff" opacity="0.85" />
-    </svg>
-  );
+  return <DeskClick size={size} style={style} />;
 }
 
 /* The full lockup. `ink` colours "Desk" and the byline; `ready` colours

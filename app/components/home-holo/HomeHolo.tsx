@@ -5,6 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import BrandCube from "@/app/components/BrandCube";
 import CourseLockup, { type LockupId } from "@/app/components/CourseLockup";
 import { DeskTile } from "@/app/desk-ready/DeskLogo";
+import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
+import ClearedChip from "@/app/components/course-marks/ClearedChip";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import HoloHero from "./HoloHero";
 import { HoloFooter, HoloNav } from "./HoloChrome";
 import { AX } from "./content";
@@ -41,6 +44,12 @@ const TRACK_ART: Record<string, { art: string; lockup?: LockupId; pos?: string }
   Fluent: { art: "/corporate/cards/ai-fluent.webp", pos: "50% 30%" },
   Cleared: { art: "/corporate/cards/ai-cleared.webp", pos: "50% 30%" },
   Awareness: { art: "/corporate/cards/cyber-awareness.webp", pos: "50% 30%" },
+};
+/* the firm courses' own chips (owner picks 2026-12-06), in place of the icon chip */
+const FIRM_MARK: Record<string, ReactNode> = {
+  Fluent: <FluentSpark size={34} />,
+  Cleared: <ClearedChip size={34} />,
+  Awareness: <AwarenessRadar size={34} />,
 };
 
 function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyof typeof ICONS; mark?: ReactNode; more: string }) {
@@ -154,7 +163,7 @@ export default function HomeHolo() {
           <article className="dossier blue" data-reveal id="workPanel"><Brackets />
             <div className="hud"><span>{W.tag}</span><span>{W.meta}</span></div>
             <div className="head"><div className="hex"><Icon name="monitor" size={34} sw={1.6} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><span className="badge2">{W.badge}</span></div>
-            <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} more={W.more} />)}</div></div>
+            <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <div className="road" id="roadmap">
