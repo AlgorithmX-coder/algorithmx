@@ -48,6 +48,26 @@ function Hints({ hints, revealLabel, onReveal }: { hints: string[]; revealLabel?
 
 const SEV_COLOR: Record<string, string> = { Low: C.soft, Medium: C.amber, High: "#ff9d5c", Critical: C.red };
 
+/* ── the band key: always on screen above any list of findings to score ── */
+const SEV_KEY: { band: string; means: string }[] = [
+  { band: "Critical", means: "easy for anyone, and the damage is total." },
+  { band: "High", means: "serious damage, but something has to go right first." },
+  { band: "Medium", means: "limited damage, or hard to pull off." },
+  { band: "Low", means: "useful to an attacker, but no direct harm." },
+];
+function SeverityKey() {
+  return (
+    <div style={{ display: "grid", gap: 4, padding: "10px 12px", marginBottom: 12, borderRadius: 9, background: "rgba(139,123,255,0.05)", border: `1px solid ${C.lineSoft}` }}>
+      <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".1em", color: C.indigo, marginBottom: 2 }}>KEY</div>
+      {SEV_KEY.map((k) => (
+        <div key={k.band} style={{ fontSize: 12.5, color: C.soft, lineHeight: 1.45 }}>
+          <span style={{ fontFamily: MONO, fontWeight: 700, color: SEV_COLOR[k.band] }}>{k.band}:</span> {k.means}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ── severity: score each finding to the right band ── */
 type SevRow = { finding: string; band: string; note: string };
 function SeveritySurface({ rows, hint, onSolved }: { rows: SevRow[]; hint: string; onSolved: () => void }) {
@@ -59,7 +79,8 @@ function SeveritySurface({ rows, hint, onSolved }: { rows: SevRow[]; hint: strin
   function check() { setChecked(true); if (rows.every((r) => pick[r.finding] === r.band)) { setSolved(true); onSolved(); } }
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: 18 }}>
-      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>{"//"} score each finding: how easy to exploit, and how bad the impact?</div>
+      <div style={{ fontFamily: MONO, fontSize: 11.5, color: C.mute, marginBottom: 12 }}>{"//"} score each finding: how easy is it to do, and how bad is the result?</div>
+      <SeverityKey />
       <div style={{ display: "grid", gap: 12 }}>
         {rows.map((r) => {
           const right = checked && pick[r.finding] === r.band; const wrong = checked && pick[r.finding] && pick[r.finding] !== r.band;
@@ -75,7 +96,7 @@ function SeveritySurface({ rows, hint, onSolved }: { rows: SevRow[]; hint: strin
         })}
       </div>
       <div style={{ marginTop: 14 }}><Btn tone="g" onClick={check} disabled={!all || solved}>CHECK SCORES →</Btn></div>
-      {checked && !solved && <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 12.5, color: C.red }}>Some are wrong (red). Weigh exploitability and impact together.</div>}
+      {checked && !solved && <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 12.5, color: C.red }}>Some are wrong (red). Weigh how easy it is to do and how bad the result is together.</div>}
       {solved && <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 12.5, color: C.green }}>✓ Scored correctly - that&apos;s how a team knows what to fix first.</div>}
       <Hints hints={[hint]} />
     </div>
@@ -149,21 +170,21 @@ function StageView({ stage, onSolved }: { stage: Stage; onSolved: () => void }) 
 /* ───────────────────────── the main capture (Redoubt tradecraft) ───────────────────────── */
 
 const ACT_STAGES: Stage[] = [
-  { kind: "severity", title: "Score", goal: "Stage 1 - Score the severities. A report is triaged by severity. Score each finding to the right band - weigh how easy it is to exploit against how bad the impact is.",
+  { kind: "severity", title: "Score", goal: "Stage 1 - Score the severities. A report is triaged by severity. Score each finding to the right band - weigh how easy it is to do against how bad the result is.",
     rows: [
-      { finding: "Unauthenticated SQL injection giving full read/write of the whole customer database, remotely", band: "Critical", note: "No login, remote, total impact = the top band, Critical." },
-      { finding: "Server banner reveals the exact software version (information disclosure)", band: "Low", note: "Useful to an attacker but no direct impact on its own = Low." },
-      { finding: "Stored XSS that steals a logged-in user's session", band: "High", note: "Serious account takeover, but needs a victim to view the page = High, just below Critical." },
-      { finding: "Missing rate-limiting on a non-sensitive search box", band: "Medium", note: "Enables abuse/DoS but no direct data impact = Medium." },
+      { finding: "Anyone on the internet, with no login, can read and change the whole customer database (SQL injection)", band: "Critical", note: "Anyone can do it from anywhere with no login, and the damage is total = Critical." },
+      { finding: "The website tells every visitor exactly which software version it runs. That helps an attacker look up known bugs, but harms nothing by itself (information disclosure)", band: "Low", note: "Useful to an attacker, but no direct harm on its own = Low." },
+      { finding: "If a logged-in user opens a booby-trapped comment, the attacker steals their login and can act as them (stored XSS)", band: "High", note: "Taking over an account is serious, but a victim has to open the comment first = High, just below Critical." },
+      { finding: "A search box that shows nothing private lets anyone send unlimited requests, which could slow the site down (missing rate-limiting)", band: "Medium", note: "Can be abused to slow the site, but no data is taken = limited damage, Medium." },
     ],
-    hint: "Remote + no login + whole database = Critical. A version banner alone = Low. Session-stealing XSS = High. A missing control with limited impact = Medium.",
+    hint: "Anyone, no login, the whole database = Critical. Showing the software version = Low. Stealing a login once a victim opens a comment = High. Slowing the site with no data taken = Medium.",
     explain: {
-      q: "You scored the SQL injection Critical. Why does a remote, no-login flaw that exposes the whole database land at the top band?",
+      q: "You scored the database flaw (SQL injection) Critical. Why does a flaw that anyone can use from anywhere, with no login, and that exposes the whole database land at the top band?",
       options: [
-        { text: "It can be hit remotely with no login and exposes the whole database, so both ease and impact are maximal.", correct: true, feedback: "Right - severity weighs how easy a flaw is to exploit (remote, unauthenticated) against its impact (the whole database). Both maxed = Critical." },
-        { text: "Critical is just the default band every finding starts at until someone downgrades it later.", feedback: "No - findings are scored on their actual exploitability and impact, not a default. A minor bug scores Low." },
-        { text: "It's Critical only because customer data is involved, and any data-related bug is automatically top band.", feedback: "Not automatic - a tiny, hard-to-reach data leak can be Low. It's the combination of easy access and huge impact here." },
-        { text: "The score is set by how long the bug has existed, and this one had been open the longest.", feedback: "Age doesn't set severity; exploitability and impact do. A brand-new remote, unauthenticated, full-database flaw is still Critical." },
+        { text: "It can be used from anywhere with no login and exposes the whole database, so ease and damage are both maxed.", correct: true, feedback: "Right - severity weighs how easy a flaw is to use (from anywhere, no login) against the damage (the whole database). Both at the maximum = Critical." },
+        { text: "Critical is just the default band every finding starts at until someone downgrades it later.", feedback: "No - findings are scored on how easy they are to use and how bad the damage is, not a default. A minor bug scores Low." },
+        { text: "It's Critical only because customer data is involved, and any data-related bug is automatically top band.", feedback: "Not automatic - a tiny, hard-to-reach data leak can be Low. It's the combination of easy access and huge damage here." },
+        { text: "The score is set by how long the bug has existed, and this one had been open the longest.", feedback: "Age doesn't set severity; how easy it is and how bad the damage is do. A brand-new flaw that anyone can use with no login to reach the whole database is still Critical." },
       ],
     } },
   { kind: "order", title: "Report", goal: "Stage 2 - Build the report. Put a finding report's sections in the order that lets a busy team act on it fast.",
@@ -230,15 +251,16 @@ function ScoreLab({ onDone }: { onDone: () => void }) {
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: "15px 16px" }}>
       <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.indigo, fontWeight: 700, marginBottom: 9 }}>▶ TRY IT · score this one</div>
-      <div style={{ fontSize: 13.5, color: C.soft, lineHeight: 1.5, marginBottom: 12 }}>A remote attacker with no login can take over any account and read the whole database. What severity?</div>
+      <SeverityKey />
+      <div style={{ fontSize: 13.5, color: C.soft, lineHeight: 1.5, marginBottom: 12 }}>Anyone on the internet, with no login, can take over any account and read the whole database (remote, unauthenticated access). What severity?</div>
       <AnswerReveal
         mono doShuffle={false}
         onAnswered={() => onDone()}
         options={[
-          { text: "Low", reason: "Low is for tiny, low-impact issues. Total account takeover plus the whole database is the opposite of low." },
-          { text: "Medium", reason: "Medium fits something awkward but contained. This is neither - it hands over every account and all the data." },
-          { text: "High", reason: "High is close, but remote plus no login plus total takeover leaves nothing worse to reach. That tips it to the top band." },
-          { text: "Critical", correct: true, reason: "No login needed, works remotely, and total impact. That combination is Critical every time - score it straight." },
+          { text: "Low", reason: "Low is for things that help an attacker but do no direct harm. Taking over every account plus the whole database is the opposite of low." },
+          { text: "Medium", reason: "Medium fits limited damage, or something hard to pull off. This is neither - anyone can do it, and it hands over every account and all the data." },
+          { text: "High", reason: "High is close, but nothing has to go right first: from anywhere, no login, total takeover. That tips it to the top band." },
+          { text: "Critical", correct: true, reason: "No login needed, works from anywhere, and the damage is total. That combination is Critical every time - score it straight." },
         ]}
       />
     </div>
@@ -270,11 +292,11 @@ function HandleReportsLab({ onDone }: { onDone: () => void }) {
 
 type DrillCfg = { client: string; brief: string; stages: Stage[]; success: string };
 const DRILLS: DrillCfg[] = [
-  { client: "Brightpost Media", brief: "Score Brightpost's findings to the right bands. No walkthrough.", stages: [{ kind: "severity", title: "Score", goal: "Score each finding.", rows: [ { finding: "Remote unauthenticated RCE on the web server", band: "Critical", note: "Remote code execution with no login = Critical." }, { finding: "Verbose error messages leak stack traces", band: "Low", note: "Information leak, no direct impact = Low." }, { finding: "IDOR lets any logged-in user read another customer's order by changing an id", band: "High", note: "Broad PII read needing only a valid account = High." }, { finding: "Server still accepts an outdated TLS version alongside the modern one", band: "Medium", note: "Weakens transport security but needs a further active attack to exploit = Medium." } ], hint: "RCE with no login is Critical; the IDOR is High; the outdated TLS is Medium; the stack-trace leak alone is Low." }], success: "Scored the findings correctly. Finding logged." },
+  { client: "Brightpost Media", brief: "Score Brightpost's findings to the right bands. No walkthrough.", stages: [{ kind: "severity", title: "Score", goal: "Score each finding.", rows: [ { finding: "Anyone on the internet, with no login, can run their own commands on the web server and take it over (remote code execution)", band: "Critical", note: "Anyone can do it from anywhere with no login, and they control the server = Critical." }, { finding: "When something breaks, the error page shows the inner workings of the code. That helps an attacker plan, but harms nothing by itself (stack trace leak)", band: "Low", note: "Useful to an attacker, but no direct harm on its own = Low." }, { finding: "A customer who logs in to their own account can read other customers' orders and personal details by changing a number in the web address (IDOR)", band: "High", note: "Everyone's personal details are exposed, but the attacker needs an account first = High." }, { finding: "The site still allows an old, weaker kind of encryption, so someone on the same wifi could snoop on traffic, but only with a lot of extra work (outdated TLS)", band: "Medium", note: "Weakens the encryption, but it is hard to pull off and needs a further attack = Medium." } ], hint: "Taking over the server with no login is Critical; reading other customers' details after logging in is High; the old encryption is Medium; the error page alone is Low." }], success: "Scored the findings correctly. Finding logged." },
   { client: "Tideway Council", brief: "Order a finding report for Tideway.", stages: [{ kind: "order", title: "Report", goal: "Order the report sections.", items: [ { label: "Title", pos: 0 }, { label: "Severity", pos: 1 }, { label: "Impact", pos: 2 }, { label: "Remediation", pos: 3 } ], hint: "Title -> severity -> impact -> remediation." }], success: "Structured a clear report. Finding logged." },
   { client: "Flux Fitness", brief: "A disclosure judgment call. Trickier.", stages: [{ kind: "decision", title: "Disclose", goal: "Why isn't telling only Flux enough here?", decision: { prompt: "The flaw also affects Flux's payment provider. Why isn't it enough to report it only to Flux and let them pass it on?", options: [ { text: "The provider might never be told, or hear too late, so coordinate privately with every affected party yourself.", correct: true, feedback: "Right - when a flaw spans more than one party, coordinate disclosure with all of them, privately, before any public detail." }, { text: "It is enough - Flux is responsible for their provider, so telling Flux discharges your duty entirely.", feedback: "You can't rely on the message being passed on in time. Coordinate with each affected party directly." }, { text: "It isn't, so you should tweet it publicly so that both parties are embarrassed into fixing it quickly.", feedback: "Public shaming arms attackers and skips the fix window. Coordinate privately with both instead." }, { text: "It isn't, so wait for Flux's next release and mention the flaw to the provider in passing.", feedback: "Users stay exposed in the meantime. Report it to every affected party now and agree a fix timeline." } ] } }], success: "Disclosed responsibly across both parties. Finding logged." },
   { client: "Oakline Store", brief: "The full field job. Score, then disclose. Chain it yourself.", stages: [
-    { kind: "severity", title: "Score", goal: "Step 1: score the findings.", rows: [ { finding: "IDOR exposing any customer's order and address by changing an id", band: "High", note: "Mass PII exposure, but read-only and needs a valid account = High." }, { finding: "Unauthenticated remote admin login with the default vendor password", band: "Critical", note: "No login needed, remote, total control = Critical." }, { finding: "Cookie banner text is in the wrong language for some regions", band: "Low", note: "A usability slip with no security impact = Low." } ], hint: "The default admin password is Critical; the IDOR is High; the wrong-language banner is Low." },
+    { kind: "severity", title: "Score", goal: "Step 1: score the findings.", rows: [ { finding: "After logging in, a customer can see any other customer's orders and home address by changing a number in the web address (IDOR)", band: "High", note: "Lots of personal details exposed, but it needs an account first and only lets them look = High." }, { finding: "Anyone on the internet can log in to the admin panel with the maker's default password and control the whole shop (default credentials)", band: "Critical", note: "Anyone can do it from anywhere, with a password everyone knows, and the control is total = Critical." }, { finding: "Some visitors see the cookie notice in the wrong language. Anyone can see it, but it gives nobody access to anything (usability bug)", band: "Low", note: "A mistake that gives nobody access to anything = Low." } ], hint: "The default admin password is Critical; seeing other customers' details after logging in is High; the wrong-language cookie notice is Low." },
     { kind: "decision", title: "Disclose", goal: "Step 2: what makes the report actually usable?", decision: { prompt: "You email Oakline just the flag and leave them to work it out. Why isn't that a useful report?", options: [ { text: "A bare flag isn't actionable - a useful report gives the location, repro steps, the impact and a fix, sent privately.", correct: true, feedback: "Right - responsible disclosure is a clear, reproducible report, not just proof that you got in." }, { text: "It's fine - handing over the working flag proves the flaw exists, and the vendor's team can take it from there.", feedback: "Proof isn't a report. Without repro steps and a fix the team can't act on it efficiently." }, { text: "It isn't useful, so you should instead post the reproduction steps publicly straight away so that users know.", feedback: "That exposes customers before a fix. Report privately first, with the detail they need." }, { text: "It isn't useful, so attach a threat to dump the full details publicly if they take too long to respond.", feedback: "Lead with an actionable report and an agreed timeline, not a threat to publish." } ] } },
   ], success: "Scored and disclosed correctly - the whole reporting craft. Finding logged." },
 ];
@@ -333,10 +355,10 @@ function ConsolidationDrills({ onDone }: { onDone: () => void }) {
 
 const CAP_STAGES: Stage[] = [
   { kind: "severity", title: "Score", goal: "Sableline handed you three findings to triage. Score each to the right band.", rows: [
-    { finding: "Unauthenticated remote admin takeover of the whole platform", band: "Critical", note: "No login, remote, total control = Critical." },
-    { finding: "Stored XSS stealing admin sessions", band: "High", note: "Account takeover needing a victim view = High." },
-    { finding: "Login page reveals whether an email is registered", band: "Low", note: "User enumeration, minor on its own = Low." },
-  ], hint: "Remote admin takeover = Critical; session-stealing XSS = High; enumeration = Low." },
+    { finding: "Anyone on the internet, with no login, can take over the admin account and control the whole platform (unauthenticated admin takeover)", band: "Critical", note: "Anyone can do it from anywhere with no login, and the control is total = Critical." },
+    { finding: "If an admin opens a booby-trapped page on the site, the attacker steals their login and can act as them (stored XSS)", band: "High", note: "Taking over an admin is serious, but an admin has to open the page first = High." },
+    { finding: "The login page tells you whether an email address has an account. That helps an attacker pick targets, but harms nobody by itself (user enumeration)", band: "Low", note: "Useful to an attacker, but no direct harm on its own = Low." },
+  ], hint: "Taking over the admin account with no login = Critical; stealing a login once an admin opens a page = High; finding out which emails have accounts = Low." },
   { kind: "order", title: "Report", goal: "Write the report for the critical one.", items: [ { label: "Title", pos: 0 }, { label: "Location", pos: 1 }, { label: "Severity", pos: 2 }, { label: "Impact", pos: 3 }, { label: "Steps to reproduce", pos: 4 }, { label: "Remediation", pos: 5 } ], hint: "Title -> location -> severity -> impact -> reproduce -> remediation." },
   { kind: "decision", title: "Disclose", goal: "Finish it: disclose the critical finding the right way.", decision: { prompt: "How do you disclose Sableline's critical, unauthenticated takeover?", options: [
     { text: "Report privately with reproduction steps, and agree a fix window.", correct: true, feedback: "Right - responsible, coordinated disclosure: a clear report, a fix window, public detail coordinated after, and no one harmed." },
@@ -473,7 +495,7 @@ export const MODULE14: ModuleDef = {
     timebox: "this session",
   },
   handler: "Four calls in sequence, then four field jobs and a full write-up. Score each finding honestly on the standard scale, structure the report so a busy team can act, choose the disclosure path that protects people and stays legal, and handle the hard case when a vendor goes quiet. Get these right and your reports are field-ready.",
-  hint: "Work the stages in order. Remote + no login + whole database = Critical; a banner leak = Low. A report runs title, location, severity, impact, reproduce, remediation. Always disclose privately first; if a vendor won't engage, escalate through a CERT - never dump an exploit.",
+  hint: "Work the stages in order. Anyone, no login, the whole database = Critical; showing the software version = Low. A report runs title, location, severity, impact, reproduce, remediation. Always disclose privately first; if a vendor won't engage, escalate through a CERT - never dump an exploit.",
   plan: [
     { label: "Score the severity", goal: "Score each finding to the right band: weigh how easy it is to exploit against how bad the impact is." },
     { label: "Build the report", goal: "Put a finding report's sections in the order that lets a busy team act on it fast." },
