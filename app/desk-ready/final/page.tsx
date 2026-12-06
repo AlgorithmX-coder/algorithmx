@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import FinalStart from "./FinalStart";
+import FinalTask from "../v2/final/FinalTask";
 import { requireCourse } from "@/app/lib/courseAccess";
 
 /**
- * /desk-ready/final - the final task's start page: what Monday morning at
- * the desk is, how long it takes, how it's marked, and the button to start
- * (or carry on, or see the scorecard). Open during UAT like the rest of the
- * course; noindex until launch.
+ * /desk-ready/final - the final task, Monday morning at the desk: Daniel's
+ * email and nine jobs from across the course, done in any order on the
+ * practice computer, then Finish and a job-by-job scorecard (rebuilt on the
+ * v2 practice computer; the first version's timed office morning is
+ * retired). Open during UAT like the rest of the course; noindex until
+ * launch.
  */
 export const metadata: Metadata = {
   title: "The final task: Monday morning at the desk | Desk Ready",
@@ -15,5 +17,5 @@ export const metadata: Metadata = {
 
 export default async function DeskFinalPage() {
   await requireCourse("desk-ready", "/desk-ready/final");
-  return <FinalStart />;
+  return <FinalTask />;
 }

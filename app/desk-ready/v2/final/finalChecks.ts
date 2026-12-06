@@ -119,7 +119,7 @@ export function meetingCheck(ctx: StepCtx): CheckResult {
   const s = lastOf(shares);
   if (!s) {
     const left = lastOf(mine("meetingLeft"));
-    return left || ctx.teams?.meeting?.state === "left" ? fail("Emma asked to see the rota, and you did not share it. Open Rota 2026 in Excel first, then in the meeting press Share, then choose its window.") : pending("The meeting is still going: Emma is waiting to see the rota.");
+    return left || ctx.teams?.meeting?.stage === "left" ? fail("Emma asked to see the rota, and you did not share it. Open Rota 2026 in Excel first, then in the meeting press Share, then choose its window.") : pending("The meeting is still going: Emma is waiting to see the rota.");
   }
   const wrongShare = shares.find((x) => x.kind === "screen" || !low(x.title).includes("rota 2026"));
   if (wrongShare) {
@@ -128,7 +128,7 @@ export function meetingCheck(ctx: StepCtx): CheckResult {
   }
   const stoppedAfter = evs(ctx).lastIndexOf(s) < evs(ctx).map((e) => e.type).lastIndexOf("shareStopped");
   const left = lastOf(mine("meetingLeft"));
-  if (!left) return pending(ctx.teams?.meeting?.state === "in" ? "You are still in the meeting. Leave when Daniel ends it." : "You did not leave the meeting at the end.");
+  if (!left) return pending(ctx.teams?.meeting?.stage === "in" ? "You are still in the meeting. Leave when Daniel ends it." : "You did not leave the meeting at the end.");
   if (left.early) return fail("You left before Daniel finished the meeting, so you missed the end of it. Stay until he thanks everyone, then press Leave.");
   if (!stoppedAfter) return fail("You were still sharing the rota when Daniel asked you to stop. Press Stop sharing on the bar at the top of the screen as soon as you are asked.");
   return pass();
