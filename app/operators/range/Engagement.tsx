@@ -950,17 +950,33 @@ function BriefingAudio({ src, kind, blurb, accent }: { src: string; kind: "brief
   const [playing, setPlaying] = useState(false);
   const [cur, setCur] = useState(0);
   const [dur, setDur] = useState(0);
-  function toggle() { const a = ref.current; if (!a) return; if (a.paused) a.play().catch(() => {}); else a.pause(); }
+  // Once the listener presses the button themselves, the clip is theirs: nothing starts it again.
+  const hands = useRef(false);
+  const btn = useRef<HTMLButtonElement | null>(null);
+  function toggle() { const a = ref.current; if (!a) return; hands.current = true; if (a.paused) a.play().catch(() => {}); else a.pause(); }
+  // The clip starts by itself when its screen opens. A browser may refuse sound
+  // before the first tap or key on a page; then it starts on that first one.
+  useEffect(() => {
+    const a = ref.current; if (!a) return;
+    let started = false;
+    const stop = () => { window.removeEventListener("pointerdown", onFirst, true); window.removeEventListener("keydown", onFirst, true); };
+    const start = () => { if (started || hands.current) return; a.play().then(() => { started = true; stop(); }).catch(() => {}); };
+    function onFirst(e: Event) { if (hands.current) { stop(); return; } if (btn.current && e.target instanceof Node && btn.current.contains(e.target)) { stop(); return; } start(); }
+    window.addEventListener("pointerdown", onFirst, true);
+    window.addEventListener("keydown", onFirst, true);
+    start();
+    return () => { stop(); a.pause(); };
+  }, [src]);
   const pct = dur > 0 ? (cur / dur) * 100 : 0;
   const fmt = (s: number) => { if (!isFinite(s) || s < 0) return "0:00"; const m = Math.floor(s / 60); const r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, "0")}`; };
   const label = kind === "briefing" ? "Mission briefing" : "Debrief";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 15px", borderRadius: 14, background: `linear-gradient(140deg, ${accent}1f, rgba(13,15,22,0.72))`, border: `1px solid ${accent}44` }}>
       <audio ref={ref} src={src} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
-      <button onClick={toggle} aria-label={playing ? "Pause briefing" : "Play briefing"} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: "#0b0820", fontSize: 16, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing ? 0 : 3 }}>{playing ? "❚❚" : "▶"}</button>
+      <button ref={btn} onClick={toggle} aria-label={playing ? "Pause briefing" : "Play briefing"} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: "#0b0820", fontSize: 16, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing ? 0 : 3 }}>{playing ? "❚❚" : "▶"}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label} · press play to listen</span>
+          <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label} · {playing ? "playing, press to pause" : "press play to listen"}</span>
           <span style={{ fontFamily: MONO, fontSize: 10.5, color: C.mute }}>{fmt(cur)} / {fmt(dur)}</span>
         </div>
         {blurb && <div style={{ fontSize: 12.5, color: C.soft, lineHeight: 1.45, marginTop: 3 }}>{blurb}</div>}
