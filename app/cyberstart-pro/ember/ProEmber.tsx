@@ -15,7 +15,7 @@ import "./pro-ember.css";
 /* Ember Console, the /pro page (landing lab round 9, version A, the owner's
  * pick on 2026-11-27: "I like version A"). The grown-up sibling of the Ops
  * Glass Console: light grid paper, white glass cards, warm-black terminal
- * windows, mono "$" labels, the moving strip of the 21 module names, one
+ * windows, mono "$" labels, the moving strip of the 22 module names, one
  * dark closing band. Keyed to the Pro lockup's ember (#a63a08) with an amber
  * second note.
  *
@@ -309,7 +309,7 @@ function Stepper({ still, calm }: { still: boolean; calm: boolean }) {
   );
 }
 
-/* The four acts and the 21 module tiles; hover, focus or click picks one. */
+/* The four acts and the 22 module tiles; hover, focus or click picks one. */
 function ModulePicker() {
   const J = AXP.journey;
   const [mod, setMod] = useState<number>(J.defaultModule);
@@ -542,7 +542,7 @@ export default function ProEmber({ product }: { product: Product }) {
           </div>
         </section>
 
-        {/* THE STRIP: the 21 module names, twice for a seamless loop */}
+        {/* THE STRIP: the 22 module names, twice for a seamless loop */}
         <div className="pr9a-strip" aria-hidden="true">
           <div className="tr">{[...names, ...names].map((x, i) => <span key={i}><b>{x.n}</b>{x.t}</span>)}</div>
         </div>
@@ -598,7 +598,7 @@ export default function ProEmber({ product }: { product: Product }) {
           </div>
         </section>
 
-        {/* FOUR ACTS, 21 MODULES */}
+        {/* FOUR ACTS, 22 MODULES */}
         <section className="pr9a-sec pr9a-flush" id="journey">
           <div className="pr9a-wrap">
             <Eyebrow>{J.eyebrow}</Eyebrow>

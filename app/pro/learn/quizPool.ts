@@ -32,6 +32,7 @@ const LOADERS: Record<number, () => Promise<{ default: WeekManifest }>> = {
   19: () => import("../lessons/module19"),
   20: () => import("../lessons/module20"),
   21: () => import("../lessons/module21"),
+  22: () => import("../lessons/module22"),
 };
 
 export type PoolQuestion = QuizQuestion & {

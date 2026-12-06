@@ -3,7 +3,7 @@ import CourseHub from "../CourseHub";
 import { requireCourse } from "@/app/lib/courseAccess";
 
 /**
- * /pro/course — the course hub: all 21 modules across the four acts,
+ * /pro/course — the course hub: all 22 modules across the four acts,
  * with a route into the built ones. Behind the site-password gate;
  * noindex until the tier launches.
  */

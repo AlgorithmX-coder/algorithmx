@@ -22,10 +22,10 @@ const ACTS: readonly Act[] = [
   { badge: "A1", span: "Modules 1 to 5", title: "Foundations you can touch", desc: "How security, the internet, passwords and cryptography really work. Hands-on from day one.", colour: "#d27206" },
   { badge: "A2", span: "Modules 6 to 11", title: "How attacks happen", desc: "Phishing, malware, web and network attacks and the breaches they caused, each rebuilt by you.", colour: "#c4470c" },
   { badge: "A3", span: "Modules 12 to 16", title: "Defence for real", desc: "Become the analyst: hardening, the SOC, a real SIEM, detection, threat intel and incident response.", colour: "#a63a08" },
-  { badge: "A4", span: "Modules 17 to 21", title: "Get hired", desc: "Governance, scripting, resilience, the roles and cert roadmap, and a capstone. Finish with a portfolio and a plan.", colour: "#3a2416" },
+  { badge: "A4", span: "Modules 17 to 22", title: "Get hired", desc: "Governance, scripting, resilience, the roles and cert roadmap, a capstone, and Linux at the command line. Finish with a portfolio and a plan.", colour: "#3a2416" },
 ];
 
-/* The 21 modules, titles and blurbs as on the course hub (app/pro/CourseHub.tsx). */
+/* The 22 modules, titles and blurbs as on the course hub (app/pro/CourseHub.tsx). */
 const MODULES: readonly Module[] = [
   { title: "What security actually means", blurb: "The core ideas every certificate opens with: the CIA triad, risk, and thinking like a defender.", act: 0 },
   { title: "How the internet actually works", blurb: "The plumbing attackers use, from IP and DNS to HTTPS, explained without jargon.", act: 0 },
@@ -48,6 +48,7 @@ const MODULES: readonly Module[] = [
   { title: "Resilience: backups & continuity", blurb: "Surviving the bad day, from ransomware to disaster recovery.", act: 3 },
   { title: "The roles & the cert roadmap", blurb: "Which job, which certificate, and the honest state of the market.", act: 3 },
   { title: "The job machinery + capstone", blurb: "Everything you built, turned into a CV, a portfolio and an offer.", act: 3 },
+  { title: "Linux, the defender’s command line", blurb: "The system most servers and security tools run on. You drive a real-feeling terminal from your first command to hardening a server.", act: 3 },
 ];
 
 export const AXP = {
@@ -74,7 +75,7 @@ export const AXP = {
     cta: { forPrice: "Get the course for", active: "Get the course", inactive: "Enrol now" },
     priceStack: { once: "once", line2: "lifetime · no subscription" },
     secondaryRow: {
-      link: { label: "See all 21 modules", href: "#journey" },
+      link: { label: "See all 22 modules", href: "#journey" },
       badge: "18+ · aligned to Security+",
     },
   },
@@ -88,7 +89,7 @@ export const AXP = {
     inputMaxLength: 40,
     toggle: { shown: "hide", hidden: "show", ariaShown: "Hide password", ariaHidden: "Show password" },
     stats: { length: "Length", charset: "Charset", rig: "Rig speed", rigValue: "10bn/s" },
-    footer: { chevron: "›", text: "A taste of Module 3. All 21 are hands-on like this." },
+    footer: { chevron: "›", text: "A taste of Module 3. All 22 are hands-on like this." },
     /* the word the lab types for itself on load (from the wordlist) */
     demoWord: "password123",
   },
@@ -184,8 +185,8 @@ export const AXP = {
     h2Before: "From zero to",
     h2Accent: "job-ready",
     h2After: ", in four acts",
-    sub: "Twenty-one modules at your own pace, each act building on the last.",
-    tilesAriaLabel: "The 21 modules",
+    sub: "Twenty-two modules at your own pace, each act building on the last.",
+    tilesAriaLabel: "The 22 modules",
     defaultModule: 8,
     acts: ACTS,
     modules: MODULES,
@@ -229,7 +230,7 @@ export const AXP = {
     eyebrow: "no hype",
     h2: "The honest version",
     items: [
-      { title: "It takes real effort", desc: "Nobody goes from zero to hired in a weekend. This is a proper course of 21 modules." },
+      { title: "It takes real effort", desc: "Nobody goes from zero to hired in a weekend. This is a proper course of 22 modules." },
       { title: "The first job is realistic", desc: "Your way in is usually a support or analyst role, around £25,000 to £32,000 in the UK." },
       { title: "We prepare you, honestly", desc: "Aligned to the CompTIA Security+ objectives. We make you ready to earn the job." },
     ],
@@ -240,8 +241,8 @@ export const AXP = {
     h2: "Questions, answered straight",
     items: [
       { q: "I have zero technical background. Is that really okay?", a: "That is exactly who this is built for. Module 1 assumes nothing, every new term is taught before it is used, and you are hands-on from the very first topic. If you can use a web browser, you can do this." },
-      { q: "What exactly do I get for my money?", a: "All 21 modules across four acts, every hands-on lab, the portfolio pieces you build along the way, and lifetime access. One payment, no subscription." },
-      { q: "How much time does it take?", a: "It is self-paced with lifetime access, so you decide. Each of the 21 modules tells you up front what it asks of you." },
+      { q: "What exactly do I get for my money?", a: "All 22 modules across four acts, every hands-on lab, the portfolio pieces you build along the way, and lifetime access. One payment, no subscription." },
+      { q: "How much time does it take?", a: "It is self-paced with lifetime access, so you decide. Each of the 22 modules tells you up front what it asks of you." },
       { q: "Do I get a certificate?", a: "You finish with something stronger: a portfolio of real work. The course is aligned to the CompTIA Security+ objectives and points you at the certificates worth paying for, which you sit with the exam body." },
       { q: "Will this get me a job?", a: "No honest course can promise that. What we can do is make you genuinely ready for a first support or analyst role, and give you the proof of work to show for it." },
     ],
@@ -254,14 +255,14 @@ export const AXP = {
     h2Before: "Ready to start your",
     h2Accent: "cyber career",
     h2After: "?",
-    sub: "Twenty-one modules, one payment, lifetime access. Everything you need to go from zero to job-ready.",
+    sub: "Twenty-two modules, one payment, lifetime access. Everything you need to go from zero to job-ready.",
     pricing: {
       h3: "Everything, for one payment",
-      sub: "All 21 modules, every lab, your portfolio and lifetime access. No subscription, ever.",
+      sub: "All 22 modules, every lab, your portfolio and lifetime access. No subscription, ever.",
       once: "once",
       facts: [
         { k: "Access", v: "Lifetime" },
-        { k: "Length", v: "21 modules" },
+        { k: "Length", v: "22 modules" },
         { k: "Level", v: "Zero to hired" },
         { k: "Billing", v: "No subscription" },
       ],
@@ -301,7 +302,7 @@ export const AXP = {
   },
 } as const;
 
-/* Two-digit module number, "01" to "21". */
+/* Two-digit module number, "01" to "22". */
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /* The readout for a picked module (0-based index): its number, title, blurb,

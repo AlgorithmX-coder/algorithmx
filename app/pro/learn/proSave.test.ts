@@ -40,7 +40,9 @@ describe("Cyber Pro save: ids", () => {
     expect(topicModuleId("nope")).toBeNull();
     expect(unitForModuleN(3)).toBe("week-01");
     expect(unitForModuleN(21)).toBe("module-21");
-    for (let n = 1; n <= 21; n++) expect(isResumeUnit(unitForModuleN(n))).toBe(true);
+    expect(unitForModuleN(22)).toBe("module-22");
+    expect(topicModuleId("m22t5")).toBe("module-22");
+    for (let n = 1; n <= 22; n++) expect(isResumeUnit(unitForModuleN(n))).toBe(true);
   });
 });
 

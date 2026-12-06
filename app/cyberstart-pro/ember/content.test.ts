@@ -28,10 +28,10 @@ describe("/pro Ember Console content", () => {
     expect(AXP.footer.links.find((l) => l.current)?.href).toBe("/pro");
   });
 
-  it("lists 21 modules across four acts of 5, 6, 5 and 5, in order", () => {
+  it("lists 22 modules across four acts of 5, 6, 5 and 6, in order", () => {
     const M = AXP.journey.modules;
-    expect(M).toHaveLength(21);
-    expect([0, 1, 2, 3].map((a) => M.filter((m) => m.act === a).length)).toEqual([5, 6, 5, 5]);
+    expect(M).toHaveLength(22);
+    expect([0, 1, 2, 3].map((a) => M.filter((m) => m.act === a).length)).toEqual([5, 6, 5, 6]);
     expect(M.map((m) => m.act)).toEqual([...M.map((m) => m.act)].sort());
   });
 

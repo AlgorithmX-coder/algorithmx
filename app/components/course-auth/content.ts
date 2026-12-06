@@ -89,7 +89,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
       loginTitle: "Sign in",
       loginSub: "Pick up your modules where you left off, on any device.",
       signupTitle: "Create your account",
-      signupSub: "21 modules of career-grade cyber. Your progress follows you.",
+      signupSub: "22 modules of career-grade cyber. Your progress follows you.",
       registeredNotice: "Account created. Sign in to open your modules.",
       submitLogin: "Sign in",
       submitSignup: "Create account",
