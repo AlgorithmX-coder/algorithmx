@@ -8,9 +8,11 @@ import { holoAccent, tilt } from "./fx";
 
 /* The Hologram Office hero (owner 2026-12-05: "the background more full").
  *
- * The office film fills the whole hero behind everything, as the homepage's
- * office photograph does: a bright open-plan floor, people working desk by
- * desk, its calm window wall under the words on the left. The film is the
+ * The film fills the whole hero behind everything, as the homepage's office
+ * photograph does (owner pick 2026-12-06, "blue hour over the City"): a tall
+ * glass atrium at dusk over the City of London, teal light lines in the
+ * ceiling, a few people at the far desks, its pale wall under the words on
+ * the left. The film is the
  * REAL HeroVideo (poster, muted, loop, Pause video remembered, still under
  * reduced motion); a wash in the page colour keeps the words readable and
  * the bottom fades into the page.
@@ -55,7 +57,7 @@ export default function OfficeHero({ checkoutLive }: { checkoutLive: boolean }) 
   return (
     <section className="hero" id="top" ref={heroRef}>
       <div className="hbg">
-        <HeroVideo src="/corporate/office-day.mp4" poster="/corporate/office-day.jpg" />
+        <HeroVideo src="/corporate/blue-hour.mp4" poster="/corporate/blue-hour.jpg" />
       </div>
       <div className="wrap hgrid">
         <div className="copy">
