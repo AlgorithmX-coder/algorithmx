@@ -87,10 +87,13 @@ export function topicReason(d: DocOut, k: Topic): string | null {
 
 const docNow = (ctx: StepCtx, path: string) => ctx.doc?.(path) ?? null;
 
-export function linesStep(ks: Topic[]) {
+/** The lines for these topics. Untouched (every new placeholder still
+ *  there) waits rather than refuses: nothing careless has happened yet. */
+export function linesStep(ks: Topic[], fresh: Topic[] = ks) {
   return (ctx: StepCtx): CheckResult => {
     const d = docNow(ctx, D.LINES_PATH);
     if (!d) return fail(`Open ${D.LINES_NAME} from Documents in Word, and type your lines in it.`);
+    if (fresh.every((k) => d.placeholders.some((x) => x.includes(TOPIC[k].ph.slice(1, 12))))) return pending(topicReason(d, fresh[0]) ?? undefined);
     for (const k of ks) {
       const r = topicReason(d, k);
       if (r) return fail(r);
@@ -264,7 +267,13 @@ const cvStep = (reason: (d: DocOut) => string | null) => (ctx: StepCtx): CheckRe
   return r ? fail(r) : pass();
 };
 
-export const topStep = cvStep(topReason);
+/** The top: an untouched CV (all four things still there) waits rather than refuses. */
+export function topStep(ctx: StepCtx): CheckResult {
+  const d = cvDoc(ctx);
+  const all = d?.body.map((p) => p.text).join(" | ") ?? "";
+  if (d && /CURRICULUM VITAE/.test(all) && all.includes(D.DOB) && all.includes(D.MARITAL) && all.includes(D.STREET)) return pending(topReason(d) ?? undefined);
+  return cvStep(topReason)(ctx);
+}
 export const profileStep = cvStep(profileReason);
 export const experienceStep = cvStep(experienceReason);
 export const tidyStep = cvStep((d) => spellingReason(d) ?? lengthReason(d));
@@ -428,7 +437,7 @@ export function typingStep(ctx: StepCtx): CheckResult {
 const xlBook = (ctx: StepCtx): WorkbookView | null => openBook(ctx, EXCEL_PATH) ?? openBook(ctx, EXCEL_SAVED);
 const SHEET = "Orders";
 const TOTAL = { sheet: SHEET, addr: "D13", where: "D13 (the total of the Amount column)", value: EXCEL_TOTAL, as: "money" as const, model: "=SUM(D2:D11)", fn: "SUM", range: "D2:D11", rows: { head: 1, last: "the last order" } };
-const NORTH = { sheet: SHEET, addr: "G2", where: "G2 (the number of North orders)", value: EXCEL_NORTH, model: '=COUNTIF(C2:C11,"North")', also: ['=COUNTIF(C2:C11,"north")'], fn: "COUNTIF", range: "C2:C11", rows: { head: 1 } };
+const NORTH = { sheet: SHEET, addr: "G1", where: "G1 (the number of North orders)", value: EXCEL_NORTH, model: '=COUNTIF(C2:C11,"North")', also: ['=COUNTIF(C2:C11,"north")'], fn: "COUNTIF", range: "C2:C11", rows: { head: 1 } };
 const ORDER_COLS = ["A", "B", "C", "D"];
 const startRows = EXCEL_ROWS.map((r) => r.slice(0, 3).join("|"));
 const rowsOf = (b: WorkbookOut | WorkbookView | null) => tuples(sheetOf(b, SHEET), ORDER_COLS.slice(0, 3), 2, 11);
@@ -455,7 +464,7 @@ export function sortReason(b: WorkbookOut | WorkbookView | null): string | null 
   return null;
 }
 export function countReason(b: WorkbookOut | WorkbookView | null): string | null {
-  return formulaReason(cellAt(sheetOf(b, SHEET), "G2"), NORTH);
+  return formulaReason(cellAt(sheetOf(b, SHEET), "G1"), NORTH);
 }
 export function currencyReason(b: WorkbookOut | WorkbookView | null): string | null {
   const sh = sheetOf(b, SHEET);

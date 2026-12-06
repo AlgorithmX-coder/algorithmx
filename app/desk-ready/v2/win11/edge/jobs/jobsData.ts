@@ -363,7 +363,7 @@ export const EXCEL_NORTH = EXCEL_ROWS.filter((r) => r[2] === "North").length;
 export const EXCEL_TASKS = [
   "In D13, total the Amount column with a formula.",
   "Sort the orders by Customer, A to Z.",
-  "In G2, count the North orders with COUNTIF.",
+  "In G1, count the North orders with COUNTIF.",
   "Format D2 to D13 as currency: a £ sign and 2 decimal places.",
   "Filter the Region column to show only North.",
   `Save it in Documents as ${EXCEL_SAVE_NAME}.`,

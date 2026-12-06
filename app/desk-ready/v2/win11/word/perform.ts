@@ -266,6 +266,13 @@ export async function performWord(action: string, arg: unknown, k: PerformKit) {
     case "openDocument": {
       // Only the File > Open way reaches here (Explorer is the shell's openFile).
       const path = str || s("path");
+      // already open: just bring it to the front
+      const open = wd.document(path);
+      if (open?.windowId) {
+        if (st().wm.focus !== open.windowId) ctl.focusWin(open.windowId);
+        await settle();
+        break;
+      }
       const id = await ensure();
       await point("word.tab.file", "Opening the File tab");
       wd.openBackstage(id, "open");

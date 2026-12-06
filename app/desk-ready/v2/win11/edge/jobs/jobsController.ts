@@ -231,7 +231,7 @@ export function createJobsController(b: JobsBase) {
         widths: [80, 150, 80, 90, 24, 100, 70],
       },
     ]);
-    const withLabel = buildBookCell(wb, "F2", "North orders");
+    const withLabel = buildBookCell(wb, "F1", "North orders");
     const r = applyFs(fs, { type: "writeFile", parent: folder, name: EXCEL_FILE, content: writeWorkbook(withLabel), replace: true, now: b.now() });
     if (!r.ok) return;
     set((s) => ({ ...s, fs: r.fs }));

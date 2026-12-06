@@ -92,11 +92,12 @@ describe("Lesson 1: experience, in office words", () => {
   });
   it("the three lines typed over the grey placeholders pass; a placeholder left is named", () => {
     const k = start("m13-words-stock");
-    expectFail(judge("m13-words-stock", k), /Stock counts/);
+    expectPending(judge("m13-words-stock", k));
     over(k, D.PH.stock, D.GOOD.stock);
     expectPass(judge("m13-words-stock", k));
-    expectFail(judge("m13-words-more", k), /the rota/);
+    expectPending(judge("m13-words-more", k));
     over(k, D.PH.rota, D.GOOD.rota);
+    expectFail(judge("m13-words-more", k), /New starters/);
     over(k, D.PH.train, "Responsible for training new starters.");
     expectFail(judge("m13-words-more", k), /Responsible for/);
     over(k, "Responsible for training new starters.", D.GOOD.train);
@@ -160,8 +161,9 @@ describe("Lesson 2: a CV for a desk job", () => {
   });
   it("in the real Word: the fixes one by one, then saved as Jordan Miles CV with its PDF, passes", () => {
     const k = start("m13-cv-top");
-    expectFail(judge("m13-cv-top", k), /CURRICULUM VITAE/);
+    expectPending(judge("m13-cv-top", k));
     over(k, "CURRICULUM VITAE", "");
+    expectFail(judge("m13-cv-top", k), /date of birth/);
     over(k, D.DOB, "");
     over(k, D.MARITAL, "");
     over(k, D.STREET, "Leicester");
@@ -269,7 +271,7 @@ describe("Lesson 4: typing and Excel tests", () => {
     k.click("B2");
     k.ctl.excel.sortQuick(k.xl(), "asc");
     expectPass(judge("m13-tests-sort", k));
-    expectPass(judge("m13-tests-count", formulaIn(k, "G2", '=COUNTIF(C2:C11,"North")')));
+    expectPass(judge("m13-tests-count", formulaIn(k, "G1", '=COUNTIF(C2:C11,"North")')));
     k.ctl.excel.select(k.xl(), { r: 1, c: 3 }, "single", "click");
     k.ctl.excel.select(k.xl(), { r: 12, c: 3 }, "extend", "drag");
     k.ctl.excel.numberFormat(k.xl(), { type: "currency", dp: 2 });
@@ -285,8 +287,8 @@ describe("Lesson 4: typing and Excel tests", () => {
   });
   it("a COUNTIF on the wrong column or a typed 4 is refused", () => {
     const k = excelTest();
-    expectFail(judge("m13-tests-count", formulaIn(k, "G2", "4")), /COUNTIF|typed|formula/i);
-    expectFail(judge("m13-tests-count", formulaIn(k, "G2", '=COUNTIF(B2:B11,"North")')), /./);
+    expectFail(judge("m13-tests-count", formulaIn(k, "G1", "4")), /COUNTIF|typed|formula/i);
+    expectFail(judge("m13-tests-count", formulaIn(k, "G1", '=COUNTIF(B2:B11,"North")')), /./);
   });
 });
 
