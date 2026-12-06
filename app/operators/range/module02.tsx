@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
 import { KeepScope, useFrameLabel, useKeep } from "./keep";
+import { dorkVerdict } from "./answerChecks";
 
 /* ───────────────────────── glossary ───────────────────────── */
 
@@ -112,7 +113,7 @@ function SourceBoard({ sources, question, placeholder, accept, hint, reveal, onS
 type IntelLine = { t: string; leak?: boolean };
 type IntelCfg = {
   sourceTag: string; via: string; lines: IntelLine[];
-  search?: { placeholder: string; match: (q: string) => boolean; dork: string };
+  search?: { placeholder: string; dork: string };
   question: string; placeholder: string; accept: (v: string) => boolean; hint: string; reveal: string;
 };
 
@@ -120,7 +121,9 @@ function IntelSurface({ cfg, onSolved }: { cfg: IntelCfg; onSolved: () => void }
   const [revealed, setRevealed] = useKeep("revealed", !cfg.search);
   const [q, setQ] = useKeep("query", "");
   const [smsg, setSmsg] = useKeep<string | null>("smsg", null);
-  function runSearch() { if (cfg.search && cfg.search.match(q)) { setRevealed(true); setSmsg(null); } else setSmsg("No useful results. Try a search operator (site:, filetype:) or the company name plus what you want."); }
+  // Only the env file type surfaces the pasted config; every other file type
+  // gets its own believable "nothing useful" result (see dorkVerdict).
+  function runSearch() { const v = dorkVerdict(q); if (v.ok) { setRevealed(true); setSmsg(null); } else setSmsg(v.text); }
   return (
     <div style={{ display: "grid", gap: 14 }}>
       {cfg.search && (
@@ -216,7 +219,7 @@ const ACT_STAGES: Stage[] = [
     kind: "intel", title: "Leaked secret", goal: "Stage 4 - Dork out a leak. Developers paste things they shouldn't. Use a precise search to surface a leaked config file, and read the password it exposes.",
     cfg: {
       sourceTag: "SEARCH RESULT", via: "paste.range/x8f2 · 'caldera test creds'",
-      search: { placeholder: "try a search operator, e.g. filetype:env calderafreight", match: (q) => /filetype:|\.env|password|cred|calderafreight/i.test(q), dork: "calderafreight filetype:env password" },
+      search: { placeholder: "try a search operator, e.g. filetype:env calderafreight", dork: "calderafreight filetype:env password" },
       lines: [{ t: "# caldera test environment" }, { t: "DB_HOST=portal.calderafreight.range" }, { t: "SMTP_USER=m.bell" }, { t: "SMTP_PASS=Caldera_Test!23", leak: true }],
       question: "What password did the leaked paste expose?", placeholder: "the leaked password",
       accept: (v) => v.trim() === "Caldera_Test!23",
@@ -335,7 +338,7 @@ const DRILLS: DrillCfg[] = [
     brief: "The full field job to finish on. Oakline exposes a subdomain AND a dev pasted a secret. Find the subdomain, then dork out the leaked key. Chain it yourself.",
     stages: [
       { kind: "intel", title: "Subdomain", goal: "Step 1: find the internal subdomain in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · oakline.range", lines: [{ t: "shop.oakline.range" }, { t: "internal-api.oakline.range", leak: true }], question: "Which subdomain is internal?", placeholder: "x.oakline.range", accept: (v) => v.trim().toLowerCase() === "internal-api.oakline.range", hint: "internal-api.oakline.range", reveal: "internal-api.oakline.range" } },
-      { kind: "intel", title: "Leaked key", goal: "Step 2: a developer pasted a config file somewhere public. Pick the right file-type operator (a config is usually a .env) to surface it, then read the API key it leaks.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/k2a · 'oakline test'", search: { placeholder: "filetype:env oakline", match: (q) => /filetype:|\.env|oakline|key|cred/i.test(q), dork: "oakline filetype:env" }, lines: [{ t: "API_HOST=internal-api.oakline.range" }, { t: "API_KEY=ok_live_9fA2bC7dE1", leak: true }], question: "The leaked API key?", placeholder: "the key", accept: (v) => v.trim() === "ok_live_9fA2bC7dE1", hint: "API_KEY line: ok_live_9fA2bC7dE1", reveal: "ok_live_9fA2bC7dE1" } },
+      { kind: "intel", title: "Leaked key", goal: "Step 2: a developer pasted a config file somewhere public. Pick the right file-type operator (a config is usually a .env) to surface it, then read the API key it leaks.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/k2a · 'oakline test'", search: { placeholder: "filetype:env oakline", dork: "oakline filetype:env" }, lines: [{ t: "API_HOST=internal-api.oakline.range" }, { t: "API_KEY=ok_live_9fA2bC7dE1", leak: true }], question: "The leaked API key?", placeholder: "the key", accept: (v) => v.trim() === "ok_live_9fA2bC7dE1", hint: "API_KEY line: ok_live_9fA2bC7dE1", reveal: "ok_live_9fA2bC7dE1" } },
     ],
     success: "Mapped a hidden subdomain then dorked out a live API key - the full recon chain, unguided. Finding logged.",
   },
@@ -399,7 +402,7 @@ const CAP_STAGES: Stage[] = [
     { tag: "SOCIAL", via: "public post", title: "Elena Ruiz", body: (<p style={para}>Excited to lead IT at <b style={{ color: C.ink }}>Sableline Group</b>.</p>), clue: "Elena Ruiz leads IT" },
   ], question: "The IT lead's login email?", placeholder: "x@sableline.range", accept: (v) => v.trim().toLowerCase() === "elena.ruiz@sableline.range", hint: "first.last: elena.ruiz@sableline.range", reveal: "elena.ruiz@sableline.range" },
   { kind: "intel", title: "Subdomain", goal: "Find Sableline's internal console in the cert logs.", cfg: { sourceTag: "CERT TRANSPARENCY", via: "crt.sh · sableline.range", lines: [{ t: "www.sableline.range" }, { t: "mail.sableline.range" }, { t: "console.sableline.range", leak: true }, { t: "cdn.sableline.range" }, { t: "status.sableline.range" }], question: "The internal subdomain?", placeholder: "x.sableline.range", accept: (v) => v.trim().toLowerCase() === "console.sableline.range", hint: "console.sableline.range", reveal: "console.sableline.range" } },
-  { kind: "intel", title: "Leaked secret", goal: "Finish it: dork out the pasted secret and read the password.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/s9 · 'sableline test'", search: { placeholder: "filetype:env sableline", match: (q) => /filetype:|\.env|sableline|password|cred/i.test(q), dork: "sableline filetype:env" }, lines: [{ t: "HOST=console.sableline.range" }, { t: "USER=elena.ruiz" }, { t: "PASS=Sab1eline_Dev!", leak: true }], question: "The leaked password?", placeholder: "the password", accept: (v) => v.trim() === "Sab1eline_Dev!", hint: "PASS line: Sab1eline_Dev!", reveal: "Sab1eline_Dev!" } },
+  { kind: "intel", title: "Leaked secret", goal: "Finish it: dork out the pasted secret and read the password.", cfg: { sourceTag: "SEARCH RESULT", via: "paste.range/s9 · 'sableline test'", search: { placeholder: "filetype:env sableline", dork: "sableline filetype:env" }, lines: [{ t: "HOST=console.sableline.range" }, { t: "USER=elena.ruiz" }, { t: "PASS=Sab1eline_Dev!", leak: true }], question: "The leaked password?", placeholder: "the password", accept: (v) => v.trim() === "Sab1eline_Dev!", hint: "PASS line: Sab1eline_Dev!", reveal: "Sab1eline_Dev!" } },
 ];
 
 function CapstoneChallenge({ onDone }: { onDone: () => void }) {
