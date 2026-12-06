@@ -2,6 +2,18 @@
  * files (which are client components full of JSX) so they can be unit tested
  * on their own. */
 
+/* ───────────── Module 2: logins are typed in lowercase ───────────── */
+
+export const LOWERCASE_NOTE = "Nearly. Logins are written in lowercase. Type it again with no capital letters.";
+
+/** True when the answer is wrong only because of capital letters: the input
+ *  has capitals, and its lowercase form would pass. Answers that genuinely
+ *  contain capitals (passwords, keys) never trigger this, since their
+ *  lowercase form fails too. */
+export function wrongOnlyByCapitals(v: string, accept: (v: string) => boolean): boolean {
+  return v !== v.toLowerCase() && !accept(v) && accept(v.toLowerCase());
+}
+
 /* ───────────── Module 2: search operators ("dorks") ───────────── */
 
 export type DorkVerdict = { ok: true } | { ok: false; text: string };

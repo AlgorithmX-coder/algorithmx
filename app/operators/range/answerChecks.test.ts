@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dorkVerdict } from "./answerChecks";
+import { dorkVerdict, wrongOnlyByCapitals } from "./answerChecks";
 
 describe("Module 2 dork search", () => {
   it("passes only the env file type", () => {
@@ -30,5 +30,21 @@ describe("Module 2 dork search", () => {
   it("handles an unlisted file type", () => {
     const v = dorkVerdict("filetype:docx caldera");
     expect(v.ok === false && v.text.startsWith("No results for that file type")).toBe(true);
+  });
+});
+
+describe("Module 2 lowercase logins", () => {
+  const login = (v: string) => v.trim() === "a.rahman@brightpost.range";
+  const password = (v: string) => v.trim() === "Caldera_Test!23";
+  it("flags an answer that is wrong only by capitals", () => {
+    expect(login("A.Rahman@brightpost.range")).toBe(false);
+    expect(wrongOnlyByCapitals("A.Rahman@brightpost.range", login)).toBe(true);
+    expect(wrongOnlyByCapitals(" A.RAHMAN@BRIGHTPOST.RANGE ", login)).toBe(true);
+  });
+  it("does not flag correct, plainly wrong, or mixed-case-answer cases", () => {
+    expect(wrongOnlyByCapitals("a.rahman@brightpost.range", login)).toBe(false);
+    expect(wrongOnlyByCapitals("A.Rahmen@brightpost.range", login)).toBe(false);
+    expect(wrongOnlyByCapitals("CALDERA_TEST!23", password)).toBe(false);
+    expect(wrongOnlyByCapitals("Caldera_Test!23", password)).toBe(false);
   });
 });
