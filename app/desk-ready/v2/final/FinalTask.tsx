@@ -8,7 +8,7 @@ import { SimSlot } from "../shell/SimSlot";
 import { COURSE_HOME } from "../shell/catalogue";
 import { FINAL_DONE } from "../shell/home";
 import { Arrow, Btn, Tick } from "../shell/ui";
-import { markDone } from "../../learn/progress";
+import { markDone, useDone } from "../../learn/progress";
 import { JOBS, PASS_MARK, finalSeed, lessonHref, type LessonRef } from "./finalData";
 import { markAll, type JobMark } from "./finalChecks";
 import { FINAL_PC, FKEY, addEvent, attemptOf, clearMorning, clockOf, keepBest, loadBest, loadEvents, loadRun, newRun, saveBest, saveEvents, saveRun, type Attempt, type Run } from "./finalScore";
@@ -31,6 +31,8 @@ export default function FinalTask() {
   const [best, setBest] = useState<Attempt | null>(null);
   const [mount, setMount] = useState(0);
   const [seedFirst, setSeedFirst] = useState(true);
+  /* asks the account once on this page, so a pass here is sent to it straight away */
+  useDone();
 
   useEffect(() => {
     setRun(loadRun() ?? newRun());
@@ -241,7 +243,7 @@ function Work({ run, first, update, onFinish }: { run: Run; first: boolean; upda
       <div className="dr2f-stage">
         <SimSlot seed={seed} storageKey={FINAL_PC} fill onEvent={onEvent} handleRef={(h: SimHandle | null) => void (handle.current = h)} />
       </div>
-      <aside className="dr2f-rail" aria-label="This morning's jobs">
+      <aside className="dr2f-rail" aria-label="This morning's jobs" data-confirm={confirm ? "" : undefined}>
         <div className="dr2f-rail-head">
           <div className="dr2f-rail-title">Daniel&apos;s jobs</div>
           <div className="dr2f-rail-sub">Any order. The details are in his email.</div>

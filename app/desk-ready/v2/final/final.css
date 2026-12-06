@@ -226,7 +226,7 @@
   text-decoration: line-through;
   text-decoration-color: var(--dr2-line2);
 }
-.dr2f-hint-btn {
+.dr2f .dr2f-hint-btn {
   padding: 2px 10px;
   border-radius: 999px;
   border: 1px solid var(--dr2-line2);
@@ -236,7 +236,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.dr2f-hint-btn[aria-expanded="true"] {
+.dr2f .dr2f-hint-btn[aria-expanded="true"] {
   background: var(--dr2-a);
   border-color: var(--dr2-a);
   color: #fff;
@@ -266,6 +266,12 @@
 }
 .dr2f-finish {
   flex: none;
+}
+.dr2f-rail[data-confirm] .dr2f-hint {
+  display: none;
+}
+.dr2f-rail[data-confirm] .dr2f-finish {
+  margin-top: auto;
 }
 .dr2f-finish > .dr2-btn {
   width: 100%;
