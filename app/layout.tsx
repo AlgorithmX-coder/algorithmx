@@ -83,7 +83,7 @@ export default function RootLayout({
         {/* The App Router does not server-render styled-jsx without this.
             Everything that uses it goes inside; the scripts below do not. */}
         <StyledJsxRegistry>{children}</StyledJsxRegistry>
-        {/* "Back to <page>" on the public pages only; the list is in back-step/backStepRules.ts. */}
+        {/* "Back to home" on the public pages only; the list is in back-step/backStepRules.ts. */}
         <BackStep />
         <PlausibleScript />
         <DevFpsCounter />
