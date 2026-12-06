@@ -56,19 +56,23 @@ function StatusDot({ status, n }: { status: Status; n: number }) {
 function BriefingAudio({ src, kind, blurb, accent }: { src: string; kind: "briefing" | "recap"; blurb?: string; accent: string }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [cur, setCur] = useState(0);
   const [dur, setDur] = useState(0);
-  const toggle = () => { const a = ref.current; if (!a) return; if (a.paused) a.play().catch(() => {}); else a.pause(); };
+  // Finished clips sit paused at their own end, so a bare .play() replays nothing
+  // audible - rewind first so the listener can always hear it again.
+  const toggle = () => { const a = ref.current; if (!a) return; if (a.paused) { if (a.ended) a.currentTime = 0; a.play().catch(() => {}); } else a.pause(); };
   const pct = dur > 0 ? (cur / dur) * 100 : 0;
   const fmt = (s: number) => { if (!isFinite(s) || s < 0) return "0:00"; const m = Math.floor(s / 60); const r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, "0")}`; };
   const label = kind === "briefing" ? "Module briefing" : "Module recap";
+  const status = playing ? "playing, press to pause" : ended ? "press to replay" : "press play to listen";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 15px", borderRadius: 14, background: `linear-gradient(140deg, ${accent}1f, ${T.panel})`, border: `1px solid ${accent}44` }}>
-      <audio ref={ref} src={src} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
-      <button onClick={toggle} aria-label={playing ? `Pause the ${label.toLowerCase()}` : `Play the ${label.toLowerCase()}`} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: T.bg, fontSize: 15, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing ? 0 : 3 }}>{playing ? "❚❚" : "▶"}</button>
+      <audio ref={ref} src={src} preload="auto" onPlay={() => { setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); }} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
+      <button onClick={toggle} aria-label={playing ? `Pause the ${label.toLowerCase()}` : ended ? `Replay the ${label.toLowerCase()}` : `Play the ${label.toLowerCase()}`} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: T.bg, fontSize: 15, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing ? 0 : 3 }}>{playing ? "❚❚" : ended ? "↻" : "▶"}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label} &middot; press play to listen</span>
+          <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label} &middot; {status}</span>
           <span style={{ fontFamily: T.mono, fontSize: 10.5, color: T.faint }}>{fmt(cur)} / {fmt(dur)}</span>
         </div>
         {blurb && <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.45, marginTop: 3 }}>{blurb}</div>}
