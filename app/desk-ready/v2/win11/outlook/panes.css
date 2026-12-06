@@ -1,0 +1,451 @@
+/* Outlook's People and To Do (Panes.tsx), in the new Outlook for Windows
+ * look: white panes on the light blue frame, Fluent type and colours,
+ * as calendar.css. State lives in data-* attributes. */
+
+/* ---------- People ---------- */
+
+.w11 .olp {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 8px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--olk-text);
+}
+.w11 .olp .olc-ribbon {
+  border-bottom: 1px solid var(--olk-stroke2);
+}
+.w11 .olp .olc-rbtn:disabled {
+  color: #bdbdbd;
+  cursor: default;
+  background: transparent;
+}
+.w11 .olp-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.w11 .olp-nav {
+  width: 200px;
+  flex: none;
+  padding: 10px 6px;
+  border-right: 1px solid var(--olk-stroke2);
+  background: #fafafa;
+}
+.w11 .olp-nav-head {
+  padding: 4px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--olk-text3);
+}
+.w11 .olp-nav-item {
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--olk-text);
+  text-align: left;
+}
+.w11 .olp-nav-item[data-active="true"] {
+  background: var(--olk-select);
+  font-weight: 600;
+}
+.w11 .olp-nav-n {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--olk-text3);
+}
+.w11 .olp-list {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--olk-stroke2);
+}
+.w11 .olp-search {
+  margin: 10px 12px 6px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 10px;
+  border: 1px solid #d1d1d1;
+  border-bottom-color: #616161;
+  border-radius: 4px;
+  color: var(--olk-text3);
+}
+.w11 .olp-search:focus-within {
+  border-bottom: 2px solid var(--olk-accent);
+}
+.w11 .olp-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--olk-text);
+}
+.w11 .olp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 6px 8px;
+}
+.w11 .olp-letter {
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--olk-accent);
+}
+.w11 .olp-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--olk-text);
+}
+.w11 .olp-row:hover {
+  background: var(--olk-hover);
+}
+.w11 .olp-row[data-selected="true"] {
+  background: var(--olk-select);
+}
+.w11 .olp-row-t {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.w11 .olp-row-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .olp-row-line {
+  font-size: 12px;
+  color: var(--olk-text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .olp-none {
+  padding: 16px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--olk-text3);
+}
+.w11 .olp-card {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+.w11 .olp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.w11 .olp-card-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.w11 .olp-card-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--olk-text3);
+}
+.w11 .olp-card-acts {
+  margin: 20px 0 26px;
+  display: flex;
+  gap: 8px;
+}
+.w11 .olp-card-h {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--olk-stroke2);
+  font-size: 16px;
+  font-weight: 600;
+}
+.w11 .olp-info {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  row-gap: 12px;
+  font-size: 14px;
+}
+.w11 .olp-info dt {
+  color: var(--olk-text3);
+}
+.w11 .olp-info dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.w11 .olp-mail {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--olk-accent);
+  text-align: left;
+  cursor: pointer;
+}
+.w11 .olp-mail:hover {
+  text-decoration: underline;
+}
+.w11 .olp-empty,
+.w11 .oltd-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--olk-text3);
+}
+.w11 .olp-empty b,
+.w11 .oltd-empty b {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--olk-text);
+}
+.w11 .oltd-empty span {
+  max-width: 340px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- To Do ---------- */
+
+.w11 .oltd {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0 0 8px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--olk-text);
+}
+.w11 .oltd-nav {
+  width: 220px;
+  flex: none;
+  padding: 12px 6px;
+  border-right: 1px solid var(--olk-stroke2);
+  background: #fafafa;
+}
+.w11 .oltd-nav-item {
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--olk-text);
+  text-align: left;
+}
+.w11 .oltd-nav-item:hover {
+  background: var(--olk-hover);
+}
+.w11 .oltd-nav-item[data-active="true"] {
+  background: var(--olk-select);
+  font-weight: 600;
+}
+.w11 .oltd-nav-ico {
+  display: inline-flex;
+  color: var(--olk-text2);
+}
+.w11 .oltd-nav-ico[data-k="myday"] {
+  color: #8a6a00;
+}
+.w11 .oltd-nav-ico[data-k="important"] {
+  color: #c4314b;
+}
+.w11 .oltd-nav-ico[data-k="flagged"] {
+  color: #c4314b;
+}
+.w11 .oltd-nav-ico[data-k="tasks"] {
+  color: var(--olk-accent);
+}
+.w11 .oltd-nav-n {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--olk-text3);
+}
+.w11 .oltd-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 28px 12px;
+}
+.w11 .oltd-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--olk-accent);
+}
+.w11 .oltd-main[data-list="myday"] .oltd-head h2 {
+  color: var(--olk-text);
+}
+.w11 .oltd-head p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--olk-text3);
+}
+.w11 .oltd-add {
+  margin: 18px 0 10px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 16px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: var(--olk-accent);
+  cursor: text;
+}
+.w11 .oltd-add input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--olk-text);
+}
+.w11 .oltd-add input::placeholder {
+  color: var(--olk-accent);
+}
+.w11 .oltd-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .oltd-task {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 14px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  margin: 2px 2px 4px;
+}
+.w11 .oltd-task:hover {
+  background: var(--olk-hover);
+}
+.w11 .oltd-tick,
+.w11 .oltd-star {
+  flex: none;
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--olk-accent);
+}
+.w11 .oltd-star {
+  color: var(--olk-text3);
+}
+.w11 .oltd-task-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.w11 .oltd-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.w11 .oltd-task-name {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11 .oltd-task[data-done="true"] .oltd-task-name {
+  text-decoration: line-through;
+  color: var(--olk-text3);
+}
+.w11 .oltd-task-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--olk-text3);
+}
+.w11 .oltd-flag {
+  display: inline-flex;
+  color: #c4314b;
+}
+.w11 .oltd-done-head {
+  align-self: flex-start;
+  margin: 10px 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--olk-text);
+}
+.w11 .oltd-done-head:hover {
+  background: var(--olk-hover);
+}
+.w11 .oltd-done-head span {
+  font-weight: 400;
+  color: var(--olk-text3);
+}

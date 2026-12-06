@@ -32,6 +32,7 @@ import { OI, Rail } from "./olIcons";
 import { Reading, Preview } from "./Reading";
 import { SettingsPanel } from "./Settings";
 import { CalendarPane, ProposeBox } from "./Calendar";
+import { PeoplePane, TodoPane } from "./Panes";
 
 const FOLDER_ICON: Record<string, (s?: number) => React.ReactElement> = {
   [F.inbox]: OI.inbox,
@@ -143,34 +144,16 @@ export function Outlook({ win }: { win: Win }) {
             </>
           ) : o.module === "calendar" ? (
             <CalendarPane o={o} id={id} />
+          ) : o.module === "people" ? (
+            <PeoplePane o={o} id={id} />
           ) : (
-            <NotYet module={o.module} onBack={() => m.setModule(id, "mail")} />
+            <TodoPane o={o} id={id} />
           )}
         </div>
         <Overlays o={o} id={id} />
         {o.cal?.propose && <ProposeBox id={id} />}
       </div>
     </Frame>
-  );
-}
-
-function NotYet({ module, onBack }: { module: OutlookState["module"]; onBack: () => void }) {
-  const name = module === "todo" ? "To Do" : module === "people" ? "People" : "Calendar";
-  const what = module === "todo" ? "keeps a list of your tasks, including emails you flag." : module === "people" ? "keeps the names, email addresses and phone numbers of the people you work with." : "keeps your meetings and appointments.";
-  return (
-    <div className="olk-notyet" data-sim={`outlook.notyet.${module}`}>
-      <div className="olk-notyet-card">
-        <span style={{ transform: "scale(2)", display: "inline-flex", marginBottom: 20 }}>{Rail[module](true)}</span>
-        <h2>{name}</h2>
-        <p>
-          {name} {what}
-        </p>
-        <p className="olk-muted">{name} is not part of this lesson yet.</p>
-        <button className="olk-btn" data-primary="true" data-sim="outlook.notyet.back" onClick={onBack}>
-          Back to Mail
-        </button>
-      </div>
-    </div>
   );
 }
 

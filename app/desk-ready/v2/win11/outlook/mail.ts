@@ -204,6 +204,8 @@ export interface MailState {
   sigs?: Signatures;
   /** The calendar: events and other people's busy times (see cal.ts). */
   cal?: import("./cal").CalState;
+  /** To Do's tasks (see todo.ts). Left out until the first task is added. */
+  todo?: import("./todo").TodoState;
 }
 
 /* ---------- folders ---------- */
