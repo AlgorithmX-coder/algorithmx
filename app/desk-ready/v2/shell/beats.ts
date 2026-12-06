@@ -46,3 +46,13 @@ export function resumeBeat(saved: number | null, reached: number | null, count: 
   if (reached !== null && saved > reached) return Math.min(reached, count - 1);
   return saved;
 }
+
+/** The Learn beat of lesson N (from 1), for a "?lesson=N" link from the
+ *  final task's scorecard; null when the query names no such lesson. */
+export function lessonLinkBeat(search: string, beats: Beat[]): number | null {
+  const m = /[?&]lesson=(\d{1,2})(?:&|$)/.exec(search);
+  if (!m) return null;
+  const n = Number(m[1]) - 1;
+  const i = beats.findIndex((b) => b.kind === "learn" && b.lesson === n);
+  return i < 0 ? null : i;
+}

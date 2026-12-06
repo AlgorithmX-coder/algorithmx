@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBeats, groupBeats, resumeBeat } from "./beats";
+import { buildBeats, groupBeats, lessonLinkBeat, resumeBeat } from "./beats";
 import { adaptEvent, normPath } from "./sim";
 
 describe("module flow", () => {
@@ -34,5 +34,20 @@ describe("simulator adapter", () => {
   it("turns Windows-style separators into forward slashes", () => {
     const back = String.fromCharCode(92);
     expect(normPath(["C:", "Users", "You", "Documents"].join(back))).toBe("C:/Users/You/Documents");
+  });
+});
+
+describe("lesson links from the final task", () => {
+  const beats = buildBeats(5);
+  it("opens the Learn beat of the lesson named", () => {
+    expect(lessonLinkBeat("?lesson=1", beats)).toBe(2);
+    expect(lessonLinkBeat("?lesson=3", beats)).toBe(8);
+    expect(beats[lessonLinkBeat("?x=1&lesson=5", beats)!]).toEqual({ kind: "learn", lesson: 4 });
+  });
+  it("ignores a lesson that does not exist, or no query", () => {
+    expect(lessonLinkBeat("?lesson=6", beats)).toBeNull();
+    expect(lessonLinkBeat("?lesson=0", beats)).toBeNull();
+    expect(lessonLinkBeat("", beats)).toBeNull();
+    expect(lessonLinkBeat("?lesson=abc", beats)).toBeNull();
   });
 });
