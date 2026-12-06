@@ -7,6 +7,7 @@ import {
   parseTrafficRange,
   plausibleStatsConfigured,
   previousPeriod,
+  currentPeriod,
   seriesFrom,
 } from "./plausibleStats";
 
@@ -32,11 +33,15 @@ function ok(body: unknown) {
   return { ok: true, status: 200, json: async () => body };
 }
 
+/* Today on the London calendar, the way the module ends every current range. */
+const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const isComparison = (dateRange: unknown) => Array.isArray(dateRange) && dateRange[1] !== TODAY;
+
 /* A canned v2 answer for each query the module sends, keyed on what it asks for. */
 function answer(body: { metrics: string[]; dimensions?: string[]; date_range: unknown }) {
   const dim = body.dimensions?.[0];
   if (!dim) {
-    return Array.isArray(body.date_range)
+    return isComparison(body.date_range)
       ? { results: [{ metrics: [500, 600, 1500, 200, 50], dimensions: [] }] }
       : { results: [{ metrics: [1000, 1300, 4200, 252, 41.5], dimensions: [] }] };
   }
@@ -103,7 +108,11 @@ describe("getTrafficStats", () => {
     expect(url).toBe("https://plausible.io/api/v2/query");
     expect(init.method).toBe("POST");
     expect(init.headers.Authorization).toBe("Bearer test-key");
-    expect(JSON.parse(String(init.body))).toMatchObject({ site_id: "example.test", date_range: "30d" });
+    const sent = JSON.parse(String(init.body));
+    expect(sent.site_id).toBe("example.test");
+    /* Explicit dates ending today: Plausible's own "30d" stops at yesterday. */
+    expect(sent.date_range).toEqual(currentPeriod("30d"));
+    expect(sent.date_range[1]).toBe(TODAY);
   });
 
   it("asks for months, not days, over twelve months", async () => {
@@ -132,7 +141,7 @@ describe("getTrafficStats", () => {
     connect();
     fetchMock.mockImplementation(async (_url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
-      if (Array.isArray(body.date_range)) return { ok: false, status: 400, json: async () => ({ error: "bad range" }) };
+      if (isComparison(body.date_range)) return { ok: false, status: 400, json: async () => ({ error: "bad range" }) };
       return ok(answer(body));
     });
     const s = await getTrafficStats("30d");
@@ -170,12 +179,21 @@ describe("parsing and formatting", () => {
     expect(parseTrafficRange("forever")).toBe("30d");
     expect(parseTrafficRange(undefined)).toBe("30d");
   });
+  it("every current range runs up to and including today", () => {
+    const now = new Date(Date.UTC(2026, 11, 5, 12));
+    expect(currentPeriod("7d", now)).toEqual(["2026-11-29", "2026-12-05"]);
+    expect(currentPeriod("30d", now)).toEqual(["2026-11-06", "2026-12-05"]);
+    expect(currentPeriod("month", now)).toEqual(["2026-12-01", "2026-12-05"]);
+    expect(currentPeriod("12mo", now)).toEqual(["2026-01-01", "2026-12-05"]);
+    /* 23:30 UTC in July is already the 6th in London. */
+    expect(currentPeriod("7d", new Date(Date.UTC(2026, 6, 5, 23, 30)))).toEqual(["2026-06-30", "2026-07-06"]);
+  });
   it("compares with the same length just before", () => {
     const now = new Date(Date.UTC(2026, 11, 5, 12));
-    expect(previousPeriod("7d", now)).toEqual(["2026-11-21", "2026-11-27"]);
-    expect(previousPeriod("30d", now)).toEqual(["2026-10-06", "2026-11-04"]);
+    expect(previousPeriod("7d", now)).toEqual(["2026-11-22", "2026-11-28"]);
+    expect(previousPeriod("30d", now)).toEqual(["2026-10-07", "2026-11-05"]);
     expect(previousPeriod("month", now)).toEqual(["2026-11-01", "2026-11-05"]);
-    expect(previousPeriod("12mo", now)).toEqual(["2024-12-01", "2025-11-30"]);
+    expect(previousPeriod("12mo", now)).toEqual(["2025-01-01", "2025-12-31"]);
     expect(previousPeriod("month", new Date(Date.UTC(2026, 2, 31)))).toEqual(["2026-02-01", "2026-02-28"]);
   });
 });
