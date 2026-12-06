@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { clearKeys } from "../v2/shell/store";
 
 /* Desk Ready progress. One list of finished lesson ids ("m2t1") and office
  * job ids ("m5j1") under its own key, so it can never mix with Cyber Pro's
@@ -32,10 +33,17 @@ export function readDoneRaw(): string {
 
 export const serverDoneRaw = () => "[]";
 
+/* The account's "Start the whole course again" marker, "reset:<ISO time>"
+ * (app/lib/deskProgress.ts). It travels in the account's list but is never
+ * a finished lesson, so nothing past the sync ever sees one. */
+const RESET_KEY = "desk:reset";
+const RESET_PREFIX = "reset:";
+const isReset = (id: string) => id.startsWith(RESET_PREFIX);
+
 export function parseDone(raw: string): string[] {
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string" && !isReset(x)) : [];
   } catch {
     return [];
   }
@@ -76,6 +84,41 @@ export function mergeDone(local: readonly string[], server: readonly string[]): 
   return { here: [...local, ...missingHere], up: local.filter((id) => !server.includes(id)) };
 }
 
+/** The newest reset marker in the account's list, or null. ISO times sort
+ *  as text, so the largest is the newest. */
+export function newestReset(server: readonly string[]): string | null {
+  return server.filter(isReset).reduce<string | null>((a, id) => (a === null || id > a ? id : a), null);
+}
+
+/* A sync's whole plan. If the account has started again since this browser
+ * last looked (its newest marker is not the one this browser remembers),
+ * this browser's copy is out of date: it takes the account's list as it is,
+ * forgets its own, and sends nothing up. Otherwise the lists merge as ever.
+ * Markers never reach `here` or `up`. */
+export type SyncPlan = { stale: boolean; marker: string | null; here: string[]; up: string[] };
+export function planSync(local: readonly string[], server: readonly string[], known: string | null): SyncPlan {
+  const marker = newestReset(server);
+  const finished = server.filter((id) => !isReset(id));
+  const mine = local.filter((id) => !isReset(id));
+  if (marker !== null && marker !== known) return { stale: true, marker, here: finished, up: [] };
+  return { stale: false, marker, ...mergeDone(mine, finished) };
+}
+
+function readMarker(): string | null {
+  try {
+    return window.localStorage.getItem(RESET_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeMarker(marker: string): void {
+  try {
+    window.localStorage.setItem(RESET_KEY, marker);
+  } catch {
+    /* storage blocked */
+  }
+}
+
 /* Once per page load: bring in what the account has finished elsewhere,
  * and send up anything this browser finished before signing in. */
 let synced = false;
@@ -89,12 +132,39 @@ async function syncDone(): Promise<void> {
     signedIn = true;
     const server = Array.isArray(body.done) ? body.done.filter((x): x is string => typeof x === "string") : [];
     const local = parseDone(readDoneRaw());
-    const { here, up } = mergeDone(local, server);
-    if (here.length > local.length) writeDone(here);
-    pushDone(up);
+    const plan = planSync(local, server, readMarker());
+    if (plan.stale && plan.marker) {
+      /* started again on another device: this browser's progress goes too */
+      clearKeys(() => true);
+      writeMarker(plan.marker);
+      writeDone(plan.here);
+      return;
+    }
+    if (plan.here.length > local.length) writeDone(plan.here);
+    pushDone(plan.up);
   } catch {
     /* offline or signed out: this browser's progress stands */
   }
+}
+
+/** "Start the whole course again" for the finished list: the account forgets
+ *  first, then this browser. If the account cannot be reached nothing at all
+ *  changes, so the learner is never left half reset. A learner who is not
+ *  signed in (the account answers 401) only has this browser to clear.
+ *  The caller clears the rest of this browser's desk2 progress on true. */
+export async function clearDone(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/desk/progress", { method: "DELETE", cache: "no-store" });
+    if (res.status !== 401) {
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; reset?: unknown } | null;
+      if (!res.ok || !body?.ok || typeof body.reset !== "string") return false;
+      writeMarker(body.reset);
+    }
+  } catch {
+    return false;
+  }
+  writeDone([]);
+  return true;
 }
 
 /* The finished ids, live: re-renders when a lesson is finished here, in

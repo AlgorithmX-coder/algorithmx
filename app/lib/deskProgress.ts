@@ -49,6 +49,31 @@ export async function markDeskDone(userId: string, itemIds: string[]): Promise<b
   }
 }
 
+/* "Start the whole course again" leaves one marker row, "reset:<ISO time>",
+ * in place of everything the learner had finished. Each browser remembers
+ * the last marker it saw; one that meets a newer marker knows its own copy
+ * of the progress is out of date and drops it instead of sending it back.
+ * DESK_ITEM refuses these ids, so a client can never store one. */
+export const RESET_PREFIX = "reset:";
+export const isResetId = (id: string) => id.startsWith(RESET_PREFIX);
+export const resetIdAt = (when: Date) => `${RESET_PREFIX}${when.toISOString()}`;
+
+/** Forget everything this user has finished, leaving one reset marker.
+ *  Returns the marker, or null if the database could not do it. */
+export async function resetDeskDone(userId: string, when: Date = new Date()): Promise<string | null> {
+  if (!userId) return null;
+  const itemId = resetIdAt(when);
+  try {
+    await prisma.$transaction([
+      prisma.deskProgress.deleteMany({ where: { userId } }),
+      prisma.deskProgress.create({ data: { userId, itemId, moduleId: "reset" } }),
+    ]);
+    return itemId;
+  } catch {
+    return null;
+  }
+}
+
 /** A job's saved office, with when it was last saved, or null. */
 export async function getDeskOffice(userId: string, jobId: string): Promise<{ state: unknown; updatedAt: Date } | null> {
   if (!userId || !DESK_ITEM.test(jobId)) return null;
