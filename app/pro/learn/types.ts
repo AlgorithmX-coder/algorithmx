@@ -47,7 +47,9 @@ export type LearnVisual =
   | { id: "timeline-builder" } // order scattered events into the real sequence
   | { id: "ports-doors" } // open/close a host's doors, watch the attack surface change
   | { id: "attack-steps" } // step the kill chain, with the defender's chance at each stage
-  | { id: "alert-funnel" }; // millions of events down to the few real incidents
+  | { id: "alert-funnel" } // millions of events down to the few real incidents
+  | { id: "linux-tree" } // click a folder in the Linux file tree, see why a defender looks there
+  | { id: "permission-bits" }; // toggle r/w/x, watch ls -l, the octal number and a plain sentence
 
 /* A key term the learner can hover/tap for a plain-language meaning.
  * Definitions are written in-house (never copied from a dictionary). */

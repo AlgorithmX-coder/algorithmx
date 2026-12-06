@@ -234,6 +234,8 @@ const BRANDS: { test: RegExp; spec: BrandSpec }[] = [
   { test: /uber/i, spec: { name: "Uber", color: "#000000", domain: "uber.com" } },
   { test: /cloudflare/i, spec: { name: "Cloudflare", color: "#F38020", domain: "cloudflare.com" } },
   { test: /moveit|progress/i, spec: { name: "MOVEit", color: "#5CE500", domain: "progress.com" } },
+  { test: /gitlab/i, spec: { name: "GitLab", color: "#FC6D26", domain: "gitlab.com" } },
+  { test: /linux mint/i, spec: { name: "Linux Mint", color: "#87CF3E", domain: "linuxmint.com" } },
 ];
 
 function brandFor(org: string, color?: string): BrandSpec {

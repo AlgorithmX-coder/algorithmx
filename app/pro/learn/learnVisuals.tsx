@@ -38,6 +38,8 @@ function render(spec: LearnVisual) {
     case "ports-doors": return <PortsDoors />;
     case "attack-steps": return <AttackSteps />;
     case "alert-funnel": return <AlertFunnel />;
+    case "linux-tree": return <LinuxTree />;
+    case "permission-bits": return <PermissionBits />;
   }
 }
 
@@ -708,6 +710,125 @@ function AlertFunnel() {
       </div>
       <button onClick={() => setTuned((t) => !t)} style={{ ...chipStyle(tuned, T.green), fontWeight: 700 }}>{tuned ? "Rules tuned" : "Tune the detection rules"}</button>
       <Takeaway>Detection is not about catching everything, it is about cutting the noise so the few alerts that matter are not missed.</Takeaway>
+    </div>
+  );
+}
+
+/* ---------- 15. Linux file tree (Module 22 t1) ---------- */
+
+const TREE: { path: string; depth: number; label: string; lives: string; why: string; cmd: string }[] = [
+  { path: "/", depth: 0, label: "/", lives: "The root of the tree. Every file and folder on the machine hangs off this single starting point; there are no drive letters.", why: "Paths starting with / are absolute: /var/log means the same place whoever types it.", cmd: "ls /" },
+  { path: "/home", depth: 1, label: "home/", lives: "One folder per person: /home/analyst is yours, shown as ~ in the prompt.", why: "An account you do not recognise, or a new key in someone's .ssh folder, is how attackers keep a way back in.", cmd: "ls -la ~" },
+  { path: "/root", depth: 1, label: "root/", lives: "The home folder of root, the all-powerful account. Only root can open it.", why: "If you can read it without sudo, something is badly wrong with the permissions.", cmd: "sudo ls -la /root" },
+  { path: "/etc", depth: 1, label: "etc/", lives: "The machine's settings: the list of accounts (/etc/passwd), the SSH server's rules (/etc/ssh/sshd_config), scheduled jobs.", why: "One changed line here can open a door. Attackers add accounts and scheduled jobs; defenders check them.", cmd: "cat /etc/passwd" },
+  { path: "/var", depth: 1, label: "var/", lives: "Things that change as the machine runs: websites, mail, caches, and the logs.", why: "It grows all the time, so it is where you look to see what has been happening.", cmd: "ls /var" },
+  { path: "/var/log", depth: 2, label: "log/", lives: "The machine's diary. auth.log records every login attempt; syslog records the system's own events.", why: "Most investigations start here, and careful attackers try to delete lines from it.", cmd: "tail -n 20 /var/log/auth.log" },
+  { path: "/tmp", depth: 1, label: "tmp/", lives: "Scratch space that every account, and every program, can write to. Emptied on reboot.", why: "Malware often lands here first because it needs no special permission. A program running from /tmp is a red flag.", cmd: "ls -la /tmp" },
+  { path: "/usr/bin", depth: 1, label: "usr/bin/", lives: "The programs themselves: ls, grep, sudo and hundreds more are just files in here.", why: "A program here that has changed, or a new one nobody installed, is a serious sign of tampering.", cmd: "ls /usr/bin" },
+];
+
+function LinuxTree() {
+  const [sel, setSel] = useState(5);
+  const s = TREE[sel];
+  return (
+    <div>
+      <Try>Click a folder to see what lives there, and why a defender looks</Try>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+        <div role="list" aria-label="The Linux file tree" style={{ flex: "1 1 160px", minWidth: 0, fontFamily: T.mono, fontSize: 13.5 }}>
+          {TREE.map((t, i) => (
+            <div key={t.path} role="listitem" style={{ display: "flex", alignItems: "center", paddingLeft: t.depth * 18 }}>
+              {t.depth > 0 && <span aria-hidden="true" style={{ color: T.edge, marginRight: 6 }}>{"└"}</span>}
+              <button onClick={() => setSel(i)} aria-pressed={sel === i} className="lv-anim"
+                style={{ fontFamily: T.mono, fontSize: 13.5, fontWeight: 700, color: sel === i ? "#06121a" : t.path === "/tmp" ? T.amber : T.cyan, background: sel === i ? T.cyan : "transparent", border: `1px solid ${sel === i ? T.cyan : "transparent"}`, borderRadius: 7, padding: "4px 9px", margin: "1px 0", cursor: "pointer", transition: "background 160ms ease, color 160ms ease" }}>
+                {t.label}
+              </button>
+            </div>
+          ))}
+        </div>
+        <div aria-live="polite" style={{ flex: "2 1 230px", minWidth: 0, background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 10, padding: "12px 14px" }}>
+          <div className="mono" style={{ fontFamily: T.mono, fontSize: 14, fontWeight: 700, color: T.ink, marginBottom: 8 }}>{s.path}</div>
+          <div style={{ fontSize: 13.5, color: T.body, lineHeight: 1.55, marginBottom: 8 }}><b style={{ color: T.ink }}>What lives here:</b> {s.lives}</div>
+          <div style={{ fontSize: 13.5, color: T.body, lineHeight: 1.55, marginBottom: 10 }}><b style={{ color: T.amber }}>Why a defender looks:</b> {s.why}</div>
+          <code style={{ display: "inline-block", fontFamily: T.mono, fontSize: 12.5, color: T.green, background: T.bg, border: `1px solid ${T.edge}`, borderRadius: 6, padding: "4px 8px", overflowWrap: "anywhere" }}>$ {s.cmd}</code>
+        </div>
+      </div>
+      <Takeaway>Linux keeps everything in one tree. Learn five folders (/home, /etc, /var/log, /tmp, /root) and you know where to look first on almost any server.</Takeaway>
+    </div>
+  );
+}
+
+/* ---------- 16. Permission bits (Module 22 t2) ---------- */
+
+const WHO = [
+  { k: "owner", label: "Owner", shift: 6 },
+  { k: "group", label: "Group", shift: 3 },
+  { k: "others", label: "Everyone else", shift: 0 },
+] as const;
+const BITS = [
+  { k: "r", label: "read", v: 4 },
+  { k: "w", label: "write", v: 2 },
+  { k: "x", label: "run", v: 1 },
+] as const;
+
+function permSentence(bits: number, who: string): string {
+  const v: string[] = [];
+  if (bits & 4) v.push("read it");
+  if (bits & 2) v.push("change it");
+  if (bits & 1) v.push("run it");
+  if (v.length === 0) return `${who} can do nothing with it.`;
+  return `${who} can ${v.length === 1 ? v[0] : v.slice(0, -1).join(", ") + " and " + v[v.length - 1]}.`;
+}
+
+function PermissionBits() {
+  const [mode, setMode] = useState(0o640);
+  const str = "-" + WHO.map((w) => BITS.map((b) => ((mode >> w.shift) & b.v ? b.k : "-")).join("")).join("");
+  const oct = mode.toString(8).padStart(3, "0");
+  const othersWrite = (mode & 0o002) !== 0;
+  const othersRead = (mode & 0o004) !== 0;
+  return (
+    <div>
+      <Try>Switch the permissions on salaries.csv and watch all three views change</Try>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(86px, auto) repeat(3, minmax(0, 1fr))", gap: 6, alignItems: "center", marginBottom: 12 }}>
+        <span />
+        {BITS.map((b) => <span key={b.k} style={{ fontSize: 11.5, fontFamily: T.mono, color: T.faint, textAlign: "center", textTransform: "uppercase", letterSpacing: "0.1em" }}>{b.k} &middot; {b.label}</span>)}
+        {WHO.map((w) => (
+          <div key={w.k} style={{ display: "contents" }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: T.body }}>{w.label}</span>
+            {BITS.map((b) => {
+              const bit = b.v << w.shift;
+              const on = (mode & bit) !== 0;
+              const danger = on && w.k === "others" && b.k === "w";
+              return (
+                <button key={b.k} aria-pressed={on} aria-label={`${w.label} ${b.label}`} onClick={() => setMode((m) => m ^ bit)} className="lv-anim"
+                  style={{ fontFamily: T.mono, fontSize: 15, fontWeight: 700, color: on ? "#06121a" : T.faint, background: on ? (danger ? T.red : T.green) : T.panel, border: `1px solid ${on ? (danger ? T.red : T.green) : T.edge}`, borderRadius: 8, padding: "8px 0", cursor: "pointer", transition: "background 160ms ease, color 160ms ease" }}>
+                  {on ? b.k : "-"}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 10 }}>
+        <div style={{ flex: "1 1 200px", minWidth: 0, background: T.bg, border: `1px solid ${T.edge}`, borderRadius: 9, padding: "9px 12px" }}>
+          <div style={{ fontSize: 11, fontFamily: T.mono, color: T.faint, marginBottom: 4 }}>what ls -l shows</div>
+          <div aria-live="polite" style={{ fontFamily: T.mono, fontSize: 15, color: T.ink, overflowWrap: "anywhere" }}><span style={{ color: othersWrite ? T.red : T.green }}>{str}</span> 1 hr payroll 221 salaries.csv</div>
+        </div>
+        <div style={{ flex: "0 0 auto", background: T.bg, border: `1px solid ${T.edge}`, borderRadius: 9, padding: "9px 14px" }}>
+          <div style={{ fontSize: 11, fontFamily: T.mono, color: T.faint, marginBottom: 4 }}>as a number</div>
+          <div style={{ fontFamily: T.mono, fontSize: 18, fontWeight: 700, color: T.cyan }}>{oct}</div>
+        </div>
+      </div>
+      <div aria-live="polite" style={{ fontSize: 14, color: T.body, lineHeight: 1.6, marginBottom: 8 }}>
+        {WHO.map((w) => permSentence((mode >> w.shift) & 7, w.label === "Everyone else" ? "Everyone else on the machine" : `The ${w.label.toLowerCase()}`)).join(" ")}
+        {othersWrite && <div style={{ marginTop: 6, color: T.red, fontWeight: 700 }}>Anyone on this machine can change this file.</div>}
+        {!othersWrite && othersRead && <div style={{ marginTop: 6, color: T.amber, fontWeight: 700 }}>Anyone on this machine can read every salary.</div>}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {[0o640, 0o600, 0o644, 0o755, 0o777].map((p) => (
+          <button key={p} onClick={() => setMode(p)} style={{ ...chipStyle(mode === p, T.cyan), fontFamily: T.mono, fontSize: 12.5, padding: "6px 11px" }}>{p.toString(8)}</button>
+        ))}
+      </div>
+      <Takeaway>Each digit is read (4) + write (2) + run (1), added up for the owner, the group and everyone else. 640 means: owner 6 (read and write), group 4 (read), everyone else 0.</Takeaway>
     </div>
   );
 }

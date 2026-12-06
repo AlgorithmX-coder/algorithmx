@@ -33,6 +33,8 @@ const ACTS: Act[] = [
       { n: 3, title: "Passwords & account security", blurb: "How passwords are really stored and cracked, and how to lock down your own accounts.", tag: "Security+ 4.0", href: "/pro/module03", status: "live" },
       { n: 4, title: "Cryptography without the maths", blurb: "Why the padlock means something: encryption, hashing and certificates in plain terms.", tag: "Security+ 1.4", href: "/pro/module04", status: "live" },
       { n: 5, title: "Law, ethics & your first audit", blurb: "The Computer Misuse Act, data protection, and your first real portfolio piece.", tag: "Security+ 5.0", href: "/pro/module05", status: "live" },
+      /* Module 22 sits at the end of Act 1 but keeps the number 22: saved progress is keyed by module number. */
+      { n: 22, title: "Linux, the defender's command line", blurb: "The system most servers and security tools run on. You drive a real-feeling terminal from your first command to hardening a server.", tag: "Linux+ basics", href: "/pro/module22", status: "live" },
     ],
   },
   {
@@ -68,8 +70,8 @@ const ACTS: Act[] = [
   },
 ];
 
-/* job-readiness (the old ReadinessMeter): 20 modules x 5 topics, plus the Code Lab as one */
-const TOTAL = 101;
+/* job-readiness (the old ReadinessMeter): 21 modules x 5 topics, plus the Code Lab as one */
+const TOTAL = 106;
 const MILESTONES: { at: number; label: string }[] = [
   { at: 0, label: "Begin your climb to job-ready" },
   { at: 1, label: "You have started. Keep the streak." },
@@ -107,7 +109,8 @@ function Pill({ status }: { status: Status }) {
 }
 
 export default function CourseHub() {
-  const built = ACTS.flatMap((a) => a.modules).filter((m) => m.href).length;
+  const allMods = ACTS.flatMap((a) => a.modules);
+  const built = allMods.filter((m) => m.href).length;
 
   // Which topics the learner has finished, and which modules they left
   // part-way (newest first), both from their account. Client-only; null until
@@ -179,7 +182,7 @@ export default function CourseHub() {
             <h1 id="hb6-h1" className="hb6-h1 hb6-rise" style={{ "--i": 1 } as React.CSSProperties}>Cyber security, from zero to hired<span className="hb6-caret" aria-hidden="true" /></h1>
             <p className="hb6-lede hb6-rise" style={{ "--i": 2 } as React.CSSProperties}>Real certificate content, taught for a curious adult with no technical background. Every module is <b>plain-English theory, a real breach, and a hands-on lab</b> in your browser. Work through them in order, or dip into any that is open.</p>
             <ul className="hb6-chips hb6-rise" style={{ "--i": 3 } as React.CSSProperties} aria-label="Course facts">
-              <li><b>21</b> modules</li>
+              <li><b>{allMods.length}</b> modules</li>
               <li><b>4</b> acts</li>
               <li><b>{built}</b> open now</li>
               {doneMods.size > 0 && <li className="ok"><b>{doneMods.size}</b> done</li>}
