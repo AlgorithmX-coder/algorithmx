@@ -151,6 +151,14 @@ export function createEdgeController(b: EdgeBase) {
     }
     return newWindow(url ?? NEW_TAB);
   }
+  /** Carrying on part-way through a run: a site already open in a tab is
+   * left exactly as the learner left it (windows, order and tabs); only a
+   * site not open yet gets a tab. */
+  function keep(url: string): string {
+    const site = (u: string) => u.match(/^https?:\/\/[^/]+/)?.[0] ?? u;
+    const there = get().wm.wins.find((w) => w.app === "edge" && edOf(w.id)?.tabs.some((t) => site(urlOf(t)) === site(url)));
+    return there ? there.id : open(url);
+  }
   /** A file from this PC (a PDF): a new tab in Edge. */
   function openFile(nodeId: string): string | undefined {
     const fs = get().fs;
@@ -412,5 +420,5 @@ export function createEdgeController(b: EdgeBase) {
   const secure = createSecureController({ get, set, emit, now: b.now, edOf, patch, navigate });
   const jobs = createJobsController({ get, set, emit, now: b.now, edOf, patch, navigate, openItem: b.openItem });
 
-  return { leave, courier, secure, jobs, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  return { leave, courier, secure, jobs, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, keep, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }

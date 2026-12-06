@@ -9,7 +9,7 @@ import { TEAMS_ACTIONS } from "../win11/teams/perform";
 import { docOut, finalText, index, makeDoc, paraOf, type WDoc } from "../win11/word/doc";
 import type { WordState } from "../win11/word/state";
 import { findByPath } from "../win11/fs";
-import { EXCEL_PATH, EXCEL_TOTAL, PASSAGE, SCAM, TARGET, countdown, scoreTyping, search } from "../win11/edge/jobs/jobsData";
+import { EXCEL_PATH, EXCEL_TOTAL, FR_TESTS, PASSAGE, RW_HOME, RW_JOBS, SCAM, TARGET, countdown, scoreTyping, search } from "../win11/edge/jobs/jobsData";
 import { INTERVIEW_QS, NEIL } from "../win11/teams/scripts";
 import * as C from "./m13Checks";
 import * as D from "./m13Data";
@@ -266,6 +266,8 @@ describe("Lesson 4: typing and Excel tests", () => {
     const k = excelTest();
     expect(findByPath(k.get().fs, EXCEL_PATH)).toBeTruthy();
     expectPass(judge("m13-tests-start", k));
+    /* nothing changed yet (a reload, a click): wait, don't refuse */
+    expectPending(step("m13-tests-sort").check({ ...ctxOf(k), raw: [] }));
     expectFail(judge("m13-tests-total", formulaIn(k, "D13", String(EXCEL_TOTAL))), /=SUM\(D2:D11\)|formula|typed/i);
     expectPass(judge("m13-tests-total", formulaIn(k, "D13", "=SUM(D2:D11)")));
     k.click("B2");
@@ -329,5 +331,20 @@ describe("Lesson 5: video interviews", () => {
     expectPass(run("m13-int-thanks", [sent({})]));
     expectFail(run("m13-int-thanks", [sent({ to: ["daniel.okafor@northfieldsupplies.example"] })]), /Neil Barton/);
     expectFail(run("m13-int-thanks", [sent({ subject: "Today", ownBody: "Dear Neil, it was good to meet you at the interview. Jordan" })]), /doesn't say thank you/);
+  });
+});
+
+describe("carrying on in Edge after a pick step", () => {
+  it("leaves the jobs tab as it was, with no second Roleways tab", () => {
+    const k = start("m13-jobs-search");
+    const id = k.ctl.edge.open(RW_JOBS);
+    k.ctl.edge.addTab(id, "https://www.bing.com/");
+    const before = k.ctl.edge.edOf(id)!.tabs.length;
+    expect(k.ctl.edge.keep(RW_HOME)).toBe(id);
+    const e = k.ctl.edge.edOf(id)!;
+    expect(e.tabs.length).toBe(before);
+    expect(k.ctl.edge.urlOf(e.tabs[e.active])).toMatch(/bing/);
+    k.ctl.edge.keep(FR_TESTS);
+    expect(k.ctl.edge.edOf(id)!.tabs.length).toBe(before + 1);
   });
 });

@@ -61,6 +61,25 @@ export function FernleyMark({ size = 16 }: { size?: number }) {
 
 /* ═════════════════════════ Roleways ═════════════════════════ */
 
+/** The search this tab last showed, so a confirmation page can lead back to it. */
+const lastResults = (tab: EdgeTab) => tab.history.slice(0, tab.index + 1).reverse().find((u) => jobsRoute(u)?.page === "results");
+
+function Onward({ id, back }: { id: string; back?: string }) {
+  const { ctl } = useSim();
+  return (
+    <p className="rw-actions">
+      {back && (
+        <button className="rw-btn" data-sim="jobs.toResults" onClick={() => ctl.edge.navigate(id, back)}>
+          Back to your results
+        </button>
+      )}
+      <button className="rw-btn2" onClick={() => ctl.edge.navigate(id, RW_HOME)}>
+        Back to Find jobs
+      </button>
+    </p>
+  );
+}
+
 export function JobsSite({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
   const r = jobsRoute(url);
   if (!r) return null;
@@ -68,9 +87,9 @@ export function JobsSite({ id, tab, url }: { id: string; tab: EdgeTab; url: stri
   if (r.page === "results") return <Results id={id} url={url} />;
   if (r.page === "job" && j) return <Advert id={id} job={j} />;
   if (r.page === "apply" && j) return <Apply id={id} tab={tab} job={j} />;
-  if (r.page === "applied" && j) return <Applied id={id} job={j} />;
+  if (r.page === "applied" && j) return <Applied id={id} job={j} back={lastResults(tab)} />;
   if (r.page === "report" && j) return <Report id={id} job={j} />;
-  if (r.page === "reported" && j) return <Reported id={id} job={j} />;
+  if (r.page === "reported" && j) return <Reported id={id} job={j} back={lastResults(tab)} />;
   if (r.page === "profile") return <Profile id={id} />;
   if (r.page !== "home")
     return (
@@ -339,8 +358,7 @@ function Apply({ id, tab, job: j }: { id: string; tab: EdgeTab; job: Job }) {
   );
 }
 
-function Applied({ id, job: j }: { id: string; job: Job }) {
-  const { ctl } = useSim();
+function Applied({ id, job: j, back }: { id: string; job: Job; back?: string }) {
   return (
     <Chrome id={id} here="find">
       <div className="rw-card rw-done" data-sim="jobs.applied">
@@ -353,9 +371,7 @@ function Applied({ id, job: j }: { id: string; job: Job }) {
         <p>
           Your CV and message have gone to {j.employer} for {j.title}. We&apos;ve emailed you a copy.
         </p>
-        <button className="rw-btn2" onClick={() => ctl.edge.navigate(id, RW_HOME)}>
-          Back to Find jobs
-        </button>
+        <Onward id={id} back={back} />
       </div>
     </Chrome>
   );
@@ -399,16 +415,13 @@ function Report({ id, job: j }: { id: string; job: Job }) {
   );
 }
 
-function Reported({ id, job: j }: { id: string; job: Job }) {
-  const { ctl } = useSim();
+function Reported({ id, job: j, back }: { id: string; job: Job; back?: string }) {
   return (
     <Chrome id={id} here="find">
       <div className="rw-card rw-done" data-sim="jobs.reported">
         <h1>Thank you for your report</h1>
         <p>Our safety team will check {j.employer}&apos;s advert today. Don&apos;t pay anything or message them while we look.</p>
-        <button className="rw-btn2" onClick={() => ctl.edge.navigate(id, RW_HOME)}>
-          Back to Find jobs
-        </button>
+        <Onward id={id} back={back} />
       </div>
     </Chrome>
   );

@@ -166,6 +166,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         if (what === "start") ctl.toggleStart(true);
         else if (what === "bin") ctl.openExplorer("bin");
         else if (what === "explorer") ctl.openExplorer(arg ? resolveLoc(ctl.get().fs, arg) ?? "home" : "home");
+        else if (what === "edgeKeep") ctl.edge.keep(arg);
         else if (what === "notepad") {
           const n = arg ? findByPath(ctl.get().fs, arg) : undefined;
           ctl.openNotepad(n?.id);

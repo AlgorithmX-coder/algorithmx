@@ -34,7 +34,9 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   /* a call in progress carries on: only the step that begins the run starts it afresh */
   const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
   /* nor does what the run clears at its start: by now that is the learner's own work */
-  return { ...seed, closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), copilot: resumeCopilot(seed.needs.copilot), ...(teams ? { teams } : {}) } };
+  /* and a site already open in Edge is brought back, not opened again in a new tab */
+  const open = seed.open?.map((o) => (o.startsWith("edge:") ? `edgeKeep:${o.slice(5)}` : o));
+  return { ...seed, ...(open ? { open } : {}), closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), copilot: resumeCopilot(seed.needs.copilot), ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {

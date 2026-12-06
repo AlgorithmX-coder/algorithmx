@@ -472,6 +472,9 @@
   text-align: center;
   padding: 26px;
 }
+.w11 .rw-done .rw-actions {
+  justify-content: center;
+}
 .w11 .rw-tick {
   width: 52px;
   height: 52px;

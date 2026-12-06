@@ -187,11 +187,11 @@ export const CV_DO: DoIt = {
     {
       kind: "sim",
       id: "m13-cv-tidy",
-      say: "Two last things. Fix the spelling slips Word has underlined (Review, then Editor). Then delete the long run of empty lines above Education, so the CV fits on one or two pages. Then press Check my answer.",
-      hints: ["One spelling slip can put a CV on the no pile. The empty lines push Education on to a page of its own.", "Review, Editor: change calender, seperate and deliverys. Then select the empty lines above Education and press Delete."],
+      say: "Two last things. Fix the spelling slips Word has underlined (Home, then Editor). Then delete the long run of empty lines above Education, so the CV fits on one or two pages. Then press Check my answer.",
+      hints: ["One spelling slip can put a CV on the no pile. The empty lines push Education on to a page of its own.", "Home, then Editor: change calender, seperate and deliverys. Then select the empty lines above Education and press Delete."],
       didIt: "I fixed calender, seperate and deliverys with the Editor, and deleted the empty lines above Education.",
       done: "No slips, and it fits on one page.",
-      showMe: "word.tab.review",
+      showMe: "word.rb.editor",
       perform: [
         { action: "fixSpelling", arg: { all: true } },
         { action: "deleteBlanks", arg: { after: D.DONE_LINE.coopers[1] } },

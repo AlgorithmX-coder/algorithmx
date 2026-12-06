@@ -231,7 +231,7 @@ export function experienceReason(d: DocOut): string | null {
 
 export function spellingReason(d: DocOut): string | null {
   const bad = [...new Set(d.body.flatMap((p) => textIssues(p.text).filter((x) => x.kind === "spelling").map((x) => x.word)))];
-  if (bad.length) return `Word still marks ${bad.length === 1 ? "a spelling mistake" : `${bad.length} spelling mistakes`}: ${andList(bad)}. A recruiter stops reading at the first one. Fix ${bad.length === 1 ? "it" : "each one"}: Review, Editor, or right-click the word.`;
+  if (bad.length) return `Word still marks ${bad.length === 1 ? "a spelling mistake" : `${bad.length} spelling mistakes`}: ${andList(bad)}. A recruiter stops reading at the first one. Fix ${bad.length === 1 ? "it" : "each one"}: Home, then Editor, or right-click the word.`;
   return null;
 }
 
@@ -485,11 +485,15 @@ export function filterReason(b: WorkbookOut | WorkbookView | null): string | nul
   return null;
 }
 
+const XL_CHANGES = new Set(["cellEdited", "cellsShifted", "columnsDeleted", "columnsInserted", "rowsDeleted", "rowsInserted", "filterToggled", "filtered", "formatApplied", "pasted", "rangeFilled", "replaced", "sorted", "excelUndone", "excelRedone", "duplicatesRemoved", "tableMade"]);
 const xlTask = (reason: (b: WorkbookView | null) => string | null) => (ctx: StepCtx): CheckResult => {
   const b = xlBook(ctx);
   if (!b) return fail("The test workbook isn't open. Go back to Fernley's Excel test page and press the button to open a fresh copy.");
   const r = reason(b);
-  return r ? fail(r) : pass();
+  if (!r) return pass();
+  /* nothing changed in the workbook on this step yet (a reload, a click on
+   * a cell): wait for the learner rather than refuse */
+  return ((ctx.raw ?? []) as E[]).some((e) => XL_CHANGES.has(e.type)) ? fail(r) : pending();
 };
 /* each task judged when it is done; earlier tasks must still be right */
 export const totalStep = xlTask(totalReason);
@@ -548,7 +552,7 @@ export function answerStep(n: number) {
     if (!last) return pending();
     if (last.muted) return fail("You answered while muted, so Neil heard nothing. Press Mic at the top to unmute, then choose your answer again.");
     if (last.line === q.weak) return fail("That answer only says you're good at it, with nothing to show it. Interviewers want a real example and how it turned out. Choose the other answer.");
-    return pass("A real example, and how it turned out.");
+    return pass();
   };
 }
 

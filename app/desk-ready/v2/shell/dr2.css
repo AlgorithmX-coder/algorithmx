@@ -1638,13 +1638,13 @@
   border: 1px solid #d9dee6;
   border-left: 4px solid #3d5a80;
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: #1f2a37;
 }
 .dr2-m13-advert p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
 }
 .dr2-pick-k {
   font-size: 12px;
@@ -1699,6 +1699,13 @@
 }
 .dr2-pick[data-several] .dr2-pick-mark {
   border-radius: 6px;
+}
+/* a long tick-list goes in two columns, so it fits without scrolling */
+.dr2-pick[data-several] .dr2-pick-opts:has(> :nth-child(6)) {
+  grid-template-columns: 1fr 1fr;
+}
+.dr2-pick[data-several] .dr2-pick-opts:has(> :nth-child(6)) .dr2-pick-opt {
+  padding: 8px 12px;
 }
 .dr2-pick-opt[data-on] .dr2-pick-mark {
   border-color: var(--dr2-a);
