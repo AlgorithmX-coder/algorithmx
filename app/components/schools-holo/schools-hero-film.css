@@ -1,0 +1,61 @@
+/* The /schools hero's classroom (SchoolsHeroFilm.tsx): the film behind the
+ * words on the left, under a pale veil, dissolved into the page before the
+ * globe, which is a fifth smaller here and sits at the right of its column.
+ * Scoped under .sv1 and the hero's data-hero. Colours come from schools.css. */
+
+/* the hero stacks: the film (0) under the grid with the words and the globe (1) */
+.sv1 .hero[data-hero]{isolation:isolate}
+.sv1 .hero[data-hero] .hgrid{position:relative;z-index:1}
+/* a soft page-coloured halo round the words (the homepage's method), so they
+   read as on the plain page */
+.sv1 .hero[data-hero] :is(.back,.eyebrow,.sub,.trust li){text-shadow:0 0 10px var(--bg),0 0 4px var(--bg),0 0 18px var(--bg)}
+/* the small mono labels a shade deeper than on the plain page, so they keep
+   4.5:1 over the film */
+.sv1 .hero[data-hero] :is(.back,.eyebrow){color:#075a6b}
+.sv1 .hero[data-hero] .trust li{color:#454e60}
+/* the paragraph a step heavier and a shade darker (owner: "a little bit
+   bolder so it's clearer to see"), a hair tighter so its lines break where
+   they do on the live page */
+.sv1 .hero[data-hero] .sub{font-weight:500;color:#20283a;letter-spacing:-.006em}
+
+/* two columns: the globe a fifth smaller (the stage's own sizing in
+   schools.css times .8), at the right of its column, so the film can run on */
+@media (min-width:981px){
+  .sv1 .hero[data-hero] .stage{width:80%;max-height:calc(min(600px,100vh - 160px) * .8);margin-inline:auto 0}
+}
+
+/* the layer: the hero's width, under the nav, a little past the hero's foot;
+   --ox puts the middle of the room behind the words (pupils at laptops, the
+   window off to the left, no face between the headline's letters) */
+.sv1 .shf{position:absolute;left:0;right:0;top:0;bottom:-40px;z-index:0;pointer-events:none;container-type:size;
+  --veil:.75;--soft:.8;--ox:85%}
+/* the film runs from the left edge a little past where the smaller globe's
+   stage starts (the hero grid's own sums: .wrap and .hgrid in schools.css;
+   the stage is 80% of the right column, pushed right; the film runs on a
+   further 21% of that column, about 120px at 1440). A long soft fade on its
+   right leaves it very faint (under .15) from the stage's edge, so the globe
+   reads clean; another fade at its foot, a lighter one under the nav, and
+   one across the top-left corner, where the classroom window would show */
+.sv1 .shf-film{position:absolute;left:0;top:0;bottom:0;overflow:hidden;
+  --w:min(1240px,100cqw - clamp(32px,8cqw,96px));--g:clamp(16px,3cqw,44px);
+  width:calc((100cqw - var(--w)) / 2 + (var(--w) - var(--g)) * (.52 + .48 * .41) + var(--g));
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.14) 88%,transparent 100%),linear-gradient(180deg,rgba(0,0,0,.35) 0,#000 210px,#000 calc(100% - 280px),transparent 100%),linear-gradient(135deg,transparent 0,transparent 9%,#000 32%);
+  mask-image:linear-gradient(90deg,#000 0,#000 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.14) 88%,transparent 100%),linear-gradient(180deg,rgba(0,0,0,.35) 0,#000 210px,#000 calc(100% - 280px),transparent 100%),linear-gradient(135deg,transparent 0,transparent 9%,#000 32%);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+  opacity:0;animation:shf-in 1.6s .1s var(--ease) forwards}
+@keyframes shf-in{to{opacity:1}}
+.sv1 .shf-film video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--ox) 50%;transform:scale(1.03);
+  filter:saturate(.85) contrast(var(--soft)) brightness(1.08)}
+/* phased out (the owner's "grey"): the film's contrast softened, which
+   lifts the dark jumpers most, then the page's own colour over it */
+.sv1 .shf-veil{position:absolute;inset:0;background:var(--bg);opacity:var(--veil)}
+
+/* one column (tablet and phone): the film behind the top of the hero, full
+   width, fading out down the words; the globe below on the plain page as
+   on the live page */
+@media (max-width:980px){
+  .sv1 .shf{bottom:auto;height:max(74vw,440px);--ox:44%}
+  .sv1 .shf-film{width:100%;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 100%)}
+}

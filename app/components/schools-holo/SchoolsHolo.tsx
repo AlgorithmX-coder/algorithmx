@@ -13,6 +13,7 @@ import { CITY } from "./geo";
 import { ICONS, type IconName } from "./icons";
 import HoloHeadline from "./HoloHeadline";
 import HoloGlobe from "./HoloGlobe";
+import SchoolsHeroFilm from "./SchoolsHeroFilm";
 import ProductFrame from "./ProductFrame";
 import HoloEnquiryForm from "./HoloEnquiryForm";
 import "./schools.css";
@@ -98,11 +99,20 @@ function Faq() {
 const PAUSE = <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1" /><rect x="7" y="1.5" width="3" height="9" rx="1" /></svg>;
 const PLAY = <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>;
 
-export default function SchoolsHolo() {
+/* The hero: "e" (the live page, owner 2026-12-06) puts the classroom film
+   behind the words on the left and the globe, a fifth smaller, on the right
+   (SchoolsHeroFilm); "globe" is the earlier globe-only hero, kept for the
+   local hero lab (app/schools/hero-lab) as a comparison. */
+export type SchoolsHeroVisual = "globe" | "e";
+
+export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual } = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const powerRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("primary");
   const [motion, setMotion] = useState(true);
+  /* the film may only start once the remembered choice and reduced motion
+     have been read, so a reduced-motion visitor never sees it play */
+  const [motionKnown, setMotionKnown] = useState(false);
   const info = PHASES[phase];
 
   /* ?phase= (shareable) or the remembered choice, and the remembered motion
@@ -118,6 +128,7 @@ export default function SchoolsHolo() {
         const m = window.localStorage.getItem(MOTION_KEY);
         setMotion(m ? m === "playing" : !reduced());
       } catch { setMotion(!reduced()); }
+      setMotionKnown(true);
     }, 0);
     return () => window.clearTimeout(id);
   }, []);
@@ -186,7 +197,8 @@ export default function SchoolsHolo() {
       <div className="atmo" aria-hidden="true"><div className="pool c" /><div className="pool v" /><div className="pool g" /></div>
       <Nav />
       <main>
-        <section className="hero" id="top">
+        <section className="hero" id="top" data-hero={hero === "globe" ? undefined : hero}>
+          {hero !== "globe" && <SchoolsHeroFilm motion={motion} filmMay={motionKnown} />}
           <div className="wrap hgrid">
             <div className="copy">
               <Link className="back" href={H.backLink.href}><span aria-hidden="true">←</span>{H.backLink.label}</Link>
