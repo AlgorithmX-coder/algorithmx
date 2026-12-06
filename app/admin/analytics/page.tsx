@@ -54,18 +54,12 @@ function pointsTrend(now: number, before: TrafficTotals | undefined): string | u
   return `${a.toLocaleString("en-GB")} point${a === 1 ? "" : "s"} ${d < 0 ? "lower" : "higher"} than before`;
 }
 
-/** The flag for an ISO alpha-2 code, from regional indicator letters. */
-function flag(code: string): string {
-  if (!/^[A-Z]{2}$/.test(code)) return "";
-  return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
-}
-
 interface Row {
   label: string;
   visitors: number;
   /** Small words after the number: a share, a count of visits. */
   note?: string;
-  /** Shown before the label, e.g. a flag. */
+  /** A short code chip before the label, e.g. "GB" for a country. */
   lead?: string;
 }
 
@@ -85,7 +79,7 @@ function Rank({ rows, cols }: { rows: Row[]; cols?: [string, string] }) {
           <li key={`${r.label}-${i}`}>
             <span className="ad-rank-label" title={r.label}>
               {r.lead && (
-                <span className="ad-an-flag" aria-hidden="true">
+                <span className="ad-an-code" aria-hidden="true">
                   {r.lead}
                 </span>
               )}
@@ -228,7 +222,7 @@ function Traffic({ stats, range }: { stats: TrafficStats; range: TrafficRange })
           panels={{
             countries: (
               <Rank
-                rows={stats.countries.slice(0, 10).map((c) => ({ label: c.label, visitors: c.visitors, note: pct(c.percentage), lead: flag(c.code) || undefined }))}
+                rows={stats.countries.slice(0, 10).map((c) => ({ label: c.label, visitors: c.visitors, note: pct(c.percentage), lead: c.code || undefined }))}
                 cols={["Country", "Visitors"]}
               />
             ),
