@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AX } from "@/app/components/home-holo/content";
 import { HoloFooter, HoloNav } from "@/app/components/home-holo/HoloChrome";
 import { ICONS } from "@/app/components/home-holo/fx";
+import { DeskTile } from "@/app/desk-ready/DeskLogo";
 import CodeDeck, { type Script } from "@/app/cybersecurity/CodeDeck";
 import "@/app/cybersecurity/catalogue.css";
 
@@ -105,7 +106,7 @@ export default function WorkplaceDeck() {
                     <div className="art">
                       <img src={look.art} alt="" loading={i < 2 ? "eager" : "lazy"} />
                       <span className="live">{c.status}</span>
-                      <h3 className="plate"><span className="lk"><span className="ic"><Icon name={look.icon} size={16} sw={2} /></span><span className="w">{c.family} <span>{c.label}</span></span></span></h3>
+                      <h3 className="plate"><span className="lk">{c.label === "Ready" ? <DeskTile size={28} /> : <span className="ic"><Icon name={look.icon} size={16} sw={2} /></span>}<span className="w">{c.family} <span>{c.label}</span></span></span></h3>
                     </div>
                     <div className="body">
                       <div className="chips"><span className="agePill">{c.ages}</span><span className="verb"><i />{c.verb}</span></div>

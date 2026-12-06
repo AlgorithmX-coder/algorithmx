@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Chakra_Petch, Fredoka, Inter, JetBrains_Mono } from "next/font/google";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import { DeskTile } from "@/app/desk-ready/DeskLogo";
 import { COURSE_AUTH_CONTENT, SHARED, type CourseAuthKey } from "./content";
 import { awarenessIdle, clearedIdle, deskIdle, explorersIdle, fluentIdle, heroesIdle, keyLight, opsIdle, proIdle, reduced, type Idle } from "./nightFx";
 import "./night-console.css";
@@ -67,7 +68,8 @@ const MARK: Record<CourseAuthKey, ReactNode> = {
       <path d="M13 15.5 H16.2" strokeLinecap="round" />
     </svg>
   ),
-  desk: ico("M3 4h18v12H3z M9 20h6M12 16v4", 23, "#7fb2ff", 1.7),
+  /* Desk Ready's own logo tile (app/desk-ready/DeskLogo.tsx) */
+  desk: <DeskTile size={30} />,
   cleared: ico("M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5l8-3z M9 12l2 2 4-4", 23, "#2bbdd0"),
   fluent: ico("M13 2L3 14h7l-1 8 10-12h-7l1-8z", 22, "#8b7bff"),
   awareness: ico("M11 4a7 7 0 100 14 7 7 0 000-14z M20 20l-3.5-3.5", 22, "#f06ab8"),
@@ -78,7 +80,7 @@ const WORD: Record<CourseAuthKey, [string, string]> = {
   cyberexplorers: ["CYBER EXPLORERS", ""],
   ops: ["CYBER OPS", ""],
   pro: ["CYBER ", "PRO"],
-  desk: ["DESK ", "READY"],
+  desk: ["Desk ", "Ready"],
   cleared: ["AI ", "CLEARED"],
   fluent: ["AI ", "FLUENT"],
   awareness: ["CYBER ", "AWARENESS"],

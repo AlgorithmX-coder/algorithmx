@@ -49,7 +49,9 @@ learner must read.
 
 ## Screens
 
-1. **Sign in / sign up:** the dark ground, a glass panel, the DESK READY lockup.
+1. **Sign in / sign up:** the dark ground, a glass panel, the Desk Ready logo (the blue
+   badge tile with a tick on a desk line, "Desk Ready" with "Ready" in blue, and "by
+   AlgorithmX"; one source, `app/desk-ready/DeskLogo.tsx`).
 2. **Your desk** (`/desk-ready/course`): progress ring and stats, a "pick up where you
    left off" card with the app it uses, then the six parts as the landing's bento cards,
    each module a tile with its own status (ready with lesson progress, finished, coming soon).
