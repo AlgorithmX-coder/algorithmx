@@ -7,6 +7,8 @@ import AdminNav from "./AdminNav";
 import AdminCrumb from "./AdminCrumb";
 import LiveRefresh from "./RefreshButton";
 import Wordmark from "./Wordmark";
+import AccountName from "./AccountName";
+import { myName } from "./me";
 import { SignOutIcon } from "./icons";
 import "./admin.css";
 
@@ -50,8 +52,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     );
   }
 
+  /* The name comes from the database, not the session: the session is a
+   * JWT fixed at sign-in, and staff can rename themselves from the card. */
+  const name = await myName(session.user.id);
   const email = session.user.email ?? "";
-  const initial = (session.user.name ?? email).trim().charAt(0).toUpperCase() || "A";
+  const initial = (name ?? email).trim().charAt(0).toUpperCase() || "A";
 
   return (
     <div className="admin-ui">
@@ -65,6 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="admin-account">
             <div className="admin-account-row">
               <span className="admin-avatar" aria-hidden="true">{initial}</span>
+              <AccountName name={name} />
               <span className="admin-who"><small>Signed in</small>{email}</span>
             </div>
             <form action={handleSignOut}>

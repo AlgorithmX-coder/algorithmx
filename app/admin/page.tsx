@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { auth } from "@/app/lib/auth";
 import { getOverview, type Section } from "./overviewData";
+import { firstNameFor } from "./greeting";
+import { myName } from "./me";
 import { SchoolIcon, FirmIcon, IndividualsIcon, ArrowIcon } from "./icons";
 import CountUp from "./CountUp";
 import Sparkbars from "./Sparkbars";
@@ -34,13 +36,16 @@ function ago(d: Date, now: number): string {
 
 export default async function AdminIndexPage() {
   if (!(await staffPage())) return null;
-  const [session, data] = await Promise.all([auth(), getOverview()]);
+  const session = await auth();
+  /* Read from the database, not the session, so a rename from the sidebar
+   * shows here at once. firstNameFor skips titles such as "Miss". */
+  const [name, data] = await Promise.all([session?.user?.id ? myName(session.user.id) : Promise.resolve(null), getOverview()]);
   const now = Date.now();
 
   const london = new Date(now);
   const hour = Number(london.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/London" }));
   const greeting = hour < 5 ? "Still up" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const first = (session?.user?.name ?? "").trim().split(/\s+/)[0] || "there";
+  const first = firstNameFor(name);
   const today = london.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
   const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
   const thisMonth = Object.values(data.series).reduce((a, s) => a + s.slice(-4).reduce((x, y) => x + y, 0), 0);
