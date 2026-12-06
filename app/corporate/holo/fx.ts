@@ -111,6 +111,9 @@ export function holoAccent(opts: { canvas: HTMLCanvasElement; hwrap: HTMLElement
     if (el < 1500) { aCol = Math.min(1, el / 320); }
     else if (el < 2100) { const f = (el - 1500) / 600; aCol = 1 - f; aSpk = f * 0.2; jitter = 0.3; acc.setAttribute("data-on", ""); }
     else { aCol = 0; aSpk = 0.2; jitter = 0.22; }
+    /* A slow frame can step straight over the 1.5-2.1 s window, so the type
+       is switched on for any frame past it, not only inside it. */
+    if (el >= 1500 && !acc.hasAttribute("data-on")) acc.setAttribute("data-on", "");
     /* the re-scan: a band sweeps left to right across the accent every 7 s */
     let bx = -1e4; if (el >= 2100) { const sw = (el - 2100) % 7000; if (sw < 1100) bx = minX - 50 + (span + 100) * (sw / 1100); }
     ctx!.clearRect(0, 0, W, Hh);
