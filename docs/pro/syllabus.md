@@ -265,7 +265,7 @@ small-business risk assessment (M17); capstone incident report + board briefing 
   with Module 1's five.
 - **Renumber pending:** built modules route as `/pro` (M3), `/pro/module01` (M1),
   `/pro/week08` (M9), `/pro/week13` (M14), `/pro/code` (Code Lab). A course hub at
-  `/pro` listing all 21 modules, and the route renumber, land once more modules exist.
+  `/pro` listing all 22 modules, and the route renumber, land once more modules exist.
 
 ## Sources
 
