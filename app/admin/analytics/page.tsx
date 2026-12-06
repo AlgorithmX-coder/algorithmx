@@ -9,7 +9,9 @@ import {
   getTrafficStats,
   parseTrafficRange,
   plausibleStatsConfigured,
-  type RankRow,
+  type EntryRow,
+  type PageRow,
+  type ShareRow,
   type TrafficRange,
   type TrafficStats,
   type TrafficTotals,
@@ -17,6 +19,8 @@ import {
 import { Kpis } from "../bits";
 import CountUp from "../CountUp";
 import Sparkbars from "../Sparkbars";
+import { TabbedPanel, VersionSwap } from "./Tabs";
+import WorldMap from "./WorldMap";
 
 /* /admin/analytics: who is visiting the site and what they do there, for
  * marketing. Traffic comes from Plausible (dormant until PLAUSIBLE_API_KEY
@@ -29,6 +33,7 @@ const RANGE_SPAN: Record<TrafficRange, string> = { "7d": "Last 7 days", "30d": "
 
 const n = (v: number) => v.toLocaleString("en-GB");
 const pct = (v: number) => `${Math.round(v * 10) / 10}%`;
+const oneDecimal = (v: number) => v.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /* "Up 12% on the period before", or nothing when there is no earlier figure. */
 function trend(now: number, before: number | undefined): string | undefined {
@@ -39,24 +44,114 @@ function trend(now: number, before: number | undefined): string | undefined {
   return `${c > 0 ? "Up" : "Down"} ${Math.abs(c)}% on the period before`;
 }
 
-function Rank({ rows, extra }: { rows: RankRow[]; extra?: (i: number) => string }) {
+/* Bounce rate is already a percentage, and lower is better, so its change
+   is told in percentage points and without praise or blame. */
+function pointsTrend(now: number, before: TrafficTotals | undefined): string | undefined {
+  if (!before || before.visitors <= 0) return undefined;
+  const d = Math.round((now - before.bounceRate) * 10) / 10;
+  if (d === 0) return "Level with the period before";
+  const a = Math.abs(d);
+  return `${a.toLocaleString("en-GB")} point${a === 1 ? "" : "s"} ${d < 0 ? "lower" : "higher"} than before`;
+}
+
+/** The flag for an ISO alpha-2 code, from regional indicator letters. */
+function flag(code: string): string {
+  if (!/^[A-Z]{2}$/.test(code)) return "";
+  return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
+
+interface Row {
+  label: string;
+  visitors: number;
+  /** Small words after the number: a share, a count of visits. */
+  note?: string;
+  /** Shown before the label, e.g. a flag. */
+  lead?: string;
+}
+
+function Rank({ rows, cols }: { rows: Row[]; cols?: [string, string] }) {
   if (rows.length === 0) return <p className="ad-an-empty">Nothing recorded in this period yet.</p>;
   const max = Math.max(1, ...rows.map((r) => r.visitors));
   return (
-    <ol className="ad-rank">
-      {rows.map((r, i) => (
-        <li key={`${r.label}-${i}`}>
-          <span className="ad-rank-label" title={r.label}>{r.label}</span>
-          <span className="ad-rank-num">
-            {n(r.visitors)}
-            {extra && <small>{extra(i)}</small>}
-          </span>
-          <span className="ad-meter" aria-hidden="true">
-            <i style={{ "--v": r.visitors / max } as CSSProperties} />
-          </span>
-        </li>
-      ))}
-    </ol>
+    <>
+      {cols && (
+        <div className="ad-an-cols" aria-hidden="true">
+          <span>{cols[0]}</span>
+          <span>{cols[1]}</span>
+        </div>
+      )}
+      <ol className="ad-rank">
+        {rows.map((r, i) => (
+          <li key={`${r.label}-${i}`}>
+            <span className="ad-rank-label" title={r.label}>
+              {r.lead && (
+                <span className="ad-an-flag" aria-hidden="true">
+                  {r.lead}
+                </span>
+              )}
+              {r.label}
+            </span>
+            <span className="ad-rank-num">
+              {n(r.visitors)}
+              {r.note && <small>{r.note}</small>}
+            </span>
+            <span className="ad-meter" aria-hidden="true">
+              <i style={{ "--v": r.visitors / max } as CSSProperties} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+const shared = (rows: ShareRow[]): Row[] => rows.map((r) => ({ label: r.label, visitors: r.visitors, note: pct(r.percentage) }));
+const visited = (rows: EntryRow[]): Row[] => rows.map((r) => ({ label: r.label, visitors: r.visitors, note: `${n(r.visits)} visit${r.visits === 1 ? "" : "s"}` }));
+
+function PagesTable({ rows }: { rows: PageRow[] }) {
+  if (rows.length === 0) return <p className="ad-an-empty">Nothing recorded in this period yet.</p>;
+  const max = Math.max(1, ...rows.map((r) => r.visitors));
+  /* Plausible shows a dash for a figure it has not measured yet. */
+  const notYet = <span title="Not measured yet">-</span>;
+  return (
+    <div className="ad-table-wrap ad-an-tablewrap">
+      <table className="ad-table ad-an-table">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col" className="ad-num">Visitors</th>
+            <th scope="col" className="ad-num">Pageviews</th>
+            <th scope="col" className="ad-num">Scroll depth</th>
+            <th scope="col" className="ad-num">Time on page</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={`${r.label}-${i}`}>
+              <td className="ad-an-page">
+                <span title={r.label}>{r.label}</span>
+                <span className="ad-meter" aria-hidden="true">
+                  <i style={{ "--v": r.visitors / max } as CSSProperties} />
+                </span>
+              </td>
+              <td className="ad-num ad-numcell">{n(r.visitors)}</td>
+              <td className="ad-num">{n(r.pageviews)}</td>
+              <td className="ad-num">{r.scrollDepth > 0 ? `${Math.round(r.scrollDepth)}%` : notYet}</td>
+              <td className="ad-num">{r.timeOnPage > 0 ? formatDuration(r.timeOnPage) : notYet}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function LiveBadge({ live }: { live: number }) {
+  return (
+    <span className="ad-an-live" data-live={live > 0 ? "on" : "off"} role="status">
+      <span className="admin-live-dot" aria-hidden="true" />
+      {live > 0 ? `${n(live)} current visitor${live === 1 ? "" : "s"}` : "Nobody on the site right now"}
+    </span>
   );
 }
 
@@ -70,10 +165,11 @@ function Traffic({ stats, range }: { stats: TrafficStats; range: TrafficRange })
         <Kpis
           items={[
             { label: "Unique visitors", value: <CountUp value={t.visitors} />, sub: trend(t.visitors, p?.visitors) },
-            { label: "Visits", value: <CountUp value={t.visits} />, sub: trend(t.visits, p?.visits) },
-            { label: "Page views", value: <CountUp value={t.pageviews} />, sub: trend(t.pageviews, p?.pageviews) },
-            { label: "Average visit", value: formatDuration(t.visitDuration), sub: trend(t.visitDuration, p?.visitDuration) },
-            { label: "Bounce rate", value: pct(t.bounceRate), sub: "Left after one page" },
+            { label: "Total visits", value: <CountUp value={t.visits} />, sub: trend(t.visits, p?.visits) },
+            { label: "Total pageviews", value: <CountUp value={t.pageviews} />, sub: trend(t.pageviews, p?.pageviews) },
+            { label: "Views per visit", value: oneDecimal(t.viewsPerVisit), sub: trend(t.viewsPerVisit, p?.viewsPerVisit) },
+            { label: "Bounce rate", value: pct(t.bounceRate), sub: pointsTrend(t.bounceRate, p) },
+            { label: "Visit duration", value: formatDuration(t.visitDuration), sub: trend(t.visitDuration, p?.visitDuration) },
           ]}
         />
       </div>
@@ -94,39 +190,87 @@ function Traffic({ stats, range }: { stats: TrafficStats; range: TrafficRange })
         </div>
       </section>
 
-      <div className="ad-grid-2">
-        <section className="ad-card">
-          <div className="ad-panel-head">
-            <h2 className="ad-h2">Top pages</h2>
-            <span className="ad-count">Visitors, then page views</span>
-          </div>
-          <Rank rows={stats.pages} extra={(i) => `${n(stats.pages[i].pageviews)} views`} />
-        </section>
-        <section className="ad-card">
-          <div className="ad-panel-head">
-            <h2 className="ad-h2">Where they came from</h2>
-            <span className="ad-count">Visitors by source</span>
-          </div>
-          <Rank rows={stats.sources} />
-        </section>
-        <section className="ad-card">
-          <div className="ad-panel-head">
-            <h2 className="ad-h2">Goals</h2>
-            <span className="ad-count">Visitors, times, share of all</span>
-          </div>
-          <Rank rows={stats.goals} extra={(i) => `${n(stats.goals[i].events)} times, ${pct(stats.goals[i].conversionRate)}`} />
-        </section>
-        <section className="ad-card">
-          <div className="ad-panel-head">
-            <h2 className="ad-h2">Devices and countries</h2>
-            <span className="ad-count">Visitors</span>
-          </div>
-          <h3 className="ad-an-sub">Devices</h3>
-          <Rank rows={stats.devices} />
-          <h3 className="ad-an-sub">Countries</h3>
-          <Rank rows={stats.countries} />
-        </section>
+      <div className="ad-grid-2 ad-an-grid">
+        <TabbedPanel
+          title="Top sources"
+          tabs={[
+            { key: "sources", label: "Sources" },
+            { key: "channels", label: "Channels" },
+            { key: "hostnames", label: "Hostnames" },
+          ]}
+          panels={{
+            sources: <Rank rows={shared(stats.sources)} cols={["Source", "Visitors"]} />,
+            channels: <Rank rows={shared(stats.channels)} cols={["Channel", "Visitors"]} />,
+            hostnames: <Rank rows={shared(stats.hostnames)} cols={["Hostname", "Visitors"]} />,
+          }}
+        />
+        <TabbedPanel
+          title="Pages"
+          tabs={[
+            { key: "top", label: "Top pages" },
+            { key: "entry", label: "Entry pages" },
+            { key: "exit", label: "Exit pages" },
+          ]}
+          panels={{
+            top: <PagesTable rows={stats.pages} />,
+            entry: <Rank rows={visited(stats.entryPages)} cols={["Entry page", "Visitors"]} />,
+            exit: <Rank rows={visited(stats.exitPages)} cols={["Exit page", "Visitors"]} />,
+          }}
+        />
+        <TabbedPanel
+          title="Locations"
+          top={<WorldMap countries={stats.countries} />}
+          tabs={[
+            { key: "countries", label: "Countries" },
+            { key: "regions", label: "Regions" },
+            { key: "cities", label: "Cities" },
+          ]}
+          panels={{
+            countries: (
+              <Rank
+                rows={stats.countries.slice(0, 10).map((c) => ({ label: c.label, visitors: c.visitors, note: pct(c.percentage), lead: flag(c.code) || undefined }))}
+                cols={["Country", "Visitors"]}
+              />
+            ),
+            regions: <Rank rows={shared(stats.regions)} cols={["Region", "Visitors"]} />,
+            cities: <Rank rows={shared(stats.cities)} cols={["City", "Visitors"]} />,
+          }}
+        />
+        <TabbedPanel
+          title="Devices"
+          tabs={[
+            { key: "browsers", label: "Browsers" },
+            { key: "os", label: "Operating systems" },
+            { key: "screens", label: "Screen sizes" },
+          ]}
+          panels={{
+            browsers: (
+              <VersionSwap
+                main={<Rank rows={shared(stats.browsers)} cols={["Browser", "Visitors"]} />}
+                versions={<Rank rows={shared(stats.browserVersions)} cols={["Browser version", "Visitors"]} />}
+              />
+            ),
+            os: (
+              <VersionSwap
+                main={<Rank rows={shared(stats.os)} cols={["Operating system", "Visitors"]} />}
+                versions={<Rank rows={shared(stats.osVersions)} cols={["Version", "Visitors"]} />}
+              />
+            ),
+            screens: <Rank rows={shared(stats.devices)} cols={["Screen size", "Visitors"]} />,
+          }}
+        />
       </div>
+
+      <section className="ad-card">
+        <div className="ad-panel-head">
+          <h2 className="ad-h2">Goals</h2>
+          <span className="ad-count">Visitors, times, share of all</span>
+        </div>
+        <Rank
+          rows={stats.goals.map((g) => ({ label: g.label, visitors: g.visitors, note: `${n(g.events)} times, ${pct(g.conversionRate)}` }))}
+          cols={["Goal", "Visitors"]}
+        />
+      </section>
     </>
   );
 }
@@ -150,6 +294,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
       <section className="ad-an-section" aria-labelledby="an-traffic">
         <div className="ad-an-head">
           <h2 className="ad-h2" id="an-traffic">Traffic</h2>
+          {traffic && traffic.live !== null && <LiveBadge live={traffic.live} />}
           {configured && (
             <nav className="ad-pills" aria-label="Traffic period">
               {TRAFFIC_RANGES.map((r) => (
