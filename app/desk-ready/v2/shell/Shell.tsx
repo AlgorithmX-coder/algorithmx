@@ -4,7 +4,7 @@ import "./dr2.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ModuleDefV2 } from "./types";
 import { accentFor } from "./tokens";
-import { buildBeats, groupBeats, resumeBeat, beatName } from "./beats";
+import { buildBeats, groupBeats, lessonLinkBeat, resumeBeat, beatName } from "./beats";
 import { KEY, readNum, writeNum, writeStr } from "./store";
 import { Welcome } from "./Welcome";
 import { Brief } from "./Brief";
@@ -31,12 +31,18 @@ export default function Shell({ mod }: { mod: ModuleDefV2 }) {
 
   useEffect(() => {
     const r = readNum(KEY.reached(mod.id));
-    const b = resumeBeat(readNum(KEY.beat(mod.id)), r, beats.length);
+    /* a link back from the final task's scorecard opens that lesson */
+    const link = lessonLinkBeat(window.location.search, beats);
+    const b = link ?? resumeBeat(readNum(KEY.beat(mod.id)), r, beats.length);
     setAt(b);
     setReached(Math.max(b, r ?? 0));
+    if (link !== null) {
+      writeNum(KEY.beat(mod.id), b);
+      writeNum(KEY.reached(mod.id), Math.max(b, r ?? 0));
+    }
     setReady(true);
     writeStr(KEY.last, mod.id);
-  }, [mod.id, beats.length]);
+  }, [mod.id, beats]);
 
   const go = useCallback(
     (i: number) => {

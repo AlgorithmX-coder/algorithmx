@@ -205,4 +205,47 @@ export function interviewScript(): MeetingScript {
   };
 }
 
-export const SCRIPTS: Record<string, MeetingScript> = { [HARLOW_SCRIPT]: harlowScript(HARLOW_DAYS), [INTERVIEW_SCRIPT]: interviewScript() };
+/* ── The final task: Monday morning catch-up ───────────────────────── */
+
+export const MONDAY_SCRIPT = "monday";
+export const MONDAY_PART = "catchup";
+
+/** Daniel, Sarah and Emma at 10:00 on Monday. Emma asks for the rota on
+ *  screen; Daniel ends the call. The final task judges what Jordan did. */
+export function mondayScript(): MeetingScript {
+  return {
+    id: MONDAY_SCRIPT,
+    organiser: P.daniel.address,
+    people: [P.daniel.address, P.sarah.address, P.emma.address],
+    wrong: {
+      screen: { who: P.emma.address, text: "Jordan, we can see your whole screen, emails and all. Could you stop sharing and share just the rota window?" },
+      window: { who: P.emma.address, text: "Jordan, I don't think that's the rota. Could you stop sharing and pick the Excel window with Rota 2026?" },
+      leftEarly: { who: P.daniel.address, text: "Jordan seems to have dropped out of the call." },
+    },
+    parts: {
+      [MONDAY_PART]: [
+        { who: P.daniel.address, text: "Morning, everyone. A quick one today: what's on this week." },
+        { who: P.sarah.address, text: "Two Harlow deliveries this week, and Kent Bakery's cups are still out of stock." },
+        {
+          who: P.emma.address,
+          text: "Jordan, could you share the rota on screen, so we can check the Christmas cover? It's Rota 2026, in Documents, Rotas.",
+          ask: { id: "share-rota", want: { kind: "share", match: "Rota 2026", app: "excel" }, nudge: "Press Share at the top, Jordan, then pick the Excel window with Rota 2026. Open it from Documents, Rotas first if it isn't open.", nudgeAfter: 45_000 },
+        },
+        { who: P.emma.address, text: "Thanks, I can see it. Sarah, can you check your days on there by Wednesday?" },
+        { who: P.sarah.address, text: "Will do." },
+        {
+          who: P.daniel.address,
+          text: "Great. You can stop sharing now, Jordan.",
+          ask: { id: "stop-share", want: { kind: "stopShare" }, nudge: "Jordan, press Stop sharing on the bar at the top of your screen." },
+        },
+        {
+          who: P.daniel.address,
+          text: "That's everything. Thanks, all.",
+          ask: { id: "leave", want: { kind: "leave" }, nudge: "The meeting's finished, Jordan. Press Leave at the top right." },
+        },
+      ],
+    },
+  };
+}
+
+export const SCRIPTS: Record<string, MeetingScript> = { [HARLOW_SCRIPT]: harlowScript(HARLOW_DAYS), [INTERVIEW_SCRIPT]: interviewScript(), [MONDAY_SCRIPT]: mondayScript() };
