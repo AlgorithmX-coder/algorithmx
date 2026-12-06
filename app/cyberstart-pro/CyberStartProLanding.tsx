@@ -20,7 +20,7 @@ import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
  * breach, a "safe" verdict).
  *
  * Built for conversion on a PAID model: no free tier. Access is one payment
- * for the whole 21-module course, lifetime, no subscription. The hero lets a
+ * for the whole 22-module course, lifetime, no subscription. The hero lets a
  * visitor taste the product (a real, honest password cracker, a genuine slice
  * of Module 3), then drives to a single purchase.
  *
@@ -144,7 +144,7 @@ function PasswordLab() {
       </div>
       <div style={{ padding: "12px 20px", borderTop: "1px solid rgba(255,255,255,0.07)", background: "rgba(255,255,255,0.02)", display: "flex", alignItems: "center", gap: 8 }}>
         <span aria-hidden style={{ color: PRIMARY }}>&rsaquo;</span>
-        <span style={{ fontSize: 12.5, color: "rgba(255,255,255,0.6)" }}>A taste of Module 3. All 21 are hands-on like this.</span>
+        <span style={{ fontSize: 12.5, color: "rgba(255,255,255,0.6)" }}>A taste of Module 3. All 22 are hands-on like this.</span>
       </div>
     </div>
   );
@@ -185,7 +185,7 @@ const ACTS = [
   { n: "Act 1", span: "Modules 1 to 5", t: "Foundations you can touch", d: "How security, the internet, passwords and cryptography really work. Taught from scratch, hands-on from day one." },
   { n: "Act 2", span: "Modules 6 to 11", t: "How attacks happen", d: "Phishing, malware, web and network attacks and the breaches they caused, each rebuilt so you understand it by doing it." },
   { n: "Act 3", span: "Modules 12 to 16", t: "Defence for real", d: "Become the analyst: hardening, the SOC, a real SIEM, detection and threat intel, and incident response." },
-  { n: "Act 4", span: "Modules 17 to 21", t: "Get hired", d: "Governance, scripting, resilience, the roles and cert roadmap, and a capstone. Finish with a portfolio and a plan." },
+  { n: "Act 4", span: "Modules 17 to 22", t: "Get hired", d: "Governance, scripting, resilience, the roles and cert roadmap, a capstone, and Linux at the command line. Finish with a portfolio and a plan." },
 ];
 
 const PORTFOLIO = [
@@ -198,8 +198,8 @@ const PORTFOLIO = [
 
 const FAQ = [
   { q: "I have zero technical background. Is that really okay?", a: "That is exactly who this is built for. Module 1 assumes nothing, every new term is taught before it is used, and you are hands-on from the very first topic. If you can use a web browser, you can do this." },
-  { q: "What exactly do I get for my money?", a: "All 21 modules across four acts, every hands-on lab, the portfolio pieces you build along the way, and lifetime access. One payment, no subscription." },
-  { q: "How much time does it take?", a: "It is self-paced with lifetime access, so you decide. The course is 21 modules across four acts, and each module tells you up front what it asks of you." },
+  { q: "What exactly do I get for my money?", a: "All 22 modules across four acts, every hands-on lab, the portfolio pieces you build along the way, and lifetime access. One payment, no subscription." },
+  { q: "How much time does it take?", a: "It is self-paced with lifetime access, so you decide. The course is 22 modules across four acts, and each module tells you up front what it asks of you." },
   { q: "Do I get a certificate?", a: "You finish with something stronger: a portfolio of real work. The course is aligned to the CompTIA Security+ objectives and points you at the certificates worth paying for, which you sit with the exam body." },
   { q: "Will this get me a job?", a: "No honest course can promise that. What we can do is make you genuinely ready for a first support or analyst role, and give you the proof of work to show for it." },
 ];
@@ -333,7 +333,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
                 </div>
               </div>
               <div className="mt-7 flex items-center justify-center lg:justify-start gap-4 flex-wrap">
-                <a href="/pro/course" className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: ACCENT }}>See all 21 modules <span aria-hidden>&rarr;</span></a>
+                <a href="/pro/course" className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: ACCENT }}>See all 22 modules <span aria-hidden>&rarr;</span></a>
                 <span className="text-xs font-bold uppercase tracking-widest mono" style={{ color: "rgba(255,255,255,0.4)" }}>18+ &middot; aligned to Security+</span>
               </div>
             </div>
@@ -427,7 +427,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
         {/* Journey */}
         <Section className="py-16 sm:py-20">
           <div className="rise text-center mb-4"><h2 className="disp text-3xl sm:text-4xl font-black text-white">From zero to <span className="text-transparent bg-clip-text" style={{ backgroundImage: GRAD, WebkitBackgroundClip: "text" }}>job-ready</span>, in four acts</h2></div>
-          <div className="rise text-center mb-12"><p className="text-base max-w-2xl mx-auto" style={{ color: MUT }}>Twenty-one modules at your own pace, each act building on the last, taking you from your first login to a job-ready analyst.</p></div>
+          <div className="rise text-center mb-12"><p className="text-base max-w-2xl mx-auto" style={{ color: MUT }}>Twenty-two modules at your own pace, each act building on the last, taking you from your first login to a job-ready analyst.</p></div>
           <div className="relative max-w-3xl mx-auto">
             <div aria-hidden className="hidden sm:block" style={{ position: "absolute", left: 27, top: 10, bottom: 10, width: 2, background: `linear-gradient(${PRIMARY}, ${DEEP})`, opacity: 0.45 }} />
             <div className="flex flex-col gap-5">
@@ -491,7 +491,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
           <div className="rise text-center mb-10"><h2 className="disp text-3xl sm:text-4xl font-black text-white mt-3">The honest version</h2></div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
-              { t: "It takes real effort", d: "Nobody goes from zero to hired in a weekend. This is a proper course of 21 modules, and we tell you exactly what each one asks of you." },
+              { t: "It takes real effort", d: "Nobody goes from zero to hired in a weekend. This is a proper course of 22 modules, and we tell you exactly what each one asks of you." },
               { t: "The first job is realistic", d: "Your way in is usually a support or analyst role, around £25,000 to £32,000 in the UK. We show you that path, not a fantasy one." },
               { t: "We prepare you, honestly", d: "The course is aligned to the CompTIA Security+ objectives and points you at the certificates worth your money. We never promise a job. We make you ready to earn one." },
             ].map((s) => (
@@ -526,10 +526,10 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
             <div className="relative" style={{ zIndex: 1 }}>
               <div className="text-center mb-8">
                 <h2 className="disp text-2xl sm:text-3xl font-black text-white mb-3">Everything, for one payment</h2>
-                <p className="text-sm max-w-2xl mx-auto" style={{ color: MUT }}>All 21 modules, every lab, your portfolio and lifetime access, for a single price. No subscription, ever. Free courses leave you alone and bootcamps charge thousands; Cyber Pro is one fair payment in between.</p>
+                <p className="text-sm max-w-2xl mx-auto" style={{ color: MUT }}>All 22 modules, every lab, your portfolio and lifetime access, for a single price. No subscription, ever. Free courses leave you alone and bootcamps charge thousands; Cyber Pro is one fair payment in between.</p>
               </div>
               <div className="flex flex-wrap justify-center gap-x-10 gap-y-4 text-center mb-9">
-                {[{ k: "Price", v: `${priceLine} once`, hot: true }, { k: "Access", v: "Lifetime" }, { k: "Length", v: "21 modules" }, { k: "Level", v: "Zero to hired" }, { k: "Billing", v: "No subscription" }].map((f) => (
+                {[{ k: "Price", v: `${priceLine} once`, hot: true }, { k: "Access", v: "Lifetime" }, { k: "Length", v: "22 modules" }, { k: "Level", v: "Zero to hired" }, { k: "Billing", v: "No subscription" }].map((f) => (
                   <div key={f.k}><div className="text-[10px] font-black uppercase tracking-[0.22em] mb-1 mono" style={{ color: "rgba(205,212,230,0.5)" }}>{f.k}</div><div className="disp font-black text-lg" style={{ color: f.hot ? PRIMARY : "#fff" }}>{f.v}</div></div>
                 ))}
               </div>
@@ -552,7 +552,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
         <Section className="py-16 sm:py-24">
           <div className="rise text-center">
             <h2 className="disp text-4xl sm:text-5xl font-black text-white mb-5" style={{ letterSpacing: "-0.02em" }}>Ready to start your <span className="text-transparent bg-clip-text" style={{ backgroundImage: GRAD, WebkitBackgroundClip: "text" }}>cyber career</span>?</h2>
-            <p className="text-base sm:text-lg max-w-lg mx-auto mb-8" style={{ color: MUT }}>Twenty-one modules, one payment, lifetime access. Everything you need to go from zero to job-ready.</p>
+            <p className="text-base sm:text-lg max-w-lg mx-auto mb-8" style={{ color: MUT }}>Twenty-two modules, one payment, lifetime access. Everything you need to go from zero to job-ready.</p>
             <div className="flex justify-center"><Cta /></div>
           </div>
         </Section>
