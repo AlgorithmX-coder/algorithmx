@@ -3459,6 +3459,11 @@
   border: 1px solid #f0d3a8;
   font-size: 15px;
   color: var(--h-ink);
+  /* the home has no module accent: give its buttons the home's blue, or the
+   * primary one draws white on nothing */
+  --dr2-a: #2457d6;
+  --dr2-deep: #1a3fa8;
+  --dr2-tint: #eaf0fd;
 }
 .dr2h-confirm-btns {
   margin-top: 10px;

@@ -5,7 +5,7 @@ import { JetBrains_Mono } from "next/font/google";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import CourseSignOut from "@/app/components/CourseSignOut";
 import { DeskWordmark } from "../DeskHeader";
-import { useDone } from "../learn/progress";
+import { clearDone, subscribeDone, useDone } from "../learn/progress";
 import { FINAL, PARTS, type DeskModule } from "../syllabus";
 import { MODULES } from "./modules";
 import { COURSE_HOME, V2_READY, isV2, moduleHref } from "./shell/catalogue";
@@ -36,7 +36,6 @@ const firstVersion = PARTS.flatMap((p) => p.modules).filter((m) => !isV2(m.id));
 const TOTAL = PARTS.reduce((n, p) => n + p.modules.length, 0);
 const FIN = PARTS.length;
 const RING_R = 42;
-const range = (ms: readonly { number: number }[]) => (ms.length ? (ms.length === 1 ? `Module ${ms[0].number}` : `Modules ${ms[0].number} to ${ms[ms.length - 1].number}`) : "");
 const partOf = (id: string) => PARTS.findIndex((p) => p.modules.some((m) => m.id === id));
 /* The Parts' own colours, then the final task's ink. */
 const STOP_COLOURS = [...PARTS.map((_, i) => accentFor(i).a), L.ink];
@@ -74,6 +73,9 @@ export default function V2Home() {
   const [last, setLast] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<null | "pc" | "all">(null);
   const [said, setSaid] = useState<string | null>(null);
+  /* Start again is waiting on the account, or could not reach it */
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   /* the stop the learner pressed this visit; until then, Carry on's Part */
   const [picked, setPicked] = useState<number | null>(null);
   /* the stop keyboard focus is on (arrow keys move it; Enter selects) */
@@ -88,6 +90,10 @@ export default function V2Home() {
     setLast(readStr(KEY.last));
   };
   useEffect(read, []);
+  /* the finished list changed (another tab, or the account says the course
+   * was started again on another device and this browser's copy went): the
+   * desk2 progress may have gone with it, so look again */
+  useEffect(() => subscribeDone(read), []);
 
   const where = useMemo(() => {
     if (!saved) return null;
@@ -128,16 +134,25 @@ export default function V2Home() {
     setConfirm(null);
     setSaid("Done. The practice computer is back to how it was on your first morning. Your progress through the modules is kept.");
   };
-  const resetAll = () => {
-    clearKeys(() => true);
+  /* The account forgets first (learn/progress.ts clearDone), then this
+   * browser's desk2 progress and practice computer. The desk2:small:* keys
+   * live in sessionStorage, so they are not touched. If the account cannot
+   * be reached nothing changes at all. */
+  const resetAll = async () => {
+    setBusy(true);
+    const ok = await clearDone();
+    setBusy(false);
     setConfirm(null);
+    if (!ok) {
+      setSaid(null);
+      setFailed(true);
+      return;
+    }
+    clearKeys(() => true);
     setPicked(null);
-    setSaid(`Done. The practice computer and your progress through ${range(rebuilt)} are back to the start.`);
+    setSaid("Done. Every module and the final task are back to the start.");
     read();
   };
-  /* v1's finished lessons are also kept on the learner's account, and a sync
-   * only ever adds to them, so they cannot be cleared from here: say so. */
-  const keptNote = firstVersion.length ? ` Lessons you have finished in ${range(firstVersion)}, and the final task, stay finished: they are saved on your account.` : "";
 
   /* ── the rail: a tablist. Arrows move focus, Enter or Space selects. ── */
   const choose = (i: number) => {
@@ -412,26 +427,31 @@ export default function V2Home() {
             {confirm === null && (
               <>
                 <span>Your practice computer remembers what you do on it.</span>
-                <button type="button" className="dr2h-quiet" onClick={() => { setConfirm("pc"); setSaid(null); }}>
+                <button type="button" className="dr2h-quiet" onClick={() => { setConfirm("pc"); setSaid(null); setFailed(false); }}>
                   Reset the practice computer
                 </button>
-                <button type="button" className="dr2h-quiet" onClick={() => { setConfirm("all"); setSaid(null); }}>
+                <button type="button" className="dr2h-quiet" onClick={() => { setConfirm("all"); setSaid(null); setFailed(false); }}>
                   Start the whole course again
                 </button>
               </>
             )}
             {confirm && (
               <div className="dr2h-confirm" role="alertdialog" aria-label="Are you sure?">
-                <p>{confirm === "pc" ? "Put the practice computer back to how it was on your first morning? Everything you saved, sent or filed on it goes. Your progress through the modules is kept." : `Start again? The practice computer and your progress through ${range(rebuilt)} go back to the start.${keptNote}`}</p>
+                <p>{confirm === "pc" ? "Put the practice computer back to how it was on your first morning? Everything you saved, sent or filed on it goes. Your progress through the modules is kept." : "Start the whole course again? This clears every module and the final task on this account, on every device. It cannot be undone."}</p>
                 <span className="dr2h-confirm-btns">
-                  <Btn tone="primary" onClick={confirm === "pc" ? resetPc : resetAll}>
-                    Yes, {confirm === "pc" ? "reset it" : "start again"}
+                  <Btn tone="primary" disabled={busy} onClick={confirm === "pc" ? resetPc : () => void resetAll()}>
+                    {confirm === "pc" ? "Yes, reset it" : "Start again"}
                   </Btn>
-                  <Btn tone="ghost" onClick={() => setConfirm(null)}>
-                    No, keep it
+                  <Btn tone="ghost" disabled={busy} onClick={() => setConfirm(null)}>
+                    {confirm === "pc" ? "No, keep it" : "Keep my progress"}
                   </Btn>
                 </span>
               </div>
+            )}
+            {failed && (
+              <p className="dr2-msg dr2h-said" data-tone="nudge" role="alert">
+                <span>Could not start again. Check your connection and try once more.</span>
+              </p>
             )}
             {said && (
               <p className="dr2-msg dr2h-said" data-tone="good" aria-live="polite">
