@@ -10,6 +10,7 @@ import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
 import DeskHeroSim from "./DeskHeroSim";
 import { DESK_READY_BLUE, DeskLockup } from "./DeskLogo";
+import DeskHeroScreens, { type DeskHeroVariant } from "./DeskHeroScreens";
 import PartPreview, { PREVIEW_CSS, type PreviewKind } from "./PartPreview";
 import { FINAL, PARTS } from "./syllabus";
 import { enrolHref } from "@/app/lib/consumerCatalogue";
@@ -247,7 +248,12 @@ function HowItWorks() {
   );
 }
 
-export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
+/* The hero's right-hand side. "card" is the live subject-line taste; "all"
+ * and "tour" are the practice-computer laptop (DeskHeroScreens), being tried
+ * at /desk-ready/hero-lab before one replaces the card. */
+export type DeskHeroVisual = "card" | DeskHeroVariant;
+
+export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP: number; hero?: DeskHeroVisual }) {
   const price = `£${Math.round(priceGBP / 100)}`;
   const [activeSection, setActiveSection] = useState("");
   const heroRef = useRef<HTMLElement>(null);
@@ -315,7 +321,7 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
             <span className="dr-hero-fade" />
           </div>
           <div className="dr-section dr-hero-section">
-            <div className="dr-hero-grid">
+            <div className="dr-hero-grid" data-hero={hero}>
               <div className="dr-hero">
                 <FadeUp>
                   <p style={sectionMarkBare} className="dr-hero-eyebrow">{"// Desk skills · Email, Excel, files and AI"}</p>
@@ -348,7 +354,7 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
                 </FadeUp>
               </div>
               <FadeUp delay={0.15} y={30}>
-                <DeskHeroSim />
+                {hero === "card" ? <DeskHeroSim /> : <DeskHeroScreens variant={hero} />}
               </FadeUp>
             </div>
           </div>
@@ -557,6 +563,8 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
         .dr-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 48px; align-items: start; }
         /* the logo's "Ready": light blue over the night hero, deeper on sand */
         .dr-page nav[data-tone="sand"] { --dr-ready: ${DESK_READY_BLUE.light}; }
+        /* The laptop heroes centre on the headline block without moving it. */
+        .dr-hero-grid:not([data-hero="card"]) > :last-child { align-self: center; }
         .dr-hero-eyebrow { color: #7fb2ff !important; }
         .dr-h1 { margin: 18px 0 0; font-family: var(--lv2-font-display); font-size: clamp(2.5rem, 5vw, 4.3rem); line-height: 1.0; letter-spacing: -0.03em; font-weight: 500; color: #ffffff; text-shadow: 0 2px 30px rgba(0,0,0,0.35); }
         .dr-grad-night { background: linear-gradient(92deg, #7fb2ff 0%, #5fd0d8 50%, #9d8cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
