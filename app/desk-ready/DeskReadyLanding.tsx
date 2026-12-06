@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
 
 import Nav from "@/app/components/landing-v2/Nav";
@@ -61,111 +61,28 @@ const SECTIONS: ReadonlyArray<readonly [id: string, label: string]> = [
   ["price", "Price"],
 ];
 
-/* The four "who it is for" graphics. Each is a small animated SVG in the
- * card's accent (currentColor), drawn for the idea on the card: bars that
- * climb, a path whose stops light up in turn, skill tiles whose gaps fill,
- * a progress ring that closes. Motion only under no-preference. */
-function ArtStepUp() {
-  const bars = [26, 40, 54, 70, 88];
-  return (
-    <svg viewBox="0 0 220 110" aria-hidden className="dr-art">
-      <defs>
-        <linearGradient id="drArtBar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="currentColor" stopOpacity="0.95" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0.15" />
-        </linearGradient>
-      </defs>
-      {bars.map((h, i) => (
-        <rect key={i} className="dr-art-bar" style={{ animationDelay: `${i * 0.18}s` }} x={22 + i * 38} y={100 - h} width="24" height={h} rx="5" fill="url(#drArtBar)" />
-      ))}
-      {/* the line draws in; the arrowhead appears as the line reaches it */}
-      <path className="dr-art-trend" d="M20 78 L64 64 L102 50 L140 36 L187 13" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" pathLength="100" />
-      <path className="dr-art-head" d="M175 11.5 L187 13 L184.5 25" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function ArtNewRole() {
-  const stops = [
-    [24, 78],
-    [78, 34],
-    [138, 70],
-    [194, 26],
-  ];
-  return (
-    <svg viewBox="0 0 220 110" aria-hidden className="dr-art">
-      <path d="M24 78 C48 78 54 34 78 34 S112 70 138 70 S170 26 194 26" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 6" />
-      <path className="dr-art-path" d="M24 78 C48 78 54 34 78 34 S112 70 138 70 S170 26 194 26" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" pathLength="260" />
-      {stops.map(([x, y], i) => (
-        <g key={i} className="dr-art-stop" style={{ animationDelay: `${i * 0.55}s` }}>
-          <circle cx={x} cy={y} r="11" fill="currentColor" fillOpacity="0.18" />
-          <circle cx={x} cy={y} r="5.5" fill="currentColor" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-function ArtGaps() {
-  const gaps = new Set([2, 5, 9]);
-  return (
-    <svg viewBox="0 0 220 110" aria-hidden className="dr-art">
-      {Array.from({ length: 12 }, (_, i) => {
-        const x = 26 + (i % 4) * 44;
-        const y = 8 + Math.floor(i / 4) * 34;
-        return gaps.has(i) ? (
-          <g key={i}>
-            <rect x={x} y={y} width="36" height="26" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="4 4" />
-            <rect className="dr-art-fill" style={{ animationDelay: `${[...gaps].indexOf(i) * 0.6}s` }} x={x} y={y} width="36" height="26" rx="6" fill="currentColor" />
-          </g>
-        ) : (
-          <rect key={i} x={x} y={y} width="36" height="26" rx="6" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeOpacity="0.35" />
-        );
-      })}
-    </svg>
-  );
-}
-
-function ArtReturn() {
-  return (
-    <svg viewBox="0 0 220 110" aria-hidden className="dr-art">
-      <circle cx="110" cy="55" r="40" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="8" />
-      <circle className="dr-art-ring" cx="110" cy="55" r="40" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" pathLength="100" transform="rotate(-90 110 55)" />
-      <path d="M110 55 L110 32 M110 55 L126 63" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="110" cy="55" r="4" fill="#ffffff" />
-      <circle className="dr-art-orbit" cx="110" cy="15" r="4" fill="currentColor" />
-    </svg>
-  );
-}
-
-const WHO = [
+/* Who it is for: four kinds of learner, each in their own words, with what
+ * Desk Ready does for them. */
+const WHO: ReadonlyArray<{ tag: string; quote: string; outcome: string }> = [
   {
-    accent: "#7fb2ff",
-    n: "01",
-    title: "Stepping up",
-    text: "Taking on more admin, reports or a team to run? Get quicker at the email, spreadsheets and shared files that come with it.",
-    Art: ArtStepUp,
+    tag: "Stepping up",
+    quote: "I've been given more admin and reports, and I'm slower at it than I'd like.",
+    outcome: "Get quicker at the email, spreadsheets and shared files that come with the step up.",
   },
   {
-    accent: "#5fd0d8",
-    n: "02",
-    title: "Starting something new",
-    text: "Moving into office, admin or customer service work? Walk in on day one already sure of the tools everyone else uses.",
-    Art: ArtNewRole,
+    tag: "Starting something new",
+    quote: "I'm moving into office work and I don't want to look lost on day one.",
+    outcome: "Walk in already sure of the tools everyone else uses.",
   },
   {
-    accent: "#9d8cff",
-    n: "03",
-    title: "Self-taught so far",
-    text: "Picked it all up as you went? Fill the gaps, learn the shortcuts and do it the way offices expect it done.",
-    Art: ArtGaps,
+    tag: "Self-taught so far",
+    quote: "I picked it all up as I went, and I know there are gaps.",
+    outcome: "Fill the gaps, learn the shortcuts and do it the way offices expect it done.",
   },
   {
-    accent: "#ff8fe0",
-    n: "04",
-    title: "Getting back in",
-    text: "Returning after time away? Catch up on how offices work now, from shared files to using AI safely, at your own pace.",
-    Art: ArtReturn,
+    tag: "Getting back in",
+    quote: "I've been away for a while, and offices have changed.",
+    outcome: "Catch up on how offices work now, from shared files to using AI safely, at your own pace.",
   },
 ];
 
@@ -187,11 +104,51 @@ const PART_LAYOUT: ReadonlyArray<{ span: number; cols: number }> = [
 /* The app each part teaches, drawn small in its card's top right. */
 const PART_PREVIEW: ReadonlyArray<PreviewKind> = ["desktop", "outlook", "excel", "sharepoint", "copilot", "word"];
 
-const STEPS = [
-  { n: "01", colour: "#2b59c3", title: "Learn one thing", text: "A short lesson in plain English, one idea per screen, with real examples of what good looks like and what to avoid." },
-  { n: "02", colour: "#0a7085", title: "Do it in a pretend office", text: "Straight away you try it in a pretend Outlook, a pretend Excel or a pretend desktop. Nothing breaks and nothing is ever sent." },
-  { n: "03", colour: "#0e7a45", title: "See what to fix", text: "Press Send or Check and every point is marked on the spot, with a plain hint for anything that needs another go." },
-  { n: "04", colour: "#8a5400", title: "Keep the proof", text: "Finish with a real Monday morning at the desk: emails, a spreadsheet, a meeting and one scam to spot." },
+/* How it works: the four steps, each with a real screen from the course
+ * (captured at 2x, saved as WebP under public/desk-ready/landing). */
+const HOW_DIR = "/desk-ready/landing";
+const HOW: ReadonlyArray<{ id: string; title: string; text: string; cap: string; file: string; alt: string }> = [
+  {
+    id: "learn",
+    title: "Learn one thing",
+    text: "A short lesson in plain English, with a picture of what good looks like and what to avoid.",
+    cap: "A lesson: one idea, with a numbered picture",
+    file: "learn",
+    alt: "A Desk Ready lesson on fake invoices: a short explanation above a numbered picture of a real supplier email beside a fake one.",
+  },
+  {
+    id: "do",
+    title: "Do it on the practice computer",
+    text: "Straight away you do the job yourself in Outlook, Excel, Word or Teams. Nothing breaks and nothing is ever sent.",
+    cap: "The practice computer: an invoice beside its order",
+    file: "do",
+    alt: "The practice computer with an invoice and its purchase order side by side, and the task for this step written above them.",
+  },
+  {
+    id: "fix",
+    title: "See what to fix",
+    text: "Your work is checked the moment you finish, with a plain reason for anything that needs another go and a hint if you are stuck.",
+    cap: "Checked straight away, with the reason in plain words",
+    file: "fix",
+    alt: "A reply in the practice Outlook marked Not quite, with the reason underneath: never change a supplier's bank details because an invoice says so.",
+  },
+  {
+    id: "keep",
+    title: "Keep the proof",
+    text: "Your progress is saved as you go, and you finish with a real Monday morning at the desk.",
+    cap: "Your progress, saved as you go",
+    file: "home",
+    alt: "The Desk Ready course home: 8 of 14 modules finished, the first three parts ticked off on the route, and a Carry on button for the next lesson.",
+  },
+];
+
+/* Price: what one payment includes. */
+const INCLUDED: ReadonlyArray<readonly [title: string, text: string]> = [
+  ["All fourteen modules and the final task", "From switching on to a full Monday morning at the desk."],
+  ["A whole practice computer", "Outlook, Excel, Word, Teams and files, working like the real ones."],
+  ["Checked as you go", "Every task marked the moment you finish, with hints when you are stuck."],
+  ["Every update and new lesson", "Pay once. Anything we add later is yours too."],
+  ["Nothing to install", "Any laptop or desktop with a web browser. You do not need Microsoft Office."],
 ];
 
 /* The /desk-ready header mark: the course glyph (a monitor with a tick) and
@@ -218,67 +175,90 @@ function DeskBrand() {
   );
 }
 
-/* Three small drawings of the practice: the inbox, the sheet, the desktop. */
-function PracticeInbox() {
-  return (
-    <div className="dr-mini" aria-hidden>
-      <div className="dr-mini-bar" style={{ background: "#0f6cbd" }}>New message</div>
-      <div className="dr-mini-body">
-        <div className="dr-mini-line"><span>Subject</span>Order 5520: delivery date?</div>
-        <div className="dr-mini-text">Hi Mark,<br />Could you confirm the delivery date by Thursday?<br />Many thanks, Dave</div>
-        <div className="dr-mini-ticks">✓ Says which order · ✓ Asks politely · ✓ Signs off</div>
-      </div>
-    </div>
-  );
-}
+/* How it works, the body: the four steps are tabs down the left (click one,
+ * or arrow up and down), and the chosen step's screen fades in on the right
+ * in a plain window frame whose title says what it shows. */
+function HowItWorks() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
 
-function PracticeSheet() {
-  const rows = [["Brightline Supplies", "4417", "10"], ["Fenwick Packaging", "4420", "4"], ["Ashby Foods", "4425", "7"]];
+  const pick = (i: number) => {
+    const n = (i + HOW.length) % HOW.length;
+    setActive(n);
+    tabs.current[n]?.focus();
+  };
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const k = e.key;
+    if (k === "ArrowDown" || k === "ArrowRight") pick(active + 1);
+    else if (k === "ArrowUp" || k === "ArrowLeft") pick(active - 1);
+    else if (k === "Home") pick(0);
+    else if (k === "End") pick(HOW.length - 1);
+    else return;
+    e.preventDefault();
+  };
+
+  const step = HOW[active];
+
   return (
-    <div className="dr-mini" aria-hidden>
-      <div className="dr-mini-bar" style={{ background: "#107c41" }}>Deliveries.xlsx</div>
-      <div className="dr-mini-grid">
-        <span className="h" />
-        <span className="h">A</span>
-        <span className="h">B</span>
-        <span className="h">C</span>
-        <span className="h">1</span>
-        <span className="b">Supplier</span>
-        <span className="b">Order no</span>
-        <span className="b">Pallets</span>
-        {rows.map((r, i) => (
-          <span key={i} style={{ display: "contents" }}>
-            <span className="h">{i + 2}</span>
-            {r.map((v, j) => (
-              <span key={j} className={i === 1 && j === 2 ? "sel" : ""}>{v}</span>
+    <div className="dr-how-body">
+      <FadeUp>
+        <div className="dr-how-steps" role="tablist" aria-orientation="vertical" aria-label="How Desk Ready works" onKeyDown={onKey}>
+          {HOW.map((s, i) => (
+            <button
+              key={s.id}
+              ref={(el) => {
+                tabs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`dr-how-tab-${s.id}`}
+              aria-selected={i === active}
+              aria-controls="dr-how-panel"
+              tabIndex={i === active ? 0 : -1}
+              className={i === active ? "dr-how-step on" : "dr-how-step"}
+              onClick={() => setActive(i)}
+            >
+              <span className="dr-how-n" aria-hidden>
+                {i + 1}
+              </span>
+              <span className="dr-how-words">
+                <b>{s.title}</b>
+                {i === active && <span className="dr-how-text">{s.text}</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+      </FadeUp>
+      <FadeUp delay={0.08} y={20}>
+        <figure className="dr-how-shot" role="tabpanel" id="dr-how-panel" aria-labelledby={`dr-how-tab-${step.id}`}>
+          <div className="dr-how-bar" aria-hidden>
+            <i />
+            <i />
+            <i />
+            <span>{step.cap}</span>
+          </div>
+          <div className="dr-how-imgs">
+            {HOW.map((s, i) => (
+              <img
+                key={s.id}
+                className={i === active ? "on" : undefined}
+                src={`${HOW_DIR}/${s.file}.webp`}
+                srcSet={`${HOW_DIR}/${s.file}-960.webp 960w, ${HOW_DIR}/${s.file}.webp 1600w`}
+                sizes="(max-width: 980px) 92vw, 680px"
+                width={1600}
+                height={900}
+                alt={i === active ? s.alt : ""}
+                aria-hidden={i === active ? undefined : true}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
             ))}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function WinButtons() {
-  return (
-    <svg width="34" height="8" viewBox="0 0 34 8" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden style={{ display: "inline-block" }}>
-      <path d="M1 4 H7" />
-      <rect x="13" y="1" width="6" height="6" />
-      <path d="M26 1 L32 7 M32 1 L26 7" />
-    </svg>
-  );
-}
-
-function PracticeDesktop() {
-  return (
-    <div className="dr-mini dr-mini-desk" aria-hidden>
-      <div className="dr-mini-win" style={{ left: "8%", top: "12%" }}>
-        <div className="dr-mini-bar" style={{ background: "#107c41" }}>Excel <WinButtons /></div>
-      </div>
-      <div className="dr-mini-win" style={{ left: "26%", top: "30%" }}>
-        <div className="dr-mini-bar" style={{ background: "#0f6cbd" }}>Outlook <WinButtons /></div>
-      </div>
-      <div className="dr-mini-task"><span>Outlook</span><span className="on">Excel</span><span>Files</span></div>
+          </div>
+        </figure>
+        <p className="dr-how-real">These are real screens from the course, not drawings.</p>
+      </FadeUp>
     </div>
   );
 }
@@ -394,41 +374,46 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
         <ProofBand tone="sand" forFirms />
 
         {/* WHO IT IS FOR ──────────────────────────────────── */}
-        {/* A night band between the sand sections, so the page has a second
-            dark beat after the hero: a faint grid, two glows, and four glass
-            cards, each with its own animated graphic. */}
-        <div className="dr-night">
-          <span className="dr-night-grid" aria-hidden />
-          <section id="who" className="dr-section">
+        {/* Two columns on sand: the headline, the lede and the one sourced
+            figure on the left; four kinds of learner on the right, each in
+            their own words with what the course does for them. */}
+        <section id="who" className="dr-section">
+          <div className="dr-who">
             <FadeUp>
               <p style={sectionMark}>{"// Who it is for"}</p>
-              <h2 style={{ ...h2, color: "#ffffff" }}>
-                Whether you are new to the desk <span className="dr-grad-night">or already at one.</span>
+              <h2 style={h2}>
+                Whether you are new to the desk <em className="dr-em">or already at one.</em>
               </h2>
-              <p style={{ ...lede, color: "rgba(238,242,245,0.8)" }}>
-                More than half of working-age adults in the UK cannot yet do all twenty of the digital tasks employers and government call essential for work (
-                <a className="dr-src dr-src-night" href="https://futuredotnow.uk/final-report-the-economic-impact-of-closing-the-work-essential-digital-skills-gap" target="_blank" rel="noopener noreferrer">
-                  FutureDotNow, 2025
-                </a>
-                ). Wherever you are starting from, Desk Ready makes the fundamentals second nature.
+              <p style={lede}>
+                Nobody sits you down and shows you this. Most people pick it up as they go, and it shows in the gaps. Desk Ready makes the fundamentals second nature, wherever you are starting from.
+              </p>
+              <p className="dr-stat">
+                <b>1 in 2</b>
+                <span>
+                  working-age adults in the UK cannot yet do all twenty of the digital tasks employers and government call essential for work.{" "}
+                  <a className="dr-src" href="https://futuredotnow.uk/final-report-the-economic-impact-of-closing-the-work-essential-digital-skills-gap" target="_blank" rel="noopener noreferrer">
+                    FutureDotNow, 2025
+                  </a>
+                </span>
               </p>
             </FadeUp>
-            <div className="dr-who-grid">
+            <ul className="dr-who-rows">
               {WHO.map((w, i) => (
-                <FadeUp key={w.title} delay={0.07 * i}>
-                  <article className="dr-who" style={{ "--dr-accent": w.accent } as CSSProperties}>
-                    <div className="dr-who-art">
-                      <w.Art />
+                <li key={w.tag}>
+                  <FadeUp delay={0.06 * i}>
+                    <div className="dr-who-row">
+                      <span className="dr-who-tag">{w.tag}</span>
+                      <div>
+                        <q>{w.quote}</q>
+                        <p>{w.outcome}</p>
+                      </div>
                     </div>
-                    <span className="dr-who-n">{w.n}</span>
-                    <h3>{w.title}</h3>
-                    <p>{w.text}</p>
-                  </article>
-                </FadeUp>
+                  </FadeUp>
+                </li>
               ))}
-            </div>
-          </section>
-        </div>
+            </ul>
+          </div>
+        </section>
 
         {/* WHAT YOU LEARN ─────────────────────────────────── */}
         <section id="learn" className="dr-section">
@@ -493,103 +478,62 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
           </FadeUp>
         </section>
 
-        {/* HANDS ON ───────────────────────────────────────── */}
-        <section className="dr-section">
-          <FadeUp>
-            <p style={sectionMark}>{"// Hands on"}</p>
-            <h2 style={h2}>
-              You learn it by <span className="dr-grad">doing it.</span>
-            </h2>
-            <p style={lede}>Every lesson ends with the real thing, in a pretend version of the tools offices use. Press Send or Check and see straight away what is right and what to fix.</p>
-          </FadeUp>
-          <div className="dr-grid-3" style={{ marginTop: 34 }}>
-            {[
-              { title: "A pretend inbox", text: "Write subject lines, greetings, chasers and apologies, and get every point marked when you press Send.", Art: PracticeInbox },
-              { title: "A pretend spreadsheet", text: "Type real business data into rows and columns, tidy it, sort it, filter it and check it against the paperwork.", Art: PracticeSheet },
-              { title: "A pretend desktop", text: "Open, switch and close windows, copy and paste, save a file and find it again, until it feels normal.", Art: PracticeDesktop },
-            ].map(({ title, text, Art }, i) => (
-              <FadeUp key={title} delay={0.06 * i}>
-                <article className="dr-card dr-hands">
-                  <div className="dr-hands-stage">
-                    <Art />
-                  </div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </article>
-              </FadeUp>
-            ))}
-          </div>
-        </section>
-
         {/* HOW IT WORKS ───────────────────────────────────── */}
         <section id="how" className="dr-section">
-          <span className="dr-glow dr-glow-green" aria-hidden />
-          <div className="dr-how-head">
-            <FadeUp>
+          <FadeUp>
+            <div className="dr-how-head">
               <p style={sectionMark}>{"// How it works"}</p>
               <h2 style={h2}>
-                Ten minutes at a time, <span className="dr-grad">at your kitchen table.</span>
+                Ten minutes at a time, <em className="dr-em">at your kitchen table.</em>
               </h2>
               <p style={lede}>Learn in the evening, on a lunch break, whenever suits you. Stop any time and carry on where you left off.</p>
-            </FadeUp>
-            <FadeUp delay={0.08} y={20}>
-              <figure className="dr-photo-panel">
-                <picture>
-                  <source type="image/webp" srcSet="/desk-ready/home.webp" />
-                  <img src="/desk-ready/home.jpg" alt="A woman learning on a laptop at her kitchen table in the evening, with a notebook and a mug of tea beside her" loading="lazy" />
-                </picture>
-              </figure>
-            </FadeUp>
-          </div>
-          <div className="dr-grid-4" style={{ marginTop: 34 }}>
-            {STEPS.map((s, i) => (
-              <FadeUp key={s.n} delay={0.06 * i}>
-                <article className="dr-card dr-step" style={{ "--dr-accent": s.colour } as CSSProperties}>
-                  <span className="dr-step-n">{s.n}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </article>
-              </FadeUp>
-            ))}
-          </div>
+            </div>
+          </FadeUp>
+          <HowItWorks />
         </section>
 
         {/* PRICE ──────────────────────────────────────────── */}
-        {/* the last section: the extra room at the foot sits above the footer */}
+        {/* One split card: the price and the Purchase button on night, what
+            the one payment includes on paper. The last section, so it
+            carries the extra room above the footer. */}
         <section id="price" className="dr-section" style={{ paddingBottom: "calc(var(--lv2-rail) * 2.2)" }}>
-          <span className="dr-glow dr-glow-blue" aria-hidden />
-          <div className="dr-price-wrap">
-            <FadeUp>
-              <p style={sectionMark}>{"// Price"}</p>
-              <h2 style={h2}>
-                One price. <span className="dr-grad">Yours for life.</span>
-              </h2>
-              <p style={lede}>Pay once and every module is yours, including every update and every new lesson we add.</p>
-            </FadeUp>
-            <FadeUp delay={0.08}>
-              <article className="dr-price">
-                <span className="dr-part-tag" style={{ color: "#2b59c3" }}>Desk Ready</span>
-                <p className="dr-price-figure">
-                  {price}
-                  <span>once</span>
-                </p>
-                <p className="dr-price-unit">VAT included · lifetime access</p>
-                <ul>
-                  <li>All fourteen modules and the final task</li>
-                  <li>A pretend inbox, spreadsheet and desktop to practise in</li>
-                  <li>Instant marking on every task</li>
-                  <li>Any computer with a web browser</li>
-                </ul>
-                <Link href={SIGNUP} className="dr-pill" style={{ alignSelf: "stretch" }}>
+          <FadeUp>
+            <div className="dr-buy">
+              <div className="dr-buy-left">
+                <p style={{ ...sectionMark, background: "rgba(255,255,255,0.12)", boxShadow: "none" }}>{"// Price"}</p>
+                <h2 style={{ ...h2, color: "#ffffff" }}>
+                  One price.
+                  <br />
+                  <em className="dr-em dr-em-night">Yours for life.</em>
+                </h2>
+                <div className="dr-amount">
+                  <b>{price}</b>
+                  <span>
+                    once
+                    <small>VAT included · lifetime access</small>
+                  </span>
+                </div>
+                <Link href={SIGNUP} className="dr-buy-btn">
                   Purchase for {price}
-                  <span aria-hidden style={{ marginLeft: 10, fontSize: 17, lineHeight: 1 }}>&rarr;</span>
+                  <span aria-hidden>&rarr;</span>
                 </Link>
-                <p className="dr-price-fine">
+                <p className="dr-buy-signin">
                   Already have an account? <Link href="/desk-ready/login">Sign in</Link>
                 </p>
-              </article>
-            </FadeUp>
-          </div>
+              </div>
+              <div className="dr-buy-right">
+                <h3>Everything is included</h3>
+                <ul>
+                  {INCLUDED.map(([title, text]) => (
+                    <li key={title}>
+                      <b>{title}</b>
+                      <span>{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </FadeUp>
         </section>
       </main>
       <Footer tone="sand" />
@@ -707,24 +651,9 @@ export default function DeskReadyLanding({ priceGBP }: { priceGBP: number }) {
         .dr-section > *:not(.dr-glow) { position: relative; z-index: 1; }
         .dr-section :is(a, button, summary, input):focus-visible { outline: 2px solid #2b59c3; outline-offset: 3px; }
         .dr-glow { position: absolute; pointer-events: none; z-index: 0; border-radius: 50%; filter: blur(60px); opacity: 0.55; }
-        .dr-glow-blue { width: 560px; height: 560px; right: -160px; top: -60px; background: radial-gradient(circle, rgba(43,89,195,0.3), transparent 65%); }
         .dr-glow-violet { width: 560px; height: 560px; left: -200px; top: 60px; background: radial-gradient(circle, rgba(124,92,255,0.3), transparent 65%); }
-        .dr-glow-green { width: 480px; height: 480px; right: -160px; top: 120px; background: radial-gradient(circle, rgba(76,195,138,0.25), transparent 65%); }
         .dr-grad { background: linear-gradient(92deg, #0a7085 0%, #2b59c3 50%, #5744c9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .dr-src { color: #2b59c3; text-decoration: underline; text-underline-offset: 3px; }
-
-        .dr-card {
-          position: relative; height: 100%; box-sizing: border-box; padding: 26px 24px; border-radius: 18px;
-          background: linear-gradient(180deg, rgba(244,239,231,0.78), rgba(255,253,248,0.78));
-          border: 1px solid rgba(20,22,29,0.24);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 50px -30px rgba(43,89,195,0.35);
-          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-        }
-        .dr-card h3 { margin: 0; font-family: var(--lv2-font-display); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.01em; color: #14161d; }
-        .dr-card p { margin: 10px 0 0; font-family: var(--lv2-font-display); font-size: 14.5px; line-height: 1.6; color: rgba(17,22,38,0.8); }
-        .dr-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-        .dr-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-        .dr-grid-3 > *, .dr-grid-4 > * { height: 100%; }
 
         /* the course: six parts, as dark panels in a bento grid */
         .dr-parts { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; margin-top: 34px; align-items: stretch; }
@@ -797,125 +726,99 @@ ${PREVIEW_CSS}
         }
         @media (max-width: 560px) { .dr-final { flex-direction: column; align-items: flex-start; } }
 
-        /* hands on: the three drawings */
-        .dr-hands { display: flex; flex-direction: column; transition: transform .25s ease, box-shadow .25s ease; }
-        .dr-hands:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 34px 70px -34px rgba(43,89,195,0.6); }
-        /* each drawing floats on a small dark "screen" with a grid and a glow */
-        .dr-hands-stage {
-          position: relative; margin: -8px -8px 20px; padding: 18px; border-radius: 14px; overflow: hidden;
-          background: radial-gradient(120% 90% at 50% 0%, rgba(43,89,195,0.35), transparent 60%), #0b1117;
-          border: 1px solid rgba(127,178,255,0.22);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-        }
-        .dr-hands-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(127,178,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(127,178,255,0.08) 1px, transparent 1px); background-size: 22px 22px; }
-        .dr-hands-stage .dr-mini { margin-bottom: 0; box-shadow: 0 20px 40px -18px rgba(0,0,0,0.8), 0 0 0 1px rgba(127,178,255,0.25), 0 0 34px -10px rgba(127,178,255,0.55); transition: transform .3s ease; }
-        .dr-hands:hover .dr-hands-stage .dr-mini { transform: translateY(-3px) scale(1.015); }
-        .dr-mini { position: relative; height: 168px; margin-bottom: 18px; border-radius: 12px; overflow: hidden; background: #ffffff; border: 1px solid rgba(20,22,29,0.16); box-shadow: 0 16px 34px -22px rgba(20,22,29,0.5); font-family: var(--lv2-font-display); }
-        .dr-mini-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; color: #ffffff; font-size: 11.5px; font-weight: 700; }
-        .dr-mini-body { display: flex; flex-direction: column; height: calc(100% - 28px); box-sizing: border-box; padding: 8px 10px; font-size: 12px; color: #2a2e36; }
-        .dr-mini-line { padding-bottom: 5px; border-bottom: 1px solid rgba(20,22,29,0.08); font-weight: 600; }
-        .dr-mini-line span { color: #8a8f98; font-weight: 400; margin-right: 6px; }
-        .dr-mini-text { margin-top: 6px; line-height: 1.45; }
-        .dr-mini-ticks { margin-top: auto; padding-top: 6px; border-top: 1px solid rgba(20,22,29,0.08); font-size: 10.5px; color: #1b7a43; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .dr-mini-grid { display: grid; grid-template-columns: 22px 1.5fr 1fr 0.8fr; font-size: 11.5px; color: #2a2e36; }
-        .dr-mini-grid span { padding: 6px; border-right: 1px solid #e3ded4; border-bottom: 1px solid #e3ded4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .dr-mini-grid .h { background: #efeae1; color: #767c87; font-size: 10px; text-align: center; padding: 4px 2px; }
-        .dr-mini-grid .b { font-weight: 700; }
-        .dr-mini-grid .sel { outline: 2px solid #107c41; outline-offset: -2px; }
-        .dr-mini-desk { background: linear-gradient(160deg, #3b6fd1, #22468f); }
-        .dr-mini-win { position: absolute; width: 62%; height: 52%; border-radius: 6px; overflow: hidden; background: #ffffff; box-shadow: 0 10px 22px rgba(0,0,0,0.3); }
-        .dr-mini-task { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(246,243,238,0.92); font-size: 10.5px; font-weight: 700; color: #14161d; }
-        .dr-mini-task span { padding: 3px 7px; border-radius: 5px; }
-        .dr-mini-task .on { background: rgba(43,89,195,0.14); border-bottom: 2px solid #107c41; }
+        /* the second half of a headline, in solid blue */
+        .dr-em { font-style: normal; color: #2b59c3; }
+        .dr-em-night { color: #8fb4ff; }
 
-        /* who it is for: the night band and its glass cards */
-        .dr-night { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(70% 60% at 85% 10%, rgba(87,68,201,0.32), transparent 60%), radial-gradient(60% 60% at 10% 90%, rgba(10,112,133,0.32), transparent 60%), #0b1117; color: #eef2f5; }
-        .dr-night-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(127,178,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(127,178,255,0.06) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%); }
-        .dr-night .dr-section { z-index: 1; padding-top: calc(var(--lv2-rail) * 1.6); padding-bottom: calc(var(--lv2-rail) * 1.6); }
-        .dr-src-night { color: #9fc4ff; }
-        .dr-who-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 38px; }
-        .dr-who-grid > * { height: 100%; }
-        .dr-who {
-          position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column;
-          padding: 18px 18px 22px; border-radius: 20px; color: var(--dr-accent);
-          background: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.025));
-          border: 1px solid rgba(255,255,255,0.12);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 30px 60px -36px rgba(0,0,0,0.9);
-          backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-          transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-        }
-        /* a lit edge along the top in the card's colour */
-        .dr-who::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--dr-accent), transparent); box-shadow: 0 0 14px var(--dr-accent); }
-        .dr-who:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--dr-accent) 55%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 36px 70px -34px color-mix(in srgb, var(--dr-accent) 70%, transparent); }
-        .dr-who-art { position: relative; height: 112px; margin-bottom: 18px; border-radius: 14px; background: radial-gradient(100% 100% at 50% 100%, color-mix(in srgb, var(--dr-accent) 22%, transparent), transparent 70%), rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .dr-art { width: 100%; height: 100%; display: block; padding: 8px 6px; box-sizing: border-box; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--dr-accent) 55%, transparent)); }
-        .dr-who-n { font-family: var(--lv2-font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.18em; color: var(--dr-accent); }
-        .dr-who h3 { margin: 6px 0 0; font-family: var(--lv2-font-display); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; color: #ffffff; }
-        .dr-who p { margin: 10px 0 0; font-family: var(--lv2-font-display); font-size: 14.5px; line-height: 1.6; color: rgba(238,242,245,0.76); }
-        @media (prefers-reduced-motion: no-preference) {
-          .dr-art-bar { transform-box: fill-box; transform-origin: bottom; animation: dr-bar 3.2s ease-in-out infinite; }
-          .dr-art-trend { stroke-dasharray: 100 120; animation: dr-draw 3.2s ease-in-out infinite; }
-          .dr-art-head { animation: dr-head 3.2s ease-in-out infinite; }
-          .dr-art-path { stroke-dasharray: 260 300; animation: dr-draw-long 3.4s ease-in-out infinite; }
-          .dr-art-stop { animation: dr-blink 3.4s ease-in-out infinite; }
-          .dr-art-fill { animation: dr-fill 3.6s ease-in-out infinite; }
-          .dr-art-ring { stroke-dasharray: 100; animation: dr-ring 4s ease-in-out infinite; }
-          .dr-art-orbit { transform-box: view-box; transform-origin: 110px 55px; animation: dr-orbit 4s linear infinite; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .dr-art-fill { opacity: 0.85; }
-          .dr-art-ring { stroke-dasharray: 100; stroke-dashoffset: 25; }
-        }
-        @keyframes dr-bar { 0%, 100% { transform: scaleY(0.72); } 50% { transform: scaleY(1); } }
-        /* draw in, hold, then fade: never erase from the start, which left the
-           arrowhead floating on its own */
-        @keyframes dr-draw { 0% { stroke-dashoffset: 104; opacity: 1; } 50%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-        @keyframes dr-head { 0%, 46% { opacity: 0; } 54%, 85% { opacity: 1; } 100% { opacity: 0; } }
-        @keyframes dr-draw-long { 0% { stroke-dashoffset: 266; opacity: 1; } 60%, 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-        @keyframes dr-blink { 0%, 100% { opacity: 0.35; } 20%, 60% { opacity: 1; } }
-        @keyframes dr-fill { 0%, 15% { opacity: 0; } 35%, 80% { opacity: 0.9; } 100% { opacity: 0; } }
-        @keyframes dr-ring { 0% { stroke-dashoffset: 100; } 70%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 100; } }
-        @keyframes dr-orbit { to { transform: rotate(360deg); } }
-        @media (max-width: 1100px) { .dr-who-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 560px) { .dr-who-grid { grid-template-columns: 1fr; } }
+        /* who it is for: two columns on sand */
+        .dr-who { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+        .dr-stat { margin: 30px 0 0; padding: 20px 22px; display: flex; gap: 18px; align-items: center; border-radius: 14px; background: #fbf8f3; border: 1px solid #e2d9cb; }
+        .dr-stat b { font-family: var(--lv2-font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: #14161d; white-space: nowrap; }
+        .dr-stat span { font-family: var(--lv2-font-display); font-size: 14px; line-height: 1.5; color: rgba(17,22,38,0.82); }
+        .dr-who-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e2d9cb; }
+        .dr-who-rows > li { border-bottom: 1px solid #e2d9cb; }
+        .dr-who-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 26px; padding: 26px 0; }
+        .dr-who-tag { padding-top: 6px; font-family: var(--lv2-font-mono); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; color: #2b59c3; }
+        .dr-who-row q { display: block; quotes: "“" "”"; font-family: var(--lv2-font-display); font-size: 21px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 500; color: #14161d; }
+        .dr-who-row p { margin: 9px 0 0; font-family: var(--lv2-font-display); font-size: 15.5px; line-height: 1.55; color: rgba(17,22,38,0.82); }
 
-        /* how it works */
-        .dr-how-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; align-items: center; }
-        .dr-photo-panel { position: relative; margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: 3 / 2; border: 1px solid rgba(20,22,29,0.24); box-shadow: 0 30px 70px -40px rgba(43,89,195,0.6), 0 20px 50px -30px rgba(0,0,0,0.5); background: #e8dfd0; }
-        .dr-photo-panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-        .dr-step { border-top: 2px solid var(--dr-accent); }
-        .dr-step-n { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 14px; border-radius: 50%; background: var(--dr-accent); color: #fffdfa; box-shadow: 0 0 22px -4px var(--dr-accent); font-family: var(--lv2-font-mono); font-size: 12px; font-weight: 800; }
-
-        /* price */
-        .dr-price-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; }
-        .dr-price {
-          display: flex; flex-direction: column; gap: 6px; padding: 30px 28px 26px; border-radius: 22px;
-          background: linear-gradient(180deg, rgba(255,253,248,0.95), rgba(244,239,231,0.9));
-          border: 1px solid rgba(20,22,29,0.22); border-top: 3px solid #2b59c3;
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 40px 80px -40px rgba(43,89,195,0.7);
+        /* how it works: the steps as tabs, and the chosen step's real screen */
+        .dr-how-head { max-width: 760px; }
+        .dr-how-body { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 44px; align-items: start; }
+        .dr-how-steps { display: grid; gap: 10px; }
+        .dr-how-step {
+          display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; width: 100%; box-sizing: border-box; padding: 18px; margin: 0;
+          border-radius: 16px; border: 1px solid transparent; background: transparent; text-align: left; cursor: pointer; color: inherit; font: inherit;
+          transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
         }
-        .dr-price-figure { margin: 6px 0 0; font-family: var(--lv2-font-display); font-size: clamp(3.2rem, 6vw, 4.4rem); line-height: 1; letter-spacing: -0.04em; font-weight: 500; color: #14161d; }
-        .dr-price-figure span { margin-left: 10px; font-size: 1.1rem; letter-spacing: 0; font-weight: 600; color: rgba(17,22,38,0.6); }
-        .dr-price-unit { margin: 0; font-family: var(--lv2-font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(17,22,38,0.62); }
-        .dr-price ul { list-style: none; margin: 16px 0 20px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-        .dr-price li { position: relative; padding: 9px 0 0 22px; border-top: 1px solid rgba(86,68,45,0.14); font-family: var(--lv2-font-display); font-size: 14.5px; line-height: 1.5; color: rgba(17,22,38,0.88); }
-        .dr-price li:first-child { border-top: 0; padding-top: 0; }
-        .dr-price li::before { content: ""; position: absolute; left: 2px; top: 16px; width: 6px; height: 6px; border-radius: 999px; background: #2b59c3; }
-        .dr-price li:first-child::before { top: 7px; }
-        .dr-price-fine { margin: 14px 0 0; text-align: center; font-family: var(--lv2-font-display); font-size: 14px; color: rgba(17,22,38,0.7); }
-        .dr-price-fine a { color: #2b59c3; font-weight: 600; }
+        .dr-how-step:hover { background: rgba(255,255,255,0.5); }
+        .dr-how-step.on { background: #fbf8f3; border-color: #e2d9cb; box-shadow: 0 18px 34px -26px rgba(30,40,70,0.5); }
+        .dr-how-n { width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-family: var(--lv2-font-display); font-size: 16px; font-weight: 650; color: #5d6472; border: 1.5px solid #cfc5b5; }
+        .dr-how-step.on .dr-how-n { background: #2b59c3; border-color: #2b59c3; color: #ffffff; }
+        .dr-how-words { display: block; min-width: 0; }
+        .dr-how-words b { display: block; padding-top: 8px; font-family: var(--lv2-font-display); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: #14161d; }
+        .dr-how-text { display: block; margin-top: 8px; font-family: var(--lv2-font-display); font-size: 15px; line-height: 1.55; color: rgba(17,22,38,0.82); }
+        .dr-how-shot { margin: 0; border-radius: 14px; overflow: hidden; background: #ffffff; border: 1px solid #d5ccbd; box-shadow: 0 40px 70px -44px rgba(20,30,60,0.55); }
+        .dr-how-bar { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #ebe5db; border-bottom: 1px solid #d9d0c2; }
+        .dr-how-bar i { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; background: #cdc3b3; }
+        .dr-how-bar span { margin-left: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--lv2-font-display); font-size: 13px; color: #3a4658; }
+        .dr-how-imgs { position: relative; aspect-ratio: 16 / 9; background: #f6f2ec; }
+        .dr-how-imgs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; opacity: 0; transition: opacity .45s ease; user-select: none; }
+        .dr-how-imgs img.on { opacity: 1; }
+        .dr-how-real { margin: 22px 0 0; text-align: right; font-family: var(--lv2-font-display); font-size: 13.5px; color: #5d6472; }
+        @media (prefers-reduced-motion: reduce) { .dr-how-imgs img, .dr-how-step { transition: none; } }
+
+        /* price: one split card, the price on night and what it includes on paper */
+        .dr-buy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: 22px; overflow: hidden; background: #fbf8f3; border: 1px solid #ddd3c4; box-shadow: 0 40px 80px -50px rgba(20,30,60,0.55); }
+        .dr-buy-left { padding: 64px 56px; color: #ffffff; background: radial-gradient(120% 90% at 0% 0%, rgba(58,110,224,0.35), transparent 60%), #0e1626; }
+        .dr-amount { margin-top: 34px; display: flex; align-items: flex-end; gap: 16px; font-family: var(--lv2-font-display); }
+        .dr-amount b { font-size: 104px; line-height: 0.86; font-weight: 600; letter-spacing: -0.04em; color: #ffffff; }
+        .dr-amount span { padding-bottom: 6px; font-size: 22px; color: rgba(255,255,255,0.82); }
+        .dr-amount small { display: block; margin-top: 8px; font-family: var(--lv2-font-mono); font-size: 11.5px; font-weight: 500; line-height: 1.45; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.66); text-wrap: balance; }
+        .dr-buy-btn {
+          margin-top: 36px; display: flex; justify-content: center; align-items: center; gap: 12px; height: 62px; border-radius: 999px; text-decoration: none;
+          background: linear-gradient(135deg, #3a6ee0 0%, #2b59c3 100%); color: #ffffff;
+          font-family: var(--lv2-font-display); font-size: 18px; font-weight: 650;
+          box-shadow: 0 18px 36px -16px rgba(58,110,224,0.9), inset 0 1px 0 rgba(255,255,255,0.35);
+          transition: transform .15s ease, box-shadow .2s ease;
+        }
+        .dr-buy-btn:hover { transform: translateY(-1px); box-shadow: 0 22px 40px -16px rgba(58,110,224,1), inset 0 1px 0 rgba(255,255,255,0.4); }
+        .dr-buy-btn:focus-visible { outline: 2px solid #a9c5ff !important; outline-offset: 3px; }
+        .dr-buy-signin { margin: 18px 0 0; text-align: center; font-family: var(--lv2-font-display); font-size: 14.5px; color: rgba(255,255,255,0.74); }
+        .dr-buy-signin a { color: #a9c5ff; text-decoration: underline; text-underline-offset: 3px; }
+        .dr-buy-signin a:focus-visible { outline-color: #a9c5ff !important; }
+        .dr-buy-right { padding: 64px 56px; }
+        .dr-buy-right h3 { margin: 0 0 8px; font-family: var(--lv2-font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #14161d; }
+        .dr-buy-right ul { list-style: none; margin: 0; padding: 0; }
+        .dr-buy-right li { position: relative; padding: 18px 0 18px 40px; border-bottom: 1px solid #e2d9cb; font-family: var(--lv2-font-display); }
+        .dr-buy-right li:last-child { border-bottom: 0; }
+        .dr-buy-right li::before { content: ""; position: absolute; left: 0; top: 20px; width: 24px; height: 24px; border-radius: 50%; background: #e3ecfd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%232b59c3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+        .dr-buy-right b { display: block; font-size: 17px; font-weight: 600; color: #14161d; }
+        .dr-buy-right li span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: rgba(17,22,38,0.82); }
+
+        @media (max-width: 900px) {
+          .dr-who { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+          .dr-who-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+          .dr-how-body, .dr-buy { grid-template-columns: minmax(0, 1fr); }
+          .dr-how-body { gap: 28px; }
+          .dr-how-real { text-align: left; }
+          .dr-buy-left, .dr-buy-right { padding: 44px 24px; }
+          .dr-amount b { font-size: 84px; }
+        }
+        /* on a phone the window title wraps rather than cutting off */
+        @media (max-width: 480px) {
+          .dr-how-bar { height: auto; min-height: 38px; padding: 8px 14px; }
+          .dr-how-bar span { white-space: normal; line-height: 1.35; }
+        }
 
         @media (max-width: 980px) {
           .dr-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
           .dr-sim { max-width: 620px; }
-          .dr-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .dr-grid-3 { grid-template-columns: 1fr; }
-          .dr-how-head, .dr-price-wrap { grid-template-columns: 1fr; }
         }
         /* below 375px the header cannot fit the brand, Sign in and the Purchase
            pill; Sign in stays reachable from the price card */
         @media (max-width: 374px) { .dr-page .lv2-nav-aside { display: none; } }
-        @media (max-width: 560px) { .dr-grid-4 { grid-template-columns: 1fr; } .dr-hero-img { object-position: 78% center; } }
+        @media (max-width: 560px) { .dr-hero-img { object-position: 78% center; } }
       `}</style>
     </div>
   );
