@@ -10,7 +10,7 @@ import topic5 from "./topic5";
  * Five topics, each with a real incident and the same hands-on lab: a
  * simulated Linux terminal (learn/LinuxTerminalLab.tsx) with a different
  * practice machine per topic. CompTIA Linux+ basics and the Linux side of
- * Security+. No briefing audio yet (the engine treats it as optional). */
+ * Security+. */
 const module22: WeekManifest = {
   id: "module-22",
   weekLabel: "Module 22",
@@ -25,6 +25,12 @@ const module22: WeekManifest = {
     "List processes and listening ports, and shut down a suspicious program and an unneeded service",
     "Harden a server: install updates, switch off root and password logins over SSH, and check a download's fingerprint",
   ],
+  briefing: {
+    introAudio: "/pro/briefings/m22-intro.mp3",
+    introBlurb: "A one-minute briefing from your instructor: what this module covers, and why it matters.",
+    outroAudio: "/pro/briefings/m22-outro.mp3",
+    outroBlurb: "A short recap of what you can now do, and the one idea to carry forward.",
+  },
   topics: [topic1, topic2, topic3, topic4, topic5],
 };
 
