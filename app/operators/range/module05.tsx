@@ -164,7 +164,7 @@ function OrderPanel({ surface, tokens, skeleton, host }: { surface: "login" | "s
   return (
     <div style={{ marginTop: 12, padding: "10px 13px", borderRadius: 9, background: "rgba(255,196,87,0.05)", border: "1px solid rgba(255,196,87,0.3)" }}>
       <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".1em", color: C.amber, fontWeight: 700, marginBottom: 6 }}>ORDER MATTERS · build it left to right</div>
-      <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 3, fontSize: 12.5, color: C.soft, lineHeight: 1.5 }}>{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+      <ol style={{ margin: 0, paddingLeft: 20, listStyle: "decimal", display: "grid", gap: 3, fontSize: 12.5, color: C.soft, lineHeight: 1.5 }}>{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
       <div style={{ marginTop: 7, fontFamily: MONO, fontSize: 12, color: C.mute, overflowX: "auto", whiteSpace: "pre" }}>shape: <span style={{ color: C.ink }}>{shape}</span></div>
     </div>
   );

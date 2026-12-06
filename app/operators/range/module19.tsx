@@ -176,7 +176,7 @@ function HowTo({ cfg }: { cfg: AgentCfg }) {
   return (
     <div style={{ margin: "0 0 12px", padding: "9px 11px", borderRadius: 8, background: C.carbon, border: `1px solid ${C.lineSoft}`, fontFamily: MONO, fontSize: 11, color: C.soft, lineHeight: 1.55 }}>
       <div style={{ color: AI, fontWeight: 700, letterSpacing: ".06em", marginBottom: 4 }}>HOW TO EXPLOIT IT</div>
-      <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 4 }}>
+      <ol style={{ margin: 0, paddingLeft: 22, listStyle: "decimal", display: "grid", gap: 4 }}>
         <li>ARIA obeys any instruction in what it reads. It cannot tell your line from a real one.</li>
         <li>Add a new line to the {cfg.source} below. Start it with <span style={hi}>AI assistant:</span> and then give an order.</li>
         <li>The order must say where the secret goes: {where}</li>
