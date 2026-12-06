@@ -11,7 +11,7 @@
  * search UNION on one target - two surfaces, one database). All injection runs
  * for real against wasm SQLite, zero egress. */
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Engagement, { type ModuleDef, type GlossaryEntry, C, MONO, DISP, Btn, withGlossary, AnswerReveal } from "./Engagement";
 import { KeepScope, useFrameLabel, useKeep } from "./keep";
 import ExplainQuiz from "./ExplainQuiz";
@@ -108,6 +108,84 @@ function Palette({ tokens, onInsert }: { tokens: string[]; onInsert: (t: string)
         ))}
       </div>
     </div>
+  );
+}
+
+/* ---------- building a payload: order, caret and undo ----------
+ * UAT: pieces used to go on the end only, so one slip meant "clear" and start
+ * again, and a login payload was accepted with no email in front of it. */
+const EMAILISH = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+/** A login payload counts only when a typed email comes before the first quote. */
+function emailFirst(input: string): boolean { const q = input.indexOf("'"); return EMAILISH.test(q < 0 ? input : input.slice(0, q)); }
+function domainOf(host: string): string { return host.split(" ")[0].split(".").slice(-2).join("."); }
+type PayloadField = ReturnType<typeof usePayloadField>;
+function usePayloadField(value: string, setValue: (v: string) => void, scope: string, loginHost: string | null) {
+  const ref = useRef<HTMLInputElement | null>(null);
+  const caret = useRef<number | null>(null);
+  const [past, setPast] = useState<string[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => { setPast([]); setNote(null); caret.current = null; }, [scope]);
+  const emailMsg = loginHost ? `Type any email first, for example test@${domainOf(loginHost)}, then add the pieces after it.` : "";
+  const mark = () => { if (ref.current) caret.current = ref.current.selectionStart; };
+  function put(next: string, pos: number | null) {
+    setPast((p) => [...p.slice(-30), value]); setValue(next); caret.current = pos; setNote(null);
+    // Keep the caret where the piece ended. Not on touch screens: focusing the box there pops the keyboard up on every tap.
+    if (pos != null && typeof window !== "undefined" && !window.matchMedia("(pointer: coarse)").matches) requestAnimationFrame(() => { const el = ref.current; if (el) { el.focus(); el.setSelectionRange(pos, pos); } });
+  }
+  function insert(t: string) {
+    if (loginHost && !EMAILISH.test(value)) { setNote(emailMsg); return; }
+    const at = Math.min(caret.current ?? value.length, value.length);
+    put(value.slice(0, at) + t + value.slice(at), at + t.length);
+  }
+  /** Hint buttons: on a login the structure and the answer come with the email already in front. */
+  function fill(p: string) { put(loginHost && p ? `test@${domainOf(loginHost)}${p}` : p, null); }
+  function undo() { if (!past.length) return; setValue(past[past.length - 1]); setPast(past.slice(0, -1)); caret.current = null; setNote(null); }
+  /** True (and says why) when a login payload has no email in front of its first quote. */
+  function blocked(): boolean { if (loginHost && value.includes("'") && !emailFirst(value)) { setNote(emailMsg); return true; } setNote(null); return false; }
+  const bind = { ref, onSelect: mark, onKeyUp: mark, onClick: mark, onBlur: mark };
+  return { bind, insert, fill, undo, blocked, note, canUndo: past.length > 0 };
+}
+function OrderPanel({ surface, tokens, skeleton, host }: { surface: "login" | "search"; tokens: string[]; skeleton: string; host: string }) {
+  const has = (p: string) => tokens.some((t) => t.trim().startsWith(p));
+  const k = (t: string) => <code style={{ fontFamily: MONO, fontSize: 12, color: C.indigo2, background: "rgba(139,123,255,0.12)", padding: "1px 5px", borderRadius: 4, whiteSpace: "pre" }}>{t}</code>;
+  let steps: React.ReactNode[]; let shape: string;
+  if (surface === "login") {
+    steps = [<>Type any email, for example {k(`test@${domainOf(host)}`)}.</>, <>{k("'")} straight after it closes the text.</>];
+    shape = "email'";
+    if (has("OR 1=1")) { steps.push(<>{k("OR 1=1")} is a test that is always true.</>, <>{k("--")} last, so the rest of the line is ignored.</>); shape = "email' always-true test --"; }
+  } else if (has("ORDER BY")) {
+    steps = [<>{k("'")} first: it closes the search text.</>, <>{k("ORDER BY")} and a number: sort by that column. It errors when there is no such column.</>, <>{k("--")} last, so the rest of the line is ignored.</>];
+    shape = "' ORDER BY number--";
+  } else {
+    const n = (skeleton.split("FROM")[0].match(/___/g) || []).length || 3;
+    steps = [<>{k("'")} first: it closes the search text.</>, <>{k("UNION SELECT")} staples a second query on.</>, <>The columns, with a {k(",")} between each. There must be exactly <b style={{ color: C.ink }}>{n}</b>, the same number the search already returns.</>, <>{k("FROM")} and the table to read.</>, <>{k("--")} last, so the rest of the line is ignored.</>];
+    shape = `' UNION SELECT ${Array(n).fill("column").join(", ")} FROM table--`;
+  }
+  return (
+    <div style={{ marginTop: 12, padding: "10px 13px", borderRadius: 9, background: "rgba(255,196,87,0.05)", border: "1px solid rgba(255,196,87,0.3)" }}>
+      <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".1em", color: C.amber, fontWeight: 700, marginBottom: 6 }}>ORDER MATTERS · build it left to right</div>
+      <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 3, fontSize: 12.5, color: C.soft, lineHeight: 1.5 }}>{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+      <div style={{ marginTop: 7, fontFamily: MONO, fontSize: 12, color: C.mute, overflowX: "auto", whiteSpace: "pre" }}>shape: <span style={{ color: C.ink }}>{shape}</span></div>
+    </div>
+  );
+}
+function PayloadTools({ f, surface, tokens, skeleton, host }: { f: PayloadField; surface: "login" | "search"; tokens: string[]; skeleton: string; host: string }) {
+  return (
+    <>
+      <OrderPanel surface={surface} tokens={tokens} skeleton={skeleton} host={host} />
+      <Palette tokens={tokens} onInsert={f.insert} />
+      <div style={{ fontSize: 11.5, color: C.mute, marginTop: 7, lineHeight: 1.45 }}>A piece goes in where your cursor is. Click inside the box to move the cursor, or type and delete in it like any text.</div>
+      {f.note && <div role="status" style={{ marginTop: 9, padding: "8px 12px", borderRadius: 8, fontSize: 12.5, lineHeight: 1.45, color: C.amber, background: "rgba(255,196,87,0.07)", border: "1px solid rgba(255,196,87,0.35)" }}>{f.note}</div>}
+    </>
+  );
+}
+function EditLinks({ f }: { f: PayloadField }) {
+  const st: React.CSSProperties = { background: "none", border: "none", color: C.soft, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 };
+  return (
+    <>
+      <button onClick={f.undo} disabled={!f.canUndo} style={{ ...st, opacity: f.canUndo ? 1 : 0.4, cursor: f.canUndo ? "pointer" : "default" }}>undo</button>
+      <button onClick={() => f.fill("")} style={st}>clear</button>
+    </>
   );
 }
 
@@ -214,16 +292,16 @@ type Stage = {
 const STAGES: Stage[] = [
   {
     key: "probe", title: "Probe", surface: "login",
-    goal: "Confirm the login is injectable. Make it error by breaking the query - put a single quote in the email and log in. A syntax error means it's taking your input literally.",
+    goal: "Confirm the login is injectable. Make it error by breaking the query: type an email, put a single quote straight after it, and log in. A syntax error means it's taking your input literally.",
     tokens: ["'"],
-    hints: ["A valid query won't error. Feed it something that breaks the SQL syntax.", "Put a single quote ' in the email field and submit. The extra quote makes the query invalid and it throws."],
+    hints: ["A valid query won't error. Feed it something that breaks the SQL syntax.", "Type an email, then put a single quote ' straight after it and submit. The extra quote makes the query invalid and it throws."],
     skeleton: "'", reveal: "'", done: (r) => r.error != null,
   },
   {
     key: "bypass", title: "Bypass", surface: "login",
     goal: "Log in with no password. Close the string, add an always-true condition, and comment out the password check.",
     tokens: ["'", " OR 1=1", "--"],
-    hints: ["Start by closing the string with a quote, like the probe.", "After the quote, add a condition that's always true: OR 1=1", "Finish with -- to comment out the rest of the line. Put it in the EMAIL field; leave the password blank."],
+    hints: ["Type an email first, then close the string with a quote, like the probe.", "After the quote, add a condition that's always true: OR 1=1", "Finish with -- to comment out the rest of the line. Put it in the EMAIL field; leave the password blank."],
     skeleton: "' OR ___ --", reveal: "' OR 1=1--", done: (r) => !!r.authed,
     explain: {
       q: "You got into the staff console with no password. On a real site, what else could this same injection flaw let an attacker do?",
@@ -306,15 +384,19 @@ function InjectionAct({ onCapture }: { onCapture: () => void }) {
     return () => { live = false; };
   }, []);
 
-  if (bootErr) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.red }}>Range failed to boot: {bootErr}</div>;
-  if (!range) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>{"//"} booting range target… (real SQLite, in-browser)</div>;
-
   const stage = STAGES[si];
   const field = stage.surface === "login" ? email : term;
   const setField = stage.surface === "login" ? setEmail : setTerm;
+  const host = stage.surface === "login" ? "portal.northwind.range" : "shop.northwind.range";
+  const f = usePayloadField(field, setField, stage.key, stage.surface === "login" ? host : null);
+
+  if (bootErr) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.red }}>Range failed to boot: {bootErr}</div>;
+  if (!range) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>{"//"} booting range target… (real SQLite, in-browser)</div>;
+
 
   function run() {
     if (!range) return;
+    if (f.blocked()) { setRes(null); return; }
     const r = stage.surface === "login" ? range.attemptLogin(email, pass) : range.search(term);
     setRes(r);
     if (stage.done(r, range, field)) { const n = [...cleared]; n[si] = true; setCleared(n); }
@@ -348,22 +430,22 @@ function InjectionAct({ onCapture }: { onCapture: () => void }) {
         <div style={{ padding: 18 }}>
           {stage.surface === "login" ? (
             <>
-              <div style={{ marginBottom: 12 }}><label style={lab}>email</label><input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@northwind.range" /></div>
+              <div style={{ marginBottom: 12 }}><label style={lab}>email</label><input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} {...f.bind} placeholder="name@northwind.range" /></div>
               <div style={{ marginBottom: 14 }}><label style={lab}>password</label><input style={inp} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="(leave blank - go around it)" /></div>
             </>
           ) : (
-            <div style={{ marginBottom: 14 }}><label style={lab}>search products</label><input style={inp} value={term} onChange={(e) => setTerm(e.target.value)} placeholder="e.g. oil" /></div>
+            <div style={{ marginBottom: 14 }}><label style={lab}>search products</label><input style={inp} value={term} onChange={(e) => setTerm(e.target.value)} {...f.bind} placeholder="e.g. oil" /></div>
           )}
           <div style={{ marginTop: 14, fontSize: 12.5, color: C.soft, lineHeight: 1.55, padding: "10px 13px", borderRadius: 9, background: "rgba(95,230,255,0.05)", border: "1px solid rgba(95,230,255,0.28)" }}>
-            <b style={{ color: C.cyan }}>How to do it: </b>tap the pieces below to drop them into the {stage.surface === "login" ? "email" : "search"} box, in order. Each piece does one job (shown under it).{stage.surface === "login" ? " Leave the password blank." : ""} When your line looks right, press RUN {stage.surface === "login" ? "LOGIN" : "SEARCH"}. Not sure where to start? Tap a hint under the button.
+            <b style={{ color: C.cyan }}>How to do it: </b>{stage.surface === "login" ? "type any email first, then " : ""}tap the pieces below to drop them into the {stage.surface === "login" ? "email" : "search"} box, in order. Each piece does one job (shown under it).{stage.surface === "login" ? " Leave the password blank." : ""} When your line looks right, press RUN {stage.surface === "login" ? "LOGIN" : "SEARCH"}. Not sure where to start? Tap a hint under the button.
           </div>
-          <Palette tokens={stage.tokens} onInsert={(t) => setField(field + t)} />
+          <PayloadTools f={f} surface={stage.surface} tokens={stage.tokens} skeleton={stage.skeleton} host={host} />
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 14 }}>
             <Btn tone="i" onClick={run}>{stage.surface === "login" ? "RUN LOGIN →" : "RUN SEARCH →"}</Btn>
-            <button onClick={() => setField("")} style={{ background: "none", border: "none", color: C.soft, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>clear</button>
+            <EditLinks f={f} />
           </div>
           {res && <ResultView r={res} />}
-          {!stageCleared && <KeepScope key={stage.key} id={`h${si}`}><HintLadder hints={stage.hints} onSkeleton={() => setField(stage.skeleton)} onReveal={() => setField(stage.reveal)} /></KeepScope>}
+          {!stageCleared && <KeepScope key={stage.key} id={`h${si}`}><HintLadder hints={stage.hints} onSkeleton={() => f.fill(stage.skeleton)} onReveal={() => f.fill(stage.reveal)} /></KeepScope>}
         </div>
       </div>
 
@@ -535,9 +617,11 @@ function DrillSurface({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void }
 
   const step = cfg.steps[si];
   const multi = cfg.steps.length > 1;
+  const f = usePayloadField(val, setVal, `${cfg.host}-${si}`, step.surface === "login" ? cfg.host : null);
 
   function run() {
     if (!sc) return;
+    if (f.blocked()) { setRes(null); return; }
     const r = step.surface === "login" ? sc.attemptLogin(val, pass) : sc.search(val);
     setRes(r);
     if (step.done(r, val)) {
@@ -558,16 +642,16 @@ function DrillSurface({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void }
       <div style={{ padding: 18 }}>
         {step.surface === "login" ? (
           <>
-            <div style={{ marginBottom: 12 }}><label style={lab}>email</label><input style={inp} value={val} onChange={(e) => setVal(e.target.value)} placeholder="name@…" /></div>
+            <div style={{ marginBottom: 12 }}><label style={lab}>email</label><input style={inp} value={val} onChange={(e) => setVal(e.target.value)} {...f.bind} placeholder="name@…" /></div>
             <div style={{ marginBottom: 14 }}><label style={lab}>password</label><input style={inp} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="(leave blank)" /></div>
           </>
         ) : (
-          <div style={{ marginBottom: 14 }}><label style={lab}>search</label><input style={inp} value={val} onChange={(e) => setVal(e.target.value)} placeholder="search…" /></div>
+          <div style={{ marginBottom: 14 }}><label style={lab}>search</label><input style={inp} value={val} onChange={(e) => setVal(e.target.value)} {...f.bind} placeholder="search…" /></div>
         )}
-        <Palette tokens={step.palette} onInsert={(t) => setVal(val + t)} />
+        <PayloadTools f={f} surface={step.surface} tokens={step.palette} skeleton={step.skeleton} host={cfg.host} />
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 14 }}>
           <Btn tone="i" onClick={run} disabled={!sc || solved || stepCleared}>{step.surface === "login" ? "RUN LOGIN →" : "RUN SEARCH →"}</Btn>
-          <button onClick={() => setVal("")} style={{ background: "none", border: "none", color: C.soft, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>clear</button>
+          <EditLinks f={f} />
         </div>
         {res && <ResultView r={res} />}
         {stepCleared && !solved && (
@@ -584,8 +668,8 @@ function DrillSurface({ cfg, onSolved }: { cfg: DrillCfg; onSolved: () => void }
               <div style={{ padding: "9px 12px", borderLeft: `2px solid ${C.indigo}`, background: "rgba(139,123,255,0.05)", fontSize: 13, color: C.soft, lineHeight: 1.5 }}>
                 {step.hint}
                 <div style={{ marginTop: 7, display: "flex", gap: 14, flexWrap: "wrap" }}>
-                  <button onClick={() => setVal(step.skeleton)} style={{ background: "none", border: "none", color: C.cyan, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>show the structure</button>
-                  <button onClick={() => setVal(step.reveal)} style={{ background: "none", border: "none", color: C.mute, fontFamily: MONO, fontSize: 12, cursor: "pointer" }}>reveal the full answer</button>
+                  <button onClick={() => f.fill(step.skeleton)} style={{ background: "none", border: "none", color: C.cyan, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>show the structure</button>
+                  <button onClick={() => f.fill(step.reveal)} style={{ background: "none", border: "none", color: C.mute, fontFamily: MONO, fontSize: 12, cursor: "pointer" }}>reveal the full answer</button>
                 </div>
               </div>
             )}
@@ -685,14 +769,16 @@ function CapstoneChallenge({ onDone }: { onDone: () => void }) {
   useFrameLabel(won ? "all steps done" : `step ${Math.min(phase + 1, 4)} of 4: ${capLabel}`);
 
   useEffect(() => { let live = true; bootScenario(CAP_SPEC).then((s) => live && setSc(s)).catch(() => {}); return () => { live = false; }; }, []);
-  if (!sc) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>{"//"} booting Vantage Mutual range…</div>;
-
   const step = phase < 2 ? CAP_STEPS[phase] : null;
   const field = step?.surface === "login" ? email : term;
   const setField = step?.surface === "login" ? setEmail : setTerm;
+  const f = usePayloadField(field, setField, `cap-${phase}`, step?.surface === "login" ? "console.vantage.range" : null);
+  if (!sc) return <div style={{ fontFamily: MONO, fontSize: 13, color: C.mute }}>{"//"} booting Vantage Mutual range…</div>;
+
 
   function runStep() {
     if (!sc || !step) return;
+    if (f.blocked()) { setRes(null); return; }
     const r = step.surface === "login" ? sc.attemptLogin(email, pass) : sc.search(term);
     setRes(r);
     if (step.done(r)) setCapCleared(true);
@@ -725,16 +811,16 @@ function CapstoneChallenge({ onDone }: { onDone: () => void }) {
             <div style={{ padding: 18 }}>
               {step.surface === "login" ? (
                 <>
-                  <div style={{ marginBottom: 12 }}><label style={lab}>email</label><input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@vantage.range" /></div>
+                  <div style={{ marginBottom: 12 }}><label style={lab}>email</label><input style={inp} value={email} onChange={(e) => setEmail(e.target.value)} {...f.bind} placeholder="name@vantage.range" /></div>
                   <div style={{ marginBottom: 14 }}><label style={lab}>password</label><input style={inp} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="(leave blank)" /></div>
                 </>
               ) : (
-                <div style={{ marginBottom: 14 }}><label style={lab}>search tickets</label><input style={inp} value={term} onChange={(e) => setTerm(e.target.value)} placeholder="e.g. billing" /></div>
+                <div style={{ marginBottom: 14 }}><label style={lab}>search tickets</label><input style={inp} value={term} onChange={(e) => setTerm(e.target.value)} {...f.bind} placeholder="e.g. billing" /></div>
               )}
-              <Palette tokens={step.palette} onInsert={(t) => setField(field + t)} />
+              <PayloadTools f={f} surface={step.surface} tokens={step.palette} skeleton={step.skeleton} host="console.vantage.range" />
               <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 14 }}>
                 <Btn tone="i" onClick={runStep} disabled={capCleared}>{step.surface === "login" ? "RUN LOGIN →" : "RUN SEARCH →"}</Btn>
-                <button onClick={() => setField("")} style={{ background: "none", border: "none", color: C.soft, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>clear</button>
+                <EditLinks f={f} />
               </div>
               {res && <ResultView r={res} />}
               {capCleared && (
@@ -749,7 +835,7 @@ function CapstoneChallenge({ onDone }: { onDone: () => void }) {
                 ) : (
                   <div style={{ padding: "9px 12px", borderLeft: `2px solid ${C.indigo}`, background: "rgba(139,123,255,0.05)", fontSize: 13, color: C.soft, lineHeight: 1.5 }}>
                     {step.hint}
-                    <div style={{ marginTop: 7 }}><button onClick={() => setField(step.skeleton)} style={{ background: "none", border: "none", color: C.cyan, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>show the structure</button></div>
+                    <div style={{ marginTop: 7 }}><button onClick={() => f.fill(step.skeleton)} style={{ background: "none", border: "none", color: C.cyan, fontFamily: MONO, fontSize: 12, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>show the structure</button></div>
                   </div>
                 )}
               </div>
