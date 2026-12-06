@@ -8,6 +8,7 @@ import CorporateBrand from "../CorporateBrand";
 import EnquiryForm from "../EnquiryForm";
 import PolicyBuilder from "../PolicyBuilder";
 import OfficeHero from "./OfficeHero";
+import AtmoField from "./AtmoField";
 import { AXC } from "./content";
 import { countUp, powerWires, reveal, spy } from "./fx";
 import "./corporate.css";
@@ -131,7 +132,7 @@ export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?:
 
   return (
     <div className="kv1" ref={rootRef}>
-      <div className="atmo" aria-hidden="true"><div className="pool c" /><div className="pool v" /><div className="pool b" /></div>
+      <div className="atmo" aria-hidden="true"><AtmoField /><div className="pool c" /><div className="pool v" /><div className="pool b" /></div>
       <Nav />
       <main>
         <OfficeHero checkoutLive={checkoutLive} />
