@@ -1,10 +1,7 @@
 import { staffPage } from "@/app/lib/staffPage";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { auth } from "@/app/lib/auth";
 import { getOverview, type Section } from "./overviewData";
-import { firstNameFor } from "./greeting";
-import { myName } from "./me";
 import { SchoolIcon, FirmIcon, IndividualsIcon, ArrowIcon } from "./icons";
 import CountUp from "./CountUp";
 import Sparkbars from "./Sparkbars";
@@ -36,16 +33,12 @@ function ago(d: Date, now: number): string {
 
 export default async function AdminIndexPage() {
   if (!(await staffPage())) return null;
-  const session = await auth();
-  /* Read from the database, not the session, so a rename from the sidebar
-   * shows here at once. firstNameFor skips titles such as "Miss". */
-  const [name, data] = await Promise.all([session?.user?.id ? myName(session.user.id) : Promise.resolve(null), getOverview()]);
+  const data = await getOverview();
   const now = Date.now();
 
   const london = new Date(now);
   const hour = Number(london.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/London" }));
   const greeting = hour < 5 ? "Still up" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const first = firstNameFor(name);
   const today = london.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
   const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
   const thisMonth = Object.values(data.series).reduce((a, s) => a + s.slice(-4).reduce((x, y) => x + y, 0), 0);
@@ -57,7 +50,7 @@ export default async function AdminIndexPage() {
       <div className="ad-hero">
         <div>
           <p className="ad-kicker"><b>Mission control</b> &middot; {today}</p>
-          <h1 className="ad-h1">{greeting}, {first}.</h1>
+          <h1 className="ad-h1">{greeting}.</h1>
           <p className="ad-note">Every number here is read live.</p>
         </div>
         {/* The three numbers the day starts with, from the same data the
