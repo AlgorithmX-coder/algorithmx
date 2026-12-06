@@ -135,25 +135,50 @@ export function changePercent(now: number, before: number): number | null {
   return Math.round(((now - before) / before) * 100);
 }
 
-/* ── The period before ───────────────────────────────────────────────
-   Plausible's named ranges, as its docs describe them: "7d" and "30d" are
-   the last N days relative to today, "month" is since the first of this
-   month, "12mo" the twelve months before this one. The comparison asks for
-   the same length immediately before, as explicit dates (UTC; the site's
-   own time zone can shift an edge by an hour, which is fine for a trend). */
+/* ── Date ranges ─────────────────────────────────────────────────────
+   Plausible's named ranges ("7d", "30d") end YESTERDAY: the first live day
+   showed every readout at zero while the dashboard had visitors, because
+   all of them were from today. So every query sends explicit dates that
+   run up to and including today, worked out on the site's own calendar
+   (Europe/London), and the comparison is the same length immediately
+   before. "month" is the first of this month to today; "12mo" is the first
+   of the month eleven months ago to today, so it always holds twelve
+   calendar months including the current one. */
 
 function iso(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function previousPeriod(range: TrafficRange, now: Date = new Date()): [string, string] {
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+/** Midnight UTC of today's date as the London calendar has it. */
+function londonToday(now: Date): Date {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const [y, m, d] = parts.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+export function currentPeriod(range: TrafficRange, now: Date = new Date()): [string, string] {
+  const today = londonToday(now);
   const day = (n: number) => new Date(today.getTime() + n * 86400000);
   switch (range) {
     case "7d":
-      return [iso(day(-14)), iso(day(-8))];
+      return [iso(day(-6)), iso(today)];
     case "30d":
-      return [iso(day(-60)), iso(day(-31))];
+      return [iso(day(-29)), iso(today)];
+    case "month":
+      return [iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))), iso(today)];
+    case "12mo":
+      return [iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11, 1))), iso(today)];
+  }
+}
+
+export function previousPeriod(range: TrafficRange, now: Date = new Date()): [string, string] {
+  const today = londonToday(now);
+  const day = (n: number) => new Date(today.getTime() + n * 86400000);
+  switch (range) {
+    case "7d":
+      return [iso(day(-13)), iso(day(-7))];
+    case "30d":
+      return [iso(day(-59)), iso(day(-30))];
     case "month": {
       /* The same days of last month: 1st to 5th against 1st to 5th. */
       const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1));
@@ -162,8 +187,9 @@ export function previousPeriod(range: TrafficRange, now: Date = new Date()): [st
       return [iso(start), iso(end)];
     }
     case "12mo": {
-      const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 24, 1));
-      const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 12, 0));
+      /* The twelve calendar months before the current twelve. */
+      const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 23, 1));
+      const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11, 0));
       return [iso(start), iso(end)];
     }
   }
@@ -171,7 +197,7 @@ export function previousPeriod(range: TrafficRange, now: Date = new Date()): [st
 
 /* ── Fetching ────────────────────────────────────────────────────── */
 
-type DateRange = TrafficRange | [string, string];
+type DateRange = [string, string];
 
 interface QueryBody {
   metrics: string[];
@@ -211,22 +237,23 @@ export async function getTrafficStats(range: TrafficRange): Promise<TrafficStats
   if (!key || !site) return null;
 
   const granularity = range === "12mo" ? "month" : "day";
+  const current = currentPeriod(range);
   const desc = (m: string): [string, "desc"] => [m, "desc"];
 
   try {
     const [totals, previous, series, pages, sources, goals, devices, countries] = await Promise.all([
-      query(key, site, { metrics: TOTAL_METRICS, date_range: range }),
+      query(key, site, { metrics: TOTAL_METRICS, date_range: current }),
       /* The comparison is a nice-to-have: its failure leaves the rest standing. */
       query(key, site, { metrics: TOTAL_METRICS, date_range: previousPeriod(range) }).catch((e: unknown) => {
         console.error("[plausibleStats] previous period:", e instanceof Error ? e.message : e);
         return null;
       }),
-      query(key, site, { metrics: ["visitors"], date_range: range, dimensions: [`time:${granularity}`], include: { time_labels: true } }),
-      query(key, site, { metrics: ["visitors", "pageviews"], date_range: range, dimensions: ["event:page"], order_by: [desc("visitors")], pagination: { limit: 10 } }),
-      query(key, site, { metrics: ["visitors"], date_range: range, dimensions: ["visit:source"], order_by: [desc("visitors")], pagination: { limit: 8 } }),
-      query(key, site, { metrics: ["visitors", "events", "conversion_rate"], date_range: range, dimensions: ["event:goal"], order_by: [desc("visitors")] }),
-      query(key, site, { metrics: ["visitors"], date_range: range, dimensions: ["visit:device"], order_by: [desc("visitors")] }),
-      query(key, site, { metrics: ["visitors"], date_range: range, dimensions: ["visit:country_name"], order_by: [desc("visitors")], pagination: { limit: 6 } }),
+      query(key, site, { metrics: ["visitors"], date_range: current, dimensions: [`time:${granularity}`], include: { time_labels: true } }),
+      query(key, site, { metrics: ["visitors", "pageviews"], date_range: current, dimensions: ["event:page"], order_by: [desc("visitors")], pagination: { limit: 10 } }),
+      query(key, site, { metrics: ["visitors"], date_range: current, dimensions: ["visit:source"], order_by: [desc("visitors")], pagination: { limit: 8 } }),
+      query(key, site, { metrics: ["visitors", "events", "conversion_rate"], date_range: current, dimensions: ["event:goal"], order_by: [desc("visitors")] }),
+      query(key, site, { metrics: ["visitors"], date_range: current, dimensions: ["visit:device"], order_by: [desc("visitors")] }),
+      query(key, site, { metrics: ["visitors"], date_range: current, dimensions: ["visit:country_name"], order_by: [desc("visitors")], pagination: { limit: 6 } }),
     ]);
 
     return {
