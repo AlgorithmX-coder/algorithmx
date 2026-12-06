@@ -21,6 +21,9 @@ export const WORD_ACTIONS = new Set([
   "clickText", //          "Who to ask" | { text, at?: "start" | "end", nth? }   (puts the cursor there)
   "selectText", //         "Who to ask" | { text, nth? }   (drags across it)
   "selectParas", //        { from, to }   (drags from the start of one paragraph to the end of another)
+  "moveParas", //          { from, to?, before }   (selects whole paragraphs, Ctrl+X, clicks before `before`, Ctrl+V)
+  "deleteParas", //        { from, to? }   (selects whole paragraphs, Delete)
+  "deleteBlanks", //       { after }   (selects the empty lines straight after that paragraph, Delete)
   "typeText", //           "Dear Mr Ahmed," | { text, enter? }   (types at the cursor; enter: press Enter after)
   "wordKey", //            "Enter" | "Backspace" | "Tab" | "Delete" | { key, times? }
   "replaceText", //        { text, with, nth? }   (selects it, then types over it)
@@ -312,6 +315,51 @@ export async function performWord(action: string, arg: unknown, k: PerformKit) {
       const p1 = paraBy(id, s("to"));
       if (!p0 || !p1) break;
       await dragSel(id, { p: p0.id, o: 0 }, { p: p1.id, o: paraText(p1).length }, "Selecting the lines");
+      break;
+    }
+    case "deleteBlanks": {
+      /* The run of empty lines straight after the paragraph `after`. */
+      const id = await docWin();
+      const p = paraBy(id, s("after") || str);
+      if (!p) throw new Error(`No paragraph ${s("after") || str}`);
+      const doc = w(id).doc;
+      const order = index(doc).order;
+      let i = order.indexOf(p.id) + 1;
+      const first = order[i];
+      while (i < order.length && !finalText(paraOf(doc, order[i])!).trim()) i++;
+      if (!first || i === order.indexOf(p.id) + 1) break;
+      const end = i < order.length ? { p: order[i], o: 0 } : { p: order[i - 1], o: 0 };
+      await dragSel(id, { p: first, o: 0 }, end, "Selecting the empty lines");
+      await pressLabel("Pressing Delete", 400);
+      wd.del(id);
+      break;
+    }
+    case "moveParas":
+    case "deleteParas": {
+      /* Whole paragraphs, marks and all: from the start of `from` to the
+       * start of the paragraph after `to`. Then Ctrl+X, a click at the start
+       * of `before`, Ctrl+V; or Delete. */
+      const id = await docWin();
+      const p0 = paraBy(id, s("from"));
+      const p1 = paraBy(id, s("to") || s("from"));
+      if (!p0 || !p1) throw new Error(`No paragraph ${p0 ? s("to") : s("from")}`);
+      const order = index(w(id).doc).order;
+      const after = order[order.indexOf(p1.id) + 1];
+      const end = after ? { p: after, o: 0 } : { p: p1.id, o: paraText(p1).length };
+      await dragSel(id, { p: p0.id, o: 0 }, end, "Selecting the lines");
+      if (action === "deleteParas") {
+        await pressLabel("Pressing Delete", 400);
+        wd.del(id);
+        break;
+      }
+      await pressLabel("Pressing Ctrl + X", 500);
+      wd.copy(id, true);
+      await sleep(250);
+      const target = paraBy(id, s("before"));
+      if (!target) throw new Error(`No paragraph ${s("before")}`);
+      await clickPos(id, { p: target.id, o: 0 }, `Clicking before "${s("before")}"`);
+      await pressLabel("Pressing Ctrl + V", 500);
+      wd.paste(id);
       break;
     }
     case "typeText": {

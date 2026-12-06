@@ -1625,6 +1625,93 @@
   cursor: default;
 }
 
+/* ── pick board (choose the better line) ─────────────────────────── */
+
+.dr2-pickstage {
+  max-width: 860px;
+}
+.dr2-pick-show {
+  margin-bottom: 14px;
+}
+.dr2-m13-advert {
+  background: #fff;
+  border: 1px solid #d9dee6;
+  border-left: 4px solid #3d5a80;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1f2a37;
+}
+.dr2-m13-advert p {
+  margin: 6px 0 0;
+}
+.dr2-pick-k {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dr2-deep);
+  margin-bottom: 8px;
+}
+.dr2-pick-opts {
+  display: grid;
+  gap: 8px;
+}
+.dr2-pick-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--dr2-card);
+  border: 1.5px solid var(--dr2-line2);
+  color: var(--dr2-ink);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dr2-pick-opt:hover:not([data-locked]) {
+  border-color: var(--dr2-a);
+}
+.dr2-pick-opt[data-on] {
+  border-color: var(--dr2-a);
+  background: var(--dr2-tint);
+}
+.dr2-pick-opt[data-locked] {
+  cursor: default;
+}
+.dr2-pick-opt[data-locked][data-on] {
+  border-color: color-mix(in srgb, var(--dr2-good) 45%, #fff);
+}
+.dr2-pick-mark {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--dr2-line2);
+  display: grid;
+  place-items: center;
+  color: var(--dr2-deep);
+}
+.dr2-pick[data-several] .dr2-pick-mark {
+  border-radius: 6px;
+}
+.dr2-pick-opt[data-on] .dr2-pick-mark {
+  border-color: var(--dr2-a);
+  background: #fff;
+}
+.dr2-pick:not([data-several]) .dr2-pick-opt[data-on]:not([data-locked]) .dr2-pick-mark {
+  box-shadow: inset 0 0 0 4px #fff;
+  background: var(--dr2-a);
+}
+.dr2-pick-text {
+  flex: 1;
+}
+
 /* ── quick check ─────────────────────────────────────────────────── */
 
 .dr2-questions {

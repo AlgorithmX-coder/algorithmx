@@ -11,6 +11,8 @@ import { HW_HOME, courierTitle, isCourierUrl } from "./courier/courierData";
 import { BANK_HOLIDAYS, isWorkingDay, longDay, shiftMonth, workingDays, ymd } from "../web/leave";
 import { createCourierController } from "./courier/courierController";
 import { createSecureController } from "./secure/secureController";
+import { createJobsController } from "./jobs/jobsController";
+import { FR_TESTS, RW_HOME, agencyTitle, isAgencyUrl, isJobsUrl, jobsTitle } from "./jobs/jobsData";
 import { isHrSignIn, isLookalike, secureTitle } from "./secure/secureData";
 
 type Get = () => SimState;
@@ -26,6 +28,8 @@ export interface EdgeBase {
   focusWin: (id: string) => void;
   closeWin: (id: string, force?: boolean) => void;
   closeTransient: () => void;
+  /** Open a file on this PC in its app (a download from a website). */
+  openItem?: (nodeId: string) => void;
 }
 
 export const HR_HOST = "hr.northfieldsupplies.example";
@@ -50,6 +54,8 @@ export const FAVOURITES = [
   { label: "OneDrive", url: OD_URL },
   { label: SITE_NAME, url: LIB_URL },
   { label: "Hopwell Couriers", url: HW_HOME },
+  { label: "Roleways", url: RW_HOME },
+  { label: "Fernley tests", url: FR_TESTS },
 ];
 
 export const fileUrl = (path: string) => FILE_PREFIX + path.split("/").map(encodeURIComponent).join("/");
@@ -78,6 +84,8 @@ const newTab = (url: string): EdgeTab => ({ id: `et${++seq}`, history: [url], in
 export function pageTitle(url: string, get?: Get): string {
   if (PAGES[url]) return PAGES[url].title;
   if (isCourierUrl(url)) return courierTitle(url);
+  if (isJobsUrl(url)) return jobsTitle(url);
+  if (isAgencyUrl(url)) return agencyTitle(url);
   if (isHrSignIn(url) || isLookalike(url)) return secureTitle(url);
   const cloud = pathForUrl(url);
   if (cloud) {
@@ -402,6 +410,7 @@ export function createEdgeController(b: EdgeBase) {
 
   const courier = createCourierController({ get, set, emit, now: b.now, edOf, patch, navigate });
   const secure = createSecureController({ get, set, emit, now: b.now, edOf, patch, navigate });
+  const jobs = createJobsController({ get, set, emit, now: b.now, edOf, patch, navigate, openItem: b.openItem });
 
-  return { leave, courier, secure, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
+  return { leave, courier, secure, jobs, duplicateTab, moveTabToNewWindow, edOf, patch, webOf, webSelect, webMenu, webNaming, webFolder, webNewFolder, webUpload, webUploaded, webDelete, open, openFile, addTab, switchTab, closeTab, navigate, go, refresh, setTyping, setNote, chooseFile, fileChosen, removeFile, submit, another, snapshot, restoreWindows, urlOf, tabOf };
 }

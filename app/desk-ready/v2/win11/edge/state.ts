@@ -19,6 +19,8 @@ export interface EdgeTab {
   signin?: import("./secure/secureData").SignInTab;
   /** A lookalike sign-in page: how far it got. Nothing typed is kept. */
   fake?: import("./secure/secureData").FakeTab;
+  /** Roleways and Fernley Recruitment: the forms on the address they were filled on, and the typing test. */
+  jobs?: import("./jobs/jobsController").JobsTab;
 }
 
 export interface EdgeState {

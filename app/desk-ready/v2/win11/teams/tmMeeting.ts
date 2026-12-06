@@ -11,8 +11,13 @@
  * it was. Pure: no React, no DOM, no clock. Unit-tested in meeting.test.ts. */
 
 export type Want =
-  /** Jordan says a line out loud (the Talk button), with the microphone on. */
-  | { kind: "speak"; line: string }
+  /** Jordan says a line out loud (the Talk button), with the microphone on.
+   *  With `weaker`, Jordan chooses between two answers: the weaker one is
+   *  said, gets `reply` from the asker, and the ask waits for the stronger
+   *  (`first`: the weaker one is shown first). */
+  | { kind: "speak"; line: string; weaker?: { line: string; reply: string; first?: boolean } }
+  /** Jordan turns the microphone on or off. */
+  | { kind: "mic"; on: boolean }
   /** Jordan shares a window whose title includes `match`. */
   | { kind: "share"; match: string; app: string }
   | { kind: "stopShare" }
@@ -80,7 +85,9 @@ export interface MeetingRun {
   /** The script id (teams/scripts.ts), when the meeting has one. */
   script?: string;
   stage: "prejoin" | "in" | "left";
-  pre: { camera: boolean; mic: boolean; audio: "computer" | "phone" | "room" | "none"; bg: "none" | "blur" | "office" | "plain" };
+  /** Another organisation's meeting: Jordan joins as a guest and types a name first. */
+  guest?: boolean;
+  pre: { camera: boolean; mic: boolean; audio: "computer" | "phone" | "room" | "none"; bg: "none" | "blur" | "office" | "plain"; name?: string };
   camera: boolean;
   mic: boolean;
   bg: "none" | "blur" | "office" | "plain";
@@ -118,14 +125,15 @@ export interface MeetingRun {
   nextId: number;
 }
 
-export function newRun(eventId: string, title: string, script?: string): MeetingRun {
+export function newRun(eventId: string, title: string, script?: string, guest?: boolean): MeetingRun {
   return {
     eventId,
     title,
     script,
     stage: "prejoin",
+    ...(guest ? { guest: true } : {}),
     // Teams starts with the camera off and the microphone on.
-    pre: { camera: false, mic: true, audio: "computer", bg: "none" },
+    pre: { camera: false, mic: true, audio: "computer", bg: "none", ...(guest ? { name: "" } : {}) },
     camera: false,
     mic: true,
     bg: "none",
@@ -177,6 +185,7 @@ function alreadyMet(run: MeetingRun, w: Want): boolean {
   if (w.kind === "stopShare") return !run.share;
   if (w.kind === "hand") return run.hand;
   if (w.kind === "people") return run.panel === "people";
+  if (w.kind === "mic") return run.mic === w.on;
   return false;
 }
 
@@ -226,7 +235,8 @@ function advance(run: MeetingRun, now: number): MeetingRun {
 
 /** Something Jordan did in the call, as the script sees it. */
 export type Act =
-  | { kind: "speak"; muted: boolean }
+  | { kind: "speak"; muted: boolean; line?: string }
+  | { kind: "mic"; on: boolean }
   | { kind: "share"; share: Share }
   | { kind: "stopShare" }
   | { kind: "hand"; up: boolean }
@@ -252,8 +262,14 @@ export function react(run: MeetingRun, act: Act, now: number, scripts: Record<st
   }
   if (!ask) return run;
   const w = ask.want;
+  if (w.kind === "speak" && act.kind === "speak" && !act.muted && w.weaker && act.line === w.weaker.line) {
+    // The weaker answer: said, then the asker asks for more, and waits.
+    const r1 = say(run, ME_ADDR, w.weaker.line, now);
+    return { ...say(r1, c!.who, w.weaker.reply, now, { aside: true }), cueAt: now, nudged: true };
+  }
   const met =
     (w.kind === "speak" && act.kind === "speak" && !act.muted) ||
+    (w.kind === "mic" && act.kind === "mic" && act.on === w.on) ||
     (w.kind === "stopShare" && act.kind === "stopShare") ||
     (w.kind === "hand" && act.kind === "hand" && act.up) ||
     (w.kind === "leave" && act.kind === "leave") ||

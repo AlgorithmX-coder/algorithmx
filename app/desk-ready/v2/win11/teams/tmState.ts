@@ -36,8 +36,12 @@ export const TEAMS_PEOPLE: TeamsPerson[] = [
   { ...P.tom, photo: "tom-hale", title: "Account Manager, Harlow Packaging (External)", presence: "available" },
 ];
 
+/** People from other firms who only meet Jordan in a call (Module 13's
+ *  interviewer, who has the same practice portrait as Tom). Not in Northfield's lists. */
+export const GUEST_PEOPLE: TeamsPerson[] = [{ name: "Neil Barton", address: "neil.barton@marloweproperty.example", photo: "tom-hale", title: "Office Manager, Marlowe Property Services (External)", presence: "available" }];
+
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-export const personOf = (address: string): TeamsPerson | Person => TEAMS_PEOPLE.find((p) => same(p.address, address)) ?? (same(address, ME.address) ? { ...ME } : { name: address, address });
+export const personOf = (address: string): TeamsPerson | Person => TEAMS_PEOPLE.find((p) => same(p.address, address)) ?? GUEST_PEOPLE.find((p) => same(p.address, address)) ?? (same(address, ME.address) ? { ...ME } : { name: address, address });
 export const nameOf = (address: string) => personOf(address).name;
 export const firstName = (address: string) => nameOf(address).split(" ")[0];
 

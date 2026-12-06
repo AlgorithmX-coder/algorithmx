@@ -1547,7 +1547,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     explain: (title, body) => dialog({ title, icon: "info", body, buttons: [{ id: "ok", label: "OK", primary: true }] }),
   });
   const excel = createExcelController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, info });
-  const edge = createEdgeController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient });
+  const edge = createEdgeController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openItem: (nodeId) => openItem(nodeId) });
   const word = createWordController({
     get,
     set,

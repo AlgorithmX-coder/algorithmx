@@ -396,7 +396,7 @@ export function createTeamsController(b: TeamsBase) {
     // Joining puts the meeting's reminder away.
     set((s) => ({ ...s, mail: dismissReminder(s.mail, eventId), toasts: s.toasts.filter((x) => x.eventId !== eventId) }));
     if (!cur || cur.eventId !== eventId) {
-      set((s) => ({ ...s, teams: { ...s.teams, meeting: newRun(eventId, ev.title, ev.script) } }));
+      set((s) => ({ ...s, teams: { ...s.teams, meeting: newRun(eventId, ev.title, ev.script, ev.guest) } }));
     } else if (cur.stage === "left") {
       // Rejoin: back to the screen before the call, the meeting carries on.
       setRun((r) => ({ ...r, stage: "prejoin", pre: { ...r.pre, camera: r.camera, mic: r.mic }, panel: null, tray: false }));
@@ -404,13 +404,15 @@ export function createTeamsController(b: TeamsBase) {
     meetingWindow();
     emit({ type: "meetingPrejoin", eventId, title: ev.title, from });
   }
-  function prejoinSet(what: "camera" | "mic" | "audio" | "bg", value: boolean | string) {
+  function prejoinSet(what: "camera" | "mic" | "audio" | "bg" | "name", value: boolean | string) {
     setRun((r) => ({ ...r, pre: { ...r.pre, [what]: value } }));
-    emit({ type: "prejoinSet", what, value });
+    if (what !== "name") emit({ type: "prejoinSet", what, value });
   }
   function joinNow() {
     const r = run();
     if (!r || r.stage !== "prejoin") return;
+    // A guest cannot go in without a name: Join now waits for one.
+    if (r.guest && !(r.pre.name ?? "").trim()) return;
     const ev = calOf(get().mail).events.find((e) => e.id === r.eventId);
     const noAudio = r.pre.audio === "none";
     const script = r.script ? SCRIPTS[r.script] : undefined;
@@ -421,7 +423,7 @@ export function createTeamsController(b: TeamsBase) {
     });
     ensureMeetingChat();
     const minutesLate = ev ? Math.round((now() - ev.start) / MIN) : 0;
-    emit({ type: "meetingJoined", eventId: r.eventId, title: r.title, camera: r.pre.camera, mic: noAudio ? false : r.pre.mic, audio: r.pre.audio, minutesLate });
+    emit({ type: "meetingJoined", eventId: r.eventId, title: r.title, camera: r.pre.camera, mic: noAudio ? false : r.pre.mic, audio: r.pre.audio, minutesLate, bg: r.pre.bg, ...(r.guest ? { name: (r.pre.name ?? "").trim() } : {}) });
   }
   function cancelPrejoin() {
     const w = meetingWinId();
@@ -471,6 +473,7 @@ export function createTeamsController(b: TeamsBase) {
     if (r.stage === "prejoin") return prejoinSet("mic", !r.pre.mic);
     setRun((x) => ({ ...x, mic: !x.mic, mutedTalkAt: undefined }));
     emit({ type: "micToggled", on: !r.mic });
+    act({ kind: "mic", on: !r.mic });
   }
   function toggleCamera() {
     const r = run();
@@ -496,7 +499,7 @@ export function createTeamsController(b: TeamsBase) {
     }
     setRun((x) => ({ ...x, talkingAt: real(), mutedTalkAt: undefined }));
     emit({ type: "meetingSpoke", muted: false, line });
-    act({ kind: "speak", muted: false });
+    act({ kind: "speak", muted: false, line });
     // Your hand goes down by itself once you have spoken.
     if (run()?.hand) {
       setRun((x) => ({ ...x, hand: false }));

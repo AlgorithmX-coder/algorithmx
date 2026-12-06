@@ -47,7 +47,7 @@ export function WrapUp({ mod, onAgain }: { mod: ModuleDefV2; onAgain: () => void
         <a className="dr2-next" href={moduleHref(mod.next.id)}>
           <span className="dr2-next-k">What&apos;s next</span>
           <span className="dr2-next-title">
-            Module {mod.next.id.replace(/^m/, "")}: {mod.next.title}
+            {/^m[0-9]+$/.test(mod.next.id) ? `Module ${mod.next.id.replace(/^m/, "")}: ${mod.next.title}` : mod.next.title}
           </span>
           <span className="dr2-next-blurb">{mod.next.blurb}</span>
         </a>

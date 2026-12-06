@@ -9,6 +9,7 @@ import { LIB_PATH, LIB_URL, OD_URL, ONEDRIVE_ROOT, SITE_NAME, webUrlFor } from "
 import type { EdgeState } from "./state";
 import { COURIER_ACTIONS, performCourier } from "./courier/coPerform";
 import { SECURE_ACTIONS, performSecure } from "./secure/sePerform";
+import { JOBS_ACTIONS, performJobs } from "./jobs/jbPerform";
 
 export const EDGE_ACTIONS = new Set([
   "openEdge", //       no argument (the taskbar button)
@@ -22,6 +23,7 @@ export const EDGE_ACTIONS = new Set([
   "versionRestore", // 2   (its ... menu, Restore)
   ...COURIER_ACTIONS, // the Hopwell Couriers site: see courier/coPerform.ts
   ...SECURE_ACTIONS, // signing in, the phone, closing a tab: see secure/sePerform.ts
+  ...JOBS_ACTIONS, // Roleways and Fernley Recruitment: see jobs/jbPerform.ts
   "leaveBook", //      { from: "2026-12-16", to: "2026-12-18", note?, submit?: boolean }   (Northfield HR > Time off: click the days, Send request)
   "leaveCancel", //    "HOL-4318"   (Your requests: Cancel, Yes)
   "edgeMoveTab", //    "PO 3312"   (right-click the tab whose title has it > Move tab to new window)
@@ -32,6 +34,7 @@ type A = Record<string, unknown>;
 export async function performEdge(action: string, arg: unknown, k: PerformKit) {
   if (COURIER_ACTIONS.includes(action)) return performCourier(action, arg, k);
   if (SECURE_ACTIONS.includes(action)) return performSecure(action, arg, k);
+  if (JOBS_ACTIONS.includes(action)) return performJobs(action, arg, k);
   const { ctl, point, settle, sleep, st } = k;
   const ed = ctl.edge;
   const a = (arg && typeof arg === "object" ? arg : {}) as A;
