@@ -12,4 +12,8 @@ describe("resumeSeed", () => {
     expect(out.needs?.files?.[0].fresh).toBe(false);
     expect(out.closeExcel).toBe(false);
   });
+  it("brings back a site already open in Edge instead of a second tab", () => {
+    const out = resumeSeed({ open: ["outlook", "edge:https://www.roleways.example/"] } as never)!;
+    expect(out.open).toEqual(["outlook", "edgeKeep:https://www.roleways.example/"]);
+  });
 });

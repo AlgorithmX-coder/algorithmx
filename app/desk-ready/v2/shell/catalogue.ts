@@ -6,7 +6,7 @@
 /** The course home: where sign-in lands and "Back to all modules" goes. */
 export const COURSE_HOME = "/desk-ready/course";
 
-export const V2_READY = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12"] as const;
+export const V2_READY = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13"] as const;
 export type V2Id = (typeof V2_READY)[number];
 
 export const isV2 = (id: string): id is V2Id => (V2_READY as readonly string[]).includes(id);

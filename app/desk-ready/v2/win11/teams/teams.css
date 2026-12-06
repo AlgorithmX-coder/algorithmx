@@ -2829,3 +2829,50 @@
 .w11 .tm-ph-incall .tm-ph-at {
   min-width: 44px;
 }
+
+/* Two answers to choose from (an interview question): a taller strip. */
+.w11 .tm-bottom:has(.tm-talk2) {
+  height: 158px;
+}
+.w11 .tm-talk2 {
+  width: 520px;
+  height: auto;
+  max-height: 158px;
+  padding: 6px 10px 5px;
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+.w11 .tm-talk-opt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--tm-line);
+}
+.w11 .tm-talk2 .tm-talk-line {
+  font-size: 11.5px;
+}
+.w11 .tm-talk2 .tm-btn {
+  white-space: nowrap;
+}
+/* A guest types a name before going in. */
+.w11 .tm-pre-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tm-line);
+  font-size: 12px;
+  font-weight: 600;
+}
+.w11 .tm-pre-name input {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #c8c6c4;
+  border-bottom: 2px solid var(--tm-brand);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 400;
+  font-size: 13px;
+}

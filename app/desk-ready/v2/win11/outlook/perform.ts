@@ -145,7 +145,12 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
     }
   };
   const showMsg = async (w: string, id: string) => {
-    const x = st().mail.messages.find((y) => y.id === id);
+    let x = st().mail.messages.find((y) => y.id === id);
+    // an email on its way (an automatic reply) is waited for, up to 8 seconds
+    for (let i = 0; !x && i < 40 && st().mail.pending?.some((p) => p.message.id === id); i++) {
+      await sleep(200);
+      x = st().mail.messages.find((y) => y.id === id);
+    }
     if (!x) throw new Error(`There is no email with the id ${id}`);
     const visible = m.visible(w).some((y) => y.id === id);
     if (!visible) {

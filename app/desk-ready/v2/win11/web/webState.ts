@@ -79,7 +79,44 @@ export interface WebState {
   mfa?: MfaPrompt[];
   /** Jordan's phone is on the desk, beside the screen. */
   phone?: boolean;
+  /** The jobs site and the agency's tests (left out before Module 13). */
+  jobs?: JobsWeb;
 }
+
+/** A job application sent on the jobs site (Roleways). */
+export interface JobApplication {
+  /** The advert's id. */
+  job: string;
+  /** The file attached, as it was on the computer. */
+  file: { name: string; path: string };
+  message: string;
+  sentAt: number;
+}
+
+/** Jordan's typing test at the agency (Fernley Recruitment). */
+export interface TypingResult {
+  /** Per cent, whole numbers. */
+  accuracy: number;
+  wpm: number;
+  /** Pasting was tried (and refused) during the test. */
+  pasted: boolean;
+  /** Typed by Do it for me, and the result says so. */
+  helped: boolean;
+  at: number;
+}
+
+/** What the jobs site and the agency remember. */
+export interface JobsWeb {
+  applied: JobApplication[];
+  /** Adverts reported, by id. */
+  reported: string[];
+  profile: { headline: string; summary: string } | null;
+  typing: TypingResult | null;
+  /** When the Excel test was started (lesson clock), for its countdown. */
+  excelStartedAt: number | null;
+}
+
+export const emptyJobs = (): JobsWeb => ({ applied: [], reported: [], profile: null, typing: null, excelStartedAt: null });
 
 /** What a step needs on the websites. */
 export interface WebNeeds {
@@ -100,6 +137,9 @@ export interface WebNeeds {
   freshMfa?: boolean;
   /** Put the phone on the desk. */
   phone?: boolean;
+  /** The jobs site and agency: set when there is none, or always with freshJobs (the step's own from last time go). */
+  jobs?: Partial<JobsWeb>;
+  freshJobs?: boolean;
 }
 
 export type WebEvent =
@@ -117,7 +157,19 @@ export type WebEvent =
   | { type: "mfaShown"; id: string; kind: MfaPrompt["kind"] }
   | { type: "mfaAnswered"; id: string; kind: MfaPrompt["kind"]; answer: NonNullable<MfaPrompt["answer"]> }
   | { type: "fakeTyped"; url: string; field: "email" | "password" }
-  | { type: "fakeSubmitted"; url: string; password: boolean };
+  | { type: "fakeSubmitted"; url: string; password: boolean }
+  /* the jobs site (Roleways) and the agency (Fernley Recruitment) */
+  | { type: "jobsSearched"; what: string; where: string; results: string[] }
+  | { type: "jobsFiltered"; jobType: string; miles: number; results: string[] }
+  | { type: "jobOpened"; job: string; title: string; scam: boolean }
+  | { type: "jobApplyError"; job: string; message: string }
+  | { type: "jobApplied"; job: string; title: string; scam: boolean; file: { name: string; path: string }; message: string }
+  | { type: "jobReported"; job: string; scam: boolean; reasons: string[] }
+  | { type: "jobProfileSaved"; headline: string; summary: string }
+  | { type: "typingStarted" }
+  | { type: "typingPasted" }
+  | { type: "typingFinished"; accuracy: number; wpm: number; pasted: boolean; helped: boolean; typed: string }
+  | { type: "excelTestStarted"; path: string };
 
 export const emptyWeb = (): WebState => ({ v: 1, bookings: [], leave: [], balance: 0, teamLeave: [] });
 
@@ -134,6 +186,7 @@ export function readWeb(raw: unknown): WebState {
     ...(w.account && typeof w.account.print === "string" ? { account: { print: w.account.print, mustChange: !!w.account.mustChange } } : {}),
     ...(Array.isArray(w.mfa) ? { mfa: w.mfa } : {}),
     ...(w.phone ? { phone: true } : {}),
+    ...(w.jobs && typeof w.jobs === "object" ? { jobs: { ...emptyJobs(), ...w.jobs } } : {}),
   };
 }
 
@@ -160,6 +213,7 @@ export function ensureWeb(w: WebState, n: WebNeeds | undefined): WebState {
   if (n.account && (n.freshAccount || !out.account)) out = { ...out, account: { ...n.account } };
   if (n.mfa && (n.freshMfa || !out.mfa)) out = { ...out, mfa: copy(n.mfa) };
   if (typeof n.phone === "boolean" && !!out.phone !== n.phone) out = { ...out, phone: n.phone };
+  if (n.freshJobs || (n.jobs && !out.jobs)) out = { ...out, jobs: { ...emptyJobs(), ...copy(n.jobs ?? {}) } };
   return out;
 }
 
@@ -171,7 +225,7 @@ export function ensureWeb(w: WebState, n: WebNeeds | undefined): WebState {
  *  reference): that is this step's work from last time. */
 export function restoreWeb(w: WebState, n: WebNeeds | undefined): WebState {
   if (!n) return w;
-  let out = ensureWeb(w, { ...n, freshAccount: !!n.account, freshMfa: !!n.mfa });
+  let out = ensureWeb(w, { ...n, freshAccount: !!n.account, freshMfa: !!n.mfa, freshJobs: n.freshJobs || !!n.jobs });
   if (!n.freshBookings && n.bookings?.length) {
     const mine = new Map(n.bookings.map((b) => [b.ref, b]));
     const job = (b: CourierBooking) => `${b.deliver.name}|${b.deliver.postcode}|${b.reference.trim().toLowerCase()}`;
@@ -205,9 +259,11 @@ export function mergeWebNeeds(a: WebNeeds | undefined, b: WebNeeds | undefined):
     mfa: a.mfa ?? b.mfa,
     freshMfa: a.freshMfa || b.freshMfa,
     phone: b.phone ?? a.phone,
+    jobs: a.jobs || b.jobs ? { ...(a.jobs ?? {}), ...(b.jobs ?? {}) } : undefined,
+    freshJobs: a.freshJobs || b.freshJobs,
   };
 }
 
 /** A step's needs as they carry on into the next steps of its run: the
  *  fresh flags only apply when the run starts. */
-export const resumeWeb = (n: WebNeeds | undefined): WebNeeds | undefined => n && { ...n, freshBookings: false, freshLeave: false, freshAccount: false, freshMfa: false };
+export const resumeWeb = (n: WebNeeds | undefined): WebNeeds | undefined => n && { ...n, freshBookings: false, freshLeave: false, freshAccount: false, freshMfa: false, freshJobs: false };

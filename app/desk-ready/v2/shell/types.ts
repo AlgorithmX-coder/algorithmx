@@ -92,7 +92,20 @@ export interface OrderStep extends StepBase {
   check: (order: string[]) => CheckResult;
 }
 
-export type DoStep = SimStep | OrderStep;
+/** A step done in the frame itself, no simulator: choose the better
+ *  answer (or, with `several`, tick every one that applies). */
+export interface PickStep extends StepBase {
+  kind: "pick";
+  /** What the choice is about (a rough note, an advert), shown above the options. */
+  show?: ReactNode;
+  /** Tick every option that applies, rather than one. */
+  several?: boolean;
+  options: { text: string; correct?: boolean; why: string }[];
+  /** The options picked, by text. */
+  check: (picked: string[]) => CheckResult;
+}
+
+export type DoStep = SimStep | OrderStep | PickStep;
 
 export interface DoIt {
   /** The format name shown as an eyebrow: "On the desktop", "Type it exactly"... */

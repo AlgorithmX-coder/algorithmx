@@ -33,6 +33,8 @@ export interface CalEvent {
   proposed?: { start: number; end: number };
   /** The meeting's script in Teams (see teams/meeting.ts). */
   script?: string;
+  /** Another organisation's Teams meeting: Jordan joins as a guest and types a name first. */
+  guest?: boolean;
 }
 
 /** Someone else's busy time, as their calendar shares it. */

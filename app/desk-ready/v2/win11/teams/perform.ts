@@ -29,7 +29,7 @@ export const TEAMS_ACTIONS = new Set([
   "replyPost", //            { postId, text }
   "setStatus", //            presence
   "joinMeeting", //          { eventId, from?: "reminder" | "outlook" | "teams" }
-  "prejoin", //              { camera, mic }
+  "prejoin", //              { camera, mic, name?, bg? }   (name: a guest's; bg: "blur")
   "joinNow", //              no argument
   "setMic", //               true (on) | false (muted)
   "setCamera", //            true | false
@@ -423,6 +423,20 @@ export async function performTeams(action: string, arg: unknown, k: PerformKit) 
       await ensureMeeting();
       const r = run();
       if (!r || r.stage !== "prejoin") throw new Error("Not on the screen before the meeting");
+      if (r.guest && typeof a.name === "string" && (r.pre.name ?? "") !== a.name) {
+        await point("meeting.prejoin.name", "Typing your name");
+        for (let i = 1; i <= a.name.length; i++) {
+          t.prejoinSet("name", a.name.slice(0, i));
+          await sleep(45);
+        }
+        await settle();
+      }
+      if (typeof a.bg === "string" && r.pre.bg !== a.bg) {
+        await point("meeting.prejoin.effects", a.bg === "blur" ? "Effects and avatars: choosing Standard blur" : "Effects and avatars: choosing a background");
+        await sleep(300);
+        t.setBackground(a.bg as "none" | "blur" | "office" | "plain");
+        await settle();
+      }
       if (typeof a.camera === "boolean" && r.pre.camera !== a.camera) {
         await point("meeting.prejoin.camera", a.camera ? "Turning the camera on" : "Turning the camera off");
         t.prejoinSet("camera", a.camera);

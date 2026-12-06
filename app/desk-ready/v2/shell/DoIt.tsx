@@ -9,6 +9,7 @@ import { resumeWeb } from "../win11/web/webState";
 import { resumeCopilot } from "../win11/copilot/cpState";
 import { SimSlot } from "./SimSlot";
 import { OrderBoard } from "./OrderBoard";
+import { PickBoard } from "./PickBoard";
 import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
 import { difmEnd, showNext } from "./difm";
@@ -33,7 +34,9 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   /* a call in progress carries on: only the step that begins the run starts it afresh */
   const teams = seed.needs?.teams && { ...seed.needs.teams, meeting: seed.needs.teams.meeting?.state === "none" || seed.needs.teams.meeting?.state === "prejoin" ? undefined : seed.needs.teams.meeting };
   /* nor does what the run clears at its start: by now that is the learner's own work */
-  return { ...seed, closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), copilot: resumeCopilot(seed.needs.copilot), ...(teams ? { teams } : {}) } };
+  /* and a site already open in Edge is brought back, not opened again in a new tab */
+  const open = seed.open?.map((o) => (o.startsWith("edge:") ? `edgeKeep:${o.slice(5)}` : o));
+  return { ...seed, ...(open ? { open } : {}), closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), copilot: resumeCopilot(seed.needs.copilot), ...(teams ? { teams } : {}) } };
 }
 
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
@@ -190,6 +193,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     if (next === 3) {
       if (step.kind === "sim" && handle.current) handle.current.pulse(step.showMe);
       else if (step.kind === "order") setMsg({ tone: "nudge", text: `The first one is: ${step.items[0]}.` });
+      else if (step.kind === "pick") setMsg({ tone: "nudge", text: step.several ? `One of them is: ${step.options.find((o) => o.correct)?.text}.` : step.hints[1] });
     }
     if (next === 4) await doItForMe();
   }
@@ -197,7 +201,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
   /* "Do it for me": the simulator performs the step, slowly and visibly.
    * The step completes only when the check passes on what it really did. */
   async function doItForMe() {
-    if (step.kind === "order") {
+    if (step.kind === "order" || step.kind === "pick") {
       setSolvedOrder(true);
       markPassed(at);
       setMsg({ tone: "did", text: `Done for you. ${step.didIt}` });
@@ -329,6 +333,10 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
               }}
               onReady={setSimOk}
             />
+          ) : step.kind === "pick" ? (
+            <div className="dr2-orderstage dr2-pickstage">
+              <PickBoard key={`pick-${at}-${solvedOrder || done ? "x" : ""}`} show={step.show} options={step.options} several={step.several} locked={solvedOrder || done} onCheck={(got) => settle(step.check(got), "button")} />
+            </div>
           ) : (
             <div className="dr2-orderstage">
               {solvedOrder ? (

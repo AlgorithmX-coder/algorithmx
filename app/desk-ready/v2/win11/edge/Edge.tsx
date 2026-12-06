@@ -21,6 +21,8 @@ import { FAVOURITES, HR_BOOK, HR_HOLIDAY, HR_HOME, NEW_TAB, PAGES, pageTitle, pa
 import { CloudPage } from "./CloudPage";
 import { CourierSite, HopwellMark } from "./courier/CourierSite";
 import { isCourierUrl } from "./courier/courierData";
+import { AgencySite, FernleyMark, JobsSite, RolewaysMark } from "./jobs/JobsSite";
+import { isAgencyUrl, isJobsUrl } from "./jobs/jobsData";
 import { FakeSignIn, HrSignIn } from "./secure/SecurePages";
 import { isHrSignIn, isLookalike } from "./secure/secureData";
 import { OD_HOST, SP_HOST, pathForUrl } from "../cloud";
@@ -114,7 +116,7 @@ const I = {
 };
 
 const urlOf = (t: EdgeTab) => t.history[t.index];
-const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : isCourierUrl(url) ? <HopwellMark size={16} /> : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
+const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : isCourierUrl(url) ? <HopwellMark size={16} /> : isJobsUrl(url) ? <RolewaysMark size={16} /> : isAgencyUrl(url) ? <FernleyMark size={16} /> : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
 
 export function Edge({ win }: { win: Win }) {
   const { ctl, s, toDesign } = useSim();
@@ -266,6 +268,8 @@ function PageView({ id, tab, url }: { id: string; tab: EdgeTab; url: string }) {
     );
   if (pathForUrl(url)) return <CloudPage id={id} tab={tab} url={url} />;
   if (isCourierUrl(url)) return <CourierSite id={id} tab={tab} url={url} />;
+  if (isJobsUrl(url)) return <JobsSite id={id} tab={tab} url={url} />;
+  if (isAgencyUrl(url)) return <AgencySite id={id} url={url} />;
   if (isHrSignIn(url)) return <HrSignIn id={id} />;
   if (isLookalike(url)) return <FakeSignIn id={id} tab={tab} />;
   const path = pathFromUrl(url);
@@ -299,7 +303,7 @@ function NewTab({ id }: { id: string }) {
       <div className="eg-quick">
         {FAVOURITES.map((f) => (
           <button key={f.url} className="eg-quicklink" data-sim={`edge.quick.${f.label}`} onClick={() => ctl.edge.navigate(id, f.url)}>
-            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : isCourierUrl(f.url) ? <HopwellMark size={26} /> : I.nf(26)}</span>
+            <span className="eg-quick-ico">{f.url.includes(OD_HOST) ? I.od(26) : f.url.includes(SP_HOST) ? I.sp(26) : isCourierUrl(f.url) ? <HopwellMark size={26} /> : isJobsUrl(f.url) ? <RolewaysMark size={26} /> : isAgencyUrl(f.url) ? <FernleyMark size={26} /> : I.nf(26)}</span>
             <span>{f.label}</span>
           </button>
         ))}

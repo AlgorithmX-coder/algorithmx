@@ -117,4 +117,92 @@ export const HARLOW_ACTIONS = [
   { who: "Jordan Miles", what: "update the delivery rota with Harlow on Thursday mornings", by: HARLOW_DAYS.name.tomorrow },
 ];
 
-export const SCRIPTS: Record<string, MeetingScript> = { [HARLOW_SCRIPT]: harlowScript(HARLOW_DAYS) };
+/* ── Module 13: a video interview ─────────────────────────────────── */
+
+export const INTERVIEW_SCRIPT = "interview";
+export const NEIL = "neil.barton@marloweproperty.example";
+
+/** The three questions, each with a stronger answer (a real example and a
+ *  result) and a weaker one (a claim with nothing behind it). */
+export const INTERVIEW_QS = [
+  {
+    id: "q-customer",
+    q: "First question. Tell me about a time you dealt with an unhappy customer.",
+    strong: "At Coopers, a customer's order arrived with items missing and she was upset. I listened, said sorry, refunded the missing items there and then, and booked a delivery for the next morning. She wrote in to thank my manager.",
+    weak: "I'm a real people person, so I'm always good with customers. I just stay calm and polite.",
+    reply: "Could you give me a real example, Jordan? A time it actually happened, and how it turned out.",
+    weakFirst: true,
+  },
+  {
+    id: "q-busy",
+    q: "Thank you. Next: how do you keep track of lots of jobs at once?",
+    strong: "I keep one list and check it twice a day. On my placement at Northfield I logged about 12 deliveries a day in Excel and flagged the late ones, and none were missed in the whole placement.",
+    weak: "I'm very organised, so I never forget anything.",
+    reply: "Everyone says they're organised. Can you tell me how you actually do it, with an example?",
+    weakFirst: false,
+  },
+  {
+    id: "q-why",
+    q: "And why do you want this job?",
+    strong: "I enjoyed the office work on my placement most of all: by the end I was running the delivery log. Your advert asks for customer care and Excel, and I've done both every day.",
+    weak: "I need a job, and your office is near my house.",
+    reply: "That's honest! But what is it about this job, and this kind of work, that suits you?",
+    weakFirst: true,
+  },
+] as const;
+
+export function interviewScript(): MeetingScript {
+  const ask = (x: (typeof INTERVIEW_QS)[number]) => ({
+    id: x.id,
+    want: { kind: "speak" as const, line: x.strong, weaker: { line: x.weak, reply: x.reply, first: x.weakFirst } },
+    nudge: "Take your time, Jordan. Unmute if you need to, then choose your answer.",
+    nudgeAfter: 40_000,
+  });
+  return {
+    id: INTERVIEW_SCRIPT,
+    organiser: NEIL,
+    people: [NEIL],
+    wrong: {
+      screen: { who: NEIL, text: "Jordan, I can see your whole screen, emails and all. Could you stop sharing and share just the delivery log window?" },
+      window: { who: NEIL, text: "I don't think that's the delivery log, Jordan. Could you stop sharing and pick the Excel window with the log?" },
+      leftEarly: { who: NEIL, text: "Jordan seems to have dropped out of the call." },
+    },
+    parts: {
+      interview: [
+        { who: NEIL, text: "Hello Jordan, I'm Neil Barton, the office manager at Marlowe Property Services. Thanks for joining." },
+        {
+          who: NEIL,
+          text: "Can you hear me all right?",
+          ask: { id: "hello", want: { kind: "speak", line: "Hello Neil, yes, I can hear you clearly. Thank you for inviting me." }, nudge: "Jordan, can you hear me? Press Talk to answer." },
+        },
+        {
+          who: NEIL,
+          text: "Great. There's a little echo on your line, though. Could you mute while I tell you about the job? Then unmute to answer each question.",
+          ask: { id: "mute", want: { kind: "mic", on: false }, nudge: "Jordan, could you press Mic at the top to mute, please?" },
+        },
+        { who: NEIL, text: "Thank you. We look after 400 rented homes in Leicester. Our office administrator answers tenants, keeps our records and books the repair jobs." },
+        { who: NEIL, text: INTERVIEW_QS[0].q, ask: ask(INTERVIEW_QS[0]) },
+        { who: NEIL, text: "That's a good example, thank you." },
+        { who: NEIL, text: INTERVIEW_QS[1].q, ask: ask(INTERVIEW_QS[1]) },
+        {
+          who: NEIL,
+          text: "You mentioned a delivery log. Could you share it on screen so I can see it? Just that window, please.",
+          ask: { id: "share-log", want: { kind: "share", match: "Delivery log", app: "excel" }, nudge: "Press Share at the top, Jordan, then pick the Excel window with the delivery log." },
+        },
+        {
+          who: NEIL,
+          text: "That's very clear, thank you. You can stop sharing now.",
+          ask: { id: "stop-share", want: { kind: "stopShare" }, nudge: "Jordan, press Stop sharing on the bar at the top of your screen." },
+        },
+        { who: NEIL, text: INTERVIEW_QS[2].q, ask: ask(INTERVIEW_QS[2]) },
+        {
+          who: NEIL,
+          text: "That's everything from me. We'll let you know by Friday. Thanks for your time, Jordan.",
+          ask: { id: "leave", want: { kind: "leave" }, nudge: "The interview has finished, Jordan. Press Leave at the top right." },
+        },
+      ],
+    },
+  };
+}
+
+export const SCRIPTS: Record<string, MeetingScript> = { [HARLOW_SCRIPT]: harlowScript(HARLOW_DAYS), [INTERVIEW_SCRIPT]: interviewScript() };

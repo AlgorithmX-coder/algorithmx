@@ -143,7 +143,7 @@ export type Win11Event = Base &
     | { type: "teamsView"; view: TeamsView }
     | { type: "meetingPrejoin"; eventId: string; title: string; from: string }
     | { type: "prejoinSet"; what: "camera" | "mic" | "audio" | "bg"; value: string | boolean }
-    | { type: "meetingJoined"; eventId: string; title: string; camera: boolean; mic: boolean; audio: string; minutesLate: number }
+    | { type: "meetingJoined"; eventId: string; title: string; camera: boolean; mic: boolean; audio: string; minutesLate: number; bg?: string; name?: string }
     | { type: "micToggled"; on: boolean }
     | { type: "cameraToggled"; on: boolean }
     | { type: "meetingSpoke"; muted: boolean; line: string }

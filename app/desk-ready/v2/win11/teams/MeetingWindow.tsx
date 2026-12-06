@@ -75,7 +75,7 @@ export function Portrait({ address, speaking: on, muted, hand, camera = true, sm
       <span className="tm-tile-name">
         {muted && <span className="tm-tile-mic">{TI.micOff(13)}</span>}
         {p.name}
-        {p.address.includes("harlowpackaging") ? <i> (External)</i> : null}
+        {p.address.includes("harlowpackaging") || p.address.includes("marloweproperty") ? <i> (External)</i> : null}
       </span>
     </div>
   );
@@ -207,6 +207,12 @@ function PreJoin({ run, start, end }: { run: MeetingRun; start?: number; end?: n
       </div>
       <div className="tm-pre-body">
         <div className="tm-pre-video">
+          {run.guest && (
+            <label className="tm-pre-name">
+              <span>Type your name</span>
+              <input data-sim="meeting.prejoin.name" value={p.name ?? ""} placeholder="Your name" spellCheck={false} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => t.prejoinSet("name", e.target.value)} />
+            </label>
+          )}
           <div className="tm-pre-preview" data-bg={p.bg}>
             {p.camera ? (
               <div className="tm-selfcam" aria-hidden="true">
@@ -293,7 +299,7 @@ function PreJoin({ run, start, end }: { run: MeetingRun; start?: number; end?: n
         <button className="tm-btn" data-sim="meeting.prejoin.cancel" onClick={() => t.cancelPrejoin()}>
           Cancel
         </button>
-        <button className="tm-btn" data-primary="true" data-sim="meeting.prejoin.join" onClick={() => t.joinNow()}>
+        <button className="tm-btn" data-primary="true" data-sim="meeting.prejoin.join" disabled={!!run.guest && !(p.name ?? "").trim()} title={run.guest && !(p.name ?? "").trim() ? "Type your name first" : undefined} onClick={() => t.joinNow()}>
           Join now
         </button>
       </div>
@@ -584,7 +590,21 @@ function Stage({ run, winId }: { run: MeetingRun; winId: string }) {
               ))}
             {run.captions && !showLines.length && <span className="tm-cap-wait">Live captions are on. What people say shows here.</span>}
           </div>
-          {ask?.want.kind === "speak" && (
+          {ask?.want.kind === "speak" && ask.want.weaker && (
+            <div className="tm-talk tm-talk2" data-sim="meeting.talkbox">
+              <span className="tm-talk-k">Your turn to speak: choose your answer</span>
+              {(ask.want.weaker.first ? [ask.want.weaker.line, ask.want.line] : [ask.want.line, ask.want.weaker.line]).map((line, i) => (
+                <span key={i} className="tm-talk-opt">
+                  <span className="tm-talk-line">{"“"}{line}{"”"}</span>
+                  <button className="tm-btn" data-primary="true" data-sim={ask.want.kind === "speak" && line === ask.want.line ? "meeting.talk" : "meeting.talkWeak"} onClick={() => t.talk(line)}>
+                    {TI.mic(16)} Say this
+                  </button>
+                </span>
+              ))}
+              <span className="tm-talk-why">Practice: Say this speaks the answer out loud.</span>
+            </div>
+          )}
+          {ask?.want.kind === "speak" && !ask.want.weaker && (
             <div className="tm-talk" data-sim="meeting.talkbox">
               <span className="tm-talk-k">Your turn to speak</span>
               <span className="tm-talk-line">{"“"}{ask.want.line}{"”"}</span>
