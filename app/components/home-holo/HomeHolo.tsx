@@ -138,15 +138,9 @@ export default function HomeHolo() {
         </section>
 
         <section className="s wrap" id="subjects">
-          <div className="pick" data-reveal>
+          <div className="crs" data-reveal>
             <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
-            <nav className="pickList" aria-label="Streams">{ST.picks.map((p) => (
-              <a className="pickRow" key={p.n} href={p.href} style={{ "--a": p.accent } as React.CSSProperties}>
-                <span className="n">{p.n}</span>
-                <span className="mid"><b>{p.name}</b><span className="ln">{p.line}</span><span className="meta"><i>{p.who}</i><i className={p.live ? "on" : ""}>{p.state}</i></span></span>
-                <span className="go"><Icon name={p.live ? "chevron" : "lock"} size={16} sw={2.2} /></span>
-              </a>
-            ))}</nav>
+            <ul className="crsStats">{ST.stats.map((x) => <li key={x.label}><b>{x.n}</b><span>{x.label}</span><em>{x.note}</em></li>)}</ul>
           </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
