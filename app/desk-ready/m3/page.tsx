@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import ModuleThree from "./ModuleThree";
 import { requireCourse } from "@/app/lib/courseAccess";
-import { deskModule } from "../modulePage";
+import ModuleV2 from "../v2/ModuleV2";
 
 /**
  * /desk-ready/m3 - Module 3: Meetings and messages (5 lessons, then three office
@@ -15,5 +14,5 @@ export const metadata: Metadata = {
 
 export default async function DeskModuleThreePage() {
   await requireCourse("desk-ready", "/desk-ready/m3");
-  return deskModule("m3", <ModuleThree />);
+  return <ModuleV2 id="m3" />;
 }
