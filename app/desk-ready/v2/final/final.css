@@ -458,6 +458,23 @@
 
 /* ── narrow screens: one column, the page scrolls ─────────────────── */
 
+/* a phone: Back and the attempt chip share the top row, the title gets
+ * its own full-width row under them instead of a narrow middle column */
+@media (max-width: 719px) {
+  .dr2f-top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 8px 16px 10px;
+  }
+  .dr2f-top-title {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .dr2f-top-name {
+    font-size: 17px;
+  }
+}
+
 @media (max-width: 900px) {
   .dr2.dr2f[data-phase="work"],
   .dr2.dr2f[data-phase="score"] {

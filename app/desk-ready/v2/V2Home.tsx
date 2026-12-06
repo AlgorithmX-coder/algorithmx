@@ -301,6 +301,7 @@ export default function V2Home() {
               <div className="dr2h-eyebrow">{where ? eyebrow : " "}</div>
               <h1 className="dr2h-h1">Your desk</h1>
               <p className="dr2h-lede">{lede}</p>
+              <p className="dr2h-phone">Lessons need a laptop, a computer or a tablet. You can read your route here on a phone.</p>
               <div className="dr2h-meter" data-ready={where ? "" : undefined}>
                 <div className="dr2h-ring">
                   <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden>
