@@ -84,6 +84,14 @@ const BUCKET: Record<string, string> = {
   "backups/users-2026.csv": "id,email,plan\n1007,you@skyvault.range,Free\n1008,priya.shah@skyvault.range,Business\n...",
   "config/.env": `# Skyvault app secrets - DO NOT COMMIT\nDATABASE_URL=postgres://skyvault.range:5432/app\nSKYVAULT_ADMIN_KEY=${ADMIN_KEY}\nSESSION_SECRET=4f9a...`,
 };
+/** A short, useful line for each file that is NOT the secrets file, so a wrong
+ *  pick tells the learner what they found and to try another. */
+const BUCKET_NOTES: Record<string, string> = {
+  "public/logo.png": "Just a logo. Nothing secret here. Try another file.",
+  "public/brochure.pdf": "Just a sales brochure. Nothing secret here. Try another file.",
+  "backups/users-2026.csv": "Customer emails and plans: worth reporting, but no keys or passwords. Try another file.",
+};
+const BUCKET_URL = "https://skyvault-uploads.s3.range/";
 
 function skyvault(method: string, path: string, auth: string | null, body: string): ApiResp {
   const p = path.replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "") || "/";
@@ -92,7 +100,7 @@ function skyvault(method: string, path: string, auth: string | null, body: strin
     let key = /skyvault-uploads/.test(path) ? (path.split("skyvault-uploads.s3.range/")[1] ?? "") : p.replace(/^\/uploads\/?/, "");
     key = key.replace(/\/+$/, "");
     if (!key) return { status: 200, note: "public bucket listing - anyone can read this (it should be private)", body: { bucket: "skyvault-uploads", public: true, objects: Object.keys(BUCKET) } };
-    if (BUCKET[key] !== undefined) return { status: 200, note: "object read from a PUBLIC bucket", body: BUCKET[key] };
+    if (BUCKET[key] !== undefined) return { status: 200, note: BUCKET_NOTES[key] ?? "object read from a PUBLIC bucket", body: BUCKET[key] };
     return { status: 404, note: "no such file", body: { error: "NoSuchKey", tip: "that file is not in the bucket - send the bucket URL with nothing after the final slash to LIST what is in it" } };
   }
   // --- user records: BOLA, no ownership check ---
@@ -138,6 +146,9 @@ function ApiSurface({ host, start, win, hint, reveal, withAuth, withBody, recove
   const [body, setBody] = useKeep("body", "");
   const [resp, setResp] = useKeep<ApiResp | null>("resp", null);
   const [solved, setSolved] = useKeep("solved", false);
+  // Once the bucket has been listed, its file chips stay on screen (even after
+  // reading a file) so a wrong pick never leaves the learner stuck.
+  const [objects, setObjects] = useKeep<string[] | null>("objects", null);
   // The "copied" tick is a moment, not progress: not kept.
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -145,6 +156,8 @@ function ApiSurface({ host, start, win, hint, reveal, withAuth, withBody, recove
     if (solved) return;
     const r = skyvault(method, path.trim(), auth.trim() || null, body);
     setResp(r);
+    const listed = typeof r.body === "object" && r.body !== null ? (r.body as { objects?: unknown }).objects : undefined;
+    if (Array.isArray(listed)) setObjects(listed as string[]);
     if (win(method, path.trim(), r) && !solved) { setSolved(true); onSolved(); }
   }
   function copy(v: string) { try { navigator.clipboard?.writeText(v); setCopied(v); setTimeout(() => setCopied((c) => (c === v ? null : c)), 1200); } catch { /* clipboard blocked */ } }
@@ -191,13 +204,17 @@ function ApiSurface({ host, start, win, hint, reveal, withAuth, withBody, recove
               {resp.note && <span style={{ fontFamily: MONO, fontSize: 11, color: resp.status < 300 ? "#bff3d3" : C.soft }}>{resp.note}</span>}
             </div>
             <pre style={{ margin: 0, padding: "11px 13px", background: "rgba(0,0,0,0.28)", color: "#c6d2f0", fontFamily: MONO, fontSize: 12.5, lineHeight: 1.5, whiteSpace: "pre-wrap", overflowX: "auto" }}>{pretty(resp.body)}</pre>
-            {typeof resp.body === "object" && resp.body !== null && Array.isArray((resp.body as { objects?: unknown }).objects) && (
+            {objects && (
               <div style={{ padding: "10px 13px", borderTop: `1px solid ${C.lineSoft}`, background: "rgba(95,230,255,0.04)" }}>
                 <div style={{ fontFamily: MONO, fontSize: 11, color: C.cyan, marginBottom: 7 }}>▸ the bucket is public, so you can open any file in it. Click one to load its URL, then SEND to read it:</div>
                 <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-                  {((resp.body as { objects: string[] }).objects).map((k) => (
-                    <button key={k} onClick={() => setPath(`https://skyvault-uploads.s3.range/${k}`)} className="co-btn" style={{ fontFamily: MONO, fontSize: 11.5, color: /\.env/.test(k) ? C.amber : C.soft, background: "transparent", border: `1px solid ${/\.env/.test(k) ? C.amber : C.lineSoft}`, borderRadius: 7, padding: "4px 9px", cursor: "pointer" }}>{k}</button>
+                  {/* Every file chip looks the same: the look must never give the answer away. */}
+                  {objects.map((k) => (
+                    <button key={k} onClick={() => setPath(`${BUCKET_URL}${k}`)} className="co-btn" style={{ fontFamily: MONO, fontSize: 11.5, color: C.soft, background: "transparent", border: `1px solid ${C.lineSoft}`, borderRadius: 7, padding: "4px 9px", cursor: "pointer" }}>{k}</button>
                   ))}
+                  {Array.isArray((resp.body as { objects?: unknown } | null)?.objects) ? null : (
+                    <button onClick={() => setPath(BUCKET_URL)} className="co-btn" style={{ fontFamily: MONO, fontSize: 11.5, color: C.cyan, background: "transparent", border: `1px dashed ${C.cyan}66`, borderRadius: 7, padding: "4px 9px", cursor: "pointer" }}>← back to the bucket listing</button>
+                  )}
                 </div>
               </div>
             )}
