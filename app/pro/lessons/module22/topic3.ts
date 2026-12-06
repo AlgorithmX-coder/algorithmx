@@ -10,7 +10,7 @@ import { LinuxLogsLab } from "../../learn/LinuxTerminalLab";
 const topic3: TopicManifest = {
   id: "m22t3",
   weekLabel: "Module 22",
-  act: "Act 1 - Foundations you can touch",
+  act: "Act 4 - Get hired",
   title: "Reading the machine's diary",
   role: "Reading logs is the heart of a SOC analyst's day. A SIEM does it at scale, but when you need an answer about one server, right now, a terminal and a few joined-up commands get you there in seconds.",
   minutes: 25,

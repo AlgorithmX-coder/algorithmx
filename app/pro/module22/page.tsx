@@ -6,7 +6,7 @@ import { requireCourse } from "@/app/lib/courseAccess";
 /**
  * /pro/module22 - Module 22: Linux, the defender's command line (5 topics).
  *
- * The last module of Act 1 on the course hub, numbered 22 so existing saved
+ * The last module of Act 4 on the course hub, numbered 22 so existing saved
  * progress keeps its module numbers. Every topic's Try is the practice Linux
  * terminal. Gated exactly like Module 2. Noindex until launch.
  */

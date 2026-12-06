@@ -11,7 +11,7 @@ import { LinuxHardeningLab } from "../../learn/LinuxTerminalLab";
 const topic5: TopicManifest = {
   id: "m22t5",
   weekLabel: "Module 22",
-  act: "Act 1 - Foundations you can touch",
+  act: "Act 4 - Get hired",
   title: "Locking the front door",
   role: "Hardening a fresh server is one of the first real jobs a junior admin or security engineer is trusted with, and an auditor's checklist reads almost exactly like this topic.",
   minutes: 20,

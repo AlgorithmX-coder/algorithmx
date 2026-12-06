@@ -5,7 +5,7 @@ import topic3 from "./topic3";
 import topic4 from "./topic4";
 import topic5 from "./topic5";
 
-/* Module 22 - Linux, the defender's command line. The last module of Act 1,
+/* Module 22 - Linux, the defender's command line. The last module of Act 4,
  * numbered 22 so that saved progress on Modules 1 to 21 keeps its numbers.
  * Five topics, each with a real incident and the same hands-on lab: a
  * simulated Linux terminal (learn/LinuxTerminalLab.tsx) with a different
@@ -14,7 +14,7 @@ import topic5 from "./topic5";
 const module22: WeekManifest = {
   id: "module-22",
   weekLabel: "Module 22",
-  act: "Act 1 - Foundations you can touch",
+  act: "Act 4 - Get hired",
   title: "Linux, the defender's command line",
   intro: "Most of the servers, cloud machines and security tools you will ever touch run Linux, and they are driven by typing rather than clicking. Across five short topics you will find your way around a real-feeling terminal, learn who is allowed to touch what, read a machine's login diary to catch an attack, pick out the program that does not belong, and lock a server's front door. Every topic is taught through a real incident, and every lab is a practice machine in your browser.",
   role: "Linux skills sit underneath almost every hands-on security job: SOC analysts read Linux logs, incident responders investigate Linux servers, and cloud and testing roles assume you are at home in a terminal. This module covers the basics behind CompTIA Linux+ and the Linux questions on Security+.",

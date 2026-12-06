@@ -9,7 +9,7 @@ import { LinuxPermissionsLab } from "../../learn/LinuxTerminalLab";
 const topic2: TopicManifest = {
   id: "m22t2",
   weekLabel: "Module 22",
-  act: "Act 1 - Foundations you can touch",
+  act: "Act 4 - Get hired",
   title: "Who is allowed to touch what",
   role: "Permissions are the first thing an investigator checks and the first thing an attacker tries to get around. Reading them at a glance, and fixing them without breaking anything, is daily work for admins and analysts alike.",
   minutes: 20,

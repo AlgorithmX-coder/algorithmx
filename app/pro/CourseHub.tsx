@@ -33,8 +33,6 @@ const ACTS: Act[] = [
       { n: 3, title: "Passwords & account security", blurb: "How passwords are really stored and cracked, and how to lock down your own accounts.", tag: "Security+ 4.0", href: "/pro/module03", status: "live" },
       { n: 4, title: "Cryptography without the maths", blurb: "Why the padlock means something: encryption, hashing and certificates in plain terms.", tag: "Security+ 1.4", href: "/pro/module04", status: "live" },
       { n: 5, title: "Law, ethics & your first audit", blurb: "The Computer Misuse Act, data protection, and your first real portfolio piece.", tag: "Security+ 5.0", href: "/pro/module05", status: "live" },
-      /* Module 22 sits at the end of Act 1 but keeps the number 22: saved progress is keyed by module number. */
-      { n: 22, title: "Linux, the defender's command line", blurb: "The system most servers and security tools run on. You drive a real-feeling terminal from your first command to hardening a server.", tag: "Linux+ basics", href: "/pro/module22", status: "live" },
     ],
   },
   {
@@ -66,6 +64,7 @@ const ACTS: Act[] = [
       { n: 19, title: "Resilience: backups & continuity", blurb: "Surviving the bad day, from ransomware to disaster recovery.", tag: "Security+ 3.0", href: "/pro/module19", status: "live" },
       { n: 20, title: "The roles & the cert roadmap", blurb: "Which job, which certificate, and the honest state of the market.", tag: "Career map", href: "/pro/module20", status: "live" },
       { n: 21, title: "The job machinery + capstone", blurb: "Everything you built, turned into a CV, a portfolio and an offer.", tag: "Capstone", href: "/pro/module21", status: "live" },
+      { n: 22, title: "Linux, the defender's command line", blurb: "The system most servers and security tools run on. You drive a real-feeling terminal from your first command to hardening a server.", tag: "Linux+ basics", href: "/pro/module22", status: "live" },
     ],
   },
 ];

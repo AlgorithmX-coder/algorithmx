@@ -10,7 +10,7 @@ import { LinuxProcessesLab } from "../../learn/LinuxTerminalLab";
 const topic4: TopicManifest = {
   id: "m22t4",
   weekLabel: "Module 22",
-  act: "Act 1 - Foundations you can touch",
+  act: "Act 4 - Get hired",
   title: "What is running, and who is it talking to",
   role: "When an alert fires on a server, the first questions an incident responder asks are what is running, who is it running as, and which doors are open. The answers come from three or four commands you will learn here.",
   minutes: 20,

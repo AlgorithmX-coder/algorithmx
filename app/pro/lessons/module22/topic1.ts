@@ -8,7 +8,7 @@ import { LinuxFirstTenLab } from "../../learn/LinuxTerminalLab";
 const topic1: TopicManifest = {
   id: "m22t1",
   weekLabel: "Module 22",
-  act: "Act 1 - Foundations you can touch",
+  act: "Act 4 - Get hired",
   title: "Your first ten minutes in a terminal",
   role: "Every SOC analyst, incident responder and cloud engineer spends part of the day in a terminal. The first skill is the calm one: knowing exactly where you are, and reading before you change anything.",
   minutes: 20,

@@ -22,10 +22,10 @@ const ACTS: readonly Act[] = [
   { badge: "A1", span: "Modules 1 to 5", title: "Foundations you can touch", desc: "How security, the internet, passwords and cryptography really work. Hands-on from day one.", colour: "#d27206" },
   { badge: "A2", span: "Modules 6 to 11", title: "How attacks happen", desc: "Phishing, malware, web and network attacks and the breaches they caused, each rebuilt by you.", colour: "#c4470c" },
   { badge: "A3", span: "Modules 12 to 16", title: "Defence for real", desc: "Become the analyst: hardening, the SOC, a real SIEM, detection, threat intel and incident response.", colour: "#a63a08" },
-  { badge: "A4", span: "Modules 17 to 21", title: "Get hired", desc: "Governance, scripting, resilience, the roles and cert roadmap, and a capstone. Finish with a portfolio and a plan.", colour: "#3a2416" },
+  { badge: "A4", span: "Modules 17 to 22", title: "Get hired", desc: "Governance, scripting, resilience, the roles and cert roadmap, a capstone, and Linux at the command line. Finish with a portfolio and a plan.", colour: "#3a2416" },
 ];
 
-/* The 21 modules, titles and blurbs as on the course hub (app/pro/CourseHub.tsx). */
+/* The 22 modules, titles and blurbs as on the course hub (app/pro/CourseHub.tsx). */
 const MODULES: readonly Module[] = [
   { title: "What security actually means", blurb: "The core ideas every certificate opens with: the CIA triad, risk, and thinking like a defender.", act: 0 },
   { title: "How the internet actually works", blurb: "The plumbing attackers use, from IP and DNS to HTTPS, explained without jargon.", act: 0 },
@@ -48,6 +48,7 @@ const MODULES: readonly Module[] = [
   { title: "Resilience: backups & continuity", blurb: "Surviving the bad day, from ransomware to disaster recovery.", act: 3 },
   { title: "The roles & the cert roadmap", blurb: "Which job, which certificate, and the honest state of the market.", act: 3 },
   { title: "The job machinery + capstone", blurb: "Everything you built, turned into a CV, a portfolio and an offer.", act: 3 },
+  { title: "Linux, the defender’s command line", blurb: "The system most servers and security tools run on. You drive a real-feeling terminal from your first command to hardening a server.", act: 3 },
 ];
 
 export const AXP = {
@@ -185,7 +186,7 @@ export const AXP = {
     h2Accent: "job-ready",
     h2After: ", in four acts",
     sub: "Twenty-two modules at your own pace, each act building on the last.",
-    tilesAriaLabel: "The 21 modules",
+    tilesAriaLabel: "The 22 modules",
     defaultModule: 8,
     acts: ACTS,
     modules: MODULES,
@@ -301,7 +302,7 @@ export const AXP = {
   },
 } as const;
 
-/* Two-digit module number, "01" to "21". */
+/* Two-digit module number, "01" to "22". */
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /* The readout for a picked module (0-based index): its number, title, blurb,
