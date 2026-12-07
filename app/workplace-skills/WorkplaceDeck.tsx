@@ -113,7 +113,8 @@ export default function WorkplaceDeck() {
               return (
                 <div className="stop" key={c.label} style={{ "--a": look.accent, "--i": i } as CSSVars}>
                   <div className="node" aria-hidden="true"><i /><b>{look.who}</b></div>
-                  <article className="tcard" style={{ "--a": look.accent, "--i": i, "--pos": look.pos } as CSSVars}>
+                  {/* data-stretch: "View course" covers the whole card, so a click anywhere on it opens the course */}
+                  <article className="tcard" data-stretch="" style={{ "--a": look.accent, "--i": i, "--pos": look.pos } as CSSVars}>
                     <div className="art">
                       <img src={look.art} alt="" loading={i < 2 ? "eager" : "lazy"} />
                       <span className="live">{c.status}</span>

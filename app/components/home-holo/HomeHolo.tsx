@@ -28,7 +28,7 @@ function Spark({ pts, color }: { pts: ReadonlyArray<number>; color: string }) {
   return <svg viewBox="0 0 140 40" width="140" height="40" fill="none" aria-hidden="true"><path d={d} stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="spark-path" /><circle cx={cx} cy={cy} r="3" fill={color} /></svg>;
 }
 
-type Track = { family: string; label: string; accent: string; verb: string; ages: string; items: ReadonlyArray<readonly [string, string]>; n?: string; status?: string };
+type Track = { family: string; label: string; accent: string; verb: string; ages: string; items: ReadonlyArray<readonly [string, string]>; n?: string; status?: string; href?: string };
 
 /* The course artwork and branded lockups, the same ones the /cybersecurity
  * cards use (owner: "these cards need their logos in there, and the
@@ -60,7 +60,7 @@ function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyo
    * picture window at the top with the lockup on a plate at its foot, then a
    * clean body with the chips and the modules. Nothing overlaps the picture. */
   return (
-    <article className={`pane-card ${a ? "art" : ""}`} style={{ "--a": t.accent, "--i": i } as React.CSSProperties}>
+    <article className={`pane-card ${a ? "art" : ""}`} data-link={t.href ? "" : undefined} style={{ "--a": t.accent, "--i": i } as React.CSSProperties}>
       <span className="pdot" />
       {a && (
         <div className="artWin">
@@ -80,6 +80,10 @@ function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyo
           <div className="more">{more}</div>
         </div>
       </div>
+      {/* owner 2026-12-07: a homepage card takes you to that course's own
+          landing. One link laid over the whole card, last in the card, so
+          nothing is nested inside it and the card's text stays as it is. */}
+      {t.href && <a className="cardLink" href={t.href} aria-label={`${t.family} ${t.label}, see the course`} />}
     </article>
   );
 }
