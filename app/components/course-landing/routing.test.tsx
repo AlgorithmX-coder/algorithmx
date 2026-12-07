@@ -1,10 +1,12 @@
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* Who sees what at /ai-cleared, /ai-fluent and /cyber-awareness (owner,
- * 2026-12-07): signed out, the course landing; signed in without a seat, the
- * landing with the buy button; with a seat, the course home. Staff, firm
- * admins and firm members are sent on exactly as before. */
+/* Who sees what at /ai-cleared, /ai-fluent and /cyber-awareness and at
+ * /<slug>/course (owner, 2026-12-07): the root is the course landing for
+ * everyone (signed out; signed in without a seat, with the buy button; with
+ * a seat, with "Open the course"), and the course home lives at
+ * /<slug>/course, where staff, firm admins and firm members are sent on
+ * exactly as before. */
 
 const h = vi.hoisted(() => ({
   session: null as null | { user: { id: string; email?: string } },
@@ -40,60 +42,104 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/components/course-landing/CourseLanding", () => ({ default: function CourseLanding() { return null; } }));
 vi.mock("@/app/ai-cleared/ConsoleHome", () => ({ default: function ConsoleHome() { return null; } }));
 
-import AiClearedHome from "@/app/ai-cleared/page";
-import AiFluentHome from "@/app/ai-fluent/page";
-import CyberAwarenessHome from "@/app/cyber-awareness/page";
+import AiClearedLanding from "@/app/ai-cleared/page";
+import AiFluentLanding from "@/app/ai-fluent/page";
+import CyberAwarenessLanding from "@/app/cyber-awareness/page";
+import AiClearedHome from "@/app/ai-cleared/course/page";
+import AiFluentHome from "@/app/ai-fluent/course/page";
+import CyberAwarenessHome from "@/app/cyber-awareness/course/page";
 
 const HOUSE = { slug: "algorithmx-individual-learners", name: "your workplace", contactName: null, contactRole: null, profile: null };
 const FIRM = { slug: "marlow-fenwick", name: "Marlow Fenwick LLP", contactName: null, contactRole: null, profile: null };
 const enrolment = (org = HOUSE) => ({ id: "e1", track: "GENERAL", trackChangedAt: null, completedAt: null, modules: [], org, user: { name: "Sam Lee", email: "sam@example.test" } });
 
 const PAGES = [
-  ["ai-cleared", AiClearedHome, (e: unknown) => (h.cleared = e)],
-  ["ai-fluent", AiFluentHome, (e: unknown) => (h.fluent = e)],
-  ["cyber-awareness", CyberAwarenessHome, (e: unknown) => (h.awareness = e)],
+  ["ai-cleared", AiClearedLanding, AiClearedHome, (e: unknown) => (h.cleared = e)],
+  ["ai-fluent", AiFluentLanding, AiFluentHome, (e: unknown) => (h.fluent = e)],
+  ["cyber-awareness", CyberAwarenessLanding, CyberAwarenessHome, (e: unknown) => (h.awareness = e)],
 ] as const;
 
-type El = ReactElement<{ slug?: string; signedIn?: boolean; modules?: unknown[]; course?: string }>;
+type El = ReactElement<{ slug?: string; signedIn?: boolean; hasCourse?: boolean; modules?: unknown[]; course?: string }>;
 const typeName = (el: El) => (el.type as { name?: string }).name;
 
 beforeEach(() => {
   Object.assign(h, { session: null, entitled: false, cleared: null, fluent: null, awareness: null, adminRow: null, staff: false, tester: false });
 });
 
-describe.each(PAGES)("%s", (slug, Page, seat) => {
-  it("shows the landing to someone signed out, with no redirect", async () => {
-    const el = (await Page()) as El;
-    expect(typeName(el)).toBe("CourseLanding");
-    expect(el.props.slug).toBe(slug);
-    expect(el.props.signedIn).toBeUndefined();
-    expect(el.props.modules?.length).toBeGreaterThan(0);
+describe.each(PAGES)("%s", (slug, Landing, Course, seat) => {
+  describe("the landing, /" + slug, () => {
+    it("shows the landing to someone signed out, with no redirect", async () => {
+      const el = (await Landing()) as El;
+      expect(typeName(el)).toBe("CourseLanding");
+      expect(el.props.slug).toBe(slug);
+      expect(el.props.signedIn).toBeUndefined();
+      expect(el.props.hasCourse).toBeUndefined();
+      expect(el.props.modules?.length).toBeGreaterThan(0);
+    });
+
+    it("shows the landing, as a buyer, to someone signed in with no seat", async () => {
+      h.session = { user: { id: "u1", email: "sam@example.test" } };
+      const el = (await Landing()) as El;
+      expect(typeName(el)).toBe("CourseLanding");
+      expect(el.props.signedIn).toBe(true);
+      expect(el.props.hasCourse).toBe(false);
+    });
+
+    it("shows the landing, with the way in, to someone with a seat", async () => {
+      h.session = { user: { id: "u1" } };
+      h.entitled = true;
+      seat(enrolment());
+      const el = (await Landing()) as El;
+      expect(typeName(el)).toBe("CourseLanding");
+      expect(el.props.signedIn).toBe(true);
+      expect(el.props.hasCourse).toBe(true);
+    });
+
+    it("counts an enrolment alone as holding the course", async () => {
+      h.session = { user: { id: "u1" } };
+      seat(enrolment(FIRM));
+      const el = (await Landing()) as El;
+      expect(el.props.hasCourse).toBe(true);
+    });
+
+    it("never redirects, not even staff or a firm admin", async () => {
+      h.session = { user: { id: "u1" } };
+      h.staff = true;
+      h.adminRow = { id: "m1" };
+      h.tester = true;
+      const el = (await Landing()) as El;
+      expect(typeName(el)).toBe("CourseLanding");
+    });
   });
 
-  it("shows the landing, as a buyer, to someone signed in with no seat", async () => {
-    h.session = { user: { id: "u1", email: "sam@example.test" } };
-    const el = (await Page()) as El;
-    expect(typeName(el)).toBe("CourseLanding");
-    expect(el.props.signedIn).toBe(true);
-  });
+  describe("the course, /" + slug + "/course", () => {
+    it("sends someone signed out to the course sign-in, coming back here", async () => {
+      await expect(Course()).rejects.toThrow(`redirect /${slug}/login?callbackUrl=%2F${slug}%2Fcourse`);
+    });
 
-  it("still gives the tester grant first while it is on", async () => {
-    h.session = { user: { id: "u1" } };
-    h.tester = true;
-    await expect(Page()).rejects.toThrow(`redirect /${slug}`);
-  });
+    it("gives the tester grant first while it is on, then reopens the course", async () => {
+      h.session = { user: { id: "u1" } };
+      h.tester = true;
+      await expect(Course()).rejects.toThrow(`redirect /${slug}/course`);
+    });
 
-  it("opens the course home for someone with a seat", async () => {
-    h.session = { user: { id: "u1" } };
-    h.entitled = true;
-    seat(enrolment());
-    const el = (await Page()) as El;
-    expect(typeName(el)).toBe("ConsoleHome");
-    expect(el.props.course ?? "ai-cleared").toBe(slug);
+    it("sends someone with no seat and no tester grant to the landing", async () => {
+      h.session = { user: { id: "u1" } };
+      await expect(Course()).rejects.toThrow(new RegExp(`redirect /${slug}$`));
+    });
+
+    it("opens the course home for someone with a seat", async () => {
+      h.session = { user: { id: "u1" } };
+      h.entitled = true;
+      seat(enrolment());
+      const el = (await Course()) as El;
+      expect(typeName(el)).toBe("ConsoleHome");
+      expect(el.props.course ?? "ai-cleared").toBe(slug);
+    });
   });
 });
 
-describe("the firm routes keep their order", () => {
+describe("the firm routes keep their order on /<slug>/course", () => {
   beforeEach(() => {
     h.session = { user: { id: "u1" } };
   });
@@ -120,10 +166,12 @@ describe("the firm routes keep their order", () => {
     await expect(AiFluentHome()).rejects.toThrow("redirect /admin/firms");
   });
 
-  it("someone who bought one course for themselves sees the landing for another", async () => {
+  it("someone who bought one course for themselves is sent to the landing of another", async () => {
     h.cleared = enrolment(HOUSE);
-    const el = (await AiFluentHome()) as El;
+    await expect(AiFluentHome()).rejects.toThrow(new RegExp("redirect /ai-fluent$"));
+    const el = (await AiFluentLanding()) as El;
     expect(typeName(el)).toBe("CourseLanding");
     expect(el.props.signedIn).toBe(true);
+    expect(el.props.hasCourse).toBe(false);
   });
 });

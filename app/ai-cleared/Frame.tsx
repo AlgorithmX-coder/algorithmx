@@ -32,7 +32,7 @@ export default function Frame({
   courseNote?: boolean;
 }) {
   const c = COURSES[course];
-  const home = brand ?? { word: c.brand, href: c.base };
+  const home = brand ?? { word: c.brand, href: c.home };
   return (
     <div className="cf-page">
       <Aurora />
@@ -51,7 +51,7 @@ export default function Frame({
         </div>
         <div className="cf-top-right">
           {meta}
-          {courseLink && <Link href={c.base} className="cf-link">Course</Link>}
+          {courseLink && <Link href={c.home} className="cf-link">Course</Link>}
         </div>
       </header>
       <div className={`cf-body ${aside ? "two" : ""}`}>

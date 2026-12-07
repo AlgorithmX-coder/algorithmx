@@ -7,8 +7,8 @@ import Picker from "@/app/corporate-v2/tools/Picker";
  * Change in a module (?back= returns there). The pick is kept in this
  * browser (cv2:tool), as in the preview. Server only. */
 export async function liveToolPage(course: CourseSlug) {
-  const base = COURSES[course].base;
+  const { base, home } = COURSES[course];
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${base}/tool`)}`);
-  return <Picker eyebrow={COURSES[course].name} fallback={base} devLinks={false} />;
+  return <Picker eyebrow={COURSES[course].name} fallback={home} devLinks={false} />;
 }

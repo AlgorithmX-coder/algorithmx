@@ -51,9 +51,9 @@ const RULES: Rule[] = [
   { prefix: "/desk-ready/v2", href: "/desk-ready/course", label: COURSE },
   // The fourteen module pages, /desk-ready/m0 to /desk-ready/m13.
   ...Array.from({ length: 14 }, (_, n): Rule => ({ prefix: `/desk-ready/m${n}`, href: "/desk-ready/course", label: COURSE })),
-  { prefix: "/ai-cleared", below: true, label: COURSE },
-  { prefix: "/ai-fluent", below: true, label: COURSE },
-  { prefix: "/cyber-awareness", below: true, label: COURSE },
+  { prefix: "/ai-cleared", below: true, href: "/ai-cleared/course", label: COURSE },
+  { prefix: "/ai-fluent", below: true, href: "/ai-fluent/course", label: COURSE },
+  { prefix: "/cyber-awareness", below: true, href: "/cyber-awareness/course", label: COURSE },
   { prefix: "/cyber-secured", below: true, label: COURSE },
   { prefix: "/dashboard", href: "/dashboard", label: "Back to your dashboard" },
 ].sort((a, b) => b.prefix.length - a.prefix.length);

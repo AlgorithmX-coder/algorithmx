@@ -42,8 +42,12 @@ export interface CourseDef {
   name: string;
   /* The header wordmark: "AI CLEARED" */
   brand: string;
-  /* Where the course lives: "/ai-cleared" */
+  /* Where the course lives: "/ai-cleared". The page AT the base is the
+   * course landing (owner, 2026-12-07); everything else is under it. */
   base: string;
+  /* The course home, where a learner lands and every "Back to the
+   * course" goes: "/ai-cleared/course". */
+  home: string;
   /* Certificate serial prefix, AXC or AXF, for the certificates issued
    * before issuing stopped. Absent on a course that never had one. */
   serialPrefix?: string;
@@ -76,6 +80,7 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     name: "AI Cleared",
     brand: "AI CLEARED",
     base: "/ai-cleared",
+    home: "/ai-cleared/course",
     serialPrefix: "AXC",
     modules: 5,
     finalModule: 5,
@@ -92,6 +97,7 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     name: "AI Fluent",
     brand: "AI FLUENT",
     base: "/ai-fluent",
+    home: "/ai-fluent/course",
     serialPrefix: "AXF",
     modules: 9,
     finalModule: 9,
@@ -107,6 +113,7 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     name: "Cyber Awareness",
     brand: "CYBER AWARENESS",
     base: "/cyber-awareness",
+    home: "/cyber-awareness/course",
     modules: 8,
     finalModule: 8,
     length: "about two hours, in eight short modules",

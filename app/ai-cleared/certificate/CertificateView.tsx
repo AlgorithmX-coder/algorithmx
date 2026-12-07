@@ -19,7 +19,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${c.base}/certificate`)}`);
   const enrolment = await getEnrolment(session.user.id, course);
-  if (!enrolment) redirect(c.base);
+  if (!enrolment) redirect(c.home);
 
   const holder = enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email);
 
@@ -27,7 +27,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
    * issued before then. Without one there is nothing to show: back to
    * the course, where completion is shown module by module. */
   const issued = await issueCertificate(enrolment.id);
-  if (!issued.ok) redirect(c.base);
+  if (!issued.ok) redirect(c.home);
 
   const valid = issued.expiresAt > new Date();
   const copy = CERT_COPY[course];
@@ -37,7 +37,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       name={c.name}
       brand={c.brand}
       doneName={c.doneName}
-      base={c.base}
+      base={c.home}
       holder={holder}
       firm={enrolment.org.name}
       email={enrolment.user.email}

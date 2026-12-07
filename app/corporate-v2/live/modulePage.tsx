@@ -24,7 +24,7 @@ export async function liveModulePage({
   getModule: (n: number) => ModuleManifest | null;
   list: ModuleSummary[];
 }) {
-  const base = COURSES[course].base;
+  const { base, home } = COURSES[course];
   const n = Number(raw);
   const manifest = Number.isInteger(n) ? getModule(n) : null;
   if (!manifest) notFound();
@@ -34,7 +34,7 @@ export async function liveModulePage({
   const userId = session.user.id;
 
   const [entitled, enrolment] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course)]);
-  if (!entitled || !enrolment) redirect(base);
+  if (!entitled || !enrolment) redirect(home);
 
   const firm = firmViewOf(enrolment);
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
@@ -51,7 +51,7 @@ export async function liveModulePage({
       courseMap={courseMap}
       initialPhase={mine && !mine.completedAt ? DB_TO_PHASE[mine.phase] : undefined}
       live
-      exitHref={base}
+      exitHref={home}
       pickerHref={`${base}/tool`}
     />
   );

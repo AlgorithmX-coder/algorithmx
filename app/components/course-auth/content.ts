@@ -113,7 +113,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
     slug: "ai-cleared",
     base: "/ai-cleared",
     landing: "/ai-cleared",
-    home: "/ai-cleared",
+    home: "/ai-cleared/course",
     courseName: "AI Cleared",
     copy: {
       loginTitle: "Sign in",
@@ -129,7 +129,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
     slug: "ai-fluent",
     base: "/ai-fluent",
     landing: "/ai-fluent",
-    home: "/ai-fluent",
+    home: "/ai-fluent/course",
     courseName: "AI Fluent",
     copy: {
       loginTitle: "Welcome back",
@@ -145,7 +145,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
     slug: "cyber-awareness",
     base: "/cyber-awareness",
     landing: "/cyber-awareness",
-    home: "/cyber-awareness",
+    home: "/cyber-awareness/course",
     courseName: "Cyber Awareness",
     copy: {
       loginTitle: "Sign in",

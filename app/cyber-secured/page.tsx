@@ -151,7 +151,7 @@ export default async function CyberSecuredHome() {
           const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
           const action = t.complete ? "Look back" : t.last > 0 ? "Continue" : "Start";
           return (
-            <Link key={t.slug} href={t.base} className={`cf-card cs-track ${t.complete ? "done" : ""}`}>
+            <Link key={t.slug} href={t.home} className={`cf-card cs-track ${t.complete ? "done" : ""}`}>
               <div className="cs-track-top">
                 <b>{t.name}</b>
                 <span className={`cs-state ${t.complete ? "done" : t.last > 0 ? "on" : ""}`}>{t.complete ? "Finished" : t.last > 0 ? `${t.done} of ${t.total} modules` : "Not started"}</span>

@@ -70,7 +70,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
   const courseDef = COURSES[course];
   const isFinal = !!manifest.final;
   const doneWord = course === "ai-cleared" ? "cleared" : "done";
-  const exit = exitHref ?? courseDef.base;
+  const exit = exitHref ?? courseDef.home;
 
   /* the prove set: drawn once per attempt, held in state. The draw is
    * random, so it happens after mount: the server and the first client
