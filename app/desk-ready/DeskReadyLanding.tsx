@@ -164,6 +164,12 @@ const HOW: ReadonlyArray<{ id: string; title: string; text: string; cap: string;
   },
 ];
 
+/* The included tiles come in three treatments while the owner picks one
+ * (?inc=a|b|c on /desk-ready): A night glass, B tinted paper, C gradient
+ * badge. Each tile has its own accent, in INCLUDED order. */
+type IncVariant = "a" | "b" | "c";
+const INC_ACCENT = ["#f0b450", "#7fb2ff", "#4cc38a", "#5fd0d8", "#9d8cff"];
+
 /* Price: what one payment includes. */
 const INCLUDED: ReadonlyArray<readonly [title: string, text: string]> = [
   ["All fourteen modules and the final task", "From switching on to a full Monday morning at the desk."],
@@ -314,6 +320,13 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
   const [activeSection, setActiveSection] = useState("");
   const heroRef = useRef<HTMLElement>(null);
   const [overHero, setOverHero] = useState(true);
+  const [inc, setInc] = useState<IncVariant>("a");
+
+  /* The owner's comparison of the included tiles: ?inc=a|b|c, A without it. */
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("inc");
+    if (v === "a" || v === "b" || v === "c") setInc(v);
+  }, []);
 
   /* The nav wears night over the photograph and sand once past it. */
   useEffect(() => {
@@ -560,7 +573,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
             carries the extra room above the footer. */}
         <section id="price" className="dr-section" style={{ paddingBottom: "calc(var(--lv2-rail) * 2.2)" }}>
           <FadeUp>
-            <div className="dr-buy">
+            <div className="dr-buy" data-inc={inc}>
               <div className="dr-buy-left">
                 <p style={{ ...sectionMark, background: "rgba(255,255,255,0.12)", boxShadow: "none" }}>{"// Price"}</p>
                 <h2 style={{ ...h2, color: "#ffffff" }}>
@@ -594,7 +607,10 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                 <h3>Everything is included</h3>
                 <ul className="dr-inc">
                   {INCLUDED.map(([title, text], i) => (
-                    <li key={title} className="dr-inc-tile">
+                    <li key={title} className="dr-inc-tile" style={{ "--inc": INC_ACCENT[i] } as CSSProperties}>
+                      <span className="dr-inc-num" aria-hidden>
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
                       <span className="dr-inc-glyph" aria-hidden>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                           {INCLUDED_GLYPH[i]}
@@ -934,6 +950,45 @@ ${PREVIEW_CSS}
         .dr-inc-words b { display: block; font-size: 16.5px; font-weight: 600; line-height: 1.3; color: #14161d; }
         .dr-inc-words span { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: rgba(17,22,38,0.8); }
         @media (prefers-reduced-motion: reduce) { .dr-inc-tile { transition: none; } .dr-inc-tile:hover { transform: none; } }
+        .dr-inc-tile { position: relative; overflow: hidden; isolation: isolate; }
+        .dr-inc-glyph, .dr-inc-words { position: relative; z-index: 1; }
+        .dr-inc-num { display: none; }
+
+        /* A, night glass: the whole card goes night, the tiles are the glass
+           tiles from What you learn with a lit top edge in their accent */
+        .dr-buy[data-inc="a"] .dr-buy-right { background: radial-gradient(70% 60% at 100% 0%, rgba(127,178,255,0.14), transparent 70%), #0e1626; border-left: 1px solid rgba(255,255,255,0.08); }
+        .dr-buy[data-inc="a"] .dr-buy-right h3 { color: #ffffff; }
+        .dr-buy[data-inc="a"] .dr-inc-tile { border-radius: 16px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+        .dr-buy[data-inc="a"] .dr-inc-tile::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--inc), transparent); box-shadow: 0 0 12px var(--inc); }
+        .dr-buy[data-inc="a"] .dr-inc-tile:hover { border-color: color-mix(in srgb, var(--inc) 55%, transparent); background: color-mix(in srgb, var(--inc) 7%, rgba(255,255,255,0.04)); }
+        .dr-buy[data-inc="a"] .dr-inc-glyph { background: color-mix(in srgb, var(--inc) 14%, transparent); color: var(--inc); }
+        .dr-buy[data-inc="a"] .dr-inc-words b { font-size: 17px; color: #ffffff; }
+        .dr-buy[data-inc="a"] .dr-inc-words span { color: rgba(222,230,250,0.72); }
+
+        /* B, tinted paper: each tile a soft wash of its accent, with a faint
+           ghost number like the part cards */
+        .dr-buy[data-inc="b"] .dr-inc-tile { border-radius: 18px; background: color-mix(in srgb, var(--inc) 11%, #ffffff); border: 1px solid color-mix(in srgb, var(--inc) 35%, transparent); }
+        .dr-buy[data-inc="b"] .dr-inc-tile:hover { border-color: color-mix(in srgb, var(--inc) 70%, transparent); }
+        .dr-buy[data-inc="b"] .dr-inc-glyph { background: #ffffff; color: var(--inc); box-shadow: 0 0 0 1px var(--inc); }
+        .dr-buy[data-inc="b"] .dr-inc-num { display: block; position: absolute; right: 14px; bottom: -12px; z-index: 0; font-family: var(--lv2-font-mono); font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: color-mix(in srgb, var(--inc) 14%, transparent); pointer-events: none; }
+        .dr-buy[data-inc="b"] .dr-inc-words b { font-size: 17px; color: #14161d; }
+        .dr-buy[data-inc="b"] .dr-inc-words span { font-size: 14.5px; color: rgba(17,22,38,0.8); }
+
+        /* C, gradient badge: white tiles on a thin teal-blue-violet hairline,
+           a large gradient badge and a short gradient rule under the title */
+        .dr-buy[data-inc="c"] .dr-inc-tile {
+          border-radius: 18px; border: 1px solid transparent;
+          background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, rgba(10,112,133,0.55), rgba(43,89,195,0.55) 55%, rgba(87,68,201,0.55)) border-box;
+          box-shadow: 0 22px 40px -30px rgba(43,89,195,0.45);
+          transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .dr-buy[data-inc="c"] .dr-inc-tile:hover { transform: translateY(-3px); border-color: transparent; box-shadow: 0 28px 48px -28px rgba(43,89,195,0.6); }
+        .dr-buy[data-inc="c"] .dr-inc-glyph { width: 56px; height: 56px; background: linear-gradient(135deg, #0a7085, #2b59c3 55%, #5744c9); color: #ffffff; box-shadow: 0 10px 20px -10px rgba(43,89,195,0.8); }
+        .dr-buy[data-inc="c"] .dr-inc-glyph svg { width: 24px; height: 24px; }
+        .dr-buy[data-inc="c"] .dr-inc-words b { font-size: 18px; font-weight: 650; color: #14161d; }
+        .dr-buy[data-inc="c"] .dr-inc-words b::after { content: ""; display: block; width: 36px; height: 3px; margin-top: 9px; border-radius: 2px; background: linear-gradient(90deg, #0a7085, #2b59c3 55%, #5744c9); }
+        .dr-buy[data-inc="c"] .dr-inc-words span { margin-top: 10px; font-size: 15px; }
+        @media (prefers-reduced-motion: reduce) { .dr-buy[data-inc] .dr-inc-tile { transition: none; } .dr-buy[data-inc] .dr-inc-tile:hover { transform: none; } }
 
         @media (max-width: 900px) {
           .dr-who { grid-template-columns: minmax(0, 1fr); gap: 36px; }
@@ -946,6 +1001,7 @@ ${PREVIEW_CSS}
           .dr-amount-cur { font-size: 36px; margin-top: 4px; }
           .dr-inc { grid-template-columns: minmax(0, 1fr); }
           .dr-inc-tile:last-child { flex-direction: column; align-items: stretch; gap: 14px; }
+          .dr-buy[data-inc="a"] .dr-buy-right { border-left: 0; border-top: 1px solid rgba(255,255,255,0.08); }
         }
         /* on a phone the window title wraps rather than cutting off */
         @media (max-width: 480px) {
