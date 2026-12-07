@@ -1,10 +1,23 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import BrandCube from "@/app/components/BrandCube";
+import NavTiltIcon from "@/app/components/landing-v2/NavTiltIcon";
+import { StreamsGlyph } from "@/app/components/landing-v2/StreamsGlyph";
+import { SchoolAtom } from "@/app/schools/SchoolBrand";
+import SecuredShield from "@/app/components/SecuredShield";
 import { AX } from "./content";
+
+/* One small glass-card glyph per tab (the same tilt-on-hover treatment as
+ * the Courses/Schools/Corporate chips elsewhere), keyed by the tab's own
+ * label so a future tab with no match simply gets none. */
+const TAB_ICON: Record<string, ReactNode> = {
+  COURSES: <StreamsGlyph size={20} />,
+  SCHOOLS: <SchoolAtom size={20} />,
+  CORPORATE: <SecuredShield size={20} />,
+};
 
 /* The Hologram house chrome: the glass capsule nav and the mid-tone footer.
  * Shared by the homepage (.hv4) and the /cybersecurity catalogue (.cs6); each
@@ -25,10 +38,29 @@ export function HoloNav({ streamsHref, streamsCurrent = false }: { streamsHref?:
           <span className="glow" ref={glowRef} />
           {AX.nav.tabs.map((t) => {
             const streams = t.label === "COURSES";
-            return <a key={t.label} href={streams && streamsHref ? streamsHref : t.href} aria-current={streams && streamsCurrent ? "page" : undefined} onPointerEnter={(e) => lit(e.currentTarget)} onFocus={(e) => lit(e.currentTarget)}>{t.label}</a>;
+            const icon = TAB_ICON[t.label];
+            return (
+              <a key={t.label} href={streams && streamsHref ? streamsHref : t.href} aria-current={streams && streamsCurrent ? "page" : undefined} onPointerEnter={(e) => lit(e.currentTarget)} onFocus={(e) => lit(e.currentTarget)}>
+                {icon && <span className="tab-ico"><NavTiltIcon size={20}>{icon}</NavTiltIcon></span>}
+                {t.label}
+              </a>
+            );
           })}
         </nav>
       </div>
+      <style jsx>{`
+        .tab-ico {
+          display: inline-flex;
+          vertical-align: middle;
+          margin: 0 7px 0 -2px;
+          transform: translateY(-1px);
+        }
+        @media (max-width: 900px) {
+          .tab-ico {
+            display: none;
+          }
+        }
+      `}</style>
     </header>
   );
 }
