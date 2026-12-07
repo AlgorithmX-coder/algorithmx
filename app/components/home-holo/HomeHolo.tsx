@@ -8,6 +8,7 @@ import { DeskTile } from "@/app/desk-ready/DeskLogo";
 import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
 import ClearedChip from "@/app/components/course-marks/ClearedChip";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
+import { SUBJECT_MARKS, parseMarks, type MarkId } from "@/app/components/subject-marks";
 import HoloHero from "./HoloHero";
 import { HoloFooter, HoloNav } from "./HoloChrome";
 import { AX } from "./content";
@@ -93,8 +94,22 @@ const Brackets = () => <><span className="brk tl" /><span className="brk tr" /><
 /* FAQ: a two-column spread, heading on the left, questions in a glass panel on
  * the right. Open state is React state only; the items carry no data-reveal
  * (a re-render used to wipe the imperative .in class and the item vanished). */
+/* Mark lab (lab/subject-marks branch only): ?marks=C1,W1 puts a candidate
+ * subject mark in each card head in place of the icon tile, so the whole
+ * page can be judged with it. No query, no change. */
+function subjectHex(id: MarkId | undefined, fallback: ReactNode) {
+  if (!id) return <div className="hex">{fallback}</div>;
+  const { Mark } = SUBJECT_MARKS[id];
+  return <div className="hex xsm-slot"><Mark size={72} /></div>;
+}
+
 export default function HomeHolo() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [marks, setMarks] = useState<ReturnType<typeof parseMarks>>({});
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL after hydration, so the server markup stays the default
+    setMarks(parseMarks(new URLSearchParams(window.location.search).get("marks")));
+  }, []);
 
   /* reveal, scramble, count-up and the power wires: all imperative, all scoped to this root */
   useEffect(() => {
@@ -160,13 +175,13 @@ export default function HomeHolo() {
           </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
-            <div className="head"><div className="hex"><Icon name="shield" size={34} sw={1.6} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>
+            <div className="head">{subjectHex(marks.cyber, <Icon name="shield" size={34} sw={1.6} />)}<div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes">{C.tracks.map((t, i) => <TrackCard key={t.label} t={t} i={i} icon={icons[i]} more={C.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={C.href}>{C.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <article className="dossier blue" data-reveal id="workPanel"><Brackets />
             <div className="hud"><span>{W.tag}</span><span>{W.meta}</span></div>
-            <div className="head"><div className="hex"><Icon name="monitor" size={34} sw={1.6} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><span className="badge2">{W.badge}</span></div>
+            <div className="head">{subjectHex(marks.work, <Icon name="monitor" size={34} sw={1.6} />)}<div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><span className="badge2">{W.badge}</span></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>

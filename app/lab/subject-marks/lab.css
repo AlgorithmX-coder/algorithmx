@@ -1,0 +1,11 @@
+/* Mark lab page chrome only; the card heads use home.css as they are. */
+.hv4.xsl { min-height: 100vh; padding: 48px 0 80px; }
+.hv4.xsl .xsl-top h1 { font-family: var(--disp); font-size: 32px; color: var(--ink); letter-spacing: -0.02em; }
+.hv4.xsl .xsl-top p { margin-top: 8px; max-width: 760px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.hv4.xsl .xsl-top code { font-family: var(--mono); font-size: 13px; color: var(--violet); }
+.hv4.xsl .xsl-h { margin-top: 48px; font-family: var(--disp); font-size: 22px; color: var(--ink); }
+.hv4.xsl .xsl-row { margin-top: 22px; }
+.hv4.xsl .xsl-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--ink); }
+.hv4.xsl .xsl-label b { display: inline-block; min-width: 38px; padding: 2px 8px; margin-right: 6px; border-radius: 6px; background: var(--ink); color: #fff; text-align: center; }
+.hv4.xsl .xsl-label span { margin-left: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.hv4.xsl .dossier { margin-top: 10px; padding-top: 4px; padding-bottom: 4px; }
