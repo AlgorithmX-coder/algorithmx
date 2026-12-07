@@ -71,7 +71,7 @@ export const AXS = {
     headline: "Which ages do you teach?",
     headlineGradientSpan: "ages",
     sub: "Choose once. Every screen and example on this page follows.",
-    radiogroupAriaLabel: "School phase",
+    radiogroupAriaLabel: "Phase of education",
     selectLabel: { selected: "✓ Selected", unselected: "Select" },
     /* the picture-window crop per phase (the art itself is in phases.ts) */
     artPosition: { primary: "58% 14%", secondary: "76% 40%" } as Record<"primary" | "secondary", string>,
@@ -137,12 +137,13 @@ export const AXS = {
       { title: "Matched to the curriculum", accent: "#8a5400", icon: "book", points: ["Education for a Connected World strands", "The computing programme of study", "Online safety within RSHE", "A mapping sheet for every lesson"] },
     ],
     marks: {
-      label: "// One platform, three courses",
+      label: "// One platform, four courses",
       courses: [
         { id: "heroes", ages: "Ages 6 to 9", accent: "#8a5400" },
         { id: "explorers", ages: "Ages 10 to 13", accent: "#0a6675" },
         { id: "ops", ages: "Ages 14 to 17", accent: "#5744c9" },
-      ] as ReadonlyArray<{ id: "heroes" | "explorers" | "ops"; ages: string; accent: string }>,
+        { id: "pro", ages: "Ages 18+", accent: "#a63a08" },
+      ] as ReadonlyArray<{ id: "heroes" | "explorers" | "ops" | "pro"; ages: string; accent: string }>,
     },
   },
 

@@ -6,7 +6,6 @@ import Link from "next/link";
 import BrandCube from "@/app/components/BrandCube";
 import CourseLockup, { COURSE_HREF } from "@/app/components/CourseLockup";
 import SchoolBrand, { SchoolAtom } from "@/app/schools/SchoolBrand";
-import { PHASES, type Phase } from "@/app/schools/phases";
 import { reveal, reduced } from "@/app/components/home-holo/fx";
 import { AXS, splitHeadline } from "./content";
 import { CITY } from "./geo";
@@ -16,6 +15,9 @@ import HoloGlobe from "./HoloGlobe";
 import SchoolsHeroFilm from "./SchoolsHeroFilm";
 import ProductFrame from "./ProductFrame";
 import HoloEnquiryForm from "./HoloEnquiryForm";
+import { COURSES, COURSE_ORDER, STAGES, STAGE_ORDER, firstCourse, isCourse, isStage, phaseFor, type Course, type Stage } from "./courses";
+import NetworkField from "./NetworkField";
+
 import "./schools.css";
 
 /* Hologram Campus, the /schools page (owner's pick from the twenty-concept
@@ -30,8 +32,8 @@ import "./schools.css";
  * className would be wiped by the next re-render). */
 
 const PHASE_KEY = "ax-schools-phase";
+const COURSE_KEY = "ax-schools-course";
 const MOTION_KEY = "ax-schools-motion";
-const isPhase = (v: unknown): v is Phase => v === "primary" || v === "secondary";
 
 function Icon({ name, size = 16, sw = 2 }: { name: IconName; size?: number; sw?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
@@ -68,7 +70,8 @@ function Nav() {
         <nav className="chips" aria-label={AXS.nav.centre.ariaLabel}>
           {AXS.nav.items.map((c) => <a key={c.id} href={`#${c.id}`} className={on === c.id ? "on" : ""} aria-current={on === c.id ? "location" : undefined}>{c.label}</a>)}
         </nav>
-        <a className="login" href={AXS.nav.aside.href}>{AXS.nav.aside.label}</a>
+        {/* Owner 2026-12-07: stands out like Get in touch, as its own pill */}
+        <a className="loginPill" href={AXS.nav.aside.href}><Icon name="lock" size={14} sw={2.2} />{AXS.nav.aside.label}</a>
         <a className="ctaPill" href={AXS.nav.cta.href}>{AXS.nav.cta.label}<Icon name="arrow" size={16} sw={2.2} /></a>
       </div>
     </header>
@@ -108,21 +111,24 @@ export type SchoolsHeroVisual = "globe" | "e";
 export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual } = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const powerRef = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("primary");
+  const [phase, setPhase] = useState<Stage>("primary");
+  const [course, setCourse] = useState<Course>("heroes");
   const [motion, setMotion] = useState(true);
   /* the film may only start once the remembered choice and reduced motion
      have been read, so a reduced-motion visitor never sees it play */
   const [motionKnown, setMotionKnown] = useState(false);
-  const info = PHASES[phase];
-
-  /* ?phase= (shareable) or the remembered choice, and the remembered motion
-     state, read after mount so server and first client render agree */
+  /* ?phase= / ?course= (shareable) or the remembered choice, and the
+     remembered motion state, read after mount so server and first client
+     render agree */
   useEffect(() => {
     const id = window.setTimeout(() => {
       try {
-        const q = new URLSearchParams(window.location.search).get("phase");
-        const stored = window.localStorage.getItem(PHASE_KEY);
-        if (isPhase(q)) setPhase(q); else if (isPhase(stored)) setPhase(stored);
+        const sp = new URLSearchParams(window.location.search);
+        const q = sp.get("phase"), qc = sp.get("course");
+        const stored = window.localStorage.getItem(PHASE_KEY), storedC = window.localStorage.getItem(COURSE_KEY);
+        const p: Stage = isStage(q) ? q : isStage(stored) ? stored : "primary";
+        const c: Course = isCourse(qc) ? qc : isCourse(storedC) && COURSES[storedC].phases.includes(p) ? storedC : firstCourse(p);
+        setPhase(phaseFor(c, p)); setCourse(c);
       } catch {}
       try {
         const m = window.localStorage.getItem(MOTION_KEY);
@@ -139,62 +145,88 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
     try { window.localStorage.setItem(MOTION_KEY, next ? "playing" : "paused"); } catch {}
   };
 
-  const choosePhase = (p: Phase) => {
-    setPhase(p);
+  const remember = (p: Stage, c: Course) => {
     try {
       window.localStorage.setItem(PHASE_KEY, p);
+      window.localStorage.setItem(COURSE_KEY, c);
       const u = new URL(window.location.href);
       u.searchParams.set("phase", p);
+      u.searchParams.set("course", c);
       window.history.replaceState(null, "", u.toString());
     } catch {}
-    document.getElementById("product")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+  };
+
+  /* The phase switch lights up that phase's courses; it does not move the page. */
+  const choosePhase = (p: Stage) => {
+    const c = COURSES[course].phases.includes(p) ? course : firstCourse(p);
+    setPhase(p); setCourse(c); remember(p, c);
+  };
+
+  /* Picking a course goes straight down to its real screens (owner
+     2026-12-07). Arrow keys move the choice without moving the page. */
+  const chooseCourse = (c: Course, go = true) => {
+    const p = phaseFor(c, phase);
+    setPhase(p); setCourse(c); remember(p, c);
+    if (go) document.getElementById("product")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   };
 
   /* reveal on scroll, scoped to this root */
   useEffect(() => { const root = rootRef.current; return root ? reveal(root) : undefined; }, []);
 
-  /* the power wires from the Atom to the two phase cards; redrawn on resize
-     and when the selection moves (the hot wire follows it) */
+  /* the power wires from the Atom down to each course tile, ending on the
+     card's top edge above it; redrawn on resize and when the choice moves
+     (the hot wire follows the chosen course) */
   useEffect(() => {
     const wrap = powerRef.current; if (!wrap) return;
-    const svg = wrap.querySelector<SVGSVGElement>(".wires"), cards = Array.from(wrap.querySelectorAll<HTMLElement>(".pcard"));
-    if (!svg) return;
+    const svg = wrap.querySelector<SVGSVGElement>(".wires"), card = wrap.querySelector<HTMLElement>(".picker"), tiles = Array.from(wrap.querySelectorAll<HTMLElement>(".ctile"));
+    if (!svg || !card) return;
     const draw = () => {
       const w = wrap.clientWidth, h = wrap.clientHeight; if (!w) return;
       svg.setAttribute("width", String(w)); svg.setAttribute("height", String(h)); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
       const sx = w / 2, sy = 56;
       const pos = (el: HTMLElement) => { let x = 0, y = 0; for (let n: HTMLElement | null = el; n && n !== wrap; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; };
-      svg.innerHTML = cards.map((c, i) => {
-        const [cx0, cy0] = pos(c); const ex = cx0 + c.offsetWidth / 2, ey = cy0;
+      const ey = pos(card)[1];
+      /* stacked tiles (narrow screens) share one wire into the card */
+      const xs = new Set<number>();
+      svg.innerHTML = tiles.map((t, i) => {
+        const ex = Math.round(pos(t)[0] + t.offsetWidth / 2);
+        if (xs.has(ex)) return ""; xs.add(ex);
         const d = `M${sx} ${sy} L${sx} ${sy + 14} C${sx} ${sy + (ey - sy) * 0.7}, ${ex} ${ey - (ey - sy) * 0.5}, ${ex} ${ey}`;
-        const hot = c.getAttribute("aria-checked") === "true" ? "hot" : "";
-        return `<path class="wire ${hot}" d="${d}" pathLength="100"/><path class="pulse ${hot}" d="${d}" pathLength="100" style="--i:${i}"/>`;
+        const hot = t.getAttribute("aria-checked") === "true" ? "hot" : "";
+        return `<path class="wire ${hot}" d="${d}" pathLength="100"/><path class="pulse ${hot}" d="${d}" pathLength="100" style="--i:${i}"/><circle class="tap ${hot}" cx="${ex}" cy="${ey}" r="5"/>`;
       }).join("");
     };
     const ro = new ResizeObserver(draw); ro.observe(wrap); draw();
     return () => ro.disconnect();
-  }, [phase]);
+  }, [course]);
 
-  const onPhaseKey = (e: React.KeyboardEvent, p: Phase) => {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); choosePhase(p); }
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      const other: Phase = p === "primary" ? "secondary" : "primary";
-      powerRef.current?.querySelector<HTMLElement>(`[data-phase="${other}"]`)?.focus();
-      choosePhase(other);
-    }
+  /* arrow keys move along a radio group, as a native one would */
+  const onRadioKey = <T,>(e: React.KeyboardEvent, list: T[], cur: T, pick: (v: T) => void, sel: string) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+    const i = (list.indexOf(cur) + step + list.length) % list.length;
+    pick(list[i]);
+    powerRef.current?.querySelectorAll<HTMLElement>(sel)[i]?.focus();
   };
+  const PHASE_LIST = STAGE_ORDER;
 
-  const H = AXS.hero, PR = AXS.proof, RC = AXS.reach, PH = AXS.phase, P = AXS.product, HW = AXS.howItWorks, CL = AXS.classroom, RV = AXS.receive, PO = AXS.pilotOffer, EN = AXS.enquiry, FO = AXS.footer, MB = AXS.backdrop.motionButton;
+  const H = AXS.hero, PR = AXS.proof, RC = AXS.reach, PH = AXS.phase, P = AXS.product, HW = AXS.howItWorks, CL = AXS.classroom, RV = AXS.receive, EN = AXS.enquiry, FO = AXS.footer, MB = AXS.backdrop.motionButton;
   const cityChips = Object.keys(CITY).map((n) => <span className="fchip" key={n}><img src={`/schools/flags/${CITY[n][0]}.png`} alt="" />{n}</span>);
   const srcChip = (k: string) => <span className="fchip src" key={k}><img src="/schools/flags/gb.png" alt="" />{AXS.backdrop.label.head}</span>;
   const rowA = [srcChip("a"), ...cityChips.slice(0, 11)], rowB = [...cityChips.slice(11), srcChip("b")];
   const dup = (row: React.ReactElement<{ className?: string; children?: React.ReactNode }>[], k: string) => row.map((el, i) => <span key={`${k}${i}`} className={el.props.className} aria-hidden="true">{el.props.children}</span>);
   const pillarIcon: Record<string, IconName> = { headphones: "headphones", shield: "shield", book: "book" };
+  const STEP_ICONS: IconName[] = ["key", "users", "play", "report"];
 
   return (
     <div className="sv1" ref={rootRef}>
-      <div className="atmo" aria-hidden="true"><div className="pool c" /><div className="pool v" /><div className="pool g" /></div>
+      {/* Owner 2026-12-07: the square grid goes; the ground is a live
+          network of drifting, linking points (picked from three options). */}
+      <div className="atmo" data-bg="network" aria-hidden="true">
+        <NetworkField motion={motion} />
+        <div className="pool c" /><div className="pool v" /><div className="pool g" />
+      </div>
       <Nav />
       <main>
         <section className="hero" id="top" data-hero={hero === "globe" ? undefined : hero}>
@@ -213,6 +245,17 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
           <button className="motion" type="button" onClick={toggleMotion} aria-pressed={!motion}>{motion ? PAUSE : PLAY}<span>{motion ? MB.playing : MB.paused}</span></button>
         </section>
 
+        {/* Owner 2026-12-07: the worldwide section sits ABOVE the accreditations. */}
+        <section className="s wrap" id="reach">
+          <div className="reachGrid">
+            <div data-reveal><Pill>{RC.eyebrow}</Pill><h2 className="h2"><Grad h={RC.headline} span={RC.headlineGradientSpan} /></h2><p className="lede">{RC.sub}</p></div>
+            <div className="flags" data-reveal style={{ "--d": ".15s" } as React.CSSProperties} aria-hidden="true">
+              <div className="track">{rowA}{dup(rowA, "a")}</div>
+              <div className="track b">{rowB}{dup(rowB, "b")}</div>
+            </div>
+          </div>
+        </section>
+
         <section className="s wrap" id="accreditations" aria-label="Accreditations">
           <div className="band glass" data-reveal>
             <Pill>{PR.eyebrow}</Pill>
@@ -225,69 +268,90 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
           </div>
         </section>
 
-        <section className="s wrap" id="reach">
-          <div className="reachGrid">
-            <div data-reveal><Pill>{RC.eyebrow}</Pill><h2 className="h2"><Grad h={RC.headline} span={RC.headlineGradientSpan} /></h2><p className="lede">{RC.sub}</p></div>
-            <div className="flags" data-reveal style={{ "--d": ".15s" } as React.CSSProperties} aria-hidden="true">
-              <div className="track">{rowA}{dup(rowA, "a")}</div>
-              <div className="track b">{rowB}{dup(rowB, "b")}</div>
-            </div>
-          </div>
-        </section>
-
+        {/* Owner 2026-12-07: ONE card. A Primary / Secondary switch and all
+            three courses, every one live; picking a course goes straight
+            down to its real screens. */}
         <section className="s wrap" id="phase">
           <div className="shead" data-reveal><Pill>{PH.eyebrow}</Pill><h2 className="h2"><Grad h={PH.headline} span={PH.headlineGradientSpan} /></h2><p className="lede">{PH.sub}</p></div>
           <div className="power" ref={powerRef}>
             <span className="src"><SchoolAtom size={56} idPrefix="svPower" /></span>
             <svg className="wires" aria-hidden="true" />
-            <div className="pcards" role="radiogroup" aria-label={PH.radiogroupAriaLabel}>
-              {(Object.keys(PHASES) as Phase[]).map((p, i) => {
-                const c = PHASES[p], on = p === phase;
-                return (
-                  <div className="pcard glass" role="radio" tabIndex={0} aria-checked={on} data-phase={p} aria-label={`${c.label}, ${c.years}`} key={p}
-                    style={{ "--a": c.accent, "--a2": c.accent2, "--d": `${i * 0.12}s` } as React.CSSProperties} data-reveal
-                    onClick={() => choosePhase(p)} onKeyDown={(e) => onPhaseKey(e, p)}>
-                    <span className="pdot" />
-                    <div className="pbody">
-                      <h3>{c.label}</h3>
-                      <div className="yrs">{c.years} · {c.ages}</div>
-                      <p className="ph">{c.headline}</p>
-                      <ul className="courses">{c.courses.map((k) => (
-                        <li key={k.name}>
-                          <div className="ck"><CourseLockup id={k.lockup} size={0.78} tone="sand" /><span className={`st ${k.status === "Live" ? "live" : "dev"}`}>{k.status}</span></div>
-                          <div className="cy">{k.years}</div><p>{k.note}</p>
-                        </li>
-                      ))}</ul>
-                      <span className="sel" aria-hidden="true">{on ? PH.selectLabel.selected : PH.selectLabel.unselected}</span>
-                    </div>
-                    <div className="pwin"><img src={c.art.src} alt={c.art.alt} style={{ objectPosition: PH.artPosition[p] }} /><span className="url">{c.frameUrl}</span></div>
-                  </div>
-                );
-              })}
+            <div className="picker glass" data-reveal>
+              <Corners />
+              <div className="pswitch" role="radiogroup" aria-label={PH.radiogroupAriaLabel}>
+                {PHASE_LIST.map((p) => {
+                  const c = STAGES[p], on = p === phase;
+                  return (
+                    <button key={p} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={on ? "on" : ""}
+                      style={{ "--a": c.accent } as React.CSSProperties}
+                      onClick={() => choosePhase(p)} onKeyDown={(e) => onRadioKey(e, PHASE_LIST, phase, choosePhase, ".pswitch [role=radio]")}>
+                      <span className="pl">{c.label}</span><span className="py">{c.years} · {c.ages}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="ctiles" role="radiogroup" aria-label="Course">
+                {COURSE_ORDER.map((id, i) => {
+                  const k = COURSES[id], on = id === course, lit = k.phases.includes(phase);
+                  return (
+                    <button key={id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-lit={lit ? "" : undefined}
+                      className="ctile" aria-label={`${k.name}, ${k.years}, live`}
+                      style={{ "--a": k.accent, "--d": `${0.08 + i * 0.08}s` } as React.CSSProperties}
+                      onClick={() => chooseCourse(id)} onKeyDown={(e) => onRadioKey(e, COURSE_ORDER, course, (c) => chooseCourse(c, false), ".ctiles [role=radio]")}>
+                      <span className="cart"><img src={k.art.src} alt="" style={{ objectPosition: k.art.position }} /><span className="scan" aria-hidden="true" /></span>
+                      <span className="cbody">
+                        <span className="ck"><CourseLockup id={k.lockup} size={0.78} tone="sand" /><span className="st live">Live</span></span>
+                        <span className="cy">{k.years} · {k.ages}</span>
+                        <span className="cn">{k.note}</span>
+                        <span className="sel">{on ? PH.selectLabel.selected : PH.selectLabel.unselected}<Icon name="arrow" size={14} sw={2.2} /></span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
         <section className="s wrap" id="product">
-          <div className="shead" data-reveal><Pill>{P.eyebrow}{info.label}</Pill><h2 className="h2"><Grad h={P.headline} span={P.headlineGradientSpan} /></h2><p className="lede">{P.sub}</p></div>
-          <ProductFrame phase={phase} />
+          <div className="shead" data-reveal><Pill>{P.eyebrow}{COURSES[course].name}</Pill><h2 className="h2"><Grad h={P.headline} span={P.headlineGradientSpan} /></h2><p className="lede">{P.sub}</p></div>
+          <ProductFrame course={course} />
         </section>
 
         <section className="s wrap" id="how">
           <div className="shead" data-reveal><Pill>{HW.eyebrow}</Pill><h2 className="h2"><Grad h={HW.headline} span={HW.headlineGradientSpan} /></h2></div>
-          <div className="steps">{HW.steps.map((s, i) => (
-            <article className="step glass" key={s.n} data-reveal style={{ "--c": s.colour, "--i": i, "--d": `${i * 0.1}s` } as React.CSSProperties}><span className="node">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></article>
-          ))}</div>
+          {/* Owner 2026-12-07: designed better. A lit track the four steps
+              hang off, a pulse running along it, each step a glass module
+              with its own icon core and a large index numeral. Same words. */}
+          <div className="steps">
+            <div className="strack" aria-hidden="true"><i className="run" /></div>
+            {HW.steps.map((s, i) => (
+              <article className="step glass" key={s.n} data-reveal style={{ "--c": s.colour, "--i": i, "--d": `${i * 0.1}s` } as React.CSSProperties}>
+                <span className="node"><span className="core"><Icon name={STEP_ICONS[i]} size={18} sw={2} /></span></span>
+                <span className="big" aria-hidden="true">{s.n}</span>
+                <h3>{s.title}</h3><p>{s.text}</p>
+                <span className="bar" aria-hidden="true" />
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="s wrap" id="classroom">
           <div className="shead" data-reveal><Pill>{CL.eyebrow}</Pill><h2 className="h2"><Grad h={CL.headline} span={CL.headlineGradientSpan} /></h2><p className="lede">{CL.sub}</p></div>
           <div className="pillars">{CL.pillars.map((p, i) => (
-            <article className="pillar glass" key={p.title} data-reveal style={{ "--c": p.accent, "--d": `${i * 0.1}s` } as React.CSSProperties}>
-              <Corners />
-              <div className="ic"><Icon name={pillarIcon[p.icon]} size={22} sw={1.8} /></div>
-              <h3>{p.title}</h3>
-              <ul>{p.points.map((pt) => <li key={pt}><Icon name="check" size={14} sw={2.4} /><span>{pt}</span></li>)}</ul>
+            /* Owner 2026-12-07: far more futuristic, same words. A holo
+               panel: a running edge light, a header rail with a live dot,
+               an icon reactor with orbiting rings, and the points as nodes
+               on one lit circuit line. */
+            <article className="pillar" key={p.title} data-reveal style={{ "--c": p.accent, "--d": `${i * 0.1}s` } as React.CSSProperties}>
+              <span className="edge" aria-hidden="true" />
+              <div className="pin">
+                <Corners />
+                <div className="prail" aria-hidden="true"><span>{String(i + 1).padStart(2, "0")}</span><i /><b /></div>
+                <div className="reactor"><span className="ring r1" /><span className="ring r2" /><span className="ic"><Icon name={pillarIcon[p.icon]} size={24} sw={1.8} /></span></div>
+                <h3>{p.title}</h3>
+                <ul>{p.points.map((pt, j) => <li key={pt} style={{ "--j": j } as React.CSSProperties}><span className="nd" aria-hidden="true"><Icon name="check" size={11} sw={3} /></span><span>{pt}</span></li>)}</ul>
+              </div>
             </article>
           ))}</div>
           <div className="marksBand glass" data-reveal>
@@ -297,16 +361,12 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
         </section>
 
         <section className="s wrap" id="receive">
-          <div className="recGrid">
+          {/* Owner 2026-12-07: the "See it with a real class first." card came off. */}
+          <div className="recGrid one">
             <div data-reveal>
               <Pill>{RV.eyebrow}</Pill><h2 className="h2"><Grad h={RV.headline} span={RV.headlineGradientSpan} /></h2><p className="lede">{RV.sub}</p>
               <ul className="reclist">{RV.items.map((it, i) => <li key={it}><span className="n">{String(i + 1).padStart(2, "0")}</span><span>{it}</span></li>)}</ul>
             </div>
-            <article className="walk glass" data-reveal style={{ "--d": ".15s" } as React.CSSProperties}>
-              <span className="chip">{PO.chip}</span><h3>{PO.title}</h3><p>{PO.text}</p>
-              <ul>{PO.points.map((p) => <li key={p}><Icon name="check" size={14} sw={2.4} /><span>{p}</span></li>)}</ul>
-              <a className="btn primary" href={PO.cta.href}>{PO.cta.label}<Icon name="arrow" size={16} sw={2.2} /></a>
-            </article>
           </div>
         </section>
 
@@ -319,7 +379,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
               <p className="line">{EN.emailLine.prefix}<a href={EN.emailLine.href}>{EN.emailLine.link}</a></p>
               <p className="line">{EN.cardLine.prefix}<Link href={EN.cardLine.href}>{EN.cardLine.link}</Link>{EN.cardLine.suffix}</p>
             </div>
-            <div data-reveal style={{ "--d": ".12s" } as React.CSSProperties}><HoloEnquiryForm defaultPhase={phase} /></div>
+            <div data-reveal style={{ "--d": ".12s" } as React.CSSProperties}><HoloEnquiryForm defaultPhase={phase === "college" ? "secondary" : phase} /></div>
           </div>
         </section>
       </main>

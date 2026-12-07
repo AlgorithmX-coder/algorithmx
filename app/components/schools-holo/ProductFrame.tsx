@@ -3,30 +3,34 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PHASES, type Phase } from "@/app/schools/phases";
-import { CURRICULUM, STRAND_COLOUR } from "@/app/schools/curriculum";
-import { MOCK_CAPTION, TABS, TEACHER_MOCK, pupilStatus, shotFull, shotSet, shotSrc } from "@/app/schools/productData";
+import { TABS, pupilStatus, shotFull, shotSet, shotSrc, type Shot } from "@/app/schools/productData";
 import { AXS } from "./content";
+import { COURSES, type Course } from "./courses";
+import { SCREENS, type StepId } from "./screens";
+import { CONSOLES, MAPS, type ConsoleData, type CourseMap } from "./maps";
 import { ICONS } from "./icons";
 
 /* The product section: six tabs as a sticky vertical segmented list beside
- * a glass browser frame that slides between screens. Four tabs show the real
- * captures for the chosen phase (with the Full size lightbox), two show the
- * built-in teacher view and curriculum map, rendered from the same data as
- * app/schools/ProductTabs.tsx so the numbers never drift from the product.
+ * a glass browser frame that slides between screens. The tabs show the chosen
+ * course's real captures (with the Full size lightbox); the curriculum map,
+ * and the class review for a course with no teacher capture yet, are built-in
+ * screens drawn from maps.ts.
  * Arrow keys, Home and End move the tabs; prev/next loop. */
 
 const F = AXS.product.frame;
 
-export default function ProductFrame({ phase }: { phase: Phase }) {
+export default function ProductFrame({ course }: { course: Course }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const tab = TABS[active];
-  const info = PHASES[phase];
-  const shot = tab.kind === "shot" && tab.shot ? tab.shot[phase] : null;
+  /* the chosen course's own screen for this step; the map, and a class
+     review with no capture, are the built-in screens */
+  const shot: Shot | null = SCREENS[course][tab.id as StepId] ?? null;
+  const consoleData = !shot && tab.kind === "teacher" ? CONSOLES[course] ?? null : null;
+  const map = tab.kind === "curriculum" ? MAPS[course] : null;
   const go = (i: number) => setActive((i + TABS.length) % TABS.length);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -58,7 +62,7 @@ export default function ProductFrame({ phase }: { phase: Phase }) {
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; back?.focus(); };
   }, [open]);
 
-  const caption = shot ? shot.caption : MOCK_CAPTION[tab.kind === "teacher" ? "teacher" : "curriculum"];
+  const caption = shot ? shot.caption : map ? map.caption : consoleData ? consoleData.caption : "";
 
   return (
     <div className="prodGrid">
@@ -76,7 +80,7 @@ export default function ProductFrame({ phase }: { phase: Phase }) {
       <div className="frame glass" id="sv-frame" role="tabpanel" aria-labelledby={`sv-tab-${tab.id}`} data-reveal style={{ "--d": ".1s" } as React.CSSProperties}>
         <div className="fbar">
           <span className="dots" aria-hidden="true"><i /><i /><i /></span>
-          <span className="url"><i aria-hidden="true" /><span>{shot ? info.frameUrl : F.urlForMocks}</span></span>
+          <span className="url"><i aria-hidden="true" /><span>{shot && tab.kind === "shot" ? COURSES[course].frameUrl : F.urlForMocks}</span></span>
           {!shot && <span className="pilot">{F.pilotChip}</span>}
           <span className="fnav" role="group" aria-label={F.navAriaLabel}>
             <button type="button" onClick={() => go(active - 1)} aria-label={F.prev.ariaLabel}>{F.prev.glyph}</button>
@@ -84,7 +88,7 @@ export default function ProductFrame({ phase }: { phase: Phase }) {
           </span>
         </div>
         <div className="fbody">
-          <div className="scene" key={`${tab.id}-${phase}`}>
+          <div className="scene" key={`${tab.id}-${course}`}>
             {shot && (
               <>
                 <button type="button" className="shotbtn" onClick={openLb} aria-label={`${F.openFullSizeAriaPrefix}${shot.caption}`}>
@@ -93,8 +97,8 @@ export default function ProductFrame({ phase }: { phase: Phase }) {
                 <span className="fullsz" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS.search} /></svg>{F.fullSizeButton}</span>
               </>
             )}
-            {tab.kind === "teacher" && <TeacherMock phase={phase} />}
-            {tab.kind === "curriculum" && <CurriculumMock phase={phase} />}
+            {consoleData && <ClassConsole d={consoleData} />}
+            {map && <CurriculumMap m={map} accent={COURSES[course].accent} />}
           </div>
         </div>
         <div className="fcap">{caption}</div>
@@ -116,75 +120,106 @@ export default function ProductFrame({ phase }: { phase: Phase }) {
   );
 }
 
-/* ── Teacher view preview (tab 05) ───────────────────────────────────── */
+/* ── Class console (tab 05, courses with no teacher capture) ─────────── */
 
-function TeacherMock({ phase }: { phase: Phase }) {
+const SEGS = 6;
+
+function ClassConsole({ d }: { d: ConsoleData }) {
   const T = AXS.product.teacherMock;
-  const d = TEACHER_MOCK[phase];
+  const n = d.pupils.length;
   const done = d.pupils.filter((p) => p[1] === 100).length;
-  const stuck = d.pupils.filter((p) => p[1] > 0 && p[1] < 100).length;
-  const not = d.pupils.length - done - stuck;
-  const counts = [done, stuck, not];
+  const not = d.pupils.filter((p) => p[1] === 0).length;
+  const counts = [done, n - done - not, not];
+  const avg = Math.round(d.pupils.reduce((a, p) => a + p[1], 0) / n);
+  const R = 40, CIRC = 2 * Math.PI * R;
   return (
-    <div className="tm" style={{ "--a": PHASES[phase].accent } as React.CSSProperties}>
-      <aside>
-        <div className="tb">{T.brand.slice(0, -1)}<span>{T.brand.slice(-1)}</span></div>
-        <ul>{T.sidebar.map((s) => <li key={s} className={s === T.sidebarActive ? "on" : ""}>{s}</li>)}</ul>
-      </aside>
-      <div className="tmain">
-        <div className="tmtop"><div><div className="k">{T.schoolLabel}</div><div className="v">{d.school}</div></div><span className="lock">{T.lockButton}</span></div>
-        <div className="eyeb">{d.course} · {d.unit}</div>
-        <h4>Class {d.cls}</h4>
-        <div className="prog">{d.unitWord} {d.unitN} of {d.unitOf}</div>
-        <div className="stats">{T.stats.map((label, i) => <div key={label}><b>{counts[i]}</b><span>{label}</span></div>)}</div>
-        <div className="tmgrid">
-          <ul className="pupils">
-            {d.pupils.map(([n, pct]) => (
-              <li key={n}><span>{n}</span><i style={{ "--w": `${pct}%`, "--c": pct === 100 ? "#0e7a45" : "#b8730a" } as React.CSSProperties} /><em>{pupilStatus(pct)}</em></li>
-            ))}
+    <div className="tcx" style={{ "--a": d.accent } as React.CSSProperties}>
+      <div className="tcbar">
+        <span className="crumb"><b>Class console</b><i>/</i>{d.place}<i>/</i>{d.cls}</span>
+        <span className="sync"><i />Synced</span>
+        <span className="tbtn">{T.lockButton}</span>
+      </div>
+      <div className="tchead">
+        <div className="gauge">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r={R} className="trk" />
+            <circle cx="50" cy="50" r={R} className="val" strokeDasharray={`${(avg / 100) * CIRC} ${CIRC}`} />
+            <circle cx="50" cy="50" r="47" className="tick" />
+          </svg>
+          <b>{avg}<small>%</small></b>
+        </div>
+        <div className="tcttl">
+          <div className="k">{d.course} · module {d.unitN} of {d.unitOf}</div>
+          <h4>{d.unit}</h4>
+          <div className="mods" aria-hidden="true">{Array.from({ length: d.unitOf }, (_, i) => <i key={i} className={i + 1 < d.unitN ? "d" : i + 1 === d.unitN ? "c" : ""} />)}</div>
+        </div>
+        <div className="tcstats">{T.stats.map((label, i) => <div key={label} data-s={i}><b>{String(counts[i]).padStart(2, "0")}</b><span>{label}</span></div>)}</div>
+      </div>
+      <div className="tcgrid">
+        <div className="roster">
+          <div className="k">Roster · {n} of {n} shown</div>
+          <ul>
+            {d.pupils.map(([name, pct]) => {
+              const lit = Math.round((pct / 100) * SEGS);
+              return (
+                <li key={name} data-st={pct === 100 ? "d" : pct === 0 ? "n" : "p"}>
+                  <span className="nm">{name}</span>
+                  <span className="segs" aria-hidden="true">{Array.from({ length: SEGS }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}</span>
+                  <em>{pupilStatus(pct)}</em>
+                </li>
+              );
+            })}
           </ul>
-          <div className="missed">
-            <div className="k">{T.missedEyebrow}</div>
-            <div className="q">&ldquo;{d.missed.q}&rdquo;</div>
-            <div className="n">{d.missed.n} of {d.pupils.length} {T.missedTail}</div>
-            <p>{d.missed.why}</p>
-            <span className="lock">{T.missedButton}</span>
-          </div>
+        </div>
+        <div className="miss">
+          <div className="k">{T.missedEyebrow}</div>
+          <div className="q">{d.missed.q}</div>
+          <div className="mbar" aria-hidden="true"><i style={{ width: `${(d.missed.n / n) * 100}%` }} /></div>
+          <div className="n">{d.missed.n} of {n} {T.missedTail}</div>
+          <p>{d.missed.why}</p>
+          <span className="tbtn solid">{T.missedButton}</span>
         </div>
       </div>
     </div>
   );
 }
 
-/* ── Curriculum map preview (tab 06) ─────────────────────────────────── */
+/* ── Curriculum map (tab 06) ─────────────────────────────────────────── */
 
-function CurriculumMock({ phase }: { phase: Phase }) {
+function CurriculumMap({ m, accent }: { m: CourseMap; accent: string }) {
   const C = AXS.product.curriculumMock;
-  const rows = CURRICULUM[phase];
-  const accent = PHASES[phase].accent;
-  const strands = [...new Set(rows.map((r) => r.strand))];
-  const colour = (s: string) => STRAND_COLOUR[s] ?? accent;
+  const used = new Set(m.rows.map((r) => r.tag));
+  const lit = m.all.filter((t) => used.has(t)).length;
+  const R = 40, CIRC = 2 * Math.PI * R;
   return (
-    <div className="cm" style={{ "--a": accent } as React.CSSProperties}>
-      <div className="cmtop">
-        <div><h4>{C.title}</h4><div className="eyeb">{C.eyebrow[phase]}</div></div>
+    <div className="cmx" style={{ "--a": accent } as React.CSSProperties}>
+      <div className="cmxtop">
+        <div className="cring">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r={R} className="trk" />
+            <circle cx="50" cy="50" r={R} className="val" strokeDasharray={`${(lit / m.all.length) * CIRC} ${CIRC}`} />
+          </svg>
+          <b>{lit}<small>/{m.all.length}</small></b>
+        </div>
+        <div className="ttl"><div className="k">{m.eyebrow}</div><h4>{C.title}</h4></div>
         <span className="dl"><span aria-hidden="true">↓</span> {C.downloadButton}</span>
       </div>
-      <table>
-        <thead><tr>{C.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.lesson}>
-              <td><b>{r.lesson}</b><span className="tt">{r.title}</span></td>
-              <td><span className="strand" style={{ "--c": colour(r.strand) } as React.CSSProperties}>{r.strand}</span></td>
-              <td>{r.computing}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="cov">
-        <b>{C.coverageLead}{strands.length}{C.coverageTail}</b>
-        {strands.map((s) => <span key={s} className="strand" style={{ "--c": colour(s) } as React.CSSProperties}>{s}</span>)}
+      <div className="cmxhead" aria-hidden="true">{m.columns.map((c) => <span key={c}>{c}</span>)}</div>
+      <ol className="cmxrows">
+        {m.rows.map((r, i) => (
+          <li key={r.k} style={{ "--c": m.colour[r.tag] ?? accent, "--i": i } as React.CSSProperties}>
+            <span className="node"><i /></span>
+            <span className="les"><b>{r.k}</b><span>{r.title}</span></span>
+            <span className="link" aria-hidden="true" />
+            <span className="tag"><i />{r.tag}</span>
+            <span className="link b" aria-hidden="true" />
+            <span className="out">{r.out}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="cmxfoot">
+        <span className="bars" aria-hidden="true">{m.all.map((t) => <i key={t} className={used.has(t) ? "on" : ""} style={{ "--c": m.colour[t] ?? accent } as React.CSSProperties} />)}</span>
+        <span className="lg">{m.legend(lit, m.all.length)}</span>
       </div>
     </div>
   );
