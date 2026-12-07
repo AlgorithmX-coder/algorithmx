@@ -53,7 +53,7 @@ function StatusDot({ status, n }: { status: Status; n: number }) {
  * Pure <audio>: play/pause, elapsed time and a progress bar. Optional per
  * module; renders nothing unless a clip URL is set. Mirrors the Cyber Ops
  * BriefingAudio, themed to the Pro learn palette. */
-function BriefingAudio({ src, kind, blurb, accent }: { src: string; kind: "briefing" | "recap"; blurb?: string; accent: string }) {
+function BriefingAudio({ src, kind, blurb, accent, activeRef }: { src: string; kind: "briefing" | "recap"; blurb?: string; accent: string; activeRef?: React.MutableRefObject<HTMLAudioElement | null> }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
@@ -84,7 +84,7 @@ function BriefingAudio({ src, kind, blurb, accent }: { src: string; kind: "brief
   const status = playing ? "playing, press to pause" : ended ? "press to replay" : "press play to listen";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 15px", borderRadius: 14, background: `linear-gradient(140deg, ${accent}1f, ${T.panel})`, border: `1px solid ${accent}44` }}>
-      <audio ref={ref} src={src} preload="auto" onPlay={() => { setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); }} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
+      <audio ref={ref} src={src} preload="auto" onPlay={() => { const other = activeRef?.current; if (other && other !== ref.current && !other.paused) other.pause(); if (activeRef) activeRef.current = ref.current; setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); }} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
       <button ref={btn} onClick={toggle} aria-label={playing ? `Pause the ${label.toLowerCase()}` : ended ? `Replay the ${label.toLowerCase()}` : `Play the ${label.toLowerCase()}`} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: T.bg, fontSize: 15, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing || ended ? 0 : 3 }}>{playing ? "❚❚" : ended ? "↻" : "▶"}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -157,6 +157,10 @@ function ResumeScreen({ moduleLabel, title, label, onCarryOn, onStartAgain }: {
 }
 
 export default function WeekPlayer({ week }: { week: WeekManifest }) {
+  // The briefing and the recap both autoplay on their own screen, but both can be
+  // mounted together on the completion screen: this is the one clip actually
+  // sounding right now, so starting either one pauses the other.
+  const activeBriefing = useRef<HTMLAudioElement | null>(null);
   const unit = moduleUnit(week);
   const { status: rpStatus, point: rpPoint, save: rpSave, clear: rpClear } = useResumePoint<ProModuleSave>("pro", unit, {
     // Today's learners mid-module have their place in this browser only:
@@ -422,7 +426,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
 
           {week.briefing?.introAudio && (
             <div style={{ margin: "0 0 22px", maxWidth: "62ch" }}>
-              <BriefingAudio src={week.briefing.introAudio} kind="briefing" blurb={week.briefing.introBlurb} accent={T.primary} />
+              <BriefingAudio src={week.briefing.introAudio} kind="briefing" blurb={week.briefing.introBlurb} accent={T.primary} activeRef={activeBriefing} />
             </div>
           )}
 
@@ -473,7 +477,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
               <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.55 }}>You finished all {week.topics.length} topics of {week.weekLabel}. Another step toward job-ready.</div>
               {week.briefing?.outroAudio && (
                 <div style={{ marginBottom: 16 }}>
-                  <BriefingAudio src={week.briefing.outroAudio} kind="recap" blurb={week.briefing.outroBlurb} accent={T.green} />
+                  <BriefingAudio src={week.briefing.outroAudio} kind="recap" blurb={week.briefing.outroBlurb} accent={T.green} activeRef={activeBriefing} />
                 </div>
               )}
               <div style={{ fontFamily: T.mono, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: T.green, marginBottom: 8 }}>You can now</div>
