@@ -151,6 +151,36 @@ let manifestPromise: Promise<Manifest | null> | null = null;
 // of two mounted narrations). Holds the currently-playing instance's stop().
 let activeNarrationStop: (() => void) | null = null;
 
+// iOS Safari only allows a freshly-created `new Audio()` to autoplay once the
+// page has proven, with a real tap, that it's allowed to. Every block below
+// already falls back to "start on the child's next tap" when blocked (see
+// armGestureRetry) - that works, but only after that block has already failed
+// once, which is why a tap can feel required on almost every screen, and why
+// audio deep into a task (several taps past the last voice line) can lose that
+// race and sit silent until the NEXT tap finally catches it.
+//
+// This primes the same permission on the very FIRST tap or key press of the
+// whole lesson, before any narration has even tried to play, so by the time a
+// child reaches an individual task question the page is already unlocked and
+// that block's normal (non-gesture) autoplay just works. Belt and braces: the
+// per-block retry above is untouched as a backstop.
+if (typeof window !== "undefined") {
+  const unlock = () => {
+    window.removeEventListener("pointerdown", unlock, true);
+    window.removeEventListener("keydown", unlock, true);
+    try {
+      // 1 sample of silence - proves intent to play audio without being heard.
+      const el = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAAAAAAAA");
+      el.volume = 0;
+      el.play().then(() => el.pause()).catch(() => {});
+    } catch {
+      /* noop */
+    }
+  };
+  window.addEventListener("pointerdown", unlock, true);
+  window.addEventListener("keydown", unlock, true);
+}
+
 /**
  * Join the single-voice slot from OUTSIDE InfoNarration.
  *
