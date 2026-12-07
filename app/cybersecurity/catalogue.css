@@ -241,3 +241,11 @@
   .cs6 .tcard,.cs6 .stop .node i,.cs6 .stop .node b{opacity:1;transform:none;transition:none}
   .cs6 .rail::after,.cs6 .atmo .pool,.cs6 footer .bigcube,.cs6 .eyebrow i,.cs6 h1.h .acc,.cs6 .lv2-wordmark-main{animation:none}
 }
+/* owner 2026-12-07 (/workplace-skills): a card marked data-stretch is clickable as a whole. The "View course" link's ::after covers the card; the card lifts instead of the button, so the cover never shrinks under the pointer. */
+.cs6 .tcard[data-stretch]{cursor:pointer;transition:opacity .8s var(--ease),transform .9s var(--ease),border-color .3s,box-shadow .3s,translate .3s var(--ease);transition-delay:calc(var(--i) * .12s + .2s),calc(var(--i) * .12s + .2s),0s,0s,0s}
+.cs6 .tcard[data-stretch]:hover,.cs6 .tcard[data-stretch]:focus-within{translate:0 -4px;border-color:color-mix(in srgb,var(--a) 55%,var(--line));box-shadow:0 30px 70px -30px color-mix(in srgb,var(--a) 45%,rgba(20,30,60,.3)),0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent)}
+.cs6 .tcard[data-stretch] .cta2::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit}
+.cs6 .tcard[data-stretch] .cta2:hover{transform:none}
+.cs6 .tcard[data-stretch]:hover .cta2 svg{transform:translateX(4px)}
+.cs6 .tcard[data-stretch]:has(.cta2:focus-visible){outline:2px solid var(--a);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.cs6 .tcard[data-stretch]{transition:none}.cs6 .tcard[data-stretch]:hover,.cs6 .tcard[data-stretch]:focus-within{translate:none}}

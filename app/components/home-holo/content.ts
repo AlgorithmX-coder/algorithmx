@@ -345,7 +345,7 @@ export const AX = {
           "verb": "GET WORK DONE",
           "ages": "FIRMS · 9 MODULES",
           "status": "LIVE",
-          "href": "/corporate",
+          "href": "/ai-fluent",
           "items": [
             [
               "MODULE 2",
@@ -372,7 +372,7 @@ export const AX = {
           "verb": "USE AI SAFELY",
           "ages": "FIRMS · 5 MODULES",
           "status": "LIVE",
-          "href": "/corporate",
+          "href": "/ai-cleared",
           "items": [
             [
               "MODULE 2",
@@ -399,7 +399,7 @@ export const AX = {
           "verb": "SPOT THE SCAM",
           "ages": "FIRMS · 8 MODULES",
           "status": "LIVE",
-          "href": "/corporate",
+          "href": "/cyber-awareness",
           "items": [
             [
               "MODULE 2",
@@ -567,8 +567,16 @@ export const AX = {
             "/desk-ready"
           ],
           [
-            "AI at work",
-            "/corporate"
+            "AI Cleared",
+            "/ai-cleared"
+          ],
+          [
+            "AI Fluent",
+            "/ai-fluent"
+          ],
+          [
+            "Cyber Awareness",
+            "/cyber-awareness"
           ]
         ],
         "note": "+ 5 more subjects in development"

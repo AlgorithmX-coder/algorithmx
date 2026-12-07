@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
@@ -6,17 +7,22 @@ import { AI_CLEARED_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } fr
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { MODULE_LIST } from "./manifests";
 import ConsoleHome from "./ConsoleHome";
-import IndividualOffer from "./IndividualOffer";
+import CourseLanding from "@/app/components/course-landing/CourseLanding";
+import { landingModules } from "@/app/components/course-landing/landingModules";
+import { LANDING } from "@/app/components/course-landing/landingContent";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 
-/* /ai-cleared: the console home. Gated by the entitlement; a signed-in
- * user without a seat or a purchase is offered the course. */
+/* /ai-cleared: the course landing for anyone signed out or without a seat
+ * (CourseLanding, owner 2026-12-07), and the console home for everyone with
+ * one. Staff, firm admins and firm members are sent on first, as before. */
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = LANDING["ai-cleared"].meta;
 
 export default async function AiClearedHome() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login?callbackUrl=%2Fai-cleared");
+  if (!session?.user?.id) return <CourseLanding slug="ai-cleared" modules={landingModules("ai-cleared")} />;
   const userId = session.user.id;
 
   const [entitled, { cleared: enrolment, fluent }, adminRow, staff] = await Promise.all([
@@ -33,7 +39,7 @@ export default async function AiClearedHome() {
   if ((!entitled || !enrolment) && fluent && !isIndividualLearnersOrg(fluent.org)) redirect("/cyber-secured");
   if (!entitled || !enrolment) {
     if (await testerEnrolWorkplace(userId, AI_CLEARED_SLUG)) redirect("/ai-cleared");
-    return <IndividualOffer course="ai-cleared" email={session.user.email ?? ""} />;
+    return <CourseLanding slug="ai-cleared" modules={landingModules("ai-cleared")} signedIn />;
   }
 
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));

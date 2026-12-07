@@ -1,0 +1,544 @@
+/**
+ * The words and pictures on the three individual course landings: AI
+ * Cleared, AI Fluent and Cyber Awareness at /ai-cleared, /ai-fluent and
+ * /cyber-awareness (owner, 2026-12-07: from the homepage each course has its
+ * own landing; Cyber Secured, all three for a firm, stays on /corporate).
+ *
+ * One shared page (CourseLanding.tsx) reads one entry here. The module list
+ * is not here: it comes from each course's own manifests (landingModules.ts),
+ * and the price comes from the consumer catalogue, so neither can drift.
+ *
+ * Copy rules (owner): British English, no em-dashes, state the benefit and
+ * never the denial, nothing free, no invented figures. Every fact below is
+ * taken from the course manifests, the course definitions
+ * (app/ai-cleared/engine/courses.ts), the sign-in doors or the /corporate
+ * page. "{price}" is replaced with the catalogue price on the page.
+ *
+ * Client-safe: plain data, no imports beyond types.
+ */
+
+export type LandingSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
+
+export const LANDING_SLUGS: readonly LandingSlug[] = ["ai-cleared", "ai-fluent", "cyber-awareness"];
+
+/** A real screen from the course, captured from the course player and saved
+ * as WebP under public/course-landings/<slug>/ (file.webp at 1600 wide and
+ * file-960.webp). */
+export interface LandingShot {
+  id: string;
+  /** The tab under the hero laptop, or the step title in How it works. */
+  label: string;
+  file: string;
+  alt: string;
+}
+
+export interface LandingStep extends LandingShot {
+  text: string;
+  /** The window title above the screen. */
+  cap: string;
+}
+
+export interface LandingCopy {
+  slug: LandingSlug;
+  /** The wordmark, split into the plain word and the accented one. */
+  word: [string, string];
+  meta: { title: string; description: string };
+  /** The photograph behind the hero (public/corporate, the office set). */
+  photo: { jpg: string; webp?: string; position: string };
+  hero: {
+    eyebrow: string;
+    h1: [plain: string, accent: string];
+    /** The lead: the course name in bold, then the rest. */
+    lead: string;
+    /** The second and third trust lines; the first is always the price. */
+    trust: [string, string];
+    caption: string;
+    shots: LandingShot[];
+  };
+  who: {
+    h2: [plain: string, accent: string];
+    lede: string;
+    /** One fact in a box under the lede. A source is shown when the figure is a statistic. */
+    fact: { big: string; text: string; source?: { label: string; href: string } };
+    rows: { tag: string; situation: string; outcome: string }[];
+  };
+  learn: {
+    h2: [plain: string, accent: string];
+    lede: string;
+    /** The wide panel under the modules, when the course has one. */
+    finale?: { tag: string; title: string; text: string };
+  };
+  how: {
+    h2: [plain: string, accent: string];
+    lede: string;
+    steps: LandingStep[];
+  };
+  included: [title: string, text: string][];
+  faq: { q: string; a: string }[];
+  close: { h2: [plain: string, accent: string]; text: string };
+}
+
+/* Shared lines. The firm line is the owner's wording from the brief. */
+export const FIRM_LICENCE_LINE = "Your firm has a licence? Open the invite link from your admin while signed in.";
+export const FIRMS_LINE = { text: "Training a team? Cyber Secured gives your whole firm all three courses.", link: "See Cyber Secured", href: "/corporate" };
+export const REAL_SCREENS_LINE = "These are real screens from the course, not drawings.";
+
+const FAQ_FIRM = {
+  q: "My firm has a Cyber Secured licence. What do I do?",
+  a: "Your seat already opens AI Cleared, AI Fluent and Cyber Awareness. Open the invite link from your admin while signed in, and your seat is waiting.",
+};
+const FAQ_PRICE = {
+  q: "What does it cost?",
+  a: "One payment of {price}, VAT included, and the course is yours for life. It runs in your web browser, so there is nothing to install.",
+};
+
+const AI_TOOLS_FAQ = {
+  q: "Which AI tools does it cover?",
+  a: "Microsoft 365 Copilot, ChatGPT, Gemini and Claude, at every tier, from a personal account to an enterprise workspace. You pick the one you use and practise in a copy of it. Every vendor fact carries the date it was last checked.",
+};
+
+export const LANDING: Record<LandingSlug, LandingCopy> = {
+  "ai-cleared": {
+    slug: "ai-cleared",
+    word: ["AI", "Cleared"],
+    meta: {
+      title: "AI Cleared | AlgorithmX",
+      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste, which tools to trust and how to check the answer, practised in a live AI sandbox on invented data.",
+    },
+    photo: { jpg: "/corporate/desk-row.jpg", webp: "/corporate/desk-row.webp", position: "70% center" },
+    hero: {
+      eyebrow: "// AI at work · What is safe to paste",
+      h1: ["Use AI at work with ", "confidence."],
+      lead: "teaches you what is safe to type into an AI tool, how to read what the tool does with it, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
+      trust: ["Five modules, about 90 minutes", "A live AI sandbox"],
+      caption: "The course you learn on. It runs in your browser.",
+      shots: [
+        {
+          id: "paste",
+          label: "The paste test",
+          file: "hero-paste",
+          alt: "AI Cleared Module 2 in a copy of Microsoft Copilot: a prompt chasing an overdue invoice, and the grader beside it marking the bank details as restricted and the client name as confidential, with the reason for each.",
+        },
+        {
+          id: "accounts",
+          label: "Your account",
+          file: "hero-accounts",
+          alt: "AI Cleared Module 1: the settings of a copy of Copilot open on Privacy, with the switches that decide whether your conversations train the model, and the coach explaining each one.",
+        },
+        {
+          id: "sources",
+          label: "Checking sources",
+          file: "hero-sources",
+          alt: "AI Cleared Module 4: a confident Copilot reply citing three sources, and the coach asking you to open each one to find the source that does not exist.",
+        },
+        {
+          id: "prove",
+          label: "Prove it",
+          file: "hero-prove",
+          alt: "AI Cleared Module 2, Prove: a question asking which data class a line belongs to, answered, with the reason shown underneath.",
+        },
+      ],
+    },
+    who: {
+      h2: ["Whether you use AI every day ", "or you are about to start."],
+      lede: "AI tools are now part of ordinary office work. AI Cleared gives you the rules for using them in plain English, and the habit to follow them, whichever tool your workplace uses.",
+      fact: {
+        big: "4",
+        text: "AI tools to practise on: Microsoft 365 Copilot, ChatGPT, Gemini and Claude, at every tier from a personal account to a work account.",
+      },
+      rows: [
+        {
+          tag: "Already using AI",
+          situation: "You paste emails and documents into AI to save time.",
+          outcome: "Know in seconds what can go into a prompt, and what stays out.",
+        },
+        {
+          tag: "New to AI at work",
+          situation: "Your workplace is bringing in Copilot or ChatGPT.",
+          outcome: "Start with the right habits from your very first prompt.",
+        },
+        {
+          tag: "Handling client data",
+          situation: "You work with client names, contracts, payroll or bank details.",
+          outcome: "Get the work done without giving away a client, a colleague or a bank detail.",
+        },
+        {
+          tag: "Relying on the answer",
+          situation: "You act on what the tool tells you.",
+          outcome: "Catch the invented source, the hidden instruction and the file that should never have been open.",
+        },
+      ],
+    },
+    learn: {
+      h2: ["Five modules, ", "everything you need to use AI safely."],
+      lede: "In the order you need them, each about twenty minutes. Every module ends with five questions, and four right completes it.",
+      finale: {
+        tag: "The final check",
+        title: "Ten questions to finish",
+        text: "Module 5 closes the course with ten questions drawn from all five modules, four of them from the desk closest to your job.",
+      },
+    },
+    how: {
+      h2: ["Twenty minutes at a time, ", "in a real AI tool."],
+      lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
+      steps: [
+        {
+          id: "learn",
+          label: "Learn one idea",
+          text: "A short page in plain English: what happens to your words, and the rule that follows from it.",
+          cap: "Learn: one idea at a time",
+          file: "how-learn",
+          alt: "An AI Cleared Learn page: four kinds of AI account, from a personal account to a self-hosted model, with who can read what you type in each.",
+        },
+        {
+          id: "practise",
+          label: "Practise in the tool",
+          text: "Write the prompt the way you would on a busy day. The grader shows exactly what would have left the building, and why. Nothing is ever sent.",
+          cap: "Practise: a live AI, with the grader beside it",
+          file: "how-practise",
+          alt: "The AI Cleared paste test in a copy of Copilot: the prompt, the reply, and the grader listing each piece of data by class with the reason.",
+        },
+        {
+          id: "prove",
+          label: "Prove it",
+          text: "Five questions at the end of every module, each answered with the reason. Four right and the module is done.",
+          cap: "Prove: five questions, each with its reason",
+          file: "how-prove",
+          alt: "An AI Cleared Prove question about an instruction hidden inside a supplier document, answered, with the reason shown.",
+        },
+        {
+          id: "keep",
+          label: "Keep your progress",
+          text: "Your course home shows every module you have finished and takes you straight to the next one.",
+          cap: "Your course home, saved as you go",
+          file: "how-home",
+          alt: "The AI Cleared course home: a progress ring, the five modules with the finished ones ticked, and a button to carry on.",
+        },
+      ],
+    },
+    included: [
+      ["All five modules and the final check", "From what happens to what you type to what to do on the day something has already gone in."],
+      ["A live AI sandbox", "Practise in a copy of Copilot, ChatGPT, Gemini or Claude, on invented data."],
+      ["Checked as you go", "Every prompt marked the moment you send it, with the reason in plain words."],
+      ["Your progress saved", "Every module you finish is kept on your course home."],
+      ["Nothing to install", "Any laptop or desktop with a web browser."],
+    ],
+    faq: [
+      AI_TOOLS_FAQ,
+      {
+        q: "Does it cover AI hallucination?",
+        a: "Yes, by name and by habit. Module 4 shows the three shapes it takes (invented citations, invented figures, confident wrong answers), why it happens, and the two-minute check to run before anything AI-written goes to a client.",
+      },
+      {
+        q: "What happens to what I type in the practice?",
+        a: "The course runs entirely on invented clients, colleagues and messages, and the sandbox stops any send that looks like a real identifier and explains why. Practice chats are never stored: the course keeps your progress and scores.",
+      },
+      {
+        q: "How long does it take?",
+        a: "About 90 minutes in all, in five modules of around twenty minutes. Each module saves as you go, so you can take it in sittings.",
+      },
+      FAQ_FIRM,
+      FAQ_PRICE,
+    ],
+    close: {
+      h2: ["Ready to use AI ", "with confidence?"],
+      text: "Five short modules, a live sandbox and the habits that keep your work safe.",
+    },
+  },
+
+  "ai-fluent": {
+    slug: "ai-fluent",
+    word: ["AI", "Fluent"],
+    meta: {
+      title: "AI Fluent | AlgorithmX",
+      description: "Get real work done with AI. Nine short modules on prompting that works, the five workflows and checking as a habit, practised on everyday office tasks, with a prompt playbook to keep.",
+    },
+    photo: { jpg: "/corporate/aisle.jpg", webp: "/corporate/aisle.webp", position: "62% center" },
+    hero: {
+      eyebrow: "// AI at work · Prompting and workflows",
+      h1: ["Get real work done ", "with AI."],
+      lead: "teaches prompting that works, the five workflows (summarise, draft, analyse, research and automate) and checking as a habit, all practised on the kind of tasks you already do. You keep a playbook of the prompts that worked.",
+      trust: ["Nine modules, about 3 hours", "A prompt playbook to keep"],
+      caption: "The course you learn on. It runs in your browser.",
+      shots: [
+        {
+          id: "brief",
+          label: "The brief",
+          file: "hero-brief",
+          alt: "AI Fluent Module 1 in a copy of Excel: an aged debtors sheet, and the coach setting the task of turning a weak prompt into a fluent one in three sends.",
+        },
+        {
+          id: "prompt",
+          label: "Better prompts",
+          file: "hero-prompt",
+          alt: "AI Fluent Module 2 in a copy of Copilot: a supplier statement attached, a one-line question and its reply, and the coach showing how one more element changes the answer.",
+        },
+        {
+          id: "summarise",
+          label: "Summarise",
+          file: "hero-summarise",
+          alt: "AI Fluent Module 4 in a copy of Word: the month-end commentary on debtors, with Copilot open beside it and the coach setting the summary task.",
+        },
+        {
+          id: "research",
+          label: "Research",
+          file: "hero-research",
+          alt: "AI Fluent Module 7: a researched reply in Copilot with its sources, and the coach asking you to check which of them are real.",
+        },
+      ],
+    },
+    who: {
+      h2: ["For everyone who uses AI at work ", "and wants more from it."],
+      lede: "Used like a search box, an AI tool fills every gap with an average. AI Fluent shows you how to brief it like a colleague, so the first reply is close and the next one is right.",
+      fact: {
+        big: "8",
+        text: "role desks to practise on, from finance, legal and HR to sales, support, operations, IT and leadership, plus a general desk.",
+      },
+      rows: [
+        {
+          tag: "Getting average answers",
+          situation: "You use AI already, and the replies need a lot of fixing.",
+          outcome: "Write prompts that carry the reader, the format and the constraints, so the first reply is close.",
+        },
+        {
+          tag: "Long documents",
+          situation: "Reports, threads and spreadsheets land on your desk every week.",
+          outcome: "Turn a long document into the one page a named reader needs.",
+        },
+        {
+          tag: "Writing all day",
+          situation: "Emails, letters and updates fill your day.",
+          outcome: "Get a first draft that says the one thing it has to say, then fix it in one turn.",
+        },
+        {
+          tag: "Checking the answer",
+          situation: "You want to know when to trust what the tool tells you.",
+          outcome: "Make the two-minute check a reflex, and know which sources are real.",
+        },
+      ],
+    },
+    learn: {
+      h2: ["Nine modules, ", "from first prompt to your own real task."],
+      lede: "Prompting first, then the five workflows, then a real piece of your own work. Each module is about twenty minutes and ends with five questions.",
+      finale: {
+        tag: "The final task",
+        title: "Your real task",
+        text: "Module 9: one complete piece of work on your own desk, from brief to checked output, with the prompt saved to your playbook and ten questions to finish.",
+      },
+    },
+    how: {
+      h2: ["Twenty minutes at a time, ", "on the tasks you already do."],
+      lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
+      steps: [
+        {
+          id: "learn",
+          label: "Learn one idea",
+          text: "A short page in plain English, with examples of what a good prompt carries and what changes when it does.",
+          cap: "Learn: one idea at a time",
+          file: "how-learn",
+          alt: "An AI Fluent Learn page: eight things a prompt can say, from role and reader to task and format, each with an example.",
+        },
+        {
+          id: "practise",
+          label: "Practise on real work",
+          text: "Brief the tool on a realistic task in Copilot, Word, Excel, Outlook or Teams. Each send is scored on the rubric the moment you send it.",
+          cap: "Practise: a real task, scored as you send",
+          file: "how-practise",
+          alt: "An AI Fluent practice in a copy of Excel: the month-end aged debtors sheet and the brief from the finance director.",
+        },
+        {
+          id: "prove",
+          label: "Prove it",
+          text: "Five questions at the end of every module, each answered with the reason. Four right and the module is done.",
+          cap: "Prove: five questions, each with its reason",
+          file: "how-prove",
+          alt: "An AI Fluent Prove question on fixing the prompt rather than the output.",
+        },
+        {
+          id: "keep",
+          label: "Keep your playbook",
+          text: "Save the prompts that worked to your own playbook, private to you, and find them again on your course home.",
+          cap: "Your course home and your playbook",
+          file: "how-home",
+          alt: "The AI Fluent course home: a progress ring, the nine modules with the finished ones ticked, and the prompt playbook.",
+        },
+      ],
+    },
+    included: [
+      ["All nine modules and the final task", "Prompting, the five workflows, checking, and a real task on your own desk."],
+      ["Practice on real-looking work", "Copilot, ChatGPT, Gemini and Claude, with Word, Excel, Outlook and Teams."],
+      ["Scored as you go", "Every send marked on the rubric, with what to change."],
+      ["Your prompt playbook", "The prompts that worked, saved and private to you."],
+      ["Nothing to install", "Any laptop or desktop with a web browser."],
+    ],
+    faq: [
+      AI_TOOLS_FAQ,
+      {
+        q: "Does it cover AI hallucination?",
+        a: "Yes, in the work itself: the figure the tool guessed in a table, the source that reads perfectly and does not exist, and checking as a reflex before anything goes out.",
+      },
+      {
+        q: "Which order should I take AI Cleared and AI Fluent in?",
+        a: "Whichever suits you. Each course stands on its own: AI Cleared covers what is safe to put into a tool, and AI Fluent covers getting good work out of it.",
+      },
+      {
+        q: "What happens to what I type in the practice?",
+        a: "The course runs entirely on invented clients, colleagues and messages. Practice chats are never stored: the course keeps your progress and scores, and a prompt only if you save it to your own playbook, which is private to you.",
+      },
+      FAQ_FIRM,
+      FAQ_PRICE,
+    ],
+    close: {
+      h2: ["Ready to get more ", "from AI?"],
+      text: "Nine short modules, real tasks to practise on and a playbook you keep.",
+    },
+  },
+
+  "cyber-awareness": {
+    slug: "cyber-awareness",
+    word: ["Cyber", "Awareness"],
+    meta: {
+      title: "Cyber Awareness | AlgorithmX",
+      description: "Spot the scam before it lands. Eight short modules on phishing, passwords, devices, data, invoice fraud, deepfakes and reporting, taught from real cases and practised on an invented working day.",
+    },
+    photo: { jpg: "/corporate/blue-hour.jpg", position: "55% center" },
+    hero: {
+      eyebrow: "// Cyber security · Scams and phishing",
+      h1: ["Spot the scam ", "before it lands."],
+      lead: "teaches you to recognise the attacks aimed at people rather than systems, from phishing and fake invoices to copied voices. Every module is taught from real, reported cases and practised on an invented working day.",
+      trust: ["Eight modules, about 2 hours", "Real, reported cases"],
+      caption: "The course you learn on. It runs in your browser.",
+      shots: [
+        {
+          id: "inbox",
+          label: "Your inbox",
+          file: "hero-inbox",
+          alt: "Cyber Awareness Module 2: a practice Outlook inbox with a shared document email open, a phone with texts beside it, and the coach asking you to look behind the sender before you decide.",
+        },
+        {
+          id: "invoice",
+          label: "Invoices",
+          file: "hero-invoice",
+          alt: "Cyber Awareness Module 6: a supplier invoice open in a practice Outlook, and the checks to make before deciding to pay, hold or verify it.",
+        },
+        {
+          id: "call",
+          label: "Phone calls",
+          file: "hero-call",
+          alt: "Cyber Awareness Module 7: an incoming call on a practice phone from someone calling themselves the IT Service Desk, and the coach on what to check.",
+        },
+        {
+          id: "cafe",
+          label: "Working anywhere",
+          file: "hero-cafe",
+          alt: "Cyber Awareness Module 4: a café table with your laptop open on it, and the coach asking what to do about each risk around you.",
+        },
+      ],
+    },
+    who: {
+      h2: ["For anyone with an inbox, ", "a phone and a password."],
+      lede: "Most attacks start with a person, so the training does too. Cyber Awareness builds the habits that stop a scam, whatever your job.",
+      fact: {
+        big: "85%",
+        text: "of UK businesses that reported a breach or attack in the past year had been hit by phishing, the most common type in the government's survey.",
+        source: { label: "GOV.UK, 2025", href: "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-2025/cyber-security-breaches-survey-2025" },
+      },
+      rows: [
+        {
+          tag: "A busy inbox",
+          situation: "Emails, texts and messages all day, and some are not what they seem.",
+          outcome: "Look past the display name and the perfect logo to the tells that still give a phish away.",
+        },
+        {
+          tag: "Handling payments",
+          situation: "You pay invoices, approve expenses or update supplier details.",
+          outcome: "Check any new or changed bank details on a number you already hold.",
+        },
+        {
+          tag: "Working anywhere",
+          situation: "Home, the office, a café or a train.",
+          outcome: "Keep your devices locked, up to date and as safe in a café as at your desk.",
+        },
+        {
+          tag: "When it goes wrong",
+          situation: "Something looks wrong and you want to act fast.",
+          outcome: "Report it to the right person, with the details that help, and know what to do while you wait.",
+        },
+      ],
+    },
+    learn: {
+      h2: ["Eight modules, ", "the attacks aimed at people."],
+      lede: "Each about fifteen minutes, taught from real cases with the published source on screen. Every module ends with five questions, and four right completes it.",
+    },
+    how: {
+      h2: ["Fifteen minutes at a time, ", "on an invented working day."],
+      lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
+      steps: [
+        {
+          id: "learn",
+          label: "Learn from real cases",
+          text: "Each idea is taught from a case reported in public, with the published source linked on screen so you can read it yourself.",
+          cap: "Learn: real cases, with their sources",
+          file: "how-learn",
+          alt: "A Cyber Awareness Learn page on business email compromise, with UK losses and the published sources linked on each card.",
+        },
+        {
+          id: "practise",
+          label: "Practise on a working day",
+          text: "Sort an inbox, take a call and check a payment request on a practice computer and phone. Nothing is ever sent.",
+          cap: "Practise: a working day, on a practice computer",
+          file: "how-practise",
+          alt: "The Cyber Awareness data handling practice: a draft in a practice Outlook with a warning about an outside recipient, and the coach.",
+        },
+        {
+          id: "prove",
+          label: "Prove it",
+          text: "Five questions at the end of every module, each answered with the reason. Four right and the module is done.",
+          cap: "Prove: five questions, each with its reason",
+          file: "how-prove",
+          alt: "A Cyber Awareness Prove question on invoice fraud.",
+        },
+        {
+          id: "keep",
+          label: "Keep your progress",
+          text: "Your course home shows every module you have finished and takes you straight to the next one.",
+          cap: "Your course home, saved as you go",
+          file: "how-home",
+          alt: "The Cyber Awareness course home: a progress ring, the eight modules with the finished ones ticked, and a button to carry on.",
+        },
+      ],
+    },
+    included: [
+      ["All eight modules", "Phishing, passwords, devices, data, invoice fraud, deepfakes and reporting."],
+      ["Real, reported cases", "With the published source on screen, so you can read it yourself."],
+      ["A practice computer and phone", "Outlook, Teams and a phone, working like the real ones."],
+      ["Checked as you go", "Every answer marked, with the reason in plain words."],
+      ["Nothing to install", "Any laptop or desktop with a web browser."],
+    ],
+    faq: [
+      {
+        q: "How does it keep up with new scams?",
+        a: "By teaching from real ones. Every case in the course was reported in public, with the published source linked on screen so you can read it for yourself.",
+      },
+      {
+        q: "What happens in the practice?",
+        a: "Every client, colleague and message in the course is invented, and nothing you do in a practice is ever sent. You sort an inbox, take calls and check payment requests exactly as you would at work.",
+      },
+      {
+        q: "How long does it take?",
+        a: "About two hours in all, in eight modules of around fifteen minutes. Each module saves as you go, so you can take it in sittings.",
+      },
+      FAQ_FIRM,
+      FAQ_PRICE,
+    ],
+    close: {
+      h2: ["Ready to spot ", "the next one?"],
+      text: "Eight short modules, real cases and the habits that stop a scam.",
+    },
+  },
+};
+
+/** Put the catalogue price into a line ("{price}" to "£29"). */
+export function withPrice(text: string, price: string): string {
+  return text.replaceAll("{price}", price);
+}
