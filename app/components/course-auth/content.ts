@@ -19,9 +19,9 @@ export interface CourseAuthCopy {
    *  under it. Also where "Back to course" points unless `landing` is set. */
   base: string;
   /** Where "Back to course" and the lockup point, when that is not `base`.
-   *  The three firm tracks have no landing of their own (their base is the
-   *  signed-in console, which sends a signed-out visitor to /login), so they
-   *  point at the Cyber Secured page that sells them. */
+   *  AI Cleared, AI Fluent and Cyber Awareness point at their own landing,
+   *  which is their base: signed out, it shows the course landing
+   *  (CourseLanding, 2026-12-07). Cyber Secured points at /corporate. */
   landing?: string;
   /** Post-login destination for a course the shared course-intent map does
    *  not know (courseHomeFor sends unknown slugs to the catalogue). */
@@ -112,7 +112,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
   cleared: {
     slug: "ai-cleared",
     base: "/ai-cleared",
-    landing: "/corporate",
+    landing: "/ai-cleared",
     home: "/ai-cleared",
     courseName: "AI Cleared",
     copy: {
@@ -128,7 +128,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
   fluent: {
     slug: "ai-fluent",
     base: "/ai-fluent",
-    landing: "/corporate",
+    landing: "/ai-fluent",
     home: "/ai-fluent",
     courseName: "AI Fluent",
     copy: {
@@ -144,7 +144,7 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
   awareness: {
     slug: "cyber-awareness",
     base: "/cyber-awareness",
-    landing: "/corporate",
+    landing: "/cyber-awareness",
     home: "/cyber-awareness",
     courseName: "Cyber Awareness",
     copy: {

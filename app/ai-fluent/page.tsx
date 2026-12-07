@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
@@ -6,17 +7,22 @@ import { AI_FLUENT_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } fro
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "./manifests";
 import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
-import IndividualOffer from "@/app/ai-cleared/IndividualOffer";
+import CourseLanding from "@/app/components/course-landing/CourseLanding";
+import { landingModules } from "@/app/components/course-landing/landingModules";
+import { LANDING } from "@/app/components/course-landing/landingContent";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 
-/* /ai-fluent: the AI Fluent course home. Gated by the entitlement; a
- * person with no seat and no purchase is offered the course. */
+/* /ai-fluent: the course landing for anyone signed out or without a seat
+ * (CourseLanding, owner 2026-12-07), and the AI Fluent course home for
+ * everyone with one. Firm members, admins and staff are sent on first. */
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = LANDING["ai-fluent"].meta;
 
 export default async function AiFluentHome() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login?callbackUrl=%2Fai-fluent");
+  if (!session?.user?.id) return <CourseLanding slug="ai-fluent" modules={landingModules("ai-fluent")} />;
   const userId = session.user.id;
 
   const [entitled, { cleared, fluent: enrolment }, adminRow, staff] = await Promise.all([
@@ -37,7 +43,7 @@ export default async function AiFluentHome() {
     /* Anyone else, including someone who bought AI Cleared for themselves:
        AI Fluent is theirs to buy too. */
     if (await testerEnrolWorkplace(userId, AI_FLUENT_SLUG)) redirect("/ai-fluent");
-    return <IndividualOffer course="ai-fluent" email={session.user.email ?? ""} />;
+    return <CourseLanding slug="ai-fluent" modules={landingModules("ai-fluent")} signedIn />;
   }
 
   const [progress, playbookCount] = await Promise.all([

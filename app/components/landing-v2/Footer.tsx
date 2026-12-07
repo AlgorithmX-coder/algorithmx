@@ -127,9 +127,9 @@ export default function Footer({ tone = "night", variant = "site" }: { tone?: Fo
               tone={tone}
               label="Courses"
               links={[
-                { name: "AI Cleared", href: "/corporate#courses" },
-                { name: "AI Fluent", href: "/corporate#courses" },
-                { name: "Cyber Awareness", href: "/corporate#courses" },
+                { name: "AI Cleared", href: "/ai-cleared" },
+                { name: "AI Fluent", href: "/ai-fluent" },
+                { name: "Cyber Awareness", href: "/cyber-awareness" },
                 { name: "Pricing", href: "/corporate#pricing" },
                 { name: "Buy seats", href: "/corporate/buy" },
               ]}
@@ -144,7 +144,9 @@ export default function Footer({ tone = "night", variant = "site" }: { tone?: Fo
                 { name: "Cyber Ops", href: "/ops" },
                 { name: "Cyber Pro", href: "/pro" },
                 { name: "Desk Ready", href: "/desk-ready" },
-                { name: "AI at work", href: "/corporate" },
+                { name: "AI Cleared", href: "/ai-cleared" },
+                { name: "AI Fluent", href: "/ai-fluent" },
+                { name: "Cyber Awareness", href: "/cyber-awareness" },
               ]}
               note="+ 5 more subjects in development"
             />
