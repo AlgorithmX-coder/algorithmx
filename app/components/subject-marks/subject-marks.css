@@ -1,0 +1,75 @@
+/* Subject marks for the homepage's Cybersecurity (C2 Lattice) and Workplace
+ * Skills (W1 Desk) card heads, the owner's picks from the mark lab
+ * (2026-12-07). Drawn like the course chips (course-marks.css) and the Cyber
+ * Secured shield: a dark glass chip with a radial glow, a bright border and a
+ * drop-shadow glow on the art, each in its subject's own accent (cyber
+ * #5fffa3, workplace #7fb2ff to violet). Motion is pure CSS; a parent marked
+ * data-still, or reduced motion, holds each in a resting frame. */
+span.xsm {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+span.xsm > svg {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+
+/* grounds */
+span.xsm-cyber {
+  background: radial-gradient(90% 90% at 50% 35%, rgba(95, 255, 163, 0.26), #03140d 72%);
+  border: 1px solid rgba(95, 255, 163, 0.55);
+  box-shadow: 0 8px 22px -8px rgba(30, 200, 120, 0.7), inset 0 0 14px rgba(95, 255, 163, 0.16);
+}
+span.xsm-cyber > svg { filter: drop-shadow(0 0 2px rgba(150, 255, 195, 0.75)) drop-shadow(0 0 8px rgba(95, 255, 163, 0.38)); }
+
+span.xsm-work {
+  background: radial-gradient(90% 90% at 50% 35%, rgba(120, 130, 255, 0.36), #090d2c 72%);
+  border: 1px solid rgba(127, 178, 255, 0.55);
+  box-shadow: 0 8px 22px -8px rgba(80, 100, 240, 0.75), inset 0 0 14px rgba(127, 160, 255, 0.18);
+}
+span.xsm-work > svg { filter: drop-shadow(0 0 2px rgba(160, 200, 255, 0.75)) drop-shadow(0 0 8px rgba(139, 123, 255, 0.42)); }
+
+/* C2 Lattice: the centre cell pulses, its ring answers a beat later */
+.xsm-c2-core { animation: xsm-c2-core 4s ease-in-out infinite; }
+.xsm-c2-near { animation: xsm-c2-near 4s ease-in-out infinite; }
+@keyframes xsm-c2-core { 0%, 100% { fill-opacity: 1; } 50% { fill-opacity: 0.35; } }
+@keyframes xsm-c2-near { 0%, 15%, 100% { fill-opacity: 1; } 65% { fill-opacity: 0.3; } }
+
+/* W1 Desk: the pointer rises, the spark twinkles at its tip, then both reset */
+.xsm-w1-ptr { animation: xsm-w1-ptr 6s ease-in-out infinite; }
+.xsm-w1-sp { transform-box: fill-box; transform-origin: center; animation: xsm-w1-sp 6s ease-in-out infinite; }
+@keyframes xsm-w1-ptr {
+  0% { transform: translateY(8px); opacity: 0; }
+  12% { opacity: 1; }
+  30%, 86% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
+}
+@keyframes xsm-w1-sp {
+  0%, 26% { transform: scale(0) rotate(0deg); opacity: 0; }
+  36% { transform: scale(1.25) rotate(45deg); opacity: 1; }
+  44% { transform: scale(0.85) rotate(45deg); opacity: 1; }
+  52%, 80% { transform: scale(1) rotate(45deg); opacity: 1; }
+  90%, 100% { transform: scale(0) rotate(90deg); opacity: 0; }
+}
+
+/* the resting frame: cells lit, pointer up, spark lit */
+[data-still] .xsm-c2-core, [data-still] .xsm-c2-near,
+[data-still] .xsm-w1-ptr, [data-still] .xsm-w1-sp { animation: none !important; transform: none; }
+[data-still] .xsm-w1-sp { opacity: 1; transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xsm-c2-core, .xsm-c2-near,
+  .xsm-w1-ptr, .xsm-w1-sp { animation: none !important; transform: none; }
+  .xsm-w1-sp { opacity: 1; transform: rotate(45deg); }
+}
+
+/* in the homepage card's head: the chip takes the old icon tile's 72px slot,
+ * so the tile's own ground and float step aside. At 900px and narrower
+ * home.css still hides the slot, as before. */
+.hv4 .dossier .hex.xsm-slot { background: none; box-shadow: none; border-radius: 0; animation: none; }
