@@ -843,6 +843,17 @@ enum LearnerOrgKind {
   ORGANISATION
 }
 
+/// A stage of education a school teaches (owner, 2026-12-07). Staff mark one
+/// or more when they set the licence up, and they decide which courses the
+/// school may put a class on: PRIMARY opens Cyber Heroes, SECONDARY opens
+/// Cyber Explorers and Cyber Ops, COLLEGE ("College and university") opens
+/// Cyber Ops and Cyber Pro. See app/lib/schoolStages.ts.
+enum SchoolStage {
+  PRIMARY
+  SECONDARY
+  COLLEGE
+}
+
 /// The profile for any organisation that teaches learners.
 ///
 /// Named SchoolProfile because schools came first. It now also carries youth
@@ -853,6 +864,11 @@ enum LearnerOrgKind {
 model SchoolProfile {
   id        String         @id @default(cuid())
   kind      LearnerOrgKind @default(SCHOOL)
+  /// The stages of education it teaches, which decide the courses a NEW
+  /// class can go on. Always at least one: createSchool sets them, and the
+  /// migration that added this gave every existing row the courses it
+  /// already had. Narrowing them later leaves existing classes alone.
+  stages    SchoolStage[]  @default([])
   orgId     String   @unique
   /// Who a teacher passes a disclosure to, in this school's own words. There
   /// is no country-neutral job title for this, so the school supplies one.

@@ -100,11 +100,11 @@ export async function createClassAction(formData: FormData): Promise<ActionResul
     name: String(formData.get("name") ?? ""),
     yearGroup: rawYear ? Number(rawYear) : null,
     productId: String(formData.get("productId") ?? ""),
-    /* Which course list to check against. An organisation may run Cyber Pro
-       and a school may not, and this is a server action, so the picker
-       having offered three courses is no guarantee that one of the three
+    /* Which course list to check against: the school's stages of
+       education decide it. This is a server action, so the picker having
+       offered only the allowed courses is no guarantee that one of them
        came back. */
-    kind: school.kind,
+    stages: school.stages,
   });
   if (!res.ok) return { ok: false, error: saidFor(w)[res.error] };
 

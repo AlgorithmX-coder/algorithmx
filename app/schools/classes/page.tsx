@@ -57,7 +57,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
        still be read: that is the whole reason a class is archived rather
        than deleted. */
     listArchivedClasses(school.scope),
-    listSchoolCourses(school.kind),
+    listSchoolCourses(school.stages),
   ]);
   const w = wordsFor(school.kind);
   const left = school.seatsPurchased - school.seatsUsed;

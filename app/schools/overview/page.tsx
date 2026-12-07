@@ -105,7 +105,7 @@ export default async function SchoolOverviewPage() {
   if (closed) return closed;
 
   const [places, classes, staff, invites, split, staffLink] = await Promise.all([
-    placesSummary(head.orgId, head.kind),
+    placesSummary(head.orgId, head.stages),
     listClassRollUps(head.orgId),
     listStaff(head.orgId),
     listPendingInvites(head.orgId),

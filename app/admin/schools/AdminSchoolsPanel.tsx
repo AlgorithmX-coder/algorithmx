@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TRIAL_LENGTHS, DEFAULT_TRIAL_DAYS, DEFAULT_TRIAL_PLACES } from "@/app/lib/trialTerms";
 import { orgWordsFor } from "../orgWords";
+import StagesPick from "../StagesPick";
+import type { SchoolStage } from "@/app/lib/schoolStages";
 
 /**
  * Two separate things, in two separate boxes.
@@ -23,6 +25,11 @@ import { orgWordsFor } from "../orgWords";
  * posted as `kind` (the API has always accepted it). Since 2026-12-04 there
  * is one Schools tab for both, so the choice moved from the tab into the
  * form, and the words below the choice follow it.
+ *
+ * Each box also asks for the stages of education it teaches (owner,
+ * 2026-12-07): Primary, Secondary, College and university, at least one.
+ * They decide which courses it can put a class on, so none is ticked to
+ * start with: staff choose, rather than accept a guess.
  */
 
 type Made = { name: string; slug: string; link: string; emailed: boolean; trialDays?: number };
@@ -140,6 +147,7 @@ export default function AdminSchoolsPanel() {
   const wl = orgWordsFor(lKind);
   const [lf, setLf] = useState({ ...BLANK });
   const [places, setPlaces] = useState("50");
+  const [lStages, setLStages] = useState<SchoolStage[]>([]);
   const [lBusy, setLBusy] = useState(false);
   const [lMade, setLMade] = useState<Made | null>(null);
   const [lErr, setLErr] = useState<string | null>(null);
@@ -150,6 +158,7 @@ export default function AdminSchoolsPanel() {
   const [tf, setTf] = useState({ ...BLANK });
   const [trialDays, setTrialDays] = useState(String(DEFAULT_TRIAL_DAYS));
   const [trialPlaces, setTrialPlaces] = useState(String(DEFAULT_TRIAL_PLACES));
+  const [tStages, setTStages] = useState<SchoolStage[]>([]);
   const [tBusy, setTBusy] = useState(false);
   const [tMade, setTMade] = useState<Made | null>(null);
   const [tErr, setTErr] = useState<string | null>(null);
@@ -168,8 +177,8 @@ export default function AdminSchoolsPanel() {
   async function createLicence() {
     setLBusy(true); setLErr(null); setLMade(null);
     try {
-      setLMade(await post({ ...lf, kind: lKind, seatsPurchased: Number(places) }));
-      setLf({ ...BLANK }); setPlaces("50");
+      setLMade(await post({ ...lf, kind: lKind, stages: lStages, seatsPurchased: Number(places) }));
+      setLf({ ...BLANK }); setPlaces("50"); setLStages([]);
       router.refresh();
     } catch (e) {
       setLErr(e instanceof Error ? e.message : "Something went wrong.");
@@ -182,7 +191,7 @@ export default function AdminSchoolsPanel() {
       const days = Number(trialDays);
       /* trialDays rides along so the invite email leads with the trial
          rather than announcing places nobody agreed to buy. */
-      const made = await post({ ...tf, kind: tKind, seatsPurchased: Number(trialPlaces), trialDays: days });
+      const made = await post({ ...tf, kind: tKind, stages: tStages, seatsPurchased: Number(trialPlaces), trialDays: days });
       const tRes = await fetch("/api/admin/trial", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -192,7 +201,7 @@ export default function AdminSchoolsPanel() {
         setTErr(`The ${wt.noun} was created but the trial expiry did not save. Set it from its own page.`);
       }
       setTMade({ ...made, trialDays: tRes.ok ? days : undefined });
-      setTf({ ...BLANK }); setTrialDays(String(DEFAULT_TRIAL_DAYS)); setTrialPlaces(String(DEFAULT_TRIAL_PLACES));
+      setTf({ ...BLANK }); setTrialDays(String(DEFAULT_TRIAL_DAYS)); setTrialPlaces(String(DEFAULT_TRIAL_PLACES)); setTStages([]);
       router.refresh();
     } catch (e) {
       setTErr(e instanceof Error ? e.message : "Something went wrong.");
@@ -266,12 +275,13 @@ export default function AdminSchoolsPanel() {
         </div>
         <div className="ad-form-fields">
           <SharedFields id="ad-licence" f={lf} set={(k, v) => setLf({ ...lf, [k]: v })} w={wl} setKind={setLKind} />
+          <StagesPick id="ad-licence" value={lStages} onChange={setLStages} />
           <label>Pupil places <input type="number" min={1} value={places} onChange={(e) => setPlaces(e.target.value)} /></label>
           <button
             type="button"
             className="ad-btn ad-btn-pri"
             onClick={createLicence}
-            disabled={lBusy || !ready(lf) || Number(places) < 1}
+            disabled={lBusy || !ready(lf) || lStages.length === 0 || Number(places) < 1}
           >
             {lBusy ? "Creating…" : `Create ${wl.noun} and invite`}
           </button>
@@ -297,6 +307,7 @@ export default function AdminSchoolsPanel() {
         </div>
         <div className="ad-form-fields">
           <SharedFields id="ad-trial" f={tf} set={(k, v) => setTf({ ...tf, [k]: v })} w={wt} setKind={setTKind} />
+          <StagesPick id="ad-trial" value={tStages} onChange={setTStages} />
           <div className="ad-row">
             <label>
               Trial length
@@ -315,7 +326,7 @@ export default function AdminSchoolsPanel() {
             type="button"
             className="ad-btn ad-btn-pri"
             onClick={createTrial}
-            disabled={tBusy || !ready(tf) || Number(trialPlaces) < 1}
+            disabled={tBusy || !ready(tf) || tStages.length === 0 || Number(trialPlaces) < 1}
           >
             {tBusy ? "Creating…" : "Grant trial and send invite"}
           </button>

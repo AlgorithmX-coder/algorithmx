@@ -35,6 +35,8 @@ export interface HeadContext {
   orgId: string;
   orgName: string;
   kind: LearnerOrgKind;
+  /** Its stages of education, which decide the courses it may run. */
+  stages: string[];
   seatsPurchased: number;
   trialExpiresAt: Date | null;
   revokedAt: Date | null;
@@ -69,7 +71,7 @@ export async function getHeadContext(userId: string): Promise<HeadContext | null
           seatsPurchased: true,
           trialExpiresAt: true,
           revokedAt: true,
-          school: { select: { kind: true } },
+          school: { select: { kind: true, stages: true } },
         },
       },
     },
@@ -90,6 +92,7 @@ export async function getHeadContext(userId: string): Promise<HeadContext | null
     orgId: org.id,
     orgName: org.name,
     kind: org.school.kind,
+    stages: org.school.stages,
     seatsPurchased: org.seatsPurchased,
     trialExpiresAt: org.trialExpiresAt,
     revokedAt: org.revokedAt,
