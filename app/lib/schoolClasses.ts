@@ -63,6 +63,9 @@ export interface SchoolContext {
      "groups" and "young people" to a youth project rather than
      "classes" and "pupils". See app/schools/words.ts. */
   kind: LearnerOrgKind;
+  /* The stages of education it teaches, which decide the courses a new
+     class can go on. See app/lib/schoolStages.ts. */
+  stages: string[];
   seatsPurchased: number;
   seatsUsed: number;
   /* Set only while this school is on a staff-granted trial; null for a
@@ -108,7 +111,7 @@ export async function getSchoolContext(userId: string): Promise<SchoolContext | 
        are most likely looking for, and it is also a stable order, which
        the old query did not have at all. */
     orderBy: { createdAt: "desc" },
-    select: { role: true, org: { select: { id: true, name: true, seatsPurchased: true, trialExpiresAt: true, revokedAt: true, school: { select: { kind: true } } } } },
+    select: { role: true, org: { select: { id: true, name: true, seatsPurchased: true, trialExpiresAt: true, revokedAt: true, school: { select: { kind: true, stages: true } } } } },
   });
   if (members.length === 0) return null;
 
@@ -137,6 +140,9 @@ export async function getSchoolContext(userId: string): Promise<SchoolContext | 
     /* The where clause above requires a SchoolProfile, so this is never
        null; SCHOOL is the safe reading if that ever changes. */
     kind: org.school?.kind ?? "SCHOOL",
+    /* Empty only if the profile were missing, and an empty list opens no
+       course, which is the safe reading. */
+    stages: org.school?.stages ?? [],
     seatsPurchased: org.seatsPurchased,
     seatsUsed,
     trialExpiresAt: org.trialExpiresAt,
@@ -256,9 +262,9 @@ export async function createClass(args: {
   /** Which of the school courses this class runs. Every pupil added to it is
    *  entitled to this course, so it cannot be left unset. */
   productId: string;
-  /** SCHOOL or ORGANISATION, which decides whether Cyber Pro is allowed.
-   *  Defaults to the stricter list when a caller does not say. */
-  kind?: LearnerOrgKind;
+  /** The school's stages of education, which decide the courses it may
+   *  put a new class on. Required: an empty list allows none. */
+  stages: readonly string[];
 }): Promise<{ ok: true; id: string; code: string } | { ok: false; error: ClassFailure }> {
   const name = args.name.trim();
   if (!name || name.length > 40) return { ok: false, error: "bad_name" };
@@ -269,7 +275,7 @@ export async function createClass(args: {
   /* Checked here rather than trusted from the form: this is a server action's
      input, so the picker that offered the school courses is not a guarantee
      that one of them came back. */
-  if (!(await isSchoolCourse(args.productId, args.kind ?? "SCHOOL"))) {
+  if (!(await isSchoolCourse(args.productId, args.stages))) {
     return { ok: false, error: "bad_course" };
   }
 

@@ -1,5 +1,8 @@
 import { prisma } from "@/app/lib/prisma";
-import type { LearnerOrgKind, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import { courseSlugsFor } from "@/app/lib/schoolStages";
+
+export { courseSlugsFor };
 
 /**
  * Places: what a school bought, what it has spent, and on which course.
@@ -28,47 +31,23 @@ import type { LearnerOrgKind, Prisma } from "@prisma/client";
  */
 
 /**
- * The courses a learner organisation can put a class on, youngest first.
+ * The courses a learner organisation can put a class on come from its
+ * STAGES of education (owner, 2026-12-07): Primary opens Cyber Heroes,
+ * Secondary opens Cyber Explorers and Cyber Ops, College and university
+ * opens Cyber Ops and Cyber Pro. Staff mark the stages when they set the
+ * licence up. The rule lives in schoolStages.ts, as a pure function of the
+ * stages, and is re-exported above as `courseSlugsFor`.
  *
- * Deliberately a fixed list rather than "every ACTIVE Product": the catalogue
- * also holds the corporate courses, and a school picking AI Cleared for a
- * class of nine year olds is not a thing we want to be possible.
+ * This replaced the rule that Cyber Pro was for organisations only. A Pro
+ * group's progress reads differently from the others, because Pro keeps its
+ * progress in its own table by topic rather than by week: see
+ * classProgress.ts.
  *
- * CYBER PRO DEPENDS ON WHO IS ASKING (owner, 2026-11-09): *"for schools,
- * remove CyberPro because we're not doing pro. Pro is only for
- * organizations."*
- *
- * A SCHOOL gets three. Pro is the 18+ course and a school is not selling it,
- * and it sat in a picker whose year field stops at 13.
- *
- * AN ORGANISATION gets four. A training provider or an adult education
- * project is exactly who Pro is for. Note that a Pro group's progress reads
- * differently from the others, because Pro keeps its progress in its own
- * table by topic rather than by week: see classProgress.ts, which shows a Pro
- * group topics and modules instead of a row of weeks rather than showing
- * everybody as "not started" for ever, which is what it used to do and the
- * reason Pro was pulled from both lists for a few hours.
- *
- * Any class already made on a course that has since left its list keeps
- * working: nothing here deletes one, COURSE_NAME below still names it, and
- * movePupil can still move a learner out of it. It only stops being
- * choosable.
+ * Any class already made on a course that has since left a school's list
+ * (staff narrowed its stages) keeps working: nothing here deletes one,
+ * COURSE_NAME below still names it, and movePupil can still move a learner
+ * into or out of it. It only stops being choosable for a new class.
  */
-export const SCHOOL_COURSE_SLUGS = [
-  "cyber-heroes",
-  "cyberexplorers",
-  "cyberstart",
-] as const;
-
-export const ORGANISATION_COURSE_SLUGS = [
-  ...SCHOOL_COURSE_SLUGS,
-  "cyberstart-pro",
-] as const;
-
-/** The courses this kind of organisation may choose from. */
-export function courseSlugsFor(kind: LearnerOrgKind): readonly string[] {
-  return kind === "ORGANISATION" ? ORGANISATION_COURSE_SLUGS : SCHOOL_COURSE_SLUGS;
-}
 
 /**
  * What each course is called, which is not always what `Product.name` says.
@@ -79,8 +58,8 @@ export function courseSlugsFor(kind: LearnerOrgKind): readonly string[] {
  * still for historical reasons (`cyberstart` is Cyber Ops), so neither the
  * slug nor the stored name can be put in front of a teacher as it stands.
  *
- * Cyber Pro stays in this map although it has left SCHOOL_COURSE_SLUGS: a
- * class made before it was withdrawn still has to be named properly on the
+ * Every course any stage can open is in this map, so a class on a course
+ * that has since left a school's stages is still named properly on the
  * screens that list it.
  */
 const COURSE_NAME: Record<string, string> = {
@@ -111,9 +90,11 @@ export interface SchoolCourse {
  * age rule to be right everywhere, and a SEN group or a catch-up cohort is a
  * legitimate reason to choose a course that does not match the year.
  */
-export async function listSchoolCourses(kind: LearnerOrgKind = "SCHOOL"): Promise<SchoolCourse[]> {
+export async function listSchoolCourses(stages: readonly string[]): Promise<SchoolCourse[]> {
+  const slugs = courseSlugsFor(stages);
+  if (slugs.length === 0) return [];
   const rows = await prisma.product.findMany({
-    where: { slug: { in: [...courseSlugsFor(kind)] } },
+    where: { slug: { in: slugs } },
     select: { id: true, slug: true, name: true, ageRange: true, weeksCount: true, ageMin: true },
     orderBy: { ageMin: "asc" },
   });
@@ -121,19 +102,22 @@ export async function listSchoolCourses(kind: LearnerOrgKind = "SCHOOL"): Promis
 }
 
 /**
- * True if this product is one this kind of organisation may put a class on.
+ * True if this product is one a school with these stages may put a new
+ * class on.
  *
- * `kind` defaults to SCHOOL, the stricter of the two, so a caller that
- * forgets to pass it refuses Pro rather than allowing it. A gate that fails
- * open is worth more care than one that fails shut.
+ * `stages` is required, with no default: a caller has to say what the
+ * school covers, and an empty list allows nothing, so a gate that is not
+ * told fails shut rather than open.
  */
 export async function isSchoolCourse(
   productId: string,
-  kind: LearnerOrgKind = "SCHOOL",
+  stages: readonly string[],
 ): Promise<boolean> {
   if (!productId) return false;
+  const slugs = courseSlugsFor(stages);
+  if (slugs.length === 0) return false;
   const row = await prisma.product.findFirst({
-    where: { id: productId, slug: { in: [...courseSlugsFor(kind)] } },
+    where: { id: productId, slug: { in: slugs } },
     select: { id: true },
   });
   return row !== null;
@@ -220,10 +204,11 @@ export interface PlacesSummary {
  */
 export async function placesSummary(
   orgId: string,
-  /* Decides which courses get a zero row below. An organisation runs
-     Cyber Pro as well, so leaving this out would hide it from the one
-     screen a head uses to decide what to run next year. */
-  kind: LearnerOrgKind = "SCHOOL",
+  /* The school's stages of education. Decides which courses get a zero
+     row below: a college runs Cyber Pro as well, so leaving it out would
+     hide it from the one screen a head uses to decide what to run next
+     year. */
+  stages: readonly string[],
 ): Promise<PlacesSummary> {
   const [org, redeemed, classes, spentByCourse, inArchivedClasses, leftTheSchool] =
     await Promise.all([
@@ -314,10 +299,10 @@ export async function placesSummary(
   /* Every school course gets a row, including the ones with nothing on them:
      a head deciding whether to run Explorers next year should see it sitting
      there at zero rather than wonder whether it is included at all. */
-  for (const c of await listSchoolCourses(kind)) {
+  for (const c of await listSchoolCourses(stages)) {
     if (!byCourse.has(c.slug)) {
       byCourse.set(c.slug, blank(c.slug, c.name));
-      order.set(c.slug, courseSlugsFor(kind).indexOf(c.slug));
+      order.set(c.slug, courseSlugsFor(stages).indexOf(c.slug));
     }
   }
 

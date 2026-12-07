@@ -40,7 +40,7 @@ export default async function AdminSchoolsPage({ searchParams }: { searchParams:
         <p className="ad-note">
           {/* Two short lines, so the readouts beside the title keep one row. */}
           {groups > 0 && <>{groups === 1 ? "One of them is a learning group." : `${groups} of them are learning groups.`}<br /></>}
-          Cyber Heroes only, for now.
+          Each runs the courses its stages of education open.
         </p>
         <Kpis
           items={[

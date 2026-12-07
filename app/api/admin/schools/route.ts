@@ -5,6 +5,7 @@ import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { createSchool, setPlaces } from "@/app/lib/schoolOps";
 import { prisma } from "@/app/lib/prisma";
 import { firstNameOf } from "@/app/lib/aiCleared";
+import { parseStages } from "@/app/lib/schoolStages";
 
 /* POST /api/admin/schools: AlgorithmX staff create a school by hand, with
  * its pupil-place count, and get its first teacher's invite link.
@@ -19,6 +20,10 @@ const Body = z.object({
      teaches the same courses. Same machinery either way; it only decides
      which staff tab it lands under. */
   kind: z.enum(["SCHOOL", "ORGANISATION"]).optional(),
+  /* The stages of education it teaches: Primary, Secondary, College and
+     university. At least one, checked below with parseStages, because
+     they decide which courses it may put a class on. */
+  stages: z.array(z.string()).max(3),
   sector: z.string().max(80).optional().nullable(),
   country: z.string().max(80).optional().nullable(),
   city: z.string().max(80).optional().nullable(),
@@ -39,11 +44,14 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (!(await isStaffUser(session.user.id))) return Response.json({ error: "Staff only." }, { status: 403 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: "Check the fields: a name, a pupil count and the teacher's email are required." }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: "Check the fields: a name, a pupil count, at least one stage and the teacher's email are required." }, { status: 400 });
+  const stages = parseStages(parsed.data.stages);
+  if (!stages) return Response.json({ error: "Tick at least one stage: Primary, Secondary, or College and university." }, { status: 400 });
   const proto = req.headers.get("x-forwarded-proto") ?? "https";
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "www.algorithmx.co.uk";
   const result = await createSchool({
     ...parsed.data,
+    stages,
     origin: `${proto}://${host}`,
   });
   return Response.json({ ok: true, slug: result.org.slug, name: result.org.name, link: result.link, emailed: result.emailed });

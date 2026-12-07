@@ -8,6 +8,7 @@ import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { inviteRefusal, roleAfterInvite, type InviteRefusal } from "@/app/lib/inviteRule";
 import { closedReason } from "@/app/lib/schoolClosed";
 import type { LearnerOrgKind } from "@prisma/client";
+import { defaultStagesFor, parseStages, type SchoolStage } from "@/app/lib/schoolStages";
 
 /* The AlgorithmX side of schools and the other learning groups that teach
  * children: each at a glance, creating one by hand with its first teacher
@@ -113,6 +114,11 @@ export async function createSchool(args: {
   /** School or other organisation. Decides nothing but the staff tab it
    *  appears under and the words used about it. */
   kind?: LearnerOrgKind;
+  /** The stages of education it teaches, which decide the courses it may
+   *  put a class on (see schoolStages.ts). Staff choose them; where nobody
+   *  does (a card purchase) the kind's usual stages are used, so a school
+   *  is never created with none. */
+  stages?: readonly SchoolStage[] | null;
   sector?: string | null;
   country?: string | null;
   city?: string | null;
@@ -152,6 +158,7 @@ export async function createSchool(args: {
     data: {
       orgId: org.id,
       kind: args.kind ?? "SCHOOL",
+      stages: parseStages(args.stages ? [...args.stages] : null) ?? defaultStagesFor(args.kind ?? "SCHOOL"),
       safeguardingContact: args.safeguardingContact?.trim() || null,
     },
   });
@@ -238,6 +245,46 @@ export async function setPlaces(args: {
     },
   });
   return { ok: true, places: args.places, spent, previous: org.seatsPurchased };
+}
+
+/* Change the stages of education a school teaches, from its own page.
+ *
+ * The stages decide which courses a NEW class can go on, and nothing else.
+ * Narrowing them does not touch a class that already exists: its pupils
+ * keep their places and their course, a teacher can still move a pupil in
+ * or out of it, and it is only that course's card in the new-class picker
+ * that goes. Widening them simply adds cards.
+ *
+ * At least one stage, always: the caller has already cleaned the list with
+ * parseStages, which refuses an empty one. Like a change of places, it is
+ * a change to what a school bought, so it leaves a trail. */
+export async function setStages(args: {
+  orgId: string;
+  stages: readonly SchoolStage[];
+  actor: { name: string; email: string | null };
+}): Promise<{ ok: true; stages: SchoolStage[]; previous: SchoolStage[] } | { ok: false; error: "not_found" | "bad_stages" }> {
+  const stages = parseStages([...args.stages]);
+  if (!stages) return { ok: false, error: "bad_stages" };
+  const org = await prisma.organisation.findUnique({
+    where: { id: args.orgId },
+    select: { name: true, slug: true, school: { select: { id: true, stages: true } } },
+  });
+  if (!org?.school) return { ok: false, error: "not_found" };
+  const previous = parseStages(org.school.stages) ?? [];
+  if (previous.join() === stages.join()) return { ok: true, stages, previous };
+
+  await prisma.schoolProfile.update({ where: { id: org.school.id }, data: { stages } });
+  await opsAlert({
+    what: "Stages of education changed",
+    detail: {
+      org: org.name,
+      slug: org.slug,
+      from: previous.join(", ") || "none",
+      to: stages.join(", "),
+      changedBy: args.actor.email ?? args.actor.name,
+    },
+  });
+  return { ok: true, stages, previous };
 }
 
 export type ClaimInviteFailure = "not_found" | InviteRefusal;

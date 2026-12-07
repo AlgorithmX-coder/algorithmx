@@ -15,6 +15,8 @@ import { courseColor } from "./courseColors";
 import RevokeButton from "./schools/[slug]/RevokeButton";
 import DeleteOrgButton from "./DeleteOrgButton";
 import PlacesControl from "./PlacesControl";
+import StagesControl from "./StagesControl";
+import { parseStages, stagesLabel } from "@/app/lib/schoolStages";
 import TrialControl from "./TrialControl";
 import CreditPlaces from "./CreditPlaces";
 import StaffLinkCard from "./StaffLinkCard";
@@ -92,6 +94,10 @@ export default async function LearnerOrgDetail({ slug }: { slug: string }) {
         : "Licence";
   const termTone = org.revokedAt || status === "expired" ? "danger" : status === "active" ? "warn" : "ok";
   const usedCourses = stats.courses.map(displayCourseName);
+  /* The stages of education it teaches, which decide the courses a new
+     class can go on. Cleaned through parseStages so the control below gets
+     a plain, ordered list. */
+  const stages = parseStages(org.school?.stages ?? []) ?? [];
 
   const tiles: Kpi[] = [
     {
@@ -159,6 +165,7 @@ export default async function LearnerOrgDetail({ slug }: { slug: string }) {
               {org.contactPhone && <small>{org.contactPhone}</small>}
             </dd>
           </div>
+          <div className="ad-fact"><dt>Stages</dt><dd>{stagesLabel(stages)}</dd></div>
           <div className="ad-fact"><dt>Created</dt><dd>{day(org.createdAt)}</dd></div>
           {org.school?.safeguardingContact && (
             <div className="ad-fact">
@@ -207,6 +214,8 @@ export default async function LearnerOrgDetail({ slug }: { slug: string }) {
         )}
 
         <PlacesControl orgId={org.id} places={org.seatsPurchased} spent={spent} learners={w.learners} />
+
+        <StagesControl orgId={org.id} stages={stages} noun={isSchool ? "school" : "group"} group={w.group.toLowerCase()} />
 
         {/* Dates formatted here rather than in the browser, so staff and the
             server never disagree about which day a place was spent. */}

@@ -17,7 +17,9 @@ import type { SchoolWords } from "../words";
  *
  * The course is the one that matters, and it is per class rather than per
  * school so one school can run Cyber Heroes in year 4 and Cyber Explorers in
- * year 8. Age ranges are shown beside each course and none is disabled: year
+ * year 8. Only the courses the school's stages of education open are passed
+ * in (see app/lib/schoolStages.ts), so the number of cards varies and no
+ * copy here states one. Age ranges are shown beside each course and none is disabled: year
  * groups are named differently in every country, and a catch-up group or an
  * SEN class is a good reason to pick a course that does not match the year.
  */
@@ -88,6 +90,12 @@ export default function NewClass({
             matters here and the one a teacher cannot change afterwards. */}
         <fieldset className="sp-picks">
           <legend>Which course</legend>
+          {courses.length === 0 && (
+            <p className="shareerr">
+              No course is set up for your {w.noun} yet. Email{" "}
+              <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> and we will add one.
+            </p>
+          )}
           {courses.map((c, i) => {
             const look = courseLook(c.slug);
             return (
@@ -103,7 +111,7 @@ export default function NewClass({
             );
           })}
         </fieldset>
-        <button type="submit" disabled={pending}>{pending ? "Making…" : `Make the ${w.group}`}</button>
+        <button type="submit" disabled={pending || courses.length === 0}>{pending ? "Making…" : `Make the ${w.group}`}</button>
       </form>
 
       {said && (

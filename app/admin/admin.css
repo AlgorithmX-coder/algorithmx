@@ -661,6 +661,17 @@
 .admin-ui .ad-form label, .admin-ui .al-card label { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .admin-ui .ad-check { flex-direction: row !important; align-items: center; gap: 10px !important; font-family: var(--sans) !important; font-size: 13.5px !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--body) !important; font-weight: 600 !important; padding: 10px 12px; border-radius: var(--r-sm); border: 1px dashed var(--line-2); background: var(--panel-2); cursor: pointer; }
 .admin-ui .ad-check input { width: 18px; height: 18px; min-height: 0; accent-color: var(--cyan); cursor: pointer; flex-shrink: 0; box-shadow: none; }
+/* Stages of education: three ticks, each with the courses it opens under it.
+   StagesPick.tsx. */
+.admin-ui .ad-stages-pick { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.admin-ui .ad-stages-pick legend { padding: 0; margin-bottom: 6px; }
+.admin-ui .ad-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.admin-ui .ad-stage { align-items: flex-start !important; }
+.admin-ui .ad-stage input { margin-top: 1px; }
+.admin-ui .ad-stage[data-on] { border-style: solid; border-color: color-mix(in srgb, var(--cyan) 45%, var(--line-2)); }
+.admin-ui .ad-stage-txt { display: flex; flex-direction: column; gap: 2px; }
+.admin-ui .ad-stage-txt small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.admin-ui .ad-stage-need { font-size: 12px; color: var(--muted); }
 
 .admin-ui .ad-btn {
   position: relative; overflow: hidden; align-self: flex-start;
