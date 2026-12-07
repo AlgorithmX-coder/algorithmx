@@ -68,7 +68,11 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
     setMachine(m);
   };
 
-  /* Tick whatever this event completes, and report once all are done. */
+  /* Tick whatever this event completes, and report once all are done.
+   * The "clean" tally (done without revealing the exact command, or without
+   * a wrong guess first) is kept only for the encouraging footer message
+   * below - getting there on a later attempt still counts in full towards
+   * the score, so finishing every task always reports 100%. */
   const handleEvent = useCallback((ev: LabEvent, m: Machine) => {
     const before = doneRef.current;
     const after = tickTasks(scenario, { m, ev }, before);
@@ -82,7 +86,7 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
     setClean(cleanRef.current);
     if (after.length === scenario.tasks.length && !fired.current) {
       fired.current = true;
-      onDidTry({ correct: cleanRef.current.length, total: scenario.tasks.length });
+      onDidTry({ correct: scenario.tasks.length, total: scenario.tasks.length });
     }
   }, [scenario, onDidTry, wrong]);
 

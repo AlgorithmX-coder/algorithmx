@@ -23,7 +23,7 @@ const topic5: TopicManifest = {
       heading: "SSH: the front door everyone knocks on",
       body: [
         "SSH (Secure Shell) is how administrators reach a Linux server over the network: an encrypted connection to a command line, usually on port 22. Because it is the way in for the people who run the machine, it is also the door attackers try first. Any server with SSH open to the internet sees automated login attempts all day, as you saw in Topic 3.",
-        "Two settings in the SSH server's configuration file, /etc/ssh/sshd_config, shut most of those attempts out. PasswordAuthentication no means nobody can log in with a password at all, only with a key: a matched pair of files where the private half never leaves the administrator's own computer, so there is nothing to guess. PermitRootLogin no means nobody can log in directly as root; people log in as themselves and use sudo, which leaves a record of who did what. The changes take effect when the SSH service is restarted.",
+        "Two settings in the SSH server's configuration file, `/etc/ssh/sshd_config`, shut most of those attempts out. `PasswordAuthentication no` means nobody can log in with a password at all, only with a key: a matched pair of files where the private half never leaves the administrator's own computer, so there is nothing to guess. `PermitRootLogin no` means nobody can log in directly as root; people log in as themselves and use sudo, which leaves a record of who did what. The changes take effect when the SSH service is restarted.",
       ],
       examples: [
         "With password login switched off, the 214 guesses in Topic 3 could never have succeeded.",
@@ -38,7 +38,7 @@ const topic5: TopicManifest = {
     {
       heading: "Updates: the single most effective habit",
       body: [
-        "Most attacks on servers use flaws that are already known and already fixed; the fix simply has not been installed. On Ubuntu and Debian, software is installed and kept up to date by the package manager, apt. sudo apt update fetches the latest list of versions, apt list --upgradable shows what is waiting, and sudo apt upgrade installs it. Updates from a -security source are security fixes, and they are the ones that cannot wait.",
+        "Most attacks on servers use flaws that are already known and already fixed; the fix simply has not been installed. On Ubuntu and Debian, software is installed and kept up to date by the package manager, `apt`. `sudo apt update` fetches the latest list of versions, `apt list --upgradable` shows what is waiting, and `sudo apt upgrade` installs it. Updates from a `-security` source are security fixes, and they are the ones that cannot wait.",
         "PwnKit and Shellshock, earlier in this module, were both closed by an ordinary update. Many organisations switch on automatic security updates (on Ubuntu, a package called unattended-upgrades) and then check that they really are happening. Cyber Essentials asks for high-risk and critical security updates to be installed within 14 days of their release.",
       ],
       examples: [
@@ -54,11 +54,11 @@ const topic5: TopicManifest = {
     {
       heading: "Trust, but verify the download",
       body: [
-        "Before you install or run something you have downloaded, you want to know it is exactly the file its publisher released, not a copy someone has tampered with. Publishers list a fingerprint for each file, usually a SHA-256 checksum: a 64-character value worked out from every byte of the file. Change a single byte and the fingerprint changes completely. sha256sum file prints the fingerprint of your copy; if it matches the published value, the file is genuine. sha256sum -c SHA256SUMS does the comparing for you. The check is strongest when the published value is signed by the publisher or comes from a separate source, because an attacker who can swap a file on a website may be able to swap the value beside it too.",
-        "Put together, a server's front-door checklist maps neatly onto the Cyber Essentials five controls. Firewalls: only the ports you need are open. Secure configuration: no root login, no password login, no Telnet. Access control: least privilege, and sudo instead of root. Malware protection: only software you have checked. Security update management: apt upgrade, promptly.",
+        "Before you install or run something you have downloaded, you want to know it is exactly the file its publisher released, not a copy someone has tampered with. Publishers list a fingerprint for each file, usually a SHA-256 checksum: a 64-character value worked out from every byte of the file. Change a single byte and the fingerprint changes completely. `sha256sum file` prints the fingerprint of your copy; if it matches the published value, the file is genuine. `sha256sum -c SHA256SUMS` does the comparing for you. The check is strongest when the published value is signed by the publisher or comes from a separate source, because an attacker who can swap a file on a website may be able to swap the value beside it too.",
+        "Put together, a server's front-door checklist maps neatly onto the Cyber Essentials five controls. Firewalls: only the ports you need are open. Secure configuration: no root login, no password login, no Telnet. Access control: least privilege, and sudo instead of root. Malware protection: only software you have checked. Security update management: `apt upgrade`, promptly.",
       ],
       examples: [
-        "The value in SHA256SUMS matches the output of sha256sum tool.tar.gz: the file is the one that was published.",
+        "The value in SHA256SUMS matches the output of `sha256sum tool.tar.gz`: the file is the one that was published.",
         "One different character anywhere in the 64: stop, do not run it, and report it.",
         "Publishers often sign their checksum files, so you can check the list itself has not been swapped.",
       ],
