@@ -20,13 +20,13 @@ const topic2: TopicManifest = {
     {
       heading: "Users, groups, and the one account that can do anything",
       body: [
-        "Linux was built for many people sharing one machine, so every file, folder and running program belongs to an account, called a user. Users can be collected into groups, so a whole team can be given access in one go. Your own account has a name (analyst) and a number, the user ID or uid. whoami prints your name, and id prints your number and every group you belong to.",
+        "Linux was built for many people sharing one machine, so every file, folder and running program belongs to an account, called a user. Users can be collected into groups, so a whole team can be given access in one go. Your own account has a name (analyst) and a number, the user ID or uid. `whoami` prints your name, and `id` prints your number and every group you belong to.",
         "One account is different. root (uid 0) can read, change or delete anything, stop any program and change any setting; the system does not argue with it. That makes root the account attackers want most, and the one nobody should use for everyday work. A single typo as root can damage the whole machine, and anything that tricks you into running it inherits all of that power.",
       ],
       examples: [
         "Services usually run as their own limited accounts, such as www-data for the web server, so a flaw in the website does not hand over the whole machine.",
-        "/etc/passwd lists every account. /etc/shadow holds their scrambled passwords, and only root can read it.",
-        "id might print groups=1000(analyst),27(sudo). Being in the sudo group is what lets an account borrow root.",
+        "`/etc/passwd` lists every account. `/etc/shadow` holds their scrambled passwords, and only root can read it.",
+        "`id` might print `groups=1000(analyst),27(sudo)`. Being in the sudo group is what lets an account borrow root.",
       ],
       analogy: {
         plain: "A hotel. Guests have key cards for their own rooms, housekeeping has a card for the floors it cleans, and the manager has a master key for every door. Nobody carries the master key around while having breakfast.",
@@ -36,13 +36,13 @@ const topic2: TopicManifest = {
     {
       heading: "sudo: borrowing root for one command",
       body: [
-        "Instead of logging in as root, administrators use sudo (short for superuser do). Putting sudo in front of a single command runs that one command as root, if your account is allowed to, and then you are back to being yourself. On a real machine sudo asks for your own password first, and it writes a line to the log saying who ran what, and when.",
+        "Instead of logging in as root, administrators use `sudo` (short for superuser do). Putting `sudo` in front of a single command runs that one command as root, if your account is allowed to, and then you are back to being yourself. On a real machine `sudo` asks for your own password first, and it writes a line to the log saying who ran what, and when.",
         "That combination is the whole point: power is used briefly, on purpose, and on the record. When a command answers 'Permission denied', that is the system protecting itself. The right response is to ask whether you should be doing this at all, and only then to reach for sudo.",
       ],
       examples: [
-        "cat /etc/shadow is refused. sudo cat /etc/shadow works for an account in the sudo group.",
-        "Each use of sudo is written to /var/log/auth.log with the account, the folder and the exact command.",
-        "Stopping a service, installing updates and changing system files all need sudo.",
+        "`cat /etc/shadow` is refused. `sudo cat /etc/shadow` works for an account in the sudo group.",
+        "Each use of sudo is written to `/var/log/auth.log` with the account, the folder and the exact command.",
+        "Stopping a service, installing updates and changing system files all need `sudo`.",
       ],
       analogy: {
         plain: "Signing the master key out from reception for one job, with your name and the time written in the book, then handing it straight back.",
@@ -53,8 +53,8 @@ const topic2: TopicManifest = {
       heading: "Reading -rw-r----- and the numbers behind it",
       visual: { id: "permission-bits" },
       body: [
-        "ls -l shows each file's permissions as ten characters, such as -rw-r-----. The first says what it is: - for a file, d for a folder. The other nine are three sets of three: what the owner can do, what the file's group can do, and what everyone else on the machine can do. In each set, r means read, w means write (change or delete), x means execute (run it as a program, or go into it if it is a folder), and - means not allowed.",
-        "The same thing is often written as three digits, adding read 4, write 2 and execute 1 for each set. rw- is 6, r-- is 4 and --- is 0, so -rw-r----- is 640. You change permissions with chmod, either with the number (chmod 640 file) or with letters (chmod o-w file takes write away from others). The rule behind all of it is least privilege: give each person and each program only the access its job needs, and nothing more.",
+        "`ls -l` shows each file's permissions as ten characters, such as `-rw-r-----`. The first says what it is: `-` for a file, `d` for a folder. The other nine are three sets of three: what the owner can do, what the file's group can do, and what everyone else on the machine can do. In each set, `r` means read, `w` means write (change or delete), `x` means execute (run it as a program, or go into it if it is a folder), and `-` means not allowed.",
+        "The same thing is often written as three digits, adding read 4, write 2 and execute 1 for each set. `rw-` is 6, `r--` is 4 and `---` is 0, so `-rw-r-----` is 640. You change permissions with `chmod`, either with the number (`chmod 640 file`) or with letters (`chmod o-w file` takes write away from others). The rule behind all of it is least privilege: give each person and each program only the access its job needs, and nothing more.",
       ],
       examples: [
         "640: the owner reads and writes, the group reads, nobody else gets in. Right for a payroll file.",

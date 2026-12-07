@@ -21,12 +21,12 @@ const topic3: TopicManifest = {
     {
       heading: "Logs: the machine's diary",
       body: [
-        "Linux machines keep a running diary of what happens to them, written as plain text files in /var/log. Each line starts with a date and time, then the machine's name, then the program that wrote it, then what happened. Because it is plain text, you can read it with the same tools you use for any other file.",
-        "For a defender the most important page is the login record. On Ubuntu and Debian it is /var/log/auth.log (on Red Hat style systems it is /var/log/secure). It records every attempt to log in, whether it worked or not, and every use of sudo. If someone is trying to guess their way in, or has already got in, it is written down here.",
+        "Linux machines keep a running diary of what happens to them, written as plain text files in `/var/log`. Each line starts with a date and time, then the machine's name, then the program that wrote it, then what happened. Because it is plain text, you can read it with the same tools you use for any other file.",
+        "For a defender the most important page is the login record. On Ubuntu and Debian it is `/var/log/auth.log` (on Red Hat style systems it is `/var/log/secure`). It records every attempt to log in, whether it worked or not, and every use of sudo. If someone is trying to guess their way in, or has already got in, it is written down here.",
       ],
       examples: [
         "Dec 19 01:31:57 web01 sshd[1415]: Accepted password for deploy from 203.0.113.45 port 40122 ssh2",
-        "tail -n 20 /var/log/auth.log shows the newest 20 lines, because new entries are added at the bottom.",
+        "`tail -n 20 /var/log/auth.log` shows the newest 20 lines, because new entries are added at the bottom.",
         "Logs are evidence, so attackers who reach root often try to delete lines from them. Copying logs to another machine as they are written defeats that.",
       ],
       analogy: {
@@ -37,13 +37,13 @@ const topic3: TopicManifest = {
     {
       heading: "grep, and the pipe as a conveyor belt",
       body: [
-        "A busy server writes thousands of lines a night, far too many to read by eye. grep keeps only the lines that contain what you are looking for: grep \"Failed password\" /var/log/auth.log prints just the failed logins (the quotes keep the two words together). Add -c to count them instead, -i to ignore upper and lower case, or -v to show the lines that do not match.",
-        "The real power is the pipe, the | character. It takes the output of one command and feeds it straight into the next, like a conveyor belt between machines in a factory. Small tools that each do one job become a production line. grep finds the lines, awk '{print $11}' picks out the eleventh word on each (here, the address), sort lines them up, uniq -c counts each one, sort -nr ranks them biggest first, and head keeps the top ten.",
+        "A busy server writes thousands of lines a night, far too many to read by eye. `grep` keeps only the lines that contain what you are looking for: `grep \"Failed password\" /var/log/auth.log` prints just the failed logins (the quotes keep the two words together). Add `-c` to count them instead, `-i` to ignore upper and lower case, or `-v` to show the lines that do not match.",
+        "The real power is the pipe, the `|` character. It takes the output of one command and feeds it straight into the next, like a conveyor belt between machines in a factory. Small tools that each do one job become a production line. `grep` finds the lines, `awk '{print $11}'` picks out the eleventh word on each (here, the address), `sort` lines them up, `uniq -c` counts each one, `sort -nr` ranks them biggest first, and `head` keeps the top ten.",
       ],
       examples: [
-        "grep \"Failed password\" /var/log/auth.log | wc -l counts the failed logins.",
-        "grep 203.0.113.45 /var/log/auth.log | grep Accepted asks: did this address ever get in?",
-        "The whole belt: grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -nr | head",
+        "`grep \"Failed password\" /var/log/auth.log | wc -l` counts the failed logins.",
+        "`grep 203.0.113.45 /var/log/auth.log | grep Accepted` asks: did this address ever get in?",
+        "The whole belt: `grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -nr | head`",
       ],
       analogy: {
         plain: "A factory line: one machine picks out the faulty parts, the next reads the supplier's code stamped on each, the next sorts them into piles, and the last counts the piles.",

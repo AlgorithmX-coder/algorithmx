@@ -368,9 +368,40 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/* A command or path written between backticks in authored copy, e.g. "run
+ * `pwd` to see where you are". Rendered as a small monospace chip so it
+ * stands out from the surrounding prose - mainly for Module 22's terminal
+ * commands, but any lesson can use the same `markup`. */
+function InlineCode({ children }: { children: string }) {
+  return (
+    <code style={{ fontFamily: T.mono, fontSize: "0.92em", color: T.cyan, background: T.cyanSoft, border: `1px solid ${T.cyan}44`, borderRadius: 5, padding: "1.5px 6px" }}>{children}</code>
+  );
+}
+
+/* Splits text on `backtick` spans into plain strings and InlineCode nodes,
+ * then runs the glossary pass over each plain span. Keeps the two markups
+ * from fighting over the same word (a glossary term inside backticks stays
+ * code, never a tooltip). */
+function renderWithGlossary(text: string, glossary: GlossaryEntry[] | undefined, seen: Set<string>, keyPrefix: string): ReactNode {
+  const codePattern = /`([^`]+)`/g;
+  const pieces: ReactNode[] = [];
+  let last = 0;
+  let cm: RegExpExecArray | null;
+  let hasCode = false;
+  while ((cm = codePattern.exec(text)) !== null) {
+    hasCode = true;
+    if (cm.index > last) pieces.push(renderGlossaryOnly(text.slice(last, cm.index), glossary, seen, `${keyPrefix}-${last}`));
+    pieces.push(<InlineCode key={`${keyPrefix}-code-${cm.index}`}>{cm[1]}</InlineCode>);
+    last = cm.index + cm[0].length;
+  }
+  if (!hasCode) return renderGlossaryOnly(text, glossary, seen, keyPrefix);
+  if (last < text.length) pieces.push(renderGlossaryOnly(text.slice(last), glossary, seen, `${keyPrefix}-${last}`));
+  return pieces;
+}
+
 /* Wraps the first unseen occurrence of each glossary term (across the
  * shared `seen` set, so a term lights up once per card, not per line). */
-function renderWithGlossary(text: string, glossary: GlossaryEntry[] | undefined, seen: Set<string>, keyPrefix: string): ReactNode {
+function renderGlossaryOnly(text: string, glossary: GlossaryEntry[] | undefined, seen: Set<string>, keyPrefix: string): ReactNode {
   if (!glossary || glossary.length === 0) return text;
   const sorted = [...glossary].sort((a, b) => b.term.length - a.term.length);
   const pattern = new RegExp(`\\b(${sorted.map((g) => escapeRegExp(g.term)).join("|")})\\b`, "gi");

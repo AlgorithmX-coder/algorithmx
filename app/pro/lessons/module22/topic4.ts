@@ -22,12 +22,12 @@ const topic4: TopicManifest = {
       heading: "Processes: every running program has an owner and a number",
       body: [
         "A program sitting on disk does nothing. When it runs, it becomes a process: a live copy in memory, doing work. Every process has a number, its process ID or PID, and an owner, the account it runs as, which limits what it can touch. The system also tracks how much processor (CPU) and memory each one is using.",
-        "ps aux lists every process on the machine, one per line: the owner, the PID, %CPU, %MEM, when it started and the command that launched it. top shows the same picture with the busiest first. To stop a process you use kill with its PID: plain kill asks it politely to stop, and kill -9 stops it at once. Stopping a process that belongs to another account needs sudo.",
+        "`ps aux` lists every process on the machine, one per line: the owner, the PID, %CPU, %MEM, when it started and the command that launched it. `top` shows the same picture with the busiest first. To stop a process you use `kill` with its PID: plain `kill` asks it politely to stop, and `kill -9` stops it at once. Stopping a process that belongs to another account needs sudo.",
       ],
       examples: [
-        "www-data  613 ... nginx: worker process is the web server, running as its own limited account.",
+        "`www-data  613 ... nginx: worker process` is the web server, running as its own limited account.",
         "A process at 97% CPU for hours, on a machine that serves a small website, deserves a closer look.",
-        "kill 4242 stops process 4242. Check with ps aux that it has really gone.",
+        "`kill 4242` stops process 4242. Check with `ps aux` that it has really gone.",
       ],
       analogy: {
         plain: "A recipe book on a shelf is a program; a cook actually making the recipe is a process. Every cook wears a name badge (the owner) and has a number on the rota (the PID).",
@@ -37,13 +37,13 @@ const topic4: TopicManifest = {
     {
       heading: "Services and open doors",
       body: [
-        "Some programs are started by the machine itself when it boots and kept running in the background: the web server, the SSH server, the job scheduler. These are services, and on modern Linux they are managed with systemctl. systemctl status ssh shows whether a service is running. stop and start do what they say; disable and enable decide whether it starts again at the next boot. To truly close something, you stop it now and disable it for later.",
-        "Many services listen on a network port, waiting for connections: the numbered doors from Module 2. sudo ss -tulpn (or the older netstat -tulpn) lists every listening port and the program behind it. 0.0.0.0:22 means SSH accepts connections from anywhere; 127.0.0.1:3000 means a program only accepts connections from the machine itself. Every open door you do not need is attack surface.",
+        "Some programs are started by the machine itself when it boots and kept running in the background: the web server, the SSH server, the job scheduler. These are services, and on modern Linux they are managed with `systemctl`. `systemctl status ssh` shows whether a service is running. `stop` and `start` do what they say; `disable` and `enable` decide whether it starts again at the next boot. To truly close something, you stop it now and disable it for later.",
+        "Many services listen on a network port, waiting for connections: the numbered doors from Module 2. `sudo ss -tulpn` (or the older `netstat -tulpn`) lists every listening port and the program behind it. `0.0.0.0:22` means SSH accepts connections from anywhere; `127.0.0.1:3000` means a program only accepts connections from the machine itself. Every open door you do not need is attack surface.",
       ],
       examples: [
         "Port 22 with sshd behind it is normal on a server you manage remotely.",
         "Port 23 is Telnet, which sends passwords across the network as plain text. It should be stopped and disabled.",
-        "sudo systemctl stop telnet, then sudo systemctl disable telnet, closes it now and keeps it closed after a reboot.",
+        "`sudo systemctl stop telnet`, then `sudo systemctl disable telnet`, closes it now and keeps it closed after a reboot.",
       ],
       analogy: {
         plain: "Services are the staff who are always on shift, and ports are the doors each one stands behind. Closing a door properly means sending that person home today (stop) and taking them off the rota (disable).",
@@ -53,11 +53,11 @@ const topic4: TopicManifest = {
     {
       heading: "Spotting the odd one out",
       body: [
-        "There is no single sign of malware, but there are reliable tells, and every one of them comes from knowing what normal looks like. A program running from /tmp or a hidden folder (a name starting with a dot), where real software is never installed. A name that imitates a genuine system process, such as kworkerds dressed up to look like the kernel's own kworker threads. Very high processor use with no good reason, which is the signature of hidden cryptocurrency mining. A listening port nobody can explain.",
+        "There is no single sign of malware, but there are reliable tells, and every one of them comes from knowing what normal looks like. A program running from `/tmp` or a hidden folder (a name starting with a dot), where real software is never installed. A name that imitates a genuine system process, such as `kworkerds` dressed up to look like the kernel's own kworker threads. Very high processor use with no good reason, which is the signature of hidden cryptocurrency mining. A listening port nobody can explain.",
         "When you find one, write down what you saw before you change anything: the PID, the owner, the full command and the port. Then stop it, check that it has gone, and ask how it got there, because the hole it came through is still open. If it runs as www-data, the web server's account, the website is the first place to look.",
       ],
       examples: [
-        "/tmp/.cache/kworkerds: a hidden folder, inside /tmp, holding a program with a name dressed up as a kernel thread.",
+        "`/tmp/.cache/kworkerds`: a hidden folder, inside /tmp, holding a program with a name dressed up as a kernel thread.",
         "97% CPU for five hours on a quiet web server is not normal.",
         "Port 4444 is the default port of Metasploit, a well-known attack tool. A listener there needs an explanation.",
       ],

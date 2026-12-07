@@ -35,13 +35,13 @@ const topic1: TopicManifest = {
     {
       heading: "The shell: typing instead of clicking",
       body: [
-        "On a server there is usually no desktop. You talk to the machine through the shell: a program that reads the line you type, runs it, and prints the answer. The usual shell is called Bash. The line waiting for you is the prompt, and it already tells you a lot. analyst@web01:~$ means you are the user analyst, on the machine called web01, in your own home folder, which the shell writes as ~.",
-        "Each command is a short word, sometimes followed by options (called flags, which start with a dash) and a target. ls lists a folder, and ls -la lists everything in it, hidden files included, in long form. pwd prints where you are, cd moves you somewhere else, cat prints a file, and man explains any command. The shell does exactly what you type, straight away, with no undo and very little 'are you sure?'.",
+        "On a server there is usually no desktop. You talk to the machine through the shell: a program that reads the line you type, runs it, and prints the answer. The usual shell is called Bash. The line waiting for you is the prompt, and it already tells you a lot. `analyst@web01:~$` means you are the user analyst, on the machine called web01, in your own home folder, which the shell writes as `~`.",
+        "Each command is a short word, sometimes followed by options (called flags, which start with a dash) and a target. `ls` lists a folder, and `ls -la` lists everything in it, hidden files included, in long form. `pwd` prints where you are, `cd` moves you somewhere else, `cat` prints a file, and `man` explains any command. The shell does exactly what you type, straight away, with no undo and very little 'are you sure?'.",
       ],
       examples: [
-        "pwd prints the folder you are standing in, such as /home/analyst.",
-        "ls -la shows hidden files (their names start with a dot), with each one's permissions, owner and size.",
-        "cat /etc/os-release prints a short settings file that says which Linux this machine runs.",
+        "`pwd` prints the folder you are standing in, such as `/home/analyst`.",
+        "`ls -la` shows hidden files (their names start with a dot), with each one's permissions, owner and size.",
+        "`cat /etc/os-release` prints a short settings file that says which Linux this machine runs.",
       ],
       analogy: {
         plain: "Clicking is pointing at pictures on a menu. The shell is speaking to a very literal waiter who brings exactly what you said, instantly, even if you named the wrong table.",
@@ -52,13 +52,13 @@ const topic1: TopicManifest = {
       heading: "One tree, and the five folders that matter",
       visual: { id: "linux-tree" },
       body: [
-        "Linux keeps everything in a single tree of folders (also called directories) that starts at /, known as the root of the tree. There are no drive letters. A path such as /var/log/auth.log reads from the top down: the var folder, then the log folder inside it, then the file auth.log.",
-        "A defender learns a handful of places first. /home holds each person's own folder. /etc holds the machine's settings. /var/log is the machine's diary, where logins and errors are written down. /tmp is scratch space that anyone can write to, which makes it a favourite landing spot for malware. /root is the home folder of root, the all-powerful account. And before you change anything at all, you check where you are: hostname tells you which machine, and pwd tells you which folder.",
+        "Linux keeps everything in a single tree of folders (also called directories) that starts at `/`, known as the root of the tree. There are no drive letters. A path such as `/var/log/auth.log` reads from the top down: the var folder, then the log folder inside it, then the file auth.log.",
+        "A defender learns a handful of places first. `/home` holds each person's own folder. `/etc` holds the machine's settings. `/var/log` is the machine's diary, where logins and errors are written down. `/tmp` is scratch space that anyone can write to, which makes it a favourite landing spot for malware. `/root` is the home folder of root, the all-powerful account. And before you change anything at all, you check where you are: `hostname` tells you which machine, and `pwd` tells you which folder.",
       ],
       examples: [
-        "/etc/passwd lists every account on the machine. Despite its name, it holds no passwords.",
-        "/var/log/auth.log records every attempt to log in, whether it worked or not.",
-        "A program running from /tmp is one of the classic signs that something has broken in.",
+        "`/etc/passwd` lists every account on the machine. Despite its name, it holds no passwords.",
+        "`/var/log/auth.log` records every attempt to log in, whether it worked or not.",
+        "A program running from `/tmp` is one of the classic signs that something has broken in.",
       ],
       analogy: {
         plain: "A building with one entrance and a floor plan everyone shares. The post room (/var/log) logs every visitor, the plant room (/etc) holds the controls, and the shared corridor (/tmp) is where anyone can leave a box.",
