@@ -20,7 +20,7 @@ export default async function PlaybookPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=%2Fai-fluent%2Fplaybook");
   const enrolment = await getEnrolment(session.user.id, "ai-fluent");
-  if (!enrolment) redirect("/ai-fluent");
+  if (!enrolment) redirect("/ai-fluent/course");
 
   const entries = await prisma.playbookEntry.findMany({ where: { enrolmentId: enrolment.id }, orderBy: [{ module: "asc" }, { createdAt: "asc" }] });
   const first = firstNameOf(enrolment.user.name, enrolment.user.email);
@@ -38,7 +38,7 @@ export default async function PlaybookPage() {
         <div className="cf-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <b style={{ color: K.ink }}>Nothing saved yet.</b>
           <span className="cf-note">Your first entry arrives at the end of Module 4, Summarise. Until then the loop, the elements and iterating are the habits; the playbook is where the workflows land.</span>
-          <Link href="/ai-fluent" className="cf-btn cf-btn-pri" style={{ alignSelf: "flex-start" }}>Back to the course</Link>
+          <Link href="/ai-fluent/course" className="cf-btn cf-btn-pri" style={{ alignSelf: "flex-start" }}>Back to the course</Link>
         </div>
       ) : (
         <PlaybookList entries={rows} />

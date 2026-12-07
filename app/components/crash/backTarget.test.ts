@@ -26,9 +26,9 @@ describe("backTarget", () => {
     ["/desk-ready/m13", "/desk-ready/course", "Back to the course"],
     ["/desk-ready/final/morning", "/desk-ready/course", "Back to the course"],
     ["/desk-ready/v2/m3", "/desk-ready/course", "Back to the course"],
-    ["/ai-cleared/m/1", "/ai-cleared", "Back to the course"],
-    ["/ai-fluent/desks/3", "/ai-fluent", "Back to the course"],
-    ["/cyber-awareness/m/2", "/cyber-awareness", "Back to the course"],
+    ["/ai-cleared/m/1", "/ai-cleared/course", "Back to the course"],
+    ["/ai-fluent/desks/3", "/ai-fluent/course", "Back to the course"],
+    ["/cyber-awareness/m/2", "/cyber-awareness/course", "Back to the course"],
     ["/cyber-secured/admin", "/cyber-secured", "Back to the course"],
     ["/dashboard/settings", "/dashboard", "Back to your dashboard"],
   ])("%s goes to %s", (path, href, label) => {
@@ -55,7 +55,7 @@ describe("backTarget", () => {
   });
 
   it("never sends the visitor straight back into the page that crashed", () => {
-    for (const p of ["/schools/classes", "/admin", "/cyberhq", "/explorers", "/operators/portfolio", "/pro/course", "/desk-ready/course", "/ai-cleared", "/dashboard", "/dashboard/"]) {
+    for (const p of ["/schools/classes", "/admin", "/cyberhq", "/explorers", "/operators/portfolio", "/pro/course", "/desk-ready/course", "/ai-cleared", "/ai-cleared/course", "/cyber-awareness/course", "/dashboard", "/dashboard/"]) {
       expect(backTarget(p)).toEqual(HOME);
     }
   });

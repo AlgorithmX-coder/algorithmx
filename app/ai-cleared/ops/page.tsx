@@ -24,7 +24,7 @@ export default async function OpsPage() {
         <span className="cf-eyebrow">Ops</span>
         <h1 className="cf-h1">This page is for <span className="cf-grad">AlgorithmX staff</span>.</h1>
         <p className="cf-lead">If you run Cyber Secured for your own firm, your team page is at /cyber-secured/admin.</p>
-        <Link href="/ai-cleared" className="cf-btn cf-btn-pri">Back to the course</Link>
+        <Link href="/ai-cleared/course" className="cf-btn cf-btn-pri">Back to the course</Link>
       </Frame>
     );
   }

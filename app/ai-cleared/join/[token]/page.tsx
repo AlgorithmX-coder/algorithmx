@@ -37,7 +37,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
         eyebrow="Invite link"
         head="That link is not working any more."
         body="It may have been replaced with a new one. Ask whoever sent it to you for the latest link. If you already have a seat, go straight to your courses."
-        actions={<Link href="/ai-cleared" className="r8-btn">Go to my courses{R8_ICON.arrow}</Link>}
+        actions={<Link href="/ai-cleared/course" className="r8-btn">Go to my courses{R8_ICON.arrow}</Link>}
       />
     );
   }

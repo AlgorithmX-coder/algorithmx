@@ -62,7 +62,7 @@ export default function JoinForm({ token, orgName, presetTrack, course = "ai-cle
       const r = await fetch("/api/ai-cleared/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, track }) });
       const j = (await r.json()) as { error?: string; redirect?: string };
       if (!r.ok) throw new Error(j.error ?? "Something went wrong.");
-      router.push(j.redirect ?? COURSES[course].base);
+      router.push(j.redirect ?? COURSES[course].home);
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");

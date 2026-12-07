@@ -17,6 +17,8 @@ export interface SecuredTrack {
   name: string;
   /* Where the track is played. */
   base: string;
+  /* The course home inside it (base is the course landing). */
+  home: string;
   /* One line for an invite: what it is and how long. */
   line: string;
   /* False until the track is built. A track that is not live is left out
@@ -25,9 +27,9 @@ export interface SecuredTrack {
 }
 
 export const SECURED_TRACKS: readonly SecuredTrack[] = [
-  { slug: "ai-cleared", name: "AI Cleared", base: "/ai-cleared", line: "using AI tools safely at work, about ninety minutes", live: true },
-  { slug: "ai-fluent", name: "AI Fluent", base: "/ai-fluent", line: "getting real work out of them, about three hours", live: true },
-  { slug: "cyber-awareness", name: "Cyber Awareness", base: "/cyber-awareness", line: "spotting the attacks aimed at staff, about two hours", live: true },
+  { slug: "ai-cleared", name: "AI Cleared", base: "/ai-cleared", home: "/ai-cleared/course", line: "using AI tools safely at work, about ninety minutes", live: true },
+  { slug: "ai-fluent", name: "AI Fluent", base: "/ai-fluent", home: "/ai-fluent/course", line: "getting real work out of them, about three hours", live: true },
+  { slug: "cyber-awareness", name: "Cyber Awareness", base: "/cyber-awareness", home: "/cyber-awareness/course", line: "spotting the attacks aimed at staff, about two hours", live: true },
 ];
 
 export const SECURED_TRACK_SLUGS: readonly SecuredTrackSlug[] = SECURED_TRACKS.map((t) => t.slug);

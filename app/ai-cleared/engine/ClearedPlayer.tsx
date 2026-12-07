@@ -2997,7 +2997,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
           {passed ? (
             <>
               <span className="cl-hint">{isFinal ? "Thank you. The habits are the point, and they are yours to keep." : courseDone ? "That is every module. Thank you: the habits are yours to keep." : left.length && lastInCourse ? "The modules you have left are waiting on the course page." : nextOpen ? "The next module is waiting on the course page." : "The next module opens on your course page when it is released."}</span>
-              <Link href={courseDef.base} className="cl-btn cl-btn-pri">Back to your course</Link>
+              <Link href={courseDef.home} className="cl-btn cl-btn-pri">Back to your course</Link>
             </>
           ) : (
             <>
@@ -3075,7 +3075,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
           <span className="cl-chip">Practice data only</span>
           <span className="cl-learner">{learnerName}</span>
           <button type="button" className="cl-btn cl-btn-small cl-desk-btn" onClick={() => setDockOpen((o) => !o)} aria-expanded={dockOpen}>{dockOpen ? "Close desk" : "Desk"}</button>
-          <Link href={courseDef.base} className="cl-exit">Course</Link>
+          <Link href={courseDef.home} className="cl-exit">Course</Link>
         </div>
       </header>
       <div className="cl-bar" aria-hidden><i style={{ width: `${pct}%` }} /></div>

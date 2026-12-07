@@ -13,6 +13,7 @@ import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
 import ClearedChip from "@/app/components/course-marks/ClearedChip";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { consumerCourse, enrolHref, formatPence, purchasePath } from "@/app/lib/consumerCatalogue";
+import { CONSUMER_CHECKOUT_OPEN, TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
 import { FIRM_LICENCE_LINE, FIRMS_LINE, LANDING, REAL_SCREENS_LINE, withPrice, type LandingShot, type LandingSlug } from "./landingContent";
 import type { LandingModule } from "./landingModules";
 import "./course-landing.css";
@@ -34,7 +35,13 @@ import "./course-landing.css";
  *
  * `signedIn` is a signed-in person without a seat: the buttons go straight to
  * the buy page, Sign in goes, and a line points anyone whose firm holds a
- * licence to their invite.
+ * licence to their invite. While the tester period is on and checkout is
+ * shut, those buttons open the course instead, where the tester grant is
+ * given (app/<slug>/course), as signing up from here does.
+ *
+ * `hasCourse` is someone who already holds the course: every button reads
+ * "Open the course" and goes to /<slug>/course, the nav's button reads
+ * "Your course", and nothing offers to sell it to them again.
  */
 
 const MARK: Record<LandingSlug, (size: number) => ReactNode> = {
@@ -298,13 +305,28 @@ function spanFor(i: number, count: number): number {
   return 4;
 }
 
+/* The course home behind a landing, as /desk-ready/course is Desk Ready's. */
+function courseHomeHref(slug: LandingSlug): string {
+  return `/${slug}/course`;
+}
+
 const ARROW = (
   <span aria-hidden style={{ marginLeft: 10, fontSize: 17, lineHeight: 1 }}>
     &rarr;
   </span>
 );
 
-export default function CourseLanding({ slug, modules, signedIn = false }: { slug: LandingSlug; modules: LandingModule[]; signedIn?: boolean }) {
+export default function CourseLanding({
+  slug,
+  modules,
+  signedIn = false,
+  hasCourse = false,
+}: {
+  slug: LandingSlug;
+  modules: LandingModule[];
+  signedIn?: boolean;
+  hasCourse?: boolean;
+}) {
   const copy = LANDING[slug];
   const course = consumerCourse(slug);
   const pence = course?.pence ?? 0;
@@ -312,8 +334,10 @@ export default function CourseLanding({ slug, modules, signedIn = false }: { slu
   const name = course?.name ?? `${copy.word[0]} ${copy.word[1]}`;
   /* Every Purchase button. Signed out: sign-up until checkout opens, then the
    * buy page (enrolHref, CONSUMER_CHECKOUT_OPEN). Signed in without a seat:
-   * the buy page, as the old offer card did. */
-  const buyHref = signedIn ? purchasePath(slug) : enrolHref(slug);
+   * the buy page, as the old offer card did; while the tester period is on
+   * and checkout is shut, the course itself, which grants it. */
+  const courseHref = courseHomeHref(slug);
+  const buyHref = signedIn ? (TESTER_FREE_ACCESS && !CONSUMER_CHECKOUT_OPEN ? courseHref : purchasePath(slug)) : enrolHref(slug);
   const signIn = course?.signIn ?? `/${slug}/login`;
   const released = modules.filter((m) => m.available).length;
   const totalMinutes = modules.reduce((s, m) => s + m.minutes, 0);
@@ -356,12 +380,18 @@ export default function CourseLanding({ slug, modules, signedIn = false }: { slu
     </a>
   );
 
-  const buyButton = (className: string) => (
-    <Link href={buyHref} className={className}>
-      Purchase for {price}
-      {ARROW}
-    </Link>
-  );
+  const buyButton = (className: string) =>
+    hasCourse ? (
+      <Link href={courseHref} className={className}>
+        Open the course
+        {ARROW}
+      </Link>
+    ) : (
+      <Link href={buyHref} className={className}>
+        Purchase for {price}
+        {ARROW}
+      </Link>
+    );
 
   return (
     <div className="clp" data-course={slug} data-dark={overHero ? "true" : undefined}>
@@ -373,7 +403,7 @@ export default function CourseLanding({ slug, modules, signedIn = false }: { slu
         homeHref={course?.landing ?? `/${slug}`}
         ctaTone="teal"
         aside={signedIn ? undefined : { label: "Sign in", href: signIn }}
-        cta={{ label: `Purchase ${price}`, href: buyHref }}
+        cta={hasCourse ? { label: "Your course", href: courseHref } : { label: `Purchase ${price}`, href: buyHref }}
         centre={
           <nav className="clp-navsections" aria-label="On this page">
             {SECTIONS.map(chip)}
@@ -417,7 +447,7 @@ export default function CourseLanding({ slug, modules, signedIn = false }: { slu
                       See what you learn
                     </a>
                   </div>
-                  {signedIn ? <p className="clp-licence">{FIRM_LICENCE_LINE}</p> : null}
+                  {signedIn && !hasCourse ? <p className="clp-licence">{FIRM_LICENCE_LINE}</p> : null}
                 </FadeUp>
                 <FadeUp delay={0.24}>
                   <ul className="clp-trust">
@@ -570,7 +600,7 @@ export default function CourseLanding({ slug, modules, signedIn = false }: { slu
                   </span>
                 </div>
                 {buyButton("clp-buy-btn")}
-                {signedIn ? (
+                {hasCourse ? null : signedIn ? (
                   <p className="clp-buy-signin">{FIRM_LICENCE_LINE}</p>
                 ) : (
                   <p className="clp-buy-signin">
