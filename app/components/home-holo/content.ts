@@ -112,6 +112,7 @@ export const AX = {
         "seal": true,
         "alt": "YLEA Accredited Course",
         "title": "YLEA accredited courses",
+        "sub": "Youth Learning Excellence Accreditation",
         "desc": "Cyber Heroes, Cyber Explorers and Cyber Ops are YLEA accredited. Complete a course and you receive a YLEA accredited certificate."
       },
       {

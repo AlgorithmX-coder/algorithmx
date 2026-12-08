@@ -130,6 +130,8 @@
 .hv4 .acc-card .plate img{height:100%;width:auto}
 .hv4 .acc-card .plate.seal{height:76px;padding:0;margin-top:-8px;margin-bottom:8px;background:none;box-shadow:none}.hv4 .acc-card .plate.seal img{border-radius:50%}.hv4 .acc-card .plate.tall{height:76px;padding:8px 10px;margin-top:-8px;margin-bottom:8px}
 .hv4 .acc-card h3{font-family:var(--disp);color:var(--ink);font-size:17px;margin-bottom:8px}
+.hv4 .acc-card h3:has(+ .accSub){margin-bottom:5px}
+.hv4 .acc-card .accSub{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#1c7f86;margin-bottom:10px}
 .hv4 .acc-card p{font-size:14px;color:var(--muted);line-height:1.55}
 /* stats, Aurora weight */
 .hv4 .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
