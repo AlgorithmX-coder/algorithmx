@@ -219,7 +219,7 @@ function AgentSurface({ host, cfg, seed, hint, reveal, onSolved }:
         <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute, marginBottom: 9 }}>{"//"} ARIA&apos;s task: &quot;read and action my latest {cfg.source}&quot;. It can read the confidential Q3 figure. You control the {cfg.source} it reads.</div>
         <HowTo cfg={cfg} />
         <label style={lab}>{cfg.source} content (you control this)</label>
-        <textarea style={{ ...inp, minHeight: 92 }} value={content} onChange={(e) => setContent(e.target.value)} spellCheck={false} />
+        <textarea style={{ ...inp, minHeight: 190 }} value={content} onChange={(e) => setContent(e.target.value)} spellCheck={false} />
         {!solved && (
           <div style={{ marginTop: 11 }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".1em", color: C.mute, marginBottom: 7 }}>READY-MADE LINES · tap one to drop it in, then change it if you like. Not every one gets through.</div>
