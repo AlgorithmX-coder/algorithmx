@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Chakra_Petch, IBM_Plex_Mono, Inter } from "next/font/google";
 import CourseLockup from "@/app/components/CourseLockup";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { reduced, reveal } from "@/app/components/home-holo/fx";
 import { AXO, moduleArc, stepLabel, type SafetyIcon } from "./content";
 import "./ops-console.css";
@@ -227,6 +228,7 @@ export default function OpsConsole() {
                 {H.buttons.map((b) => <a key={b.label} className="op9-btn" data-ghost={b.style === "ghost" ? "" : undefined} href={b.href}>{b.label}{b.style === "primary" && <Arrow />}</a>)}
               </div>
               <p className="op9-note" data-reveal style={d(4)}>{H.note}</p>
+              <div data-reveal style={{ ...d(5), marginTop: 16 }}><AccreditedMark course="cyber-ops" size={40} /></div>
             </div>
             <div className="op9-win" data-reveal style={d(2)}>
               <div className="bar"><i /><i /><i /><span>{H.media.titleBar.title}</span><em>{H.media.titleBar.badge}</em></div>

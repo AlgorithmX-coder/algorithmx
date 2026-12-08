@@ -6,6 +6,7 @@ import Link from "next/link";
 import Nav from "@/app/components/landing-v2/Nav";
 import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
+import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
 import DeskHeroSim from "./DeskHeroSim";
@@ -413,6 +414,9 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                     <li>Ten minute lessons</li>
                     <li>A pretend office to practise in</li>
                   </ul>
+                </FadeUp>
+                <FadeUp delay={0.3}>
+                  <AccreditedMark course="desk-ready" size={40} style={{ marginTop: 22 }} />
                 </FadeUp>
               </div>
               <FadeUp delay={0.15} y={30}>

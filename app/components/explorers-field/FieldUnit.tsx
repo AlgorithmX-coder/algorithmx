@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import CourseLockup from "@/app/components/CourseLockup";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { CX, ENROL, LOGIN, PRICE_FIGURE } from "./content";
 import { demoStatus, findTell, isDone, remainingTells, TELLS, TELL_COUNT } from "./demo";
 import "./field-unit.css";
@@ -123,6 +124,7 @@ function Hero({ still }: { still: boolean }) {
             <a className="btn ghost" href={H.secondary.href}>{H.secondary.label}</a>
           </div>
           <ul className="cx9-ticks" data-reveal style={iv(5)}>{H.ticks.map((t) => <li key={t}>{t}</li>)}</ul>
+          <div data-reveal style={{ ...iv(6), marginTop: 18 }}><AccreditedMark course="cyber-explorers" size={40} /></div>
         </div>
         <div className="cx9-art" data-reveal style={iv(2)}>
           <Trailer still={still} />

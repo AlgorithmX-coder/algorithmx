@@ -6,6 +6,7 @@ import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import type { Product } from "@prisma/client";
 import CourseLockup from "@/app/components/CourseLockup";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { reduced, reveal } from "@/app/components/home-holo/fx";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 import { AXP, moduleReadout, pad2, stackDepth, type TermLine } from "./content";
@@ -536,6 +537,7 @@ export default function ProEmber({ product }: { product: Product }) {
               <div className="pr9a-srow" data-reveal style={d(4)}>
                 <a href={H.secondaryRow.link.href}>{H.secondaryRow.link.label}<Arrow size={14} /></a>
                 <span className="badge">{H.secondaryRow.badge}</span>
+                <AccreditedMark course="cyber-pro" size={40} />
               </div>
             </div>
             <PasswordLab calm={calm} />

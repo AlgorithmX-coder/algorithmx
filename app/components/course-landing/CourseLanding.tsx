@@ -6,6 +6,7 @@ import Link from "next/link";
 import Nav from "@/app/components/landing-v2/Nav";
 import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
+import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
@@ -455,6 +456,9 @@ export default function CourseLanding({
                     <li>{copy.hero.trust[0]}</li>
                     <li>{copy.hero.trust[1]}</li>
                   </ul>
+                </FadeUp>
+                <FadeUp delay={0.3}>
+                  <AccreditedMark course={slug} size={40} style={{ marginTop: 22 }} />
                 </FadeUp>
               </div>
               <FadeUp delay={0.15} y={30}>

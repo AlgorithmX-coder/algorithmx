@@ -134,7 +134,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
           <div className="acc-grid">
             {A.items.map((it, i) => (
               <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.08}s` } as CSSVars}>
-                <span className={`plate ${"dark" in it && it.dark ? "dark" : ""}`}><img src={it.logo} alt="" /></span>
+                <span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span>
                 <div><h3>{it.title}</h3><p>{it.desc}</p></div>
               </article>
             ))}

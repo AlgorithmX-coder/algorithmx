@@ -10,6 +10,12 @@ export const AX = {
         "name": "Cyber Essentials"
       },
       {
+        "logo": "/logos/cpd-accredited-course.webp",
+        "word": "ACCREDITED",
+        "name": "CPD Accredited Course, CPD International Group",
+        "seal": true
+      },
+      {
         "logo": "/logos/ncsc.svg",
         "word": "ALIGNED",
         "name": "National Cyber Security Centre",
@@ -76,7 +82,7 @@ export const AX = {
     }
   },
   "accreditations": {
-    "kicker": "// CERTIFIED, ALIGNED AND BACKED",
+    "kicker": "// CERTIFIED, ACCREDITED, ALIGNED AND BACKED",
     "items": [
       {
         "logo": "/logos/cyber-essentials.png",
@@ -93,6 +99,27 @@ export const AX = {
         "logo": "/logos/microsoft-for-startups.webp",
         "title": "Collaborating with Microsoft",
         "desc": "AlgorithmX is part of the Microsoft for Startups programme."
+      },
+      {
+        "logo": "/logos/cpd-accredited-course.webp",
+        "seal": true,
+        "alt": "CPD Accredited Course",
+        "title": "CPD accredited courses",
+        "desc": "Cyber Pro and our workplace courses are accredited for continuing professional development."
+      },
+      {
+        "logo": "/logos/ylea-accredited-course.webp",
+        "seal": true,
+        "alt": "YLEA Accredited Course",
+        "title": "YLEA accredited courses",
+        "desc": "Cyber Heroes, Cyber Explorers and Cyber Ops hold the Youth Learning Excellence Accreditation."
+      },
+      {
+        "logo": "/logos/cpd-provider-member.webp",
+        "tall": true,
+        "alt": "CPD International Group Provider Member, member number CPD-PM-1715",
+        "title": "CPD provider member",
+        "desc": "AlgorithmX is a provider member of CPD International Group, member number CPD-PM-1715."
       }
     ]
   },

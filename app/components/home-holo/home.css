@@ -36,6 +36,11 @@
 .hv4 .trust .plate{height:22px;padding:2px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center}
 .hv4 .trust .plate.dark{background:#0b0d12;box-shadow:none}
 .hv4 .trust .plate img{height:100%;width:auto}
+/* a round accreditation seal: no plate, a little taller so it reads */
+.hv4 .trust .plate.seal{height:30px;padding:0;border-radius:50%;background:none;box-shadow:none;margin:-4px 0}
+.hv4 .trust .plate{flex:none}.hv4 .trust .plate.seal img{width:30px;height:30px;object-fit:contain;border-radius:50%}.hv4 .trust .word{white-space:nowrap}
+/* four marks: tighten the strip on a laptop so the tabs keep their room */
+@media (max-width:1560px){.hv4 .trust{gap:0;padding-left:12px}.hv4 .trust .mark{gap:5px;padding:5px 6px 5px 4px}.hv4 .trust .plate:not(.seal){padding:2px 4px}.hv4 .trust .word{letter-spacing:.08em}}
 .hv4 .trust .word{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
 .hv4 .seg{position:relative;display:flex;gap:2px;padding:3px;border-radius:999px;background:#eef1f6;border:1px solid var(--line)}
 .hv4 .seg .glow{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(10,112,133,.35),0 0 18px rgba(0,229,255,.45);opacity:0;transition:left .35s cubic-bezier(.2,.7,.2,1),width .35s cubic-bezier(.2,.7,.2,1),opacity .25s}
@@ -123,6 +128,7 @@
 .hv4 .acc-card .plate{display:inline-flex;align-items:center;height:44px;padding:6px 10px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
 .hv4 .acc-card .plate.dark{background:#0b0d12;box-shadow:none}
 .hv4 .acc-card .plate img{height:100%;width:auto}
+.hv4 .acc-card .plate.seal{height:76px;padding:0;margin-top:-8px;margin-bottom:8px;background:none;box-shadow:none}.hv4 .acc-card .plate.seal img{border-radius:50%}.hv4 .acc-card .plate.tall{height:76px;padding:8px 10px;margin-top:-8px;margin-bottom:8px}
 .hv4 .acc-card h3{font-family:var(--disp);color:var(--ink);font-size:17px;margin-bottom:8px}
 .hv4 .acc-card p{font-size:14px;color:var(--muted);line-height:1.55}
 /* stats, Aurora weight */
@@ -291,6 +297,8 @@
 .hv4 .pane-card .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .hv4 .pane-card .agePill{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.18em;color:#06111f;background:var(--a);padding:6px 10px;border-radius:999px;box-shadow:0 0 18px color-mix(in srgb,var(--a) 55%,transparent)}
 .hv4 .pane-card .chips .verb{margin:0;background:rgba(4,9,18,.55);backdrop-filter:blur(6px)}
+.hv4 .pane-card .accChip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;color:#14161d;background:#fff;padding:3px 10px 3px 3px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hv4 .pane-card .accChip img{width:22px;height:22px;border-radius:50%}
 .hv4 .pane-card .syll{margin-top:auto;padding:14px 14px 12px;border-radius:12px;background:rgba(4,9,18,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)}
 .hv4 .pane-card .syll ul li{padding:5px 0}
 .hv4 .pane-card .syll .more{margin-top:10px}

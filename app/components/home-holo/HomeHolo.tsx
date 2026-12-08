@@ -13,6 +13,7 @@ import WorkDesk from "@/app/components/subject-marks/WorkDesk";
 import HoloHero from "./HoloHero";
 import { HoloFooter, HoloNav } from "./HoloChrome";
 import { AX } from "./content";
+import { COURSE_ACCREDITATION, type AccreditedCourse } from "@/app/lib/courseAccreditation";
 import { ICONS, countUp, reveal, scramble, sparkPath } from "./fx";
 import "./home.css";
 
@@ -35,6 +36,11 @@ type Track = { family: string; label: string; accent: string; verb: string; ages
 /* The course artwork and branded lockups, the same ones the /cybersecurity
  * cards use (owner: "these cards need their logos in there, and the
  * background art like the course cards; we should still see the modules"). */
+/* Each course's accreditation seal, by its landing page (owner 2026-12-08). */
+const TRACK_SEAL: Record<string, AccreditedCourse> = {
+  "/cyberheroes": "cyber-heroes", "/cyberexplorers": "cyber-explorers", "/ops": "cyber-ops", "/pro": "cyber-pro",
+  "/desk-ready": "desk-ready", "/ai-cleared": "ai-cleared", "/ai-fluent": "ai-fluent", "/cyber-awareness": "cyber-awareness",
+};
 const TRACK_ART: Record<string, { art: string; lockup?: LockupId; pos?: string }> = {
   Heroes: { art: "/characters/cyberheroes-card.jpg", lockup: "heroes", pos: "70% 38%" },
   Explorers: { art: "/explorers/scenes/explorers-card-v4.jpg", lockup: "explorers", pos: "68% 40%" },
@@ -56,6 +62,7 @@ const FIRM_MARK: Record<string, ReactNode> = {
 
 function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyof typeof ICONS; mark?: ReactNode; more: string }) {
   const a = TRACK_ART[t.label];
+  const acc = t.href && TRACK_SEAL[t.href] ? COURSE_ACCREDITATION[TRACK_SEAL[t.href]] : null;
   /* a course with a logo of its own (Desk Ready) shows it in place of the icon chip */
   const chip = mark ?? <span className="ic"><Icon name={icon} size={18} sw={1.9} /></span>;
   /* Structure (owner: "the images need to be structured better"): a fixed
@@ -76,7 +83,7 @@ function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyo
       )}
       <div className="inner">
         {!a && <div className="top">{chip}<span className="nm">{t.family} <span>{t.label}</span></span>{t.status ? <span className="live">{t.status}</span> : <span className="n">{t.n}</span>}</div>}
-        <div className="chips"><span className="agePill">{t.ages}</span><span className="verb"><i />{t.verb}</span></div>
+        <div className="chips"><span className="agePill">{t.ages}</span><span className="verb"><i />{t.verb}</span>{acc && <span className="accChip"><img src={acc.seal} alt="" />{acc.scheme === "cpd" ? "CPD ACCREDITED" : "YLEA ACCREDITED"}</span>}</div>
         <div className="syll">
           <ul>{t.items.map((it) => <li key={it[0] + it[1]}><span>{it[0]}</span>{it[1]}</li>)}</ul>
           <div className="more">{more}</div>
@@ -146,7 +153,7 @@ export default function HomeHolo() {
 
         <section className="s wrap" id="accreditations">
           <div data-reveal><span className="kicker"><i />{A.kicker}</span></div>
-          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""}`}><img src={it.logo} alt="" /></span><h3>{it.title}</h3><p>{it.desc}</p></article>)}</div>
+          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3><p>{it.desc}</p></article>)}</div>
         </section>
 
         <section className="s wrap" id="the-state-of-play">
