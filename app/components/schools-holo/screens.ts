@@ -34,7 +34,7 @@ export const SCREENS: Record<Course, Partial<Record<StepId, Shot>>> = {
     progress: { img: "sch-ops-progress", caption: "The operator portfolio: rank, reputation and every finding filed, ready to show a teacher." },
   },
   pro: {
-    learn: { img: "sch-pro-learn", caption: "Module 8, how a worm spreads. Every idea comes with a small live model to run, here one infected machine becoming six." },
+    learn: { img: "sch-pro-learn", caption: "Module 14, triaging a real honeypot capture. Students filter genuine attack logs in a security console and work out what the attacker did." },
     play: { img: "sch-pro-play", caption: "Module 22, a Linux terminal in the browser. Students rank attacker addresses from a real login log, one command at a time." },
     prove: { img: "sch-pro-prove", caption: "Test me: ten questions drawn from the topics a student has finished, each answer explained." },
     progress: { img: "sch-pro-progress", caption: "The course hub: a readiness meter across all 106 topics, and the next module ready to continue." },
