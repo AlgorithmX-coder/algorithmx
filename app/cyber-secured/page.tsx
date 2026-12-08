@@ -8,6 +8,7 @@ import { moduleListFor } from "@/app/lib/courseModules";
 import { CYBER_SECURED_BRAND, CYBER_SECURED_NAME, SECURED_TRACKS } from "@/app/lib/cyberSecured";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import Frame from "@/app/ai-cleared/Frame";
+import { AccreditedStrip } from "@/app/components/accreditation/AccreditedStrip";
 
 /* /cyber-secured: where a firm's people land. Every course their seat
  * opens, how far they have got on each, and the one to pick up next. An
@@ -164,6 +165,10 @@ export default async function CyberSecuredHome() {
         })}
       </div>
 
+      <AccreditedStrip seals={["cpd"]} title="CPD accredited courses" style={{ marginTop: 22 }}>
+        AI Cleared, AI Fluent and Cyber Awareness are CPD accredited. Everyone who completes a course
+        receives a CPD accredited certificate.
+      </AccreditedStrip>
       <style>{`
         .cs-resume { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 4px 16px; margin-bottom: 18px; text-decoration: none; border-color: rgba(87,68,201,0.28); }
         .cs-resume .cf-label { grid-column: 1; }
