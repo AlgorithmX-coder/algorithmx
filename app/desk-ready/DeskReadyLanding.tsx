@@ -87,6 +87,27 @@ const WHO: ReadonlyArray<{ tag: string; quote: string; outcome: string }> = [
   },
 ];
 
+/* Each learner's colour, rhyming with the course parts, and a line glyph:
+ * a stair up, a door in, a puzzle piece with one gap, a way back round. */
+const WHO_ACCENT = ["#f0b450", "#7fb2ff", "#4cc38a", "#9d8cff"];
+const WHO_GLYPH = [
+  <>
+    <path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21" />
+    <path d="M4.5 11.5 10 6M6.5 6H10v3.5" />
+  </>,
+  <>
+    <path d="M14 3h4.5A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5H14" />
+    <path d="M9.5 16.5 14 12l-4.5-4.5M14 12H3" />
+  </>,
+  <>
+    <path d="M5 8h4a2 2 0 0 1 4 0h4v4a2 2 0 0 1 0 4v4H5v-4a2 2 0 0 0 0-4z" />
+  </>,
+  <>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+  </>,
+];
+
 /* Bright accents: the part cards are dark panels. */
 const PART_ACCENT = ["#f0b450", "#7fb2ff", "#4cc38a", "#5fd0d8", "#9d8cff", "#ff8fe0"];
 
@@ -97,12 +118,12 @@ const PART_LAYOUT: ReadonlyArray<{ span: number; cols: number }> = [
   { span: 4, cols: 1 }, // Getting comfortable: 1 module
   { span: 8, cols: 3 }, // Email: 3
   { span: 7, cols: 2 }, // Spreadsheets: 4
-  { span: 5, cols: 1 }, // Documents and files: 2
+  { span: 5, cols: 2 }, // Documents and files: 2
   { span: 8, cols: 3 }, // The everyday office: 3
   { span: 4, cols: 1 }, // Getting the job: 1
 ];
 
-/* The app each part teaches, drawn small in its card's top right. */
+/* The app each part teaches, as a real screen in its card. */
 const PART_PREVIEW: ReadonlyArray<PreviewKind> = ["desktop", "outlook", "excel", "sharepoint", "copilot", "word"];
 
 /* How it works: the four steps, each with a real screen from the course
@@ -143,6 +164,9 @@ const HOW: ReadonlyArray<{ id: string; title: string; text: string; cap: string;
   },
 ];
 
+/* Each included tile has its own accent, in INCLUDED order. */
+const INC_ACCENT = ["#f0b450", "#7fb2ff", "#4cc38a", "#5fd0d8", "#9d8cff"];
+
 /* Price: what one payment includes. */
 const INCLUDED: ReadonlyArray<readonly [title: string, text: string]> = [
   ["All fourteen modules and the final task", "From switching on to a full Monday morning at the desk."],
@@ -150,6 +174,40 @@ const INCLUDED: ReadonlyArray<readonly [title: string, text: string]> = [
   ["Checked as you go", "Every task marked the moment you finish, with hints when you are stuck."],
   ["Every update and new lesson", "Pay once. Anything we add later is yours too."],
   ["Nothing to install", "Any laptop or desktop with a web browser. You do not need Microsoft Office."],
+];
+
+/* One line icon per included item, in INCLUDED order: the modules, the
+ * practice computer, the checking, the updates, the browser. */
+const INCLUDED_GLYPH = [
+  <>
+    <rect x="3.5" y="3.5" width="4.5" height="4.5" rx="1" />
+    <rect x="9.75" y="3.5" width="4.5" height="4.5" rx="1" />
+    <rect x="16" y="3.5" width="4.5" height="4.5" rx="1" />
+    <rect x="3.5" y="9.75" width="4.5" height="4.5" rx="1" />
+    <rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1" />
+    <rect x="16" y="9.75" width="4.5" height="4.5" rx="1" />
+    <rect x="3.5" y="16" width="4.5" height="4.5" rx="1" />
+    <rect x="9.75" y="16" width="4.5" height="4.5" rx="1" />
+    <rect x="16" y="16" width="4.5" height="4.5" rx="1" />
+  </>,
+  <>
+    <rect x="2.5" y="3.5" width="19" height="13" rx="2" />
+    <path d="M8.5 20.5h7M12 16.5v4" />
+    <rect x="6.5" y="6.5" width="9" height="7" rx="1" />
+    <path d="M6.5 8.75h9" />
+  </>,
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12.4l2.8 2.8 5.2-5.4" />
+  </>,
+  <>
+    <path d="M10.5 3.5l1.6 4.9 4.9 1.6-4.9 1.6-1.6 4.9-1.6-4.9L4 10l4.9-1.6z" />
+    <path d="M18.5 14.5v6M15.5 17.5h6" />
+  </>,
+  <>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 8.5h18M6 6.25h.01M8.5 6.25h.01M11 6.25h.01M7 12.5h10M7 15.5h6" />
+  </>,
 ];
 
 /* The /desk-ready header mark: the Desk Ready logo (DeskLogo.tsx). It sits
@@ -254,7 +312,8 @@ function HowItWorks() {
 export type DeskHeroVisual = "card" | DeskHeroVariant;
 
 export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP: number; hero?: DeskHeroVisual }) {
-  const price = `£${Math.round(priceGBP / 100)}`;
+  const pounds = Math.round(priceGBP / 100);
+  const price = `£${pounds}`;
   const [activeSection, setActiveSection] = useState("");
   const heroRef = useRef<HTMLElement>(null);
   const [overHero, setOverHero] = useState(true);
@@ -295,6 +354,9 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
 
   return (
     <div className={overHero ? "dr-page dr-page-dark" : "dr-page"} style={{ display: "contents" }}>
+      {/* The page ground: graph paper on a desk, on a fixed layer (a fixed
+          background-attachment is unreliable on iOS). */}
+      <div className="dr-ground" aria-hidden />
       <Nav
         brand={<DeskBrand />}
         tone={overHero ? "night" : "sand"}
@@ -360,12 +422,15 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
           </div>
         </section>
 
+        {/* the graph paper fades in under the hero rather than starting on a hard edge */}
+        <div className="dr-hero-seam" aria-hidden />
+
         {/* ACCREDITATIONS ─────────────────────────────────── */}
         <ProofBand tone="sand" forFirms />
 
         {/* WHO IT IS FOR ──────────────────────────────────── */}
-        {/* Two columns on sand: the headline, the lede and the one sourced
-            figure on the left; four kinds of learner on the right, each in
+        {/* Two columns on the paper ground: the headline, the lede and the one sourced
+            figure on the left; four kinds of learner as cards on the right, each in
             their own words with what the course does for them. */}
         <section id="who" className="dr-section">
           <div className="dr-who">
@@ -387,16 +452,26 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                 </span>
               </p>
             </FadeUp>
-            <ul className="dr-who-rows">
+            <ul className="dr-who-grid">
               {WHO.map((w, i) => (
                 <li key={w.tag}>
                   <FadeUp delay={0.06 * i}>
-                    <div className="dr-who-row">
-                      <span className="dr-who-tag">{w.tag}</span>
-                      <div>
-                        <q>{w.quote}</q>
-                        <p>{w.outcome}</p>
+                    <div className="dr-who-card" style={{ "--dr-who": WHO_ACCENT[i] } as CSSProperties}>
+                      <div className="dr-who-head">
+                        <span className="dr-who-glyph" aria-hidden>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            {WHO_GLYPH[i]}
+                          </svg>
+                        </span>
+                        <span className="dr-who-tag">{w.tag}</span>
                       </div>
+                      <div className="dr-who-quote">
+                        <span className="dr-who-mark" aria-hidden>
+                          &ldquo;
+                        </span>
+                        <q>{w.quote}</q>
+                      </div>
+                      <p>{w.outcome}</p>
                     </div>
                   </FadeUp>
                 </li>
@@ -483,8 +558,8 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         </section>
 
         {/* PRICE ──────────────────────────────────────────── */}
-        {/* One split card: the price and the Purchase button on night, what
-            the one payment includes on paper. The last section, so it
+        {/* One wide card: the price and the Purchase button on night, what
+            the one payment includes as glass tiles, also on night. The last section, so it
             carries the extra room above the footer. */}
         <section id="price" className="dr-section" style={{ paddingBottom: "calc(var(--lv2-rail) * 2.2)" }}>
           <FadeUp>
@@ -497,10 +572,17 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                   <em className="dr-em dr-em-night">Yours for life.</em>
                 </h2>
                 <div className="dr-amount">
-                  <b>{price}</b>
-                  <span>
-                    once
-                    <small>VAT included · lifetime access</small>
+                  <b>
+                    <span className="dr-sr">{price}</span>
+                    <span className="dr-amount-cur" aria-hidden>
+                      {price.slice(0, 1)}
+                    </span>
+                    <span aria-hidden>{pounds}</span>
+                  </b>
+                  <span className="dr-amount-chips">
+                    <span className="dr-amount-chip">once</span>
+                    <span className="dr-amount-chip">VAT included</span>
+                    <span className="dr-amount-chip">lifetime access</span>
                   </span>
                 </div>
                 <Link href={SIGNUP} className="dr-buy-btn">
@@ -513,11 +595,18 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
               </div>
               <div className="dr-buy-right">
                 <h3>Everything is included</h3>
-                <ul>
-                  {INCLUDED.map(([title, text]) => (
-                    <li key={title}>
-                      <b>{title}</b>
-                      <span>{text}</span>
+                <ul className="dr-inc">
+                  {INCLUDED.map(([title, text], i) => (
+                    <li key={title} className="dr-inc-tile" style={{ "--inc": INC_ACCENT[i] } as CSSProperties}>
+                      <span className="dr-inc-glyph" aria-hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          {INCLUDED_GLYPH[i]}
+                        </svg>
+                      </span>
+                      <span className="dr-inc-words">
+                        <b>{title}</b>
+                        <span>{text}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -537,7 +626,28 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
           --lv2-text-muted: #5d6472;
           --lv2-ink: #14161d;
         }
-        html, .dr-page { background: #f3ede4; }
+        html, .dr-page { background: #f7f4ee; }
+        /* graph paper on a desk: a fine and a major grid in blue ink, a touch
+           fainter behind the text columns, under two soft colour washes */
+        .dr-ground { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #f7f4ee; }
+        .dr-ground::before {
+          content: ""; position: absolute; inset: 0;
+          background-image:
+            linear-gradient(rgba(43,89,195,0.11) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(43,89,195,0.11) 1px, transparent 1px),
+            linear-gradient(rgba(43,89,195,0.075) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(43,89,195,0.075) 1px, transparent 1px);
+          background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+          background-position: center top;
+          -webkit-mask-image: radial-gradient(75% 90% at 50% 50%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.55) 40%, #000 100%);
+          mask-image: radial-gradient(75% 90% at 50% 50%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.55) 40%, #000 100%);
+        }
+        .dr-ground::after {
+          content: ""; position: absolute; inset: 0;
+          background:
+            radial-gradient(60% 45% at 8% 12%, rgba(127,178,255,0.22), transparent 70%),
+            radial-gradient(50% 40% at 92% 70%, rgba(157,140,255,0.16), transparent 70%);
+        }
         .dr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
         /* the photographic hero band */
@@ -545,7 +655,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
           position: relative; isolation: isolate; overflow: hidden; color: #eef2f5;
           min-height: clamp(580px, 86svh, 800px);
           display: flex; flex-direction: column; justify-content: center;
-          background: #f3ede4;
+          background: #f7f4ee;
         }
         .dr-hero-band::before { content: ""; position: absolute; inset: 0; background: #0b1117; z-index: -1; }
         .dr-hero-media { position: absolute; inset: 0; z-index: 0; }
@@ -556,8 +666,10 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
             linear-gradient(90deg, rgba(8,13,18,0.92) 0%, rgba(8,13,18,0.84) 32%, rgba(8,13,18,0.55) 50%, rgba(8,13,18,0.2) 66%, rgba(8,13,18,0.38) 100%),
             linear-gradient(180deg, rgba(8,13,18,0.5) 0%, rgba(8,13,18,0) 28%, rgba(8,13,18,0.55) 100%);
         }
-        .dr-hero-fade { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(170px, 24vh, 280px); pointer-events: none; background: linear-gradient(180deg, rgba(243,237,228,0) 0%, rgba(243,237,228,0.55) 55%, #f3ede4 100%); }
+        .dr-hero-fade { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(170px, 24vh, 280px); pointer-events: none; background: linear-gradient(180deg, rgba(247,244,238,0) 0%, rgba(247,244,238,0.55) 55%, #f7f4ee 100%); }
         .dr-hero-band .dr-section { position: relative; z-index: 1; width: 100%; }
+        .dr-hero-seam { position: relative; height: 0; }
+        .dr-hero-seam::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 180px; pointer-events: none; background: linear-gradient(180deg, #f7f4ee 0%, rgba(247,244,238,0.6) 45%, rgba(247,244,238,0) 100%); }
         /* doubled class: .dr-section (declared below) would otherwise win */
         .dr-section.dr-hero-section { padding-top: calc(68px + clamp(26px, 2.4vw, 48px)); padding-bottom: calc(var(--lv2-rail) * 1.2 + 40px); }
         .dr-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 48px; align-items: start; }
@@ -655,7 +767,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         .dr-part-cell > * { height: 100%; }
         .dr-part {
           position: relative; overflow: hidden; isolation: isolate; height: 100%; box-sizing: border-box;
-          display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; grid-template-areas: "titles pv" "blurb pv" "mods mods"; column-gap: 16px; row-gap: 10px; padding: 22px 22px 20px; border-radius: 20px;
+          display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 58%); grid-template-rows: auto auto 1fr auto; grid-template-areas: "titles pv" "blurb pv" "fill pv" "mods mods"; column-gap: 20px; row-gap: 10px; padding: 22px 22px 20px; border-radius: 20px;
           background:
             radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--dr-accent) 22%, transparent), transparent 60%),
             linear-gradient(170deg, #111a33, #090e1c);
@@ -669,19 +781,21 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         .dr-part::after { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--dr-accent), transparent); box-shadow: 0 0 14px var(--dr-accent); }
         .dr-part:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--dr-accent) 60%, transparent); box-shadow: 0 34px 64px -30px color-mix(in srgb, var(--dr-accent) 55%, rgba(9,14,28,0.9)), inset 0 1px 0 rgba(255,255,255,0.09); }
         .dr-part-ghost { position: absolute; right: 14px; bottom: -22px; z-index: -1; font-family: var(--lv2-font-display); font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -0.05em; color: var(--dr-accent); opacity: 0.08; pointer-events: none; }
-        /* titles, the app window and the blurb share a grid: on a wide card the
-           blurb sits beside the window, on a narrow one it runs under both */
+        /* titles, the app screen and the blurb share a grid: on a wide card the
+           screen fills the right column beside the titles and blurb, and
+           stretches down to the module tiles when the card beside it is
+           taller (never shorter than its 16:10 shot; the extra height crops
+           the right-hand edge, never the ribbon at the top). On a narrow
+           card the screen runs full width under the words. */
         .dr-part-head { display: contents; }
         .dr-part-titles { grid-area: titles; min-width: 0; padding-top: 6px; }
-        .dr-part .dr-pv { grid-area: pv; align-self: start; }
-        .dr-part.narrow .dr-pv { width: 136px; }
+        /* .dr-part is an inline-size container, so 58cqw is the screen column: the stretch stops where more than a fifth of the shot would be cropped */
+        .dr-part { container-type: inline-size; }
+        .dr-part .dr-pv { grid-area: pv; align-self: stretch; justify-self: end; width: min(100%, 520px); max-height: calc(min(58cqw, 520px) * 0.78); margin-top: 6px; }
+        .dr-part.narrow { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "titles" "blurb" "pv" "mods"; }
+        .dr-part.narrow .dr-pv { align-self: start; max-height: none; width: 100%; margin: 8px 0 6px; }
         .dr-part.narrow h3 { font-size: clamp(1.2rem, 1.6vw, 1.4rem); }
-        /* beside a screenshot taller than the title, the blurb row takes the slack, so the blurb sits snug under the title */
-        .dr-part:not(.narrow) { grid-template-rows: auto 1fr auto; }
         .dr-part-blurb { grid-area: blurb; }
-        .dr-part.narrow { grid-template-areas: "titles pv" "blurb blurb" "mods mods"; }
-        /* a narrow card beside its window has no room for the module count */
-        .dr-part.narrow .dr-part-count { display: none; }
         .dr-part-tag { display: block; font-family: var(--lv2-font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dr-accent); }
         .dr-part h3 { margin: 4px 0 0; font-family: var(--lv2-font-display); font-size: clamp(1.3rem, 1.9vw, 1.55rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 500; color: #ffffff; }
         .dr-part-blurb { margin: 0; font-family: var(--lv2-font-display); font-size: 14px; line-height: 1.55; color: rgba(222,230,250,0.72); max-width: 560px; }
@@ -712,11 +826,12 @@ ${PREVIEW_CSS}
         .dr-final p { margin: 6px 0 0; max-width: 760px; font-family: var(--lv2-font-display); font-size: 15px; line-height: 1.6; color: rgba(222,230,250,0.78); }
         @media (max-width: 980px) {
           .dr-part-cell { grid-column: span 12; }
-          .dr-part.narrow { grid-template-areas: "titles pv" "blurb pv" "mods mods"; }
-          .dr-part.narrow .dr-part-count { display: inline; }
-          .dr-part.narrow .dr-pv { width: 250px; }
-          .dr-part.narrow { grid-template-rows: auto 1fr auto; }
           .dr-mods { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+        }
+        /* on a phone every card stacks, the screen full width under the words */
+        @media (max-width: 640px) {
+          .dr-part, .dr-part.narrow { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "titles" "blurb" "pv" "mods"; }
+          .dr-part .dr-pv, .dr-part.narrow .dr-pv { align-self: start; max-height: none; width: 100%; justify-self: stretch; margin: 8px 0 6px; }
         }
         @media (max-width: 560px) { .dr-final { flex-direction: column; align-items: flex-start; } }
 
@@ -726,15 +841,30 @@ ${PREVIEW_CSS}
 
         /* who it is for: two columns on sand */
         .dr-who { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
-        .dr-stat { margin: 30px 0 0; padding: 20px 22px; display: flex; gap: 18px; align-items: center; border-radius: 14px; background: #fbf8f3; border: 1px solid #e2d9cb; }
-        .dr-stat b { font-family: var(--lv2-font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: #14161d; white-space: nowrap; }
+        .dr-stat { margin: 30px 0 0; padding: 22px 24px; display: flex; gap: 18px; align-items: center; border-radius: 18px; background: #ffffff; border: 1px solid #e2d9cb; box-shadow: 0 24px 44px -34px rgba(20,30,60,0.45); }
+        .dr-stat b { font-family: var(--lv2-font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: #2b59c3; white-space: nowrap; }
         .dr-stat span { font-family: var(--lv2-font-display); font-size: 14px; line-height: 1.5; color: rgba(17,22,38,0.82); }
-        .dr-who-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e2d9cb; }
-        .dr-who-rows > li { border-bottom: 1px solid #e2d9cb; }
-        .dr-who-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 26px; padding: 26px 0; }
-        .dr-who-tag { padding-top: 6px; font-family: var(--lv2-font-mono); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; color: #2b59c3; }
-        .dr-who-row q { display: block; quotes: "“" "”"; font-family: var(--lv2-font-display); font-size: 21px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 500; color: #14161d; }
-        .dr-who-row p { margin: 9px 0 0; font-family: var(--lv2-font-display); font-size: 15.5px; line-height: 1.55; color: rgba(17,22,38,0.82); }
+        /* four learners as paper cards, each in its own colour */
+        .dr-who-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .dr-who-grid > li, .dr-who-grid > li > * { height: 100%; }
+        .dr-who-card {
+          position: relative; overflow: hidden; box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
+          padding: 26px 26px 24px; border-radius: 18px; background: #ffffff; border: 1px solid #e2d9cb;
+          box-shadow: 0 24px 44px -34px rgba(20,30,60,0.45);
+          transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .dr-who-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--dr-who); }
+        .dr-who-card:hover { transform: translateY(-3px); box-shadow: 0 30px 50px -34px rgba(20,30,60,0.55); }
+        .dr-who-head { display: flex; align-items: center; gap: 12px; }
+        .dr-who-glyph { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--dr-who); background: color-mix(in srgb, var(--dr-who) 12%, transparent); }
+        .dr-who-glyph svg { width: 19px; height: 19px; display: block; }
+        .dr-who-tag { font-family: var(--lv2-font-mono); font-size: 11.5px; font-weight: 700; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; color: #2b59c3; }
+        .dr-who-quote { position: relative; margin: 22px 0 18px; }
+        .dr-who-mark { position: absolute; left: -6px; top: -26px; z-index: 0; font-family: var(--lv2-font-display); font-size: 72px; font-weight: 600; line-height: 1; color: var(--dr-who); opacity: 0.35; pointer-events: none; user-select: none; }
+        .dr-who-card q { position: relative; z-index: 1; display: block; quotes: none; font-family: var(--lv2-font-display); font-size: clamp(1.15rem, 1.5vw, 1.3rem); line-height: 1.3; letter-spacing: -0.01em; font-weight: 500; color: #14161d; }
+        .dr-who-card p { margin: auto 0 0; padding-top: 14px; border-top: 1px solid #ece4d7; font-family: var(--lv2-font-display); font-size: 14.5px; line-height: 1.55; color: rgba(17,22,38,0.78); }
+        @media (prefers-reduced-motion: reduce) { .dr-who-card { transition: none; } .dr-who-card:hover { transform: none; } }
+        @media (max-width: 1100px) { .dr-who-card { padding: 22px 20px 20px; } .dr-who { gap: 44px; } }
 
         /* how it works: the steps as tabs, and the chosen step's real screen */
         .dr-how-head { max-width: 760px; }
@@ -762,15 +892,25 @@ ${PREVIEW_CSS}
         .dr-how-real { margin: 22px 0 0; text-align: right; font-family: var(--lv2-font-display); font-size: 13.5px; color: #5d6472; }
         @media (prefers-reduced-motion: reduce) { .dr-how-imgs img, .dr-how-step { transition: none; } }
 
-        /* price: one split card, the price on night and what it includes on paper */
-        .dr-buy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: 22px; overflow: hidden; background: #fbf8f3; border: 1px solid #ddd3c4; box-shadow: 0 40px 80px -50px rgba(20,30,60,0.55); }
-        .dr-buy-left { padding: 64px 56px; color: #ffffff; background: radial-gradient(120% 90% at 0% 0%, rgba(58,110,224,0.35), transparent 60%), #0e1626; }
-        .dr-amount { margin-top: 34px; display: flex; align-items: flex-end; gap: 16px; font-family: var(--lv2-font-display); }
-        .dr-amount b { font-size: 104px; line-height: 0.86; font-weight: 600; letter-spacing: -0.04em; color: #ffffff; }
-        .dr-amount span { padding-bottom: 6px; font-size: 22px; color: rgba(255,255,255,0.82); }
-        .dr-amount small { display: block; margin-top: 8px; font-family: var(--lv2-font-mono); font-size: 11.5px; font-weight: 500; line-height: 1.45; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.66); text-wrap: balance; }
+        /* price: one wide card, the price on night and what it includes as glass tiles on night */
+        .dr-buy { display: grid; grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr); border-radius: 24px; overflow: hidden; background: #fbf8f3; border: 1px solid #ddd3c4; box-shadow: 0 40px 80px -50px rgba(20,30,60,0.55); }
+        .dr-buy-left { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 60px 40px 52px; color: #ffffff; background: radial-gradient(120% 90% at 0% 0%, rgba(58,110,224,0.35), transparent 60%), #0e1626; }
+        .dr-amount { position: relative; margin-top: 38px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; font-family: var(--lv2-font-display); }
+        /* a faint ring of light behind the figure */
+        .dr-amount::before {
+          content: ""; position: absolute; z-index: -1; left: -64px; top: 50%; width: 300px; height: 300px; transform: translateY(-50%); border-radius: 50%; pointer-events: none;
+          background: conic-gradient(from 200deg, rgba(127,178,255,0) 0deg, rgba(127,178,255,0.42) 90deg, rgba(157,140,255,0.34) 170deg, rgba(95,208,216,0.26) 250deg, rgba(127,178,255,0) 330deg);
+          -webkit-mask-image: radial-gradient(circle, transparent 50%, #000 56%, #000 62%, transparent 70%);
+          mask-image: radial-gradient(circle, transparent 50%, #000 56%, #000 62%, transparent 70%);
+          filter: blur(8px); opacity: 0.8;
+        }
+        .dr-amount b { display: inline-flex; align-items: flex-start; font-weight: 650; color: #ffffff; line-height: 0.84; }
+        .dr-amount-cur { margin: 6px 4px 0 0; font-size: 44px; line-height: 1; font-weight: 600; color: rgba(255,255,255,0.86); }
+        .dr-amount b > span:last-child { font-size: 120px; letter-spacing: -0.05em; }
+        .dr-amount-chips { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+        .dr-amount-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); font-family: var(--lv2-font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.86); white-space: nowrap; }
         .dr-buy-btn {
-          margin-top: 36px; display: flex; justify-content: center; align-items: center; gap: 12px; height: 62px; border-radius: 999px; text-decoration: none;
+          margin-top: 40px; display: flex; width: 100%; box-sizing: border-box; justify-content: center; align-items: center; gap: 12px; height: 64px; border-radius: 999px; text-decoration: none;
           background: linear-gradient(135deg, #3a6ee0 0%, #2b59c3 100%); color: #ffffff;
           font-family: var(--lv2-font-display); font-size: 18px; font-weight: 650;
           box-shadow: 0 18px 36px -16px rgba(58,110,224,0.9), inset 0 1px 0 rgba(255,255,255,0.35);
@@ -778,26 +918,43 @@ ${PREVIEW_CSS}
         }
         .dr-buy-btn:hover { transform: translateY(-1px); box-shadow: 0 22px 40px -16px rgba(58,110,224,1), inset 0 1px 0 rgba(255,255,255,0.4); }
         .dr-buy-btn:focus-visible { outline: 2px solid #a9c5ff !important; outline-offset: 3px; }
+        .dr-buy-left > .dr-amount, .dr-buy-left > .dr-buy-btn, .dr-buy-left > .dr-buy-signin { align-self: stretch; }
         .dr-buy-signin { margin: 18px 0 0; text-align: center; font-family: var(--lv2-font-display); font-size: 14.5px; color: rgba(255,255,255,0.74); }
         .dr-buy-signin a { color: #a9c5ff; text-decoration: underline; text-underline-offset: 3px; }
         .dr-buy-signin a:focus-visible { outline-color: #a9c5ff !important; }
-        .dr-buy-right { padding: 64px 56px; }
-        .dr-buy-right h3 { margin: 0 0 8px; font-family: var(--lv2-font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #14161d; }
-        .dr-buy-right ul { list-style: none; margin: 0; padding: 0; }
-        .dr-buy-right li { position: relative; padding: 18px 0 18px 40px; border-bottom: 1px solid #e2d9cb; font-family: var(--lv2-font-display); }
-        .dr-buy-right li:last-child { border-bottom: 0; }
-        .dr-buy-right li::before { content: ""; position: absolute; left: 0; top: 20px; width: 24px; height: 24px; border-radius: 50%; background: #e3ecfd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%232b59c3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-        .dr-buy-right b { display: block; font-size: 17px; font-weight: 600; color: #14161d; }
-        .dr-buy-right li span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: rgba(17,22,38,0.82); }
+        /* what it includes, on night too: the glass tiles from What you learn,
+           each with a lit top edge and icon in its own accent */
+        .dr-buy-right { padding: 56px 52px; background: radial-gradient(70% 60% at 100% 0%, rgba(127,178,255,0.14), transparent 70%), #0e1626; border-left: 1px solid rgba(255,255,255,0.08); }
+        .dr-buy-right h3 { margin: 0 0 22px; font-family: var(--lv2-font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.015em; color: #ffffff; }
+        .dr-inc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .dr-inc-tile {
+          position: relative; overflow: hidden; isolation: isolate;
+          display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; border-radius: 16px; font-family: var(--lv2-font-display);
+          background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+          transition: transform .2s ease, border-color .2s ease, background .2s ease;
+        }
+        .dr-inc-tile::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--inc), transparent); box-shadow: 0 0 12px var(--inc); }
+        .dr-inc-tile:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 18px; }
+        .dr-inc-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--inc) 55%, transparent); background: color-mix(in srgb, var(--inc) 7%, rgba(255,255,255,0.04)); }
+        .dr-inc-glyph { position: relative; z-index: 1; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--inc) 14%, transparent); color: var(--inc); }
+        .dr-inc-glyph svg { width: 21px; height: 21px; display: block; }
+        .dr-inc-words { position: relative; z-index: 1; display: block; min-width: 0; }
+        .dr-inc-words b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; color: #ffffff; }
+        .dr-inc-words span { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: rgba(222,230,250,0.72); }
+        @media (prefers-reduced-motion: reduce) { .dr-inc-tile { transition: none; } .dr-inc-tile:hover { transform: none; } }
 
         @media (max-width: 900px) {
           .dr-who { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-          .dr-who-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+          .dr-who-grid { grid-template-columns: minmax(0, 1fr); }
           .dr-how-body, .dr-buy { grid-template-columns: minmax(0, 1fr); }
           .dr-how-body { gap: 28px; }
           .dr-how-real { text-align: left; }
           .dr-buy-left, .dr-buy-right { padding: 44px 24px; }
-          .dr-amount b { font-size: 84px; }
+          .dr-amount b > span:last-child { font-size: 88px; }
+          .dr-amount-cur { font-size: 36px; margin-top: 4px; }
+          .dr-inc { grid-template-columns: minmax(0, 1fr); }
+          .dr-inc-tile:last-child { flex-direction: column; align-items: stretch; gap: 14px; }
+          .dr-buy-right { border-left: 0; border-top: 1px solid rgba(255,255,255,0.08); }
         }
         /* on a phone the window title wraps rather than cutting off */
         @media (max-width: 480px) {
