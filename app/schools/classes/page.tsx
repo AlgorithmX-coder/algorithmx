@@ -14,6 +14,7 @@ import CourseLockup from "@/app/components/CourseLockup";
 import Locked from "../Locked";
 import { closedScreen } from "../closedScreen";
 import NewClass from "./NewClass";
+import { AccreditedStrip } from "@/app/components/accreditation/AccreditedStrip";
 import SchoolNav from "../SchoolNav";
 import { wordsFor } from "../words";
 
@@ -198,6 +199,11 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
           }
         />
       </section>
+
+      <AccreditedStrip seals={["ylea", "cpd"]} title="YLEA and CPD accredited courses" style={{ margin: "22px 0 18px" }}>
+        Every {w.person} who completes Cyber Heroes, Cyber Explorers or Cyber Ops receives a YLEA
+        accredited certificate. Cyber Pro carries a CPD accredited certificate.
+      </AccreditedStrip>
 
       <p className="sp-small">
         An account holds a {w.person}&rsquo;s name, a colour and a {w.group}. No date of birth, no
