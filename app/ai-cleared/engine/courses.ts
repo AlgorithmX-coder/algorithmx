@@ -14,14 +14,13 @@ export type CourseSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
  * widening those needs a Prisma migration, which is not this file's call. */
 export type CourseKey = "AI_CLEARED" | "AI_FLUENT";
 
-/* The two courses that once issued a certificate, so still have serials
- * in the wild. No course issues a new one (owner, 2026-11-09: Cyber
- * Secured tracks completion per module only), but an AXC or AXF
- * certificate already issued stays good until it expires and its holder
- * can still open and download it. This type keys the words those
- * certificates carry (CERT_COPY). Cyber Awareness never
- * had one. */
-export type CertifiedCourseSlug = "ai-cleared" | "ai-fluent";
+/* The courses with a certificate (CERT_COPY keys the words each one
+ * carries). AI Cleared and AI Fluent issued theirs until 2026-11-09 (owner:
+ * Cyber Secured tracks completion per module only); the AXC and AXF
+ * certificates already out stay good until they expire and their holders
+ * can still open and download them. Cyber Awareness issues one on
+ * completion (owner, 2026-12-08, for accreditation), serial AXW. */
+export type CertifiedCourseSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 
 /* Narrow a database CourseKey (which also includes the consumer course
  * CYBER_PRO) to the two seat-keyed corporate courses. Seats and firm
@@ -48,8 +47,7 @@ export interface CourseDef {
   /* The course home, where a learner lands and every "Back to the
    * course" goes: "/ai-cleared/course". */
   home: string;
-  /* Certificate serial prefix, AXC or AXF, for the certificates issued
-   * before issuing stopped. Absent on a course that never had one. */
+  /* Certificate serial prefix: AXC, AXF, or AXW for Cyber Awareness. */
   serialPrefix?: string;
   /* How many modules, and the number of the one that carries the final. */
   modules: number;
@@ -62,9 +60,10 @@ export interface CourseDef {
   doneName: string;
   /* One line on what the course is, for invites and the home page. */
   blurb: string;
-  /* Whether this course issues a new certificate on completion. False on
-   * every course since 2026-11-09; certificates already issued still
-   * verify and still download for their holder. */
+  /* Whether this course issues a new certificate on completion. True on
+   * Cyber Awareness (owner, 2026-12-08); false on AI Cleared and AI Fluent
+   * since 2026-11-09, whose certificates already issued still download for
+   * their holder. */
   certificate: boolean;
   /* Whether each desk practises in its own copy of the firm's tool, so the
    * course home shows that tool and offers the one-time desk change. False
@@ -114,13 +113,14 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     brand: "CYBER AWARENESS",
     base: "/cyber-awareness",
     home: "/cyber-awareness/course",
+    serialPrefix: "AXW",
     modules: 8,
     finalModule: 8,
     length: "about two hours, in eight short modules",
     stateWord: "aware",
     doneName: "Cyber Aware",
-    blurb: "everyday cyber hygiene for every member of staff: spotting phishing, handling passwords and devices, and knowing when to ask; completion is tracked module by module, with no certificate",
-    certificate: false,
+    blurb: "everyday cyber hygiene for every member of staff: spotting phishing, handling passwords and devices, and knowing when to ask; every module you finish goes on your firm's training register, and the finished course earns a certificate",
+    certificate: true,
     deskPractice: false,
   },
 };
@@ -134,8 +134,7 @@ export function courseByKey(key: CourseKey): CourseDef {
   return key === "AI_FLUENT" ? COURSES["ai-fluent"] : COURSES["ai-cleared"];
 }
 
-/* A serial's course, from its prefix. Null when it is neither (Cyber
- * Awareness has none, so it can never match here). */
+/* A serial's course, from its prefix. Null when it is none of them. */
 export function courseOfSerial(serial: string): CourseDef | null {
   const p = serial.trim().toUpperCase().slice(0, 3);
   return (Object.values(COURSES).find((c) => c.serialPrefix === p) ?? null) as CourseDef | null;

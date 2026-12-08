@@ -27,6 +27,24 @@
   --p-acc:#0a7085;--p-acc2:#2bbdd0;--p-acc-rgb:10,112,133;
   --seal-a:#2bbdd0;--seal-b:#0a7085;--seal-c:#7fe3ef;
 }
+.lt[data-course="awareness"]{
+  --bg0:#16061a;--bg1:#2d0c2c;--bg2:#1e0820;
+  --panel:rgba(44,12,42,.80);--panel2:rgba(33,9,32,.90);--field:rgba(12,3,12,.58);
+  --line:rgba(255,226,244,.12);--line2:rgba(255,226,244,.22);--keyw:255,226,244;
+  --acc:#f06ab8;--acc2:#ffc2e6;--acc-rgb:240,106,184;--on-acc:#21041a;--link:#ff9ad3;
+  --ink:#fff1fa;--body:#e3c3d7;--muted:#d1afc6;--faint:#bb97b0;
+  --p-acc:#a5117f;--p-acc2:#f06ab8;--p-acc-rgb:165,17,127;
+  --seal-a:#f06ab8;--seal-b:#a5117f;--seal-c:#ffc2e6;
+}
+.lt[data-course="pro"]{
+  --bg0:#0c0a09;--bg1:#17110d;--bg2:#110d0a;
+  --panel:rgba(26,20,16,.82);--panel2:rgba(20,15,12,.9);--field:rgba(8,6,4,.6);
+  --line:rgba(255,228,205,.12);--line2:rgba(255,228,205,.22);--keyw:255,228,205;
+  --acc:#ff7a3d;--acc2:#ffb347;--acc-rgb:255,122,61;--on-acc:#160a03;--link:#ff9a66;
+  --ink:#f6efe8;--body:#d2c8be;--muted:#bdb2a7;--faint:#a3998f;
+  --p-acc:#b4470f;--p-acc2:#ff7a3d;--p-acc-rgb:180,71,15;
+  --seal-a:#ff7a3d;--seal-b:#b4470f;--seal-c:#ffb347;
+}
 .lt[data-course="fluent"]{
   --bg0:#0a0a1d;--bg1:#171646;--bg2:#0e0e2c;
   --panel:rgba(19,18,52,.80);--panel2:rgba(14,13,42,.90);--field:rgba(5,5,18,.58);
@@ -167,10 +185,13 @@
 .lt-sheet .chip{font-family:var(--lt-label);font-size:1cqw;font-weight:700;letter-spacing:.14em;padding:.55cqw 1cqw;border:1px solid currentColor;border-radius:.5cqw;color:var(--p-acc)}
 .lt-sheet .chip[data-c="P"]{color:#3f7f96}.lt-sheet .chip[data-c="I"]{color:#0a7085}.lt-sheet .chip[data-c="C"]{color:#8a5400}.lt-sheet .chip[data-c="R"]{color:#a63a08}
 .lt-sheet .foot{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:3cqw;align-items:end}
-.lt-sheet .facts{display:grid;grid-template-columns:repeat(4,auto);gap:1.2cqw 3.2cqw;padding-top:1.6cqw;border-top:1px solid var(--p-line);margin:0}
+.lt-sheet .factcol{min-width:0}
+.lt-sheet .facts{display:grid;grid-template-columns:repeat(var(--n,4),auto);gap:1.2cqw 2.6cqw;padding-top:1.6cqw;border-top:1px solid var(--p-line);margin:0}
 .lt-sheet .facts dt{font-family:var(--lt-label);font-size:.95cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--p-faint);margin:0 0 .35cqw}
 .lt-sheet .facts dd{margin:0;font-size:1.55cqw;font-weight:600;color:var(--p-ink);white-space:nowrap}
 .lt-sheet .facts dd.serial{font-family:var(--lt-mono);letter-spacing:.08em}
+/* the accreditation slot: only there when the switch is on */
+.lt-sheet .accred{display:flex;flex-wrap:wrap;gap:.4cqw 2.4cqw;margin-top:1.1cqw;font-size:1.2cqw;color:var(--p-acc)}
 .lt-sheet .sign{display:flex;align-items:flex-end;gap:2.6cqw}
 .lt-sheet .sigblock{text-align:left;min-width:20cqw}
 .lt-sheet .sig{height:5.2cqw;color:var(--p-ink);opacity:.86}

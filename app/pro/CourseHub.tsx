@@ -7,6 +7,7 @@ import CourseSignOut from "@/app/components/CourseSignOut";
 import { listResumePoints } from "@/app/lib/resumePoint.actions";
 import { fetchDoneTopics, importLegacyDone } from "./learn/legacyDone";
 import { unitForModuleN } from "./learn/proSave";
+import { isProCourseFinished, moduleTopicIds } from "./learn/proCourse";
 
 /* The Cyber Pro course hub: every module, grouped into the four acts, with a
  * clear route into the ones that are built.
@@ -88,15 +89,9 @@ function milestoneFor(pct: number): string {
 /* per-act accent (the four act colours), as CSS variables on each act block */
 const ACT_VARS = (k: number) => ({ "--ac": `var(--hb6-a${k})`, "--ac-rgb": `var(--hb6-a${k}-rgb)`, "--ac-text": `var(--hb6-a${k}-text)` }) as React.CSSProperties;
 
-/* Topic ids per module number, matching the topic ids in each module
- * (and in ProProgress). Every module is m{n}t1..5 except Module 3 (its content
- * lives in week01, so w1t*) and Module 18 (the Code Lab, which has no topics).
- * A module counts as done when all five of its topics are done. */
-function moduleTopicIds(n: number): string[] {
-  if (n === 18) return ["m18t1"]; // the Code Lab: one completion, recorded when every challenge is solved
-  const prefix = n === 3 ? "w1" : `m${n}`;
-  return [1, 2, 3, 4, 5].map((k) => `${prefix}t${k}`);
-}
+/* Which topic ids make each module, and the whole course, live in
+ * learn/proCourse.ts, shared with the certificate so both count the same
+ * thing. A module counts as done when all of its topics are done. */
 
 const Arrow = ({ s = 18 }: { s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const Tick = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>;
@@ -147,6 +142,9 @@ export default function CourseHub() {
   const nextMod = lastSaved ?? orderedMods.find((m) => moduleTopicIds(m.n).length > 0 && !doneMods.has(m.n));
   const nextAct = nextMod ? ACTS.findIndex((a) => a.modules.includes(nextMod)) + 1 : 0;
   const started = doneMods.size > 0 || savedUnits.length > 0;
+  /* Every module finished on the account: the certificate is earned. The
+   * certificate page checks the same thing again on the server. */
+  const courseDone = doneTopics !== null && isProCourseFinished(doneTopics);
   const ctaHref = nextMod?.href ?? "/pro/testme";
   const ctaLabel = !started ? "Start with Module 1" : nextMod ? `Continue: Module ${nextMod.n}` : "You're ready, take the test";
   const nextIds = nextMod ? moduleTopicIds(nextMod.n) : [];
@@ -218,8 +216,21 @@ export default function CourseHub() {
                     </ol>
                   )}
                 </>
+              ) : courseDone ? (
+                <>
+                  <span className="hb6-con-kicker">Course complete</span>
+                  <h2 className="hb6-con-title">Every module done. Your certificate is ready.</h2>
+                  <p className="hb6-con-sub">It carries your name, the day you finished and its own serial number.</p>
+                </>
               ) : null}
-              <a className="hb6-cta" href={ctaHref}>{ctaLabel} <Arrow /></a>
+              {courseDone ? (
+                <>
+                  <a className="hb6-cta" href="/pro/certificate" data-cert="">Download your certificate <Arrow /></a>
+                  <a className="hb6-sec" href={ctaHref} style={{ marginTop: 12 }}>{ctaLabel}</a>
+                </>
+              ) : (
+                <a className="hb6-cta" href={ctaHref}>{ctaLabel} <Arrow /></a>
+              )}
               {nextMod && <div className="hb6-con-foot"><span>{nextMod.tag}</span><span>{nextDone} of {nextIds.length} {nextIds.length === 1 ? "topic" : "topics"} done</span></div>}
             </div>
           </aside>

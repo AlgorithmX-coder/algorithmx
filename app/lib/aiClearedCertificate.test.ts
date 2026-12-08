@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* No new certificate issues on AI Cleared or AI Fluent (owner,
  * 2026-11-09), but a certificate already issued must keep working for its
- * holder. The database is stubbed: these check what issueCertificate does
- * with what it returns. */
+ * holder. Cyber Awareness issues one on completion (owner, 2026-12-08).
+ * The database is stubbed: these check what issueCertificate does with
+ * what it returns. */
 
 const db = vi.hoisted(() => ({
   enrolment: { findUnique: vi.fn() },
@@ -27,7 +28,7 @@ describe("certificates after issuing stopped", () => {
     db.certificate.create.mockReset();
   });
 
-  for (const slug of ["ai-cleared", "ai-fluent", "cyber-awareness"]) {
+  for (const slug of ["ai-cleared", "ai-fluent"]) {
     it(`issues nothing new on a completed ${slug} enrolment`, async () => {
       db.enrolment.findUnique.mockResolvedValue(enrolment(slug));
       const r = await issueCertificate("e1");
@@ -43,4 +44,18 @@ describe("certificates after issuing stopped", () => {
     expect(db.certificate.create).not.toHaveBeenCalled();
   });
 
+  it("issues a Cyber Awareness certificate, AXW, on a completed enrolment", async () => {
+    db.enrolment.findUnique.mockResolvedValue(enrolment("cyber-awareness"));
+    db.certificate.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({ ...data }));
+    const r = await issueCertificate("e1");
+    expect(r.ok).toBe(true);
+    expect(db.certificate.create).toHaveBeenCalledTimes(1);
+    expect((db.certificate.create.mock.calls[0][0] as { data: { serial: string } }).data.serial).toMatch(/^AXW-/);
+  });
+
+  it("issues no Cyber Awareness certificate before the course is complete", async () => {
+    db.enrolment.findUnique.mockResolvedValue(enrolment("cyber-awareness", { completedAt: null }));
+    expect(await issueCertificate("e1")).toEqual({ ok: false, reason: "not-complete" });
+    expect(db.certificate.create).not.toHaveBeenCalled();
+  });
 });

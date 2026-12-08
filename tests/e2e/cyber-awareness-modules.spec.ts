@@ -511,17 +511,18 @@ test.describe("Cyber Awareness modules play through to the result", () => {
     await expect(page.locator(".cl-outro-list li")).toHaveCount(MODULES.length);
     await expect(page.locator(".cl-lead")).toContainText(/Every module is done/);
     await expect(page.locator(".cl-nav .cl-hint")).toHaveText(/That is every module/);
-    await expect(page.locator(".cl-stage")).not.toContainText(/next module|when it is released|certificate/i);
+    await expect(page.locator(".cl-stage")).not.toContainText(/next module|when it is released/i);
+    await expect(page.locator(".cl-stage")).toContainText(/Download your certificate/);
   });
 
-  test("the course home says the course is complete, with no certificate", async ({ page }) => {
+  test("the course home says the course is complete and offers the certificate", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto("/dev/cyber-awareness?home=complete", { waitUntil: "domcontentloaded", timeout: 90_000 });
     await expect(page.locator(".cf-h1")).toHaveText(/You are Cyber Aware\./, { timeout: 60_000 });
     await expect(page.locator(".cf-note")).toContainText(/The course is complete/);
     await expect(page.locator(".ch-go.done")).toHaveCount(MODULES.length);
     for (const label of await page.locator(".ch-go.done").allTextContents()) expect(label).toBe("Done");
-    await expect(page.locator("body")).not.toContainText(/certificate/i);
+    await expect(page.locator("body")).toContainText(/Download your certificate/);
     expect(errors).toEqual([]);
   });
 });

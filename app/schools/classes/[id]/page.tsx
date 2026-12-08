@@ -414,6 +414,18 @@ export default async function ClassPage({
                       last year's certificates in September is exactly when
                       a teacher wants them, and reading one changes
                       nothing. */}
+                  {/* Cyber Pro: one certificate, once every module is done,
+                      printed the same way (app/api/course-certificate). */}
+                  {p.pro?.finished && (
+                    <a
+                      className="axbtn"
+                      href={`/api/course-certificate?course=pro&childProfileId=${encodeURIComponent(p.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Certificate
+                    </a>
+                  )}
                   {certificateWeekFor(p.weeksComplete) !== null && (
                     <a
                       className="axbtn"

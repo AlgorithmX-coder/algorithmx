@@ -13,8 +13,10 @@ const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight
  * glass cards with their state, the playbook on Fluent, and, on the
  * courses with desk practice, the one-time desk change and a look at the
  * tool they practise in. Cyber Awareness has neither (every desk plays
- * the same module); its aside shows the reporting route. No certificate: completion is per module (owner,
- * 2026-11-09). */
+ * the same module); its aside shows the reporting route. Once the course is
+ * complete, a course that issues a certificate (Cyber Awareness, owner
+ * 2026-12-08) links to it here; AI Cleared and AI Fluent track completion
+ * per module only (owner, 2026-11-09). */
 export default function ConsoleHome({
   firmName,
   contactName,
@@ -96,6 +98,14 @@ export default function ConsoleHome({
           </p>
         </div>
       </div>
+
+      {complete && c.certificate && (
+        <Link href={`${c.base}/certificate`} className="ch-cert" data-cert="">
+          <span className="ch-cert-stamp">Certificate</span>
+          <span className="ch-cert-text">Your {c.name} certificate is ready, with your name, the day you finished and its own serial number.</span>
+          <span className="ch-cert-go">Download your certificate</span>
+        </Link>
+      )}
 
       {fluent && (
         <Link href={`${c.base}/playbook`} className="ch-cert ch-play">

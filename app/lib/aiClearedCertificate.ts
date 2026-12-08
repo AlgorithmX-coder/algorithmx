@@ -2,14 +2,17 @@ import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
+import type { CertificateSheet } from "@/app/lib/certificateSheet";
 
-/* Certificates for AI Cleared and AI Fluent. They were issued once per
- * enrolment when the course was complete, valid for 12 months (owner
- * decision 2026-09-28), each with a serial: AXC for AI Cleared, AXF for
- * AI Fluent. Since 2026-11-09 no new certificate issues (owner: Cyber
- * Secured tracks completion per module only); the ones already out keep
- * working until they expire, so nothing here deletes a Certificate row.
- * Cyber Awareness never had one. Never import from a client component. */
+/* Certificates for the firm courses: one per enrolment once the course is
+ * complete, valid for 12 months (owner decision 2026-09-28), each with a
+ * serial: AXC for AI Cleared, AXF for AI Fluent, AXW for Cyber Awareness.
+ * AI Cleared and AI Fluent stopped issuing new ones on 2026-11-09 (owner:
+ * Cyber Secured tracks completion per module only); the ones already out
+ * keep working until they expire, so nothing here deletes a Certificate
+ * row. Cyber Awareness issues one (owner, 2026-12-08). The paper itself is
+ * the shared template, certificateSheet.ts. Never import from a client
+ * component. */
 
 export const CERTIFICATE_MONTHS = 12;
 
@@ -23,21 +26,85 @@ export function makeSerial(prefix = "AXC"): string {
   return `${prefix}-${s.slice(0, 4)}-${s.slice(4)}`;
 }
 
-/* What each certificate says, on screen and in the PDF. */
-export const CERT_COPY: Record<CertifiedCourseSlug, { tagline: string; completed: string; pdfBody: string; chips: string[] }> = {
+/* What each certificate says, on screen and in the PDF. `summary` follows
+ * "has completed <course>" on the paper; `length` is the course's study
+ * time; `fine` is the first line of the fine print. */
+export interface CertCopy {
+  tagline: string;
+  completed: string;
+  pdfBody: string;
+  summary: string;
+  length: string;
+  fine: string;
+  chips: string[];
+  chipColours: string[];
+}
+export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   "ai-cleared": {
     tagline: "Safe and effective AI use for staff",
     completed: "has completed AI Cleared, the five modules on safe and effective AI use, and passed the final assessment.",
     pdfBody: "has completed AI Cleared: the five modules on what happens to what you type, the paste test, the firm's approved tools, trust but verify, and shadow AI, and passed the final assessment.",
+    summary: "The five modules on what happens to what you type, the paste test, the firm's approved tools, trust but verify, and shadow AI, and the final assessment passed.",
+    length: "1.5 hours",
+    fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"],
+    chipColours: ["#4f8fa6", "#0a7085", "#8a5400", "#a63a08"],
   },
   "ai-fluent": {
     tagline: "Getting real work out of AI, for staff who hold AI Cleared",
     completed: "has completed AI Fluent, the nine modules on prompting, the five workflows, verification and a real task on their own desk, and passed the final assessment.",
     pdfBody: "has completed AI Fluent: the nine modules on the loop, saying what you want, fixing the prompt not the output, summarising, drafting, analysing, researching, verifying and automating, and a real task on their own desk, and passed the final assessment.",
+    summary: "The nine modules on prompting, the five workflows of summarising, drafting, analysing, researching and automating, verification, and a real task on their own desk, and the final assessment passed.",
+    length: "3 hours",
+    fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["SUMMARISE", "DRAFT", "ANALYSE", "RESEARCH", "AUTOMATE"],
+    chipColours: ["#4b3fc0", "#4b3fc0", "#4b3fc0", "#4b3fc0", "#4b3fc0"],
+  },
+  "cyber-awareness": {
+    tagline: "Everyday cyber security for every member of staff",
+    completed: "has completed Cyber Awareness, the eight modules on everyday cyber security at work, from spotting phishing to reporting what goes wrong.",
+    pdfBody: "has completed Cyber Awareness: the eight modules on the human firewall, phishing and social engineering, passwords and MFA, malware and devices, data handling, invoice fraud, AI-powered scams and deepfakes, and reporting it.",
+    summary: "The eight modules on the human firewall, phishing and social engineering, passwords and MFA, malware and devices, data handling, invoice fraud, AI-powered scams and deepfakes, and reporting it, each one passed.",
+    length: "2 hours",
+    fine: "Content reviewed quarterly and within weeks of a major change in the threats it covers. Renewal is on the refreshed content.",
+    chips: ["PHISHING", "PASSWORDS", "DEVICES", "DATA", "FRAUD", "DEEPFAKES", "REPORTING"],
+    chipColours: ["#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f"],
   },
 };
+
+/** The paper for a firm-course certificate (certificateSheet.ts). The date
+ *  is the day the course was completed; a certificate made before that was
+ *  recorded falls back to its issue date. */
+export function enrolmentCertificateSheet(args: {
+  course: CertifiedCourseSlug;
+  holder: string;
+  firm: string | null;
+  track: string | null;
+  completedAt: Date | null;
+  issuedAt: Date;
+  expiresAt: Date;
+  serial: string;
+}): CertificateSheet {
+  const c = COURSES[args.course];
+  const copy = CERT_COPY[args.course];
+  const facts = [
+    ...(args.track ? [{ label: "Track", value: args.track }] : []),
+    { label: "Completed", value: fmtDate(args.completedAt ?? args.issuedAt) },
+    { label: "Course length", value: copy.length },
+    { label: "Valid until", value: fmtDate(args.expiresAt) },
+    { label: "Serial", value: args.serial },
+  ];
+  return {
+    course: args.course,
+    holder: args.holder,
+    of: args.firm,
+    courseName: c.name,
+    summary: copy.summary,
+    chips: copy.chips.map((label, i) => ({ label, colour: copy.chipColours[i] })),
+    facts,
+    fine: [copy.fine, "AlgorithmX  ·  algorithmx.io  ·  admissions@algorithmx.co.uk"],
+  };
+}
 
 export type IssueResult =
   | { ok: true; serial: string; issuedAt: Date; expiresAt: Date; score: number; alreadyIssued: boolean }
@@ -85,17 +152,35 @@ export function fmtDate(d: Date): string {
  * serial. The PDF itself stays behind sign-in. */
 export async function emailCertificate(args: { to: string; holder: string; firm: string; serial: string; expiresAt: Date; origin: string; course?: CertifiedCourseSlug }) {
   const course = COURSES[args.course ?? "ai-cleared"];
-  const page = `${args.origin}${course.base}/certificate`;
+  return sendCertificateEmail({
+    to: args.to,
+    brand: course.brand,
+    courseName: course.name,
+    doneName: course.doneName,
+    holder: args.holder,
+    where: args.firm ? ` at ${args.firm}` : "",
+    serial: args.serial,
+    validUntil: args.expiresAt,
+    page: `${args.origin}${course.base}/certificate`,
+  });
+}
+
+/* The same email for any course's certificate. */
+export async function sendCertificateEmail(args: { to: string; brand: string; courseName: string; doneName: string; holder: string; heading?: string; where?: string; serial: string; validUntil?: Date | null; page: string }) {
+  const course = { brand: args.brand, name: args.courseName, doneName: args.doneName };
+  const page = args.page;
+  const where = args.where ?? "";
+  const heading = args.heading ?? `You are ${course.doneName}, ${args.holder}.`;
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${course.brand}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">You are ${escapeHtml(course.doneName)}, ${escapeHtml(args.holder)}.</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You completed every module of ${escapeHtml(course.name)} at ${escapeHtml(args.firm)}. Your certificate is ready to download; its serial is below.</p>
+      <h1 style="font-size:22px;margin:0 0 12px">${escapeHtml(heading)}</h1>
+      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You completed every module of ${escapeHtml(course.name)}${escapeHtml(where)}. Your certificate is ready to download; its serial is below.</p>
       <p style="font-size:15px;line-height:1.55;margin:0 0 4px"><b>Serial:</b> ${escapeHtml(args.serial)}</p>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 20px"><b>Valid until:</b> ${fmtDate(args.expiresAt)}</p>
+      ${args.validUntil ? `<p style="font-size:15px;line-height:1.55;margin:0 0 20px"><b>Valid until:</b> ${fmtDate(args.validUntil)}</p>` : '<p style="margin:0 0 16px"></p>'}
       <p style="margin:0 0 10px"><a href="${page}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Download your certificate</a></p>
     </div>`;
-  const text = `You are ${course.doneName}, ${args.holder}.\n\nYou completed every module of ${course.name} at ${args.firm}.\nSerial: ${args.serial}\nValid until: ${fmtDate(args.expiresAt)}\n\nDownload: ${page}\n`;
+  const text = `${heading}\n\nYou completed every module of ${course.name}${where}.\nSerial: ${args.serial}\n${args.validUntil ? `Valid until: ${fmtDate(args.validUntil)}\n` : ""}\nDownload: ${page}\n`;
   return sendEmail({ to: args.to, subject: `Your ${course.name} certificate`, html, text });
 }
 

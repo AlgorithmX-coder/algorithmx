@@ -2997,7 +2997,14 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
           {passed ? (
             <>
               <span className="cl-hint">{isFinal ? "Thank you. The habits are the point, and they are yours to keep." : courseDone ? "That is every module. Thank you: the habits are yours to keep." : left.length && lastInCourse ? "The modules you have left are waiting on the course page." : nextOpen ? "The next module is waiting on the course page." : "The next module opens on your course page when it is released."}</span>
-              <Link href={courseDef.home} className="cl-btn cl-btn-pri">Back to your course</Link>
+              {courseDone && courseDef.certificate ? (
+                <>
+                  <Link href={courseDef.home} className="cl-btn">Back to your course</Link>
+                  <Link href={`${courseDef.base}/certificate`} className="cl-btn cl-btn-pri" data-cert="">Download your certificate</Link>
+                </>
+              ) : (
+                <Link href={courseDef.home} className="cl-btn cl-btn-pri">Back to your course</Link>
+              )}
             </>
           ) : (
             <>

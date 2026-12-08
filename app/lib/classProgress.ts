@@ -2,6 +2,7 @@ import { prisma } from "@/app/lib/prisma";
 import { courseName } from "@/app/lib/schoolPlaces";
 import { classWhere, type ClassScope } from "@/app/lib/classScope";
 import { fullName } from "@/app/lib/pupilName";
+import { isProCourseFinished } from "@/app/pro/learn/proCourse";
 
 /**
  * How a class is getting on.
@@ -66,8 +67,13 @@ export interface PupilProgress {
    * Pro lesson manifests, which import client components and so cannot be
    * read from a server module. `modules` is therefore modules TOUCHED, which
    * is true, rather than modules finished, which would be a guess.
+   *
+   * `finished` is the whole course done, against the shared list of topic
+   * ids (app/pro/learn/proCourse.ts, plain data), the same test the
+   * certificate uses, so a teacher is offered a certificate exactly when
+   * there is one.
    */
-  pro?: { topics: number; modules: number };
+  pro?: { topics: number; modules: number; finished: boolean };
 }
 
 export interface ClassProgress {
@@ -132,19 +138,20 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
 
   /* Cyber Pro's own progress, for an organisation running it as a group.
      Topics completed and modules touched, per learner. */
-  const proByUser = new Map<string, { topics: number; modules: Set<string>; last: Date | null }>();
+  const proByUser = new Map<string, { topics: number; modules: Set<string>; ids: Set<string>; last: Date | null }>();
   if (isPro) {
     const userIds = klass.pupils.map((p) => p.user.id);
     const proRows = userIds.length
       ? await prisma.proProgress.findMany({
           where: { userId: { in: userIds } },
-          select: { userId: true, moduleId: true, completedAt: true },
+          select: { userId: true, moduleId: true, topicId: true, completedAt: true },
         })
       : [];
     for (const r of proRows) {
-      const got = proByUser.get(r.userId) ?? { topics: 0, modules: new Set<string>(), last: null };
+      const got = proByUser.get(r.userId) ?? { topics: 0, modules: new Set<string>(), ids: new Set<string>(), last: null };
       got.topics += 1;
       got.modules.add(r.moduleId);
+      got.ids.add(r.topicId);
       if (!got.last || r.completedAt > got.last) got.last = r.completedAt;
       proByUser.set(r.userId, got);
     }
@@ -210,7 +217,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
       currentWeek,
       lastSeen: isPro ? minePro?.last ?? null : lastSeen,
       ...(isPro
-        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0 } }
+        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false } }
         : {}),
     };
   });
