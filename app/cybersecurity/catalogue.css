@@ -91,6 +91,12 @@
 .cs6 .btn.ghost:hover{box-shadow:0 0 0 1px rgba(10,112,133,.6),0 16px 40px -14px rgba(20,30,60,.35),0 0 30px rgba(0,229,255,.25)}
 .cs6 .btn.ghost:hover svg{transform:translateX(3px)}
 .cs6 .ncsc{display:inline-flex;align-items:center;gap:14px;margin-top:16px;padding:8px 18px 8px 16px;border-radius:999px;background:#14161d;border:1px solid rgba(20,22,29,.5);box-shadow:0 14px 34px -20px rgba(20,22,29,.7);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#9fe8f5;opacity:0;animation:cs6-rise .9s .9s var(--ease) forwards}
+.cs6 .accline{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:5px 18px 5px 6px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,22,29,.1),0 14px 34px -22px rgba(20,22,29,.6);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#14161d;opacity:0;animation:cs6-rise .9s .95s var(--ease) forwards}
+.cs6 .accline img{width:34px;height:34px;border-radius:50%;object-fit:contain}
+.cs6 .accline img+img{margin-left:-2px}
+.cs6 .tcard .accRow{margin-top:10px}
+.cs6 .tcard .accChip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;color:#14161d;background:#fff;padding:3px 10px 3px 3px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(20,22,29,.12),0 2px 8px -4px rgba(10,20,40,.35)}
+.cs6 .tcard .accChip img{width:22px;height:22px;border-radius:50%}
 .cs6 .ncsc i{width:1px;height:22px;background:rgba(232,237,255,.18)}
 .cs6 .ncsc img{height:28px;width:auto}
 
@@ -241,7 +247,7 @@
   .cs6 .shead .badge2{white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){
-  .cs6 .back,.cs6 .eyebrow,.cs6 h1.h,.cs6 .sub,.cs6 .ctas,.cs6 .ncsc,.cs6 .motion,.cs6 .deck canvas,.cs6 .deck .dpool,.cs6 .nav .capsule{opacity:1;animation:none}
+  .cs6 .back,.cs6 .eyebrow,.cs6 h1.h,.cs6 .sub,.cs6 .ctas,.cs6 .ncsc,.cs6 .accline,.cs6 .motion,.cs6 .deck canvas,.cs6 .deck .dpool,.cs6 .nav .capsule{opacity:1;animation:none}
   .cs6 [data-reveal]{opacity:1;transform:none;transition:none}
   .cs6 .tcard,.cs6 .stop .node i,.cs6 .stop .node b{opacity:1;transform:none;transition:none}
   .cs6 .rail::after,.cs6 .atmo .pool,.cs6 footer .bigcube,.cs6 .eyebrow i,.cs6 h1.h .acc,.cs6 .lv2-wordmark-main{animation:none}

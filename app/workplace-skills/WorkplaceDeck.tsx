@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { accreditationForHref, chipLabel } from "@/app/lib/courseAccreditation";
 import { AX } from "@/app/components/home-holo/content";
 import { HoloFooter, HoloNav } from "@/app/components/home-holo/HoloChrome";
 import { ICONS } from "@/app/components/home-holo/fx";
@@ -91,6 +92,7 @@ export default function WorkplaceDeck() {
               <div className="ctas">
                 <a className="btn" href="#tracks">Choose your course<Icon name="chevron" size={14} /></a>
               </div>
+              <div><span className="accline"><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />Every course CPD accredited</span></div>
               <div>
                 <button className="motion" type="button" aria-pressed={paused} aria-label={paused ? "Play motion" : "Pause motion"} onClick={() => setPaused((p) => !p)}>
                   <span className="ring">
@@ -110,6 +112,7 @@ export default function WorkplaceDeck() {
           <div className="rail" data-reveal>
             {cards.map((c, i) => {
               const look = LOOK[c.label];
+              const acc = accreditationForHref(c.href);
               return (
                 <div className="stop" key={c.label} style={{ "--a": look.accent, "--i": i } as CSSVars}>
                   <div className="node" aria-hidden="true"><i /><b>{look.who}</b></div>
@@ -122,6 +125,7 @@ export default function WorkplaceDeck() {
                     </div>
                     <div className="body">
                       <div className="chips"><span className="agePill">{c.ages}</span><span className="verb"><i />{c.verb}</span></div>
+                      {acc && <div className="accRow"><span className="accChip"><img src={acc.seal} alt="" />{chipLabel(acc)}</span></div>}
                       <p className="blurb">{look.blurb}</p>
                       <ul>{c.items.map((it) => <li key={it[0] + it[1]}><span>{it[0]}</span>{it[1]}</li>)}</ul>
                       <div className="more">{W.more}</div>

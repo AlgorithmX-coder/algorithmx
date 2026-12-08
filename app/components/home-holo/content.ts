@@ -105,14 +105,14 @@ export const AX = {
         "seal": true,
         "alt": "CPD Accredited Course",
         "title": "CPD accredited courses",
-        "desc": "Cyber Pro and our workplace courses are accredited for continuing professional development."
+        "desc": "Cyber Pro and our workplace courses are CPD accredited. Complete a course and you receive a CPD accredited certificate."
       },
       {
         "logo": "/logos/ylea-accredited-course.webp",
         "seal": true,
         "alt": "YLEA Accredited Course",
         "title": "YLEA accredited courses",
-        "desc": "Cyber Heroes, Cyber Explorers and Cyber Ops hold the Youth Learning Excellence Accreditation."
+        "desc": "Cyber Heroes, Cyber Explorers and Cyber Ops are YLEA accredited. Complete a course and you receive a YLEA accredited certificate."
       },
       {
         "logo": "/logos/cpd-provider-member.webp",

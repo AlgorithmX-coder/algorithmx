@@ -53,3 +53,24 @@ export const COURSE_ACCREDITATION: Record<AccreditedCourse, CourseAccreditation>
   "ai-fluent": CPD,
   "cyber-awareness": CPD,
 };
+
+/** Each course's public landing page. */
+const BY_HREF: Record<string, AccreditedCourse> = {
+  "/cyberheroes": "cyber-heroes",
+  "/cyberexplorers": "cyber-explorers",
+  "/ops": "cyber-ops",
+  "/pro": "cyber-pro",
+  "/desk-ready": "desk-ready",
+  "/ai-cleared": "ai-cleared",
+  "/ai-fluent": "ai-fluent",
+  "/cyber-awareness": "cyber-awareness",
+};
+
+/** The accreditation of the course a landing link points at, if any. */
+export function accreditationForHref(href: string | undefined): CourseAccreditation | null {
+  const course = href ? BY_HREF[href] : undefined;
+  return course ? COURSE_ACCREDITATION[course] : null;
+}
+
+/** The short chip wording for a card. */
+export const chipLabel = (a: CourseAccreditation): string => (a.scheme === "cpd" ? "CPD ACCREDITED" : "YLEA ACCREDITED");
