@@ -84,7 +84,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
               </div>
               {/* Aligned with the NCSC (alignment, not endorsement). The crest is white artwork, so its plate stays dark. */}
               <span className="ncsc">Aligned with UK&rsquo;s National Cyber Security Centre<i /><img src="/logos/ncsc.svg" alt="National Cyber Security Centre" /></span>
-              <div><span className="accline"><img src="/logos/ylea-accredited-course.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />Every course accredited · YLEA and CPD</span></div>
+              <div><span className="accline"><img src="/logos/ylea-accredited-course.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />Every course YLEA or CPD accredited · Certificate on completion</span></div>
               <div>
                 <button className="motion" type="button" aria-pressed={paused} aria-label={paused ? "Play motion" : "Pause motion"} onClick={() => setPaused((p) => !p)}>
                   <span className="ring">

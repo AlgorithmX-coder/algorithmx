@@ -92,7 +92,7 @@ export default function WorkplaceDeck() {
               <div className="ctas">
                 <a className="btn" href="#tracks">Choose your course<Icon name="chevron" size={14} /></a>
               </div>
-              <div><span className="accline"><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />Every course CPD accredited</span></div>
+              <div><span className="accline"><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />Every course CPD accredited · Certificate on completion</span></div>
               <div>
                 <button className="motion" type="button" aria-pressed={paused} aria-label={paused ? "Play motion" : "Pause motion"} onClick={() => setPaused((p) => !p)}>
                   <span className="ring">
