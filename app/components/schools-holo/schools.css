@@ -377,6 +377,16 @@
 .sv1 .ctile .sel{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--line2);color:var(--muted);background:#fff;transition:all .3s}
 .sv1 .ctile:hover .sel{border-color:var(--a);color:var(--a)}
 .sv1 .ctile[aria-checked="true"] .sel{background:var(--a);border-color:var(--a);color:#fff;box-shadow:0 10px 24px -10px var(--a)}
+.sv1 .ctileWrap{position:relative;display:flex;min-width:0}
+.sv1 .ctileWrap .ctile{flex:1;min-width:0}
+.sv1 .ctileWrap .cbody{padding-bottom:62px}
+.sv1 .ctileWrap .visit{position:absolute;left:16px;bottom:18px;z-index:2;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--a);background:color-mix(in srgb,var(--a) 8%,#fff);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);transition:background .25s,color .25s,opacity .4s}
+.sv1 .ctileWrap .visit:hover,.sv1 .ctileWrap .visit:focus-visible{background:var(--a);color:#fff}
+.sv1 .ctileWrap .visit svg{transform:rotate(-45deg)}
+.sv1 .ctile:not([data-lit])+.visit{opacity:.6}
+.sv1 .ctile:not([data-lit])+.visit:hover,.sv1 .ctile:not([data-lit])+.visit:focus-visible{opacity:1}
+@media (max-width:980px){.sv1 .ctileWrap .visit{left:calc(38% + 16px)}}
+@media (max-width:640px){.sv1 .ctileWrap .visit{left:16px}}
 .sv1 .ctile .sel svg{transition:transform .25s}.sv1 .ctile:hover .sel svg{transform:translateX(3px)}
 .sv1 .wires .tap{fill:var(--line2);stroke:#fff;stroke-width:2}
 .sv1 .wires .tap.hot{fill:#0fd6f2;filter:drop-shadow(0 0 6px #00e5ff)}
