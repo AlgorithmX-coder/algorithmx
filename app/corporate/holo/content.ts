@@ -189,7 +189,7 @@ export const AXC = {
     }
   },
   proof: {
-    eyebrow: "// Certified, aligned and backed",
+    eyebrow: "// Certified, accredited, aligned and backed",
     ariaLabel: "Accreditations",
     marks: [
       {
@@ -212,6 +212,20 @@ export const AXC = {
         src: "/logos/microsoft-for-startups.webp",
         alt: "Microsoft for Startups",
         plate: "light"
+      },
+      {
+        name: "CPD accredited courses",
+        copy: "AI Cleared, AI Fluent and Cyber Awareness are CPD accredited. Staff who complete a course receive a CPD accredited certificate.",
+        src: "/logos/cpd-accredited-course.webp",
+        alt: "CPD Accredited Course",
+        plate: "seal"
+      },
+      {
+        name: "CPD provider member",
+        copy: "AlgorithmX is a provider member of CPD International Group, member number CPD-PM-1715.",
+        src: "/logos/cpd-provider-member.webp",
+        alt: "CPD International Group Provider Member, member number CPD-PM-1715",
+        plate: "tall"
       }
     ]
   },

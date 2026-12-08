@@ -127,6 +127,12 @@
 .kv1 .mark .plate{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:7px 12px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:14px}
 .kv1 .mark .plate.dark{background:#0b1020;box-shadow:none}
 .kv1 .mark .plate img{height:100%;width:auto;max-width:150px;object-fit:contain}
+.kv1 .mark .plate.seal{height:70px;padding:0;background:none;box-shadow:none;margin-top:-12px;margin-bottom:10px}
+.kv1 .mark .plate.seal img{width:auto!important;height:100%;border-radius:50%}
+.kv1 .mark .plate.tall{height:70px;padding:7px 9px;margin-top:-12px;margin-bottom:10px}
+.kv1 .mark .plate.tall img{width:auto!important;height:100%}
+.kv1 .marks{row-gap:30px}
+.kv1 .ntrust .plate.seal{padding:0;height:28px;background:none;box-shadow:none}.kv1 .ntrust .plate.seal img{border-radius:50%}
 .kv1 .mark h3{font-family:var(--disp);font-weight:600;color:var(--ink);font-size:16px;margin-bottom:6px}
 .kv1 .mark p{font-size:13.5px;color:var(--muted);line-height:1.55}
 /* courses: the shield powering three picture-window cards */

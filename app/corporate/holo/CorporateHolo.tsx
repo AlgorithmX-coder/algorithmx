@@ -74,7 +74,7 @@ function Nav() {
     <header className="nav">
       <div className="capsule">
         <Link className="lockup" href={N.brand.homeHref} aria-label={`${N.brand.wordmark} ${N.brand.byline}`}><CorporateBrand /></Link>
-        <span className="ntrust" aria-hidden="true">{AXC.proof.marks.map((m) => <span key={m.alt} className={`plate ${m.plate}`}><img src={m.src} alt="" /></span>)}</span>
+        <span className="ntrust" aria-hidden="true">{AXC.proof.marks.filter((m) => m.plate !== "tall").map((m) => <span key={m.alt} className={`plate ${m.plate}`}><img src={m.src} alt="" /></span>)}</span>
         <nav className="chips" aria-label={N.subnavAriaLabel}>
           {N.sectionChips.map((c) => <a key={c.id} href={c.href} className={active === c.id ? "on" : undefined} aria-current={active === c.id ? "location" : undefined}>{c.label}</a>)}
         </nav>
