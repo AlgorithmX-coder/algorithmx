@@ -423,7 +423,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
   outro: {
     done: "You have finished Cyber Awareness.",
     pending: "That is the last module. Finish the ones you have left, and you have finished Cyber Awareness.",
-    lead: "Eight modules, eight habits. Your firm's training register shows each module as you finish it. The habits are yours to keep.",
+    lead: "Eight modules, eight habits. Your firm's training register shows each module as you finish it, and finishing all eight earns your certificate. The habits are yours to keep.",
     habits: [
       { n: 1, title: "The Human Firewall", habit: "Pause, then check through a channel you already trust." },
       { n: 2, title: "Phishing & Social Engineering", habit: "Look past the display name to the real sender and where the link goes." },

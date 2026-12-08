@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/* The firm-course certificate PDF, now on the shared template. Cyber
+ * Awareness: earned only by a completed enrolment, with the database's
+ * name; AI Cleared and AI Fluent: only a certificate issued before
+ * 2026-11-09. The database is stubbed. */
+
+const m = vi.hoisted(() => ({
+  session: null as null | { user: { id: string } },
+  enrolment: null as null | Record<string, unknown>,
+  created: [] as Record<string, unknown>[],
+}));
+
+vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => m.session) }));
+vi.mock("@/app/lib/resend", () => ({ sendEmail: vi.fn(async () => ({ id: "e" })) }));
+vi.mock("@/app/lib/opsAlert", () => ({ opsAlert: vi.fn() }));
+vi.mock("@/app/lib/prisma", () => ({
+  prisma: {
+    enrolment: {
+      findFirst: vi.fn(async () => m.enrolment),
+      findUnique: vi.fn(async () => m.enrolment),
+    },
+    certificate: {
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        m.created.push(data);
+        return data;
+      }),
+    },
+  },
+}));
+
+import { GET } from "./route";
+
+const get = (course: string) => GET(new Request(`http://x/api/ai-cleared/certificate?course=${course}`) as never);
+const enrolment = (slug: string, extra: Record<string, unknown> = {}) => ({
+  id: "e1",
+  orgId: "o1",
+  track: "GENERAL",
+  completedAt: new Date("2026-12-02T09:00:00Z"),
+  finalScore: 100,
+  certificate: null,
+  product: { slug },
+  org: { name: "Northfield Supplies", slug: "northfield", profile: null },
+  user: { name: "Priya Shah", email: "priya@example.com" },
+  modules: [],
+  ...extra,
+});
+
+describe("/api/ai-cleared/certificate GET", () => {
+  beforeEach(() => {
+    m.session = { user: { id: "u1" } };
+    m.created = [];
+  });
+
+  it("Cyber Awareness not complete: 404, nothing issued", async () => {
+    m.enrolment = enrolment("cyber-awareness", { completedAt: null });
+    expect((await get("cyber-awareness")).status).toBe(404);
+    expect(m.created).toHaveLength(0);
+  });
+
+  it("Cyber Awareness complete: a PDF with the account's name, the firm and an AXW serial", async () => {
+    m.enrolment = enrolment("cyber-awareness");
+    const res = await get("cyber-awareness");
+    expect(res.status).toBe(200);
+    const text = Buffer.from(await res.arrayBuffer()).toString("latin1");
+    expect(text).toContain("Priya Shah");
+    expect(text).toContain("Northfield Supplies");
+    expect(text).toContain("2 December 2026");
+    expect(String(m.created[0].serial)).toMatch(/^AXW-/);
+    expect(text).toContain(String(m.created[0].serial));
+    expect(text).not.toMatch(/accredit|CPD|YLEA/i);
+  });
+
+  it("an individual learner's certificate names no firm", async () => {
+    m.enrolment = enrolment("cyber-awareness", { org: { name: "your workplace", slug: "algorithmx-individual-learners", profile: null } });
+    const text = Buffer.from(await (await get("cyber-awareness")).arrayBuffer()).toString("latin1");
+    expect(text).not.toContain("your workplace");
+  });
+
+  it("AI Cleared: still nothing new issued", async () => {
+    m.enrolment = enrolment("ai-cleared");
+    expect((await get("ai-cleared")).status).toBe(404);
+    expect(m.created).toHaveLength(0);
+  });
+});

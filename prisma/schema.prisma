@@ -57,6 +57,7 @@ model User {
   teacherInvites      TeacherInvite[]
   consumerPurchases   ConsumerPurchase[]
   resumePoints        ResumePoint[]
+  courseCertificates  CourseCertificate[]
 }
 
 model Account {
@@ -795,6 +796,29 @@ model Certificate {
   org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@index([orgId])
+}
+
+/// A completion certificate for a course a person finishes on their own
+/// account, outside the firm courses (those keep theirs in Certificate,
+/// keyed on the Enrolment). One per person per course, made the first time
+/// the finished course is asked for its certificate and never made again, so
+/// the serial and the date stay the same on every download.
+///
+/// `course` is the certificate code's course key ("pro" today). completedAt
+/// is the day the course was actually finished, read from the course's own
+/// progress records when the certificate is made, not the day of the first
+/// download.
+model CourseCertificate {
+  id          String   @id @default(cuid())
+  userId      String
+  course      String
+  serial      String   @unique
+  completedAt DateTime
+  issuedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, course])
 }
 
 /// A read-only link to ONE week's teacher pack, so a school can be shown the

@@ -1,32 +1,28 @@
 import { NextRequest } from "next/server";
 import { opsAlert } from "@/app/lib/opsAlert";
-import { jsPDF } from "jspdf";
 import { auth } from "@/app/lib/auth";
 import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
-import { CERT_COPY, emailCertificate, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { emailCertificate, enrolmentCertificateSheet, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { renderCertificatePdf } from "@/app/lib/certificateSheet";
+import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import { TRACK_LABEL } from "@/app/ai-cleared/engine/types";
 
 /* GET  /api/ai-cleared/certificate?course=   the PDF, for the signed-in holder
  * POST /api/ai-cleared/certificate            the holder's certificate and, with
  *                                            { email: true, course? }, send the copy
- * Both courses: the course picks the enrolment and the words on the paper.
- * No new certificate issues any more (owner, 2026-11-09); this route only
- * serves a certificate issued before then, and says so to anyone without
- * one. */
+ * The firm courses: the course picks the enrolment and the words on the
+ * paper. Cyber Awareness issues a certificate when the course is complete
+ * (owner, 2026-12-08); AI Cleared and AI Fluent issue no new one
+ * (2026-11-09) and only serve one issued before then. Anyone without one
+ * is told so. The paper is the shared template (certificateSheet.ts). */
 
 /* What a learner with no certificate is told, by either verb. */
 function noCertificate(reason: "not-complete" | "not-found" | "not-issued") {
   if (reason === "not-found") return Response.json({ error: "No enrolment." }, { status: 403 });
+  if (reason === "not-complete") return Response.json({ error: "The certificate comes when every module is finished." }, { status: 404 });
   return Response.json({ error: "There is no certificate for this course. Every module you finish is on your firm's training register." }, { status: 404 });
 }
-
-const INK = "#14161d";
-const MUTED = "#5b6572";
-const FAINT = "#98a0aa";
-const TEAL = "#0a7085";
-const LINE = "#d9dde2";
-const PAPER = "#fbfaf7";
 
 function originOf(req: NextRequest): string {
   const proto = req.headers.get("x-forwarded-proto") ?? "https";
@@ -34,11 +30,9 @@ function originOf(req: NextRequest): string {
   return `${proto}://${host}`;
 }
 
-/* Only the two courses that ever issued a certificate; Cyber Awareness
- * never reaches this route, so an unrecognised or absent value falls back
- * to AI Cleared as it always has. */
+/* An unrecognised or absent value falls back to AI Cleared, as it always has. */
 function courseOf(v: unknown): CertifiedCourseSlug {
-  return v === "ai-fluent" ? "ai-fluent" : "ai-cleared";
+  return v === "ai-fluent" ? "ai-fluent" : v === "cyber-awareness" ? "cyber-awareness" : "ai-cleared";
 }
 
 export async function POST(req: NextRequest) {
@@ -59,7 +53,7 @@ export async function POST(req: NextRequest) {
       await emailCertificate({
         to: enrolment.user.email,
         holder: enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email),
-        firm: enrolment.org.name,
+        firm: isIndividualLearnersOrg(enrolment.org) ? "" : enrolment.org.name,
         serial: issued.serial,
         expiresAt: issued.expiresAt,
         origin: originOf(req),
@@ -85,105 +79,21 @@ export async function GET(req: NextRequest) {
   if (!issued.ok) return noCertificate(issued.reason);
 
   const c = COURSES[course];
-  const copy = CERT_COPY[course];
   const holder = enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email);
-  const firm = enrolment.org.name;
-  const track = TRACK_LABEL[DB_TO_TRACK[enrolment.track]];
+  const bytes = renderCertificatePdf(
+    enrolmentCertificateSheet({
+      course,
+      holder,
+      /* an individual learner has no firm to name */
+      firm: isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name,
+      track: c.deskPractice ? TRACK_LABEL[DB_TO_TRACK[enrolment.track]] : null,
+      completedAt: enrolment.completedAt,
+      issuedAt: issued.issuedAt,
+      expiresAt: issued.expiresAt,
+      serial: issued.serial,
+    }),
+  );
 
-  /* Landscape A4, printable: paper ground, graphite ink, one teal accent. */
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  const W = 297;
-  const H = 210;
-  doc.setFillColor(PAPER);
-  doc.rect(0, 0, W, H, "F");
-
-  /* teal rule down the left, the console's accent */
-  doc.setFillColor(TEAL);
-  doc.rect(14, 14, 2.2, H - 28, "F");
-
-  /* frame */
-  doc.setDrawColor(LINE);
-  doc.setLineWidth(0.3);
-  doc.rect(14, 14, W - 28, H - 28, "S");
-
-  const x = 28;
-  doc.setFont("courier", "bold");
-  doc.setFontSize(9.5);
-  doc.setTextColor(TEAL);
-  doc.text(c.brand, x, 30, { charSpace: 1.6 });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(FAINT);
-  doc.text(`AlgorithmX  ·  ${copy.tagline}`, x, 36);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
-  doc.setTextColor(MUTED);
-  doc.text("This certifies that", x, 62);
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(30);
-  doc.setTextColor(INK);
-  doc.text(holder, x, 78);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
-  doc.setTextColor(MUTED);
-  doc.text(`of ${firm}`, x, 88);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(13);
-  doc.setTextColor(INK);
-  const body = doc.splitTextToSize(copy.pdfBody, W - x - 40);
-  doc.text(body, x, 104);
-
-  /* the chips: Cleared's four classes in their colours, Fluent's five workflows in teal */
-  const chipColours = course === "ai-cleared" ? ["#4f8fa6", "#0a7085", "#8a5400", "#a63a08"] : copy.chips.map(() => TEAL);
-  let cx = x;
-  doc.setFont("courier", "bold");
-  doc.setFontSize(7.5);
-  copy.chips.forEach((label, i) => {
-    const colour = chipColours[i];
-    const w = doc.getTextWidth(label) + 6;
-    doc.setDrawColor(colour);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(cx, 122, w, 6.5, 1, 1, "S");
-    doc.setTextColor(colour);
-    doc.text(label, cx + 3, 126.6);
-    cx += w + 3;
-  });
-
-  /* facts row */
-  const rowY = 150;
-  const cols: [string, string][] = [
-    ["Track", track],
-    ["Issued", fmtDate(issued.issuedAt)],
-    ["Valid until", fmtDate(issued.expiresAt)],
-    ["Serial", issued.serial],
-  ];
-  let fx = x;
-  for (const [k, v] of cols) {
-    doc.setFont("courier", "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(FAINT);
-    doc.text(k.toUpperCase(), fx, rowY, { charSpace: 0.8 });
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11.5);
-    doc.setTextColor(INK);
-    doc.text(v, fx, rowY + 7);
-    fx += 62;
-  }
-
-  doc.setDrawColor(LINE);
-  doc.line(x, 170, W - 28, 170);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(MUTED);
-  doc.text("Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.", x, 178);
-  doc.setTextColor(FAINT);
-  doc.text("AlgorithmX  ·  algorithmx.co.uk  ·  admissions@algorithmx.co.uk", x, 184);
-
-  const bytes = doc.output("arraybuffer");
   const safe = holder.replace(/[^a-zA-Z0-9-_]+/g, "_");
   return new Response(bytes, {
     headers: {

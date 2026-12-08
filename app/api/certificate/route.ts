@@ -4,6 +4,8 @@ import { MILESTONES } from "@/app/lib/certificates";
 import { auth } from "@/app/lib/auth";
 import { CERTIFICATE_PAPER_JPEG, FREDOKA_SEMIBOLD_TTF } from "@/app/lib/certificatePaper";
 import { certificateFor } from "@/app/lib/certificateAccess";
+import { accreditationsFor } from "@/app/lib/accreditation";
+import { drawAccreditation } from "@/app/lib/certificateSheet";
 
 /**
  * The Cyber Heroes milestone certificate, as a PDF.
@@ -128,6 +130,13 @@ export async function GET(req: NextRequest) {
   doc.line(CX - 30, 178, CX + 30, 178);
   doc.text("Programme Director", CX, 183.5, { align: "center" });
   doc.text("algorithmx.io", CX, 190, { align: "center" });
+
+  /* The accreditation slot (app/lib/accreditation.ts), on the week 20
+     certificate only: that one is the course completed, the others are
+     milestones on the way. Nothing at all while the switch is off. */
+  if (milestone.week === 20) {
+    drawAccreditation(doc, accreditationsFor("cyber-heroes"), { x: CX, y: 166, colour: "#8a5400", align: "center", size: 10 });
+  }
 
   // PDF metadata
   doc.setProperties({

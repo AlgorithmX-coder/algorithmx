@@ -181,7 +181,10 @@ describe("Cyber Awareness module 8", () => {
     for (const s of short) expect(s, `${s} is a real reporting number`).toMatch(/ (7726|101)$/);
   });
 
-  it("closes the course: one habit per module, no certificate", () => {
+  /* The course closes with a certificate (owner, 2026-12-08, reversing the
+   * earlier "no certificate"): the closing says finishing earns one, and
+   * still names one habit per module. */
+  it("closes the course: one habit per module, and the certificate it earns", () => {
     const o = m8.outro!;
     expect(o).toBeTruthy();
     expect(o.done).toMatch(/finished Cyber Awareness/);
@@ -190,7 +193,8 @@ describe("Cyber Awareness module 8", () => {
       expect(h.title, `habit ${h.n} names its module`).toBe(AWARENESS_MODULE_LIST[h.n - 1].title);
       expect(h.habit.length).toBeGreaterThan(25);
     }
-    expect(allText).not.toMatch(/certificate|certified/i);
+    expect(o.lead).toMatch(/certificate/);
+    expect(allText, "it earns a certificate; it does not certify anyone").not.toMatch(/certified/i);
     expect(o.lead).toMatch(/register/);
   });
 

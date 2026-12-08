@@ -13,15 +13,16 @@ describe("courses", () => {
     expect(COURSES["cyber-awareness"].base).toBe("/cyber-awareness");
     expect(COURSES["ai-cleared"].serialPrefix).toBe("AXC");
     expect(COURSES["ai-fluent"].serialPrefix).toBe("AXF");
+    expect(COURSES["cyber-awareness"].serialPrefix).toBe("AXW");
     expect(COURSES["ai-cleared"].modules).toBe(5);
     expect(COURSES["ai-fluent"].modules).toBe(9);
     expect(COURSES["cyber-awareness"].modules).toBe(8);
   });
 
-  it("issues no new certificate on any course", () => {
+  it("issues a new certificate on Cyber Awareness only", () => {
     expect(COURSES["ai-cleared"].certificate).toBe(false);
     expect(COURSES["ai-fluent"].certificate).toBe(false);
-    expect(COURSES["cyber-awareness"].certificate).toBe(false);
+    expect(COURSES["cyber-awareness"].certificate).toBe(true);
   });
 
   it("never promises a certificate in a course's own words", () => {
@@ -36,6 +37,7 @@ describe("courses", () => {
   it("reads a serial's course from its prefix", () => {
     expect(courseOfSerial("AXC-B7KD-3NQ2")?.slug).toBe("ai-cleared");
     expect(courseOfSerial("axf-b7kd-3nq2")?.slug).toBe("ai-fluent");
+    expect(courseOfSerial("AXW-B7KD-3NQ2")?.slug).toBe("cyber-awareness");
     expect(courseOfSerial("XYZ-0000-0000")).toBeNull();
   });
 

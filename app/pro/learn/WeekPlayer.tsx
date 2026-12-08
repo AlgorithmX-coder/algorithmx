@@ -5,6 +5,7 @@ import { T } from "./tokens";
 import LessonPlayer from "./LessonPlayer";
 import { useResumePoint } from "@/app/lib/useResumePoint";
 import { fetchDoneTopics, importLegacyDone } from "./legacyDone";
+import ProCertificateCta from "./ProCertificateCta";
 import {
   emptyModuleSave,
   fitSave,
@@ -484,7 +485,9 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
               <ul style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6 }}>
                 {week.outcomes.map((o, i) => <li key={i} style={{ fontSize: 15, color: T.body, lineHeight: 1.55 }}>{o}</li>)}
               </ul>
-              <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
+              <div style={{ height: 16 }} />
+              <ProCertificateCta justDone={doneIds} />
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <a href="/pro/course" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: "#fff", textDecoration: "none", background: `linear-gradient(135deg, ${T.primary}, ${T.cyan})`, borderRadius: 10, padding: "11px 22px" }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
                   Back to all modules

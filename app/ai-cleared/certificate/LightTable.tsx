@@ -10,6 +10,13 @@
  * state (the server sends anyone without a certificate back to the
  * course) and no verify URL anywhere.
  *
+ * Shared by every course whose certificate is the shared template
+ * (app/lib/certificateSheet.ts): AI Cleared, AI Fluent and Cyber Awareness
+ * (CertificateView.tsx) and Cyber Pro (app/pro/certificate). Each brings its
+ * own facts, words, download and email; `look` picks the course's night
+ * palette and mark. The accreditation lines come from the same config as
+ * the PDF's and are empty while its switch is off.
+ *
  * Reveal and pause state live on data attributes on the root. Print shows
  * only the sheet, A4 landscape (light-table.css).
  */
@@ -18,31 +25,55 @@ import Link from "next/link";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import ClearedChip from "@/app/components/course-marks/ClearedChip";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
+import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
 import { useEffect, useState } from "react";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
-import type { CertifiedCourseSlug } from "../engine/courses";
 import "./light-table.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--lt-fraunces", display: "swap", axes: ["opsz"] });
 const inter = Inter({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-inter", display: "swap" });
 const jet = JetBrains_Mono({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-jet", display: "swap" });
 
+export type LightTableLook = "cleared" | "fluent" | "awareness" | "pro";
+
+export interface LightTableFact {
+  label: string;
+  value: string;
+}
+
 export interface LightTableProps {
-  course: CertifiedCourseSlug;
+  look: LightTableLook;
   name: string;
   brand: string;
   doneName: string;
+  /** Where "Back to" goes: the course home. */
   base: string;
   holder: string;
-  firm: string;
-  email: string;
-  track: string;
-  issued: string;
-  until: string;
+  /** The firm, for the firm courses; null for an individual. */
+  firm: string | null;
+  /** Where "Email me a copy" sends it; null hides the button. */
+  email: string | null;
+  /** The facts on the sheet and in the card, the serial last. */
+  facts: LightTableFact[];
   serial: string;
   valid: boolean;
   completed: string;
   chips: string[];
+  /** The line under the heading, and the note under the card. */
+  lead: string;
+  note: string;
+  /** The PDF. */
+  download: string;
+  /** The POST that emails the copy. */
+  emailPost: { url: string; body: Record<string, unknown> };
+  /** The accreditation lines (empty while the switch is off). */
+  accreditation: string[];
+  /** The footer's words. */
+  foot: string[];
+  /** "Questions about your seat: " and the address to write to. */
+  ask: { label: string; address: string };
+  /** Fine print at the foot of the sheet. */
+  fine: string[];
 }
 
 /* ── marks ── */
@@ -56,10 +87,15 @@ const PRINT = I(<path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0
 const COPY = I(<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 012-2h10" /></>, 14, 2);
 const TICK = I(<path d="M5 12l5 5L20 7" />, 14, 2.6);
 
-/* each course's own chip (owner picks 2026-12-06) */
-const MARK: Record<CertifiedCourseSlug, React.ReactNode> = {
-  "ai-cleared": <ClearedChip size={30} />,
-  "ai-fluent": <FluentSpark size={30} />,
+/* each course's own mark (owner picks 2026-12-06; Cyber Pro's terminal
+   glyph as its course home draws it) */
+const MARK: Record<LightTableLook, React.ReactNode> = {
+  cleared: <ClearedChip size={30} />,
+  fluent: <FluentSpark size={30} />,
+  awareness: <AwarenessRadar size={30} />,
+  pro: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff7a3d" strokeWidth="2" aria-hidden="true" style={{ flexShrink: 0, filter: "drop-shadow(0 0 9px rgba(255,122,61,.35))" }}><path d="M4 4 H14.5 L20 9.5 V20 H4 Z" strokeLinejoin="round" /><path d="M8 9.5 L11.2 12.5 L8 15.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M13 15.5 H16.2" strokeLinecap="round" /></svg>
+  ),
 };
 /* the AlgorithmX cube as a solid blue mark, for paper */
 const CUBE = (
@@ -118,7 +154,7 @@ export default function LightTable(p: LightTableProps) {
   async function email() {
     setMail("sending");
     try {
-      const r = await fetch("/api/ai-cleared/certificate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: true, course: p.course }) });
+      const r = await fetch(p.emailPost.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...p.emailPost.body, email: true }) });
       const j = (await r.json().catch(() => ({}))) as { emailed?: boolean };
       setMail(r.ok && j.emailed ? "sent" : "failed");
     } catch {
@@ -131,10 +167,10 @@ export default function LightTable(p: LightTableProps) {
     setCopied(true);
   }
 
-  const key = p.course === "ai-cleared" ? "cleared" : "fluent";
+  const key = p.look;
   const [brandPlain, brandAcc] = [p.brand.replace(/\s*\S+$/, ""), p.brand.split(" ").pop() ?? ""];
   const corners = <><i className="lt-corner tl" aria-hidden="true" /><i className="lt-corner tr" aria-hidden="true" /><i className="lt-corner bl" aria-hidden="true" /><i className="lt-corner br" aria-hidden="true" /></>;
-  const chipCode = (c: string) => (p.course === "ai-cleared" ? c.charAt(0) : undefined);
+  const chipCode = (c: string) => (p.look === "cleared" ? c.charAt(0) : undefined);
   const mailLabel = mail === "idle" ? "Email me a copy" : mail === "sending" ? "Sending…" : mail === "sent" ? "Sent to your inbox" : "Could not send, try again";
 
   return (
@@ -151,14 +187,14 @@ export default function LightTable(p: LightTableProps) {
       <header className="lt-chrome lt-wrap">
         <div className="lt-left">
           <Link className="lt-lockup" href={p.base} aria-label={`${p.name} by AlgorithmX`}>
-            {MARK[p.course]}
+            {MARK[p.look]}
             <span className="lk-col">
               <span className="lk-name">{brandPlain} <b>{brandAcc}</b></span>
               <span className="lk-by"><ByAlgorithmX wordClassName="dim" /></span>
             </span>
           </Link>
-          <span className="lt-sep" aria-hidden="true" />
-          <span className="lt-firm">{p.firm}</span>
+          {p.firm && <span className="lt-sep" aria-hidden="true" />}
+          {p.firm && <span className="lt-firm">{p.firm}</span>}
         </div>
         <Link className="lt-back" href={p.base}>{BACK}Back to {p.name}</Link>
       </header>
@@ -167,12 +203,10 @@ export default function LightTable(p: LightTableProps) {
         <div className="lt-col">
           <span className="lt-eyebrow lt-rise"><i aria-hidden="true" />{p.valid ? "Course complete" : "Certificate expired"}</span>
           <h1 className="lt-h1 lt-rise" style={{ "--d": ".26s" } as React.CSSProperties}>You are <span className="acc">{p.doneName}</span>, {p.holder}.</h1>
-          <p className="lt-lead lt-rise" style={{ "--d": ".32s" } as React.CSSProperties}>
-            Every module done and the final assessment passed. The certificate was issued to you and is yours to download; it carries its own serial.
-          </p>
+          <p className="lt-lead lt-rise" style={{ "--d": ".32s" } as React.CSSProperties}>{p.lead}</p>
           <div className="lt-actions lt-rise" style={{ "--d": ".38s" } as React.CSSProperties}>
-            <a className="lt-btn pri" href={`/api/ai-cleared/certificate?course=${p.course}`}>{DOWN}Download the PDF</a>
-            <button
+            <a className="lt-btn pri" href={p.download}>{DOWN}Download your certificate</a>
+            {p.email && <button
               className="lt-btn"
               type="button"
               onClick={email}
@@ -182,18 +216,16 @@ export default function LightTable(p: LightTableProps) {
             >
               {MAIL}
               <span>{mailLabel}{mail === "sending" ? <span className="dots" aria-hidden="true"><i /><i /><i /></span> : null}</span>
-            </button>
+            </button>}
             <button className="lt-btn" type="button" onClick={() => window.print()}>{PRINT}Print</button>
           </div>
           <p className="lt-live ok" role="status" aria-live="polite">{mail === "sent" ? `A copy is on its way to ${p.email}.` : ""}</p>
           <p className="lt-live err" role="alert" aria-live="polite">{mail === "failed" ? "The email could not be sent just now. The download still works." : ""}</p>
-          <section className="lt-card lt-rise" style={{ "--d": ".46s" } as React.CSSProperties} aria-label="On the register">
+          <section className="lt-card lt-rise" style={{ "--d": ".46s" } as React.CSSProperties} aria-label={p.firm ? "On the register" : "Your certificate"}>
             {corners}
-            <p className="lab">On the register</p>
+            <p className="lab">{p.firm ? "On the register" : "Your certificate"}</p>
             <dl className="lt-facts">
-              <div><dt>Track</dt><dd>{p.track}</dd></div>
-              <div><dt>Issued</dt><dd>{p.issued}</dd></div>
-              <div><dt>Valid until</dt><dd>{p.until}</dd></div>
+              {p.facts.filter((f) => f.label !== "Serial").map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
               <div>
                 <dt>Serial</dt>
                 <dd className="serial">
@@ -203,9 +235,7 @@ export default function LightTable(p: LightTableProps) {
               </div>
             </dl>
           </section>
-          <p className="lt-note lt-rise" style={{ "--d": ".52s" } as React.CSSProperties}>
-            Valid for twelve months from the day it was issued. The course no longer issues new certificates; every module you finish stays on your firm&rsquo;s training register.
-          </p>
+          <p className="lt-note lt-rise" style={{ "--d": ".52s" } as React.CSSProperties}>{p.note}</p>
         </div>
 
         <div className="lt-stage">
@@ -222,16 +252,18 @@ export default function LightTable(p: LightTableProps) {
                 <div className="title">Certificate of completion</div>
                 <div className="certifies">This certifies that</div>
                 <div className="holder">{p.holder}</div>
-                <div className="of">of {p.firm}</div>
+                {p.firm && <div className="of">of {p.firm}</div>}
                 <p className="body">{p.completed}</p>
                 <div className="chips">{p.chips.map((c) => <span key={c} className="chip" data-c={chipCode(c)}>{c}</span>)}</div>
                 <div className="foot">
-                  <dl className="facts">
-                    <div><dt>Track</dt><dd>{p.track}</dd></div>
-                    <div><dt>Issued</dt><dd>{p.issued}</dd></div>
-                    <div><dt>Valid until</dt><dd>{p.until}</dd></div>
-                    <div><dt>Serial</dt><dd className="serial">{p.serial}</dd></div>
-                  </dl>
+                  <div className="factcol">
+                    <dl className="facts" style={{ "--n": p.facts.length } as React.CSSProperties}>
+                      {p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd className={f.label === "Serial" ? "serial" : undefined}>{f.value}</dd></div>)}
+                    </dl>
+                    {p.accreditation.length > 0 && (
+                      <div className="accred">{p.accreditation.map((a) => <span key={a}>{a}</span>)}</div>
+                    )}
+                  </div>
                   <div className="sign">
                     <div className="sigblock"><div className="sig">{SIG}</div><div className="sigline"><b>Programme Director</b>AlgorithmX</div></div>
                     <div className="lt-seal" aria-hidden="true">
@@ -245,7 +277,7 @@ export default function LightTable(p: LightTableProps) {
                     </div>
                   </div>
                 </div>
-                <div className="fine"><span>Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.</span><span>AlgorithmX · algorithmx.co.uk · admissions@algorithmx.co.uk</span></div>
+                <div className="fine">{p.fine.map((f) => <span key={f}>{f}</span>)}</div>
               </div>
               <div className="sweep" aria-hidden="true" />
             </article>
@@ -263,8 +295,8 @@ export default function LightTable(p: LightTableProps) {
         >
           <i aria-hidden="true" /><span>{paused ? "Play motion" : "Pause motion"}</span>
         </button>
-        <span>Nothing in the course is real data, and practice chats are never stored.</span>
-        <span>Questions about your seat: <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a></span>
+        {p.foot.map((f) => <span key={f}>{f}</span>)}
+        <span>{p.ask.label} <a href={`mailto:${p.ask.address}`}>{p.ask.address}</a></span>
       </footer>
 
     </div>
