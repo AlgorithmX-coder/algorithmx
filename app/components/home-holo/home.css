@@ -157,6 +157,11 @@
 .hv4 .dossier .ages{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--c);margin:8px 0 12px}
 .hv4 .dossier .blurb{max-width:640px;font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.78)}
 .hv4 .dossier .badge2{display:inline-flex;align-items:center;gap:12px;padding:8px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--c);white-space:nowrap}
+.hv4 .dossier .badges{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.hv4 .dossier .badge2.acc{gap:8px;padding:4px 14px 4px 5px;background:#fff;border-color:transparent;color:#14161d;font-weight:700;letter-spacing:.14em;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.hv4 .dossier .badge2.acc img{width:30px;height:30px;border-radius:50%;object-fit:contain}
+.hv4 .dossier .badge2.acc img+img{margin-left:-4px}
+@media (max-width:900px){.hv4 .dossier .badges{align-items:flex-start}.hv4 .dossier .badge2{white-space:normal}}
 .hv4 .dossier .badge2 .plate{height:22px;padding:3px 6px;border-radius:5px;background:#0b0d12;display:flex;align-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .hv4 .dossier .badge2 .plate img{height:100%;width:auto}
 /* the cube powering the four courses */

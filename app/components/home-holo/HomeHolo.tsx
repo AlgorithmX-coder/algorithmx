@@ -165,13 +165,13 @@ export default function HomeHolo() {
           </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
-            <div className="head"><div className="hex xsm-slot"><CyberLattice size={72} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>
+            <div className="head"><div className="hex xsm-slot"><CyberLattice size={72} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><div className="badges"><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span><span className="badge2 acc"><img src="/logos/ylea-accredited-course.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />{C.accBadge}</span></div></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes">{C.tracks.map((t, i) => <TrackCard key={t.label} t={t} i={i} icon={icons[i]} more={C.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={C.href}>{C.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <article className="dossier blue" data-reveal id="workPanel"><Brackets />
             <div className="hud"><span>{W.tag}</span><span>{W.meta}</span></div>
-            <div className="head"><div className="hex xsm-slot"><WorkDesk size={72} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><span className="badge2">{W.badge}</span></div>
+            <div className="head"><div className="hex xsm-slot"><WorkDesk size={72} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><div className="badges"><span className="badge2">{W.badge}</span><span className="badge2 acc"><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />{W.accBadge}</span></div></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>

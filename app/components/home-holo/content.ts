@@ -209,6 +209,7 @@ export const AX = {
       "blurb": "From spotting scams at age 6 to real security skills that keep growing into adulthood. Online safety is the gateway skill.",
       "badge": "ALIGNED WITH UK’S NATIONAL CYBER SECURITY CENTRE",
       "badgeLogo": "/logos/ncsc.svg",
+      "accBadge": "YLEA AND CPD ACCREDITED · CERTIFICATE ON COMPLETION",
       "cta": "View streams",
       "href": "/cybersecurity",
       "tracks": [
@@ -330,6 +331,7 @@ export const AX = {
       "ages": "ADULTS · 4 TRACKS LIVE",
       "blurb": "The fundamentals every desk job runs on: email, spreadsheets, files and AI, practised in a pretend office, plus the AI and cyber training firms give every seat.",
       "badge": "PRACTISE IN A PRETEND OUTLOOK, EXCEL AND DESKTOP",
+      "accBadge": "CPD ACCREDITED · CERTIFICATE ON COMPLETION",
       "cta": "View streams",
       "href": "/workplace-skills",
       "live": {
