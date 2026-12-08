@@ -170,6 +170,7 @@
 .cs6 .acc-card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px 18px;transition:transform .35s,border-color .35s}
 .cs6 .acc-card:hover{transform:translateY(-3px);border-color:rgba(10,112,133,.4)}
 .cs6 .acc-card .plate{display:inline-flex;align-items:center;height:40px;padding:6px 9px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.cs6 .acc-card .accSub{display:block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c7f86;margin:2px 0 4px}
 .cs6 .acc-card .plate.dark{background:#0b0d12;box-shadow:none}
 .cs6 .acc-card .plate.seal{height:60px;padding:0;background:none;box-shadow:none}.cs6 .acc-card .plate.seal img{border-radius:50%}.cs6 .acc-card .plate.tall{height:60px;padding:6px 8px}
 .cs6 .acc-card .plate img{height:100%;width:auto}

@@ -262,7 +262,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
             <div className="marks">{PR.marks.map((m, i) => (
               <div className="mark" key={m.name} data-reveal style={{ "--d": `${0.1 + i * 0.08}s` } as React.CSSProperties}>
                 <span className={`plate ${m.plate}`}><img src={m.src} alt={m.alt} style={{ width: Math.round(m.width * 0.78) }} /></span>
-                <h3>{m.name}</h3><p>{m.copy}</p>
+                <h3>{m.name}</h3>{"sub" in m && <span className="accSub">{m.sub}</span>}<p>{m.copy}</p>
               </div>
             ))}</div>
           </div>
