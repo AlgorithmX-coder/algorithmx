@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CourseLockup from "@/app/components/CourseLockup";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
+import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import CubeMark from "@/app/components/CubeMark";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
 import { weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
@@ -215,7 +216,10 @@ function Hero() {
           <div className="price">
             {H.price.map((p, i) => <span key={p} className="sticker peel" style={vars({ "--r": `${[-3, 2, -1.5][i]}deg`, "--d": `${950 + i * 160}ms` })}><i />{p}</span>)}
           </div>
-          <ul className="ticks">{H.trustLine.map((t) => <li key={t}><Icon name="check" size={14} sw={3} />{t}</li>)}</ul>
+          <div className="accrow">
+            <ul className="ticks">{H.trustLine.map((t) => <li key={t}><Icon name="check" size={14} sw={3} />{t}</li>)}</ul>
+            <AccreditedMark course="cyber-heroes" size={36} className="accmark" />
+          </div>
           <div className="plate"><span>{H.ncsc.text}</span><i /><img src={H.ncsc.logo} alt={H.ncsc.logoAlt} loading="lazy" /></div>
           <p className="honest"><b>{H.honestLine.check}</b>{H.honestLine.text}</p>
           <div className="ctas">

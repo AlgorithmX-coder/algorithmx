@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import CourseLockup, { type LockupId } from "@/app/components/CourseLockup";
+import { accreditationForHref, chipLabel } from "@/app/lib/courseAccreditation";
 import { AX } from "@/app/components/home-holo/content";
 import { HoloFooter, HoloNav } from "@/app/components/home-holo/HoloChrome";
 import { ICONS } from "@/app/components/home-holo/fx";
@@ -83,6 +84,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
               </div>
               {/* Aligned with the NCSC (alignment, not endorsement). The crest is white artwork, so its plate stays dark. */}
               <span className="ncsc">Aligned with UK&rsquo;s National Cyber Security Centre<i /><img src="/logos/ncsc.svg" alt="National Cyber Security Centre" /></span>
+              <div><span className="accline"><img src="/logos/ylea-accredited-course.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />Every course YLEA or CPD accredited · Certificate on completion</span></div>
               <div>
                 <button className="motion" type="button" aria-pressed={paused} aria-label={paused ? "Play motion" : "Pause motion"} onClick={() => setPaused((p) => !p)}>
                   <span className="ring">
@@ -106,6 +108,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
               const accent = look?.accent ?? "#0a7085";
               const ages = `Ages ${t.ageRange}`.toUpperCase();
               const live = t.status === "ACTIVE";
+              const acc = accreditationForHref(t.href);
               return (
                 <div className="stop" key={t.slug} style={{ "--a": accent, "--i": i } as CSSVars}>
                   <div className="node" aria-hidden="true"><i /><b>{ages}</b></div>
@@ -117,6 +120,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
                     </div>
                     <div className="body">
                       <div className="chips"><span className="agePill">{ages}</span>{home && <span className="verb"><i />{home.verb}</span>}</div>
+                      {acc && <div className="accRow"><span className="accChip"><img src={acc.seal} alt="" />{chipLabel(acc)}</span></div>}
                       {t.kicker && <div className="kick">{t.kicker}</div>}
                       <p className="blurb">{t.blurb}</p>
                       {t.specs && <div className="specs">{t.specs.map((s) => <span key={s}>{s}</span>)}</div>}
@@ -134,7 +138,7 @@ export default function CatalogueDeck({ tracks }: { tracks: CatalogueTrack[] }) 
           <div className="acc-grid">
             {A.items.map((it, i) => (
               <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.08}s` } as CSSVars}>
-                <span className={`plate ${"dark" in it && it.dark ? "dark" : ""}`}><img src={it.logo} alt="" /></span>
+                <span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span>
                 <div><h3>{it.title}</h3><p>{it.desc}</p></div>
               </article>
             ))}

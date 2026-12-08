@@ -13,6 +13,7 @@ import WorkDesk from "@/app/components/subject-marks/WorkDesk";
 import HoloHero from "./HoloHero";
 import { HoloFooter, HoloNav } from "./HoloChrome";
 import { AX } from "./content";
+import { accreditationForHref, chipLabel } from "@/app/lib/courseAccreditation";
 import { ICONS, countUp, reveal, scramble, sparkPath } from "./fx";
 import "./home.css";
 
@@ -56,6 +57,7 @@ const FIRM_MARK: Record<string, ReactNode> = {
 
 function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyof typeof ICONS; mark?: ReactNode; more: string }) {
   const a = TRACK_ART[t.label];
+  const acc = accreditationForHref(t.href);
   /* a course with a logo of its own (Desk Ready) shows it in place of the icon chip */
   const chip = mark ?? <span className="ic"><Icon name={icon} size={18} sw={1.9} /></span>;
   /* Structure (owner: "the images need to be structured better"): a fixed
@@ -77,6 +79,8 @@ function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyo
       <div className="inner">
         {!a && <div className="top">{chip}<span className="nm">{t.family} <span>{t.label}</span></span>{t.status ? <span className="live">{t.status}</span> : <span className="n">{t.n}</span>}</div>}
         <div className="chips"><span className="agePill">{t.ages}</span><span className="verb"><i />{t.verb}</span></div>
+        {/* its own row on every card, so the four line up (owner 2026-12-08) */}
+        {acc && <div className="accRow"><span className="accChip"><img src={acc.seal} alt="" />{chipLabel(acc)}</span></div>}
         <div className="syll">
           <ul>{t.items.map((it) => <li key={it[0] + it[1]}><span>{it[0]}</span>{it[1]}</li>)}</ul>
           <div className="more">{more}</div>
@@ -146,7 +150,7 @@ export default function HomeHolo() {
 
         <section className="s wrap" id="accreditations">
           <div data-reveal><span className="kicker"><i />{A.kicker}</span></div>
-          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""}`}><img src={it.logo} alt="" /></span><h3>{it.title}</h3><p>{it.desc}</p></article>)}</div>
+          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3><p>{it.desc}</p></article>)}</div>
         </section>
 
         <section className="s wrap" id="the-state-of-play">
@@ -161,13 +165,13 @@ export default function HomeHolo() {
           </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
-            <div className="head"><div className="hex xsm-slot"><CyberLattice size={72} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span></div>
+            <div className="head"><div className="hex xsm-slot"><CyberLattice size={72} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><div className="badges"><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span><span className="badge2 acc"><img src="/logos/ylea-accredited-course.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />{C.accBadge}</span></div></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes">{C.tracks.map((t, i) => <TrackCard key={t.label} t={t} i={i} icon={icons[i]} more={C.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={C.href}>{C.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <article className="dossier blue" data-reveal id="workPanel"><Brackets />
             <div className="hud"><span>{W.tag}</span><span>{W.meta}</span></div>
-            <div className="head"><div className="hex xsm-slot"><WorkDesk size={72} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><span className="badge2">{W.badge}</span></div>
+            <div className="head"><div className="hex xsm-slot"><WorkDesk size={72} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><div className="badges"><span className="badge2">{W.badge}</span><span className="badge2 acc"><img src="/logos/cpd-accredited-course.webp" alt="CPD Accredited Course" />{W.accBadge}</span></div></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>

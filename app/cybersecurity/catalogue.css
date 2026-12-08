@@ -51,6 +51,10 @@
 .cs6 .trust .plate{height:22px;padding:2px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center}
 .cs6 .trust .plate.dark{background:#0b0d12;box-shadow:none}
 .cs6 .trust .plate img{height:100%;width:auto}
+.cs6 .trust .plate.seal{height:30px;padding:0;border-radius:50%;background:none;box-shadow:none;margin:-4px 0}
+.cs6 .trust .plate{flex:none}.cs6 .trust .plate.seal img{width:30px;height:30px;object-fit:contain;border-radius:50%}.cs6 .trust .word{white-space:nowrap}
+/* four marks: tighten the strip on a laptop so the tabs keep their room */
+@media (max-width:1560px){.cs6 .trust{gap:0;padding-left:12px}.cs6 .trust .mark{gap:5px;padding:5px 6px 5px 4px}.cs6 .trust .plate:not(.seal){padding:2px 4px}.cs6 .trust .word{letter-spacing:.08em}}
 .cs6 .trust .word{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
 .cs6 .seg{position:relative;display:flex;gap:2px;padding:3px;border-radius:999px;background:#eef1f6;border:1px solid var(--line)}
 .cs6 .seg .glow{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(10,112,133,.35),0 0 18px rgba(0,229,255,.45);opacity:0;transition:left .35s var(--ease),width .35s var(--ease),opacity .25s}
@@ -87,6 +91,12 @@
 .cs6 .btn.ghost:hover{box-shadow:0 0 0 1px rgba(10,112,133,.6),0 16px 40px -14px rgba(20,30,60,.35),0 0 30px rgba(0,229,255,.25)}
 .cs6 .btn.ghost:hover svg{transform:translateX(3px)}
 .cs6 .ncsc{display:inline-flex;align-items:center;gap:14px;margin-top:16px;padding:8px 18px 8px 16px;border-radius:999px;background:#14161d;border:1px solid rgba(20,22,29,.5);box-shadow:0 14px 34px -20px rgba(20,22,29,.7);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#9fe8f5;opacity:0;animation:cs6-rise .9s .9s var(--ease) forwards}
+.cs6 .accline{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:5px 18px 5px 6px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,22,29,.1),0 14px 34px -22px rgba(20,22,29,.6);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#14161d;opacity:0;animation:cs6-rise .9s .95s var(--ease) forwards}
+.cs6 .accline img{width:34px;height:34px;border-radius:50%;object-fit:contain}
+.cs6 .accline img+img{margin-left:-2px}
+.cs6 .tcard .accRow{margin-top:10px}
+.cs6 .tcard .accChip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;color:#14161d;background:#fff;padding:3px 10px 3px 3px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(20,22,29,.12),0 2px 8px -4px rgba(10,20,40,.35)}
+.cs6 .tcard .accChip img{width:22px;height:22px;border-radius:50%}
 .cs6 .ncsc i{width:1px;height:22px;background:rgba(232,237,255,.18)}
 .cs6 .ncsc img{height:28px;width:auto}
 
@@ -161,6 +171,7 @@
 .cs6 .acc-card:hover{transform:translateY(-3px);border-color:rgba(10,112,133,.4)}
 .cs6 .acc-card .plate{display:inline-flex;align-items:center;height:40px;padding:6px 9px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .cs6 .acc-card .plate.dark{background:#0b0d12;box-shadow:none}
+.cs6 .acc-card .plate.seal{height:60px;padding:0;background:none;box-shadow:none}.cs6 .acc-card .plate.seal img{border-radius:50%}.cs6 .acc-card .plate.tall{height:60px;padding:6px 8px}
 .cs6 .acc-card .plate img{height:100%;width:auto}
 .cs6 .acc-card h3{font-family:var(--disp);color:var(--ink);font-size:15px;margin-bottom:3px}
 .cs6 .acc-card p{font-size:12.5px;color:var(--muted);line-height:1.45}
@@ -236,7 +247,7 @@
   .cs6 .shead .badge2{white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){
-  .cs6 .back,.cs6 .eyebrow,.cs6 h1.h,.cs6 .sub,.cs6 .ctas,.cs6 .ncsc,.cs6 .motion,.cs6 .deck canvas,.cs6 .deck .dpool,.cs6 .nav .capsule{opacity:1;animation:none}
+  .cs6 .back,.cs6 .eyebrow,.cs6 h1.h,.cs6 .sub,.cs6 .ctas,.cs6 .ncsc,.cs6 .accline,.cs6 .motion,.cs6 .deck canvas,.cs6 .deck .dpool,.cs6 .nav .capsule{opacity:1;animation:none}
   .cs6 [data-reveal]{opacity:1;transform:none;transition:none}
   .cs6 .tcard,.cs6 .stop .node i,.cs6 .stop .node b{opacity:1;transform:none;transition:none}
   .cs6 .rail::after,.cs6 .atmo .pool,.cs6 footer .bigcube,.cs6 .eyebrow i,.cs6 h1.h .acc,.cs6 .lv2-wordmark-main{animation:none}
