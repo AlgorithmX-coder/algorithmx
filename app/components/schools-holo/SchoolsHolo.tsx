@@ -294,7 +294,8 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
                 {COURSE_ORDER.map((id, i) => {
                   const k = COURSES[id], on = id === course, lit = k.phases.includes(phase);
                   return (
-                    <button key={id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-lit={lit ? "" : undefined}
+                    <div className="ctileWrap" key={id} style={{ "--a": k.accent } as React.CSSProperties}>
+                    <button type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-lit={lit ? "" : undefined}
                       className="ctile" aria-label={`${k.name}, ${k.years}, live`}
                       style={{ "--a": k.accent, "--d": `${0.08 + i * 0.08}s` } as React.CSSProperties}
                       onClick={() => chooseCourse(id)} onKeyDown={(e) => onRadioKey(e, COURSE_ORDER, course, (c) => chooseCourse(c, false), ".ctiles [role=radio]")}>
@@ -306,6 +307,10 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
                         <span className="sel">{on ? PH.selectLabel.selected : PH.selectLabel.unselected}<Icon name="arrow" size={14} sw={2.2} /></span>
                       </span>
                     </button>
+                    {/* owner 2026-12-08: a way through to the course's own landing page. A sibling of the
+                        tile, not a child, because the tile is a radio button and cannot hold a link. */}
+                    <a className="visit" href={COURSE_HREF[id]} aria-label={`Visit the ${k.name} landing page`}>Visit landing page<Icon name="arrow" size={13} sw={2.2} /></a>
+                    </div>
                   );
                 })}
               </div>
