@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveAiTool } from "@/app/lib/aiTool.actions";
+import CircuitField from "@/app/ai-cleared/CircuitField";
+import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import { TOOLS, type ToolId } from "../shell/Workstation";
 import "./picker.css";
 
@@ -20,7 +22,10 @@ export default function Picker({
   devLinks = true,
   persist = false,
   current,
+  look,
 }: {
+  /** AI Cleared's own look: the circuit backdrop and the chip lockup. */
+  look?: "cleared";
   eyebrow?: string;
   fallback?: string;
   devLinks?: boolean;
@@ -59,9 +64,10 @@ export default function Picker({
     router.push(back && back.startsWith("/") && !back.startsWith("//") ? back : fallback ?? `/dev/corporate-v2/paste?tool=${id}`);
   };
   return (
-    <main className="pick">
+    <main className="pick" data-look={look}>
+      {look === "cleared" && <CircuitField />}
       <div className="pick-in">
-        <div className="pick-eyebrow">{eyebrow}</div>
+        {look === "cleared" ? <div className="pick-lock"><ClearedLockup size={34} /></div> : <div className="pick-eyebrow">{eyebrow}</div>}
         <h1>Which AI tool do you use at work?</h1>
         <p className="pick-lead">Pick the one you use. You will practise on a full-size copy of it, signed in to your work account. You can change it later from any module.</p>
         <div className="pick-grid">

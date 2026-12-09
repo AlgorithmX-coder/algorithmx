@@ -21,3 +21,12 @@
 .pick-tile[data-current="true"] { border-color: #0a7085; box-shadow: 0 0 0 2px rgba(10, 112, 133, 0.25); }
 .pick-tile:disabled { cursor: progress; opacity: 0.7; }
 .pick-error { margin: 18px 0 0; color: #a63a08; font-size: 14px; text-align: center; }
+
+/* AI Cleared's look (owner 2026-12-09): the circuit backdrop on a cool
+ * mist ground, the chip lockup, glass tiles */
+.pick[data-look="cleared"] { position: relative; background: linear-gradient(180deg, #edf3f6 0%, #f3f6f9 48%, #eef1f7 100%); }
+.pick[data-look="cleared"] .pick-in { position: relative; z-index: 1; }
+.pick-lock { display: flex; justify-content: center; margin-bottom: 26px; }
+.pick[data-look="cleared"] .pick-tile { background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(14px); border-color: rgba(10, 112, 133, 0.14); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 32px rgba(16, 40, 56, 0.07); }
+.pick[data-look="cleared"] .pick-tile:hover { border-color: rgba(10, 112, 133, 0.4); box-shadow: 0 16px 38px rgba(10, 112, 133, 0.14); }
+.pick[data-look="cleared"] .pick-tile[data-current="true"] { border-color: #0a7085; box-shadow: 0 0 0 2px rgba(10, 112, 133, 0.25), 0 16px 38px rgba(10, 112, 133, 0.14); }

@@ -14,5 +14,5 @@ export async function liveToolPage(course: CourseSlug) {
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${base}/tool`)}`);
   const current = await getAiTool(session.user.id);
-  return <Picker eyebrow={COURSES[course].name} fallback={home} devLinks={false} persist current={current} />;
+  return <Picker eyebrow={COURSES[course].name} fallback={home} devLinks={false} persist current={current} look={course === "ai-cleared" ? "cleared" : undefined} />;
 }
