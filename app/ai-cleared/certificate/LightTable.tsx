@@ -26,6 +26,8 @@ import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import ClearedChip from "@/app/components/course-marks/ClearedChip";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
+import { ExplorersMark, OpsMark } from "@/app/components/course-home/marks";
+import { DeskTile } from "@/app/desk-ready/DeskLogo";
 import { useEffect, useState } from "react";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./light-table.css";
@@ -34,7 +36,7 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--lt-fraunces", displ
 const inter = Inter({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-inter", display: "swap" });
 const jet = JetBrains_Mono({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-jet", display: "swap" });
 
-export type LightTableLook = "cleared" | "fluent" | "awareness" | "pro";
+export type LightTableLook = "cleared" | "fluent" | "awareness" | "pro" | "explorers" | "ops" | "desk";
 
 export interface LightTableFact {
   label: string;
@@ -96,6 +98,10 @@ const MARK: Record<LightTableLook, React.ReactNode> = {
   pro: (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff7a3d" strokeWidth="2" aria-hidden="true" style={{ flexShrink: 0, filter: "drop-shadow(0 0 9px rgba(255,122,61,.35))" }}><path d="M4 4 H14.5 L20 9.5 V20 H4 Z" strokeLinejoin="round" /><path d="M8 9.5 L11.2 12.5 L8 15.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M13 15.5 H16.2" strokeLinecap="round" /></svg>
   ),
+  /* the marks their course homes draw (course-home/marks.tsx, DeskLogo.tsx) */
+  explorers: <ExplorersMark size={26} />,
+  ops: <OpsMark size={26} />,
+  desk: <DeskTile size={30} />,
 };
 /* the AlgorithmX cube as a solid blue mark, for paper */
 const CUBE = (

@@ -4,7 +4,10 @@ import {
   AWARENESS_LOCKUP,
   BYLINE,
   CLEARED_LOCKUP,
+  DESK_READY_LOCKUP,
+  EXPLORERS_LOCKUP,
   FLUENT_LOCKUP,
+  OPS_LOCKUP,
   PRO_LOCKUP,
   type CertificateMark,
 } from "@/app/lib/certificateMarks";
@@ -51,6 +54,9 @@ export const SHEET_LOOKS: Partial<Record<CertificateCourse, SheetLook>> = {
   "cyber-awareness": { accent: "#a5117f", mark: AWARENESS_LOCKUP, markH: 25 },
   "ai-cleared": { accent: "#0a7085", mark: CLEARED_LOCKUP, markH: 25 },
   "ai-fluent": { accent: "#4b3fc0", mark: FLUENT_LOCKUP, markH: 25 },
+  "cyber-explorers": { accent: "#0a6675", mark: EXPLORERS_LOCKUP, markH: 8, byline: { mark: BYLINE, h: 5.2 } },
+  "cyber-ops": { accent: "#5744c9", mark: OPS_LOCKUP, markH: 10, byline: { mark: BYLINE, h: 5.2 } },
+  "desk-ready": { accent: "#3a6ee0", mark: DESK_READY_LOCKUP, markH: 25 },
 };
 
 export interface SheetFact {

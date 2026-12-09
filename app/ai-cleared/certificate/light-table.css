@@ -54,6 +54,34 @@
   --p-acc:#4b3fc0;--p-acc2:#8b7bff;--p-acc-rgb:75,63,192;
   --seal-a:#8b7bff;--seal-b:#4b3fc0;--seal-c:#c9c2ff;
 }
+/* the course homes' own night palettes (course-home.css), and Desk Ready's blue */
+.lt[data-course="explorers"]{
+  --bg0:#06101a;--bg1:#0b1a28;--bg2:#08141f;
+  --panel:rgba(9,22,34,.82);--panel2:rgba(7,18,28,.9);--field:rgba(2,9,16,.6);
+  --line:rgba(200,246,255,.12);--line2:rgba(200,246,255,.22);--keyw:200,246,255;
+  --acc:#22d3ee;--acc2:#9becf8;--acc-rgb:34,211,238;--on-acc:#03161c;--link:#4ddff5;
+  --ink:#e8f6ff;--body:#b4cadb;--muted:#a3bccf;--faint:#86a1b7;
+  --p-acc:#0a6675;--p-acc2:#22b8d0;--p-acc-rgb:10,102,117;
+  --seal-a:#22d3ee;--seal-b:#0a6675;--seal-c:#9becf8;
+}
+.lt[data-course="ops"]{
+  --bg0:#0a0814;--bg1:#120f22;--bg2:#0d0a1b;
+  --panel:rgba(18,14,36,.82);--panel2:rgba(14,11,30,.9);--field:rgba(6,4,16,.6);
+  --line:rgba(226,222,255,.12);--line2:rgba(226,222,255,.22);--keyw:226,222,255;
+  --acc:#8b7bff;--acc2:#c9c2ff;--acc-rgb:139,123,255;--on-acc:#0b0820;--link:#b3a8ff;
+  --ink:#efeaff;--body:#bdb7dc;--muted:#aea7d4;--faint:#9089b8;
+  --p-acc:#5744c9;--p-acc2:#8b7bff;--p-acc-rgb:87,68,201;
+  --seal-a:#8b7bff;--seal-b:#5744c9;--seal-c:#c9c2ff;
+}
+.lt[data-course="desk"]{
+  --bg0:#060a16;--bg1:#0e1a3a;--bg2:#0a1228;
+  --panel:rgba(14,24,52,.82);--panel2:rgba(10,18,40,.9);--field:rgba(4,8,20,.6);
+  --line:rgba(214,226,255,.12);--line2:rgba(214,226,255,.22);--keyw:214,226,255;
+  --acc:#7fa6ff;--acc2:#c3d4ff;--acc-rgb:127,166,255;--on-acc:#06122e;--link:#a3bfff;
+  --ink:#eef3ff;--body:#bfcbe4;--muted:#aab8d6;--faint:#8d9cbd;
+  --p-acc:#3a6ee0;--p-acc2:#7fa6ff;--p-acc-rgb:58,110,224;
+  --seal-a:#7fa6ff;--seal-b:#3a6ee0;--seal-c:#c3d4ff;
+}
 .lt{min-height:100vh;min-height:100dvh;margin:0;color:var(--body);font-family:var(--lt-sans);font-size:15px;line-height:1.55;
   background:linear-gradient(168deg,var(--bg1) 0%,var(--bg0) 56%,var(--bg2) 100%);display:flex;flex-direction:column;overflow-x:clip}
 /* resets at zero specificity so the component classes always win */
