@@ -53,7 +53,7 @@ export const DOOR_ICON = {
 /* Each course's own chip (owner picks 2026-12-06), in the lockup and on the
    firm door's three track rows. Each carries its own ground, so it replaces
    the tinted icon box rather than sitting inside it. */
-const MARK: Record<DoorKey, (size: number) => ReactNode> = {
+const MARK: Record<DoorKey | "cleared", (size: number) => ReactNode> = {
   cleared: (size) => <ClearedChip size={size} />,
   fluent: (size) => <FluentSpark size={size} />,
   awareness: (size) => <AwarenessRadar size={size} />,
@@ -76,17 +76,7 @@ export function DoorGround() {
 }
 
 /* Each course's motif, as the lab drew it. Decoration only. */
-const CLEARED_LINES: [string, string, string][] = [["72%", "18%", "40%"], ["88%", "40%", "34%"], ["64%", "8%", "52%"], ["80%", "30%", "44%"], ["56%", "20%", "30%"]];
 function Motif({ course, caption }: { course: DoorCourse; caption?: string }) {
-  if (course === "cleared") {
-    return (
-      <div className="r8-motif m-clr" aria-hidden="true">
-        <span className="stamp">CLEARED</span>
-        {CLEARED_LINES.map((l, n) => <div key={n} className="ln" style={{ "--w": l[0], "--l": l[1], "--r": l[2], "--n": n } as Vars} />)}
-        {caption ? <span className="cap">{caption}</span> : null}
-      </div>
-    );
-  }
   if (course === "fluent") {
     return (
       <div className="r8-motif m-flu" aria-hidden="true">

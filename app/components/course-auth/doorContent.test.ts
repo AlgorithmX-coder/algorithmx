@@ -3,10 +3,10 @@ import { COURSE_AUTH_CONTENT, SECURED_AUTH, authPack, type CourseAuthKey } from 
 import { DOOR_COURSES, DOOR_SIDE, SECURED_FORM, SECURED_SIDE, isDoorCourse } from "./doorContent";
 
 describe("the daylight door", () => {
-  it("opens for AI Cleared, AI Fluent and Cyber Awareness only", () => {
+  it("opens for AI Fluent and Cyber Awareness only", () => {
     const all = Object.keys(COURSE_AUTH_CONTENT) as CourseAuthKey[];
-    expect(all.filter(isDoorCourse).sort()).toEqual(["awareness", "cleared", "fluent"]);
-    for (const k of ["cyberheroes", "cyberexplorers", "ops", "pro", "desk"] as const) expect(isDoorCourse(k)).toBe(false);
+    expect(all.filter(isDoorCourse).sort()).toEqual(["awareness", "fluent"]);
+    for (const k of ["cyberheroes", "cyberexplorers", "ops", "pro", "desk", "cleared"] as const) expect(isDoorCourse(k)).toBe(false);
   });
 
   it("gives every door course a side panel with three facts", () => {

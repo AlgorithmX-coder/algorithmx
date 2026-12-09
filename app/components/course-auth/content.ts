@@ -116,8 +116,8 @@ export const COURSE_AUTH_CONTENT: Record<CourseAuthKey, CourseAuthCopy> = {
     home: "/ai-cleared/course",
     courseName: "AI Cleared",
     copy: {
-      loginTitle: "Sign in",
-      loginSub: "Pick up your clearance where you left off. Your sims are saved.",
+      loginTitle: "Welcome back",
+      loginSub: "Sign in and pick up where you left off. Your progress is saved.",
       signupTitle: "Create your account",
       signupSub: "Learn the rules for AI at work and practise them in a live sandbox.",
       registeredNotice: "Account created. Sign in to start your first module.",
