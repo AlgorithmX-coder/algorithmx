@@ -6,6 +6,7 @@ import { COURSES, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { ModuleManifest } from "@/app/ai-cleared/engine/types";
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import Player from "@/app/corporate-v2/player/Player";
+import { isTool } from "@/app/corporate-v2/player/toolChoice";
 
 /* One live module page for the three workplace courses on the v2 player:
  * /ai-cleared/m/[n], /ai-fluent/m/[n] and /cyber-awareness/m/[n] each call
@@ -39,6 +40,9 @@ export async function liveModulePage({
   const firm = firmViewOf(enrolment);
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const mine = progress.get(n);
+  /* AI Fluent keeps the learner's tool on the account; it wins over this
+   * browser's pick in the player. The other courses never set it. */
+  const accountTool = course === "ai-fluent" && isTool(enrolment.tool) ? enrolment.tool : undefined;
   const courseMap = list.map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available, done: !!progress.get(m.n)?.completedAt }));
 
   return (
@@ -47,6 +51,7 @@ export async function liveModulePage({
       track={DB_TO_TRACK[enrolment.track]}
       firm={firm}
       firmTool={defaultToolFor(firm)}
+      accountTool={accountTool}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       courseMap={courseMap}
       initialPhase={mine && !mine.completedAt ? DB_TO_PHASE[mine.phase] : undefined}

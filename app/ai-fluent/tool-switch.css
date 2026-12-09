@@ -1,0 +1,10 @@
+/* AI Fluent course home: the tool switcher in the header. Prefix fts-.
+ * The pill from the owner's chosen course home design (A, The Route):
+ * Frame's cf-link pill with the tool's logo in a white disc and a violet
+ * Change. Colours from tokens.ts (edge, ink) and the Fluent violet. */
+a.fts { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; text-decoration: none; color: #14161d; font-size: 13px; border: 1px solid #d9d2c4; border-radius: 999px; padding: 4px 6px 4px 5px; background: rgba(255, 255, 255, 0.88); }
+a.fts:hover { border-color: #5744c9; }
+a.fts:focus-visible { outline: 2px solid #5744c9; outline-offset: 3px; }
+.fts-logo { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: #fff; border: 1px solid #d9d2c4; object-fit: contain; display: block; box-sizing: border-box; }
+.fts-name { font-weight: 600; }
+.fts-change { font-size: 12.5px; font-weight: 600; color: #5744c9; background: rgba(87, 68, 201, 0.1); border-radius: 999px; padding: 3px 9px; }

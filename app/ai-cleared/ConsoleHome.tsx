@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { K } from "./engine/tokens";
-import { TRACK_LABEL, type Track } from "./engine/types";
+import { TRACK_LABEL, type Tool, type Track } from "./engine/types";
 import { COURSES, type CourseSlug } from "./engine/courses";
 import type { CourseMapEntry } from "./engine/ClearedPlayer";
 import Frame from "./Frame";
 import CourseAside from "./CourseAside";
 import TrackChange from "./TrackChange";
+import ToolSwitch from "@/app/ai-fluent/ToolSwitch";
+import { FLUENT_TOOL_CHANGE } from "@/app/ai-fluent/toolGate";
 
 const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
@@ -30,6 +32,7 @@ export default function ConsoleHome({
   isStaff,
   course = "ai-cleared",
   playbookCount,
+  tool,
 }: {
   firmName: string;
   contactName?: string | null;
@@ -45,6 +48,9 @@ export default function ConsoleHome({
   course?: CourseSlug;
   /* Fluent only: how many playbook entries the learner has saved. */
   playbookCount?: number;
+  /* AI Fluent only: the learner's AI tool, shown top right with Change and
+   * in the aside's window. Unset on the other courses, which stay as they were. */
+  tool?: Tool;
 }) {
   const c = COURSES[course];
   const fluent = course === "ai-fluent";
@@ -62,8 +68,8 @@ export default function ConsoleHome({
     <Frame
       course={course}
       firmName={firmName}
-      meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}</>}
-      aside={<CourseAside course={course} firmName={firmName} contactName={contactName} contactRole={contactRole} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} />}
+      meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}{fluent && tool && <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />}</>}
+      aside={<CourseAside course={course} firmName={firmName} contactName={contactName} contactRole={contactRole} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} tool={fluent ? tool : undefined} />}
     >
       <span className="cf-eyebrow">
         <span style={{ width: 7, height: 7, borderRadius: "50%", background: K.ok, boxShadow: `0 0 0 3px ${K.okSoft}` }} />

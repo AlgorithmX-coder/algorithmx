@@ -51,7 +51,8 @@ import CyberAwarenessHome from "@/app/cyber-awareness/course/page";
 
 const HOUSE = { slug: "algorithmx-individual-learners", name: "your workplace", contactName: null, contactRole: null, profile: null };
 const FIRM = { slug: "marlow-fenwick", name: "Marlow Fenwick LLP", contactName: null, contactRole: null, profile: null };
-const enrolment = (org = HOUSE) => ({ id: "e1", track: "GENERAL", trackChangedAt: null, completedAt: null, modules: [], org, user: { name: "Sam Lee", email: "sam@example.test" } });
+/* `tool` is AI Fluent's answer to its first question; the other courses never read it. */
+const enrolment = (org = HOUSE) => ({ id: "e1", track: "GENERAL", trackChangedAt: null, completedAt: null, tool: "copilot" as string | null, modules: [], org, user: { name: "Sam Lee", email: "sam@example.test" } });
 
 const PAGES = [
   ["ai-cleared", AiClearedLanding, AiClearedHome, (e: unknown) => (h.cleared = e)],
@@ -59,7 +60,7 @@ const PAGES = [
   ["cyber-awareness", CyberAwarenessLanding, CyberAwarenessHome, (e: unknown) => (h.awareness = e)],
 ] as const;
 
-type El = ReactElement<{ slug?: string; signedIn?: boolean; hasCourse?: boolean; modules?: unknown[]; course?: string }>;
+type El = ReactElement<{ slug?: string; signedIn?: boolean; hasCourse?: boolean; modules?: unknown[]; course?: string; tool?: string }>;
 const typeName = (el: El) => (el.type as { name?: string }).name;
 
 beforeEach(() => {
@@ -173,5 +174,48 @@ describe("the firm routes keep their order on /<slug>/course", () => {
     expect(typeName(el)).toBe("CourseLanding");
     expect(el.props.signedIn).toBe(true);
     expect(el.props.hasCourse).toBe(false);
+  });
+});
+
+describe("AI Fluent asks which AI tool they use first (owner, 2026-12-09)", () => {
+  const sp = (q: Record<string, string> = {}) => ({ searchParams: Promise.resolve(q) });
+  beforeEach(() => {
+    h.session = { user: { id: "u1" } };
+    h.entitled = true;
+  });
+
+  it("sends an individual who has not answered to the question", async () => {
+    h.fluent = { ...enrolment(), tool: null };
+    await expect(AiFluentHome(sp())).rejects.toThrow(/redirect \/ai-fluent\/tool$/);
+  });
+
+  it("asks a firm learner the same question", async () => {
+    h.fluent = { ...enrolment(FIRM), tool: null };
+    await expect(AiFluentHome(sp())).rejects.toThrow(/redirect \/ai-fluent\/tool$/);
+  });
+
+  it("opens the course on the tool saved on the account, which beats one in the address", async () => {
+    h.fluent = { ...enrolment(), tool: "gemini" };
+    const el = (await AiFluentHome(sp({ tool: "chatgpt" }))) as El;
+    expect(typeName(el)).toBe("ConsoleHome");
+    expect(el.props.tool).toBe("gemini");
+  });
+
+  it("lets someone whose save failed in, on the tool they picked", async () => {
+    h.fluent = { ...enrolment(), tool: null };
+    const el = (await AiFluentHome(sp({ tool: "claude" }))) as El;
+    expect(el.props.tool).toBe("claude");
+    await expect(AiFluentHome(sp({ tool: "not-a-tool" }))).rejects.toThrow(/redirect \/ai-fluent\/tool$/);
+  });
+
+  it("never asks on AI Cleared or Cyber Awareness", async () => {
+    h.cleared = { ...enrolment(), tool: null };
+    h.awareness = { ...enrolment(), tool: null };
+    const cleared = (await AiClearedHome()) as El;
+    const awareness = (await CyberAwarenessHome()) as El;
+    expect(typeName(cleared)).toBe("ConsoleHome");
+    expect(typeName(awareness)).toBe("ConsoleHome");
+    expect(cleared.props.tool).toBeUndefined();
+    expect(awareness.props.tool).toBeUndefined();
   });
 });

@@ -3,6 +3,15 @@ import type { ReactNode } from "react";
 import { K } from "./engine/tokens";
 import { COURSES, type CourseSlug } from "./engine/courses";
 import Aurora from "./Aurora";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
+
+/* Each course's own mark beside its wordmark, used exactly as built in
+ * app/components/course-marks (never redrawn). A course not listed here
+ * yet keeps the old generic spark; add its mark here when it moves over.
+ * AI Fluent: FluentSpark (owner pick 2026-12-06, live since #1324). */
+const COURSE_MARK: Partial<Record<CourseSlug, ReactNode>> = {
+  "ai-fluent": <FluentSpark size={34} style={{ flexShrink: 0 }} />,
+};
 
 /* The frame for every page outside the player: the aurora backdrop, a
  * glass header strip, a two-column body (the action on the left, the
@@ -33,13 +42,15 @@ export default function Frame({
 }) {
   const c = COURSES[course];
   const home = brand ?? { word: c.brand, href: c.home };
+  /* A portal that names its own home (brand) keeps the generic spark. */
+  const mark = brand ? undefined : COURSE_MARK[course];
   return (
     <div className="cf-page">
       <Aurora />
       <header className="cf-top">
         <div className="cf-top-left">
           <Link href={home.href} className="cf-brand">
-            <span className="cf-spark" aria-hidden />
+            {mark ?? <span className="cf-spark" aria-hidden />}
             <span className="cf-word">{home.word}</span>
           </Link>
           {firmName && (

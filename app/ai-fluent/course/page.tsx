@@ -9,6 +9,7 @@ import { FLUENT_MODULE_LIST } from "../manifests";
 import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
+import { courseHomeTool, FLUENT_TOOL_PICKER } from "../toolGate";
 
 /* /ai-fluent/course: the AI Fluent course home, as /desk-ready/course is
  * Desk Ready's. /ai-fluent itself is the course landing for everyone
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AiFluentCourse() {
+export default async function AiFluentCourse({ searchParams }: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> } = {}) {
   const session = await auth();
   if (!session?.user?.id) redirect("/ai-fluent/login?callbackUrl=%2Fai-fluent%2Fcourse");
   const userId = session.user.id;
@@ -47,6 +48,12 @@ export default async function AiFluentCourse() {
     if (await testerEnrolWorkplace(userId, AI_FLUENT_SLUG)) redirect("/ai-fluent/course");
     redirect("/ai-fluent");
   }
+
+  /* The first question (owner, 2026-12-09): which AI tool they use. Until
+     it is answered the course home sends them to it; the answer lives on
+     the enrolment and sets the tool shown here and in every module. */
+  const tool = courseHomeTool(enrolment.tool, (await searchParams)?.tool);
+  if (!tool) redirect(FLUENT_TOOL_PICKER);
 
   const [progress, playbookCount] = await Promise.all([
     Promise.resolve(new Map(enrolment.modules.map((m) => [m.module, m]))),
@@ -75,6 +82,7 @@ export default async function AiFluentCourse() {
       isAdmin={!!adminRow}
       isStaff={staff}
       playbookCount={playbookCount}
+      tool={tool}
     />
   );
 }
