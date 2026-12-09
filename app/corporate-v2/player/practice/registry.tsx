@@ -15,7 +15,7 @@ import ClearedM1Sort from "@/app/corporate-v2/modules/cleared-m1/SortEntry";
 import ClearedM2Paste from "@/app/corporate-v2/modules/cleared-m2/PasteEntry";
 import ClearedM4Inspect from "@/app/corporate-v2/modules/cleared-m4/InspectEntry";
 import ClearedM5Triage from "@/app/corporate-v2/modules/cleared-m5/TriagePractice";
-import ClearedM3Situations from "@/app/corporate-v2/modules/cleared-m3/SituationsPractice";
+import ClearedM3Reframe from "@/app/corporate-v2/modules/cleared-m3/ReframeEntry";
 import FluentSpot from "@/app/corporate-v2/modules/fluent-check/SpotEntry";
 import FluentSources from "@/app/corporate-v2/modules/fluent-check/SourcesEntry";
 import FluentLoop from "@/app/corporate-v2/modules/fluent-loop/LoopEntry";
@@ -49,7 +49,9 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   /* AI Cleared */
   sandbox: { component: ClearedM2Paste as PracticeComponent, built: () => true },
   sort: { component: ClearedM1Sort as PracticeComponent, built: () => true },
-  situations: { component: ClearedM3Situations as PracticeComponent, built: () => true },
+  /* No manifest uses `situations` since Module 3 became `reframe`. */
+  situations: placeholder,
+  reframe: { component: ClearedM3Reframe as PracticeComponent, built: () => true },
   triage: { component: ClearedM5Triage as PracticeComponent, built: () => true },
   inspect: { component: ClearedM4Inspect as PracticeComponent, built: () => true },
   /* AI Fluent */

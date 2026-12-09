@@ -180,9 +180,9 @@ export function groupFindings(grade: GradeResult, local: Finding[]): { cls: Data
       seen.add(k);
       return true;
     });
-    /* The showpiece's line for INTERNAL in an enterprise tool; the
+    /* The line for INTERNAL, the same in every tool; the
      * grader's own reason when the model marked it. */
-    const why = !fromRules && list[0]?.why ? list[0].why : c === "I" ? "Allowed in your work account." : DEFAULT_WHY[c];
+    const why = !fromRules && list[0]?.why ? list[0].why : c === "I" ? "Names nobody outside. Fine when the task needs it, in any tool." : DEFAULT_WHY[c];
     return { cls: c, items: list, why };
   });
 }

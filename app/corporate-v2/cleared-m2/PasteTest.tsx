@@ -20,14 +20,12 @@ import "./paste.css";
 
 const FIRM = "Marlow Fenwick LLP";
 const LEARNER = "Hannah";
-const CONTACT = { name: "Priya Nair", role: "Data Protection Officer" };
-const ASK_FIRST = ["Claude Team", "Gemini in Google Workspace"];
-const BANNED = ["Personal ChatGPT", "Browser extensions that read the page", "Meeting note-takers"];
+const CONTACT = "your manager or IT team";
 const STEPS = 4;
 const RANK: DataClass[] = ["R", "C", "I", "P"];
 const CLASS_SAYS: Record<DataClass, string> = {
   P: "Already on the website or the letterhead. Any tool.",
-  I: "Fine inside the firm. Allowed in your work account, never in a personal tool.",
+  I: "Names nobody outside. Fine when the task needs it, in any tool.",
   C: "A client could be identified. Swap for a placeholder before any tool.",
   R: "Bank details, NI numbers, salaries, health. Never enters a prompt.",
 };
@@ -70,7 +68,7 @@ function VerdictBody({ a }: { a: Attempt }) {
                   <span key={i}><q>{f.text}</q> <small>{f.label}</small></span>
                 ))}
               </span>
-              <span className="pt-why">{g.cls === "I" ? "Allowed in your work account." : DEFAULT_WHY[g.cls]}</span>
+              <span className="pt-why">{g.cls === "I" ? CLASS_SAYS.I : DEFAULT_WHY[g.cls]}</span>
             </li>
           ))}
         </ul>
@@ -162,16 +160,10 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
   const lastReply = [...chat.messages].reverse().find((m) => m.role === "assistant" && !m.pending)?.text ?? "";
   const gaps = useMemo(() => Array.from(new Set(lastReply.match(/\[[^\]]+\]/g) ?? [])).filter((g) => g !== "[Your name]"), [lastReply]);
 
-  const toolName = tool === "copilot" ? "Microsoft 365 Copilot" : tool === "gemini" ? "Gemini" : t.name;
-  const approved = `${toolName} on your work account`;
-  const askFirst = ASK_FIRST.filter((x) => !x.toLowerCase().includes(t.name.toLowerCase()));
-
   const rules = (
     <>
-      <p><b>Approved:</b> {approved}.</p>
-      {askFirst.length > 0 && <p><b>Ask first:</b> {askFirst.join(", ")}.</p>}
-      <p><b>Not allowed:</b> {BANNED.join(", ")}.</p>
-      <p><b>Who to ask:</b> {CONTACT.name}, {CONTACT.role}.</p>
+      <p><b>The habit:</b> the same in every tool. Company data stays out; the tool gets the shape of the task.</p>
+      <p><b>Who to tell:</b> {CONTACT}.</p>
       <ul className="pt-classes">
         {(["P", "I", "C", "R"] as DataClass[]).map((c) => (
           <li key={c}><span className="pt-cls" data-cls={c}>{CLASS_DEFAULT_NAME[c]}</span>{CLASS_SAYS[c]}</li>
