@@ -6,6 +6,7 @@ import { COURSES, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { ModuleManifest } from "@/app/ai-cleared/engine/types";
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import Player from "@/app/corporate-v2/player/Player";
+import { getAiTool } from "@/app/lib/aiTool";
 
 /* One live module page for the three workplace courses on the v2 player:
  * /ai-cleared/m/[n], /ai-fluent/m/[n] and /cyber-awareness/m/[n] each call
@@ -33,7 +34,7 @@ export async function liveModulePage({
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${base}/m/${n}`)}`);
   const userId = session.user.id;
 
-  const [entitled, enrolment] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course)]);
+  const [entitled, enrolment, savedTool] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course), getAiTool(userId)]);
   if (!entitled || !enrolment) redirect(home);
 
   const firm = firmViewOf(enrolment);
@@ -47,6 +48,7 @@ export async function liveModulePage({
       track={DB_TO_TRACK[enrolment.track]}
       firm={firm}
       firmTool={defaultToolFor(firm)}
+      savedTool={savedTool}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       courseMap={courseMap}
       initialPhase={mine && !mine.completedAt ? DB_TO_PHASE[mine.phase] : undefined}

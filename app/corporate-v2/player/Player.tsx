@@ -46,6 +46,9 @@ export type V2PlayerProps = {
   /* The firm-level tool the live route works out (defaultToolFor). The
    * learner's own pick (cv2:tool) wins over it. */
   firmTool?: Tool;
+  /** The tool on the learner's record (the picker's save); wins over the
+   * browser's pick and the firm's default. */
+  savedTool?: Tool | null;
   learnerName: string;
   courseMap: CourseMapEntry[];
   /* Resume point from ModuleProgress: the start of that phase. */
@@ -60,11 +63,11 @@ export type V2PlayerProps = {
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, savedTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
-  const tool = useLearnerTool(firmTool);
+  const tool = useLearnerTool(firmTool, savedTool);
   const ctx = useMemo(() => ({ firm, tool }), [firm, tool]);
   const t = useCallback((s: string) => fill(s, ctx), [ctx]);
   const names = firm.classNames;
