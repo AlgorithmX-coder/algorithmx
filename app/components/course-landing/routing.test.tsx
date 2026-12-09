@@ -46,8 +46,11 @@ import AiClearedLanding from "@/app/ai-cleared/page";
 import AiFluentLanding from "@/app/ai-fluent/page";
 import CyberAwarenessLanding from "@/app/cyber-awareness/page";
 import AiClearedHome from "@/app/ai-cleared/course/page";
-import AiFluentHome from "@/app/ai-fluent/course/page";
+import AiFluentCoursePage from "@/app/ai-fluent/course/page";
 import CyberAwarenessHome from "@/app/cyber-awareness/course/page";
+/* The AI Fluent course page reads ?tool= (a pick whose save failed), so it
+ * takes the page props; called bare here, as the other two are. */
+const AiFluentHome = (props: { searchParams: Promise<Record<string, string>> } = { searchParams: Promise.resolve({}) }) => AiFluentCoursePage(props);
 
 const HOUSE = { slug: "algorithmx-individual-learners", name: "your workplace", contactName: null, contactRole: null, profile: null };
 const FIRM = { slug: "marlow-fenwick", name: "Marlow Fenwick LLP", contactName: null, contactRole: null, profile: null };

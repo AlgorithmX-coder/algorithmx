@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AiFluentCourse({ searchParams }: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> } = {}) {
+export default async function AiFluentCourse({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/ai-fluent/login?callbackUrl=%2Fai-fluent%2Fcourse");
   const userId = session.user.id;
@@ -52,7 +52,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams?: 
   /* The first question (owner, 2026-12-09): which AI tool they use. Until
      it is answered the course home sends them to it; the answer lives on
      the enrolment and sets the tool shown here and in every module. */
-  const tool = courseHomeTool(enrolment.tool, (await searchParams)?.tool);
+  const tool = courseHomeTool(enrolment.tool, (await searchParams).tool);
   if (!tool) redirect(FLUENT_TOOL_PICKER);
 
   const [progress, playbookCount] = await Promise.all([
