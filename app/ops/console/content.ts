@@ -44,7 +44,7 @@ export const AXO = {
     h1Line1: "Get recruited.",
     h1Accent: "Do the real work.",
     lead: "Cyber Ops hires you as a junior security operator. Break into real targets and defend against real attacks, inside a walled range.",
-    leadBold: "You leave with a portfolio, not a certificate.",
+    leadBold: "You leave with a portfolio and a certificate.",
     buttons: [
       { label: "Sign up", href: ENROL, style: "primary" },
       { label: "See the 20 modules", href: "#curriculum", style: "ghost" },

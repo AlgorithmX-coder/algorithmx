@@ -404,7 +404,7 @@ export default function CyberStartLanding() {
                 <span className="chip mono">20 modules . about an hour each</span>
               </div>
               <h1>Get recruited.<br /><span className="g">Do the real work.</span></h1>
-              <p className="lead">Cyber Ops hires you as a junior security operator. Break into real targets, defend against real attacks, and write up real findings - inside a walled range where nothing can actually go wrong. You leave with a portfolio, not a certificate.</p>
+              <p className="lead">Cyber Ops hires you as a junior security operator. Break into real targets, defend against real attacks, and write up real findings - inside a walled range where nothing can actually go wrong. You leave with a portfolio and a certificate.</p>
               <div className="hbtns">
                 <a href="/ops/signup" className="cta">Sign up</a>
                 <a href="#curriculum" className="cta ghost">See the 20 modules &rarr;</a>
