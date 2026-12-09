@@ -71,8 +71,8 @@ export default function FrontShell({
   sub: string | null;
   /** The success notice (role=status); empty hides it. */
   notice?: string;
-  /** The error line (role=alert); empty hides it. */
-  error?: string;
+  /** The error line (role=alert): plain words, or a line with links; empty hides it. */
+  error?: ReactNode;
   /** The line under the console: an optional plain phrase, then the icon badges. */
   trust: TrustItem[];
   fxRef: MutableRefObject<FrontFx | null>;

@@ -263,6 +263,7 @@
 /* notices sit above the form, as live; both are in the DOM from load */
 .na1-msg{margin:0 0 16px;padding:11px 13px;border-radius:calc(var(--na1-fr) - 1px);font-size:13.5px;font-weight:600;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
 .na1-msg[hidden]{display:none}
+.na1-msg a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .na1-msg svg{flex:0 0 auto;margin-top:2px;display:block}
 .na1-msg.err{background:rgba(var(--na1-err-rgb),.11);border:1px solid rgba(var(--na1-err-rgb),.42);color:var(--na1-err)}
 .na1-msg.ok{background:rgba(var(--na1-ok-rgb),.1);border:1px solid rgba(var(--na1-ok-rgb),.4);color:var(--na1-ok)}

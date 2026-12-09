@@ -217,6 +217,17 @@ export const SHARED = {
     noMatch: "Those details don't match an account.",
     network: "Something went wrong. Check your connection and try again.",
     fallback: "That didn't work. Try again.",
+    /* An address that already has an account, on a sign-up page (one
+       account, every course; app/lib/existingAccount.ts). Rendered as:
+       lead, a Sign in link, "to add <course>", then the reset link. */
+    accountExists: {
+      lead: "This email already has an AlgorithmX account.",
+      signIn: "Sign in",
+      toAdd: "to add",
+      carryOn: "to carry on",
+      or: "or",
+      reset: "reset your password",
+    },
   },
 } as const;
 
