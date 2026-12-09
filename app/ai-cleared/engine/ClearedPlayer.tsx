@@ -2963,7 +2963,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
           {passed
             ? isFinal
               ? courseDone
-                ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record and your firm's training register${courseDef.certificate ? ", and your certificate is ready to download" : ""}.`
+                ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record${courseDef.certificate ? ", and your certificate is ready to download" : ""}.`
                 : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
               : fluent
                 ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. This module is on your record.`
@@ -2972,7 +2972,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
                     ? `You classified ${correct} snippets correctly and sent a cleared prompt in the sandbox. This module's score is on your record.`
                     : `You classified ${correct} snippets correctly. Your sandbox send was not fully cleared; a cleared send would lift this to full marks.`
                   : courseDone
-                    ? `You answered ${correct} of ${proveSet.length} correctly. Every module is done, so ${courseDef.name} is complete, and it is on your firm's training register.`
+                    ? `You answered ${correct} of ${proveSet.length} correctly. Every module is done, so ${courseDef.name} is complete. It is on your record.`
                     : `You answered ${correct} of ${proveSet.length} correctly. This module's score is on your record.`
             : `Pass mark is ${manifest.passMark} of ${proveSet.length}. ${isFinal ? "A retake draws a different set of questions." : "Go back over the Learn screens and try again."} Nothing is recorded until you pass.`}
         </p>

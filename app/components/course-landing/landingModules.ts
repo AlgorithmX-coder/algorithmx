@@ -38,8 +38,8 @@ export function fillForLanding(text: string): string {
   return text
     .replaceAll("{{tool}}", "an AI tool")
     .replaceAll("{{firm.name}}", INDIVIDUAL_LEARNERS_ORG_NAME)
-    .replaceAll("{{firm.approved}}", "your approved tool")
-    .replaceAll("{{firm.contact}}", "the right person")
+    .replaceAll("{{firm.approved}}", "the AI tool you use")
+    .replaceAll("{{firm.contact}}", "your manager or IT team")
     .replace(/\{\{[^}]*\}\}/g, "")
     .replace(/\s{2,}/g, " ")
     .trim();

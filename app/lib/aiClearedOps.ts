@@ -8,7 +8,6 @@ import { checkFirmSeats } from "@/app/lib/firmSeats";
 import { moduleListFor } from "@/app/lib/courseModules";
 import { COURSES, courseByKey, corporateCourse, courseOfSerial, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
-import { DEFAULT_FIRM } from "@/app/ai-cleared/engine/types";
 import { emailEquals, normaliseEmail } from "@/app/lib/emailIdentity";
 import { defaultTeamDomain, newTeamToken } from "@/app/lib/teamLink";
 import { teamJoinUrl } from "@/app/lib/firmTeamLink";
@@ -124,8 +123,9 @@ export async function createFirm(args: {
   sector?: string | null;
   contactName?: string | null;
   contactRole?: string | null;
-  /* The approved-tool line named at purchase; the firm profile starts from
-   * it so the courses never default to Copilot for a Google or ChatGPT firm. */
+  /* The tool line a buyer may name at purchase. No longer stored: every
+   * seat gets the same generic course and no firm profile is written
+   * (owner, 2026-12-09). Kept so callers need not change. */
   approvedTool?: string | null;
   plan: OrgPlan;
   seatsPurchased: number;
@@ -152,18 +152,6 @@ export async function createFirm(args: {
       teamDomain: defaultTeamDomain(args.adminEmail),
     },
   });
-  if (args.approvedTool) {
-    await prisma.firmProfile.create({
-      data: {
-        orgId: org.id,
-        approvedTools: [args.approvedTool],
-        askFirstTools: [],
-        bannedTools: [...DEFAULT_FIRM.bannedTools],
-        escalationContact: args.contactName?.trim() || DEFAULT_FIRM.contactName,
-        escalationRole: args.contactRole?.trim() || null,
-      },
-    });
-  }
   const token = newInviteToken(slug.slice(0, 6));
   await prisma.seat.create({ data: { orgId: org.id, email: normaliseEmail(args.adminEmail), inviteToken: token, team: "Admin", role: "ADMIN", course: "CYBER_SECURED" } });
   const teamLink = org.teamToken ? teamJoinUrl(args.origin, org.teamToken) : null;

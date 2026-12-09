@@ -58,14 +58,10 @@ export default async function AiFluentCourse() {
     return { ...m, done: !!p?.completedAt, phaseLabel };
   });
   const resume = modules.find((m) => m.available && !m.done && progress.has(m.n)) ?? modules.find((m) => m.available && !m.done) ?? null;
-  const profile = enrolment.org.profile;
 
   return (
     <ConsoleHome
       course="ai-fluent"
-      firmName={enrolment.org.name}
-      contactName={profile?.escalationContact ?? enrolment.org.contactName}
-      contactRole={profile?.escalationRole ?? enrolment.org.contactRole}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       track={DB_TO_TRACK[enrolment.track]}
       trackLocked={!!enrolment.trackChangedAt}

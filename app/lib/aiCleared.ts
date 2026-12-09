@@ -3,7 +3,7 @@ import { grantEntitlement } from "@/app/lib/entitlements";
 import type { ClearedTrack, CourseKey, FluentVerdict, ModulePhase, SandboxTool, SandboxVerdict } from "@prisma/client";
 import {
   CLASS_DEFAULT_NAME,
-  DEFAULT_FIRM,
+  GENERIC_FIRM,
   type FirmView,
   type Phase,
   type Tool,
@@ -87,25 +87,14 @@ export async function getEnrolments(userId: string) {
   return { cleared, fluent };
 }
 
-/* The client-safe view of the firm. A firm with no profile yet gets the
- * defaults; the manifest's placeholders resolve against this. */
-export function firmViewOf(enrolment: EnrolmentWithOrg): FirmView {
-  const p = enrolment.org.profile;
-  if (!p) return { ...DEFAULT_FIRM, name: enrolment.org.name, contactName: enrolment.org.contactName ?? DEFAULT_FIRM.contactName, contactRole: enrolment.org.contactRole ?? "" };
-  return {
-    name: enrolment.org.name,
-    contactName: p.escalationContact,
-    contactRole: p.escalationRole ?? "",
-    approvedTools: p.approvedTools,
-    askFirstTools: p.askFirstTools,
-    bannedTools: p.bannedTools,
-    classNames: {
-      P: p.classPublic || CLASS_DEFAULT_NAME.P,
-      I: p.classInternal || CLASS_DEFAULT_NAME.I,
-      C: p.classConfidential || CLASS_DEFAULT_NAME.C,
-      R: p.classRestricted || CLASS_DEFAULT_NAME.R,
-    },
-  };
+/* The client-safe view the manifests' placeholders resolve against. Every
+ * learner gets the same generic view whatever their company (owner ruling,
+ * 2026-12-09: we sell seats and ask nothing about the buyer's company), so
+ * the org's profile, contact name and contact role are never read here.
+ * The enrolment argument stays so the callers need not change. */
+export function firmViewOf(enrolment?: EnrolmentWithOrg): FirmView {
+  void enrolment;
+  return { ...GENERIC_FIRM, approvedTools: [], askFirstTools: [], bannedTools: [], classNames: { ...CLASS_DEFAULT_NAME } };
 }
 
 /* Which simulator the firm's approved list points at. Copilot is the

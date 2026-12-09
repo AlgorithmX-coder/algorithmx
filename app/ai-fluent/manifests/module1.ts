@@ -36,7 +36,7 @@ export const FLUENT_MODULE_1: ModuleManifest = {
       heading: "Six rules run under every prompt you write.",
       lead: "Whichever course you started with, these apply from your first send.",
       cards: [
-        { title: "Use only {{firm.name}}'s approved tool", tag: "Rule 1", tint: "I", body: "Work goes into {{firm.approved}}. A personal account is never a work tool, even on a work laptop. Unsure? Ask {{firm.contact}} first." },
+        { title: "Company data stays out of every AI tool", tag: "Rule 1", tint: "I", body: "Whatever tool you use, on whatever account, the habit is the same: company data never goes in. Unsure? Ask {{firm.contact}} first." },
         { title: "{{class.R}} never goes in", tag: "Rule 2", tint: "R", body: "Bank details, National Insurance numbers, salaries, health and HR records. Never in a prompt, not once." },
         { title: "{{class.C}} goes in as placeholders", tag: "Rule 3", tint: "C", body: "Client names, contacts, disputes, draft advice: swap them for placeholders, then fill the gaps in yourself afterwards." },
         { title: "Check it before you rely on it", tag: "Rule 4", tint: "warn", body: "Anything the tool supplied, rather than you, is a claim until you check it against a source you trust. Open every citation." },

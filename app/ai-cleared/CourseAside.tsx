@@ -1,17 +1,17 @@
 import SimPreview from "./SimPreview";
-import { COURSES, type CourseSlug } from "./engine/courses";
+import { type CourseSlug } from "./engine/courses";
 import { K } from "./engine/tokens";
+import { GENERIC_CONTACT, PRACTICE_FIRM_NAME } from "./engine/types";
 import { moduleListFor } from "@/app/lib/courseModules";
 
 const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
-/* The right-hand context on the outer pages: the firm, the course's
- * modules with their minutes, a look at the simulator they will practise
- * in, or (Cyber Awareness home) who to tell when something goes wrong. */
+/* The right-hand context on the outer pages: the course's modules with
+ * their minutes, a look at the simulator they will practise in, or (Cyber
+ * Awareness home) who to tell when something goes wrong. It names no
+ * company and no contact (owner, 2026-12-09): the practice window is
+ * signed in to the invented practice company. */
 export default function CourseAside({
-  firmName,
-  contactName,
-  contactRole,
   learnerName,
   done,
   showWindow,
@@ -19,9 +19,6 @@ export default function CourseAside({
   showReport,
   course = "ai-cleared",
 }: {
-  firmName: string;
-  contactName?: string | null;
-  contactRole?: string | null;
   learnerName?: string;
   /* Module numbers already cleared. */
   done?: number[];
@@ -35,16 +32,8 @@ export default function CourseAside({
 }) {
   const list = moduleListFor(course);
   const total = list.reduce((a, m) => a + m.minutes, 0);
-  const c = COURSES[course];
   return (
     <>
-      <div className="cf-card cf-firmcard">
-        <span className="cf-avatar">{firmName.slice(0, 1).toUpperCase()}</span>
-        <span>
-          <b>{firmName}</b>
-          <small>{contactName ? `Ask ${contactName}${contactRole ? `, ${contactRole}` : ""}` : `Your firm's ${c.name} programme`}</small>
-        </span>
-      </div>
       {showModules && (
       <div className="cf-card">
         <div className="cf-label">{WORDS[list.length] ?? list.length} modules · about {total} minutes</div>
@@ -66,7 +55,7 @@ export default function CourseAside({
         <div className="cf-card">
           <div className="cf-label">If something goes wrong</div>
           <p style={{ margin: "0 0 8px", fontSize: 15, lineHeight: 1.5, color: K.ink }}>
-            Tell {contactName ? <b>{contactName}</b> : "your firm's named contact"} straight away, by phone or in person.
+            Tell <b>{GENERIC_CONTACT}</b> straight away, by phone or in person.
           </p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: K.muted }}>Nobody is blamed for reporting, even a false alarm.</p>
         </div>
@@ -74,9 +63,9 @@ export default function CourseAside({
       {showWindow && (
         <div>
           <div className="cf-window">
-            <SimPreview firmName={firmName} learnerName={learnerName ?? "you"} />
+            <SimPreview firmName={PRACTICE_FIRM_NAME} learnerName={learnerName ?? "you"} />
           </div>
-          <div className="cf-window-cap">Where you practise: a copy of your firm&rsquo;s tool, on practice data</div>
+          <div className="cf-window-cap">Where you practise: a copy of the AI tool you use, on practice data</div>
         </div>
       )}
     </>

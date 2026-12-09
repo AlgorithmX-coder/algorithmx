@@ -5,6 +5,7 @@ import CorporateBrand from "@/app/corporate/CorporateBrand";
 import DeadEnd from "@/app/components/dead-end/DeadEnd";
 import { COURSES, type CourseSlug } from "../../engine/courses";
 import SimPreview from "../../SimPreview";
+import { PRACTICE_FIRM_NAME } from "../../engine/types";
 
 /* The pieces both join pages share, the personal invite and the firm's
  * team link: the room (the Campus Console firm family), the right-hand
@@ -73,19 +74,19 @@ export function DeadLink({ eyebrow, head, body, actions }: { eyebrow: string; he
   );
 }
 
-/* The right-hand context, as the old CourseAside drew it: the firm and who
- * to ask, the course's modules with their minutes, and the live simulator
- * window they will practise in. */
-export function Aside({ course, firmName, contactName, contactRole, learnerName }: { course: CourseSlug; firmName: string; contactName?: string | null; contactRole?: string | null; learnerName?: string }) {
+/* The right-hand context: the company whose seat this is (never a contact,
+ * owner 2026-12-09), the course's modules with their minutes, and the
+ * simulator window they will practise in, signed in to the practice company. */
+export function Aside({ course, firmName, learnerName }: { course: CourseSlug; firmName: string; learnerName?: string }) {
   const list = moduleListFor(course);
   const total = list.reduce((a, m) => a + m.minutes, 0);
   return (
-    <aside className="r6-aside" aria-label="Your firm and the course" {...rise(4)}>
+    <aside className="r6-aside" aria-label="Your company and the course" {...rise(4)}>
       <div className="r6-card r6-firmcard">
         <span className="r6-avatar" aria-hidden="true">{firmName.slice(0, 1).toUpperCase()}</span>
         <span>
           <b>{firmName}</b>
-          <small>{contactName ? `Ask ${contactName}${contactRole ? `, ${contactRole}` : ""}` : `Your firm's ${COURSES[course].name} programme`}</small>
+          <small>{`Your company's ${COURSES[course].name} seats`}</small>
         </span>
       </div>
       <div className="r6-card">
@@ -102,9 +103,9 @@ export function Aside({ course, firmName, contactName, contactRole, learnerName 
       </div>
       <div>
         <div className="r6-window sim" inert>
-          <div className="r6-simscale"><SimPreview firmName={firmName} learnerName={learnerName ?? "you"} /></div>
+          <div className="r6-simscale"><SimPreview firmName={PRACTICE_FIRM_NAME} learnerName={learnerName ?? "you"} /></div>
         </div>
-        <div className="r6-wcap">Where you practise: a copy of your firm&rsquo;s tool, on practice data</div>
+        <div className="r6-wcap">Where you practise: a copy of the AI tool you use, on practice data</div>
       </div>
     </aside>
   );

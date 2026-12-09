@@ -313,7 +313,7 @@ export const AWARENESS_MODULE_2: ModuleManifest = {
       columns: 1,
       cards: [
         { title: "Do not click, reply or scan", tint: "crit", body: "Not even to ask \"is this really you?\", or to unsubscribe.", detail: "A reply tells them the address is live and watched, and pulls you into a conversation with the attacker. An unsubscribe link in a phish is just another link. Leave it where it is." },
-        { title: "Report it", tint: "warn", body: "Use your firm's report button if you have one, or tell {{firm.contact}}.", detail: "A report lets the people who look after {{firm.name}}'s systems block the sender and warn everyone else who got the same message. It takes seconds. Module 8 covers reporting in full." },
+        { title: "Report it", tint: "warn", body: "Use the report button in your mail app if you have one, or tell {{firm.contact}}.", detail: "A report lets the people who look after your company's systems block the sender and warn everyone else who got the same message. It takes seconds. Module 8 covers reporting in full." },
         { title: "Check through a channel you already trust", tint: "ok", body: "If it might be real, ask the sender another way.", detail: "Call the number you already have, open the website by typing it yourself or from a bookmark, or message the person in a new chat you start. A real request survives the check." },
       ],
       note: "Clicked already, or typed something in? Tell {{firm.contact}} straight away, as in Module 1. Fast and honest beats perfect.",

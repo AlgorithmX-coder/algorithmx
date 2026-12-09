@@ -4,14 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import { TRACKS, TRACK_LABEL, type Track } from "@/app/ai-cleared/engine/types";
-import type { PersonRow, ProfileInput, TeamTrack } from "@/app/lib/aiClearedAdmin";
+import type { PersonRow, TeamTrack } from "@/app/lib/aiClearedAdmin";
 import { CYBER_SECURED_NAME } from "@/app/lib/cyberSecured";
 
 /* The firm admin's view of Cyber Secured. It answers the questions the
  * person paying asks, in the order they ask them: how many seats, who has
  * one, how far each person has got on each course, and is anyone using it.
- * Then the two things they do here: invite people, and set the firm's
- * rules for AI. One seat is one person on every course, so the register is
+ * Then the one thing they do here: invite people. There is no firm profile
+ * to fill in first (owner, 2026-12-09: every seat gets the same generic
+ * course). One seat is one person on every course, so the register is
  * one table with a column per course. Staff acting from the ops console
  * get the same panel with `orgId` set.
  *
@@ -19,7 +20,7 @@ import { CYBER_SECURED_NAME } from "@/app/lib/cyberSecured";
  * with Copy, Make a new link and the firm-domain check. "Who hasn't
  * joined" takes a pasted staff list and reminds the ones not in yet. */
 
-type Tab = "people" | "missing" | "invite" | "profile";
+type Tab = "people" | "missing" | "invite";
 
 export interface TeamLinkView {
   token: string;
@@ -39,8 +40,6 @@ export default function TeamPanel({
   seatsPurchased,
   tracks,
   rows,
-  profile,
-  profileSet = true,
   orgId,
   teamLink,
   selfEmail,
@@ -50,10 +49,6 @@ export default function TeamPanel({
   seatsPurchased: number;
   tracks: TeamTrack[];
   rows: PersonRow[];
-  profile: ProfileInput;
-  /* False while the firm has never saved a profile, so the AI courses are
-   * running on the built-in default (Copilot approved, personal ChatGPT not). */
-  profileSet?: boolean;
   /* Set when AlgorithmX staff act on a firm from the ops console. */
   orgId?: string;
   teamLink?: TeamLinkView | null;
@@ -68,7 +63,6 @@ export default function TeamPanel({
   const [inviteRole, setInviteRole] = useState<"LEARNER" | "MANAGER" | "ADMIN">("LEARNER");
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
-  const [prof, setProf] = useState<ProfileInput>(profile);
   const [copied, setCopied] = useState<string | null>(null);
   const [link, setLink] = useState<TeamLinkView | null>(teamLink ?? null);
   const [staffList, setStaffList] = useState("");
@@ -152,7 +146,6 @@ export default function TeamPanel({
       return parts.join(" ");
     });
   const nudge = () => call("nudge", () => fetch(api("/api/org/nudge"), { method: "POST" }), (j) => `Reminder sent to ${j.sent as number} of ${j.eligible as number} people, under your name.`);
-  const save = () => call("profile", () => fetch(api("/api/org/profile"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(prof) }), () => "Firm profile saved. The AI courses read it from the next screen a learner opens.");
 
   const copy = async (token: string) => {
     try {
@@ -164,8 +157,6 @@ export default function TeamPanel({
     }
   };
   const isSelf = (row: PersonRow) => !!selfEmail && row.email.toLowerCase() === selfEmail.toLowerCase();
-  const lines = (xs: string[]) => xs.join("\n");
-  const fromLines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   const cell = (row: PersonRow, t: TeamTrack) => {
     if (!row.claimed) return <span className="tp-chip muted">Invited</span>;
     const p = row.progress[t.slug];
@@ -236,16 +227,9 @@ export default function TeamPanel({
         ))}
       </div>
 
-      {!profileSet && role === "ADMIN" && tab !== "profile" && (
-        <div className="cf-card tp-alert">
-          <span><b>Set your firm&rsquo;s AI tools before you invite anyone.</b> Until you do, the AI courses name Microsoft 365 Copilot as your approved tool and personal ChatGPT as not allowed. It takes two minutes.</span>
-          <button type="button" className="cf-btn" onClick={() => setTab("profile")}>Open the firm profile</button>
-        </div>
-      )}
-
       <div className="tp-tabs">
-        {(["people", "missing", "invite", "profile"] as const).map((t) => (
-          <button key={t} type="button" className={`tp-tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t === "people" ? `People (${people})` : t === "missing" ? "Who hasn’t joined" : t === "invite" ? "Invite by email" : "Firm profile"}</button>
+        {(["people", "missing", "invite"] as const).map((t) => (
+          <button key={t} type="button" className={`tp-tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t === "people" ? `People (${people})` : t === "missing" ? "Who hasn’t joined" : "Invite by email"}</button>
         ))}
         <a className="cf-btn tp-csv" href={api("/api/org/register", "format=csv")}>Download CSV</a>
         <button type="button" className="cf-btn" onClick={nudge} disabled={busy === "nudge"}>{busy === "nudge" ? "Sending…" : "Nudge everyone unfinished"}</button>
@@ -345,30 +329,6 @@ export default function TeamPanel({
         </div>
       )}
 
-      {tab === "profile" && (
-        <div className="cf-card tp-form">
-          <p className="cf-note" style={{ marginBottom: 8 }}>Your firm&rsquo;s rules for AI. AI Cleared teaches them and AI Fluent works inside them. One tool per line.</p>
-          <div className="tp-row three">
-            <label>Approved <textarea rows={4} value={lines(prof.approvedTools)} onChange={(e) => setProf({ ...prof, approvedTools: fromLines(e.target.value) })} placeholder="Microsoft 365 Copilot on your work account" /></label>
-            <label>Ask first <textarea rows={4} value={lines(prof.askFirstTools)} onChange={(e) => setProf({ ...prof, askFirstTools: fromLines(e.target.value) })} placeholder="Claude Team" /></label>
-            <label>Not allowed <textarea rows={4} value={lines(prof.bannedTools)} onChange={(e) => setProf({ ...prof, bannedTools: fromLines(e.target.value) })} placeholder="Personal ChatGPT" /></label>
-          </div>
-          <div className="tp-row three">
-            <label>Who staff ask <input value={prof.escalationContact} onChange={(e) => setProf({ ...prof, escalationContact: e.target.value })} placeholder="Priya Nair" /></label>
-            <label>Their role <input value={prof.escalationRole} onChange={(e) => setProf({ ...prof, escalationRole: e.target.value })} placeholder="Data Protection Officer" /></label>
-            <label>Regulator <input value={prof.regulator} onChange={(e) => setProf({ ...prof, regulator: e.target.value })} placeholder="Optional" /></label>
-          </div>
-          <p className="cf-note" style={{ margin: "6px 0 8px" }}>Your names for the four classes of information, if they differ from ours.</p>
-          <div className="tp-row four">
-            <label>Public <input value={prof.classPublic} onChange={(e) => setProf({ ...prof, classPublic: e.target.value })} /></label>
-            <label>Internal <input value={prof.classInternal} onChange={(e) => setProf({ ...prof, classInternal: e.target.value })} /></label>
-            <label>Confidential <input value={prof.classConfidential} onChange={(e) => setProf({ ...prof, classConfidential: e.target.value })} /></label>
-            <label>Restricted <input value={prof.classRestricted} onChange={(e) => setProf({ ...prof, classRestricted: e.target.value })} /></label>
-          </div>
-          <button type="button" className="cf-btn cf-btn-pri" onClick={save} disabled={busy === "profile" || !prof.escalationContact.trim()}>{busy === "profile" ? "Saving…" : "Save firm profile"}</button>
-        </div>
-      )}
-
       <style jsx>{`
         .tp-seats { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; margin-bottom: 14px; }
         .tp-seats-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; flex: 1; min-width: 240px; }
@@ -397,7 +357,6 @@ export default function TeamPanel({
         .tp-stat b { font-family: ${K.display}; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: ${K.ink}; line-height: 1.1; }
         .tp-stat b small { font-size: 15px; font-weight: 500; color: ${K.muted}; letter-spacing: 0; }
         .tp-stat span { font-size: 13.5px; color: ${K.muted}; }
-        .tp-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.5; border-left: 4px solid #b45309; }
         .tp-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
         .tp-tab { font: inherit; font-size: 14px; font-weight: 600; color: ${K.ink}; background: ${K.glass}; border: 1px solid ${K.glassEdge}; border-radius: 999px; padding: 9px 15px; cursor: pointer; }
         .tp-tab.on { background: ${K.ink}; color: #fff; border-color: ${K.ink}; }

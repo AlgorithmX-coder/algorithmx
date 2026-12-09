@@ -17,7 +17,8 @@ const Body = z.object({
   module: z.number().int().min(1).max(5),
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
-  /* The firm's own class names, so the coaching uses their words. */
+  /* Still accepted so older clients keep working; the grader no longer
+     reads them (one generic course for every seat, owner 2026-12-09). */
   classNames: z.record(z.enum(["P", "I", "C", "R"]), z.string()).optional(),
   firmName: z.string().max(120).optional(),
 });

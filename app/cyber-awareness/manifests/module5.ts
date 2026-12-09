@@ -216,7 +216,7 @@ const BLOCK: TrackBlock = {
         "Email the wrong Jo to ask her to delete it, and leave it at that.",
       ],
       answer: 1,
-      why: "Speed matters. A recall often fails, and asking her to delete it may help, but it is not your call to close the matter. Sending personal data to the wrong person is a data breach, and the firm may have only 72 hours from becoming aware of it to report it to the ICO. Tell {{firm.contact}} or the data protection contact, and let them decide. Nobody is blamed for saying so fast.",
+      why: "Speed matters. A recall often fails, and asking her to delete it may help, but it is not your call to close the matter. Sending personal data to the wrong person is a data breach, and the firm may have only 72 hours from becoming aware of it to report it to the ICO. Tell {{firm.contact}} at once, and let them decide. Nobody is blamed for saying so fast.",
     },
     {
       kind: "choose",
@@ -227,14 +227,14 @@ const BLOCK: TrackBlock = {
         "Tell your manager it may be late, and ask IT for a way to reach it.",
       ],
       answer: 2,
-      why: "Both shortcuts put client data somewhere {{firm.name}} cannot protect, see or get back, and a strong password does not change who controls the account. A late report is a conversation; client data in a personal account is a breach. IT may well have a way in for you tonight.",
+      why: "Both shortcuts put client data somewhere your company cannot protect, see or get back, and a strong password does not change who controls the account. A late report is a conversation; client data in a personal account is a breach. IT may well have a way in for you tonight.",
     },
     {
       kind: "choose",
       stem: "A client rings and says: \"I want a copy of everything you hold about me.\" She uses no formal words, and has not put it in writing. What do you do next?",
       options: [
         "Ask her to put it in writing first, or it does not count as a request.",
-        "Pass it to {{firm.name}}'s data protection contact today, with the date.",
+        "Pass it on to {{firm.contact}} today, with the date it came in.",
         "Send her whatever you can find in your own inbox, to save her waiting.",
       ],
       answer: 1,
@@ -260,7 +260,7 @@ const BLOCK: TrackBlock = {
         "Ask them to delete it, and tell {{firm.contact}} it was shared there.",
       ],
       answer: 2,
-      why: "An ID document on a personal messaging app is outside the firm's control: on every phone in the group, and in their backups. Deleting your own copy leaves everyone else's. In the NHS Lanarkshire case, a group like this had someone from outside added by mistake. Have it removed, tell {{firm.contact}}, and use the tool {{firm.name}} has approved.",
+      why: "An ID document on a personal messaging app is outside the firm's control: on every phone in the group, and in their backups. Deleting your own copy leaves everyone else's. In the NHS Lanarkshire case, a group like this had someone from outside added by mistake. Have it removed, tell {{firm.contact}}, and use your company's own messaging tool.",
     },
   ],
 };
@@ -285,7 +285,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
       eyebrow: "Module 5 of 8 · about 15 minutes",
       heading: "A data breach can be one click on Send.",
       lead: "Not every breach needs a criminal. Plenty start with someone doing their job: an email to the wrong Sam, a spreadsheet with a tab nobody noticed, a link anyone can open. This module is about the data you handle every day: what counts as personal data, where it must never live, how to send and share it safely, and what to do the moment it goes wrong.",
-      note: "The cases come from the UK regulator's published reports, linked on each card. Every person, firm, client and address in the practice is invented. This is not legal advice: {{firm.name}}'s data protection contact decides how the rules apply at your firm.",
+      note: "The cases come from the UK regulator's published reports, linked on each card. Every person, firm, client and address in the practice is invented. This is not legal advice: your company decides how the rules apply to your work.",
       cta: "Show me what counts",
     },
     {
@@ -323,8 +323,8 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
     },
     {
       kind: "tiles",
-      eyebrow: "Learn · {{firm.name}}'s data classes",
-      heading: "Four classes, in {{firm.name}}'s own names: the same ones AI Cleared uses.",
+      eyebrow: "Learn · the four data classes",
+      heading: "Four classes of data: the same ones AI Cleared uses.",
       tiles: [
         { cls: "P", title: "Already public.", body: "On the website or in a published report. Fine to share anywhere." },
         { cls: "I", title: "Fine inside the firm, not outside it.", body: "Rotas, internal notices, a colleague's name and work email. Firm systems only, never a personal account." },
@@ -336,7 +336,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
         snippet: "A spreadsheet of staff sickness absence, with the reason for each one.",
         options: ["I", "C", "R"],
         answer: "R",
-        why: "Health information about named people is special category data, so it belongs in {{firm.name}}'s highest class, {{class.R}}. That name is on the label of every file in the practice later.",
+        why: "Health information about named people is special category data, so it belongs in the highest class, {{class.R}}. That name is on the label of every file in the practice later.",
       },
     },
     {
@@ -370,7 +370,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · where data must not live",
       heading: "On the firm's systems, and nowhere else. Tap each.",
-      lead: "Each of these feels like a shortcut. Each one takes data somewhere {{firm.name}} cannot see, protect or get back.",
+      lead: "Each of these feels like a shortcut. Each one takes data somewhere your company cannot see, protect or get back.",
       reveal: true,
       columns: 2,
       cards: [
@@ -390,7 +390,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "WhatsApp and personal messaging",
           tint: "crit",
           body: "A team group chat that is quicker than email.",
-          detail: "The ICO reprimanded NHS Lanarkshire in 2023. As reported, 26 staff used a WhatsApp group the health board had not approved to share patient information on more than 500 occasions over two years, and someone who was not on the staff was added by mistake. Use the messaging tool {{firm.name}} has approved, and keep client and personal details out of anything else.",
+          detail: "The ICO reprimanded NHS Lanarkshire in 2023. As reported, 26 staff used a WhatsApp group the health board had not approved to share patient information on more than 500 occasions over two years, and someone who was not on the staff was added by mistake. Use your company's own messaging tool, and keep client and personal details out of anything else.",
           sources: [SOURCES.lanarkshire, SOURCES.lanarkshireNews],
         },
         {
@@ -409,7 +409,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "AI tools",
           tint: "I",
           body: "Pasting client or personal data into a chatbot to tidy it up.",
-          detail: "That is AI Cleared's ground: run its paste test before anything goes into an AI tool, and use only the tools {{firm.name}} has approved.",
+          detail: "That is AI Cleared's ground: whatever AI tool you use, company data never goes in it.",
         },
       ],
       note: "The rule under all six: work data stays on work systems, where the firm can protect it and you can find it again.",
@@ -432,7 +432,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "Bcc, not To, for a group",
           tint: "crit",
           body: "Forty clients in the To line can all see each other.",
-          detail: "Every address in To or CC is shown to everyone who gets the email: who your clients are, and how to reach them. The ICO says it has seen hundreds of breach reports where someone forgot Bcc. For sensitive mailings, such as anything about health, it advises going further, with a bulk email service, mail merge or a secure transfer service. Ask what {{firm.name}} uses.",
+          detail: "Every address in To or CC is shown to everyone who gets the email: who your clients are, and how to reach them. The ICO says it has seen hundreds of breach reports where someone forgot Bcc. For sensitive mailings, such as anything about health, it advises going further, with a bulk email service, mail merge or a secure transfer service. Ask what your company uses.",
           sources: [SOURCES.icoSecurity, SOURCES.ymcaNews],
         },
         {
@@ -495,7 +495,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "Keep only what you need",
           tint: "I",
           body: "Data you no longer need is risk with nothing in return.",
-          detail: "The ICO's guidance is that personal data must not be kept for longer than it is needed, and that firms should set retention periods and review what they hold. Follow {{firm.name}}'s retention rules, and do not keep your own copies just in case.",
+          detail: "The ICO's guidance is that personal data must not be kept for longer than it is needed, and that firms should set retention periods and review what they hold. Follow your company's retention rules, and do not keep your own copies just in case.",
           sources: [SOURCES.icoStorage],
         },
       ],
@@ -512,7 +512,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           tag: "Hours matter",
           tint: "crit",
           body: "The wrong recipient, a lost file, something shared too widely: say so at once.",
-          detail: "Sending personal data to the wrong person is a personal data breach. If a breach is likely to put people at risk, the firm must report it to the ICO within 72 hours of becoming aware of it, and if the risk is high, tell the people affected too. That clock may be running from the moment you notice. Tell {{firm.contact}} or {{firm.name}}'s data protection contact straight away: what went, to whom, and when. They decide what happens next. Do not try to tidy it up quietly. Module 8 covers how to report.",
+          detail: "Sending personal data to the wrong person is a personal data breach. If a breach is likely to put people at risk, the firm must report it to the ICO within 72 hours of becoming aware of it, and if the risk is high, tell the people affected too. That clock may be running from the moment you notice. Tell {{firm.contact}} straight away: what went, to whom, and when. They decide what happens next. Do not try to tidy it up quietly. Module 8 covers how to report.",
           sources: [SOURCES.icoBreach],
         },
         {
@@ -520,7 +520,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           tag: "Pass it on today",
           tint: "I",
           body: "A client, a colleague or a member of the public asks what you hold about them.",
-          detail: "People have a right to a copy of their personal data. The ICO says a request can be made verbally or in writing, including on social media, with no special words, and the firm must answer within one month. So a call saying \"send me everything you have on me\" counts. Pass it to {{firm.name}}'s data protection contact the same day, with the date it came in, and do not send anything yourself.",
+          detail: "People have a right to a copy of their personal data. The ICO says a request can be made verbally or in writing, including on social media, with no special words, and the firm must answer within one month. So a call saying \"send me everything you have on me\" counts. Pass it to {{firm.contact}} the same day, with the date it came in, and do not send anything yourself.",
           sources: [SOURCES.icoSar],
         },
       ],

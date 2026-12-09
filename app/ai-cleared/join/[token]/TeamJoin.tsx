@@ -28,7 +28,6 @@ type TeamOrg = {
   teamDomain: string | null;
   contactName: string | null;
   contactRole: string | null;
-  profile: { escalationContact: string; escalationRole: string | null } | null;
 };
 
 async function originNow(): Promise<string> {
@@ -42,9 +41,7 @@ export default async function TeamJoin({ org, token }: { org: TeamOrg; token: st
   const session = await auth();
   const here = `/ai-cleared/join/${encodeURIComponent(token)}`;
   const lead = await leadOf(org.id);
-  const contact = org.profile?.escalationContact ?? org.contactName;
-  const role = org.profile?.escalationRole ?? org.contactRole;
-  const aside = (learnerName?: string) => <Aside course="ai-cleared" firmName={org.name} contactName={contact} contactRole={role} learnerName={learnerName} />;
+  const aside = (learnerName?: string) => <Aside course="ai-cleared" firmName={org.name} learnerName={learnerName} />;
   const tracks = SECURED_TRACKS.filter((t) => t.live);
   const atDomain = org.teamDomain ? `@${org.teamDomain}` : null;
 

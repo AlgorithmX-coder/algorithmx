@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const seat = await prisma.seat.findUnique({ where: { inviteToken: token }, include: { org: { include: { profile: { select: { escalationContact: true, escalationRole: true } } } } } });
+  const seat = await prisma.seat.findUnique({ where: { inviteToken: token }, include: { org: true } });
 
   if (!seat) {
     const teamOrg = await findTeamOrg(token);
@@ -46,9 +46,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   const course = seat.course === "AI_FLUENT" ? COURSES["ai-fluent"] : COURSES["ai-cleared"];
   const session = await auth();
   const here = `/ai-cleared/join/${encodeURIComponent(token)}`;
-  const contact = seat.org.profile?.escalationContact ?? seat.org.contactName;
-  const role = seat.org.profile?.escalationRole ?? seat.org.contactRole;
-  const aside = (learnerName?: string) => <Aside course={course.slug} firmName={seat.org.name} contactName={contact} contactRole={role} learnerName={learnerName} />;
+  const aside = (learnerName?: string) => <Aside course={course.slug} firmName={seat.org.name} learnerName={learnerName} />;
   const tracks = SECURED_TRACKS.filter((t) => t.live);
 
   if (!session?.user?.id) {

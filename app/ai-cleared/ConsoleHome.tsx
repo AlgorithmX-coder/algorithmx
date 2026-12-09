@@ -17,9 +17,6 @@ const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight
  * complete it links to the course's certificate (every course issues one,
  * owner 2026-12-08). */
 export default function ConsoleHome({
-  firmName,
-  contactName,
-  contactRole,
   learnerName,
   track,
   trackLocked,
@@ -31,9 +28,6 @@ export default function ConsoleHome({
   course = "ai-cleared",
   playbookCount,
 }: {
-  firmName: string;
-  contactName?: string | null;
-  contactRole?: string | null;
   learnerName: string;
   track: Track;
   trackLocked: boolean;
@@ -61,9 +55,8 @@ export default function ConsoleHome({
   return (
     <Frame
       course={course}
-      firmName={firmName}
       meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}</>}
-      aside={<CourseAside course={course} firmName={firmName} contactName={contactName} contactRole={contactRole} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} />}
+      aside={<CourseAside course={course} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} />}
     >
       <span className="cf-eyebrow">
         <span style={{ width: 7, height: 7, borderRadius: "50%", background: K.ok, boxShadow: `0 0 0 3px ${K.okSoft}` }} />
@@ -88,7 +81,7 @@ export default function ConsoleHome({
           </h1>
           <p className="cf-note">
             {complete
-              ? "Every module done. The course is complete, and it is on your firm's training register."
+              ? "Every module done. The course is complete, and it is on your record."
               : next
                 ? `Next up: Module ${next.n}, ${next.title}, about ${next.minutes} minutes.`
                 : anyOpen
