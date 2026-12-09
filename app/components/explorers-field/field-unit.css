@@ -77,6 +77,11 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-screen .play{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:rgba(5,10,24,.35);color:#fff}
 .cx9 .cx9-screen .play span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--or2),var(--or));box-shadow:0 0 0 6px rgba(255,106,43,.25)}
 .cx9 .cx9-screen .play svg{width:24px;height:24px;margin-left:3px}
+.cx9 .cx9-screen .snd{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(var(--cy-rgb),.6);border-left:3px solid var(--cy);background:rgba(5,10,24,.8);color:#fff;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 18px -6px rgba(var(--cy-rgb),.8);transition:background .2s,border-color .2s}
+.cx9 .cx9-screen .snd svg{display:inline-block;flex:none;width:18px;height:18px;color:var(--cy)}
+.cx9 .cx9-screen .snd:hover{background:rgba(5,10,24,.94);border-color:var(--cy)}
+.cx9 .cx9-screen .snd:focus-visible{outline:2px solid var(--cy);outline-offset:2px;border-radius:0}
+@media (max-width:480px){.cx9 .cx9-screen .snd{left:8px;bottom:8px;padding:0 12px;font-size:10px;letter-spacing:.12em}}
 .cx9 .cx9-art{position:relative;padding-bottom:128px}
 .cx9 .cx9-wanted{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:14px;padding:0 18px;margin:0;list-style:none}
 .cx9 .cx9-wanted figure{position:relative;margin:0;width:29%;max-width:150px;background:#fff;padding:6px 6px 8px;border:1px solid var(--line2);box-shadow:0 18px 30px -16px rgba(10,22,40,.6);transform:rotate(var(--r));transition:transform .3s var(--ease)}

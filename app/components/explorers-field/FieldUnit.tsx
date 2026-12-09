@@ -60,34 +60,107 @@ function Nav() {
   );
 }
 
-/* ── the hero screen: the real trailer, muted and looping. Muted is set on
-   the element before play() (React's muted prop alone does not reach the
-   DOM attribute, and an unmuted autoplay is refused). If even a muted play
-   is refused, or the visitor prefers reduced motion, a play button shows. ── */
+/* ── the hero screen: the real trailer. The film talks, so it first tries
+   to play once through from the top WITH sound. Browsers usually refuse
+   that on a first visit, so it falls back to the muted loop (muted is set
+   on the element before play(): React's muted prop alone does not reach
+   the DOM attribute) and switches the sound on at the visitor's first
+   tap or key press anywhere on the page, unless they pressed Mute or the
+   page is paused. A sound run that reaches the end drops back to the
+   muted loop. If even a muted play is refused, or the visitor prefers
+   reduced motion, a play button shows; it starts the film with sound.
+   The Play with sound / Mute button keeps the visitor in control. ── */
 function Trailer({ still }: { still: boolean }) {
   const V = CX.hero.video, S = CX.hero.screen;
   const ref = useRef<HTMLVideoElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const [needsTap, setNeedsTap] = useState(false);
+  const [sound, setSound] = useState(false);
   const started = useRef(false);
+  const userMuted = useRef(false);
+  const stillRef = useRef(still);
 
-  const start = useCallback(() => {
+  /* the muted loop; a refusal shows the centre play button */
+  const playMutedLoop = useCallback(() => {
     const v = ref.current;
     if (!v) return;
     v.muted = true;
+    v.loop = true;
+    setSound(false);
     v.play().then(() => { started.current = true; setNeedsTap(false); }).catch(() => setNeedsTap(true));
   }, []);
+
+  /* once through from the top with sound; rejects if the browser refuses */
+  const playWithSound = useCallback((): Promise<void> => {
+    const v = ref.current;
+    if (!v) return Promise.reject(new Error("no video"));
+    v.currentTime = 0;
+    v.muted = false;
+    v.loop = false;
+    return v.play().then(() => { started.current = true; setNeedsTap(false); setSound(true); });
+  }, []);
+
+  const toggleSound = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (sound) { userMuted.current = true; v.muted = true; setSound(false); return; }
+    playWithSound().catch(playMutedLoop);
+  };
+
+  /* the centre play button: a real tap, so sound is allowed */
+  const start = () => { playWithSound().catch(playMutedLoop); };
+
+  /* only fires once a sound run (loop off) reaches the end */
+  const onEnded = () => playMutedLoop();
 
   useEffect(() => {
     if (reducedMotion()) {
       const id = window.setTimeout(() => setNeedsTap(true), 0);
       return () => window.clearTimeout(id);
     }
-    start();
-  }, [start]);
+    /* a touch only lets a page play sound once the finger lifts, so listen
+       for the release events as well as the press */
+    const EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+    const opts = { capture: true } as const;
+    let alive = true, armed = false, trying = false;
+    const disarm = () => {
+      if (!armed) return;
+      armed = false;
+      EVENTS.forEach((n) => window.removeEventListener(n, onFirst, opts));
+    };
+    /* the first interaction anywhere switches the sound on; it never
+       cancels or alters that interaction */
+    function onFirst(e: Event) {
+      const t = e.target;
+      /* the trailer's own buttons do their own thing; the page pause button
+         is not a request for sound, so wait for the next interaction */
+      if (t instanceof Element) {
+        if (t.closest(".cx9-pause")) return;
+        if (screenRef.current?.contains(t) && t.closest("button")) { disarm(); return; }
+      }
+      if (userMuted.current) { disarm(); return; }
+      if (stillRef.current || trying) return;
+      /* where the browser says this event does not allow sound (a finger
+         going down, Escape), wait for one that does */
+      const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+      if (ua && !ua.isActive) return;
+      trying = true;
+      playWithSound().then(disarm, playMutedLoop).finally(() => { trying = false; });
+    }
+    playWithSound().catch(() => {
+      if (!alive) return;
+      playMutedLoop();
+      if (userMuted.current) return;
+      armed = true;
+      EVENTS.forEach((n) => window.addEventListener(n, onFirst, opts));
+    });
+    return () => { alive = false; disarm(); };
+  }, [playWithSound, playMutedLoop]);
 
   /* the page's pause button stops the trailer; resuming restarts it only
      if it was already running (reduced motion still waits for a tap) */
   useEffect(() => {
+    stillRef.current = still;
     const v = ref.current;
     if (!v) return;
     if (still) v.pause();
@@ -95,15 +168,22 @@ function Trailer({ still }: { still: boolean }) {
   }, [still]);
 
   return (
-    <div className="cx9-screen hud">
+    <div className="cx9-screen hud" ref={screenRef}>
       <div className="bar mono"><b>{S.live}</b><span>{S.net}</span></div>
       <div className="vid">
-        <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} />
+        <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} onEnded={onEnded} />
         {needsTap && (
           <button type="button" className="play" aria-label={S.play} onClick={start}>
             <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
           </button>
         )}
+        <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
+          </svg>
+          <span>{sound ? S.mute : S.sound}</span>
+        </button>
       </div>
     </div>
   );
