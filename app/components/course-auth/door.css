@@ -159,6 +159,7 @@
 /* the live pages' messages, in the door's colours */
 .r8d .r8-msg{display:flex;align-items:flex-start;gap:9px;margin:-6px 0 16px;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.45}
 .r8d .r8-msg[hidden]{display:none}
+.r8d .r8-msg a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .r8d .r8-msg svg{width:16px;height:16px;flex:none;margin-top:2px}
 .r8d .r8-msg.err{color:var(--err);background:rgba(180,35,24,.06);border:1px solid rgba(180,35,24,.22)}
 .r8d .r8-msg.ok{color:var(--ok);background:rgba(14,122,69,.06);border:1px solid rgba(14,122,69,.22)}

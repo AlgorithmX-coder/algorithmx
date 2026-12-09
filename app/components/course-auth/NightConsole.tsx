@@ -13,13 +13,14 @@ import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
 import { SHARED, type CourseAuthKey } from "./content";
 import { useCourseAuth, type AuthMode, type FieldKey } from "./useCourseAuth";
+import AccountExistsMessage from "./AccountExistsMessage";
 import NightShell, { type NightLight } from "./NightShell";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 export default function NightConsole({ course, mode }: { course: CourseAuthKey; mode: AuthMode }) {
   const auth = useCourseAuth(course, mode);
-  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, busy, invalid, submit } = auth;
+  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, accountExists, busy, invalid, submit } = auth;
   const C = t.copy;
   const lightRef = useRef<NightLight | null>(null);
 
@@ -80,7 +81,7 @@ export default function NightConsole({ course, mode }: { course: CourseAuthKey; 
       sub={sub}
       typedSub={course === "pro"}
       notice={showNotice ? C.registeredNotice : ""}
-      error={error}
+      error={accountExists ? <AccountExistsMessage {...accountExists} /> : error}
       lightRef={lightRef}
       foot={<p className="na1-switch">{sw.lead} <Link href={sibling}>{sw.link}</Link></p>}
     >

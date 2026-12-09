@@ -134,8 +134,8 @@ export default function NightShell({
   typedSub?: boolean;
   /** The success notice (role=status); empty hides it. */
   notice?: string;
-  /** The error line (role=alert); empty hides it. */
-  error?: string;
+  /** The error line (role=alert): plain words, or a line with links; empty hides it. */
+  error?: ReactNode;
   /** Filled with the key light so the body can flash it on submit. */
   lightRef: MutableRefObject<NightLight | null>;
   children: ReactNode;
