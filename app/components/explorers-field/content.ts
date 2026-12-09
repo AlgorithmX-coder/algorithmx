@@ -42,7 +42,7 @@ export const CX = {
     primary: `Enroll now · ${PRICE}`,
     secondary: { label: "See what's included", href: "#course" },
     ticks: ["One payment, lifetime access", "No ads, no loot boxes", "Sessions end on purpose"],
-    screen: { live: "Incoming transmission", net: "ARC secure net", play: "Play the trailer" },
+    screen: { live: "Incoming transmission", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
     video: {
       src: "/explorers/trailer-cyberexplorers.mp4",
       poster: "/explorers/trailer-poster.jpg",
