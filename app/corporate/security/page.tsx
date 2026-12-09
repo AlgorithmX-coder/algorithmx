@@ -108,7 +108,7 @@ export default function SecurityPage() {
             <>
               <ul>
                 <li><strong>The firm, its seats and its people&rsquo;s progress:</strong> for as long as the firm is a customer, and until it asks otherwise after that.</li>
-                <li><strong>Certificates:</strong> new completions no longer get a certificate; they show on the firm&rsquo;s team register. A certificate issued earlier can still be checked on its public verify page, which shows the serial, holder name, firm, course and dates so a client or auditor can check them, until the firm or the holder asks for removal.</li>
+                <li><strong>Certificates:</strong> everyone who completes a course receives a completion certificate with its own unique serial number, and the completion shows on the firm&rsquo;s team register.</li>
                 <li><strong>Model call records:</strong> who called the model, on which course and route, and when, kept to enforce the daily allowance. Never the content.</li>
                 <li><strong>Deletion on request:</strong> a firm&rsquo;s admin writes to <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> naming the person. We delete the account, their attempts and their playbook within thirty days and mark the seat on the register as removed. A firm leaving us has the whole firm deleted the same way.</li>
               </ul>

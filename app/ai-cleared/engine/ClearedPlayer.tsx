@@ -2963,7 +2963,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
           {passed
             ? isFinal
               ? courseDone
-                ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record and your firm's training register.`
+                ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record and your firm's training register${courseDef.certificate ? ", and your certificate is ready to download" : ""}.`
                 : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
               : fluent
                 ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. This module is on your record.`

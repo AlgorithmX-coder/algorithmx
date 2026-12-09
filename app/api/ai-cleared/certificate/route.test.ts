@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* The firm-course certificate PDF, now on the shared template. Cyber
- * Awareness: earned only by a completed enrolment, with the database's
- * name; AI Cleared and AI Fluent: only a certificate issued before
- * 2026-11-09. The database is stubbed. */
+/* The firm-course certificate PDF, on the shared template. Every course:
+ * earned only by an enrolment the server has recorded complete, with the
+ * database's name. The database is stubbed. */
 
 const m = vi.hoisted(() => ({
   session: null as null | { user: { id: string } },
@@ -77,9 +76,23 @@ describe("/api/ai-cleared/certificate GET", () => {
     expect(text).not.toContain("your workplace");
   });
 
-  it("AI Cleared: still nothing new issued", async () => {
-    m.enrolment = enrolment("ai-cleared");
-    expect((await get("ai-cleared")).status).toBe(404);
-    expect(m.created).toHaveLength(0);
-  });
+  for (const [slug, prefix, name] of [["ai-cleared", "AXC", "AI Cleared"], ["ai-fluent", "AXF", "AI Fluent"]] as const) {
+    it(`${name} complete: a PDF with the account's name, the firm and an ${prefix} serial`, async () => {
+      m.enrolment = enrolment(slug);
+      const res = await get(slug);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Disposition")).toContain(`${name.replace(" ", "-")}-Priya_Shah-`);
+      const text = Buffer.from(await res.arrayBuffer()).toString("latin1");
+      expect(text).toContain("Priya Shah");
+      expect(text).toContain("Northfield Supplies");
+      expect(String(m.created[0].serial)).toMatch(new RegExp(`^${prefix}-`));
+      expect(text).toContain(String(m.created[0].serial));
+    });
+
+    it(`${name} not complete on the server: 404, nothing issued`, async () => {
+      m.enrolment = enrolment(slug, { completedAt: null });
+      expect((await get(slug)).status).toBe(404);
+      expect(m.created).toHaveLength(0);
+    });
+  }
 });

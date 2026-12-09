@@ -12,11 +12,10 @@ const LOOK: Record<CertifiedCourseSlug, LightTableLook> = { "ai-cleared": "clear
 
 /* The certificate screen for a firm course, with the download.
  *
- * Cyber Awareness: a learner who has finished every module gets theirs here
- * (owner, 2026-12-08); the course home links here once the course is
- * complete. AI Cleared and AI Fluent: no new certificate issues
- * (2026-11-09), so this only shows one issued before then. Anyone without
- * a certificate goes back to their course.
+ * A learner whose enrolment the server has recorded as complete gets theirs
+ * here, on every course (owner, 2026-12-08); the course home and the final
+ * result screen link here once the course is complete. Anyone without a
+ * certificate goes back to their course.
  *
  * The page is the round 6 "Light Table" (LightTable.tsx); the gates, the
  * lookups and the facts are the database's. */
@@ -29,8 +28,8 @@ export default async function CertificateView({ course }: { course: CertifiedCou
 
   const holder = enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email);
 
-  /* Made on the first visit once the course is complete (Cyber Awareness),
-   * or found if made before. Without one there is nothing to show: back to
+  /* Made on the first visit once the course is complete, or found if made
+   * before. Without one there is nothing to show: back to
    * the course, where completion is shown module by module. */
   const issued = await issueCertificate(enrolment.id);
   if (!issued.ok) redirect(c.home);

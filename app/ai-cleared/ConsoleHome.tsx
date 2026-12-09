@@ -14,9 +14,8 @@ const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight
  * courses with desk practice, the one-time desk change and a look at the
  * tool they practise in. Cyber Awareness has neither (every desk plays
  * the same module); its aside shows the reporting route. Once the course is
- * complete, a course that issues a certificate (Cyber Awareness, owner
- * 2026-12-08) links to it here; AI Cleared and AI Fluent track completion
- * per module only (owner, 2026-11-09). */
+ * complete it links to the course's certificate (every course issues one,
+ * owner 2026-12-08). */
 export default function ConsoleHome({
   firmName,
   contactName,

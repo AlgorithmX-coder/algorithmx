@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COURSES, courseByKey, courseOfSerial, isCourseSlug } from "./courses";
 
 /* The three courses share one platform; these are the facts the shared
- * pages, the prefixes on certificates already issued and the seat claim
- * rely on. Cyber
+ * pages, the certificate serial prefixes and the seat claim rely on. Cyber
  * Awareness has no Seat.course value yet, so courseByKey only resolves
  * the two seat-keyed courses. */
 describe("courses", () => {
@@ -19,14 +18,14 @@ describe("courses", () => {
     expect(COURSES["cyber-awareness"].modules).toBe(8);
   });
 
-  it("issues a new certificate on Cyber Awareness only", () => {
-    expect(COURSES["ai-cleared"].certificate).toBe(false);
-    expect(COURSES["ai-fluent"].certificate).toBe(false);
+  it("issues a certificate on completion on every course", () => {
+    expect(COURSES["ai-cleared"].certificate).toBe(true);
+    expect(COURSES["ai-fluent"].certificate).toBe(true);
     expect(COURSES["cyber-awareness"].certificate).toBe(true);
   });
 
-  it("never promises a certificate in a course's own words", () => {
-    for (const c of Object.values(COURSES)) expect(c.blurb).not.toMatch(/certificate issues/i);
+  it("says in every course's own words that the finished course earns a certificate", () => {
+    for (const c of Object.values(COURSES)) expect(c.blurb).toMatch(/the finished course earns a certificate/);
   });
 
   it("maps a seat's course key to its course", () => {
