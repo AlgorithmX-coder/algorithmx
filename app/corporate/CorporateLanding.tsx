@@ -207,7 +207,7 @@ const INCIDENTS = [
 ];
 
 const STEPS = [
-  { n: "01", colour: "#0a7085", title: "Buy your seats", text: "Choose how many people and pay by card or by invoice. Your admin invite lands within a minute, ready to use the same day." },
+  { n: "01", colour: "#0a7085", title: "Buy your seats", text: "Choose how many people and pay by card. Your admin invite lands within a minute, ready to use the same day." },
   { n: "02", colour: "#5744c9", title: "Invite your people", text: "Paste their email addresses or share one team link, and everyone starts the same day. It runs in the browser, so there is nothing to install." },
   { n: "03", colour: "#0e7a45", title: "Staff learn in sittings", text: "Short modules that save on every screen, on any of the three courses, in any order. A job title picker gives each person scenarios from their own desk." },
   { n: "04", colour: "#8a5400", title: "You see the register", text: "Your team register shows who has a seat, who has started, and how far each person has got on every course, ready to download." },

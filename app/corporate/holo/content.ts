@@ -405,7 +405,7 @@ export const AXC = {
         n: "01",
         colour: "#0a7085",
         title: "Buy your seats",
-        text: "Choose how many people and pay by card or by invoice. Your admin invite lands within a minute, ready to use the same day."
+        text: "Choose how many people and pay by card. Your admin invite lands within a minute, ready to use the same day."
       },
       {
         n: "02",
