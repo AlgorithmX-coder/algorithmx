@@ -1,7 +1,8 @@
 /**
  * The daylight door (landing lab round 8, r8-door.html, owner 2026-11-26):
- * the words on the course side of the AI Cleared, AI Fluent and Cyber
- * Awareness sign-in, sign-up, forgot-password and reset-password pages.
+ * the words on the course side of the AI Fluent and Cyber Awareness sign-in,
+ * sign-up, forgot-password and reset-password pages. (AI Cleared moved to
+ * the Night Console with every other course, owner 2026-12-09.)
  * The form side keeps the live words (COURSE_AUTH_CONTENT, SHARED, FLOW);
  * only the panel beside it is new, and these are its words, as the owner
  * approved them in the lab.
@@ -10,7 +11,7 @@
 import type { CourseAuthKey } from "./content";
 
 /** The courses that open on the daylight door instead of the Night Console. */
-export const DOOR_COURSES = ["cleared", "fluent", "awareness"] as const;
+export const DOOR_COURSES = ["fluent", "awareness"] as const;
 export type DoorCourse = (typeof DOOR_COURSES)[number];
 
 export function isDoorCourse(course: CourseAuthKey): course is DoorCourse {
@@ -31,13 +32,6 @@ export interface DoorSide {
 }
 
 export const DOOR_SIDE: Record<DoorCourse, DoorSide> = {
-  cleared: {
-    word: ["AI", "Cleared"],
-    who: "For individuals",
-    tag: "Learn the rules for AI at work and practise them in a live sandbox.",
-    facts: [["5", "modules"], ["90 min", "start to finish"], ["Live", "practice sandbox"]],
-    caption: "What is safe to paste",
-  },
   fluent: {
     word: ["AI", "Fluent"],
     who: "For individuals",

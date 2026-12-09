@@ -20,7 +20,6 @@
   position:relative;background:var(--bg);color:var(--body);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
   overflow-x:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color-scheme:light;
 }
-.r8d[data-c="cleared"]{--acc:#0a7085;--acc2:#0a6273;--acc-rgb:10,112,133;--glow:0,200,230}
 .r8d[data-c="fluent"]{--acc:#5744c9;--acc2:#4a38b5;--acc-rgb:87,68,201;--glow:139,123,255}
 .r8d[data-c="awareness"]{--acc:#a5117f;--acc2:#8f0e6e;--acc-rgb:165,17,127;--glow:240,106,184}
 .r8d[data-c="secured"]{--acc:#4f46e5;--acc2:#4338ca;--acc-rgb:79,70,229;--glow:120,130,255}
@@ -84,12 +83,6 @@
 /* motifs */
 .r8d .r8-motif{position:relative;height:138px;border-radius:16px;background:#fff;border:1px solid var(--line);overflow:hidden;padding:15px 16px}
 .r8d .r8-motif .cap{position:absolute;right:12px;bottom:9px;font:600 9px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--faint)}
-/* cleared: a page whose redactions lift, then the stamp */
-.r8d .m-clr .ln{position:relative;height:9px;border-radius:5px;background:#e6ebf2;margin:0 0 10px;width:var(--w)}
-.r8d .m-clr .ln::after{content:"";position:absolute;top:0;bottom:0;width:var(--r,46%);left:var(--l,22%);border-radius:5px;background:#0b0d12;transform-origin:left;animation:r8d-lift 9s var(--ease) calc(var(--n)*.7s) infinite}
-@keyframes r8d-lift{0%,8%{opacity:1;transform:scaleX(1)}16%,80%{opacity:0;transform:scaleX(.2)}90%,100%{opacity:1;transform:scaleX(1)}}
-.r8d .m-clr .stamp{position:absolute;right:16px;top:14px;font:700 10.5px var(--mono);letter-spacing:.2em;color:var(--acc);border:1.5px solid var(--acc);border-radius:8px;padding:6px 10px;transform:rotate(-6deg);animation:r8d-stamp 9s var(--ease) infinite;background:#fff}
-@keyframes r8d-stamp{0%,52%{opacity:0;transform:rotate(-6deg) scale(1.5)}58%,84%{opacity:1;transform:rotate(-6deg) scale(1)}92%,100%{opacity:0;transform:rotate(-6deg) scale(1)}}
 /* fluent: a prompt types, the answer fills */
 .r8d .m-flu .ask{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(var(--acc-rgb),.35);background:rgba(var(--acc-rgb),.04);font:600 11.5px var(--mono);color:var(--ink)}
 .r8d .m-flu .ask span{display:inline-block;overflow:hidden;white-space:nowrap;width:0;animation:r8d-type 9s steps(36) infinite;border-right:2px solid var(--acc)}
@@ -188,7 +181,7 @@
 @media (prefers-reduced-motion:reduce){
   .r8d *,.r8d *::before,.r8d *::after{animation:none!important;transition:none!important}
   .r8d [data-rise]{opacity:1;transform:none}
-  .r8d .m-flu .ask span{width:36ch}.r8d .m-flu .ans i{transform:none}.r8d .m-clr .ln::after{opacity:0}
+  .r8d .m-flu .ask span{width:36ch}.r8d .m-flu .ans i{transform:none}
 }
 @media (max-width:900px){
   .r8d .r8-door{grid-template-columns:1fr;border-radius:22px}
