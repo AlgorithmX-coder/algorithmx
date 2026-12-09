@@ -19,6 +19,7 @@ import { playWren, setVoiceRate, stopWren, useSignalAudio, useVoiceRate, useWren
 import { useArrowAdvance, useSkipToComplete, SkipButton, QaOnly, BackButton } from "./arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
+import { ExplorersCertificateLink } from "./closingCeremony";
 
 // Arm narration BEFORE the browser paints, so a narrated screen shows up with the
 // WREN speaking-lock already in place — no one-frame gap where a fast tap slips
@@ -1964,6 +1965,7 @@ function RewardsScene({ manifest, reduced, audio, emit, xp, onExit, onNextCase }
           <p style={{ marginTop: 20, fontFamily: MONO, fontSize: 13.5, color: T.textSecondary, letterSpacing: "0.06em" }}>
             That&rsquo;s the mission, Agent. ARC out.
           </p>
+          <ExplorersCertificateLink accent={T.clearanceBrass} font={MONO} />
           <div style={{ marginTop: 26, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
             {onNextCase && (
               <button onClick={onNextCase} style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, letterSpacing: "0.06em", color: T.inkBlack, background: T.actionAmber, border: "none", borderRadius: 4, padding: "12px 24px", cursor: "pointer", boxShadow: `0 0 24px ${T.actionAmber}55` }}>

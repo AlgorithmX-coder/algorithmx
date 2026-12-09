@@ -69,6 +69,7 @@ import {
 import { CaseGlyph } from "./CaseGlyphs";
 import CourseHomeShell, { CourseHomePause } from "@/app/components/course-home/CourseHomeShell";
 import CourseSignOut from "@/app/components/CourseSignOut";
+import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { CourseHomeLockup, ExplorersMark } from "@/app/components/course-home/marks";
 import { mission01 } from "./missions/mission01";
 import { mission02 } from "./missions/mission02";
@@ -681,6 +682,12 @@ export default function ExplorersPage() {
                     </div>
                   )}
                   <div className="ch6-actions" data-rise style={{ "--i": 5 } as CSSVars}>
+                    {/* Every case closed on the account (the server's
+                        records, not this browser's): the certificate. */}
+                    <CertificateReadyLink course="explorers" href="/explorers/certificate" className="ch6-cta">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16" /></svg>
+                      DOWNLOAD YOUR CERTIFICATE<span className="sheen" aria-hidden="true" />
+                    </CertificateReadyLink>
                     <button className="ch6-cta" type="button" onClick={() => nextCase && openCase(nextCase)} disabled={!nextCase}>
                       {nextCase
                         ? <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg>

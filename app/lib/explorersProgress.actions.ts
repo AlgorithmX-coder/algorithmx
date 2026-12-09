@@ -17,6 +17,7 @@
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
+import { recordUnitDone } from "@/app/lib/courseCompletion";
 
 const SLUG = "cyberexplorers";
 
@@ -34,7 +35,12 @@ export async function saveExplorersProgress(
     const userId = session?.user?.id;
     if (!userId) return { ok: false, skipped: "no-user" };
     const childProfileId = await resolveActiveChildProfileId(userId);
-    if (!childProfileId) return { ok: false, skipped: "no-child" };
+    /* A finished case is recorded on the server for every learner, with or
+       without a child profile, and whether or not the Progress row below
+       can be written (it needs the case's CourseContent row). The
+       certificate counts only these server records (courseCompletion.ts). */
+    const recorded = opts.completed === true ? await recordUnitDone(userId, "explorers", caseNumber, childProfileId ?? "") : false;
+    if (!childProfileId) return recorded ? { ok: true } : { ok: false, skipped: "no-child" };
     const res = await upsertProgress({
       userId,
       childProfileId,
