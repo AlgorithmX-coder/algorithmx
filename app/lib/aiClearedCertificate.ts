@@ -7,12 +7,11 @@ import type { CertificateSheet } from "@/app/lib/certificateSheet";
 /* Certificates for the firm courses: one per enrolment once the course is
  * complete, valid for 12 months (owner decision 2026-09-28), each with a
  * serial: AXC for AI Cleared, AXF for AI Fluent, AXW for Cyber Awareness.
- * AI Cleared and AI Fluent stopped issuing new ones on 2026-11-09 (owner:
- * Cyber Secured tracks completion per module only); the ones already out
- * keep working until they expire, so nothing here deletes a Certificate
- * row. Cyber Awareness issues one (owner, 2026-12-08). The paper itself is
- * the shared template, certificateSheet.ts. Never import from a client
- * component. */
+ * Every course issues one (owner, 2026-12-08); AI Cleared and AI Fluent
+ * paused from 2026-11-09 to 2026-12-08, and nothing here ever deletes a
+ * Certificate row, so the ones issued before the pause kept working. The
+ * paper itself is the shared template, certificateSheet.ts. Never import
+ * from a client component. */
 
 export const CERTIFICATE_MONTHS = 12;
 
@@ -112,9 +111,10 @@ export type IssueResult =
 
 /* Idempotent: a certificate already issued is always returned, so its
  * holder keeps the page and the PDF. A new one is made only on a course
- * whose `certificate` flag is on, and since 2026-11-09 none is (owner:
- * completion per module only), so this now only ever finds; "not-issued"
- * means there is no certificate and none will come.
+ * whose `certificate` flag is on (every course, owner 2026-12-08), and only
+ * once the server has recorded the enrolment complete (completedAt, set by
+ * completeIfFinished from the saved module rows), never on the browser's
+ * word. "not-issued" means a course with the flag off.
  * The serial prefix follows the enrolment's course. */
 export async function issueCertificate(enrolmentId: string): Promise<IssueResult> {
   const enrolment = await prisma.enrolment.findUnique({ where: { id: enrolmentId }, include: { certificate: true, product: { select: { slug: true } } } });

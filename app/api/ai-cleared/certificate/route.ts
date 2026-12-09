@@ -12,10 +12,9 @@ import { TRACK_LABEL } from "@/app/ai-cleared/engine/types";
  * POST /api/ai-cleared/certificate            the holder's certificate and, with
  *                                            { email: true, course? }, send the copy
  * The firm courses: the course picks the enrolment and the words on the
- * paper. Cyber Awareness issues a certificate when the course is complete
- * (owner, 2026-12-08); AI Cleared and AI Fluent issue no new one
- * (2026-11-09) and only serve one issued before then. Anyone without one
- * is told so. The paper is the shared template (certificateSheet.ts). */
+ * paper. Every course issues a certificate once the server has recorded
+ * the enrolment complete (owner, 2026-12-08). Anyone without one is told
+ * so. The paper is the shared template (certificateSheet.ts). */
 
 /* What a learner with no certificate is told, by either verb. */
 function noCertificate(reason: "not-complete" | "not-found" | "not-issued") {

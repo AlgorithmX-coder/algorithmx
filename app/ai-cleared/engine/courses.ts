@@ -15,11 +15,11 @@ export type CourseSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 export type CourseKey = "AI_CLEARED" | "AI_FLUENT";
 
 /* The courses with a certificate (CERT_COPY keys the words each one
- * carries). AI Cleared and AI Fluent issued theirs until 2026-11-09 (owner:
- * Cyber Secured tracks completion per module only); the AXC and AXF
- * certificates already out stay good until they expire and their holders
- * can still open and download them. Cyber Awareness issues one on
- * completion (owner, 2026-12-08, for accreditation), serial AXW. */
+ * carries). All three issue one on completion (owner, 2026-12-08: every
+ * course gets a completion certificate): AXC for AI Cleared, AXF for AI
+ * Fluent, AXW for Cyber Awareness. AI Cleared and AI Fluent paused issuing
+ * from 2026-11-09 to 2026-12-08; the certificates issued before the pause
+ * were never touched and still download for their holders. */
 export type CertifiedCourseSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 
 /* Narrow a database CourseKey (which also includes the consumer course
@@ -60,10 +60,11 @@ export interface CourseDef {
   doneName: string;
   /* One line on what the course is, for invites and the home page. */
   blurb: string;
-  /* Whether this course issues a new certificate on completion. True on
-   * Cyber Awareness (owner, 2026-12-08); false on AI Cleared and AI Fluent
-   * since 2026-11-09, whose certificates already issued still download for
-   * their holder. */
+  /* Whether this course issues a certificate on completion: true on every
+   * course (owner, 2026-12-08). It issues once the server has recorded the
+   * enrolment complete, and the course home and the final result screen
+   * link to it. Turned off, a course issues nothing new, but a certificate
+   * already issued still downloads for its holder. */
   certificate: boolean;
   /* Whether each desk practises in its own copy of the firm's tool, so the
    * course home shows that tool and offers the one-time desk change. False
@@ -86,8 +87,8 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     length: "about ninety minutes, in five short modules",
     stateWord: "cleared",
     doneName: "AI Cleared",
-    blurb: "using AI tools safely at work: you practise inside a copy of the tool you already use, on invented data, and every module you finish goes on your firm's training register",
-    certificate: false,
+    blurb: "using AI tools safely at work: you practise inside a copy of the tool you already use, on invented data; every module you finish goes on your firm's training register, and the finished course earns a certificate",
+    certificate: true,
     deskPractice: true,
   },
   "ai-fluent": {
@@ -103,8 +104,8 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     length: "about three hours, in nine twenty-minute modules",
     stateWord: "fluent",
     doneName: "AI Fluent",
-    blurb: "getting real work out of AI tools: prompting that works, the five workflows, verification as a habit, and a real task on your own desk; you keep a personal prompt playbook, and every module you finish goes on your firm's training register",
-    certificate: false,
+    blurb: "getting real work out of AI tools: prompting that works, the five workflows, verification as a habit, and a real task on your own desk; you keep a personal prompt playbook; every module you finish goes on your firm's training register, and the finished course earns a certificate",
+    certificate: true,
     deskPractice: true,
   },
   "cyber-awareness": {
