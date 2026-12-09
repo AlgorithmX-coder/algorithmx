@@ -385,13 +385,13 @@ export const AXC = {
   },
   how: {
     id: "how",
-    eyebrow: "// Running in your firm within a week",
-    headline: "Four steps. Two of them are ours.",
+    eyebrow: "// Running in your firm the same day",
+    headline: "Four steps. Live the same day.",
     headlineParts: {
       plain: "Four steps. ",
-      gradient: "Two of them are ours."
+      gradient: "Live the same day."
     },
-    lede: "Ten minutes on a profile, one seat for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.",
+    lede: "Seats the moment payment clears, one invite for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.",
     photo: {
       ariaLabel: "An open-plan office, people working desk by desk",
       webp: "/corporate/aisle.webp",
@@ -404,14 +404,14 @@ export const AXC = {
       {
         n: "01",
         colour: "#0a7085",
-        title: "Tell us about your firm",
-        text: "Ten minutes on a profile: your approved AI tools, your data class names, who staff should ask. The courses read it from then on."
+        title: "Buy your seats",
+        text: "Choose how many people and pay by card or by invoice. Your admin invite lands within a minute, ready to use the same day."
       },
       {
         n: "02",
         colour: "#5744c9",
-        title: "We set up your seats",
-        text: "Your licence, your admin login and one seat for each person. It runs in the browser, so there is nothing to install."
+        title: "Invite your people",
+        text: "Paste their email addresses or share one team link, and everyone starts the same day. It runs in the browser, so there is nothing to install."
       },
       {
         n: "03",
@@ -430,21 +430,21 @@ export const AXC = {
   included: {
     id: "included",
     eyebrow: "// With every seat",
-    headline: "Tailored to your firm. Evidence you can show.",
+    headline: "One habit for every AI tool. Evidence you can show.",
     headlineParts: {
-      plain: "Tailored to your firm. ",
+      plain: "One habit for every AI tool. ",
       gradient: "Evidence you can show."
     },
-    lede: "Written once, personal to every firm, and kept current with the threats. The profile your admin fills in drives the AI scenarios, the verdicts and the policy; the register shows who has finished what; and the content is revised as the tools and the attacks change.",
+    lede: "Ready the day you buy, and kept current with the threats. Every course teaches one habit that works in Copilot, ChatGPT, Claude and Gemini alike: company data never goes in, and staff still get the result. The register shows who has finished what, and the content is revised as the tools and the attacks change.",
     pillars: [
       {
-        title: "Tailored by your profile",
+        title: "One habit, any AI tool",
         accent: "#0a7085",
         icon: "list-with-magnifier",
         points: [
-          "Your approved and banned tools, by name",
-          "Your data class names on every verdict",
-          "Your escalation contact on every screen",
+          "Works in Copilot, ChatGPT, Claude and Gemini",
+          "Company data stays out of every prompt",
+          "Staff still get the result they came for",
           "A starter AI policy written from your answers"
         ]
       },
@@ -503,7 +503,7 @@ export const AXC = {
         name: "Team",
         seats: "Fewer than 50 seats",
         price: "£99",
-        note: "Running in your firm within a week.",
+        note: "Live in your firm the same day.",
         accent: "#0a7085",
         buyHref: "/corporate/buy"
       },
@@ -599,7 +599,7 @@ export const AXC = {
       },
       {
         q: "Does our data go into the courses?",
-        a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. Your firm profile holds tool names and a contact, and that is all."
+        a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. For your firm we hold its name and its seats, and that is all."
       },
       {
         q: "Does it make us compliant?",
@@ -619,7 +619,7 @@ export const AXC = {
       plain: "Thinking of ",
       gradient: "securing your firm?"
     },
-    lede: "Tell us your headcount and the tools in use. We walk you through a module on your screen, explain onboarding from the firm profile to the first finished course, and reply within two working days.",
+    lede: "Tell us your headcount and the tools in use. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.",
     emailLine: {
       text: "Prefer email? ",
       link: {

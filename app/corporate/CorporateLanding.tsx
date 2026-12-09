@@ -207,18 +207,18 @@ const INCIDENTS = [
 ];
 
 const STEPS = [
-  { n: "01", colour: "#0a7085", title: "Tell us about your firm", text: "Ten minutes on a profile: your approved AI tools, your data class names, who staff should ask. The courses read it from then on." },
-  { n: "02", colour: "#5744c9", title: "We set up your seats", text: "Your licence, your admin login and one seat for each person. It runs in the browser, so there is nothing to install." },
+  { n: "01", colour: "#0a7085", title: "Buy your seats", text: "Choose how many people and pay by card or by invoice. Your admin invite lands within a minute, ready to use the same day." },
+  { n: "02", colour: "#5744c9", title: "Invite your people", text: "Paste their email addresses or share one team link, and everyone starts the same day. It runs in the browser, so there is nothing to install." },
   { n: "03", colour: "#0e7a45", title: "Staff learn in sittings", text: "Short modules that save on every screen, on any of the three courses, in any order. A job title picker gives each person scenarios from their own desk." },
   { n: "04", colour: "#8a5400", title: "You see the register", text: "Your team register shows who has a seat, who has started, and how far each person has got on every course, ready to download." },
 ];
 
 const PILLARS = [
   {
-    title: "Tailored by your profile",
+    title: "One habit, any AI tool",
     accent: "#0a7085",
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 6h16M4 12h10M4 18h7" /><circle cx="18" cy="16" r="3" /><path d="M20.5 18.5L22 20" /></svg>,
-    points: ["Your approved and banned tools, by name", "Your data class names on every verdict", "Your escalation contact on every screen", "A starter AI policy written from your answers"],
+    points: ["Works in Copilot, ChatGPT, Claude and Gemini", "Company data stays out of every prompt", "Staff still get the result they came for", "A starter AI policy written from your answers"],
   },
   {
     title: "A register you can show",
@@ -244,7 +244,7 @@ const PILLARS = [
    fewer than 50 seats at £99, Firm is 50 or more at £85. One seat opens
    all three courses. */
 const PACKS = [
-  { name: "Team", seats: "Fewer than 50 seats", price: "£99", note: "Running in your firm within a week.", accent: "#0a7085", buy: "/corporate/buy" },
+  { name: "Team", seats: "Fewer than 50 seats", price: "£99", note: "Live in your firm the same day.", accent: "#0a7085", buy: "/corporate/buy" },
   { name: "Firm", seats: "50 seats or more", price: "£85", note: "Our best price per seat, and a named onboarding call.", accent: "#5744c9", buy: "/corporate/buy?seats=50" },
 ];
 
@@ -254,7 +254,7 @@ const FAQS = [
   { q: "Do staff take the courses in order?", a: "Whatever order suits them. All three open on day one and none waits on another. A good start is AI Cleared and Cyber Awareness for everyone, then AI Fluent for the people who use AI most." },
   { q: "Which AI tools do the courses cover?", a: "Microsoft 365 Copilot, ChatGPT, Gemini and Claude, at every tier from a free personal account to an enterprise workspace, plus a five minute method for checking any tool you have not seen before. Every vendor fact carries the date it was last verified." },
   { q: "Does it cover AI hallucination?", a: "Yes, by name and by habit. AI Cleared module 4 shows the three shapes it takes (invented citations, invented figures, confident wrong answers), why it happens, and the two-minute check staff run before anything AI-written goes to a client. AI Fluent carries it into the work: the figure the tool guessed in a table, the source that reads perfectly and does not exist, and verification as a reflex." },
-  { q: "Does our data go into the courses?", a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. Your firm profile holds tool names and a contact, and that is all." },
+  { q: "Does our data go into the courses?", a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. For your firm we hold its name and its seats, and that is all." },
   { q: "Does it make us compliant?", a: "It gives you training and a record of it: a register showing who has finished each course, module by module, which is the kind of evidence auditors, insurers and clients ask to see. Your own policies and legal advice stay yours, and the free policy below is written as a starting point for your review." },
   { q: "How is it licensed?", a: "One seat per person, per year, and every seat opens all three courses. Fewer than fifty seats is £99 a seat; fifty or more is £85 a seat; VAT is added on top. Larger firms can group people by team on the register; please get in touch to find out about the onboarding process." },
 ];
@@ -494,9 +494,9 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
           <div className="corp-how-head">
             <FadeUp>
               <div>
-                <p style={eyebrow}>{"// Running in your firm within a week"}</p>
-                <h2 style={h2}>Four steps. <span className="corp-grad">Two of them are ours.</span></h2>
-                <p style={lede}>Ten minutes on a profile, one seat for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.</p>
+                <p style={eyebrow}>{"// Running in your firm the same day"}</p>
+                <h2 style={h2}>Four steps. <span className="corp-grad">Live the same day.</span></h2>
+                <p style={lede}>Seats the moment payment clears, one invite for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.</p>
               </div>
             </FadeUp>
             <FadeUp delay={0.08} y={20}>
@@ -526,8 +526,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
           <span className="corp-glow corp-glow-violet" aria-hidden />
           <FadeUp>
             <p style={eyebrow}>{"// With every seat"}</p>
-            <h2 style={h2}>Tailored to your firm. <span className="corp-grad">Evidence you can show.</span></h2>
-            <p style={lede}>Written once, personal to every firm, and kept current with the threats. The profile your admin fills in drives the AI scenarios, the verdicts and the policy; the register shows who has finished what; and the content is revised as the tools and the attacks change.</p>
+            <h2 style={h2}>One habit for every AI tool. <span className="corp-grad">Evidence you can show.</span></h2>
+            <p style={lede}>Ready the day you buy, and kept current with the threats. Every course teaches one habit that works in Copilot, ChatGPT, Claude and Gemini alike: company data never goes in, and staff still get the result. The register shows who has finished what, and the content is revised as the tools and the attacks change.</p>
           </FadeUp>
           <div className="corp-grid-4 corp-pillars" style={{ marginTop: 36 }}>
             {PILLARS.map((p, i) => (
@@ -632,7 +632,7 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
                 <p style={eyebrow}>{"// Get in touch"}</p>
                 <h2 style={h2}>Thinking of <span className="corp-grad">securing your firm?</span></h2>
                 <p style={lede}>
-                  Tell us your headcount and the tools in use. We walk you through a module on your screen, explain onboarding from the firm profile to the first finished course, and reply within two working days.
+                  Tell us your headcount and the tools in use. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.
                 </p>
                 <p style={{ ...lede, fontSize: 14.5, color: "rgba(17,22,38,0.63)" }}>
                   Prefer email? <a href="mailto:admissions@algorithmx.co.uk" style={{ color: "var(--lv2-cyan-soft)" }}>admissions@algorithmx.co.uk</a>

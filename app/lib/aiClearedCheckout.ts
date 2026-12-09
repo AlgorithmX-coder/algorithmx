@@ -5,7 +5,6 @@ import { sendSeatsAdded } from "@/app/lib/aiClearedAdmin";
 import { ensureTeamLink, teamJoinUrl } from "@/app/lib/firmTeamLink";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { planForSeats, stripe, stripeConfigured, vatMode, vatTaxRateId } from "@/app/lib/stripe";
-import { approvedToolLabel } from "@/app/lib/corporateProducts";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { CYBER_SECURED_NAME, liveTrackNames } from "@/app/lib/cyberSecured";
 import { SECURED_COURSE_META, TIER_NAME, purchaseFromMetadata, seatsAfterTopUp, securedQuote, validateSecuredSeats } from "@/app/lib/cyberSecuredPricing";
@@ -13,16 +12,13 @@ import { SECURED_COURSE_META, TIER_NAME, purchaseFromMetadata, seatsAfterTopUp, 
 /* Card checkout for Cyber Secured seats, and the fulfilment that follows
  * the webhook. The checkout carries everything needed to create the firm
  * in the session's metadata; fulfilment is idempotent on the session id,
- * because Stripe delivers webhooks at least once. */
+ * because Stripe delivers webhooks at least once. The buyer gives only the
+ * seats, the firm name and the admin email: every seat gets the same course,
+ * so nothing else about the firm is asked for or kept (owner, 2026-12-09). */
 
 export interface CheckoutInput {
   seats: number;
   firmName: string;
-  sector?: string | null;
-  contactName?: string | null;
-  contactRole?: string | null;
-  /* One of FIRM_TOOL_KEYS, or empty for "not decided yet". */
-  tool?: string | null;
   adminEmail: string;
   origin: string;
 }
@@ -73,10 +69,6 @@ export async function createCorporateCheckout(input: CheckoutInput): Promise<{ u
       plan: planForSeats(input.seats),
       ratePence: String(quote.ratePence),
       firmName: input.firmName.trim().slice(0, 120),
-      sector: (input.sector ?? "").trim().slice(0, 80),
-      contactName: (input.contactName ?? "").trim().slice(0, 120),
-      contactRole: (input.contactRole ?? "").trim().slice(0, 120),
-      tool: (input.tool ?? "").trim().slice(0, 20),
       adminEmail: input.adminEmail.trim().toLowerCase().slice(0, 200),
     },
     success_url: `${input.origin}/corporate/buy/thanks?session_id={CHECKOUT_SESSION_ID}`,
@@ -147,10 +139,6 @@ export async function fulfilCheckoutSession(session: Stripe.Checkout.Session, or
 
   const made = await createFirm({
     name: m.firmName,
-    sector: m.sector || null,
-    contactName: m.contactName || null,
-    contactRole: m.contactRole || null,
-    approvedTool: approvedToolLabel(m.tool),
     plan: planForSeats(people),
     seatsPurchased: people,
     adminEmail,
