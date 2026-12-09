@@ -26,6 +26,7 @@ describe.each(SLUGS)("%s landing", (slug) => {
     const html = renderToStaticMarkup(<CourseLanding slug={slug} modules={modules} />);
     expect(html).toContain("Purchase for");
     expect(html).toContain(`href="/${slug}/login"`);
+    expect(html).toContain(`href="/${slug}/signup"`);
     expect(html).not.toContain("Open the course");
     expect(html).not.toContain(`href="/${slug}/course"`);
     expect(html).not.toContain(FIRM_LICENCE_LINE);
@@ -37,6 +38,9 @@ describe.each(SLUGS)("%s landing", (slug) => {
     expect(html).not.toContain("Open the course");
     expect(html).not.toContain("Already have an account?");
     expect(html).toContain(FIRM_LICENCE_LINE);
+    /* The header keeps Sign in and Sign up (owner, 2026-12-09). */
+    expect(html).toContain(`href="/${slug}/login"`);
+    expect(html).toContain(`href="/${slug}/signup"`);
     /* While the tester period is on and checkout is shut, the course grants
        it, as signing up does; otherwise the buy page. */
     const buy = TESTER_FREE_ACCESS && !CONSUMER_CHECKOUT_OPEN ? `/${slug}/course` : `/purchase/${slug}`;
@@ -53,5 +57,6 @@ describe.each(SLUGS)("%s landing", (slug) => {
     expect(html).not.toContain("Already have an account?");
     expect(html).not.toContain(FIRM_LICENCE_LINE);
     expect(html).not.toContain(`href="/${slug}/login"`);
+    expect(html).not.toContain(`href="/${slug}/signup"`);
   });
 });

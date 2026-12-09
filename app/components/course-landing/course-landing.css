@@ -1383,7 +1383,7 @@ html:has(.clp) {
     width: 100%;
   }
 }
-/* below 375px the header cannot fit the lockup, Sign in and the Purchase
+/* below 375px the header cannot fit the lockup, Sign in and the Sign up
    pill; Sign in stays reachable from the price card */
 @media (max-width: 374px) {
   .clp .lv2-nav-aside {
