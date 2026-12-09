@@ -93,6 +93,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "A school pupil already has a profile" }, { status: 403 });
   }
 
+  /* One seat is one child (owner, 2026-12-09). A family account keeps the
+     child it was set up with: asking again updates nothing and hands that
+     same profile back, so the wizard still lands on /welcome. */
+  const existing = await prisma.childProfile.findFirst({
+    where: { userId: session.user.id },
+    orderBy: { createdAt: "asc" },
+  });
+  if (existing) return NextResponse.json(existing, { status: 200 });
+
   const child = await prisma.childProfile.create({
     data: {
       userId: session.user.id,
