@@ -4,6 +4,7 @@ import "./shell/dr2.css";
 import { JetBrains_Mono } from "next/font/google";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import CourseSignOut from "@/app/components/CourseSignOut";
+import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { DeskWordmark } from "../DeskHeader";
 import { clearDone, subscribeDone, useDone } from "../learn/progress";
 import { FINAL, PARTS, type DeskModule } from "../syllabus";
@@ -203,6 +204,10 @@ export default function V2Home() {
             <span className="dr2h-pill">All done</span>
             <h2 className="dr2h-next-h">You have finished the whole course</h2>
             <p className="dr2h-where">The final task and all. Press any part on your route below to go through it again.</p>
+            {/* shown once the account holds the whole course (deskCourse.ts) */}
+            <CertificateReadyLink course="desk-ready" href="/desk-ready/certificate" className="dr2h-go">
+              Download your certificate <ArrowIcon size={22} />
+            </CertificateReadyLink>
           </div>
           <div className="dr2h-screen" aria-hidden>
             <HomeLaptop screen="office" />

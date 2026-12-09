@@ -1,18 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PRO_TOPIC_IDS } from "@/app/pro/learn/proCourse";
+import { DESK_REQUIRED_IDS } from "@/app/desk-ready/deskCourse";
 
 /* The Cyber Pro certificate of completion: earned, never minted. Nothing
  * about the holder comes from the request; the database is stubbed and
  * these check who gets a PDF, whose name is on it, and that "not yours"
  * and "not earned" are the same 404. */
 
-type Row = { userId: string; course: string; serial: string; completedAt: Date; issuedAt: Date };
+type Row = { userId: string; course: string; serial: string; completedAt: Date; issuedAt: Date; childProfileId?: string | null };
+type Unit = { userId: string; course: string; learner: string; unit: number; completedAt: Date };
 
 const m = vi.hoisted(() => ({
   session: null as null | { user: { id: string } },
   users: {} as Record<string, { id: string; name: string | null; email: string; role: string }>,
-  children: {} as Record<string, { userId: string; name: string; classId: string | null; class: { orgId: string; teacherId: string } | null }>,
+  children: {} as Record<string, { userId: string; name: string; classId: string | null; class: { orgId: string; teacherId: string } | null; createdAt?: Date }>,
   progress: {} as Record<string, { topicId: string; completedAt: Date }[]>,
+  /* CourseUnitCompletion rows (Explorers, Ops) */
+  units: [] as Unit[],
+  /* completed Progress rows by child profile and product slug */
+  weeks: [] as { childProfileId: string; slug: string; week: number; completedAt: Date | null }[],
+  /* DeskProgress rows by user */
+  desk: {} as Record<string, { itemId: string; completedAt: Date }[]>,
   certs: [] as Row[],
   staff: new Set<string>(),
 }));
@@ -28,7 +36,27 @@ vi.mock("@/app/lib/prisma", () => ({
     user: { findUnique: vi.fn(async ({ where }: { where: { id: string } }) => m.users[where.id] ?? null) },
     childProfile: {
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) => m.children[where.id] ?? null),
-      findFirst: vi.fn(async ({ where }: { where: { userId: string } }) => Object.values(m.children).find((c) => c.userId === where.userId && c.classId) ?? null),
+      /* a pupil's class profile (classId asked for), or the account's
+         newest profile (resolveActiveChildProfileId) */
+      findFirst: vi.fn(async ({ where }: { where: { userId: string; classId?: unknown } }) => {
+        const mine = Object.entries(m.children)
+          .filter(([, c]) => c.userId === where.userId && (where.classId === undefined || c.classId))
+          .sort(([, a], [, b]) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+        return mine.length ? { id: mine[0][0], ...mine[0][1] } : null;
+      }),
+    },
+    courseUnitCompletion: {
+      findMany: vi.fn(async ({ where }: { where: { userId: string; course: string; learner: string } }) =>
+        m.units.filter((u) => u.userId === where.userId && u.course === where.course && u.learner === where.learner),
+      ),
+    },
+    progress: {
+      findMany: vi.fn(async ({ where }: { where: { childProfileId: string; product: { slug: string } } }) =>
+        m.weeks.filter((w) => w.childProfileId === where.childProfileId && w.slug === where.product.slug && w.completedAt),
+      ),
+    },
+    deskProgress: {
+      findMany: vi.fn(async ({ where }: { where: { userId: string } }) => m.desk[where.userId] ?? []),
     },
     proProgress: {
       findMany: vi.fn(async ({ where }: { where: { userId: string; topicId: { in: string[] } } }) =>
@@ -68,6 +96,9 @@ describe("/api/course-certificate", () => {
     };
     m.children = { kid1: { userId: "pupil", name: "Sam", classId: "c1", class: { orgId: "school1", teacherId: "teacher" } } };
     m.progress = {};
+    m.units = [];
+    m.weeks = [];
+    m.desk = {};
     m.certs = [];
     m.staff = new Set(["teacher@school1"]);
   });
@@ -139,5 +170,144 @@ describe("/api/course-certificate", () => {
     m.progress.adult = allDone();
     const text = await pdfText(await get("course=pro"));
     expect(text).not.toMatch(/accredit|CPD|YLEA/i);
+  });
+});
+
+/* Cyber Explorers, Cyber Ops and Desk Ready: the same route, with
+ * completion read from the server's records of each finished unit. What a
+ * browser believes (its own saved progress) never reaches these tables
+ * except as the units it reports one by one, so a course the server does
+ * not hold whole is refused however finished the browser thinks it is. */
+
+const unitsFor = (userId: string, course: string, learner: string, n = 20) =>
+  Array.from({ length: n }, (_, i) => ({ userId, course, learner, unit: i + 1, completedAt: i === 13 ? finished : new Date("2026-11-20T10:00:00Z") }));
+
+describe("/api/course-certificate for Explorers and Ops", () => {
+  beforeEach(() => {
+    m.session = { user: { id: "adult" } };
+    m.users = {
+      adult: { id: "adult", name: "Priya Shah", email: "priya@example.com", role: "learner" },
+      family: { id: "family", name: "Dana Okafor", email: "dana@example.com", role: "learner" },
+      pupil: { id: "pupil", name: "Sam", email: "pupil.x@pupils.algorithmx.invalid", role: "pupil" },
+      teacher: { id: "teacher", name: "Ms Teacher", email: "t@example.com", role: "learner" },
+    };
+    m.children = {
+      kid1: { userId: "pupil", name: "Sam", classId: "c1", class: { orgId: "school1", teacherId: "teacher" }, createdAt: new Date("2026-09-01") },
+      older: { userId: "family", name: "Ada Okafor", classId: null, class: null, createdAt: new Date("2026-09-01") },
+      younger: { userId: "family", name: "Ben Okafor", classId: null, class: null, createdAt: new Date("2026-10-01") },
+    };
+    m.progress = {};
+    m.units = [];
+    m.weeks = [];
+    m.desk = {};
+    m.certs = [];
+    m.staff = new Set(["teacher@school1"]);
+  });
+
+  for (const [course, prefix] of [["explorers", "AXE"], ["ops", "AXO"]] as const) {
+    it(`${course}: nineteen of twenty on the server is refused, whatever the browser says`, async () => {
+      m.units = unitsFor("adult", course, "", 19);
+      const res = await get(`course=${course}&completed=true&units=20`);
+      expect(res.status).toBe(404);
+      expect(m.certs).toHaveLength(0);
+    });
+
+    it(`${course}: all twenty on the server gives a PDF, first name only`, async () => {
+      m.units = unitsFor("adult", course, "");
+      const res = await get(`course=${course}`);
+      expect(res.status).toBe(200);
+      const text = await pdfText(res);
+      expect(text).toContain("Priya");
+      expect(text).not.toContain("Shah");
+      expect(text).toContain("1 December 2026");
+      expect(m.certs[0].serial).toMatch(new RegExp(`^${prefix}-[A-Z0-9]{4}-[A-Z0-9]{4}$`));
+    });
+
+    it(`${course}: a child's units count for that child only`, async () => {
+      m.session = { user: { id: "family" } };
+      /* the older child finished; the active learner is the younger */
+      m.units = unitsFor("family", course, "older");
+      expect((await get(`course=${course}`)).status).toBe(404);
+      m.units = unitsFor("family", course, "younger");
+      const res = await get(`course=${course}`);
+      expect(res.status).toBe(200);
+      const text = await pdfText(res);
+      expect(text).toContain("Ben");
+      expect(text).not.toContain("Okafor");
+      expect(m.certs[0].childProfileId).toBe("younger");
+    });
+
+    it(`${course}: ten here and ten from another learner do not add up`, async () => {
+      m.units = [...unitsFor("adult", course, "", 10), ...unitsFor("adult", course, "someone").slice(10)];
+      expect((await get(`course=${course}`)).status).toBe(404);
+    });
+  }
+
+  it("a pupil's finished weeks from before count, and the teacher can print it", async () => {
+    m.weeks = Array.from({ length: 20 }, (_, i) => ({ childProfileId: "kid1", slug: "cyberexplorers", week: i + 1, completedAt: new Date("2026-11-20T10:00:00Z") }));
+    m.session = { user: { id: "teacher" } };
+    const res = await get("course=explorers&childProfileId=kid1");
+    expect(res.status).toBe(200);
+    expect(await pdfText(res)).toContain("Sam");
+  });
+
+  it("weeks started but not finished do not count", async () => {
+    m.weeks = Array.from({ length: 20 }, (_, i) => ({ childProfileId: "kid1", slug: "cyberexplorers", week: i + 1, completedAt: i === 5 ? null : new Date("2026-11-20T10:00:00Z") }));
+    m.session = { user: { id: "pupil" } };
+    expect((await get("course=explorers")).status).toBe(404);
+  });
+
+  it("Ops units do not count towards Explorers", async () => {
+    m.units = unitsFor("adult", "ops", "");
+    expect((await get("course=explorers")).status).toBe(404);
+  });
+});
+
+describe("/api/course-certificate for Desk Ready", () => {
+  const all = () => DESK_REQUIRED_IDS.map((itemId, i) => ({ itemId, completedAt: i === 14 ? finished : new Date("2026-11-20T10:00:00Z") }));
+
+  beforeEach(() => {
+    m.session = { user: { id: "adult" } };
+    m.users = { adult: { id: "adult", name: "Priya Shah", email: "priya@example.com", role: "learner" } };
+    m.children = {};
+    m.units = [];
+    m.weeks = [];
+    m.certs = [];
+  });
+
+  it("every module and the final task: a PDF with the full name", async () => {
+    m.desk.adult = [...all(), { itemId: "m3t1", completedAt: new Date("2026-11-01") }];
+    const res = await get("course=desk-ready");
+    expect(res.status).toBe(200);
+    const text = await pdfText(res);
+    expect(text).toContain("Priya Shah");
+    expect(text).toContain("1 December 2026");
+    expect(m.certs[0].serial).toMatch(/^AXD-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  });
+
+  it("the final task not passed: refused", async () => {
+    m.desk.adult = all().filter((r) => r.itemId !== "finalj1");
+    expect((await get("course=desk-ready")).status).toBe(404);
+  });
+
+  it("a module missing: refused", async () => {
+    m.desk.adult = all().filter((r) => r.itemId !== "m7done");
+    expect((await get("course=desk-ready")).status).toBe(404);
+    expect(m.certs).toHaveLength(0);
+  });
+
+  it("lessons alone are not a finished module", async () => {
+    m.desk.adult = [...all().filter((r) => r.itemId !== "m2done"), { itemId: "m2t1", completedAt: finished }, { itemId: "m2t2", completedAt: finished }];
+    expect((await get("course=desk-ready")).status).toBe(404);
+  });
+
+  it("once issued it stays, even after starting the course again", async () => {
+    m.desk.adult = all();
+    const first = await get("course=desk-ready");
+    expect(first.status).toBe(200);
+    m.desk.adult = [{ itemId: "reset:2026-12-02T09:00:00.000Z", completedAt: new Date("2026-12-02") }];
+    const again = await get("course=desk-ready");
+    expect(again.status).toBe(200);
+    expect(m.certs).toHaveLength(1);
   });
 });

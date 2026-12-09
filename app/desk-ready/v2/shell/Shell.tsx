@@ -14,6 +14,8 @@ import { QuickCheck } from "./QuickCheck";
 import { ALL_MODULES, WrapUp } from "./WrapUp";
 import { CheatButton, CheatSheetPanel, CheatTab } from "./CheatSheet";
 import { Arrow } from "./ui";
+import { markDone, useDone } from "../../learn/progress";
+import { moduleDoneId } from "../../deskCourse";
 
 /* The Desk Ready v2 module shell: written once, used by every module.
  * Header with "Back to all modules", the segmented progress bar grouped by
@@ -64,6 +66,16 @@ export default function Shell({ mod }: { mod: ModuleDefV2 }) {
   );
   const next = () => go(at + 1);
   const closeCheat = useCallback(() => setCheat(false), []);
+
+  /* Reaching the wrap up finishes the module: "m5done" goes on the
+   * account's list (learn/progress.ts), which is what the course
+   * certificate counts (deskCourse.ts). useDone keeps that list in step
+   * with the account on this page. */
+  useDone();
+  const atWrap = ready && beats[at].kind === "wrap";
+  useEffect(() => {
+    if (atWrap) markDone(moduleDoneId(mod.id));
+  }, [atWrap, mod.id]);
 
   const beat = beats[at];
   const where = beat.kind === "learn" || beat.kind === "do" || beat.kind === "check" ? `Lesson ${beat.lesson + 1} of ${mod.lessons.length} · ${beatName(beat)}` : beatName(beat);

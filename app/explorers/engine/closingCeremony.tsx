@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { StampMark } from "./primitives";
+import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 
 // Shared across all four blocks: the "case closed" payoff beat (animated
 // stamp, visible XP, clearance-rank readout) that only Block 1 originally
@@ -36,6 +37,24 @@ export function useClearance(caseId: string, recountKey: unknown) {
   }, [closedTotal]);
 
   return { closedTotal, rank, tier, total: PROGRAM_TOTAL };
+}
+
+/* On a closed case: once the account holds all twenty cases closed (the
+ * server's records, never this browser's count above), the way to the
+ * certificate. Renders nothing before then. It asks again shortly after,
+ * since the case just closed is still on its way to the account. */
+export function ExplorersCertificateLink({ accent, font }: { accent: string; font: string }) {
+  return (
+    <CertificateReadyLink
+      course="explorers"
+      href="/explorers/certificate"
+      wait
+      style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 18, padding: "11px 20px", borderRadius: 9, background: accent, color: "#06101a", fontFamily: font, fontSize: 13, fontWeight: 700, letterSpacing: ".06em", textDecoration: "none", boxShadow: `0 0 22px ${accent}55` }}
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16" /></svg>
+      ALL 20 CASES CLOSED: DOWNLOAD YOUR CERTIFICATE
+    </CertificateReadyLink>
+  );
 }
 
 export function ClosingCeremony({
@@ -90,6 +109,7 @@ export function ClosingCeremony({
           <p style={{ marginTop: 16, fontFamily: font, fontSize: 13, color: ink, lineHeight: 1.5, maxWidth: 360, marginLeft: "auto", marginRight: "auto" }}>
             {signoff}
           </p>
+          <ExplorersCertificateLink accent={accent} font={font} />
         </div>
       )}
     </div>

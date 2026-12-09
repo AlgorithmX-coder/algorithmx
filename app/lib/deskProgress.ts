@@ -9,10 +9,11 @@ import { prisma } from "@/app/lib/prisma";
  * break the course, only pause cross-device sync. */
 
 /* Ids look like "m5t2" (a lesson) or "m5j1" (an office job), or "finalj1"
- * (the final task, Monday morning at the desk); the module is
- * the part before the t or j. */
-export const DESK_ITEM = /^(m(1[0-3]|[0-9])|final)[tj][0-9]{1,2}$/;
-export const moduleOfItem = (itemId: string) => itemId.replace(/[tj][0-9]+$/, "");
+ * (the final task, Monday morning at the desk), or "m5done" (a module
+ * finished: its wrap up reached, app/desk-ready/deskCourse.ts); the module
+ * is the part before the t, the j or "done". */
+export const DESK_ITEM = /^(?:(m(1[0-3]|[0-9])|final)[tj][0-9]{1,2}|m(1[0-3]|[0-9])done)$/;
+export const moduleOfItem = (itemId: string) => itemId.replace(/(?:[tj][0-9]+|done)$/, "");
 
 /* An office record is capped well above any real job (a job seeds a few
  * KB), so a client can't park a huge blob in the table. */

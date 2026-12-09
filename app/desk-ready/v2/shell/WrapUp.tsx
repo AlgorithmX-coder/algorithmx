@@ -3,6 +3,10 @@
 import type { ModuleDefV2 } from "./types";
 import { Arrow, Btn, Tick } from "./ui";
 import { COURSE_HOME, moduleHref } from "./catalogue";
+import CertificateReadyLink from "@/app/components/CertificateReadyLink";
+
+/** The Desk Ready certificate page. */
+const CERTIFICATE = "/desk-ready/certificate";
 
 /* Wrap up (spec section 8): the one line to take away, what you can now
  * do, what is next, and the big "Back to all modules" button beside
@@ -54,6 +58,10 @@ export function WrapUp({ mod, onAgain }: { mod: ModuleDefV2; onAgain: () => void
       )}
 
       <div className="dr2-wrap-btns">
+        {/* only once the account holds the whole course (deskCourse.ts) */}
+        <CertificateReadyLink course="desk-ready" href={CERTIFICATE} className="dr2-btn" attrs={{ "data-tone": "ghost", "data-size": "lg" }} wait>
+          Download your certificate <Arrow />
+        </CertificateReadyLink>
         <a className="dr2-btn" data-tone="primary" data-size="xl" href={ALL_MODULES}>
           <Arrow dir="left" /> Back to all modules
         </a>

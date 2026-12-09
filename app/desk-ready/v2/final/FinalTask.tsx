@@ -9,6 +9,7 @@ import { COURSE_HOME } from "../shell/catalogue";
 import { FINAL_DONE } from "../shell/home";
 import { Arrow, Btn, Tick } from "../shell/ui";
 import { markDone, useDone } from "../../learn/progress";
+import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { JOBS, PASS_MARK, finalSeed, lessonHref, type LessonRef } from "./finalData";
 import { markAll, type JobMark } from "./finalChecks";
 import { FINAL_PC, FKEY, addEvent, attemptOf, clearMorning, clockOf, keepBest, loadBest, loadEvents, loadRun, newRun, saveBest, saveEvents, saveRun, type Attempt, type Run } from "./finalScore";
@@ -322,6 +323,10 @@ function Scorecard({ run, best, onAgain }: { run: Run; best: Attempt | null; onA
           </p>
         </div>
         <div className="dr2f-sum-btns">
+          {/* only once the account holds every module and the pass (deskCourse.ts) */}
+          <CertificateReadyLink course="desk-ready" href="/desk-ready/certificate" className="dr2-btn" attrs={{ "data-tone": "primary" }} wait>
+            Download your certificate <Arrow />
+          </CertificateReadyLink>
           <Btn onClick={onAgain} tone={passed ? "ghost" : "primary"} data-sim="final.again">
             Take it again
           </Btn>

@@ -17,6 +17,7 @@
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
+import { recordUnitDone } from "@/app/lib/courseCompletion";
 import { rankFor, type RankStatus } from "@/app/lib/opsRank";
 import type { OpsSeverity } from "@prisma/client";
 import { phaseOfState } from "@/app/operators/range/opsResume";
@@ -68,6 +69,11 @@ export async function fileEngagement(input: FileEngagementInput): Promise<FileEn
   }
 
   const childProfileId = await resolveActiveChildProfileId(userId);
+  /* The finished module is recorded on the server for every learner, with
+     or without a child profile, before anything else can stop it. The
+     certificate counts only these server records (courseCompletion.ts).
+     The portfolio and reputation below still need a child profile. */
+  await recordUnitDone(userId, "ops", input.module, childProfileId ?? "");
   if (!childProfileId) return { ok: false, reason: "no_learner" };
 
   const rep = Number.isFinite(input.rep) && input.rep > 0 ? Math.trunc(input.rep) : 0;

@@ -58,6 +58,7 @@ model User {
   consumerPurchases   ConsumerPurchase[]
   resumePoints        ResumePoint[]
   courseCertificates  CourseCertificate[]
+  courseUnitCompletions CourseUnitCompletion[]
 }
 
 model Account {
@@ -815,10 +816,44 @@ model CourseCertificate {
   serial      String   @unique
   completedAt DateTime
   issuedAt    DateTime @default(now())
+  /// The child profile on the account whose finished course this is, for a
+  /// course a child takes as a school pupil or on a family account (Cyber
+  /// Explorers, Cyber Ops). The name on the paper is read from it, so a
+  /// child added to the account later never takes over this certificate.
+  /// Null when the account holder took the course themselves.
+  childProfileId String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, course])
+}
+
+/// One finished unit of a course that runs in the browser (a Cyber Explorers
+/// case, a Cyber Ops module), recorded on the server when it is finished, so
+/// that course's certificate is only ever issued from what the server holds.
+///
+/// Written for every learner: `learner` is the child profile on the account
+/// that finished it (a school pupil, or a child on a family account), or ""
+/// when the account has no child profile and its holder learns on it
+/// directly (before this table, that learner's finished work was kept only
+/// in their browser). Independent of the Progress/CourseContent spine, so a
+/// missing content row never loses a completion. The first finish date
+/// stays. Read by app/lib/courseCompletion.ts.
+model CourseUnitCompletion {
+  id          String   @id @default(cuid())
+  userId      String
+  /// "explorers" | "ops"
+  course      String
+  /// The ChildProfile id, or "" for the account holder.
+  learner     String   @default("")
+  /// The case or module number, 1-20.
+  unit        Int
+  completedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, course, learner, unit])
+  @@index([userId, course])
 }
 
 /// A read-only link to ONE week's teacher pack, so a school can be shown the

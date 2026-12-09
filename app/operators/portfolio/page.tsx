@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireCourse } from "@/app/lib/courseAccess";
 import Link from "next/link";
 import { getPortfolio, getOpsResumes } from "@/app/lib/opsPortfolio.actions";
+import { certificateAvailable } from "@/app/lib/courseCertificate";
 import { HIGHEST_BUILT_MODULE } from "@/app/operators/range/modules";
 import { CURRICULUM, PHASE_ORDER, PHASE_COLOR } from "@/app/operators/range/curriculum";
 import { OPS_RANKS } from "@/app/lib/opsRank";
@@ -38,9 +39,11 @@ const Tick = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" s
 export default async function OperatorsPortfolioPage() {
   /* A portfolio is this learner's own findings and rank: no more public
      than the modules that wrote it. */
-  await requireCourse("cyberstart", "/operators/portfolio");
+  const { userId } = await requireCourse("cyberstart", "/operators/portfolio");
 
-  const [p, resumes] = await Promise.all([getPortfolio(), getOpsResumes()]);
+  /* certified: all twenty modules finished by the server's records
+     (courseCertificate.ts), so the certificate is offered here */
+  const [p, resumes, certified] = await Promise.all([getPortfolio(), getOpsResumes(), certificateAvailable(userId, "ops").catch(() => false)]);
   const findings = p?.findings ?? [];
   const rank = p?.rank;
   const rankName = rank?.rank ?? "Recruit";
@@ -109,7 +112,8 @@ export default async function OperatorsPortfolioPage() {
                   </div>
                 )}
                 <div className="ch6-actions" data-rise style={{ "--i": 5 } as V}>
-                  {focus && <Link className="ch6-cta" href={`/operators/play/${focus.no}`}>{lead ? "Resume" : "Start here"} <Arrow /><span className="sheen" aria-hidden="true" /></Link>}
+                  {certified && <a className="ch6-cta" href="/operators/certificate" data-cert="">Download your certificate <Arrow /><span className="sheen" aria-hidden="true" /></a>}
+                  {focus &&<Link className="ch6-cta" href={`/operators/play/${focus.no}`}>{lead ? "Resume" : "Start here"} <Arrow /><span className="sheen" aria-hidden="true" /></Link>}
                   <a className="ch6-ghost" href="#posting">The posting</a>
                   <a className="ch6-ghost" href="#findings">Findings filed</a>
                 </div>

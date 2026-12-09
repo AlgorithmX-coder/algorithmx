@@ -5,12 +5,12 @@ import { renderCertificatePdf } from "@/app/lib/certificateSheet";
 import { sendCertificateEmail } from "@/app/lib/aiClearedCertificate";
 import { COURSE_CERTIFICATES, courseCertificateFor, courseCertificateSheet, isCourseCertificateKey } from "@/app/lib/courseCertificate";
 
-/* GET  /api/course-certificate?course=pro[&childProfileId=]   the PDF
+/* GET  /api/course-certificate?course=<key>[&childProfileId=] the PDF
  * POST /api/course-certificate { course, email: true }          email the
  *                                                              learner a link
  *
  * The certificate of completion for a course finished on the learner's own
- * account (Cyber Pro today). Nothing about the holder comes from the
+ * account (pro, explorers, ops, desk-ready). Nothing about the holder comes from the
  * request: the name, the date and the serial are the database's, and the
  * certificate exists only once the course's own progress records show the
  * whole course finished (courseCertificate.ts). `childProfileId` is how a
