@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Engagement, { type ModuleDef, C, MONO } from "./Engagement";
 import { fileEngagement } from "@/app/lib/opsPortfolio.actions";
+import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import type { OpsSeverity } from "@prisma/client";
 import type { KeepStore } from "./keep";
 import { firstPhase, isOpsPhase, packSnapshot, shapeOf, type StoredOpsSnapshot } from "./opsResume";
@@ -53,6 +54,9 @@ export default function LiveEngagement({
   const router = useRouter();
   const [note, setNote] = useState<string | null>(null);
   const [liveRank, setLiveRank] = useState<{ rank: string; label: string; fraction: number } | null>(null);
+  /* The report has been sent to the account, so the certificate (if this
+     was the last module the learner needed) can be asked about. */
+  const [filed, setFiled] = useState(false);
   const finished = useRef(false);
   const onSaveRef = useRef(onSave);
   useEffect(() => {
@@ -115,6 +119,7 @@ export default function LiveEngagement({
     } catch {
       setNote("Your capture stands, but progress couldn't be saved just now.");
     }
+    setFiled(true);
   }
 
   return (
@@ -125,6 +130,40 @@ export default function LiveEngagement({
         onExit={() => router.push("/operators/portfolio")}
         liveRank={liveRank}
       />
+      {/* All twenty modules finished on the account (the server's records):
+          the certificate, offered on the report screen. */}
+      {filed && (
+        <CertificateReadyLink
+          course="ops"
+          href="/operators/certificate"
+          wait
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: note ? 84 : 18,
+            transform: "translateX(-50%)",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 9,
+            padding: "12px 20px",
+            borderRadius: 11,
+            background: C.indigo,
+            color: "#0b0820",
+            fontFamily: MONO,
+            fontSize: 13,
+            fontWeight: 600,
+            textDecoration: "none",
+            boxShadow: `0 8px 30px ${C.indigo}55`,
+            zIndex: 51,
+            maxWidth: "calc(100% - 32px)",
+            width: "max-content",
+            lineHeight: 1.4,
+          }}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16" /></svg>
+          All 20 modules cleared. Download your certificate
+        </CertificateReadyLink>
+      )}
       {note && (
         <div
           role="status"
