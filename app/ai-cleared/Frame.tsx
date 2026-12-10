@@ -5,6 +5,15 @@ import { COURSES, type CourseSlug } from "./engine/courses";
 import Aurora from "./Aurora";
 import CircuitField from "./CircuitField";
 import ClearedLockup from "./ClearedLockup";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
+
+/* Each course's own mark beside its wordmark, used exactly as built in
+ * app/components/course-marks (never redrawn). A course not listed here
+ * yet keeps the old generic spark; add its mark here when it moves over.
+ * AI Fluent: FluentSpark (owner pick 2026-12-06, live since #1324). */
+const COURSE_MARK: Partial<Record<CourseSlug, ReactNode>> = {
+  "ai-fluent": <FluentSpark size={34} style={{ flexShrink: 0 }} />,
+};
 
 /* The frame for every page outside the player: the aurora backdrop, a
  * glass header strip, a two-column body (the action on the left, the
@@ -38,6 +47,8 @@ export default function Frame({
   /* AI Cleared wears its own chip lockup and the circuit backdrop on a cool
    * ground (owner 2026-12-09); the other courses keep the sand and aurora. */
   const cx = course === "ai-cleared" && !brand;
+  /* A portal that names its own home (brand) keeps the generic spark. */
+  const mark = brand ? undefined : COURSE_MARK[course];
   return (
     <div className="cf-page" data-course={cx ? "ai-cleared" : undefined}>
       {cx ? (
@@ -55,7 +66,7 @@ export default function Frame({
               <ClearedLockup />
             ) : (
               <>
-                <span className="cf-spark" aria-hidden />
+                {mark ?? <span className="cf-spark" aria-hidden />}
                 <span className="cf-word">{home.word}</span>
               </>
             )}
