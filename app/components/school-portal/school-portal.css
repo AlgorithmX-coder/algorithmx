@@ -445,6 +445,20 @@ h2.sp-section-h:not(.sp-board *)::before { content: "// "; }
 .sp .sp-sure > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .sp .sp-sure [data-tone="err"] { color: var(--err); }
 
+/* the review before a big job (ReviewForm.tsx): the same frame as Remove,
+   in the house colour unless the job takes something away. Sits beside the
+   control it belongs to and takes the full row, so it is read before the
+   button inside it is found. */
+.sp .sp-sure[data-kind="review"] { max-width: 660px; padding: 16px 18px; border-radius: 14px; font-size: 15px; line-height: 1.5; border-color: rgba(var(--acc-rgb), 0.45); background: rgba(var(--acc-rgb), 0.06); }
+.sp .sp-sure[data-kind="review"][data-tone="err"] { border-color: rgba(var(--err-rgb), 0.4); background: rgba(var(--err-rgb), 0.05); }
+.sp .sp-sure[data-kind="review"] p { margin: 0; max-width: none; color: var(--body); }
+.sp .sp-sure[data-kind="review"] p b { display: block; margin-bottom: 4px; font: 700 16.5px/1.3 var(--disp); color: var(--ink); }
+.sp .sp-sure .axbtn[data-kind="yes"] { color: #fff; background: var(--acc); box-shadow: none; }
+.sp .sp-sure .axbtn[data-kind="yes"][data-tone="err"] { color: #fff; background: var(--err); }
+.sp .sp-sure .axbtn[data-kind="yes"]:disabled { opacity: 0.7; cursor: default; }
+.sp-row .acts form[data-review="open"] { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
+.sp form > .axbtn[data-tone="err"] { color: var(--err); }
+
 /* correcting a name, in the row */
 .sp .sp-text { border: 0; background: none; cursor: pointer; padding: 0 6px; min-height: 38px; font: 600 13.5px var(--sans); color: var(--muted); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
 .sp .sp-text:hover { color: var(--ink); text-decoration-color: currentColor; }
