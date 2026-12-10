@@ -6,6 +6,7 @@ import Link from "next/link";
 import Nav from "@/app/components/landing-v2/Nav";
 import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
+import { COURSE_ACCREDITATION } from "@/app/lib/courseAccreditation";
 import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
@@ -473,7 +474,7 @@ export default function CourseLanding({
         </section>
 
         {/* ACCREDITATIONS ─────────────────────────────────── */}
-        <ProofBand tone="sand" />
+        <ProofBand tone="sand" accredited={COURSE_ACCREDITATION[slug].scheme} />
 
         {/* WHO IT IS FOR ──────────────────────────────────── */}
         <section id="who" className="clp-section">

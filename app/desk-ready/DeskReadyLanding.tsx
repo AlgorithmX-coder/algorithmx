@@ -430,7 +430,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         <div className="dr-hero-seam" aria-hidden />
 
         {/* ACCREDITATIONS ─────────────────────────────────── */}
-        <ProofBand tone="sand" forFirms />
+        <ProofBand tone="sand" forFirms accredited="cpd" />
 
         {/* WHO IT IS FOR ──────────────────────────────────── */}
         {/* Two columns on the paper ground: the headline, the lede and the one sourced

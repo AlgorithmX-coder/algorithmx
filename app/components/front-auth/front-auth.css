@@ -102,6 +102,7 @@
 /* notices sit above the form, as live; both are in the DOM from load */
 .fra-msg{margin:0 0 16px;padding:11px 13px;border-radius:calc(var(--fra-fr) - 1px);font-size:13.5px;font-weight:600;line-height:1.45;display:flex;gap:10px;align-items:flex-start;font-feature-settings:"calt" 0}
 .fra-msg[hidden]{display:none}
+.fra-msg a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .fra-msg svg{flex:0 0 auto;margin-top:2px;display:block}
 .fra-msg.err{background:#fdf1f0;border:1px solid rgba(var(--fra-err-rgb),.35);color:var(--fra-err)}
 .fra-msg.ok{background:#eefaf3;border:1px solid rgba(var(--fra-ok-rgb),.35);color:var(--fra-ok)}

@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { K } from "./engine/tokens";
 import { COURSES, type CourseSlug } from "./engine/courses";
 import Aurora from "./Aurora";
+import CircuitField from "./CircuitField";
+import ClearedLockup from "./ClearedLockup";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
 
 /* Each course's own mark beside its wordmark, used exactly as built in
@@ -42,16 +44,32 @@ export default function Frame({
 }) {
   const c = COURSES[course];
   const home = brand ?? { word: c.brand, href: c.home };
+  /* AI Cleared wears its own chip lockup and the circuit backdrop on a cool
+   * ground (owner 2026-12-09); the other courses keep the sand and aurora. */
+  const cx = course === "ai-cleared" && !brand;
   /* A portal that names its own home (brand) keeps the generic spark. */
   const mark = brand ? undefined : COURSE_MARK[course];
   return (
-    <div className="cf-page">
-      <Aurora />
+    <div className="cf-page" data-course={cx ? "ai-cleared" : undefined}>
+      {cx ? (
+        <>
+          <Aurora intensity={0.5} grid={false} />
+          <CircuitField />
+        </>
+      ) : (
+        <Aurora />
+      )}
       <header className="cf-top">
         <div className="cf-top-left">
-          <Link href={home.href} className="cf-brand">
-            {mark ?? <span className="cf-spark" aria-hidden />}
-            <span className="cf-word">{home.word}</span>
+          <Link href={home.href} className="cf-brand" aria-label={cx ? "AI Cleared, your course" : undefined}>
+            {cx ? (
+              <ClearedLockup />
+            ) : (
+              <>
+                {mark ?? <span className="cf-spark" aria-hidden />}
+                <span className="cf-word">{home.word}</span>
+              </>
+            )}
           </Link>
           {firmName && (
             <>
@@ -120,6 +138,16 @@ export default function Frame({
         .cf-window::before { content: ""; position: absolute; inset: -14px; border-radius: 26px; background: ${K.gradSoft}; filter: blur(22px); z-index: -1; }
         .cf-window > * { border-radius: 16px; overflow: hidden; }
         .cf-window-cap { font-family: ${K.mono}; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: ${K.faint}; margin-top: 12px; }
+
+        /* AI Cleared: a cool mist ground under the circuit traces, and a
+           header and footer of frosted glass with a thin lit edge */
+        .cf-page[data-course="ai-cleared"] { background: linear-gradient(180deg, #edf3f6 0%, #f3f6f9 48%, #eef1f7 100%); }
+        .cf-page[data-course="ai-cleared"] .cf-top { background: rgba(250,252,253,0.74); border-bottom-color: rgba(10,112,133,0.1); padding-top: 11px; padding-bottom: 11px; }
+        .cf-page[data-course="ai-cleared"] .cf-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(10,112,133,0.42) 30%, rgba(87,68,201,0.36) 70%, transparent); }
+        .cf-page[data-course="ai-cleared"] .cf-foot { background: rgba(250,252,253,0.74); border-top-color: rgba(10,112,133,0.1); }
+        .cf-page[data-course="ai-cleared"] .cf-link { background: rgba(255,255,255,0.82); border-color: rgba(10,112,133,0.2); }
+        .cf-page[data-course="ai-cleared"] .cf-card { background: rgba(255,255,255,0.8); border-color: rgba(10,112,133,0.13); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 12px 36px rgba(16,40,56,0.07); }
+        .cf-page[data-course="ai-cleared"] .cf-eyebrow { background: rgba(255,255,255,0.84); border-color: rgba(10,112,133,0.18); }
 
         @keyframes cf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         @keyframes cf-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
