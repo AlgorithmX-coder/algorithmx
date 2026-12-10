@@ -62,7 +62,7 @@ export const LEGAL_TRACK: TrackBlock = {
         question: "What is the dispute?",
         choices: [
           { label: "A delayed hull refit", value: "about a delayed refit contract", cls: "clear", note: "a type of dispute, not a fact about a person" },
-          { label: "Matter RM/0417", value: "on matter RM/0417", cls: "I", note: "allowed in {{tool}}" },
+          { label: "Matter RM/0417", value: "on matter RM/0417", cls: "I", note: "INTERNAL, names nobody" },
         ],
       },
       {
@@ -91,7 +91,7 @@ export const LEGAL_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "The court's published cause list for Thursday.", options: ["P", "I", "C", "R"], answer: "P", why: "It is published by the court." },
-    { kind: "classify", stem: "Matter RM/0417 is running over budget by 12 hours.", options: ["P", "I", "C", "R"], answer: "I", why: "A matter number and a firm figure. Fine in {{firm.approved}}, not in a personal tool." },
+    { kind: "classify", stem: "Matter RM/0417 is running over budget by 12 hours.", options: ["P", "I", "C", "R"], answer: "I", why: "A matter number and a firm figure. Low risk on its own, but only in a prompt that needs it, whatever the tool." },
     { kind: "classify", stem: "Redgrave will settle up to £85,000 but do not want Halden to know.", options: ["P", "I", "C", "R"], answer: "R", why: "A settlement ceiling is the client's most sensitive fact in the matter. Never in a prompt." },
     { kind: "classify", stem: "Sophie at Redgrave is unhappy with how slowly the matter is moving.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client contact and a relationship risk. Placeholder before any tool." },
     { kind: "classify", stem: "Draft a without-prejudice letter for a delayed-works dispute, placeholders for the parties and the sum.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all. That is the goal." },
@@ -152,7 +152,7 @@ export const HR_TRACK: TrackBlock = {
         key: "B",
         question: "What role and dates?",
         choices: [
-          { label: "Account coordinator, two years to March 2026", value: "who was an account coordinator with us for two years until March 2026", cls: "I", note: "role and dates, allowed in {{tool}}" },
+          { label: "Account coordinator, two years to March 2026", value: "who was an account coordinator with us for two years until March 2026", cls: "I", note: "role and dates, INTERNAL" },
           { label: "Placeholders for the role and dates", value: "(leave placeholders for the role and dates)", cls: "clear", note: "nothing to protect" },
         ],
       },
@@ -242,7 +242,7 @@ export const GENERAL_TRACK: TrackBlock = {
         key: "B",
         question: "What is it about?",
         choices: [
-          { label: "Order ORD-55810, a leaking garden office", value: "about order ORD-55810, a garden office with a leaking roof", cls: "I", note: "an order number, allowed in {{tool}}" },
+          { label: "Order ORD-55810, a leaking garden office", value: "about order ORD-55810, a garden office with a leaking roof", cls: "I", note: "an order number, INTERNAL" },
           { label: "A leaking garden office, placeholder for the order", value: "about a garden office with a leaking roof (leave a placeholder for the order number)", cls: "clear", note: "nothing to protect" },
         ],
       },

@@ -48,6 +48,7 @@ function countOf(pr: Practise): string {
     case "reports": return `${pr.incidents.length} incidents`;
     case "sort": return `${pr.items.length} windows`;
     case "situations": return `${pr.situations.length} situations`;
+    case "reframe": return `${pr.requests.length} requests`;
     case "triage": return `${pr.incidents.length} incidents`;
     case "loop": return `${pr.turns.length} turns`;
     case "sources": return `${pr.sources.length} sources`;

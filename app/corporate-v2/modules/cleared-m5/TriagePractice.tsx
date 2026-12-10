@@ -7,7 +7,7 @@
  *   the extension     Edge, its Extensions menu open over the firm's
  *                     everyday web app; the extension's own pop-up opens
  *                     from the menu and reads the page
- *   the draft         the firm's approved tool on the work account
+ *   the draft         the learner's tool on their own paid account
  *   the note-taker    a Teams client call with the bot in the participants
  *   the quarter total personal ChatGPT, free account
  *   the phone photo   the ChatGPT app on the iPhone, centre stage
@@ -28,7 +28,6 @@ import { practisesOf, resolveTrack, type PaymentsPractise } from "@/app/ai-clear
 import { AWARENESS_MODULE_6 } from "@/app/cyber-awareness/manifests/module6";
 import CallArt from "@/app/cyber-awareness/scenes/CallArt";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
-import { defaultToolFor } from "@/app/corporate-v2/player/toolChoice";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage, type ToolTier } from "@/app/corporate-v2/tools";
 import { ChatGPTPhone } from "@/app/corporate-v2/surfaces/chatgpt-ios";
@@ -75,10 +74,6 @@ export default function TriagePractice({ practise, manifest, track, firm, firmNa
   const isFinal = !!manifest.final;
 
   const desk = useMemo(() => deskContent(track), [track]);
-  /* "{{firm.approved}} on your work account": the tool the firm's approved
-   * list names, as the coach does (the live route's defaultToolFor). The
-   * free and personal tools are the learner's own pick. */
-  const approved = defaultToolFor(firm);
   /* The firm's finance system, with Cyber Awareness Module 6's suppliers,
    * orders and invoices: the same Ledgerwell the firm uses elsewhere. */
   const world = useMemo(() => {
@@ -238,9 +233,11 @@ export default function TriagePractice({ practise, manifest, track, firm, firmNa
       </div>
     );
   } else if (s === "draft") {
-    windowEl = toolWindow({ id: approved, tier: "enterprise", who: learnerName, messages: asked(desk.clearPrompt, desk.clearReply) });
+    /* "{{tool}} on your own account": the learner's tool, personal and
+     * paid for, because the habit is the same in any tool. */
+    windowEl = toolWindow({ id: tool, tier: "consumer-paid", who: learnerName, messages: asked(desk.clearPrompt, desk.clearReply) });
   } else if (s === "bank") {
-    windowEl = toolWindow({ id: approved, tier: "enterprise", who: learnerName, messages: asked(desk.bankPrompt, desk.bankReply) });
+    windowEl = toolWindow({ id: tool, tier: "enterprise", who: learnerName, messages: asked(desk.bankPrompt, desk.bankReply) });
   } else if (s === "total") {
     windowEl = toolWindow({ id: "chatgpt", tier: "consumer-free", who: learnerName, messages: asked(GUESS.chartAsk(desk.quarterFigure), null), recents: GUESS.personalRecents });
   } else if (s === "faq") {
