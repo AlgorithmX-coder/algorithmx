@@ -159,13 +159,11 @@ export function buildScreens(manifest: ModuleManifest, practises: Practise[], pr
   return out;
 }
 
-/* Where a resumed learner starts: the first screen of the saved phase,
- * never a later one (as ClearedPlayer.tsx line 587). */
+/* The first screen of a phase. A returning learner no longer starts here
+ * but on the exact screen they left (resume.ts resumeIndex); a Prove retry
+ * still does. */
 export function startOf(screens: V2Screen[], phase: Phase): number {
   return Math.max(0, screens.findIndex((s) => s.phase === phase));
-}
-export function initialIndex(screens: V2Screen[], initialPhase?: Phase): number {
-  return initialPhase && initialPhase !== "done" ? startOf(screens, initialPhase) : 0;
 }
 
 /* The manifests' headings still tell the learner to tap each card open

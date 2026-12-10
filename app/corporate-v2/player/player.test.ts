@@ -9,8 +9,9 @@ vi.mock("next/font/google", () => {
 import { DEFAULT_FIRM, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_LIST, getAwarenessModule } from "@/app/cyber-awareness/manifests";
 import { MODULE_2 } from "@/app/ai-cleared/manifests/module2";
-import { buildScreens, CARD_BUDGET, initialIndex, itemCount, legacyPractiseScreens, partsFor, partsOf, screenWeight, sliceFor, startOf, withoutTapLine } from "./screens";
+import { buildScreens, CARD_BUDGET, itemCount, legacyPractiseScreens, partsFor, partsOf, screenWeight, sliceFor, startOf, withoutTapLine } from "./screens";
 import { drawProve, isRight, scoreProve, stableProve } from "./prove";
+import { resumeIndex } from "./resume";
 import { bestOfFluent, bestOfVerdict, screenBody } from "./progress";
 import { defaultToolFor, pickTool } from "./toolChoice";
 import { isShowpieceInbox } from "./practice/InboxAdapter";
@@ -90,15 +91,14 @@ describe("screen order and the progress row", () => {
     }
   });
 
-  it("resumes at the start of the saved phase, never later", () => {
+  it("resumes at the start of the saved phase when no screen is saved", () => {
     const m = getAwarenessModule(6)!;
     const { block } = resolveTrack(m, "general");
     const screens = buildScreens(m, practisesOf(block), block.prove.length, FIRM);
-    expect(initialIndex(screens)).toBe(0);
-    expect(initialIndex(screens, "done")).toBe(0);
-    expect(screens[initialIndex(screens, "practise")].kind).toBe("practise");
-    expect(initialIndex(screens, "prove")).toBe(startOf(screens, "prove"));
-    expect(screens[initialIndex(screens, "prove")]).toMatchObject({ kind: "prove", i: 0 });
+    expect(resumeIndex(screens, undefined, null)).toBe(0);
+    expect(screens[resumeIndex(screens, { phase: "practise" }, null)].kind).toBe("practise");
+    expect(resumeIndex(screens, { phase: "prove" }, null)).toBe(startOf(screens, "prove"));
+    expect(screens[resumeIndex(screens, { phase: "prove" }, null)]).toMatchObject({ kind: "prove", i: 0 });
   });
 
   it("sends the live player's screen body", () => {

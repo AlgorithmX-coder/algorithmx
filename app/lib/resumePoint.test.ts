@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { cleanLabel, encodeState, isResumeCourse, isResumeUnit, MAX_STATE_CHARS, unwrapState } from "./resumePoint";
 
 describe("resumePoint rules", () => {
-  it("accepts only the three courses that use it", () => {
+  it("accepts only the courses that use it", () => {
     expect(isResumeCourse("explorers")).toBe(true);
     expect(isResumeCourse("ops")).toBe(true);
     expect(isResumeCourse("pro")).toBe(true);
+    expect(isResumeCourse("ai-cleared")).toBe(true);
+    expect(isResumeCourse("ai-fluent")).toBe(true);
+    expect(isResumeCourse("cyber-awareness")).toBe(true);
     expect(isResumeCourse("heroes")).toBe(false);
     expect(isResumeCourse(undefined)).toBe(false);
   });

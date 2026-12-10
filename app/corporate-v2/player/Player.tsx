@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
@@ -20,9 +20,11 @@ import {
   type Verdict,
 } from "@/app/ai-cleared/engine/types";
 import { FLUENT_LABEL, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
-import { buildScreens, initialIndex, practiseSub, startOf, type V2Screen } from "./screens";
-import { drawProve, isRight, scoreProve, stableProve } from "./prove";
-import { bestOfFluent, bestOfVerdict, screenBody, sendAttempt, sendScreen } from "./progress";
+import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
+import { isRight, scoreProve, stableProve } from "./prove";
+import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
+import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
+import { createSaveQueue, type SaveQueue } from "./saveQueue";
 import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
@@ -56,8 +58,12 @@ export type V2PlayerProps = {
   aiRules?: AiRulesPanel;
   learnerName: string;
   courseMap: CourseMapEntry[];
-  /* Resume point from ModuleProgress: the start of that phase. */
+  /* Dev previews: open on the first screen of this phase. */
   initialPhase?: Phase;
+  /* The live route's resume point for a module that is not complete: the
+   * ModuleProgress phase and screen, and the player's own snapshot
+   * (ResumePoint). See resume.ts. Wins over initialPhase. */
+  resume?: ResumeFrom;
   /* False in a dev preview: nothing is saved, every reply is scripted. */
   live: boolean;
   /* Where Course and "Back to your course" go. Default: the course home. */
@@ -68,7 +74,7 @@ export type V2PlayerProps = {
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
@@ -82,23 +88,37 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const doneWord = course === "ai-cleared" ? "cleared" : "done";
   const exit = exitHref ?? courseDef.home;
 
-  /* the prove set: drawn once per attempt, held in state. The draw is
+  /* Where the learner starts: the live route's resume point, or a dev
+   * preview's phase. */
+  const from: ResumeFrom | undefined = resume ?? (initialPhase && initialPhase !== "done" ? { phase: initialPhase } : undefined);
+
+  /* the prove set: drawn once per attempt, held in state. A Prove attempt
+   * saved part way (resume.ts) comes back as it was: the same items, the
+   * same option order, the answers given so far. Otherwise the draw is
    * random, so it happens after mount: the server and the first client
    * render share the authored order (no hydration mismatch for a learner
    * who resumes on Prove), and the items stay hidden until drawn. */
-  const [proveSet, setProveSet] = useState<ProveItem[]>(() => stableProve(manifest, block.prove));
-  const [proveAnswers, setProveAnswers] = useState<(string | null)[]>(() => proveSet.map(() => null));
-  const [drawn, setDrawn] = useState(false);
+  const [restored] = useState(() => restoreProve(manifest, block.prove, proveToRestore(from)));
+  const [proveSet, setProveSet] = useState<ProveItem[]>(() => restored?.items ?? stableProve(manifest, block.prove));
+  const [proveRefs, setProveRefs] = useState<ProveRef[] | null>(() => restored?.refs ?? null);
+  const [proveAnswers, setProveAnswers] = useState<(string | null)[]>(() => restored?.answers ?? proveSet.map(() => null));
+  const [drawn, setDrawn] = useState(!!restored);
+  /* which module and track the set in state was drawn for: a restored set
+   * counts, so it is kept; a strict-mode second effect run draws nothing */
+  const drawnFor = useRef<{ manifest: ModuleManifest; prove: ProveItem[] } | null>(restored ? { manifest, prove: block.prove } : null);
   useEffect(() => {
-    const fresh = drawProve(manifest, block.prove);
-    setProveSet(fresh);
-    setProveAnswers(fresh.map(() => null));
+    if (drawnFor.current?.manifest === manifest && drawnFor.current.prove === block.prove) return;
+    drawnFor.current = { manifest, prove: block.prove };
+    const fresh = drawProveRefs(manifest, block.prove);
+    setProveSet(fresh.items);
+    setProveRefs(fresh.refs);
+    setProveAnswers(fresh.items.map(() => null));
     setDrawn(true);
   }, [manifest, block]);
   const { correct, passed } = scoreProve(proveSet, proveAnswers, manifest.passMark);
 
   const screens = useMemo<V2Screen[]>(() => buildScreens(manifest, practises, proveSet.length, firm), [manifest, practises, proveSet.length, firm]);
-  const [cur, setCur] = useState(() => initialIndex(buildScreens(manifest, practises, proveSet.length, firm), initialPhase));
+  const [cur, setCur] = useState(() => resumeIndex(buildScreens(manifest, practises, proveSet.length, firm), from, restored?.answers ?? null));
   const screen = screens[Math.min(cur, screens.length - 1)];
 
   const [learnState, setLearnState] = useState<Record<number, LearnState>>({});
@@ -107,10 +127,57 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
   const [bestFluent, setBestFluent] = useState<FluentVerdict | undefined>(undefined);
 
-  /* ---- persistence: the live player's calls, scores and places only ---- */
+  /* ---- persistence: the live player's calls, scores and places only ----
+   * Every save goes through a queue that retries, keeps the newest place
+   * waiting when the network is down, and sends it again on the next move,
+   * when the browser is back online and as the page closes. */
+  const [saveFailing, setSaveFailing] = useState({ screen: false, snap: false, attempt: false });
+  const [queues] = useState<{ screen: SaveQueue<ScreenBody>; snap: SaveQueue<{ state: CorpSnapshot; label: string; at: number }>; attempt: SaveQueue<AttemptBody[]> } | null>(() => {
+    if (!live) return null;
+    const mark = (k: "screen" | "snap" | "attempt") => (s: "ok" | "failing") => setSaveFailing((f) => (f[k] === (s === "failing") ? f : { ...f, [k]: s === "failing" }));
+    const confirmed = new WeakSet<AttemptBody>();
+    return {
+      screen: createSaveQueue<ScreenBody>({ send: (b) => postSaved(PROGRESS_URL, b), merge: mergeScreenBodies, onStatus: mark("screen") }),
+      snap: createSaveQueue({ send: (b) => postSaved("/api/resume-point", { course, unit: resumeUnit(manifest.n), ...b }), onStatus: mark("snap") }),
+      /* attempts are records, not places: every one is sent, once */
+      attempt: createSaveQueue<AttemptBody[]>({
+        send: async (list) => {
+          for (const b of list) {
+            if (confirmed.has(b)) continue;
+            if (!(await postSaved(PROGRESS_URL, b))) return false;
+            confirmed.add(b);
+          }
+          return true;
+        },
+        merge: (a, b) => [...a.filter((x) => !confirmed.has(x)), ...b],
+        onStatus: mark("attempt"),
+      }),
+    };
+  });
   useEffect(() => {
-    sendScreen(
-      live,
+    const q = queues;
+    if (!q) return;
+    const flush = () => {
+      q.screen.flush();
+      q.snap.flush();
+      q.attempt.flush();
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("online", flush);
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("online", flush);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [queues]);
+  const snapAt = useRef(0);
+
+  useEffect(() => {
+    queues?.screen.push(
       screenBody({
         course,
         module: manifest.n,
@@ -127,6 +194,18 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur]);
 
+  /* The exact place and the Prove attempt, on every move and every answer.
+   * Not until Prove is drawn, so a snapshot never carries a stand-in set. */
+  useEffect(() => {
+    const q = queues;
+    if (!q || !drawn) return;
+    const s = screens[Math.min(cur, screens.length - 1)];
+    const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}) };
+    const label = s.kind === "prove" ? `Module ${manifest.n}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `Module ${manifest.n}, result` : `Module ${manifest.n}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
+    snapAt.current = Math.max(Date.now(), snapAt.current + 1);
+    q.snap.push({ state, label, at: snapAt.current });
+  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, manifest.n, isFinal, proveSet.length]);
+
   const go = useCallback(
     (i: number) => {
       setPracticeCoach(null);
@@ -139,9 +218,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const back = useCallback(() => go(cur - 1), [go, cur]);
 
   const retryProve = () => {
-    const fresh = drawProve(manifest, block.prove);
-    setProveSet(fresh);
-    setProveAnswers(fresh.map(() => null));
+    const fresh = drawProveRefs(manifest, block.prove);
+    setProveSet(fresh.items);
+    setProveRefs(fresh.refs);
+    setProveAnswers(fresh.items.map(() => null));
     go(startOf(screens, "prove"));
   };
 
@@ -154,7 +234,16 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     },
     [go, cur],
   );
-  const recordAttempt = useCallback<PracticeProps["recordAttempt"]>((b) => sendAttempt(live, { type: "attempt", course, module: manifest.n, ...b }), [live, course, manifest.n]);
+  const recordAttempt = useCallback<PracticeProps["recordAttempt"]>((b) => queues?.attempt.push([{ type: "attempt", course, module: manifest.n, ...b }]), [queues, course, manifest.n]);
+
+  /* A calm word when a save has not landed after its retries. It goes as
+   * soon as the next send gets through. */
+  const notSaved = saveFailing.screen || saveFailing.snap || saveFailing.attempt;
+  const saveNote = notSaved ? (
+    <div className="cvp-savenote" role="status" aria-live="polite">
+      Not saved yet, we&apos;ll keep trying
+    </div>
+  ) : null;
 
   /* ---- the coach's fixed parts ---- */
   const phaseIdx = PHASE_ORDER.indexOf(screen.phase);
@@ -249,7 +338,13 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       onBack: back,
       exitHref: exit,
     };
-    if (entry.ownsShell?.(pr)) return <Comp key={cur} {...props} />;
+    if (entry.ownsShell?.(pr))
+      return (
+        <>
+          <Comp key={cur} {...props} />
+          {saveNote}
+        </>
+      );
     where = `Module ${manifest.n} · Practise`;
     left = <Comp key={cur} {...props} />;
     const c = practiceCoach;
@@ -433,6 +528,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   }
 
   return (
+    <>
     <Workstation
       course={courseDef.brand}
       look={course === "ai-cleared" ? "cleared" : undefined}
@@ -450,5 +546,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         {left}
       </div>
     </Workstation>
+    {saveNote}
+    </>
   );
 }

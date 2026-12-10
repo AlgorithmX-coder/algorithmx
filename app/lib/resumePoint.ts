@@ -4,8 +4,10 @@
  * client hook can import them.
  */
 
-/** The courses that save through ResumePoint. Cyber Heroes has its own save. */
-export const RESUME_COURSES = ["explorers", "ops", "pro"] as const;
+/** The courses that save through ResumePoint. Cyber Heroes has its own save.
+ *  The three workplace courses (v2 player) keep their exact screen and the
+ *  Prove attempt in progress here, one row per module ("m<n>"). */
+export const RESUME_COURSES = ["explorers", "ops", "pro", "ai-cleared", "ai-fluent", "cyber-awareness"] as const;
 export type ResumeCourse = (typeof RESUME_COURSES)[number];
 
 /** A unit is a case id, module number or lesson id: short and plain. */
