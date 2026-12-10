@@ -19,7 +19,9 @@ import { LOGIN_LIMITED_CODE, TOO_MANY } from "@/app/lib/rateLimitWords";
 import { courseHomeFor, safeCourseSlug } from "@/app/lib/courseIntent";
 import { passwordProblem } from "@/app/lib/passwordPolicy";
 import { trackGoal } from "@/app/lib/plausible";
+import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from "@/app/lib/existingAccount";
 import { SHARED, authPack, type AuthPackKey } from "./content";
+import type { AccountExists } from "./AccountExistsMessage";
 
 export type AuthMode = "login" | "signup";
 export type FieldKey = "name" | "email" | "password" | "confirm";
@@ -36,6 +38,10 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const callback = callbackRaw && callbackRaw.startsWith("/") && !callbackRaw.startsWith("//") ? callbackRaw : null;
   const destination = callback ?? t.home ?? courseHomeFor(safeCourseSlug(t.slug));
   const justRegistered = searchParams.get("registered") === "true";
+  /* Where an EXISTING account goes from this sign-up page (one account,
+   * every course; app/lib/existingAccount.ts): the callback, else the buy
+   * page once checkout is open, else this course's home. */
+  const existingNext = existingAccountNext(callback, t.slug, t.home ?? courseHomeFor(safeCourseSlug(t.slug)));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -43,6 +49,8 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const [confirm, setConfirm] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
+  /* Set instead of `error` when the address already has an account. */
+  const [accountExists, setAccountExists] = useState<AccountExists | null>(null);
   const [busy, setBusy] = useState(false);
   const [invalid, setInvalid] = useState<FieldKey[]>([]);
 
@@ -63,6 +71,7 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
    *  checks pass and the request goes out (skins flash the light on it). */
   async function submit(onSend?: () => void): Promise<void> {
     setError("");
+    setAccountExists(null);
     setInvalid([]);
 
     if (!email.trim() || !password) {
@@ -112,10 +121,31 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: name.trim(), email: email.trim(), password, course: t.slug }),
         });
+        const data = await res.json().catch(() => null);
+        if (res.status === 409 && data?.code === ACCOUNT_EXISTS_CODE) {
+          setAccountExists({
+            courseName: t.courseName,
+            signInHref: existingAccountSignIn(`${t.base}/login`, existingNext),
+            resetHref: `${t.base}${SHARED.forgot.path}`,
+          });
+          setBusy(false);
+          return;
+        }
         if (!res.ok) {
-          const data = await res.json().catch(() => null);
           setError(typeof data?.error === "string" ? data.error : SHARED.errors.fallback);
           setBusy(false);
+          return;
+        }
+        if (data?.existing === true) {
+          /* Their own password for an account they already have: sign
+             them in and take them on, no second account. */
+          const signedIn = await signIn("credentials", { email, password, redirect: false });
+          if (signedIn?.error) {
+            setError(signedIn.code === LOGIN_LIMITED_CODE ? TOO_MANY : SHARED.errors.noMatch);
+            setBusy(false);
+            return;
+          }
+          router.push(existingNext);
           return;
         }
         trackGoal("Sign Up", { props: { course: t.slug } });
@@ -136,6 +166,7 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
     showPw,
     toggleShowPw: () => setShowPw((v) => !v),
     error,
+    accountExists,
     busy,
     invalid,
     submit,

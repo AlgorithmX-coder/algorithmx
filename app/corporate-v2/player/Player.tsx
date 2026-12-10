@@ -28,6 +28,8 @@ import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
+import CircuitField from "@/app/ai-cleared/CircuitField";
+import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -44,6 +46,10 @@ export type V2PlayerProps = {
   /* The firm-level tool the live route works out (defaultToolFor). The
    * learner's own pick (cv2:tool) wins over it. */
   firmTool?: Tool;
+  /* The tool saved on the learner's account (AI Fluent, asked on the first
+   * visit). When set it wins over both, so an old pick left in this
+   * browser can never override it. */
+  accountTool?: Tool;
   learnerName: string;
   courseMap: CourseMapEntry[];
   /* Resume point from ModuleProgress: the start of that phase. */
@@ -58,11 +64,11 @@ export type V2PlayerProps = {
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
-  const tool = useLearnerTool(firmTool);
+  const tool = useLearnerTool(firmTool, accountTool);
   const ctx = useMemo(() => ({ firm, tool }), [firm, tool]);
   const t = useCallback((s: string) => fill(s, ctx), [ctx]);
   const names = firm.classNames;
@@ -215,7 +221,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
       >
         {v.coachBody ?? (
           <>
-            {L.kind === "intro" && <p className="cv2-p">{manifest.promise}</p>}
+            {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
             {phaseList}
           </>
@@ -429,6 +435,9 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
   return (
     <Workstation
       course={courseDef.brand}
+      look={course === "ai-cleared" ? "cleared" : undefined}
+      mark={course === "ai-cleared" ? <ClearedLockup size={26} /> : undefined}
+      backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
       firm={firm.name}
       where={where}
       steps={3}

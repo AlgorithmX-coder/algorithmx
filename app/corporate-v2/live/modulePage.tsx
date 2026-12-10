@@ -6,6 +6,8 @@ import { COURSES, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { ModuleManifest } from "@/app/ai-cleared/engine/types";
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import Player from "@/app/corporate-v2/player/Player";
+import { getAiTool } from "@/app/lib/aiTool";
+import { isTool } from "@/app/corporate-v2/player/toolChoice";
 
 /* One live module page for the three workplace courses on the v2 player:
  * /ai-cleared/m/[n], /ai-fluent/m/[n] and /cyber-awareness/m/[n] each call
@@ -33,12 +35,17 @@ export async function liveModulePage({
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${base}/m/${n}`)}`);
   const userId = session.user.id;
 
-  const [entitled, enrolment] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course)]);
+  const [entitled, enrolment, savedTool] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course), getAiTool(userId)]);
   if (!entitled || !enrolment) redirect(home);
 
   const firm = firmViewOf(enrolment);
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const mine = progress.get(n);
+  /* The learner's tool on their record wins over this browser's pick in the
+   * player: AI Fluent keeps it on the enrolment, AI Cleared and Cyber
+   * Awareness on the account (UserPreference.aiTool). */
+  const fluentTool = course === "ai-fluent" && isTool(enrolment.tool) ? enrolment.tool : undefined;
+  const accountTool = fluentTool ?? savedTool ?? undefined;
   const courseMap = list.map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available, done: !!progress.get(m.n)?.completedAt }));
 
   return (
@@ -47,6 +54,7 @@ export async function liveModulePage({
       track={DB_TO_TRACK[enrolment.track]}
       firm={firm}
       firmTool={defaultToolFor(firm)}
+      accountTool={accountTool}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       courseMap={courseMap}
       initialPhase={mine && !mine.completedAt ? DB_TO_PHASE[mine.phase] : undefined}

@@ -58,7 +58,7 @@ export const DOOR_UI = {
   tabsAria: "Account",
   tabLogin: "Sign in",
   tabSignup: "Create account",
-  trust: ["Encrypted", "UK hosted", "One account, one course"],
+  trust: ["Encrypted", "UK hosted", "One account, every course"],
   pauseAria: "Pause motion",
   playAria: "Play motion",
 } as const;
