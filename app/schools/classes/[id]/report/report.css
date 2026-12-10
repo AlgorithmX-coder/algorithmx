@@ -64,6 +64,33 @@
 .axrep .notes p {margin:0 0 5px}
 .axrep .notes p:last-child {margin:0}
 
+/* A name is a link to that pupil's own report, on screen only. */
+.axrep td.name a {color:inherit;text-decoration:underline;text-decoration-color:rgba(10,112,133,.45);text-underline-offset:3px}
+.axrep td.name a:hover {color:var(--say);text-decoration-color:currentColor}
+.axrep .hint {margin:-4px 0 10px;font-size:.86rem;color:var(--muted)}
+
+/* ---- the teacher's own notes (TeacherNotes.tsx) ----------------------
+   A box on screen, plain text on paper, nothing at all on paper when
+   nothing was typed. */
+.axrep .tnotes {margin:22px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
+.axrep .tnotes h2 {margin-bottom:8px}
+.axrep .tedit {display:block}
+.axrep .tedit span {display:block;margin:0 0 8px;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:70ch}
+.axrep .tedit textarea {display:block;width:100%;min-height:110px;padding:12px 14px;border-radius:14px;border:1px solid #b9c3d3;background:#fff;color:var(--ink);font:500 1rem/1.55 var(--sp-sans),system-ui,sans-serif;resize:vertical}
+.axrep .tedit textarea:focus-visible {outline:2px solid var(--say);outline-offset:2px}
+.axrep .tprint {display:none;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem;line-height:1.6}
+
+/* ---- one pupil's sheet (PupilSheet.tsx) ------------------------------ */
+.axrep .num b small {font:700 .95rem var(--sp-disp),system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
+.axrep .num b.word {font-size:1.7rem;line-height:1.42}
+.axrep .cert {margin:0 0 18px;padding:12px 16px;border:1px solid var(--rule);border-radius:14px;font-size:.94rem}
+.axrep .weeks {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.axrep .weeks li {border:1px solid var(--rule);border-radius:12px;padding:9px 12px;font-size:.84rem;line-height:1.35;color:var(--muted)}
+.axrep .weeks li b {display:block;color:var(--ink);font-size:.9rem}
+.axrep .weeks li[data-state="done"] {border-color:var(--say);color:var(--ink)}
+.axrep .weeks li[data-state="done"] span {color:var(--say);font-weight:700}
+.axrep .weeks li[data-state="in_progress"] {border-style:dashed;border-color:#8a94a6}
+
 .axrep .none {color:var(--muted);padding:38px 40px;border:1.5px dashed rgba(10,112,133,.4);font-size:17px}
 .axrep .none b {display:block;margin-bottom:8px;color:var(--ink);font:700 25px/1.15 var(--disp);letter-spacing:-.02em}
 
@@ -92,12 +119,30 @@
   .axrep td {font-size:8pt;padding:2.2pt 6pt}
   .axrep .notes {font-size:6.6pt;margin-top:10pt;padding-top:8pt;line-height:1.5}
   .axrep .notes p {margin-bottom:3pt}
+  .axrep .tnotes {margin-top:10pt;padding-top:8pt;break-inside:avoid;page-break-inside:avoid}
+  .axrep .tnotes[data-empty] {display:none}
+  .axrep .tedit {display:none}
+  .axrep .tprint {display:block;font-size:8.6pt;line-height:1.5}
+  .axrep td.name a {text-decoration:none}
+  .axrep .num b small {font-size:8pt}
+  .axrep .num b.word {font-size:11pt;line-height:1.25}
+  .axrep .cert {font-size:8.6pt;padding:5pt 8pt;margin-bottom:10pt;border-radius:6pt}
+  .axrep .weeks {gap:4pt;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .axrep .weeks li {font-size:7.4pt;padding:4pt 6pt;border-radius:5pt;break-inside:avoid}
+  .axrep .weeks li b {font-size:8pt}
+  /* One pupil has room: the sheet is not fighting to fit thirty names. */
+  .axrep .sheet[data-one] h1 {font-size:20pt}
+  .axrep .sheet[data-one] .num b {font-size:16pt}
+  .axrep .sheet[data-one] .num {padding:8pt 10pt}
+  .axrep .sheet[data-one] .num span {font-size:7.6pt}
+  .axrep .sheet[data-one] .tprint {font-size:10pt}
   .axrep tr {break-inside:avoid;page-break-inside:avoid}
   .axrep thead {display:table-header-group}
 }
 
 @media screen and (max-width:620px) {
   .axrep .nums {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .axrep .weeks {grid-template-columns:repeat(2,minmax(0,1fr))}
   .axrep thead {display:none}
   .axrep table, .axrep tbody {display:block}
   .axrep tr {display:block;padding:10px 0;border-top:1px solid var(--rule)}
