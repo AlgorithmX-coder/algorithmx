@@ -136,6 +136,12 @@
 .cvp-phases { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--cv2-line); }
 .cvp-phases small { display: block; font-size: 12px; font-weight: 400; color: var(--cv2-muted); }
 .cvp-rule-line { display: block; margin-top: 2px; }
+/* the AI rules in the rules panel: the firm admin's own, or the generic rule */
+.cvp-airules { margin-top: 2px; }
+.cv2-rules > p + .cvp-airules { margin-top: 12px; padding-top: 4px; border-top: 1px dashed var(--cv2-line); }
+.cvp-airules[data-kind="firm"] { padding-left: 10px; border-left: 3px solid var(--cv2-accent); }
+.cvp-airules-h b { font: 600 13.5px var(--cv2-display); color: var(--cv2-ink); }
+.cvp-airules .cvp-classes { margin-top: 10px; }
 .cvp-again { align-self: flex-start; }
 
 /* ---- result ---- */

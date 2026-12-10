@@ -569,6 +569,7 @@ model Organisation {
   members        OrgMember[]
   seats          Seat[]
   profile        FirmProfile?
+  aiRules        FirmAiRules?
   school         SchoolProfile?
   classes        Class[]
   enrolments     Enrolment[]
@@ -697,6 +698,23 @@ model FirmProfile {
   regulator         String?
   policyText        String?
   updatedAt         DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+/// The firm admin's own AI rules (owner, 2026-12-10), set any time from the
+/// Cyber Secured team page and shown in the rules panel of every module the
+/// firm's people take. Optional: without a row everyone sees the generic
+/// rule. Plain text the admin typed, one item per line. Separate from
+/// FirmProfile, which the courses no longer read.
+model FirmAiRules {
+  id          String   @id @default(cuid())
+  orgId       String   @unique
+  approved    String   @default("")
+  notAllowed  String   @default("")
+  askWho      String   @default("")
+  updatedById String?
+  updatedAt   DateTime @updatedAt
 
   org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
 }

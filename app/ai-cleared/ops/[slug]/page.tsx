@@ -10,6 +10,7 @@ import { prisma } from "@/app/lib/prisma";
 import { getPurchaseAmount } from "@/app/lib/refund";
 import Frame from "../../Frame";
 import TeamPanel from "@/app/cyber-secured/TeamPanel";
+import { getFirmAiRules } from "@/app/lib/firmAiRulesStore";
 import { PurchasesPanel, RevokeFirmButton, DeleteFirmButton, SeatsControl, type PurchaseRow } from "./OpsFirmActions";
 
 /* /ai-cleared/ops/[slug]: one firm, exactly as its admin sees it on
@@ -29,7 +30,7 @@ export default async function OpsFirmPage({ params }: { params: Promise<{ slug: 
   const ctx = await getAdminContext(session.user.id, slug);
   if (!ctx) notFound();
 
-  const [{ tracks, rows }, teamLink] = await Promise.all([getTeam(ctx.orgId), teamLinkView(ctx.orgId)]);
+  const [{ tracks, rows }, teamLink, aiRules] = await Promise.all([getTeam(ctx.orgId), teamLinkView(ctx.orgId), getFirmAiRules(ctx.orgId)]);
   const calls = await modelCallsLastDay(ctx.orgId);
   /* The people holding a seat, counted as the invite cap counts them: the
      floor the seat editor will not go below. */
@@ -71,7 +72,7 @@ export default async function OpsFirmPage({ params }: { params: Promise<{ slug: 
       <SeatsControl orgId={ctx.orgId} seats={ctx.org.seatsPurchased} held={standing.used} />
       <span className="cf-eyebrow">Purchases</span>
       <PurchasesPanel purchases={purchases} />
-      <TeamPanel firmName={ctx.org.name} role="ADMIN" seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} orgId={ctx.orgId} teamLink={teamLink} />
+      <TeamPanel firmName={ctx.org.name} role="ADMIN" seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} orgId={ctx.orgId} teamLink={teamLink} aiRules={aiRules} />
     </Frame>
   );
 }

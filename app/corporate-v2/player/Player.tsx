@@ -29,6 +29,8 @@ import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
 import CircuitField from "@/app/ai-cleared/CircuitField";
 import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
+import { GENERIC_AI_RULES_PANEL, type AiRulesPanel } from "@/app/lib/firmAiRules";
+import AiRulesBlock from "./AiRulesBlock";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -49,6 +51,9 @@ export type V2PlayerProps = {
    * visit). When set it wins over both, so an old pick left in this
    * browser can never override it. */
   accountTool?: Tool;
+  /* What the rules panel shows: the firm admin's own AI rules, or the
+   * generic rule (a firm without rules, an individual, a dev preview). */
+  aiRules?: AiRulesPanel;
   learnerName: string;
   courseMap: CourseMapEntry[];
   /* Resume point from ModuleProgress: the start of that phase. */
@@ -63,7 +68,7 @@ export type V2PlayerProps = {
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, accountTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
@@ -175,16 +180,22 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, l
       </ul>
     </div>
   );
-  const rules = manifest.dock ? (
-    manifest.dock.map((sec) => (
-      <p key={sec.label}>
-        <b>{t(sec.label)}</b>
-        {sec.lines.map((line, i) => (
-          <span key={i} className="cvp-rule-line">{t(line)}</span>
-        ))}
-      </p>
-    ))
-  ) : undefined; /* no firm rules drawer: no company's tool lists or contact are held (owner, 2026-12-09) */
+  /* The rules panel: the module's own dock sections (Cyber Awareness), then
+   * the AI rules every module carries: the firm admin's own when set,
+   * otherwise the generic rule (owner, 2026-12-10). */
+  const rules = (
+    <>
+      {manifest.dock?.map((sec) => (
+        <p key={sec.label}>
+          <b>{t(sec.label)}</b>
+          {sec.lines.map((line, i) => (
+            <span key={i} className="cvp-rule-line">{t(line)}</span>
+          ))}
+        </p>
+      ))}
+      <AiRulesBlock panel={aiRules} names={names} />
+    </>
+  );
 
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
