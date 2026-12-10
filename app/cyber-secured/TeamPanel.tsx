@@ -6,13 +6,15 @@ import { K } from "@/app/ai-cleared/engine/tokens";
 import { TRACKS, TRACK_LABEL, type Track } from "@/app/ai-cleared/engine/types";
 import type { PersonRow, TeamTrack } from "@/app/lib/aiClearedAdmin";
 import { CYBER_SECURED_NAME } from "@/app/lib/cyberSecured";
+import { AI_RULES_LIMITS, EMPTY_AI_RULES, hasAiRules, type FirmAiRulesInput } from "@/app/lib/firmAiRules";
 
 /* The firm admin's view of Cyber Secured. It answers the questions the
  * person paying asks, in the order they ask them: how many seats, who has
  * one, how far each person has got on each course, and is anyone using it.
- * Then the one thing they do here: invite people. There is no firm profile
- * to fill in first (owner, 2026-12-09: every seat gets the same generic
- * course). One seat is one person on every course, so the register is
+ * Then the things they do here: invite people, and, if they want to, set
+ * the firm's own AI rules (owner, 2026-12-10), which every module shows
+ * in its rules panel. Nothing else about the company is asked (owner,
+ * 2026-12-09), and the courses work without the rules. One seat is one person on every course, so the register is
  * one table with a column per course. Staff acting from the ops console
  * get the same panel with `orgId` set.
  *
@@ -20,7 +22,7 @@ import { CYBER_SECURED_NAME } from "@/app/lib/cyberSecured";
  * with Copy, Make a new link and the firm-domain check. "Who hasn't
  * joined" takes a pasted staff list and reminds the ones not in yet. */
 
-type Tab = "people" | "missing" | "invite";
+type Tab = "people" | "missing" | "invite" | "rules";
 
 export interface TeamLinkView {
   token: string;
@@ -43,6 +45,7 @@ export default function TeamPanel({
   orgId,
   teamLink,
   selfEmail,
+  aiRules = EMPTY_AI_RULES,
 }: {
   firmName: string;
   role: "ADMIN" | "MANAGER" | "LEARNER";
@@ -54,6 +57,8 @@ export default function TeamPanel({
   teamLink?: TeamLinkView | null;
   /* The signed-in admin, so their own row never offers Remove. */
   selfEmail?: string | null;
+  /* The firm's own AI rules as saved, or three empty boxes. */
+  aiRules?: FirmAiRulesInput;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("people");
@@ -66,6 +71,8 @@ export default function TeamPanel({
   const [copied, setCopied] = useState<string | null>(null);
   const [link, setLink] = useState<TeamLinkView | null>(teamLink ?? null);
   const [staffList, setStaffList] = useState("");
+  const [rulesDraft, setRulesDraft] = useState<FirmAiRulesInput>(aiRules);
+  const rulesSet = hasAiRules(aiRules);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   /* Every call names the firm when staff are acting on it. */
@@ -144,6 +151,12 @@ export default function TeamPanel({
       if (n("overLimit")) parts.push(`${n("overLimit")} were not sent: that is the most we send for one firm in a day. Try again tomorrow.`);
       if (n("failed")) parts.push(`${n("failed")} could not be sent. Copy the link and send it yourself.`);
       return parts.join(" ");
+    });
+  const saveRules = () =>
+    call("rules", () => fetch(api("/api/org/ai-rules"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rulesDraft) }), (j) => {
+      const saved = (j.rules as FirmAiRulesInput | undefined) ?? rulesDraft;
+      setRulesDraft(saved);
+      return hasAiRules(saved) ? "Saved. Your team sees these rules in every module from the next screen they open." : "Cleared. Every module shows the standard rule: never put company data into any AI tool.";
     });
   const nudge = () => call("nudge", () => fetch(api("/api/org/nudge"), { method: "POST" }), (j) => `Reminder sent to ${j.sent as number} of ${j.eligible as number} people, under your name.`);
 
@@ -227,9 +240,16 @@ export default function TeamPanel({
         ))}
       </div>
 
+      {!rulesSet && tab !== "rules" && (
+        <div className="cf-card tp-prompt">
+          <span><b>Add your AI rules so your team sees them in every module.</b> Which AI tools are approved, which are not allowed, and who to ask. It takes a minute, and you can change them any time.</span>
+          <button type="button" className="cf-btn cf-btn-pri" onClick={() => setTab("rules")}>Add your AI rules</button>
+        </div>
+      )}
+
       <div className="tp-tabs">
-        {(["people", "missing", "invite"] as const).map((t) => (
-          <button key={t} type="button" className={`tp-tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t === "people" ? `People (${people})` : t === "missing" ? "Who hasn’t joined" : "Invite by email"}</button>
+        {(["people", "missing", "invite", "rules"] as const).map((t) => (
+          <button key={t} type="button" className={`tp-tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t === "people" ? `People (${people})` : t === "missing" ? "Who hasn’t joined" : t === "invite" ? "Invite by email" : "Your AI rules"}</button>
         ))}
         <a className="cf-btn tp-csv" href={api("/api/org/register", "format=csv")}>Download CSV</a>
         <button type="button" className="cf-btn" onClick={nudge} disabled={busy === "nudge"}>{busy === "nudge" ? "Sending…" : "Nudge everyone unfinished"}</button>
@@ -329,6 +349,27 @@ export default function TeamPanel({
         </div>
       )}
 
+      {tab === "rules" && (
+        <div className="cf-card tp-form">
+          <p className="tp-rules-say">Your team sees these in the rules panel of every module, on every course, under &ldquo;Your company&rsquo;s AI rules&rdquo;. Fill in as much or as little as you like. Leave them empty and every module shows the standard rule: never put company data into any AI tool.</p>
+          <div className="tp-row three">
+            <label>Approved tools
+              <textarea rows={4} maxLength={AI_RULES_LIMITS.list} value={rulesDraft.approved} onChange={(e) => setRulesDraft({ ...rulesDraft, approved: e.target.value })} placeholder="Microsoft 365 Copilot on your work account" />
+              <small>One per line.</small>
+            </label>
+            <label>Not allowed
+              <textarea rows={4} maxLength={AI_RULES_LIMITS.list} value={rulesDraft.notAllowed} onChange={(e) => setRulesDraft({ ...rulesDraft, notAllowed: e.target.value })} placeholder="Personal ChatGPT" />
+              <small>One per line.</small>
+            </label>
+            <label>Who to ask
+              <input maxLength={AI_RULES_LIMITS.askWho} value={rulesDraft.askWho} onChange={(e) => setRulesDraft({ ...rulesDraft, askWho: e.target.value })} placeholder="A name or a role, such as the IT team" />
+              <small>Shown as &ldquo;Ask&rdquo;. Left empty, it says your manager or IT team.</small>
+            </label>
+          </div>
+          <button type="button" className="cf-btn cf-btn-pri" onClick={saveRules} disabled={busy === "rules"}>{busy === "rules" ? "Saving…" : "Save your AI rules"}</button>
+        </div>
+      )}
+
       <style jsx>{`
         .tp-seats { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; margin-bottom: 14px; }
         .tp-seats-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; flex: 1; min-width: 240px; }
@@ -357,6 +398,11 @@ export default function TeamPanel({
         .tp-stat b { font-family: ${K.display}; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: ${K.ink}; line-height: 1.1; }
         .tp-stat b small { font-size: 15px; font-weight: 500; color: ${K.muted}; letter-spacing: 0; }
         .tp-stat span { font-size: 13.5px; color: ${K.muted}; }
+        .tp-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; font-size: 14.5px; line-height: 1.5; color: ${K.body}; border-left: 4px solid ${K.accent}; }
+        .tp-prompt span { flex: 1 1 480px; max-width: 78ch; }
+        .tp-prompt b { color: ${K.ink}; }
+        .tp-rules-say { margin: 0; font-size: 14.5px; line-height: 1.5; color: ${K.body}; max-width: 75ch; }
+        .tp-form small { font-size: 12px; color: ${K.faint}; }
         .tp-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
         .tp-tab { font: inherit; font-size: 14px; font-weight: 600; color: ${K.ink}; background: ${K.glass}; border: 1px solid ${K.glassEdge}; border-radius: 999px; padding: 9px 15px; cursor: pointer; }
         .tp-tab.on { background: ${K.ink}; color: #fff; border-color: ${K.ink}; }

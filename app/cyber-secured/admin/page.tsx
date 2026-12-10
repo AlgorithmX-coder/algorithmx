@@ -7,6 +7,7 @@ import { firstNameOf } from "@/app/lib/aiCleared";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { CYBER_SECURED_BRAND } from "@/app/lib/cyberSecured";
 import Frame from "@/app/ai-cleared/Frame";
+import { getFirmAiRules } from "@/app/lib/firmAiRulesStore";
 import TeamPanel from "../TeamPanel";
 
 /* /cyber-secured/admin: the firm's team page. Seats, who holds one, how far
@@ -59,11 +60,11 @@ export default async function TeamPage() {
     );
   }
 
-  const [{ tracks, rows }, teamLink] = await Promise.all([getTeam(ctx.orgId), teamLinkView(ctx.orgId)]);
+  const [{ tracks, rows }, teamLink, aiRules] = await Promise.all([getTeam(ctx.orgId), teamLinkView(ctx.orgId), getFirmAiRules(ctx.orgId)]);
 
   return (
     <Frame brand={BRAND} firmName={ctx.org.name} meta={meta}>
-      <TeamPanel firmName={ctx.org.name} role={ctx.role} seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} teamLink={teamLink} selfEmail={ctx.user.email} />
+      <TeamPanel firmName={ctx.org.name} role={ctx.role} seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} teamLink={teamLink} selfEmail={ctx.user.email} aiRules={aiRules} />
     </Frame>
   );
 }

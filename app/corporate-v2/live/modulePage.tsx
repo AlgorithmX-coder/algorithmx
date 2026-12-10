@@ -8,6 +8,7 @@ import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import Player from "@/app/corporate-v2/player/Player";
 import { getAiTool } from "@/app/lib/aiTool";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
+import { aiRulesPanelForOrg } from "@/app/lib/firmAiRulesStore";
 
 /* One live module page for the three workplace courses on the v2 player:
  * /ai-cleared/m/[n], /ai-fluent/m/[n] and /cyber-awareness/m/[n] each call
@@ -39,6 +40,10 @@ export async function liveModulePage({
   if (!entitled || !enrolment) redirect(home);
 
   const firm = firmViewOf(enrolment);
+  /* The rules panel: the firm admin's own AI rules when they have set them,
+   * otherwise the generic rule. Only the panel reads them; the lessons stay
+   * generic and the firm is never named. */
+  const aiRules = await aiRulesPanelForOrg(enrolment.org);
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const mine = progress.get(n);
   /* The learner's tool on their record wins over this browser's pick in the
@@ -54,6 +59,7 @@ export async function liveModulePage({
       track={DB_TO_TRACK[enrolment.track]}
       firm={firm}
       firmTool={defaultToolFor(firm)}
+      aiRules={aiRules}
       accountTool={accountTool}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       courseMap={courseMap}
