@@ -25,10 +25,7 @@ const ACTIVE = { removedAt: null } as const;
 
 export async function findTeamOrg(token: string) {
   if (!token) return null;
-  return prisma.organisation.findUnique({
-    where: { teamToken: token },
-    include: { profile: { select: { escalationContact: true, escalationRole: true } } },
-  });
+  return prisma.organisation.findUnique({ where: { teamToken: token } });
 }
 
 /* The firm's lead: the first admin invited, whoever they are now. Their

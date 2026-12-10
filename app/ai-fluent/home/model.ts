@@ -1,0 +1,125 @@
+import type { ModuleSummary } from "@/app/ai-cleared/manifests";
+
+/* The AI Fluent course home, design A "The Route" (owner pick 2026-12-09):
+ * everything the page shows, worked out from the learner's saved progress
+ * and the manifests' minutes. Plain functions, so the page and the tests
+ * share them. Nothing here is hard-coded per learner. */
+
+/* The three stages the nine modules sit in. One place to change it. */
+export const FLUENT_STAGES: readonly { title: string; modules: readonly number[] }[] = [
+  { title: "The foundations", modules: [1, 2, 3] },
+  { title: "Everyday workflows", modules: [4, 5, 6, 7, 8] },
+  { title: "Your real task", modules: [9] },
+];
+
+export type SavedPhase = "LEARN" | "PRACTISE" | "PROVE" | "DONE";
+export type SavedModule = { module: number; phase: SavedPhase; completedAt: Date | null };
+
+export type StepState = "done" | "now" | "todo";
+export type RowState = "done" | "next" | "open" | "locked";
+
+export type HomeRow = ModuleSummary & {
+  done: boolean;
+  /* "in Learn", "in Practise", "in Prove" for a module begun and not finished */
+  phaseLabel?: string;
+  state: RowState;
+  /* What the row's button says: Done, Resume, Start, Open or Locked. */
+  go: string;
+};
+
+export type HomeStage = { title: string; range: string; minutes: number; rows: HomeRow[] };
+
+export type HomeModel = {
+  rows: HomeRow[];
+  stages: HomeStage[];
+  doneCount: number;
+  total: number;
+  pct: number;
+  doneMinutes: number;
+  leftMinutes: number;
+  /* new: nothing begun; progress: something begun; complete: the course is done */
+  mood: "new" | "progress" | "complete";
+  /* The module the pick-up card shows, or null when nothing is open to do. */
+  resume: (HomeRow & { begun: boolean; steps: [StepState, StepState, StepState] }) | null;
+};
+
+const PHASE_LABEL: Partial<Record<SavedPhase, string>> = { LEARN: "in Learn", PRACTISE: "in Practise", PROVE: "in Prove" };
+
+/* Learn, Practise, Prove from the module's saved phase. Not begun: all to do. */
+export function stepsFor(phase: SavedPhase | undefined): [StepState, StepState, StepState] {
+  if (phase === "PRACTISE") return ["done", "now", "todo"];
+  if (phase === "PROVE") return ["done", "done", "now"];
+  if (phase === "DONE") return ["done", "done", "done"];
+  if (phase === "LEARN") return ["now", "todo", "todo"];
+  return ["todo", "todo", "todo"];
+}
+
+/* "18 min", "1 hr", "2 hr 25 min" */
+export function duration(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h} hr ${r} min` : `${h} hr`;
+}
+
+/* "Modules 1 to 3", "Module 9" */
+export function rangeOf(ns: readonly number[]): string {
+  if (ns.length === 1) return `Module ${ns[0]}`;
+  return `Modules ${ns[0]} to ${ns[ns.length - 1]}`;
+}
+
+export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete: boolean): HomeModel {
+  const progress = new Map(saved.map((m) => [m.module, m]));
+  /* The rule today's course home uses: the first open module begun and not
+   * finished, else the first open module not finished. */
+  const base = list.map((m) => {
+    const p = progress.get(m.n);
+    const done = !!p?.completedAt;
+    const phaseLabel = p && !done ? PHASE_LABEL[p.phase] : undefined;
+    return { ...m, done, phaseLabel };
+  });
+  const resumeBase = base.find((m) => m.available && !m.done && progress.has(m.n)) ?? base.find((m) => m.available && !m.done) ?? null;
+  const resumeN = resumeBase?.n ?? null;
+
+  const rows: HomeRow[] = base.map((m) => {
+    const state: RowState = m.done ? "done" : m.available ? (m.n === resumeN ? "next" : "open") : "locked";
+    const go = state === "done" ? "Done" : state === "next" ? (m.phaseLabel ? "Resume" : "Start") : state === "open" ? "Open" : "Locked";
+    return { ...m, state, go };
+  });
+
+  const byN = new Map(rows.map((r) => [r.n, r]));
+  const stages: HomeStage[] = FLUENT_STAGES.map((s) => {
+    const stageRows = s.modules.map((n) => byN.get(n)).filter((r): r is HomeRow => !!r);
+    return { title: s.title, range: rangeOf(s.modules), minutes: stageRows.reduce((a, r) => a + r.minutes, 0), rows: stageRows };
+  });
+
+  const doneCount = rows.filter((r) => r.done).length;
+  const doneMinutes = rows.filter((r) => r.done).reduce((a, r) => a + r.minutes, 0);
+  const leftMinutes = rows.filter((r) => !r.done).reduce((a, r) => a + r.minutes, 0);
+  const resumeRow = resumeN != null ? byN.get(resumeN) ?? null : null;
+  const resume = resumeRow
+    ? { ...resumeRow, begun: progress.has(resumeRow.n), steps: stepsFor(progress.get(resumeRow.n)?.phase) }
+    : null;
+
+  return {
+    rows,
+    stages,
+    doneCount,
+    total: rows.length,
+    pct: rows.length ? Math.round((doneCount / rows.length) * 100) : 0,
+    doneMinutes,
+    leftMinutes,
+    mood: complete ? "complete" : saved.length === 0 ? "new" : "progress",
+    resume: complete ? null : resume,
+  };
+}
+
+/* The pick-up card's line under the module title. */
+export function resumeLine(minutes: number, steps: [StepState, StepState, StepState], begun: boolean): string {
+  const lead = `${minutes} minutes.`;
+  if (!begun) return `${lead} Learn, then Practise, then Prove.`;
+  if (steps[2] === "now") return `${lead} You have finished Learn and Practise and are part way through Prove.`;
+  if (steps[1] === "now") return `${lead} You have finished Learn and are part way through Practise.`;
+  return `${lead} You are part way through Learn.`;
+}

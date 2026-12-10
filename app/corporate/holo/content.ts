@@ -265,7 +265,7 @@ export const AXC = {
         modules: [
           "What happens to what you type: the four tiers of any AI tool and what each does with your data",
           "The paste test: four data classes, three questions before every send, context without the facts",
-          "Your firm's approved tools, by name, and who to ask",
+          "Get the answer without the data: five ways to get the result from any AI tool with no company data in it",
           "Trust but verify: AI hallucination (invented facts, figures and citations), hidden instructions, Copilot surfacing the wrong files",
           "Shadow AI, and what to do the moment something goes wrong"
         ],

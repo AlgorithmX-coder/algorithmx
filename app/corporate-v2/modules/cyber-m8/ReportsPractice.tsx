@@ -28,7 +28,7 @@
 import "@/app/corporate-v2/inbox/inbox.css";
 import "./reports.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { ReportChoice, ReportsPractise } from "@/app/ai-cleared/engine/types";
+import { contactPersonName, type ReportChoice, type ReportsPractise } from "@/app/ai-cleared/engine/types";
 import { BrowserFrame } from "@/app/corporate-v2/shell/Workstation";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { OutlookSurface, type ComposeDraft, type MailFolder, type MailItem } from "@/app/corporate-v2/surfaces/outlook";
@@ -98,7 +98,7 @@ function initialUi(art: "link" | "mail" | "phone" | "laptop"): Ui {
 export default function ReportsPractice({ practise, fill: t, firm, learnerName, setCoach, onComplete, onBack }: PracticeProps<ReportsPractise>) {
   const rp = practise;
   const total = rp.incidents.length;
-  const w = useMemo(() => buildWorld({ firmName: firm.name, contactName: firm.contactName, contactRole: firm.contactRole, learnerName }), [firm.name, firm.contactName, firm.contactRole, learnerName]);
+  const w = useMemo(() => buildWorld({ firmName: firm.name, contactName: contactPersonName(firm.contactName), contactRole: firm.contactRole, learnerName }), [firm.name, firm.contactName, firm.contactRole, learnerName]);
   const contact = w.contact.name;
 
   const [at, setAt] = useState(0);

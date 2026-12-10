@@ -7,14 +7,32 @@
 .pick h1 { margin: 12px 0 10px; font: 600 34px/1.15 var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.015em; color: #14161d; text-wrap: balance; }
 .pick-lead { margin: 0 auto 32px; max-width: 520px; font-size: 15.5px; line-height: 1.5; color: #5b6572; }
 .pick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.pick-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 12px 24px; border-radius: 14px; border: 1px solid #dcdfe6; background: #fff; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 1px 2px rgba(20, 22, 29, 0.04); transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+.pick-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 12px 24px; border-radius: 14px; border: 1px solid #dcdfe6; background: #fff; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 1px 2px rgba(20, 22, 29, 0.04); transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
 .pick-tile:hover { transform: translateY(-2px); border-color: #b9bfca; box-shadow: 0 12px 28px rgba(20, 22, 29, 0.1); }
 .pick-tile:focus-visible { outline: 2px solid #0a7085; outline-offset: 3px; }
 .pick-tile img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 10px; }
 .pick-name { font: 600 18px var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif; color: #14161d; }
 .pick-maker { font-size: 13px; color: #8a8f98; }
+/* AI Fluent: the firm's own tool is marked; a tile shows it is saving. */
+.pick-firm { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 10.5px var(--font-geist-mono), ui-monospace, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #0a7085; background: #dcebef; border: 1px solid #0a7085; border-radius: 999px; padding: 3px 9px; }
+.pick-tile[data-firm] { border-color: #0a7085; box-shadow: 0 0 0 1px #0a7085, 0 12px 28px rgba(10, 112, 133, 0.12); }
+.pick-tile:disabled { cursor: progress; }
+.pick-tile:disabled:not([data-busy]) { opacity: 0.55; }
+.pick-tile[data-busy] { border-color: #0a7085; }
 .pick-links { margin-top: 28px; display: flex; justify-content: center; gap: 10px; font-size: 13px; color: #8a8f98; }
 .pick-links a { color: #5b6572; text-decoration: none; }
 .pick-links a:hover { color: #0a7085; text-decoration: underline; }
 @media (max-width: 720px) { .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pick h1 { font-size: 27px; } }
 @media (prefers-reduced-motion: reduce) { .pick-tile { transition: none; } }
+.pick-tile[data-current="true"] { border-color: #0a7085; box-shadow: 0 0 0 2px rgba(10, 112, 133, 0.25); }
+.pick-tile:disabled { cursor: progress; opacity: 0.7; }
+.pick-error { margin: 18px 0 0; color: #a63a08; font-size: 14px; text-align: center; }
+
+/* AI Cleared's look (owner 2026-12-09): the circuit backdrop on a cool
+ * mist ground, the chip lockup, glass tiles */
+.pick[data-look="cleared"] { position: relative; background: linear-gradient(180deg, #edf3f6 0%, #f3f6f9 48%, #eef1f7 100%); }
+.pick[data-look="cleared"] .pick-in { position: relative; z-index: 1; }
+.pick-lock { display: flex; justify-content: center; margin-bottom: 26px; }
+.pick[data-look="cleared"] .pick-tile { background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(14px); border-color: rgba(10, 112, 133, 0.14); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 32px rgba(16, 40, 56, 0.07); }
+.pick[data-look="cleared"] .pick-tile:hover { border-color: rgba(10, 112, 133, 0.4); box-shadow: 0 16px 38px rgba(10, 112, 133, 0.14); }
+.pick[data-look="cleared"] .pick-tile[data-current="true"] { border-color: #0a7085; box-shadow: 0 0 0 2px rgba(10, 112, 133, 0.25), 0 16px 38px rgba(10, 112, 133, 0.14); }

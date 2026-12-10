@@ -62,8 +62,8 @@ export default async function CertificateView({ course }: { course: CertifiedCou
         ? "Every module done. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
         : "Every module done and the final assessment passed. The certificate was issued to you and is yours to download; it carries its own serial."}
       note={c.certificate
-        ? `Valid for twelve months from the day it was issued.${firm ? " Every module you finished is on your firm's training register." : ""}`
-        : "Valid for twelve months from the day it was issued. The course no longer issues new certificates; every module you finish stays on your firm's training register."}
+        ? `Valid for twelve months from the day it was issued.${firm ? " Every module you finished is on your record." : ""}`
+        : "Valid for twelve months from the day it was issued. The course no longer issues new certificates; every module you finish stays on your record."}
       download={`/api/ai-cleared/certificate?course=${course}`}
       emailPost={{ url: "/api/ai-cleared/certificate", body: { course } }}
       accreditation={accreditationsFor(course).map(accreditationLine)}

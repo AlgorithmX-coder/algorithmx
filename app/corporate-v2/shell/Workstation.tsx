@@ -7,7 +7,7 @@ import "./v2.css";
 /* Corporate v2 shell. One rule holds the whole design together: the screen
  * on the left is the real tool and shows only what the real tool would
  * show. Every word the course says (the task, the marker's verdict, the
- * firm's rules, Back and Next) lives in the coach strip on the right. */
+ * quick reference, Back and Next) lives in the coach strip on the right. */
 
 export type ToolId = "copilot" | "chatgpt" | "claude" | "gemini";
 
@@ -20,7 +20,6 @@ export const TOOLS: Record<ToolId, { name: string; maker: string; logo: string; 
 
 export function Workstation({
   course,
-  firm,
   where,
   steps,
   at,
@@ -29,9 +28,19 @@ export function Workstation({
   exitHref,
   coach,
   children,
+  look,
+  mark,
+  backdrop,
 }: {
   course: string;
-  firm: string;
+  /** A course's own look (AI Cleared, owner 2026-12-09): its lockup in
+   * place of the wordmark, and a backdrop behind the desk. */
+  look?: string;
+  mark?: ReactNode;
+  backdrop?: ReactNode;
+  /** Not shown: the top bar names no company (owner, 2026-12-09). Kept so
+   * existing callers need not change. */
+  firm?: string;
   where: string;
   /** How many steps this activity has, and which one is live (0-based). */
   steps: number;
@@ -43,11 +52,10 @@ export function Workstation({
   children: ReactNode;
 }) {
   return (
-    <div className="cv2">
+    <div className="cv2" data-look={look}>
+      {backdrop}
       <header className="cv2-top">
-        <span className="cv2-word">{course}</span>
-        <span className="cv2-sep" />
-        <span className="cv2-firm">{firm}</span>
+        {mark ? <Link href={exitHref} className="cv2-mark" aria-label={`${course}, your course`}>{mark}</Link> : <span className="cv2-word">{course}</span>}
         <span className="cv2-sep" />
         <span className="cv2-where">{where}</span>
         <span className="cv2-steps" aria-label={`Step ${at + 1} of ${steps}`}>
@@ -94,7 +102,7 @@ export function Coach({
   children?: ReactNode;
   /** The marker's verdict. Shown here and nowhere else. */
   verdict?: Verdict | null;
-  /** The firm's rules, folded away until wanted. */
+  /** The module's quick reference, folded away until wanted. */
   rules?: ReactNode;
   hint?: string;
   back?: () => void;
@@ -120,7 +128,7 @@ export function Coach({
         )}
         {rules && (
           <details className="cv2-rules">
-            <summary>Your firm&rsquo;s rules</summary>
+            <summary>Quick reference</summary>
             {rules}
           </details>
         )}

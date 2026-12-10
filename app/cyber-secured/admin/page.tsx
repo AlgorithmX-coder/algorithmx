@@ -6,13 +6,13 @@ import { teamLinkView } from "@/app/lib/firmTeamLink";
 import { firstNameOf } from "@/app/lib/aiCleared";
 import { trialStatus } from "@/app/lib/orgTrial";
 import { CYBER_SECURED_BRAND } from "@/app/lib/cyberSecured";
-import { CLASS_DEFAULT_NAME } from "@/app/ai-cleared/engine/types";
 import Frame from "@/app/ai-cleared/Frame";
 import TeamPanel from "../TeamPanel";
 
 /* /cyber-secured/admin: the firm's team page. Seats, who holds one, how far
- * each person has got on every course, invites, nudges and the firm's
- * rules for AI. Gated by an OrgMember row with ADMIN or MANAGER at a firm. */
+ * each person has got on every course, invites and nudges. No firm
+ * profile (owner, 2026-12-09). Gated by an OrgMember row with ADMIN or
+ * MANAGER at a firm. */
 export const dynamic = "force-dynamic";
 
 const BRAND = { word: CYBER_SECURED_BRAND, href: "/cyber-secured" };
@@ -60,23 +60,10 @@ export default async function TeamPage() {
   }
 
   const [{ tracks, rows }, teamLink] = await Promise.all([getTeam(ctx.orgId), teamLinkView(ctx.orgId)]);
-  const p = ctx.org.profile;
-  const profile = {
-    approvedTools: p?.approvedTools ?? [],
-    askFirstTools: p?.askFirstTools ?? [],
-    bannedTools: p?.bannedTools ?? [],
-    escalationContact: p?.escalationContact ?? ctx.org.contactName ?? "",
-    escalationRole: p?.escalationRole ?? ctx.org.contactRole ?? "",
-    regulator: p?.regulator ?? "",
-    classPublic: p?.classPublic ?? CLASS_DEFAULT_NAME.P,
-    classInternal: p?.classInternal ?? CLASS_DEFAULT_NAME.I,
-    classConfidential: p?.classConfidential ?? CLASS_DEFAULT_NAME.C,
-    classRestricted: p?.classRestricted ?? CLASS_DEFAULT_NAME.R,
-  };
 
   return (
     <Frame brand={BRAND} firmName={ctx.org.name} meta={meta}>
-      <TeamPanel firmName={ctx.org.name} role={ctx.role} seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} profile={profile} profileSet={!!p} teamLink={teamLink} selfEmail={ctx.user.email} />
+      <TeamPanel firmName={ctx.org.name} role={ctx.role} seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} teamLink={teamLink} selfEmail={ctx.user.email} />
     </Frame>
   );
 }

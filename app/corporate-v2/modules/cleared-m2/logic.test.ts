@@ -89,7 +89,7 @@ describe("the marking (the live player's)", () => {
     const g = groupFindings(m.grade, m.findings);
     expect(g.map((x) => x.cls)).toEqual(["R", "C", "I"]);
     expect(g[0].items[0].label).toBe("bank details");
-    expect(g[2].why).toBe("Allowed in your work account.");
+    expect(g[2].why).toBe("Names nobody outside. Fine when the task needs it, in any tool.");
   });
 
   it("a model grade shows its own findings and reasons", () => {

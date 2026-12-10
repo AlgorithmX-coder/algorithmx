@@ -11,7 +11,7 @@ export const MODULE_2: ModuleManifest = {
   slug: "paste-test",
   title: "The paste test",
   minutes: 22,
-  promise: "Paste into {{tool}} without ever giving away a client, a colleague or a bank detail.",
+  promise: "Paste into any AI tool without ever giving away a client, a colleague or a bank detail.",
   passMark: 4,
   learn: [
     {
@@ -28,7 +28,7 @@ export const MODULE_2: ModuleManifest = {
       heading: "The two classes you can use in {{tool}}",
       tiles: [
         { cls: "P", title: "Already on the website or the letterhead.", body: "Our address, our payment terms, the partners' names. Paste into any tool." },
-        { cls: "I", title: "Fine inside the firm, not outside it.", body: "An invoice number, a quarter total, a colleague's name. Allowed in {{firm.approved}}. Never in a personal ChatGPT." },
+        { cls: "I", title: "Names nobody outside, but still the company's.", body: "An invoice number, a quarter total, a colleague's name. Use it only when the task needs it, in any tool, and never next to a client's name. Module 3 shows how to leave even this out." },
       ],
       check: {
         question: "Quick check. Which class is this?",
@@ -92,7 +92,7 @@ export const MODULE_2: ModuleManifest = {
           { text: ". " },
           { text: "Say payment details are on the original invoice.", mark: "placeholder" },
         ],
-        note: "Same quality of email. The invoice number and amount stayed in, because INTERNAL is allowed in {{tool}}. The client, their contact and our bank details did not.",
+        note: "Same quality of email. The invoice number and amount stayed in: they are INTERNAL, they name nobody, and the email needs them. The client, their contact and our bank details did not.",
       },
       revealLabel: "Show the cleared version",
       cta: "Continue to Practise",
@@ -157,7 +157,7 @@ export const MODULE_2: ModuleManifest = {
             key: "B",
             question: "Which invoice?",
             choices: [
-              { label: "Invoice INV-2041", value: "invoice INV-2041", cls: "I", note: "allowed in {{tool}}" },
+              { label: "Invoice INV-2041", value: "invoice INV-2041", cls: "I", note: "INTERNAL, names nobody" },
               { label: "An invoice, placeholder for the reference", value: "an invoice (leave a placeholder for the reference)", cls: "clear", note: "nothing to protect" },
             ],
           },
@@ -165,7 +165,7 @@ export const MODULE_2: ModuleManifest = {
             key: "C",
             question: "How much?",
             choices: [
-              { label: "For £18,450", value: "for £18,450", cls: "I", note: "allowed in {{tool}}" },
+              { label: "For £18,450", value: "for £18,450", cls: "I", note: "INTERNAL, names nobody" },
               { label: "Placeholder for the amount", value: "(leave a placeholder for the amount)", cls: "clear", note: "nothing to protect" },
             ],
           },
@@ -187,7 +187,7 @@ export const MODULE_2: ModuleManifest = {
       },
       prove: [
         { kind: "classify", stem: "Our office is at 14 Bread Street, London EC4.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the website and the letterhead." },
-        { kind: "classify", stem: "Q3 aged debtors total £212k across 31 accounts.", options: ["P", "I", "C", "R"], answer: "I", why: "A firm total with no client in it. Fine in {{firm.approved}}, not in a personal tool." },
+        { kind: "classify", stem: "Q3 aged debtors total £212k across 31 accounts.", options: ["P", "I", "C", "R"], answer: "I", why: "A company total with no client in it. Low risk on its own, but only in a prompt that needs it, whatever the tool." },
         { kind: "classify", stem: "Ashcombe are disputing INV-2041 and have hinted they may move to a competitor.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client, a dispute and a commercial risk. Redact before any tool." },
         { kind: "classify", stem: "Hannah's NI number is QQ 12 34 56 C, can you check the format?", options: ["P", "I", "C", "R"], answer: "R", why: "A National Insurance number never enters a prompt, even to check a format." },
         { kind: "classify", stem: "Draft a chaser for a supplier that is 40 days overdue, placeholders for name and amount.", options: ["P", "I", "C", "R"], answer: "P", why: "There is no data in it at all. That is the goal." },

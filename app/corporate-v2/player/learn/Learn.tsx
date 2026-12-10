@@ -53,19 +53,50 @@ type Ctx = {
   setCoach: (coach: LearnCoach | null) => void;
 };
 
-function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, children }: { eyebrow: string; heading: string; lead?: string; note?: string; wide?: boolean; children?: ReactNode }) {
+/* The module's emblem on its intro screen: a chip cut like the AI Cleared
+ * mark, the module number on its face. Hidden by the stylesheet except in
+ * AI Cleared's own look (player.css, owner 2026-12-09). */
+const PINS = ["M44 10v12", "M66 10v12", "M88 10v12", "M44 110v12", "M66 110v12", "M88 110v12", "M10 44h12", "M10 66h12", "M10 88h12", "M110 44h12", "M110 66h12", "M110 88h12"];
+function Emblem({ n }: { n: string }) {
+  return (
+    <div className="cvp-emblem" aria-hidden="true">
+      <svg viewBox="0 0 132 132" width="132" height="132" focusable="false">
+        <defs>
+          <linearGradient id="cvp-em-g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0b3c48" />
+            <stop offset="60%" stopColor="#0a6478" />
+            <stop offset="100%" stopColor="#1d5fa8" />
+          </linearGradient>
+        </defs>
+        <g stroke="#7fe3f2" strokeWidth="3" strokeLinecap="round">
+          {PINS.map((d, i) => <path key={d} className="cvp-em-pin" style={{ animationDelay: `${i * 0.25}s` }} d={d} />)}
+        </g>
+        <rect x="22" y="22" width="88" height="88" rx="18" fill="url(#cvp-em-g)" />
+        <rect x="30" y="30" width="72" height="72" rx="12" fill="none" stroke="rgba(159,246,255,0.45)" strokeWidth="1.5" />
+        <text x="66" y="77" textAnchor="middle" fontFamily="var(--font-geist-mono), ui-monospace, monospace" fontSize="30" fontWeight="700" fill="#eaffff" letterSpacing="1">{n.padStart(2, "0")}</text>
+      </svg>
+    </div>
+  );
+}
+
+function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, intro, children }: { eyebrow: string; heading: string; lead?: string; note?: string; wide?: boolean; intro?: string; children?: ReactNode }) {
   /* Nothing here is tapped open, so a closing "Tap each…" sentence is
    * dropped from the heading and the lead alike (withoutTapLine). */
   const heading = withoutTapLine(rawHeading);
   const lead = rawLead ? withoutTapLine(rawLead) || undefined : undefined;
   return (
-    <article className="cvp-page" data-wide={wide ? "true" : undefined}>
+    <article className="cvp-page" data-wide={wide ? "true" : undefined} data-intro={intro ? "true" : undefined}>
       <div className="cvp-page-in">
-        <div className="cvp-eyebrow">{eyebrow}</div>
-        <h1 className="cvp-h1">{heading}</h1>
-        {lead && <p className="cvp-lead">{lead}</p>}
-        {children}
-        {note && <p className="cvp-note">{note}</p>}
+        <div className="cvp-intro">
+          {intro && <Emblem n={intro} />}
+          <div className="cvp-intro-text">
+            <div className="cvp-eyebrow">{eyebrow}</div>
+            <h1 className="cvp-h1">{heading}</h1>
+            {lead && <p className="cvp-lead">{lead}</p>}
+            {children}
+            {note && <p className="cvp-note">{note}</p>}
+          </div>
+        </div>
       </div>
     </article>
   );
@@ -135,7 +166,7 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
     case "intro":
       return {
         page: (
-          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={t(L.lead)} note={L.note ? t(L.note) : undefined}>
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={t(L.lead)} note={L.note ? t(L.note) : undefined} intro={/Module ([0-9]+)/i.exec(t(L.eyebrow))?.[1]}>
             {null}
           </Page>
         ),
@@ -285,8 +316,8 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
             <div className="cvp-contact">
               <span className="cvp-contact-av" aria-hidden>{firm.contactName.slice(0, 1).toUpperCase()}</span>
               <div>
-                <b>{firm.contactName}</b>
-                <small>{firm.contactRole || "Data protection lead"} · {firm.name}</small>
+                <b>{firm.contactName.charAt(0).toUpperCase() + firm.contactName.slice(1)}</b>
+                <small>{firm.contactRole || "Who you tell at work, straight away"}</small>
               </div>
             </div>
             <div className="cvp-label">What to say</div>

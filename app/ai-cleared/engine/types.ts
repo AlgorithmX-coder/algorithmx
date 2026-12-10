@@ -320,7 +320,9 @@ export interface SortPractise {
   items: { sim: SimRef; caption?: string; tell: string }[];
 }
 
-/* Module 3: is this fine here? One situation per screen. The answer can
+/* No manifest uses this kind since Module 3 became "Get the answer without
+ * the data" (the reframe kind below); the dev player still reads it.
+ * Is this fine here? One situation per screen. The answer can
  * be fixed, or resolved against the firm's own tool lists at render time
  * (`toolStatus`), which is how one manifest serves every firm. */
 export type SituationAnswer = "fine" | "ask" | "no";
@@ -340,6 +342,44 @@ export interface SituationsPractise {
   kind: "situations";
   task: string;
   situations: Situation[];
+}
+
+/* Module 3: get the answer without the data. One everyday request per
+ * screen. The prompt the reflex would send waits in the tool's composer,
+ * unsent; the learner picks the way of asking that gets the same result
+ * with no company data in it; the tool then answers the clean prompt.
+ * Replies are scripted, never live, so no grader is called. */
+export interface ReframeOption {
+  prompt: string;
+  /* The worst class the option puts in the prompt. Absent on the answer,
+   * and on a wrong option that gives nothing away but gets no result. */
+  leaks?: DataClass;
+  why: string;
+}
+export interface ReframeRequest {
+  title: string;
+  /* What you have been asked for, in the words it arrived in. */
+  ask: string;
+  /* The account the tool is on. The habit is the same on every tier. */
+  tier: SimTier;
+  /* The prompt you were about to send, company data and all. */
+  reflex: string;
+  /* A file attached to the reflex in the composer, by name. */
+  file?: { title: string; kind: string };
+  /* The company data in the reflex: none of it may appear in the answer's
+   * prompt or the reply. */
+  facts: string[];
+  options: ReframeOption[];
+  answer: number;
+  /* The tool's reply to the answer's prompt. */
+  reply: string;
+  /* What you do with the result yourself, afterwards. */
+  finish: string;
+}
+export interface ReframePractise {
+  kind: "reframe";
+  task: string;
+  requests: ReframeRequest[];
 }
 
 /* Module 5: what do you do now? One incident per screen. */
@@ -809,7 +849,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
@@ -876,15 +916,37 @@ export interface FirmView {
   classNames: Record<DataClass, string>;
 }
 
-export const DEFAULT_FIRM: FirmView = {
-  name: "your firm",
-  contactName: "your data protection lead",
+/* The one view every learner on every Cyber Secured course gets (AI
+ * Cleared, AI Fluent, Cyber Awareness). Owner ruling, 2026-12-09: we sell
+ * seats and ask nothing about the buyer's company, so there is no firm
+ * profile, no approved, ask-first or banned tool lists, no named contact
+ * and no custom names for the data classes. The habit taught is generic:
+ * whatever AI tool you use, company data never goes in it.
+ *
+ * Inside the practice scenarios the learner works at one invented
+ * company, Marlow Fenwick LLP; whoever they must tell is "your manager or
+ * IT team". fill() capitalises a slot that starts a sentence. */
+export const PRACTICE_FIRM_NAME = "Marlow Fenwick LLP";
+export const GENERIC_CONTACT = "your manager or IT team";
+export const GENERIC_FIRM: FirmView = {
+  name: PRACTICE_FIRM_NAME,
+  contactName: GENERIC_CONTACT,
   contactRole: "",
-  approvedTools: ["Microsoft 365 Copilot on your work account"],
+  approvedTools: [],
   askFirstTools: [],
-  bannedTools: ["Personal ChatGPT", "Browser extensions that read the page"],
+  bannedTools: [],
   classNames: { ...CLASS_DEFAULT_NAME },
 };
+/* How the generic contact appears as a person inside the practice software
+ * (a phone contact, an email recipient): "IT Team" at the practice
+ * company, where the words around it say "your manager or IT team". Any
+ * other name passes through. */
+export const PRACTICE_CONTACT_NAME = "IT Team";
+export function contactPersonName(contactName: string): string {
+  return contactName === GENERIC_CONTACT ? PRACTICE_CONTACT_NAME : contactName;
+}
+/* Kept as the name the dev previews and tests import; the same view. */
+export const DEFAULT_FIRM: FirmView = GENERIC_FIRM;
 
 /* Pick the desk for a track, falling back to General, then the first
  * authored track. */
@@ -897,18 +959,43 @@ export function resolveTrack(manifest: ModuleManifest, track: Track): { track: T
   return { track: first, block: manifest.tracks[first]! };
 }
 
+/* True when a slot at `offset` starts a sentence: the start of the text,
+ * after ". ", "! " or "? " (a closing quote or bracket may sit between),
+ * after a line break, or just inside an opening quote at any of those. */
+export function startsSentence(text: string, offset: number): boolean {
+  const before = text.slice(0, offset);
+  /* An opening quote (at the start, or after a space or a bracket) opens a
+   * quoted sentence, wherever it sits. */
+  if (/(^|[\s(])["“‘']+$/.test(before)) return true;
+  return before.trim() === "" || /[.!?]["”’')]*\s+$/.test(before) || /\n[ \t]*$/.test(before);
+}
+
+const capitalise = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
 /* {{firm.name}}, {{firm.contact}}, {{firm.contactRole}}, {{firm.approved}},
- * {{tool}} resolve at render time so one manifest serves every firm, and
- * {{class.P}}, {{class.I}}, {{class.C}}, {{class.R}} to the firm's own
- * names for its four data classes. */
+ * {{tool}} and {{class.P}}, {{class.I}}, {{class.C}}, {{class.R}} resolve
+ * at render time. Every learner now gets GENERIC_FIRM, so {{firm.contact}}
+ * is "your manager or IT team"; a slot that starts a sentence is
+ * capitalised ("Your manager or IT team ..."). {{firm.approved}} falls back
+ * to the tool the learner practises in. An unknown slot is left as it is. */
 export function fill(text: string, ctx: { firm: FirmView; tool: Tool }): string {
-  return text
-    .replaceAll("{{firm.name}}", ctx.firm.name)
-    .replaceAll("{{firm.contact}}", ctx.firm.contactName)
-    .replaceAll("{{firm.contactRole}}", ctx.firm.contactRole)
-    .replaceAll("{{firm.approved}}", ctx.firm.approvedTools[0] ?? "your approved tool")
-    .replaceAll("{{tool}}", TOOL_LABEL[ctx.tool])
-    .replace(/\{\{class\.([PICR])\}\}/g, (_, c: DataClass) => ctx.firm.classNames?.[c] || CLASS_DEFAULT_NAME[c]);
+  return text.replace(/\{\{([a-zA-Z]+(?:\.[a-zA-Z]+)?)\}\}/g, (whole, key: string, offset: number) => {
+    let value: string | undefined;
+    if (key === "firm.name") value = ctx.firm.name;
+    else if (key === "firm.contact") value = ctx.firm.contactName;
+    else if (key === "firm.contactRole") value = ctx.firm.contactRole;
+    else if (key === "firm.approved") value = ctx.firm.approvedTools[0] ?? TOOL_LABEL[ctx.tool];
+    else if (key === "tool") value = TOOL_LABEL[ctx.tool];
+    else {
+      const m = key.match(/^class\.([PICR])$/);
+      if (m) value = ctx.firm.classNames?.[m[1] as DataClass] || CLASS_DEFAULT_NAME[m[1] as DataClass];
+    }
+    if (value === undefined) return whole;
+    /* A text that is the slot alone is a field value, not a sentence (a
+     * "to" line the page sets inside its own words): left as it is. */
+    if (text.trim() === whole) return value;
+    return startsSentence(text, offset) ? capitalise(value) : value;
+  });
 }
 
 /* Where the firm stands on a tool at a tier, read from its three lists by

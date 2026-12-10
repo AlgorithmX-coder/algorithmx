@@ -19,7 +19,7 @@
 import "@/app/corporate-v2/inbox/inbox.css";
 import "./payments.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { PaymentDecision, PaymentsPractise } from "@/app/ai-cleared/engine/types";
+import { contactPersonName, type PaymentDecision, type PaymentsPractise } from "@/app/ai-cleared/engine/types";
 import { BrowserFrame, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
@@ -65,7 +65,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const pq = practise as PaymentsPractise;
   const R = pq.requests;
   const w = useMemo(
-    () => buildWorld(pq, { firmName, learnerName, contactName: firm.contactName, contactRole: firm.contactRole }),
+    () => buildWorld(pq, { firmName, learnerName, contactName: contactPersonName(firm.contactName), contactRole: firm.contactRole }),
     [pq, firmName, learnerName, firm.contactName, firm.contactRole],
   );
   const slug = w.me.address.split("@")[1].replace(/\.example$/, "");

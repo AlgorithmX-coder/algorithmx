@@ -11,7 +11,6 @@ import {
   practisesOf,
   resolveTrack,
   TRACK_LABEL,
-  type DataClass,
   type FirmView,
   type ModuleManifest,
   type Phase,
@@ -28,6 +27,8 @@ import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
+import CircuitField from "@/app/ai-cleared/CircuitField";
+import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -44,6 +45,10 @@ export type V2PlayerProps = {
   /* The firm-level tool the live route works out (defaultToolFor). The
    * learner's own pick (cv2:tool) wins over it. */
   firmTool?: Tool;
+  /* The tool saved on the learner's account (AI Fluent, asked on the first
+   * visit). When set it wins over both, so an old pick left in this
+   * browser can never override it. */
+  accountTool?: Tool;
   learnerName: string;
   courseMap: CourseMapEntry[];
   /* Resume point from ModuleProgress: the start of that phase. */
@@ -58,11 +63,11 @@ export type V2PlayerProps = {
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, learnerName, courseMap, initialPhase, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
-  const tool = useLearnerTool(firmTool);
+  const tool = useLearnerTool(firmTool, accountTool);
   const ctx = useMemo(() => ({ firm, tool }), [firm, tool]);
   const t = useCallback((s: string) => fill(s, ctx), [ctx]);
   const names = firm.classNames;
@@ -179,17 +184,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
         ))}
       </p>
     ))
-  ) : (
-    <>
-      <p><b>Approved:</b> {firm.approvedTools.join(", ") || "none listed yet"}.</p>
-      {firm.askFirstTools.length > 0 && <p><b>Ask first:</b> {firm.askFirstTools.join(", ")}.</p>}
-      <p><b>Not allowed:</b> {firm.bannedTools.join(", ") || "none listed yet"}.</p>
-      <p><b>Ask:</b> {firm.contactName}{firm.contactRole ? `, ${firm.contactRole}` : ""}.</p>
-      <p className="cvp-classes">
-        {(["P", "I", "C", "R"] as DataClass[]).map((c) => <span key={c} className="cvp-cls" data-cls={c}>{names[c]}</span>)}
-      </p>
-    </>
-  );
+  ) : undefined; /* no firm rules drawer: no company's tool lists or contact are held (owner, 2026-12-09) */
 
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
@@ -215,7 +210,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
       >
         {v.coachBody ?? (
           <>
-            {L.kind === "intro" && <p className="cv2-p">{manifest.promise}</p>}
+            {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
             {phaseList}
           </>
@@ -357,7 +352,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
     const lead = passed
       ? isFinal
         ? courseDone
-          ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record and your firm's training register.`
+          ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
           : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
         : fluent
           ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. This module is on your record.`
@@ -366,7 +361,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
               ? `You classified ${correct} snippets correctly and sent a cleared prompt in the sandbox. This module's score is on your record.`
               : `You classified ${correct} snippets correctly. Your sandbox send was not fully cleared; a cleared send would lift this to full marks.`
             : courseDone
-              ? `You answered ${correct} of ${proveSet.length} correctly. Every module is done, so ${courseDef.name} is complete, and it is on your firm's training register.`
+              ? `You answered ${correct} of ${proveSet.length} correctly. Every module is done, so ${courseDef.name} is complete. It is on your record.`
               : `You answered ${correct} of ${proveSet.length} correctly. This module's score is on your record.`
       : `Pass mark is ${manifest.passMark} of ${proveSet.length}. ${isFinal ? "A retake draws a different set of questions." : "Go back over the Learn screens and try again."} Nothing is recorded until you pass.`;
     const hint = passed
@@ -429,7 +424,9 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
   return (
     <Workstation
       course={courseDef.brand}
-      firm={firm.name}
+      look={course === "ai-cleared" ? "cleared" : undefined}
+      mark={course === "ai-cleared" ? <ClearedLockup size={26} /> : undefined}
+      backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
       where={where}
       steps={3}
       at={phaseIdx}

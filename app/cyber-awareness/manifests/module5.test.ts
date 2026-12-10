@@ -77,16 +77,15 @@ describe("Cyber Awareness module 5", () => {
     }
   });
 
-  it("uses the firm's own names for its data classes", () => {
-    const firm = { ...DEFAULT_FIRM, classNames: { P: "OPEN", I: "STAFF ONLY", C: "CLIENT", R: "SECRET" } };
+  it("uses the four standard names for its data classes, the same for every learner", () => {
     expect(allText).toMatch(/\{\{class\.R\}\}/);
-    expect(fill("{{class.P}} {{class.I}} {{class.C}} {{class.R}}", { firm, tool: "copilot" })).toBe("OPEN STAFF ONLY CLIENT SECRET");
+    expect(fill("{{class.P}} {{class.I}} {{class.C}} {{class.R}}", { firm: DEFAULT_FIRM, tool: "copilot" })).toBe("PUBLIC INTERNAL CONFIDENTIAL RESTRICTED");
     expect(fill("{{class.R}}", { firm: DEFAULT_FIRM, tool: "copilot" })).toBe("RESTRICTED");
     const tiles = m5.learn.find((l) => l.kind === "tiles");
     expect(tiles && tiles.kind === "tiles" ? tiles.tiles.map((x) => x.cls) : []).toEqual(["P", "I", "C", "R"]);
     expect(outbox().items.every((i) => i.cls), "every draft carries the firm's label").toBe(true);
-    /* AI Cleared's paste test gets a pointer, not a lesson. */
-    expect(allText.match(/paste test/gi)?.length ?? 0).toBe(1);
+    /* AI Cleared gets a pointer, not a lesson: the one generic habit. */
+    expect(allText).toMatch(/AI Cleared's ground: whatever AI tool you use, company data never goes in it./);
   });
 
   it("proves with five choose items, explained, with no answer tell", () => {

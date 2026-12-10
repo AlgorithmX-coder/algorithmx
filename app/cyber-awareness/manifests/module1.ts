@@ -261,13 +261,13 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
         ],
       },
       revealLabel: "Show the habit",
-      note: "Saying no, or \"I will call you back\", is always allowed. Nobody at {{firm.name}} is in trouble for checking, even when the request turns out to be real.",
+      note: "Saying no, or \"I will call you back\", is always allowed. Nobody is in trouble for checking, even when the request turns out to be real.",
     },
     {
       kind: "contact",
       eyebrow: "Learn · if it already happened",
       heading: "Clicked something? Say so fast. Nobody is blamed.",
-      lead: "Everyone gets caught eventually, security people included. What turns a click into a disaster is silence: the hours between the mistake and someone who can fix it finding out. At {{firm.name}}, tell {{firm.contact}} straight away.",
+      lead: "Everyone gets caught eventually, security people included. What turns a click into a disaster is silence: the hours between the mistake and someone who can fix it finding out. So tell {{firm.contact}} straight away.",
       script: [
         "\"I think I clicked something I should not have, at about ten past nine.\"",
         "\"It was an email from ..., asking me to ...\"",
