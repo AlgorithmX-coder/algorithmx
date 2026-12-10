@@ -11,6 +11,7 @@ import { closedScreen } from "../../../closedScreen";
 import { wordsFor } from "../../../words";
 import PrintReport from "./PrintReport";
 import ReportSheet from "./ReportSheet";
+import TeacherNotes from "./TeacherNotes";
 import "./report.css";
 
 /**
@@ -93,7 +94,14 @@ export default async function ClassReportPage({ params }: { params: Promise<{ id
             Paste your register into the {w.group} page and this fills itself in as they work.
           </p>
         ) : (
-          <ReportSheet klass={klass} orgName={school.orgName} w={w} printedOn={new Date()} />
+          <ReportSheet
+            klass={klass}
+            orgName={school.orgName}
+            w={w}
+            printedOn={new Date()}
+            notes={<TeacherNotes storageKey={id} about={`this ${w.group}`} />}
+            pupilHref={(pupilId) => `/schools/classes/${id}/report/${pupilId}`}
+          />
         )}
       </div>
     </PortalShell>

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
 import { SchoolAtom } from "@/app/schools/SchoolBrand";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import CourseLockup from "@/app/components/CourseLockup";
@@ -40,13 +42,21 @@ export default function ReportSheet({
   orgName,
   w,
   printedOn,
+  notes,
+  pupilHref,
 }: {
   klass: ClassProgress;
   orgName: string;
   w: SchoolWords;
   /** Passed in rather than read here, so a preview can pin it. */
   printedOn: Date;
+  /** The teacher's notes box (TeacherNotes), set above the small print. */
+  notes?: ReactNode;
+  /** Where one pupil's own report lives. With it, each name is a link on
+   *  screen; on paper a name is a name. */
+  pupilHref?: (pupilId: string) => string;
 }) {
+  const named = (p: PupilProgress) => (pupilHref ? <Link href={pupilHref(p.id)}>{p.fullName}</Link> : p.fullName);
   const isPro = !klass.tracksWeeks;
   const ended = klass.archivedAt !== null;
   const heroes = klass.courseSlug === "cyber-heroes";
@@ -146,6 +156,7 @@ export default function ReportSheet({
       </div>
 
       <h2>Every {w.person}, in register order</h2>
+      {pupilHref && <p className="hint" data-noprint="">Choose a name to open that {w.person}&rsquo;s own report.</p>}
       {/* On a phone each child becomes a block of labelled lines. On paper it
           is a table, always. */}
       <div className="tablewrap">
@@ -162,7 +173,7 @@ export default function ReportSheet({
             <tbody>
               {pupils.map((p) => (
                 <tr key={p.id}>
-                  <td className="name">{p.fullName}</td>
+                  <td className="name">{named(p)}</td>
                   <td className="n" data-label="Topics finished">{p.pro?.topics ?? 0}</td>
                   <td className="n" data-label="Modules started">{p.pro?.modules ?? 0}</td>
                   <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
@@ -184,7 +195,7 @@ export default function ReportSheet({
             <tbody>
               {pupils.map((p) => (
                 <tr key={p.id}>
-                  <td className="name">{p.fullName}</td>
+                  <td className="name">{named(p)}</td>
                   <td className="n" data-label="Weeks finished">
                     {p.weeksComplete} of {klass.weeksCount}
                   </td>
@@ -197,6 +208,8 @@ export default function ReportSheet({
           </table>
         )}
       </div>
+
+      {notes}
 
       {/* What the numbers mean, said plainly, because this sheet is read by
           somebody who has never seen the product. */}
