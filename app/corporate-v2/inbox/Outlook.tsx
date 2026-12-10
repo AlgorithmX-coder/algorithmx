@@ -158,7 +158,7 @@ export function Outlook({
             </span>
           </div>
           <div className="ibo-ribbon">
-            <span className="ibo-newmail">
+            <span className="ibo-newmail" data-sim-label="New mail">
               <span className="ibo-newmail-main">
                 <Fl n="mail_add_20_regular" s={20} />
                 <span>New mail</span>

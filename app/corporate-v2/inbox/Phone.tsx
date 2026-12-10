@@ -108,8 +108,8 @@ function List({ threads, read, onOpen }: { threads: Msg[]; read: Record<number, 
   return (
     <div className="ibp-app">
       <div className="ibp-navrow">
-        <span className="ibp-glass ibp-pill">Edit</span>
-        <span className="ibp-glass ibp-round" aria-hidden="true">
+        <span className="ibp-glass ibp-pill" data-sim-label="Edit">Edit</span>
+        <span className="ibp-glass ibp-round" aria-hidden="true" data-sim-label="Filter">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
             <path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" />
           </svg>
@@ -137,7 +137,7 @@ function List({ threads, read, onOpen }: { threads: Msg[]; read: Record<number, 
         ))}
       </div>
       <div className="ibp-bottom">
-        <span className="ibp-glass ibp-searchbar">
+        <span className="ibp-glass ibp-searchbar" data-sim-label="Search">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <circle cx="7" cy="7" r="4.8" />
             <path d="M10.6 10.6L14 14" />
@@ -149,7 +149,7 @@ function List({ threads, read, onOpen }: { threads: Msg[]; read: Record<number, 
             <path d="M6 12.5V15" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
           </svg>
         </span>
-        <span className="ibp-glass ibp-round ibp-newmsg" aria-hidden="true">
+        <span className="ibp-glass ibp-round ibp-newmsg" aria-hidden="true" data-sim-label="New message">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M8.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5V7.5" />
             <path d="M12.2 1.8l2 2L8.6 9.4l-2.6.6.6-2.6z" />
@@ -238,12 +238,12 @@ function Thread({ m, onBack, onReport, onLink }: { m: Msg; onBack: () => void; o
         )}
       </div>
       <div className="ibp-compose" aria-hidden="true">
-        <span className="ibp-glass ibp-round ibp-plus">
+        <span className="ibp-glass ibp-round ibp-plus" data-sim-label="Apps">
           <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="M7 1.5v11M1.5 7h11" />
           </svg>
         </span>
-        <span className="ibp-glass ibp-input">
+        <span className="ibp-glass ibp-input" data-sim-label="Text message">
           Text Message • SMS
           <svg width="11" height="14" viewBox="0 0 12 16" fill="currentColor" style={{ marginLeft: "auto" }}>
             <rect x="3.5" y="0.5" width="5" height="9.5" rx="2.5" />
@@ -341,7 +341,7 @@ function Thread({ m, onBack, onReport, onLink }: { m: Msg; onBack: () => void; o
           <div className="ibp-contact-name">{m.saved ? m.from : m.address}</div>
           <div className="ibp-contact-acts" aria-hidden="true">
             {["message", "call", "video", "mail"].map((k) => (
-              <span key={k} className="ibp-contact-act">
+              <span key={k} className="ibp-contact-act" data-sim-label={k[0].toUpperCase() + k.slice(1)}>
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
                   {k === "message" && <path d="M10 3c4.4 0 8 2.8 8 6.4s-3.6 6.4-8 6.4c-.8 0-1.6-.1-2.3-.3L4 17l.9-3.1C3.1 12.7 2 11.1 2 9.4 2 5.8 5.6 3 10 3z" />}
                   {k === "call" && <path d="M6 2.5l2 3.6-1.4 1.6a9 9 0 0 0 5.7 5.7l1.6-1.4 3.6 2-1 2.8c-7.2.4-13.2-5.6-12.8-12.8z" />}
@@ -358,12 +358,12 @@ function Thread({ m, onBack, onReport, onLink }: { m: Msg; onBack: () => void; o
           </div>
           {!m.saved && (
             <div className="ibp-contact-card ibp-contact-list">
-              <span>Create New Contact</span>
-              <span>Add to Existing Contact</span>
+              <span data-sim-label="Create New Contact">Create New Contact</span>
+              <span data-sim-label="Add to Existing Contact">Add to Existing Contact</span>
             </div>
           )}
           <div className="ibp-contact-card ibp-contact-list">
-            <span className="ibp-red">Block Caller</span>
+            <span className="ibp-red" data-sim-label="Block Caller">Block Caller</span>
           </div>
         </div>
       )}

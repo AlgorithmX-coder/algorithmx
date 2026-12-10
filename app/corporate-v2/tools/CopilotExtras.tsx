@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { ToolCitation, ToolMessage, ToolProps, ToolSettingsOpen } from "./types";
 import { D } from "./drawn";
-import { CiteChip, Switch, citeLookup, faviconFor, signedInEmail, useDismiss } from "./extras";
+import { CiteChip, SIGN_OUT_NOTE, SimRadio, Switch, citeLookup, faviconFor, signedInEmail, useDismiss, type Sim } from "./extras";
 import { initials } from "./shared";
 import "./copilot-x.css";
 
@@ -17,7 +17,7 @@ import "./copilot-x.css";
  * later"). The dialog layout, nav and the work account's Privacy text
  * are inferred, not captured. */
 
-export function CopAccountMenu({ p, close, openSettings }: { p: ToolProps; close: () => void; openSettings: () => void }) {
+export function CopAccountMenu({ p, sim, close, openSettings }: { p: ToolProps; sim: Sim; close: () => void; openSettings: () => void }) {
   const ref = useDismiss(true, close);
   const work = (p.tier ?? "enterprise") === "enterprise";
   const switching = work || !!p.onSwitchAccount;
@@ -41,23 +41,56 @@ export function CopAccountMenu({ p, close, openSettings }: { p: ToolProps; close
       )}
       <div className="cop-am-sep" />
       <button type="button" className="cop-am-i" role="menuitem" onClick={() => { openSettings(); close(); }}><D n="settings" /><span className="grow">Settings</span></button>
-      <button type="button" className="cop-am-i" role="menuitem"><D n="logout" /><span className="grow">Sign out</span></button>
+      <button type="button" className="cop-am-i" role="menuitem" onClick={() => { sim.say(SIGN_OUT_NOTE); close(); }}><D n="logout" /><span className="grow">Sign out</span></button>
     </div>
   );
 }
 
-const NAV: { id: string; label: string; icon: string }[] = [
+const NAV: { id: CopTab; label: string; icon: string }[] = [
   { id: "account", label: "Account", icon: "user" },
   { id: "memory", label: "Memory", icon: "bulb" },
   { id: "privacy", label: "Privacy", icon: "shield" },
   { id: "voice", label: "Voice", icon: "mic" },
   { id: "appearance", label: "Appearance", icon: "palette" },
 ];
+type CopTab = "account" | "memory" | "privacy" | "voice" | "appearance";
 
-export function CopSettings({ p, open, setOpen, training, setTraining }: { p: ToolProps; open: ToolSettingsOpen; setOpen: (v: ToolSettingsOpen) => void; training: boolean; setTraining: (v: boolean) => void }) {
-  const [voice, setVoice] = useState(true);
+/** What the learner sets in Copilot's settings, kept for the visit. The
+ * conversation-training switch is the tool's own state (useToolExtras). */
+export const COP_PREFS = {
+  voiceTrain: true,
+  memory: true,
+  voice: "Grove",
+  theme: "System",
+};
+export type CopPrefs = typeof COP_PREFS;
+
+type SetProps = {
+  p: ToolProps;
+  open: ToolSettingsOpen;
+  setOpen: (v: ToolSettingsOpen) => void;
+  training: boolean;
+  setTraining: (v: boolean) => void;
+  prefs: CopPrefs;
+  setPref: <K extends keyof CopPrefs>(k: K, v: CopPrefs[K]) => void;
+  sim: Sim;
+};
+
+export function CopSettings(props: SetProps) {
+  if (!props.open) return null;
+  return <CopSettingsDialog {...props} />;
+}
+
+function CopSettingsDialog({ p, setOpen, training, setTraining, prefs, setPref, sim }: SetProps) {
+  const [tab, setTab] = useState<CopTab>("privacy");
   const work = (p.tier ?? "enterprise") === "enterprise";
-  if (!open) return null;
+  const email = signedInEmail(p, "outlook.com");
+  const row = (b: string, sub: string | null, control: ReactNode) => (
+    <div className="cop-set-row">
+      <span className="l"><b>{b}</b>{sub && <small>{sub}</small>}</span>
+      {control}
+    </div>
+  );
   return (
     <div className="cop-dim" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="cop-set" role="dialog" aria-label="Settings">
@@ -68,35 +101,63 @@ export function CopSettings({ p, open, setOpen, training, setTraining }: { p: To
         <div className="cop-set-grid">
           <nav className="cop-set-nav">
             {NAV.map((n) => (
-              <button type="button" key={n.id} className="cop-set-tab" data-on={n.id === "privacy" ? "1" : "0"}><D n={n.icon} /><span>{n.label}</span></button>
+              <button type="button" key={n.id} className="cop-set-tab" data-on={n.id === tab ? "1" : "0"} aria-current={n.id === tab ? "page" : undefined} onClick={() => setTab(n.id)}><D n={n.icon} /><span>{n.label}</span></button>
             ))}
           </nav>
-          <section className="cop-set-pane">
-            <h3>Privacy</h3>
-            {work ? (
-              <div className="cop-set-edp">
-                <span className="ic"><D n="shield" /></span>
-                <div>
-                  <b>Enterprise data protection</b>
-                  <p>Enterprise data protection applies to your chats. Your prompts and responses aren&rsquo;t used to train foundation models.</p>
-                </div>
-              </div>
-            ) : (
+          <section className="cop-set-pane" data-tab={tab}>
+            {tab === "account" && (
               <>
+                <h3>Account</h3>
+                {row(p.learnerName, work ? `${email} · ${p.firmName}` : email, null)}
+                {work && row("Work account", `Managed by ${p.firmName}. Your IT team looks after this account.`, null)}
+                {row("Sign out", null, <button type="button" className="cop-set-btn" onClick={() => sim.say(SIGN_OUT_NOTE)}>Sign out</button>)}
+              </>
+            )}
+            {tab === "memory" && (
+              <>
+                <h3>Memory</h3>
+                {row("Personalisation and memory", "Copilot remembers things you tell it, so replies fit you better.", <Switch prefix="cop" on={prefs.memory} onChange={(v) => setPref("memory", v)} label="Personalisation and memory" />)}
+                {row("What Copilot remembers", null, <button type="button" className="cop-set-btn" onClick={() => sim.show({ title: "What Copilot remembers", body: <p>Copilot has not saved anything about you yet. Things it remembers would be listed here, each one with a delete button.</p> })}>Manage</button>)}
+              </>
+            )}
+            {tab === "privacy" && (
+              <>
+                <h3>Privacy</h3>
+                {work ? (
+                  <div className="cop-set-edp">
+                    <span className="ic"><D n="shield" /></span>
+                    <div>
+                      <b>Enterprise data protection</b>
+                      <p>Enterprise data protection applies to your chats. Your prompts and responses aren&rsquo;t used to train foundation models.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {row("Training on conversation activity", "Turning this off will exclude your future conversation activities from being used for training these AI models.", <Switch prefix="cop" on={training} onChange={setTraining} label="Training on conversation activity" />)}
+                    {row("Training on voice conversations", "Turning this off will exclude your future voice conversations from being used for training these AI models.", <Switch prefix="cop" on={prefs.voiceTrain} onChange={(v) => setPref("voiceTrain", v)} label="Training on voice conversations" />)}
+                  </>
+                )}
                 <div className="cop-set-row">
-                  <span className="l"><b>Training on conversation activity</b><small>Turning this off will exclude your future conversation activities from being used for training these AI models.</small></span>
-                  <Switch prefix="cop" on={training} onChange={setTraining} label="Training on conversation activity" />
-                </div>
-                <div className="cop-set-row">
-                  <span className="l"><b>Training on voice conversations</b><small>Turning this off will exclude your future voice conversations from being used for training these AI models.</small></span>
-                  <Switch prefix="cop" on={voice} onChange={setVoice} label="Training on voice conversations" />
+                  <span className="l"><b>Export or delete your data</b></span>
+                  <button type="button" className="cop-set-btn" onClick={() => sim.show({
+                    title: "Export or delete your data",
+                    body: <p>In the real app, this opens your Microsoft privacy page in a new tab, where you can download or delete your Copilot history. Nothing leaves this practice copy.</p>,
+                  })}>Manage<D n="external" /></button>
                 </div>
               </>
             )}
-            <div className="cop-set-row">
-              <span className="l"><b>Export or delete your data</b></span>
-              <button type="button" className="cop-set-btn">Manage<D n="external" /></button>
-            </div>
+            {tab === "voice" && (
+              <>
+                <h3>Voice</h3>
+                <SimRadio value={prefs.voice} onChange={(v) => setPref("voice", v)} label="Copilot voice" options={[{ id: "Grove", sub: "Calm and warm" }, { id: "Canyon", sub: "Deep and steady" }, { id: "Meadow", sub: "Bright and clear" }, { id: "Wave", sub: "Light and lively" }]} />
+              </>
+            )}
+            {tab === "appearance" && (
+              <>
+                <h3>Appearance</h3>
+                <SimRadio value={prefs.theme} onChange={(v) => setPref("theme", v)} label="Theme" options={[{ id: "Light" }, { id: "Dark" }, { id: "System", sub: "Matches your device" }]} />
+              </>
+            )}
           </section>
         </div>
       </div>

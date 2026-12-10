@@ -58,10 +58,10 @@ export function Teams({
           Search
         </span>
         <span className="ibt-tb-right" aria-hidden="true">
-          <span className="ibt-tbi">
+          <span className="ibt-tbi" data-sim-label="More options">
             <Fl n="more_horizontal_20_regular" s={18} />
           </span>
-          <span className="ibt-me">
+          <span className="ibt-me" data-sim-label="Your profile">
             <span className="ibt-me-org">{FIRM.name}</span>
             <span className="ibt-av" style={{ width: 28, height: 28, background: "#5b5fc7", fontSize: 11 }}>
               {initials(LEARNER.name)}
@@ -260,14 +260,14 @@ function Conversation({ m, reported, onReport, onLink, onStatus }: { m: Msg; rep
           <span className="ibt-conv-tab">Shared</span>
         </span>
         <span className="ibt-conv-acts" aria-hidden="true">
-          <span className="ibt-pillbtn">
+          <span className="ibt-pillbtn" data-sim-label="Video call">
             <Fl n="video_20_regular" s={18} />
             <Fl n="chevron_down_12_regular" s={10} />
           </span>
-          <span className="ibt-ibtn">
+          <span className="ibt-ibtn" data-sim-label="Audio call">
             <Fl n="call_20_regular" s={18} />
           </span>
-          <span className="ibt-ibtn">
+          <span className="ibt-ibtn" data-sim-label="More options">
             <Fl n="more_horizontal_20_regular" s={18} />
           </span>
         </span>
@@ -327,7 +327,7 @@ function Conversation({ m, reported, onReport, onLink, onStatus }: { m: Msg; rep
                     <b>{m.file}</b>
                     <small>{m.from.split(" ")[0]}&apos;s OneDrive</small>
                   </span>
-                  <span className="ibt-ibtn">
+                  <span className="ibt-ibtn" data-sim-label="File options">
                     <Fl n="more_horizontal_20_regular" s={16} />
                   </span>
                 </div>

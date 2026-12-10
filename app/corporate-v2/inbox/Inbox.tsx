@@ -8,7 +8,7 @@
  * verdicts, the tells, the result) lives in the coach strip. */
 
 import "./inbox.css";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Coach, Workstation, type Verdict } from "@/app/corporate-v2/shell/Workstation";
 import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, fillFirm, hostOf, isDone, outcome, score, summaryLine, type AppId, type Msg, type Picks } from "./data";
@@ -17,6 +17,7 @@ import { AppIcon } from "./icons";
 import { Outlook, type Folder, type OutlookView } from "./Outlook";
 import { Phone, type PhoneView } from "./Phone";
 import { Teams, type TeamsView } from "./Teams";
+import { DECOR_SELECTOR, isCurrent, noteFor } from "./simNotes";
 
 type Report = "phishing" | "junk" | "teams" | "sms";
 
@@ -61,6 +62,24 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
   const [ph, setPh] = useState<PhoneView>({ open: null });
   const [today, setToday] = useState({ day: "", date: "" });
   const monitor = useRef<HTMLDivElement>(null);
+  /* Every drawn control answers (simNotes.ts): a note beside what was pressed. */
+  const [note, setNote] = useState<{ id: number; text: string; x: number; y: number } | null>(null);
+  const noteTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (noteTimer.current) window.clearTimeout(noteTimer.current); }, []);
+  const onScreenClick = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const t = e.target as HTMLElement;
+    const el = t.closest<HTMLElement>(DECOR_SELECTOR);
+    if (!el || !e.currentTarget.contains(el)) return;
+    if (!el.hasAttribute("data-sim-label") && el.parentElement?.closest("button, a")) return;
+    if (isCurrent({ active: el.getAttribute("data-active"), selected: el.getAttribute("aria-selected") })) return;
+    const label = el.getAttribute("data-sim-label") || el.getAttribute("title") || el.textContent || "";
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(Math.max(e.clientX - box.left, 170), box.width - 170);
+    const y = Math.max(e.clientY - box.top - 14, 60);
+    setNote((n) => ({ id: (n?.id ?? 0) + 1, text: noteFor(label), x, y }));
+    if (noteTimer.current) window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setNote(null), 3600);
+  };
 
   useEffect(() => {
     const d = new Date();
@@ -322,7 +341,8 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
         </Coach>
       }
     >
-      <div className="ibx-screen">
+      <div className="ibx-screen" onClick={onScreenClick}>
+        {note && <div key={note.id} className="ibx-note" role="status" style={{ left: note.x, top: note.y }}>{note.text}</div>}
         <div className="ibx-monitor" ref={monitor}>
           <Desktop app={desk} onApp={setDesk} badges={badges}>
             {desk === "outlook" ? (

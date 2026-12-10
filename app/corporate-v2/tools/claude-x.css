@@ -88,3 +88,17 @@
  * right-aligned, the same card the composer shows (opt-in) */
 .cld-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
 .cld-u-att { margin: 0; }
+
+/* every control works (practice layer): the plus menu, the effort and
+ * language sub-lists, the Recents fold and the other settings sections */
+.cld-menu.l { left: 0; right: auto; width: 240px; }
+.cld-mi-ic { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
+.cld-mi-ic svg.d { color: var(--cld-ink2) !important; }
+.cld-mi.sub { padding-left: 22px; }
+.cld-mi svg.d.shut, .cld-h svg.d.shut { transform: rotate(-90deg); }
+button.cld-h { width: 100%; text-align: left; cursor: pointer; }
+button.cld-h:hover { color: var(--cld-ink); }
+.cld-am-i.sub { min-height: 30px; padding-left: 22px !important; font-size: 13.5px; }
+.cld-setp-btn.red { color: #b3261e !important; }
+.cld-setp-pane h2.gap { margin-top: 26px; }
+.cld-setp-in-f { width: 240px; flex: none; }

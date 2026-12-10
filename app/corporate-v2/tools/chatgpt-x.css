@@ -102,3 +102,13 @@
  * the same card the composer shows (opt-in: ToolMessage.attachment) */
 .gpt-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
 .gpt-u-att { max-width: 70%; }
+
+/* every control works (practice layer): the plus menu and the other
+ * settings tabs */
+.gpt-menu.up { top: auto; bottom: 46px; left: -4px; width: 240px; }
+.gpt-mi-ic { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
+.gpt-mi-ic svg.d { width: 18px; height: 18px; stroke-width: 1.6; }
+.gpt-set-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gpt-set-l b { font-weight: 400; }
+.gpt-set-l small { font-size: 12.5px; line-height: 17px; color: var(--gpt-muted); }
+.gpt-set-lead { margin: 0 0 4px; font-size: 13.5px; color: var(--gpt-muted); }
