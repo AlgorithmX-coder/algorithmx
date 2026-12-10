@@ -3,7 +3,7 @@ import { MODULE_1 } from "@/app/ai-cleared/manifests/module1";
 import { FLUENT_MODULE_2 } from "@/app/ai-fluent/manifests/module2";
 import type { LearnScreen, SortPractise } from "@/app/ai-cleared/engine/types";
 import { TOOL_LABEL, type Tool } from "@/app/ai-cleared/engine/types";
-import { WHERE, allTouched, isOn, isToolSwitches, sortHeading, sortTone, switchKind } from "./logic";
+import { STEPS, WHERE, WHERE_ICON, allTouched, isOn, isToolSwitches, showPlan, sortHeading, sortTone, switchKind } from "./logic";
 
 const toggles = MODULE_1.learn.find((l) => l.kind === "toggles") as Extract<LearnScreen, { kind: "toggles" }>;
 const sort = MODULE_1.tracks.general!.practise as SortPractise;
@@ -27,6 +27,27 @@ describe("cleared M1 toggles", () => {
         expect(WHERE[k][s]).not.toMatch(/—/);
       }
     }
+  });
+
+  it("draws each control's own icon and gives steps back to it, in plain text", () => {
+    expect(WHERE_ICON.claude.temporary.n).toBe("ghost");
+    for (const k of ["copilot", "chatgpt", "gemini"] as const) expect(WHERE_ICON[k].temporary).toEqual({ n: "chatDashed", dashed: true });
+    expect(STEPS.claude.temporary).toBe("Start a New chat, then press the ghost icon, top right.");
+    for (const k of Object.keys(TOOL_LABEL) as Tool[]) {
+      for (const s of ["training", "temporary", "account"] as const) {
+        expect(STEPS[k][s]).toMatch(/^[A-Z].*\.$/);
+        expect(STEPS[k][s]).not.toMatch(/—/);
+        expect(STEPS[k][s]).not.toMatch(/\b(free|trial|pilot)\b/i);
+      }
+      expect(STEPS[k].temporary).toMatch(/top right/);
+    }
+  });
+
+  it("brings the control on screen before it glows", () => {
+    expect(showPlan("claude", "training")).toEqual({ settings: "open", menu: false, tab: "tool" });
+    expect(showPlan("gemini", "training")).toEqual({ settings: "closed", menu: false, tab: "history" });
+    expect(showPlan("chatgpt", "temporary")).toEqual({ settings: "closed", menu: false, tab: "tool" });
+    expect(showPlan("gemini", "account")).toEqual({ settings: "closed", menu: true, tab: "tool" });
   });
 
   it("reads each switch from the tool's state and gates on all three", () => {
