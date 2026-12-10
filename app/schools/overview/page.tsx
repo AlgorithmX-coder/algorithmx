@@ -287,7 +287,7 @@ export default async function SchoolOverviewPage() {
                           {k.archived ? " · archived" : ""}
                         </span>
                       </span>
-                      <b className="sxh-splitnum">{k.places}</b>
+                      <b className="sxh-splitnum">{k.places} <small>{k.places === 1 ? w.person : w.people}</small></b>
                     </li>
                   ))}
                   {split.unattributed > 0 && (
@@ -295,7 +295,7 @@ export default async function SchoolOverviewPage() {
                       <span className="sxh-splitname">
                         <span className="sxh-dim">{w.people.charAt(0).toUpperCase() + w.people.slice(1)} who have left</span>
                       </span>
-                      <b className="sxh-splitnum">{split.unattributed}</b>
+                      <b className="sxh-splitnum">{split.unattributed} <small>{split.unattributed === 1 ? w.person : w.people}</small></b>
                     </li>
                   )}
                 </ul>
@@ -311,7 +311,7 @@ export default async function SchoolOverviewPage() {
                           {t.classes} {t.classes === 1 ? w.group : w.groups}
                         </span>
                       </span>
-                      <b className="sxh-splitnum">{t.places}</b>
+                      <b className="sxh-splitnum">{t.places} <small>{t.places === 1 ? w.person : w.people}</small></b>
                     </li>
                   ))}
                 </ul>
