@@ -281,7 +281,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           title: "In plain words",
           tag: "What it is",
           tint: "I",
-          body: "A criminal gets into, or imitates, an email account between your firm and the money, then asks for a payment to go somewhere new.",
+          body: "A criminal gets into, or imitates, an email account between your company and the money, then asks for a payment to go somewhere new.",
           detail: "The NCSC calls it business payment fraud, also known as business email compromise, or BEC: criminals impersonate a regular contact and send a fake invoice, or ask for a payment to a different bank account. Nothing harmful lands on your computer. The message is the attack, and the payment is made by someone at the firm who believes it is genuine.",
           sources: [SOURCES.ncscBpf],
         },

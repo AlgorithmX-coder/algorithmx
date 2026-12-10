@@ -195,7 +195,7 @@ describe("Cyber Awareness module 8", () => {
     }
     expect(o.lead).toMatch(/certificate/);
     expect(allText, "it earns a certificate; it does not certify anyone").not.toMatch(/certified/i);
-    expect(o.lead).toMatch(/register/);
+    expect(o.lead).toMatch(/Your record/);
   });
 
   it("pays off the earlier modules' pointers", () => {
