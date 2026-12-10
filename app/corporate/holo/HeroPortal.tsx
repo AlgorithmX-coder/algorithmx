@@ -138,7 +138,7 @@ export default function HeroPortal() {
         </div>
       </div>
       <figcaption className="cxp-cap">
-        <span className="cxp-cap-l">Practise on your firm&rsquo;s tool</span>
+        <span className="cxp-cap-l">One habit, any AI tool</span>
         <span className="cxp-tools" role="group" aria-label="Show the course on">
           {ORDER.map((id) => (
             <button key={id} type="button" className="cxp-tool" aria-pressed={tool === id} onClick={() => setTool(id)}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FIRM_TOOL_OPTIONS, type VatMode } from "@/app/lib/corporateProducts";
+import type { VatMode } from "@/app/lib/corporateProducts";
 import { FIRM_RATE_FROM, SECURED_RATE_PENCE, SECURED_SEAT_MAX, SECURED_SEAT_MIN, TIER_NAME, cheaperAtThreshold, clampSeats, gbp, securedQuote } from "@/app/lib/cyberSecuredPricing";
 import { ArrowIcon, LockIcon, TrustPlates } from "@/app/components/order-desk/OrderDesk";
 import { tweenNumber } from "@/app/components/order-desk/orderDeskFx";
@@ -18,7 +18,7 @@ import { CorpIntro, CorpPriceCard, CorpTracksCard } from "./parts";
  * payload are exactly the ones this form has always had. */
 export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatLine }: { seats: number; vatPercent: number; vatMode: VatMode; vatLine: string }) {
   const [raw, setRaw] = useState(String(initialSeats));
-  const [f, setF] = useState({ firmName: "", sector: "", contactName: "", contactRole: "", adminEmail: "", tool: "" });
+  const [f, setF] = useState({ firmName: "", adminEmail: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -95,29 +95,16 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
           <div className="odk-label" id="lab-firm"><span className="n">02</span>Your firm</div>
           <div className="odk-row">
             <div className="odk-field"><label htmlFor="bf-firm">Firm name</label><input id="bf-firm" value={f.firmName} onChange={(e) => set("firmName", e.target.value)} placeholder="Kestrel Mutual" autoComplete="organization" /></div>
-            <div className="odk-field"><label htmlFor="bf-sector">Sector</label><input id="bf-sector" value={f.sector} onChange={(e) => set("sector", e.target.value)} placeholder="Insurance" /></div>
+            <div className="odk-field"><label htmlFor="bf-admin">Admin email, where the invite goes</label><input id="bf-admin" type="email" value={f.adminEmail} onChange={(e) => set("adminEmail", e.target.value)} placeholder="you@yourfirm.co.uk" autoComplete="email" /></div>
           </div>
-          <div className="odk-row">
-            <div className="odk-field"><label htmlFor="bf-contact">Who your staff ask about AI</label><input id="bf-contact" value={f.contactName} onChange={(e) => set("contactName", e.target.value)} placeholder="Amara Osei" autoComplete="name" /></div>
-            <div className="odk-field"><label htmlFor="bf-contact-role">Their role</label><input id="bf-contact-role" value={f.contactRole} onChange={(e) => set("contactRole", e.target.value)} placeholder="Head of Compliance" autoComplete="organization-title" /></div>
-          </div>
-          <div className="odk-field">
-            <label htmlFor="bf-tool">The AI tool your staff use</label>
-            <select id="bf-tool" value={f.tool} onChange={(e) => set("tool", e.target.value)}><option value="">Not decided yet</option>{FIRM_TOOL_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select>
-          </div>
-          <p className="odk-note">AI Cleared and AI Fluent name it as your approved tool, and their practice screens are a copy of it. Your admin can change the list at any time.</p>
-          <div className="odk-field">
-            <label htmlFor="bf-admin">Admin email, where the invite goes</label>
-            <input id="bf-admin" type="email" value={f.adminEmail} onChange={(e) => set("adminEmail", e.target.value)} placeholder="you@yourfirm.co.uk" autoComplete="email" />
-          </div>
-          <p className="odk-note">The admin runs Cyber Secured for the firm: invites staff, sees how far everyone has got, edits the firm profile. It can be you. Already run a firm with us? Use the same admin email and the seats are added to that firm.</p>
+          <p className="odk-note">The admin runs Cyber Secured for the firm: invites staff and sees how far everyone has got. It can be you. Already run a firm with us? Use the same admin email and the seats are added to that firm.</p>
         </section>
 
         <section className="odk-section" data-rise aria-labelledby="lab-after">
           <div className="odk-label" id="lab-after">After payment, in three steps</div>
           <div className="odk-steps">
             <div className="odk-step"><div className="n">01</div><b>Your admin invite lands</b><span>Emailed to the admin address the moment the card payment clears. It usually arrives within a minute.</span></div>
-            <div className="odk-step"><div className="n">02</div><b>Set up the admin account</b><span>Open the link and sign up with that address. The admin console shows the seats, the firm profile and the approved tool.</span></div>
+            <div className="odk-step"><div className="n">02</div><b>Set up the admin account</b><span>Open the link and sign up with that address. The admin console shows your seats and how far everyone has got.</span></div>
             <div className="odk-step"><div className="n">03</div><b>Invite your staff</b><span>Paste their email addresses and each person gets their own invite. One seat is one person, and it opens every course.</span></div>
           </div>
         </section>

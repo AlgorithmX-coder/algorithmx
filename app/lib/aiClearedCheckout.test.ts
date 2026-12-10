@@ -40,7 +40,7 @@ vi.mock("@/app/lib/stripe", async (orig) => ({
 }));
 
 
-const BUYER = { firmName: "Kestrel Mutual", sector: "Insurance", contactName: "Amara Osei", contactRole: "Head of Compliance", tool: "copilot", adminEmail: "Amara@Kestrel.example", origin: "https://algorithmx.io" };
+const BUYER = { firmName: "Kestrel Mutual", adminEmail: "Amara@Kestrel.example", origin: "https://algorithmx.io" };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -76,9 +76,16 @@ describe("createCorporateCheckout", () => {
     expect(line.price_data).toMatchObject({ currency: "gbp", unit_amount: 9900 });
     expect(line.price_data!.product_data!.name).toMatch(/^Cyber Secured/);
     expect(p.automatic_tax).toEqual({ enabled: false });
-    expect(p.metadata).toMatchObject({ product: "corporate-seats", course: "cyber-secured", seats: "49", plan: "TEAM", ratePence: "9900", firmName: "Kestrel Mutual", tool: "copilot", adminEmail: "amara@kestrel.example" });
+    expect(p.metadata).toMatchObject({ product: "corporate-seats", course: "cyber-secured", seats: "49", plan: "TEAM", ratePence: "9900", firmName: "Kestrel Mutual", adminEmail: "amara@kestrel.example" });
     expect(p.cancel_url).toBe("https://algorithmx.io/corporate/buy?seats=49");
     expect(p.success_url).toContain("/corporate/buy/thanks?session_id={CHECKOUT_SESSION_ID}");
+  });
+
+  it("asks nothing else about the firm: old sector, contact and tool fields are not sent to Stripe", async () => {
+    const stale = { ...BUYER, seats: 20, sector: "Insurance", contactName: "Amara Osei", contactRole: "Head of Compliance", tool: "copilot" };
+    await createCorporateCheckout(stale);
+    const keys = Object.keys(lastCreate().metadata ?? {});
+    for (const k of ["sector", "contactName", "contactRole", "tool"]) expect(keys).not.toContain(k);
   });
 
   it("50 seats: the Firm rate, £85", async () => {
@@ -124,7 +131,11 @@ describe("fulfilCheckoutSession", () => {
   it("a new firm gets seatsPurchased = the seat count and one CYBER_SECURED purchase", async () => {
     const r = await fulfilCheckoutSession(paid(SECURED), "https://algorithmx.io");
     expect(r).toMatchObject({ created: true, seats: 49 });
-    expect(h.createFirm).toHaveBeenCalledWith(expect.objectContaining({ name: "Kestrel Mutual", seatsPurchased: 49, plan: "TEAM", adminEmail: "amara@kestrel.example", approvedTool: "Microsoft 365 Copilot on your work account" }));
+    expect(h.createFirm).toHaveBeenCalledWith(expect.objectContaining({ name: "Kestrel Mutual", seatsPurchased: 49, plan: "TEAM", adminEmail: "amara@kestrel.example" }));
+    /* A session opened before the form was cut down still carries the old
+       fields; none of them reaches the firm. */
+    const made = h.createFirm.mock.calls[0][0] as Record<string, unknown>;
+    for (const k of ["sector", "contactName", "contactRole", "approvedTool"]) expect(made[k]).toBeUndefined();
     const rows = ops().filter((o) => o.op === "seatPurchase.create");
     expect(rows).toEqual([expect.objectContaining({ data: { orgId: "org_new", course: "CYBER_SECURED", seats: 49, stripeCheckoutSessionId: "cs_test_1" } })]);
     expect(h.sendSeatsAdded).not.toHaveBeenCalled();

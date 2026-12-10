@@ -53,7 +53,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
 
           <div className="odk-steps" data-rise>
             <div className="odk-step"><div className="n">01</div><b>Open the email</b><span>It is the admin invite for your firm. One link, one click, no password to remember yet.</span></div>
-            <div className="odk-step"><div className="n">02</div><b>Set up your admin account</b><span>Sign up with the same address and the admin console opens: the seats, the firm profile, the approved tool.</span></div>
+            <div className="odk-step"><div className="n">02</div><b>Set up your admin account</b><span>Sign up with the same address and the admin console opens, showing your seats and how far everyone has got.</span></div>
             <div className="odk-step"><div className="n">03</div><b>Invite your staff</b><span>Paste their email addresses and each person gets their own invite. The same console shows how far everyone has got.</span></div>
           </div>
 
