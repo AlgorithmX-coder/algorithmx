@@ -1,12 +1,12 @@
 /* /cyberexplorers, "Field Unit" (landing lab round 9, r9-explorers.html; owner
  * 27 Nov: a real theme for 10 to 13s, techie, marketing first, same section
- * order as live, fewer words). Daylight ops room: ice ground + blueprint grid,
+ * order as live, fewer words). Daylight ops room: honeycomb ground (Dec 2026),
  * navy ink, neon cyan, signal orange for the one action, the course's own
  * villain and mission art on dark "screens" with HUD corners.
  *
  * Everything is scoped under .cx9 and keyframes are prefixed cx9- so nothing
  * leaks. State lives in data-* attributes: data-shown (revealed on scroll),
- * data-found (a tell), data-open (an actor card), data-live (a quote),
+ * data-found (a tell), data-live (a quote),
  * data-done (the demo), data-still (the pause button). Fonts come from
  * next/font in the component as --cx9-f-disp / --cx9-f-sans / --cx9-f-mono. */
 .cx9{
@@ -14,10 +14,21 @@
   --cy:#00c2e0;--teal:#00778f;--cy-rgb:0,194,224;--or:#ff6a2b;--or2:#ff8a3d;--navy:#0b1730;--navy2:#111f3d;--green:#0a8f5b;--red:#d92d20;
   --disp:var(--cx9-f-disp),"Chakra Petch",var(--cx9-f-sans),system-ui,sans-serif;--sans:var(--cx9-f-sans),"Inter",system-ui,sans-serif;--mono:var(--cx9-f-mono),"JetBrains Mono",ui-monospace,Consolas,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
-  position:relative;flex:1 0 auto;min-height:100vh;background:var(--bg);color:var(--body);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;
+  position:relative;flex:1 0 auto;min-height:100vh;color:var(--body);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;
+  /* the page ground ("Case board", owner approved Dec 2026): a bright
+     honeycomb mesh with soft cyan and violet glows, top to bottom */
+  background-color:#eaf2fa;
+  background-image:
+    radial-gradient(900px 520px at 88% -40px,rgba(0,194,224,.30),transparent 70%),
+    radial-gradient(760px 520px at -6% 480px,rgba(120,110,255,.16),transparent 70%),
+    radial-gradient(900px 600px at 60% 1380px,rgba(0,194,224,.12),transparent 70%),
+    radial-gradient(800px 600px at 104% 42%,rgba(120,110,255,.12),transparent 70%),
+    radial-gradient(900px 640px at -4% 62%,rgba(0,194,224,.13),transparent 70%),
+    radial-gradient(800px 600px at 96% 86%,rgba(0,194,224,.12),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2784%27 height=%27146%27 viewBox=%270 0 84 146%27%3E%3Cpath d=%27M42 1l41 24v48L42 97 1 73V25zM42 97v48M1 73l-41 24M83 73l41 24%27 fill=%27none%27 stroke=%27%2300a5c4%27 stroke-opacity=%27.16%27 stroke-width=%271%27/%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat;
 }
 html:has(.cx9){scroll-behavior:smooth}
-.cx9::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;opacity:.55;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
 .cx9 *,.cx9 *::before,.cx9 *::after{box-sizing:border-box}
 .cx9 a{color:var(--teal)}
 .cx9 :focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
@@ -56,27 +67,46 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-nav a.l:hover{color:var(--teal)}
 .cx9 .cx9-nav .btn{min-height:42px;padding:0 18px;font-size:13px}
 
-/* hero */
-.cx9 .cx9-hero{padding:clamp(34px,5vw,64px) 0 clamp(40px,5vw,70px);position:relative}
-.cx9 .cx9-hero .g{display:grid;grid-template-columns:.9fr 1.3fr;gap:clamp(24px,3.2vw,44px);align-items:center}
-/* the narrower copy column still holds both buttons on one row */
-.cx9 .cx9-hero .cx9-cta{gap:10px}
-.cx9 .cx9-hero .cx9-cta .btn{padding:0 20px}
+/* hero ("Case board", owner approved Dec 2026). It stands on a holo-deck:
+   a perspective light grid running to a glowing horizon, with six faint
+   beams in the villains' colours behind the copy */
+.cx9 .cx9-stage{position:relative;isolation:isolate;overflow:hidden}
+.cx9 .cx9-stage::before{content:"";position:absolute;left:-30%;right:-30%;bottom:-2px;height:300px;z-index:-1;pointer-events:none;transform-origin:50% 100%;transform:perspective(520px) rotateX(64deg);
+  background-image:linear-gradient(rgba(0,165,196,.55) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(0,165,196,.55) 1.5px,transparent 1.5px);background-size:64px 64px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 55%);mask-image:linear-gradient(180deg,transparent 0,#000 55%);animation:cx9-deck 6s linear infinite}
+@keyframes cx9-deck{to{background-position:0 64px,0 0}}
+.cx9 .cx9-stage::after{content:"";position:absolute;left:0;right:0;bottom:118px;height:2px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,194,224,.9) 30%,#fff 50%,rgba(0,194,224,.9) 70%,transparent);box-shadow:0 0 40px 14px rgba(0,194,224,.28)}
+.cx9 .cx9-stage .beams{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.cx9 .cx9-stage .beams i{position:absolute;top:-10%;bottom:118px;width:7%;background:linear-gradient(180deg,transparent,var(--c) 85%);opacity:.13;filter:blur(10px)}
+.cx9 .cx9-hero{position:relative;padding:56px 0 150px}
+.cx9 .cx9-hero .g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);align-items:center}
 .cx9 .cx9-hero .g > *{min-width:0}
-.cx9 .cx9-acc{margin-top:18px}
-.cx9 .cx9-hero h1{font-size:clamp(40px,5vw,70px);line-height:.96;margin:16px 0 18px;text-transform:uppercase}
-.cx9 .cx9-hero h1 em{display:block;background:linear-gradient(92deg,var(--teal),var(--cy) 60%,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cx9 .cx9-hero .lead{font-size:19px;max-width:44ch;margin:0 0 18px;color:var(--body)}
-.cx9 .cx9-topics{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 26px;padding:0;list-style:none}
-.cx9 .cx9-topics li{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);padding:6px 10px;background:#fff;border:1px solid var(--line2);border-left:3px solid var(--cy)}
-.cx9 .cx9-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
-.cx9 .cx9-ticks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.cx9 .cx9-ticks li::before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);margin-right:8px;transform:rotate(45deg)}
-.cx9 .cx9-screen{background:var(--navy);padding:10px;box-shadow:0 40px 80px -36px rgba(10,22,40,.75),0 0 0 1px rgba(var(--cy-rgb),.4),0 0 40px -10px rgba(var(--cy-rgb),.5)}
-.cx9 .cx9-screen .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#9fb3cc;padding:2px 4px 9px}
-.cx9 .cx9-screen .bar b{color:var(--cy);display:inline-flex;align-items:center;gap:8px}
-.cx9 .cx9-screen .bar b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:cx9-blink 1.4s steps(2) infinite}
-@keyframes cx9-blink{50%{opacity:.25}}
+.cx9 .cx9-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.cx9 .cx9-chips li{font:500 11.5px/1.5 var(--mono);color:var(--body);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.cx9 .cx9-chips li.live{color:var(--teal);border-color:rgba(var(--cy-rgb),.5);background:rgba(var(--cy-rgb),.08)}
+.cx9 .cx9-chips li.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);margin-right:7px;vertical-align:1px}
+.cx9 .cx9-hero h1{font-size:clamp(36px,4.3vw,60px);line-height:1.05;margin:18px 0 0;text-wrap:balance}
+/* the second line never wraps mid-phrase */
+.cx9 .cx9-hero h1 em{display:block;white-space:nowrap;background:linear-gradient(90deg,var(--teal),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cx9 .cx9-hero .lead{font-size:18px;max-width:36ch;margin:16px 0 0;color:var(--body)}
+.cx9 .cx9-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.cx9 .cx9-hero .cx9-cta .btn{padding:0 20px}
+.cx9 .cx9-acc{margin-top:20px}
+/* the film's frame: a dark screen with a title bar, cyan HUD corners and
+   the ARC secure net tag above its top right corner */
+.cx9 .cx9-art{position:relative}
+.cx9 .cx9-film{position:relative}
+.cx9 .cx9-film::before,.cx9 .cx9-film::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--cy);pointer-events:none;z-index:3}
+.cx9 .cx9-film::before{left:-12px;top:-12px;border-right:0;border-bottom:0}
+.cx9 .cx9-film::after{right:-12px;bottom:-12px;border-left:0;border-top:0}
+.cx9 .cx9-film .net{position:absolute;right:0;top:-26px;font:700 10.5px var(--mono);letter-spacing:.16em;color:var(--teal);text-transform:uppercase}
+.cx9 .cx9-screen{position:relative;background:#060810;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(10,22,40,.25),0 0 0 1px rgba(var(--cy-rgb),.35),0 18px 50px rgba(var(--cy-rgb),.18)}
+.cx9 .cx9-screen .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;font:500 11.5px var(--mono);color:#8fa0b2;white-space:nowrap}
+.cx9 .cx9-screen .bar i{flex:none;width:9px;height:9px;border-radius:50%;background:#e5484d}
+.cx9 .cx9-screen .bar i+i{background:#e8a33d}
+.cx9 .cx9-screen .bar i+i+i{background:#34e1ff;margin-right:8px}
+.cx9 .cx9-screen .bar span{overflow:hidden;text-overflow:ellipsis}
+.cx9 .cx9-screen .bar b{margin-left:auto;font-weight:500}
 .cx9 .cx9-screen .vid{position:relative}
 .cx9 .cx9-screen video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#000}
 .cx9 .cx9-screen .play{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:rgba(5,10,24,.35);color:#fff}
@@ -87,36 +117,37 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-screen .snd:hover{background:rgba(5,10,24,.94);border-color:var(--cy)}
 .cx9 .cx9-screen .snd:focus-visible{outline:2px solid var(--cy);outline-offset:2px;border-radius:0}
 @media (max-width:480px){.cx9 .cx9-screen .snd{left:8px;bottom:8px;padding:0 12px;font-size:10px;letter-spacing:.12em}}
-/* the film is the star: nothing sits on it. Alex's caption row is under
-   the screen, in the flow */
-.cx9 .cx9-art{position:relative}
-.cx9 .cx9-guide{display:flex;align-items:center;gap:14px;margin-top:16px;padding:0 4px}
-.cx9 .cx9-guide img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--navy);box-shadow:0 0 0 2px var(--cy),0 0 14px -2px rgba(var(--cy-rgb),.7)}
-.cx9 .cx9-guide p{margin:0;font-size:15px;line-height:1.4;color:var(--body)}
-.cx9 .cx9-guide .mono{display:block;font-size:10.5px;color:var(--teal);margin-bottom:3px}
-/* the three Wanted polaroids: a centred row in the flow under the caption,
-   slightly tilted, never over the screen */
-.cx9 .cx9-wanted{display:flex;justify-content:center;gap:14px;margin:16px 0 0;padding:0 12px;list-style:none}
-.cx9 .cx9-wanted figure{position:relative;margin:0;flex:0 1 128px;min-width:0;background:#fff;padding:6px 6px 8px;border:1px solid var(--line2);box-shadow:0 18px 30px -16px rgba(10,22,40,.6);transform:rotate(var(--r));transition:transform .3s var(--ease)}
-.cx9 .cx9-wanted figure:hover{transform:rotate(0) translateY(-6px);z-index:2}
-.cx9 .cx9-wanted .ph{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;background:var(--navy)}
-.cx9 .cx9-wanted .ph img{object-fit:cover}
-.cx9 .cx9-wanted figcaption{font:700 9px/1.25 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-top:7px;display:flex;flex-direction:column;gap:2px}
-.cx9 .cx9-wanted figcaption span{color:var(--red)}
-@media (max-width:480px){
-  .cx9 .cx9-wanted{gap:10px;padding:0 4px}
-  .cx9 .cx9-wanted figure{flex-basis:100px;padding:4px 4px 6px}
-  .cx9 .cx9-wanted figcaption{font-size:8px;letter-spacing:.06em}
-}
 
-/* stats band */
-.cx9 .cx9-band{background:var(--navy);color:#fff;padding:0;position:relative;z-index:1;border-block:1px solid rgba(var(--cy-rgb),.4)}
-.cx9 .cx9-band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(var(--cy-rgb),.05) 22px 24px)}
-.cx9 .cx9-band .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.cx9 .cx9-stat{padding:26px 20px;border-left:1px solid rgba(255,255,255,.1);position:relative}
-.cx9 .cx9-stat:first-child{border-left:0}
-.cx9 .cx9-stat b{display:block;font:700 54px/1 var(--disp);color:var(--cy);text-shadow:0 0 22px rgba(var(--cy-rgb),.6)}
-.cx9 .cx9-stat .mono{display:block;margin-top:6px;color:#b9c7dc}
+/* the skills band under the hero */
+.cx9 .cx9-strip{position:relative;z-index:1;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--teal),var(--cy));color:#04202a}
+.cx9 .cx9-strip .tr{display:flex;width:max-content;animation:cx9-strip 40s linear infinite}
+@keyframes cx9-strip{to{transform:translateX(-50%)}}
+.cx9 .cx9-strip ul{display:flex;margin:0;padding:11px 0;list-style:none;font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.cx9 .cx9-strip li{display:inline-flex;align-items:center}
+.cx9 .cx9-strip li::before{content:"";width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;margin:0 14px 0 28px}
+
+/* the six hackers */
+.cx9 .cx9-sech{position:relative;max-width:720px;padding-left:18px}
+.cx9 .cx9-sech::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;background:linear-gradient(var(--cy),transparent);box-shadow:0 0 14px var(--cy)}
+.cx9 .cx9-sech .kick{margin:0;font:700 18px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.cx9 .cx9-sech h2{margin-top:10px;text-wrap:balance}
+.cx9 .cx9-sech .sub{margin-top:12px}
+.cx9 .cx9-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:30px 0 0;padding:0;list-style:none}
+.cx9 .cx9-vcard{display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(0,165,196,.28);border-top:5px solid var(--c);box-shadow:0 14px 34px rgba(10,22,40,.08),0 0 0 4px color-mix(in srgb,var(--c) 10%,transparent)}
+.cx9 .cx9-vcard .port{position:relative;display:block;aspect-ratio:5/4;overflow:hidden;background:#000}
+.cx9 .cx9-vcard .port img{object-fit:cover;object-position:50% 12%}
+.cx9 .cx9-vcard .port::before{content:"";position:absolute;inset:8px;z-index:1;pointer-events:none;background:
+  linear-gradient(var(--c),var(--c)) 0 0/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/2px 18px no-repeat,
+  linear-gradient(var(--c),var(--c)) 100% 100%/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/2px 18px no-repeat}
+.cx9 .cx9-vcard .txt{padding:16px 18px 18px}
+.cx9 .cx9-vcard .mono{display:block;color:var(--muted);font-size:10px}
+.cx9 .cx9-vcard h3{font-size:24px;line-height:1.05;margin-top:2px;text-transform:uppercase;letter-spacing:.03em}
+.cx9 .cx9-vcard .real{display:inline-block;margin-top:8px;font-weight:700;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,#fff);border-radius:6px;padding:3px 8px}
+.cx9 .cx9-vcard p{margin:10px 0 0;font-size:15.5px}
+.cx9 .cx9-vcard .nums{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.cx9 .cx9-vcard .nums li{font:700 11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--body)}
+.cx9 .cx9-finale{margin:16px 0 0;background:var(--navy);color:#dbe7f7;border-radius:14px;padding:16px 20px;font-size:16px}
+.cx9 .cx9-finale b{color:#fff}
 
 /* intel cards */
 .cx9 .cx9-intel{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
@@ -182,23 +213,10 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-cast h3{font:700 19px/1.25 var(--disp);color:var(--ink);margin:4px 0 6px}
 .cx9 .cx9-cast p{margin:0;font-size:15px;color:var(--body)}
 .cx9 .cx9-cast .heads{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-.cx9 .cx9-cast .heads img{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--navy);box-shadow:0 0 0 1px rgba(var(--cy-rgb),.45)}
+.cx9 .cx9-cast .heads img{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:var(--navy);box-shadow:0 0 0 1px rgba(var(--cy-rgb),.45)}
 
-/* threat board */
-.cx9 .cx9-board{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:34px 0 0;padding:0;list-style:none}
-.cx9 .cx9-actor{position:relative;display:block;width:100%;background:var(--navy);overflow:hidden;aspect-ratio:3/4;cursor:pointer;border:0;padding:0;color:#fff;text-align:left;font:inherit;box-shadow:0 0 0 1px rgba(var(--cy-rgb),.35);transition:transform .3s var(--ease),box-shadow .3s}
-.cx9 .cx9-actor img{object-fit:cover;filter:saturate(.92) brightness(.9);transform:scale(1.04);transition:filter .5s var(--ease),transform .5s var(--ease)}
-.cx9 .cx9-actor::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,10,24,.95));pointer-events:none}
-.cx9 .cx9-actor .file{position:absolute;left:10px;top:10px;z-index:2;font:700 9px var(--mono);letter-spacing:.14em;color:#fff;background:var(--red);padding:3px 7px;transition:background .3s}
-.cx9 .cx9-actor .nm{position:absolute;left:12px;right:12px;bottom:12px;z-index:2}
-.cx9 .cx9-actor .nm b{display:block;font:700 16px var(--disp);letter-spacing:.08em}
-.cx9 .cx9-actor .nm span{display:block;font-size:12.5px;line-height:1.35;color:#c5d2e6;max-height:0;overflow:hidden;opacity:0;transition:max-height .45s var(--ease),opacity .45s}
-.cx9 .cx9-actor:hover,.cx9 .cx9-actor[data-open]{transform:translateY(-6px);box-shadow:0 0 0 2px var(--cy),0 24px 40px -20px rgba(var(--cy-rgb),.7)}
-.cx9 .cx9-actor:hover img,.cx9 .cx9-actor:focus-visible img,.cx9 .cx9-actor[data-open] img{filter:none;transform:scale(1)}
-.cx9 .cx9-actor:hover .nm span,.cx9 .cx9-actor:focus-visible .nm span,.cx9 .cx9-actor[data-open] .nm span{max-height:90px;opacity:1;margin-top:5px}
-.cx9 .cx9-actor:hover .file,.cx9 .cx9-actor[data-open] .file{background:var(--green)}
-.cx9 .cx9-actor:hover .file::after,.cx9 .cx9-actor[data-open] .file::after{content:" · DECLASSIFIED"}
-.cx9 .cx9-reel{margin-top:16px;overflow:hidden;background:var(--navy);padding:10px 0;box-shadow:0 0 0 1px rgba(var(--cy-rgb),.35);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+/* the mission reel (the six villains have their own section now) */
+.cx9 .cx9-reel{margin-top:34px;overflow:hidden;background:var(--navy);padding:10px 0;box-shadow:0 0 0 1px rgba(var(--cy-rgb),.35);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .cx9 .cx9-reel .tr{display:flex;gap:10px;width:max-content;margin:0;padding:0;list-style:none;animation:cx9-reel 50s linear infinite}
 .cx9 .cx9-reel:hover .tr{animation-play-state:paused}
 @keyframes cx9-reel{to{transform:translateX(-50%)}}
@@ -289,29 +307,34 @@ html:has(.cx9){scroll-behavior:smooth}
 @media (max-width:960px){
   .cx9 .cx9-nav a.l{display:none}
   .cx9 .cx9-hero .g,.cx9 .cx9-demo,.cx9 .cx9-price{grid-template-columns:1fr}
-  .cx9 .cx9-band .wrap{grid-template-columns:1fr 1fr}
-  .cx9 .cx9-stat:nth-child(3){border-left:0}
-  .cx9 .cx9-stat b{font-size:42px}
   .cx9 .cx9-intel,.cx9 .cx9-pledge{grid-template-columns:1fr}
-  .cx9 .cx9-board{grid-template-columns:repeat(2,1fr)}
+  .cx9 .cx9-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cx9 .cx9-kit{grid-template-columns:1fr 1fr}
   .cx9 .cx9-trust{grid-template-columns:1fr;text-align:left}
   .cx9 .cx9-trust img{width:110px}
-  .cx9 .cx9-actor img{filter:none;transform:none}
-  .cx9 .cx9-actor .nm span{max-height:90px;opacity:1;margin-top:5px}
   .cx9 .cx9-price{text-align:left}
   .cx9 .cx9-ladder li{font-size:9.5px;letter-spacing:.06em}
   .cx9 .cx9-faq details p{padding-left:18px}
-  /* the hero stacks with the film straight after the lead paragraph: the
-     copy column dissolves so its pieces and the film share one grid */
-  .cx9 .cx9-hero .g{gap:0}
-  .cx9 .cx9-copy{display:contents}
-  .cx9 .cx9-copy > *{min-width:0}
-  .cx9 .cx9-art{order:1;margin:4px 0 26px}
-  .cx9 .cx9-copy > .cx9-topics,.cx9 .cx9-copy > .cx9-cta,.cx9 .cx9-copy > .cx9-ticks,.cx9 .cx9-copy > .cx9-acc{order:2}
-  .cx9 .cx9-copy > .tagline{justify-self:start}
+  /* the hero stacks with the film first, then the copy; the holo-deck
+     floor and horizon sit lower and closer */
+  .cx9 .cx9-hero{padding:34px 0 120px}
+  .cx9 .cx9-art{order:-1}
+  .cx9 .cx9-hero .g{gap:30px}
+  .cx9 .cx9-stage::before{height:220px}
+  .cx9 .cx9-stage::after,.cx9 .cx9-stage .beams i{bottom:86px}
+  .cx9 .cx9-film::before{left:-7px;top:-7px}
+  .cx9 .cx9-film::after{right:-7px;bottom:-7px}
   .cx9 .cx9-story{grid-template-columns:1fr}
   .cx9 .cx9-recruit{justify-self:center}
+}
+/* phones: one hacker card per row */
+@media (max-width:640px){
+  .cx9 .cx9-cards{grid-template-columns:minmax(0,1fr)}
+}
+/* small phones: the headline line holds on one row */
+@media (max-width:420px){
+  .cx9 .cx9-hero h1{font-size:min(36px,9vw)}
+  .cx9 .cx9-sech .kick{font-size:15px}
 }
 /* phones: the ladder goes 3 over 2 so every rank reads at a real size */
 @media (max-width:560px){

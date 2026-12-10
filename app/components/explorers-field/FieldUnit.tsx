@@ -12,17 +12,18 @@ import "./field-unit.css";
 
 /* /cyberexplorers, "Field Unit" (landing lab round 9, owner 27 Nov: "push it
  * live"). A port of landing-lab/r9-explorers.html: same sections in the live
- * order (nav, hero with the film in the HUD screen, Alex's caption and the
- * three Wanted polaroids in a row under it (never over it), stats band, 01 why now, 02 the tap-the-three-tells demo, 03 the story
- * (Alex, ARC, WREN, STATIC), 04 the threat board + mission reel + kit with
- * the certificate banner, the Cyber Heroes trust card, 05 the parent
+ * order (nav, the "Case board" hero (owner approved, Dec 2026) with the film
+ * in the HUD screen on a holo-deck, the skills band, the six hackers board
+ * with the finale bar, 01 why now, 02 the tap-the-three-tells demo, 03 the
+ * story (Alex, ARC, WREN, STATIC), 04 the mission reel + kit with the
+ * certificate banner, the Cyber Heroes trust card, 05 the parent
  * commitments, FAQ, the price console with the clearance ladder, footer).
  *
  * Styles are one scoped sheet (field-unit.css, prefix cx9). State is data-*
  * attributes; scroll reveal sets data-shown imperatively so a re-render can
  * never wipe it. The trailer autoplays muted and loops (owner rule: hero
  * videos keep playing); the fixed pause button stops the video and every
- * animation, and reduced motion skips autoplay, reveals and count-ups. */
+ * animation, and reduced motion skips autoplay and reveals. */
 
 
 const reducedMotion = () =>
@@ -168,68 +169,118 @@ function Trailer({ still }: { still: boolean }) {
     else if (started.current) v.play().catch(() => setNeedsTap(true));
   }, [still]);
 
+  /* the frame (owner approved "Case board", Dec 2026): a dark screen with a
+     title bar, cyan HUD corners and the ARC secure net tag. Only the frame
+     changed; everything above is the film's behaviour, untouched. */
   return (
-    <div className="cx9-screen hud" ref={screenRef}>
-      <div className="bar mono"><b>{S.live}</b><span>{S.net}</span></div>
-      <div className="vid">
-        <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} onEnded={onEnded} />
-        {needsTap && (
-          <button type="button" className="play" aria-label={S.play} onClick={start}>
-            <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
+    <div className="cx9-film">
+      <small className="net" aria-hidden="true">{S.net}</small>
+      <div className="cx9-screen" ref={screenRef}>
+        <div className="bar"><i /><i /><i /><span>{S.title}</span><b>{S.duration}</b></div>
+        <div className="vid">
+          <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} onEnded={onEnded} />
+          {needsTap && (
+            <button type="button" className="play" aria-label={S.play} onClick={start}>
+              <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
+            </button>
+          )}
+          <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" />
+              {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
+            </svg>
+            <span>{sound ? S.mute : S.sound}</span>
           </button>
-        )}
-        <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 9h4l5-4v14l-5-4H4z" />
-            {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
-          </svg>
-          <span>{sound ? S.mute : S.sound}</span>
-        </button>
+        </div>
       </div>
     </div>
   );
 }
 
+/* the hero stands on a holo-deck: six faint beams in the villains' colours
+   behind the copy, and a perspective light grid running to a glowing
+   horizon (CSS only; it stops with Pause motion and for reduced motion).
+   On phones the film comes first. */
 function Hero({ still }: { still: boolean }) {
   const H = CX.hero;
   return (
-    <header className="cx9-hero" id="top">
-      <div className="wrap g">
-        {/* under 960px this column dissolves (display:contents) so the film
-            can sit straight after the lead paragraph; see the CSS */}
-        <div className="cx9-copy">
-          <span className="mono tagline" data-reveal>{H.tagline}</span>
-          <h1 data-reveal style={iv(1)}>{H.h1} <em>{H.h1Em}</em></h1>
-          <p className="lead" data-reveal style={iv(2)}>{H.lead}</p>
-          <ul className="cx9-topics" data-reveal style={iv(3)}>{H.topics.map((t) => <li key={t}>{t}</li>)}</ul>
-          <div className="cx9-cta" data-reveal style={iv(4)}>
-            <Link className="btn" href={ENROL}>{H.primary} <Arrow /></Link>
-            <a className="btn ghost" href={H.secondary.href}>{H.secondary.label}</a>
-          </div>
-          <ul className="cx9-ticks" data-reveal style={iv(5)}>{H.ticks.map((t) => <li key={t}>{t}</li>)}</ul>
-          <div className="cx9-acc" data-reveal style={iv(6)}><AccreditedMark course="cyber-explorers" size={40} /></div>
-        </div>
-        <div className="cx9-art" data-reveal style={iv(2)}>
-          <Trailer still={still} />
-          <div className="cx9-guide">
-            <Image src={H.guide.avatar} alt={H.guide.alt} width={44} height={44} sizes="44px" />
-            <p><span className="mono">{H.guide.name}</span>{H.guide.line}</p>
-          </div>
-          <ul className="cx9-wanted">
-            {H.wanted.map((w) => (
-              <li key={w.slug} style={{ display: "contents" }}>
-                <figure style={{ "--r": w.r } as CSSProperties}>
-                  <span className="ph">
-                    <Image src={`/explorers/actors/${w.slug}.png`} alt={`${w.name}, a threat actor in the course`} fill sizes="130px" />
-                  </span>
-                  <figcaption>{w.name} <span>{H.wantedTag}</span></figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div className="cx9-stage">
+      <div className="beams" aria-hidden="true">
+        {CX.crew.villains.map((v, i) => <i key={v.id} style={{ "--c": v.c, left: `${6 + i * 15.5}%` } as CSSProperties} />)}
       </div>
-    </header>
+      <header className="cx9-hero" id="top">
+        <div className="wrap g">
+          <div className="cx9-copy">
+            <ul className="cx9-chips" data-reveal>
+              <li className="live">{H.chips.live}</li>
+              {H.chips.rest.map((c) => <li key={c}>{c}</li>)}
+            </ul>
+            <h1 data-reveal style={iv(1)}>{H.h1} <em>{H.h1Em}</em></h1>
+            <p className="lead" data-reveal style={iv(2)}>{H.lead}</p>
+            <div className="cx9-cta" data-reveal style={iv(3)}>
+              <Link className="btn" href={ENROL}>{H.primary} <Arrow /></Link>
+              <a className="btn ghost" href={H.secondary.href}>{H.secondary.label}</a>
+            </div>
+            <div className="cx9-acc" data-reveal style={iv(4)}><AccreditedMark course="cyber-explorers" size={34} /></div>
+          </div>
+          <div className="cx9-art" data-reveal style={iv(2)}>
+            <Trailer still={still} />
+          </div>
+        </div>
+      </header>
+    </div>
+  );
+}
+
+/* the band under the hero: what a child learns to do. Four copies make the
+   loop seamless; only the first is read out */
+function Skills() {
+  const K = CX.skills;
+  return (
+    <div className="cx9-strip" role="region" aria-label={K.label}>
+      <div className="tr">
+        {[0, 1, 2, 3].map((copy) => (
+          <ul key={copy} aria-hidden={copy ? true : undefined}>
+            {K.items.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* the six hackers: one card each (portrait, file number, name, the real
+   threat, what your child learns, the missions), then the finale bar */
+function Crew() {
+  const C = CX.crew;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <section className="cx9-crew" aria-labelledby="cx9-crew-h">
+      <div className="wrap">
+        <div className="cx9-sech">
+          <p className="kick" data-reveal>{C.tagline}</p>
+          <h2 id="cx9-crew-h" data-reveal style={iv(1)}>{C.h2} <em>{C.h2Em}</em></h2>
+          <p className="sub" data-reveal style={iv(2)}>{C.sub}</p>
+        </div>
+        <ul className="cx9-cards">
+          {C.villains.map((v, i) => (
+            <li key={v.id} className="cx9-vcard" data-reveal style={{ "--c": v.c, "--i": i % 3 } as CSSProperties}>
+              <span className="port">
+                <Image src={`/explorers/crew/${v.id}.webp`} alt={`${v.name}, a hacker in the course`} fill sizes="(max-width: 960px) 92vw, 390px" />
+              </span>
+              <div className="txt">
+                <span className="mono">{C.filePrefix} {pad(i + 1)}</span>
+                <h3>{v.name}</h3>
+                <span className="real">{v.real}</span>
+                <p>{v.learn}</p>
+                <ul className="nums">{v.missions.map((m) => <li key={m}>{C.missionPrefix} {pad(m)}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="cx9-finale" data-reveal>{C.finale.a}<b>{C.finale.b}</b>{C.finale.c}</p>
+      </div>
+    </section>
   );
 }
 
@@ -269,8 +320,8 @@ function Story() {
                   <p>{c.p}</p>
                   {c.id === "static" && (
                     <ul className="heads" aria-hidden="true">
-                      {CX.course.actors.map((a) => (
-                        <li key={a.slug}><Image src={`/explorers/actors/${a.slug}.png`} alt="" width={40} height={40} sizes="40px" /></li>
+                      {CX.crew.villains.map((v) => (
+                        <li key={v.id}><Image src={`/explorers/crew/${v.id}.webp`} alt="" width={40} height={40} sizes="40px" /></li>
                       ))}
                     </ul>
                   )}
@@ -350,12 +401,10 @@ function Demo() {
   );
 }
 
-/* ── 04: six threat actors (real buttons that declassify), the mission reel,
-   the four kit tiles and the certificate banner ── */
+/* ── 04: the mission reel, the four kit tiles and the certificate banner
+   (the six villains have their own section under the hero) ── */
 function Course() {
   const C = CX.course;
-  const [open, setOpen] = useState<ReadonlyArray<string>>([]);
-  const toggle = (s: string) => setOpen((o) => (o.includes(s) ? o.filter((x) => x !== s) : [...o, s]));
   /* two copies make the loop seamless; the second is decoration only */
   const reel = (copy: number) => C.reel.map((s) => (
     <li key={`${copy}-${s.n}`} aria-hidden={copy ? true : undefined}>
@@ -371,21 +420,6 @@ function Course() {
         <span className="mono tagline" data-reveal>{C.tagline}</span>
         <h2 data-reveal style={iv(1)}>{C.h2} <em>{C.h2Em}</em></h2>
         <p className="sub" data-reveal style={iv(2)}>{C.sub}</p>
-        <ul className="cx9-board">
-          {C.actors.map((a, i) => {
-            const on = open.includes(a.slug);
-            return (
-              <li key={a.slug}>
-                <button type="button" className="cx9-actor" data-reveal style={iv(i)} data-open={on ? "" : undefined}
-                  aria-pressed={on} aria-label={`${a.name}: ${a.line}`} onClick={() => toggle(a.slug)}>
-                  <Image src={`/explorers/actors/${a.slug}.png`} alt="" fill sizes="(max-width: 960px) 50vw, 200px" />
-                  <span className="file">{C.filePrefix} 0{i + 1}</span>
-                  <span className="nm"><b>{a.name}</b><span>{a.line}</span></span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
         <div className="cx9-reel" data-reveal role="region" aria-label={C.reelLabel}>
           <ul className="tr">
             {reel(0)}
@@ -448,12 +482,11 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
     return () => window.clearTimeout(id);
   }, []);
 
-  /* reveal on scroll (data-shown) and the stats count-up */
+  /* reveal on scroll (data-shown) */
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const els = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const counts = Array.from(root.querySelectorAll<HTMLElement>("[data-count]"));
     if (reducedMotion() || typeof IntersectionObserver === "undefined") {
       els.forEach((el) => el.setAttribute("data-shown", ""));
       return;
@@ -464,20 +497,7 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
       io.unobserve(e.target);
     }), { threshold: 0.12 });
     els.forEach((el) => io.observe(el));
-    const raf: number[] = [];
-    const co = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      co.unobserve(e.target);
-      const el = e.target as HTMLElement, to = Number(el.dataset.count), t0 = performance.now();
-      const step = (t: number) => {
-        const k = Math.min(1, (t - t0) / 900);
-        el.textContent = String(Math.round(to * k));
-        if (k < 1) raf.push(requestAnimationFrame(step));
-      };
-      raf.push(requestAnimationFrame(step));
-    }), { threshold: 0.6 });
-    counts.forEach((el) => co.observe(el));
-    return () => { io.disconnect(); co.disconnect(); raf.forEach((r) => cancelAnimationFrame(r)); };
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -485,15 +505,11 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
       <Nav />
       <Hero still={still} />
 
-      <div className="cx9-band" role="region" aria-label="Key numbers">
-        <div className="wrap">
-          {CX.stats.map((s) => (
-            <div className="cx9-stat" key={s.label}><b data-count={s.n}>{s.n}</b><span className="mono">{s.label}</span></div>
-          ))}
-        </div>
-      </div>
+      <Skills />
 
       <main>
+        <Crew />
+
         <section>
           <div className="wrap">
             <span className="mono tagline" data-reveal>{W.tagline}</span>

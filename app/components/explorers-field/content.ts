@@ -33,38 +33,47 @@ export const CX = {
     enrol: `Enrol · ${PRICE}`,
   },
 
+  /* the "Case board" hero (owner approved, Dec 2026): chips, headline, lead,
+     two buttons, the YLEA chip; the film on the right in the dark screen */
   hero: {
-    tagline: "Ages 10 to 13 · ARC field unit",
+    chips: { live: "Recruiting now", rest: ["Ages 10 to 13", "20 missions · about an hour each"] },
     h1: "Raise a",
     h1Em: "cyber-smart kid.",
     lead: "Cyber Explorers teaches 10 to 13s to outsmart scams, deepfakes and hackers.",
-    topics: ["Scams", "Deepfakes", "Passwords", "Privacy", "Social engineering"],
     primary: `Enrol now · ${PRICE}`,
-    secondary: { label: "See what's included", href: "#course" },
-    ticks: ["One payment, lifetime access", "No ads, no loot boxes", "Sessions end on purpose"],
-    screen: { live: "Incoming transmission", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
+    secondary: { label: "See the 20 missions", href: "#course" },
+    screen: { title: "arc@secure · the film", duration: "1:16", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
     video: {
       src: "/explorers/trailer-cyberexplorers.mp4",
       poster: "/explorers/trailer-poster.jpg",
       ariaLabel: "Cyber Explorers recruitment trailer",
     },
-    /* three villains in a row under the film, never over it */
-    wanted: [
-      { slug: "phantom-hook", name: "Phantom Hook", r: "-5deg" },
-      { slug: "mimic", name: "Mimic", r: "2deg" },
-      { slug: "skeleton-key", name: "Skeleton Key", r: "6deg" },
-    ],
-    wantedTag: "Wanted",
-    /* the caption row under the film: Alex, its hero, introduces ARC */
-    guide: { name: "Alex · ARC recruit", line: "He'll show your child what ARC is.", avatar: "/explorers/alex-avatar.webp", alt: "Alex, the recruit in the Cyber Explorers film" },
   },
 
-  stats: [
-    { n: 20, label: "Missions" },
-    { n: 6, label: "Threat actors" },
-    { n: 4, label: "Clearance levels" },
-    { n: 1, label: "Operative: yours" },
-  ],
+  /* the scrolling band under the hero: what a child can do by the end */
+  skills: {
+    label: "What your child learns to do",
+    items: ["Spot a fake message", "Catch a deepfake", "Build a password that holds", "Say no to pressure", "Check the source", "Share less, on purpose"],
+  },
+
+  /* the six hackers, one card each, then the finale bar */
+  crew: {
+    tagline: "Who your child is up against",
+    h2: "Six hackers.",
+    h2Em: "Your child unmasks every one.",
+    sub: "Each one is a real internet threat in a story costume.",
+    filePrefix: "File",
+    missionPrefix: "Mission",
+    villains: [
+      { id: "phantom-hook", name: "Phantom Hook", c: "#ff8a3d", real: "Phishing", learn: "Spot a fake message in seconds, and check who really sent it before clicking.", missions: [1, 5] },
+      { id: "mimic", name: "Mimic", c: "#a96bff", real: "Deepfakes", learn: "Tell a faked face, voice or website from the real one, and know how to check.", missions: [7, 10, 15] },
+      { id: "skeleton-key", name: "Skeleton Key", c: "#22c471", real: "Password attacks", learn: "Build passwords that hold, and lock accounts with a second step.", missions: [3, 11, 13] },
+      { id: "siren", name: "Siren", c: "#ff5fb8", real: "Pressure tricks", learn: "Notice when someone is pushing them to say yes, and feel fine saying no.", missions: [2, 6, 9] },
+      { id: "ghostwriter", name: "Ghostwriter", c: "#6cc4ff", real: "AI-written scams", learn: "Stop trusting a message just because it is well written. Check the source instead.", missions: [8, 14, 17] },
+      { id: "packrat", name: "Packrat", c: "#ffb938", real: "Oversharing", learn: "Decide what to share and what to keep, and clean up what is already out there.", missions: [4, 12, 16] },
+    ],
+    finale: { a: "Then missions 18 to 20: ", b: "the whole crew at once.", c: " The Recruiter, Static Rising and the finale, Signal Zero." },
+  },
 
   why: {
     tagline: "01 · Why this matters now",
@@ -118,16 +127,7 @@ export const CX = {
     tagline: "04 · What your child gets",
     h2: "Everything included.",
     h2Em: "Nothing vague.",
-    sub: "A spy thriller they choose to play. Six villains to unmask, each one a real internet threat in a story costume.",
-    actors: [
-      { slug: "phantom-hook", name: "PHANTOM HOOK", line: "Urgent fakes dressed as companies you trust. Wants the click before the thought." },
-      { slug: "mimic", name: "MIMIC", line: "Voices you trust. Faces you know. Neither is real." },
-      { slug: "skeleton-key", name: "SKELETON KEY", line: "Ten thousand guesses a second. And one weak password." },
-      { slug: "siren", name: "SIREN", line: "Prizes, flattery, urgency. Whatever gets a yes." },
-      { slug: "ghostwriter", name: "GHOSTWRITER", line: "Machine-written lures, fluent in your favourite games." },
-      { slug: "packrat", name: "PACKRAT", line: "Hoards every detail you overshare. Spends it later." },
-    ],
-    filePrefix: "FILE",
+    sub: "A spy thriller they choose to play. Twenty missions, real analyst skills, a mentor in their ear and a certificate at the end.",
     reelLabel: "Scenes from the 20 missions",
     reel: [
       { n: "01", label: "Mission 01" },
