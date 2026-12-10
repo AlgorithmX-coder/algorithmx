@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { saveAiTool } from "@/app/lib/aiTool.actions";
+import CircuitField from "@/app/ai-cleared/CircuitField";
+import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import { TOOLS, type ToolId } from "../shell/Workstation";
 import "./picker.css";
 
@@ -39,11 +42,16 @@ export default function Picker({
   eyebrow = "AI Cleared · Marlow Fenwick LLP",
   fallback,
   devLinks = true,
-  heading = "Which AI tool does your firm use?",
-  lead = "Pick the one you use at work. You will practise on a full-size copy of it, signed in to your work account.",
+  heading = "Which AI tool do you use at work?",
+  lead = "Pick the one you use. You will practise on a full-size copy of it, signed in to your work account. You can change it later from any module.",
   firmTool,
   saveUrl,
+  persist = false,
+  current,
+  look,
 }: {
+  /** AI Cleared's own look: the circuit backdrop and the chip lockup. */
+  look?: "cleared";
   eyebrow?: string;
   fallback?: string;
   devLinks?: boolean;
@@ -51,13 +59,29 @@ export default function Picker({
   lead?: string;
   /* Marks this tile as the firm's choice (firm learners only). */
   firmTool?: ToolId;
-  /* Where to save the pick on the learner's account. */
+  /* Where to save the pick on the learner's AI Fluent enrolment. */
   saveUrl?: string;
+  /** Keep the pick on the learner's account (AI Cleared, Cyber Awareness; owner 2026-12-09). */
+  persist?: boolean;
+  /** The learner's saved tool, marked on its tile. */
+  current?: ToolId | null;
 } = {}) {
   const router = useRouter();
   const [busy, setBusy] = useState<ToolId | null>(null);
+  const [failed, setFailed] = useState(false);
   const pick = async (id: ToolId) => {
     if (busy) return;
+    if (persist) {
+      setBusy(id);
+      setFailed(false);
+      const res = await saveAiTool(id).catch(() => ({ ok: false }));
+      if (!res.ok) {
+        /* Not saved: stay here, or the course would only ask again. */
+        setBusy(null);
+        setFailed(true);
+        return;
+      }
+    }
     try {
       window.localStorage.setItem("cv2:tool", id);
     } catch {
@@ -79,14 +103,15 @@ export default function Picker({
     router.push(target);
   };
   return (
-    <main className="pick">
+    <main className="pick" data-look={look}>
+      {look === "cleared" && <CircuitField />}
       <div className="pick-in">
-        <div className="pick-eyebrow">{eyebrow}</div>
+        {look === "cleared" ? <div className="pick-lock"><ClearedLockup size={34} /></div> : <div className="pick-eyebrow">{eyebrow}</div>}
         <h1>{heading}</h1>
         <p className="pick-lead">{lead}</p>
         <div className="pick-grid">
           {ORDER.map((id) => (
-            <button key={id} type="button" className="pick-tile" data-tool={id} data-firm={firmTool === id ? "" : undefined} data-busy={busy === id ? "" : undefined} disabled={!!busy} onClick={() => pick(id)}>
+            <button key={id} type="button" className="pick-tile" data-tool={id} data-firm={firmTool === id ? "" : undefined} data-busy={busy === id ? "" : undefined} data-current={current === id ? "true" : undefined} aria-pressed={current === id} disabled={!!busy} onClick={() => pick(id)}>
               {firmTool === id && <span className="pick-firm">Your firm&rsquo;s choice</span>}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={TOOLS[id].logo} alt="" />
@@ -95,6 +120,7 @@ export default function Picker({
             </button>
           ))}
         </div>
+        {failed && <p className="pick-error" role="alert">That did not save. Check your connection and pick again.</p>}
         {devLinks && (
           <nav className="pick-links">
             <Link href="/dev/corporate-v2/tools">Tool gallery</Link>

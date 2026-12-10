@@ -9,6 +9,7 @@ import { MODULE_LIST, getModule } from "../manifests";
 import ConsoleHome from "../ConsoleHome";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
+import { getAiTool } from "@/app/lib/aiTool";
 
 /* /ai-cleared/course: the AI Cleared course home, as /desk-ready/course is
  * Desk Ready's. /ai-cleared itself is the course landing for everyone
@@ -43,6 +44,9 @@ export default async function AiClearedCourse() {
     if (await testerEnrolWorkplace(userId, AI_CLEARED_SLUG)) redirect("/ai-cleared/course");
     redirect("/ai-cleared");
   }
+  /* The first time in, ask which AI tool they use; every practice runs on
+   * it (owner 2026-12-09). The picker saves it and comes back here. */
+  if (!(await getAiTool(userId))) redirect("/ai-cleared/tool?back=%2Fai-cleared%2Fcourse");
 
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const modules = MODULE_LIST.map((m) => {

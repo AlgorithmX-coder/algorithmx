@@ -17,12 +17,15 @@ const h = vi.hoisted(() => ({
   adminRow: null as null | { id: string },
   staff: false,
   tester: false,
+  /* The AI tool on the account (AI Cleared asks for it on the first visit). */
+  aiTool: "copilot" as string | null,
 }));
 
 vi.mock("@/app/lib/auth", () => ({ auth: async () => h.session }));
 vi.mock("@/app/lib/entitlements", () => ({ hasEntitlement: async () => h.entitled }));
 vi.mock("@/app/lib/aiClearedStaff", () => ({ isStaffUser: async () => h.staff }));
 vi.mock("@/app/lib/consumerCheckout", () => ({ testerEnrolWorkplace: async () => h.tester }));
+vi.mock("@/app/lib/aiTool", () => ({ getAiTool: async () => h.aiTool }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     orgMember: { findFirst: async () => h.adminRow },
@@ -68,7 +71,7 @@ type El = ReactElement<{ slug?: string; signedIn?: boolean; hasCourse?: boolean;
 const typeName = (el: El) => (el.type as { name?: string }).name;
 
 beforeEach(() => {
-  Object.assign(h, { session: null, entitled: false, cleared: null, fluent: null, awareness: null, adminRow: null, staff: false, tester: false });
+  Object.assign(h, { session: null, entitled: false, cleared: null, fluent: null, awareness: null, adminRow: null, staff: false, tester: false, aiTool: "copilot" });
 });
 
 describe.each(PAGES)("%s", (slug, Landing, Course, seat) => {
@@ -213,14 +216,21 @@ describe("AI Fluent asks which AI tool they use first (owner, 2026-12-09)", () =
     await expect(AiFluentHome(sp({ tool: "not-a-tool" }))).rejects.toThrow(/redirect \/ai-fluent\/tool$/);
   });
 
-  it("never asks on AI Cleared or Cyber Awareness", async () => {
-    h.cleared = { ...enrolment(), tool: null };
-    h.awareness = { ...enrolment(), tool: null };
+  it("AI Cleared asks on the first visit, from the account's tool, never the enrolment's", async () => {
+    h.cleared = { ...enrolment(), tool: "gemini" };
+    h.aiTool = null;
+    await expect(AiClearedHome()).rejects.toThrow("redirect /ai-cleared/tool?back=%2Fai-cleared%2Fcourse");
+    h.aiTool = "claude";
     const cleared = (await AiClearedHome()) as El;
-    const awareness = (await CyberAwarenessHome()) as El;
     expect(typeName(cleared)).toBe("ConsoleHome");
-    expect(typeName(awareness)).toBe("ConsoleHome");
     expect(cleared.props.tool).toBeUndefined();
+  });
+
+  it("never asks on Cyber Awareness", async () => {
+    h.awareness = { ...enrolment(), tool: null };
+    h.aiTool = null;
+    const awareness = (await CyberAwarenessHome()) as El;
+    expect(typeName(awareness)).toBe("ConsoleHome");
     expect(awareness.props.tool).toBeUndefined();
   });
 });
