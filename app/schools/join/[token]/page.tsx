@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import TeacherJoinButton from "./TeacherJoinButton";
+import RememberInvite from "./RememberInvite";
 import { findStaffLink, judgeStaffLink } from "@/app/lib/staffLink";
 import { wordsFor } from "@/app/schools/words";
 import { inviteRefusal } from "@/app/lib/inviteRule";
@@ -159,6 +160,9 @@ export default async function SchoolJoinPage({
         pass={{ org: invite.org.name, role: "Teacher" }}
         actions={<SignInActions here={here} />}
       >
+        {/* So the school door can offer to finish joining if they come
+            back by another route (app/lib/pendingSchoolInvite.ts). */}
+        <RememberInvite token={token} />
         {trial && <p><b>{trial}</b></p>}
         <p>Set up your account, then you land on your classes page ready to add children.</p>
       </Room>
@@ -240,6 +244,7 @@ async function StaffLinkLanding({ token, confirm }: { token: string; confirm?: s
   if (!session?.user?.id) {
     return (
       <Room eyebrow={eyebrow} title={`Join ${target.orgName} as a ${w.staff}`} pass={{ org: target.orgName, role: w.Staff }} actions={<SignInActions here={here} />}>
+        <RememberInvite token={token} />
         <p>
           {target.lockedTo
             ? `Sign in or create an account with your @${target.lockedTo} address. We send a quick email to that address to check it is yours, then you land on your own ${w.groups}.`

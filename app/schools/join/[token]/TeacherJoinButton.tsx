@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { forgetInvite } from "./inviteCookie";
 
 /* The one action on the teacher invite landing: no job-title picker,
  * since a teacher enrols on nothing. The request, the redirect and the
@@ -56,6 +57,8 @@ export default function TeacherJoinButton({
         setBusy(false);
         return;
       }
+      /* Joined: the school door has nothing left to remind them of. */
+      forgetInvite();
       router.push(j.redirect ?? "/schools/classes");
       router.refresh();
     } catch (e) {
