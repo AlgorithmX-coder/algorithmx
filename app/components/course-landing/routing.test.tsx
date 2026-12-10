@@ -223,7 +223,8 @@ describe("AI Fluent asks which AI tool they use first (owner, 2026-12-09)", () =
     h.aiTool = "claude";
     const cleared = (await AiClearedHome()) as El;
     expect(typeName(cleared)).toBe("ConsoleHome");
-    expect(cleared.props.tool).toBeUndefined();
+    /* The saved tool drives the aside's practice window. */
+    expect(cleared.props.tool).toBe("claude");
   });
 
   it("never asks on Cyber Awareness", async () => {
