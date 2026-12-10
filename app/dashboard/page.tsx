@@ -9,6 +9,7 @@ import DashboardView, { type WeekItem, type WeekState } from "./DashboardView";
 import PlayDashboardAmbientOnMount from "@/app/components/PlayDashboardAmbientOnMount";
 import { BADGE_CATALOGUE } from "@/app/lib/badges-data";
 import { heroColour, inkOn } from "@/app/lib/heroColours";
+import { carryOnScreenNumber, hasResumablePlace } from "@/app/lib/heroesSave";
 
 const PRODUCT_SLUG = "cyber-heroes";
 
@@ -85,10 +86,17 @@ export default async function DashboardPage() {
 
   // Per-week presentation state. Every week is open/startable once entitled;
   // the "current" (next-to-play) week is just visually highlighted.
+  //
+  // "In progress" means there is a saved place the lesson will offer to carry
+  // on from (hasResumablePlace, the same rule the lesson uses). Opening a week
+  // makes an empty row at screen 0, and a child who left during the opening
+  // film has nothing to carry on from: that week still reads as not started,
+  // so the dashboard never says "You left off part way through" and then
+  // opens the week at the top.
   const weeks: WeekItem[] = courseContents.map((cc) => {
     const p = progressByWeek.get(cc.week);
     const isCompleted = !!p?.completedAt;
-    const isInProgress = !!p && !isCompleted;
+    const isInProgress = !!p && hasResumablePlace({ screen: p.screen, completed: isCompleted });
     const isCurrent = cc.week === nextWeek;
     const state: WeekState = isCompleted
       ? "completed"
@@ -104,7 +112,8 @@ export default async function DashboardPage() {
       description: cc.description,
       state,
       stars: p?.stars ?? 0,
-      screen: p?.screen ?? null,
+      // The screen Carry on lands on, counted from 1.
+      screen: isInProgress && p ? carryOnScreenNumber(p.screen) : null,
       href: `/lesson/${cc.week}`,
     };
   });

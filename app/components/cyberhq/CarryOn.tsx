@@ -25,19 +25,23 @@ import { Icon } from "@/app/components/heroes-portal/HeroesShell";
  */
 export default function CarryOn({
   nextWeek,
+  partWay = false,
   completedWeeks,
   totalWeeks,
   art,
 }: {
   /** Null once every week is finished. */
   nextWeek: number | null;
+  /** True when the next week has a saved place to carry on from. */
+  partWay?: boolean;
   completedWeeks: number[];
   totalWeeks: number;
   /** The next week's own picture, for a child in a class. */
   art?: { src: string; position: string };
 }) {
   const done = new Set(completedWeeks);
-  const fresh = done.size === 0;
+  // Nothing finished AND nothing part way: only then is it a fresh start.
+  const fresh = done.size === 0 && !partWay;
 
   return (
     <section className="hlm-card lit hq-carry" aria-labelledby="hq-carry-h" data-rise data-art={art ? "" : undefined}>

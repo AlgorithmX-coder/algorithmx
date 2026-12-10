@@ -28,6 +28,7 @@ export interface WeekItem {
   description: string;
   state: WeekState;
   stars: number;
+  /** For a week in progress, the screen Carry on lands on (counted from 1); otherwise null. */
   screen: number | null;
   href: string;
 }
@@ -61,7 +62,7 @@ function Tile({ w, here }: { w: WeekItem; here: boolean }) {
   const a = WEEK_THEMES[w.week]?.accent ?? "#ffb347";
   const done = w.state === "completed";
   const s = done ? "done" : here ? "here" : "todo";
-  const label = done ? "Replay" : w.state === "inProgress" ? "Continue" : "Start Lesson";
+  const label = done ? "Replay" : w.state === "inProgress" ? "Carry on" : "Start Lesson";
   return (
     <li>
       <Link className="db-tile" data-s={s} href={w.href} style={{ "--a": a } as React.CSSProperties}>
@@ -98,14 +99,30 @@ export default function DashboardView({
   onLogout,
 }: DashboardViewProps) {
   const allDone = completedCount >= totalWeeks && totalWeeks > 0;
+  /* The week the big card points at, worked out first so its words and its
+   * button always agree: a week with a saved place says so and the button
+   * says carry on; a week not started yet says start. */
+  const nextWeek =
+    weeks.find((w) => w.state === "current" || w.state === "inProgress") ??
+    weeks.find((w) => w.state === "available");
+  const upWeek = nextWeek ?? weeks[0];
+  const partWay = !!upWeek && upWeek.state === "inProgress" && !allDone;
+
   const heroSub =
     completedCount === 0
-      ? "Your first mission is ready. Tap below to begin."
+      ? partWay
+        ? "Your first mission is saved. Carry on where you left off."
+        : "Your first mission is ready. Tap below to begin."
       : allDone
         ? "Every mission complete. The Hacker Raccoon is defeated!"
         : `${completedCount} of ${totalWeeks} weeks done. Keep the momentum going.`;
-  const heroCtaLabel =
-    completedCount === 0 ? "Start Your First Mission" : allDone ? "Revisit Week 1" : "Continue Mission";
+  const heroCtaLabel = allDone
+    ? "Revisit Week 1"
+    : partWay
+      ? `Carry on Week ${upWeek.week}`
+      : completedCount === 0
+        ? "Start Your First Mission"
+        : "Continue Mission";
 
   /* The four-phase ladder from the course: five weeks earns the next rank. */
   const ranksEarned = Math.min(RANKS.length, Math.floor(completedCount / 5));
@@ -113,12 +130,6 @@ export default function DashboardView({
   const toNextRank = ranksEarned >= RANKS.length ? 0 : 5 - intoPhase;
   const nextRank = ranksEarned >= RANKS.length ? null : RANKS[ranksEarned];
 
-  /* The next week a child will actually open, so "Remaining" names what is
-   * coming rather than only counting it. */
-  const nextWeek =
-    weeks.find((w) => w.state === "current" || w.state === "inProgress") ??
-    weeks.find((w) => w.state === "available");
-  const upWeek = nextWeek ?? weeks[0];
   const upAccent = upWeek ? WEEK_THEMES[upWeek.week]?.accent ?? "#ffb347" : "#ffb347";
   const upKicker = !upWeek
     ? ""
@@ -180,7 +191,7 @@ export default function DashboardView({
                 <span className="k">{upKicker}</span>
                 <h2 id="db-up-h">{upWeek.title}</h2>
                 <p>{upWeek.description}</p>
-                {upWeek.state === "inProgress" && !allDone ? <span className="meta">You left off part way through. Pick up right where you were.</span> : null}
+                {partWay ? <span className="meta">You left off part way through. Pick up right where you were.</span> : null}
                 <Link className="hlm-btn big" href={heroCtaHref}>{heroCtaLabel} <Icon name="arr" /></Link>
               </div>
             </article>
