@@ -129,7 +129,15 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
                         Add {w.people}{SP_GO}
                       </Link>
                     ) : (
-                      <span className="sp-pill" data-kind="open" aria-hidden="true">Open {w.group}{SP_GO}</span>
+                      /* A real link. It was a picture of a button: a span drawn
+                         above the card's own click area, so pressing it did
+                         nothing (UAT 2026-12-10). The name link above already
+                         says where this goes, so this one stays out of the
+                         tab order and the reading order rather than saying
+                         it twice. */
+                      <Link href={`/schools/classes/${c.id}`} className="sp-pill" data-kind="open" aria-hidden="true" tabIndex={-1}>
+                        Open {w.group}{SP_GO}
+                      </Link>
                     )}
                   </div>
                 </div>
