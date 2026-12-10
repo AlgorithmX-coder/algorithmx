@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { Fredoka, Chakra_Petch, JetBrains_Mono, Nunito } from "next/font/google";
+import OpenAtTop from "./OpenAtTop";
 
 /**
  * Route-scoped brand fonts for /schools: the phase cards carry each
@@ -40,6 +42,11 @@ const jetbrains = JetBrains_Mono({
 export default function SchoolsLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${fredoka.variable} ${chakra.variable} ${nunito.variable} ${jetbrains.variable}`} style={{ display: "contents" }}>
+      {/* Reads the address, so it sits in its own boundary and never holds
+          up a page that could otherwise be served whole. */}
+      <Suspense fallback={null}>
+        <OpenAtTop />
+      </Suspense>
       {children}
     </div>
   );
