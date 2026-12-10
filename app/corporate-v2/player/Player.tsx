@@ -28,6 +28,8 @@ import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
+import CircuitField from "@/app/ai-cleared/CircuitField";
+import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -215,7 +217,7 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
       >
         {v.coachBody ?? (
           <>
-            {L.kind === "intro" && <p className="cv2-p">{manifest.promise}</p>}
+            {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
             {phaseList}
           </>
@@ -429,6 +431,9 @@ export default function Player({ manifest, track, firm, firmTool, learnerName, c
   return (
     <Workstation
       course={courseDef.brand}
+      look={course === "ai-cleared" ? "cleared" : undefined}
+      mark={course === "ai-cleared" ? <ClearedLockup size={26} /> : undefined}
+      backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
       firm={firm.name}
       where={where}
       steps={3}

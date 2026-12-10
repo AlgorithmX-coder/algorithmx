@@ -29,8 +29,16 @@ export function Workstation({
   exitHref,
   coach,
   children,
+  look,
+  mark,
+  backdrop,
 }: {
   course: string;
+  /** A course's own look (AI Cleared, owner 2026-12-09): its lockup in
+   * place of the wordmark, and a backdrop behind the desk. */
+  look?: string;
+  mark?: ReactNode;
+  backdrop?: ReactNode;
   firm: string;
   where: string;
   /** How many steps this activity has, and which one is live (0-based). */
@@ -43,9 +51,10 @@ export function Workstation({
   children: ReactNode;
 }) {
   return (
-    <div className="cv2">
+    <div className="cv2" data-look={look}>
+      {backdrop}
       <header className="cv2-top">
-        <span className="cv2-word">{course}</span>
+        {mark ? <Link href={exitHref} className="cv2-mark" aria-label={`${course}, your course`}>{mark}</Link> : <span className="cv2-word">{course}</span>}
         <span className="cv2-sep" />
         <span className="cv2-firm">{firm}</span>
         <span className="cv2-sep" />
