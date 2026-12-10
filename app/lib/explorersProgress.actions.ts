@@ -2,45 +2,80 @@
 
 /**
  * Account-synced progress for Cyber Explorers (case = week under the
- * "cyberexplorers" product). This is an ADDITIVE layer over the runtimes'
- * localStorage save: every action is best-effort and returns quietly (never
- * throws) when the visitor isn't signed in, has no child profile, or the
- * content rows aren't seeded yet — so the live localStorage experience keeps
- * working unchanged and server sync simply activates once its prerequisites
- * exist (an authed parent with a ChildProfile + the seeded CourseContent).
+ * "cyberexplorers" product).
  *
- * Child is auto-resolved (resolveActiveChildProfileId picks the user's child);
- * no picker UI is required. upsertProgress has no entitlement gate — it needs
- * only the product, the CourseContent row for that week, and an owned child.
+ * A finished case is kept on the signed-in ACCOUNT for every learner
+ * (CourseUnitCompletion, via courseFinish.ts; the same row the certificate
+ * counts): a family, individual or tester account has no ChildProfile, and
+ * before this the map showed its finished cases only in the browser that
+ * played them. A learner who does have a ChildProfile (a school pupil) also
+ * keeps getting the Progress row as before, so class reports read exactly
+ * what they did. Reads merge the two. The map treats the account as the
+ * source of truth and the browser's copy as a cache
+ * (app/explorers/engine/accountProgress.ts).
+ *
+ * Every action is best-effort and never throws: a failed save must not stop
+ * the case.
  */
 
+import { createHash } from "node:crypto";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
-import { recordUnitDone } from "@/app/lib/courseCompletion";
+import { isFinishUnit, listFinishes, mergeExplorers, recordFinish } from "@/app/lib/courseFinish";
 
 const SLUG = "cyberexplorers";
+/** No case awards more than this (a full case runs 300-500 XP). */
+const CASE_XP_CAP = 1000;
 
 export type ExplorersCaseProgress = { completed: boolean; screen: number; xp: number };
-export type ExplorersProgress = { byCase: Record<number, ExplorersCaseProgress>; totalXp: number };
+export type ExplorersProgress = {
+  /** False when signed out or the account could not be read: the map then
+   *  falls back to this browser's own copy. */
+  ok: boolean;
+  /** A stable, opaque tag for the signed-in account (not its id), so the map
+   *  can tell this account's browser copy from another account's on a shared
+   *  computer. Empty when `ok` is false. */
+  account: string;
+  byCase: Record<number, ExplorersCaseProgress>;
+  totalXp: number;
+};
 
-/** Save one case's progress to the account. Fire-and-forget from the client. */
+const EMPTY: ExplorersProgress = { ok: false, account: "", byCase: {}, totalXp: 0 };
+
+async function signedInUser(): Promise<string | null> {
+  const session = await auth();
+  return session?.user?.id ?? null;
+}
+
+function accountTag(userId: string): string {
+  return createHash("sha256").update(`explorers:${userId}`).digest("hex").slice(0, 16);
+}
+
+const cleanCaseXp = (xp: unknown) => Math.min(Math.max(0, Math.trunc(Number(xp) || 0)), CASE_XP_CAP);
+
+/** Save one case's progress to the account. */
 export async function saveExplorersProgress(
   caseNumber: number,
   opts: { screen?: number; completed?: boolean; xp?: number } = {},
 ): Promise<{ ok: boolean; skipped?: string }> {
   try {
-    if (!Number.isInteger(caseNumber) || caseNumber < 1 || caseNumber > 20) return { ok: false, skipped: "bad-case" };
-    const session = await auth();
-    const userId = session?.user?.id;
+    if (!isFinishUnit(caseNumber)) return { ok: false, skipped: "bad-case" };
+    const userId = await signedInUser();
     if (!userId) return { ok: false, skipped: "no-user" };
+    const xp = cleanCaseXp(opts.xp);
     const childProfileId = await resolveActiveChildProfileId(userId);
-    /* A finished case is recorded on the server for every learner, with or
-       without a child profile, and whether or not the Progress row below
-       can be written (it needs the case's CourseContent row). The
-       certificate counts only these server records (courseCompletion.ts). */
-    const recorded = opts.completed === true ? await recordUnitDone(userId, "explorers", caseNumber, childProfileId ?? "") : false;
-    if (!childProfileId) return recorded ? { ok: true } : { ok: false, skipped: "no-child" };
+
+    // 1. The account copy, for every learner, with or without a child
+    //    profile, and whether or not the Progress row below can be written
+    //    (it needs the case's CourseContent row). The certificate counts
+    //    only these server records (courseCompletion.ts).
+    if (opts.completed) await recordFinish(userId, "explorers", caseNumber, childProfileId ?? "", { xp });
+
+    // 2. A learner with a ChildProfile (a school pupil) keeps the Progress row
+    //    their class reports read. Its own failure (e.g. a week's content not
+    //    seeded) does not undo the account copy above.
+    if (!childProfileId) return opts.completed ? { ok: true } : { ok: false, skipped: "no-child" };
     const res = await upsertProgress({
       userId,
       childProfileId,
@@ -48,38 +83,66 @@ export async function saveExplorersProgress(
       week: caseNumber,
       screen: Math.max(0, Math.trunc(opts.screen ?? 0)),
       stars: 0, // Explorers has no star rating; completion is tracked via completedAt
-      xp: Math.max(0, Math.trunc(opts.xp ?? 0)),
+      xp,
       completed: opts.completed ?? false,
     });
+    if (opts.completed) return { ok: true };
     return res.ok ? { ok: true } : { ok: false, skipped: res.error.kind };
-  } catch {
+  } catch (e) {
+    console.error("[explorers] save failed", e);
     return { ok: false, skipped: "error" };
   }
 }
 
-/** Read the child's Explorers progress (which cases are done, furthest screen, XP). */
+/** The signed-in account's Explorers progress (which cases are done, XP). */
 export async function loadExplorersProgress(): Promise<ExplorersProgress> {
-  const empty: ExplorersProgress = { byCase: {}, totalXp: 0 };
   try {
-    const session = await auth();
-    const userId = session?.user?.id;
-    if (!userId) return empty;
-    const childProfileId = await resolveActiveChildProfileId(userId);
-    if (!childProfileId) return empty;
-    const product = await prisma.product.findUnique({ where: { slug: SLUG }, select: { id: true } });
-    if (!product) return empty;
-    const rows = await prisma.progress.findMany({
-      where: { childProfileId, productId: product.id },
-      select: { week: true, screen: true, xp: true, completedAt: true },
-    });
-    const byCase: Record<number, ExplorersCaseProgress> = {};
-    let totalXp = 0;
-    for (const r of rows) {
-      byCase[r.week] = { completed: r.completedAt != null, screen: r.screen, xp: r.xp };
-      totalXp += r.xp;
+    const userId = await signedInUser();
+    if (!userId) return EMPTY;
+    return { ok: true, account: accountTag(userId), ...(await readMerged(userId)) };
+  } catch (e) {
+    console.error("[explorers] load failed", e);
+    return EMPTY;
+  }
+}
+
+async function readMerged(userId: string) {
+  const childProfileId = await resolveActiveChildProfileId(userId);
+  const [finishes, childRows] = await Promise.all([
+    listFinishes(userId, "explorers", childProfileId ?? ""),
+    (async () => {
+      if (!childProfileId) return [];
+      const product = await prisma.product.findUnique({ where: { slug: SLUG }, select: { id: true } });
+      if (!product) return [];
+      return prisma.progress.findMany({
+        where: { childProfileId, productId: product.id },
+        select: { week: true, screen: true, xp: true, completedAt: true },
+      });
+    })(),
+  ]);
+  return mergeExplorers(childRows, finishes);
+}
+
+/**
+ * Copy cases this account finished in this browser whose save never reached
+ * the server (or that were finished before the account kept them) onto the
+ * account, then return the account's progress. The map calls this once with
+ * what it found in the browser.
+ */
+export async function importExplorersFinishes(cases: { caseNumber: number; xp: number }[]): Promise<ExplorersProgress> {
+  try {
+    const userId = await signedInUser();
+    if (!userId) return EMPTY;
+    const learner = (await resolveActiveChildProfileId(userId)) ?? "";
+    const seen = new Set<number>();
+    for (const c of Array.isArray(cases) ? cases.slice(0, 20) : []) {
+      if (!c || !isFinishUnit(c.caseNumber) || seen.has(c.caseNumber)) continue;
+      seen.add(c.caseNumber);
+      await recordFinish(userId, "explorers", c.caseNumber, learner, { xp: cleanCaseXp(c.xp) });
     }
-    return { byCase, totalXp };
-  } catch {
-    return empty;
+    return { ok: true, account: accountTag(userId), ...(await readMerged(userId)) };
+  } catch (e) {
+    console.error("[explorers] import failed", e);
+    return EMPTY;
   }
 }

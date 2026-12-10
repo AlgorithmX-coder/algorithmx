@@ -13,9 +13,8 @@ import { HubStarfield, HubEnergy } from "./HubField";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "../engine/audio";
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { markCaseComplete } from "../engine/caseProgress";
+import { caseNumberFrom, markCaseComplete, saveFinishedCase } from "../engine/caseProgress";
 import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
-import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
@@ -472,7 +471,7 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
         {phase === "boot" ? (
           <BootScreen title={consoleCase.title} caseNumber={consoleCase.caseNumber} open={consoleCase.open} acc={acc} onBoot={beginFresh} />
         ) : phase === "test" ? (
-          <TestView test={consoleCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, consoleCase.test.questions.length))} onPass={() => { markCaseComplete(consoleCase.id); cur.stop(); save.clear(); void saveExplorersProgress(parseInt(consoleCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
+          <TestView test={consoleCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, consoleCase.test.questions.length))} onPass={() => { markCaseComplete(consoleCase.id); cur.stop(); save.clear(); void saveFinishedCase(caseNumberFrom(consoleCase.caseNumber), 100); setPhase("debrief"); }} />
         ) : phase === "debrief" ? (
           <Debrief data={consoleCase.debrief} acc={acc} caseId={consoleCase.id} xp={100} reduced={!!reduce} onExit={onExit} onNext={onNextCase} />
         ) : (

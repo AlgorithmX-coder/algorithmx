@@ -15,9 +15,8 @@ import { BlockBackdrop } from "../BlockBackdrop";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "../engine/audio";
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { markCaseComplete } from "../engine/caseProgress";
+import { caseNumberFrom, markCaseComplete, saveFinishedCase } from "../engine/caseProgress";
 import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
-import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
@@ -493,7 +492,7 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
         {phase === "boot" ? (
           <BootScreen title={warCase.title} caseNumber={warCase.caseNumber} open={warCase.open} acc={acc} onBoot={beginFresh} />
         ) : phase === "test" ? (
-          <TestView test={warCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, warCase.test.questions.length))} onPass={() => { markCaseComplete(warCase.id); cur.stop(); save.clear(); awardClue(warCase.id); void saveExplorersProgress(parseInt(warCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
+          <TestView test={warCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, warCase.test.questions.length))} onPass={() => { markCaseComplete(warCase.id); cur.stop(); save.clear(); awardClue(warCase.id); void saveFinishedCase(caseNumberFrom(warCase.caseNumber), 100); setPhase("debrief"); }} />
         ) : phase === "debrief" ? (
           <Debrief data={warCase.debrief} acc={acc} caseId={warCase.id} xp={100} reduced={!!reduce} onExit={onExit} onNext={onNextCase} />
         ) : (

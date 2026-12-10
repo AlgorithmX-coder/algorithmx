@@ -83,7 +83,7 @@ export default async function OperatorsPortfolioPage() {
         <section className="ch6-now" aria-labelledby="ch6-h1">
           <div className="ch6-console" data-rise style={{ "--i": 1 } as V}>
             <i className="ch6-corner tl" aria-hidden="true" /><i className="ch6-corner tr" aria-hidden="true" /><i className="ch6-corner bl" aria-hidden="true" /><i className="ch6-corner br" aria-hidden="true" />
-            <div className="ch6-fbar"><span className="fname">Redoubt · Operator file</span>{callsign && <span>{callsign}</span>}<span className="fstat" role="status"><i aria-hidden="true" />Saved to your account</span></div>
+            <div className="ch6-fbar"><span className="fname">Redoubt · Operator file</span>{callsign && <span>{callsign}</span>}{(findings.length > 0 || resumes.length > 0) && <span className="fstat" role="status"><i aria-hidden="true" />Saved to your account</span>}</div>
             <div className="ch6-grid">
               <div>
                 <h1 className="ch6-h1" id="ch6-h1" data-rise style={{ "--i": 2 } as V}>Your portfolio</h1>

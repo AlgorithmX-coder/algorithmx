@@ -18,7 +18,7 @@ import type { CSSProperties } from "react";
 import { playWren, setVoiceRate, stopWren, useSignalAudio, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "./audio";
 import { useArrowAdvance, useSkipToComplete, SkipButton, QaOnly, BackButton } from "./arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
+import { saveFinishedCase } from "./caseProgress";
 import { ExplorersCertificateLink } from "./closingCeremony";
 
 // Arm narration BEFORE the browser paints, so a narrated screen shows up with the
@@ -366,13 +366,13 @@ export default function MissionRuntime({ manifest, save, devStartBeat, onExit, o
   // A map moment carried on to does not stamp (and sound) a second time.
   const [quietMap, setQuietMap] = useState(resume?.mapGate != null);
 
-  // Account-synced completion (additive to the localStorage checkpoint above).
-  // Best-effort: no-ops when signed out / no child / content unseeded.
+  // The finished case is saved to the account (with retries; the stamped
+  // browser checkpoint above is uploaded by the map if every try fails).
   // Finishing the case also forgets its saved place.
   useEffect(() => {
     if (pos.beat !== "closed") return;
     const caseNo = parseInt(manifest.caseNumber.replace(/\D/g, ""), 10) || 0;
-    void saveExplorersProgress(caseNo, { completed: true, xp, screen: 99 });
+    void saveFinishedCase(caseNo, xp);
     if (!devStartBeat) save.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos.beat]);
