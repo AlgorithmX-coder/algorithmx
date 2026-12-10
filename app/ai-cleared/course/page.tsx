@@ -46,7 +46,8 @@ export default async function AiClearedCourse() {
   }
   /* The first time in, ask which AI tool they use; every practice runs on
    * it (owner 2026-12-09). The picker saves it and comes back here. */
-  if (!(await getAiTool(userId))) redirect("/ai-cleared/tool?back=%2Fai-cleared%2Fcourse");
+  const tool = await getAiTool(userId);
+  if (!tool) redirect("/ai-cleared/tool?back=%2Fai-cleared%2Fcourse");
 
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const modules = MODULE_LIST.map((m) => {
@@ -67,6 +68,7 @@ export default async function AiClearedCourse() {
       complete={!!enrolment.completedAt}
       isAdmin={!!adminRow}
       isStaff={staff}
+      tool={tool}
     />
   );
 }

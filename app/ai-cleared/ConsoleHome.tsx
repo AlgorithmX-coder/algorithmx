@@ -43,8 +43,8 @@ export default function ConsoleHome({
   course?: CourseSlug;
   /* Fluent only: how many playbook entries the learner has saved. */
   playbookCount?: number;
-  /* AI Fluent only: the learner's AI tool, shown top right with Change and
-   * in the aside's window. Unset on the other courses, which stay as they were. */
+  /* The learner's AI tool, shown in the aside's "Where you practise" window
+   * (AI Fluent and AI Cleared); AI Fluent also shows it top right with Change. */
   tool?: Tool;
 }) {
   const c = COURSES[course];
@@ -63,7 +63,7 @@ export default function ConsoleHome({
     <Frame
       course={course}
       meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}{fluent && tool && <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />}</>}
-      aside={<CourseAside course={course} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} tool={fluent ? tool : undefined} />}
+      aside={<CourseAside course={course} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} tool={tool} />}
     >
       <span className="cf-eyebrow">
         <span style={{ width: 7, height: 7, borderRadius: "50%", background: K.ok, boxShadow: `0 0 0 3px ${K.okSoft}` }} />
