@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { GEMINI_HISTORY_URL, GeminiHistoryPage, ToolApp, signedInEmail, type ToolSettingsOpen, type ToolTier } from "@/app/corporate-v2/tools";
 import type { SoftwareLearnProps } from "@/app/corporate-v2/player/learn/types";
-import { WHERE, allTouched, isOn, switchKind, type SwitchKind } from "./logic";
+import { D } from "@/app/corporate-v2/tools/drawn";
+import { STEPS, WHERE, WHERE_ICON, allTouched, isOn, showPlan, switchKind, type SwitchKind } from "./logic";
 import "./cleared-m1.css";
 
 export { isToolSwitches } from "./logic";
@@ -32,6 +33,11 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
   const [menu, setMenu] = useState(false);
   const [touched, setTouched] = useState<Partial<Record<SwitchKind, true>>>({});
   const [last, setLast] = useState<SwitchKind | null>(null);
+  /* Owner 2026-12-10: show where each control is. Hovering a card glows
+   * its control in the tool; "Show me" also brings it on screen. The glow
+   * from "Show me" stays until that control is used. */
+  const [hover, setHover] = useState<SwitchKind | null>(null);
+  const [point, setPoint] = useState<SwitchKind | null>(null);
   /* Gemini keeps its training switch on the Gemini History page, which it
    * opens in a new tab: that tab is open and in front from the start. */
   const [historyTab, setHistoryTab] = useState(gemini);
@@ -40,6 +46,7 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
   const touch = useCallback((k: SwitchKind) => {
     setTouched((m) => (m[k] ? m : { ...m, [k]: true }));
     setLast(k);
+    setPoint((p) => (p === k ? null : p));
   }, []);
   const onTraining = useCallback((on: boolean) => { setTraining(on); touch("training"); }, [touch]);
   const onTemporary = useCallback((on: boolean) => { setTemporary(on); touch("temporary"); }, [touch]);
@@ -53,6 +60,20 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
       setActive("history");
     }
   }, []);
+
+  const showMe = useCallback((k: SwitchKind) => {
+    const plan = showPlan(tool, k);
+    setMenu(plan.menu);
+    if (plan.settings === "closed") setSettings(false);
+    else {
+      /* reopen, so the settings land on their data section again */
+      setSettings(false);
+      window.requestAnimationFrame(() => setSettings("data"));
+    }
+    if (plan.tab === "history") setHistoryTab(true);
+    setActive(plan.tab);
+    setPoint(k);
+  }, [tool]);
 
   const kinds = useMemo(() => screen.toggles.map((g, i) => switchKind(g.label, i)), [screen.toggles]);
   const work = tier === "enterprise";
@@ -70,12 +91,28 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
             const k = kinds[i];
             const on = isOn(k, world);
             return (
-              <section key={i} className="cc1-sw" data-on={on ? "1" : "0"} data-touched={touched[k] ? "1" : "0"} data-last={last === k ? "1" : "0"}>
+              <section
+                key={i}
+                className="cc1-sw"
+                data-on={on ? "1" : "0"}
+                data-touched={touched[k] ? "1" : "0"}
+                data-last={last === k ? "1" : "0"}
+                data-point={point === k ? "1" : "0"}
+                onMouseEnter={() => setHover(k)}
+                onMouseLeave={() => setHover((h) => (h === k ? null : h))}
+              >
                 <div className="cc1-sw-head">
                   <b>{t(g.label)}</b>
                   <span className="cc1-sw-state">{on ? "On" : "Off"}</span>
                 </div>
-                <small className="cc1-sw-where">{WHERE[tool][k]}</small>
+                <small className="cc1-sw-where">
+                  <span className="cc1-sw-ic" aria-hidden><D n={WHERE_ICON[tool][k].n} dashed={WHERE_ICON[tool][k].dashed} /></span>
+                  {WHERE[tool][k]}
+                </small>
+                <p className="cc1-sw-steps">
+                  {STEPS[tool][k]}{" "}
+                  <button type="button" className="cc1-sw-show" onClick={() => showMe(k)} onFocus={() => setHover(k)} onBlur={() => setHover((h) => (h === k ? null : h))}>Show me</button>
+                </p>
                 <p className="cc1-sw-says">{t(on ? g.on : g.off)}</p>
               </section>
             );
@@ -84,7 +121,7 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
         </div>
       ),
     });
-  }, [setCoach, done, training, temporary, work, tool, screen.toggles, kinds, touched, last, t]);
+  }, [setCoach, done, training, temporary, work, tool, screen.toggles, kinds, touched, last, t, point, showMe]);
 
   const tl = TOOLS[tool];
   const tabs: BrowserTab[] = [{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }];
@@ -92,7 +129,7 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
   const email = signedInEmail({ learnerName, firmName, tier });
 
   return (
-    <div className="cc1" data-screen="toggles" data-tool={tool}>
+    <div className="cc1" data-screen="toggles" data-tool={tool} data-point={hover ?? point ?? undefined} data-settings={settings ? "1" : "0"} data-tab={active}>
       <BrowserFrame
         tabs={tabs}
         active={active}

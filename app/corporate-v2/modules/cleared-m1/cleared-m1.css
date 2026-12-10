@@ -28,3 +28,55 @@
 .cc1-bin b { font-weight: 600; }
 .cc1-bin small { font-size: 12px; font-weight: 400; color: var(--cv2-muted); }
 .cc1-bin[data-state="right"] small, .cc1-bin[data-state="wrong"] small { color: inherit; opacity: 0.85; }
+
+/* ---- show where each control is (owner 2026-12-10) ----
+ * The where-line draws the control's own icon; the steps say how to get
+ * back to it; "Show me" brings it on screen. While a card is hovered, or
+ * after "Show me" until the control is used, the control itself glows in
+ * the tool. If a settings page covers it, its close button glows first. */
+.cc1-sw-where { display: flex; align-items: center; gap: 6px; }
+.cc1-sw-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--cv2-line); background: var(--cv2-desk); color: var(--cv2-ink); }
+.cc1-sw-ic svg { display: block; width: 15px; height: 15px; stroke-width: 1.6; }
+.cc1-sw-steps { margin: 5px 0 0; font-size: 12px; line-height: 1.45; color: var(--cv2-muted); }
+.cc1-sw-show { display: inline; padding: 0 !important; border: none; background: none; font: inherit; font-weight: 600; color: var(--cv2-accent) !important; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.cc1-sw-show:hover { color: var(--cv2-ink) !important; }
+.cc1-sw[data-point="1"] { border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14); }
+
+@keyframes cc1-glow {
+  0%, 100% { box-shadow: 0 0 0 2px #1a73e8, 0 0 0 5px rgba(26, 115, 232, 0.3); }
+  50% { box-shadow: 0 0 0 2px #1a73e8, 0 0 0 10px rgba(26, 115, 232, 0.1); }
+}
+/* temporary chat: the button, or the settings' close button while they cover it */
+.cc1[data-point="temporary"][data-settings="0"] .cld-ib.ghost,
+.cc1[data-point="temporary"][data-settings="1"] .cld-setp-top .cld-ib,
+.cc1[data-point="temporary"][data-settings="0"] .gpt-top-r .gpt-ib[aria-label$="temporary chat"],
+.cc1[data-point="temporary"][data-settings="1"] .gpt-set-x,
+.cc1[data-point="temporary"][data-settings="0"] .cop-top-r .cop-ib[aria-label="Start a private conversation"],
+.cc1[data-point="temporary"][data-settings="0"] .cop-top-r .cop-ib[aria-label="Temporary chat"],
+.cc1[data-point="temporary"][data-settings="1"] .cop-set-head .cop-ib,
+.cc1[data-point="temporary"][data-tab="tool"] .gem-ib.temp,
+.cc1[data-point="temporary"][data-tab="history"] .cv2-bf-tab:first-child,
+/* the training switch: its row in settings, or where the path starts */
+.cc1[data-point="training"][data-settings="1"] .cld-setp-row:has(> .cld-sw[aria-label="Help improve Claude"]),
+.cc1[data-point="training"][data-settings="0"] .cld-acct,
+.cc1[data-point="training"][data-settings="1"] .gpt-set-row.link,
+.cc1[data-point="training"][data-settings="1"] .gpt-mi-row .gpt-sw,
+.cc1[data-point="training"][data-settings="0"] .gpt-row.acct,
+.cc1[data-point="training"][data-settings="1"] .cop-set-row:has(> .cop-sw[aria-label="Training on conversation activity"]),
+.cc1[data-point="training"][data-settings="0"] .cop-ib.cog,
+.cc1[data-point="training"][data-tab="history"] .gemh-row:has(> .gemh-sw[aria-label^="Chat content"]),
+.cc1[data-point="training"][data-tab="tool"] .gem-foot > .gem-row,
+/* the account: the account row (Gemini: the picture, top right) */
+.cc1[data-point="account"] .cld-acct,
+.cc1[data-point="account"][data-settings="0"] .gpt-row.acct,
+.cc1[data-point="account"][data-settings="1"] .gpt-set-x,
+.cc1[data-point="account"][data-settings="0"] .cop-acct,
+.cc1[data-point="account"][data-settings="1"] .cop-set-head .cop-ib,
+.cc1[data-point="account"][data-tab="tool"] .gem-top .gem-av,
+.cc1[data-point="account"][data-tab="history"] .cv2-bf-tab:first-child {
+  animation: cc1-glow 1.4s ease-in-out infinite;
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc1[data-point] * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-fill-mode: forwards !important; }
+}

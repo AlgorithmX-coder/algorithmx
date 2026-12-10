@@ -63,6 +63,56 @@ export const WHERE: Record<Tool, Record<SwitchKind, string>> = {
   },
 };
 
+/* Owner 2026-12-10: "make it a little bit easier where you show a little
+ * symbol of it ... or you give directions to how to get back to it." The
+ * icon each where-line draws inline: the control's own icon as the tool
+ * draws it (tools/drawn.tsx names). Temporary chat is the one with a
+ * picture of its own: Claude's ghost, the dashed speech bubble in the
+ * other three. */
+export type WhereIcon = { n: "settings" | "ghost" | "chatDashed" | "user"; dashed?: boolean };
+const BUBBLE: WhereIcon = { n: "chatDashed", dashed: true };
+export const WHERE_ICON: Record<Tool, Record<SwitchKind, WhereIcon>> = {
+  copilot: { training: { n: "settings" }, temporary: BUBBLE, account: { n: "user" } },
+  chatgpt: { training: { n: "settings" }, temporary: BUBBLE, account: { n: "user" } },
+  claude: { training: { n: "settings" }, temporary: { n: "ghost" }, account: { n: "user" } },
+  gemini: { training: { n: "settings" }, temporary: BUBBLE, account: { n: "user" } },
+};
+
+/* How to get back to each control from anywhere in the tool: short steps
+ * in the order the learner presses things, as in the real app. */
+export const STEPS: Record<Tool, Record<SwitchKind, string>> = {
+  copilot: {
+    training: "Press the cog next to your name, bottom left, then Privacy.",
+    temporary: "Start a New chat, then press the dashed speech bubble, top right.",
+    account: "Press your name, bottom left, then pick the work account.",
+  },
+  chatgpt: {
+    training: "Press your name, bottom left, then Settings, Data controls, and Improve the model for everyone.",
+    temporary: "Start a New chat, then press the dashed speech bubble, top right.",
+    account: "Press your name, bottom left, then pick the work account.",
+  },
+  claude: {
+    training: "Press your name, bottom left, then Settings, then Privacy.",
+    temporary: "Start a New chat, then press the ghost icon, top right.",
+    account: "Press your name, bottom left, then pick the work account.",
+  },
+  gemini: {
+    training: "Press Settings & help, bottom left, then Gemini History. It opens in its own tab.",
+    temporary: "Start a New chat, then press the dashed speech bubble, top right.",
+    account: "Press your picture, top right, then pick the work account.",
+  },
+};
+
+/* What "Show me" does before the glow, so the control is on screen: the
+ * settings page or menu that would hide it is closed, the one that holds
+ * it is opened, and Gemini's right browser tab is brought to the front. */
+export type ShowPlan = { settings: "open" | "closed"; menu: boolean; tab: "tool" | "history" };
+export function showPlan(tool: Tool, k: SwitchKind): ShowPlan {
+  if (k === "training") return tool === "gemini" ? { settings: "closed", menu: false, tab: "history" } : { settings: "open", menu: false, tab: "tool" };
+  if (k === "account") return { settings: "closed", menu: true, tab: "tool" };
+  return { settings: "closed", menu: false, tab: "tool" };
+}
+
 /* The state of the three real controls, as the coach reads them. */
 export type ToggleWorld = { training: boolean; temporary: boolean; work: boolean };
 
