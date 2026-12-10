@@ -9,11 +9,28 @@ import Player from "@/app/corporate-v2/player/Player";
 import { getAiTool } from "@/app/lib/aiTool";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { aiRulesPanelForOrg } from "@/app/lib/firmAiRulesStore";
+import { parseSnapshot, resumeUnit, type CorpSnapshot, type ResumeFrom } from "@/app/corporate-v2/player/resume";
+import { prisma } from "@/app/lib/prisma";
+import { unwrapState } from "@/app/lib/resumePoint";
+
+/* The player's own snapshot for this module (exact screen, Prove attempt
+ * part way), or null. A failed read only loses the refinement: the
+ * ModuleProgress row still gives the place. */
+async function snapshotFor(userId: string, course: CourseSlug, n: number): Promise<CorpSnapshot | null> {
+  try {
+    const row = await prisma.resumePoint.findUnique({ where: { userId_course_unit: { userId, course, unit: resumeUnit(n) } }, select: { state: true } });
+    return row ? parseSnapshot(unwrapState(row.state).state) : null;
+  } catch (e) {
+    console.error("[corporate-v2] resume snapshot read failed", e);
+    return null;
+  }
+}
 
 /* One live module page for the three workplace courses on the v2 player:
  * /ai-cleared/m/[n], /ai-fluent/m/[n] and /cyber-awareness/m/[n] each call
  * this with their own manifests. The same gate, firm view, track, course
- * map and resume point the old pages fed ClearedPlayer; the tool chip's
+ * map the old pages fed ClearedPlayer, and the resume point (resume.ts:
+ * the exact screen, a Prove attempt part way, a failed Prove's result); the tool chip's
  * Change goes to the course's own picker (<base>/tool). Server only. */
 
 export async function liveModulePage({
@@ -52,6 +69,9 @@ export async function liveModulePage({
   const fluentTool = course === "ai-fluent" && isTool(enrolment.tool) ? enrolment.tool : undefined;
   const accountTool = fluentTool ?? savedTool ?? undefined;
   const courseMap = list.map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available, done: !!progress.get(m.n)?.completedAt }));
+  /* A module not yet complete resumes on the exact screen; a complete one
+   * opens at the start, as before. */
+  const resume: ResumeFrom | undefined = mine && !mine.completedAt ? { phase: DB_TO_PHASE[mine.phase], legacy: mine.screen, snap: await snapshotFor(userId, course, n) } : undefined;
 
   return (
     <Player
@@ -63,7 +83,7 @@ export async function liveModulePage({
       accountTool={accountTool}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       courseMap={courseMap}
-      initialPhase={mine && !mine.completedAt ? DB_TO_PHASE[mine.phase] : undefined}
+      resume={resume}
       live
       exitHref={home}
       pickerHref={`${base}/tool`}

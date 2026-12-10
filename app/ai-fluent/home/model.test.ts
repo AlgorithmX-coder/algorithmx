@@ -94,6 +94,12 @@ describe("the words", () => {
     expect(rangeOf([9])).toBe("Module 9");
     expect(rangeOf([4, 5, 6, 7, 8])).toBe("Modules 4 to 8");
   });
+  it("a Prove that did not pass still reads as in Prove, with Prove the step to do", () => {
+    const failed: SavedModule = { module: 1, phase: "DONE", completedAt: null };
+    const h = fluentHome(FLUENT_MODULE_LIST, [failed], false);
+    expect(h.rows[0]).toMatchObject({ done: false, phaseLabel: "in Prove", state: "next", go: "Resume" });
+    expect(h.resume?.steps).toEqual(["done", "done", "now"]);
+  });
   it("says where they are in the module", () => {
     expect(stepsFor(undefined)).toEqual(["todo", "todo", "todo"]);
     expect(stepsFor("PROVE")).toEqual(["done", "done", "now"]);

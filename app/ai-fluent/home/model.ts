@@ -43,7 +43,9 @@ export type HomeModel = {
   resume: (HomeRow & { begun: boolean; steps: [StepState, StepState, StepState] }) | null;
 };
 
-const PHASE_LABEL: Partial<Record<SavedPhase, string>> = { LEARN: "in Learn", PRACTISE: "in Practise", PROVE: "in Prove" };
+/* DONE on a module not complete is a Prove that did not pass: the learner is
+ * still in Prove, and the module reopens on its result with Try again. */
+const PHASE_LABEL: Partial<Record<SavedPhase, string>> = { LEARN: "in Learn", PRACTISE: "in Practise", PROVE: "in Prove", DONE: "in Prove" };
 
 /* Learn, Practise, Prove from the module's saved phase. Not begun: all to do. */
 export function stepsFor(phase: SavedPhase | undefined): [StepState, StepState, StepState] {
@@ -53,6 +55,10 @@ export function stepsFor(phase: SavedPhase | undefined): [StepState, StepState, 
   if (phase === "LEARN") return ["now", "todo", "todo"];
   return ["todo", "todo", "todo"];
 }
+
+/* The pick-up card only shows a module that is not complete, so DONE there
+ * is a Prove that did not pass: Prove is still the step to do. */
+export const openPhase = (phase: SavedPhase | undefined): SavedPhase | undefined => (phase === "DONE" ? "PROVE" : phase);
 
 /* "18 min", "1 hr", "2 hr 25 min" */
 export function duration(min: number): string {
@@ -99,7 +105,7 @@ export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete
   const leftMinutes = rows.filter((r) => !r.done).reduce((a, r) => a + r.minutes, 0);
   const resumeRow = resumeN != null ? byN.get(resumeN) ?? null : null;
   const resume = resumeRow
-    ? { ...resumeRow, begun: progress.has(resumeRow.n), steps: stepsFor(progress.get(resumeRow.n)?.phase) }
+    ? { ...resumeRow, begun: progress.has(resumeRow.n), steps: stepsFor(openPhase(progress.get(resumeRow.n)?.phase)) }
     : null;
 
   return {

@@ -1284,7 +1284,7 @@ model ConsumerPurchase {
 model ResumePoint {
   id        String   @id @default(cuid())
   userId    String
-  /// "explorers" | "ops" | "pro" (checked in resumePoint.actions.ts).
+  /// "explorers" | "ops" | "pro" | "ai-cleared" | "ai-fluent" | "cyber-awareness" (checked in resumePoint.ts).
   course    String
   /// The unit inside the course: a case id, a module number, a lesson id.
   unit      String

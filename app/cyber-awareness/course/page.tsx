@@ -35,7 +35,7 @@ export default async function CyberAwarenessCourse() {
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
   const modules = AWARENESS_MODULE_LIST.map((m) => {
     const p = progress.get(m.n);
-    const phaseLabel = p && !p.completedAt ? (p.phase === "LEARN" ? "in Learn" : p.phase === "PRACTISE" ? "in Practise" : p.phase === "PROVE" ? "in Prove" : undefined) : undefined;
+    const phaseLabel = p && !p.completedAt ? (p.phase === "LEARN" ? "in Learn" : p.phase === "PRACTISE" ? "in Practise" : p.phase === "PROVE" || p.phase === "DONE" ? "in Prove" : undefined) : undefined;
     return { ...m, done: !!p?.completedAt, phaseLabel };
   });
   const resume = modules.find((m) => m.available && !m.done && progress.has(m.n)) ?? modules.find((m) => m.available && !m.done) ?? null;

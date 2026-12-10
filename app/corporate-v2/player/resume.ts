@@ -1,0 +1,175 @@
+import type { ModuleManifest, Phase, ProveItem } from "@/app/ai-cleared/engine/types";
+import { drawFinal, shuffle } from "./prove";
+import type { V2Screen } from "./screens";
+
+/* Resume for the v2 player: where a returning learner lands, and the Prove
+ * attempt they were part way through.
+ *
+ * Two stores, both already in the schema:
+ *  - ModuleProgress (phase + `screen`, the live player's legacy index) is
+ *    the register's row and says which phase the learner is in;
+ *  - a ResumePoint row (course slug, unit "m<n>") holds the v2 player's own
+ *    snapshot: the exact v2 screen (so a split Learn part is kept) and, once
+ *    Prove is drawn, which items were drawn, their option order and the
+ *    answers given so far. Scores and places only: no free text.
+ * The snapshot only ever refines the ModuleProgress place; when the two
+ * disagree (content changed, an older save) the row wins. */
+
+/* One drawn Prove item: which bank it came from ("t" the track's own
+ * items, "b" the final assessment's shared bank), its index there, the
+ * option order for a shuffled choose item, and a short fingerprint of the
+ * item so an edited manifest never restores the wrong question. */
+export type ProveRef = { s: "t" | "b"; i: number; o?: number[]; h: string };
+export type ProveSnap = { refs: ProveRef[]; answers: (string | null)[] };
+export type CorpSnapshot = { v: 1; at: number; phase: Phase; legacy: number; prove?: ProveSnap };
+
+/* What the live route reads back for a module that is not complete. */
+export type ResumeFrom = { phase: Phase; legacy?: number; snap?: CorpSnapshot | null };
+
+export const resumeUnit = (n: number) => `m${n}`;
+
+/* djb2 over the parts of an item that decide its marking. */
+export function itemPrint(q: ProveItem): string {
+  const text = `${q.kind}|${q.stem}|${q.options.length}|${String(q.answer)}`;
+  let h = 5381;
+  for (let k = 0; k < text.length; k++) h = ((h << 5) + h + text.charCodeAt(k)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+function withOrder(q: ProveItem, o: number[] | undefined): ProveItem {
+  if (!o || q.kind !== "choose") return q;
+  return { ...q, options: o.map((i) => q.options[i]), answer: o.indexOf(q.answer) };
+}
+
+/* The same draw as prove.ts drawProve (drawFinal, then the option shuffle
+ * when the manifest asks for it), kept as references so it can be saved. */
+export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[]): { refs: ProveRef[]; items: ProveItem[] } {
+  const bank = manifest.final?.bank ?? [];
+  const drawn = drawFinal(manifest, trackProve);
+  const refs = drawn.map<ProveRef>((q) => {
+    const t = trackProve.indexOf(q);
+    const s = t >= 0 ? "t" : "b";
+    const i = t >= 0 ? t : bank.indexOf(q);
+    const o = manifest.shuffleOptions && q.kind === "choose" ? shuffle(q.options.map((_, k) => k)) : undefined;
+    return o ? { s, i, o, h: itemPrint(q) } : { s, i, h: itemPrint(q) };
+  });
+  return { refs, items: refs.map((r, k) => withOrder(drawn[k], r.o)) };
+}
+
+function isPermutation(o: unknown, n: number): o is number[] {
+  if (!Array.isArray(o) || o.length !== n) return false;
+  const seen = new Set<number>();
+  for (const v of o) {
+    if (!Number.isInteger(v) || v < 0 || v >= n || seen.has(v)) return false;
+    seen.add(v);
+  }
+  return true;
+}
+
+function answerFits(q: ProveItem, a: unknown): a is string | null {
+  if (a === null) return true;
+  if (typeof a !== "string") return false;
+  if (q.kind === "classify") return (q.options as string[]).includes(a);
+  const n = Number(a);
+  return Number.isInteger(n) && n >= 0 && n < q.options.length;
+}
+
+/* A saved Prove attempt turned back into items and answers, or null when
+ * anything about it no longer matches the module (then Prove starts again
+ * with a fresh draw). */
+export function restoreProve(manifest: ModuleManifest, trackProve: ProveItem[], snap: ProveSnap | undefined | null): { refs: ProveRef[]; items: ProveItem[]; answers: (string | null)[] } | null {
+  if (!snap || !Array.isArray(snap.refs) || !Array.isArray(snap.answers)) return null;
+  const { refs, answers } = snap;
+  if (!refs.length || refs.length !== answers.length) return null;
+  if (!manifest.final && refs.length !== trackProve.length) return null;
+  const bank = manifest.final?.bank ?? [];
+  const items: ProveItem[] = [];
+  for (let k = 0; k < refs.length; k++) {
+    const r = refs[k];
+    if (!r || (r.s !== "t" && r.s !== "b") || !Number.isInteger(r.i)) return null;
+    const base = (r.s === "t" ? trackProve : bank)[r.i];
+    if (!base || itemPrint(base) !== r.h) return null;
+    if (r.o !== undefined && (base.kind !== "choose" || !isPermutation(r.o, base.options.length))) return null;
+    const q = withOrder(base, r.o);
+    if (!answerFits(q, answers[k])) return null;
+    items.push(q);
+  }
+  return { refs, items, answers: answers.slice() };
+}
+
+/* A ResumePoint state read from the database, checked for shape. */
+export function parseSnapshot(raw: unknown): CorpSnapshot | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Partial<CorpSnapshot>;
+  if (s.v !== 1 || !Number.isInteger(s.at) || !Number.isInteger(s.legacy)) return null;
+  if (s.phase !== "learn" && s.phase !== "practise" && s.phase !== "prove" && s.phase !== "done") return null;
+  const prove = s.prove && typeof s.prove === "object" && Array.isArray(s.prove.refs) && Array.isArray(s.prove.answers) ? s.prove : undefined;
+  return { v: 1, at: s.at as number, phase: s.phase, legacy: s.legacy as number, prove };
+}
+
+/* The screen a saved (phase, legacy screen) points at. The exact screen
+ * when it exists; inside a practice the live player counted several
+ * screens, so a number inside one lands on that practice; a number outside
+ * the phase (content changed since) lands on the phase's first screen. */
+export function screenFor(screens: V2Screen[], phase: Phase, legacy?: number): number {
+  const first = screens.findIndex((s) => s.phase === phase);
+  if (first < 0) return 0;
+  if (legacy === undefined || !Number.isInteger(legacy)) return first;
+  let last = first;
+  while (last + 1 < screens.length && screens[last + 1].phase === phase) last++;
+  const exact = screens.findIndex((s, k) => k >= first && k <= last && s.legacy === legacy);
+  if (exact >= 0) return exact;
+  const upper = last + 1 < screens.length ? screens[last + 1].legacy : Infinity;
+  if (legacy < screens[first].legacy || legacy >= upper) return first;
+  let at = first;
+  for (let k = first; k <= last; k++) if (screens[k].legacy <= legacy) at = k;
+  return at;
+}
+
+/* Where a returning learner lands.
+ *  - nothing saved, or the module is complete (the route passes nothing):
+ *    the first screen, as before;
+ *  - Learn or Practise: the exact screen (a split Learn part from the
+ *    snapshot when it agrees with the row);
+ *  - Prove with the attempt restored: the item they were on, never past
+ *    the first unanswered one, so the score always counts every answer;
+ *    without it: the first Prove item, with a fresh draw;
+ *  - a finished attempt that did not pass (phase "done", not complete): the
+ *    result with its Try again when the attempt is restored, else the first
+ *    Prove item. */
+export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, answers: (string | null)[] | null): number {
+  if (!from) return 0;
+  const proveStart = screens.findIndex((s) => s.phase === "prove");
+  if (from.phase === "done") {
+    const result = screens.findIndex((s) => s.kind === "result");
+    if (answers && answers.length && answers.every((a) => a !== null) && result >= 0) return result;
+    return Math.max(0, proveStart);
+  }
+  if (from.phase === "prove") {
+    if (proveStart < 0) return 0;
+    if (!answers) return proveStart;
+    const at = screenFor(screens, "prove", from.legacy);
+    const open = answers.indexOf(null);
+    const cap = proveStart + (open < 0 ? answers.length - 1 : open);
+    return Math.min(at, cap);
+  }
+  const at = screenFor(screens, from.phase, from.legacy);
+  const snap = from.snap;
+  if (snap && snap.phase === from.phase && snap.at >= 0 && snap.at < screens.length) {
+    const s = screens[snap.at];
+    if (s.phase === from.phase && s.legacy === snap.legacy && s.legacy === screens[at].legacy) return snap.at;
+  }
+  return at;
+}
+
+/* The saved Prove attempt worth restoring for this row, if any. A row in
+ * Prove takes a snapshot made in Prove; a finished attempt that did not
+ * pass also takes one made on its last item (that save can trail the
+ * result's). Anywhere else Prove is drawn fresh when reached. */
+export function proveToRestore(from: ResumeFrom | undefined): ProveSnap | undefined {
+  const snap = from?.snap;
+  if (!from || !snap?.prove) return undefined;
+  if (from.phase === "prove") return snap.phase === "prove" ? snap.prove : undefined;
+  if (from.phase === "done") return snap.phase === "prove" || snap.phase === "done" ? snap.prove : undefined;
+  return undefined;
+}

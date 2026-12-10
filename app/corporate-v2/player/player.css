@@ -354,3 +354,24 @@
   .cv2[data-look="cleared"] .cvp-emblem { width: 120px; height: 120px; }
   .cv2[data-look="cleared"] .cvp-emblem svg { width: 96px; height: 96px; }
 }
+
+/* ---- a save that has not landed yet (Player.tsx saveNote) ----
+ * Outside .cv2 when a practice owns its shell, so every colour carries
+ * the shell's value as a fallback. */
+.cvp-savenote {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 60;
+  font: 600 12px var(--cv2-mono, ui-monospace, Consolas, monospace);
+  letter-spacing: 0.02em;
+  color: var(--cv2-warn, #8a5400);
+  background: var(--cv2-warn-soft, #fbf1dd);
+  border: 1px solid rgba(138, 84, 0, 0.28);
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 4px 14px rgba(20, 22, 29, 0.12);
+  pointer-events: none;
+  white-space: nowrap;
+}

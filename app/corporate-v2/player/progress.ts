@@ -66,13 +66,34 @@ export type AttemptBody = {
   rubricScore?: number;
 };
 
-export function sendScreen(live: boolean, body: ScreenBody): void {
-  if (!live) return;
-  void postJson(PROGRESS_URL, body).catch(() => {});
+/* Two screen saves for the same module folded into one, for a save still
+ * waiting when the learner moves on: the place is the newer one, and
+ * nothing the older one carried is lost (a pass, a score, a verdict). The
+ * server max-merges the same way, so sending the fold is always safe. */
+export function mergeScreenBodies(older: ScreenBody, newer: ScreenBody): ScreenBody {
+  if (older.module !== newer.module || older.course !== newer.course) return newer;
+  const out: ScreenBody = { ...newer };
+  const bv = bestOfVerdict(older.bestVerdict, newer.bestVerdict);
+  if (bv) out.bestVerdict = bv;
+  const bf = bestOfFluent(older.bestFluent, newer.bestFluent);
+  if (bf) out.bestFluent = bf;
+  const proveScore = older.proveScore != null && newer.proveScore != null ? Math.max(older.proveScore, newer.proveScore) : (newer.proveScore ?? older.proveScore);
+  if (proveScore != null) out.proveScore = proveScore;
+  const proveTotal = newer.proveTotal ?? older.proveTotal;
+  if (proveTotal != null) out.proveTotal = proveTotal;
+  if (older.completed || newer.completed) out.completed = true;
+  return out;
 }
-export function sendAttempt(live: boolean, body: AttemptBody): void {
-  if (!live) return;
-  void postJson(PROGRESS_URL, body).catch(() => {});
+
+/* A POST that counts as saved only on a 2xx answer. The live player
+ * swallowed every failure; the v2 player retries (saveQueue.ts). */
+export async function postSaved(url: string, body: unknown): Promise<boolean> {
+  try {
+    const r = await postJson(url, body);
+    return r.ok;
+  } catch {
+    return false;
+  }
 }
 
 /* Keep the best of two verdicts, as the live player does with its
