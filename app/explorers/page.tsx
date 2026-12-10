@@ -8,7 +8,7 @@
  * terminal. Every case is playable in any order.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import MissionRuntime from "./engine/MissionRuntime";
 import PhoneRuntime from "./phone/PhoneRuntime";
@@ -43,8 +43,8 @@ import WarRoomMissionIntro from "./warroom/WarRoomMissionIntro";
 import { MISSION_INTROS } from "./missionIntroData";
 import { useReducedMotion } from "./engine/primitives";
 import { MONO } from "./engine/tokens";
-import type { AwardEvent, MissionManifest } from "./engine/types";
-import { checkpointStorageKey, xpForEvent, XP_RULES } from "./engine/types";
+import type { MissionManifest } from "./engine/types";
+import { XP_RULES } from "./engine/types";
 import { getExplorersRank, EXPLORERS_RANKS, type ExplorersRankInfo } from "./engine/rank";
 import { getStreak, recordDailyActivity } from "./engine/streak";
 import { RankUpMoment } from "./engine/RankUpMoment";
@@ -52,7 +52,20 @@ import { ClearanceUpMoment } from "./engine/ClearanceUpMoment";
 import { blockBonusXP, hasBlockBonus, awardBlockBonus } from "./engine/blockBonus";
 import { resetZeroFile, ZERO_CLUES } from "./engine/zeroFile";
 import { VillainGallery } from "./VillainGallery";
-import { loadExplorersProgress } from "@/app/lib/explorersProgress.actions";
+import { importExplorersFinishes, loadExplorersProgress, type ExplorersProgress } from "@/app/lib/explorersProgress.actions";
+import {
+  accountTagHere,
+  accountView,
+  cacheAccountFinishes,
+  claimLegacy,
+  legacyOwnerHere,
+  ownedBy,
+  readLocalCases,
+  rememberAccountTag,
+  toUpload,
+  type LocalCase,
+} from "./engine/accountProgress";
+import { caseNumberFrom } from "./engine/caseProgress";
 import { listResumePoints } from "@/app/lib/resumePoint.actions";
 import CaseResumeGate, { type GateMode } from "./engine/CaseResumeGate";
 import {
@@ -98,6 +111,9 @@ const CASES: MissionManifest[] = [
   mission11, mission12, mission13, mission14, mission15,
   mission16, mission17, mission18, mission19, mission20,
 ];
+const CASE_IDS = CASES.map((m) => m.id);
+const CASE_NO = new Map(CASES.map((m) => [m.id, caseNumberFrom(m.caseNumber)] as const));
+const caseNumberOf = (id: string) => CASE_NO.get(id) ?? 0;
 
 // neon colour per clearance block (young-teen colour variety)
 const BLOCKS = [
@@ -233,8 +249,15 @@ function RankGlyph({ name, size, color }: { name: string; size: number; color: s
 export default function ExplorersPage() {
   const reduced = useReducedMotion();
   const [active, setActive] = useState<MissionManifest | null>(null);
-  const [status, setStatus] = useState<Record<string, string>>({});
-  const [totalXp, setTotalXp] = useState(0);
+  // Finished cases: the signed-in ACCOUNT is the source of truth once it has
+  // loaded; this browser's checkpoints are a cache, and on a shared computer
+  // only this account's own count (engine/accountProgress.ts). Cases left
+  // part-way on any device come from the account's saved places.
+  const [localCases, setLocalCases] = useState<LocalCase[]>([]);
+  const [account, setAccount] = useState<ExplorersProgress | null>(null);
+  const accountRef = useRef<ExplorersProgress | null>(null);
+  const [resumeUnits, setResumeUnits] = useState<string[]>([]);
+  const [bonusXp, setBonusXp] = useState(0);
   const [streak, setStreak] = useState(0);
   const [rankUp, setRankUp] = useState<{ from: ExplorersRankInfo; to: ExplorersRankInfo } | null>(null);
   // Blocks whose clearance-upgrade moment has already fired — read from
@@ -290,24 +313,18 @@ export default function ExplorersPage() {
   }, [firstIdOfBlock]);
 
   const refreshStatus = useCallback(() => {
-    const s: Record<string, string> = {};
-    let xp = 0;
-    for (const m of CASES) {
-      try {
-        const raw = localStorage.getItem(checkpointStorageKey(m.id));
-        if (raw) {
-          const cp = JSON.parse(raw) as { pos?: { beat?: string }; events?: AwardEvent[] };
-          s[m.id] = cp.pos?.beat === "closed" ? "CLOSED" : "IN PROGRESS";
-          for (const e of cp.events ?? []) xp += xpForEvent(e);
-        }
-      } catch {}
-    }
-    setStatus(s);
-    xp += blockBonusXP();
-    setTotalXp(xp);
+    const local = readLocalCases(CASE_IDS);
+    setLocalCases(local);
+    const bonus = blockBonusXP();
+    setBonusXp(bonus);
     setStreak(getStreak().count);
     // Real new progress since the last visit (not just reopening the board)
-    // is what counts a day toward the streak and can trigger a rank-up.
+    // is what counts a day toward the streak and can trigger a rank-up. Only
+    // this account's own browser copy counts (all of it before the account
+    // is known, as before).
+    const acc = accountRef.current;
+    const mine = acc?.ok ? ownedBy(local, acc.account, legacyOwnerHere()) : local;
+    const xp = mine.reduce((n, c) => n + c.xp, 0) + bonus;
     try {
       const lastKnown = Number(localStorage.getItem("explorers:lastKnownXP") ?? 0);
       if (xp > lastKnown) {
@@ -326,42 +343,64 @@ export default function ExplorersPage() {
     refreshStatus();
   }, [refreshStatus]);
 
-  // Merge account-synced progress on top of the local read: a case finished on
-  // another device shows CLOSED (and unlocks the next) here too. Additive and
-  // best-effort — never clears a locally-known status; no-ops when signed out.
+  // Load the account's finished cases. Cases this account finished in this
+  // browser that the account does not have yet (from before finished cases
+  // were kept on the account, or a save that never arrived) are uploaded
+  // once; from then on the account is the source of truth. If the account
+  // cannot be read, the map falls back to this browser's copy.
   useEffect(() => {
     let alive = true;
-    loadExplorersProgress()
-      .then((prog) => {
+    (async () => {
+      let prog = await loadExplorersProgress().catch(() => null);
+      if (!alive || !prog?.ok) return;
+      const tag = prog.account;
+      rememberAccountTag(tag);
+      const mine = ownedBy(readLocalCases(CASE_IDS), tag, legacyOwnerHere());
+      const upload = toUpload(mine, prog, caseNumberOf);
+      if (upload.length) {
+        const after = await importExplorersFinishes(upload).catch(() => null);
         if (!alive) return;
-        setStatus((prev) => {
-          const next = { ...prev };
-          for (const m of CASES) {
-            const n = parseInt(m.caseNumber.replace(/\D/g, ""), 10);
-            const p = prog.byCase[n];
-            if (p?.completed) next[m.id] = "CLOSED";
-            else if (p && next[m.id] == null) next[m.id] = "IN PROGRESS";
-          }
-          return next;
-        });
-        if (prog.totalXp > 0) setTotalXp((x) => Math.max(x, prog.totalXp));
-      })
-      .catch(() => {});
+        // Claimed only once uploaded: a failed upload is tried again next visit.
+        if (after?.ok) {
+          prog = after;
+          claimLegacy(tag);
+        }
+      } else {
+        claimLegacy(tag);
+      }
+      const now = prog;
+      const closed = new Set(CASE_IDS.filter((id) => now.byCase[caseNumberOf(id)]?.completed));
+      cacheAccountFinishes(CASE_IDS, closed, tag, legacyOwnerHere());
+      accountRef.current = now;
+      setAccount(now);
+      refreshStatus();
+    })();
     // A case left part-way on another device is in progress here too.
     listResumePoints("explorers")
       .then((points) => {
-        if (!alive || !points.length) return;
-        setStatus((prev) => {
-          const next = { ...prev };
-          for (const p of points) if (next[p.unit] !== "CLOSED") next[p.unit] = "IN PROGRESS";
-          return next;
-        });
+        if (alive) setResumeUnits(points.map((p) => p.unit));
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [refreshStatus]);
+
+  const { status, totalXp } = useMemo(() => {
+    if (account?.ok) {
+      const mine = ownedBy(localCases, account.account, legacyOwnerHere());
+      const v = accountView({ ids: CASE_IDS, caseNumberOf, account, mine, inProgress: resumeUnits });
+      return { status: v.status, totalXp: v.xp + bonusXp };
+    }
+    // The account is not loaded (yet): this browser's copy, limited to the
+    // account that last used the map here when that is known.
+    const tag = accountTagHere();
+    const shown = tag ? ownedBy(localCases, tag, legacyOwnerHere()) : localCases;
+    const s: Record<string, string> = {};
+    for (const c of shown) s[c.id] = c.closed ? "CLOSED" : "IN PROGRESS";
+    for (const u of resumeUnits) if (s[u] !== "CLOSED") s[u] = "IN PROGRESS";
+    return { status: s, totalXp: shown.reduce((n, c) => n + c.xp, 0) + bonusXp };
+  }, [account, localCases, resumeUnits, bonusXp]);
 
   // Deep link: /explorers?case=16 opens that case; &at=boss jumps to the boss;
   // &at=test jumps straight to the end-of-case test. Development builds only:

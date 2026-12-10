@@ -269,6 +269,7 @@ export default function Engagement({
   onReport,
   onExit,
   liveRank,
+  filing,
 }: {
   mod: ModuleDef;
   /** Fired once when the learner reaches the report beat - the completion
@@ -282,6 +283,10 @@ export default function Engagement({
    *  present it overrides the module's designed rank text so the celebration
    *  matches the portfolio. Previews pass nothing and show the designed text. */
   liveRank?: { rank: string; label: string; fraction: number } | null;
+  /** The live flow's filing of the finding to the account. "failed" means it
+   *  did not save, so the report must not say it was added to the portfolio.
+   *  Previews pass nothing and show the designed text. */
+  filing?: "saving" | "saved" | "failed";
 }) {
   const defaultPhase: Phase = mod.industry ? "intro" : "brief";
   // Save and resume: inside the live module (a KeepProvider, see keep.tsx and
@@ -493,7 +498,7 @@ export default function Engagement({
         )}
 
         {/* REPORT / reward */}
-        {phase === "report" && <Report mod={mod} callsign={callsign} onExit={onExit} liveRank={liveRank} />}
+        {phase === "report" && <Report mod={mod} callsign={callsign} onExit={onExit} liveRank={liveRank} filing={filing} />}
       </div>
     </div>
   );
@@ -739,7 +744,7 @@ function CheckBox({ check, onPass }: { check: Check; onPass: () => void }) {
 }
 
 /* ---------- report / reward ---------- */
-function Report({ mod, callsign, onExit, liveRank }: { mod: ModuleDef; callsign: string; onExit?: () => void; liveRank?: { rank: string; label: string; fraction: number } | null }) {
+function Report({ mod, callsign, onExit, liveRank, filing }: { mod: ModuleDef; callsign: string; onExit?: () => void; liveRank?: { rank: string; label: string; fraction: number } | null; filing?: "saving" | "saved" | "failed" }) {
   const [share, setShare] = useState(false);
   const f = mod.finding;
   const rankName = liveRank?.rank ?? mod.repRank;
@@ -769,7 +774,7 @@ function Report({ mod, callsign, onExit, liveRank }: { mod: ModuleDef; callsign:
         </div>
       </Panel>
       <Panel>
-        <Eyebrow>◆ Finding filed · added to your portfolio</Eyebrow>
+        <Eyebrow>{filing === "failed" ? "◆ Finding written · not saved to your portfolio yet" : "◆ Finding filed · added to your portfolio"}</Eyebrow>
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontFamily: DISP, fontWeight: 700, fontSize: 17 }}>{f.title}</span>
           <span style={{ fontFamily: MONO, fontSize: 11, color: C.red, border: `1px solid ${C.red}55`, padding: "2px 8px", borderRadius: 6 }}>{f.severity} · CVSS {f.cvss}</span>

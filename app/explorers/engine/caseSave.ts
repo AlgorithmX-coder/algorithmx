@@ -24,6 +24,7 @@
 
 import type { AwardEvent, BeatPos } from "./types";
 import { checkpointStorageKey } from "./types";
+import { accountTagHere } from "./accountProgress";
 
 /* ------------------------------------------------------------ shared */
 
@@ -338,13 +339,16 @@ export function isMissionSnap(s: unknown): s is MissionSnap {
  * Cases 1-5 still write their browser checkpoint (the map reads it for the
  * case's status, XP and the unlock gate). Copies written by this version are
  * marked `acct`, so only a checkpoint from before the account save existed is
- * ever offered as a legacy save, and only once.
+ * ever offered as a legacy save, and only once. They are also stamped `by`
+ * with the account the map last loaded, so on a shared computer the map never
+ * counts one for another account (accountProgress.ts).
  */
-type LocalCheckpoint = { missionId: string; pos: BeatPos; events: AwardEvent[]; acct?: 1 };
+type LocalCheckpoint = { missionId: string; pos: BeatPos; events: AwardEvent[]; acct?: 1; by?: string };
 
 export function writeMissionCheckpoint(missionId: string, pos: BeatPos, events: AwardEvent[]) {
   try {
-    localStorage.setItem(checkpointStorageKey(missionId), JSON.stringify({ missionId, pos, events, acct: 1 } satisfies LocalCheckpoint));
+    const by = accountTagHere();
+    localStorage.setItem(checkpointStorageKey(missionId), JSON.stringify({ missionId, pos, events, acct: 1, ...(by ? { by } : {}) } satisfies LocalCheckpoint));
   } catch {
     /* ignore */
   }

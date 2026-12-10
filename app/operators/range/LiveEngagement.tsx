@@ -5,9 +5,11 @@
  * Wraps the pure <Engagement> (which the /dev + preview routes use without a
  * backend) and, when the learner reaches the report beat, files the module's
  * finding + saves progress/reputation via the fileEngagement server action.
- * The save is fire-and-forget from the UI's point of view - the celebration
- * never waits on the network - but a soft note appears if nothing could be
- * saved (e.g. the family account has no learner profile yet).
+ * The celebration never waits on the network. Filing is tried up to three
+ * times; only once it has saved is the module's in-progress place cleared, so
+ * a dropped request can never lose a finished module. If it still fails, the
+ * report says so (never "added to your portfolio") and a note explains that
+ * the place is kept, so opening the module again files it.
  *
  * Save and resume: every value the module keeps (see keep.tsx) lands in the
  * KeepStore it is given. On each change this shell sends the whole snapshot,
@@ -16,13 +18,15 @@
  * in the same tick, and the save hook sends only the newest place and resends
  * it with keepalive if the tab closes before the server confirms it. Nothing
  * is saved while the learner is still on the module's opening screen, and
- * nothing after the report: filing it calls `onFinish`, which clears the save. */
+ * nothing after the report: filing it successfully calls `onFinish`, which
+ * clears the save. */
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Engagement, { type ModuleDef, C, MONO } from "./Engagement";
 import { fileEngagement } from "@/app/lib/opsPortfolio.actions";
 import CertificateReadyLink from "@/app/components/CertificateReadyLink";
+import { fileWithRetry } from "./fileWithRetry";
 import type { OpsSeverity } from "@prisma/client";
 import type { KeepStore } from "./keep";
 import { firstPhase, isOpsPhase, packSnapshot, shapeOf, type StoredOpsSnapshot } from "./opsResume";
@@ -48,15 +52,17 @@ export default function LiveEngagement({
   /** The module's kept values: restored from the save, or empty for a fresh start. */
   store: KeepStore;
   onSave: (snapshot: StoredOpsSnapshot, label: string) => void;
-  /** The report was filed: the module is finished and its save is cleared. */
+  /** The report was filed to the account: the module is finished and its
+   *  save can be cleared. Not called if filing failed. */
   onFinish: () => void;
 }) {
   const router = useRouter();
   const [note, setNote] = useState<string | null>(null);
   const [liveRank, setLiveRank] = useState<{ rank: string; label: string; fraction: number } | null>(null);
-  /* The report has been sent to the account, so the certificate (if this
+  const [filing, setFiling] = useState<"saving" | "saved" | "failed" | undefined>(undefined);
+  /* The report has been saved to the account, so the certificate (if this
      was the last module the learner needed) can be asked about. */
-  const [filed, setFiled] = useState(false);
+  const filed = filing === "saved";
   const finished = useRef(false);
   const onSaveRef = useRef(onSave);
   useEffect(() => {
@@ -88,12 +94,13 @@ export default function LiveEngagement({
   }, [store, first]);
 
   async function persist(callsign: string) {
-    // Filing the report finishes the module: stop saving and clear its save
-    // before anything else, so a late save can never bring it back.
+    // The report is not a place to come back to: stop saving the place now.
+    // The place saved before it (the last beat) stays on the account until the
+    // finished module is safely filed, so a failed filing loses nothing.
     finished.current = true;
-    onFinish();
-    try {
-      const res = await fileEngagement({
+    setFiling("saving");
+    const res = await fileWithRetry(() =>
+      fileEngagement({
         module: mod.moduleNo,
         callsign,
         rep: mod.rep,
@@ -106,20 +113,16 @@ export default function LiveEngagement({
           impact: mod.finding.impact,
           fix: mod.finding.fix,
         },
-      });
-      if (res.ok) {
-        setLiveRank({ rank: res.rank.rank, label: res.rank.label, fraction: res.rank.fraction });
-      } else {
-        setNote(
-          res.reason === "no_learner"
-            ? "Heads up - add a learner profile to save this to a portfolio."
-            : "Your capture stands, but progress couldn't be saved just now.",
-        );
-      }
-    } catch {
-      setNote("Your capture stands, but progress couldn't be saved just now.");
+      }),
+    );
+    if (res?.ok) {
+      setLiveRank({ rank: res.rank.rank, label: res.rank.label, fraction: res.rank.fraction });
+      setFiling("saved");
+      onFinish();
+      return;
     }
-    setFiled(true);
+    setFiling("failed");
+    setNote("Your capture stands, but it could not be saved to your account just now. Your place in this module is kept, so open it again to file this report.");
   }
 
   return (
@@ -129,6 +132,7 @@ export default function LiveEngagement({
         onReport={persist}
         onExit={() => router.push("/operators/portfolio")}
         liveRank={liveRank}
+        filing={filing}
       />
       {/* All twenty modules finished on the account (the server's records):
           the certificate, offered on the report screen. */}

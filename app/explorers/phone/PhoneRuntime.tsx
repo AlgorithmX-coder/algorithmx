@@ -17,9 +17,8 @@ import { BlockBackdrop } from "../BlockBackdrop";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES, wrenProgress } from "../engine/audio";
 import { useArrowAdvance, SkipButton, QaOnly, BackButton } from "../engine/arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
-import { markCaseComplete } from "../engine/caseProgress";
+import { caseNumberFrom, markCaseComplete, saveFinishedCase } from "../engine/caseProgress";
 import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
-import { saveExplorersProgress } from "@/app/lib/explorersProgress.actions";
 import { ClosingCeremony } from "../engine/closingCeremony";
 import { LEVERS, type LeverId, type PhoneAppKind, type PhoneCase, type PhoneStep, type PhoneTest, type TagSegment } from "./case06";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
@@ -579,7 +578,7 @@ export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, auto
           ) : phase === "lock" ? (
             <LockScreen caseNumber={phoneCase.caseNumber} open={phoneCase.open} title={phoneCase.title} onOpen={beginFresh} />
           ) : phase === "test" ? (
-            <TestView test={phoneCase.test} voiceOn={voiceOn} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, phoneCase.test.questions.length))} onPass={() => { markCaseComplete(phoneCase.id); cur.stop(); save.clear(); void saveExplorersProgress(parseInt(phoneCase.caseNumber.replace(/\D/g, ""), 10) || 0, { completed: true, xp: 100, screen: 99 }); setPhase("debrief"); }} />
+            <TestView test={phoneCase.test} voiceOn={voiceOn} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, phoneCase.test.questions.length))} onPass={() => { markCaseComplete(phoneCase.id); cur.stop(); save.clear(); void saveFinishedCase(caseNumberFrom(phoneCase.caseNumber), 100); setPhase("debrief"); }} />
           ) : phase === "debrief" ? (
             <Debrief data={phoneCase.debrief} caseId={phoneCase.id} xp={100} reduced={!!reduce} voiceOn={voiceOn} onExit={onExit} onNext={onNextCase} />
           ) : (

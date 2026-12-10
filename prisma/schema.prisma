@@ -874,6 +874,14 @@ model CourseUnitCompletion {
   /// The case or module number, 1-20.
   unit        Int
   completedAt DateTime @default(now())
+  /// Best XP (Explorers) or reputation (Ops) earned on this unit. Max-merged,
+  /// so replaying a unit can never lower it. Read by the Explorers map and
+  /// the Ops portfolio (app/lib/courseFinish.ts).
+  xp          Int      @default(0)
+  /// Ops only: the finding filed at the report (title, severity, cvss,
+  /// location, impact, fix, flag, callsign), so the portfolio shows it for
+  /// a learner with no child profile too. Null for Explorers.
+  detail      Json?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
