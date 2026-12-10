@@ -708,6 +708,9 @@ model Enrolment {
   startedAt      DateTime      @default(now())
   completedAt    DateTime?
   finalScore     Int?
+  /// AI Fluent only: the AI tool the learner practises on (copilot, chatgpt,
+  /// claude or gemini), asked on their first visit. Null until they answer.
+  tool           String?
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)

@@ -1,10 +1,12 @@
 import type { FirmView, Tool } from "@/app/ai-cleared/engine/types";
 
-/* The learner's tool, phase 1 (rollout design section 6): the picker's
- * stored choice (localStorage "cv2:tool"), else the firm-level default the
- * live player uses, else Copilot. Storing the choice on the learner's
- * record is a separate change with its own migration. Plain functions, so
- * a server page can call defaultToolFor too. */
+/* The learner's tool. Order of preference: the tool saved on the learner's
+ * account (AI Fluent asks on the first visit and keeps it on the
+ * Enrolment), else the picker's stored choice in this browser
+ * (localStorage "cv2:tool"), else the firm-level default the live player
+ * uses, else Copilot. A saved account value always beats an old browser
+ * pick, so a learner sees the same tool on every computer. Plain
+ * functions, so a server page can call defaultToolFor too. */
 
 export const TOOL_KEY = "cv2:tool";
 const VALID: readonly Tool[] = ["copilot", "chatgpt", "claude", "gemini"];
@@ -13,7 +15,8 @@ export function isTool(v: unknown): v is Tool {
   return typeof v === "string" && (VALID as readonly string[]).includes(v);
 }
 
-export function pickTool(stored: string | null | undefined, firmTool: Tool | undefined): Tool {
+export function pickTool(stored: string | null | undefined, firmTool: Tool | undefined, account?: string | null): Tool {
+  if (isTool(account)) return account;
   if (isTool(stored)) return stored;
   if (firmTool) return firmTool;
   return "copilot";
