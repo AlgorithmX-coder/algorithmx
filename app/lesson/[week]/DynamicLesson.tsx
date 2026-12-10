@@ -843,6 +843,10 @@ function DynamicLessonInner({
   // disabled in production so kids can't skip past the learning to the boss.
   const deepLinkAllowed =
     process.env.NODE_ENV !== "production" || qaEnabled || ownerPreview;
+  // Arrow-key screen skipping (owner 2026-12-10: a child must not skip
+  // screens with the arrows). A testing aid only, like the deep-link above,
+  // but never on the live site, staff included: staff can still use ?screen=.
+  const arrowNavAllowed = process.env.NODE_ENV !== "production" || qaEnabled;
   const deepLinkScreen = (() => {
     if (!deepLinkAllowed) return null;
     const raw = searchParams?.get("screen");
@@ -1286,10 +1290,10 @@ function DynamicLessonInner({
     [content, totalScreens, wrongCounts, lessonXp, progress]
   );
 
-  // Arrow-key navigation (disabled during boss overlay, and on any screen whose
-  // own game drives with the arrow keys)
+  // Arrow-key navigation (testing only, see arrowNavAllowed; disabled during
+  // the boss overlay, and on any screen whose own game drives with the arrows)
   useEffect(() => {
-    if (!content) return;
+    if (!content || !arrowNavAllowed) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
@@ -1309,7 +1313,7 @@ function DynamicLessonInner({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [screen, totalScreens, content, navigate, cutsceneDone, showBoss]);
+  }, [screen, totalScreens, content, navigate, cutsceneDone, showBoss, arrowNavAllowed]);
 
   // R19 — the old "BOSS BATTLE / FINAL SHOWDOWN" pre-fight frame is gone; the
   // BossBattle intro splash ("Enter the Battle") is now the boss reveal. Enter
