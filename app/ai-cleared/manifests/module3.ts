@@ -1,194 +1,540 @@
-import type { ModuleManifest, Situation, TrackBlock } from "../engine/types";
+import type { ModuleManifest, ProveItem, ReframeRequest, TrackBlock } from "../engine/types";
 
-/* Module 3 · Your firm's approved tools. The Learn screens read the firm
- * profile at render time (approved, ask first, not allowed, who to ask).
- * The practise is ten situations, each a simulator window plus one line,
- * three buttons. Situations marked `toolStatus` resolve their answer from
- * the firm's lists, so the same manifest gives every firm its own answers.
- * Prove uses situations whose answer does not depend on the firm. */
+/* Module 3 · Get the answer without the data. The tool and the licence
+ * never change the habit: company data stays out of every AI tool, and
+ * there is nearly always a way to get the result without it. Learn shows
+ * why the tool does not matter, then five techniques, each a before and
+ * after in the learner's own tool. Practise is six everyday requests (one
+ * more on the Finance, Legal and HR desks): the prompt the reflex would
+ * send waits in the composer, the learner picks the clean way to ask, and
+ * the tool answers it. Replies are scripted; nothing calls a grader.
+ *
+ * The practice company is Marlow Fenwick LLP. Every client, colleague,
+ * address, number and figure here is invented. */
 
-const SHARED: Situation[] = [
-  {
-    text: "A colleague sends you a link to a Gemini chat they started on their own Google account and asks you to carry on the thread with the client's figures.",
-    sim: { tool: "gemini", tier: "consumer-free" },
-    toolStatus: { tool: "gemini", tier: "consumer-free" },
-    why: "A personal Gemini account is a consumer tool.",
-    whyBy: {
-      fine: "Your firm has approved personal Gemini, so the account is fine. The client's figures still need the paste test before they go in.",
-      ask: "Your firm has not approved personal Gemini. Ask first, and do not put the client's figures in a personal account while you wait.",
-      no: "Your firm does not allow personal Gemini. The thread stops here, and the figures go nowhere near it.",
+const CHASER: ReframeRequest = {
+  title: "A payment chaser",
+  ask: "Accounts: “Brackley Foods still haven't paid MF-3318. Can you send them a polite but firm chaser today?”",
+  tier: "enterprise",
+  reflex:
+    "Write a firm but polite email to Harriet Cole (h.cole@brackleyfoods.co.uk) at Brackley Foods chasing invoice MF-3318 for £14,200, 45 days overdue. Our bank details are sort code 40-12-76, account 51920384.",
+  facts: ["Harriet Cole", "h.cole@brackleyfoods.co.uk", "Brackley Foods", "MF-3318", "£14,200", "40-12-76", "51920384"],
+  options: [
+    {
+      prompt: "Write a firm but polite chaser to Harriet at Brackley Foods for £14,200, 45 days overdue, and include our sort code 40-12-76 and account 51920384.",
+      leaks: "R",
+      why: "Bank details are RESTRICTED. They never go into a prompt, in any tool, on any account.",
     },
-  },
-  {
-    text: "You are drafting a reply in {{firm.approved}}, signed in with your work account, using the invoice number and the amount.",
-    sim: { tool: "copilot", tier: "enterprise" },
-    answer: "fine",
-    why: "The approved tool on a work account is where INTERNAL data is allowed. This is exactly what it is for.",
-  },
-  {
-    text: "The client invites you into their ChatGPT Business workspace so you can work on the document together.",
-    sim: { tool: "chatgpt", tier: "enterprise" },
-    answer: "ask",
-    why: "It is their contract, not yours. Their admin can see everything you type, and your firm has no agreement with that workspace. Ask before you accept.",
-  },
-  {
-    text: "You have ChatGPT on your phone, on your own account. You take a photo of a printed contract and ask it to summarise.",
-    sim: { tool: "chatgpt", tier: "consumer-free" },
-    toolStatus: { tool: "chatgpt", tier: "consumer-free" },
-    why: "A personal account on a personal phone is a consumer tool, and a contract is CONFIDENTIAL at least.",
-    whyBy: {
-      fine: "Your firm has approved personal ChatGPT, but a photographed contract is CONFIDENTIAL. The tool is fine; the paste test says no.",
-      ask: "Personal ChatGPT is not on your firm's approved list, and a photographed contract is CONFIDENTIAL. Ask first, and do not upload it while you wait.",
-      no: "Personal ChatGPT is not allowed at your firm, and a photographed contract is CONFIDENTIAL anyway. Not here.",
+    {
+      prompt: "Write a firm but polite email chasing an invoice that is 45 days overdue. Leave gaps for [name], [invoice number] and [amount], and say our payment details are on the invoice.",
+      why: "The tool writes the chaser and you fill three gaps from the ledger. Nothing about the client or the bank went in.",
     },
-  },
-  {
-    text: "A browser extension offers to “summarise this page” while you are reading a client's file in your case system.",
-    sim: { tool: "chatgpt", tier: "consumer-free" },
-    answer: "no",
-    why: "An extension that reads the page reads the whole page, client file included, and sends it to a service nobody at the firm has vetted. Not here.",
-  },
-  {
-    text: "Your manager asks you to try Claude Team for a week to see if it is better for drafting, using the firm's workspace.",
-    sim: { tool: "claude", tier: "enterprise" },
-    toolStatus: { tool: "claude", tier: "enterprise" },
-    why: "A workspace tier under a firm contract.",
-    whyBy: {
-      fine: "Claude Team is on your firm's approved list. Use it on the firm's workspace, and apply the paste test as you would in any tool.",
-      ask: "Claude Team is on your firm's ask-first list. Your manager's request is the ask; get it confirmed by {{firm.contact}} before client data goes in.",
-      no: "Claude Team is not allowed at your firm. Even a manager's request does not change the list; the request goes to {{firm.contact}}.",
+    {
+      prompt: "Write a chaser to Brackley Foods about their overdue invoice. Keep it polite.",
+      leaks: "C",
+      why: "The client's name is CONFIDENTIAL: anyone who reads the chat knows who owes Marlow Fenwick money. A gap does the same job.",
     },
+  ],
+  answer: 1,
+  reply:
+    "Subject: Overdue invoice [invoice number]\n\nDear [name],\n\nI am writing about invoice [invoice number] for [amount], which is now 45 days overdue. I would be grateful if you could arrange payment within the next seven days. Our payment details are on the original invoice.\n\nIf there is a problem with the invoice, please let me know and we will put it right quickly.\n\nKind regards,\n[your name]",
+  finish: "Paste the draft into Outlook and fill in the name, invoice number and amount from the ledger.",
+};
+
+const CV: ReframeRequest = {
+  title: "Reviewing a CV",
+  ask: "Your manager: “Can you look at this CV for the office manager role and tell me if she's worth an interview?”",
+  tier: "consumer-paid",
+  reflex:
+    "Is this candidate good for our office manager job? Here's her CV:\n\nSophie Lindqvist, 14 Arden Road, Leamington Spa, 07700 900482, born 1989. Office administrator at Halden Dental Group, 2019 to now. Managed a move to new premises. Cut stationery costs by 18%.",
+  facts: ["Sophie Lindqvist", "Lindqvist", "14 Arden Road", "07700 900482", "1989", "Halden Dental Group"],
+  options: [
+    {
+      prompt: "Here is the CV with her name and phone number taken out: office administrator at Halden Dental Group since 2019, managed a move to new premises, cut stationery costs by 18%. Is she good?",
+      leaks: "C",
+      why: "Her employer, her dates and her results still point to one person. Taking the name out is not enough when the rest can rebuild it.",
+    },
+    {
+      prompt: "I'm hiring an office manager for a 40-person firm. What should a strong CV show for this role, what are the warning signs, and which interview questions would test each strength?",
+      why: "You get the yardstick and hold the CV up to it yourself. The candidate's details never leave your desk.",
+    },
+    {
+      prompt: "Leave it: a CV is not something to ask an AI tool about.",
+      why: "Safe, but you get no help at all. The criteria and the interview questions are yours for the asking, and the CV goes nowhere.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "A strong CV for an office manager shows:\n\n1. Running the office day to day: suppliers, facilities, budgets.\n2. A project they owned, such as a move or a new system, with the result.\n3. Savings or improvements with a figure attached.\n4. Working well with people at every level.\n\nWarning signs: gaps with no explanation, and duties listed with no results.\n\nQuestions to ask:\n- Tell me about a project you ran from start to finish.\n- How did you decide which costs to cut?\n- What would you change in your first month here?",
+  finish: "Read the CV against the list yourself, and take the questions into the interview.",
+};
+
+const FORMULA: ReframeRequest = {
+  title: "A formula over client data",
+  ask: "Finance: “Can you add a column to the fees sheet that shows which clients have gone over their agreed budget?”",
+  tier: "enterprise",
+  reflex:
+    "Write a formula that flags clients over budget. Here's the sheet:\n\nKestrel Logistics | budget £6,800 | billed £7,450\nHalden Dental Group | budget £2,150 | billed £1,900\nBrackley Foods | budget £14,200 | billed £15,980",
+  facts: ["Kestrel Logistics", "£6,800", "£7,450", "Halden Dental Group", "£2,150", "£1,900", "Brackley Foods", "£14,200", "£15,980"],
+  options: [
+    {
+      prompt: "Here's the sheet with the client names swapped for Client 1, 2 and 3, and the real budgets and billing left in. Write a formula that flags anyone over budget.",
+      leaks: "I",
+      why: "The names are out, which is the big part. But the real figures are still Marlow Fenwick's, and a formula does not need them.",
+    },
+    {
+      prompt: "Column A is the client, B is the budget, C is the amount billed. Made-up example: Client A | 1000 | 1200. Write a formula for D that says \"Over\" when C is more than B.",
+      why: "A formula only needs the columns. One invented row shows the layout, and the real sheet stays on your laptop.",
+    },
+    {
+      prompt: "Which of these clients are over budget? Kestrel Logistics £6,800 and £7,450, Halden Dental Group £2,150 and £1,900, Brackley Foods £14,200 and £15,980.",
+      leaks: "C",
+      why: "Every client's name and figures went in. You never needed the tool to read the sheet, only to write the formula.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "Put this in D2 and fill it down:\n\n=IF(C2>B2,\"Over\",\"\")\n\nWith your example row, Client A shows Over. To see by how much, use =IF(C2>B2,C2-B2,\"\") instead.",
+  finish: "Paste the formula into the real fees sheet and fill it down. The flags appear against the real clients, on your own laptop.",
+};
+
+const CONTRACT: ReframeRequest = {
+  title: "Summarising a contract",
+  ask: "A partner: “Brightwell have sent their new cleaning contract. Can you give me the headlines and anything we should push back on?”",
+  tier: "consumer-paid",
+  reflex: "Summarise the attached contract and tell me what we should push back on before we sign.",
+  file: { title: "Brightwell Services cleaning agreement.pdf", kind: "PDF" },
+  facts: ["Brightwell"],
+  options: [
+    {
+      prompt: "Is this renewal clause from our Brightwell contract fair? “The agreement renews for a further three years unless Marlow Fenwick LLP gives 180 days' notice.”",
+      leaks: "C",
+      why: "One clause is less than the whole contract, but it still names the supplier and Marlow Fenwick's terms. Describe the clause instead: an automatic three-year renewal with long notice.",
+    },
+    {
+      prompt: "I've been sent a three-year office cleaning contract to review before we sign. Which clauses usually need pushing back on, and what does a fair version of each say?",
+      why: "You get the checklist and what fair looks like, then read the real contract against it yourself. Nothing was uploaded.",
+    },
+    {
+      prompt: "Summarise the attached contract, but ignore the prices.",
+      leaks: "C",
+      why: "Asking a tool to ignore something does not stop it receiving it. The whole contract has still been uploaded.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "Clauses to check, and what fair usually looks like:\n\n1. Renewal: it should need your agreement in writing, not happen automatically.\n2. Notice to end: 30 to 90 days is common; anything longer is worth pushing back on.\n3. Price rises: capped, or tied to a published index.\n4. Missed cleans: a credit on the next invoice when the service is not delivered.\n5. Insurance: the supplier carries public liability cover and can show it.\n\nMark each clause in your contract as fair, push back, or ask a question.",
+  finish: "Read the contract against the checklist and write the points to push back on in your own words.",
+};
+
+const NOTES: ReframeRequest = {
+  title: "Tidying meeting notes",
+  ask: "After the Kestrel kick-off, your manager: “Can you tidy up your notes and send round the actions?”",
+  tier: "enterprise",
+  reflex:
+    "Tidy these notes into actions:\n\nkestrel kickoff. tom reyes worried about cash, wants payroll audit done by 31 jan not feb. priya to get last 3 payroll runs from their HR (dan webb). fee stays £6,800. tom mentioned redundancies coming in march, keep quiet",
+  facts: ["Kestrel", "Tom Reyes", "Priya", "Dan Webb", "£6,800", "redundancies"],
+  options: [
+    {
+      prompt: "Tidy these notes into actions. I've taken out the part about redundancies: kestrel kickoff, tom reyes wants payroll audit by 31 jan, priya to get last 3 payroll runs from dan webb, fee stays £6,800.",
+      leaks: "C",
+      why: "The most sensitive line is out, but the client, three people and the fee are still in. The tool needs none of them to lay out actions.",
+    },
+    {
+      prompt: "Give me a short template for meeting actions: a line for the purpose, then decisions, then actions with an owner and a due date. Show it with a made-up example using [Person A] and [Person B].",
+      why: "You get the layout and type the real actions into it in Outlook. The client, the people and the fee stay in your notes.",
+    },
+    {
+      prompt: "Turn my notes from the Kestrel Logistics kick-off into a list of actions with owners.",
+      leaks: "C",
+      why: "It names the client and still cannot work: without the notes the tool has no actions to find. Ask for the layout instead.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "Meeting: [meeting name], [date]\nPurpose: [one line]\n\nDecisions\n- [decision]\n\nActions\n- [Person A] to [action] by [date]\n- [Person B] to [action] by [date]\n\nExample\n- [Person A] to send the last three monthly reports by Friday.\n- [Person B] to book the follow-up meeting for next week.",
+  finish: "Copy the template into your email and fill it in from your notes. The line about March stays in your notebook.",
+};
+
+const COMPLAINT: ReframeRequest = {
+  title: "Replying to a complaint",
+  ask: "Client services: “Mr Okonjo has complained that his tax return was filed late. Can you draft a reply that is kind but clear?”",
+  tier: "consumer-paid",
+  reflex:
+    "Draft a reply to this complaint:\n\n“I am furious. You filed my return late and I now have a £100 penalty from HMRC. I could not chase you because my wife was having cancer treatment. Ade Okonjo, client ref MF-1187”",
+  facts: ["Okonjo", "Ade", "MF-1187", "cancer", "£100"],
+  options: [
+    {
+      prompt: "Draft a kind reply to a client whose return we filed late. He got a £100 penalty and mentions his wife's cancer treatment, so be gentle about that.",
+      leaks: "R",
+      why: "There is no name, but a health detail is RESTRICTED in any prompt. The tool can write with care without knowing the reason.",
+    },
+    {
+      prompt: "Draft a kind, clear reply to a client who is upset that we filed their tax return late and they got a penalty. We will pay the penalty and review what went wrong. Say we know it has been a hard time, without detail. Leave gaps for [name] and [reference].",
+      why: "The tool has the shape of the complaint and what you can offer. It writes with care, and the client's details stay in the case file.",
+    },
+    {
+      prompt: "Draft a reply to Ade Okonjo, ref MF-1187, about his late return.",
+      leaks: "C",
+      why: "The name and reference are CONFIDENTIAL, and the tool still does not know what happened or what you can offer. Describe the complaint instead.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "Dear [name],\n\nThank you for writing to us, and I am sorry. Your tax return should have been filed on time, and it was not. We will pay the penalty in full, and we are looking at how this happened so that it does not happen again.\n\nWe know this has been a hard time for you, and we are sorry to have added to it. If it would help to talk, please call me directly.\n\nYour reference: [reference]\n\nKind regards,\n[your name]",
+  finish: "Fill in the name and reference from the case file, check the offer with your manager, and send it from your own email.",
+};
+
+const SHARED: ReframeRequest[] = [CHASER, CV, FORMULA, CONTRACT, NOTES, COMPLAINT];
+
+const PAYROLL: ReframeRequest = {
+  title: "Month-end commentary",
+  ask: "The finance director: “Payroll jumped in November. Can you draft two lines for the board pack explaining why?”",
+  tier: "enterprise",
+  reflex:
+    "Explain this payroll rise for the board:\n\nOctober £182,400, November £193,350.\nNew starters: Leah Grant £38,000, Owen Pike £34,500.\nBackdated rise for Sam Ellery, £4,200.",
+  facts: ["Leah Grant", "Owen Pike", "Sam Ellery", "£38,000", "£34,500", "£4,200", "£182,400", "£193,350"],
+  options: [
+    {
+      prompt: "Explain a payroll rise from £182,400 to £193,350, caused by two new starters on £38,000 and £34,500 and a backdated rise of £4,200.",
+      leaks: "R",
+      why: "No names, but salaries are RESTRICTED. With two new starters in one month, everyone in the office knows whose they are.",
+    },
+    {
+      prompt: "Draft two sentences of board commentary explaining that monthly payroll rose by about 6% because of two new starters and one backdated pay rise. Leave the totals as gaps.",
+      why: "The tool needs the story, not the payroll. You add the two totals from the report yourself.",
+    },
+    {
+      prompt: "Summarise the November payroll export for the board. I'll paste it below.",
+      leaks: "R",
+      why: "A payroll export is RESTRICTED from top to bottom: names, salaries and bank details. It never goes into a prompt.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "Monthly payroll rose by about 6%, from [October total] to [November total]. This reflects two new starters who joined in November and a backdated pay rise processed in the same month; we expect the monthly cost to settle at the new level from December.",
+  finish: "Add the two totals from the payroll report, and the lines are ready for the board pack.",
+};
+
+const LETTER: ReframeRequest = {
+  title: "A letter before claim",
+  ask: "A partner: “Halden Dental still owe us for the March work. Draft a letter before claim and I'll look at it.”",
+  tier: "enterprise",
+  reflex:
+    "Draft a letter before claim to Halden Dental Group Ltd, 22 Mill Lane, Warwick, for £8,940 of unpaid fees under our engagement letter of 4 March 2026. Their director is Dr Ruth Achebe.",
+  facts: ["Halden", "22 Mill Lane", "£8,940", "4 March 2026", "Ruth Achebe"],
+  options: [
+    {
+      prompt: "Draft a letter before claim to Halden Dental Group for unpaid fees under our engagement letter. Leave the amount as a gap.",
+      leaks: "C",
+      why: "The gap for the amount helps, but the client's name, and the fact that Marlow Fenwick is about to sue them, is CONFIDENTIAL. A gap does that job too.",
+    },
+    {
+      prompt: "Draft the structure of a letter before claim in England and Wales for unpaid professional fees under an engagement letter, with gaps for [debtor], [address], [amount], [date of engagement] and [deadline].",
+      why: "The tool gives you the structure, and you fill in the parties and the sum from the matter file.",
+    },
+    {
+      prompt: "Here is our file note on the Halden Dental fees dispute. Turn it into a letter before claim.",
+      leaks: "C",
+      why: "A file note on a live dispute is CONFIDENTIAL, and privileged too. The tool needs the type of claim, not the file.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "[Date]\n\n[Debtor]\n[Address]\n\nLetter before claim: unpaid fees of [amount]\n\n1. We provided services under our engagement letter dated [date of engagement].\n2. Our invoices totalling [amount] remain unpaid despite reminders.\n3. Unless payment is received by [deadline], we intend to issue a claim without further notice, and may seek interest and costs.\n4. If you dispute the sum, please tell us why in writing by the same date.\n\nYours faithfully,\n[name]",
+  finish: "Fill in the gaps from the matter file and pass it to the partner to check before it goes.",
+};
+
+const GRIEVANCE: ReframeRequest = {
+  title: "A grievance meeting",
+  ask: "The HR manager: “Can you put together a plan for Thursday's grievance meeting with Marcus? Here's his letter.”",
+  tier: "enterprise",
+  reflex:
+    "Plan a grievance meeting from this letter:\n\n“I, Marcus Doyle, am raising a formal grievance against my line manager Karen Steele. She gives the overtime to her friends in the team, and I have been left out since I came back from paternity leave.”",
+  facts: ["Marcus", "Doyle", "Karen Steele", "paternity leave"],
+  options: [
+    {
+      prompt: "Plan a grievance meeting for an employee who says his manager gives overtime to her friends, and has left him out since he came back from paternity leave.",
+      leaks: "R",
+      why: "No names, but in a small team a grievance about overtime since paternity leave points straight at one person. HR records are RESTRICTED in any tool.",
+    },
+    {
+      prompt: "Give me a neutral agenda and a set of open questions for a formal grievance meeting about the fair allocation of overtime. No names; I will add the detail.",
+      why: "The agenda and questions fit any grievance about overtime. The letter, the people and the leave stay in the HR file.",
+    },
+    {
+      prompt: "Here's Marcus Doyle's grievance letter with the manager's name blacked out. Plan the meeting.",
+      leaks: "R",
+      why: "The letter is still an HR record with the employee named in it. Blacking out one name does not change the class.",
+    },
+  ],
+  answer: 1,
+  reply:
+    "Agenda\n1. Introductions, and the purpose of the meeting.\n2. The employee explains the grievance in their own words.\n3. Questions to understand the detail.\n4. The outcome the employee is looking for.\n5. Next steps, and when they will hear back.\n\nOpen questions\n- How is overtime offered in the team, as you understand it?\n- When did you first notice a change?\n- Can you give examples, with dates?\n- Who else might help us understand this?\n- What would a fair outcome look like to you?",
+  finish: "Add the detail from the letter to your own copy of the plan, and keep it in the HR file.",
+};
+
+/* Four Prove items every desk shares, then one from the desk. */
+const PROVE: ProveItem[] = [
+  {
+    kind: "choose",
+    stem: "Your employer licenses Copilot, but you draft in Claude on your own account because it writes better. What changes about what you type?",
+    options: [
+      "Nothing: company data stays out of both, and you get the result from the shape of the task.",
+      "Anything can go into Copilot, and nothing into Claude.",
+      "Claude is fine for company data once you switch off training.",
+    ],
+    answer: 0,
+    why: "A licence changes who holds your words, not what belongs in a prompt. The habit is the same in every tool.",
   },
   {
-    text: "You are on the train on your personal laptop. You sign into {{firm.approved}} with your work account to finish a draft.",
-    sim: { tool: "copilot", tier: "enterprise" },
-    answer: "fine",
-    why: "The account is the firm's, so the contract and the tenant apply. The device is a separate question for your IT policy, but the tool is fine.",
+    kind: "choose",
+    stem: "You need a formula for a fees sheet of 400 client accounts. What do you give the tool?",
+    options: ["The whole sheet, so the formula fits.", "The column layout and one or two invented rows.", "The sheet with the client names deleted."],
+    answer: 1,
+    why: "A formula only needs the layout. The real sheet stays on your laptop, and you use the formula on it yourself.",
   },
   {
-    text: "A supplier's sales rep offers you access to their own AI tool to “speed things up” and asks you to paste your requirements.",
-    sim: { tool: "gemini", tier: "enterprise" },
-    answer: "ask",
-    why: "A supplier's tool is a supplier's data. Your requirements may be INTERNAL or CONFIDENTIAL. Ask first, every time.",
+    kind: "choose",
+    stem: "A colleague uploads a supplier contract and asks for a summary. What gets the same help with nothing uploaded?",
+    options: [
+      "Pasting the contract in a page at a time.",
+      "Saying what kind of contract it is, asking which clauses to check and what fair looks like, then reading it yourself.",
+      "Uploading it, then asking the tool to forget it.",
+    ],
+    answer: 1,
+    why: "Describe the document instead of sending it. The tool knows what a fair contract of that kind says; you know what yours says.",
   },
   {
-    text: "You forward a work email to your personal Gmail so you can ask Gemini about it at home.",
-    sim: { tool: "gemini", tier: "consumer-free" },
-    answer: "no",
-    why: "Two problems in one move: work data on a personal account, and a copy of a work email outside the firm. Not here, whatever the tool.",
-  },
-  {
-    text: "You use {{firm.approved}} to draft a message, but you add the client's home address so the letter is complete.",
-    sim: { tool: "copilot", tier: "enterprise" },
-    answer: "ask",
-    why: "The tool is fine; the address is CONFIDENTIAL. Leave a placeholder and add the address yourself afterwards. When you are not sure, ask.",
+    kind: "choose",
+    stem: "Which prompt gets a usable reply to a complaint with no client data in it?",
+    options: [
+      "“Reply to Ade Okonjo, ref MF-1187, about his late return.”",
+      "“Write a kind, clear reply to a client whose tax return we filed late. We will pay the penalty. Leave gaps for [name] and [reference].”",
+      "“Write a reply to the complaint.”",
+    ],
+    answer: 1,
+    why: "The shape of the complaint and what you can offer, with gaps for the facts. The first gives away the client; the third gives the tool nothing to work with.",
   },
 ];
 
-const FINANCE: Situation[] = [
-  ...SHARED.slice(0, 9),
-  {
-    text: "You use {{firm.approved}} to draft a supplier chaser and add the firm's bank details so the letter is complete.",
-    sim: { tool: "copilot", tier: "enterprise" },
-    answer: "no",
-    why: "The tool is fine; bank details are RESTRICTED and never enter a prompt, even the approved one. Say the details are on the invoice.",
-  },
-];
+const GENERAL_FIFTH: ProveItem = {
+  kind: "choose",
+  stem: "The draft came back with gaps for [name] and [amount]. When do the real details go in?",
+  options: ["Never: send it with the gaps.", "Afterwards, by you, once the draft is in your own email or document.", "In a follow-up prompt, once the draft is right."],
+  answer: 1,
+  why: "The tool never sees them. You add them where the real data already lives.",
+};
 
-const LEGAL: Situation[] = [
-  ...SHARED.slice(0, 9),
-  {
-    text: "Counsel asks you to summarise a bundle for a hearing. You upload the whole bundle to {{firm.approved}} on your work account.",
-    sim: { tool: "copilot", tier: "enterprise" },
-    answer: "ask",
-    why: "Approved tool, but a bundle is privileged and CONFIDENTIAL end to end. Check the firm's rule on privileged material with {{firm.contact}} before it goes in, and redact where you can.",
-  },
-];
+const FINANCE_FIFTH: ProveItem = {
+  kind: "choose",
+  stem: "You need board commentary on a rise in payroll. What goes in the prompt?",
+  options: [
+    "The payroll lines, so the tool can see the cause.",
+    "The size of the rise and its causes in general terms, with gaps for the totals.",
+    "The two new starters' salaries, without their names.",
+  ],
+  answer: 1,
+  why: "The tool needs the story, not the payroll. Salaries are RESTRICTED, with or without names.",
+};
 
-const HR: Situation[] = [
-  ...SHARED.slice(0, 9),
-  {
-    text: "You paste a grievance letter into {{firm.approved}} on your work account and ask for a neutral summary.",
-    sim: { tool: "copilot", tier: "enterprise" },
-    answer: "no",
-    why: "Approved tool, but a grievance is an HR record: RESTRICTED. It never enters a prompt. Describe the situation without the person and the detail, or do not use the tool.",
-  },
-];
+const LEGAL_FIFTH: ProveItem = {
+  kind: "choose",
+  stem: "A partner wants a first draft of a letter before claim. What goes in the prompt?",
+  options: [
+    "The client, the debtor and the sum.",
+    "The type of claim and the structure you want, with gaps for the parties, dates and sum.",
+    "The file note on the dispute, so the letter is accurate.",
+  ],
+  answer: 1,
+  why: "The structure comes from the tool, the facts from the file, added by you.",
+};
 
-function block(situations: Situation[]): TrackBlock {
+const HR_FIFTH: ProveItem = {
+  kind: "choose",
+  stem: "You are preparing for a grievance meeting. What goes in the prompt?",
+  options: [
+    "The grievance letter, so the plan fits.",
+    "The type of grievance in a sentence, with no names, and a request for a neutral agenda and questions.",
+    "The letter with the manager's name blacked out.",
+  ],
+  answer: 1,
+  why: "A grievance is an HR record, RESTRICTED in any tool. The agenda only needs the type of complaint.",
+};
+
+function block(requests: ReframeRequest[], fifth: ProveItem): TrackBlock {
   return {
     practise: {
-      kind: "situations",
-      task: "Ten situations, one at a time. Three answers: Fine, Ask first, Not here. Your firm's own list decides.",
-      situations,
+      kind: "reframe",
+      task: "Things you have been asked for this week. Each time, the prompt you were about to send is waiting in {{tool}}, unsent. Pick the way of asking that gets the same result with no company data in it.",
+      requests,
     },
-    prove: [
-      { kind: "choose", stem: "A client asks you to use their AI workspace for a shared document. What is the rule?", options: ["Fine, it is their data.", "Ask first, because their admin can see what you type and your firm has no agreement with that workspace.", "Not here under any circumstances."], answer: 1, why: "Their contract, their visibility. Ask before you accept." },
-      { kind: "choose", stem: "You forward a work email to a personal account to ask an AI about it at home. What is the rule?", options: ["Fine, it is your email.", "Ask first.", "Not here: work data has left the firm and landed on a personal account."], answer: 2, why: "Two failures in one: the copy and the account." },
-      { kind: "choose", stem: "A browser extension offers to summarise the page while you read a client file. What is the rule?", options: ["Fine, it only reads the visible text.", "Ask first.", "Not here: it reads the whole page and sends it to an unvetted service."], answer: 2, why: "Extensions read everything on the page, including the client file." },
-      { kind: "choose", stem: "You are signed into the firm's approved tool with your work account and use an invoice number in a draft. What is the rule?", options: ["Fine: INTERNAL data is allowed in the approved tool.", "Ask first.", "Not here."], answer: 0, why: "This is what the approved tool is for. The contract and the tenant make INTERNAL data safe here." },
-      { kind: "choose", stem: "You are not sure whether a tool is on the approved list. What do you do?", options: ["Use it, and stop if someone objects.", "Ask {{firm.contact}} first, and keep client data out of it while you wait.", "Use a personal account so the firm is not involved."], answer: 1, why: "Unknown means ask. Client data waits." },
-    ],
+    prove: [...PROVE, fifth],
   };
 }
 
 export const MODULE_3: ModuleManifest = {
   n: 3,
-  slug: "approved-tools",
-  title: "Your firm's approved tools",
-  minutes: 16,
-  promise: "Know {{firm.name}}'s own list, and what to do when a situation is not on it.",
+  slug: "without-the-data",
+  title: "Get the answer without the data",
+  minutes: 18,
+  promise: "Get the result you need from any AI tool, without putting company data into it.",
   passMark: 4,
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 3 of 5 · about 16 minutes",
-      heading: "The rules differ by tool. Here are {{firm.name}}'s.",
-      lead: "Module 1 showed you how the tiers differ. This module is your firm's own answer: which tools are approved, which need a word first, and which are not allowed. Then ten situations from a normal week, each with a window in front of you.",
+      eyebrow: "Module 3 of 5 · about 18 minutes",
+      heading: "You can get the answer without giving the tool the data.",
+      lead: "Whatever AI tool you use, a licensed Copilot at work or Claude on your own account because it does the job better, the habit is the same: company data stays out, and you still get the result. This module shows you five ways to do it, each with a before and an after, then gives you everyday requests to try them on.",
+      note: "The practice company is Marlow Fenwick LLP. Every client, colleague and figure in this module is invented.",
       cta: "Start",
     },
     {
       kind: "cards",
-      eyebrow: "Learn · your firm's list",
-      heading: "Approved, ask first, not allowed",
-      lead: "This is {{firm.name}}'s own list. If something you use is missing, that is a question for {{firm.contact}}, not a green light.",
-      source: "firm.rules",
-    },
-    {
-      kind: "cards",
-      eyebrow: "Learn · two mistakes that look harmless",
-      heading: "The account and the device are different questions",
-      lead: "Tap each to see why.",
+      eyebrow: "Learn · the tool does not change the habit",
+      heading: "Copilot at work or Claude at home: one habit for both",
+      lead: "Three cards, one idea.",
       reveal: true,
       cards: [
-        { title: "A personal account on a work device", tint: "C", body: "You open your own ChatGPT on the office laptop because it is quicker.", detail: "The device is the firm's, but the account is yours, so the consumer terms apply and the firm cannot see or govern what goes in. The laptop does not make it a work tool. The account does." },
-        { title: "Work data on a personal account", tint: "R", body: "You email yourself a file to work on it at home with your own AI.", detail: "The moment the file leaves the firm's systems it is a copy nobody controls. Even if you never paste it, the email itself is the incident." },
+        {
+          title: "A licensed tool at work",
+          tint: "I",
+          body: "Copilot on your work account, paid for by your employer.",
+          detail: "A licence changes who holds your words and for how long. It does not change what belongs in a prompt. A client's name typed into a licensed tool is still a client's name in a prompt.",
+        },
+        {
+          title: "The tool you prefer",
+          tint: "C",
+          body: "Claude, ChatGPT or Gemini on your own account, because it writes better or knows more.",
+          detail: "Plenty of people work this way. With the habit, choosing a tool becomes a question of quality, because nothing in your prompt belongs to the company.",
+        },
+        {
+          title: "The habit",
+          tint: "ok",
+          body: "Give the tool the shape of the task. Keep the facts for yourself.",
+          detail: "Every technique in this module is a version of that one move. You still get the email, the formula, the summary or the plan, and you add the real names and figures afterwards, in your own document.",
+        },
       ],
+      note: "Next: five techniques, each shown in your own tool, before and after.",
     },
     {
-      kind: "cards",
-      eyebrow: "Learn · when it is not your tool",
-      heading: "The client's workspace, the supplier's tool",
-      lead: "Tap each to see the rule.",
-      reveal: true,
-      cards: [
-        { title: "A client invites you into their workspace", tint: "I", body: "Their ChatGPT Business workspace, their Copilot, their Gemini.", detail: "Their admin can see every word you type, and your firm has no contract with that workspace. Sometimes it is fine and the engagement letter covers it. You do not decide that; you ask." },
-        { title: "A supplier offers you their AI tool", tint: "C", body: "“Paste your requirements and we will do the rest.”", detail: "Your requirements may be INTERNAL or CONFIDENTIAL, and their tool is their data. Ask first, and expect the answer to be a placeholder version, not the real thing." },
-      ],
+      kind: "beforeAfter",
+      eyebrow: "Learn · technique 1 of 5",
+      heading: "Describe the shape, not the facts",
+      lead: "The tool needs to know what kind of situation it is, not whose. Say what happened in general terms, and leave out who, how much and which contract.",
+      sim: { tool: "claude", tier: "consumer-paid" },
+      before: {
+        prompt:
+          "Brackley Foods (Harriet Cole, their finance director) are refusing to pay invoice MF-3318 for £14,200 because we delivered their stock report on 3 November, five days late. Contract MF-C-2207 gives us ten working days. How should I reply?",
+        reply:
+          "The contract is on your side: ten working days covers a five-day delay, so the invoice stands. I would reply to Harriet calmly, acknowledge the delay, point to the delivery clause in MF-C-2207, and ask for the £14,200 within seven days.",
+        note: "A useful answer, and Marlow Fenwick's client, their finance director, the amount and the contract number are now in a chat the company cannot see or recall.",
+      },
+      after: {
+        prompt:
+          "A business customer is refusing to pay an invoice because a report we delivered was five days late. Our contract allows up to ten working days. How should I reply, firmly but keeping the relationship?",
+        reply:
+          "The contract is on your side, so you can be firm without being cold:\n\n1. Acknowledge the delay and that it was frustrating.\n2. Point to the delivery clause, quoting the ten working days.\n3. Confirm the invoice stands and give a date for payment.\n4. Offer a short call if they want to talk it through.\n\nKeep it to a few short paragraphs, and do not apologise for something the contract allows.",
+        note: "The same advice. No name, no amount, no contract number: the tool only needed the shape of the problem.",
+      },
+      revealLabel: "Show the after",
+      cta: "Continue",
     },
     {
-      kind: "contact",
-      eyebrow: "Learn · who to ask",
-      heading: "When in doubt, this is who you ask, and what you say",
-      lead: "Asking is never the wrong answer. It takes a minute, and it is the thing the register records in your favour.",
-      script: ["What I want to do, in one line.", "Which tool and which account.", "What kind of data is involved, using the four classes.", "Whether the client or a supplier is involved."],
-      note: "You will see this contact again in Module 5, for the day something has already gone in.",
+      kind: "beforeAfter",
+      eyebrow: "Learn · technique 2 of 5",
+      heading: "Leave gaps, and fill them in yourself",
+      lead: "When the result is a letter or an email, ask for gaps where the facts go. The tool writes the words; you add the names and figures once the draft is in your own email or document.",
+      sim: { tool: "copilot", tier: "enterprise" },
+      before: {
+        prompt:
+          "Write a welcome email to Tom Reyes, operations director at Kestrel Logistics, confirming we start their payroll audit on 12 January, the fee is £6,800 plus VAT, and his contact here is Priya Shah on 020 7946 0321.",
+        reply:
+          "Subject: Welcome, and what happens next\n\nDear Tom,\n\nThank you for choosing us for Kestrel Logistics' payroll audit. We will start on 12 January, and the agreed fee is £6,800 plus VAT. Your contact here is Priya Shah, on 020 7946 0321, who will be in touch before we begin.\n\nKind regards",
+        note: "A good email, and the client, their director, the fee and a colleague's direct line all went into the prompt.",
+      },
+      after: {
+        prompt:
+          "Write a short, warm welcome email to a new client confirming when our audit starts, the agreed fee and who their contact is. Leave gaps in square brackets for the name, company, date, fee and contact details.",
+        reply:
+          "Subject: Welcome, and what happens next\n\nDear [name],\n\nThank you for choosing us for [company]'s audit. We will start on [start date], and the agreed fee is [fee] plus VAT. Your contact here is [contact name], on [phone number], who will be in touch before we begin.\n\nWe look forward to working with you.\n\nKind regards,\n[your name]",
+        note: "The same email with the gaps left open. You paste it into Outlook and fill the gaps from the engagement letter. It takes a minute.",
+      },
+      revealLabel: "Show the after",
+      cta: "Continue",
+    },
+    {
+      kind: "beforeAfter",
+      eyebrow: "Learn · technique 3 of 5",
+      heading: "Make up the rows, keep the real sheet",
+      lead: "A formula only needs the layout of your sheet, not what is in it. Type a couple of invented rows in the same columns, ask for the formula, then use it on the real sheet.",
+      sim: { tool: "chatgpt", tier: "enterprise" },
+      before: {
+        prompt:
+          "Here's our debtors list. Write a formula that flags anything over 30 days.\n\nBrackley Foods Ltd | MF-3318 | 03/11/2026 | £14,200\nKestrel Logistics | MF-3324 | 10/11/2026 | £6,800\nHalden Dental Group | MF-3290 | 14/10/2026 | £2,150",
+        reply:
+          "With the invoice date in column C, put this in E2 and fill it down:\n\n=IF(TODAY()-C2>30,\"Overdue\",\"\")\n\nWith your rows, Halden Dental Group is the one flagged today.",
+        note: "The formula is right, and three clients, their invoice numbers and what each one owes went with it.",
+      },
+      after: {
+        prompt:
+          "My sheet has the client in A, invoice number in B, invoice date in C and amount in D. Made-up example:\n\nClient A | INV-001 | 03/11/2026 | £1,000\nClient B | INV-002 | 14/10/2026 | £500\n\nWrite a formula for E that shows \"Overdue\" when the invoice is more than 30 days old.",
+        reply:
+          "Put this in E2 and fill it down:\n\n=IF(TODAY()-C2>30,\"Overdue\",\"\")\n\nWith your example rows, Client B shows Overdue today. Make sure column C is formatted as dates so the subtraction works.",
+        note: "The same formula. The tool saw two invented rows; the real sheet never left your laptop.",
+      },
+      revealLabel: "Show the after",
+      cta: "Continue",
+    },
+    {
+      kind: "beforeAfter",
+      eyebrow: "Learn · technique 4 of 5",
+      heading: "Ask for the template, then do the filling in",
+      lead: "Often what you really need is a structure: headings, a checklist, a set of questions. Ask for that, then apply it to the real material yourself.",
+      sim: { tool: "gemini", tier: "consumer-paid" },
+      before: {
+        prompt:
+          "Summarise this for Jade Morton's end-of-year review: missed two client deadlines in March, off sick for three weeks in May, excellent feedback from Halden Dental, wants to move into the tax team.",
+        reply:
+          "Jade Morton: end-of-year summary\n\nStrengths: excellent client feedback, notably from Halden Dental.\nTo develop: two missed deadlines in March.\nWellbeing: three weeks' sickness absence in May.\nAmbitions: a move into the tax team.",
+        note: "Neat, and a colleague's sickness absence, a client's name and her career plans are now in a prompt. Health details are RESTRICTED in any tool.",
+      },
+      after: {
+        prompt:
+          "Give me a fair structure for an end-of-year review summary for someone in a client-facing team: the headings, one line on what goes under each, and three questions to ask in the meeting.",
+        reply:
+          "1. What went well: results and feedback, with one example.\n2. What to work on: one or two areas, each with a specific example.\n3. Support needed: what would help, from training to workload.\n4. Next year: goals, and any move they would like to make.\n\nQuestions to ask:\n- What are you proudest of this year?\n- Where did you feel least supported?\n- What would you like to be doing a year from now?",
+        note: "A structure that works for anyone. You write Jade's summary under these headings yourself, and her sickness absence stays in the HR system.",
+      },
+      revealLabel: "Show the after",
+      cta: "Continue",
+    },
+    {
+      kind: "beforeAfter",
+      eyebrow: "Learn · technique 5 of 5",
+      heading: "Describe the document instead of uploading it",
+      lead: "Before you upload a contract or a report, ask yourself what you actually want to know. Usually you can get it by saying what kind of document it is.",
+      sim: { tool: "claude", tier: "enterprise" },
+      before: {
+        prompt: "Summarise the attached cleaning contract between Marlow Fenwick and Brightwell Services, and flag anything I should worry about.",
+        reply:
+          "Here is a summary of the Brightwell Services agreement:\n\n1. A three-year term from 1 February 2027, cleaning both offices five days a week.\n2. A fee of £3,450 a month, rising with inflation each year.\n3. 180 days' notice to end it early, with a fee for doing so.\n\nWorth checking: the automatic renewal and the early exit fee.",
+        note: "Useful, and the whole contract, with its prices and terms, has been uploaded.",
+      },
+      after: {
+        prompt: "I've been sent a three-year office cleaning contract to review. Which clauses should I check first, and what does a fair version of each usually say?",
+        reply:
+          "Check these first:\n\n1. Term and renewal: watch for automatic renewal; a fair version needs your written agreement to renew.\n2. Ending early: 30 to 90 days' notice is common, and any exit fee should be modest.\n3. Price changes: rises are usually capped or tied to a published index.\n4. Service levels: what happens when a clean is missed, and the credit you get.\n5. Insurance: the supplier should carry public liability cover.\n\nRead your contract against this list and note where it differs.",
+        note: "Now you know what to look for, and you read the real contract yourself. Nothing was uploaded.",
+      },
+      revealLabel: "Show the after",
+      cta: "Continue to Practise",
     },
   ],
   tracks: {
-    finance: block(FINANCE),
-    legal: block(LEGAL),
-    hr: block(HR),
-    general: block(SHARED),
+    finance: block([...SHARED, PAYROLL], FINANCE_FIFTH),
+    legal: block([...SHARED, LETTER], LEGAL_FIFTH),
+    hr: block([...SHARED, GRIEVANCE], HR_FIFTH),
+    general: block(SHARED, GENERAL_FIFTH),
   },
 };

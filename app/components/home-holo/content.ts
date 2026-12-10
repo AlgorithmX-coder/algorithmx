@@ -405,7 +405,7 @@ export const AX = {
             ],
             [
               "MODULE 3",
-              "Your firm's approved tools"
+              "Get the answer without the data"
             ],
             [
               "MODULE 4",

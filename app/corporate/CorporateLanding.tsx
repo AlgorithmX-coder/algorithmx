@@ -119,7 +119,7 @@ const COURSES: ReadonlyArray<{ id: string; name: string; tag: string; who: strin
     items: [
       { text: "What happens to what you type: the four tiers of any AI tool and what each does with your data" },
       { text: "The paste test: four data classes, three questions before every send, context without the facts" },
-      { text: "Your firm's approved tools, by name, and who to ask" },
+      { text: "Get the answer without the data: five ways to get the result from any AI tool with no company data in it" },
       { text: "Trust but verify: AI hallucination (invented facts, figures and citations), hidden instructions, Copilot surfacing the wrong files" },
       { text: "Shadow AI, and what to do the moment something goes wrong" },
     ],

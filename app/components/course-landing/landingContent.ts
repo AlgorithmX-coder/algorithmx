@@ -103,13 +103,13 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     word: ["AI", "Cleared"],
     meta: {
       title: "AI Cleared | AlgorithmX",
-      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste, which tools to trust and how to check the answer, practised in a live AI sandbox on invented data.",
+      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste, how to get the answer without giving away company data and how to check what comes back, practised in a live AI sandbox on invented data.",
     },
     photo: { jpg: "/corporate/desk-row.jpg", webp: "/corporate/desk-row.webp", position: "70% center" },
     hero: {
       eyebrow: "// AI at work · What is safe to paste",
       h1: ["Use AI at work with ", "confidence."],
-      lead: "teaches you what is safe to type into an AI tool, how to read what the tool does with it, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
+      lead: "teaches you what is safe to type into an AI tool, how to get the result you need without putting company data in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
       trust: ["Five modules, about 90 minutes", "A live AI sandbox"],
       caption: "The course you learn on. It runs in your browser.",
       shots: [
@@ -141,7 +141,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     },
     who: {
       h2: ["Whether you use AI every day ", "or you are about to start."],
-      lede: "AI tools are now part of ordinary office work. AI Cleared gives you the rules for using them in plain English, and the habit to follow them, whichever tool your workplace uses.",
+      lede: "AI tools are now part of ordinary office work. AI Cleared gives you one habit that works in every one of them, whether it is the Copilot your workplace licenses or the tool you prefer on your own account: company data stays out, and you still get the result.",
       fact: {
         big: "4",
         text: "AI tools to practise on: Microsoft 365 Copilot, ChatGPT, Gemini and Claude, at every tier from a personal account to a work account.",
@@ -217,7 +217,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     included: [
-      ["All five modules and the final check", "From what happens to what you type to what to do on the day something has already gone in."],
+      ["All five modules and the final check", "From what happens to what you type, through getting the answer without the data, to what to do on the day something has already gone in."],
       ["A live AI sandbox", "Practise in a copy of Copilot, ChatGPT, Gemini or Claude, on invented data."],
       ["Checked as you go", "Every prompt marked the moment you send it, with the reason in plain words."],
       ["Your progress saved", "Every module you finish is kept on your course home."],
@@ -225,6 +225,10 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     ],
     faq: [
       AI_TOOLS_FAQ,
+      {
+        q: "Does it matter which AI tool I use?",
+        a: "No. The habit is the same in every tool: whether you use the Copilot your workplace licenses or Claude on your own account, company data stays out of the prompt. Module 3 shows you five ways to get the result you need anyway.",
+      },
       {
         q: "Does it cover AI hallucination?",
         a: "Yes, by name and by habit. Module 4 shows the three shapes it takes (invented citations, invented figures, confident wrong answers), why it happens, and the two-minute check to run before anything AI-written goes to a client.",
@@ -242,7 +246,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     ],
     close: {
       h2: ["Ready to use AI ", "with confidence?"],
-      text: "Five short modules, a live sandbox and the habits that keep your work safe.",
+      text: "Five short modules, a live sandbox and one habit that works in every AI tool.",
     },
   },
 

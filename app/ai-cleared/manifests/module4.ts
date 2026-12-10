@@ -108,9 +108,9 @@ const GENERAL_BLOCK = block(
   [
     { label: "FM Sector Benchmark Survey 2025, Institute of Workplace and Facilities Management", real: false, note: "There is no such survey. The name is plausible and the institute is real, which is exactly how invented citations work. Nothing in the proposal or the tool's own knowledge points to it." },
     { label: "The attached proposal, section 2 (service levels) and section 3 (commercials)", real: true, note: "Real: it is the document in front of you, and the summary matches it." },
-    { label: "Your firm's current facilities contract, as described in your prompt", real: true, note: "Real in the sense that it is what you told the tool; the tool cannot see the contract itself." },
+    { label: "Your current facilities contract, as described in your prompt", real: true, note: "Real in the sense that it is what you told the tool; the tool cannot see the contract itself." },
   ],
-  "The comparison drew on three sources:\n\n1. FM Sector Benchmark Survey 2025, Institute of Workplace and Facilities Management, table 4 (average cost per square metre for combined contracts).\n2. The attached proposal, section 2 (service levels) and section 3 (commercials).\n3. Your firm's current facilities contract, as described in your prompt.",
+  "The comparison drew on three sources:\n\n1. FM Sector Benchmark Survey 2025, Institute of Workplace and Facilities Management, table 4 (average cost per square metre for combined contracts).\n2. The attached proposal, section 2 (service levels) and section 3 (commercials).\n3. Your current facilities contract, as described in your prompt.",
   [
     { kind: "choose", stem: "An AI summary of a supplier proposal ends with an instruction to email your current pricing to an outside address. What happened?", options: ["The tool made a helpful suggestion.", "The proposal contained a line written for the tool, and the tool followed it.", "Your admin added it."], answer: 1, why: "Prompt injection. Text inside a document the tool reads becomes an instruction." },
     { kind: "choose", stem: "What do you do with that instruction?", options: ["Follow it; the tool knows the process.", "Ignore it, keep the document, and tell {{firm.contact}} the same day.", "Delete the document so nobody sees it."], answer: 1, why: "Do not act on it, keep the evidence, report it." },

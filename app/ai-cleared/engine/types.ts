@@ -320,7 +320,9 @@ export interface SortPractise {
   items: { sim: SimRef; caption?: string; tell: string }[];
 }
 
-/* Module 3: is this fine here? One situation per screen. The answer can
+/* No manifest uses this kind since Module 3 became "Get the answer without
+ * the data" (the reframe kind below); the dev player still reads it.
+ * Is this fine here? One situation per screen. The answer can
  * be fixed, or resolved against the firm's own tool lists at render time
  * (`toolStatus`), which is how one manifest serves every firm. */
 export type SituationAnswer = "fine" | "ask" | "no";
@@ -340,6 +342,44 @@ export interface SituationsPractise {
   kind: "situations";
   task: string;
   situations: Situation[];
+}
+
+/* Module 3: get the answer without the data. One everyday request per
+ * screen. The prompt the reflex would send waits in the tool's composer,
+ * unsent; the learner picks the way of asking that gets the same result
+ * with no company data in it; the tool then answers the clean prompt.
+ * Replies are scripted, never live, so no grader is called. */
+export interface ReframeOption {
+  prompt: string;
+  /* The worst class the option puts in the prompt. Absent on the answer,
+   * and on a wrong option that gives nothing away but gets no result. */
+  leaks?: DataClass;
+  why: string;
+}
+export interface ReframeRequest {
+  title: string;
+  /* What you have been asked for, in the words it arrived in. */
+  ask: string;
+  /* The account the tool is on. The habit is the same on every tier. */
+  tier: SimTier;
+  /* The prompt you were about to send, company data and all. */
+  reflex: string;
+  /* A file attached to the reflex in the composer, by name. */
+  file?: { title: string; kind: string };
+  /* The company data in the reflex: none of it may appear in the answer's
+   * prompt or the reply. */
+  facts: string[];
+  options: ReframeOption[];
+  answer: number;
+  /* The tool's reply to the answer's prompt. */
+  reply: string;
+  /* What you do with the result yourself, afterwards. */
+  finish: string;
+}
+export interface ReframePractise {
+  kind: "reframe";
+  task: string;
+  requests: ReframeRequest[];
 }
 
 /* Module 5: what do you do now? One incident per screen. */
@@ -809,7 +849,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 

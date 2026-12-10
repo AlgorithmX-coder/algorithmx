@@ -85,7 +85,7 @@ export default function EuAiActPage() {
         },
       ]}
       maps={[
-        "A baseline for everyone: AI Cleared's five modules on what the tools do with data, the four data classes, the firm's approved tools, verifying output, and shadow AI.",
+        "A baseline for everyone: AI Cleared's five modules on what the tools do with data, the four data classes, getting the answer without the data, verifying output, and shadow AI.",
         "Depth by role: AI Fluent's eight role desks, with scenarios and practice data from that role's own work.",
         "Content matched to the tools: every vendor fact carries the date it was verified, and the course refreshes as the tools change.",
         "The record: a team register showing who has finished each course, module by module, with a CSV download for a client questionnaire or an audit.",

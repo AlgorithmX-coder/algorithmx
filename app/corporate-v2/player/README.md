@@ -86,7 +86,7 @@ A practice component receives `PracticeProps<P>` (`practice/types.ts`):
 | `onBack` | Back to the last Learn screen. |
 | `exitHref` | The course home. |
 
-The practice draws only the left screen (the real software, `width:100%; height:100%`). Register it in `practice/registry.tsx` under its kind. Every kind the manifests use has an entry: `moments`, `inbox`, `phone`, `scene`, `outbox`, `payments`, `calls`, `reports` (Cyber Awareness); `sandbox`, `sort`, `situations`, `triage`, `inspect` (Cleared); `loop`, `spot`, `sources` (Fluent). Kinds without a v2 component show the labelled placeholder.
+The practice draws only the left screen (the real software, `width:100%; height:100%`). Register it in `practice/registry.tsx` under its kind. Every kind the manifests use has an entry: `moments`, `inbox`, `phone`, `scene`, `outbox`, `payments`, `calls`, `reports` (Cyber Awareness); `sandbox`, `sort`, `reframe`, `triage`, `inspect` (Cleared); `loop`, `spot`, `sources` (Fluent). Kinds without a v2 component show the labelled placeholder.
 
 ### The moments
 
@@ -147,9 +147,9 @@ Cleared M2's `sandbox` is `modules/cleared-m2/PastePractice.tsx` (lazy, through 
 
 Cleared M1's `sort` is `modules/cleared-m1/SortPractice.tsx` (registered lazily through `SortEntry.tsx`, so the registry test can import the registry without the tools' fonts). The six windows one at a time, each in its item's tool and tier at full size, with the plan spelled out as the signed-in apps show it (`tierDetail`); the account menu and settings open as for real, so the learner can look closer. The three tiers are coach buttons, one pick per window; the feedback is worded as the live player's (`sortHeading`, `sortTone`) with the item's tell. Sorting scores nothing: `onComplete({})` is the last window's "Continue to Prove".
 
-### The situations
+### The reframe
 
-Cleared M3's `situations` is `modules/cleared-m3/SituationsPractice.tsx`. Ten situations, one at a time, each where it happens: the AI tool in Edge in the stated tier (a situation about the firm's approved tool shows the tool the filled line names, on the work account), ChatGPT on the learner's iPhone with the contract photographed, the firm's case system with a browser extension's pop-up over it, a supplier's portal with its own assistant, and Outlook forwarding a work email to a personal address. Each stops at the moment of decision: nothing is sent. The manifest's line, Fine, Ask first and Not here, and the verdict are in the coach, marked as the live player marks them against the firm's own list (`scenes.ts`). `onComplete({})` is the last situation's "Continue to Prove".
+Cleared M3's `reframe` ("Get the answer without the data") is `modules/cleared-m3/ReframePractice.tsx` (lazy, through `ReframeEntry.tsx`). Six everyday requests (seven on the Finance, Legal and HR desks), one at a time, in the learner's own tool at full size in Edge, on the account each request names (work or personal: the habit is the same). The prompt the reflex would send waits in the composer, with any file attached; nothing is sent. The request, the three ways of asking and the verdict are in the coach. Once one is picked, the clean prompt goes into the tool and the tool answers with the manifest's scripted reply, whichever was picked, so every request ends with the result in hand. No grader is called. Marking is in `logic.ts`. `onComplete({})` is the last request's "Continue to Prove". The `situations` kind (the old M3) has no manifest now and is on the placeholder.
 
 ### The inspect
 
@@ -157,7 +157,7 @@ Cleared M4's `inspect` is `modules/cleared-m4/InspectPractice.tsx` (lazy, throug
 
 ### The triage
 
-Cleared M5's `triage` is `modules/cleared-m5/TriagePractice.tsx`. Six things that happened this month, each where it happened, at full size on the learner's laptop: a browser extension in Edge reading the firm's web app, a draft in the firm's approved tool on the work account, a note-taker bot in a Teams client call, a quarter's total in personal ChatGPT, a photo in the ChatGPT app on the iPhone, a public FAQ in the learner's tool on a free account, and the desk's own incident. The three columns are coach buttons (the software has no control for "who do I tell"); a strip in the coach shows the month, each incident ticked right or wrong once answered. Marking, verdict wording and the reason are the live player's (`logic.ts`). `onComplete({})` is the last incident's "Continue to Prove" ("Start the final assessment" on a final module).
+Cleared M5's `triage` is `modules/cleared-m5/TriagePractice.tsx`. Six things that happened this month, each where it happened, at full size on the learner's laptop: a browser extension in Edge reading the firm's web app, a draft with gaps in the learner's tool on their own account, a note-taker bot in a Teams client call, a quarter's total in personal ChatGPT, a photo in the ChatGPT app on the iPhone, a public FAQ in the learner's tool on a free account, and the desk's own incident. The three columns are coach buttons (the software has no control for "who do I tell"); a strip in the coach shows the month, each incident ticked right or wrong once answered. Marking, verdict wording and the reason are the live player's (`logic.ts`). `onComplete({})` is the last incident's "Continue to Prove" ("Start the final assessment" on a final module).
 
 ## The AI tools
 
