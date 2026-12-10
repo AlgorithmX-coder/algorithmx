@@ -41,7 +41,7 @@ button.cc4-src:disabled { cursor: default; }
 .cc4-tag[data-real="1"] { background: #d5eedf; color: var(--cv2-ok); }
 .cc4-tag[data-real="0"] { background: #f7d6c8; color: var(--cv2-crit); }
 .cc4-open { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cv2-faint); }
-.cc4-quote { margin: 0; padding: 10px 12px; border-left: 3px solid var(--cv2-accent); background: #f6f7f9; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; color: var(--cv2-ink); }
+.cc4-quote { margin: 0; padding: 10px 12px; border-left: 3px solid var(--cv2-accent); background: color-mix(in srgb, var(--cv2-accent) 5%, #fff); border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; color: var(--cv2-ink); }
 .cc4-quote span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
 .cc4-quote[data-tone="crit"] { border-left-color: var(--cv2-crit); }
 .cc4-btn { align-self: flex-start; }

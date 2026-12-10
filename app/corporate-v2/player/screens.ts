@@ -50,6 +50,15 @@ export function sliceFor<T>(items: T[], part: number, parts: number): T[] {
   return items.slice(start, start + size);
 }
 
+/* True when the cards on one screen all share a colour (an untinted card
+ * counts as the accent). player.css then alternates their washes so
+ * neighbouring cards still read apart (owner 2026-12-10). */
+export function sameTint(cards: Pick<LearnCard, "tint">[]): boolean {
+  if (cards.length < 2) return false;
+  const first = cards[0].tint ?? "accent";
+  return cards.every((c) => (c.tint ?? "accent") === first);
+}
+
 /* The cards a cards screen shows. Copied from ClearedPlayer.tsx line 936
  * (cardsFor): the generic AI habit and the vendor matrix build their
  * cards at render time. */

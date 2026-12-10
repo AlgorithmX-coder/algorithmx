@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FIRM, type LearnScreen } from "@/app/ai-cleared/engine/types";
-import { cardsFor } from "./screens";
+import { cardsFor, sameTint } from "./screens";
 
 describe("the firm-rules cards (owner ruling 2026-12-09)", () => {
   it("teach the one generic habit, with no tool lists and no approval", () => {
@@ -10,5 +10,15 @@ describe("the firm-rules cards (owner ruling 2026-12-09)", () => {
     expect(text).toMatch(/company data never goes in/);
     expect(text).toMatch(/Ask your manager or IT team/);
     expect(text).not.toMatch(/approved|Nothing listed|Not allowed/i);
+  });
+});
+
+describe("sameTint: one-colour card screens (owner 2026-12-10)", () => {
+  it("is true only when two or more cards share one colour", () => {
+    expect(sameTint([{ tint: "I" }, { tint: "I" }, { tint: "I" }])).toBe(true);
+    expect(sameTint([{}, { tint: undefined }])).toBe(true);
+    expect(sameTint([{ tint: "R" }, { tint: "C" }, { tint: "I" }, { tint: "P" }])).toBe(false);
+    expect(sameTint([{ tint: "I" }])).toBe(false);
+    expect(sameTint([])).toBe(false);
   });
 });

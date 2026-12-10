@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { DataClass, FirmView, LearnCard, LearnScreen, Tool } from "@/app/ai-cleared/engine/types";
 import { VENDOR_TERMS_INTRO } from "@/app/ai-cleared/content/vendors";
-import { cardsFor, sliceFor, softwareKind, withoutTapLine } from "../screens";
+import { cardsFor, sameTint, sliceFor, softwareKind, withoutTapLine } from "../screens";
 import { SoftwareLearnPlaceholder } from "./Placeholders";
 import FlipList from "@/app/corporate-v2/modules/cyber-toggles/FlipList";
 import type { LearnCoach, LearnVerdict } from "./types";
@@ -179,12 +179,13 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
       const cards = sliceFor(all, part, parts);
       const lead = L.source === "vendors.terms" ? VENDOR_TERMS_INTRO : L.lead;
       const layout = L.columns === 1 || all.length === 1 ? "row" : "grid";
+      const mono = sameTint(cards);
       /* The screen's closing note is the point of the cards: it goes in
        * the coach, under the module, so the cards keep the page. */
       return {
         page: (
           <Page eyebrow={eyebrow} heading={withoutTapLine(t(L.heading))} lead={part === 0 && lead ? t(lead) : undefined} wide>
-            <div className="cvp-cards" data-layout={layout} data-count={cards.length}>
+            <div className="cvp-cards" data-layout={layout} data-count={cards.length} data-mono={mono ? "true" : undefined}>
               {cards.map((c, k) => <Card key={k} c={c} t={t} layout={layout} />)}
             </div>
           </Page>

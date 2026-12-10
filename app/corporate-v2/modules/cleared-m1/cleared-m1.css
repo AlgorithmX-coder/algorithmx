@@ -13,6 +13,7 @@
 /* ---- toggles: the three switches, in the coach ---- */
 .cc1-sws { display: flex; flex-direction: column; gap: 7px; }
 .cc1-sw { padding: 9px 11px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
+.cc1-sw[data-on="1"] { background: color-mix(in srgb, var(--cv2-accent) 6%, #fff); }
 .cc1-sw[data-last="1"] { border-color: var(--cv2-accent); box-shadow: 0 0 0 3px var(--cv2-accent-soft); }
 .cc1-sw-head { display: flex; align-items: baseline; gap: 8px; }
 .cc1-sw-head b { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--cv2-ink); line-height: 1.35; }
