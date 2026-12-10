@@ -127,7 +127,8 @@ export function Coach({
           </div>
         )}
         {rules && (
-          <details className="cv2-rules">
+          {/* Open from the start: staff see their company's AI rules without hunting (owner, 2026-12-10). */}
+          <details className="cv2-rules" open>
             <summary>Quick reference</summary>
             {rules}
           </details>
