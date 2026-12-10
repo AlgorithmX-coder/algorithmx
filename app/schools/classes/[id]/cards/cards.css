@@ -51,14 +51,21 @@
 /* What the child reads first, in the face a class reads off a board. */
 .axcards .cname {font:700 2.5rem var(--font-fredoka),system-ui,sans-serif;line-height:1.04;
   margin:0;color:#0b1020;word-break:break-word}
-.axcards .cway {padding:10px 14px 11px;border-radius:14px;background:var(--k2);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.axcards .cway {padding:10px 14px 11px;border-radius:14px;background:var(--k2);-webkit-print-color-adjust:exact;print-color-adjust:exact;container-type:inline-size}
 
 .axcards .cgo {font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
   color:var(--k);margin:0 0 2px}
 /* The address is typed exactly, so it looks like a thing to be typed. 0 and
-   O have to be told apart by a six year old. */
-.axcards .clink {font:700 1.22rem var(--font-jetbrains),ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;
-  margin:0;color:#0b1020;word-break:break-all;line-height:1.3}
+   O have to be told apart by a six year old.
+
+   ONE LINE, always. It used to break anywhere, and in print the last
+   character of the class code dropped to a line of its own, where a child
+   typing it would miss it. The face is monospaced, so the width is known:
+   each character is about .62em wide, and --n (set on the element) is how
+   many there are. The type is the usual size when that fits the box and
+   shrinks just enough when it does not. */
+.axcards .clink {--fit:calc(100cqw / (var(--n, 30) * .625));font:700 1.22rem var(--font-jetbrains),ui-monospace,Menlo,Consolas,monospace;font-size:min(1.22rem,var(--fit));letter-spacing:.01em;
+  margin:0;color:#0b1020;white-space:nowrap;line-height:1.3}
 
 .axcards .csteps {margin:auto 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px}
 .axcards .csteps li {display:flex;align-items:center;gap:9px;font-size:.95rem;font-weight:700;line-height:1.3;color:var(--ink)}
@@ -96,7 +103,7 @@
   .axcards .cname {font-size:21pt}
   .axcards .cway {padding:1.5mm 3mm 1.7mm;border-radius:2.4mm}
   .axcards .cgo {font-size:6.5pt;margin:0}
-  .axcards .clink {font-size:11.5pt;line-height:1.2}
+  .axcards .clink {font-size:min(11.5pt,var(--fit));line-height:1.2}
   .axcards .csteps {gap:.8mm 4mm}
   .axcards .csteps li {font-size:8.6pt;line-height:1.2;gap:1.6mm}
   .axcards .csteps b {font-size:7.4pt}
