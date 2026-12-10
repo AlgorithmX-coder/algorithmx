@@ -187,3 +187,164 @@ export function Switch({ prefix, on, onChange, label }: { prefix: string; on: bo
     </button>
   );
 }
+
+/* ---------------- Practice layer: every control does something ----------------
+ * Owner 2026-12-10: "Just have everything functional, whatever you're
+ * showing, just so they can play around with it." Every control a tool
+ * draws answers locally: a switch flips and stays flipped for the visit, a
+ * settings section shows its own rows, and a control whose real action is
+ * impossible here (export, upload, sign out) opens a small dialog or a
+ * short note saying what the real app would do. Nothing leaves the
+ * browser: no control makes a network call. */
+
+export type SimAction = { label: string; tone?: "primary" | "danger"; run?: () => void };
+export type SimDialog = { title: string; body: ReactNode; actions?: SimAction[] };
+export type Sim = {
+  /** A short note at the foot of the tool, gone after a few seconds. */
+  say: (text: string) => void;
+  /** A small dialog over the tool. Any action closes it. */
+  show: (d: SimDialog) => void;
+  close: () => void;
+};
+
+export const NOTE_MS = 3600;
+
+/** The practice layer for one tool: `layer` is drawn last inside the
+ * tool's root (which the CSS positions), the rest is handed to controls. */
+export function useSim(): Sim & { layer: ReactNode } {
+  const [note, setNote] = useState<{ id: number; text: string } | null>(null);
+  const [dialog, setDialog] = useState<SimDialog | null>(null);
+  const t = useRef<number | null>(null);
+  const n = useRef(0);
+  const say = useCallback((text: string) => {
+    n.current += 1;
+    setNote({ id: n.current, text });
+    if (t.current) window.clearTimeout(t.current);
+    t.current = window.setTimeout(() => setNote(null), NOTE_MS);
+  }, []);
+  const show = useCallback((d: SimDialog) => setDialog(d), []);
+  const close = useCallback(() => setDialog(null), []);
+  useEffect(() => () => { if (t.current) window.clearTimeout(t.current); }, []);
+  useEffect(() => {
+    if (!dialog) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setDialog(null); };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [dialog]);
+  const actions = dialog?.actions?.length ? dialog.actions : [{ label: "OK", tone: "primary" as const }];
+  const layer = (
+    <>
+      {dialog && (
+        <div className="tx-dim" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+          <div className="tx-dlg" role="dialog" aria-label={dialog.title}>
+            <h3>{dialog.title}</h3>
+            <div className="tx-dlg-b">{dialog.body}</div>
+            <div className="tx-dlg-f">
+              {actions.map((a) => (
+                <button type="button" key={a.label} className={`tx-btn ${a.tone ?? ""}`} onClick={() => { close(); a.run?.(); }}>{a.label}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {note && <div key={note.id} className="tx-note" role="status">{note.text}</div>}
+    </>
+  );
+  return { say, show, close, layer };
+}
+
+/** The note for a page or panel this practice copy does not draw. */
+export function opensText(what: string): string {
+  return `In the real app, this opens ${what}.`;
+}
+
+/** The note for a recent chat. */
+export function recentText(title: string): string {
+  return `In the real app, this opens your chat “${title}”.`;
+}
+
+export const ATTACH_NOTE = "In the real app, this adds files or photos. Nothing can be uploaded from this practice copy.";
+export const VOICE_NOTE = "Voice is not part of this practice copy. Type your prompt instead.";
+export const STOP_NOTE = "In the real app, this stops the reply where it is.";
+export const RETRY_NOTE = "In the real app, this writes the reply again.";
+export const SHARE_NOTE = "In the real app, this shares the reply. Nothing is shared from this practice copy.";
+export const UPGRADE_NOTE = "In the real app, this shows the paid plans.";
+export const SIGN_OUT_NOTE = "You stay signed in to this practice copy, so the lesson can carry on.";
+export const CONNECT_NOTE = "Connecting needs a real account. Nothing connects from this practice copy.";
+
+/** Settings a tool keeps for the visit: a switch stays where the learner
+ * left it after the settings close. */
+export function usePrefs<T extends Record<string, boolean | string>>(initial: T): [T, <K extends keyof T>(k: K, v: T[K]) => void] {
+  const [v, setV] = useState<T>(initial);
+  const set = useCallback(<K extends keyof T>(k: K, x: T[K]) => setV((o) => ({ ...o, [k]: x })), []);
+  return [v, set];
+}
+
+/** A plain dropdown for a settings row. */
+export function SimSelect({ value, options, onChange, label }: { value: string; options: string[]; onChange: (v: string) => void; label: string }) {
+  return (
+    <select className="tx-select" value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}>
+      {options.map((o) => <option key={o} value={o}>{o}</option>)}
+    </select>
+  );
+}
+
+/** A short list of choices, one picked (a voice, a theme). */
+export function SimRadio({ value, options, onChange, label }: { value: string; options: { id: string; sub?: string }[]; onChange: (v: string) => void; label: string }) {
+  return (
+    <div className="tx-radio" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button type="button" key={o.id} role="radio" aria-checked={o.id === value} className="tx-radio-i" onClick={() => onChange(o.id)}>
+          <i />
+          <span>{o.id}{o.sub && <small style={{ display: "block", opacity: 0.7, fontSize: 12.5 }}>{o.sub}</small>}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A usage meter for a plan's limits. */
+export function SimMeter({ label, pct, sub }: { label: string; pct: number; sub: string }) {
+  return (
+    <div className="tx-meter">
+      <div className="tx-meter-h"><b>{label}</b><span>{pct}% used</span></div>
+      <div className="tx-meter-bar"><i style={{ width: `${pct}%` }} /></div>
+      <small>{sub}</small>
+    </div>
+  );
+}
+
+/** The Search chats dialog: filters the tool's recent chats as you type. */
+export function SearchChats({ recents, onOpen }: { recents: string[]; onOpen: (title: string) => void }) {
+  const [q, setQ] = useState("");
+  const hits = recents.filter((r) => r.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className="tx-search">
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+      <input className="tx-input" autoFocus value={q} placeholder="Search chats" aria-label="Search chats" onChange={(e) => setQ(e.target.value)} />
+      <div className="tx-list">
+        {hits.length ? hits.map((r) => (
+          <button type="button" key={r} className="tx-list-i" onClick={() => onOpen(r)}>{r}</button>
+        )) : <p className="tx-empty">No chats match.</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Opens the Search chats dialog over a tool. */
+export function showSearch(sim: Sim, recents: string[]) {
+  sim.show({
+    title: "Search chats",
+    body: <SearchChats recents={recents} onOpen={(r) => { sim.close(); sim.say(recentText(r)); }} />,
+    actions: [{ label: "Close" }],
+  });
+}
+
+/** The Share dialog, the same for a chat in every tool. */
+export function showShare(sim: Sim) {
+  sim.show({
+    title: "Share chat",
+    body: <p>A share link lets anyone who has it read this chat. In this practice copy no link is made and nothing leaves your browser.</p>,
+    actions: [{ label: "Cancel" }, { label: "Create link", tone: "primary", run: () => sim.say("No link was made. This is a practice copy.") }],
+  });
+}

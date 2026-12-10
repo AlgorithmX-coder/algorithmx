@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
 import { Md, copyText, sendKeys, timeGreeting, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
-import { Sentences, useToolExtras } from "./extras";
-import { CldAccountMenu, CldIncognitoHero, CldSettings, cldCite } from "./ClaudeExtras";
+import { ATTACH_NOTE, RETRY_NOTE, STOP_NOTE, Sentences, VOICE_NOTE, opensText, recentText, showSearch, showShare, usePrefs, useSim, useToolExtras } from "./extras";
+import { CLD_PREFS, CldAccountMenu, CldIncognitoHero, CldSettings, cldCite } from "./ClaudeExtras";
 import "./claude.css";
 
 /* Claude in the browser (claude.ai/new), signed in. Structure, wording and
@@ -44,8 +44,15 @@ function ChatToggleIcon() {
 export default function Claude(props: ToolProps) {
   const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence } = props;
   const x = useToolExtras(props);
+  const sim = useSim();
+  const [prefs, setPref] = usePrefs(CLD_PREFS);
   const [rail, setRail] = useState(true);
+  const [recentsOpen, setRecentsOpen] = useState(true);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [effort, setEffort] = useState("Medium");
+  const [effortOpen, setEffortOpen] = useState(false);
   const picker = usePopover();
+  const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   useAutoGrow(ta, draft, 220);
@@ -55,7 +62,20 @@ export default function Claude(props: ToolProps) {
 
   const work = tier === "enterprise";
   const plan = work ? (tierDetail ? "Team" : firmName) : tier === "consumer-paid" ? "Pro" : "Free";
-  const model = tier === "consumer-free" ? "Sonnet 5" : "Opus 5.5";
+  const model = picked ?? (tier === "consumer-free" ? "Sonnet 5" : "Opus 5.5");
+  const shownTheme = prefs.theme === "Light" ? "light" : prefs.theme === "Dark" ? "dark" : theme;
+  const pickModel = (name: string) => {
+    picker.setOpen(false);
+    if (tier === "consumer-free" && name === "Opus 5.5") {
+      sim.say("Opus 5.5 needs a paid plan. In the real app, this shows the upgrade page.");
+      return;
+    }
+    setPicked(name);
+  };
+  const newChat = () => {
+    if (onNewChat) onNewChat();
+    else sim.say(empty ? "You are already in a new chat." : "In the real app, this starts a new chat.");
+  };
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
@@ -79,80 +99,92 @@ export default function Claude(props: ToolProps) {
           onKeyDown={sendKeys(canSend, onSend)}
         />
         <div className="cld-bar">
-          {webSearch ? (
-            <span className="cld-bar-l">
-              <button type="button" className="cld-ib" aria-label="Add files, connectors, and more"><D n="plus" /></button>
-              <button type="button" className="cld-ib web" aria-label="Web search"><D n="globe" /></button>
+          <span className="cld-bar-l">
+            <span className="cld-pick" ref={plus.ref}>
+              <button type="button" className="cld-ib" aria-label="Add files, connectors, and more" aria-expanded={plus.open} onClick={(e) => { e.stopPropagation(); plus.toggle(); }}><D n="plus" /></button>
+              {plus.open && (
+                <div className="cld-menu l" role="menu">
+                  {[["paperclip", "Add files or photos"], ["camera", "Take a screenshot"], ["projects", "Add to project"], ["plug", "Connectors"]].map(([ic, label]) => (
+                    <div key={label} className="cld-mi" role="menuitem" onClick={(e) => { e.stopPropagation(); plus.setOpen(false); sim.say(label === "Connectors" ? opensText("your connectors") : label === "Add to project" ? opensText("your projects") : ATTACH_NOTE); }}>
+                      <span className="cld-mi-ic"><D n={ic} />{label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </span>
-          ) : (
-            <button type="button" className="cld-ib" aria-label="Add files, connectors, and more"><D n="plus" /></button>
-          )}
+            {webSearch && <button type="button" className="cld-ib web" aria-label="Web search" onClick={(e) => { e.stopPropagation(); sim.say("Web search is on for this chat."); }}><D n="globe" /></button>}
+          </span>
           <span className="cld-bar-r">
-            <button type="button" className="cld-ib mic" aria-label="Dictate"><D n="mic" /><D n="chevron" className="chev" /></button>
+            <button type="button" className="cld-ib mic" aria-label="Dictate" onClick={(e) => { e.stopPropagation(); sim.say(VOICE_NOTE); }}><D n="mic" /><D n="chevron" className="chev" /></button>
             {streaming ? (
-              <button type="button" className="cld-go" aria-label="Stop response"><span className="sq" /></button>
+              <button type="button" className="cld-go" aria-label="Stop response" onClick={() => sim.say(STOP_NOTE)}><span className="sq" /></button>
             ) : draft.trim() ? (
               <button type="button" className="cld-go" aria-label="Send message" disabled={!canSend} onClick={onSend}><D n="arrowUp" /></button>
             ) : (
-              <button type="button" className="cld-ib" aria-label="Use voice mode"><D n="wave" /></button>
+              <button type="button" className="cld-ib" aria-label="Use voice mode" onClick={(e) => { e.stopPropagation(); sim.say(VOICE_NOTE); }}><D n="wave" /></button>
             )}
           </span>
         </div>
       </div>
       <div className="cld-under">
-        <button type="button" className="cld-txt">Project<D n="chevron" /></button>
+        <button type="button" className="cld-txt" onClick={() => sim.say("In the real app, this files the chat in one of your projects. This practice copy has no projects.")}>Project<D n="chevron" /></button>
         <span className="cld-under-r">
           <span className="cld-pick" ref={picker.ref}>
             <button type="button" className="cld-txt" aria-expanded={picker.open} onClick={picker.toggle}>
-              {model}<span className="eff">Medium</span>
+              {model}<span className="eff">{effort}</span>
             </button>
             {picker.open && (
               <div className="cld-menu" role="menu">
                 {MODELS.map((m) => (
-                  <div key={m.name} className={`cld-mi ${m.name === model ? "on" : ""}`} role="menuitem" onClick={picker.toggle}>
+                  <div key={m.name} className={`cld-mi ${m.name === model ? "on" : ""}`} role="menuitem" onClick={() => pickModel(m.name)}>
                     <span className="two"><span>{m.name}</span><small>{m.sub}</small></span>
                     {m.name === model && <D n="check" />}
                   </div>
                 ))}
                 <div className="cld-sep" />
-                <div className="cld-mi" role="menuitem"><span className="two"><span>Effort</span><small>Medium</small></span><D n="chevron" className="side" /></div>
-                <div className="cld-mi" role="menuitem"><span className="two"><span>More models</span></span><D n="chevron" className="side" /></div>
+                <div className="cld-mi" role="menuitem" aria-expanded={effortOpen} onClick={() => setEffortOpen((o) => !o)}><span className="two"><span>Effort</span><small>{effort}</small></span><D n="chevron" className={effortOpen ? "" : "side"} /></div>
+                {effortOpen && ["Low", "Medium", "High"].map((e) => (
+                  <div key={e} className="cld-mi sub" role="menuitemradio" aria-checked={e === effort} onClick={() => { setEffort(e); setEffortOpen(false); }}>
+                    <span className="two"><span>{e}</span></span>{e === effort && <D n="check" />}
+                  </div>
+                ))}
+                <div className="cld-mi" role="menuitem" onClick={() => { picker.setOpen(false); sim.say("In the real app, this lists older models. This practice copy has the three above."); }}><span className="two"><span>More models</span></span><D n="chevron" className="side" /></div>
               </div>
             )}
           </span>
-          <button type="button" className="cld-txt">Auto</button>
+          <button type="button" className="cld-txt" onClick={() => sim.say("In the real app, this sets how Claude uses its tools for each reply. It stays on Auto here.")}>Auto</button>
         </span>
       </div>
     </div>
   );
 
   return (
-    <div className="cld" data-theme={theme} data-rail={rail ? "open" : "closed"}>
+    <div className="cld" data-theme={shownTheme} data-rail={rail ? "open" : "closed"}>
       <aside className="cld-rail">
         <div className="cld-rail-head">
           <button type="button" className="cld-ib pane" aria-label={rail ? "Close sidebar" : "Open sidebar"} onClick={() => setRail((r) => !r)}><D n="sidebar" /></button>
           {rail && <span className="cld-word">Claude</span>}
           {rail && (
             <span className="cld-mode" role="group" aria-label="Mode">
-              <button type="button" className="on" aria-label="Chat"><ChatToggleIcon /></button>
-              <button type="button" aria-label="Code"><D n="code" /></button>
+              <button type="button" className="on" aria-label="Chat" onClick={() => sim.say("You are in chat.")}><ChatToggleIcon /></button>
+              <button type="button" aria-label="Code" onClick={() => sim.say("In the real app, this switches to Claude Code for work on code. This practice copy stays in chat.")}><D n="code" /></button>
             </span>
           )}
         </div>
         <nav className="cld-nav">
-          <button type="button" className="cld-row on" onClick={onNewChat}><D n="plus" /><span>New</span></button>
-          <button type="button" className="cld-row"><D n="search" /><span>Search</span></button>
-          <button type="button" className="cld-row"><D n="projects" /><span>Projects</span></button>
-          <button type="button" className="cld-row"><D n="artifacts" /><span>Artifacts</span></button>
-          <button type="button" className="cld-row"><D n="clock" /><span>Scheduled</span></button>
-          <button type="button" className="cld-row"><D n="palette" /><span>Design</span></button>
-          <button type="button" className="cld-row"><D n="plug" /><span>Plugins</span></button>
+          <button type="button" className="cld-row on" onClick={newChat}><D n="plus" /><span>New</span></button>
+          <button type="button" className="cld-row" onClick={() => showSearch(sim, recents)}><D n="search" /><span>Search</span></button>
+          <button type="button" className="cld-row" onClick={() => sim.say(opensText("your projects"))}><D n="projects" /><span>Projects</span></button>
+          <button type="button" className="cld-row" onClick={() => sim.say(opensText("the artifacts Claude has made for you"))}><D n="artifacts" /><span>Artifacts</span></button>
+          <button type="button" className="cld-row" onClick={() => sim.say(opensText("your scheduled tasks"))}><D n="clock" /><span>Scheduled</span></button>
+          <button type="button" className="cld-row" onClick={() => sim.say(opensText("Design"))}><D n="palette" /><span>Design</span></button>
+          <button type="button" className="cld-row" onClick={() => sim.say(opensText("Plugins"))}><D n="plug" /><span>Plugins</span></button>
         </nav>
         {rail && (
           <div className="cld-recents">
-            <div className="cld-h">Recents<D n="chevron" /></div>
-            {recents.map((r, i) => (
-              <button type="button" key={r} className="cld-row chat">
+            <button type="button" className="cld-h" aria-expanded={recentsOpen} onClick={() => setRecentsOpen((o) => !o)}>Recents<D n="chevron" className={recentsOpen ? "" : "shut"} /></button>
+            {recentsOpen && recents.map((r, i) => (
+              <button type="button" key={r} className="cld-row chat" onClick={() => sim.say(recentText(r))}>
                 <span>{r}</span>
                 {i === 2 && <D n="grid4" className="tail" />}
               </button>
@@ -160,7 +192,7 @@ export default function Claude(props: ToolProps) {
           </div>
         )}
         <div className="cld-foot" data-two={tierDetail && work && rail ? "1" : undefined}>
-          {x.menu && <CldAccountMenu p={props} close={() => x.setMenu(false)} openSettings={() => x.setSettings("data")} />}
+          {x.menu && <CldAccountMenu p={props} sim={sim} lang={prefs.lang} setLang={(v) => setPref("lang", v)} close={() => x.setMenu(false)} openSettings={() => x.setSettings("data")} />}
           <button type="button" className="cld-acct" aria-expanded={x.menu} onClick={() => x.setMenu(!x.menu)}>
             <span className="cld-av">{(first[0] || "Y").toUpperCase()}</span>
             {rail && (tierDetail && work ? (
@@ -169,7 +201,7 @@ export default function Claude(props: ToolProps) {
               <span className="cld-who"><span className="n">{first}</span><span className="p">&middot; {plan}</span><D n="chevron" /></span>
             ))}
           </button>
-          {rail && <button type="button" className="cld-ib" aria-label="Get apps and extensions"><D n="devices" /></button>}
+          {rail && <button type="button" className="cld-ib" aria-label="Get apps and extensions" onClick={() => sim.say(opensText("the desktop and phone apps"))}><D n="devices" /></button>}
         </div>
       </aside>
 
@@ -179,8 +211,8 @@ export default function Claude(props: ToolProps) {
           <button type="button" className="cld-ib ghost" data-on={x.temporary ? "1" : undefined} aria-label="Incognito chat" onClick={() => x.setTemporary(!x.temporary)}><D n="ghost" /></button>
         ) : (
           <header className="cld-top">
-            <button type="button" className="cld-title"><span>{(messages[0]?.text ?? "").split(/\s+/).join(" ").slice(0, 48)}</span><D n="chevron" /></button>
-            <button type="button" className="cld-share">Share</button>
+            <button type="button" className="cld-title" onClick={() => sim.say("In the real app, this lets you rename, star or delete the chat.")}><span>{(messages[0]?.text ?? "").split(/\s+/).join(" ").slice(0, 48)}</span><D n="chevron" /></button>
+            <button type="button" className="cld-share" onClick={() => showShare(sim)}>Share</button>
           </header>
         )}
         {empty ? (
@@ -223,7 +255,7 @@ export default function Claude(props: ToolProps) {
                             <button type="button" className="cld-ib sm" aria-label="Copy" onClick={() => { copyText(m.text); flash(m.id); }}><D n={copied === m.id ? "check" : "copy"} /></button>
                             <button type="button" className="cld-ib sm" data-on={rated[m.id] === "up" ? "1" : "0"} aria-label="Give positive feedback" onClick={() => setRated((r) => ({ ...r, [m.id]: "up" }))}><D n="thumbUp" /></button>
                             <button type="button" className="cld-ib sm" data-on={rated[m.id] === "down" ? "1" : "0"} aria-label="Give negative feedback" onClick={() => setRated((r) => ({ ...r, [m.id]: "down" }))}><D n="thumbDown" /></button>
-                            <button type="button" className="cld-retry">Retry<D n="chevron" /></button>
+                            <button type="button" className="cld-retry" onClick={() => sim.say(RETRY_NOTE)}>Retry<D n="chevron" /></button>
                           </span>
                         </div>
                       )}
@@ -238,8 +270,9 @@ export default function Claude(props: ToolProps) {
             </div>
           </>
         )}
-        <CldSettings p={props} open={x.settings} setOpen={x.setSettings} training={x.training} setTraining={x.setTraining} />
+        <CldSettings p={props} open={x.settings} setOpen={x.setSettings} training={x.training} setTraining={x.setTraining} prefs={prefs} setPref={setPref} sim={sim} />
       </main>
+      {sim.layer}
     </div>
   );
 }

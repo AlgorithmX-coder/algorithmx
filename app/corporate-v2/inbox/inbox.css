@@ -180,3 +180,22 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* every drawn control answers (simNotes.ts): a short note just above
+ * the control that was pressed */
+.ibx-note {
+  position: absolute;
+  z-index: 60;
+  transform: translate(-50%, -100%);
+  width: max-content;
+  max-width: 320px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #1f1f1f;
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}

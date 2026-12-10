@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
 import { Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
-import { Sentences, useToolExtras } from "./extras";
-import { CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
+import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
+import { COP_PREFS, CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
 import "./copilot.css";
 
 /* Microsoft Copilot after the 2026 refresh, signed in. Structure, wording
@@ -48,8 +48,12 @@ function NewChatIcon() {
 export default function Copilot(props: ToolProps) {
   const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence } = props;
   const x = useToolExtras(props);
+  const sim = useSim();
+  const [prefs, setPref] = usePrefs(COP_PREFS);
+  const [mode, setMode] = useState(0);
   const [rail, setRail] = useState(true);
   const picker = usePopover();
+  const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   useAutoGrow(ta, draft, 200);
@@ -61,14 +65,19 @@ export default function Copilot(props: ToolProps) {
   const free = tier === "consumer-free";
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
+  const shownTheme = prefs.theme === "Light" ? "light" : prefs.theme === "Dark" ? "dark" : theme;
+  const newChat = () => {
+    if (onNewChat) onNewChat();
+    else sim.say(empty ? "You are already in a new chat." : "In the real app, this starts a new chat.");
+  };
   const chips = work ? ["Files", "Emails", "People", "Meetings"] : ["Explore", "Shop", "Play"];
 
   const go = streaming ? (
-    <button type="button" className="cop-go" aria-label="Stop responding"><span className="sq" /></button>
+    <button type="button" className="cop-go" aria-label="Stop responding" onClick={() => sim.say(STOP_NOTE)}><span className="sq" /></button>
   ) : draft.trim() ? (
     <button type="button" className="cop-go" aria-label="Submit message" disabled={!canSend} onClick={onSend}><D n="arrowUp" /></button>
   ) : (
-    <button type="button" className="cop-go voice" aria-label="Talk to Copilot"><D n="wave" /></button>
+    <button type="button" className="cop-go voice" aria-label="Talk to Copilot" onClick={(e) => { e.stopPropagation(); sim.say(VOICE_NOTE); }}><D n="wave" /></button>
   );
 
   const composer = (
@@ -79,14 +88,21 @@ export default function Copilot(props: ToolProps) {
           <span className="t"><b>{attachment.title}</b><small>{attachment.kind}</small></span>
         </div>
       )}
-      {webSearch ? (
-        <span className="cop-tool">
-          <button type="button" className="cop-ib plus" aria-label="Add content"><D n="plus" /></button>
-          <button type="button" className="cop-chip2"><D n="globe" />Web search</button>
+      <span className="cop-tool">
+        <span className="cop-pick" ref={plus.ref}>
+          <button type="button" className="cop-ib plus" aria-label="Add content" aria-expanded={plus.open} onClick={(e) => { e.stopPropagation(); plus.toggle(); }}><D n="plus" /></button>
+          {plus.open && (
+            <div className="cop-menu up" role="menu">
+              {[["file", "Upload a file"], ["image", "Upload an image"], ["camera", "Take a photo"]].map(([ic, label]) => (
+                <div key={label} className="cop-mi" role="menuitem" onClick={(e) => { e.stopPropagation(); plus.setOpen(false); sim.say(ATTACH_NOTE); }}>
+                  <span className="cop-mi-ic"><D n={ic} />{label}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </span>
-      ) : (
-        <button type="button" className="cop-ib plus" aria-label="Add content"><D n="plus" /></button>
-      )}
+        {webSearch && <button type="button" className="cop-chip2" onClick={(e) => { e.stopPropagation(); sim.say("Web search is on for this chat."); }}><D n="globe" />Web search</button>}
+      </span>
       <textarea
         ref={ta}
         rows={1}
@@ -102,13 +118,13 @@ export default function Copilot(props: ToolProps) {
 
   const pick = (
     <div className="cop-pick" ref={picker.ref}>
-      <button type="button" className="cop-auto" aria-expanded={picker.open} onClick={picker.toggle}>Auto<D n="chevron" /></button>
+      <button type="button" className="cop-auto" aria-expanded={picker.open} onClick={picker.toggle}>{MODES[mode].name}<D n="chevron" /></button>
       {picker.open && (
         <div className="cop-menu" role="menu">
           {MODES.map((m, i) => (
-            <div key={m.name} className={`cop-mi ${i === 0 ? "on" : ""}`} role="menuitem" onClick={picker.toggle}>
+            <div key={m.name} className={`cop-mi ${i === mode ? "on" : ""}`} role="menuitem" onClick={() => { setMode(i); picker.setOpen(false); }}>
               <span className="two"><span>{m.name}</span><small>{m.sub}</small></span>
-              {i === 0 && <D n="check" />}
+              {i === mode && <D n="check" />}
             </div>
           ))}
         </div>
@@ -117,30 +133,30 @@ export default function Copilot(props: ToolProps) {
   );
 
   return (
-    <div className="cop" data-theme={theme} data-rail={rail ? "open" : "closed"}>
+    <div className="cop" data-theme={shownTheme} data-rail={rail ? "open" : "closed"}>
       <aside className="cop-rail">
         <div className="cop-rail-head">
           {rail && <span className="cop-word">Copilot</span>}
           <span className="cop-head-ic">
-            {rail && <button type="button" className="cop-ib" aria-label="Microsoft 365 apps"><Waffle /></button>}
+            {rail && <button type="button" className="cop-ib" aria-label="Microsoft 365 apps" onClick={() => sim.say(opensText("the Microsoft 365 apps"))}><Waffle /></button>}
             <button type="button" className="cop-ib" aria-label={rail ? "Close side pane" : "Open side pane"} onClick={() => setRail((r) => !r)}><D n="sidebar" /></button>
           </span>
         </div>
         <nav className="cop-nav">
-          <button type="button" className="cop-row on" onClick={onNewChat}><NewChatIcon /><span>New chat</span></button>
-          <button type="button" className="cop-row"><D n="search" /><span>Search</span></button>
-          <button type="button" className="cop-row"><D n="library" /><span>Library</span></button>
-          <button type="button" className="cop-row"><D n="notebook" /><span>Notebooks</span></button>
-          <button type="button" className="cop-row"><D n="learn" /><span>Learn</span></button>
+          <button type="button" className="cop-row on" onClick={newChat}><NewChatIcon /><span>New chat</span></button>
+          <button type="button" className="cop-row" onClick={() => showSearch(sim, recents)}><D n="search" /><span>Search</span></button>
+          <button type="button" className="cop-row" onClick={() => sim.say(opensText("your Library"))}><D n="library" /><span>Library</span></button>
+          <button type="button" className="cop-row" onClick={() => sim.say(opensText("your Notebooks"))}><D n="notebook" /><span>Notebooks</span></button>
+          <button type="button" className="cop-row" onClick={() => sim.say(opensText("Learn"))}><D n="learn" /><span>Learn</span></button>
         </nav>
         {rail && (
           <div className="cop-chats">
             <div className="cop-h">Chats</div>
-            {recents.map((r) => <button type="button" key={r} className="cop-row chat"><span>{r}</span></button>)}
+            {recents.map((r) => <button type="button" key={r} className="cop-row chat" onClick={() => sim.say(recentText(r))}><span>{r}</span></button>)}
           </div>
         )}
         <div className="cop-foot">
-          {x.menu && <CopAccountMenu p={props} close={() => x.setMenu(false)} openSettings={() => x.setSettings("data")} />}
+          {x.menu && <CopAccountMenu p={props} sim={sim} close={() => x.setMenu(false)} openSettings={() => x.setSettings("data")} />}
           <div className="cop-acct" role="button" tabIndex={0} aria-expanded={x.menu} aria-label="Account manager" onClick={() => x.setMenu(!x.menu)}>
             <span className="cop-av">{initials(learnerName)}</span>
             {rail && (work ? (
@@ -150,7 +166,7 @@ export default function Copilot(props: ToolProps) {
             ))}
             {rail && <button type="button" className="cop-ib cog" aria-label="Settings" onClick={(e) => { e.stopPropagation(); x.setSettings("data"); }}><D n="settings" /></button>}
           </div>
-          {free && rail && <button type="button" className="cop-upg wide">Upgrade</button>}
+          {free && rail && <button type="button" className="cop-upg wide" onClick={() => sim.say(UPGRADE_NOTE)}>Upgrade</button>}
         </div>
       </aside>
 
@@ -160,8 +176,8 @@ export default function Copilot(props: ToolProps) {
           <div className="cop-top-r">
             {work && <span className="cop-shield" title="Enterprise data protection applies to this chat"><D n="shield" /></span>}
             <button type="button" className="cop-ib" data-temp={x.temporary ? "1" : undefined} aria-label={work ? "Temporary chat" : "Start a private conversation"} onClick={() => x.setTemporary(!x.temporary)}><D n="chatDashed" dashed /></button>
-            {free && <button type="button" className="cop-upg pill">Upgrade</button>}
-            <button type="button" className="cop-ib" aria-label="More options"><D n="more" /></button>
+            {free && <button type="button" className="cop-upg pill" onClick={() => sim.say(UPGRADE_NOTE)}>Upgrade</button>}
+            <button type="button" className="cop-ib" aria-label="More options" onClick={() => sim.say(empty ? "In the real app, this has options such as giving feedback." : "In the real app, this lets you rename, share or delete the chat.")}><D n="more" /></button>
           </div>
         </header>
 
@@ -171,8 +187,8 @@ export default function Copilot(props: ToolProps) {
               {x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}
               {composer}
               <div className="cop-chips">
-                {chips.map((c) => <button type="button" key={c} className="cop-chip">{c}</button>)}
-                <button type="button" className="cop-ib dots" aria-label="More prompts"><D n="more" /></button>
+                {chips.map((c) => <button type="button" key={c} className="cop-chip" onClick={() => sim.say(`In the real app, this suggests prompts for ${c.toLowerCase()}.`)}>{c}</button>)}
+                <button type="button" className="cop-ib dots" aria-label="More prompts" onClick={() => sim.say("In the real app, this shows more prompt ideas.")}><D n="more" /></button>
               </div>
             </div>
           </div>
@@ -206,9 +222,9 @@ export default function Copilot(props: ToolProps) {
                           <button type="button" className="cop-ib sm" aria-label="Copy" onClick={() => { copyText(m.text); flash(m.id); }}><D n={copied === m.id ? "check" : "copy"} /></button>
                           <button type="button" className="cop-ib sm" data-on={rated[m.id] === "up" ? "1" : "0"} aria-label="Like" onClick={() => setRated((r) => ({ ...r, [m.id]: "up" }))}><D n="thumbUp" /></button>
                           <button type="button" className="cop-ib sm" data-on={rated[m.id] === "down" ? "1" : "0"} aria-label="Dislike" onClick={() => setRated((r) => ({ ...r, [m.id]: "down" }))}><D n="thumbDown" /></button>
-                          <button type="button" className="cop-ib sm" aria-label="Share"><D n="share" /></button>
-                          <button type="button" className="cop-ib sm" aria-label="Regenerate"><D n="retry" /></button>
-                          <button type="button" className="cop-ib sm" aria-label="More options"><D n="more" /></button>
+                          <button type="button" className="cop-ib sm" aria-label="Share" onClick={() => sim.say(SHARE_NOTE)}><D n="share" /></button>
+                          <button type="button" className="cop-ib sm" aria-label="Regenerate" onClick={() => sim.say(RETRY_NOTE)}><D n="retry" /></button>
+                          <button type="button" className="cop-ib sm" aria-label="More options" onClick={() => sim.say("In the real app, this has more options for this reply, such as Read aloud.")}><D n="more" /></button>
                         </div>
                       )}
                     </div>
@@ -223,7 +239,8 @@ export default function Copilot(props: ToolProps) {
           </>
         )}
       </main>
-      <CopSettings p={props} open={x.settings} setOpen={x.setSettings} training={x.training} setTraining={x.setTraining} />
+      <CopSettings p={props} open={x.settings} setOpen={x.setSettings} training={x.training} setTraining={x.setTraining} prefs={prefs} setPref={setPref} sim={sim} />
+      {sim.layer}
     </div>
   );
 }

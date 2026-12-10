@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Google_Sans_Flex } from "next/font/google";
 import type { ToolCitation, ToolMessage, ToolProps, ToolTier } from "./types";
 import { D } from "./drawn";
-import { CiteChip, Switch, citeLookup, faviconFor, firmDomain, signedInEmail, useDismiss, useMaybe } from "./extras";
+import { CiteChip, SIGN_OUT_NOTE, Switch, UPGRADE_NOTE, citeLookup, faviconFor, firmDomain, opensText, signedInEmail, useDismiss, useMaybe, type Sim } from "./extras";
 import { initials } from "./shared";
 import "./gemini-x.css";
 
@@ -21,15 +22,75 @@ const gsansh = Google_Sans_Flex({ subsets: ["latin"], display: "swap", variable:
 
 export const GEMINI_HISTORY_URL = "https://myactivity.google.com/product/gemini";
 
-export function GemSettingsMenu({ p, close }: { p: ToolProps; close: () => void }) {
+/** What the learner sets from Gemini’s Settings & help menu, kept for the visit. */
+export const GEM_PREFS = { theme: "System", workspace: true, youtube: true, maps: true };
+export type GemPrefs = typeof GEM_PREFS;
+type SetPref = <K extends keyof GemPrefs>(k: K, v: GemPrefs[K]) => void;
+
+/* The Apps dialog: its switches keep their own copy while the dialog is
+ * up and write each flip through to the tool’s prefs. */
+function GemApps({ prefs, setPref }: { prefs: GemPrefs; setPref: SetPref }) {
+  const [v, setV] = useState({ workspace: prefs.workspace, youtube: prefs.youtube, maps: prefs.maps });
+  const one = (k: "workspace" | "youtube" | "maps", label: string, sub: string) => (
+    <div className="gem-apps-row">
+      <span><b>{label}</b><small>{sub}</small></span>
+      <Switch prefix="gemh" on={v[k]} onChange={(on) => { setV((o) => ({ ...o, [k]: on })); setPref(k, on); }} label={label} />
+    </div>
+  );
+  return (
+    <div className="gem-apps">
+      {one("workspace", "Google Workspace", "Gmail, Docs, Drive and more")}
+      {one("youtube", "YouTube", "Find videos and answers")}
+      {one("maps", "Google Maps", "Places, routes and travel times")}
+    </div>
+  );
+}
+
+function GemFeedback({ sim }: { sim: Sim }) {
+  const [t, setT] = useState("");
+  return (
+    <div className="tx-search">
+      <p>Tell Google what you think of Gemini. In this practice copy nothing is sent.</p>
+      <textarea className="tx-input gem-fb" value={t} rows={3} aria-label="Your feedback" onChange={(e) => setT(e.target.value)} />
+      <div className="tx-dlg-f">
+        <button type="button" className="tx-btn" onClick={sim.close}>Cancel</button>
+        <button type="button" className="tx-btn primary" onClick={() => { sim.close(); sim.say("Thank you. Nothing was sent: this is a practice copy."); }}>Send</button>
+      </div>
+    </div>
+  );
+}
+
+export function GemSettingsMenu({ p, sim, prefs, setPref, close }: { p: ToolProps; sim: Sim; prefs: GemPrefs; setPref: SetPref; close: () => void }) {
   const ref = useDismiss(true, close);
+  const [theme, setTheme] = useState(false);
+  const note = (t: string) => { sim.say(t); close(); };
+  const run: Record<string, () => void> = {
+    "Saved info": () => { close(); sim.show({ title: "Saved info", body: <p>You have not saved any info yet. Things you ask Gemini to remember about you would be listed here, each one with a delete button.</p> }); },
+    Apps: () => { close(); sim.show({ title: "Apps", body: <GemApps prefs={prefs} setPref={setPref} />, actions: [{ label: "Done", tone: "primary" }] }); },
+    "Your public links": () => { close(); sim.show({ title: "Your public links", body: <p>You have no public links. Chats you share with a link would be listed here, so you can delete them.</p> }); },
+    Theme: () => setTheme((o) => !o),
+    Subscriptions: () => note(UPGRADE_NOTE),
+    "Send feedback": () => { close(); sim.show({ title: "Send feedback", body: <GemFeedback sim={sim} />, actions: [] }); },
+    Help: () => note(opensText("Gemini Help")),
+  };
   const items = ["Saved info", "Apps", "Your public links", "Theme", "Subscriptions", "Send feedback", "Help"];
   return (
     <div className="gem-sm" ref={ref} role="menu">
       {items.map((it) => (
-        <button type="button" key={it} className="gem-sm-i" role="menuitem">
-          <span>{it}</span>{it === "Theme" && <D n="chevronRight" />}
-        </button>
+        <div key={it}>
+          <button type="button" className="gem-sm-i" role="menuitem" aria-expanded={it === "Theme" ? theme : undefined} onClick={run[it]}>
+            <span>{it}</span>{it === "Theme" && <D n={theme ? "chevron" : "chevronRight"} />}
+          </button>
+          {it === "Theme" && theme && ["System", "Light", "Dark"].map((m) => (
+            <button type="button" key={m} className="gem-sm-i sub" role="menuitemradio" aria-checked={prefs.theme === m} onClick={() => {
+              setPref("theme", m);
+              setTheme(false);
+              if (m === "Dark") sim.say("In the real app, Gemini turns dark. This practice copy stays light.");
+            }}>
+              <span>{m}</span>{prefs.theme === m && <D n="check" />}
+            </button>
+          ))}
+        </div>
       ))}
       <div className="gem-sm-sep" />
       <button type="button" className="gem-sm-i" role="menuitem" onClick={() => { p.onOpenUrl?.(GEMINI_HISTORY_URL, "Gemini History"); close(); }}>
@@ -40,8 +101,9 @@ export function GemSettingsMenu({ p, close }: { p: ToolProps; close: () => void 
 }
 
 /** Google's account card from the avatar, top right. */
-export function GemAccountCard({ p, close }: { p: ToolProps; close: () => void }) {
+export function GemAccountCard({ p, sim, close }: { p: ToolProps; sim: Sim; close: () => void }) {
   const ref = useDismiss(true, close);
+  const note = (t: string) => { sim.say(t); close(); };
   const work = (p.tier ?? "enterprise") === "enterprise";
   const first = p.learnerName.trim().split(/\s+/)[0] || p.learnerName;
   const switching = work || !!p.onSwitchAccount;
@@ -52,7 +114,7 @@ export function GemAccountCard({ p, close }: { p: ToolProps; close: () => void }
       {work && <div className="gem-ac-managed">Managed by {firmDomain(p.firmName)}</div>}
       <span className="gem-ac-av" data-tier={p.tier ?? "enterprise"}>{initials(p.learnerName)}</span>
       <div className="gem-ac-hi">Hi, {first}!</div>
-      <button type="button" className="gem-ac-manage">Manage your Google Account</button>
+      <button type="button" className="gem-ac-manage" onClick={() => note(opensText("your Google Account"))}>Manage your Google Account</button>
       <div className="gem-ac-box">
         {switching && (
           <button type="button" className="gem-ac-row" onClick={() => { p.onSwitchAccount?.(work ? "personal" : "work"); close(); }}>
@@ -60,8 +122,8 @@ export function GemAccountCard({ p, close }: { p: ToolProps; close: () => void }
             <span className="t"><b>{p.learnerName}</b><small>{other}</small></span>
           </button>
         )}
-        <button type="button" className="gem-ac-row"><span className="gem-ac-plus"><D n="plus" /></span><span className="t"><b>Add account</b></span></button>
-        <button type="button" className="gem-ac-row"><span className="gem-ac-plus"><D n="logout" /></span><span className="t"><b>Sign out</b></span></button>
+        <button type="button" className="gem-ac-row" onClick={() => note("In the real app, this adds another Google account. This practice copy has the accounts shown.")}><span className="gem-ac-plus"><D n="plus" /></span><span className="t"><b>Add account</b></span></button>
+        <button type="button" className="gem-ac-row" onClick={() => note(SIGN_OUT_NOTE)}><span className="gem-ac-plus"><D n="logout" /></span><span className="t"><b>Sign out</b></span></button>
       </div>
       <div className="gem-ac-foot">Privacy Policy <span>&middot;</span> Terms of Service</div>
     </div>

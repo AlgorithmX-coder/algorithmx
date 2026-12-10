@@ -96,3 +96,18 @@
  * the same chip the composer shows (opt-in: ToolMessage.attachment) */
 .gem-u[data-att="1"] { flex-direction: column; align-items: flex-end; gap: 8px; }
 .gem-u-att { margin: 0; max-width: 82%; }
+
+/* every control works (practice layer): the plus menu, the Theme
+ * sub-list, the location row as a button and the Apps dialog */
+.gem-menu.l { right: auto; left: -4px; width: 220px; }
+.gem-mi-ic { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; }
+.gem-mi-ic svg.d { color: var(--gem-ink2) !important; }
+.gem-sm-i.sub { height: 34px; padding-left: 34px !important; font-size: 13.5px; }
+button.gem-loc { width: 100%; text-align: left; padding: 4px 6px !important; border-radius: 12px; }
+button.gem-loc:hover { background: var(--gem-rail-hover) !important; }
+.gem-apps { display: flex; flex-direction: column; }
+.gem-apps-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #e3e3e3; }
+.gem-apps-row:last-child { border-bottom: none; }
+.gem-apps-row span { display: flex; flex-direction: column; }
+.gem-apps-row small { font-size: 12.5px; color: #5f6368; }
+.gem-fb { height: auto; padding: 8px 12px; resize: vertical; }

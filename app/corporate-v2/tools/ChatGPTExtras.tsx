@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { ToolCitation, ToolMessage, ToolProps, ToolSettingsOpen } from "./types";
 import { D } from "./drawn";
-import { CiteChip, Switch, citeLookup, faviconFor, signedInEmail, useDismiss } from "./extras";
+import { CONNECT_NOTE, CiteChip, SIGN_OUT_NOTE, SimSelect, Switch, UPGRADE_NOTE, citeLookup, faviconFor, opensText, signedInEmail, useDismiss, type Sim } from "./extras";
 import "./chatgpt-x.css";
 
 /* ChatGPT T1 to T2 additions: the account menu, the Settings dialog on
@@ -14,8 +14,9 @@ import "./chatgpt-x.css";
  * the model for everyone", "Temporary chat", 30 days. The other tab names
  * and row labels are from the signed-in app as remembered, not captured. */
 
-export function GptAccountMenu({ p, close, openSettings }: { p: ToolProps; close: () => void; openSettings: () => void }) {
+export function GptAccountMenu({ p, sim, close, openSettings }: { p: ToolProps; sim: Sim; close: () => void; openSettings: (tab?: GptTab) => void }) {
   const ref = useDismiss(true, close);
+  const note = (t: string) => { sim.say(t); close(); };
   const tier = p.tier ?? "enterprise";
   const work = tier === "enterprise";
   const switching = work || !!p.onSwitchAccount;
@@ -39,17 +40,17 @@ export function GptAccountMenu({ p, close, openSettings }: { p: ToolProps; close
         </>
       )}
       <div className="gpt-am-sep" />
-      {!work && <button type="button" className="gpt-am-i" role="menuitem"><D n="gem" /><span className="grow">Upgrade plan</span></button>}
-      <button type="button" className="gpt-am-i" role="menuitem"><D n="sliders" /><span className="grow">Personalization</span></button>
+      {!work && <button type="button" className="gpt-am-i" role="menuitem" onClick={() => note(UPGRADE_NOTE)}><D n="gem" /><span className="grow">Upgrade plan</span></button>}
+      <button type="button" className="gpt-am-i" role="menuitem" onClick={() => { openSettings("personalization"); close(); }}><D n="sliders" /><span className="grow">Personalization</span></button>
       <button type="button" className="gpt-am-i" role="menuitem" onClick={() => { openSettings(); close(); }}><D n="settings" /><span className="grow">Settings</span></button>
       <div className="gpt-am-sep" />
-      <button type="button" className="gpt-am-i" role="menuitem"><D n="help" /><span className="grow">Help</span><D n="chevronRight" className="tail" /></button>
-      <button type="button" className="gpt-am-i" role="menuitem"><D n="logout" /><span className="grow">Log out</span></button>
+      <button type="button" className="gpt-am-i" role="menuitem" onClick={() => note(opensText("the Help Centre"))}><D n="help" /><span className="grow">Help</span><D n="chevronRight" className="tail" /></button>
+      <button type="button" className="gpt-am-i" role="menuitem" onClick={() => note(SIGN_OUT_NOTE)}><D n="logout" /><span className="grow">Log out</span></button>
     </div>
   );
 }
 
-const TABS: { id: string; label: string; icon: string }[] = [
+const TABS: { id: GptTab; label: string; icon: string }[] = [
   { id: "general", label: "General", icon: "settings" },
   { id: "notifications", label: "Notifications", icon: "bell" },
   { id: "personalization", label: "Personalization", icon: "sliders" },
@@ -58,35 +59,143 @@ const TABS: { id: string; label: string; icon: string }[] = [
   { id: "security", label: "Security", icon: "lock" },
   { id: "account", label: "Account", icon: "user" },
 ];
+export type GptTab = "general" | "notifications" | "personalization" | "apps" | "data" | "security" | "account";
 
-export function GptSettings({ p, open, setOpen, training, setTraining }: { p: ToolProps; open: ToolSettingsOpen; setOpen: (v: ToolSettingsOpen) => void; training: boolean; setTraining: (v: boolean) => void }) {
+/** What the learner sets in ChatGPT's settings, kept for the visit. The
+ * training switch is the tool's own state (useToolExtras). */
+export const GPT_PREFS = {
+  theme: "System",
+  accent: "Default",
+  lang: "Auto-detect",
+  voice: "Auto-detect",
+  followups: true,
+  push: true,
+  tasks: "Push and email",
+  custom: true,
+  memories: true,
+  history: true,
+  mfa: false,
+};
+export type GptPrefs = typeof GPT_PREFS;
+
+type SetProps = {
+  p: ToolProps;
+  open: ToolSettingsOpen;
+  setOpen: (v: ToolSettingsOpen) => void;
+  training: boolean;
+  setTraining: (v: boolean) => void;
+  prefs: GptPrefs;
+  setPref: <K extends keyof GptPrefs>(k: K, v: GptPrefs[K]) => void;
+  sim: Sim;
+  /** The tab it opens on (Data controls unless the menu asked for another). */
+  startTab?: GptTab;
+};
+
+export function GptSettings(props: SetProps) {
+  if (!props.open) return null;
+  return <GptSettingsDialog {...props} />;
+}
+
+function GptSettingsDialog({ p, setOpen, training, setTraining, prefs, setPref, sim, startTab = "data" }: SetProps) {
+  const [tab, setTab] = useState<GptTab>(startTab);
   const [improve, setImprove] = useState(false);
   const work = (p.tier ?? "enterprise") === "enterprise";
-  if (!open) return null;
+  const email = signedInEmail(p);
+  const label = TABS.find((t) => t.id === tab)?.label ?? "";
+  const row = (text: ReactNode, control: ReactNode) => <div className="gpt-set-row"><span className="gpt-set-l">{text}</span>{control}</div>;
+  const btn = (text: string, run: () => void, red?: boolean) => <button type="button" className={`gpt-set-btn${red ? " red" : ""}`} onClick={run}>{text}</button>;
+  const sw = (k: "followups" | "push" | "custom" | "memories" | "history" | "mfa", text: string) => <Switch prefix="gpt" on={prefs[k]} onChange={(v) => setPref(k, v)} label={text} />;
+  const sel = (k: "theme" | "accent" | "lang" | "voice" | "tasks", text: string, options: string[]) => <SimSelect value={prefs[k]} options={options} onChange={(v) => setPref(k, v)} label={text} />;
+  const two = (b: string, s: string) => <><b>{b}</b><small>{s}</small></>;
   return (
     <div className="gpt-dim" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="gpt-set" role="dialog" aria-label="Settings">
         <nav className="gpt-set-nav">
           <button type="button" className="gpt-ib gpt-set-x" aria-label="Close" onClick={() => setOpen(false)}><D n="close" /></button>
           {TABS.map((t) => (
-            <button type="button" key={t.id} className="gpt-set-tab" data-on={t.id === "data" ? "1" : "0"}>
+            <button type="button" key={t.id} className="gpt-set-tab" data-on={t.id === tab ? "1" : "0"} aria-current={t.id === tab ? "page" : undefined} onClick={() => setTab(t.id)}>
               <D n={t.icon} /><span>{t.label}</span>
             </button>
           ))}
         </nav>
-        <section className="gpt-set-pane">
-          <h2>Data controls</h2>
-          {!work && (
-            <button type="button" className="gpt-set-row link" onClick={() => setImprove(true)}>
-              <span>Improve the model for everyone</span>
-              <span className="v">{training ? "On" : "Off"}<D n="chevronRight" /></span>
-            </button>
+        <section className="gpt-set-pane" data-tab={tab}>
+          <h2>{label}</h2>
+          {tab === "general" && (
+            <>
+              {row("Theme", sel("theme", "Theme", ["System", "Light", "Dark"]))}
+              {row("Accent color", sel("accent", "Accent color", ["Default", "Blue", "Green", "Purple", "Orange"]))}
+              {row("Language", sel("lang", "Language", ["Auto-detect", "English (UK)", "English (US)", "Français", "Deutsch"]))}
+              {row("Spoken language", sel("voice", "Spoken language", ["Auto-detect", "English", "French", "German"]))}
+              {row("Show follow up suggestions in chats", sw("followups", "Show follow up suggestions in chats"))}
+            </>
           )}
-          <div className="gpt-set-row"><span>Shared links</span><button type="button" className="gpt-set-btn">Manage</button></div>
-          <div className="gpt-set-row"><span>Archived chats</span><button type="button" className="gpt-set-btn">Manage</button></div>
-          <div className="gpt-set-row"><span>Archive all chats</span><button type="button" className="gpt-set-btn">Archive all</button></div>
-          <div className="gpt-set-row"><span>Delete all chats</span><button type="button" className="gpt-set-btn red">Delete all</button></div>
-          {!work && <div className="gpt-set-row"><span>Export data</span><button type="button" className="gpt-set-btn">Export</button></div>}
+          {tab === "notifications" && (
+            <>
+              {row(two("Responses", "Get notified when ChatGPT replies to a request that takes a while."), sw("push", "Responses"))}
+              {row(two("Tasks", "Get notified when tasks you have set up have updates."), sel("tasks", "Tasks", ["Push and email", "Push", "Email", "Off"]))}
+            </>
+          )}
+          {tab === "personalization" && (
+            <>
+              {row(two("Custom instructions", "Tell ChatGPT how you would like it to reply."), sw("custom", "Custom instructions"))}
+              {row(two("Reference saved memories", "Let ChatGPT save and use memories when it replies."), sw("memories", "Reference saved memories"))}
+              {row(two("Reference chat history", "Let ChatGPT look back at earlier chats when it replies."), sw("history", "Reference chat history"))}
+              {row("Saved memories", btn("Manage", () => sim.show({ title: "Saved memories", body: <p>ChatGPT has not saved any memories yet. Memories it keeps would be listed here, each one with a delete button.</p> })))}
+            </>
+          )}
+          {tab === "apps" && (
+            <>
+              <p className="gpt-set-lead">Connect apps so ChatGPT can search and read them in a chat.</p>
+              {["Google Drive", "Microsoft SharePoint", "Gmail", "GitHub"].map((a) => <div key={a}>{row(a, btn("Connect", () => sim.say(CONNECT_NOTE)))}</div>)}
+            </>
+          )}
+          {tab === "data" && (
+            <>
+              {!work && (
+                <button type="button" className="gpt-set-row link" onClick={() => setImprove(true)}>
+                  <span>Improve the model for everyone</span>
+                  <span className="v">{training ? "On" : "Off"}<D n="chevronRight" /></span>
+                </button>
+              )}
+              {row("Shared links", btn("Manage", () => sim.show({ title: "Shared links", body: <p>You have no shared links. Links you make with Share would be listed here, so you can delete them.</p> })))}
+              {row("Archived chats", btn("Manage", () => sim.show({ title: "Archived chats", body: <p>You have no archived chats.</p> })))}
+              {row("Archive all chats", btn("Archive all", () => sim.show({
+                title: "Archive all chats?",
+                body: <p>In the real app, every chat moves out of your sidebar into Archived chats. This practice copy keeps your chats where they are.</p>,
+                actions: [{ label: "Cancel" }, { label: "Archive all", tone: "primary", run: () => sim.say("Nothing was archived. This is a practice copy.") }],
+              })))}
+              {row("Delete all chats", btn("Delete all", () => sim.show({
+                title: "Delete all chats?",
+                body: <p>In the real app, this deletes every chat in your history. Nothing is deleted in this practice copy.</p>,
+                actions: [{ label: "Cancel" }, { label: "Delete all", tone: "danger", run: () => sim.say("Nothing was deleted. This is a practice copy.") }],
+              }), true))}
+              {!work && row("Export data", btn("Export", () => sim.show({
+                title: "Request data export",
+                body: <p>In the real app, ChatGPT emails a download link with your account details and chats to {email}. Nothing is sent from this practice copy.</p>,
+                actions: [{ label: "Cancel" }, { label: "Confirm export", tone: "primary", run: () => sim.say(`Export requested. In the real app, the email goes to ${email}.`) }],
+              })))}
+            </>
+          )}
+          {tab === "security" && (
+            <>
+              {row(two("Multi-factor authentication", "Ask for a code from your phone as well as your password when you sign in."), sw("mfa", "Multi-factor authentication"))}
+              {row("Log out of this device", btn("Log out", () => sim.say(SIGN_OUT_NOTE)))}
+              {row("Log out of all devices", btn("Log out all", () => sim.say(SIGN_OUT_NOTE), true))}
+            </>
+          )}
+          {tab === "account" && (
+            <>
+              {row(two("Name", p.learnerName), null)}
+              {row(two("Email", email), null)}
+              {work
+                ? row(two("Workspace", `${p.firmName}. Your workspace admin manages this account.`), null)
+                : row("Delete account", btn("Delete", () => sim.show({
+                  title: "Delete account?",
+                  body: <p>In the real app, this deletes your account and your chats for good. Nothing is deleted in this practice copy.</p>,
+                  actions: [{ label: "Cancel" }, { label: "Delete", tone: "danger", run: () => sim.say("Nothing was deleted. This is a practice copy.") }],
+                }), true))}
+            </>
+          )}
         </section>
         {improve && (
           <div className="gpt-dim inner" onMouseDown={(e) => { if (e.target === e.currentTarget) setImprove(false); }}>
