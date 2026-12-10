@@ -19,14 +19,14 @@ export const FLUENT_MODULE_5: ModuleManifest = {
   title: "Draft",
   minutes: 20,
   course: "ai-fluent",
-  promise: "Get a first draft that sounds like your firm and says the one thing it has to say, then fix it in one turn.",
+  promise: "Get a first draft that sounds like your company and says the one thing it has to say, then fix it in one turn.",
   passMark: 4,
   learn: [
     {
       kind: "intro",
       eyebrow: "Module 5 of 9 · about 20 minutes",
       heading: "A draft is only as good as its brief.",
-      lead: "The tool writes a competent email about anything in three seconds. Whether it is the email you would have sent depends on what you told it: who it is from, who it is to, the one thing it must do, and how your firm sounds. This module is drafting from a brief, inside Outlook, where the thread already is.",
+      lead: "The tool writes a competent email about anything in three seconds. Whether it is the email you would have sent depends on what you told it: who it is from, who it is to, the one thing it must do, and how your company sounds. This module is drafting from a brief, inside Outlook, where the thread already is.",
       cta: "Show me two drafts",
     },
     {
@@ -57,7 +57,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       cards: [
         { title: "From whom, to whom", tag: "Role and reader", tint: "I", body: "The accounts team, to a supplier's credit controller.", detail: "Who is speaking sets the stance; who is listening sets the register. A reply to a supplier is not a reply to a client." },
         { title: "The one thing", tag: "Task", tint: "I", body: "What this email must achieve.", detail: "Every email has one job: get a redelivery date, confirm a figure, decline politely. Name it and the draft is built around it rather than around pleasantries." },
-        { title: "The voice", tag: "Constraint", tint: "C", body: "How your firm sounds.", detail: "\"Friendly and firm.\" \"Plain English, no apologies.\" Better still, paste one email you sent last month and say \"in this voice\". One example beats three adjectives." },
+        { title: "The voice", tag: "Constraint", tint: "C", body: "How your company sounds.", detail: "\"Friendly and firm.\" \"Plain English, no apologies.\" Better still, paste one email you sent last month and say \"in this voice\". One example beats three adjectives." },
         { title: "What not to do", tag: "Constraint", tint: "R", body: "Do not apologise. Do not offer a refund. Do not mention the plan.", detail: "The tool is eager to please and will apologise for things that are not your fault. A \"do not\" removes the reflex." },
       ],
       note: "Inside Outlook, Copilot already has the thread. In a chat tool, paste it or attach it.",
@@ -68,7 +68,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       heading: "Flip each one and read what it changes in the draft.",
       toggles: [
         { label: "Give it the thread", off: "Off: the draft answers an email the tool has not read. It guesses the facts, and guesses politely.", on: "On: the tool has read the thread, in Outlook or pasted into the chat. The draft replies to what Marion actually wrote and quotes the right PO number." },
-        { label: "Give it the voice", off: "Off: the draft sounds like every other AI email: \"I hope this finds you well\", \"please do not hesitate\".", on: "On: \"friendly and firm, plain English\" or an example of your own gets a draft that sounds like your firm." },
+        { label: "Give it the voice", off: "Off: the draft sounds like every other AI email: \"I hope this finds you well\", \"please do not hesitate\".", on: "On: \"friendly and firm, plain English\" or an example of your own gets a draft that sounds like your company." },
         { label: "Say what not to do", off: "Off: the tool apologises for a late payment that is not late, and offers a refund nobody asked for.", on: "On: \"do not apologise, do not offer a refund\" and the draft holds its line." },
       ],
       note: "Next: the practice. Draft the reply from the brief, inside Outlook, then fix the tone in one turn.",
@@ -100,7 +100,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       },
       prove: [
         { kind: "choose", stem: "The draft apologises for a late payment that is not late. What was missing from the brief?", options: ["The reader.", "What not to do.", "The length."], answer: 1, why: "The tool apologises by reflex. \"Do not apologise\" removes it." },
-        { kind: "choose", stem: "What is the best way to get a draft in your firm's voice?", options: ["Ask for a professional tone.", "Paste one email you sent and say \"in this voice\".", "Ask it to avoid clichés."], answer: 1, why: "One real example beats any description. The tool matches what it can see." },
+        { kind: "choose", stem: "What is the best way to get a draft in your company's voice?", options: ["Ask for a professional tone.", "Paste one email you sent and say \"in this voice\".", "Ask it to avoid clichés."], answer: 1, why: "One real example beats any description. The tool matches what it can see." },
         { kind: "choose", stem: "Which is the \"one thing\" in the Penrose reply?", options: ["To thank them for the statement.", "To get a redelivery date and tie payment to delivery.", "To explain the carrier's mistake."], answer: 1, why: "Every email has one job. The draft is built around it; the rest is context." },
         { kind: "choose", stem: "The first draft is right but too soft. What do you do?", options: ["Rewrite it by hand.", "Reply: firmer on the delivery point, and shorter.", "Start again with a new brief."], answer: 1, why: "Module 3 again: fix the prompt. One line changes the tone and keeps everything else." },
         { kind: "choose", stem: "Why draft inside Outlook rather than a chat window?", options: ["Outlook writes better emails.", "The thread is already in front of Copilot, so the draft answers what was actually written and nothing is pasted anywhere.", "Chat windows cannot write emails."], answer: 1, why: "Where the work happens. The thread is the material, and it is already there." },

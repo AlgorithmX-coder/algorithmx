@@ -50,7 +50,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
         { title: "Repeatable", tag: "Template", tint: "I", body: "The same task every week with different inputs.", detail: "The Monday recap, the month-end summary, the supplier chaser. Write the prompt once with slots, [meeting], [reader], [date], and fill the slots." },
         { title: "Low stakes if wrong", tag: "Template", tint: "I", body: "A draft someone reads before it goes anywhere.", detail: "A template produces a first version. If a wrong first version costs a correction, automate it. If it costs a client, do not." },
         { title: "Checkable", tag: "Template", tint: "C", body: "The output can be checked against a source in two minutes.", detail: "A recap against a transcript, a summary against a document. If there is no source to check against, there is no way to know it is wrong." },
-        { title: "Never", tag: "Not a template", tint: "R", body: "Anything that goes to a client or a regulator unread.", detail: "A template plus a two-minute check is a workflow. A template without the check is a liability with your name on it. Agents and scheduled prompts are this with the human taken out: Cleared's Module 5 is why your firm decides where they run." },
+        { title: "Never", tag: "Not a template", tint: "R", body: "Anything that goes to a client or a regulator unread.", detail: "A template plus a two-minute check is a workflow. A template without the check is a liability with your name on it. Agents and scheduled prompts are this with the human taken out: Cleared's Module 5 is why your company decides where they run." },
       ],
       note: "Next: write the recap prompt once with slots, run it twice, then check the second run against the transcript.",
     },

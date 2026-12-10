@@ -112,7 +112,7 @@ export default function Picker({
         <div className="pick-grid">
           {ORDER.map((id) => (
             <button key={id} type="button" className="pick-tile" data-tool={id} data-firm={firmTool === id ? "" : undefined} data-busy={busy === id ? "" : undefined} data-current={current === id ? "true" : undefined} aria-pressed={current === id} disabled={!!busy} onClick={() => pick(id)}>
-              {firmTool === id && <span className="pick-firm">Your firm&rsquo;s choice</span>}
+              {firmTool === id && <span className="pick-firm">Your company&rsquo;s choice</span>}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={TOOLS[id].logo} alt="" />
               <span className="pick-name">{TOOLS[id].name}</span>

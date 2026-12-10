@@ -66,7 +66,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
               <Link href={`/signup?callbackUrl=${encodeURIComponent(here)}`} className="r6-btn pri"><span className="lbl">Create an account</span>{GO}</Link>
               <Link href={`/cyber-secured/login?callbackUrl=${encodeURIComponent(here)}`} className="r6-btn ghost"><span className="lbl">I already have one</span></Link>
             </div>
-            <p className="r6-note" {...rise(4)}>Use your work email, so your firm&rsquo;s admin can see your progress against your name.</p>
+            <p className="r6-note" {...rise(4)}>Use your work email, so your company&rsquo;s admin can see your progress against your name.</p>
           </div>
           {aside()}
         </div>
@@ -75,7 +75,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   }
 
   if (seat.userId && seat.userId !== session.user.id) {
-    return <DeadLink eyebrow="Invite link" head="That seat has already been claimed." body="Ask your firm’s admin for your own invite link." />;
+    return <DeadLink eyebrow="Invite link" head="That seat has already been claimed." body="Ask your company’s admin for your own invite link." />;
   }
 
   if (seat.userId === session.user.id && seat.claimedAt) redirect("/cyber-secured");

@@ -101,7 +101,7 @@ export default async function TeamJoin({ org, token }: { org: TeamOrg; token: st
             <p className="r6-note" {...rise(4)}>
               {atDomain
                 ? <>Use your {atDomain} work address. The link only lets in {org.name} addresses.</>
-                : <>Use your work email, so {lead.name ?? "your firm’s admin"} can see your progress against your name.</>}
+                : <>Use your work email, so {lead.name ?? "your company’s admin"} can see your progress against your name.</>}
             </p>
           </div>
           {aside()}

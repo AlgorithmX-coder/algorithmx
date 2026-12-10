@@ -108,7 +108,7 @@ const SHARED_PROVE: Record<number, ProveItem[]> = {
   ],
   5: [
     { kind: "choose", stem: "The draft apologises for something that is not your fault. What was missing from the brief?", options: ["The reader.", "What not to do.", "The length."], answer: 1, why: "The tool apologises by reflex. \"Do not apologise\" removes it." },
-    { kind: "choose", stem: "The best way to get a draft in your firm's voice is to", options: ["ask for a professional tone.", "paste one email you sent and say \"in this voice\".", "ask it to avoid clichés."], answer: 1, why: "One real example beats any description." },
+    { kind: "choose", stem: "The best way to get a draft in your company's voice is to", options: ["ask for a professional tone.", "paste one email you sent and say \"in this voice\".", "ask it to avoid clichés."], answer: 1, why: "One real example beats any description." },
     { kind: "choose", stem: "What is \"the one thing\" in a drafting brief?", options: ["The greeting.", "The single job the email must do.", "The sign-off."], answer: 1, why: "Every email has one job. The draft is built around it." },
     { kind: "choose", stem: "The first draft is right but too soft. What do you do?", options: ["Rewrite it by hand.", "Reply: firmer, and shorter.", "Start again."], answer: 1, why: "Fix the prompt. One line changes the tone and keeps the rest." },
     { kind: "choose", stem: "Why draft inside the mail app rather than a chat window?", options: ["It writes better emails.", "The thread is already in front of the tool; the draft answers what was written.", "Chat windows cannot write emails."], answer: 1, why: "Where the work happens. The thread is the material." },
@@ -184,7 +184,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       { kind: "choose", stem: "A reply is accurate but three paragraphs long and your manager wanted one line. Which element was missing?", options: ["Role", "Length", "Material"], answer: 1, why: "A number in the prompt would have produced one line." },
       { kind: "choose", stem: "\"Summarise this quote and then draft a reply and list what else we need.\" What is wrong?", options: ["Nothing.", "Three asks in one prompt; each gets half done.", "It should name the tool."], answer: 1, why: "One thing at a time." },
       { kind: "choose", stem: "The strongest single element to add to a weak prompt is", options: ["a role.", "a reader with a decision to make.", "a request to be concise."], answer: 1, why: "A reader with a decision shapes content, tone and length." },
-      { kind: "choose", stem: "To get a reply in your firm's house style,", options: ["say \"use our house style\".", "paste one paragraph you wrote and say \"in this voice\".", "ask it to be formal."], answer: 1, why: "One real example beats adjectives." },
+      { kind: "choose", stem: "To get a reply in your company's house style,", options: ["say \"use our house style\".", "paste one paragraph you wrote and say \"in this voice\".", "ask it to be formal."], answer: 1, why: "One real example beats adjectives." },
       { kind: "choose", stem: "Why does this practice start a fresh chat for each send?", options: ["The tool forgets anyway.", "So the reply reflects your prompt alone.", "A long chat costs more."], answer: 1, why: "The point is to see what each element changes by itself." },
     ],
   },
