@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { INVITE_COOKIE, findPendingSchoolInvite } from "@/app/lib/pendingSchoolInvite";
 import DeadEnd, { R8_ICON } from "@/app/components/dead-end/DeadEnd";
 import SignOut from "./SignOut";
 
@@ -18,8 +20,43 @@ import SignOut from "./SignOut";
  * The look is the round 8 dead end (landing lab r8-state.html?s=not-teacher):
  * the light house, a lock, and a "Signed in as" strip with the school
  * portal's own Sign out, so somebody on the wrong account can switch.
+ *
+ * UNLESS THEY HAVE AN INVITATION WAITING (UAT 2026-12-10). A new teacher who
+ * made their account from a school's invitation and then signed in by any
+ * route but the invitation itself landed here, on a page telling them their
+ * school needs a licence it already has. If an invitation is waiting for
+ * this address, or was opened in this browser, the page says so instead and
+ * its one button goes back to it. The join is still decided there.
  */
-export default function Locked({ email }: { email?: string | null }) {
+export default async function Locked({ email }: { email?: string | null }) {
+  const waiting = await findPendingSchoolInvite(email, (await cookies()).get(INVITE_COOKIE)?.value);
+  if (waiting) {
+    return (
+      <DeadEnd
+        tone="school"
+        lockup="school"
+        back={{ href: "/schools", label: "AlgorithmX for Schools" }}
+        eyebrow="One more step"
+        title={`Finish joining ${waiting.orgName}`}
+        glyph="wave"
+        pass={{ org: waiting.orgName, role: "Teacher" }}
+        actions={
+          <Link className="r8-btn" data-case="keep" href={`/schools/join/${encodeURIComponent(waiting.token)}`}>
+            Finish joining {waiting.orgName}{R8_ICON.arrow}
+          </Link>
+        }
+        who={{
+          label: email ? <>Signed in as <b>{email}</b></> : "Signed in",
+          signOut: <SignOut className="r8-signout" />,
+        }}
+      >
+        <p>
+          Your account is ready and your invitation is still waiting. One more press adds you to{" "}
+          {waiting.orgName}, then you land on your classes.
+        </p>
+      </DeadEnd>
+    );
+  }
   return (
     <DeadEnd
       tone="school"
