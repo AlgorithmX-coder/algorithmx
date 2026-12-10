@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { K } from "./engine/tokens";
-import { TRACK_LABEL, type Track } from "./engine/types";
+import { TRACK_LABEL, type Tool, type Track } from "./engine/types";
 import { COURSES, type CourseSlug } from "./engine/courses";
 import type { CourseMapEntry } from "./engine/ClearedPlayer";
 import Frame from "./Frame";
 import CourseAside from "./CourseAside";
 import TrackChange from "./TrackChange";
+import ToolSwitch from "@/app/ai-fluent/ToolSwitch";
+import { FLUENT_TOOL_CHANGE } from "@/app/ai-fluent/toolGate";
 
 const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
@@ -27,11 +29,13 @@ export default function ConsoleHome({
   isStaff,
   course = "ai-cleared",
   playbookCount,
+  tool,
 }: {
   learnerName: string;
   track: Track;
   trackLocked: boolean;
-  modules: (CourseMapEntry & { phaseLabel?: string })[];
+  /* `promise`: the module's one-line outcome, shown on AI Cleared's cards. */
+  modules: (CourseMapEntry & { phaseLabel?: string; promise?: string })[];
   resumeN: number | null;
   complete: boolean;
   isAdmin?: boolean;
@@ -39,6 +43,9 @@ export default function ConsoleHome({
   course?: CourseSlug;
   /* Fluent only: how many playbook entries the learner has saved. */
   playbookCount?: number;
+  /* AI Fluent only: the learner's AI tool, shown top right with Change and
+   * in the aside's window. Unset on the other courses, which stay as they were. */
+  tool?: Tool;
 }) {
   const c = COURSES[course];
   const fluent = course === "ai-fluent";
@@ -55,8 +62,8 @@ export default function ConsoleHome({
   return (
     <Frame
       course={course}
-      meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}</>}
-      aside={<CourseAside course={course} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} />}
+      meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}{fluent && tool && <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />}</>}
+      aside={<CourseAside course={course} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} tool={fluent ? tool : undefined} />}
     >
       <span className="cf-eyebrow">
         <span style={{ width: 7, height: 7, borderRadius: "50%", background: K.ok, boxShadow: `0 0 0 3px ${K.okSoft}` }} />
@@ -71,7 +78,7 @@ export default function ConsoleHome({
               <stop offset="100%" stopColor="#a5117f" />
             </linearGradient>
           </defs>
-          <circle cx="44" cy="44" r={r} fill="none" stroke={K.edge} strokeWidth="7" />
+          <circle className="ch-ring-track" cx="44" cy="44" r={r} fill="none" stroke={K.edge} strokeWidth="7" />
           <circle cx="44" cy="44" r={r} fill="none" stroke="url(#ring)" strokeWidth="7" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - done / modules.length)} transform="rotate(-90 44 44)" style={{ transition: "stroke-dashoffset 600ms ease" }} />
           <text x="44" y="49" textAnchor="middle" fontFamily="var(--font-geist-mono), monospace" fontSize="15" fontWeight="700" fill={K.ink}>{pct}%</text>
         </svg>
@@ -115,6 +122,7 @@ export default function ConsoleHome({
               <span className={`ch-n ${state}`}>{m.done ? "✓" : m.n}</span>
               <span className="ch-body">
                 <b>{m.title}</b>
+                {m.promise && <span className="ch-promise">{m.promise}</span>}
                 <small>{m.minutes} min{m.phaseLabel ? ` · ${m.phaseLabel}` : ""}{state === "locked" ? " · coming with the next release" : ""}</small>
               </span>
               <span className={`ch-go ${state}`}>{m.done ? (cleared ? "Cleared" : "Done") : state === "next" ? (m.phaseLabel ? "Resume" : "Start") : state === "open" ? "Open" : "Locked"}</span>
@@ -146,6 +154,24 @@ export default function ConsoleHome({
         .ch-cert-stamp { font-family: ${K.mono}; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: ${K.onAccent}; background: ${K.ok}; border-radius: 6px; padding: 5px 9px; white-space: nowrap; }
         .ch-cert-text { color: ${K.ink}; font-size: 15px; flex: 1 1 240px; }
         .ch-cert-go { color: ${K.ok}; font-weight: 600; white-space: nowrap; }
+        .ch-promise { color: ${K.body}; font-size: 14px; line-height: 1.45; margin: 2px 0 3px; }
+
+        /* AI Cleared (owner 2026-12-09, "designed better"): cool glass
+           cards with a teal edge, chip-cut number tiles and a lit rail on
+           the module that is next */
+        [data-course="ai-cleared"] .ch-list { gap: 12px; }
+        [data-course="ai-cleared"] .ch-ring-track { stroke: rgba(10,112,133,0.14); }
+        [data-course="ai-cleared"] .ch-card { position: relative; padding: 18px 20px; gap: 18px; background: rgba(255,255,255,0.78); border-color: rgba(10,112,133,0.13); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 10px 30px rgba(16,40,56,0.06); overflow: hidden; }
+        [data-course="ai-cleared"] a.ch-card:hover { border-color: rgba(10,112,133,0.38); box-shadow: 0 14px 38px rgba(16,40,56,0.1); }
+        [data-course="ai-cleared"] .ch-card.next { background: rgba(255,255,255,0.92); box-shadow: 0 0 0 1px rgba(10,112,133,0.38), 0 14px 40px rgba(10,112,133,0.16); }
+        [data-course="ai-cleared"] .ch-card.next::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #0a7085, #5744c9); }
+        [data-course="ai-cleared"] .ch-n { width: 40px; height: 40px; border-radius: 11px; font-weight: 700; color: #0a7085; background: rgba(10,112,133,0.07); border-color: rgba(10,112,133,0.2); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
+        [data-course="ai-cleared"] .ch-n.done, [data-course="ai-cleared"] .ch-n.next { color: #eaffff; background: linear-gradient(140deg, #0b4f5e, #0a7085 60%, #12889f); border-color: transparent; }
+        [data-course="ai-cleared"] .ch-body b { font-family: ${K.display}; font-size: 17px; letter-spacing: -0.01em; }
+        [data-course="ai-cleared"] .ch-body small { font-family: ${K.mono}; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: ${K.faint}; }
+        [data-course="ai-cleared"] .ch-go.next { background: linear-gradient(120deg, #0a7085, #5744c9); padding: 8px 16px; box-shadow: 0 6px 18px rgba(10,112,133,0.25); }
+        [data-course="ai-cleared"] .ch-go.open { color: ${K.accentInk}; }
+        @media (max-width: 640px) { .ch-promise { display: none; } }
         .ch-play { box-shadow: 0 0 0 1px rgba(87,68,201,0.35), 0 10px 34px rgba(87,68,201,0.14); }
         .ch-play .ch-cert-stamp { background: ${K.accent}; }
         .ch-play .ch-cert-go { color: ${K.accentInk}; }

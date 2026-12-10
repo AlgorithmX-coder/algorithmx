@@ -181,3 +181,136 @@
   .cvp-card[data-layout="row"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .cvp-page-in, .cvp-page[data-wide="true"] .cvp-page-in { padding: 24px 20px; }
 }
+
+/* ---- AI Cleared's own look (owner 2026-12-09: "designed better", a
+ * subtle futuristic backdrop, the real logo). The circuit traces sit
+ * behind a cool mist desk; the course's panels are frosted glass with a
+ * lit top edge. The vendor software keeps its own chrome untouched. ---- */
+.cv2[data-look="cleared"] {
+  position: relative;
+  grid-template-rows: 58px minmax(0, 1fr);
+  background: linear-gradient(180deg, #edf3f6 0%, #f3f6f9 50%, #eef1f7 100%);
+  --cv2-line: #d5dee5;
+}
+.cv2[data-look="cleared"] > .cv2-top,
+.cv2[data-look="cleared"] > .cv2-body { position: relative; z-index: 1; }
+.cv2[data-look="cleared"] .cv2-top {
+  padding: 0 18px;
+  gap: 14px;
+  background: rgba(250, 252, 253, 0.76);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(10, 112, 133, 0.1);
+}
+.cv2[data-look="cleared"] .cv2-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(10, 112, 133, 0.42) 30%, rgba(87, 68, 201, 0.36) 70%, transparent);
+  pointer-events: none;
+}
+.cv2-mark { display: inline-flex; text-decoration: none; border-radius: 8px; }
+.cv2-mark:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 3px; }
+.cv2[data-look="cleared"] .cv2-chip { background: rgba(231, 244, 236, 0.85); }
+.cv2[data-look="cleared"] .cv2-toolchip { background: rgba(255, 255, 255, 0.85); }
+.cv2[data-look="cleared"] .cv2-body { gap: 14px; padding: 14px; }
+
+/* the coach and the reading page: frosted glass, a lit top edge */
+.cv2[data-look="cleared"] .cv2-coach,
+.cv2[data-look="cleared"] .cvp-page {
+  position: relative;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(10, 112, 133, 0.13);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 40px rgba(16, 40, 56, 0.08);
+}
+.cv2[data-look="cleared"] .cv2-coach::before,
+.cv2[data-look="cleared"] .cvp-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, rgba(10, 112, 133, 0.55), rgba(87, 68, 201, 0.45), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+.cv2[data-look="cleared"] .cv2-nav { background: rgba(246, 249, 251, 0.85); border-top-color: rgba(10, 112, 133, 0.1); }
+.cv2[data-look="cleared"] .cv2-task { background: rgba(10, 112, 133, 0.08); border: 1px solid rgba(10, 112, 133, 0.14); }
+
+/* the reading page's type: a status-dot eyebrow, a larger headline */
+.cv2[data-look="cleared"] .cvp-eyebrow { display: inline-flex; align-items: center; gap: 9px; }
+.cv2[data-look="cleared"] .cvp-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cv2-accent);
+  box-shadow: 0 0 0 3px rgba(10, 112, 133, 0.14);
+  animation: cvx-beat 2.8s ease-in-out infinite;
+  flex: none;
+}
+.cv2[data-look="cleared"] .cvp-h1 { font-size: 34px; letter-spacing: -0.02em; }
+.cv2[data-look="cleared"] .cvp-page[data-wide="true"] .cvp-h1 { font-size: 28px; }
+.cv2[data-look="cleared"] .cvp-note {
+  border-left: none;
+  border: 1px solid rgba(10, 112, 133, 0.18);
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(10, 112, 133, 0.08), rgba(87, 68, 201, 0.05));
+  padding: 12px 16px 12px 40px;
+  position: relative;
+}
+.cv2[data-look="cleared"] .cvp-note::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 3px;
+  border: 1.6px solid var(--cv2-accent);
+  transform: rotate(45deg);
+}
+.cv2[data-look="cleared"] .cvp-card,
+.cv2[data-look="cleared"] .cvp-tile,
+.cv2[data-look="cleared"] .cvp-reveal li,
+.cv2[data-look="cleared"] .cvp-tl,
+.cv2[data-look="cleared"] .cvp-contact,
+.cv2[data-look="cleared"] .cvp-outro { background: rgba(255, 255, 255, 0.9); box-shadow: 0 6px 18px rgba(16, 40, 56, 0.05); }
+.cv2[data-look="cleared"] .cvp-tl[data-tone="after"] { background: rgba(246, 251, 248, 0.95); }
+
+@keyframes cvx-beat { 0%, 100% { box-shadow: 0 0 0 3px rgba(10, 112, 133, 0.14); } 50% { box-shadow: 0 0 0 6px rgba(10, 112, 133, 0.05); } }
+@media (prefers-reduced-motion: reduce) { .cv2[data-look="cleared"] .cvp-eyebrow::before { animation: none; } }
+@media (max-height: 820px) { .cv2[data-look="cleared"] .cvp-h1 { font-size: 29px; } }
+@media (max-width: 1080px) {
+  .cv2[data-look="cleared"] { grid-template-rows: auto minmax(0, 1fr); }
+  .cv2[data-look="cleared"] .cv2-top { flex-wrap: wrap; padding: 10px 14px; row-gap: 8px; }
+  .cv2[data-look="cleared"] .cv2-sep { display: none; }
+  .cv2[data-look="cleared"] .cvp-h1 { font-size: 27px; }
+}
+
+/* the intro emblem and its two-column layout: AI Cleared's look only */
+.cvp-intro, .cvp-intro-text { display: contents; }
+.cvp-emblem { display: none; }
+.cv2[data-look="cleared"] .cvp-page[data-intro="true"] .cvp-page-in { max-width: 980px; }
+.cv2[data-look="cleared"] .cvp-page[data-intro="true"] .cvp-intro { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 40px; align-items: center; }
+.cv2[data-look="cleared"] .cvp-page[data-intro="true"] .cvp-intro-text { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cv2[data-look="cleared"] .cvp-emblem { display: grid; place-items: center; position: relative; width: 172px; height: 172px; }
+.cv2[data-look="cleared"] .cvp-emblem::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed rgba(10, 112, 133, 0.28); animation: cvx-spin 40s linear infinite; }
+.cv2[data-look="cleared"] .cvp-emblem::after { content: ""; position: absolute; inset: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 112, 133, 0.22), rgba(87, 68, 201, 0.08) 60%, transparent); filter: blur(6px); z-index: -1; }
+.cv2[data-look="cleared"] .cvp-emblem svg { filter: drop-shadow(0 14px 26px rgba(10, 80, 100, 0.28)); }
+.cvp-em-pin { animation: cvx-pin 3s ease-in-out infinite; }
+@keyframes cvx-pin { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes cvx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cv2[data-look="cleared"] .cvp-emblem::before, .cvp-em-pin { animation: none; } }
+@media (max-width: 1080px) {
+  .cv2[data-look="cleared"] .cvp-page[data-intro="true"] .cvp-intro { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .cv2[data-look="cleared"] .cvp-emblem { width: 120px; height: 120px; }
+  .cv2[data-look="cleared"] .cvp-emblem svg { width: 96px; height: 96px; }
+}

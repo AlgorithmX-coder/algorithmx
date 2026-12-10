@@ -2,6 +2,7 @@
 
 import { FadeUp } from "./landing-v2/utilities";
 import { sectionMark } from "@/app/components/sectionMark";
+import { bandAccreditation, type BandAccreditation } from "@/app/lib/courseAccreditation";
 
 /**
  * ProofBand — the three trust marks, given a section of their own.
@@ -23,6 +24,12 @@ import { sectionMark } from "@/app/components/sectionMark";
  * and cannot sit on one, and neither that crest nor the Microsoft logo
  * may be recoloured to match, so the NCSC keeps a dark field. Every line
  * of copy states a benefit and carries no figure.
+ *
+ * Owner, 2026-12-09: "This is also missing the new accreditations." The
+ * CPD International Group seals lead the band. `accredited` is required so
+ * no page can forget it: "cpd" for adult courses, "ylea" for youth ones,
+ * "both" where a page sells the two together. The seals are the body's own
+ * artwork, square on white: never recolour or redraw them.
  */
 
 interface Mark {
@@ -64,11 +71,20 @@ const MARKS: Mark[] = [
   },
 ];
 
-export default function ProofBand({ tone = "night" }: { tone?: "night" | "sand"; forFirms?: boolean } = {}) {
+export default function ProofBand({
+  tone = "night",
+  accredited,
+}: {
+  tone?: "night" | "sand";
+  forFirms?: boolean;
+  accredited: BandAccreditation;
+}) {
   const onSand = tone === "sand";
-  /* Every page shows the same three marks. forFirms is kept so existing
-   * callers still type-check; it used to drop a fourth, schools-only mark. */
+  /* Every page shows the same three marks after its accreditation. forFirms
+   * is kept so existing callers still type-check; it used to drop a fourth,
+   * schools-only mark. */
   const marks = MARKS;
+  const acc = bandAccreditation(accredited);
   return (
     <section
       id="accreditations"
@@ -83,9 +99,28 @@ export default function ProofBand({ tone = "night" }: { tone?: "night" | "sand";
         <FadeUp>
           <div className="lv2-proof">
             <p style={{ margin: "0 0 18px", textAlign: "left" }}>
-              <span style={sectionMark}>{"// Certified, aligned and backed"}</span>
+              <span style={sectionMark}>{"// Accredited, certified and backed"}</span>
             </p>
-            <ul className={marks.length === 3 ? "lv2-proof-cols lv2-proof-cols-three" : "lv2-proof-cols"}>
+            <ul className="lv2-proof-cols">
+              <li className="lv2-proof-col" data-mark="accreditation">
+                <span className="lv2-proof-plate lv2-proof-plate-seal">
+                  {acc.seals.map((s) => (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      key={s.src}
+                      src={s.src}
+                      alt={s.alt}
+                      width={56}
+                      height={56}
+                      style={{ width: 56, height: 56, objectFit: "contain", display: "block" }}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ))}
+                </span>
+                <b className="lv2-proof-name">{acc.name}</b>
+                <span className="lv2-proof-copy">{acc.copy}</span>
+              </li>
               {marks.map((m) => (
                 <li key={m.name} className="lv2-proof-col">
                   <span className={m.dark ? "lv2-proof-plate lv2-proof-plate-dark" : "lv2-proof-plate"}>
@@ -134,9 +169,6 @@ export default function ProofBand({ tone = "night" }: { tone?: "night" | "sand";
           grid-template-columns: repeat(4, minmax(0, 1fr));
           gap: 26px;
         }
-        .lv2-proof-cols-three {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
         .lv2-proof-col {
           display: flex;
           flex-direction: column;
@@ -149,8 +181,8 @@ export default function ProofBand({ tone = "night" }: { tone?: "night" | "sand";
           display: flex;
           align-items: center;
           justify-content: center;
-          min-height: 54px;
-          padding: 8px 14px;
+          min-height: 66px;
+          padding: 5px 14px;
           border-radius: 10px;
           background: #fff;
         }
@@ -162,6 +194,14 @@ export default function ProofBand({ tone = "night" }: { tone?: "night" | "sand";
            only survived through a page-level rule of its own). */
         .lv2-proof-plate-dark {
           background: ${onSand ? "#14161d" : "rgba(255, 255, 255, 0.06)"};
+          border: 1px solid ${onSand ? "rgba(20, 22, 29, 0.35)" : "rgba(159, 245, 255, 0.18)"};
+        }
+        /* The seals are square artwork on white. On sand a white plate
+           sits on a near-white panel, so it takes the dark plate's
+           hairline to keep its edge. */
+        .lv2-proof-plate-seal {
+          gap: 10px;
+          padding: 4px 10px;
           border: 1px solid ${onSand ? "rgba(20, 22, 29, 0.35)" : "rgba(159, 245, 255, 0.18)"};
         }
         .lv2-proof-name {

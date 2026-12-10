@@ -6,9 +6,11 @@ import { hasEntitlement } from "@/app/lib/entitlements";
 import { AI_FLUENT_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } from "@/app/lib/aiCleared";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "../manifests";
-import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
+import FluentHome from "../home/FluentHome";
+import { fluentHome } from "../home/model";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
+import { courseHomeTool, FLUENT_TOOL_PICKER } from "../toolGate";
 
 /* /ai-fluent/course: the AI Fluent course home, as /desk-ready/course is
  * Desk Ready's. /ai-fluent itself is the course landing for everyone
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AiFluentCourse() {
+export default async function AiFluentCourse({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/ai-fluent/login?callbackUrl=%2Fai-fluent%2Fcourse");
   const userId = session.user.id;
@@ -48,29 +50,31 @@ export default async function AiFluentCourse() {
     redirect("/ai-fluent");
   }
 
-  const [progress, playbookCount] = await Promise.all([
-    Promise.resolve(new Map(enrolment.modules.map((m) => [m.module, m]))),
-    prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } }),
-  ]);
-  const modules = FLUENT_MODULE_LIST.map((m) => {
-    const p = progress.get(m.n);
-    const phaseLabel = p && !p.completedAt ? (p.phase === "LEARN" ? "in Learn" : p.phase === "PRACTISE" ? "in Practise" : p.phase === "PROVE" ? "in Prove" : undefined) : undefined;
-    return { ...m, done: !!p?.completedAt, phaseLabel };
-  });
-  const resume = modules.find((m) => m.available && !m.done && progress.has(m.n)) ?? modules.find((m) => m.available && !m.done) ?? null;
+  /* The first question (owner, 2026-12-09): which AI tool they use. Until
+     it is answered the course home sends them to it; the answer lives on
+     the enrolment and sets the tool shown here and in every module. */
+  const tool = courseHomeTool(enrolment.tool, (await searchParams).tool);
+  if (!tool) redirect(FLUENT_TOOL_PICKER);
+
+  const playbookCount = await prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } });
+  /* Design A, "The Route" (owner pick 2026-12-09): the modules on a path in
+     three stages, worked out from the saved progress in ./home/model.ts. */
+  const model = fluentHome(
+    FLUENT_MODULE_LIST,
+    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, completedAt: m.completedAt })),
+    !!enrolment.completedAt,
+  );
 
   return (
-    <ConsoleHome
-      course="ai-fluent"
+    <FluentHome
+      model={model}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       track={DB_TO_TRACK[enrolment.track]}
       trackLocked={!!enrolment.trackChangedAt}
-      modules={modules}
-      resumeN={resume?.n ?? null}
-      complete={!!enrolment.completedAt}
       isAdmin={!!adminRow}
       isStaff={staff}
       playbookCount={playbookCount}
+      tool={tool}
     />
   );
 }

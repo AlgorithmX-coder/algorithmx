@@ -340,7 +340,7 @@ export default function SchoolsLanding() {
         {/* The same band as the homepage, in the same place: straight
             after the hero, where its height does not depend on the
             window. It used to be four pills inside the hero here too. */}
-        <ProofBand tone="sand" />
+        <ProofBand tone="sand" accredited="both" />
 
         {/* REACH ──────────────────────────────────────────── */}
         <section className="sch-section sch-reach-section">

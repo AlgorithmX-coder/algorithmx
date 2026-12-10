@@ -3,6 +3,7 @@ import { type CourseSlug } from "./engine/courses";
 import { K } from "./engine/tokens";
 import { GENERIC_CONTACT, PRACTICE_FIRM_NAME } from "./engine/types";
 import { moduleListFor } from "@/app/lib/courseModules";
+import type { Tool } from "./engine/types";
 
 const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
@@ -18,6 +19,7 @@ export default function CourseAside({
   showModules = true,
   showReport,
   course = "ai-cleared",
+  tool,
 }: {
   learnerName?: string;
   /* Module numbers already cleared. */
@@ -29,6 +31,8 @@ export default function CourseAside({
    * course with no desk practice (Cyber Awareness), in place of the tool. */
   showReport?: boolean;
   course?: CourseSlug;
+  /* The tool the window shows (AI Fluent: the learner's pick). Copilot when unset. */
+  tool?: Tool;
 }) {
   const list = moduleListFor(course);
   const total = list.reduce((a, m) => a + m.minutes, 0);
@@ -63,7 +67,7 @@ export default function CourseAside({
       {showWindow && (
         <div>
           <div className="cf-window">
-            <SimPreview firmName={PRACTICE_FIRM_NAME} learnerName={learnerName ?? "you"} />
+            <SimPreview tool={tool} firmName={PRACTICE_FIRM_NAME} learnerName={learnerName ?? "you"} />
           </div>
           <div className="cf-window-cap">Where you practise: a copy of the AI tool you use, on practice data</div>
         </div>

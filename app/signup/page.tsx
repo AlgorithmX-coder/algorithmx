@@ -2,8 +2,13 @@
 
 import { Suspense, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { safeCourseSlug, courseHomeFor } from "@/app/lib/courseIntent";
 import { passwordProblem, passwordRules } from "@/app/lib/passwordPolicy";
+import { LOGIN_LIMITED_CODE, TOO_MANY } from "@/app/lib/rateLimitWords";
+import { consumerCourse } from "@/app/lib/consumerCatalogue";
+import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from "@/app/lib/existingAccount";
+import AccountExistsMessage, { type AccountExists } from "@/app/components/course-auth/AccountExistsMessage";
 import FrontShell, { TRUST_ICON, type FrontFx, type TrustItem } from "@/app/components/front-auth/FrontShell";
 import { FrontButton, FrontField, RuleChips, type FrontButtonState } from "@/app/components/front-auth/FrontField";
 
@@ -28,6 +33,9 @@ function SignupPageInner() {
   const safeCallback = callbackRaw && callbackRaw.startsWith("/") && !callbackRaw.startsWith("//") ? callbackRaw : null;
   const forSchool = !!safeCallback && safeCallback.startsWith("/schools/");
   const forCourse = !!safeCallback && (safeCallback.startsWith("/ai-cleared") || safeCallback.startsWith("/ai-fluent"));
+  /* Where an EXISTING account goes from here (one account, every course;
+   * app/lib/existingAccount.ts). */
+  const existingNext = existingAccountNext(safeCallback, course, courseHomeFor(course));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,6 +50,8 @@ function SignupPageInner() {
     confirm?: boolean;
   }>({});
   const [formError, setFormError] = useState("");
+  /* Set instead of formError when the address already has an account. */
+  const [accountExists, setAccountExists] = useState<AccountExists | null>(null);
   const [phase, setPhase] = useState<"idle" | "loading" | "success">("idle");
 
   /* Derived validity, kept in one block so the button and hint map cleanly against it. */
@@ -71,6 +81,7 @@ function SignupPageInner() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
+    setAccountExists(null);
     setTouched({ name: true, email: true, password: true, confirm: true });
 
     if (!allReady) {
@@ -89,9 +100,34 @@ function SignupPageInner() {
 
       const data = await res.json();
 
+      if (res.status === 409 && data?.code === ACCOUNT_EXISTS_CODE) {
+        setAccountExists({
+          courseName: consumerCourse(course)?.name,
+          signInHref: existingAccountSignIn("/login", existingNext),
+          resetHref: "/forgot-password",
+        });
+        setPhase("idle");
+        return;
+      }
+
       if (!res.ok) {
         setFormError(data.error || "Couldn't create your account just yet. Try again?");
         setPhase("idle");
+        return;
+      }
+
+      if (data?.existing === true) {
+        /* Their own password for an account they already have: sign them
+           in and take them on, no second account. */
+        const signedIn = await signIn("credentials", { email, password, redirect: false });
+        if (signedIn?.error) {
+          setFormError(signedIn.code === LOGIN_LIMITED_CODE ? TOO_MANY : "Those details don't match an account.");
+          setPhase("idle");
+          return;
+        }
+        setPhase("success");
+        fxRef.current?.success();
+        router.push(existingNext);
         return;
       }
 
@@ -132,7 +168,7 @@ function SignupPageInner() {
       school={forSchool ? { head: <>Set up your <em>account</em></>, sub: "Then you land on your classes, ready to add children." } : undefined}
       title={forSchool ? "Create your account" : forCourse ? "Your seat is waiting" : "Bring AlgorithmX online"}
       sub={forSchool ? "Use the address your invite came to." : forCourse ? "Create your account with your work email, then your seat is yours." : "Create your account."}
-      error={formError}
+      error={accountExists ? <AccountExistsMessage {...accountExists} /> : formError}
       trust={trust}
       fxRef={fxRef}
       foot={
