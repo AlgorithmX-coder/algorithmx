@@ -34,7 +34,7 @@
 .fln-seg button:disabled { cursor: default; opacity: 0.5; }
 .fln-seg button:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 1px; }
 
-.fln-says { margin: 0; padding: 10px 12px; border-left: 3px solid var(--cv2-line); background: #f6f7f9; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; color: var(--cv2-ink); }
+.fln-says { margin: 0; padding: 10px 12px; border-left: 3px solid color-mix(in srgb, var(--cv2-accent) 35%, var(--cv2-line)); background: color-mix(in srgb, var(--cv2-accent) 5%, #fff); border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; color: var(--cv2-ink); }
 .fln-says[data-side="after"] { border-left-color: var(--cv2-accent); }
 .fln-says > span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
 .fln-says p { margin: 0; }
@@ -45,6 +45,7 @@
 /* the switches */
 .fln-sws { display: flex; flex-direction: column; gap: 7px; }
 .fln-sw { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; padding: 9px 11px; border: 1px solid var(--cv2-line); border-radius: 8px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
+.fln-sw[data-on="1"] { background: color-mix(in srgb, var(--cv2-accent) 6%, #fff); }
 .fln-sw[data-last="1"] { border-color: var(--cv2-accent); box-shadow: 0 0 0 3px var(--cv2-accent-soft); }
 .fln-sw-head { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .fln-sw-head b { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--cv2-ink); line-height: 1.35; }

@@ -49,6 +49,7 @@
   background: #fff;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
+.ct-sw[data-on="1"] { background: color-mix(in srgb, var(--cv2-accent) 6%, #fff); }
 .ct-sw[data-focus="1"] { border-color: var(--cv2-accent); box-shadow: 0 0 0 3px var(--cv2-accent-soft); }
 .ct-sw-head {
   display: flex;
@@ -89,10 +90,11 @@
   border: 1px solid var(--cv2-line);
   border-left: 3px solid var(--cv2-warn);
   border-radius: 10px;
-  background: #fbfbfc;
+  /* each row washed in its state's colour: amber while off, green once on */
+  background: color-mix(in srgb, var(--cv2-warn) 5%, #fff);
   transition: border-color 0.15s, background 0.15s;
 }
-.ct-flip[data-on="1"] { border-left-color: var(--cv2-ok); background: #fff; }
+.ct-flip[data-on="1"] { border-left-color: var(--cv2-ok); background: color-mix(in srgb, var(--cv2-ok) 6%, #fff); }
 .ct-flip .ct-switch { margin-top: 2px; }
 .ct-flip-label {
   margin: 0;

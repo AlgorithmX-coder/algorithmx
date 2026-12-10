@@ -28,7 +28,7 @@
 /* ---- coach ---- */
 .cc2-p { margin: 6px 0 0; }
 .cc2-lead { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--cv2-body); }
-.cc2-quote { margin: 0; padding: 12px 14px; border-left: 3px solid var(--cv2-accent); background: #f6f7f9; border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.45; color: var(--cv2-ink); }
+.cc2-quote { margin: 0; padding: 12px 14px; border-left: 3px solid var(--cv2-accent); background: color-mix(in srgb, var(--cv2-accent) 5%, #fff); border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.45; color: var(--cv2-ink); }
 .cc2-quote span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
 .cc2-cls { display: inline-block; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; padding: 2px 6px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
 .cc2-cls[data-cls="P"] { background: #e8eef7; color: #2d4f86; }
