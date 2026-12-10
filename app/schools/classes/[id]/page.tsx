@@ -15,6 +15,7 @@ import { initials } from "../../initials";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import MoveWholeClass from "./MoveWholeClass";
+import ReviewForm from "./ReviewForm";
 import Locked from "../../Locked";
 import { closedScreen } from "../../closedScreen";
 import AddPupils from "./AddPupils";
@@ -147,6 +148,9 @@ export default async function ClassPage({
   const certificateWeekFor = (done: number): number | null =>
     klass.courseSlug === "cyber-heroes" ? CERT_WEEKS.find((wk) => done >= wk) ?? null : null;
 
+  /* The sentence each review frame says (ReviewForm.tsx), in this
+     customer's own words. */
+  const headcount = `${klass.pupils.length} ${klass.pupils.length === 1 ? w.person : w.people}`;
   const look = courseLook(klass.courseSlug);
   const share = klass.weeksCount > 0 ? (n: number) => `${Math.round((n / Math.max(klass.pupils.length, 1)) * 100)}%` : () => "0%";
   const anyBanner = Boolean(sentAway || handed || move === "full" || move === "spent" || movedHere || bulk === "full" || bulk === "failed" || move === "failed");
@@ -450,32 +454,35 @@ export default async function ClassPage({
                     </form>
                   )}
                   {others.length > 0 && (
-                    <form action={movePupilAction} className="movebox">
-                      <input type="hidden" name="childProfileId" value={p.id} />
-                      <input type="hidden" name="classId" value={id} />
-                      <select
-                        name="toClassId"
-                        defaultValue=""
-                        aria-label={`Move ${p.fullName} to another ${w.group}`}
-                      >
-                        <option value="" disabled>
-                          Move to&hellip;
-                        </option>
-                        {/* A different course costs a place, so the option
-                            says so before it is chosen rather than after.
-                            Naming the course alone was not enough: it reads
-                            as information, not as a price. */}
-                        {others.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                            {c.product.slug === klass.courseSlug
-                              ? ""
-                              : ` · ${c.product.name}, uses a place`}
-                          </option>
-                        ))}
-                      </select>
-                      <button type="submit" className="axbtn">Move</button>
-                    </form>
+                    /* Reviewed before it happens (UAT 2026-12-10): a move
+                       onto a different course spends a place, and that was
+                       only said in the list and in the small print. */
+                    <ReviewForm
+                      action={movePupilAction}
+                      className="movebox"
+                      fields={{ childProfileId: p.id, classId: id }}
+                      pick={{
+                        name: "toClassId",
+                        ariaLabel: `Move ${p.fullName} to another ${w.group}`,
+                        placeholder: "Move to…",
+                        /* A different course costs a place, so the option
+                           says so before it is chosen rather than after. */
+                        choices: others.map((c) => {
+                          const same = c.product.slug === klass.courseSlug;
+                          return {
+                            value: c.id,
+                            label: `${c.name}${same ? "" : ` · ${c.product.name}, uses a place`}`,
+                            title: `Move ${p.fullName} to ${c.name}?`,
+                            detail: same
+                              ? `${c.name} is on the same course, so this is free. They keep their pictures and everything they have finished.`
+                              : `${c.name} runs ${c.product.name}, a different course, so this uses another place. You have ${left} left. They keep the course they were on as well.`,
+                          };
+                        }),
+                      }}
+                      cta="Move"
+                      yes="Yes, move"
+                      busy="Moving…"
+                    />
                   )}
                   {!archived && (
                     <EditPupil childProfileId={p.id} classId={id} name={p.name} familyName={p.familyName} />
@@ -527,16 +534,26 @@ export default async function ClassPage({
               The {w.people}, their work and the {w.group} code stay exactly as they are. Only who
               runs it changes{school.isHead ? "" : `, and you will no longer be able to open it`}.
             </p>
-            <form action={handOverClassAction}>
-              <input type="hidden" name="classId" value={id} />
-              <select name="toUserId" defaultValue="" required aria-label={`Hand this ${w.group} to`}>
-                <option value="" disabled>Choose who takes it&hellip;</option>
-                {colleagues.map((c) => (
-                  <option key={c.userId} value={c.userId}>{c.name}</option>
-                ))}
-              </select>
-              <button type="submit" className="axbtn">Hand over</button>
-            </form>
+            <ReviewForm
+              action={handOverClassAction}
+              fields={{ classId: id }}
+              pick={{
+                name: "toUserId",
+                ariaLabel: `Hand this ${w.group} to`,
+                placeholder: "Choose who takes it…",
+                choices: colleagues.map((c) => ({
+                  value: c.userId,
+                  label: c.name,
+                  title: `Hand ${klass.className} to ${c.name}?`,
+                  detail: `${klass.className}, ${klass.courseName}, ${headcount}. ${c.name} will run it from now on. The ${w.people}, their work, the ${w.group} code and your places all stay exactly as they are.${
+                    school.isHead ? "" : " You will no longer be able to open it."
+                  }`,
+                })),
+              }}
+              cta="Hand over"
+              yes="Yes, hand it over"
+              busy="Handing over…"
+            />
           </div>
         </section>
       )}
@@ -550,12 +567,18 @@ export default async function ClassPage({
             their new {w.group} first. Nothing is deleted and no place comes back: the work stays
             here to look at, and you can put the {w.group} back if you do it by mistake.
           </p>
-          <form action={archiveClassAction}>
-            <input type="hidden" name="classId" value={id} />
-            <button type="submit" className="sp-btn" data-kind="ghost" style={{ color: "var(--err)" }}>
-              End the year for this {w.group}
-            </button>
-          </form>
+          <ReviewForm
+            action={archiveClassAction}
+            fields={{ classId: id }}
+            review={{
+              title: `End the year for ${klass.className}?`,
+              detail: `${someone ? `${headcount} in this ${w.group}` : `This ${w.group}`} will stop being able to sign in, and the ${w.group} code ${klass.code} stops working. Nothing is deleted and no place comes back. You can put the ${w.group} back afterwards.`,
+            }}
+            cta={`End the year for this ${w.group}`}
+            yes="Yes, end the year"
+            busy="Ending…"
+            tone="err"
+          />
         </section>
       )}
       </div>
