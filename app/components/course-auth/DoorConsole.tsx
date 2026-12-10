@@ -17,11 +17,12 @@ import { FLOW, SHARED } from "./content";
 import { SECURED_FORM, type DoorKey } from "./doorContent";
 import { passwordRules } from "@/app/lib/passwordPolicy";
 import { useCourseAuth, type AuthMode, type FieldKey } from "./useCourseAuth";
+import AccountExistsMessage from "./AccountExistsMessage";
 import DoorShell, { DOOR_ICON } from "./DoorShell";
 
 export default function DoorConsole({ course, mode }: { course: DoorKey; mode: AuthMode }) {
   const auth = useCourseAuth(course, mode);
-  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, busy, invalid, submit } = auth;
+  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, accountExists, busy, invalid, submit } = auth;
   const C = t.copy;
   /* The firm door asks for the work email and offers no sign-up: a seat is
      claimed through the invite link, which has its own way in. */
@@ -85,7 +86,7 @@ export default function DoorConsole({ course, mode }: { course: DoorKey; mode: A
       title={isLogin ? C.loginTitle : C.signupTitle}
       sub={isLogin ? C.loginSub : C.signupSub}
       notice={showNotice ? C.registeredNotice : ""}
-      error={error}
+      error={accountExists ? <AccountExistsMessage {...accountExists} /> : error}
       foot={firm ? (
         <>
           <p className="r8-alt">{SECURED_FORM.invited}</p>

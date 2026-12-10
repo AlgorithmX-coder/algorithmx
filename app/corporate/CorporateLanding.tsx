@@ -404,7 +404,7 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         </section>
 
         {/* ACCREDITATIONS ─────────────────────────────────── */}
-        <ProofBand tone="sand" forFirms />
+        <ProofBand tone="sand" forFirms accredited="cpd" />
 
         {/* THE COURSES ────────────────────────────────────── */}
         <section id="courses" className="corp-section">

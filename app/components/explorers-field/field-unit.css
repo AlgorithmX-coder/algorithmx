@@ -58,8 +58,13 @@ html:has(.cx9){scroll-behavior:smooth}
 
 /* hero */
 .cx9 .cx9-hero{padding:clamp(34px,5vw,64px) 0 clamp(40px,5vw,70px);position:relative}
-.cx9 .cx9-hero .g{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(24px,4vw,60px);align-items:center}
-.cx9 .cx9-hero h1{font-size:clamp(46px,6vw,82px);line-height:.96;margin:16px 0 18px;text-transform:uppercase}
+.cx9 .cx9-hero .g{display:grid;grid-template-columns:.9fr 1.3fr;gap:clamp(24px,3.2vw,44px);align-items:center}
+/* the narrower copy column still holds both buttons on one row */
+.cx9 .cx9-hero .cx9-cta{gap:10px}
+.cx9 .cx9-hero .cx9-cta .btn{padding:0 20px}
+.cx9 .cx9-hero .g > *{min-width:0}
+.cx9 .cx9-acc{margin-top:18px}
+.cx9 .cx9-hero h1{font-size:clamp(40px,5vw,70px);line-height:.96;margin:16px 0 18px;text-transform:uppercase}
 .cx9 .cx9-hero h1 em{display:block;background:linear-gradient(92deg,var(--teal),var(--cy) 60%,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cx9 .cx9-hero .lead{font-size:19px;max-width:44ch;margin:0 0 18px;color:var(--body)}
 .cx9 .cx9-topics{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 26px;padding:0;list-style:none}
@@ -77,14 +82,32 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-screen .play{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:rgba(5,10,24,.35);color:#fff}
 .cx9 .cx9-screen .play span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--or2),var(--or));box-shadow:0 0 0 6px rgba(255,106,43,.25)}
 .cx9 .cx9-screen .play svg{width:24px;height:24px;margin-left:3px}
-.cx9 .cx9-art{position:relative;padding-bottom:128px}
-.cx9 .cx9-wanted{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:14px;padding:0 18px;margin:0;list-style:none}
-.cx9 .cx9-wanted figure{position:relative;margin:0;width:29%;max-width:150px;background:#fff;padding:6px 6px 8px;border:1px solid var(--line2);box-shadow:0 18px 30px -16px rgba(10,22,40,.6);transform:rotate(var(--r));transition:transform .3s var(--ease)}
-.cx9 .cx9-wanted figure:hover{transform:rotate(0) translateY(-8px);z-index:2}
+.cx9 .cx9-screen .snd{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(var(--cy-rgb),.6);border-left:3px solid var(--cy);background:rgba(5,10,24,.8);color:#fff;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 18px -6px rgba(var(--cy-rgb),.8);transition:background .2s,border-color .2s}
+.cx9 .cx9-screen .snd svg{display:inline-block;flex:none;width:18px;height:18px;color:var(--cy)}
+.cx9 .cx9-screen .snd:hover{background:rgba(5,10,24,.94);border-color:var(--cy)}
+.cx9 .cx9-screen .snd:focus-visible{outline:2px solid var(--cy);outline-offset:2px;border-radius:0}
+@media (max-width:480px){.cx9 .cx9-screen .snd{left:8px;bottom:8px;padding:0 12px;font-size:10px;letter-spacing:.12em}}
+/* the film is the star: nothing sits on it. Alex's caption row is under
+   the screen, in the flow */
+.cx9 .cx9-art{position:relative}
+.cx9 .cx9-guide{display:flex;align-items:center;gap:14px;margin-top:16px;padding:0 4px}
+.cx9 .cx9-guide img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--navy);box-shadow:0 0 0 2px var(--cy),0 0 14px -2px rgba(var(--cy-rgb),.7)}
+.cx9 .cx9-guide p{margin:0;font-size:15px;line-height:1.4;color:var(--body)}
+.cx9 .cx9-guide .mono{display:block;font-size:10.5px;color:var(--teal);margin-bottom:3px}
+/* the three Wanted polaroids: a centred row in the flow under the caption,
+   slightly tilted, never over the screen */
+.cx9 .cx9-wanted{display:flex;justify-content:center;gap:14px;margin:16px 0 0;padding:0 12px;list-style:none}
+.cx9 .cx9-wanted figure{position:relative;margin:0;flex:0 1 128px;min-width:0;background:#fff;padding:6px 6px 8px;border:1px solid var(--line2);box-shadow:0 18px 30px -16px rgba(10,22,40,.6);transform:rotate(var(--r));transition:transform .3s var(--ease)}
+.cx9 .cx9-wanted figure:hover{transform:rotate(0) translateY(-6px);z-index:2}
 .cx9 .cx9-wanted .ph{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;background:var(--navy)}
 .cx9 .cx9-wanted .ph img{object-fit:cover}
-.cx9 .cx9-wanted figcaption{font:700 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-top:7px;display:flex;justify-content:space-between;gap:6px}
+.cx9 .cx9-wanted figcaption{font:700 9px/1.25 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-top:7px;display:flex;flex-direction:column;gap:2px}
 .cx9 .cx9-wanted figcaption span{color:var(--red)}
+@media (max-width:480px){
+  .cx9 .cx9-wanted{gap:10px;padding:0 4px}
+  .cx9 .cx9-wanted figure{flex-basis:100px;padding:4px 4px 6px}
+  .cx9 .cx9-wanted figcaption{font-size:8px;letter-spacing:.06em}
+}
 
 /* stats band */
 .cx9 .cx9-band{background:var(--navy);color:#fff;padding:0;position:relative;z-index:1;border-block:1px solid rgba(var(--cy-rgb),.4)}
@@ -140,6 +163,27 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-try .btn{min-height:44px;font-size:13px;padding:0 18px}
 .cx9 .cx9-try span{color:var(--muted);font-size:14px}
 
+/* the story: the recruit file (styled like the actor FILE cards) and the
+   three cards for ARC, WREN and STATIC */
+.cx9 .cx9-story{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:clamp(20px,3vw,40px);align-items:start;margin-top:34px}
+.cx9 .cx9-recruit{position:relative;margin:0;width:100%;max-width:360px;aspect-ratio:4/5;background:var(--navy);overflow:hidden;box-shadow:0 0 0 1px rgba(var(--cy-rgb),.35),0 40px 70px -40px rgba(10,22,40,.8)}
+.cx9 .cx9-recruit .ph{position:absolute;inset:0;display:block}
+.cx9 .cx9-recruit .ph img{object-fit:cover}
+.cx9 .cx9-recruit::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(5,10,24,.95));pointer-events:none}
+.cx9 .cx9-recruit .file{position:absolute;left:12px;top:12px;z-index:2;font:700 9.5px var(--mono);letter-spacing:.14em;color:#fff;background:var(--red);padding:3px 8px}
+.cx9 .cx9-recruit figcaption{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;color:#fff}
+.cx9 .cx9-recruit figcaption b{display:block;font:700 24px var(--disp);letter-spacing:.1em}
+.cx9 .cx9-recruit figcaption span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#c5d2e6}
+.cx9 .cx9-cast{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.cx9 .cx9-cast > li{background:#fff;border:1px solid var(--line2);padding:20px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;box-shadow:0 20px 40px -32px rgba(10,22,40,.5)}
+.cx9 .cx9-cast .ic{width:40px;height:40px;display:grid;place-items:center;background:rgba(var(--cy-rgb),.12);color:var(--teal);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.cx9 .cx9-cast .ic svg{width:19px;height:19px}
+.cx9 .cx9-cast .mono{display:block;color:var(--teal);font-size:10.5px}
+.cx9 .cx9-cast h3{font:700 19px/1.25 var(--disp);color:var(--ink);margin:4px 0 6px}
+.cx9 .cx9-cast p{margin:0;font-size:15px;color:var(--body)}
+.cx9 .cx9-cast .heads{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.cx9 .cx9-cast .heads img{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--navy);box-shadow:0 0 0 1px rgba(var(--cy-rgb),.45)}
+
 /* threat board */
 .cx9 .cx9-board{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:34px 0 0;padding:0;list-style:none}
 .cx9 .cx9-actor{position:relative;display:block;width:100%;background:var(--navy);overflow:hidden;aspect-ratio:3/4;cursor:pointer;border:0;padding:0;color:#fff;text-align:left;font:inherit;box-shadow:0 0 0 1px rgba(var(--cy-rgb),.35);transition:transform .3s var(--ease),box-shadow .3s}
@@ -169,6 +213,10 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-kit p{margin:0;font-size:13.5px;color:var(--muted)}
 .cx9 .cx9-verbs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;padding:0;list-style:none}
 .cx9 .cx9-verbs li{font:700 8.5px var(--mono);letter-spacing:.1em;padding:3px 6px;background:var(--navy);color:var(--cy)}
+/* the fifth kit item: the certificate, a full-width banner under the four */
+.cx9 .cx9-kit>div.cert{grid-column:1/-1;display:flex;align-items:center;gap:18px 24px;flex-wrap:wrap;border-left:4px solid var(--cy);background:linear-gradient(100deg,#fff,#eef9fc)}
+.cx9 .cx9-kit .cert h3{margin-top:0}
+.cx9 .cx9-kit .cert>div{flex:1 1 280px;min-width:0}
 
 /* trust */
 .cx9 .cx9-trust{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;background:linear-gradient(120deg,#fff7e6,#fff);border:1px solid #f0dcb4;padding:26px 32px}
@@ -207,9 +255,14 @@ html:has(.cx9){scroll-behavior:smooth}
 .cx9 .cx9-price ul li::before{content:"";display:inline-block;width:7px;height:7px;background:var(--cy);margin-right:10px;transform:rotate(45deg)}
 .cx9 .cx9-price .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .cx9 .cx9-price .row a.l{color:#c9d6ea;text-decoration:underline;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
-.cx9 .cx9-ladder{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 0;padding:0;list-style:none}
-.cx9 .cx9-ladder li{font:700 9.5px var(--mono);letter-spacing:.12em;text-align:center;padding:8px 4px;color:#7f93b3;background:#14244a;animation:cx9-rank 7.5s infinite;animation-delay:calc(var(--n)*1.2s)}
-@keyframes cx9-rank{0%,4%{background:#14244a;color:#7f93b3}10%,28%{background:var(--cy);color:#04121a}36%,100%{background:#14244a;color:#7f93b3}}
+/* the clearance ladder: a visible caption, readable chips with step numbers,
+   and the lighting sweep on top */
+.cx9 .cx9-ladwrap{grid-column:1/-1;margin:6px 0 0}
+.cx9 .cx9-ladwrap .cap{margin:0 0 8px;color:#9fb3cc;font-size:10px}
+.cx9 .cx9-ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0;padding:0;list-style:none}
+.cx9 .cx9-ladder li{font:700 9.5px var(--mono);letter-spacing:.12em;text-align:center;padding:8px 4px;color:#c9d6ea;background:#1b2f5c;border:1px solid rgba(var(--cy-rgb),.25);animation:cx9-rank 7.5s infinite;animation-delay:calc(var(--n)*1.2s)}
+.cx9 .cx9-ladder .k{display:block;margin-bottom:3px;font-size:8.5px;letter-spacing:.14em;opacity:.7}
+@keyframes cx9-rank{0%,4%{background:#1b2f5c;color:#c9d6ea}10%,28%{background:var(--cy);color:#04121a}36%,100%{background:#1b2f5c;color:#c9d6ea}}
 
 /* footer: the live legal line and links, restyled */
 .cx9 .cx9-foot{position:relative;z-index:1;padding:26px 0 34px;font-size:12.5px;color:var(--muted)}
@@ -230,6 +283,8 @@ html:has(.cx9){scroll-behavior:smooth}
   .cx9 *,.cx9 *::before,.cx9 *::after{animation:none!important;transition:none!important}
   .cx9 [data-reveal]{opacity:1;transform:none}
   .cx9 .cx9-reel{overflow-x:auto}
+  /* the ladder holds still at its readable base, with Trainee lit */
+  .cx9 .cx9-ladder li:first-child{background:var(--cy);color:#04121a}
 }
 @media (max-width:960px){
   .cx9 .cx9-nav a.l{display:none}
@@ -245,6 +300,22 @@ html:has(.cx9){scroll-behavior:smooth}
   .cx9 .cx9-actor img{filter:none;transform:none}
   .cx9 .cx9-actor .nm span{max-height:90px;opacity:1;margin-top:5px}
   .cx9 .cx9-price{text-align:left}
-  .cx9 .cx9-ladder li{font-size:7.5px;letter-spacing:.04em}
+  .cx9 .cx9-ladder li{font-size:9.5px;letter-spacing:.06em}
   .cx9 .cx9-faq details p{padding-left:18px}
+  /* the hero stacks with the film straight after the lead paragraph: the
+     copy column dissolves so its pieces and the film share one grid */
+  .cx9 .cx9-hero .g{gap:0}
+  .cx9 .cx9-copy{display:contents}
+  .cx9 .cx9-copy > *{min-width:0}
+  .cx9 .cx9-art{order:1;margin:4px 0 26px}
+  .cx9 .cx9-copy > .cx9-topics,.cx9 .cx9-copy > .cx9-cta,.cx9 .cx9-copy > .cx9-ticks,.cx9 .cx9-copy > .cx9-acc{order:2}
+  .cx9 .cx9-copy > .tagline{justify-self:start}
+  .cx9 .cx9-story{grid-template-columns:1fr}
+  .cx9 .cx9-recruit{justify-self:center}
+}
+/* phones: the ladder goes 3 over 2 so every rank reads at a real size */
+@media (max-width:560px){
+  .cx9 .cx9-ladder{grid-template-columns:repeat(6,1fr)}
+  .cx9 .cx9-ladder li{grid-column:span 2;font-size:10px;letter-spacing:.06em}
+  .cx9 .cx9-ladder li:nth-child(n+4){grid-column:span 3}
 }

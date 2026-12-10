@@ -74,3 +74,27 @@ export function accreditationForHref(href: string | undefined): CourseAccreditat
 
 /** The short chip wording for a card. */
 export const chipLabel = (a: CourseAccreditation): string => (a.scheme === "cpd" ? "CPD ACCREDITED" : "YLEA ACCREDITED");
+
+/** Which accreditation a page's proof band shows. */
+export type BandAccreditation = "cpd" | "ylea" | "both";
+
+export interface BandAccreditationMark {
+  name: string;
+  copy: string;
+  seals: { src: string; alt: string }[];
+}
+
+/** The first column of the proof band: the seal, or both seals, with a
+ *  name and a line. "both" is for pages that sell youth and adult courses
+ *  together (/schools). */
+export function bandAccreditation(kind: BandAccreditation): BandAccreditationMark {
+  if (kind === "both") {
+    return {
+      name: "Accredited courses",
+      copy: "Every course holds a CPD International Group accreditation: YLEA for young learners, CPD for adults.",
+      seals: [YLEA, CPD].map((a) => ({ src: a.seal, alt: a.alt })),
+    };
+  }
+  const a = kind === "cpd" ? CPD : YLEA;
+  return { name: a.label, copy: a.line, seals: [{ src: a.seal, alt: a.alt }] };
+}

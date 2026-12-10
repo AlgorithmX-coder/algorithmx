@@ -6,6 +6,7 @@ import Link from "next/link";
 import Nav from "@/app/components/landing-v2/Nav";
 import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
+import { COURSE_ACCREDITATION } from "@/app/lib/courseAccreditation";
 import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
@@ -340,6 +341,7 @@ export default function CourseLanding({
   const courseHref = courseHomeHref(slug);
   const buyHref = signedIn ? (TESTER_FREE_ACCESS && !CONSUMER_CHECKOUT_OPEN ? courseHref : purchasePath(slug)) : enrolHref(slug);
   const signIn = course?.signIn ?? `/${slug}/login`;
+  const signUp = course?.signUp ?? `/${slug}/signup`;
   const released = modules.filter((m) => m.available).length;
   const totalMinutes = modules.reduce((s, m) => s + m.minutes, 0);
 
@@ -403,8 +405,11 @@ export default function CourseLanding({
         showSiteLinks={false}
         homeHref={course?.landing ?? `/${slug}`}
         ctaTone="teal"
-        aside={signedIn ? undefined : { label: "Sign in", href: signIn }}
-        cta={hasCourse ? { label: "Your course", href: courseHref } : { label: `Purchase ${price}`, href: buyHref }}
+        /* Sign in and Sign up sit in the header for anyone without the
+           course, signed in or not, like every other course's landing
+           (owner, 2026-12-09). The Purchase buttons stay on the page. */
+        aside={hasCourse ? undefined : { label: "Sign in", href: signIn }}
+        cta={hasCourse ? { label: "Your course", href: courseHref } : { label: "Sign up", href: signUp }}
         centre={
           <nav className="clp-navsections" aria-label="On this page">
             {SECTIONS.map(chip)}
@@ -469,7 +474,7 @@ export default function CourseLanding({
         </section>
 
         {/* ACCREDITATIONS ─────────────────────────────────── */}
-        <ProofBand tone="sand" />
+        <ProofBand tone="sand" accredited={COURSE_ACCREDITATION[slug].scheme} />
 
         {/* WHO IT IS FOR ──────────────────────────────────── */}
         <section id="who" className="clp-section">

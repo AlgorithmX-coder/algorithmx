@@ -4,7 +4,7 @@
  * emoji. The Children's Code lines and the NCSC badge are left out on
  * purpose (owner ruling: that claim waits until it is true).
  *
- * The price and the Enroll target come from the consumer catalogue so this
+ * The price and the Enrol target come from the consumer catalogue so this
  * page can never disagree with checkout. The footer strings are the live
  * footer's, unchanged (#1154). */
 
@@ -15,7 +15,7 @@ const PENCE = consumerCourse("cyberexplorers")?.pence ?? 9900;
 export const PRICE = formatPence(PENCE);
 /** "99", the figure for the big price (the £ is set as a superscript). */
 export const PRICE_FIGURE = PRICE.replace(/^£/, "");
-/** Every Enroll button: sign-up until checkout opens, then the buy page. */
+/** Every Enrol button: sign-up until checkout opens, then the buy page. */
 export const ENROL = enrolHref("cyberexplorers");
 export const LOGIN = "/cyberexplorers/login";
 
@@ -30,7 +30,7 @@ export const CX = {
       { label: "For parents", href: "#parents" },
       { label: "Log in", href: LOGIN },
     ],
-    enrol: `Enroll · ${PRICE}`,
+    enrol: `Enrol · ${PRICE}`,
   },
 
   hero: {
@@ -39,21 +39,24 @@ export const CX = {
     h1Em: "cyber-smart kid.",
     lead: "Cyber Explorers teaches 10 to 13s to outsmart scams, deepfakes and hackers.",
     topics: ["Scams", "Deepfakes", "Passwords", "Privacy", "Social engineering"],
-    primary: `Enroll now · ${PRICE}`,
+    primary: `Enrol now · ${PRICE}`,
     secondary: { label: "See what's included", href: "#course" },
     ticks: ["One payment, lifetime access", "No ads, no loot boxes", "Sessions end on purpose"],
-    screen: { live: "Incoming transmission", net: "ARC secure net", play: "Play the trailer" },
+    screen: { live: "Incoming transmission", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
     video: {
       src: "/explorers/trailer-cyberexplorers.mp4",
       poster: "/explorers/trailer-poster.jpg",
       ariaLabel: "Cyber Explorers recruitment trailer",
     },
+    /* three villains in a row under the film, never over it */
     wanted: [
       { slug: "phantom-hook", name: "Phantom Hook", r: "-5deg" },
       { slug: "mimic", name: "Mimic", r: "2deg" },
       { slug: "skeleton-key", name: "Skeleton Key", r: "6deg" },
     ],
     wantedTag: "Wanted",
+    /* the caption row under the film: Alex, its hero, introduces ARC */
+    guide: { name: "Alex · ARC recruit", line: "He'll show your child what ARC is.", avatar: "/explorers/alex-avatar.webp", alt: "Alex, the recruit in the Cyber Explorers film" },
   },
 
   stats: [
@@ -90,9 +93,29 @@ export const CX = {
     note: "This is how a 12-year-old practises it, every week.",
   },
 
+  /* 03: the story world, with Alex from the film as the recruit file */
+  story: {
+    tagline: "03 · The story",
+    h2: "They don't just learn it.",
+    h2Em: "They get recruited.",
+    sub: "Like Alex in the film. ARC spots your child, WREN trains them, and STATIC is who they're up against.",
+    recruit: {
+      img: "/explorers/alex-recruit.webp",
+      alt: "Alex, the recruit in the Cyber Explorers film",
+      tag: "RECRUIT FILE",
+      name: "ALEX",
+      caption: "Alex learned it in Cyber Explorers. Your child is next.",
+    },
+    cards: [
+      { id: "arc", label: "ARC", t: "The agency", p: "A secret team of young cyber defenders. Your child joins as a trainee and earns clearance, mission by mission." },
+      { id: "wren", label: "WREN", t: "Their handler", p: "A voice in their ear on every mission. Briefs, hints and debriefs, so they are never stuck on their own." },
+      { id: "static", label: "STATIC", t: "The crew", p: "Six hackers using the latest tricks: scams, deepfakes, password attacks and AI-written lures. Your child unmasks every one." },
+    ],
+  },
+
   course: {
     id: "course",
-    tagline: "03 · What your child gets",
+    tagline: "04 · What your child gets",
     h2: "Everything included.",
     h2Em: "Nothing vague.",
     sub: "A spy thriller they choose to play. Six villains to unmask, each one a real internet threat in a story costume.",
@@ -120,6 +143,8 @@ export const CX = {
       { n: "7", t: "Real analyst skills", p: "", verbs: ["INSPECT", "TRACE", "DECIDE", "BUILD", "PROFILE", "CIPHER", "SIMULATE"] },
       { n: "1", t: "Voice-acted mentor", p: "WREN, their handler, talks them through every mission.", verbs: [] },
       { n: "∞", t: "Progress you can check", p: "XP, clearance ranks and quiz records, visible any time.", verbs: [] },
+      /* the fifth tile is a full-width banner with the YLEA seal */
+      { n: "", t: "Accredited certificate", p: "Finish all 20 missions and your child earns a Cyber Explorers certificate, accredited by Youth Learning Excellence Accreditation.", verbs: [], cert: true },
     ],
   },
 
@@ -133,7 +158,7 @@ export const CX = {
 
   parents: {
     id: "parents",
-    tagline: "04 · What you get as a parent",
+    tagline: "05 · What you get as a parent",
     h2: "Visibility, safety, and",
     h2Em: "a kid who talks about it.",
     pledges: [
@@ -154,6 +179,7 @@ export const CX = {
       { q: "Do they need to finish Cyber Heroes first?", a: "No. Explorers is fully standalone. If your child did Cyber Heroes (ages 6 to 9), Explorers is the natural graduation: same platform, entirely new world, deeper skills." },
       { q: "Is this teaching my kid to hack?", a: "It's teaching your kid to think like the person who stops the hack. Explorers analyse, anticipate and counter attacks; they never create them." },
       { q: "How much time does it take?", a: "One mission a week, 45 to 60 minutes, with save-and-resume at any point. The course is 20 missions across four clearance blocks." },
+      { q: "Do they get a certificate?", a: "Yes. When your child finishes all 20 missions they earn a Cyber Explorers certificate, accredited by Youth Learning Excellence Accreditation (YLEA)." },
       { q: "What does it run on?", a: "Any modern browser: laptop, desktop or tablet. Nothing to install." },
       { q: "My kid says they already know about scams.", a: `Most kids can recite "don't click suspicious links". Very few can tell you why gamehub.support-verify.net isn't GameHub. Explorers teaches the mechanism, not the slogan.` },
       { q: "How much does it cost?", a: `${PRICE}, once. That's all 20 missions, lifetime access and every future update. No subscription, no in-app purchases, nothing sold to your child, ever.` },
@@ -166,11 +192,12 @@ export const CX = {
     h2: "One price. Lifetime access.",
     bullets: [
       "All 20 missions, every incident, the full dossier archive",
+      "An accredited certificate when they finish",
       "Every future update to the course",
       "No subscription, no in-app purchases, ever",
       "Any modern browser, nothing to install",
     ],
-    primary: `Enroll now · ${PRICE}`,
+    primary: `Enrol now · ${PRICE}`,
     login: "Already enrolled? Log in",
     ladderLabel: "Clearance levels your child earns",
     ladder: ["Trainee", "Confidential", "Secret", "Top secret", "Ultra"],

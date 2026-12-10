@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { RULES, clientIp, hit, rateKey, tooManyResponse } from "@/app/lib/rateLimit";
+import { RULES, clientIp, hit, loginAllowed, loginFailed, rateKey, tooManyResponse } from "@/app/lib/rateLimit";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/app/lib/prisma";
 import { grantEntitlement } from "@/app/lib/entitlements";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
-import { emailTaken, normaliseEmail } from "@/app/lib/emailIdentity";
+import { emailTaken, findUserByEmail, normaliseEmail } from "@/app/lib/emailIdentity";
+import { ACCOUNT_EXISTS_CODE } from "@/app/lib/existingAccount";
 
 import { passwordProblem } from "@/app/lib/passwordPolicy";
 
@@ -54,10 +55,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: weak }, { status: 400 });
     }
 
+    /* One account owns every course (owner, 2026-12-09): an address that
+       already has an account never gets a second one. With the right
+       password this is the account holder signing up for another course,
+       so say so and let the page sign them in; the course itself opens
+       where it always does (requireCourse, or the buy page), not here.
+       With the wrong password, or none on file, the page offers sign in
+       and reset.
+       The password check makes this a sign-in, so it sits behind the same
+       counters as the sign-in form (app/lib/auth.ts): refused while the
+       address or the IP has too many recent failures, and every miss
+       counts against both. */
     if (await emailTaken(email)) {
+      const ip = clientIp(request);
+      const allowed = await loginAllowed(email, ip);
+      if (!allowed.ok) return tooManyResponse(allowed);
+
+      const existing = await findUserByEmail(email);
+      if (existing?.hashedPassword && (await bcrypt.compare(password, existing.hashedPassword))) {
+        return NextResponse.json({ existing: true }, { status: 200 });
+      }
+      await loginFailed(email, ip);
       return NextResponse.json(
-        { error: "Email already in use" },
-        { status: 400 }
+        { error: "account-exists", code: ACCOUNT_EXISTS_CODE },
+        { status: 409 }
       );
     }
 
