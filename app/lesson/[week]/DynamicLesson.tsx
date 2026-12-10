@@ -131,6 +131,7 @@ import UsernameBuilder from "@/app/components/exercises/UsernameBuilder";
 import PauseDecide from "@/app/components/exercises/PauseDecide";
 import VaultDrop from "@/app/components/exercises/VaultDrop";
 import MissionDebrief from "@/app/components/lesson/MissionDebrief";
+import SaveNote from "@/app/components/lesson/SaveNote";
 import { closingGround, REWARD } from "@/app/components/lesson/closingSuite";
 import ExerciseIntroBeat from "@/app/components/lesson/ExerciseBeats";
 import ConceptRecap from "@/app/components/lesson/ConceptRecap";
@@ -4911,6 +4912,9 @@ function DynamicLessonInner({
       </div>
 
       <LessonAmbience glows={weekTheme?.ambienceGlows} />
+
+      {/* A save that has not got through yet says so, calmly, and never blocks play. */}
+      <SaveNote state={progress.saveState} />
 
       <LessonHUD
         characterName="ADAM"

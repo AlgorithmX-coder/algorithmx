@@ -45,6 +45,7 @@ import { getAchievedMilestones, getCertificateUrl } from "@/app/lib/certificates
 import { weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import { nextWeekFor, HEROES_WEEKS } from "@/app/lib/nextWeek";
 import { isSchoolPupil } from "@/app/lib/pupilAuth";
+import { hasResumablePlace } from "@/app/lib/heroesSave";
 
 export default async function CyberHQPage() {
   const { session } = await requireCourse("cyber-heroes", "/cyberhq");
@@ -87,6 +88,10 @@ export default async function CyberHQPage() {
      cabinet with nowhere to go. */
   const completedWeeks = snapshot.weeks.filter((w) => w.completed).map((w) => w.week);
   const nextWeek = nextWeekFor(snapshot.weeks, HEROES_WEEKS);
+  /* Whether that week has a saved place the lesson will offer Carry on for:
+     the same rule the lesson and the dashboard use, so the button's words
+     match what the lesson then does. */
+  const nextWeekPartWay = snapshot.weeks.some((w) => w.week === nextWeek && hasResumablePlace(w));
 
   /* Whose screen the back link belongs to. "Back to dashboard" is the
      family account's screen, which is the right answer for a child playing
@@ -165,7 +170,7 @@ export default async function CyberHQPage() {
         {/* The lesson, before the trophies. A child has forty minutes and
             the first thing on the screen should be the thing they came to
             do, not the things they did last week. */}
-        <CarryOn nextWeek={nextWeek} completedWeeks={completedWeeks} totalWeeks={HEROES_WEEKS} art={pupil && nextWeek !== null ? { src: weekArtSrc(nextWeek), position: weekArtPosition(nextWeek) } : undefined} />
+        <CarryOn nextWeek={nextWeek} partWay={nextWeekPartWay} completedWeeks={completedWeeks} totalWeeks={HEROES_WEEKS} art={pupil && nextWeek !== null ? { src: weekArtSrc(nextWeek), position: weekArtPosition(nextWeek) } : undefined} />
 
         <section className="hlm-card hq-sum" aria-label="Stickers collected" data-rise>
           <div>

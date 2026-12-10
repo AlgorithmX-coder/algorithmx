@@ -262,6 +262,8 @@ export interface ProgressionWeekSnapshot {
   xp: number;
   stars: number;
   completed: boolean;
+  /** Last screen finished (0-based), so a page can tell a week with a saved place to carry on from. */
+  screen: number;
 }
 
 export interface ProgressionSnapshot {
@@ -293,7 +295,7 @@ export async function getProgressionSnapshot(): Promise<ProgressionSnapshot> {
 
   const rows = await prisma.progress.findMany({
     where: { childProfileId, product: { slug: PRODUCT_SLUG } },
-    select: { week: true, xp: true, stars: true, completedAt: true },
+    select: { week: true, xp: true, stars: true, completedAt: true, screen: true },
   });
 
   const weeks: ProgressionWeekSnapshot[] = rows.map((r) => ({
@@ -301,6 +303,7 @@ export async function getProgressionSnapshot(): Promise<ProgressionSnapshot> {
     xp: r.xp,
     stars: r.stars,
     completed: r.completedAt !== null,
+    screen: r.screen,
   }));
 
   return {
