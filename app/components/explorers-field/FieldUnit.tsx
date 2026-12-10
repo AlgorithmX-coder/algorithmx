@@ -12,9 +12,10 @@ import "./field-unit.css";
 
 /* /cyberexplorers, "Field Unit" (landing lab round 9, owner 27 Nov: "push it
  * live"). A port of landing-lab/r9-explorers.html: same sections in the live
- * order (nav, hero with the trailer in the HUD screen and three Wanted cards,
- * stats band, 01 why now, 02 the tap-the-three-tells demo, 03 the threat
- * board + mission reel + kit, the Cyber Heroes trust card, 04 the parent
+ * order (nav, hero with the film in the HUD screen, Alex's caption and the
+ * three Wanted polaroids in a row under it (never over it), stats band, 01 why now, 02 the tap-the-three-tells demo, 03 the story
+ * (Alex, ARC, WREN, STATIC), 04 the threat board + mission reel + kit with
+ * the certificate banner, the Cyber Heroes trust card, 05 the parent
  * commitments, FAQ, the price console with the clearance ladder, footer).
  *
  * Styles are one scoped sheet (field-unit.css, prefix cx9). State is data-*
@@ -37,7 +38,7 @@ function Arrow() {
   );
 }
 
-/* ── nav: the hex reticle lockup, three links (hidden under 960px), Enroll ── */
+/* ── nav: the hex reticle lockup, three links (hidden under 960px), Enrol ── */
 function Nav() {
   const N = CX.nav;
   return (
@@ -60,34 +61,107 @@ function Nav() {
   );
 }
 
-/* ── the hero screen: the real trailer, muted and looping. Muted is set on
-   the element before play() (React's muted prop alone does not reach the
-   DOM attribute, and an unmuted autoplay is refused). If even a muted play
-   is refused, or the visitor prefers reduced motion, a play button shows. ── */
+/* ── the hero screen: the real trailer. The film talks, so it first tries
+   to play once through from the top WITH sound. Browsers usually refuse
+   that on a first visit, so it falls back to the muted loop (muted is set
+   on the element before play(): React's muted prop alone does not reach
+   the DOM attribute) and switches the sound on at the visitor's first
+   tap or key press anywhere on the page, unless they pressed Mute or the
+   page is paused. A sound run that reaches the end drops back to the
+   muted loop. If even a muted play is refused, or the visitor prefers
+   reduced motion, a play button shows; it starts the film with sound.
+   The Play with sound / Mute button keeps the visitor in control. ── */
 function Trailer({ still }: { still: boolean }) {
   const V = CX.hero.video, S = CX.hero.screen;
   const ref = useRef<HTMLVideoElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const [needsTap, setNeedsTap] = useState(false);
+  const [sound, setSound] = useState(false);
   const started = useRef(false);
+  const userMuted = useRef(false);
+  const stillRef = useRef(still);
 
-  const start = useCallback(() => {
+  /* the muted loop; a refusal shows the centre play button */
+  const playMutedLoop = useCallback(() => {
     const v = ref.current;
     if (!v) return;
     v.muted = true;
+    v.loop = true;
+    setSound(false);
     v.play().then(() => { started.current = true; setNeedsTap(false); }).catch(() => setNeedsTap(true));
   }, []);
+
+  /* once through from the top with sound; rejects if the browser refuses */
+  const playWithSound = useCallback((): Promise<void> => {
+    const v = ref.current;
+    if (!v) return Promise.reject(new Error("no video"));
+    v.currentTime = 0;
+    v.muted = false;
+    v.loop = false;
+    return v.play().then(() => { started.current = true; setNeedsTap(false); setSound(true); });
+  }, []);
+
+  const toggleSound = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (sound) { userMuted.current = true; v.muted = true; setSound(false); return; }
+    playWithSound().catch(playMutedLoop);
+  };
+
+  /* the centre play button: a real tap, so sound is allowed */
+  const start = () => { playWithSound().catch(playMutedLoop); };
+
+  /* only fires once a sound run (loop off) reaches the end */
+  const onEnded = () => playMutedLoop();
 
   useEffect(() => {
     if (reducedMotion()) {
       const id = window.setTimeout(() => setNeedsTap(true), 0);
       return () => window.clearTimeout(id);
     }
-    start();
-  }, [start]);
+    /* a touch only lets a page play sound once the finger lifts, so listen
+       for the release events as well as the press */
+    const EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+    const opts = { capture: true } as const;
+    let alive = true, armed = false, trying = false;
+    const disarm = () => {
+      if (!armed) return;
+      armed = false;
+      EVENTS.forEach((n) => window.removeEventListener(n, onFirst, opts));
+    };
+    /* the first interaction anywhere switches the sound on; it never
+       cancels or alters that interaction */
+    function onFirst(e: Event) {
+      const t = e.target;
+      /* the trailer's own buttons do their own thing; the page pause button
+         is not a request for sound, so wait for the next interaction */
+      if (t instanceof Element) {
+        if (t.closest(".cx9-pause")) return;
+        if (screenRef.current?.contains(t) && t.closest("button")) { disarm(); return; }
+      }
+      if (userMuted.current) { disarm(); return; }
+      if (stillRef.current || trying) return;
+      /* where the browser says this event does not allow sound (a finger
+         going down, Escape), wait for one that does */
+      const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+      if (ua && !ua.isActive) return;
+      trying = true;
+      playWithSound().then(disarm, playMutedLoop).finally(() => { trying = false; });
+    }
+    playWithSound().catch(() => {
+      if (!alive) return;
+      playMutedLoop();
+      if (userMuted.current) return;
+      armed = true;
+      EVENTS.forEach((n) => window.addEventListener(n, onFirst, opts));
+    });
+    return () => { alive = false; disarm(); };
+  }, [playWithSound, playMutedLoop]);
 
   /* the page's pause button stops the trailer; resuming restarts it only
      if it was already running (reduced motion still waits for a tap) */
   useEffect(() => {
+    stillRef.current = still;
     const v = ref.current;
     if (!v) return;
     if (still) v.pause();
@@ -95,15 +169,22 @@ function Trailer({ still }: { still: boolean }) {
   }, [still]);
 
   return (
-    <div className="cx9-screen hud">
+    <div className="cx9-screen hud" ref={screenRef}>
       <div className="bar mono"><b>{S.live}</b><span>{S.net}</span></div>
       <div className="vid">
-        <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} />
+        <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} onEnded={onEnded} />
         {needsTap && (
           <button type="button" className="play" aria-label={S.play} onClick={start}>
             <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
           </button>
         )}
+        <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
+          </svg>
+          <span>{sound ? S.mute : S.sound}</span>
+        </button>
       </div>
     </div>
   );
@@ -114,7 +195,9 @@ function Hero({ still }: { still: boolean }) {
   return (
     <header className="cx9-hero" id="top">
       <div className="wrap g">
-        <div>
+        {/* under 960px this column dissolves (display:contents) so the film
+            can sit straight after the lead paragraph; see the CSS */}
+        <div className="cx9-copy">
           <span className="mono tagline" data-reveal>{H.tagline}</span>
           <h1 data-reveal style={iv(1)}>{H.h1} <em>{H.h1Em}</em></h1>
           <p className="lead" data-reveal style={iv(2)}>{H.lead}</p>
@@ -124,16 +207,20 @@ function Hero({ still }: { still: boolean }) {
             <a className="btn ghost" href={H.secondary.href}>{H.secondary.label}</a>
           </div>
           <ul className="cx9-ticks" data-reveal style={iv(5)}>{H.ticks.map((t) => <li key={t}>{t}</li>)}</ul>
-          <div data-reveal style={{ ...iv(6), marginTop: 18 }}><AccreditedMark course="cyber-explorers" size={40} /></div>
+          <div className="cx9-acc" data-reveal style={iv(6)}><AccreditedMark course="cyber-explorers" size={40} /></div>
         </div>
         <div className="cx9-art" data-reveal style={iv(2)}>
           <Trailer still={still} />
+          <div className="cx9-guide">
+            <Image src={H.guide.avatar} alt={H.guide.alt} width={44} height={44} sizes="44px" />
+            <p><span className="mono">{H.guide.name}</span>{H.guide.line}</p>
+          </div>
           <ul className="cx9-wanted">
             {H.wanted.map((w) => (
               <li key={w.slug} style={{ display: "contents" }}>
                 <figure style={{ "--r": w.r } as CSSProperties}>
                   <span className="ph">
-                    <Image src={`/explorers/actors/${w.slug}.png`} alt={`${w.name}, a threat actor in the course`} fill sizes="150px" />
+                    <Image src={`/explorers/actors/${w.slug}.png`} alt={`${w.name}, a threat actor in the course`} fill sizes="130px" />
                   </span>
                   <figcaption>{w.name} <span>{H.wantedTag}</span></figcaption>
                 </figure>
@@ -143,6 +230,57 @@ function Hero({ still }: { still: boolean }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/* the small mark on each story card: ARC a reticle, WREN a voice waveform
+   (no picture of WREN on purpose), STATIC a broken signal */
+const STORY_ICON: Record<string, string> = {
+  arc: "M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 100 8 4 4 0 000-8z",
+  wren: "M3 10v4 M7 7v10 M11 4v16 M15 8v8 M19 10v4",
+  static: "M2 12h4l2-5 3 10 3-12 3 9 2-2h3",
+};
+
+/* ── 03: the story. Alex from the film as the recruit file, then the three
+   names a child meets: ARC, WREN, STATIC (with the six villain heads) ── */
+function Story() {
+  const S = CX.story, R = S.recruit;
+  return (
+    <section className="flush" aria-labelledby="cx9-story-h">
+      <div className="wrap">
+        <span className="mono tagline" data-reveal>{S.tagline}</span>
+        <h2 id="cx9-story-h" data-reveal style={iv(1)}>{S.h2} <em>{S.h2Em}</em></h2>
+        <p className="sub" data-reveal style={iv(2)}>{S.sub}</p>
+        <div className="cx9-story">
+          <figure className="cx9-recruit" data-reveal>
+            <span className="ph"><Image src={R.img} alt={R.alt} fill sizes="(max-width: 960px) 90vw, 360px" /></span>
+            <span className="file">{R.tag}</span>
+            <figcaption><b>{R.name}</b><span>{R.caption}</span></figcaption>
+          </figure>
+          <ul className="cx9-cast">
+            {S.cards.map((c, i) => (
+              <li key={c.id} data-reveal style={iv(i + 1)}>
+                <span className="ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={STORY_ICON[c.id]} /></svg>
+                </span>
+                <div>
+                  <span className="mono">{c.label}</span>
+                  <h3>{c.t}</h3>
+                  <p>{c.p}</p>
+                  {c.id === "static" && (
+                    <ul className="heads" aria-hidden="true">
+                      {CX.course.actors.map((a) => (
+                        <li key={a.slug}><Image src={`/explorers/actors/${a.slug}.png`} alt="" width={40} height={40} sizes="40px" /></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -212,8 +350,8 @@ function Demo() {
   );
 }
 
-/* ── 03: six threat actors (real buttons that declassify), the mission reel,
-   the four kit tiles ── */
+/* ── 04: six threat actors (real buttons that declassify), the mission reel,
+   the four kit tiles and the certificate banner ── */
 function Course() {
   const C = CX.course;
   const [open, setOpen] = useState<ReadonlyArray<string>>([]);
@@ -255,7 +393,13 @@ function Course() {
           </ul>
         </div>
         <div className="cx9-kit">
-          {C.kit.map((k, i) => (
+          {C.kit.map((k, i) => "cert" in k ? (
+            /* the certificate: a full-width banner under the four tiles */
+            <div key={k.t} className="cert" data-reveal style={iv(i)}>
+              <AccreditedMark course="cyber-explorers" size={48} />
+              <div><h3>{k.t}</h3><p>{k.p}</p></div>
+            </div>
+          ) : (
             <div key={k.t} data-reveal style={iv(i)}>
               <b>{k.n}</b>
               <h3>{k.t}</h3>
@@ -368,6 +512,7 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
         </section>
 
         <Demo />
+        <Story />
         <Course />
 
         <section className="flush">
@@ -415,9 +560,14 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
                   <Link className="l" href={LOGIN}>{PR.login}</Link>
                 </div>
               </div>
-              <ol className="cx9-ladder" aria-label={PR.ladderLabel}>
-                {PR.ladder.map((r, i) => <li key={r} style={{ "--n": i } as CSSProperties}>{r}</li>)}
-              </ol>
+              <div className="cx9-ladwrap">
+                <p className="mono cap" id="cx9-ladder-h">{PR.ladderLabel}</p>
+                <ol className="cx9-ladder" aria-labelledby="cx9-ladder-h">
+                  {PR.ladder.map((r, i) => (
+                    <li key={r} style={{ "--n": i } as CSSProperties}><span className="k" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{r}</li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </div>
         </section>

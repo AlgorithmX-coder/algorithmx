@@ -2,13 +2,13 @@
  * the course's own hues (teal, violet, pink) over the sand ground, with a
  * faint dot grid. Pure CSS, fixed and non-interactive; still under reduced
  * motion. Place it first inside a positioned, overflow-hidden parent. */
-export default function Aurora({ intensity = 1 }: { intensity?: number }) {
+export default function Aurora({ intensity = 1, grid = true }: { intensity?: number; grid?: boolean }) {
   return (
     <div className="au" aria-hidden style={{ opacity: intensity }}>
       <span className="au-b au-1" />
       <span className="au-b au-2" />
       <span className="au-b au-3" />
-      <span className="au-grid" />
+      {grid && <span className="au-grid" />}
       <style>{`
         .au { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
         .au-b { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }

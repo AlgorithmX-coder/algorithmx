@@ -163,8 +163,8 @@ export default function DoorShell({
   sub: string | null;
   /** The success notice (role=status); empty hides it. */
   notice?: string;
-  /** The error line (role=alert); empty hides it. */
-  error?: string;
+  /** The error line (role=alert): plain words, or a line with links; empty hides it. */
+  error?: ReactNode;
   children: ReactNode;
   /** The switch line under the form ("New here? Create an account"). */
   foot: ReactNode;
