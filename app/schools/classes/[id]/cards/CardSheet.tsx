@@ -17,6 +17,7 @@
 import { CodeKeys } from "@/app/components/school-house/SchoolHouse";
 import { SchoolAtom } from "@/app/schools/SchoolBrand";
 import CourseLockup, { type LockupId } from "@/app/components/CourseLockup";
+import type { CSSProperties } from "react";
 
 export interface CardPupil {
   id: string;
@@ -56,7 +57,10 @@ export default function CardSheet({
           <h2 className="cname">{p.name}</h2>
           <div className="cway">
             <p className="cgo">Go to</p>
-            <p className="clink">{link}</p>
+            {/* --n is the address's length: cards.css sizes the type from it so
+                the whole address always sits on ONE line (UAT 2026-12-10: the
+                last character wrapped alone and a child could miss it). */}
+            <p className="clink" style={{ "--n": link.length } as CSSProperties}>{link}</p>
           </div>
           <ol className="csteps">
             <li>
