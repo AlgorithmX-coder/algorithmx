@@ -360,7 +360,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Personal devices and work data",
           tint: "warn",
           body: "Work email on your own phone or tablet brings that device under the firm's rules.",
-          detail: "Cyber Essentials, the government-backed security scheme, counts personal devices that reach work email or files as part of the firm's systems, so they need the same protection. Every firm sets its own rules here. Follow {{firm.name}}'s, and if you are not sure what they are, ask {{firm.contact}} before you add a work account.",
+          detail: "Cyber Essentials, the government-backed security scheme, counts personal devices that reach work email or files as part of the firm's systems, so they need the same protection. Every company sets its own rules here. Follow yours, and if you are not sure what they are, ask {{firm.contact}} before you add a work account.",
           sources: [SOURCES.cyberEssentials],
         },
       ],
@@ -383,7 +383,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Public Wi-Fi",
           tint: "crit",
           body: "In a café, hotel or station, you cannot tell who runs the network.",
-          detail: "The NCSC warns that on public Wi-Fi, others on the same network may be able to intercept your data, and that criminals set up fake hotspots with the same name as the real one or one very like it. Its advice is to use public Wi-Fi only for browsing, and a VPN, or your phone's own mobile connection, for anything to do with work. At {{firm.name}}, use the firm's VPN, or your phone's hotspot if the firm says so.",
+          detail: "The NCSC warns that on public Wi-Fi, others on the same network may be able to intercept your data, and that criminals set up fake hotspots with the same name as the real one or one very like it. Its advice is to use public Wi-Fi only for browsing, and a VPN, or your phone's own mobile connection, for anything to do with work. At work, use your company's VPN, or your phone's hotspot if your company says so.",
           sources: [SOURCES.ncscConnecting, SOURCES.ncscSmallBusiness],
         },
         {

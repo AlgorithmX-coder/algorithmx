@@ -316,8 +316,8 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
             <div className="cvp-contact">
               <span className="cvp-contact-av" aria-hidden>{firm.contactName.slice(0, 1).toUpperCase()}</span>
               <div>
-                <b>{firm.contactName}</b>
-                <small>{firm.contactRole || "Data protection lead"} · {firm.name}</small>
+                <b>{firm.contactName.charAt(0).toUpperCase() + firm.contactName.slice(1)}</b>
+                <small>{firm.contactRole || "Who you tell at work, straight away"}</small>
               </div>
             </div>
             <div className="cvp-label">What to say</div>

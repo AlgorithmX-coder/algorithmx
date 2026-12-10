@@ -20,7 +20,7 @@ import { TRACK_LABEL } from "@/app/ai-cleared/engine/types";
 function noCertificate(reason: "not-complete" | "not-found" | "not-issued") {
   if (reason === "not-found") return Response.json({ error: "No enrolment." }, { status: 403 });
   if (reason === "not-complete") return Response.json({ error: "The certificate comes when every module is finished." }, { status: 404 });
-  return Response.json({ error: "There is no certificate for this course. Every module you finish is on your firm's training register." }, { status: 404 });
+  return Response.json({ error: "There is no certificate for this course. Every module you finish is on your record." }, { status: 404 });
 }
 
 function originOf(req: NextRequest): string {

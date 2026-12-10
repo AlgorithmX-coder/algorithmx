@@ -28,9 +28,6 @@ export default async function DevCyberAwareness({ searchParams }: { searchParams
     return (
       <ConsoleHome
         course="cyber-awareness"
-        firmName={firm.name}
-        contactName={firm.contactName}
-        contactRole={firm.contactRole}
         learnerName="Hannah"
         track={track}
         trackLocked={false}

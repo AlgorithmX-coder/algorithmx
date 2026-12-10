@@ -400,14 +400,14 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           tag: "Never just this once",
           tint: "ok",
           body: "A second person, a matching order, the usual route.",
-          detail: "A second person checking a change or a payment only protects the firm if it happens every time; an attacker's whole job is to make this one feel like the exception. The NCSC advises making sure staff know the normal way key tasks, such as payments, are done, so a request to do it differently stands out. If {{firm.name}}'s process is not clear to you, ask {{firm.contact}}.",
+          detail: "A second person checking a change or a payment only protects the firm if it happens every time; an attacker's whole job is to make this one feel like the exception. The NCSC advises making sure staff know the normal way key tasks, such as payments, are done, so a request to do it differently stands out. If your company's process is not clear to you, ask {{firm.contact}}.",
           sources: [SOURCES.ncscPhishing],
         },
         {
           title: "Secrecy plus urgency is a stop sign",
           tint: "warn",
           body: "\"Today, and keep it between us\" is the shape of a scam.",
-          detail: "A real deal survives a two-minute call. Secrecy is there to stop you checking; urgency is there to stop you thinking. When both turn up with a payment, stop, and check with the person on a number you already hold. Nobody at {{firm.name}} is in trouble for checking with a director.",
+          detail: "A real deal survives a two-minute call. Secrecy is there to stop you checking; urgency is there to stop you thinking. When both turn up with a payment, stop, and check with the person on a number you already hold. Nobody is in trouble for checking with a director.",
         },
         {
           title: "Paid already? Minutes matter",

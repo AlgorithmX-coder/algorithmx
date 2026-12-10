@@ -75,10 +75,6 @@ a.fh-row:hover { transform: translateY(-1px); border-color: rgba(87, 68, 201, 0.
 .fh-linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fh-ringrow { display: flex; align-items: center; gap: 16px; }
 .fh-ringrow svg { flex: none; }
-.fh-firm { display: flex; gap: 14px; align-items: center; }
-.fh-avatar { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; background: var(--fh-grad); color: #fff; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
-.fh-firm b { display: block; color: var(--fh-ink); font-size: 16px; }
-.fh-firm small { display: block; color: var(--fh-muted); font-size: 13px; margin-top: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .fh-row { transition: none; }

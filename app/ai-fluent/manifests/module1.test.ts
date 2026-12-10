@@ -43,14 +43,14 @@ describe("AI Fluent module 1, the safety rules in brief", () => {
     expect(words).toBeLessThan(200);
   });
 
-  it("resolves every placeholder for a firm with its own names", () => {
-    const firm = { ...DEFAULT_FIRM, name: "Marlow Fenwick LLP", contactName: "Priya Nair", classNames: { P: "OPEN", I: "STAFF ONLY", C: "CLIENT", R: "SECRET" } };
-    const text = fill(strings(recap).join("\n"), { firm, tool: "copilot" });
+  it("resolves every placeholder to the one generic view, with no firm policy in it", () => {
+    const text = fill(strings(recap).join("\n"), { firm: DEFAULT_FIRM, tool: "copilot" });
     expect(text).not.toMatch(/\{\{/);
-    expect(text).toContain("SECRET never goes in");
-    expect(text).toContain("CLIENT goes in as placeholders");
-    expect(text).toContain("Tell Priya Nair today");
-    expect(text).toContain(firm.approvedTools[0]);
+    expect(text).toContain("RESTRICTED never goes in");
+    expect(text).toContain("CONFIDENTIAL goes in as placeholders");
+    expect(text).toContain("Tell your manager or IT team today");
+    expect(text).toContain("Company data stays out of every AI tool");
+    expect(text).not.toMatch(/approved/i);
   });
 
   it("keeps the house rules in the module's learn and prove copy", () => {

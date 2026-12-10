@@ -11,7 +11,6 @@ import {
   practisesOf,
   resolveTrack,
   TRACK_LABEL,
-  type DataClass,
   type FirmView,
   type ModuleManifest,
   type Phase,
@@ -185,17 +184,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, l
         ))}
       </p>
     ))
-  ) : (
-    <>
-      <p><b>Approved:</b> {firm.approvedTools.join(", ") || "none listed yet"}.</p>
-      {firm.askFirstTools.length > 0 && <p><b>Ask first:</b> {firm.askFirstTools.join(", ")}.</p>}
-      <p><b>Not allowed:</b> {firm.bannedTools.join(", ") || "none listed yet"}.</p>
-      <p><b>Ask:</b> {firm.contactName}{firm.contactRole ? `, ${firm.contactRole}` : ""}.</p>
-      <p className="cvp-classes">
-        {(["P", "I", "C", "R"] as DataClass[]).map((c) => <span key={c} className="cvp-cls" data-cls={c}>{names[c]}</span>)}
-      </p>
-    </>
-  );
+  ) : undefined; /* no firm rules drawer: no company's tool lists or contact are held (owner, 2026-12-09) */
 
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
@@ -363,7 +352,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, l
     const lead = passed
       ? isFinal
         ? courseDone
-          ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record and your firm's training register.`
+          ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
           : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
         : fluent
           ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. This module is on your record.`
@@ -372,7 +361,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, l
               ? `You classified ${correct} snippets correctly and sent a cleared prompt in the sandbox. This module's score is on your record.`
               : `You classified ${correct} snippets correctly. Your sandbox send was not fully cleared; a cleared send would lift this to full marks.`
             : courseDone
-              ? `You answered ${correct} of ${proveSet.length} correctly. Every module is done, so ${courseDef.name} is complete, and it is on your firm's training register.`
+              ? `You answered ${correct} of ${proveSet.length} correctly. Every module is done, so ${courseDef.name} is complete. It is on your record.`
               : `You answered ${correct} of ${proveSet.length} correctly. This module's score is on your record.`
       : `Pass mark is ${manifest.passMark} of ${proveSet.length}. ${isFinal ? "A retake draws a different set of questions." : "Go back over the Learn screens and try again."} Nothing is recorded until you pass.`;
     const hint = passed
@@ -438,7 +427,6 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, l
       look={course === "ai-cleared" ? "cleared" : undefined}
       mark={course === "ai-cleared" ? <ClearedLockup size={26} /> : undefined}
       backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
-      firm={firm.name}
       where={where}
       steps={3}
       at={phaseIdx}

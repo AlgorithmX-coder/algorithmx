@@ -26,7 +26,7 @@ export default async function CyberSecuredHome() {
   const userId = session.user.id;
 
   const [member, staff] = await Promise.all([
-    prisma.orgMember.findFirst({ where: { userId, org: FIRM_ORG }, orderBy: { createdAt: "asc" }, include: { org: { include: { profile: true } } } }),
+    prisma.orgMember.findFirst({ where: { userId, org: FIRM_ORG }, orderBy: { createdAt: "asc" }, include: { org: true } }),
     isStaffUser(userId),
   ]);
 
@@ -91,8 +91,6 @@ export default async function CyberSecuredHome() {
   const resume = tracks.filter((t) => !t.complete && t.last > 0).sort((a, b) => b.last - a.last)[0] ?? null;
   const anyStarted = tracks.some((t) => t.last > 0);
   const allDone = tracks.length > 0 && tracks.every((t) => t.complete);
-  const contact = org.profile?.escalationContact ?? org.contactName;
-  const contactRole = org.profile?.escalationRole ?? org.contactRole;
 
   let teamLine: string | null = null;
   if (isAdmin) {
@@ -117,12 +115,6 @@ export default async function CyberSecuredHome() {
               <small>Your firm&rsquo;s {CYBER_SECURED_NAME} seat</small>
             </div>
           </div>
-          {contact && (
-            <div className="cf-card">
-              <div className="cf-label">Questions about AI at work</div>
-              <p className="cf-note" style={{ margin: 0 }}>Ask <b style={{ color: K.ink }}>{contact}</b>{contactRole ? `, ${contactRole}` : ""}. The courses name them wherever a rule needs a person.</p>
-            </div>
-          )}
           {isAdmin && (
             <Link href="/cyber-secured/admin" className="cf-card cs-team">
               <div className="cf-label">Your team</div>

@@ -38,7 +38,7 @@ const BLOCK: TrackBlock = {
   practise: {
     kind: "reports",
     task: "Four things go wrong across one Thursday at {{firm.name}}. For each, build the report: who you tell first and how, what goes in it, and what you do while you wait. Then send it, and see a model report and what happens next.",
-    scene: "{{firm.contact}} is {{firm.name}}'s named contact for anything that goes wrong. Nobody is blamed for reporting, including for a false alarm.",
+    scene: "At {{firm.name}}, you tell {{firm.contact}} about anything that goes wrong. Nobody is blamed for reporting, including for a false alarm.",
     incidents: [
       {
         time: "Thu 09:40",
@@ -488,7 +488,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           tag: "Why it works",
           tint: "ok",
           body: "People who report fast are the firm's best defence. Hiding a mistake makes it worse.",
-          detail: "The NCSC puts it plainly to firms: \"Employees who are afraid for their jobs will not report mistakes.\" People who feel comfortable reporting can be, in its words, a valuable early warning system, so it tells firms to avoid a culture of blame and to support people to come forward even when they have clicked. At {{firm.name}}, the person who reports at once has done the right thing, whatever happened before.",
+          detail: "The NCSC puts it plainly to firms: \"Employees who are afraid for their jobs will not report mistakes.\" People who feel comfortable reporting can be, in its words, a valuable early warning system, so it tells firms to avoid a culture of blame and to support people to come forward even when they have clicked. At work, the person who reports at once has done the right thing, whatever happened before.",
           sources: [SOURCES.ncscPhishing],
         },
       ],
@@ -518,8 +518,8 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           title: "Tell {{firm.contact}} first",
           tag: "Who",
           tint: "ok",
-          body: "{{firm.contact}} is {{firm.name}}'s named contact. Tell them before anyone else.",
-          detail: "If {{firm.name}} gives you a report button in your mail app or a service desk route, use it for a suspicious email. Anything you clicked, typed, sent, paid or lost goes to {{firm.contact}} straight away as well. Out of hours, use the route your firm has given you, tonight, not tomorrow.",
+          body: "They are the people who can act on it. Tell them before anyone else.",
+          detail: "If your company gives you a report button in your mail app or a service desk route, use it for a suspicious email. Anything you clicked, typed, sent, paid or lost goes to {{firm.contact}} straight away as well. Out of hours, use the route your company has given you, tonight, not tomorrow.",
         },
         {
           title: "Through a channel you trust",
@@ -574,7 +574,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           tag: "To the NCSC",
           tint: "I",
           body: "Forward a scam email to the NCSC's Suspicious Email Reporting Service: report@phishing.gov.uk.",
-          detail: "The NCSC launched the service in April 2020. It asks people to forward emails they are not quite sure about, even if they are not certain they are scams, because it can check. It analyses the email and any websites it links to. For an email in your work inbox, follow {{firm.name}}'s route first; from your own inbox, forward it straight there.",
+          detail: "The NCSC launched the service in April 2020. It asks people to forward emails they are not quite sure about, even if they are not certain they are scams, because it can check. It analyses the email and any websites it links to. For an email in your work inbox, follow your company's route first; from your own inbox, forward it straight there.",
           sources: [SOURCES.ncscEmail, SOURCES.sersLaunch],
         },
         {
@@ -590,14 +590,14 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           tag: "Report Fraud",
           tint: "crit",
           body: "Report Fraud took over from Action Fraud on 4 December 2025 as the national place to report fraud and cyber crime.",
-          detail: "In England, Wales and Northern Ireland, report at reportfraud.police.uk or on 0300 123 2040, the same number Action Fraud used. In Scotland, report to Police Scotland on 101. If money has gone, ring your bank first. For a fraud against {{firm.name}}, {{firm.contact}} decides who reports it.",
+          detail: "In England, Wales and Northern Ireland, report at reportfraud.police.uk or on 0300 123 2040, the same number Action Fraud used. In Scotland, report to Police Scotland on 101. If money has gone, ring your bank first. For a fraud against your company, {{firm.contact}} decides who reports it.",
           sources: [SOURCES.reportFraud, SOURCES.ncscEmail],
         },
         {
           title: "The ICO and regulators",
           tag: "The firm decides",
           tint: "warn",
-          body: "You do not report {{firm.name}} to the ICO or a regulator yourself. The firm does.",
+          body: "You do not report your company to the ICO or a regulator yourself. Your company does.",
           detail: "The ICO's guide puts the duty to report a personal data breach on the organisation, and expects it to make sure staff know how to escalate a security incident to the right person or team. That is your part: tell {{firm.contact}} fast, with the facts. The firm decides what goes to the ICO or any regulator, and when.",
           sources: [SOURCES.icoBreach],
         },
@@ -615,7 +615,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
         "What you have done since: \"I haven't deleted anything.\"",
         "A screenshot, if it is quick and safe. Never forward the suspicious message round, and never put a password in a report.",
       ],
-      note: "Then do what they ask, and leave the fixing to them. Next: a day of things going wrong at {{firm.name}}, and you write each report.",
+      note: "Then do what they ask, and leave the fixing to them. Next: a practice day of things going wrong at {{firm.name}}, and you write each report.",
     },
   ],
   tracks: everyDesk(BLOCK),

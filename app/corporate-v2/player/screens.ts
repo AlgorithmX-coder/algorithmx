@@ -51,15 +51,17 @@ export function sliceFor<T>(items: T[], part: number, parts: number): T[] {
 }
 
 /* The cards a cards screen shows. Copied from ClearedPlayer.tsx line 936
- * (cardsFor), wording unchanged: the firm's rules and the vendor matrix
- * build their cards at render time. */
+ * (cardsFor): the generic AI habit and the vendor matrix build their
+ * cards at render time. */
 export function cardsFor(L: Extract<LearnScreen, { kind: "cards" }>, firm: FirmView): LearnCard[] {
   if (L.cards) return L.cards;
+  /* No firm's tool lists any more (owner, 2026-12-09): the one generic
+   * habit, the same for every learner, in every tool. */
   if (L.source === "firm.rules") {
     return [
-      { title: "Approved", tint: "ok", tag: "Use on your work account", body: firm.approvedTools.length ? firm.approvedTools.join(" · ") : "Nothing listed yet.", detail: "Under a contract the firm signed: not used for training, kept in the firm's tenant, usage visible to your admin. INTERNAL is allowed here. CONFIDENTIAL still needs placeholders and RESTRICTED never goes in." },
-      { title: "Ask first", tint: "warn", tag: `Ask ${firm.contactName}`, body: firm.askFirstTools.length ? firm.askFirstTools.join(" · ") : "Nothing listed yet.", detail: "Fine for some tasks, not for others. The firm decides case by case, so the question goes to the named contact, not to your own judgement on the day." },
-      { title: "Not allowed", tint: "crit", tag: "Not on any account, any device", body: firm.bannedTools.length ? firm.bannedTools.join(" · ") : "Nothing listed yet.", detail: "No contract, no visibility, no control. This includes personal accounts of tools the firm has approved on work accounts." },
+      { title: "Every AI tool, every account", tint: "warn", tag: "The same habit", body: "Copilot, ChatGPT, Gemini or Claude, on a work account or a personal one: company data never goes in.", detail: "A licence or a work sign-in changes who holds the data, not the habit. Take out anything that is the company's to protect before you type." },
+      { title: "Not sure?", tint: "I", tag: `Ask ${firm.contactName}`, body: "Ask before anything goes in, not after.", detail: "A quick question costs nothing. A paste cannot be taken back." },
+      { title: "A slip", tint: "crit", tag: "Tell them today", body: `Tell ${firm.contactName} the same day: what went in, which tool, and when.`, detail: "Early is containable. Nobody is blamed for reporting." },
     ];
   }
   if (L.source === "vendors.terms") {

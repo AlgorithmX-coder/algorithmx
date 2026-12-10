@@ -213,7 +213,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "Credential stuffing",
           tint: "crit",
           body: "A site you signed up to years ago is breached, and your email and password end up on a list.",
-          detail: "Criminals then try that same email and password on other services, automatically and at scale; this is called credential stuffing. As the NCSC puts it, if you reuse a password, a hacker can try it on your other accounts and potentially get into them too. If your work password was ever your password anywhere else, a breach at a site you have forgotten about is a way into {{firm.name}}.",
+          detail: "Criminals then try that same email and password on other services, automatically and at scale; this is called credential stuffing. As the NCSC puts it, if you reuse a password, a hacker can try it on your other accounts and potentially get into them too. If your work password was ever your password anywhere else, a breach at a site you have forgotten about is a way into your work account.",
           sources: [SOURCES.ncscManagers],
         },
         {
@@ -254,7 +254,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "The normal way",
           tint: "ok",
           body: "It makes a strong, different password for every account and remembers them for you.",
-          detail: "The NCSC says a password manager stores passwords safely, can create a strong and unique one for each account, and only fills a password in on the correct website, which also helps protect you from phishing. At work, use the one {{firm.name}} approves. Not sure which that is? Ask {{firm.contact}}.",
+          detail: "The NCSC says a password manager stores passwords safely, can create a strong and unique one for each account, and only fills a password in on the correct website, which also helps protect you from phishing. At work, use the one your company provides. Not sure which that is? Ask {{firm.contact}}.",
           sources: [SOURCES.ncscManagers],
         },
         {
@@ -266,7 +266,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           sources: [SOURCES.ncscEmail],
         },
       ],
-      note: "Never write a work password on a sticky note, in a document or in a message. If your firm has its own password rules, they come first.",
+      note: "Never write a work password on a sticky note, in a document or in a message. If your company has its own password rules, they come first.",
     },
     {
       kind: "cards",
@@ -366,7 +366,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           sources: [SOURCES.googlePasskeys, SOURCES.ncscPasskeys],
         },
       ],
-      note: "If {{firm.name}} offers you a passkey at work, use it. Not sure whether it does? Ask {{firm.contact}}.",
+      note: "If your company offers you a passkey at work, use it. Not sure whether it does? Ask {{firm.contact}}.",
     },
     {
       kind: "cards",

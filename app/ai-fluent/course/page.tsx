@@ -64,15 +64,10 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
     enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, completedAt: m.completedAt })),
     !!enrolment.completedAt,
   );
-  const profile = enrolment.org.profile;
 
   return (
     <FluentHome
       model={model}
-      firmName={enrolment.org.name}
-      isHouse={isIndividualLearnersOrg(enrolment.org)}
-      contactName={profile?.escalationContact ?? enrolment.org.contactName}
-      contactRole={profile?.escalationRole ?? enrolment.org.contactRole}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       track={DB_TO_TRACK[enrolment.track]}
       trackLocked={!!enrolment.trackChangedAt}

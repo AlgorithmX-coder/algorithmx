@@ -8,14 +8,13 @@ import { teamLinkView } from "@/app/lib/firmTeamLink";
 import { firstNameOf } from "@/app/lib/aiCleared";
 import { prisma } from "@/app/lib/prisma";
 import { getPurchaseAmount } from "@/app/lib/refund";
-import { CLASS_DEFAULT_NAME } from "../../engine/types";
 import Frame from "../../Frame";
 import TeamPanel from "@/app/cyber-secured/TeamPanel";
 import { PurchasesPanel, RevokeFirmButton, DeleteFirmButton, SeatsControl, type PurchaseRow } from "./OpsFirmActions";
 
 /* /ai-cleared/ops/[slug]: one firm, exactly as its admin sees it on
- * /cyber-secured/admin, with the same invite, resend, remove, nudge and
- * profile actions, plus the staff-only seat editor, purchases, revoke and
+ * /cyber-secured/admin, with the same invite, resend, remove and nudge
+ * actions, plus the staff-only seat editor, purchases, revoke and
  * delete. */
 export const dynamic = "force-dynamic";
 
@@ -35,19 +34,6 @@ export default async function OpsFirmPage({ params }: { params: Promise<{ slug: 
   /* The people holding a seat, counted as the invite cap counts them: the
      floor the seat editor will not go below. */
   const standing = await seatsLeft(ctx.orgId);
-  const p = ctx.org.profile;
-  const profile = {
-    approvedTools: p?.approvedTools ?? [],
-    askFirstTools: p?.askFirstTools ?? [],
-    bannedTools: p?.bannedTools ?? [],
-    escalationContact: p?.escalationContact ?? ctx.org.contactName ?? "",
-    escalationRole: p?.escalationRole ?? ctx.org.contactRole ?? "",
-    regulator: p?.regulator ?? "",
-    classPublic: p?.classPublic ?? CLASS_DEFAULT_NAME.P,
-    classInternal: p?.classInternal ?? CLASS_DEFAULT_NAME.I,
-    classConfidential: p?.classConfidential ?? CLASS_DEFAULT_NAME.C,
-    classRestricted: p?.classRestricted ?? CLASS_DEFAULT_NAME.R,
-  };
 
   const purchaseRows = await prisma.seatPurchase.findMany({ where: { orgId: ctx.orgId }, orderBy: { createdAt: "desc" } });
   const purchases: PurchaseRow[] = await Promise.all(
@@ -85,7 +71,7 @@ export default async function OpsFirmPage({ params }: { params: Promise<{ slug: 
       <SeatsControl orgId={ctx.orgId} seats={ctx.org.seatsPurchased} held={standing.used} />
       <span className="cf-eyebrow">Purchases</span>
       <PurchasesPanel purchases={purchases} />
-      <TeamPanel firmName={ctx.org.name} role="ADMIN" seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} profile={profile} orgId={ctx.orgId} teamLink={teamLink} />
+      <TeamPanel firmName={ctx.org.name} role="ADMIN" seatsPurchased={ctx.org.seatsPurchased} tracks={tracks} rows={rows} orgId={ctx.orgId} teamLink={teamLink} />
     </Frame>
   );
 }

@@ -24,10 +24,6 @@ const STEP_NAMES = ["Learn", "Practise", "Prove"] as const;
 
 export default function FluentHome({
   model,
-  firmName,
-  isHouse,
-  contactName,
-  contactRole,
   learnerName,
   track,
   trackLocked,
@@ -37,11 +33,6 @@ export default function FluentHome({
   tool,
 }: {
   model: HomeModel;
-  firmName: string;
-  /* The house org individuals belong to: no firm card. */
-  isHouse: boolean;
-  contactName?: string | null;
-  contactRole?: string | null;
   learnerName: string;
   track: Track;
   trackLocked: boolean;
@@ -83,7 +74,7 @@ export default function FluentHome({
   );
 
   return (
-    <Frame course="ai-fluent" firmName={firmName} meta={meta}>
+    <Frame course="ai-fluent" meta={meta}>
       <div className="fh" style={vars} data-mood={mood}>
         <div className="fh-main">
           <div className="fh-hello">
@@ -108,7 +99,7 @@ export default function FluentHome({
               <p>
                 {c.certificate
                   ? "With your name, the day you finished and its own serial number."
-                  : "The course is complete, and it is on your firm's training register."}
+                  : "The course is complete, and it is on your training record."}
               </p>
               {c.certificate && (
                 <div className="fh-card-foot">
@@ -217,15 +208,6 @@ export default function FluentHome({
             <p className="fh-more"><Link href={`${c.base}/playbook`} className="fh-linkish">Open playbook</Link></p>
           </div>
 
-          {!isHouse && (
-            <div className="fh-box fh-firm">
-              <span className="fh-avatar" aria-hidden>{firmName.slice(0, 1).toUpperCase()}</span>
-              <span>
-                <b>{firmName}</b>
-                <small>{contactName ? `Ask ${contactName}${contactRole ? `, ${contactRole}` : ""}` : `Your firm's ${c.name} programme`}</small>
-              </span>
-            </div>
-          )}
         </aside>
       </div>
     </Frame>
