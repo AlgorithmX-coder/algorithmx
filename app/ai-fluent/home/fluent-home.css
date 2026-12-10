@@ -1,0 +1,98 @@
+/* AI Fluent course home, design A "The Route". Prefix fh-. The colours and
+ * fonts arrive as --fh-* custom properties set from K (tokens.ts) on .fh;
+ * the violet of the pick-up card is the design's own. Lives inside Frame,
+ * whose cf- classes it leaves alone except where noted. */
+
+/* Frame's body, header and footer, on this page only */
+.cf-page:has(.fh) .cf-body { padding-top: 40px; }
+.cf-page:has(.fh) .cf-word { color: #5744c9; font-size: 12px; }
+.cf-page:has(.fh) .cf-top { flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+.cf-page:has(.fh) .cf-top-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+.cf-page:has(.fh) .cf-link:focus-visible,
+.cf-page:has(.fh) .cf-brand:focus-visible { outline: 2px solid #5744c9; outline-offset: 3px; }
+
+.fh { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 36px; align-items: start; color: var(--fh-body); font-family: var(--fh-sans); font-size: 15px; line-height: 1.5; }
+.fh *, .fh *::before, .fh *::after { box-sizing: border-box; }
+.fh a:focus-visible { outline: 2px solid #5744c9; outline-offset: 3px; }
+.fh-main { min-width: 0; }
+
+/* greeting */
+.fh-hello { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.fh-h1 { font-family: var(--fh-display); font-size: 38px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; color: var(--fh-ink); margin: 0; text-wrap: balance; }
+.fh-grad { background: var(--fh-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fh-sum { color: var(--fh-muted); font-size: 14px; }
+
+/* the pick-up card, and the certificate card in its place */
+.fh-card { position: relative; overflow: hidden; border-radius: 22px; padding: 28px 30px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #6b58e0 0%, #3a2aa0 45%, #1c1456 100%); box-shadow: 0 24px 60px -20px rgba(58, 42, 160, 0.65); }
+.fh-card::after { content: ""; position: absolute; right: -60px; top: -80px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(139, 243, 255, 0.28), transparent 65%); pointer-events: none; }
+.fh-card > * { position: relative; z-index: 1; }
+.fh-eyebrow { display: block; font-family: var(--fh-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #b9f6ff; }
+.fh-card h2 { font-family: var(--fh-display); font-size: 34px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600; margin: 10px 0 8px; max-width: 18ch; text-wrap: balance; color: #fff; }
+.fh-card p { margin: 0 0 18px; color: rgba(255, 255, 255, 0.78); font-size: 15px; }
+.fh-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
+.fh-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none; background: #fff; color: #2a1f7a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.fh-card .fh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.fh-steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; }
+.fh-steps i { font-style: normal; display: inline-flex; align-items: center; gap: 2px; padding: 5px 11px; border-radius: 999px; }
+.fh-steps em { width: 14px; height: 1px; background: rgba(255, 255, 255, 0.35); }
+.fh-steps i[data-step="done"] { background: rgba(139, 243, 255, 0.16); color: #b9f6ff; }
+.fh-steps i[data-step="now"] { background: #fff; color: #2a1f7a; }
+.fh-steps i[data-step="todo"] { border: 1px dashed rgba(255, 255, 255, 0.35); color: rgba(255, 255, 255, 0.7); }
+.fh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the route */
+.fh-stage { margin-top: 34px; }
+.fh-stage-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.fh-stage-h h3 { font-family: var(--fh-display); font-size: 19px; font-weight: 600; color: var(--fh-ink); margin: 0; }
+.fh-stage-h small { color: var(--fh-faint); font-size: 13px; }
+.fh-route { list-style: none; margin: 0; padding: 0; position: relative; }
+.fh-route::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: repeating-linear-gradient(to bottom, var(--fh-edge) 0 6px, transparent 6px 12px); }
+.fh-route li { position: relative; display: flex; align-items: center; gap: 16px; padding: 7px 0; }
+.fh-node { position: relative; z-index: 1; flex: none; width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--fh-mono); font-weight: 700; font-size: 14px; background: #fff; border: 1px solid var(--fh-edge); color: var(--fh-muted); }
+.fh-route li[data-state="done"] .fh-node { background: var(--fh-grad); border-color: transparent; color: #fff; }
+.fh-route li[data-state="next"] .fh-node { border: 2px solid #5744c9; color: #5744c9; box-shadow: 0 0 0 5px rgba(87, 68, 201, 0.14); }
+.fh-route li[data-state="locked"] { opacity: 0.6; }
+.fh-row { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 18px; border-radius: 14px; text-decoration: none; background: var(--fh-glass); border: 1px solid var(--fh-glass-edge); transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease; }
+a.fh-row:hover { transform: translateY(-1px); border-color: rgba(87, 68, 201, 0.4); }
+.fh-row-t { min-width: 0; }
+.fh-row b { display: block; color: var(--fh-ink); font-size: 15.5px; font-weight: 600; }
+.fh-row small { color: var(--fh-muted); font-size: 12.5px; }
+.fh-go { font-weight: 600; font-size: 13.5px; color: var(--fh-muted); white-space: nowrap; }
+.fh-row[data-state="done"] .fh-go { color: var(--fh-ok); }
+.fh-row[data-state="next"] { background: #fff; border-color: rgba(87, 68, 201, 0.4); box-shadow: 0 10px 30px rgba(87, 68, 201, 0.14); }
+.fh-row[data-state="next"] .fh-go { color: #fff; background: var(--fh-grad); padding: 7px 15px; border-radius: 999px; }
+
+/* the right-hand cards */
+.fh-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 24px; min-width: 0; }
+.fh-box { background: var(--fh-glass); border: 1px solid var(--fh-glass-edge); border-radius: 18px; box-shadow: 0 8px 30px rgba(20, 22, 29, 0.06); backdrop-filter: blur(16px); padding: 18px 20px; }
+.fh-box h4 { margin: 0 0 4px; font-size: 16px; color: var(--fh-ink); font-weight: 600; }
+.fh-box p { margin: 0; color: var(--fh-muted); font-size: 13.5px; }
+.fh-box .fh-more { margin-top: 12px; }
+.fh-lab { display: block; margin-bottom: 10px; font-family: var(--fh-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fh-faint); }
+.fh-toolrow { display: flex; align-items: center; gap: 12px; }
+.fh-toollogo { flex: none; width: 44px; height: 44px; padding: 8px; border-radius: 14px; background: #fff; border: 1px solid var(--fh-edge); object-fit: contain; display: block; }
+.fh-linkish { color: #5744c9; font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.fh-linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fh-ringrow { display: flex; align-items: center; gap: 16px; }
+.fh-ringrow svg { flex: none; }
+.fh-firm { display: flex; gap: 14px; align-items: center; }
+.fh-avatar { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; background: var(--fh-grad); color: #fff; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.fh-firm b { display: block; color: var(--fh-ink); font-size: 16px; }
+.fh-firm small { display: block; color: var(--fh-muted); font-size: 13px; margin-top: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fh-row { transition: none; }
+  a.fh-row:hover { transform: none; }
+}
+@media (max-width: 980px) {
+  .fh { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .fh-side { position: static; }
+}
+@media (max-width: 560px) {
+  .cf-page:has(.fh) .cf-body { padding-top: 24px; }
+  .fh-h1 { font-size: 30px; }
+  .fh-card { padding: 22px 20px; }
+  .fh-card h2 { font-size: 26px; }
+  .fh-route li { gap: 12px; }
+  .fh-row { padding: 12px 14px; }
+}

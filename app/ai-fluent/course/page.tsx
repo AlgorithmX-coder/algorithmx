@@ -6,7 +6,8 @@ import { hasEntitlement } from "@/app/lib/entitlements";
 import { AI_FLUENT_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } from "@/app/lib/aiCleared";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "../manifests";
-import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
+import FluentHome from "../home/FluentHome";
+import { fluentHome } from "../home/model";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { courseHomeTool, FLUENT_TOOL_PICKER } from "../toolGate";
@@ -55,30 +56,26 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   const tool = courseHomeTool(enrolment.tool, (await searchParams).tool);
   if (!tool) redirect(FLUENT_TOOL_PICKER);
 
-  const [progress, playbookCount] = await Promise.all([
-    Promise.resolve(new Map(enrolment.modules.map((m) => [m.module, m]))),
-    prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } }),
-  ]);
-  const modules = FLUENT_MODULE_LIST.map((m) => {
-    const p = progress.get(m.n);
-    const phaseLabel = p && !p.completedAt ? (p.phase === "LEARN" ? "in Learn" : p.phase === "PRACTISE" ? "in Practise" : p.phase === "PROVE" ? "in Prove" : undefined) : undefined;
-    return { ...m, done: !!p?.completedAt, phaseLabel };
-  });
-  const resume = modules.find((m) => m.available && !m.done && progress.has(m.n)) ?? modules.find((m) => m.available && !m.done) ?? null;
+  const playbookCount = await prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } });
+  /* Design A, "The Route" (owner pick 2026-12-09): the modules on a path in
+     three stages, worked out from the saved progress in ./home/model.ts. */
+  const model = fluentHome(
+    FLUENT_MODULE_LIST,
+    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, completedAt: m.completedAt })),
+    !!enrolment.completedAt,
+  );
   const profile = enrolment.org.profile;
 
   return (
-    <ConsoleHome
-      course="ai-fluent"
+    <FluentHome
+      model={model}
       firmName={enrolment.org.name}
+      isHouse={isIndividualLearnersOrg(enrolment.org)}
       contactName={profile?.escalationContact ?? enrolment.org.contactName}
       contactRole={profile?.escalationRole ?? enrolment.org.contactRole}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
       track={DB_TO_TRACK[enrolment.track]}
       trackLocked={!!enrolment.trackChangedAt}
-      modules={modules}
-      resumeN={resume?.n ?? null}
-      complete={!!enrolment.completedAt}
       isAdmin={!!adminRow}
       isStaff={staff}
       playbookCount={playbookCount}

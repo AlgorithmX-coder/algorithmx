@@ -41,6 +41,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/app/components/course-landing/CourseLanding", () => ({ default: function CourseLanding() { return null; } }));
 vi.mock("@/app/ai-cleared/ConsoleHome", () => ({ default: function ConsoleHome() { return null; } }));
+vi.mock("@/app/ai-fluent/home/FluentHome", () => ({ default: function FluentHome() { return null; } }));
 
 import AiClearedLanding from "@/app/ai-cleared/page";
 import AiFluentLanding from "@/app/ai-fluent/page";
@@ -137,8 +138,9 @@ describe.each(PAGES)("%s", (slug, Landing, Course, seat) => {
       h.entitled = true;
       seat(enrolment());
       const el = (await Course()) as El;
-      expect(typeName(el)).toBe("ConsoleHome");
-      expect(el.props.course ?? "ai-cleared").toBe(slug);
+      /* AI Fluent has its own home, design A "The Route" (owner, 2026-12-09). */
+      expect(typeName(el)).toBe(slug === "ai-fluent" ? "FluentHome" : "ConsoleHome");
+      if (slug !== "ai-fluent") expect(el.props.course ?? "ai-cleared").toBe(slug);
     });
   });
 });
@@ -200,7 +202,7 @@ describe("AI Fluent asks which AI tool they use first (owner, 2026-12-09)", () =
   it("opens the course on the tool saved on the account, which beats one in the address", async () => {
     h.fluent = { ...enrolment(), tool: "gemini" };
     const el = (await AiFluentHome(sp({ tool: "chatgpt" }))) as El;
-    expect(typeName(el)).toBe("ConsoleHome");
+    expect(typeName(el)).toBe("FluentHome");
     expect(el.props.tool).toBe("gemini");
   });
 
