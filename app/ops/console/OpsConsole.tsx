@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Chakra_Petch, IBM_Plex_Mono, Inter } from "next/font/google";
 import CourseLockup from "@/app/components/CourseLockup";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
@@ -55,21 +55,116 @@ function Lockup() {
   );
 }
 
-/* The trailer. Autoplays muted and loops (owner rule). React does not write
- * the muted attribute into the server HTML, so on mount the element is muted
- * by hand and play() is called, which is what makes the autoplay reliable.
- * The page's pause control stops and restarts it. */
+/* The trailer. Same behaviour as the Cyber Explorers film: it tries to start
+ * WITH sound. Browsers refuse sound before the visitor has touched the page,
+ * so on a refusal it runs as a muted loop and the first real click, tap or
+ * key press anywhere restarts it from the top with sound (unless they pressed
+ * Mute or the page is paused). A sound run that reaches the end drops back
+ * to the muted loop. If even a muted play is refused, or the visitor prefers
+ * reduced motion, a play button shows. The Play with sound / Mute button
+ * keeps the visitor in control. The page's pause control stops and restarts
+ * the film. */
 function Reel({ still }: { still: boolean }) {
+  const V = AXO.hero.media.video, S = AXO.hero.media.sound;
   const ref = useRef<HTMLVideoElement>(null);
-  const V = AXO.hero.media.video;
-  useEffect(() => {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [needsTap, setNeedsTap] = useState(false);
+  const [sound, setSound] = useState(false);
+  const started = useRef(false);
+  const userMuted = useRef(false);
+  const stillRef = useRef(still);
+
+  const playMutedLoop = useCallback(() => {
     const v = ref.current;
     if (!v) return;
     v.muted = true;
+    v.loop = true;
+    setSound(false);
+    v.play().then(() => { started.current = true; setNeedsTap(false); }).catch(() => setNeedsTap(true));
+  }, []);
+
+  /* once through from the top with sound; rejects if the browser refuses */
+  const playWithSound = useCallback((): Promise<void> => {
+    const v = ref.current;
+    if (!v) return Promise.reject(new Error("no video"));
+    v.currentTime = 0;
+    v.muted = false;
+    v.loop = false;
+    return v.play().then(() => { started.current = true; setNeedsTap(false); setSound(true); });
+  }, []);
+
+  const toggleSound = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (sound) { userMuted.current = true; v.muted = true; setSound(false); return; }
+    playWithSound().catch(playMutedLoop);
+  };
+
+  useEffect(() => {
+    if (reduced()) {
+      const id = window.setTimeout(() => setNeedsTap(true), 0);
+      return () => window.clearTimeout(id);
+    }
+    /* a touch only lets a page play sound once the finger lifts, so listen
+       for the release events as well as the press */
+    const EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+    const opts = { capture: true } as const;
+    let alive = true, armed = false, trying = false;
+    const disarm = () => {
+      if (!armed) return;
+      armed = false;
+      EVENTS.forEach((n) => window.removeEventListener(n, onFirst, opts));
+    };
+    function onFirst(e: Event) {
+      const t = e.target;
+      if (t instanceof Element) {
+        /* the page pause button is not a request for sound */
+        if (t.closest(".op9-pause")) return;
+        /* the film's own buttons do their own thing */
+        if (stageRef.current?.contains(t) && t.closest("button")) { disarm(); return; }
+      }
+      if (userMuted.current) { disarm(); return; }
+      if (stillRef.current || trying) return;
+      const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+      if (ua && !ua.isActive) return;
+      trying = true;
+      playWithSound().then(disarm, playMutedLoop).finally(() => { trying = false; });
+    }
+    playWithSound().catch(() => {
+      if (!alive) return;
+      playMutedLoop();
+      if (userMuted.current) return;
+      armed = true;
+      EVENTS.forEach((n) => window.addEventListener(n, onFirst, opts));
+    });
+    return () => { alive = false; disarm(); };
+  }, [playWithSound, playMutedLoop]);
+
+  useEffect(() => {
+    stillRef.current = still;
+    const v = ref.current;
+    if (!v) return;
     if (still) v.pause();
-    else v.play().catch(() => {});
+    else if (started.current) v.play().catch(() => setNeedsTap(true));
   }, [still]);
-  return <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline autoPlay preload="auto" aria-label={V.ariaLabel} />;
+
+  return (
+    <div className="vid" ref={stageRef}>
+      <video ref={ref} src={V.src} poster={V.poster} muted loop playsInline preload="auto" aria-label={V.ariaLabel} onEnded={playMutedLoop} />
+      {needsTap && (
+        <button type="button" className="play" aria-label={S.play} onClick={() => { playWithSound().catch(playMutedLoop); }}>
+          <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
+        </button>
+      )}
+      <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 9h4l5-4v14l-5-4H4z" />
+          {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
+        </svg>
+        <span>{sound ? S.mute : S.on}</span>
+      </button>
+    </div>
+  );
 }
 
 /* The range console: five step buttons and a terminal that types each step's
