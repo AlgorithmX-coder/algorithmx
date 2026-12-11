@@ -89,6 +89,14 @@
 .op9-win .bar span{margin-left:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .op9-win .bar em{margin-left:auto;font-style:normal;color:var(--glow);white-space:nowrap}
 .op9-win video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.op9-win .vid{position:relative;line-height:0}
+.op9-win .vid .snd{position:absolute;right:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(138,63,252,.65);border-radius:12px;background:rgba(8,9,20,.8);color:#fff;font:700 11px var(--mono);line-height:1;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.op9-win .vid .snd svg{display:inline-block;flex:none;width:18px;height:18px;color:var(--cy)}
+.op9-win .vid .snd:hover{background:rgba(8,9,20,.94);border-color:var(--cy)}
+.op9-win .vid .play{position:absolute;inset:0;z-index:1;display:grid;place-items:center;border:0;background:rgba(8,9,20,.35);cursor:pointer}
+.op9-win .vid .play span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--grad);color:#fff;box-shadow:0 16px 30px -12px rgba(87,68,201,.9)}
+.op9-win .vid .play svg{display:block;width:34px;height:34px;margin-left:4px}
+@media (max-width:480px){.op9-win .vid .snd{right:8px;top:8px;padding:0 12px;font-size:10px}}
 
 /* the strip of module names */
 .op9-tick{position:relative;z-index:1;overflow:hidden;background:var(--grad);color:#fff}

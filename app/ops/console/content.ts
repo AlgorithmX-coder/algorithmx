@@ -57,6 +57,7 @@ export const AXO = {
         poster: "/ops/cyberops-poster.jpg",
         ariaLabel: "Cyber Ops concept trailer",
       },
+      sound: { on: "Play with sound", mute: "Mute", play: "Play the film with sound" },
     },
     motionButton: { playing: "Pause animation", paused: "Play animation" },
   },
