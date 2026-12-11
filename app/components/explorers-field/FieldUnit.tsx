@@ -6,18 +6,19 @@ import Link from "next/link";
 import CourseLockup from "@/app/components/CourseLockup";
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import { AccreditedMark } from "@/app/components/accreditation/AccreditedMark";
+import { COURSE_ACCREDITATION } from "@/app/lib/courseAccreditation";
 import { CX, ENROL, LOGIN, PRICE_FIGURE } from "./content";
 import { demoStatus, findTell, isDone, remainingTells, TELLS, TELL_COUNT } from "./demo";
 import "./field-unit.css";
 
 /* /cyberexplorers, "Field Unit" (landing lab round 9, owner 27 Nov: "push it
- * live"). A port of landing-lab/r9-explorers.html: same sections in the live
- * order (nav, the "Case board" hero (owner approved, Dec 2026) with the film
- * in the HUD screen on a holo-deck, the skills band, the six hackers board
- * with the finale bar, 01 why now, 02 the tap-the-three-tells demo, 03 the
- * story (Alex, ARC, WREN, STATIC), 04 the mission reel + kit with the
- * certificate banner, the Cyber Heroes trust card, 05 the parent
- * commitments, FAQ, the price console with the clearance ladder, footer).
+ * live"). A port of landing-lab/r9-explorers.html, trimmed to seven blocks
+ * (owner, Dec 2026: "too much in there"): nav, the "Case board" hero (owner
+ * approved, Dec 2026) with the film in the HUD screen on a holo-deck and the
+ * skills band, the six hackers board with the finale bar, the
+ * tap-the-three-tells demo, what your child gets (Alex's recruit file beside
+ * four items, the last with the YLEA seal), three parent commitments, five
+ * questions, the price console, footer).
  *
  * Styles are one scoped sheet (field-unit.css, prefix cx9). State is data-*
  * attributes; scroll reveal sets data-shown imperatively so a re-render can
@@ -255,7 +256,7 @@ function Crew() {
   const C = CX.crew;
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
-    <section className="cx9-crew" aria-labelledby="cx9-crew-h">
+    <section id={C.id} className="cx9-crew" aria-labelledby="cx9-crew-h">
       <div className="wrap">
         <div className="cx9-sech">
           <p className="kick" data-reveal>{C.tagline}</p>
@@ -284,58 +285,50 @@ function Crew() {
   );
 }
 
-/* the small mark on each story card: ARC a reticle, WREN a voice waveform
-   (no picture of WREN on purpose), STATIC a broken signal */
-const STORY_ICON: Record<string, string> = {
-  arc: "M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 100 8 4 4 0 000-8z",
-  wren: "M3 10v4 M7 7v10 M11 4v16 M15 8v8 M19 10v4",
-  static: "M2 12h4l2-5 3 10 3-12 3 9 2-2h3",
-};
+/* the YLEA seal on the certificate item (the body's own artwork) */
+const SEAL = COURSE_ACCREDITATION["cyber-explorers"];
 
-/* ── 03: the story. Alex from the film as the recruit file, then the three
-   names a child meets: ARC, WREN, STATIC (with the six villain heads) ── */
-function Story() {
-  const S = CX.story, R = S.recruit;
+/* ── what your child gets: Alex's recruit file on the left; the heading and
+   four items on the right, the last with the YLEA seal. On phones the
+   heading comes first, then Alex, then the items. ── */
+function Course() {
+  const C = CX.course, R = C.recruit;
   return (
-    <section className="flush" aria-labelledby="cx9-story-h">
-      <div className="wrap">
-        <span className="mono tagline" data-reveal>{S.tagline}</span>
-        <h2 id="cx9-story-h" data-reveal style={iv(1)}>{S.h2} <em>{S.h2Em}</em></h2>
-        <p className="sub" data-reveal style={iv(2)}>{S.sub}</p>
-        <div className="cx9-story">
-          <figure className="cx9-recruit" data-reveal>
-            <span className="ph"><Image src={R.img} alt={R.alt} fill sizes="(max-width: 960px) 90vw, 360px" /></span>
-            <span className="file">{R.tag}</span>
-            <figcaption><b>{R.name}</b><span>{R.caption}</span></figcaption>
-          </figure>
-          <ul className="cx9-cast">
-            {S.cards.map((c, i) => (
-              <li key={c.id} data-reveal style={iv(i + 1)}>
-                <span className="ic" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={STORY_ICON[c.id]} /></svg>
-                </span>
-                <div>
-                  <span className="mono">{c.label}</span>
-                  <h3>{c.t}</h3>
-                  <p>{c.p}</p>
-                  {c.id === "static" && (
-                    <ul className="heads" aria-hidden="true">
-                      {CX.crew.villains.map((v) => (
-                        <li key={v.id}><Image src={`/explorers/crew/${v.id}.webp`} alt="" width={40} height={40} sizes="40px" /></li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+    <section id={C.id} className="flush" aria-labelledby="cx9-course-h">
+      <div className="wrap cx9-gets">
+        <div className="head">
+          <span className="mono tagline" data-reveal>{C.tagline}</span>
+          <h2 id="cx9-course-h" data-reveal style={iv(1)}>{C.h2} <em>{C.h2Em}</em></h2>
+          <p className="sub" data-reveal style={iv(2)}>{C.sub}</p>
         </div>
+        <figure className="cx9-recruit" data-reveal>
+          <span className="ph"><Image src={R.img} alt={R.alt} fill sizes="(max-width: 960px) 90vw, 360px" /></span>
+          <span className="file">{R.tag}</span>
+          <figcaption><b>{R.name}</b><span>{R.caption}</span></figcaption>
+        </figure>
+        <ul className="cx9-cast">
+          {C.items.map((it, i) => (
+            <li key={it.t} data-reveal style={iv((i % 2) + 1)}>
+              {it.icon === "seal" ? (
+                <Image className="seal" src={SEAL.seal} alt={SEAL.alt} width={48} height={48} sizes="48px" />
+              ) : (
+                <span className="ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={it.icon} /></svg>
+                </span>
+              )}
+              <div>
+                <h3>{it.t}</h3>
+                <p>{it.p}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-/* ── 02: the phishing message with three tells to tap ── */
+/* ── the phishing message with three tells to tap ── */
 function Demo() {
   const D = CX.demo;
   const [found, setFound] = useState<ReadonlyArray<string>>([]);
@@ -401,52 +394,6 @@ function Demo() {
   );
 }
 
-/* ── 04: the mission reel, the four kit tiles and the certificate banner
-   (the six villains have their own section under the hero) ── */
-function Course() {
-  const C = CX.course;
-  /* two copies make the loop seamless; the second is decoration only */
-  const reel = (copy: number) => C.reel.map((s) => (
-    <li key={`${copy}-${s.n}`} aria-hidden={copy ? true : undefined}>
-      <figure>
-        <span className="ph"><Image src={`/explorers/scenes/m${s.n}-cold-open.jpg`} alt="" fill sizes="300px" /></span>
-        <figcaption>{s.label}</figcaption>
-      </figure>
-    </li>
-  ));
-  return (
-    <section id={C.id} className="flush">
-      <div className="wrap">
-        <span className="mono tagline" data-reveal>{C.tagline}</span>
-        <h2 data-reveal style={iv(1)}>{C.h2} <em>{C.h2Em}</em></h2>
-        <p className="sub" data-reveal style={iv(2)}>{C.sub}</p>
-        <div className="cx9-reel" data-reveal role="region" aria-label={C.reelLabel}>
-          <ul className="tr">
-            {reel(0)}
-            {reel(1)}
-          </ul>
-        </div>
-        <div className="cx9-kit">
-          {C.kit.map((k, i) => "cert" in k ? (
-            /* the certificate: a full-width banner under the four tiles */
-            <div key={k.t} className="cert" data-reveal style={iv(i)}>
-              <AccreditedMark course="cyber-explorers" size={48} />
-              <div><h3>{k.t}</h3><p>{k.p}</p></div>
-            </div>
-          ) : (
-            <div key={k.t} data-reveal style={iv(i)}>
-              <b>{k.n}</b>
-              <h3>{k.t}</h3>
-              {k.p && <p>{k.p}</p>}
-              {k.verbs.length > 0 && <ul className="cx9-verbs">{k.verbs.map((v) => <li key={v}>{v}</li>)}</ul>}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Faq() {
   const F = CX.faq;
   return (
@@ -474,7 +421,7 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [still, setStill] = useState(false);
   const [year, setYear] = useState(2026);
-  const W = CX.why, T = CX.trust, P = CX.parents, PR = CX.price, FO = CX.footer, M = CX.motion;
+  const P = CX.parents, PR = CX.price, FO = CX.footer, M = CX.motion;
 
   /* the live footer's year, set after mount so server and client agree */
   useEffect(() => {
@@ -509,37 +456,8 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
 
       <main>
         <Crew />
-
-        <section>
-          <div className="wrap">
-            <span className="mono tagline" data-reveal>{W.tagline}</span>
-            <h2 data-reveal style={iv(1)}>{W.h2} <em>{W.h2Em}</em></h2>
-            <p className="sub" data-reveal style={iv(2)}>{W.sub}</p>
-            <div className="cx9-intel">
-              {W.cards.map((c, i) => (
-                <div className="cx9-card" key={c.label} data-reveal style={iv(i)}>
-                  <span className="mono">{c.label}</span>
-                  <b>{c.a}<i>{c.mid}</i>{c.b}</b>
-                  <p>{c.p}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <Demo />
-        <Story />
         <Course />
-
-        <section className="flush">
-          <div className="wrap">
-            <div className="cx9-trust" data-reveal>
-              <Image src={T.img.src} alt={T.img.alt} width={T.img.width} height={T.img.height} sizes="150px" />
-              <div><span className="mono">{T.label}</span><h3>{T.h3}</h3><p>{T.p}</p></div>
-              <Link className="btn ghost" href={T.link.href}>{T.link.label}</Link>
-            </div>
-          </div>
-        </section>
 
         <section id={P.id} className="flush">
           <div className="wrap">
@@ -575,14 +493,6 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
                   <Link className="btn" href={ENROL}>{PR.primary}</Link>
                   <Link className="l" href={LOGIN}>{PR.login}</Link>
                 </div>
-              </div>
-              <div className="cx9-ladwrap">
-                <p className="mono cap" id="cx9-ladder-h">{PR.ladderLabel}</p>
-                <ol className="cx9-ladder" aria-labelledby="cx9-ladder-h">
-                  {PR.ladder.map((r, i) => (
-                    <li key={r} style={{ "--n": i } as CSSProperties}><span className="k" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{r}</li>
-                  ))}
-                </ol>
               </div>
             </div>
           </div>
