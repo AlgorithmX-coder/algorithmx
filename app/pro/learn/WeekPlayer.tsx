@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { T } from "./tokens";
 import LessonPlayer from "./LessonPlayer";
 import { useResumePoint } from "@/app/lib/useResumePoint";
-import { fetchDoneTopics, importLegacyDone } from "./legacyDone";
+import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
+import { proDoneSync } from "./topicDoneSync";
 import ProCertificateCta from "./ProCertificateCta";
 import {
   emptyModuleSave,
@@ -181,7 +182,8 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   /* The working place: which frame is open and every topic's answers. */
   const [save, setSave] = useState<ProModuleSave>(emptyModuleSave);
   const active = save.at;
-  /* Topics finished according to the account (ProProgress), null until read. */
+  /* Topics finished according to the account (ProProgress), plus any finished
+   * in this browser that are still on their way to it; null until read. */
   const [serverDone, setServerDone] = useState<Set<string> | null>(null);
   /* Set once the learner has answered the resume screen. */
   const [decided, setDecided] = useState(false);
@@ -190,19 +192,24 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const posted = useRef<Set<string>>(new Set());
 
-  // Finished topics from the account, after copying any old browser-only ones.
+  // Finished topics from the account, after copying any old browser-only ones,
+  // plus any finished here that the account has not confirmed yet (they are
+  // sent again now: topicDoneSync.ts).
   useEffect(() => {
     let live = true;
     (async () => {
       await importLegacyDone();
-      const done = await fetchDoneTopics();
+      const progress = await fetchProgressWithRetry();
       if (!live) return;
-      const ids = new Set((done ?? []).filter((id) => week.topics.some((t) => t.id === id)));
-      ids.forEach((id) => posted.current.add(id));
+      const sync = proDoneSync();
+      if (progress) sync.setAccount(progress.account);
+      const onAccount = (progress?.done ?? []).filter((id) => week.topics.some((t) => t.id === id));
+      onAccount.forEach((id) => posted.current.add(id));
+      const ids = new Set([...onAccount, ...sync.pending(week.id).filter((id) => week.topics.some((t) => t.id === id))]);
       setServerDone(ids);
     })();
     return () => { live = false; };
-  }, [week.topics]);
+  }, [week.topics, week.id]);
 
   const doneIds = useMemo(() => {
     const out = new Set<string>(serverDone ?? []);
@@ -285,13 +292,11 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
       setSave(next);
       persist(next);
     }
+    // A finished topic goes onto the account through a queue that keeps it in
+    // this browser until the server confirms it, retrying meanwhile.
     if (cp.phase === "done" && !posted.current.has(id)) {
       posted.current.add(id);
-      void fetch("/api/pro/progress", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ moduleId: week.id, topicIds: [id] }),
-      }).catch(() => { /* the module save still holds it as done */ });
+      proDoneSync().markDone(week.id, id);
     }
   }, [week.id, persist]);
 

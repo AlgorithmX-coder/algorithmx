@@ -200,8 +200,12 @@ export default function CodeLab() {
     try {
       localStorage.setItem("pro:lesson:m18t1", JSON.stringify({ id: "m18t1", phase: "done", didTry: true, explainDraft: "", quizAnswers: [] }));
     } catch { /* ignore */ }
+    // keepalive: the page moves on straight away. If this still fails, the
+    // browser copy above is sent again on the next Pro page (importLegacyDone),
+    // and only removed once the account has it.
     void fetch("/api/pro/progress", {
       method: "POST",
+      keepalive: true,
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ moduleId: "module-18", topicIds: ["m18t1"] }),
     }).catch(() => { /* local progress is the source of truth; ignore */ });

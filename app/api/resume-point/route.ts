@@ -15,14 +15,14 @@ export async function POST(req: Request) {
   if (!uid) return NextResponse.json({ ok: false }, { status: 401 });
   const text = await req.text().catch(() => "");
   if (!text || text.length > MAX_STATE_CHARS + 2_000) return NextResponse.json({ ok: false }, { status: 400 });
-  let body: { course?: unknown; unit?: unknown; state?: unknown; label?: unknown; at?: unknown };
+  let body: { course?: unknown; unit?: unknown; state?: unknown; label?: unknown; at?: unknown; sid?: unknown };
   try {
     body = JSON.parse(text);
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   try {
-    const ok = await writeResumePoint(uid, body.course, body.unit, body.state, body.label ?? null, body.at);
+    const ok = await writeResumePoint(uid, body.course, body.unit, body.state, body.label ?? null, body.at, body.sid);
     return NextResponse.json({ ok });
   } catch (e) {
     console.error("[resume-point] save failed", e);

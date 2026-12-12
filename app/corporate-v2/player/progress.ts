@@ -86,7 +86,7 @@ export function mergeScreenBodies(older: ScreenBody, newer: ScreenBody): ScreenB
 }
 
 /* A POST that counts as saved only on a 2xx answer. The live player
- * swallowed every failure; the v2 player retries (saveQueue.ts). */
+ * swallowed every failure; the v2 player retries (app/lib/saveQueue.ts). */
 export async function postSaved(url: string, body: unknown): Promise<boolean> {
   try {
     const r = await postJson(url, body);
