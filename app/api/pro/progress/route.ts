@@ -1,19 +1,23 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
-import { getDoneTopics, markTopicsDone, resetModuleProgress } from "@/app/lib/proProgress";
+import { getDoneTopics, markTopicsDone, proAccountTag, resetModuleProgress } from "@/app/lib/proProgress";
 
 /* Cyber Pro course progress: the topics each learner has finished, on their
  * account (the module they are part-way through is in ResumePoint).
  *
- *   GET    -> { done: string[] }  the user's completed topic ids (empty when
- *             not signed in, so the client simply uses local progress).
- *   POST   { moduleId, topicIds } mark topics complete (idempotent).
+ *   GET    -> { done: string[], account }  the user's completed topic ids
+ *             (empty when not signed in, so the client simply uses local
+ *             progress). 500 when they could not be read: not the same as none.
+ *   POST   { moduleId, topicIds } -> { ok, account }  mark topics complete.
+ *             Idempotent: a repeat changes nothing, so the client retries
+ *             freely. 500 when it could not be saved, so the client tries again.
  *   DELETE { moduleId }           clear a module's progress ("start over").
  *
- * The user is always resolved from the session, never from the body. Every
- * handler is best-effort: the client never depends on it succeeding, so a
- * failure just means no cross-device sync, never a broken course. */
+ * `account` is an opaque tag for the signed-in account (proAccountTag), so the
+ * browser's queue of finished topics is only sent for the account that
+ * finished them. The user is always resolved from the session, never from the
+ * body. */
 
 export const runtime = "nodejs";
 
@@ -26,18 +30,21 @@ const Del = z.object({ moduleId: z.string().min(1).max(64) });
 
 export async function GET() {
   const session = await auth();
-  if (!session?.user?.id) return Response.json({ done: [] });
+  if (!session?.user?.id) return Response.json({ done: [], account: null });
+  const account = proAccountTag(session.user.id);
   const done = await getDoneTopics(session.user.id);
-  return Response.json({ done });
+  if (done === null) return Response.json({ done: null, account }, { status: 500 });
+  return Response.json({ done, account });
 }
 
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
+  const account = proAccountTag(session.user.id);
   const parsed = Post.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ ok: false }, { status: 400 });
+  if (!parsed.success) return Response.json({ ok: false, account }, { status: 400 });
   const ok = await markTopicsDone(session.user.id, parsed.data.moduleId, parsed.data.topicIds);
-  return Response.json({ ok });
+  return Response.json({ ok, account }, { status: ok ? 200 : 500 });
 }
 
 export async function DELETE(req: NextRequest) {

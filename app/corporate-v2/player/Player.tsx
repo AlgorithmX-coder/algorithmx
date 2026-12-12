@@ -24,7 +24,7 @@ import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
 import { isRight, scoreProve, stableProve } from "./prove";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
-import { createSaveQueue, type SaveQueue } from "./saveQueue";
+import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
 import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";

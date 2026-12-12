@@ -11,7 +11,9 @@
  *
  * Every action is best-effort and never throws: a failed save must not stop
  * the lesson. Signed out, they report { signedIn: false } and the client
- * falls back to a browser copy.
+ * falls back to a browser copy. When the account or the database could not
+ * be reached they say so (`failed: true`), so the client can tell "no save"
+ * from "could not read it" and "saved" from "not saved yet", and try again.
  */
 
 import { auth } from "@/app/lib/auth";
@@ -22,20 +24,25 @@ import { writeResumePoint } from "@/app/lib/resumePoint.server";
 export type ResumePointRead = {
   signedIn: boolean;
   point: { state: unknown; label: string | null; updatedAt: string } | null;
+  /** True when the save could not be read: NOT the same as having none. */
+  failed?: boolean;
 };
 
+/** The signed-in user's id, null when signed out. Throws if the session could not be read. */
 async function userId(): Promise<string | null> {
-  try {
-    const session = await auth();
-    return session?.user?.id ?? null;
-  } catch {
-    return null;
-  }
+  const session = await auth();
+  return session?.user?.id ?? null;
 }
 
 /** The saved place in one unit, or null when there is none. */
 export async function getResumePoint(course: ResumeCourse, unit: string): Promise<ResumePointRead> {
-  const uid = await userId();
+  let uid: string | null;
+  try {
+    uid = await userId();
+  } catch (e) {
+    console.error("[resumePoint] session read failed", e);
+    return { signedIn: true, point: null, failed: true };
+  }
   if (!uid) return { signedIn: false, point: null };
   if (!isResumeCourse(course) || !isResumeUnit(unit)) return { signedIn: true, point: null };
   try {
@@ -46,16 +53,16 @@ export async function getResumePoint(course: ResumeCourse, unit: string): Promis
     return { signedIn: true, point: row ? { state: unwrapState(row.state).state, label: row.label, updatedAt: row.updatedAt.toISOString() } : null };
   } catch (e) {
     console.error("[resumePoint] read failed", e);
-    return { signedIn: true, point: null };
+    return { signedIn: true, point: null, failed: true };
   }
 }
 
 /** Every unit the learner has part-done in one course, newest first, for a
  *  course hub's "carry on" card. */
 export async function listResumePoints(course: ResumeCourse): Promise<{ unit: string; label: string | null; updatedAt: string }[]> {
-  const uid = await userId();
-  if (!uid || !isResumeCourse(course)) return [];
   try {
+    const uid = await userId();
+    if (!uid || !isResumeCourse(course)) return [];
     const rows = await prisma.resumePoint.findMany({
       where: { userId: uid, course },
       orderBy: { updatedAt: "desc" },
@@ -69,35 +76,37 @@ export async function listResumePoints(course: ResumeCourse): Promise<{ unit: st
 }
 
 /** Record where the learner is now. Called on every move to a new screen.
- *  `at` is when the learner got there (Date.now() in their browser); an older
- *  write that arrives after a newer one is ignored. */
+ *  `at` is the sending page's own sequence (strictly increasing) and `sid`
+ *  names that page; see incomingWins in resumePoint.ts for which save wins. */
 export async function saveResumePoint(
   course: ResumeCourse,
   unit: string,
   state: unknown,
   label?: string | null,
   at?: number,
-): Promise<{ signedIn: boolean; ok: boolean }> {
-  const uid = await userId();
-  if (!uid) return { signedIn: false, ok: false };
+  sid?: string,
+): Promise<{ signedIn: boolean; ok: boolean; failed?: boolean }> {
   try {
-    const ok = await writeResumePoint(uid, course, unit, state, label ?? null, at);
+    const uid = await userId();
+    if (!uid) return { signedIn: false, ok: false };
+    const ok = await writeResumePoint(uid, course, unit, state, label ?? null, at, sid);
     return { signedIn: true, ok };
   } catch (e) {
     console.error("[resumePoint] save failed", e);
-    return { signedIn: true, ok: false };
+    return { signedIn: true, ok: false, failed: true };
   }
 }
 
 /** Forget the saved place: the unit was finished, or started again. */
-export async function clearResumePoint(course: ResumeCourse, unit: string): Promise<{ signedIn: boolean }> {
-  const uid = await userId();
-  if (!uid) return { signedIn: false };
-  if (!isResumeCourse(course) || !isResumeUnit(unit)) return { signedIn: true };
+export async function clearResumePoint(course: ResumeCourse, unit: string): Promise<{ signedIn: boolean; failed?: boolean }> {
   try {
+    const uid = await userId();
+    if (!uid) return { signedIn: false };
+    if (!isResumeCourse(course) || !isResumeUnit(unit)) return { signedIn: true };
     await prisma.resumePoint.deleteMany({ where: { userId: uid, course, unit } });
+    return { signedIn: true };
   } catch (e) {
     console.error("[resumePoint] clear failed", e);
+    return { signedIn: true, failed: true };
   }
-  return { signedIn: true };
 }
