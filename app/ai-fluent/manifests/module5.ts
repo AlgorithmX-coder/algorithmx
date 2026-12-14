@@ -27,7 +27,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       kind: "intro",
       eyebrow: "Module 5 of 9 · about 20 minutes",
       heading: "A draft is only as good as its brief.",
-      lead: "The tool writes a competent email about anything in three seconds. Whether it is the email you would have sent depends on what you told it: who it is from, who it is to, the one thing it must do, and how your company sounds. This module is drafting from a brief, inside Outlook, where the thread already is.",
+      lead: "The tool writes a competent email about anything in three seconds. Whether it is the email you would have sent depends on what you told it: who it is from, who it is to, the one thing it must do, and how your company sounds. This module is drafting from a brief, {{copilot|inside Outlook, where the thread already is.|in {{tool}}, with the thread attached.}}",
       cta: "Show me two drafts",
     },
     {
@@ -61,7 +61,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
         { title: "The voice", tag: "Constraint", tint: "C", body: "How your company sounds.", detail: "\"Friendly and firm.\" \"Plain English, no apologies.\" Better still, paste one email you sent last month and say \"in this voice\". One example beats three adjectives." },
         { title: "What not to do", tag: "Constraint", tint: "R", body: "Do not apologise. Do not offer a refund. Do not mention the plan.", detail: "The tool is eager to please and will apologise for things that are not your fault. A \"do not\" removes the reflex." },
       ],
-      note: "Inside Outlook, Copilot already has the thread. In a chat tool, paste it or attach it.",
+      note: "{{copilot|Inside Outlook, Copilot already has the thread. In a chat tool, paste it or attach it.|{{tool}} has only what you give it: attach the thread or paste it in.}}",
     },
     {
       kind: "toggles",
@@ -72,7 +72,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
         { label: "Give it the voice", off: "Off: the draft sounds like every other AI email: \"I hope this finds you well\", \"please do not hesitate\".", on: "On: \"friendly and firm, plain English\" or an example of your own gets a draft that sounds like your company." },
         { label: "Say what not to do", off: "Off: the tool apologises for a late payment that is not late, and offers a refund nobody asked for.", on: "On: \"do not apologise, do not offer a refund\" and the draft holds its line." },
       ],
-      note: "Next: the practice. Draft the reply from the brief, inside Outlook, then fix the tone in one turn.",
+      note: "Next: the practice. Draft the reply from the brief, {{where.outlook}}, then fix the tone in one turn.",
     },
   ],
   tracks: {
@@ -88,7 +88,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
       dataPack: FINANCE_PACK,
       practise: {
         kind: "loop",
-        task: "Draft the reply to the supplier's chaser inside Outlook, then fix its tone in one turn.",
+        task: "Draft the reply to the supplier's chaser {{where.outlook}}, then fix its tone in one turn.",
         brief: "Penrose are chasing £1,540 for chairs that were never delivered; the carrier returned them to Penrose's depot after two attempts at the wrong unit. The firm wants the chairs, not a refund, and wants to keep the account in good standing. Reply as the accounts team.",
         material: SUPPLIER_QUERY,
         office: "outlook",
@@ -117,7 +117,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
         { kind: "choose", stem: "What is the best way to get a draft in your company's voice?", options: ["Ask for a professional, friendly tone.", "Paste one email you sent as an example.", "List the clichés and phrases it must avoid."], answer: 1, why: "One real example beats any description. The tool matches what it can see." },
         { kind: "choose", stem: "Which is the \"one thing\" in the Penrose reply?", options: ["To dispute the £1,540 they are chasing.", "To agree redelivery and tie payment to it.", "To explain the carrier's mistake with the delivery."], answer: 1, why: "Every email has one job. The draft is built around it; the rest is context." },
         { kind: "choose", scenario: "The first draft is right but too soft.", stem: "What do you do?", options: ["Firm it up by hand; the rest is fine.", "Reply: firmer on delivery, and shorter.", "Start again with a firmer, shorter brief."], answer: 1, why: "Module 3 again: fix the prompt. One line changes the tone and keeps everything else." },
-        { kind: "choose", stem: "Why draft inside Outlook rather than a chat window?", options: ["Copilot in Outlook writes much better emails.", "Copilot sees the thread; nothing is pasted.", "Drafts made there are saved, so none is lost."], answer: 1, why: "Where the work happens. The thread is the material, and it is already there." },
+        { kind: "choose", stem: "{{copilot|Why draft inside Outlook rather than a chat window?|Why attach the thread to {{tool}} before drafting?}}", options: ["{{copilot|Copilot in Outlook writes much better emails.|{{tool}} writes much better emails with a file.}}", "{{copilot|Copilot sees the thread; nothing is pasted.|{{tool}} reads what Marion wrote, not a guess.}}", "{{copilot|Drafts made there are saved, so none is lost.|Attached threads are saved, so none is lost.}}"], answer: 1, why: "{{copilot|Where the work happens. The thread is the material, and it is already there.|The thread is the material. Without it the draft answers an email the tool has not read.}}" },
       ],
     },
   },

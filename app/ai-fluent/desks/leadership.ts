@@ -106,7 +106,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     dataPack: LEADERSHIP_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the board pack for a non-executive director, inside Word, then find out what the summary left out.",
+      task: "Summarise the board pack for a non-executive director, {{where.word}}, then find out what the summary left out.",
       brief: "The new non-executive has five minutes before the board call and has not seen the business before. She needs the two decisions, the numbers that bear on each, and the risks. Nothing on operations. The pack is open in Word; {{tool}} has it.",
       material: BOARD_PACK,
       office: "word",
@@ -136,7 +136,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     dataPack: LEADERSHIP_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the counter to the investor inside Outlook, then fix its tone in one turn.",
+      task: "Draft the counter to the investor {{where.outlook}}, then fix its tone in one turn.",
       brief: "The partners' counter: keep the valuation and the board seat, replace the veto with an information right and consultation on hires above £100,000. You want to say so warmly and plainly, give no reasons beyond the one sentence about where growth comes from, and not mention the accountants or the option of declining. Reply as Rowan.",
       material: INVESTOR_THREAD,
       office: "outlook",
@@ -182,7 +182,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the accounts the question that would have caught that guess, inside Excel.",
+        task: "Now ask the accounts the question that would have caught that guess, {{where.excel}}.",
         brief: "The partners want to know, from the sheet alone, what operating profit and margin would have been without the move costs, and what cash is once the late receipts are added. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: MANAGEMENT_ACCOUNTS,
         office: "excel",
@@ -250,7 +250,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "A partner who was abroad missed the partners' meeting and wants a recap: what was decided, then the actions with an owner and a date each. The consultation stays out of anything written until the 30th. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: PARTNERS_MEETING,
         office: "teams",
@@ -298,7 +298,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the draft board pack into the one-page cover note for the board, inside Word, in three turns.",
+        task: "Turn the draft board pack into the one-page cover note for the board, {{where.word}}, in three turns.",
         brief: "The board gets one page on top of the pack: the two decisions with the partners' recommendation on each, the three numbers that matter with the late receipts reflected, and the one risk the board should hold. Plain English, nothing on operations, and the people matter described only as \"a proposed consultation\" with no team or numbers. The pack is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: BOARD_PACK,
         office: "word",

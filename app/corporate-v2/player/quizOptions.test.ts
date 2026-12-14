@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRACKS, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
+import { TOOL_LABEL, TRACKS, chooseForTool, resolveTrack, type ModuleManifest, type ProveItem, type Tool } from "@/app/ai-cleared/engine/types";
 import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
 import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 
@@ -8,7 +8,10 @@ import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
  * of them, and the options within 35 percent of each other in length (the
  * longest divided by the shortest), so the right one is never the obvious
  * long one. A situation, when there is one, sits in `scenario` and the
- * stem is the question alone. */
+ * stem is the question alone. An option worded per tool ({{copilot|A|B}})
+ * is measured as each tool's learner reads it. */
+
+const TOOLS = Object.keys(TOOL_LABEL) as Tool[];
 
 const MAX_RATIO = 1.35;
 
@@ -53,9 +56,11 @@ describe.each(COURSES)("$name quiz options", ({ name, modules }) => {
   it(`keeps every item's options within ${MAX_RATIO} of each other in length`, () => {
     const bad: string[] = [];
     for (const { where, item } of items) {
-      const lens = item.options.map((o) => o.length);
-      const ratio = Math.max(...lens) / Math.min(...lens);
-      if (ratio > MAX_RATIO) bad.push(`${where}: ${ratio.toFixed(2)} (${lens.join(", ")})`);
+      for (const tool of TOOLS) {
+        const lens = item.options.map((o) => chooseForTool(o, tool).length);
+        const ratio = Math.max(...lens) / Math.min(...lens);
+        if (ratio > MAX_RATIO) bad.push(`${where} (${tool}): ${ratio.toFixed(2)} (${lens.join(", ")})`);
+      }
     }
     expect(bad).toEqual([]);
   });

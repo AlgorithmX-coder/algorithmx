@@ -273,7 +273,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     dataPack: GENERAL_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the office week plan for your manager, inside Word, then find out what the summary left out.",
+      task: "Summarise the office week plan for your manager, {{where.word}}, then find out what the summary left out.",
       brief: "Your manager has five minutes. They need what is at risk, the decisions, and nothing about facilities. The plan is open in Word; {{tool}} has it.",
       material: WEEK_PLAN,
       office: "word",
@@ -303,7 +303,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     dataPack: GENERAL_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to the printer's quote inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to the printer's quote {{where.outlook}}, then fix its tone in one turn.",
       brief: "Ashgrove Print have quoted £3,420 for the brochures with 10% off if confirmed by the 15th. You want to confirm the order, hold the artwork until Thursday, and ask whether the discount still applies if the artwork arrives on the 15th itself. Reply as the office team.",
       material: WEEK_INBOX,
       office: "outlook",
@@ -349,7 +349,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
+        task: "Now ask the sheet the question that would have caught that guess, {{where.excel}}.",
         brief: "You want to know, from the sheet alone, what is still outstanding on the client day and what it would cost if the brochure discount is lost. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: SUPPLIER_QUOTE_TABLE,
         office: "excel",
@@ -417,7 +417,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "Your manager missed the Monday meeting and wants a recap: what was decided, then the actions with an owner and a date each. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: TEAM_MEETING,
         office: "teams",
@@ -465,7 +465,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Clear the inbox: three drafted replies, a one-line summary of the quote, and the follow-ups scheduled, inside Outlook, in three turns.",
+        task: "Clear the inbox: three drafted replies, a one-line summary of the quote, and the follow-ups scheduled, {{where.outlook}}, in three turns.",
         brief: "Six emails are waiting. Your manager wants, by lunchtime: short replies drafted to the printer, the venue and the client; a one-line summary of the brochure quote; and a list of follow-ups with dates. Three turns: ask, fix, finish. Then check it.",
         material: WEEK_INBOX,
         office: "outlook",
