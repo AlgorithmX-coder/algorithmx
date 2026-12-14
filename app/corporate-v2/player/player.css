@@ -160,6 +160,9 @@
 .cvp-opt[data-state="wrong"] { opacity: 1; border-color: rgba(166, 58, 8, 0.4); background: var(--cv2-crit-soft); color: var(--cv2-crit); }
 .cvp-opt:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
 .cvp-fb-p { margin: 0; }
+/* a long question with no situation above it (stem.ts LONG_STEM_CHARS):
+ * the situation line's size and style, bold ink, in every course's look */
+.cv2 .cvp-h1.cvp-stem[data-long="true"] { font: 700 18px/1.45 var(--cv2-sans); letter-spacing: normal; color: var(--cv2-ink); }
 
 /* ---- coach additions ---- */
 .cvp-phases { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--cv2-line); }
