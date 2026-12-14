@@ -263,7 +263,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", stem: "The note recommends accepting the liability cap. Before it goes to the managing partner, what is traced?", options: ["The clause number.", "The cap figure and the insured limit, to clause 12.", "The date."], answer: 1, why: "The recommendation rests on two figures. Both are in the document; both are traced." },
+      { kind: "choose", scenario: "The note recommends accepting the liability cap.", stem: "Before it goes to the managing partner, what is traced?", options: ["The clause number and its exact heading.", "The cap and the insured limit, to clause 12.", "The date and the parties to the deal."], answer: 1, why: "The recommendation rests on two figures. Both are in the document; both are traced." },
     ],
   },
 };

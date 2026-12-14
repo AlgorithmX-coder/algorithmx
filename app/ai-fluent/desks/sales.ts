@@ -266,7 +266,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", stem: "The board page mentions the case study whose client has not approved their name. What happens?", options: ["Leave it; it is persuasive.", "Take it out: the draft lists it as unresolved and the brief said nothing unresolved goes on the page.", "Anonymise the client."], answer: 1, why: "The brief's constraint decides it. The draft's own open items list is the source for what is unresolved." },
+      { kind: "choose", scenario: "The board page mentions the case study whose client has not approved their name.", stem: "What happens?", options: ["Leave it in: it makes the case stronger.", "Take it out: it is still unresolved.", "Keep it and add that approval is pending."], answer: 1, why: "The brief's constraint decides it. The draft's own open items list is the source for what is unresolved." },
     ],
   },
 };

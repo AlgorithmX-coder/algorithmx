@@ -268,7 +268,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", stem: "The note names the service account and the firewall address in the cause paragraph. What happens?", options: ["Leave them; they are accurate.", "Take them out: the brief said nothing technical, and both are restricted in the firm's data rules.", "Abbreviate them."], answer: 1, why: "Accurate and restricted are different questions. The brief's constraint and the firm's rules both say out." },
+      { kind: "choose", scenario: "The note names the service account and the firewall address in the cause paragraph.", stem: "What happens?", options: ["Leave them in: they are accurate.", "Take them out: both are restricted.", "Keep them, but only in the appendix."], answer: 1, why: "Accurate and restricted are different questions. The brief's constraint and the firm's rules both say out." },
     ],
   },
 };
