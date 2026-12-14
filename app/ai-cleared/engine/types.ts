@@ -903,6 +903,11 @@ export interface ModuleManifest {
    * {{firm.*}} slots. Absent = no closing, as on every other module. */
   outro?: { done: string; pending: string; lead: string; habits: { n: number; title: string; habit: string }[] };
   learn: LearnScreen[];
+  /* AI Fluent: the Learn screens (indexes into `learn`) that make this
+   * module's key card, the one to keep to hand; the first is the key one.
+   * The player's Key card button opens them over any Learn or Practise
+   * screen without leaving it (UAT 12-14). Absent = no key card. */
+  keyCards?: number[];
   tracks: Partial<Record<Track, TrackBlock>>;
   /* Correct prove items needed, out of the items shown. */
   passMark: number;

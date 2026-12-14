@@ -1,0 +1,40 @@
+/* The course player's side drawers (Drawer.tsx): AI Fluent's Key card
+ * and Notes. Inside .cv2, so they take the course's look. */
+
+/* the top-bar button that opens one */
+.cv2-topbtn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 9px; border: 1px solid var(--cv2-line); border-radius: 999px; background: var(--cv2-panel); font: 600 12.5px var(--cv2-sans); color: var(--cv2-ink); cursor: pointer; white-space: nowrap; }
+.cv2-topbtn svg { width: 15px; height: 15px; flex: none; color: var(--cv2-accent); }
+.cv2-topbtn:hover { border-color: var(--cv2-accent); }
+.cv2-topbtn[aria-expanded="true"] { border-color: var(--cv2-accent); background: var(--cv2-accent-soft); }
+.cv2-topbtn:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+
+/* above everything on the desk, the simulated taskbar included */
+.cvp-dr-wrap { position: fixed; inset: 0; z-index: 200; }
+.cvp-dr-scrim { position: absolute; inset: 0; background: rgba(28, 26, 23, 0.22); animation: cvp-dr-fade 0.18s ease-out; }
+.cvp-dr { position: absolute; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); display: flex; flex-direction: column; background: var(--cv2-panel); border-left: 1px solid var(--cv2-line); box-shadow: -18px 0 44px rgba(20, 22, 29, 0.16); animation: cvp-dr-in 0.22s ease-out; color: var(--cv2-body); }
+.cvp-dr-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 14px; border-bottom: 1px solid var(--cv2-line); }
+.cvp-dr-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cvp-dr-eyebrow { font: 600 10.5px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-accent); }
+.cvp-dr-title { margin: 0; font: 600 19px/1.22 var(--cv2-display); color: var(--cv2-ink); letter-spacing: -0.01em; }
+.cvp-dr-x { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--cv2-line); border-radius: 8px; background: var(--cv2-panel); color: var(--cv2-ink); cursor: pointer; }
+.cvp-dr-x:hover { border-color: var(--cv2-ink); }
+.cvp-dr-x:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+.cvp-dr-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; }
+.cvp-dr-foot { padding: 12px 18px; border-top: 1px solid var(--cv2-line); background: var(--cv2-desk); }
+
+/* not modal: no scrim, the screen beside it stays usable, and on a wide
+ * screen the top bar stays in view above it */
+.cvp-dr-wrap[data-modal="false"] { pointer-events: none; }
+.cvp-dr-wrap[data-modal="false"] .cvp-dr { pointer-events: auto; }
+@media (min-width: 1081px) { .cvp-dr-wrap[data-modal="false"] .cvp-dr { top: 48px; } }
+
+@keyframes cvp-dr-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cvp-dr-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cvp-dr, .cvp-dr-scrim { animation: none; } }
+
+/* a phone: a full-screen sheet */
+@media (max-width: 640px) {
+  .cvp-dr { width: 100vw; border-left: none; box-shadow: none; }
+  .cvp-dr-head { padding: 14px 14px 12px; }
+  .cvp-dr-body { padding: 14px 14px 18px; }
+}

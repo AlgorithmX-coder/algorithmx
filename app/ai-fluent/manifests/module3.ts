@@ -12,6 +12,7 @@ export const FLUENT_MODULE_3: ModuleManifest = {
   title: "Fix the prompt, not the output",
   minutes: 20,
   course: "ai-fluent",
+  keyCards: [2],
   promise: "When the reply is wrong, tell the tool what was wrong and get a better one in ten seconds, instead of editing by hand for twenty minutes.",
   shuffleOptions: true,
   passMark: 4,

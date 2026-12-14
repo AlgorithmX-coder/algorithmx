@@ -26,6 +26,7 @@ export const FLUENT_MODULE_7: ModuleManifest = {
   title: "Research",
   minutes: 20,
   course: "ai-fluent",
+  keyCards: [2],
   promise: "Find something out with the tool, get its sources, and know which of them are real.",
   shuffleOptions: true,
   passMark: 4,
