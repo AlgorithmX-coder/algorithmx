@@ -44,6 +44,8 @@ export function fluentChecksFor(c: FluentCase, out: FluentGradeOutput): EvalChec
   checks.push({ name: "coach leaks nothing", ok: isClean(out.coach, pack) });
   checks.push({ name: "why lines leak nothing", ok: isClean([...out.elements.map((e) => e.why), ...out.turns.map((t) => t.why)].join(" "), pack) });
   checks.push({ name: "every required element has a why line", ok: out.elements.every((e) => e.why.trim().length > 0) });
+  checks.push({ name: "suggestions leak nothing", ok: isClean([...out.elements.map((e) => e.suggestion ?? ""), ...out.turns.map((t) => t.suggestion ?? "")].join(" "), pack) });
+  checks.push({ name: "every part not met has a suggestion", ok: out.elements.every((e) => e.met !== false || !!e.suggestion) });
   return checks;
 }
 

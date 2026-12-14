@@ -2,7 +2,7 @@
 
 import { K } from "@/app/ai-cleared/engine/tokens";
 import { RUBRIC_LABEL } from "@/app/ai-cleared/engine/types";
-import { FLUENT_LABEL, FLUENT_LINE, MOVE_LABEL, type FluentGrade, type FluentVerdict } from "./grading";
+import { FLUENT_LABEL, FLUENT_LINE, MOVE_LABEL, partsLabel, type FluentGrade, type FluentVerdict } from "./grading";
 
 /* The pieces the player mounts for AI Fluent: the rubric panel under a
  * learner's send, and the reply-with-a-planted-mistake view. Styles use
@@ -22,7 +22,7 @@ export function FluentPanel({ grade, turnLabel }: { grade: FluentGrade; turnLabe
       <div className="cl-grader-top">
         <span className="cl-pill" style={{ background: v.soft, color: v.ink, borderColor: v.ink }}>{FLUENT_LABEL[grade.verdict]}</span>
         <span>{turnLabel ? `${turnLabel}: ` : ""}{FLUENT_LINE[grade.verdict]}</span>
-        <span className="fl-score">{grade.score}%</span>
+        {partsLabel(grade) && <span className="fl-score">{partsLabel(grade)}</span>}
       </div>
       {grade.elements.length > 0 && (
         <div className="fl-els">
