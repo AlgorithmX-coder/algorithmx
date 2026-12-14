@@ -28,6 +28,7 @@ import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from 
 import { SHARED, authPack, type AuthPackKey } from "./content";
 import type { AccountExists } from "./AccountExistsMessage";
 import { useCodeStep } from "./useCodeStep";
+import { signInAfterSignup } from "@/app/lib/signInAfterSignup";
 
 export type AuthMode = "login" | "signup";
 export type FieldKey = "name" | "preferred" | "email" | "password" | "confirm";
@@ -44,10 +45,10 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const callback = callbackRaw && callbackRaw.startsWith("/") && !callbackRaw.startsWith("//") ? callbackRaw : null;
   const destination = callback ?? t.home ?? courseHomeFor(safeCourseSlug(t.slug));
   const justRegistered = searchParams.get("registered") === "true";
-  /* Where an EXISTING account goes from this sign-up page (one account,
-   * every course; app/lib/existingAccount.ts): the callback, else the buy
-   * page once checkout is open, else this course's home. */
-  const existingNext = existingAccountNext(callback, t.slug, t.home ?? courseHomeFor(safeCourseSlug(t.slug)));
+  /* Where an account goes from this sign-up page, new or existing (one
+   * account, every course; app/lib/existingAccount.ts): the callback, else
+   * the buy page once checkout is open, else this course's home. */
+  const signedInNext = existingAccountNext(callback, t.slug, t.home ?? courseHomeFor(safeCourseSlug(t.slug)));
 
   const [name, setName] = useState("");
   /* Optional, workplace forms only: the name the course greets them by. */
@@ -67,13 +68,17 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const showAccountExists = () =>
     setAccountExists({
       courseName: t.courseName,
-      signInHref: existingAccountSignIn(`${t.base}/login`, existingNext),
+      signInHref: existingAccountSignIn(`${t.base}/login`, signedInNext),
       resetHref: `${t.base}${SHARED.forgot.path}`,
     });
 
   const codeStep = useCodeStep(t.slug, {
-    onCreated: () => {
+    onCreated: async (newEmail) => {
       trackGoal("Sign Up", { props: { course: t.slug } });
+      if (await signInAfterSignup(newEmail, password)) {
+        router.push(signedInNext);
+        return;
+      }
       /* A callback (the buy page, say) survives the hop to sign-in. */
       router.push(`${t.base}/login?registered=true${callback ? `&callbackUrl=${encodeURIComponent(callback)}` : ""}`);
     },
@@ -171,7 +176,7 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
             setBusy(false);
             return;
           }
-          router.push(existingNext);
+          router.push(signedInNext);
           return;
         }
         if (typeof data?.id !== "string") {
