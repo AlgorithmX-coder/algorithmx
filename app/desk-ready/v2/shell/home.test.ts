@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryOn, finishedCount, lessonsDone, nextUp, whereIn, whereInFirst } from "./home";
+import { carryOn, finishedCount, lessonsDone, nextUp, whereIn, whereInFirst, withDone } from "./home";
 import { ALL_MODULES } from "../../syllabus";
 
 const m0 = { id: "m0", lessons: Array.from({ length: 6 }, (_, i) => ({ title: `L${i + 1}` })) };
@@ -62,5 +62,21 @@ describe("course home across both versions", () => {
     expect(finishedCount([m0, m1], {}, firsts, [])).toBe(0);
     expect(finishedCount([m0, m1], { m0: { beat: 0, reached: 20 } }, firsts, all5("m9"))).toBe(2);
     expect(finishedCount([m0, m1], both, firsts, [...all5("m9"), ...all5("m10")])).toBe(4);
+  });
+});
+
+/* A module finished on another device ("m1done" in the finished list from
+ * the account) counts as finished on this one too. */
+describe("finished anywhere counts as finished", () => {
+  const count = 3 * m1.lessons.length + 3;
+  it("a module finished elsewhere but barely started here reads as finished", () => {
+    expect(whereIn(m1, withDone({ beat: 2, reached: 2 }, true, count)).status).toBe("done");
+    expect(whereIn(m1, withDone(none, true, count)).status).toBe("done");
+  });
+  it("not finished anywhere: left as it is", () => {
+    expect(withDone({ beat: 2, reached: 4 }, false, count)).toEqual({ beat: 2, reached: 4 });
+  });
+  it("the place to reopen is kept", () => {
+    expect(withDone({ beat: 3, reached: 5 }, true, count)).toEqual({ beat: 3, reached: count - 1 });
   });
 });
