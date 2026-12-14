@@ -61,14 +61,14 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
      three stages, worked out from the saved progress in ./home/model.ts. */
   const model = fluentHome(
     FLUENT_MODULE_LIST,
-    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, completedAt: m.completedAt })),
+    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt })),
     !!enrolment.completedAt,
   );
 
   return (
     <FluentHome
       model={model}
-      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
+      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email, enrolment.user.preferredName)}
       track={DB_TO_TRACK[enrolment.track]}
       trackLocked={!!enrolment.trackChangedAt}
       isAdmin={!!adminRow}

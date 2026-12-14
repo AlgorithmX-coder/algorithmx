@@ -5,7 +5,8 @@ import NightHomeShell, { NightHomePause } from "@/app/components/course-home/Nig
 import ByAlgorithmX from "@/app/components/ByAlgorithmX";
 import CourseSignOut from "@/app/components/CourseSignOut";
 import { listResumePoints } from "@/app/lib/resumePoint.actions";
-import { fetchDoneTopics, importLegacyDone } from "./learn/legacyDone";
+import { fetchProgressWithRetry, importLegacyDone } from "./learn/legacyDone";
+import { proDoneSync } from "./learn/topicDoneSync";
 import { unitForModuleN } from "./learn/proSave";
 import { isProCourseFinished, moduleTopicIds } from "./learn/proCourse";
 
@@ -115,9 +116,13 @@ export default function CourseHub() {
     let live = true;
     (async () => {
       await importLegacyDone();
-      const [done, saves] = await Promise.all([fetchDoneTopics(), listResumePoints("pro").catch(() => [])]);
+      const [progress, saves] = await Promise.all([fetchProgressWithRetry(), listResumePoints("pro").catch(() => [])]);
       if (!live) return;
-      setDoneTopics(new Set(done ?? []));
+      // Topics finished in this browser that have not reached the account yet
+      // count as done here, and are sent again now (learn/topicDoneSync.ts).
+      const sync = proDoneSync();
+      if (progress) sync.setAccount(progress.account);
+      setDoneTopics(new Set([...(progress?.done ?? []), ...sync.pending()]));
       setSavedUnits(saves.map((r) => r.unit));
     })();
     return () => { live = false; };

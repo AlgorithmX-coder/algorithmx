@@ -74,7 +74,7 @@ export async function getEnrolment(userId: string, course: CourseSlug = "ai-clea
     include: {
       org: { include: { profile: true } },
       modules: { orderBy: { module: "asc" } },
-      user: { select: { name: true, email: true } },
+      user: { select: { name: true, email: true, preferredName: true } },
       product: { select: { slug: true } },
     },
   });
@@ -107,12 +107,8 @@ export function defaultToolFor(firm: FirmView): Tool {
   return "copilot";
 }
 
-export function firstNameOf(name: string | null | undefined, email: string | null | undefined): string {
-  const n = (name ?? "").trim();
-  if (n) return n.split(/\s+/)[0];
-  const e = (email ?? "").split("@")[0];
-  return e ? e.charAt(0).toUpperCase() + e.slice(1) : "there";
-}
+/* Lives in learnerName.ts (no database import) so client forms share it. */
+export { firstNameOf } from "./learnerName";
 
 /* The desk this person already works at on any track, so a later invite
  * offers it pre-picked. The join page lets them change it. */

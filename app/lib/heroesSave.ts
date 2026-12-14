@@ -14,6 +14,8 @@
  * navigator.sendBeacon when the page is hidden or closed.
  */
 
+import { classifyStatus, type SendResult } from "./saveQueue";
+
 /** The route every Heroes save, start and restart goes through. */
 export const HEROES_SAVE_URL = "/api/heroes-progress";
 
@@ -64,19 +66,11 @@ export function mergeSaves(a: HeroesSave | null, b: HeroesSave | null): HeroesSa
   };
 }
 
-export type SendResult = "ok" | "retry" | "drop";
-
-/**
- * What to do after the server answers. A server error, a timeout or a rate
- * limit is worth trying again. Any other refusal (signed out, no child, a
- * week that does not exist) will say the same thing every time, so the save
- * is dropped quietly, the same as before.
- */
-export function classifyStatus(status: number): SendResult {
-  if (status >= 200 && status < 300) return "ok";
-  if (status === 408 || status === 429 || status >= 500) return "retry";
-  return "drop";
-}
+/* What to do after the server answers (shared with the other course saves):
+ * a server error, a timeout or a rate limit is tried again; any other refusal
+ * (signed out, no child, a week that does not exist) will say the same thing
+ * every time, so the save is dropped quietly, the same as before. */
+export { classifyStatus, type SendResult };
 
 /** idle: nothing sent yet. saving: on its way. saved: the server has it. unsaved: retries ran out; it waits for the next chance. */
 export type SaveState = "idle" | "saving" | "saved" | "unsaved";

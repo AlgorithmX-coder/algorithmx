@@ -128,7 +128,9 @@
 .cop-mi .two small { font-size: 12px; color: var(--cop-muted); }
 .cop-mi svg.d { width: 16px; height: 16px; stroke-width: 1.8; }
 
-.cop-hero { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 30px 16px 0; overflow: hidden; }
+/* safe center: when the hero runs out of height its content overflows
+ * downwards, where the composer can measure it and stop growing (useAutoGrow). */
+.cop-hero { flex: 1; min-height: 0; display: flex; align-items: safe center; justify-content: center; padding: 30px 16px 0; overflow: hidden; }
 .cop-stack { width: 100%; max-width: 767px; }
 .cop-hero h1 { margin: 0 0 46px 57px; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 28px; line-height: 36px; font-weight: 400; color: var(--cop-ink2); }
 .cop-chips { display: flex; align-items: center; gap: 12px; margin: 33px 0 0 42px; }
@@ -139,11 +141,11 @@
 /* composer: one tall pill, 59px, thin outline */
 .cop-comp { position: relative; width: 100%; max-width: 767px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "att att att" "plus text go"; align-items: center; column-gap: 10px; min-height: 59px; padding: 13px 13px 13px 22px; background: var(--cop-field); border: 1px solid var(--cop-field-line); border-radius: 30px; cursor: text; }
 .cop-comp:focus-within { border-color: var(--cop-muted); }
-.cop-comp .plus { grid-area: plus; margin-left: -5px; color: var(--cop-ink2); }
+.cop-comp .plus { grid-area: plus; color: var(--cop-ink2); }
 .cop-comp .plus svg.d { width: 22px; height: 22px; stroke-width: 1.2; }
 .cop-comp textarea { grid-area: text; display: block; width: 100%; resize: none; border: none; outline: none; background: transparent; padding: 3px 0; margin: 0; font: inherit; font-size: 16px; line-height: 24px; color: var(--cop-ink); scrollbar-width: thin; }
 .cop-comp textarea::placeholder { color: var(--cop-faint); opacity: 1; }
-.cop-go { grid-area: go; align-self: end; width: 32px; height: 32px; border-radius: 50% !important; background: var(--cop-go) !important; color: var(--cop-go-ink) !important; display: inline-flex !important; align-items: center; justify-content: center; }
+.cop-go { grid-area: go; width: 32px; height: 32px; border-radius: 50% !important; background: var(--cop-go) !important; color: var(--cop-go-ink) !important; display: inline-flex !important; align-items: center; justify-content: center; }
 .cop-go:hover:not(:disabled) { filter: brightness(1.15); }
 .cop-go:disabled { opacity: 0.35; cursor: default; }
 .cop-go svg.d { width: 17px; height: 17px; stroke-width: 1.8; }
@@ -151,6 +153,11 @@
 .cop-go .sq { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
 .cop-att { grid-area: att; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; margin: 0 0 10px -9px; padding: 6px 12px 6px 6px; border: 1px solid var(--cop-chip-line); border-radius: 12px; }
 .cop-comp[data-att="1"] { border-radius: 24px; }
+/* Tall, once the draft wraps or a file or web search is on: the text across
+ * the top, + and send level on one row beneath it, inset from the corner. */
+.cop-comp[data-multi="1"] { grid-template-areas: "att att att" "text text text" "plus . go"; row-gap: 8px; padding: 14px 14px 12px 14px; border-radius: 24px; }
+.cop-comp[data-multi="1"] textarea { padding: 0 8px; }
+.cop-comp[data-multi="1"] .cop-att { margin-left: 0; }
 .cop-att .ic { width: 32px; height: 32px; border-radius: 6px; background: #185abd; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .cop-att .ic svg.d { width: 18px; height: 18px; }
 .cop-att .t { display: flex; flex-direction: column; line-height: 17px; }

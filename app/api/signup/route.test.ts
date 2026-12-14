@@ -145,3 +145,27 @@ describe("/api/signup with an address that already has an account", () => {
     expect(m.emailTaken).not.toHaveBeenCalled();
   });
 });
+
+describe("/api/signup preferred name (What should we call you?)", () => {
+  const withPreferred = (preferredName: unknown) =>
+    POST(new Request("http://x/api/signup", { method: "POST", body: JSON.stringify({ name: "Mrs Jane Smith", preferredName, email: "j@example.invalid", password: "Password!1", course: "ai-fluent" }) }));
+
+  it("stores a cleaned preferred name on the new account", async () => {
+    const res = await withPreferred("  <i>Jane</i> ");
+    expect(res.status).toBe(201);
+    expect(m.create).toHaveBeenCalledWith({ data: { name: "Mrs Jane Smith", email: "j@example.invalid", hashedPassword: "hashed", preferredName: "Jane" } });
+  });
+
+  it("an empty or missing preferred name stores nothing", async () => {
+    await withPreferred("   ");
+    expect((m.create.mock.calls[0][0] as { data: { preferredName: unknown } }).data.preferredName).toBeNull();
+    await signup("ai-fluent");
+    expect((m.create.mock.calls[1][0] as { data: { preferredName: unknown } }).data.preferredName).toBeNull();
+  });
+
+  it("refuses one over 40 characters, and creates nothing", async () => {
+    const res = await withPreferred("x".repeat(41));
+    expect(res.status).toBe(400);
+    expect(m.create).not.toHaveBeenCalled();
+  });
+});

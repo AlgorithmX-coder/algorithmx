@@ -78,7 +78,7 @@ export default function Claude(props: ToolProps) {
   };
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
-  const first = learnerName.trim().split(/\s+/)[0] || learnerName;
+  const first = learnerName.trim() || learnerName;
 
   const composer = (
     <div className="cld-wrap">
@@ -216,7 +216,7 @@ export default function Claude(props: ToolProps) {
           </header>
         )}
         {empty ? (
-          <div className="cld-hero">
+          <div className="cld-hero" data-grow-room>
             {x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}
             {composer}
           </div>

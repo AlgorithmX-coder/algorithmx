@@ -13,7 +13,17 @@ export const FLUENT_STAGES: readonly { title: string; modules: readonly number[]
 ];
 
 export type SavedPhase = "LEARN" | "PRACTISE" | "PROVE" | "DONE";
-export type SavedModule = { module: number; phase: SavedPhase; completedAt: Date | null };
+/* screen: the saved screen. The player saves a Learn row at screen 0 the
+ * moment a module opens, so that row alone is not progress. */
+export type SavedModule = { module: number; phase: SavedPhase; screen: number; completedAt: Date | null };
+
+/* Begun means real progress: a finished module, a phase past Learn, or a
+ * Learn screen past the first. A module only opened is not begun. */
+export function isBegun(p: SavedModule | undefined): boolean {
+  if (!p) return false;
+  if (p.completedAt) return true;
+  return p.phase !== "LEARN" || p.screen > 0;
+}
 
 export type StepState = "done" | "now" | "todo";
 export type RowState = "done" | "next" | "open" | "locked";
@@ -77,15 +87,16 @@ export function rangeOf(ns: readonly number[]): string {
 
 export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete: boolean): HomeModel {
   const progress = new Map(saved.map((m) => [m.module, m]));
+  const begun = (n: number) => isBegun(progress.get(n));
   /* The rule today's course home uses: the first open module begun and not
    * finished, else the first open module not finished. */
   const base = list.map((m) => {
     const p = progress.get(m.n);
     const done = !!p?.completedAt;
-    const phaseLabel = p && !done ? PHASE_LABEL[p.phase] : undefined;
+    const phaseLabel = p && !done && begun(m.n) ? PHASE_LABEL[p.phase] : undefined;
     return { ...m, done, phaseLabel };
   });
-  const resumeBase = base.find((m) => m.available && !m.done && progress.has(m.n)) ?? base.find((m) => m.available && !m.done) ?? null;
+  const resumeBase = base.find((m) => m.available && !m.done && begun(m.n)) ?? base.find((m) => m.available && !m.done) ?? null;
   const resumeN = resumeBase?.n ?? null;
 
   const rows: HomeRow[] = base.map((m) => {
@@ -105,7 +116,7 @@ export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete
   const leftMinutes = rows.filter((r) => !r.done).reduce((a, r) => a + r.minutes, 0);
   const resumeRow = resumeN != null ? byN.get(resumeN) ?? null : null;
   const resume = resumeRow
-    ? { ...resumeRow, begun: progress.has(resumeRow.n), steps: stepsFor(openPhase(progress.get(resumeRow.n)?.phase)) }
+    ? { ...resumeRow, begun: begun(resumeRow.n), steps: stepsFor(begun(resumeRow.n) ? openPhase(progress.get(resumeRow.n)?.phase) : undefined) }
     : null;
 
   return {
@@ -116,7 +127,7 @@ export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete
     pct: rows.length ? Math.round((doneCount / rows.length) * 100) : 0,
     doneMinutes,
     leftMinutes,
-    mood: complete ? "complete" : saved.length === 0 ? "new" : "progress",
+    mood: complete ? "complete" : saved.some(isBegun) ? "progress" : "new",
     resume: complete ? null : resume,
   };
 }

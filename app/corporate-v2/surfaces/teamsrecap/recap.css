@@ -319,12 +319,14 @@ button.tmr-barbtn {
   font-weight: 600;
   opacity: 0.85;
 }
+/* Top left of the tile, level with the "Microsoft Teams" label at top
+ * right, and clear of it. */
 .tmr-video-title {
-  margin-top: 16%;
+  margin-top: 0;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
-  max-width: 85%;
+  max-width: calc(100% - 110px);
 }
 .tmr-video-date {
   margin-top: 6px;
