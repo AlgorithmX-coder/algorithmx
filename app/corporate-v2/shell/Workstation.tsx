@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import CoachGrip, { useCoachWidth } from "./CoachGrip";
 import "./v2.css";
 
 /* Corporate v2 shell. One rule holds the whole design together: the screen
@@ -31,6 +32,7 @@ export function Workstation({
   look,
   mark,
   backdrop,
+  resizable = false,
 }: {
   course: string;
   /** A course's own look (AI Cleared, owner 2026-12-09): its lockup in
@@ -38,6 +40,9 @@ export function Workstation({
   look?: string;
   mark?: ReactNode;
   backdrop?: ReactNode;
+  /** A drag handle between the screen and the coach (the course player;
+   * off for the marketing hero and the galleries). */
+  resizable?: boolean;
   /** Not shown: the top bar names no company (owner, 2026-12-09). Kept so
    * existing callers need not change. */
   firm?: string;
@@ -51,6 +56,7 @@ export function Workstation({
   coach: ReactNode;
   children: ReactNode;
 }) {
+  const coachW = useCoachWidth(resizable);
   return (
     <div className="cv2" data-look={look}>
       {backdrop}
@@ -74,8 +80,9 @@ export function Workstation({
         )}
         <Link href={exitHref} className="cv2-exit">Course</Link>
       </header>
-      <div className="cv2-body">
+      <div className="cv2-body" style={coachW.style}>
         <div className="cv2-screen">{children}</div>
+        {resizable && <CoachGrip width={coachW.width} setWidth={coachW.setWidth} viewport={coachW.viewport} />}
         {coach}
       </div>
     </div>

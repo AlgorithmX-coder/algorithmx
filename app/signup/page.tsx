@@ -11,6 +11,7 @@ import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from 
 import AccountExistsMessage, { type AccountExists } from "@/app/components/course-auth/AccountExistsMessage";
 import { CodeFoot, CodeForm, codeSub } from "@/app/components/course-auth/CodeForm";
 import { useCodeStep } from "@/app/components/course-auth/useCodeStep";
+import { signInAfterSignup } from "@/app/lib/signInAfterSignup";
 import { FLOW } from "@/app/components/course-auth/content";
 import FrontShell, { TRUST_ICON, type FrontFx, type TrustItem } from "@/app/components/front-auth/FrontShell";
 import { FrontButton, FrontField, RuleChips, type FrontButtonState } from "@/app/components/front-auth/FrontField";
@@ -37,9 +38,9 @@ function SignupPageInner() {
   const safeCallback = callbackRaw && callbackRaw.startsWith("/") && !callbackRaw.startsWith("//") ? callbackRaw : null;
   const forSchool = !!safeCallback && safeCallback.startsWith("/schools/");
   const forCourse = !!safeCallback && (safeCallback.startsWith("/ai-cleared") || safeCallback.startsWith("/ai-fluent"));
-  /* Where an EXISTING account goes from here (one account, every course;
-   * app/lib/existingAccount.ts). */
-  const existingNext = existingAccountNext(safeCallback, course, courseHomeFor(course));
+  /* Where an account goes from here, new or existing (one account, every
+   * course; app/lib/existingAccount.ts). */
+  const signedInNext = existingAccountNext(safeCallback, course, courseHomeFor(course));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -85,18 +86,21 @@ function SignupPageInner() {
   const showAccountExists = () =>
     setAccountExists({
       courseName: consumerCourse(course)?.name,
-      signInHref: existingAccountSignIn("/login", existingNext),
+      signInHref: existingAccountSignIn("/login", signedInNext),
       resetHref: "/forgot-password",
     });
 
   const codeStep = useCodeStep("front", {
-    onCreated: () => {
+    onCreated: async (newEmail) => {
       fxRef.current?.success();
-      // Account created but not signed in: route through /login, carrying
-      // the intended hub destination (with any selected course).
-      const loginUrl = `/login?registered=true&callbackUrl=${encodeURIComponent(safeCallback ?? courseHomeFor(course))}`;
+      const signedIn = await signInAfterSignup(newEmail, password);
+      // Not signed in: route through /login, carrying the intended hub
+      // destination (with any selected course).
+      const next = signedIn
+        ? signedInNext
+        : `/login?registered=true&callbackUrl=${encodeURIComponent(safeCallback ?? courseHomeFor(course))}`;
       window.setTimeout(() => {
-        router.push(loginUrl);
+        router.push(next);
       }, 1100);
     },
     onExists: showAccountExists,
@@ -148,7 +152,7 @@ function SignupPageInner() {
         }
         setPhase("success");
         fxRef.current?.success();
-        router.push(existingNext);
+        router.push(signedInNext);
         return;
       }
 
