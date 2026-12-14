@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { applyRetention, planRetention, sendRetentionSummary, summarise } from "@/app/lib/retention";
+import { purgePendingSignups } from "@/app/lib/pendingSignup";
 
 /* GET /api/cron/retention
  *
@@ -23,6 +24,10 @@ export async function GET(req: NextRequest) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return Response.json({ error: "Unauthorised." }, { status: 401 });
   }
+
+  /* Not part of the dry run: sign-ups nobody confirmed within a day never
+     became accounts, so there is nothing to weigh up. */
+  await purgePendingSignups().catch((err: unknown) => console.error("[retention] pending signups", err));
 
   const plan = await planRetention();
   const applied = await applyRetention(plan);

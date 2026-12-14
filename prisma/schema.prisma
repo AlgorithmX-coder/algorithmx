@@ -115,6 +115,32 @@ model PasswordResetToken {
   @@index([expiresAt])
 }
 
+/// Somebody part way through signing up: the details they typed, held until
+/// they type the 6-digit code emailed to them. No User row exists until then
+/// (app/lib/pendingSignup.ts). Rows are gone within a day either way.
+model PendingSignup {
+  /// Random, and known only to the browser that filled in the form: a code
+  /// works for the attempt it was sent for and no other.
+  id             String   @id
+  email          String
+  name           String
+  /// bcrypt, the same hash the account is created with.
+  hashedPassword String
+  /// The course they signed up through, for the tester grant.
+  course         String?
+  /// HMAC-SHA256 of the code, keyed with AUTH_SECRET.
+  codeHash       String
+  /// Codes tried against codeHash; a new code starts again from nought.
+  attempts       Int      @default(0)
+  /// Codes emailed for this attempt, the first one included.
+  sends          Int      @default(1)
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@index([email])
+  @@index([createdAt])
+}
+
 /// Per-account accessibility / comfort preferences. Lives on the
 /// account, not on any product — same setting follows the family
 /// across every track they're enrolled in.

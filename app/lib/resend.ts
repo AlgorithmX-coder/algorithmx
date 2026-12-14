@@ -183,3 +183,50 @@ export function passwordResetTemplate(args: {
 
   return { subject, html, text };
 }
+
+/* The code that proves a new account's address (app/lib/pendingSignup.ts).
+ * On the bright ground, like the rest of the front door. Nothing the person
+ * typed is in it: anybody can type anybody's address into the form, so this
+ * email must never carry words a stranger chose. */
+export function signupCodeTemplate(args: { code: string; expiryMinutes: number }): { subject: string; html: string; text: string } {
+  const { code, expiryMinutes } = args;
+  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
+  const subject = `${code} is your AlgorithmX code`;
+  const text = [
+    "Confirm your email",
+    "",
+    `Your code is ${code}`,
+    "",
+    `Type it into the sign-up page to finish creating your AlgorithmX account. It works for ${expiryMinutes} minutes.`,
+    "",
+    "We will never ask you for this code by phone or message. Do not share it with anyone.",
+    "",
+    "Did not sign up? Ignore this email and no account will be created.",
+    "",
+    "AlgorithmX",
+  ].join("\n");
+
+  const FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
+  const MONO = "'JetBrains Mono',ui-monospace,Consolas,Menlo,monospace";
+  const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${subject}</title></head>
+<body style="margin:0;padding:0;background:#eef2f8">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f8"><tr><td align="center" style="padding:34px 16px 40px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
+    <tr><td style="padding:0 4px 16px;font:700 15px/1.3 ${MONO};letter-spacing:2px;color:#14243a">ALGORITHMX</td></tr>
+    <tr><td style="height:5px;line-height:5px;font-size:0;border-radius:20px 20px 0 0;background:#0a9cc0;background-image:linear-gradient(90deg,#0a9cc0 0%,#7c5cff 52%,#e01fb8 100%)">&nbsp;</td></tr>
+    <tr><td style="background:#ffffff;border:1px solid #c9d2e0;border-top:0;border-radius:0 0 20px 20px;padding:34px 34px 28px">
+      <h1 style="margin:0 0 12px;font:700 27px/1.15 'Space Grotesk',${FONT};letter-spacing:-.5px;color:#0b1020">Confirm your email</h1>
+      <p style="margin:0 0 22px;font:400 16px/1.6 ${FONT};color:#2b3346">Type this code into the sign-up page to finish creating your AlgorithmX account.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr><td align="center" style="background:#effbfd;border:1px solid #bfe3ea;border-radius:14px;padding:22px 12px;font:700 38px/1 ${MONO};letter-spacing:6px;color:#075464">${spaced}</td></tr></table>
+      <p style="margin:0 0 14px;font:400 15px/1.6 ${FONT};color:#2b3346">It works for <b>${expiryMinutes} minutes</b>. We will never ask you for it by phone or message, so do not share it with anyone.</p>
+      <p style="margin:0;font:400 14px/1.6 ${FONT};color:#4f5a6c">Did not sign up? Ignore this email and no account will be created.</p>
+    </td></tr>
+    <tr><td style="padding:18px 6px 0;font:400 12.5px/1.6 ${FONT};color:#5b6578">AlgorithmX &middot; <a href="https://algorithmx.io" style="color:#0a7085">algorithmx.io</a></td></tr>
+  </table>
+</td></tr></table>
+</body>
+</html>`;
+  return { subject, html, text };
+}

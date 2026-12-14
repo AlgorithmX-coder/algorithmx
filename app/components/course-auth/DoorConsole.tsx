@@ -18,11 +18,12 @@ import { SECURED_FORM, type DoorKey } from "./doorContent";
 import { passwordRules } from "@/app/lib/passwordPolicy";
 import { useCourseAuth, type AuthMode, type FieldKey } from "./useCourseAuth";
 import AccountExistsMessage from "./AccountExistsMessage";
+import { CodeFoot, CodeForm, codeSub } from "./CodeForm";
 import DoorShell, { DOOR_ICON } from "./DoorShell";
 
 export default function DoorConsole({ course, mode }: { course: DoorKey; mode: AuthMode }) {
   const auth = useCourseAuth(course, mode);
-  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, accountExists, busy, invalid, submit } = auth;
+  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, accountExists, busy, invalid, submit, codeStep } = auth;
   const C = t.copy;
   /* The firm door asks for the work email and offers no sign-up: a seat is
      claimed through the invite link, which has its own way in. */
@@ -78,6 +79,22 @@ export default function DoorConsole({ course, mode }: { course: DoorKey; mode: A
   /* The signup form shows the server's password rule as it is met. */
   const pwValue = field("password").value;
   const rules = passwordRules(pwValue);
+
+  if (codeStep.pending) {
+    return (
+      <DoorShell
+        course={course}
+        mode={mode}
+        title={FLOW.code.title}
+        sub={codeSub(codeStep)}
+        notice={codeStep.notice}
+        error={codeStep.error}
+        foot={<CodeFoot step={codeStep} skin="r8" />}
+      >
+        <CodeForm step={codeStep} skin="r8" />
+      </DoorShell>
+    );
+  }
 
   return (
     <DoorShell

@@ -11,16 +11,17 @@
 
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
-import { SHARED, type CourseAuthKey } from "./content";
+import { FLOW, SHARED, type CourseAuthKey } from "./content";
 import { useCourseAuth, type AuthMode, type FieldKey } from "./useCourseAuth";
 import AccountExistsMessage from "./AccountExistsMessage";
+import { CodeFoot, CodeForm, codeSub } from "./CodeForm";
 import NightShell, { type NightLight } from "./NightShell";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 export default function NightConsole({ course, mode }: { course: CourseAuthKey; mode: AuthMode }) {
   const auth = useCourseAuth(course, mode);
-  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, accountExists, busy, invalid, submit } = auth;
+  const { t, isLogin, justRegistered, field, showPw, toggleShowPw, error, accountExists, busy, invalid, submit, codeStep } = auth;
   const C = t.copy;
   const lightRef = useRef<NightLight | null>(null);
 
@@ -72,6 +73,26 @@ export default function NightConsole({ course, mode }: { course: CourseAuthKey; 
   };
 
   const pwType = showPw ? "text" : "password";
+
+  if (codeStep.pending) {
+    /* Its own key: coming back to the form remounts the shell, so Pro's
+       typed line starts again instead of staying blank. */
+    return (
+      <NightShell
+        key="code"
+        course={course}
+        mode={mode}
+        title={FLOW.code.title}
+        sub={codeSub(codeStep)}
+        notice={codeStep.notice}
+        error={codeStep.error}
+        lightRef={lightRef}
+        foot={<CodeFoot step={codeStep} skin="na1" />}
+      >
+        <CodeForm step={codeStep} skin="na1" onSend={() => lightRef.current?.flash()} />
+      </NightShell>
+    );
+  }
 
   return (
     <NightShell
