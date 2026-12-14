@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import CoachGrip, { useCoachWidth } from "./CoachGrip";
+import { DoThis, type TaskGuide } from "./DoThis";
 import "./v2.css";
 
 /* Corporate v2 shell. One rule holds the whole design together: the screen
@@ -106,6 +107,7 @@ export function Coach({
   eyebrow,
   title,
   task,
+  guide,
   children,
   verdict,
   rules,
@@ -117,6 +119,9 @@ export function Coach({
   title: string;
   /** The one thing to do on the screen, in the learner's words. */
   task?: ReactNode;
+  /** Steps to tick, the shape of a good prompt and a hint, drawn inside the
+   * Do-this box (AI Fluent). Absent: the box is the plain sentence. */
+  guide?: TaskGuide | null;
   children?: ReactNode;
   /** The marker's verdict. Shown here and nowhere else. */
   verdict?: Verdict | null;
@@ -131,11 +136,15 @@ export function Coach({
       <div className="cv2-coach-scroll">
         <div className="cv2-eyebrow">{eyebrow}</div>
         <h1 className="cv2-title">{title}</h1>
-        {task && (
-          <p className="cv2-task">
-            <b>Do this</b>
-            {task}
-          </p>
+        {guide ? (
+          <DoThis task={task} guide={guide} />
+        ) : (
+          task && (
+            <p className="cv2-task">
+              <b>Do this</b>
+              {task}
+            </p>
+          )
         )}
         {children}
         {verdict && (

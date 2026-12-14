@@ -29,7 +29,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
       eyebrow: "Module 8 of 9 · about 20 minutes",
       heading: "Two minutes, every time, before it leaves.",
       lead: "Everything in this course ends the same way: the output is checked against the source before anyone else sees it. This module makes that a two-minute routine, then shows where a prompt you run every week should become a template, and where it should not.",
-      note: "The practice runs inside Teams, on a meeting recap.",
+      note: "{{copilot|The practice runs inside Teams, on a meeting recap.|The practice runs in {{tool}}, on a meeting recap, with the transcript attached.}}",
       cta: "Show me the two minutes",
     },
     {
@@ -81,20 +81,34 @@ export const FLUENT_MODULE_8: ModuleManifest = {
       practises: [
         {
           kind: "loop",
-          task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+          task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
           brief: "Helen missed the stand-up and wants a recap: what was decided, then the actions with an owner and a date each. You will run the same template twice, the second time for a different reader, in a fresh chat each time.",
           material: MONTH_END_STANDUP,
           office: "teams",
           followUp: false,
           turns: [
-            { instruction: "Send 1: the template, filled in for Helen. Name the reader, the shape (decisions, then actions with owner and date), the length, what to flag, and write the check into the prompt.", rubric: { requires: ["reader", "format", "length", "constraints", "material"], goal: "A recap for the finance director: decisions as bullets, actions with owner and date, under a stated length, anything blocked flagged, every owner and date from the transcript." }, placeholder: "Recap the month-end stand-up for Helen, who missed it: three bullets on what was decided, then actions with owner and date, under … words, flag anything blocked. Check: …" },
-            { instruction: "Send 2: the same template, filled in for Dev, who was there and only needs his own actions. Change the slots, not the prompt.", rubric: { requires: ["reader", "format", "length", "constraints", "material"], goal: "The same shape for a different reader: only Dev's actions, with dates, under a stated length." }, placeholder: "Recap the month-end stand-up for Dev, who was there and needs only his own actions…" },
+            {
+              instruction: "Send 1: the template, filled in for Helen. Name the reader, the shape (decisions, then actions with owner and date), the length, what to flag, and write the check into the prompt.",
+              rubric: { requires: ["reader", "format", "length", "constraints", "material"], goal: "A recap for the finance director: decisions as bullets, actions with owner and date, under a stated length, anything blocked flagged, every owner and date from the transcript." },
+              placeholder: "Recap the month-end stand-up for Helen, who missed it: three bullets on what was decided, then actions with owner and date, under … words, flag anything blocked. Check: …",
+              steps: ["Fill the template's slots for Helen.", "Ask for decisions as bullets, then actions.", "Give each action an owner and a date.", "Set a length and write the check in."],
+              shape: "Recap the [meeting] for [reader, who missed it]: [number] bullets on what was decided, then actions with owner and date, under [number] words. Flag anything [blocked]. Check: every [owner and date] is in the transcript.",
+              hint: "The check is the part most templates leave out. Write it into the prompt, so it runs every time the template does.",
+            },
+            {
+              instruction: "Send 2: the same template, filled in for Dev, who was there and only needs his own actions. Change the slots, not the prompt.",
+              rubric: { requires: ["reader", "format", "length", "constraints", "material"], goal: "The same shape for a different reader: only Dev's actions, with dates, under a stated length." },
+              placeholder: "Recap the month-end stand-up for Dev, who was there and needs only his own actions…",
+              steps: ["Paste your send 1 prompt again.", "Change the reader slot to Dev.", "Say he needs only his own actions.", "Keep the check in."],
+              shape: "Recap the [meeting] for [new reader, who was there]: only [whose] actions, with [what each needs], under [number] words. Check: every [owner and date] is in the transcript.",
+              hint: "Change the slots, not the prompt. Rewrite it from scratch and the check usually goes missing.",
+            },
           ],
           playbook: { workflow: "Automate", whenToUse: "A task you do every week with different inputs: write it once with slots for the meeting, the reader and the length, and write the check into the prompt.", check: "Every owner and date traced to the transcript; ask the tool to mark anything not stated in the source." },
         },
         {
           kind: "spot",
-          task: "Here is the recap a colleague's template produced. Check it against the transcript: one action has a detail the transcript does not support. Tap it.",
+          task: "Here is the recap a colleague's template produced. Check it against the transcript: one action has a detail the transcript does not support. Click it.",
           prompt: "Recap the month-end stand-up for Helen: decisions, then actions with owner and date, under 100 words.",
           sentences: [
             "Decided: the largest overdue account escalates to a director-level call this week if no contact is found by Thursday.",

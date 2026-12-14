@@ -11,14 +11,18 @@ import type { Office } from "./logic";
 /* Pieces shared by the four screens: the tool in Edge, the desktop when an
  * Office app is part of the module, and the coach's Before / After switch. */
 
-/** The learner's tool alone in its Edge tab, read-only: nothing is sent
- * and the composer holds only what the screen puts in it. */
-export function ToolInEdge({ tool, learnerName, extraTabs = [], active = "tool", onTab, onCloseTab, children, ...props }: Omit<ToolProps, "onDraftChange" | "onSend" | "canSend"> & {
+/** The learner's tool alone in its Edge tab. Read-only by default: nothing
+ * is sent and the composer holds only what the screen puts in it. A screen
+ * that scripts a reply (M3's fix, UAT 12-14 point 19) passes onSend and
+ * canSend to switch the send arrow on; the composer stays the screen's. */
+export function ToolInEdge({ tool, learnerName, extraTabs = [], active = "tool", onTab, onCloseTab, children, onSend, canSend = false, ...props }: Omit<ToolProps, "onDraftChange" | "onSend" | "canSend"> & {
   tool: ToolId;
   extraTabs?: BrowserTab[];
   active?: string;
   onTab?: (id: string) => void;
   onCloseTab?: (id: string) => void;
+  onSend?: () => void;
+  canSend?: boolean;
   /** Panes for the extra tabs. */
   children?: ReactNode;
 }) {
@@ -27,7 +31,7 @@ export function ToolInEdge({ tool, learnerName, extraTabs = [], active = "tool",
   return (
     <BrowserFrame tabs={tabs} active={active} onTab={onTab} onCloseTab={onCloseTab} initials={learnerName.slice(0, 1).toUpperCase()}>
       <div className="fln-pane" hidden={active !== "tool"}>
-        <ToolApp tool={tool} learnerName={learnerName} {...props} onDraftChange={() => undefined} onSend={() => undefined} canSend={false} />
+        <ToolApp tool={tool} learnerName={learnerName} {...props} onDraftChange={() => undefined} onSend={onSend ?? (() => undefined)} canSend={!!onSend && canSend} />
       </div>
       {children}
     </BrowserFrame>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import type { ToolMessage } from "./types";
+import "./composer-note.css";
 
 /* Behaviour every tool shares. Looks live in each tool's own CSS file. */
 
@@ -219,4 +220,16 @@ export function useMultiline(ref: RefObject<HTMLTextAreaElement | null>, value: 
     if (el && el.scrollHeight > oneLine + 6) setMulti(true);
   }, [ref, value, oneLine]);
   return multi;
+}
+
+/* A course line beside the composer, above the send button it explains
+ * (AI Fluent, UAT 12-14 point 23: "Start a new chat first"). Only drawn
+ * when a practice passes composerNote; the tool is unchanged otherwise. */
+export function ComposerNote({ text }: { text: string }) {
+  return (
+    <p className="tool-cnote" role="status">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 7.2v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><circle cx="8" cy="4.9" r="0.9" fill="currentColor" /></svg>
+      <span>{text}</span>
+    </p>
+  );
 }

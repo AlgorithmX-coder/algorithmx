@@ -48,7 +48,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
       eyebrow: "Module 9 of 9 · about 22 minutes",
       heading: "Brief in, verified output out.",
       lead: "Everything so far was a move. This is the whole loop on a real piece of your job, in the tool where it happens: say what you want with every element that matters, look, fix the prompt twice, then check the output against the source. The prompt you end with goes to your playbook, and the final assessment draws from all nine modules.",
-      note: "Finance desk: the messy aged-debtors export into a one-page board note with three actions, verified against the numbers.",
+      note: "Your desk: {{desk}}. One real piece of your work, from the brief to an output checked against the source, in three turns.",
       cta: "Open the brief",
     },
   ],
@@ -66,21 +66,40 @@ export const FLUENT_MODULE_9: ModuleManifest = {
       practises: [
         {
           kind: "loop",
-          task: "Turn the aged-debtors export into a one-page board note with three actions, inside Excel, in three turns.",
+          task: "Turn the aged-debtors export into a one-page board note with three actions, {{where.excel}}, in three turns.",
           brief: "The board meets Thursday. They want one page: the position in a paragraph, what changed since last month, and three actions with an owner each. Plain English; they are not all finance people. The export is open in Excel; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
           material: AGED_DEBTORS,
           office: "excel",
           followUp: true,
           turns: [
-            { instruction: "Turn 1: the full ask. Who it is for, the shape, the length, what to flag and leave out, from the sheet.", rubric: { requires: ["reader", "task", "format", "length", "constraints", "material"], goal: "A one-page board note: position, change since last month, three actions with owners, plain English, from the export." }, placeholder: "For the board, who are not all finance people: one page with the position in a paragraph, what changed, and three actions with an owner each, under … words, from the sheet…" },
-            { instruction: "Turn 2: look at it as a board member. Say what was wrong or narrow it.", placeholder: "The actions need owners; cut the invoice numbers; shorter…" },
-            { instruction: "Turn 3: ask it to check every figure and name against the sheet and mark anything it stated that the sheet does not.", placeholder: "Check every figure and name in the note against the sheet and mark anything not stated in it…" },
+            {
+              instruction: "Turn 1: the full ask. Who it is for, the shape, the length, what to flag and leave out, from the sheet.",
+              rubric: { requires: ["reader", "task", "format", "length", "constraints", "material"], goal: "A one-page board note: position, change since last month, three actions with owners, plain English, from the export." },
+              placeholder: "For the board, who are not all finance people: one page with the position in a paragraph, what changed, and three actions with an owner each, under … words, from the sheet…",
+              steps: ["Say it is for the board, not all finance people.", "Ask for position, change, three actions with owners.", "Set a length and ask for plain English.", "Say what to flag, from the sheet."],
+              shape: "For [who], who [what you know about them]: one page with [part], [part] and [number] actions with [what each needs]. Under [number] words, plain English. Flag [what], leave out [what], from the sheet.",
+              hint: "Most people forget to say that each action needs an owner. A board cannot act on an action nobody owns.",
+            },
+            {
+              instruction: "Turn 2: look at it as a board member. Say what was wrong or narrow it.",
+              placeholder: "The actions need owners; cut the invoice numbers; shorter…",
+              steps: ["Read the note as a board member would.", "Name what is wrong, or narrow it.", "Change one or two things, not the whole ask."],
+              shape: "[What is wrong]: [the fix]. Keep [what works], and cut [what the board does not need].",
+              hint: "Invoice numbers and contact names mean nothing to a board. If they crept in, cutting them is a good fix.",
+            },
+            {
+              instruction: "Turn 3: ask it to check every figure and name against the sheet and mark anything it stated that the sheet does not.",
+              placeholder: "Check every figure and name in the note against the sheet and mark anything not stated in it…",
+              steps: ["Ask it to check every figure against the sheet.", "Ask it to check names and days overdue too.", "Ask it to mark anything the sheet does not say."],
+              shape: "Check every [figure], [name] and [number of days] in the note against the sheet. Mark anything you stated that the sheet does not say.",
+              hint: "Name the sheet as the source and ask it to mark anything the sheet does not say. Then check each thing it marks yourself, column by column.",
+            },
           ],
           playbook: { workflow: "Your real task", whenToUse: "The board page, every month: reader, shape, length, what to flag, from the export; then fix, then check.", check: "Every figure and name traced to the sheet; the tool asked to mark anything the sheet does not say; the three actions each have an owner the sheet or the stand-up supports." },
         },
         {
           kind: "spot",
-          task: "Here is a board note a colleague's prompt produced from the same export. One figure is wrong. Tap the sentence.",
+          task: "Here is a board note a colleague's prompt produced from the same export. One figure is wrong. Click the sentence.",
           prompt: "One page for the board: the position, what changed, three actions with owners, under 150 words, from the sheet.",
           sentences: [
             "Position: £82,870 is outstanding across four clients; £69,900 of it is over 60 days and sits with two of them.",
@@ -96,7 +115,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
       ],
       prove: [
         { kind: "choose", scenario: "The board note's three actions have no owners.", stem: "What is the fluent move?", options: ["Add the owners yourself in the note, by hand.", "Reply: give each action an owner the material supports.", "Remove the actions until owners can be agreed."], answer: 1, why: "Fix the prompt. One line, and the tool adds what it can support from the material." },
-        { kind: "choose", stem: "Why does the capstone run inside Excel?", options: ["Its built-in tool writes better board notes.", "The export is open there, so nothing gets copied.", "Chat tools cannot read large tables accurately."], answer: 1, why: "Where the work happens, with the material in front of the tool." },
+        { kind: "choose", stem: "{{copilot|Why does the capstone run inside Excel?|Why attach the export to {{tool}} for the capstone?}}", options: ["{{copilot|Its built-in tool writes better board notes.|An attached file gets better board notes.}}", "{{copilot|The export is open there, so nothing gets copied.|The tool reads the real figures, not a retelling.}}", "{{copilot|Chat tools cannot read large tables accurately.|Pasted tables are always read inaccurately.}}"], answer: 1, why: "{{copilot|Where the work happens, with the material in front of the tool.|The material in front of the tool, as it is: the figures in the note come from the export.}}" },
         { kind: "choose", stem: "What goes into the playbook at the end?", options: ["The finished board note, as a model.", "The prompt, with when to use it and the check.", "The export the board note was written from."], answer: 1, why: "The playbook keeps prompts, not outputs. The output changes every month; the prompt is the asset." },
         { kind: "choose", scenario: "A note says the plan balance is 61 days overdue; the sheet says 92.", stem: "How is it found?", options: ["By reading the note through very carefully.", "By tracing the figure to the Days column.", "By asking the tool if it is sure."], answer: 1, why: "A swapped figure from an adjacent row reads fine. Only a trace to the cell finds it." },
       ],

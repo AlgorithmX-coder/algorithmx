@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
+import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { COP_PREFS, CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
 import "./copilot.css";
@@ -46,7 +46,7 @@ function NewChatIcon() {
 }
 
 export default function Copilot(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(COP_PREFS);
@@ -237,6 +237,7 @@ export default function Copilot(props: ToolProps) {
               </div>
             </div>
             <div className="cop-dock">
+              {composerNote && <ComposerNote text={composerNote} />}
               {composer}
               <div className="cop-disc">{work ? "AI-generated content may be incorrect" : "Copilot may make mistakes"}</div>
             </div>

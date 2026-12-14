@@ -175,7 +175,14 @@ export type LearnScreen =
       cta: string;
       /* The chat the screen is about, already on screen: the prompt and
        * the reply. The v2 player shows it in the learner's tool. */
-      chat?: { prompt: string; reply: string };
+      chat?: {
+        prompt: string;
+        reply: string;
+        /* The tool's scripted answer to the after side's prompt (AI Fluent
+         * M3, UAT 12-14 point 19): with it, the learner can send the fix and
+         * read what it gets. Authored, never live. */
+        fixReply?: string;
+      };
     }
   | {
       /* A grid of cards. With `reveal`, each card's detail opens on tap
@@ -442,6 +449,19 @@ export interface LoopTurn {
   /* Absent = the turn is scored on its move only (moved, repeated, wandered). */
   rubric?: Rubric;
   placeholder?: string;
+  /* The Do-this box as a checklist (AI Fluent, UAT 12-14 point 17). All
+   * three are optional and drawn only when present, so a turn without them
+   * (every AI Cleared turn) shows the box as before.
+   * steps: 2 to 4 short imperative steps the learner can tick, on the
+   *   device only (nothing is scored or saved). The player adds "start a new
+   *   chat" itself where the surface needs one; never author it here.
+   * shape: a fill-in-the-gaps skeleton of a good prompt for this turn, gaps
+   *   in [square brackets]. Structure only, never the finished answer.
+   * hint: one or two sentences on what most people miss on this turn,
+   *   without giving the answer. Opening it is not recorded. */
+  steps?: string[];
+  shape?: string;
+  hint?: string;
 }
 
 /* Fluent's main practice: one or more sends, scored on the rubric, with
@@ -984,20 +1004,60 @@ export function startsSentence(text: string, offset: number): boolean {
 
 const capitalise = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
+/* {{copilot|A|B}}: A for a Copilot learner, B for any other tool. For a
+ * line only true where Copilot works inside the Office app ("Copilot
+ * already has the thread"); B says the true thing for a tool in Edge with
+ * the file attached. A and B may hold other slots ({{tool}}); a "|" inside
+ * a nested slot is not a split. Text without the marker comes back as it
+ * is. */
+const CHOICE = "{{copilot|";
+export function chooseForTool(text: string, tool: Tool): string {
+  let out = text;
+  for (let start = out.indexOf(CHOICE); start !== -1; start = out.indexOf(CHOICE, start)) {
+    const parts: string[] = [];
+    let depth = 0;
+    let from = start + CHOICE.length;
+    let end = -1;
+    for (let i = from; i < out.length; i++) {
+      if (out.startsWith("{{", i)) { depth++; i++; continue; }
+      if (out.startsWith("}}", i)) {
+        if (depth === 0) { parts.push(out.slice(from, i)); end = i + 2; break; }
+        depth--; i++; continue;
+      }
+      if (out[i] === "|" && depth === 0) { parts.push(out.slice(from, i)); from = i + 1; }
+    }
+    if (end === -1) break;
+    const pick = (tool === "copilot" ? parts[0] : parts[1]) ?? "";
+    out = out.slice(0, start) + pick + out.slice(end);
+  }
+  return out;
+}
+
+/* Where an Office-app practice happens, for {{where.word}} and the rest:
+ * Copilot works inside the app; any other tool works in Edge, with the
+ * file attached and the app open on the taskbar. */
+const WHERE_APP: Record<string, string> = { word: "Word", outlook: "Outlook", excel: "Excel", teams: "Teams" };
+
 /* {{firm.name}}, {{firm.contact}}, {{firm.contactRole}}, {{firm.approved}},
  * {{tool}} and {{class.P}}, {{class.I}}, {{class.C}}, {{class.R}} resolve
  * at render time. Every learner now gets GENERIC_FIRM, so {{firm.contact}}
  * is "your manager or IT team"; a slot that starts a sentence is
  * capitalised ("Your manager or IT team ..."). {{firm.approved}} falls back
- * to the tool the learner practises in. An unknown slot is left as it is. */
-export function fill(text: string, ctx: { firm: FirmView; tool: Tool }): string {
-  return text.replace(/\{\{([a-zA-Z]+(?:\.[a-zA-Z]+)?)\}\}/g, (whole, key: string, offset: number) => {
+ * to the tool the learner practises in. {{where.word}} (and .outlook,
+ * .excel, .teams) is "inside Word" for Copilot and "in ChatGPT" for
+ * another tool; {{desk}} is the learner's desk, when the caller knows it;
+ * {{copilot|A|B}} is above. An unknown slot is left as it is. */
+export function fill(text: string, ctx: { firm: FirmView; tool: Tool; track?: Track }): string {
+  const chosen = chooseForTool(text, ctx.tool);
+  return chosen.replace(/\{\{([a-zA-Z]+(?:\.[a-zA-Z]+)?)\}\}/g, (whole, key: string, offset: number) => {
     let value: string | undefined;
     if (key === "firm.name") value = ctx.firm.name;
     else if (key === "firm.contact") value = ctx.firm.contactName;
     else if (key === "firm.contactRole") value = ctx.firm.contactRole;
     else if (key === "firm.approved") value = ctx.firm.approvedTools[0] ?? TOOL_LABEL[ctx.tool];
     else if (key === "tool") value = TOOL_LABEL[ctx.tool];
+    else if (key === "desk") value = ctx.track ? TRACK_LABEL[ctx.track] : undefined;
+    else if (key.startsWith("where.") && WHERE_APP[key.slice(6)]) value = ctx.tool === "copilot" ? `inside ${WHERE_APP[key.slice(6)]}` : `in ${TOOL_LABEL[ctx.tool]}`;
     else {
       const m = key.match(/^class\.([PICR])$/);
       if (m) value = ctx.firm.classNames?.[m[1] as DataClass] || CLASS_DEFAULT_NAME[m[1] as DataClass];
@@ -1005,8 +1065,8 @@ export function fill(text: string, ctx: { firm: FirmView; tool: Tool }): string 
     if (value === undefined) return whole;
     /* A text that is the slot alone is a field value, not a sentence (a
      * "to" line the page sets inside its own words): left as it is. */
-    if (text.trim() === whole) return value;
-    return startsSentence(text, offset) ? capitalise(value) : value;
+    if (chosen.trim() === whole) return value;
+    return startsSentence(chosen, offset) ? capitalise(value) : value;
   });
 }
 

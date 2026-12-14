@@ -38,6 +38,12 @@ export const FLUENT_MODULE_3: ModuleManifest = {
         prompt: "Draft the board page on debtors.",
         reply:
           "**Debtors: board update**\n\n**The position**\n\nThe debtors position at month end remains an area the board will want to keep under review. Overall, the ledger has moved in the right direction since last month, although a small number of balances continue to need attention from the accounts team and, in one or two cases, from senior management.\n\n**Background**\n\nThe firm's standard terms are thirty days from invoice. Most clients pay within terms, and the credit control process, with statements at thirty days, a reminder at forty-five and a call at sixty, continues to work well for most of the ledger. The accounts team reviews the aged debtors report weekly and escalates where a balance moves into the older bands.\n\n**The accounts**\n\nBrightwater Logistics remains the most significant concern. Two invoices are now well beyond terms, and recent attempts to reach the client have not succeeded, partly because their accounts contact has changed. The team will continue to pursue the matter and will consider escalation if no response is received.\n\nCotton & Mather have raised a query about a recent delivery, and the balance is on hold while the relevant paperwork is located. Once the position is clarified, the team expects the matter to be resolved promptly.\n\nOakhurst Fabrics agreed a payment plan earlier in the year and has so far kept to it. Although the balance appears in the older bands of the report, this reflects the agreed arrangement rather than any new concern.\n\nHalcyon Dental Group is within terms and needs no action at this stage.\n\n**Outlook**\n\nThe team expects the overall position to keep improving as the payment plan progresses and the open queries are resolved. The board may wish to note that the timing of a few large receipts can have a noticeable effect on month-end figures, so the report is best read alongside the trend over several months.\n\n**Recommendations**\n\nThe board is asked to note the position set out above and to support the accounts team in its continued efforts to reduce older balances. Further updates will follow at future meetings as matters develop, and the team would be happy to give more detail on any individual account if that would help.",
+        /* The same chat after the fix (UAT 12-14 point 19): under 150
+         * words, the position paragraph kept, an amount and the days overdue
+         * on every item, the two decisions named. Every figure is the
+         * month-end commentary's. */
+        fixReply:
+          "**Debtors: board update**\n\n**The position**: £82,870 is outstanding across four clients, down from £91,400 last month. £69,900 of it is over 60 days and sits with two clients.\n\n- **Brightwater Logistics, £42,300, 61 days**: two statements unanswered and their accounts contact has left. Decision: approve a director-level call this week, then a formal notice if it is not returned within seven days.\n- **Oakhurst Fabrics, £27,600, 92 days**: on an agreed plan of £4,600 a month; two instalments received on time. Decision: whether to accept an early lump sum at a small discount.\n- **Cotton & Mather, £9,850, 34 days**: disputed pending the delivery note, so held out of the collectable total.\n- **Halcyon Dental Group, £3,120, 12 days**: within terms.\n\nThe board is asked to approve the Brightwater escalation and to decide on the Oakhurst offer.",
       },
     },
     {
@@ -77,9 +83,28 @@ export const FLUENT_MODULE_3: ModuleManifest = {
         material: AGED_DEBTORS,
         followUp: true,
         turns: [
-          { instruction: "Turn 1: ask for the page, naming the reader and the format. Then read what comes back against the brief.", rubric: { requires: ["task", "reader", "format"], goal: "A first draft of the board page." }, placeholder: "Ask for the page, for the finance director, in a shape she can use…" },
-          { instruction: "Turn 2: say what was wrong, or narrow it. Do not restate the task.", placeholder: "Too long? Missing the amounts? Wrong emphasis? Say so…" },
-          { instruction: "Turn 3: one more move. Narrow again, ask for options, or ask it to check its figures against the export.", placeholder: "Narrow, ask for options, or ask it to check itself…" },
+          {
+            instruction: "Turn 1: ask for the page, naming the reader and the format. Then read what comes back against the brief.",
+            rubric: { requires: ["task", "reader", "format"], goal: "A first draft of the board page." },
+            placeholder: "Ask for the page, for the finance director, in a shape she can use…",
+            steps: ["Ask for the board page on debtors.", "Name the finance director as the reader.", "Ask for a shape: position, change, two decisions.", "Read the reply against the brief."],
+            shape: "Draft [what] for [who], who needs [what she needs] for [when]. Give it as [format].",
+            hint: "Read the reply for what is missing rather than how it is worded. The gap you spot is your turn 2.",
+          },
+          {
+            instruction: "Turn 2: say what was wrong, or narrow it. Do not restate the task.",
+            placeholder: "Too long? Missing the amounts? Wrong emphasis? Say so…",
+            steps: ["Find the biggest problem: length, amounts or emphasis.", "Name it in a sentence or two.", "Do not restate the task."],
+            shape: "[What was wrong]. Under [number] words, and put [what] on each item. Keep [what works].",
+            hint: "This turn is marked on the move, not the elements. \"Too long, and I need the amounts\" moves the work on; pasting the first prompt again does not.",
+          },
+          {
+            instruction: "Turn 3: one more move. Narrow again, ask for options, or ask it to check its figures against the export.",
+            placeholder: "Narrow, ask for options, or ask it to check itself…",
+            steps: ["Pick one move: narrow, options or check.", "To check, name the export as the source.", "Read what it finds before you finish."],
+            shape: "Check every [figure] in that against [the source] and tell me any that do not match.",
+            hint: "A page full of amounts is where checking pays. If it already looks right, ask it to check its figures against the export.",
+          },
         ],
       },
       prove: [

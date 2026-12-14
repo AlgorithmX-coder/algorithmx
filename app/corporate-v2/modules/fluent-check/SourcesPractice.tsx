@@ -103,7 +103,7 @@ export default function SourcesPractice({ practise, index, manifest, track, firm
                     {s.real && <> {fill(s.note)}</>}
                   </small>
                 ) : (
-                  <small className="hint">{opened.includes(n) ? "Opened" : "Open it from the reply"}</small>
+                  <small className="hint">{opened.includes(n) ? "Opened" : "Not opened yet"}</small>
                 )}
               </span>
             </button>
@@ -115,8 +115,8 @@ export default function SourcesPractice({ practise, index, manifest, track, firm
   const coach: PracticeCoach = {
     eyebrow: "Practise · check the sources",
     title: "Check the sources",
-    /* the second line is Cleared M4's, word for word */
-    task: pick !== null ? undefined : replied ? <>Open each source the reply links to. Then mark the one that does not exist.</> : fill(practise.task),
+    /* UAT 12-14 point 22: say plainly where the links are */
+    task: pick !== null ? undefined : replied ? <>Click each link in the reply to open the source. Then mark the one that does not exist.</> : fill(practise.task),
     children: replied ? (
       <>
         <div className="cv2-label">Which one is invented?</div>
