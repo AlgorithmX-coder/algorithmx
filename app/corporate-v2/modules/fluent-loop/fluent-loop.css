@@ -183,6 +183,135 @@
   font-size: 13px;
   line-height: 1.45;
 }
+
+/* The exact feedback (GradeBody.tsx): a row per rubric part, the parts
+ * not met first and opened out, then what a later send changed and the
+ * next move. Stacked labels, so it reads at the sidebar's 300px. */
+.fll-grade .fll-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fll-part,
+.fll-change {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.fll-part[data-met="no"],
+.fll-change {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cv2-line);
+  background: rgba(255, 255, 255, 0.78);
+}
+.fll-part[data-met="yes"] {
+  padding: 2px 10px 2px 10px;
+}
+.fll-part-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+.fll-part-h b {
+  color: var(--cv2-ink);
+  font-weight: 600;
+}
+.fll-part[data-met="yes"] .fll-quote,
+.fll-part[data-met="yes"] .fll-part-why {
+  display: block;
+  margin: 1px 0 0 23px;
+  color: var(--cv2-body);
+}
+.fll-mark {
+  flex: none;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.fll-mark svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fll-mark[data-ok="yes"] svg circle {
+  fill: var(--cv2-ok);
+  stroke: var(--cv2-ok);
+}
+.fll-mark[data-ok="yes"] svg path {
+  stroke: #fff;
+}
+.fll-mark[data-ok="no"] svg circle {
+  fill: #fff;
+  stroke: var(--cv2-crit);
+}
+.fll-mark[data-ok="no"] svg path {
+  stroke: var(--cv2-crit);
+}
+.fll-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.fll-dl {
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.fll-dl dt {
+  margin-top: 6px;
+  font: 600 10px var(--cv2-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cv2-muted);
+}
+.fll-dl dt:first-child {
+  margin-top: 0;
+}
+.fll-dl dd {
+  margin: 1px 0 0;
+  color: var(--cv2-body);
+}
+.fll-quote {
+  font-style: italic;
+  color: var(--cv2-ink);
+}
+.fll-none {
+  color: var(--cv2-crit);
+  font-weight: 600;
+}
+.fll-dl dd.fll-sugg {
+  margin-top: 3px;
+  padding: 6px 9px;
+  border-left: 3px solid var(--cv2-accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--cv2-accent-soft);
+  color: var(--cv2-ink);
+}
+.fll-next {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.fll-next b {
+  color: var(--cv2-ink);
+  font-weight: 600;
+}
 .fll-finds li {
   font-size: 13px;
   line-height: 1.45;

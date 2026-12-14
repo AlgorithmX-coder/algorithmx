@@ -3,10 +3,11 @@
 import "@/app/corporate-v2/inbox/inbox.css";
 import "./fluent-loop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { RUBRIC_LABEL, TOOL_LABEL, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
+import { TOOL_LABEL, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
 import { VERDICT_COLOUR } from "@/app/ai-cleared/engine/tokens";
 import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
-import { FLUENT_LABEL, FLUENT_LINE, MOVE_LABEL, type FluentGrade } from "@/app/ai-fluent/engine/grading";
+import { FLUENT_LABEL, verdictTitle } from "@/app/ai-fluent/engine/grading";
+import { GradeBody } from "./GradeBody";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { postJson } from "@/app/corporate-v2/player/progress";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
@@ -261,7 +262,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             ),
           }
         : sentHere && g
-          ? { tone: g.verdict === "fluent" ? "ok" : g.verdict === "nearly" ? "warn" : "crit", title: `${FLUENT_LABEL[g.verdict]} · ${g.score}%`, body: <GradeBody grade={g} send={step + 1} /> }
+          ? { tone: g.verdict === "fluent" ? "ok" : g.verdict === "nearly" ? "warn" : "crit", title: verdictTitle(g), body: <GradeBody grade={g} send={step + 1} /> }
           : null,
       hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? `Each send starts a fresh chat: press New chat in ${toolName} first.` : "Press send in the composer.",
       back: step === 0 ? () => setStep(-1) : () => setStep(step - 1),
@@ -618,41 +619,6 @@ function toXlSheet(s: { name: string; widths: number[]; rows: SheetCell[][] }): 
 }
 
 /* ---------- the coach's verdict bodies ---------- */
-
-/** The live player's FluentPanel (app/ai-fluent/engine/FluentPieces.tsx),
- * moved into the coach: the line, each element with its two dots and why,
- * the move a later send made, and the coach's line. */
-function GradeBody({ grade, send }: { grade: FluentGrade; send: number }) {
-  const latest = grade.turns.length ? grade.turns[grade.turns.length - 1] : null;
-  return (
-    <div className="fll-grade">
-      <p className="fll-line">
-        Send {send}: {FLUENT_LINE[grade.verdict]}
-      </p>
-      {grade.elements.length > 0 && (
-        <ul className="fll-els">
-          {grade.elements.map((e) => (
-            <li key={e.key} data-score={e.score}>
-              <span className="fll-dots" aria-label={`${e.score} of 2`}>
-                <i />
-                <i />
-              </span>
-              <span>
-                <b>{RUBRIC_LABEL[e.key]}</b> {e.why}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {latest && latest.i > 0 && (
-        <p className="fll-move" data-move={latest.move}>
-          <b>{MOVE_LABEL[latest.move]}.</b> {latest.why}
-        </p>
-      )}
-      <p className="fll-line">{grade.coach}</p>
-    </div>
-  );
-}
 
 /** The live player's GraderPanel for a send the leak rules caught. */
 function LeakBody({ leak, line, onUse }: { leak: { prompt: string; grade: GradeResult }; line: string; onUse: (rewrite: string) => void }) {
