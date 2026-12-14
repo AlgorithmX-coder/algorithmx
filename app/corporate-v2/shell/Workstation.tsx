@@ -82,7 +82,9 @@ export function Workstation({
   );
 }
 
-export type Verdict = { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode };
+/* quiet: the same verdict is read out elsewhere on the screen (a Prove
+ * item's reason under its answers), so this copy is not a live region. */
+export type Verdict = { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode; quiet?: boolean };
 
 export function Coach({
   eyebrow,
@@ -121,7 +123,7 @@ export function Coach({
         )}
         {children}
         {verdict && (
-          <div className={`cv2-fb ${verdict.tone}`} role="status" aria-live="polite">
+          <div className={`cv2-fb ${verdict.tone}`} role={verdict.quiet ? undefined : "status"} aria-live={verdict.quiet ? undefined : "polite"}>
             <b className="h">{verdict.title}</b>
             {verdict.body}
           </div>
