@@ -182,7 +182,7 @@ export default function ChatGPT(props: ToolProps) {
             {free && <button type="button" className="gpt-upgrade" onClick={() => sim.say(UPGRADE_NOTE)}>Upgrade</button>}
             {!empty && <button type="button" className="gpt-share" onClick={() => showShare(sim)}><D n="share" />Share</button>}
             {!empty && <button type="button" className="gpt-ib" aria-label="Open conversation options" onClick={() => sim.say("In the real app, this lets you rename, archive or delete the chat.")}><D n="more" /></button>}
-            {empty && <button type="button" className="gpt-ib" data-temp={x.temporary ? "1" : undefined} aria-label={x.temporary ? "Turn off temporary chat" : "Turn on temporary chat"} onClick={() => x.setTemporary(!x.temporary)}><D n="chatDashed" dashed /></button>}
+            {empty && <button type="button" className="gpt-ib" data-temp={x.temporary ? "1" : undefined} aria-label={x.temporary ? "Turn off temporary chat" : "Turn on temporary chat"} onClick={() => x.setTemporary(!x.temporary)}><D n="hatGlasses" /></button>}
           </div>
         </header>
 

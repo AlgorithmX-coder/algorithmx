@@ -67,13 +67,14 @@ export const WHERE: Record<Tool, Record<SwitchKind, string>> = {
  * symbol of it ... or you give directions to how to get back to it." The
  * icon each where-line draws inline: the control's own icon as the tool
  * draws it (tools/drawn.tsx names). Temporary chat is the one with a
- * picture of its own: Claude's ghost, the dashed speech bubble in the
- * other three. */
-export type WhereIcon = { n: "settings" | "ghost" | "chatDashed" | "user"; dashed?: boolean };
+ * picture of its own: Claude's ghost, ChatGPT's hat and glasses (it
+ * replaced the dashed speech bubble in 2026, UAT 12-14), the dashed
+ * speech bubble in the other two. */
+export type WhereIcon = { n: "settings" | "ghost" | "hatGlasses" | "chatDashed" | "user"; dashed?: boolean };
 const BUBBLE: WhereIcon = { n: "chatDashed", dashed: true };
 export const WHERE_ICON: Record<Tool, Record<SwitchKind, WhereIcon>> = {
   copilot: { training: { n: "settings" }, temporary: BUBBLE, account: { n: "user" } },
-  chatgpt: { training: { n: "settings" }, temporary: BUBBLE, account: { n: "user" } },
+  chatgpt: { training: { n: "settings" }, temporary: { n: "hatGlasses" }, account: { n: "user" } },
   claude: { training: { n: "settings" }, temporary: { n: "ghost" }, account: { n: "user" } },
   gemini: { training: { n: "settings" }, temporary: BUBBLE, account: { n: "user" } },
 };
@@ -88,7 +89,7 @@ export const STEPS: Record<Tool, Record<SwitchKind, string>> = {
   },
   chatgpt: {
     training: "Press your name, bottom left, then Settings, Data controls, and Improve the model for everyone.",
-    temporary: "Start a New chat, then press the dashed speech bubble, top right.",
+    temporary: "Start a New chat, then press the hat and glasses icon, top right.",
     account: "Press your name, bottom left, then pick the work account.",
   },
   claude: {
