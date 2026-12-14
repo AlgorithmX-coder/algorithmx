@@ -1,27 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* Signup's free course grant follows the one launch switch
- * (app/lib/launchSwitch.ts): on during the tester period, off at launch.
- * An address that already has an account never gets a second one (one
+/* A new address gets a code by email and no account (the account comes from
+ * /api/signup/verify). An address that already has an account never gets a second one (one
  * account, every course): the right password says so, anything else is
  * ACCOUNT_EXISTS, and the check sits behind the sign-in limiter. */
 
 const m = vi.hoisted(() => ({
-  findUnique: vi.fn(),
-  create: vi.fn(),
-  grantEntitlement: vi.fn(),
+  startSignup: vi.fn(),
   emailTaken: vi.fn(),
   findUserByEmail: vi.fn(),
   compare: vi.fn(),
   hit: vi.fn(),
   loginAllowed: vi.fn(),
   loginFailed: vi.fn(),
-  free: true,
 }));
-vi.mock("@/app/lib/prisma", () => ({ prisma: { user: { findUnique: m.findUnique, create: m.create } } }));
-vi.mock("@/app/lib/entitlements", () => ({ grantEntitlement: m.grantEntitlement }));
+vi.mock("@/app/lib/pendingSignup", () => ({ startSignup: m.startSignup }));
 vi.mock("@/app/lib/rateLimit", () => ({
-  RULES: { signupIp: {} },
+  RULES: { signupIp: {}, signupCodeEmail: {} },
   clientIp: () => "127.0.0.1",
   rateKey: (...p: string[]) => p.join(":"),
   hit: m.hit,
@@ -35,22 +30,15 @@ vi.mock("@/app/lib/emailIdentity", () => ({
   findUserByEmail: m.findUserByEmail,
 }));
 vi.mock("bcryptjs", () => ({ default: { hash: vi.fn(async () => "hashed"), compare: m.compare } }));
-vi.mock("@/app/lib/launchSwitch", () => ({
-  get TESTER_FREE_ACCESS() {
-    return m.free;
-  },
-  CONSUMER_CHECKOUT_OPEN: false,
-}));
 
 import { POST } from "./route";
 
-const signup = (course: string, password = "Password!1") =>
-  POST(new Request("http://x/api/signup", { method: "POST", body: JSON.stringify({ name: "T", email: "t@example.invalid", password, course }) }));
+const signup = (course: string, password = "Password!1", email = "t@example.invalid") =>
+  POST(new Request("http://x/api/signup", { method: "POST", body: JSON.stringify({ name: "T", email, password, course }) }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.findUnique.mockResolvedValue(null);
-  m.create.mockResolvedValue({ id: "u1" });
+  m.startSignup.mockResolvedValue("p1");
   m.emailTaken.mockResolvedValue(false);
   m.findUserByEmail.mockResolvedValue(null);
   m.compare.mockResolvedValue(false);
@@ -59,51 +47,56 @@ beforeEach(() => {
   m.loginFailed.mockResolvedValue({ ok: true });
 });
 
-describe("/api/signup free course grant", () => {
-  it("switch on: grants the course signed up through", async () => {
-    m.free = true;
-    const res = await signup("desk-ready");
-    expect(res.status).toBe(201);
-    expect(m.grantEntitlement).toHaveBeenCalledWith("u1", "desk-ready", "MANUAL");
+describe("/api/signup with a new address", () => {
+  it("emails a code and answers with the attempt, not an account", async () => {
+    const res = await signup("desk-ready", "Password!1", "  T@Example.invalid ");
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ verify: true, id: "p1" });
+    expect(m.startSignup).toHaveBeenCalledWith({ name: "T", preferredName: null, email: "t@example.invalid", hashedPassword: "hashed", course: "desk-ready" });
   });
 
-  it("switch off: creates the account and grants nothing", async () => {
-    m.free = false;
-    const res = await signup("desk-ready");
-    expect(res.status).toBe(201);
-    expect(m.grantEntitlement).not.toHaveBeenCalled();
+  it("something that is not an address: 400 and no email", async () => {
+    const res = await signup("desk-ready", "Password!1", "not-an-address");
+    expect(res.status).toBe(400);
+    expect(m.startSignup).not.toHaveBeenCalled();
   });
 
-  it("switch on: a course outside the free list is not granted", async () => {
-    m.free = true;
-    await signup("ai-cleared");
-    expect(m.grantEntitlement).not.toHaveBeenCalled();
+  it("too many codes to one address: 429 and no email", async () => {
+    m.hit.mockImplementation(async (key: string) => ({ ok: !key.startsWith("signup-code-email") }));
+    const res = await signup("desk-ready");
+    expect(res.status).toBe(429);
+    expect(m.startSignup).not.toHaveBeenCalled();
+  });
+
+  it("an email that will not send: 502, said plainly", async () => {
+    m.startSignup.mockResolvedValue(null);
+    const res = await signup("desk-ready");
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toMatch(/couldn't send the email/);
   });
 });
 
 describe("/api/signup with an address that already has an account", () => {
   beforeEach(() => {
-    m.free = true;
     m.emailTaken.mockResolvedValue(true);
   });
 
-  it("a new address is still created as before", async () => {
+  it("a new address never touches the sign-in limiter", async () => {
     m.emailTaken.mockResolvedValue(false);
     const res = await signup("cyberexplorers");
-    expect(res.status).toBe(201);
-    expect(m.create).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(202);
+    expect(m.startSignup).toHaveBeenCalledTimes(1);
     expect(m.loginAllowed).not.toHaveBeenCalled();
   });
 
-  it("the right password: 200 existing, nothing created, nothing granted", async () => {
+  it("the right password: 200 existing, nothing started", async () => {
     m.findUserByEmail.mockResolvedValue({ id: "u0", hashedPassword: "stored" });
     m.compare.mockResolvedValue(true);
     const res = await signup("cyberexplorers");
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ existing: true });
     expect(m.compare).toHaveBeenCalledWith("Password!1", "stored");
-    expect(m.create).not.toHaveBeenCalled();
-    expect(m.grantEntitlement).not.toHaveBeenCalled();
+    expect(m.startSignup).not.toHaveBeenCalled();
     expect(m.loginFailed).not.toHaveBeenCalled();
   });
 
@@ -113,8 +106,7 @@ describe("/api/signup with an address that already has an account", () => {
     const res = await signup("cyberstart", "Wrong!Pass1");
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: "account-exists", code: "ACCOUNT_EXISTS" });
-    expect(m.create).not.toHaveBeenCalled();
-    expect(m.grantEntitlement).not.toHaveBeenCalled();
+    expect(m.startSignup).not.toHaveBeenCalled();
     expect(m.loginFailed).toHaveBeenCalledWith("t@example.invalid", "127.0.0.1");
   });
 
@@ -124,7 +116,7 @@ describe("/api/signup with an address that already has an account", () => {
     expect(res.status).toBe(409);
     expect((await res.json()).code).toBe("ACCOUNT_EXISTS");
     expect(m.compare).not.toHaveBeenCalled();
-    expect(m.create).not.toHaveBeenCalled();
+    expect(m.startSignup).not.toHaveBeenCalled();
   });
 
   it("the sign-in limiter is checked first, on the address and the IP: 429 and no compare", async () => {
@@ -135,7 +127,7 @@ describe("/api/signup with an address that already has an account", () => {
     expect(res.status).toBe(429);
     expect(m.loginAllowed).toHaveBeenCalledWith("t@example.invalid", "127.0.0.1");
     expect(m.compare).not.toHaveBeenCalled();
-    expect(m.create).not.toHaveBeenCalled();
+    expect(m.startSignup).not.toHaveBeenCalled();
   });
 
   it("the per-IP signup limiter still runs first", async () => {
@@ -150,22 +142,22 @@ describe("/api/signup preferred name (What should we call you?)", () => {
   const withPreferred = (preferredName: unknown) =>
     POST(new Request("http://x/api/signup", { method: "POST", body: JSON.stringify({ name: "Mrs Jane Smith", preferredName, email: "j@example.invalid", password: "Password!1", course: "ai-fluent" }) }));
 
-  it("stores a cleaned preferred name on the new account", async () => {
+  it("holds a cleaned preferred name for the new account", async () => {
     const res = await withPreferred("  <i>Jane</i> ");
-    expect(res.status).toBe(201);
-    expect(m.create).toHaveBeenCalledWith({ data: { name: "Mrs Jane Smith", email: "j@example.invalid", hashedPassword: "hashed", preferredName: "Jane" } });
+    expect(res.status).toBe(202);
+    expect(m.startSignup).toHaveBeenCalledWith({ name: "Mrs Jane Smith", email: "j@example.invalid", hashedPassword: "hashed", preferredName: "Jane", course: "ai-fluent" });
   });
 
   it("an empty or missing preferred name stores nothing", async () => {
     await withPreferred("   ");
-    expect((m.create.mock.calls[0][0] as { data: { preferredName: unknown } }).data.preferredName).toBeNull();
+    expect((m.startSignup.mock.calls[0][0] as { preferredName: unknown }).preferredName).toBeNull();
     await signup("ai-fluent");
-    expect((m.create.mock.calls[1][0] as { data: { preferredName: unknown } }).data.preferredName).toBeNull();
+    expect((m.startSignup.mock.calls[1][0] as { preferredName: unknown }).preferredName).toBeNull();
   });
 
-  it("refuses one over 40 characters, and creates nothing", async () => {
+  it("refuses one over 40 characters, and starts nothing", async () => {
     const res = await withPreferred("x".repeat(41));
     expect(res.status).toBe(400);
-    expect(m.create).not.toHaveBeenCalled();
+    expect(m.startSignup).not.toHaveBeenCalled();
   });
 });

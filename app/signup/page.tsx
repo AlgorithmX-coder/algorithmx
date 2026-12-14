@@ -9,13 +9,17 @@ import { LOGIN_LIMITED_CODE, TOO_MANY } from "@/app/lib/rateLimitWords";
 import { consumerCourse } from "@/app/lib/consumerCatalogue";
 import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from "@/app/lib/existingAccount";
 import AccountExistsMessage, { type AccountExists } from "@/app/components/course-auth/AccountExistsMessage";
+import { CodeFoot, CodeForm, codeSub } from "@/app/components/course-auth/CodeForm";
+import { useCodeStep } from "@/app/components/course-auth/useCodeStep";
+import { FLOW } from "@/app/components/course-auth/content";
 import FrontShell, { TRUST_ICON, type FrontFx, type TrustItem } from "@/app/components/front-auth/FrontShell";
 import { FrontButton, FrontField, RuleChips, type FrontButtonState } from "@/app/components/front-auth/FrontField";
 
 /* The generic sign-up: teacher and firm invitees arrive with
  * ?callbackUrl=<join link>. Skin: the bright front door (landing lab round 7,
  * r7-front-signup.html). Fields, ids, checks, messages and redirects are
- * unchanged. */
+ * unchanged. A second step asks for the code emailed to the address
+ * (useCodeStep) before the account is created. */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -78,6 +82,27 @@ function SignupPageInner() {
   const buttonState: FrontButtonState =
     phase === "loading" ? "loading" : granted ? "success" : allReady ? "idle" : "disabled";
 
+  const showAccountExists = () =>
+    setAccountExists({
+      courseName: consumerCourse(course)?.name,
+      signInHref: existingAccountSignIn("/login", existingNext),
+      resetHref: "/forgot-password",
+    });
+
+  const codeStep = useCodeStep("front", {
+    onCreated: () => {
+      fxRef.current?.success();
+      // Account created but not signed in: route through /login, carrying
+      // the intended hub destination (with any selected course).
+      const loginUrl = `/login?registered=true&callbackUrl=${encodeURIComponent(safeCallback ?? courseHomeFor(course))}`;
+      window.setTimeout(() => {
+        router.push(loginUrl);
+      }, 1100);
+    },
+    onExists: showAccountExists,
+    onGone: setFormError,
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
@@ -101,11 +126,7 @@ function SignupPageInner() {
       const data = await res.json();
 
       if (res.status === 409 && data?.code === ACCOUNT_EXISTS_CODE) {
-        setAccountExists({
-          courseName: consumerCourse(course)?.name,
-          signInHref: existingAccountSignIn("/login", existingNext),
-          resetHref: "/forgot-password",
-        });
+        showAccountExists();
         setPhase("idle");
         return;
       }
@@ -131,14 +152,12 @@ function SignupPageInner() {
         return;
       }
 
-      setPhase("success");
-      fxRef.current?.success();
-      // Account created but not signed in: route through /login, carrying
-      // the intended hub destination (with any selected course).
-      const loginUrl = `/login?registered=true&callbackUrl=${encodeURIComponent(safeCallback ?? courseHomeFor(course))}`;
-      window.setTimeout(() => {
-        router.push(loginUrl);
-      }, 1100);
+      setPhase("idle");
+      if (typeof data?.id !== "string") {
+        setFormError("Couldn't create your account just yet. Try again?");
+        return;
+      }
+      codeStep.begin({ id: data.id, email: email.trim() });
     } catch (err) {
       const detail = err instanceof Error ? err.message : "Network error";
       setFormError(`Couldn't reach the server. ${detail}. If this keeps happening, email support@algorithmx.co.uk.`);
@@ -161,6 +180,25 @@ function SignupPageInner() {
     { text: "Family safe", icon: TRUST_ICON.person },
     { text: "UK GDPR aligned", icon: TRUST_ICON.shield },
   ];
+
+  if (codeStep.pending) {
+    return (
+      <FrontShell
+        key="code"
+        mode="signup"
+        school={forSchool ? { head: <>Set up your <em>account</em></>, sub: "Then you land on your classes, ready to add children." } : undefined}
+        title={FLOW.code.title}
+        sub={codeSub(codeStep)}
+        notice={codeStep.notice}
+        error={codeStep.error}
+        trust={trust}
+        fxRef={fxRef}
+        foot={<CodeFoot step={codeStep} skin="fra" />}
+      >
+        <CodeForm step={codeStep} skin="fra" onSend={() => fxRef.current?.flash()} />
+      </FrontShell>
+    );
+  }
 
   return (
     <FrontShell

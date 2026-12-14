@@ -44,6 +44,12 @@ export const RULES = {
   loginFailIp: { limit: 50, windowSec: 15 * 60 },
   /** New accounts from one IP: 20 an hour. */
   signupIp: { limit: 20, windowSec: 60 * 60 },
+  /** Sign-up codes emailed to one address: 6 an hour. */
+  signupCodeEmail: { limit: 6, windowSec: 60 * 60 },
+  /** New codes asked for from one IP: 40 an hour (a staff room shares one). */
+  signupResendIp: { limit: 40, windowSec: 60 * 60 },
+  /** Wrong sign-up codes from one IP: 50 per 15 minutes. */
+  signupCodeFailIp: { limit: 50, windowSec: 15 * 60 },
   /** Reset emails to one address: 3 an hour. */
   forgotEmail: { limit: 3, windowSec: 60 * 60 },
   /** Reset requests from one IP: 10 an hour. */

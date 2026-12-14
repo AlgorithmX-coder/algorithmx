@@ -89,7 +89,8 @@ the only active product right now.
 - `/test/bossbattle` — boss battle isolated test page
 
 ### API routes
-- `POST /api/signup` — bcrypt-hashes password, inserts User row.
+- `POST /api/signup` - checks the details, holds them in `PendingSignup` and emails a 6-digit code. No User row yet.
+- `POST /api/signup/verify` - the code comes back, the User row is created with `emailVerified` set. `POST /api/signup/resend` emails a fresh code. See `app/lib/pendingSignup.ts`.
   Validates 8+ chars, capital letter, special character server-side
   AND client-side.
 - `POST /api/forgot-password` — generates SHA-256 hashed token,

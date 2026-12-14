@@ -10,6 +10,10 @@
  * owner-approved states): empty email or password, then an empty name on
  * signup, then the 8-character rule, then the mismatch. `invalid` names
  * the fields the failing check was about, for skins that mark them.
+ *
+ * Signing up has a second step: the code emailed to the address
+ * (useCodeStep). While `codeStep.pending` is set the skins show that step
+ * in place of the form.
  */
 
 import { useState } from "react";
@@ -23,6 +27,7 @@ import { trackGoal } from "@/app/lib/plausible";
 import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from "@/app/lib/existingAccount";
 import { SHARED, authPack, type AuthPackKey } from "./content";
 import type { AccountExists } from "./AccountExistsMessage";
+import { useCodeStep } from "./useCodeStep";
 
 export type AuthMode = "login" | "signup";
 export type FieldKey = "name" | "preferred" | "email" | "password" | "confirm";
@@ -58,6 +63,23 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const [invalid, setInvalid] = useState<FieldKey[]>([]);
 
   const isLogin = mode === "login";
+
+  const showAccountExists = () =>
+    setAccountExists({
+      courseName: t.courseName,
+      signInHref: existingAccountSignIn(`${t.base}/login`, existingNext),
+      resetHref: `${t.base}${SHARED.forgot.path}`,
+    });
+
+  const codeStep = useCodeStep(t.slug, {
+    onCreated: () => {
+      trackGoal("Sign Up", { props: { course: t.slug } });
+      /* A callback (the buy page, say) survives the hop to sign-in. */
+      router.push(`${t.base}/login?registered=true${callback ? `&callbackUrl=${encodeURIComponent(callback)}` : ""}`);
+    },
+    onExists: showAccountExists,
+    onGone: setError,
+  }, !isLogin);
 
   const setters: Record<FieldKey, (v: string) => void> = { name: setName, preferred: setPreferred, email: setEmail, password: setPassword, confirm: setConfirm };
   const values: Record<FieldKey, string> = { name, preferred, email, password, confirm };
@@ -131,11 +153,7 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
         });
         const data = await res.json().catch(() => null);
         if (res.status === 409 && data?.code === ACCOUNT_EXISTS_CODE) {
-          setAccountExists({
-            courseName: t.courseName,
-            signInHref: existingAccountSignIn(`${t.base}/login`, existingNext),
-            resetHref: `${t.base}${SHARED.forgot.path}`,
-          });
+          showAccountExists();
           setBusy(false);
           return;
         }
@@ -156,9 +174,13 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
           router.push(existingNext);
           return;
         }
-        trackGoal("Sign Up", { props: { course: t.slug } });
-        /* A callback (the buy page, say) survives the hop to sign-in. */
-        router.push(`${t.base}/login?registered=true${callback ? `&callbackUrl=${encodeURIComponent(callback)}` : ""}`);
+        if (typeof data?.id !== "string") {
+          setError(SHARED.errors.fallback);
+          setBusy(false);
+          return;
+        }
+        codeStep.begin({ id: data.id, email: email.trim() });
+        setBusy(false);
       }
     } catch {
       setError(SHARED.errors.network);
@@ -178,5 +200,6 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
     busy,
     invalid,
     submit,
+    codeStep,
   };
 }

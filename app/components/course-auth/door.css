@@ -142,6 +142,14 @@
 .r8d .r8-field .in button:hover{color:var(--ink)}
 .r8d .r8-fielderr{margin:6px 0 0;font-size:13px;color:var(--err)}
 .r8d .r8-fielderr[hidden]{display:none}
+/* the code step of sign-up: one wide box, and the lines under it */
+.r8d .r8-form .sub{overflow-wrap:anywhere}
+.r8d .r8-field input.r8-code{height:62px;font:700 25px var(--mono);letter-spacing:.38em;text-align:center;padding:0 0 0 .38em}
+.r8d .r8-alt .code-dot{margin:0 5px}
+.r8d .r8-alt .code-link{background:none;border:0;cursor:pointer;font:inherit;font-weight:600;color:var(--acc);padding:2px 3px;border-radius:5px}
+.r8d .r8-alt .code-link:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
+.r8d .r8-alt .code-link:disabled{opacity:.6;cursor:default}
+@media (max-width:480px){.r8d .r8-alt .code-dot{display:none}.r8d .r8-alt .code-link{display:block;margin:6px auto 0}}
 .r8d .r8-rules{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .r8d .r8-rules li{font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:4px 9px;border-radius:999px;border:1px solid var(--line2);background:#fff;transition:color .2s,border-color .2s,background .2s}
 .r8d .r8-rules li[data-pass="true"]{color:var(--ok);border-color:rgba(14,122,69,.35);background:rgba(14,122,69,.06)}

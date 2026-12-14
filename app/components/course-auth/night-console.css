@@ -340,6 +340,14 @@
 .na1-card b svg{display:block;color:var(--na1-acc2)}
 .na1-card p{margin:0;font-size:13.5px;line-height:1.55;color:var(--na1-body)}
 .na1-card em{font-style:normal;font-weight:700;color:var(--na1-acc2);overflow-wrap:anywhere}
+/* the code step of sign-up: one wide box, and the lines under it */
+.na1-sub{overflow-wrap:anywhere}
+.na1-input.na1-code{font-family:var(--na1-mono);font-size:24px;font-weight:700;letter-spacing:.38em;text-align:center;padding:0 0 0 .38em;height:60px}
+.na1-switch .code-dot{margin:0 5px}
+.na1-switch .code-link{background:none;border:0;cursor:pointer;font:inherit;color:var(--na1-link);font-weight:700;padding:2px 3px;border-radius:5px}
+.na1-switch .code-link:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
+.na1-switch .code-link:disabled{opacity:.6;cursor:default}
+@media (max-width:480px){.na1-switch .code-dot{display:none}.na1-switch .code-link{display:block;margin:6px auto 0}}
 /* a link that looks like the button (Request a new link) */
 .na1-linkbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;animation-delay:.44s}
 .na1-linkbtn svg{display:block;flex-shrink:0}

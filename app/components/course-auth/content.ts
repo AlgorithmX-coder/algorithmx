@@ -242,6 +242,21 @@ export const SHARED = {
  * only on Cyber Heroes (a Cyber Pro or AI Fluent learner has no family
  * account). The server error strings are the live page's. */
 export const FLOW = {
+  /* The code step of sign-up (owner, 2026-12-14). */
+  code: {
+    title: "Check your email",
+    subBefore: "We sent a 6-digit code to ",
+    subAfter: ". Type it here to finish creating your account.",
+    label: "6-digit code",
+    submit: "Confirm email",
+    hint: "It works for 15 minutes. Check your junk folder too.",
+    waitLead: "Send a new code in",
+    resend: "Send a new code",
+    resending: "Sending…",
+    resent: "A new code is on its way. The old one no longer works.",
+    change: "Change email address",
+    errLength: "Type all 6 digits from the email.",
+  },
   forgot: {
     title: "Reset your password",
     sub: "Enter your email and we'll send a secure link to set a new one.",

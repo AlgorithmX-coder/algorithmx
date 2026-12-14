@@ -165,6 +165,15 @@
 .fra-btn .fra-dots i:nth-child(2){animation-delay:.18s}.fra-btn .fra-dots i:nth-child(3){animation-delay:.36s}
 @keyframes fra-dot{40%{opacity:1;transform:translateY(-2px)}}
 /* a link that looks like the button (Request a new link) */
+/* the code step of sign-up: one wide box, and the lines under it */
+.fra-sub{overflow-wrap:anywhere}
+.fra[data-mode="signup"] .fra-form.fra-form-one{display:block}
+.fra-input.fra-code{font-family:var(--fra-mono-f);font-size:24px;font-weight:700;letter-spacing:.38em;text-align:center;padding:0 0 0 .38em;height:60px}
+.fra-switch .code-dot{margin:0 5px}
+.fra-switch .code-link{background:none;border:0;cursor:pointer;font:inherit;color:var(--fra-teal);font-weight:700;padding:2px 3px;border-radius:5px}
+.fra-switch .code-link:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
+.fra-switch .code-link:disabled{opacity:.6;cursor:default}
+@media (max-width:480px){.fra-switch .code-dot{display:none}.fra-switch .code-link{display:block;margin:6px auto 0}}
 .fra-linkbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;animation-delay:.44s}
 .fra-linkbtn svg{display:block;flex-shrink:0}
 .fra-hint{margin:10px 0 0;text-align:center;font-size:12.5px;font-weight:500;color:var(--fra-label);opacity:0;animation:fra-rise .9s var(--fra-ease) .7s forwards}
