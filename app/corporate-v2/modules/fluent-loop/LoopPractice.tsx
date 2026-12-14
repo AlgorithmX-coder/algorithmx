@@ -34,6 +34,7 @@ import {
   mailOf,
   materialApp,
   minutesOf,
+  newChatLine,
   nextLabel,
   notesOf,
   placeOf,
@@ -41,6 +42,7 @@ import {
   sendTurnOf,
   sheetOf,
   transcriptOf,
+  turnGuide,
   ukDate,
   waitsForNewChat,
   wordBlocks,
@@ -237,6 +239,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
       eyebrow: `Practise · send ${step + 1} of ${N}`,
       title: fill(loop.task),
       task: fill(t.instruction),
+      guide: turnGuide(t, { id: `${manifest.n}:${index}:${step}`, turn: step, followUp: loop.followUp, hasNewChat, tool, inApp: place.inApp, fill }),
       children: (
         <>
           {t.rubric && <p className="fll-scored">{scoredOn(t.rubric.requires)}</p>}
@@ -264,7 +267,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
         : sentHere && g
           ? { tone: g.verdict === "fluent" ? "ok" : g.verdict === "nearly" ? "warn" : "crit", title: verdictTitle(g), body: <GradeBody grade={g} send={step + 1} /> }
           : null,
-      hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? `Each send starts a fresh chat: press New chat in ${toolName} first.` : "Press send in the composer.",
+      hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? newChatLine(tool, place.inApp) : "Press send in the composer.",
       back: step === 0 ? () => setStep(-1) : () => setStep(step - 1),
       next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
     };
@@ -516,6 +519,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 onNewChat={engine.newChat}
                 attachment={file && st.messages.length === 0 ? { title: file.name, kind: file.kind } : undefined}
                 webSearch={!!loop.webMode}
+                composerNote={waitNew ? newChatLine(tool, false) : undefined}
               />
             </div>
           )}

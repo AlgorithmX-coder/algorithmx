@@ -97,8 +97,21 @@ export const FLUENT_MODULE_4: ModuleManifest = {
         office: "word",
         followUp: true,
         turns: [
-          { instruction: "Send 1: ask for the summary. Name the reader, the length, the shape, what to flag and what to leave out, and point {{tool}} at the document.", rubric: { requires: ["reader", "length", "format", "constraints", "material"], goal: "A summary the finance director can take into the board: decisions first, the disputed balance flagged, under a stated length, no process notes." }, placeholder: "For the finance director, under … words, lead with …" },
-          { instruction: "Send 2: ask what it left out, and whether any figure in the summary is not in the document.", placeholder: "What did you leave out? Which figures are not stated in the document?" },
+          {
+            instruction: "Send 1: ask for the summary. Name the reader, the length, the shape, what to flag and what to leave out, and point {{tool}} at the document.",
+            rubric: { requires: ["reader", "length", "format", "constraints", "material"], goal: "A summary the finance director can take into the board: decisions first, the disputed balance flagged, under a stated length, no process notes." },
+            placeholder: "For the finance director, under … words, lead with …",
+            steps: ["Name the finance director and her five minutes.", "Ask for her decisions first.", "Set a word limit.", "Say what to flag and what to leave out."],
+            shape: "Summarise the month-end commentary for [who], who has [how long] before [what] and needs to decide [what]. Lead with [what], under [number] words. Flag [what is unresolved]. Leave out [what she does not need].",
+            hint: "Most people forget what to leave out. Helen asked for nothing about one whole section of this document; name it and a paragraph disappears.",
+          },
+          {
+            instruction: "Send 2: ask what it left out, and whether any figure in the summary is not in the document.",
+            placeholder: "What did you leave out? Which figures are not stated in the document?",
+            steps: ["Ask what the summary left out.", "Ask which figures are not stated in the commentary.", "Read its answer against the commentary."],
+            shape: "What did you leave out of that summary? Then mark any [figure] in it that is not stated in [the document].",
+            hint: "Summaries make new numbers by rounding or adding up. A total the commentary never states is the one to catch.",
+          },
         ],
         playbook: { workflow: "Summarise", whenToUse: "A long document a senior reader needs in minutes: lead with the decisions, flag what is unresolved, drop process.", check: "Ask what was left out, and check every figure in the summary against the source." },
       },

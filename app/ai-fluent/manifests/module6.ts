@@ -79,7 +79,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
       practises: [
         {
           kind: "spot",
-          task: "Read {{tool}}'s reply about the debtors sheet. One sentence states something the sheet does not say. Tap it.",
+          task: "Read {{tool}}'s reply about the debtors sheet. One sentence states something the sheet does not say. Click it.",
           prompt: "Summarise what this sheet says about the over-60-day accounts",
           sentences: [
             "Total outstanding is £82,870 across four clients.",
@@ -100,7 +100,14 @@ export const FLUENT_MODULE_6: ModuleManifest = {
           office: "excel",
           followUp: false,
           turns: [
-            { instruction: "One send: a question with a definite answer, the workings from named columns, and an instruction to mark anything not in the sheet.", rubric: { requires: ["task", "format", "constraints", "material"], goal: "A figure for Oakhurst's share of the over-60 total, worked from the Amount and Status columns, with any statement not in the sheet marked." }, placeholder: "From the Amount and Status columns, how much of the over-60 total is the client on a payment plan, and what does the sheet say about that plan? Show the arithmetic and mark anything…" },
+            {
+              instruction: "One send: a question with a definite answer, the workings from named columns, and an instruction to mark anything not in the sheet.",
+              rubric: { requires: ["task", "format", "constraints", "material"], goal: "A figure for Oakhurst's share of the over-60 total, worked from the Amount and Status columns, with any statement not in the sheet marked." },
+              placeholder: "From the Amount and Status columns, how much of the over-60 total is the client on a payment plan, and what does the sheet say about that plan? Show the arithmetic and mark anything…",
+              steps: ["Ask one question with a definite answer.", "Name the Amount, Days and Status columns.", "Ask for the arithmetic, step by step.", "Ask it to mark anything not in the sheet."],
+              shape: "From the [column] and [column] columns, how much of [the total] is [which row], and what does the sheet say about [its status]? Show the arithmetic. Mark anything you state that is not in the sheet.",
+              hint: "Describe the row by its status, not the client's name: client names stay out of prompts. Then ask what the sheet says, not what the tool thinks.",
+            },
           ],
           playbook: { workflow: "Analyse", whenToUse: "Any question of a table: ask the question, name the columns, ask for the workings, and ask it to mark anything not in the sheet.", check: "Check the one figure that matters against the cells it came from, and look for any statement the sheet does not make." },
         },

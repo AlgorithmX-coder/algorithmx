@@ -40,6 +40,7 @@ import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/w
 import { domainOf } from "@/app/corporate-v2/modules/cyber-m6/data";
 import {
   addPick,
+  APP_NAME,
   appOf,
   attachmentOf,
   copilotInApp,
@@ -55,13 +56,12 @@ import {
   spotHeading,
   spotHint,
   spotState,
+  spotSteps,
   ukDate,
   VERDICT_TONE,
   wordBlocksOf,
-  type MaterialApp,
 } from "./logic";
 
-const APP_NAME: Record<MaterialApp, string> = { excel: "Excel", outlook: "Outlook", teams: "Teams", word: "Word" };
 
 export default function SpotPractice({ practise, index, manifest, track, firmName, learnerName, tool, fill, setCoach, onComplete, onBack }: PracticeProps<SpotPractise>) {
   const doc = practise.material;
@@ -99,13 +99,11 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
     eyebrow: "Practise · spot the mistake",
     title: "Spot the mistake",
     task: fill(practise.task),
+    /* UAT 12-14 point 24: how to check, as two plain steps in place of
+     * "... is open in Word. Switch with the taskbar." */
+    guide: doc && app && !s.done ? { id: `spot:${manifest.n}:${index}:${inPane ? "pane" : "edge"}`, steps: spotSteps(doc.title, app, inPane) } : null,
     children: (
       <>
-        {!inPane && doc && app && !s.done && (
-          <p className="flc-p flc-where">
-            {doc.title} is open in {APP_NAME[app]}. Switch with the taskbar.
-          </p>
-        )}
         {picked.length > 0 && (
           <div className="flc-quotes">
             {picked.map((i) => (

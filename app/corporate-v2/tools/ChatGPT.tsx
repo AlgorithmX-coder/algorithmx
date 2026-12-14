@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { GPT } from "./gptIcons";
 import { D } from "./drawn";
-import { Md, Svg, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
+import { ComposerNote, Md, Svg, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, showShare, usePrefs, useSim, useToolExtras } from "./extras";
 import { GPT_PREFS, GptAccountMenu, GptSettings, GptSources, GptTemporaryHero, gptCite, type GptTab } from "./ChatGPTExtras";
 import "./chatgpt.css";
@@ -26,7 +26,7 @@ const MODELS = [
 ];
 
 export default function ChatGPT(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, tierDetail, webSearch, onOpenCitation, onPickSentence } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(GPT_PREFS);
@@ -232,6 +232,7 @@ export default function ChatGPT(props: ToolProps) {
               </div>
             </div>
             <div className="gpt-dock">
+              {composerNote && <ComposerNote text={composerNote} />}
               {composer}
               <div className="gpt-disc">ChatGPT is AI and can make mistakes. Check important info.</div>
             </div>

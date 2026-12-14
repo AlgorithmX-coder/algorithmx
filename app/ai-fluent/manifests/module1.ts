@@ -102,9 +102,28 @@ export const FLUENT_MODULE_1: ModuleManifest = {
         starter: "Summarise the aged debtors report",
         followUp: true,
         turns: [
-          { instruction: "Send the prompt as it stands, the one most people type, and read what comes back.", rubric: { requires: ["task"], goal: "Any summary of the export." } },
-          { instruction: "Now tell {{tool}} who this is for and what they need to decide, and fix the format. Do not start again from scratch: reply to what it gave you.", rubric: { requires: ["task", "reader", "format"], goal: "A summary the finance director could take to the board, in a shape she can use." }, placeholder: "Tell it what was wrong and who it is for…" },
-          { instruction: "One more pass: set the length, and say what it must flag. Then read the result against the brief.", rubric: { requires: ["task", "reader", "format", "length", "constraints"], goal: "One page: the position, what changed, the two decisions, under a stated length, plain English." }, placeholder: "Set the length and what to flag…" },
+          {
+            instruction: "Send the prompt as it stands, the one most people type, and read what comes back.",
+            rubric: { requires: ["task"], goal: "Any summary of the export." },
+            steps: ["Leave the prompt in the box as it is.", "Press send.", "Read the reply: could Helen take it to the board?"],
+            hint: "This send is meant to be weak. Notice what the reply cannot do for the finance director; the next two sends fix exactly that.",
+          },
+          {
+            instruction: "Now tell {{tool}} who this is for and what they need to decide, and fix the format. Do not start again from scratch: reply to what it gave you.",
+            rubric: { requires: ["task", "reader", "format"], goal: "A summary the finance director could take to the board, in a shape she can use." },
+            placeholder: "Tell it what was wrong and who it is for…",
+            steps: ["Reply in the same chat; do not start again.", "Say it is for the finance director.", "Say what the board has to decide.", "Ask for a shape she can use."],
+            shape: "That is [what was wrong]. It is for [who], who has to tell [whom] what to decide about [what]. Give it as [format].",
+            hint: "Most people name the reader and stop. Helen needs a decision for the board, and a reply that knows that leads with it.",
+          },
+          {
+            instruction: "One more pass: set the length, and say what it must flag. Then read the result against the brief.",
+            rubric: { requires: ["task", "reader", "format", "length", "constraints"], goal: "One page: the position, what changed, the two decisions, under a stated length, plain English." },
+            placeholder: "Set the length and what to flag…",
+            steps: ["Set a length as a number of words.", "Say what it must flag.", "Ask for plain English, no jargon.", "Read the result against Helen's brief."],
+            shape: "Under [number] words, plain English. Lead with [what comes first], and flag [what must not be missed].",
+            hint: "Look at the Status column for anything disputed or unanswered: that is what a board must not miss. A length with no number still gets a page.",
+          },
         ],
       },
       prove: [

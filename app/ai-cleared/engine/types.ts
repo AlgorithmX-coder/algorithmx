@@ -175,7 +175,14 @@ export type LearnScreen =
       cta: string;
       /* The chat the screen is about, already on screen: the prompt and
        * the reply. The v2 player shows it in the learner's tool. */
-      chat?: { prompt: string; reply: string };
+      chat?: {
+        prompt: string;
+        reply: string;
+        /* The tool's scripted answer to the after side's prompt (AI Fluent
+         * M3, UAT 12-14 point 19): with it, the learner can send the fix and
+         * read what it gets. Authored, never live. */
+        fixReply?: string;
+      };
     }
   | {
       /* A grid of cards. With `reveal`, each card's detail opens on tap
@@ -442,6 +449,19 @@ export interface LoopTurn {
   /* Absent = the turn is scored on its move only (moved, repeated, wandered). */
   rubric?: Rubric;
   placeholder?: string;
+  /* The Do-this box as a checklist (AI Fluent, UAT 12-14 point 17). All
+   * three are optional and drawn only when present, so a turn without them
+   * (every AI Cleared turn) shows the box as before.
+   * steps: 2 to 4 short imperative steps the learner can tick, on the
+   *   device only (nothing is scored or saved). The player adds "start a new
+   *   chat" itself where the surface needs one; never author it here.
+   * shape: a fill-in-the-gaps skeleton of a good prompt for this turn, gaps
+   *   in [square brackets]. Structure only, never the finished answer.
+   * hint: one or two sentences on what most people miss on this turn,
+   *   without giving the answer. Opening it is not recorded. */
+  steps?: string[];
+  shape?: string;
+  hint?: string;
 }
 
 /* Fluent's main practice: one or more sends, scored on the rubric, with
