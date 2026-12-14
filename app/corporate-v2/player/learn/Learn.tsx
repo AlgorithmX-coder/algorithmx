@@ -102,7 +102,7 @@ function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, intro, 
   );
 }
 
-function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string; layout: "row" | "grid" }) {
+export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string; layout: "row" | "grid" }) {
   return (
     <section className="cvp-card" data-tint={c.tint ?? "accent"} data-layout={layout}>
       <div className="cvp-card-main">

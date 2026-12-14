@@ -20,6 +20,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
   title: "Analyse",
   minutes: 22,
   course: "ai-fluent",
+  keyCards: [2],
   promise: "Ask the right question of a table, and catch the figure the tool guessed.",
   shuffleOptions: true,
   passMark: 4,

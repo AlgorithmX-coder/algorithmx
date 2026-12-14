@@ -12,6 +12,7 @@ import { aiRulesPanelForOrg } from "@/app/lib/firmAiRulesStore";
 import { parseSnapshot, resumeUnit, type CorpSnapshot, type ResumeFrom } from "@/app/corporate-v2/player/resume";
 import { prisma } from "@/app/lib/prisma";
 import { unwrapState } from "@/app/lib/resumePoint";
+import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 
 /* The player's own snapshot for this module (exact screen, Prove attempt
  * part way), or null. A failed read only loses the refinement: the
@@ -69,6 +70,9 @@ export async function liveModulePage({
   const fluentTool = course === "ai-fluent" && isTool(enrolment.tool) ? enrolment.tool : undefined;
   const accountTool = fluentTool ?? savedTool ?? undefined;
   const courseMap = list.map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available, done: !!progress.get(m.n)?.completedAt }));
+  /* AI Fluent's Key card: this module's, then those of the earlier modules
+   * the learner has reached (a progress row) or completed. */
+  const keyCards = course === "ai-fluent" ? keyCardSets(manifest, list, getModule, enrolment.modules.map((m) => m.module)) : [];
   /* A module not yet complete resumes on the exact screen; a complete one
    * opens at the start, as before. */
   const resume: ResumeFrom | undefined = mine && !mine.completedAt ? { phase: DB_TO_PHASE[mine.phase], legacy: mine.screen, snap: await snapshotFor(userId, course, n) } : undefined;
@@ -87,6 +91,7 @@ export async function liveModulePage({
       live
       exitHref={home}
       pickerHref={`${base}/tool`}
+      keyCards={keyCards}
     />
   );
 }
