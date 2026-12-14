@@ -18,7 +18,8 @@ import { consumerCourse, purchasePath } from "@/app/lib/consumerCatalogue";
 export const ACCOUNT_EXISTS_CODE = "ACCOUNT_EXISTS";
 
 /**
- * Where an existing account goes once it is signed in from a sign-up page:
+ * Where an account goes once it is signed in from a sign-up page, whether it
+ * already existed or was created there a moment ago:
  * a same-origin callbackUrl wins; else, once checkout is open, the buy page
  * for the course they were signing up for (which sends a holder straight
  * home); else that course's own home, where requireCourse opens it during

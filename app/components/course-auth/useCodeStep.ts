@@ -44,7 +44,7 @@ function remember(key: string, p: PendingSignup | null) {
 
 export interface CodeStepHandlers {
   /** The code was right and the account exists. */
-  onCreated: () => void;
+  onCreated: (email: string) => void;
   /** The address got an account some other way in the meantime. */
   onExists: () => void;
   /** The attempt is over; back to the form, with why. */
@@ -124,9 +124,9 @@ export function useCodeStep(page: string, handlers: CodeStepHandlers, enabled = 
       });
       const data = await res.json().catch(() => null);
       if (res.status === 201) {
-        /* Left busy: the page is on its way to sign-in. */
+        /* Left busy: the page is signing them in and moving on. */
         remember(key, null);
-        on.current.onCreated();
+        on.current.onCreated(pending.email);
         return;
       }
       if (res.status === 409 && data?.code === ACCOUNT_EXISTS_CODE) {
