@@ -100,6 +100,10 @@
 
 .cv2-nav { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--cv2-line); background: #fafbfc; }
 .cv2-nav .hint { flex: 1; min-width: 0; font-size: 12px; color: var(--cv2-muted); }
+/* A step counter never breaks over two lines; the free space goes after it,
+ * and a long primary label wraps inside its button instead. */
+.cv2-nav .hint[data-count] { flex: 1 0 auto; white-space: nowrap; }
+.cv2-nav .cv2-btn.pri { flex: 0 1 auto; min-width: 0; height: auto; min-height: 36px; padding: 7px 14px; line-height: 1.25; white-space: normal; text-align: center; }
 .cv2-btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--cv2-line); background: #fff; font: 600 13px var(--cv2-sans); color: var(--cv2-ink); cursor: pointer; white-space: nowrap; }
 .cv2-btn:hover:not(:disabled) { border-color: var(--cv2-ink); }
 .cv2-btn.pri { border: none; background: var(--cv2-grad); color: #fff; box-shadow: 0 6px 18px rgba(87, 68, 201, 0.22); }
