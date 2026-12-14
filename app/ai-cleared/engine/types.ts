@@ -856,8 +856,11 @@ export type Practise = SandboxPractise | SortPractise | SituationsPractise | Ref
 export type ProveItem =
   | { kind: "classify"; stem: string; options: DataClass[]; answer: DataClass; why: string; from?: number }
   /* `scenario` is the situation, shown above the question on its own line;
-   * `stem` is then the question alone. Absent for a bare question. */
-  | { kind: "choose"; scenario?: string; stem: string; options: string[]; answer: number; why: string; sim?: SimRef; from?: number };
+   * `stem` is then the question alone. Absent for a bare question.
+   * fixedOrder: the options form a scale or a sequence (the three report
+   * columns, the tiers, a count), so the option shuffle leaves them in the
+   * authored order. */
+  | { kind: "choose"; fixedOrder?: true; scenario?: string; stem: string; options: string[]; answer: number; why: string; sim?: SimRef; from?: number };
 
 /* ---- the per-track block and the module ---- */
 
@@ -886,7 +889,8 @@ export interface ModuleManifest {
   /* Shuffle each choose item's options once per attempt (held in state,
    * so a re-render never reorders them) so the right answer has no fixed
    * place. Every AI Cleared, AI Fluent and Cyber Awareness module sets it;
-   * absent = the authored order. Classify items keep their fixed order. */
+   * absent = the authored order. Classify items, and choose items marked
+   * fixedOrder, keep their authored order. */
   shuffleOptions?: boolean;
   /* What the dock (the right-hand column; the Desk drawer on a phone)
    * shows instead of the firm's AI tool rules and the four data classes,

@@ -262,7 +262,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", scenario: "The recommendation mentions a colleague's absence as context.", stem: "What happens?", options: ["Leave it in: it explains the wider context.", "Take it out: it is another person's private data.", "Keep it but leave the colleague unnamed."], answer: 1, why: "A people document carries only the data of the person it is about. The brief's \"nothing about anyone else\" is a constraint, and the check enforces it." },
+      { kind: "choose", scenario: "The recommendation mentions a colleague's absence as context.", stem: "What happens?", options: ["Leave it in: it explains the wider context.", "Take it out: it is another person's private data.", "Keep it, but mark the note as confidential."], answer: 1, why: "A people document carries only the data of the person it is about. The brief's \"nothing about anyone else\" is a constraint, and the check enforces it." },
     ],
   },
 };
