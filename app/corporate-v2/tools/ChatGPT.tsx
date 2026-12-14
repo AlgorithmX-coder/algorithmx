@@ -37,8 +37,9 @@ export default function ChatGPT(props: ToolProps) {
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  useAutoGrow(ta, draft, 208);
   const multi = useMultiline(ta, draft, 26);
+  const tall = multi || !!attachment || !!webSearch;
+  useAutoGrow(ta, draft, 208, tall);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -68,7 +69,7 @@ export default function ChatGPT(props: ToolProps) {
   );
 
   const composer = (
-    <div className="gpt-comp" data-multi={multi || !!attachment || webSearch ? "1" : "0"}>
+    <div className="gpt-comp" data-multi={tall ? "1" : "0"}>
       {attachment && (
         <div className="gpt-att">
           <span className="ic"><D n="file" /></span>
@@ -186,7 +187,7 @@ export default function ChatGPT(props: ToolProps) {
         </header>
 
         {empty ? (
-          <div className="gpt-hero">
+          <div className="gpt-hero" data-grow-room>
             {x.temporary ? <GptTemporaryHero /> : <h1>Where should we begin?</h1>}
             {composer}
           </div>

@@ -45,7 +45,8 @@ export default function Gemini(props: ToolProps) {
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  useAutoGrow(ta, draft, 216);
+  const tall = draft.includes("\n") || draft.length > 70 || !!attachment || !!webSearch;
+  useAutoGrow(ta, draft, 216, tall);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -58,7 +59,7 @@ export default function Gemini(props: ToolProps) {
   const domain = `${firmName.toLowerCase().replace(/\b(llp|ltd|limited|plc)\b/g, "").replace(/[^a-z]/g, "") || "workspace"}.co.uk`;
 
   const composer = (
-    <div className="gem-comp" data-tall={draft.includes("\n") || draft.length > 70 || attachment || webSearch ? "1" : "0"} onClick={() => ta.current?.focus()}>
+    <div className="gem-comp" data-tall={tall ? "1" : "0"} onClick={() => ta.current?.focus()}>
       {attachment && (
         <div className="gem-att">
           <span className="ic"><D n="file" /></span>
@@ -167,7 +168,7 @@ export default function Gemini(props: ToolProps) {
         </header>
 
         {empty ? (
-          <div className="gem-hero">
+          <div className="gem-hero" data-grow-room>
             {x.temporary ? (
               <GemTemporaryHero />
             ) : (
