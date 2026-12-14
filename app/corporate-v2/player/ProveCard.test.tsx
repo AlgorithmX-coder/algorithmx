@@ -63,6 +63,13 @@ describe("ProveCard, unanswered", () => {
   it("a bare question has no situation line", () => {
     expect(html(SCALE, null)).not.toContain("cvp-scenario");
   });
+
+  it("a long question with no situation is marked to read as bold ink; short or situated ones stay the heading", () => {
+    const long = "A caller says he is from your bank's fraud team. He knows your name and the last four digits of your card, and says a payment goes out in minutes unless you read him the code he has just sent. What do you do next?";
+    expect(html({ ...SCALE, stem: long }, null)).toContain('<h1 class="cvp-h1 cvp-stem" data-long="true">');
+    expect(html(SCALE, null)).toContain('<h1 class="cvp-h1 cvp-stem">');
+    expect(html({ ...CHOOSE, stem: long }, null)).toContain('<h1 class="cvp-h1 cvp-stem">');
+  });
 });
 
 describe("ProveCard, answered", () => {

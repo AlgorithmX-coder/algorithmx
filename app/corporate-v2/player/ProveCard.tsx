@@ -3,6 +3,7 @@
 import type { KeyboardEvent } from "react";
 import type { DataClass, ProveItem } from "@/app/ai-cleared/engine/types";
 import { isRight } from "./prove";
+import { isLongStem } from "./stem";
 
 /* A Prove item in the main card (UAT 12-14, layout B): the situation and
  * the question, the answers straight under them as large targets, and the
@@ -73,7 +74,7 @@ export default function ProveCard({
           ) : (
             <>
               {q.scenario && <p className="cvp-scenario">{t(q.scenario)}</p>}
-              <h1 className="cvp-h1 cvp-stem">{t(q.stem)}</h1>
+              <h1 className="cvp-h1 cvp-stem" data-long={isLongStem(q, t(q.stem)) ? "true" : undefined}>{t(q.stem)}</h1>
             </>
           )}
         </div>
