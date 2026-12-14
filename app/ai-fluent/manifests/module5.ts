@@ -19,6 +19,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
   title: "Draft",
   minutes: 20,
   course: "ai-fluent",
+  keyCards: [2],
   promise: "Get a first draft that sounds like your company and says the one thing it has to say, then fix it in one turn.",
   shuffleOptions: true,
   passMark: 4,

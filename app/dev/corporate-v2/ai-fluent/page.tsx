@@ -2,6 +2,7 @@ import Player from "@/app/corporate-v2/player/Player";
 import { defaultToolFor } from "@/app/corporate-v2/player/toolChoice";
 import { DEFAULT_FIRM, TRACKS, type Phase } from "@/app/ai-cleared/engine/types";
 import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
+import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 
 /* Dev-only preview of an AI Fluent module on the v2 player, with no
  * database and no model: replies are scripted, nothing persists. Mirrors
@@ -10,7 +11,8 @@ import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
  * there, ?done=all marks every other module done, ?tool= sets the firm's
  * tool (a pick stored by the tool picker in localStorage cv2:tool still wins
  * after mount), ?office=word|excel|outlook|teams puts the module's loop
- * practice inside that Office app. */
+ * practice inside that Office app. The Key card lists the earlier modules
+ * only with ?done=all. */
 export const dynamic = "force-dynamic";
 export const metadata = { title: "AI Fluent · Corporate v2" };
 
@@ -61,6 +63,7 @@ export default async function DevCorporateV2AiFluent({
       courseMap={FLUENT_MODULE_LIST.map((x) => ({ ...x, done: done === "all" && x.n !== base.n }))}
       initialPhase={PHASES.find((p) => p === phase)}
       live={false}
+      keyCards={keyCardSets(base, FLUENT_MODULE_LIST, getFluentModule, done === "all" ? FLUENT_MODULE_LIST.map((x) => x.n) : [])}
     />
   );
 }

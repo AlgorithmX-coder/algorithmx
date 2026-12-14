@@ -1,0 +1,55 @@
+/* AI Fluent's Key card drawer (KeyCardDrawer.tsx). The cards reuse the
+ * Learn screens' own pieces (.cvp-card, .cvp-reveal, .cvp-tl), stacked in
+ * one column to fit the drawer. */
+
+.cvp-kc { display: flex; flex-direction: column; gap: 10px; }
+.cvp-kc-eyebrow { font: 600 10.5px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-accent); }
+.cvp-kc-h { margin: 0; font: 600 18px/1.28 var(--cv2-display); color: var(--cv2-ink); letter-spacing: -0.01em; text-wrap: balance; }
+.cvp-kc-lead { margin: 0; font-size: 14px; color: var(--cv2-body); }
+.cvp-kc .cvp-cards,
+.cvp-kc .cvp-cards[data-layout="grid"],
+.cvp-kc .cvp-tls { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.cvp-kc .cvp-card { padding: 12px 14px 13px; gap: 6px; }
+.cvp-kc .cvp-card-detail { font-size: 13px; line-height: 1.5; }
+.cvp-kc .cvp-reveal { margin-top: 0; }
+.cvp-kc .cvp-reveal li { padding: 12px 14px; }
+.cvp-kc .cvp-tl { padding: 13px 15px; }
+.cvp-kc .cvp-tl[data-tone="after"] { animation: none; }
+.cvp-kc .cvp-tl li { font-size: 13.5px; }
+.cvp-kc .cvp-note { font-size: 13.5px; padding: 9px 12px; }
+
+/* a prompt and its reply: the good one first */
+.cvp-kc-pair { display: flex; flex-direction: column; gap: 10px; }
+.cvp-kc-side { border: 1px solid var(--cv2-line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--cv2-panel); }
+.cvp-kc-side[data-tone="after"] { border-top: 3px solid var(--cv2-ok); background: color-mix(in srgb, var(--cv2-ok) 6%, var(--cv2-panel)); }
+.cvp-kc-side[data-tone="before"] { border-top: 3px solid var(--cv2-crit); background: color-mix(in srgb, var(--cv2-crit) 4%, var(--cv2-panel)); }
+.cvp-kc-side[data-tone="after"] .cvp-label { color: color-mix(in srgb, var(--cv2-ok) 85%, var(--cv2-ink)); }
+.cvp-kc-side[data-tone="before"] .cvp-label { color: color-mix(in srgb, var(--cv2-crit) 85%, var(--cv2-ink)); }
+.cvp-kc-prompt { margin: 0; padding: 9px 11px; border-radius: 8px; background: var(--cv2-panel); border: 1px solid var(--cv2-line); font-size: 13.5px; color: var(--cv2-ink); }
+.cvp-kc-prompt [data-mark="placeholder"] { color: var(--cv2-accent-dark); background: var(--cv2-accent-soft); border-radius: 4px; padding: 0 3px; font-weight: 600; }
+.cvp-kc-reply { font-size: 13.5px; color: var(--cv2-body); }
+.cvp-kc-reply p, .cvp-kc-reply ul, .cvp-kc-reply ol { margin: 0 0 8px; }
+.cvp-kc-reply ul, .cvp-kc-reply ol { padding-left: 20px; }
+.cvp-kc-reply ul { list-style: disc; }
+.cvp-kc-reply ol { list-style: decimal; }
+.cvp-kc-reply li + li { margin-top: 4px; }
+.cvp-kc-reply strong { color: var(--cv2-ink); }
+.cvp-kc-sidenote { margin: 0; font-size: 13px; color: var(--cv2-muted); }
+
+.cvp-kc-toggles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cvp-kc-toggles li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--cv2-line); border-radius: 8px; font-size: 13.5px; }
+.cvp-kc-toggles b { color: var(--cv2-ink); }
+
+/* a second card of the module, and the earlier modules: folded to a title */
+.cvp-kc-earlier { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid var(--cv2-line); }
+.cvp-kc-earlier > .cvp-label { margin-top: 8px; }
+.cvp-kc-fold { border: 1px solid var(--cv2-line); border-radius: 10px; background: var(--cv2-panel); }
+.cvp-kc-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 11px 14px; font: 600 14px var(--cv2-display); color: var(--cv2-ink); border-radius: 10px; }
+.cvp-kc-fold > summary::-webkit-details-marker { display: none; }
+.cvp-kc-fold > summary::before { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid var(--cv2-accent); border-bottom: 2px solid var(--cv2-accent); transform: rotate(-45deg); transition: transform 0.15s; }
+.cvp-kc-fold[open] > summary::before { transform: rotate(45deg); }
+.cvp-kc-fold > summary:hover { background: var(--cv2-accent-soft); }
+.cvp-kc-fold > summary:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+.cvp-kc-fold > .cvp-kc { padding: 4px 14px 14px; }
+.cvp-kc-fold > .cvp-kc + .cvp-kc { border-top: 1px dashed var(--cv2-line); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .cvp-kc-fold > summary::before { transition: none; } }

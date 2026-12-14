@@ -19,6 +19,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
   title: "Verify and automate",
   minutes: 20,
   course: "ai-fluent",
+  keyCards: [1, 3],
   promise: "Make the two-minute check a reflex, and turn the prompt you use every week into a template with slots.",
   shuffleOptions: true,
   passMark: 4,

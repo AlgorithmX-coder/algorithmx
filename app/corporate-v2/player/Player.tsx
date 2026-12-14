@@ -35,6 +35,9 @@ import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { GENERIC_AI_RULES_PANEL, type AiRulesPanel } from "@/app/lib/firmAiRules";
 import AiRulesBlock from "./AiRulesBlock";
+import { DrawerButton } from "./drawer/Drawer";
+import KeyCardDrawer from "./keycard/KeyCardDrawer";
+import { keyCardShown, type KeyCardSet } from "./keycard/keyCards";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -72,11 +75,14 @@ export type V2PlayerProps = {
   exitHref?: string;
   /* Where the tool chip's "Change" goes: the tool picker. */
   pickerHref?: string;
+  /* AI Fluent: this module's key card, then the earlier modules' cards
+   * (keycard/keyCards.ts). Empty or absent = no Key card button. */
+  keyCards?: KeyCardSet[];
 };
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2" }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2", keyCards = [] }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
@@ -128,6 +134,11 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const [learnCoach, setLearnCoach] = useState<LearnCoach | null>(null);
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
   const [bestFluent, setBestFluent] = useState<FluentVerdict | undefined>(undefined);
+  /* The Key card drawer opens over the screen without moving it: the
+   * practice underneath keeps its typed text and its sends. */
+  const [cardOpen, setCardOpen] = useState(false);
+  const cardBtn = useRef<HTMLButtonElement>(null);
+  const closeCard = useCallback(() => setCardOpen(false), []);
 
   /* ---- persistence: the live player's calls, scores and places only ----
    * Every save goes through a queue that retries, keeps the newest place
@@ -287,6 +298,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       <AiRulesBlock panel={aiRules} names={names} />
     </>
   );
+
+  /* the Key card: on Learn and Practise only, never on Prove */
+  const cardShown = keyCards.length > 0 && keyCardShown(screen.phase);
 
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
@@ -540,6 +554,23 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       exitHref={exit}
       coach={coach}
       resizable
+      actions={
+        cardShown ? (
+          <DrawerButton
+            label="Key card"
+            open={cardOpen}
+            onClick={() => setCardOpen(true)}
+            btnRef={cardBtn}
+            icon={
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M5 6.5h6M5 9.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            }
+          />
+        ) : undefined
+      }
+      overlay={cardShown && cardOpen ? <KeyCardDrawer sets={keyCards} t={t} firm={firm} onClose={closeCard} returnFocus={cardBtn} /> : undefined}
     >
       <div className="cvp-screen" key={cur}>
         {left}

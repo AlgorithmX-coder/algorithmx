@@ -20,6 +20,7 @@ export const FLUENT_MODULE_4: ModuleManifest = {
   title: "Summarise",
   minutes: 20,
   course: "ai-fluent",
+  keyCards: [1, 2],
   promise: "Turn a long document into the one page a named reader needs, and know what the summary left out.",
   shuffleOptions: true,
   passMark: 4,
