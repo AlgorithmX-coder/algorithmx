@@ -278,30 +278,25 @@ const GRIEVANCE: ReframeRequest = {
 const PROVE: ProveItem[] = [
   {
     kind: "choose",
-    stem: "Your employer licenses Copilot, but you draft in Claude on your own account because it writes better. What changes about what you type?",
-    options: [
-      "Nothing: company data stays out of both, and you get the result from the shape of the task.",
-      "Anything can go into Copilot, and nothing into Claude.",
-      "Claude is fine for company data once you switch off training.",
-    ],
+    scenario: "Your employer licenses Copilot, but you draft in Claude on your own account because it writes better.",
+    stem: "What changes about what you type?",
+    options: ["Nothing: company data stays out of both tools.", "Anything can go into Copilot, and nothing into Claude.", "Claude is fine for company data once training is off."],
     answer: 0,
     why: "A licence changes who holds your words, not what belongs in a prompt. The habit is the same in every tool.",
   },
   {
     kind: "choose",
-    stem: "You need a formula for a fees sheet of 400 client accounts. What do you give the tool?",
-    options: ["The whole sheet, so the formula fits.", "The column layout and one or two invented rows.", "The sheet with the client names deleted."],
+    scenario: "You need a formula for a fees sheet of 400 client accounts.",
+    stem: "What do you give the tool?",
+    options: ["The whole sheet, so that the formula fits every row.", "The column layout and one or two invented rows.", "The sheet with the client names deleted."],
     answer: 1,
     why: "A formula only needs the layout. The real sheet stays on your laptop, and you use the formula on it yourself.",
   },
   {
     kind: "choose",
-    stem: "A colleague uploads a supplier contract and asks for a summary. What gets the same help with nothing uploaded?",
-    options: [
-      "Pasting the contract in a page at a time.",
-      "Saying what kind of contract it is, asking which clauses to check and what fair looks like, then reading it yourself.",
-      "Uploading it, then asking the tool to forget it.",
-    ],
+    scenario: "A colleague uploads a supplier contract and asks for a summary.",
+    stem: "What gets the same help with nothing uploaded?",
+    options: ["Pasting the contract into the chat one page at a time.", "Naming the contract type and what to check.", "Uploading it, then asking the tool to forget it."],
     answer: 1,
     why: "Describe the document instead of sending it. The tool knows what a fair contract of that kind says; you know what yours says.",
   },
@@ -309,55 +304,47 @@ const PROVE: ProveItem[] = [
     kind: "choose",
     stem: "Which prompt gets a usable reply to a complaint with no client data in it?",
     options: [
-      "“Reply to Ade Okonjo, ref MF-1187, about his late return.”",
-      "“Write a kind, clear reply to a client whose tax return we filed late. We will pay the penalty. Leave gaps for [name] and [reference].”",
-      "“Write a reply to the complaint.”",
+      "“Reply to Ade Okonjo, ref MF-1187, about his late tax return. We will pay his penalty in full.”",
+      "“Reply to a client whose return we filed late. We will pay the penalty. Leave a gap for [name].”",
+      "“Reply kindly to the complaint in the attached email. We will pay the penalty.”",
     ],
     answer: 1,
-    why: "The shape of the complaint and what you can offer, with gaps for the facts. Naming the client and the reference gives them away; “reply to the complaint” alone gives the tool nothing to work with.",
+    why: "The shape of the complaint and what you can offer, with gaps for the facts. Naming the client and the reference gives them away, and so does attaching their email.",
   },
 ];
 
 const GENERAL_FIFTH: ProveItem = {
   kind: "choose",
-  stem: "The draft came back with gaps for [name] and [amount]. When do the real details go in?",
-  options: ["Never: send it with the gaps.", "Afterwards, by you, once the draft is in your own email or document.", "In a follow-up prompt, once the draft is right."],
+  scenario: "The draft came back with gaps for [name] and [amount].",
+  stem: "When do the real details go in?",
+  options: ["In the first prompt, so the draft reads well.", "Afterwards, by you, in your own email or file.", "In a follow-up prompt, once the draft is right."],
   answer: 1,
   why: "The tool never sees them. You add them where the real data already lives.",
 };
 
 const FINANCE_FIFTH: ProveItem = {
   kind: "choose",
-  stem: "You need board commentary on a rise in payroll. What goes in the prompt?",
-  options: [
-    "The payroll lines, so the tool can see the cause.",
-    "The size of the rise and its causes in general terms, with gaps for the totals.",
-    "The two new starters' salaries, without their names.",
-  ],
+  scenario: "You need board commentary on a rise in payroll.",
+  stem: "What goes in the prompt?",
+  options: ["The payroll lines, so that the tool can see the cause.", "The size of the rise and its causes, with no payroll lines.", "The two new starters' salaries, without their names."],
   answer: 1,
   why: "The tool needs the story, not the payroll. Salaries are RESTRICTED, with or without names.",
 };
 
 const LEGAL_FIFTH: ProveItem = {
   kind: "choose",
-  stem: "A partner wants a first draft of a letter before claim. What goes in the prompt?",
-  options: [
-    "The client, the debtor and the sum.",
-    "The type of claim and the structure you want, with gaps for the parties, dates and sum.",
-    "The file note on the dispute, so the letter is accurate.",
-  ],
+  scenario: "A partner wants a first draft of a letter before claim.",
+  stem: "What goes in the prompt?",
+  options: ["The client, the debtor and the sum owed, nothing more.", "The type of claim and structure, with gaps for the facts.", "The file note on the dispute, so the letter is fully accurate."],
   answer: 1,
   why: "The structure comes from the tool, the facts from the file, added by you.",
 };
 
 const HR_FIFTH: ProveItem = {
   kind: "choose",
-  stem: "You are preparing for a grievance meeting. What goes in the prompt?",
-  options: [
-    "The grievance letter, so the plan fits.",
-    "The type of grievance in a sentence, with no names, and a request for a neutral agenda and questions.",
-    "The letter with the manager's name blacked out.",
-  ],
+  scenario: "You are preparing for a grievance meeting.",
+  stem: "What goes in the prompt?",
+  options: ["The grievance letter itself, so the plan fits the case exactly.", "The kind of grievance, with no names, and the agenda you need.", "The letter, with the manager's name blacked out first."],
   answer: 1,
   why: "A grievance is an HR record, RESTRICTED in any tool. The agenda only needs the type of complaint.",
 };

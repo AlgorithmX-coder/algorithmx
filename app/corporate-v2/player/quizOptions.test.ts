@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TRACKS, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
 import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
+import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 
 /* The quiz is fair only if the right answer cannot be spotted by its look.
  * Every choose item: at least three options, none repeated, the answer one
@@ -29,6 +30,7 @@ function chooseItems(course: string, m: ModuleManifest): Where[] {
 
 const COURSES: { name: string; modules: () => ModuleManifest[] }[] = [
   { name: "AI Fluent", modules: () => FLUENT_MODULE_LIST.map((s) => getFluentModule(s.n)!) },
+  { name: "AI Cleared", modules: () => MODULE_LIST.map((s) => getModule(s.n)!) },
 ];
 
 describe.each(COURSES)("$name quiz options", ({ name, modules }) => {
