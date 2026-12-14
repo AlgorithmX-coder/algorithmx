@@ -39,6 +39,10 @@ describe("the grader rules", () => {
     expect(FLUENT_GRADER_RULES).toMatch(/suggestion: when met is false, one sentence the learner could paste/);
     expect(FLUENT_GRADER_RULES).toMatch(/nextMove: one sentence/);
   });
+  it("never let a turn line or the next move credit a part marked not met", () => {
+    expect(FLUENT_GRADER_RULES).toMatch(/never credit a part that this same answer marks as not met/);
+    expect(FLUENT_GRADER_RULES).toMatch(/Say what the learner tried instead/);
+  });
   it("carry the house rules: British English, no em-dashes, your company", () => {
     expect(FLUENT_GRADER_RULES).toMatch(/British English/);
     expect(FLUENT_GRADER_RULES).toMatch(/no em-dashes/);

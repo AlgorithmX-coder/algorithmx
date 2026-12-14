@@ -82,6 +82,7 @@ nextMove: one sentence, the single most useful thing to do on the next send, spe
 Rules for your answer:
 - Every lookingFor, why, suggestion and the nextMove are full sentences that start with a capital letter and end with a full stop.
 - Plain British English spelling (summarise, organisation, prioritise), no exclamation marks, no em-dashes, addressed to the learner as "you".
+- A turn's why and the nextMove never credit a part that this same answer marks as not met. Say what the learner tried instead (for example: "You asked for it short, but gave no number.").
 - Call the learner's employer "your company", never "your firm".
 - Never repeat any client name, contact, amount or personal detail from the material in a lookingFor, why, suggestion or the nextMove. Name it by its kind ("the client", "the overdue amount"). A quote is the learner's own words and is copied exactly as they wrote it.
 - Never score the reply. If the prompt was good and the reply was poor, the prompt still scores well.`;
