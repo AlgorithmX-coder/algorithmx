@@ -103,7 +103,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     dataPack: OPS_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the move plan for the managing partner, inside Word, then find out what the summary left out.",
+      task: "Summarise the move plan for the managing partner, {{where.word}}, then find out what the summary left out.",
       brief: "The managing partner has five minutes. They need the dates that matter, what is at risk, and who owns each risk. Nothing about the fit-out detail. The plan is open in Word; {{tool}} has it.",
       material: MOVE_PLAN,
       office: "word",
@@ -133,7 +133,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     dataPack: OPS_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to BrightSpace inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to BrightSpace {{where.outlook}}, then fix its tone in one turn.",
       brief: "You have sent the evidence. You want to restate the proposal once, £420 credit and £840 within seven days of a revised invoice, say the Thursday visits must be reinstated to keep the contract, and set Friday as the date for their answer. Firm, not hostile. Reply as Tom.",
       material: CLEANING_THREAD,
       office: "outlook",
@@ -179,7 +179,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the log the question that would have caught that guess, inside Excel.",
+        task: "Now ask the log the question that would have caught that guess, {{where.excel}}.",
         brief: "Tom wants to know, from the sheet alone, which lines are not complete and the total shortfall in quantity by supplier. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: DELIVERY_LOG,
         office: "excel",
@@ -247,7 +247,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "The managing partner missed the ops meeting and wants a recap: what was decided, then the actions with an owner and a date each. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: OPS_MEETING,
         office: "teams",
@@ -295,7 +295,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the move plan into the one-page briefing that goes to all staff, inside Word, in three turns.",
+        task: "Turn the move plan into the one-page briefing that goes to all staff, {{where.word}}, in three turns.",
         brief: "Every member of staff needs one page: what happens when, what they must do, what they must not do, and who to ask. Plain, friendly, no alarm code, no supplier names or prices. The plan is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: MOVE_PLAN,
         office: "word",

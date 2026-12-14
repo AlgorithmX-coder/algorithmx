@@ -106,7 +106,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     dataPack: IT_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the incident report for the partner, inside Word, then find out what the summary left out.",
+      task: "Summarise the incident report for the partner, {{where.word}}, then find out what the summary left out.",
       brief: "Rowan has five minutes and is not technical. He needs what customers experienced, why it took twelve days, what changes, and the open questions that need him. Nothing about the schema. The report is open in Word; {{tool}} has it.",
       material: INCIDENT_REPORT,
       office: "word",
@@ -136,7 +136,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     dataPack: IT_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to Jude inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to Jude {{where.outlook}}, then fix its tone in one turn.",
       brief: "The partner's position: one year at £46,000 flat, enhanced backup included, the DPA reviewed before signature, overrunning maintenance counted as downtime, no two-year term. You want to put all four plainly, keep it friendly, and not explain why there is no two-year term. Reply as Dev.",
       material: VENDOR_THREAD,
       office: "outlook",
@@ -182,7 +182,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
+        task: "Now ask the sheet the question that would have caught that guess, {{where.excel}}.",
         brief: "Dev wants to know, from the sheet alone, which hosts breach the 14-day critical standard, how many criticals each owner has, and which host is furthest behind. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: PATCH_STATUS,
         office: "excel",
@@ -250,7 +250,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "The partner missed the change meeting and wants a recap: what was decided, then the actions with an owner and a date each. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: CHANGE_MEETING,
         office: "teams",
@@ -298,7 +298,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the incident report into the one-page note that goes to the partners, inside Word, in three turns.",
+        task: "Turn the incident report into the one-page note that goes to the partners, {{where.word}}, in three turns.",
         brief: "The partners want one page: what customers experienced with dates, the cost, why it took twelve days in plain words, the three actions with owners and dates, and the two decisions they need to make. Nothing about hosts, accounts or releases by number. The report is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: INCIDENT_REPORT,
         office: "word",

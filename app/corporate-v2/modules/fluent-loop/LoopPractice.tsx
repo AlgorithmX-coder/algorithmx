@@ -313,7 +313,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
         <div className="cvp-page-in">
           <div className="cvp-eyebrow">Practise · your playbook</div>
           <h1 className="cvp-h1">Keep the prompt that worked.</h1>
-          <p className="cvp-lead">Your best-scoring send from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours; your admin sees only that it exists.</p>
+          <p className="cvp-lead">Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your admin sees only that it exists.</p>
           <div className="fll-pbform">
             <label>
               <span className="cv2-label">The prompt</span>

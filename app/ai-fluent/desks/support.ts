@@ -105,7 +105,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     dataPack: SUPPORT_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the escalated complaint for the support lead, inside Word, then find out what the summary left out.",
+      task: "Summarise the escalated complaint for the support lead, {{where.word}}, then find out what the summary left out.",
       brief: "Sam has five minutes before calling the customer. She needs what went wrong in the firm's handling, what the customer is asking for, and what she can offer within her authority. Nothing about the fault itself. The ticket history is open in Word; {{tool}} has it.",
       material: COMPLAINT_FILE,
       office: "word",
@@ -135,7 +135,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     dataPack: SUPPORT_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to Greg inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to Greg {{where.outlook}}, then fix its tone in one turn.",
       brief: "The support lead has decided: a full credit note valid twelve months, or a free transfer to any date, no cash refund. You want to say so kindly, give both options plainly, and not apologise for the terms or argue about the emergency. Reply as the support team.",
       material: REFUND_THREAD,
       office: "outlook",
@@ -181,7 +181,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the export the question that would have caught that guess, inside Excel.",
+        task: "Now ask the export the question that would have caught that guess, {{where.excel}}.",
         brief: "Sam wants to know, from the sheet alone, which breaches were first-response and which were resolution, and the average first response across all eight. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: TICKET_EXPORT,
         office: "excel",
@@ -249,7 +249,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "The managing partner missed the queue review and wants a recap: what was decided, then the actions with an owner and a date each. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: QUEUE_REVIEW,
         office: "teams",
@@ -297,7 +297,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the ticket history into the written explanation that goes to the customer, inside Word, in three turns.",
+        task: "Turn the ticket history into the written explanation that goes to the customer, {{where.word}}, in three turns.",
         brief: "Elena Voss asked for a written explanation. The support lead wants one page she can send: what happened with dates, what the firm got wrong, what the firm is doing about it, and what Corvid are offered. Honest, plain, no excuses, nothing about internal staffing. The ticket history is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: COMPLAINT_FILE,
         office: "word",

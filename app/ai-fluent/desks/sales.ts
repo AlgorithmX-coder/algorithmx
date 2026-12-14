@@ -104,7 +104,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     dataPack: SALES_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the proposal draft for the partner, inside Word, then find out what the summary left out.",
+      task: "Summarise the proposal draft for the partner, {{where.word}}, then find out what the summary left out.",
       brief: "Rowan has five minutes before he signs the proposal off. He needs the price and what it includes, the open items, and nothing about the team. The draft is open in Word; {{tool}} has it.",
       material: PROPOSAL_DRAFT,
       office: "word",
@@ -134,7 +134,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     dataPack: SALES_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to Marcus inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to Marcus {{where.outlook}}, then fix its tone in one turn.",
       brief: "The partner has approved 6% on a two-year term or 8% with quarterly in advance, and nothing on one year. You want to offer both options, keep the relationship warm, and say nothing about the competing quote. Reply as Priya.",
       material: PRICING_THREAD,
       office: "outlook",
@@ -180,7 +180,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
+        task: "Now ask the sheet the question that would have caught that guess, {{where.excel}}.",
         brief: "The partner wants to know, from the sheet alone, the most the quarter can close if every deal with a close date inside the quarter signs, and the gap to target. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: PIPELINE_SHEET,
         office: "excel",
@@ -248,7 +248,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "The partner missed the pipeline call and wants a recap: what was decided, then the actions with an owner and a date each. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: PIPELINE_CALL,
         office: "teams",
@@ -296,7 +296,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the proposal draft into the one-page summary that goes to the client's board, inside Word, in three turns.",
+        task: "Turn the proposal draft into the one-page summary that goes to the client's board, {{where.word}}, in three turns.",
         brief: "Ruth will table one page at her board on the 3rd. She wants: what they get, what they do not, the price and term with the discount stated, and the start date. Plain English for a board, nothing internal, nothing from the open items that is unresolved. The draft is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: PROPOSAL_DRAFT,
         office: "word",

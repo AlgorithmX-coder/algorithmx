@@ -81,7 +81,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
   const tool = useLearnerTool(firmTool, accountTool);
-  const ctx = useMemo(() => ({ firm, tool }), [firm, tool]);
+  const ctx = useMemo(() => ({ firm, tool, track }), [firm, tool, track]);
   const t = useCallback((s: string) => fill(s, ctx), [ctx]);
   const names = firm.classNames;
   const course = manifest.course ?? "ai-cleared";
