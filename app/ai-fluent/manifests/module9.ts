@@ -72,15 +72,34 @@ export const FLUENT_MODULE_9: ModuleManifest = {
           office: "excel",
           followUp: true,
           turns: [
-            { instruction: "Turn 1: the full ask. Who it is for, the shape, the length, what to flag and leave out, from the sheet.", rubric: { requires: ["reader", "task", "format", "length", "constraints", "material"], goal: "A one-page board note: position, change since last month, three actions with owners, plain English, from the export." }, placeholder: "For the board, who are not all finance people: one page with the position in a paragraph, what changed, and three actions with an owner each, under … words, from the sheet…" },
-            { instruction: "Turn 2: look at it as a board member. Say what was wrong or narrow it.", placeholder: "The actions need owners; cut the invoice numbers; shorter…" },
-            { instruction: "Turn 3: ask it to check every figure and name against the sheet and mark anything it stated that the sheet does not.", placeholder: "Check every figure and name in the note against the sheet and mark anything not stated in it…" },
+            {
+              instruction: "Turn 1: the full ask. Who it is for, the shape, the length, what to flag and leave out, from the sheet.",
+              rubric: { requires: ["reader", "task", "format", "length", "constraints", "material"], goal: "A one-page board note: position, change since last month, three actions with owners, plain English, from the export." },
+              placeholder: "For the board, who are not all finance people: one page with the position in a paragraph, what changed, and three actions with an owner each, under … words, from the sheet…",
+              steps: ["Say it is for the board, not all finance people.", "Ask for position, change, three actions with owners.", "Set a length and ask for plain English.", "Say what to flag, from the sheet."],
+              shape: "For [who], who [what you know about them]: one page with [part], [part] and [number] actions with [what each needs]. Under [number] words, plain English. Flag [what], leave out [what], from the sheet.",
+              hint: "Most people forget to say that each action needs an owner. A board cannot act on an action nobody owns.",
+            },
+            {
+              instruction: "Turn 2: look at it as a board member. Say what was wrong or narrow it.",
+              placeholder: "The actions need owners; cut the invoice numbers; shorter…",
+              steps: ["Read the note as a board member would.", "Name what is wrong, or narrow it.", "Change one or two things, not the whole ask."],
+              shape: "[What is wrong]: [the fix]. Keep [what works], and cut [what the board does not need].",
+              hint: "Invoice numbers and contact names mean nothing to a board. If they crept in, cutting them is a good fix.",
+            },
+            {
+              instruction: "Turn 3: ask it to check every figure and name against the sheet and mark anything it stated that the sheet does not.",
+              placeholder: "Check every figure and name in the note against the sheet and mark anything not stated in it…",
+              steps: ["Ask it to check every figure against the sheet.", "Ask it to check names and days overdue too.", "Ask it to mark anything the sheet does not say."],
+              shape: "Check every [figure], [name] and [number of days] in the note against the sheet. Mark anything you stated that the sheet does not say.",
+              hint: "Name the sheet as the source and ask it to mark anything the sheet does not say. Then check each thing it marks yourself, column by column.",
+            },
           ],
           playbook: { workflow: "Your real task", whenToUse: "The board page, every month: reader, shape, length, what to flag, from the export; then fix, then check.", check: "Every figure and name traced to the sheet; the tool asked to mark anything the sheet does not say; the three actions each have an owner the sheet or the stand-up supports." },
         },
         {
           kind: "spot",
-          task: "Here is a board note a colleague's prompt produced from the same export. One figure is wrong. Tap the sentence.",
+          task: "Here is a board note a colleague's prompt produced from the same export. One figure is wrong. Click the sentence.",
           prompt: "One page for the board: the position, what changed, three actions with owners, under 150 words, from the sheet.",
           sentences: [
             "Position: £82,870 is outstanding across four clients; £69,900 of it is over 60 days and sits with two of them.",

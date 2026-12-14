@@ -47,6 +47,11 @@ export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCo
       hold: left > 0,
       body: (
         <div className="fln-cx">
+          {/* UAT 12-14 point 22: the one thing to do, framed, in place of the faint "Open it from the reply" */}
+          <p className="cv2-task">
+            <b>Do this</b>
+            Click each link in the reply to open the source.
+          </p>
           <div className="cv2-label">The sources it gave</div>
           <ul className="fln-srcs">
             {screen.sources.map((s, i) => {
@@ -61,7 +66,7 @@ export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCo
                         <span className="fln-tag" data-real={s.real ? "1" : "0"}>{s.real ? "Exists" : "Does not exist"}</span> {t(s.note)}
                       </small>
                     ) : (
-                      <small className="hint">Open it from the reply</small>
+                      <small className="hint">Not opened yet</small>
                     )}
                   </span>
                 </li>

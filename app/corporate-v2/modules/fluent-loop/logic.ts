@@ -7,7 +7,7 @@
  * worded or worked out rather than drawn. Every word shown comes from the
  * manifests, the desk files and the engines. */
 
-import { RUBRIC_LABEL, type AttachedDocument, type LoopPractise, type OfficeApp, type RubricElement, type Tool } from "@/app/ai-cleared/engine/types";
+import { RUBRIC_LABEL, type AttachedDocument, type LoopPractise, type LoopTurn, type OfficeApp, type RubricElement, type Tool } from "@/app/ai-cleared/engine/types";
 import type { FluentGrade } from "@/app/ai-fluent/engine/grading";
 
 /* ---------- where it runs ---------- */
@@ -215,6 +215,31 @@ export function elementLabel(k: RubricElement): string {
  * waits until the learner has pressed it (rollout design, M2). */
 export function waitsForNewChat(p: { followUp: boolean; turn: number; sent: number; chatLength: number; hasNewChat: boolean }): boolean {
   return !p.followUp && p.hasNewChat && p.turn > 0 && p.sent === p.turn && p.chatLength > 0;
+}
+
+/** UAT 12-14 point 23: the line that says a fresh chat is needed first,
+ * with the control's real label where the learner is. In Edge each tool's
+ * sidebar has it at the top left (Claude's reads "New", the others "New
+ * chat"); inside Word or Excel it is Copilot's own pane. */
+export function newChatLine(tool: Tool, inApp: boolean): string {
+  if (inApp) return "Start a new chat first: click New chat (the pencil at the top of the Copilot pane).";
+  if (tool === "claude") return "Start a new chat first: click New (the + at the top left).";
+  if (tool === "copilot") return "Start a new chat first: click New chat (the + at the top left).";
+  return "Start a new chat first: click New chat (the pencil at the top left).";
+}
+
+/** The Do-this checklist for a turn: the turn's own steps, after the
+ * new-chat step when that send must go in a fresh chat on a surface with a
+ * real New chat (the player starts the fresh chat itself elsewhere).
+ * Null when the turn has nothing to tick, show or hint. */
+export function turnGuide(
+  t: Pick<LoopTurn, "steps" | "shape" | "hint">,
+  p: { id: string; turn: number; followUp: boolean; hasNewChat: boolean; tool: Tool; inApp: boolean; fill: (s: string) => string },
+): { id: string; steps: string[]; shape?: string; hint?: string } | null {
+  const fresh = !p.followUp && p.hasNewChat && p.turn > 0;
+  const steps = [...(fresh ? [newChatLine(p.tool, p.inApp)] : []), ...(t.steps ?? []).map(p.fill)];
+  if (!steps.length && !t.shape && !t.hint) return null;
+  return { id: p.id, steps, shape: t.shape ? p.fill(t.shape) : undefined, hint: t.hint ? p.fill(t.hint) : undefined };
 }
 
 /* ---------- replies as a draft ---------- */

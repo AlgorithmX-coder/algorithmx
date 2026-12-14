@@ -13,17 +13,33 @@ export interface ElementScore {
   /* 0 absent, 1 present but weak, 2 present and apt. */
   score: 0 | 1 | 2;
   why: string;
+  /* The exact feedback, set when the model graded the part. Absent on a
+   * rules grade and on grades saved before it existed: the panel then
+   * shows the why line instead. */
+  met?: boolean;
+  /* The learner's own words for this part, checked on the server to be a
+   * verbatim piece of what they sent; null when the part is not there. */
+  quote?: string | null;
+  /* What this part needed in this task, in one line. */
+  lookingFor?: string;
+  /* For a part not met: one sentence the learner could paste. */
+  suggestion?: string | null;
 }
 
 export interface TurnScore {
   i: number;
   move: Move;
   why: string;
+  /* The learner's words that made the change (verbatim, server-checked). */
+  quote?: string | null;
+  /* For a turn that did not move the work on: how to word it. */
+  suggestion?: string | null;
 }
 
 export interface FluentGrade {
   verdict: FluentVerdict;
-  /* 0 to 100, the rubric's share of the marks earned. */
+  /* 0 to 100, the rubric's share of the marks earned. Stored with each
+   * attempt and used to pick the best send; never shown to the learner. */
   score: number;
   elements: ElementScore[];
   turns: TurnScore[];
@@ -51,6 +67,53 @@ export const FLUENT_COACH: Record<FluentVerdict, string> = {
 };
 
 export const MOVE_LABEL: Record<Move, string> = { moved: "Moved the work on", repeated: "Repeated the task", wandered: "Wandered" };
+
+/* Each rubric part by its plain-English name, as the feedback panel says it. */
+export const PART_NAME: Record<RubricElement, string> = {
+  role: "Who it writes as",
+  reader: "Who it is for",
+  task: "What to produce",
+  format: "The shape of the answer",
+  length: "How long",
+  constraints: "Tone and limits",
+  material: "What to work from",
+  scope: "One thing at a time",
+};
+
+/** A part counts as met when the model said so, or, on a grade without
+ * the exact feedback (a rules grade or one saved earlier), when it scored
+ * full marks. */
+export function partMet(e: Pick<ElementScore, "met" | "score">): boolean {
+  return typeof e.met === "boolean" ? e.met : e.score === 2;
+}
+
+/** Parts met out of the turn's rubric parts; null on a turn with no rubric. */
+export function partsOf(grade: Pick<FluentGrade, "elements">): { met: number; total: number } | null {
+  if (!grade.elements?.length) return null;
+  return { met: grade.elements.filter(partMet).length, total: grade.elements.length };
+}
+
+/** The verdict box's title: "Nearly · 2 of 4 parts", or the verdict word
+ * alone on a turn with no rubric. Never a percentage. */
+export function verdictTitle(grade: Pick<FluentGrade, "verdict" | "elements">): string {
+  const parts = partsLabel(grade);
+  const word = FLUENT_LABEL[grade.verdict] ?? FLUENT_LABEL.nearly;
+  return parts ? `${word} · ${parts}` : word;
+}
+
+/** "2 of 4 parts", or null on a turn with no rubric. */
+export function partsLabel(grade: Pick<FluentGrade, "elements">): string | null {
+  const p = partsOf(grade);
+  return p ? `${p.met} of ${p.total} part${p.total === 1 ? "" : "s"}` : null;
+}
+
+/** True when the grade carries the model's exact feedback (what each part
+ * needed and the learner's words), so the panel can show it in full. */
+export function hasExactFeedback(grade: Pick<FluentGrade, "elements" | "turns">): boolean {
+  if (grade.elements?.length) return grade.elements.some((e) => typeof e.lookingFor === "string" && e.lookingFor.length > 0);
+  const latest = grade.turns?.[grade.turns.length - 1];
+  return !!latest && latest.quote !== undefined;
+}
 
 /* Default why lines by element and score, used until the model speaks. */
 export const ELEMENT_WHY: Record<RubricElement, { 0: string; 2: string }> = {

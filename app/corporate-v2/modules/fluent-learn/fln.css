@@ -72,3 +72,11 @@
 .fln-tag { display: inline-block; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-right: 4px; vertical-align: 1px; }
 .fln-tag[data-real="1"] { background: #d5eedf; color: var(--cv2-ok); }
 .fln-tag[data-real="0"] { background: #f7d6c8; color: var(--cv2-crit); }
+
+/* UAT 12-14 point 22: on the sources screen the reply's links must look
+ * like links. Each tool's own citation chip, scoped to this screen only:
+ * the course's violet ring and an underline, so the learner sees what to
+ * click. The vendors' chips elsewhere are unchanged. */
+.fln[data-learn="sources"] :is(.gpt-cite, .cld-cite, .gem-cite, .cop-cite) { box-shadow: 0 0 0 1.5px #5744c9 !important; color: #3a2ba3 !important; text-decoration: underline !important; text-underline-offset: 2px; cursor: pointer !important; }
+.fln[data-learn="sources"] :is(.gpt-cite, .cld-cite, .gem-cite, .cop-cite):hover { background: #5744c9 !important; color: #fff !important; }
+.fln[data-learn="sources"] :is(.gpt-cite, .cld-cite, .gem-cite, .cop-cite):focus-visible { outline: 2px solid #5744c9 !important; outline-offset: 2px; }

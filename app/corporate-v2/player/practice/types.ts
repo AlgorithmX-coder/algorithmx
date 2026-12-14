@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { FirmView, ModuleManifest, Practise, Tool, Track, Verdict } from "@/app/ai-cleared/engine/types";
 import type { FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import type { AttemptBody } from "../progress";
+import type { TaskGuide } from "@/app/corporate-v2/shell/DoThis";
 
 /* The one contract every v2 practice component implements. The player
  * owns the Workstation, the top bar and the coach strip; a practice draws
@@ -16,6 +17,9 @@ export type PracticeCoach = {
   title: string;
   /* The one thing to do now, in the learner's words. */
   task?: ReactNode;
+  /* The Do-this box as a checklist: steps, the shape of a good prompt and
+   * a hint (AI Fluent). Absent: the plain sentence, as before. */
+  guide?: TaskGuide | null;
   children?: ReactNode;
   /* The marker's verdict. Shown in the coach and nowhere else. */
   verdict?: { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode } | null;

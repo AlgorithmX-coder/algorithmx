@@ -110,4 +110,8 @@ export type ToolProps = {
 
   /** Clicking a sentence of a reply that has `sentences`. */
   onPickSentence?: (messageId: string, index: number) => void;
+
+  /** A course line shown just above the composer (AI Fluent: "Start a new
+   * chat first" while the send waits for one). Absent: nothing is drawn. */
+  composerNote?: string;
 };
