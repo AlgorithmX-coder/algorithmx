@@ -82,7 +82,10 @@
 .cv2-eyebrow { font: 600 10.5px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-accent); }
 .cv2-title { font: 600 19px/1.22 var(--cv2-display); color: var(--cv2-ink); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 .cv2-p { margin: 0; color: var(--cv2-body); }
-.cv2-task { margin: 0; padding: 11px 12px; border-radius: 8px; background: var(--cv2-accent-soft); color: var(--cv2-ink); font-size: 13.5px; }
+/* The important blocks (the task, the verdict, the primary button area)
+ * carry a frame in the course accent and a soft tint, so the eye finds
+ * them first; the quick reference stays quiet (UAT 12-14). */
+.cv2-task { margin: 0; padding: 11px 12px; border-radius: 11px; border: 1.5px solid var(--cv2-accent); background: var(--cv2-accent-soft); color: var(--cv2-ink); font-size: 13.5px; }
 .cv2-task b { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-accent); margin-bottom: 4px; }
 .cv2-label { font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); }
 .cv2-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
@@ -93,13 +96,13 @@
 .cv2-list li.now::before { border-color: var(--cv2-accent); box-shadow: 0 0 0 3px var(--cv2-accent-soft); }
 
 /* the marker's verdict: always here, never in the app */
-.cv2-fb { border-radius: 10px; padding: 12px 13px; font-size: 13px; border: 1px solid transparent; animation: cv2-in 0.28s ease-out; }
+.cv2-fb { border-radius: 11px; padding: 12px 13px; font-size: 13px; border: 1.5px solid transparent; animation: cv2-in 0.28s ease-out; }
 .cv2-fb b.h { display: block; font: 600 14px var(--cv2-display); margin-bottom: 3px; }
-.cv2-fb.ok { background: var(--cv2-ok-soft); border-color: rgba(14, 122, 69, 0.25); }
+.cv2-fb.ok { background: var(--cv2-ok-soft); border-color: rgba(14, 122, 69, 0.55); }
 .cv2-fb.ok b.h { color: var(--cv2-ok); }
-.cv2-fb.warn { background: var(--cv2-warn-soft); border-color: rgba(138, 84, 0, 0.25); }
+.cv2-fb.warn { background: var(--cv2-warn-soft); border-color: #d9a441; }
 .cv2-fb.warn b.h { color: var(--cv2-warn); }
-.cv2-fb.crit { background: var(--cv2-crit-soft); border-color: rgba(166, 58, 8, 0.28); }
+.cv2-fb.crit { background: var(--cv2-crit-soft); border-color: rgba(166, 58, 8, 0.55); }
 .cv2-fb.crit b.h { color: var(--cv2-crit); }
 .cv2-fb ul { margin: 6px 0 0; padding-left: 18px; }
 @keyframes cv2-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -112,7 +115,8 @@
 .cv2-rules p { margin: 8px 0 0; }
 .cv2-rules b { color: var(--cv2-ink); font-weight: 600; }
 
-.cv2-nav { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--cv2-line); background: #fafbfc; }
+/* the primary button area: an accent rule above, the accent tint over the panel */
+.cv2-nav { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-top: 1.5px solid color-mix(in srgb, var(--cv2-accent) 45%, var(--cv2-line)); background-color: #fafbfc; background-image: linear-gradient(var(--cv2-accent-soft), var(--cv2-accent-soft)); }
 .cv2-nav .hint { flex: 1; min-width: 0; font-size: 12px; color: var(--cv2-muted); }
 /* A step counter never breaks over two lines; the free space goes after it,
  * and a long primary label wraps inside its button instead. */

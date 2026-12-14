@@ -21,8 +21,8 @@ import {
 } from "@/app/ai-cleared/engine/types";
 import { FLUENT_LABEL, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
-import { isLongStem } from "./stem";
-import { isRight, scoreProve, stableProve } from "./prove";
+import { scoreProve, stableProve } from "./prove";
+import ProveCard, { proveOptions, proveVerdict } from "./ProveCard";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
 import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
@@ -374,8 +374,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const picked = proveAnswers[screen.i];
     const last = screen.i === proveSet.length - 1;
     const setAns = (v: string) => setProveAnswers((a) => a.map((x, k) => (k === screen.i ? v : x)));
-    const right = isRight(q, picked);
     const sim = q.kind === "choose" ? q.sim : undefined;
+    const verdict = proveVerdict(q, picked, names);
+    const groupLabel = `Item ${screen.i + 1}`;
     /* The coach carries where you are (its title says the item number); the
      * question page shows only the question. */
     const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · pass at ${manifest.passMark}`;
@@ -388,62 +389,43 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         </BrowserFrame>
       );
     } else {
-      left = (
-        <article className="cvp-page" data-prove="true">
-          <div className="cvp-page-in">
-            {q.kind === "classify" ? (
-              <>
-                <h1 className="cvp-h1">Which class is this?</h1>
-                <blockquote className="cvp-stem-quote">&ldquo;{t(q.stem)}&rdquo;</blockquote>
-              </>
-            ) : (
-              <>
-                {q.scenario && <p className="cvp-scenario">{t(q.scenario)}</p>}
-                <h1 className="cvp-h1 cvp-stem" data-long={isLongStem(q, t(q.stem)) ? "true" : undefined}>{t(q.stem)}</h1>
-              </>
-            )}
-          </div>
-        </article>
-      );
+      /* Layout B (UAT 12-14): the answers sit under the question in the
+       * main card, the reason beneath them. */
+      left = <ProveCard q={q} picked={picked} onPick={setAns} names={names} t={t} label={groupLabel} />;
     }
     coach = (
       <Coach
         eyebrow={eyebrow}
         title={`Item ${screen.i + 1} of ${proveSet.length}`}
         verdict={
-          picked !== null
-            ? {
-                tone: right ? "ok" : "warn",
-                title: right ? "Correct." : q.kind === "classify" ? `It is ${names[q.answer]}.` : "Not quite.",
-                body: <p className="cvp-fb-p">{t(q.why)}</p>,
-              }
+          verdict
+            ? sim
+              ? { ...verdict, body: <p className="cvp-fb-p">{t(q.why)}</p> }
+              : /* the reason is read out from the main card; here the verdict only */
+                { ...verdict, quiet: true }
             : null
         }
         rules={rules}
         hint="One pick. You will see the answer straight away."
         next={{ label: last ? "See my result" : "Next item", onClick: next, disabled: picked === null }}
       >
+        <div className="cvp-dots" aria-hidden="true">
+          {proveSet.map((_, k) => (
+            <i key={k} data-on={k <= screen.i ? "true" : undefined} />
+          ))}
+        </div>
         {sim && q.kind === "choose" && q.scenario && <p className="cvp-coach-stem cvp-scenario">{t(q.scenario)}</p>}
         {sim && <p className="cvp-coach-stem">{t(q.stem)}</p>}
-        <div className="cvp-opts" data-variant={q.kind === "choose" ? "text" : "class"} role="group" aria-label={`Item ${screen.i + 1}`}>
-          {q.kind === "classify"
-            ? q.options.map((o) => {
-                const state = picked === null ? "" : o === q.answer ? "right" : o === picked ? "wrong" : "";
-                return (
-                  <button key={o} type="button" className="cvp-opt" data-state={state} disabled={picked !== null} onClick={() => setAns(o)}>
-                    {names[o]}
-                  </button>
-                );
-              })
-            : q.options.map((o, oi) => {
-                const state = picked === null ? "" : oi === q.answer ? "right" : String(oi) === picked ? "wrong" : "";
-                return (
-                  <button key={oi} type="button" className="cvp-opt" data-state={state} disabled={picked !== null} onClick={() => setAns(String(oi))}>
-                    {t(o)}
-                  </button>
-                );
-              })}
-        </div>
+        {sim && (
+          /* a simulated screen fills the main card, so its answers stay here */
+          <div className="cvp-opts" data-variant="text" role="group" aria-label={groupLabel}>
+            {proveOptions(q, picked, names, t).map((o) => (
+              <button key={o.value} type="button" className="cvp-opt" data-state={o.state} disabled={picked !== null} onClick={() => setAns(o.value)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        )}
       </Coach>
     );
   } else {
