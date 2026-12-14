@@ -123,7 +123,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
           placeholder: "What did you leave out? Which figures or dates are not stated in the document?",
           steps: ["Ask what the summary left out.", "Ask which figures or dates are not in the draft.", "Read its answer against the proposal draft."],
           shape: "What did you leave out of that summary? Then mark any [figure or date] in it that is not stated in [the document].",
-          hint: "Check the open items most of all. The draft gives the payment terms two different ways, and a summary that picks one has quietly decided for you.",
+          hint: "Check the open items most of all. Where the draft is not settled, a summary that sounds settled has quietly decided for you.",
         },
       ],
       playbook: { workflow: "Summarise", whenToUse: "A proposal a decision-maker needs in minutes: price, scope, open items; drop the rest.", check: "Ask what was left out, and check every figure and date against the document." },
@@ -144,8 +144,8 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
           instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.",
           rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A reply that offers the two approved options, warm and brief, with no mention of the competing quote or of 12%." },
           placeholder: "Reply as Priya to Marcus… the one thing it must do is offer the two options… do not mention…",
-          steps: ["Say it is from Priya to the client's contact.", "State the one thing: the partner's two approved options.", "Give the tone and a word limit.", "Say what it must not mention."],
-          shape: "Reply as [who] to [who] about [the renewal]. The one thing it must do: offer [option one] or [option two]. Tone: [two words]. Under [number] words. Do not mention [what to keep out].",
+          steps: ["Say it is from Priya to the client's contact.", "State the one thing the reply must achieve.", "Give the tone and a word limit.", "Say what it must not mention."],
+          shape: "Reply as [who] to [who] about [the renewal]. The one thing it must do: [the job]. Tone: [two words]. Under [number] words. Do not mention [what to keep out].",
           hint: "The partner's email has a line about what must not go in writing. Most briefs leave it out, and the tool tends to bring up the very thing you were told to avoid.",
         },
         {
@@ -165,7 +165,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the pipeline sheet. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the pipeline sheet. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this sheet says about the quarter",
         sentences: [
           "The quarter target is £210,000 closed and £52,000 has closed so far.",
@@ -223,7 +223,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A source with a section number and a recent year looks the most solid. That is the one to open first.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -268,14 +268,14 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Recap the pipeline call for Dev, who was there and needs only his own actions…",
             steps: ["Paste your send 1 prompt again.", "Change the reader slot to Dev.", "Say he needs only his own actions.", "Keep the check in."],
             shape: "Recap the [meeting] for [new reader, who was there]: only [whose] actions, with [what each needs], under [number] words. Check: every [owner and date] is in the transcript.",
-            hint: "Change the slots, not the prompt. Dev has two actions with different deadlines, and the check is what keeps each date with the right action.",
+            hint: "Change the slots, not the prompt. Rewrite it from scratch and the check usually goes missing.",
           },
         ],
         playbook: { workflow: "Automate", whenToUse: "A task you do every week with different inputs: write it once with slots for the meeting, the reader and the length, and write the check into the prompt.", check: "Every owner and date traced to the transcript; ask the tool to mark anything not stated in the source." },
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the pipeline call for the partner: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: Halden is offered 8% with quarterly in advance; the competing quote is not mentioned in writing.",
@@ -322,14 +322,14 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Check every figure and date in the page against the draft and mark anything not stated in it…",
             steps: ["Ask it to check every figure against the draft.", "Ask it to check every date and term too.", "Ask it to mark anything the draft does not say."],
             shape: "Check every [figure], [date] and [term] in that page against [the source]. Mark anything you stated that [the source] does not say.",
-            hint: "Check the term as well as the numbers. An offer the draft never priced reads as helpful and commits your company in writing.",
+            hint: "Ask it to point to the section of the draft behind each line on the page. Anything it cannot point to comes off before the board sees it.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A client-facing page from an internal draft: reader, shape, length, what to leave out, from the draft; then fix, then check.", check: "Every figure and date traced to the draft; nothing internal or unresolved on the page; the tool asked to mark anything the draft does not say." },
       },
       {
         kind: "spot",
-        task: "Here is a board page a colleague's prompt produced from the same draft. One figure is wrong. Tap the sentence.",
+        task: "Here is a board page a colleague's prompt produced from the same draft. One figure is wrong. Click the sentence.",
         prompt: "One page for the client's board: what is included, what is not, the price and term with the discount, the start date, under 150 words, from the draft.",
         sentences: [
           "Included: a service desk from 8am to 6pm on weekdays, monthly on-site visits to each office, a monthly report and a quarterly review, with a named account manager.",

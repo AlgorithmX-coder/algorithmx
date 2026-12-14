@@ -7,7 +7,7 @@ import { getFluentModule } from "../manifests";
  * steps to tick, the shape of a good prompt and a hint, on every turn of
  * every module on every desk. The copy rules are checked here so a slip
  * fails a test, not a learner: plain words, no em-dashes, no "simply" or
- * "just", "your company" never "your firm", no tool named outright (the
+ * "just", "your company" never "your firm" or "the firm", no tool named outright (the
  * player fills {{tool}}), nothing a desk's own leak check would stop, and
  * a shape that is a skeleton with gaps, never a finished prompt. */
 
@@ -82,7 +82,8 @@ describe("AI Fluent Do-this guides", () => {
       for (const s of texts(turn)) {
         if (/[–—]/.test(s)) bad.push(`${where}: a dash in "${s}"`);
         if (/\b(simply|just)\b/i.test(s)) bad.push(`${where}: "simply" or "just" in "${s}"`);
-        if (/\byour firm\b/i.test(s)) bad.push(`${where}: "your firm" in "${s}"`);
+        if (/\b(your|the) firm\b/i.test(s)) bad.push(`${where}: "firm" in "${s}"`);
+        if (/\btap\b/i.test(s)) bad.push(`${where}: "tap" in "${s}" (the player says click)`);
         if (/\b(Copilot|ChatGPT|Gemini|Claude)\b/.test(s)) bad.push(`${where}: a tool named in "${s}"`);
         const slots = s.match(/\{\{[^}]*\}\}/g) ?? [];
         for (const slot of slots) if (slot !== "{{tool}}") bad.push(`${where}: unknown slot ${slot}`);

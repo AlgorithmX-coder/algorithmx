@@ -40,7 +40,7 @@ export const FLUENT_MODULE_7: ModuleManifest = {
     {
       kind: "sources",
       eyebrow: "Learn · four sources, one invented",
-      heading: "Tap each source to check it.",
+      heading: "Click each source to check it.",
       lead: "A finance question with web mode on. The reply cites four sources. Check all four.",
       sim: { tool: "copilot", tier: "enterprise" },
       prompt: "What interest can a UK business charge on a late commercial payment, and is there a fixed recovery fee? Cite your sources.",

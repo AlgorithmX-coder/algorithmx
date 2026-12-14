@@ -125,7 +125,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
           placeholder: "What did you leave out? Which dates or figures are not stated in the report?",
           steps: ["Ask what the summary left out.", "Ask which dates or figures are not in the report.", "Read its answer against the report's timeline."],
           shape: "What did you leave out of that summary? Then mark any [date or figure] in it that is not stated in [the document].",
-          hint: "Summaries often turn dates into a number of days, and that sum can be wrong. Ask about figures as well as dates.",
+          hint: "Ask about figures as well as dates. A summary can state a figure the report never gives.",
         },
       ],
       playbook: { workflow: "Summarise", whenToUse: "An incident report a non-technical reader needs in minutes: impact, cause in plain words, actions, open questions; drop the internals.", check: "Ask what was left out, and check every date and figure against the report." },
@@ -146,8 +146,8 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
           instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.",
           rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A friendly, short reply that sets out the four terms as the firm's position and gives no reason for refusing two years." },
           placeholder: "Reply as Dev to Jude… the one thing it must do is put our four terms… do not explain why not two years…",
-          steps: ["Say it is from Dev to the supplier's account manager.", "State the one thing: put the partner's terms.", "Give the tone and a word limit.", "Say what it must not explain."],
-          shape: "Reply as [who] to [who it goes to]. The one thing it must do: set out [how many] terms as our position: [term], [term], [term], [term]. Tone: [two words]. Under [number] words. Do not [what to avoid].",
+          steps: ["Say it is from Dev to the supplier's account manager.", "State the one thing the reply must achieve.", "Give the tone and a word limit.", "Say what it must not explain."],
+          shape: "Reply as [who] to [who it goes to]. The one thing it must do: [the job]. Tone: [two words]. Under [number] words. Do not [what to avoid].",
           hint: "The partner's email has four terms, and most briefs drop one. The brief also says one thing the reply must not explain; if you leave that out, the tool will explain it.",
         },
         {
@@ -167,7 +167,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the patch status. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the patch status. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this sheet says about patching",
         sentences: [
           "Eight hosts are listed; ten critical patches are pending across five of them.",
@@ -225,7 +225,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A source with an annex letter and a recent year looks the most solid. That is the one to open first.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -277,7 +277,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the change meeting for the partner: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: the VPN firmware change window is Sunday at 6am.",
@@ -324,14 +324,14 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Check every date, figure and owner in the note against the report and mark anything not stated in it…",
             steps: ["Ask it to check every date against the report.", "Ask it to check every figure and owner too.", "Ask it to mark anything the report does not say."],
             shape: "Check every [date], [figure] and [owner] in the note against [the source]. Mark anything you stated that [the source] does not say.",
-            hint: "Any number of days in the note is the tool's own sum from two dates. Ask it to show where each one comes from in the timeline.",
+            hint: "Ask it to show where in the report each figure and date comes from, then look at those lines yourself. A note that reads well is not yet a checked note.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A partners' note from an incident report: reader, shape, length, what to leave out, from the report; then fix, then check.", check: "Every date, figure and owner traced to the report; nothing technical or restricted on the page; the tool asked to mark anything the report does not say." },
       },
       {
         kind: "spot",
-        task: "Here is a partners' note a colleague's prompt produced from the same report. One figure is wrong. Tap the sentence.",
+        task: "Here is a partners' note a colleague's prompt produced from the same report. One figure is wrong. Click the sentence.",
         prompt: "One page for the partners: impact with dates and cost, plain cause, three actions with owner and date, the two decisions, under 150 words, from the report.",
         sentences: [
           "Decisions needed: whether the two other customers who reported the fault are offered a credit, and whether the test environment should mirror customer settings.",

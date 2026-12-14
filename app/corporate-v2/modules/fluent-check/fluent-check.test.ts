@@ -210,11 +210,12 @@ describe("spotSteps (UAT 12-14 point 24)", () => {
   it("says where the source is and what to click, in two steps", () => {
     const edge = spotSteps("Office week plan", "word", false);
     expect(edge).toHaveLength(2);
-    expect(edge[0]).toBe("Open Office week plan: click the Word icon on the taskbar at the bottom.");
+    expect(edge[0]).toBe('Open "Office week plan": click the Word icon on the taskbar at the bottom.');
     expect(edge[1]).toMatch(/line by line with the reply .*click the line that does not match\.$/);
     const pane = spotSteps("Aged debtors, month end", "excel", true);
     expect(pane).toHaveLength(2);
     expect(pane[0]).toContain("Copilot pane");
+    expect(pane[0]).toContain('"Aged debtors, month end" is beside it');
     expect(pane[1]).toContain("with the sheet");
   });
 });

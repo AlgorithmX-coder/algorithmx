@@ -334,7 +334,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the client-day quotes. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the client-day quotes. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this sheet says about the client day costs",
         sentences: [
           "Total quoted for the client day is £7,690 across four items.",
@@ -444,7 +444,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the Monday meeting for my manager: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: fifty is the working number for catering unless anyone objects.",
@@ -484,7 +484,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "The replies are too long; the client reply needs the date; cut the stationery one…",
             steps: ["Read it as your manager would.", "Name what is wrong, or narrow it.", "Change one or two things, not the whole ask."],
             shape: "[What is wrong]: [the fix]. Keep [what works], and cut [what is not needed].",
-            hint: "Look at the client reply first: it carries the date that matters most. Say only what to change; do not restate the task.",
+            hint: "Read each reply against its own email first. Say only what to change; do not restate the task.",
           },
           {
             instruction: "Turn 3: ask it to check every date and figure against the emails and mark anything it stated that the emails do not.",
@@ -498,7 +498,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the follow-up list a colleague's prompt produced from the same inbox. One date is wrong. Tap the sentence.",
+        task: "Here is the follow-up list a colleague's prompt produced from the same inbox. One date is wrong. Click the sentence.",
         prompt: "From these emails, list the follow-ups with dates, under 80 words.",
         sentences: [
           "Confirm attendee numbers and dietary needs to the venue by Friday.",

@@ -164,7 +164,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the delivery log. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the delivery log. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this log says about the client day deliveries",
         sentences: [
           "Seven deliveries are logged for the event on the 24th: four complete, two short and one outstanding.",
@@ -222,7 +222,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A source with a section number and a recent year looks the most solid. That is the one to open first.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -259,7 +259,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Recap the ops meeting for the managing partner, who missed it: three bullets on what was decided, then actions with owner and date, under … words, flag anything at risk. Check: …",
             steps: ["Fill the template's slots for the managing partner.", "Ask for decisions as bullets, then actions.", "Give each action an owner and a date.", "Set a length and write the check in."],
             shape: "Recap the [meeting] for [reader, who missed it]: [number] bullets on what was decided, then actions with owner and date, under [number] words. Flag anything [at risk]. Check: every [owner and date] is in the transcript.",
-            hint: "The check is the part most templates leave out. This meeting has a deadline that is only a day away from its booking, so write the check in.",
+            hint: "The check is the part most templates leave out. Write it into the prompt, so it runs every time the template does.",
           },
           {
             instruction: "Send 2: the same template, filled in for Sam, who was there and needs only their own actions. Change the slots, not the prompt.",
@@ -274,7 +274,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the ops meeting for the managing partner: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: BrightSpace are paid £840 whichever way they answer; notice is given if they refuse the credit by Friday.",
@@ -321,14 +321,14 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Check every date in the briefing against the plan and mark anything not stated in it…",
             steps: ["Ask it to check every date against the move plan.", "Ask it to mark anything the plan does not say.", "Read what it marks yourself."],
             shape: "Check every [date] in the briefing against [the source]. Mark anything you stated that [the source] does not say.",
-            hint: "The crate dates are the ones staff act on, and they are easy to get wrong. \"Are you sure?\" is not a check; name the plan as the source.",
+            hint: "Name the plan as the source and ask it to mark anything the plan does not say. \"Are you sure?\" is not a check; read what it marks yourself.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A staff briefing from a project plan: reader, shape, length, what to leave out, from the plan; then fix, then check.", check: "Every date traced to the plan; nothing restricted on the page; the tool asked to mark anything the plan does not say." },
       },
       {
         kind: "spot",
-        task: "Here is a staff briefing a colleague's prompt produced from the same plan. One date is wrong. Tap the sentence.",
+        task: "Here is a staff briefing a colleague's prompt produced from the same plan. One date is wrong. Click the sentence.",
         prompt: "One page for all staff: the dates, what to do, what not to do, who to ask, under 150 words, from the plan.",
         sentences: [
           "We move on Saturday the 28th and work from the new office from Monday the 30th.",

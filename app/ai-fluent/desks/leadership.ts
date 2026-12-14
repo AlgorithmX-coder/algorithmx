@@ -125,7 +125,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
           placeholder: "What did you leave out? Which figures are not stated in the pack?",
           steps: ["Ask what the summary left out.", "Ask which figures are not stated in the board pack.", "Read its answer against the pack."],
           shape: "What did you leave out of that summary? Then mark any [figure] in it that is not stated in [the document].",
-          hint: "Cash is the figure most likely to drift: the pack gives it more than once, before and after other amounts. A total the pack never states is the one to catch.",
+          hint: "A total the pack never states is the one to catch. Ask it to mark any figure it worked out itself.",
         },
       ],
       playbook: { workflow: "Summarise", whenToUse: "A board pack a director needs in minutes: the decisions, the numbers behind each, the risks; drop the operational detail.", check: "Ask what was left out, and check every figure against the pack." },
@@ -146,8 +146,8 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
           instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.",
           rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A warm, short counter that accepts valuation and board seat, proposes the information right and consultation in place of the veto, and mentions neither the accountants nor declining." },
           placeholder: "Reply as Rowan to Isla… the one thing it must do is replace the veto with… do not mention our advisers or that we might decline…",
-          steps: ["Say it is from the managing partner to the investor.", "State the one thing: what replaces the hiring veto.", "Give the tone and a word limit.", "Say the two things it must not mention."],
-          shape: "Reply as [who] to [who] about [the term sheet]. Keep [what we accept]. The one thing it must do: [the change we propose]. Give one reason: [the reason]. Tone: [two words]. Under [number] words. Do not mention [what] or [what].",
+          steps: ["Say it is from the managing partner to the investor.", "State the one thing the reply must achieve.", "Give the tone and a word limit.", "Say the two things it must not mention."],
+          shape: "Reply as [who] to [who] about [the term sheet]. Keep [what we accept]. The one thing it must do: [the job]. Give one reason: [the reason]. Tone: [two words]. Under [number] words. Do not mention [what] or [what].",
           hint: "The brief has two things the reply must never say. Most people name one, and the draft volunteers the other to sound reasonable.",
         },
         {
@@ -167,7 +167,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the management accounts. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the management accounts. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what these accounts say about the quarter",
         sentences: [
           "Revenue of £1,420,000 was £30,000 below budget and 6% up on last year, because the largest deal slipped.",
@@ -225,7 +225,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A source with a year and a step number looks the most solid. It is the one to open first.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -277,7 +277,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the partners' meeting for a partner who missed it: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: counter the term sheet with an information right and consultation on hires above £100,000 in place of the veto; keep the valuation and the board seat.",
@@ -317,21 +317,21 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "The recommendations must be explicit; the cash figure needs the receipts; cut the sales detail…",
             steps: ["Read the note as a board member would.", "Name what is wrong, or narrow it.", "Change one or two things, not the whole ask."],
             shape: "[What is wrong]: [the fix]. Keep [what works], and cut [what the board does not need].",
-            hint: "Check that each decision has a recommendation, not only the options. Then look at the cash figure: does it reflect the late receipts?",
+            hint: "Check that each decision has a recommendation, not only the options. Say only what to change; do not restate the task.",
           },
           {
             instruction: "Turn 3: ask it to check every figure and date against the pack and mark anything it stated that the pack does not.",
             placeholder: "Check every figure and date in the note against the pack and mark anything not stated in it…",
             steps: ["Ask it to check every figure against the pack.", "Ask it to check every date too.", "Ask it to mark anything the pack does not say."],
             shape: "Check every [figure] and [date] in the note against [the document]. Mark anything you stated that [the document] does not say.",
-            hint: "The pack gives cash at several points: at quarter end, with receipts, and after the move. Make the check name which figure each one is.",
+            hint: "Ask it to name the page or table behind every figure, then open those yourself. Its own confidence is not evidence.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A board cover note from a pack: reader, shape, length, what to leave out, from the pack; then fix, then check.", check: "Every figure and date traced to the pack; nothing restricted named; the tool asked to mark anything the pack does not say." },
       },
       {
         kind: "spot",
-        task: "Here is a cover note a colleague's prompt produced from the same pack. One figure is wrong. Tap the sentence.",
+        task: "Here is a cover note a colleague's prompt produced from the same pack. One figure is wrong. Click the sentence.",
         prompt: "One page for the board: the two decisions with recommendations, the three numbers that matter, the one risk, under 150 words, from the pack.",
         sentences: [
           "Decision one: the Halcyon term sheet, £750,000 for 12.5% at £6,000,000 post-money; we recommend countering on the hiring veto and accepting otherwise, before the offer lapses on the 22nd.",

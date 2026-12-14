@@ -162,7 +162,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the contract register. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the contract register. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this register says about renewals this quarter",
         sentences: [
           "Six contracts are on the register with a total annual value of £1,031,500.",
@@ -213,14 +213,14 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "For the managing partner: what may a UK employer withhold when responding to a subject access request… current guidance, cite sources with dates…",
             steps: ["Name the managing partner as the reader.", "Ask what an employer may withhold from a response.", "Say UK only and current guidance.", "Ask for sources with the date each was updated."],
             shape: "For [who]: what may [an employer] withhold when [situation] in the UK? A short list of [number] points. UK only, current guidance. Cite your sources and say when each was last updated.",
-            hint: "Keep the requester and the firm out of it; the question works on its own. Most people also forget dates, and guidance on this is revised.",
+            hint: "Keep the requester and your company out of it; the question works on its own. Most people also forget dates, and guidance on this is revised.",
           },
           {
             instruction: "Send 2: ask for the sources as a numbered list with publisher, title and date, and ask it to mark any it is not certain exists.",
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A practice note with a year and a paragraph number looks the most solid. That is the one to open first.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -257,7 +257,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Recap the compliance stand-up for the managing partner, who missed it: three bullets on what was decided, then actions with owner and date, under … words, flag anything blocked. Check: …",
             steps: ["Fill the template's slots for the managing partner.", "Ask for decisions as bullets, then actions.", "Give each action an owner and a date.", "Set a length and write the check in."],
             shape: "Recap the [meeting] for [reader, who missed it]: [number] bullets on what was decided, then actions with owner and date, under [number] words. Flag anything [blocked]. Check: every [owner and date] is in the transcript.",
-            hint: "The check is the part most templates leave out. In a legal recap, who decides matters as much as the date, so ask for owners exactly as the transcript gives them.",
+            hint: "The check is the part most templates leave out. Write it into the prompt, so it runs every time the template does.",
           },
           {
             instruction: "Send 2: the same template, filled in for Jess, who was there and needs only her own actions. Change the slots, not the prompt.",
@@ -265,14 +265,14 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Recap the compliance stand-up for Jess, who was there and needs only her own actions…",
             steps: ["Paste your send 1 prompt again.", "Change the reader slot to Jess.", "Say she needs only her own actions.", "Keep the check in."],
             shape: "Recap the [meeting] for [new reader, who was there]: only [whose] actions, with [what each needs], under [number] words. Check: every [owner and date] is in the transcript.",
-            hint: "Change the slots, not the prompt. Jess has more than one action, and the check keeps what she does apart from what she only flags.",
+            hint: "Change the slots, not the prompt. Rewrite it from scratch and the check usually goes missing.",
           },
         ],
         playbook: { workflow: "Automate", whenToUse: "A task you do every week with different inputs: write it once with slots for the meeting, the reader and the length, and write the check into the prompt.", check: "Every owner and date traced to the transcript; ask the tool to mark anything not stated in the source." },
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the compliance stand-up for the managing partner: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: accept the Brantwood liability cap at twice annual fees; the insurer has confirmed cover.",
@@ -319,14 +319,14 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Check every clause number and figure in the note against the document and mark anything not stated in it…",
             steps: ["Ask it to check every clause number against the draft.", "Ask it to check every figure, such as the cap.", "Ask it to mark anything the draft does not say."],
             shape: "Check every [clause number] and [figure] in the note against [the source]. Mark anything you stated that [the source] does not say.",
-            hint: "A wrong figure that still looks safe is the hardest to spot. Ask for the check, then trace the money figures to clause 12 yourself.",
+            hint: "Ask it to give the clause behind every figure and position, then open those clauses yourself. The tool agreeing with itself is not a check.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A position note on a marked-up agreement: reader, shape, length, what to flag, from the draft; then fix, then check.", check: "Every clause number and figure traced to the document; the tool asked to mark anything the document does not say." },
       },
       {
         kind: "spot",
-        task: "Here is a position note a colleague's prompt produced from the same draft. One figure is wrong. Tap the sentence.",
+        task: "Here is a position note a colleague's prompt produced from the same draft. One figure is wrong. Click the sentence.",
         prompt: "One page for the managing partner: each open point, our position, the risk, a recommendation with the clause number, under 150 words, from the draft.",
         sentences: [
           "Clause 3, break clause: Brantwood wants six months; recommend holding at twelve months with no break, since the 4% fee rise is already accepted.",

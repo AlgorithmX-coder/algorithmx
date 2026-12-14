@@ -124,7 +124,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
           placeholder: "What did you leave out? Which dates are not stated in the timeline?",
           steps: ["Ask what the summary left out.", "Ask which dates are not stated in the timeline.", "Read its answer against the Timeline section."],
           shape: "What did you leave out of that summary? Then mark any [date] in it that is not stated in [the section].",
-          hint: "The dates are what the customer will argue about. A workaround date off by two days changes how long your company looks to have taken.",
+          hint: "The dates are what the customer will argue about, so check each date in the summary against the timeline.",
         },
       ],
       playbook: { workflow: "Summarise", whenToUse: "A ticket history a lead needs in minutes before a call: what went wrong, what they want, what can be offered; drop the technical detail.", check: "Ask what was left out, and check every date against the timeline." },
@@ -145,14 +145,14 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
           instruction: "Send 1: brief {{tool}}. From whom and to whom, the one thing the reply must achieve, the tone, the length, anything it must not do.",
           rubric: { requires: ["role", "reader", "task", "constraints", "length"], goal: "A kind, short reply that offers the credit note or the transfer, says no cash refund without arguing, and asks which he prefers." },
           placeholder: "Reply as the support team to Greg… the one thing it must do is give him the two options… do not apologise for the terms…",
-          steps: ["Say it is from the support team to Greg.", "State the one thing: the two options he can choose.", "Give the tone and a word limit.", "Say what it must not do."],
-          shape: "Reply as [who] to [who] about [the booking]. The one thing it must do: offer [option one] or [option two], and ask which he prefers. Tone: [two words]. Under [number] words. Do not [what to avoid].",
+          steps: ["Say it is from the support team to the customer.", "State the one thing the reply must achieve.", "Give the tone and a word limit.", "Say what it must not do."],
+          shape: "Reply as [who] to [who] about [the booking]. The one thing it must do: [the job]. Tone: [two words]. Under [number] words. Do not [what to avoid].",
           hint: "Saying no to a cash refund kindly is the hard part. Most briefs forget to tell the tool not to argue about the emergency, so the draft explains the policy at length.",
         },
         {
           instruction: "Send 2: fix the tone or the length in one line.",
           placeholder: "Warmer, and lose the sentence about policy…",
-          steps: ["Read the draft as Greg would.", "Pick one change: tone, length or a sentence.", "Say it in one line."],
+          steps: ["Read the draft as the customer would.", "Pick one change: tone, length or a sentence.", "Say it in one line."],
           shape: "[Warmer, plainer or shorter]: [what to change], and cut [which sentence].",
           hint: "Look for a sentence that quotes the terms back at him. It reads as defensive, and it is usually the one to cut.",
         },
@@ -166,7 +166,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about last week's tickets. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about last week's tickets. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this export says about last week",
         sentences: [
           "Eight tickets were closed; four were within SLA and four outside.",
@@ -224,7 +224,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A code with a year and a part letter looks official. Looking official is not the same as existing, so open it.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -276,7 +276,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the queue review for the managing partner: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: Corvid Media receive one month's credit of £2,300, a named contact and a written explanation.",
@@ -323,14 +323,14 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "Check every date and figure in the letter against the ticket history and mark anything not stated in it…",
             steps: ["Ask it to check every date against the Timeline.", "Ask it to check the credit and the offer too.", "Ask it to mark anything the history does not say."],
             shape: "Check every [date] and [figure] in that letter against [the source]. Mark anything you stated that [the source] does not say.",
-            hint: "An apology with a wrong date can admit more than happened. Ask for the check, then read what it marks yourself.",
+            hint: "Name the ticket history as the source and ask it to mark anything the history does not say. Then read each mark yourself before the letter goes.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A written explanation to a customer: reader, shape, length, what to leave out, from the ticket history; then fix, then check.", check: "Every date and figure traced to the timeline; the offer matches what was authorised; the tool asked to mark anything the history does not say." },
       },
       {
         kind: "spot",
-        task: "Here is an explanation a colleague's prompt produced from the same history. One date is wrong. Tap the sentence.",
+        task: "Here is an explanation a colleague's prompt produced from the same history. One date is wrong. Click the sentence.",
         prompt: "One page for the customer: what happened and when, what we got wrong, what changes, what we are offering, under 150 words, from the ticket history.",
         sentences: [
           "You reported the blank export on the 9th and we responded the same afternoon, linking it the next day to a fault we already knew about.",
