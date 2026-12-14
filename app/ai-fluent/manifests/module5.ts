@@ -104,7 +104,7 @@ export const FLUENT_MODULE_5: ModuleManifest = {
         { kind: "choose", stem: "What is the best way to get a draft in your company's voice?", options: ["Ask for a professional, friendly tone.", "Paste one email you sent as an example.", "List the clichés and phrases it must avoid."], answer: 1, why: "One real example beats any description. The tool matches what it can see." },
         { kind: "choose", stem: "Which is the \"one thing\" in the Penrose reply?", options: ["To dispute the £1,540 they are chasing.", "To agree redelivery and tie payment to it.", "To explain the carrier's mistake with the delivery."], answer: 1, why: "Every email has one job. The draft is built around it; the rest is context." },
         { kind: "choose", scenario: "The first draft is right but too soft.", stem: "What do you do?", options: ["Firm it up by hand; the rest is fine.", "Reply: firmer on delivery, and shorter.", "Start again with a firmer, shorter brief."], answer: 1, why: "Module 3 again: fix the prompt. One line changes the tone and keeps everything else." },
-        { kind: "choose", stem: "Why draft inside Outlook rather than a chat window?", options: ["Copilot in Outlook writes much better emails.", "Copilot sees the thread; nothing is pasted.", "A chat window cannot write a full email."], answer: 1, why: "Where the work happens. The thread is the material, and it is already there." },
+        { kind: "choose", stem: "Why draft inside Outlook rather than a chat window?", options: ["Copilot in Outlook writes much better emails.", "Copilot sees the thread; nothing is pasted.", "Drafts made there are saved, so none is lost."], answer: 1, why: "Where the work happens. The thread is the material, and it is already there." },
       ],
     },
   },
