@@ -13,6 +13,7 @@ const h = vi.hoisted(() => {
     verificationToken: table(),
     waitlistEntry: table(),
     modelCall: table(),
+    fluentNote: table(),
     playbookEntry: table(),
     sandboxAttempt: table(),
     moduleProgress: table(),
@@ -94,6 +95,7 @@ describe("eraseLearner, allowed", () => {
     const byUser = { where: { userId: "u1" } };
     const byEnrolment = { where: { enrolmentId: { in: ["e1", "e2"] } } };
     expect(t.modelCall.deleteMany).toHaveBeenCalledWith(byUser);
+    expect(t.fluentNote.deleteMany).toHaveBeenCalledWith(byUser);
     expect(t.playbookEntry.deleteMany).toHaveBeenCalledWith(byEnrolment);
     expect(t.sandboxAttempt.deleteMany).toHaveBeenCalledWith(byEnrolment);
     expect(t.moduleProgress.deleteMany).toHaveBeenCalledWith(byEnrolment);

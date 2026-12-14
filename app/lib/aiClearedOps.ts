@@ -391,6 +391,7 @@ export async function eraseLearner(email: string): Promise<EraseResult> {
     const userId = user.id;
     const enrolmentId = { in: user.enrolments.map((e) => e.id) };
     deleted.modelCall = (await tx.modelCall.deleteMany({ where: { userId } })).count;
+    deleted.fluentNote = (await tx.fluentNote.deleteMany({ where: { userId } })).count;
     deleted.playbookEntry = (await tx.playbookEntry.deleteMany({ where: { enrolmentId } })).count;
     deleted.sandboxAttempt = (await tx.sandboxAttempt.deleteMany({ where: { enrolmentId } })).count;
     deleted.moduleProgress = (await tx.moduleProgress.deleteMany({ where: { enrolmentId } })).count;

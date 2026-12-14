@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { FirmView, LearnScreen, TextPart } from "@/app/ai-cleared/engine/types";
 import { Md } from "@/app/corporate-v2/tools/shared";
 import Drawer from "../drawer/Drawer";
@@ -13,19 +13,34 @@ import "./keycard.css";
  * any second card of the module folded beneath it, then the earlier
  * modules the learner has reached, each folded to its title. Every word is
  * the Learn screen's own (keyCards.ts), drawn whole: nothing is tapped
- * open on a card you have already seen. */
+ * open on a card you have already seen. saveButton (AI Fluent Notes) puts
+ * "Save to my notes" under each card. */
 
-export default function KeyCardDrawer({ sets, t, firm, onClose, returnFocus }: { sets: KeyCardSet[]; t: (s: string) => string; firm: FirmView; onClose: () => void; returnFocus: RefObject<HTMLElement | null> }) {
+export default function KeyCardDrawer({
+  sets,
+  t,
+  firm,
+  onClose,
+  returnFocus,
+  saveButton,
+}: {
+  sets: KeyCardSet[];
+  t: (s: string) => string;
+  firm: FirmView;
+  onClose: () => void;
+  returnFocus: RefObject<HTMLElement | null>;
+  saveButton?: (L: LearnScreen, set: KeyCardSet) => ReactNode;
+}) {
   const [own, ...earlier] = sets;
   if (!own) return null;
   const [key, ...more] = own.screens;
   return (
     <Drawer name="keycard" label="Key card" eyebrow={`Module ${own.n} · ${own.title}`} onClose={onClose} returnFocus={returnFocus}>
-      <KeyCardView L={key} label={keyCardLabel(key, own.title)} t={t} firm={firm} />
+      <KeyCardView L={key} label={keyCardLabel(key, own.title)} t={t} firm={firm} action={saveButton?.(key, own)} />
       {more.map((L, i) => (
         <details key={i} className="cvp-kc-fold">
           <summary>{keyCardLabel(L, own.title)}</summary>
-          <KeyCardView L={L} label={keyCardLabel(L, own.title)} t={t} firm={firm} />
+          <KeyCardView L={L} label={keyCardLabel(L, own.title)} t={t} firm={firm} action={saveButton?.(L, own)} />
         </details>
       ))}
       {earlier.length > 0 && (
@@ -37,7 +52,7 @@ export default function KeyCardDrawer({ sets, t, firm, onClose, returnFocus }: {
                 Module {s.n}: {s.title}
               </summary>
               {s.screens.map((L, i) => (
-                <KeyCardView key={i} L={L} label={keyCardLabel(L, s.title)} t={t} firm={firm} />
+                <KeyCardView key={i} L={L} label={keyCardLabel(L, s.title)} t={t} firm={firm} action={saveButton?.(L, s)} />
               ))}
             </details>
           ))}
@@ -61,7 +76,7 @@ function Parts({ parts, t }: { parts: TextPart[]; t: (s: string) => string }) {
 
 /* One Learn screen as a card to keep: its heading, lead and body, all of it
  * shown, read from the manifest exactly as the Learn screen reads it. */
-export function KeyCardView({ L, label, t, firm }: { L: LearnScreen; label: string; t: (s: string) => string; firm: FirmView }) {
+export function KeyCardView({ L, label, t, firm, action }: { L: LearnScreen; label: string; t: (s: string) => string; firm: FirmView; action?: ReactNode }) {
   const rawLead = "lead" in L ? L.lead : undefined;
   const lead = rawLead ? withoutTapLine(t(rawLead)) || undefined : undefined;
   const note = L.kind !== "intro" && "note" in L && typeof L.note === "string" ? t(L.note) : undefined;
@@ -157,6 +172,7 @@ export function KeyCardView({ L, label, t, firm }: { L: LearnScreen; label: stri
         </ul>
       )}
       {note && <p className="cvp-note">{note}</p>}
+      {action}
     </article>
   );
 }
