@@ -10,11 +10,14 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace:
 import { DEFAULT_FIRM, type Phase } from "@/app/ai-cleared/engine/types";
 import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
 import { getModule, MODULE_LIST } from "@/app/ai-cleared/manifests";
-import { groupByModule, MAX_NOTE_BODY, NOTES_EMPTY, plainText, type NoteRow } from "./notes";
+import { cardNoteSaved, groupByModule, MAX_NOTE_BODY, NOTES_EMPTY, plainText, type NoteRow } from "./notes";
 import { CreateNote } from "./schemas";
 import { learnScreenText, learnScreenTitle } from "./cardText";
 import NotesList from "./NotesList";
+import SaveCardButton from "./SaveCardButton";
 import Player from "@/app/corporate-v2/player/Player";
+import KeyCardDrawer from "@/app/corporate-v2/player/keycard/KeyCardDrawer";
+import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 
 /* AI Fluent notes (UAT 12-14, point 21): the pure parts and the markup. */
 
@@ -96,30 +99,106 @@ describe("the list", () => {
 });
 
 describe("the player's top bar", () => {
-  const render = (n: number, phase: Phase, cleared = false) =>
+  const fluent = (n: number) => getFluentModule(n)!;
+  const render = (n: number, phase: Phase, opts: { cleared?: boolean; learnAt?: number; cards?: boolean } = {}) =>
     renderToStaticMarkup(
-      cleared ? (
+      opts.cleared ? (
         <Player manifest={getModule(1)!} track="general" firm={DEFAULT_FIRM} learnerName="Hannah" courseMap={MODULE_LIST.map((x) => ({ ...x, done: false }))} initialPhase={phase} live={false} />
       ) : (
-        <Player manifest={getFluentModule(n)!} track="finance" firm={DEFAULT_FIRM} learnerName="Hannah" courseMap={FLUENT_MODULE_LIST.map((x) => ({ ...x, done: false }))} initialPhase={phase} live={false} />
+        <Player
+          manifest={fluent(n)}
+          track="finance"
+          firm={DEFAULT_FIRM}
+          learnerName="Hannah"
+          courseMap={FLUENT_MODULE_LIST.map((x) => ({ ...x, done: false }))}
+          initialPhase={phase}
+          resume={opts.learnAt !== undefined ? { phase: "learn", legacy: opts.learnAt } : undefined}
+          live={false}
+          keyCards={opts.cards === false ? [] : keyCardSets(fluent(n), FLUENT_MODULE_LIST, getFluentModule, [])}
+        />
       ),
     );
 
-  it.each<Phase>(["learn", "practise", "prove"])("AI Fluent has Notes on %s", (phase) => {
-    expect(render(4, phase)).toContain(">Notes</button>");
+  it.each<Phase>(["learn", "practise"])("AI Fluent has Notes beside Key card on %s", (phase) => {
+    const html = render(4, phase);
+    expect(html).toContain(">Notes</button>");
+    expect(html).toContain(">Key card</button>");
+    expect(html.indexOf(">Key card</button>")).toBeLessThan(html.indexOf(">Notes</button>"));
+  });
+
+  it("Prove has neither Notes nor Key card", () => {
+    const html = render(4, "prove");
+    expect(html).not.toContain("Notes</button>");
+    expect(html).not.toContain("Key card</button>");
   });
 
   it("AI Cleared has no Notes", () => {
-    expect(render(1, "learn", true)).not.toContain("Notes</button>");
+    expect(render(1, "learn", { cleared: true })).not.toContain("Notes</button>");
   });
 
-  it("the notes are closed until pressed, and an intro offers nothing to save", () => {
+  it("the notes are closed until pressed, and an intro that is not a key card offers nothing to save", () => {
     const html = render(4, "learn");
     expect(html).not.toContain('role="dialog"');
     expect(html).not.toContain("Save to my notes");
+  });
+
+  it("Save to my notes is on the key-card Learn screens only", () => {
+    for (const m of FLUENT_MODULE_LIST) {
+      const man = fluent(m.n);
+      man.learn.forEach((_, i) => {
+        const html = render(m.n, "learn", { learnAt: i });
+        expect(html.includes("Save to my notes"), `Module ${m.n} screen ${i}`).toBe(!!man.keyCards?.includes(i));
+      });
+    }
+  });
+
+  it("no key cards, no Save button", () => {
+    expect(render(4, "learn", { learnAt: 1, cards: false })).not.toContain("Save to my notes");
   });
 
   it("the empty state reads as written", () => {
     expect(NOTES_EMPTY).toBe("Nothing saved yet. Write a note, or press Save to my notes on any key card.");
   });
 });
+
+describe("saving a key card", () => {
+  it("is one note per module and card title, and only a saved card counts", () => {
+    const rows = [note("a", 3, "2026-12-14T09:00:00Z", { source: "card", title: "Four ways to iterate" }), note("b", 4, "2026-12-14T09:00:00Z", { title: "Four things to say" })];
+    expect(cardNoteSaved(rows, 3, "Four ways to iterate")).toBe(true);
+    expect(cardNoteSaved(rows, 4, "Four ways to iterate")).toBe(false);
+    expect(cardNoteSaved(rows, 4, "Four things to say")).toBe(false);
+  });
+
+  it("a saved card says Saved and cannot be pressed", () => {
+    const saved = renderToStaticMarkup(<SaveCardButton saved busy={false} onSave={() => {}} />);
+    expect(saved).toContain(">Saved</button>");
+    expect(saved).toContain("disabled");
+    const fresh = renderToStaticMarkup(<SaveCardButton saved={false} busy={false} onSave={() => {}} />);
+    expect(fresh).toContain("Save to my notes");
+    expect(fresh).not.toContain("disabled");
+  });
+
+  it("the Key card drawer offers it on this module's cards and every earlier module's", () => {
+    const sets = keyCardSets(fluent5(), FLUENT_MODULE_LIST, getFluentModule, [1, 2, 3, 4]);
+    const seen: string[] = [];
+    renderToStaticMarkup(
+      <KeyCardDrawer
+        sets={sets}
+        t={t}
+        firm={DEFAULT_FIRM}
+        onClose={() => {}}
+        returnFocus={{ current: null }}
+        saveButton={(L, set) => {
+          seen.push(`${set.n}:${learnScreenTitle(L, set.title)}`);
+          return <SaveCardButton saved={false} busy={false} onSave={() => {}} />;
+        }}
+      />,
+    );
+    const expected = sets.flatMap((set) => set.screens.map((L) => `${set.n}:${learnScreenTitle(L, set.title)}`));
+    expect(seen).toEqual(expected);
+    expect(new Set(seen).size).toBe(seen.length);
+    expect(seen[0].startsWith("5:")).toBe(true);
+  });
+});
+
+const fluent5 = () => getFluentModule(5)!;

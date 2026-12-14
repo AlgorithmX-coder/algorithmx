@@ -30,6 +30,12 @@ export const NOTES_FULL = `You have ${MAX_NOTES} notes, the most you can keep. D
 export const NOTES_EMPTY = "Nothing saved yet. Write a note, or press Save to my notes on any key card.";
 export const NOTE_SAVED = "Saved to your notes.";
 
+/* A key card is one note: the same module and card title, saved from a
+ * card, is the same card (the API and the player both check this). */
+export function cardNoteSaved(notes: Pick<NoteRow, "module" | "title" | "source">[], module: number, title: string): boolean {
+  return notes.some((n) => n.source === "card" && n.module === module && n.title === title);
+}
+
 /* Newest first, in groups by module: the group with the newest note
  * leads, and each group keeps newest first. */
 export function groupByModule(notes: NoteRow[]): { module: number | null; notes: NoteRow[] }[] {

@@ -47,9 +47,14 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return bad();
   const enrolmentId = await fluentEnrolmentId(userId);
   if (!enrolmentId) return noEnrolment();
+  const b = parsed.data;
+  /* a key card is kept once: saving it again returns the note already there */
+  if (b.source === "card" && b.title) {
+    const same = await prisma.fluentNote.findFirst({ where: { userId, enrolmentId, source: "card", module: b.module ?? null, title: b.title }, select: COLUMNS });
+    if (same) return Response.json({ ok: true, note: toNoteRow(same), existing: true });
+  }
   const count = await prisma.fluentNote.count({ where: { userId } });
   if (count >= MAX_NOTES) return Response.json({ error: NOTES_FULL }, { status: 409 });
-  const b = parsed.data;
   const row = await prisma.fluentNote.create({
     data: { userId, enrolmentId, module: b.module ?? null, title: b.title || null, body: b.body, source: b.source ?? "typed" },
     select: COLUMNS,

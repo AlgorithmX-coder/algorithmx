@@ -57,6 +57,9 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
       const body = plainText(n.body).trim().slice(0, MAX_NOTE_BODY);
       if (!body) return { note: null, error: null };
       if (!live) {
+        /* a key card is kept once, as the API does */
+        const same = n.source === "card" && n.title && n.module != null ? notes?.find((x) => x.source === "card" && x.module === n.module && x.title === n.title) : undefined;
+        if (same) return { note: same, error: null };
         if ((notes?.length ?? 0) >= MAX_NOTES) {
           setError(NOTES_FULL);
           return { note: null, error: NOTES_FULL };

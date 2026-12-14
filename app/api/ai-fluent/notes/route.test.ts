@@ -77,6 +77,7 @@ describe("reading", () => {
 
 describe("saving", () => {
   it("saves on the learner's own account and enrolment, whatever the body names", async () => {
+    m.findFirst.mockResolvedValue(null);
     const res = await POST(req("POST", { body: "  Decisions first.  ", title: "Module 4 After", module: 4, source: "card", userId: "u2", enrolmentId: "e-of-u2" }));
     expect(res.status).toBe(200);
     expect(m.create).toHaveBeenCalledTimes(1);
@@ -123,6 +124,29 @@ describe("saving", () => {
     expect((await res.json()).error).toMatch(/Delete one to save another/);
     expect(m.count).toHaveBeenCalledWith({ where: { userId: "u1" } });
     expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("a key card already saved is not saved twice: the note there comes back", async () => {
+    m.findFirst.mockResolvedValue(row({ id: "n1", title: "Four ways to iterate", module: 3, source: "card" }));
+    const res = await POST(req("POST", { body: "The card", title: "Four ways to iterate", module: 3, source: "card" }));
+    expect(res.status).toBe(200);
+    const out = await res.json();
+    expect(out.existing).toBe(true);
+    expect(out.note.id).toBe("n1");
+    expect(m.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "u1", enrolmentId: "e1", source: "card", module: 3, title: "Four ways to iterate" } }));
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("a key card already saved comes back even at the cap", async () => {
+    m.findFirst.mockResolvedValue(row({ source: "card", title: "Four ways to iterate", module: 3 }));
+    m.count.mockResolvedValue(MAX_NOTES);
+    expect((await POST(req("POST", { body: "The card", title: "Four ways to iterate", module: 3, source: "card" }))).status).toBe(200);
+  });
+
+  it("typed notes are never matched: the same words can be written twice", async () => {
+    await POST(req("POST", { body: "Same words", title: "Same title", module: 3 }));
+    expect(m.findFirst).not.toHaveBeenCalled();
+    expect(m.create).toHaveBeenCalledTimes(1);
   });
 
   it("no AI Fluent enrolment: refused", async () => {
