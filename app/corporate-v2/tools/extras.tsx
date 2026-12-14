@@ -43,7 +43,7 @@ export function firmDomain(firmName: string): string {
  * vendor's usual consumer mail (Microsoft accounts on outlook.com). */
 export function signedInEmail(p: { email?: string; learnerName: string; firmName: string; tier?: ToolTier }, personalDomain = "gmail.com"): string {
   if (p.email) return p.email;
-  const first = (p.learnerName.trim().split(/\s+/)[0] || "you").toLowerCase().replace(/[^a-z]/g, "");
+  const first = p.learnerName.toLowerCase().replace(/[^a-z]/g, "") || "you";
   return (p.tier ?? "enterprise") === "enterprise" ? `${first}@${firmDomain(p.firmName)}` : `${first}.m84@${personalDomain}`;
 }
 

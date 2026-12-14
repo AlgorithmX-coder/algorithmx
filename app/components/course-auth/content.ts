@@ -194,9 +194,13 @@ export function authPack(key: AuthPackKey): CourseAuthCopy {
  * Same words on every course. The forgot row goes to the course's own
  * forgot-password page (base + path). */
 export const SHARED = {
-  labels: { name: "Your name", email: "Email", password: "Password", confirm: "Confirm password" },
+  /* "preferred" is the optional "What should we call you?" field on the
+     workplace sign-up forms (DoorConsole); the course greets the learner
+     by it (app/lib/learnerName.ts). */
+  labels: { name: "Your name", preferred: "What should we call you?", email: "Email", password: "Password", confirm: "Confirm password" },
   placeholders: {
     name: "Your full name",
+    preferred: "Optional, e.g. Jane",
     email: "you@example.com",
     passwordLogin: "Enter your password",
     passwordSignup: "Create a strong password",
@@ -214,6 +218,7 @@ export const SHARED = {
     empty: "Fill in every field to continue.",
     short: "Your password needs at least 8 characters.",
     mismatch: "The two passwords don't match.",
+    preferredLong: "Keep the name we call you to 40 characters or fewer.",
     noMatch: "Those details don't match an account.",
     network: "Something went wrong. Check your connection and try again.",
     fallback: "That didn't work. Try again.",

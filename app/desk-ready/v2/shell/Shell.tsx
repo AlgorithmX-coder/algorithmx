@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ModuleDefV2 } from "./types";
 import { accentFor } from "./tokens";
 import { buildBeats, groupBeats, lessonLinkBeat, resumeBeat, beatName } from "./beats";
-import { KEY, readNum, writeNum, writeStr } from "./store";
+import { KEY, readNum } from "./store";
 import { Welcome } from "./Welcome";
 import { Brief } from "./Brief";
 import { Learn } from "./Learn";
@@ -14,13 +14,16 @@ import { QuickCheck } from "./QuickCheck";
 import { ALL_MODULES, WrapUp } from "./WrapUp";
 import { CheatButton, CheatSheetPanel, CheatTab } from "./CheatSheet";
 import { Arrow } from "./ui";
-import { markDone, useDone } from "../../learn/progress";
+import { markDone, parseDone, readDoneRaw, saveLast, savePlace, useDone, whenSynced } from "../../learn/progress";
 import { moduleDoneId } from "../../deskCourse";
 
 /* The Desk Ready v2 module shell: written once, used by every module.
  * Header with "Back to all modules", the segmented progress bar grouped by
  * lesson (finished beats are clickable), the beat on screen, and the cheat
- * sheet side tab. Progress is remembered under desk2: keys. */
+ * sheet side tab. Progress is remembered under desk2: keys and on the
+ * learner's account (learn/progress.ts savePlace): the module opens once the
+ * account's place has been merged in, so it carries on where the learner
+ * stopped on any device. */
 
 export default function Shell({ mod }: { mod: ModuleDefV2 }) {
   const beats = useMemo(() => buildBeats(mod.lessons.length), [mod.lessons.length]);
@@ -32,30 +35,34 @@ export default function Shell({ mod }: { mod: ModuleDefV2 }) {
   const accent = accentFor(mod.part);
 
   useEffect(() => {
-    const r = readNum(KEY.reached(mod.id));
-    /* a link back from the final task's scorecard opens that lesson */
-    const link = lessonLinkBeat(window.location.search, beats);
-    const b = link ?? resumeBeat(readNum(KEY.beat(mod.id)), r, beats.length);
-    setAt(b);
-    setReached(Math.max(b, r ?? 0));
-    if (link !== null) {
-      writeNum(KEY.beat(mod.id), b);
-      writeNum(KEY.reached(mod.id), Math.max(b, r ?? 0));
-    }
-    setReady(true);
-    writeStr(KEY.last, mod.id);
+    let live = true;
+    void whenSynced().then(() => {
+      if (!live) return;
+      /* finished on any device: every beat counts as reached */
+      const finished = parseDone(readDoneRaw()).includes(moduleDoneId(mod.id));
+      const stored = readNum(KEY.reached(mod.id));
+      const r = finished ? Math.max(stored ?? 0, beats.length - 1) : stored;
+      /* a link back from the final task's scorecard opens that lesson */
+      const link = lessonLinkBeat(window.location.search, beats);
+      const b = link ?? resumeBeat(readNum(KEY.beat(mod.id)), r, beats.length);
+      setAt(b);
+      setReached(Math.max(b, r ?? 0));
+      if (link !== null) savePlace(mod.id, b, Math.max(b, r ?? 0));
+      setReady(true);
+      saveLast(mod.id);
+    });
+    return () => {
+      live = false;
+    };
   }, [mod.id, beats]);
 
   const go = useCallback(
     (i: number) => {
       const n = Math.max(0, Math.min(beats.length - 1, i));
       setAt(n);
-      setReached((r) => {
-        const m = Math.max(r, n);
-        writeNum(KEY.reached(mod.id), m);
-        return m;
-      });
-      writeNum(KEY.beat(mod.id), n);
+      setReached((r) => Math.max(r, n));
+      /* here and on the account; the furthest reached is never lowered */
+      savePlace(mod.id, n, n);
       try {
         window.scrollTo({ top: 0, left: 0 });
       } catch {

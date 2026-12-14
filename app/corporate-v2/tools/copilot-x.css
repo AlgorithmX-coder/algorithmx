@@ -88,7 +88,7 @@
 .cop-refs-list .s { color: var(--cop-muted); font-size: 12px; flex: none; }
 
 /* web search chip in the composer */
-.cop-tool { grid-area: plus; display: flex; align-items: center; gap: 6px; margin-left: -5px; }
+.cop-tool { grid-area: plus; display: flex; align-items: center; gap: 6px; }
 .cop-tool .plus { margin-left: 0 !important; }
 .cop-chip2 { display: inline-flex !important; align-items: center; gap: 5px; height: 30px; padding: 0 10px 0 8px !important; border-radius: 999px; border: 1px solid var(--cop-chip-line) !important; font-size: 14px; color: var(--cop-ink) !important; }
 .cop-chip2:hover { background: var(--cop-hover) !important; }

@@ -7,15 +7,17 @@ name: Post-deploy smoke test
 # deploy went out, instead of being discovered by a customer.
 #
 # Strategy: POST a SENTINEL email that already exists in prod. The route
-# validates the payload, then does `prisma.user.findUnique` and answers
-# 400 "Email already in use" - so a pass still proves the DB round-trip
-# works, while writing nothing. The previous version sent a unique email
+# validates the payload, looks the address up and says it already has an
+# account: 200 {"existing":true} when the password matches, or 409
+# ACCOUNT_EXISTS when it does not (one account, every course, #1363) - so a
+# pass still proves the DB round-trip works, while writing nothing. The previous version sent a unique email
 # per run and relied on a cleanup endpoint that was never built, which
 # left 450 permanent ci-smoke users in production between May and Oct
 # 2026. Never reintroduce a per-run email here.
 #
 # If the sentinel is ever deleted (e.g. a cleanup of ci-smoke rows), the
-# next run answers 201 and recreates it - one row, self-healing.
+# next run answers 201 (or 202 where sign-up emails a code first). That
+# still proves the DB was reached, so it passes, with a notice.
 
 on:
   push:
@@ -67,24 +69,25 @@ jobs:
           fi
 
           # Steady state: the sentinel exists, so the route read the DB and
-          # rejected the duplicate. That rejection IS the proof of life.
+          # recognised the address. That recognition IS the proof of life.
+          case "${STATUS}:${RESPONSE}" in
+            200:*'"existing":true'*|409:*ACCOUNT_EXISTS*)
+              echo "DB round-trip confirmed (sentinel already present)."
+              echo "smoke=ok" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+
+          # A 400 is a payload rejection that happens BEFORE the DB is
+          # touched, so it proves nothing about the database.
           if [ "${STATUS}" = "400" ]; then
-            case "${RESPONSE}" in
-              *"Email already in use"*)
-                echo "DB round-trip confirmed (sentinel already present)."
-                echo "smoke=ok" >> "$GITHUB_OUTPUT"
-                exit 0
-                ;;
-            esac
-            # Any OTHER 400 is a payload rejection that happens BEFORE the
-            # DB is touched, so it proves nothing about the database.
-            echo "::error::400 from /api/signup, but not the duplicate-email path, so the DB was never reached. Body: ${RESPONSE}"
+            echo "::error::400 from /api/signup, so the DB was never reached. Body: ${RESPONSE}"
             exit 1
           fi
 
-          # First run after the sentinel was purged: it gets recreated.
-          if [ "${STATUS}" = "201" ]; then
-            echo "::notice::Sentinel user was missing and has been recreated. DB write confirmed."
+          # The sentinel was purged: the route got as far as writing.
+          if [ "${STATUS}" = "201" ] || [ "${STATUS}" = "202" ]; then
+            echo "::notice::Sentinel user was missing (status ${STATUS}). DB write confirmed."
             echo "smoke=ok" >> "$GITHUB_OUTPUT"
             exit 0
           fi

@@ -6,13 +6,15 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import CourseSignOut from "@/app/components/CourseSignOut";
 import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { DeskWordmark } from "../DeskHeader";
-import { clearDone, subscribeDone, useDone } from "../learn/progress";
+import { clearDone, markDone, savePlace, subscribeDone, useDone, whenSynced } from "../learn/progress";
+import { moduleDoneId } from "../deskCourse";
 import { FINAL, PARTS, type DeskModule } from "../syllabus";
 import { MODULES } from "./modules";
 import { COURSE_HOME, V2_READY, isV2, moduleHref } from "./shell/catalogue";
 import { L, accentFor } from "./shell/tokens";
-import { KEY, PC_STORE, clearKeys, readNum, readStr, writeNum } from "./shell/store";
-import { FINAL_DONE, finishedCount, nextUp, whereIn, whereInFirst, type Saved, type Where } from "./shell/home";
+import { KEY, PC_STORE, clearKeys, readNum, readStr } from "./shell/store";
+import { FINAL_DONE, finishedCount, nextUp, whereIn, whereInFirst, withDone, type Saved, type Where } from "./shell/home";
+import { buildBeats } from "./shell/beats";
 import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel, type StopState } from "./shell/homeRoute";
 import HomeLaptop from "./shell/HomeLaptop";
 import { Btn, Tick } from "./shell/ui";
@@ -24,10 +26,12 @@ import { Btn, Tick } from "./shell/ui";
  * of the practice computer sit quietly at the bottom. Where sign-in lands
  * and where every module's "Back to all modules" goes.
  *
- * Rebuilt modules (V2_READY) keep their progress in this browser's desk2
- * store; the ones still on their first version keep theirs in v1's list of
- * finished lessons (learn/progress.ts, synced to the account). To the
- * learner it is one course. The sums are in shell/home.ts and
+ * Rebuilt modules (V2_READY) keep their place in this browser's desk2
+ * store and on the learner's account; the home waits for the two to be
+ * merged (learn/progress.ts whenSynced) so it reads the same on every
+ * device. A module finished anywhere ("m5done" in the finished list)
+ * counts as finished. Modules still on their first version keep theirs in
+ * v1's list of finished lessons. To the learner it is one course. The sums are in shell/home.ts and
  * shell/homeRoute.ts; this file only draws them. */
 
 const mono = JetBrains_Mono({ weight: ["500", "700"], subsets: ["latin"], variable: "--dr2h-mono", display: "swap" });
@@ -90,21 +94,48 @@ export default function V2Home() {
     setSaved(s);
     setLast(readStr(KEY.last));
   };
-  useEffect(read, []);
+  /* the account's progress is merged in first (or the wait runs out, and
+   * this browser's copy stands); a late answer still arrives through the
+   * subscription below */
+  useEffect(() => {
+    let live = true;
+    void whenSynced().then(() => {
+      if (live) read();
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   /* the finished list changed (another tab, or the account says the course
    * was started again on another device and this browser's copy went): the
    * desk2 progress may have gone with it, so look again */
   useEffect(() => subscribeDone(read), []);
 
-  const where = useMemo(() => {
+  /* a module finished on any device counts as finished here */
+  const merged = useMemo(() => {
     if (!saved) return null;
-    const out: Record<string, Where> = {};
-    for (const m of rebuilt) out[m.id] = whereIn(m, saved[m.id]);
-    for (const m of firstVersion) out[m.id] = whereInFirst(m, done);
+    const out: Record<string, Saved> = {};
+    for (const m of rebuilt) out[m.id] = withDone(saved[m.id], done.includes(moduleDoneId(m.id)), buildBeats(m.lessons.length).length);
     return out;
   }, [saved, done]);
-  const next = saved ? nextUp(rebuilt, saved, last, firstVersion, done) : undefined;
-  const finished = saved ? finishedCount(rebuilt, saved, firstVersion, done) : 0;
+  /* and one finished only in this browser, before the account kept modules,
+   * is added to the account's list once */
+  useEffect(() => {
+    if (!saved) return;
+    for (const m of rebuilt) {
+      if (whereIn(m, saved[m.id]).status === "done" && !done.includes(moduleDoneId(m.id))) markDone(moduleDoneId(m.id));
+    }
+  }, [saved, done]);
+
+  const where = useMemo(() => {
+    if (!merged) return null;
+    const out: Record<string, Where> = {};
+    for (const m of rebuilt) out[m.id] = whereIn(m, merged[m.id]);
+    for (const m of firstVersion) out[m.id] = whereInFirst(m, done);
+    return out;
+  }, [merged, done]);
+  const next = merged ? nextUp(rebuilt, merged, last, firstVersion, done) : undefined;
+  const finished = merged ? finishedCount(rebuilt, merged, firstVersion, done) : 0;
   const passedFinal = done.includes(FINAL_DONE);
   /* anything done anywhere yet: then a new module is "Up next", not "Start here" */
   const begun = !!where && (Object.values(where).some((x) => x.status !== "new") || done.length > 0);
@@ -122,7 +153,7 @@ export default function V2Home() {
   /* A rebuilt module opens at the beat it remembers; one on its first
    * version opens at its own next lesson. */
   const open = (id: string, beat?: number) => {
-    if (isV2(id) && beat !== undefined) writeNum(KEY.beat(id), beat);
+    if (isV2(id) && beat !== undefined) savePlace(id, beat, beat);
     window.location.href = moduleHref(id);
   };
   const openFrom = (e: MouseEvent, id: string, beat?: number) => {
@@ -149,7 +180,7 @@ export default function V2Home() {
       setFailed(true);
       return;
     }
-    clearKeys(() => true);
+    clearKeys(() => true); // already done by clearDone; kept so this screen never depends on it
     setPicked(null);
     setSaid("Done. Every module and the final task are back to the start.");
     read();

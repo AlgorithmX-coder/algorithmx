@@ -1,7 +1,9 @@
 /* Desk Ready v2 progress in this browser, under the `desk2:` prefix so v1
  * progress is never touched. Every read and write is wrapped: blocked
  * storage (a private window, a locked-down work PC) must never break a
- * lesson, it only means progress is not remembered. */
+ * lesson, it only means progress is not remembered here. The place in each
+ * module and the module last in are also kept on the learner's account:
+ * write those through learn/progress.ts (savePlace, saveLast), not here. */
 
 /** The ONE remembered practice computer every module's Do-it steps share.
  *  The simulator stores it under desk2:pc (its storageKey is "pc"). */
@@ -11,11 +13,15 @@ export const PC_STORE = `desk2:${PC}`;
 export const KEY = {
   beat: (mod: string) => `desk2:${mod}:beat`,
   reached: (mod: string) => `desk2:${mod}:reached`,
+  /** When the beat was saved (ms), so this browser and the account can tell
+   *  which place is newer (learn/deskSync.ts). */
+  at: (mod: string) => `desk2:${mod}:at`,
   pins: (mod: string) => `desk2:cheat-pins-${mod}`,
   /** Which Do-it steps of a lesson are done ("1"/"0" per step). */
   doIt: (lessonId: string) => `desk2:do:${lessonId}`,
   /** The module the learner was last in, for "carry on" on the v2 home. */
   last: "desk2:last",
+  lastAt: "desk2:last:at",
 };
 
 /** Forget every Desk Ready v2 practice and progress key in this browser:

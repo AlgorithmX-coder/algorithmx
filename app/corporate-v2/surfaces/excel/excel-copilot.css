@@ -98,7 +98,9 @@
   --cp-line: #e0e0e0;
   --cp-hover: #f0f0f0;
   flex: none;
-  width: clamp(300px, 34cqw, 400px);
+  /* About 370px to 390px on a 1366 to 1440 laptop: room for a long
+   * question and its reply without the sheet losing its columns. */
+  width: clamp(340px, 38cqw, 440px);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -226,7 +228,7 @@
 .xlx-cp-user {
   display: flex;
   justify-content: flex-end;
-  margin: 8px 0 18px 36px;
+  margin: 8px 0 18px 20px;
 }
 .xlx-cp-bubble {
   padding: 9px 14px;

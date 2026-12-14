@@ -4,7 +4,8 @@
  * the next unfinished module after it; with nothing started, the first.
  *
  * The home lists the whole course. Rebuilt modules keep their progress in
- * the v2 store (beat and furthest beat reached); the ones still on their
+ * the v2 store (beat and furthest beat reached, merged with the learner's
+ * account by learn/progress.ts before the home reads it); the ones still on their
  * first version keep theirs in v1's list of finished lessons ("m9t2").
  * "Carry on" finishes the rebuilt modules first, then the first-version
  * ones, then the final task. Pure, so it is unit-tested. */
@@ -51,6 +52,15 @@ export function whereIn(m: HomeModule, s: Saved): Where {
           ? `Lesson ${b.lesson + 1} of ${m.lessons.length}: ${m.lessons[b.lesson].title}. ${beatName(b)}`
           : beatName(b);
   return { status, pct: status === "done" ? 100 : Math.round((reached / last) * 100), beat, label };
+}
+
+/** A rebuilt module finished anywhere counts as finished here: when the
+ *  learner's finished list has its "m5done" (from this browser or the
+ *  account, deskCourse.ts), every beat counts as reached. The beat to
+ *  reopen is kept as it was. */
+export function withDone(s: Saved, finished: boolean, beatCount: number): Saved {
+  if (!finished || beatCount < 1) return s;
+  return { beat: s.beat, reached: Math.max(s.reached ?? 0, beatCount - 1) };
 }
 
 /** The module "Carry on" opens, or null when every one is finished. */

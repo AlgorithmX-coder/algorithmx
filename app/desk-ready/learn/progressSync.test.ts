@@ -98,3 +98,49 @@ describe("clearDone", () => {
     expect(store.get("desk:reset")).toBe(OLD);
   });
 });
+
+/* Starting again must not let the course home see a finished module with
+ * its "m5done" gone, or it would send the module back up to the account. */
+describe("clearDone and the places", () => {
+  let store: Map<string, string>;
+  let seenAtEvent: string[] | null;
+  beforeEach(() => {
+    seenAtEvent = null;
+    store = new Map([
+      ["desk:done", JSON.stringify(["m0done"])],
+      ["desk2:m0:reached", "20"],
+      ["desk2:m0:beat", "0"],
+    ]);
+    const localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+      key: (i: number) => [...store.keys()][i] ?? null,
+      get length() {
+        return store.size;
+      },
+    };
+    vi.stubGlobal("window", {
+      localStorage,
+      dispatchEvent: () => {
+        seenAtEvent ??= [...store.keys()].filter((k) => k.startsWith("desk2:"));
+        return true;
+      },
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("clears the places before the finished list changes", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: true, reset: NEW }), { status: 200 })));
+    expect(await clearDone()).toBe(true);
+    expect(seenAtEvent).toEqual([]);
+    expect(store.has("desk2:m0:reached")).toBe(false);
+  });
+  it("the account fails: the places stay", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false }), { status: 503 })));
+    expect(await clearDone()).toBe(false);
+    expect(store.get("desk2:m0:reached")).toBe("20");
+  });
+});

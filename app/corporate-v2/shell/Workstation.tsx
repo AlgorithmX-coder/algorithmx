@@ -136,7 +136,8 @@ export function Coach({
       </div>
       <div className="cv2-nav">
         {back && <button type="button" className="cv2-btn" onClick={back}>Back</button>}
-        <span className="hint">{hint}</span>
+        {/* A step counter ("2 of 4") stays on one line; a sentence wraps. */}
+        <span className="hint" data-count={hint && /^\d+ of \d+/.test(hint) ? "" : undefined}>{hint}</span>
         {next && <button type="button" className="cv2-btn pri" onClick={next.onClick} disabled={next.disabled}>{next.label}</button>}
       </div>
     </aside>

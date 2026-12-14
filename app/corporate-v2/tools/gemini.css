@@ -76,13 +76,16 @@
 .gem-av[data-tier="consumer-free"] { background: #1e8e3e; box-shadow: none; }
 .gem-av[data-tier="consumer-paid"] { background: #a142f4; box-shadow: none; }
 
-.gem-hero { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 16px 104px; }
+/* safe center: when the hero runs out of height its content overflows
+ * downwards, where the composer can measure it and stop growing (useAutoGrow). */
+.gem-hero { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 0 16px 104px; }
 .gem-hi { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 660px; margin-bottom: 4px; font-size: 20px; line-height: 28px; color: var(--gem-ink2); }
 .gem-hi-spark { width: 22px; height: 22px; }
 .gem-hero h1 { width: 100%; max-width: 660px; margin: 0 0 30px; text-align: center; font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: -0.01em; color: var(--gem-ink); }
 
-/* composer: white 64px pill, no border */
-.gem-comp { position: relative; z-index: 3; width: 100%; max-width: 660px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "att att att" "plus text right"; align-items: center; column-gap: 4px; min-height: 64px; padding: 12px 12px 12px 10px; background: #fff; border-radius: 32px; box-shadow: 0 2px 8px -2px rgba(15, 50, 90, 0.08), 0 4px 12px rgba(15, 50, 90, 0.04); cursor: text; }
+/* composer: white 64px pill, no border. flex: none, so the hero can never
+ * squeeze it below its content and spill the text out of the box. */
+.gem-comp { position: relative; z-index: 3; flex: none; width: 100%; max-width: 660px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "att att att" "plus text right"; align-items: center; column-gap: 4px; min-height: 64px; padding: 12px 12px 12px 10px; background: #fff; border-radius: 32px; box-shadow: 0 2px 8px -2px rgba(15, 50, 90, 0.08), 0 4px 12px rgba(15, 50, 90, 0.04); cursor: text; }
 .gem-comp[data-tall="1"] { grid-template-areas: "att att att" "text text text" "plus . right"; row-gap: 6px; border-radius: 28px; padding: 16px 12px 10px 10px; }
 .gem-comp[data-tall="1"] textarea { padding: 0 12px; }
 .gem-comp .plus { grid-area: plus; color: var(--gem-ink); }
