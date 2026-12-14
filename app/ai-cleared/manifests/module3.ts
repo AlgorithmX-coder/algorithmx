@@ -314,7 +314,7 @@ const PROVE: ProveItem[] = [
       "“Write a reply to the complaint.”",
     ],
     answer: 1,
-    why: "The shape of the complaint and what you can offer, with gaps for the facts. The first gives away the client; the third gives the tool nothing to work with.",
+    why: "The shape of the complaint and what you can offer, with gaps for the facts. Naming the client and the reference gives them away; “reply to the complaint” alone gives the tool nothing to work with.",
   },
 ];
 
@@ -379,6 +379,7 @@ export const MODULE_3: ModuleManifest = {
   title: "Get the answer without the data",
   minutes: 18,
   promise: "Get the result you need from any AI tool, without putting company data into it.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

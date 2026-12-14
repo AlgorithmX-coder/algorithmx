@@ -12,6 +12,7 @@ export const MODULE_2: ModuleManifest = {
   title: "The paste test",
   minutes: 22,
   promise: "Paste into any AI tool without ever giving away a client, a colleague or a bank detail.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

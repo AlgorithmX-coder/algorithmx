@@ -20,6 +20,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
   minutes: 20,
   course: "ai-fluent",
   promise: "Make the two-minute check a reflex, and turn the prompt you use every week into a template with slots.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {
