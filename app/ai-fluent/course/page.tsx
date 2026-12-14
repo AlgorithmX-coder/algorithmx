@@ -68,7 +68,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   return (
     <FluentHome
       model={model}
-      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
+      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email, enrolment.user.preferredName)}
       track={DB_TO_TRACK[enrolment.track]}
       trackLocked={!!enrolment.trackChangedAt}
       isAdmin={!!adminRow}

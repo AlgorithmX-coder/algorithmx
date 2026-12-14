@@ -55,7 +55,7 @@ export type TellsWorld = {
 
 export function buildTells({ firmName, learnerName }: { firmName: string; learnerName: string }): TellsWorld {
   const domain = domainOf(firmName);
-  const first = learnerName.split(" ")[0] || learnerName;
+  const first = learnerName.trim() || learnerName;
   const me: Person = { name: learnerName, address: `${learnerName.toLowerCase().replace(/[^a-z]/g, "") || "me"}@${domain}` };
   const to: Recipient[] = [{ id: "me", name: me.name, address: me.address }];
 

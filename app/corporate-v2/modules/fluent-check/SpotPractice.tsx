@@ -141,7 +141,7 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
   }, [s.done]);
 
   /* ---------- the screen ---------- */
-  const first = learnerName.trim().split(" ")[0] || learnerName;
+  const first = learnerName.trim() || learnerName;
   const initial = first.slice(0, 1).toUpperCase();
   const domain = domainOf(firmName);
   const me: Person = { name: learnerName, address: `${first.toLowerCase().replace(/[^a-z]/g, "")}@${domain}`, company: firmName };

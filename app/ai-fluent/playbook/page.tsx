@@ -23,7 +23,7 @@ export default async function PlaybookPage() {
   if (!enrolment) redirect("/ai-fluent/course");
 
   const entries = await prisma.playbookEntry.findMany({ where: { enrolmentId: enrolment.id }, orderBy: [{ module: "asc" }, { createdAt: "asc" }] });
-  const first = firstNameOf(enrolment.user.name, enrolment.user.email);
+  const first = firstNameOf(enrolment.user.name, enrolment.user.email, enrolment.user.preferredName);
   const rows = entries.map((e) => ({ id: e.id, module: e.module, workflow: e.workflow, tool: TOOL_LABEL[TOOL_OF[e.tool] ?? "copilot"], prompt: e.prompt, whenToUse: e.whenToUse, check: e.check, createdAt: e.createdAt.toISOString() }));
 
   return (

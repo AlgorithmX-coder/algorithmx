@@ -8,6 +8,7 @@ import { emailTaken, findUserByEmail, normaliseEmail } from "@/app/lib/emailIden
 import { ACCOUNT_EXISTS_CODE } from "@/app/lib/existingAccount";
 
 import { passwordProblem } from "@/app/lib/passwordPolicy";
+import { cleanPreferredName, preferredNameProblem } from "@/app/lib/learnerName";
 
 /* Launch policy: a fresh account signing up through a course's own
  * themed auth page gets that course for free, there and then, so they
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   if (!limited.ok) return tooManyResponse(limited);
 
   try {
-    const { name, email: rawEmail, password, course } = await request.json();
+    const { name, email: rawEmail, password, course, preferredName: rawPreferred } = await request.json();
     /* Stored trimmed and lowercased, and refused if any account already
        holds the address in any case (app/lib/emailIdentity.ts says why). */
     const email = normaliseEmail(rawEmail);
@@ -48,6 +49,14 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    /* Optional: the name the workplace courses greet them by. Markup is
+       stripped and an empty value stores nothing (app/lib/learnerName.ts). */
+    const preferredBad = preferredNameProblem(rawPreferred);
+    if (preferredBad) {
+      return NextResponse.json({ error: preferredBad }, { status: 400 });
+    }
+    const preferredName = cleanPreferredName(rawPreferred);
 
     /* One rule for every place a password is set (app/lib/passwordPolicy.ts). */
     const weak = passwordProblem(password);
@@ -85,7 +94,7 @@ export async function POST(request: Request) {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     const user = await prisma.user.create({
-      data: { name, email, hashedPassword },
+      data: { name, email, hashedPassword, preferredName },
     });
 
     /* Free course access on signup (see FREE_ON_SIGNUP note above).
