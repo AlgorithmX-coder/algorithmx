@@ -45,10 +45,11 @@ export function drawFinal(manifest: ModuleManifest, trackProve: ProveItem[]): Pr
 /* Copied from ClearedPlayer.tsx line 275 (shuffleChoices). Each choose
  * item's options in a fresh random order, the answer index moved with its
  * option. Only for a manifest that asks (shuffleOptions); called from
- * state initialisers and the retry, never from a memo. */
+ * state initialisers and the retry, never from a memo. Unlike the
+ * original, an item marked fixedOrder (a scale) keeps its authored order. */
 export function shuffleChoices(items: ProveItem[]): ProveItem[] {
   return items.map((q) => {
-    if (q.kind !== "choose") return q;
+    if (q.kind !== "choose" || q.fixedOrder) return q;
     const order = shuffle(q.options.map((_, i) => i));
     return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
   });

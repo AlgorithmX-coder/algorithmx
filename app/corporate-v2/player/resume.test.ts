@@ -139,9 +139,10 @@ describe("resume: Prove", () => {
       for (const track of ["general", "finance"] as const) {
         const { block: b } = resolveTrack(m, track);
         const d = drawProveRefs(m, b.prove);
-        const chooseRefs = d.refs.filter((r, k) => d.items[k].kind === "choose");
+        const chooseRefs = d.refs.filter((r, k) => { const q = d.items[k]; return q.kind === "choose" && !q.fixedOrder; });
         expect(chooseRefs.length, `${m.course} module ${m.n} has choose items`).toBeGreaterThan(0);
-        expect(chooseRefs.every((r) => Array.isArray(r.o)), "every choose item saves its order").toBe(true);
+        expect(chooseRefs.every((r) => Array.isArray(r.o)), "every shuffled choose item saves its order").toBe(true);
+        expect(d.refs.filter((r, k) => { const q = d.items[k]; return q.kind === "choose" && q.fixedOrder; }).every((r) => r.o === undefined), "scale items keep their order").toBe(true);
         expect(d.refs.filter((r, k) => d.items[k].kind === "classify").every((r) => r.o === undefined), "classify items keep their order").toBe(true);
         /* the learner picks the option they saw in each place on the first three items */
         const answers = d.items.map((q, k) => (k < 3 ? (q.kind === "classify" ? q.options[0] : "0") : null));
@@ -165,6 +166,26 @@ describe("resume: Prove", () => {
     const back = restoreProve(m, b.prove, { refs, answers })!;
     expect(back.items).toEqual(b.prove);
     expect(scoreProve(back.items, back.answers, m.passMark).correct).toBe(1);
+  });
+
+  it("puts a scale item saved shuffled back in its authored order, the answer on the same option", () => {
+    const m = getModule(5)!;
+    const bank = m.final!.bank;
+    const i = bank.findIndex((q) => q.kind === "choose" && q.fixedOrder);
+    const q = bank[i];
+    if (q.kind !== "choose") throw new Error("no scale item in the bank");
+    /* saved by the earlier build: options shown reversed, the learner picked the second one they saw */
+    const o = q.options.map((_, k) => k).reverse();
+    const seen = o.map((k) => q.options[k]);
+    const back = restoreProve(m, [], { refs: [{ s: "b", i, o, h: itemPrint(q) }], answers: ["1"] })!;
+    expect(back).not.toBeNull();
+    expect(back.items[0]).toEqual(q);
+    expect(back.refs[0].o).toBeUndefined();
+    expect(q.options[Number(back.answers[0])]).toBe(seen[1]);
+    /* restored again from what is saved next, it stays put */
+    const again = restoreProve(m, [], JSON.parse(JSON.stringify({ refs: back.refs, answers: back.answers })))!;
+    expect(again.items[0]).toEqual(q);
+    expect(again.answers).toEqual(back.answers);
   });
 
   it("takes a snapshot's attempt only where it belongs", () => {
