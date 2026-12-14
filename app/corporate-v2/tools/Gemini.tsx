@@ -54,7 +54,7 @@ export default function Gemini(props: ToolProps) {
   const free = tier === "consumer-free";
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
-  const first = learnerName.trim().split(/\s+/)[0] || learnerName;
+  const first = learnerName.trim() || learnerName;
   const domain = `${firmName.toLowerCase().replace(/\b(llp|ltd|limited|plc)\b/g, "").replace(/[^a-z]/g, "") || "workspace"}.co.uk`;
 
   const composer = (

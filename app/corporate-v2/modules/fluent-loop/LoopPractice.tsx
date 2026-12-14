@@ -331,7 +331,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   }
 
   /* ---------- the screen ---------- */
-  const first = learnerName.trim().split(/\s+/)[0] || learnerName;
+  const first = learnerName.trim() || learnerName;
   const domain = domainOf(firmName);
   const me: Person = { name: learnerName, address: addressOf(first, domain), company: firmName };
   const lastUser = [...st.messages].reverse().find((m) => m.role === "user");

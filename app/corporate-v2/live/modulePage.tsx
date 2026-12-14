@@ -81,7 +81,7 @@ export async function liveModulePage({
       firmTool={defaultToolFor(firm)}
       aiRules={aiRules}
       accountTool={accountTool}
-      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email)}
+      learnerName={firstNameOf(enrolment.user.name, enrolment.user.email, enrolment.user.preferredName)}
       courseMap={courseMap}
       resume={resume}
       live

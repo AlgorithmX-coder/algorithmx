@@ -21,6 +21,23 @@
 .fh-h1 { font-family: var(--fh-display); font-size: 38px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; color: var(--fh-ink); margin: 0; text-wrap: balance; }
 .fh-grad { background: var(--fh-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fh-sum { color: var(--fh-muted); font-size: 14px; }
+/* "Not your name? Change it" under the greeting (NameChange.tsx). */
+.fh-hi { min-width: 0; }
+.fh-name-btn { display: inline-block; margin-top: 8px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--fh-muted); cursor: pointer; }
+.fh-name-btn span { color: var(--fh-ink); text-decoration: underline; text-underline-offset: 3px; }
+.fh-name-btn:hover span { color: #5b3fd6; }
+.fh-name-btn:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 3px; border-radius: 4px; }
+.fh-name-form { margin-top: 10px; }
+.fh-name-form label { display: block; font-size: 13px; color: var(--fh-muted); margin-bottom: 6px; }
+.fh-name-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fh-name-row input { flex: 1 1 150px; min-width: 0; max-width: 240px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--fh-edge); background: #fff; font: inherit; font-size: 15px; color: var(--fh-ink); margin: 0; }
+.fh-name-row input:focus { outline: 0; border-color: #5b3fd6; box-shadow: 0 0 0 3px rgba(91, 63, 214, 0.16); }
+.fh-name-save, .fh-name-cancel { height: 38px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.fh-name-save { border: 0; background: #2a1f7a; color: #fff; }
+.fh-name-save[disabled] { opacity: 0.7; cursor: default; }
+.fh-name-cancel { border: 1px solid var(--fh-edge); background: transparent; color: var(--fh-ink); }
+.fh-name-save:focus-visible, .fh-name-cancel:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 2px; }
+.fh-name-err { margin: 6px 0 0; font-size: 13px; color: #b42318; }
 
 /* the pick-up card, and the certificate card in its place */
 .fh-card { position: relative; overflow: hidden; border-radius: 22px; padding: 28px 30px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #6b58e0 0%, #3a2aa0 45%, #1c1456 100%); box-shadow: 0 24px 60px -20px rgba(58, 42, 160, 0.65); }

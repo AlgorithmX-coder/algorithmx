@@ -78,7 +78,7 @@ export default function Claude(props: ToolProps) {
   };
   const empty = messages.length === 0;
   const streaming = messages.some((m) => m.pending);
-  const first = learnerName.trim().split(/\s+/)[0] || learnerName;
+  const first = learnerName.trim() || learnerName;
 
   const composer = (
     <div className="cld-wrap">
