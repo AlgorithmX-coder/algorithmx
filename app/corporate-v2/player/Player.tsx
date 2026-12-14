@@ -35,6 +35,11 @@ import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
 import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { GENERIC_AI_RULES_PANEL, type AiRulesPanel } from "@/app/lib/firmAiRules";
 import AiRulesBlock from "./AiRulesBlock";
+import Drawer, { DrawerButton } from "./drawer/Drawer";
+import NotesPanel from "@/app/ai-fluent/notes/NotesPanel";
+import { NOTE_SAVED } from "@/app/ai-fluent/notes/notes";
+import { useNotes } from "@/app/ai-fluent/notes/useNotes";
+import { learnScreenText, learnScreenTitle } from "@/app/ai-fluent/notes/cardText";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -128,6 +133,24 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const [learnCoach, setLearnCoach] = useState<LearnCoach | null>(null);
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
   const [bestFluent, setBestFluent] = useState<FluentVerdict | undefined>(undefined);
+  /* AI Fluent's Notes (UAT 12-14): a drawer beside the screen, on every
+   * phase. Not modal, so a Prove item's answers stay usable while it is
+   * open; the screen underneath is never unmounted. */
+  const notes = useNotes(live);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const notesBtn = useRef<HTMLButtonElement>(null);
+  const closeNotes = useCallback(() => setNotesOpen(false), []);
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showToast = useCallback((s: string) => {
+    setToast(s);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2800);
+  }, []);
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+  const [savedLearn, setSavedLearn] = useState<Record<number, boolean>>({});
 
   /* ---- persistence: the live player's calls, scores and places only ----
    * Every save goes through a queue that retries, keeps the newest place
@@ -288,6 +311,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     </>
   );
 
+  const fluentNotes = course === "ai-fluent";
+  const moduleTitles = useMemo(() => Object.fromEntries(courseMap.map((m) => [m.n, m.title])), [courseMap]);
+
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
   let coach: ReactNode = null;
@@ -298,6 +324,26 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const st = learnState[screen.i] ?? {};
     const setSt = (patch: LearnState) => setLearnState((all) => ({ ...all, [screen.i]: { ...(all[screen.i] ?? {}), ...patch } }));
     const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach });
+    /* AI Fluent: keep this Learn screen as a note */
+    const learnI = screen.i;
+    const saveCard =
+      fluentNotes && L.kind !== "intro" ? (
+        <button
+          type="button"
+          className="cv2-btn fn-save"
+          disabled={!!savedLearn[learnI]}
+          onClick={async () => {
+            const { note, error } = await notes.create({ title: learnScreenTitle(L, manifest.title), body: learnScreenText(L, t, firm), module: manifest.n, source: "card" });
+            if (note) setSavedLearn((all) => ({ ...all, [learnI]: true }));
+            showToast(note ? NOTE_SAVED : (error ?? ""));
+          }}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 2.5h8v11l-4-2.6-4 2.6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+          {savedLearn[learnI] ? "Saved to my notes" : "Save to my notes"}
+        </button>
+      ) : null;
     where = `Module ${manifest.n} · Learn ${learnAt} of ${learnScreens.length}`;
     left = v.page;
     coach = (
@@ -317,6 +363,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             {phaseList}
           </>
         )}
+        {saveCard}
       </Coach>
     );
   } else if (screen.kind === "practise") {
@@ -539,6 +586,36 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       exitHref={exit}
       coach={coach}
       resizable
+      actions={
+        fluentNotes ? (
+          <DrawerButton
+            label="Notes"
+            open={notesOpen}
+            onClick={() => setNotesOpen((o) => !o)}
+            btnRef={notesBtn}
+            icon={
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3.5 2.5h6l3 3v8h-9z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M5.5 8h5M5.5 10.5h3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            }
+          />
+        ) : undefined
+      }
+      overlay={
+        fluentNotes ? (
+          <>
+            {notesOpen && (
+              <Drawer name="notes" label="Notes" eyebrow={courseDef.brand} modal={false} onClose={closeNotes} returnFocus={notesBtn}>
+                <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} />
+              </Drawer>
+            )}
+            <div className="fn-toast" role="status" aria-live="polite">
+              {toast}
+            </div>
+          </>
+        ) : undefined
+      }
     >
       <div className="cvp-screen" key={cur}>
         {left}

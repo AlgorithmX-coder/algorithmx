@@ -33,6 +33,8 @@ export function Workstation({
   mark,
   backdrop,
   resizable = false,
+  actions,
+  overlay,
 }: {
   course: string;
   /** A course's own look (AI Cleared, owner 2026-12-09): its lockup in
@@ -43,6 +45,11 @@ export function Workstation({
   /** A drag handle between the screen and the coach (the course player;
    * off for the marketing hero and the galleries). */
   resizable?: boolean;
+  /** More top-bar buttons, before Course (the course player's drawers). */
+  actions?: ReactNode;
+  /** Drawn over the desk inside the shell, so it takes the course's look
+   * (the course player's drawers). */
+  overlay?: ReactNode;
   /** Not shown: the top bar names no company (owner, 2026-12-09). Kept so
    * existing callers need not change. */
   firm?: string;
@@ -78,6 +85,7 @@ export function Workstation({
             <small>Change</small>
           </button>
         )}
+        {actions}
         <Link href={exitHref} className="cv2-exit">Course</Link>
       </header>
       <div className="cv2-body" style={coachW.style}>
@@ -85,6 +93,7 @@ export function Workstation({
         {resizable && <CoachGrip width={coachW.width} setWidth={coachW.setWidth} viewport={coachW.viewport} />}
         {coach}
       </div>
+      {overlay}
     </div>
   );
 }

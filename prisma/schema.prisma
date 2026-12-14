@@ -53,6 +53,7 @@ model User {
   orgMemberships      OrgMember[]
   seats               Seat[]
   enrolments          Enrolment[]
+  fluentNotes         FluentNote[]
   packShareLinks      PackShareLink[]
   classesTaught       Class[]
   proProgress         ProProgress[]
@@ -773,6 +774,7 @@ model Enrolment {
   attempts    SandboxAttempt[]
   certificate Certificate?
   playbook    PlaybookEntry[]
+  notes       FluentNote[]
 
   @@unique([userId, productId])
   @@index([orgId])
@@ -837,6 +839,29 @@ model PlaybookEntry {
 
   enrolment Enrolment @relation(fields: [enrolmentId], references: [id], onDelete: Cascade)
 
+  @@index([enrolmentId])
+}
+
+/// AI Fluent: a learner's own notes (UAT 12-14). Plain text they wrote or
+/// saved from a Learn screen; theirs alone, deleted with the account or the
+/// enrolment. At most 200 per learner, each up to 4,000 characters.
+model FluentNote {
+  id          String    @id @default(cuid())
+  userId      String
+  enrolmentId String
+  /// The module it was written in; null = not tied to one.
+  module      Int?
+  title       String?
+  body        String
+  /// "card" (saved from a Learn screen) or "typed".
+  source      String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrolment Enrolment @relation(fields: [enrolmentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
   @@index([enrolmentId])
 }
 

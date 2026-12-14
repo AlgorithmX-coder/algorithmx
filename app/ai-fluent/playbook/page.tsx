@@ -8,10 +8,13 @@ import { K } from "@/app/ai-cleared/engine/tokens";
 import Frame from "@/app/ai-cleared/Frame";
 import CourseAside from "@/app/ai-cleared/CourseAside";
 import PlaybookList from "./PlaybookList";
+import PlaybookNotes from "./PlaybookNotes";
+import { FLUENT_MODULE_LIST } from "@/app/ai-fluent/manifests";
+import { MAX_NOTES, toNoteRow } from "@/app/ai-fluent/notes/notes";
 
 /* /ai-fluent/playbook: the learner's saved prompts, grouped by workflow,
- * printable from the browser. The learner's, not the firm's: the admin
- * never sees this page. */
+ * then their own notes (My notes), printable from the browser. The
+ * learner's, not the firm's: the admin never sees this page. */
 export const dynamic = "force-dynamic";
 
 const TOOL_OF: Record<string, keyof typeof TOOL_LABEL> = { COPILOT: "copilot", CHATGPT: "chatgpt", GEMINI: "gemini", CLAUDE: "claude" };
@@ -22,7 +25,12 @@ export default async function PlaybookPage() {
   const enrolment = await getEnrolment(session.user.id, "ai-fluent");
   if (!enrolment) redirect("/ai-fluent/course");
 
-  const entries = await prisma.playbookEntry.findMany({ where: { enrolmentId: enrolment.id }, orderBy: [{ module: "asc" }, { createdAt: "asc" }] });
+  const [entries, noteRows] = await Promise.all([
+    prisma.playbookEntry.findMany({ where: { enrolmentId: enrolment.id }, orderBy: [{ module: "asc" }, { createdAt: "asc" }] }),
+    prisma.fluentNote.findMany({ where: { userId: session.user.id, enrolmentId: enrolment.id }, orderBy: { createdAt: "desc" }, take: MAX_NOTES }),
+  ]);
+  const notes = noteRows.map(toNoteRow);
+  const moduleTitles = Object.fromEntries(FLUENT_MODULE_LIST.map((m) => [m.n, m.title]));
   const first = firstNameOf(enrolment.user.name, enrolment.user.email, enrolment.user.preferredName);
   const rows = entries.map((e) => ({ id: e.id, module: e.module, workflow: e.workflow, tool: TOOL_LABEL[TOOL_OF[e.tool] ?? "copilot"], prompt: e.prompt, whenToUse: e.whenToUse, check: e.check, createdAt: e.createdAt.toISOString() }));
 
@@ -42,6 +50,11 @@ export default async function PlaybookPage() {
       ) : (
         <PlaybookList entries={rows} />
       )}
+      <section aria-labelledby="my-notes" style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 34 }}>
+        <span className="cf-eyebrow" id="my-notes" style={{ alignSelf: "flex-start" }}>My notes</span>
+        <p className="cf-note" style={{ margin: 0, maxWidth: "60ch" }}>What you wrote in the Notes panel or saved from a Learn screen, newest first by module.</p>
+        <PlaybookNotes initial={notes} moduleTitles={moduleTitles} />
+      </section>
       <p className="cf-note" style={{ marginTop: 22, maxWidth: "60ch" }}>Everything here was written about invented practice material. The prompts are stored on your enrolment and deleted with it.</p>
     </Frame>
   );

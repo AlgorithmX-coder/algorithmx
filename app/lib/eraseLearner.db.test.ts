@@ -74,6 +74,7 @@ describe.skipIf(!RUN)("eraseLearner on a private database", async () => {
     await prisma.moduleProgress.create({ data: { enrolmentId: enrolmentIds[0], module: 1, completedAt: new Date() } });
     await prisma.sandboxAttempt.create({ data: { enrolmentId: enrolmentIds[0], module: 2, tool: "COPILOT", verdict: "OK" } });
     await prisma.playbookEntry.create({ data: { enrolmentId: enrolmentIds[1], module: 1, workflow: "w", tool: "CLAUDE", prompt: "my own words" } });
+    await prisma.fluentNote.create({ data: { userId, enrolmentId: enrolmentIds[1], module: 4, title: "A note", body: "my own note", source: "typed" } });
     await prisma.certificate.create({ data: { enrolmentId: enrolmentIds[0], orgId, serial: `AXC-${run}`, score: 90, expiresAt: new Date(Date.now() + 864e8) } });
     await prisma.modelCall.create({ data: { userId, course: "AI_CLEARED", route: "grade" } });
     await prisma.modelCall.create({ data: { userId: bystanderId, course: "AI_CLEARED", route: "grade" } });
@@ -119,6 +120,7 @@ describe.skipIf(!RUN)("eraseLearner on a private database", async () => {
       moduleProgress: await prisma.moduleProgress.count({ where: { enrolmentId: { in: enrolmentIds } } }),
       sandboxAttempt: await prisma.sandboxAttempt.count({ where: { enrolmentId: { in: enrolmentIds } } }),
       playbookEntry: await prisma.playbookEntry.count({ where: { enrolmentId: { in: enrolmentIds } } }),
+      fluentNote: await prisma.fluentNote.count({ where: { OR: [{ userId }, { enrolmentId: { in: enrolmentIds } }] } }),
       certificate: await prisma.certificate.count({ where: { enrolmentId: { in: enrolmentIds } } }),
       entitlement: await prisma.entitlement.count({ where: { userId } }),
       orgMember: await prisma.orgMember.count({ where: { userId } }),
