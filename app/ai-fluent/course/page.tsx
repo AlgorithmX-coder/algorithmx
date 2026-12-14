@@ -61,7 +61,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
      three stages, worked out from the saved progress in ./home/model.ts. */
   const model = fluentHome(
     FLUENT_MODULE_LIST,
-    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, completedAt: m.completedAt })),
+    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt })),
     !!enrolment.completedAt,
   );
 
