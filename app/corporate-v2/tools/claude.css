@@ -103,10 +103,12 @@
 .cld-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
 .cld-ib.ghost { position: absolute; top: 6px; right: 15px; z-index: 5; }
 .cld-ib.ghost svg.d { width: 19px; height: 19px; stroke-width: 1.4; }
-.cld-hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 16px 52px; }
+/* safe center: when the hero runs out of height its content overflows
+ * downwards, where the composer can measure it and stop growing (useAutoGrow). */
+.cld-hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 0 16px 52px; }
 .cld-hero h1 { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; font-family: var(--cld-serif); font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: -0.02em; color: var(--cld-ink); }
 .cld-spark { width: 33px; height: 33px; display: block; }
-.cld-wrap { width: 100%; max-width: 656px; }
+.cld-wrap { flex: none; width: 100%; max-width: 656px; }
 .cld-comp { display: flex; flex-direction: column; min-height: 101px; padding: 15px 14px 12px 16px; background: var(--cld-field); border: 1px solid var(--cld-field-line); border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035); cursor: text; }
 .cld-comp:focus-within { border-color: #cfccc2; }
 .cld[data-theme="dark"] .cld-comp:focus-within { border-color: #4a4a4a; }

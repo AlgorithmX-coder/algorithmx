@@ -216,7 +216,7 @@ export default function Claude(props: ToolProps) {
           </header>
         )}
         {empty ? (
-          <div className="cld-hero">
+          <div className="cld-hero" data-grow-room>
             {x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}
             {composer}
           </div>

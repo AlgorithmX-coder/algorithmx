@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import { Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { COP_PREFS, CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
 import "./copilot.css";
@@ -56,7 +56,11 @@ export default function Copilot(props: ToolProps) {
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  useAutoGrow(ta, draft, 200);
+  /* Once the draft wraps, or a file or web search is on, the tall layout:
+     the text across the top, + and send on one row beneath it. */
+  const multi = useMultiline(ta, draft, 24);
+  const tall = multi || !!attachment || !!webSearch;
+  useAutoGrow(ta, draft, 200, tall);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -81,7 +85,7 @@ export default function Copilot(props: ToolProps) {
   );
 
   const composer = (
-    <div className="cop-comp" data-att={attachment ? "1" : "0"} onClick={() => ta.current?.focus()}>
+    <div className="cop-comp" data-att={attachment ? "1" : "0"} data-multi={tall ? "1" : "0"} onClick={() => ta.current?.focus()}>
       {attachment && (
         <div className="cop-att">
           <span className="ic"><D n="file" /></span>
@@ -182,7 +186,7 @@ export default function Copilot(props: ToolProps) {
         </header>
 
         {empty ? (
-          <div className="cop-hero">
+          <div className="cop-hero" data-grow-room>
             <div className="cop-stack">
               {x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}
               {composer}
