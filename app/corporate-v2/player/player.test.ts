@@ -6,8 +6,10 @@ vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class", style: { fontFamily: "font" } });
   return { Google_Sans_Flex: font };
 });
-import { DEFAULT_FIRM, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
+import { DEFAULT_FIRM, TRACKS, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_LIST, getAwarenessModule } from "@/app/cyber-awareness/manifests";
+import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
+import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 import { MODULE_2 } from "@/app/ai-cleared/manifests/module2";
 import { buildScreens, CARD_BUDGET, itemCount, legacyPractiseScreens, partsFor, partsOf, screenWeight, sliceFor, startOf, withoutTapLine } from "./screens";
 import { drawProve, isRight, scoreProve, stableProve } from "./prove";
@@ -21,6 +23,11 @@ const FIRM = { ...DEFAULT_FIRM, name: "Marlow Fenwick LLP", contactName: "Priya 
 
 function modules(): ModuleManifest[] {
   return AWARENESS_MODULE_LIST.map((m) => getAwarenessModule(m.n)!);
+}
+
+/* Every AI Fluent and AI Cleared module. */
+function workplaceModules(): ModuleManifest[] {
+  return [...FLUENT_MODULE_LIST.map((m) => getFluentModule(m.n)!), ...MODULE_LIST.map((m) => getModule(m.n)!)];
 }
 
 describe("splitting learn screens", () => {
@@ -148,6 +155,38 @@ describe("prove", () => {
       expect(stableProve(m, block.prove)).toEqual(block.prove);
       expect(drawProve(m, block.prove)).toHaveLength(stableProve(m, block.prove).length);
     }
+  });
+
+  it("shuffles the options on every AI Fluent and AI Cleared module, final assessments included", () => {
+    for (const m of workplaceModules()) {
+      expect(m.shuffleOptions, `${m.course ?? "ai-cleared"} module ${m.n}`).toBe(true);
+    }
+  });
+
+  it("moves the answer with its option on every AI Fluent and AI Cleared draw, and leaves classify items alone", () => {
+    for (const m of workplaceModules()) {
+      for (const track of TRACKS) {
+        const { block } = resolveTrack(m, track);
+        const pool = [...block.prove, ...(m.final?.bank ?? [])];
+        for (const q of drawProve(m, block.prove)) {
+          const src = pool.find((p) => p.kind === q.kind && p.stem === q.stem && p.why === q.why && [...p.options].sort().join("|") === [...q.options].sort().join("|"));
+          expect(src, `${m.course} module ${m.n} ${track}: "${q.stem}" comes from the module`).toBeTruthy();
+          if (q.kind === "choose" && src!.kind === "choose") expect(q.options[q.answer]).toBe(src!.options[src!.answer]);
+          if (q.kind === "classify") expect(q).toEqual(src);
+        }
+      }
+    }
+  });
+
+  it("puts the right answer in every position across attempts", () => {
+    const m = getFluentModule(1)!;
+    const { block } = resolveTrack(m, "general");
+    const seen = new Set<number>();
+    for (let k = 0; k < 200; k++) {
+      const q = drawProve(m, block.prove)[0];
+      if (q.kind === "choose") seen.add(q.answer);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2]);
   });
 
   it("marks and passes as the live player does", () => {

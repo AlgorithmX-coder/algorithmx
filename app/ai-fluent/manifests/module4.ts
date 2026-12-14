@@ -21,6 +21,7 @@ export const FLUENT_MODULE_4: ModuleManifest = {
   minutes: 20,
   course: "ai-fluent",
   promise: "Turn a long document into the one page a named reader needs, and know what the summary left out.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

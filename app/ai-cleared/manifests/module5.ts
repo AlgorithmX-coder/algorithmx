@@ -150,6 +150,7 @@ export const MODULE_5: ModuleManifest = {
   title: "Shadow AI and when to ask",
   minutes: 16,
   promise: "Spot the AI that reads your work without anyone deciding, and know exactly what to do on the day something has already gone in.",
+  shuffleOptions: true,
   passMark: 8,
   final: { draw: 10, fromTrack: 4, bank: BANK },
   learn: [

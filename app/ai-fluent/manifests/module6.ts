@@ -21,6 +21,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
   minutes: 22,
   course: "ai-fluent",
   promise: "Ask the right question of a table, and catch the figure the tool guessed.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

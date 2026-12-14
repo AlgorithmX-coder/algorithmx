@@ -39,6 +39,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
   minutes: 22,
   course: "ai-fluent",
   promise: "One complete piece of work on your own desk, from brief to verified output, with the prompt saved to your playbook.",
+  shuffleOptions: true,
   passMark: 8,
   learn: [
     {

@@ -10,6 +10,7 @@ export const MODULE_1: ModuleManifest = {
   title: "What happens to what you type",
   minutes: 18,
   promise: "Know, from the window in front of you, whether what you type stays private.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

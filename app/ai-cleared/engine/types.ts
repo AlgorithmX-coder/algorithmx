@@ -883,7 +883,8 @@ export interface ModuleManifest {
   course?: "ai-cleared" | "ai-fluent" | "cyber-awareness";
   /* Shuffle each choose item's options once per attempt (held in state,
    * so a re-render never reorders them) so the right answer has no fixed
-   * place. Absent = the authored order, which AI Cleared and AI Fluent use. */
+   * place. Every AI Cleared, AI Fluent and Cyber Awareness module sets it;
+   * absent = the authored order. Classify items keep their fixed order. */
   shuffleOptions?: boolean;
   /* What the dock (the right-hand column; the Desk drawer on a phone)
    * shows instead of the firm's AI tool rules and the four data classes,
