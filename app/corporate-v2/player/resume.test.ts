@@ -5,7 +5,7 @@ import { getModule } from "@/app/ai-cleared/manifests";
 import { buildScreens, startOf, type V2Screen } from "./screens";
 import { scoreProve } from "./prove";
 import { drawProveRefs, itemPrint, parseSnapshot, proveToRestore, restoreProve, resumeIndex, screenFor, type CorpSnapshot, type ResumeFrom } from "./resume";
-import { createSaveQueue } from "./saveQueue";
+import { createSaveQueue } from "@/app/lib/saveQueue";
 import { mergeScreenBodies, type ScreenBody } from "./progress";
 
 const FIRM = { ...DEFAULT_FIRM, name: "Marlow Fenwick LLP", contactName: "Priya Nair", contactRole: "Head of IT and Security" };
