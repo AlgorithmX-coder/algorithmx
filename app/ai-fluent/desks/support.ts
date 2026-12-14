@@ -267,7 +267,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", stem: "The explanation mentions that the queue was uncovered on Thursday afternoons. What happens?", options: ["Leave it; it is honest.", "Take it out: the brief said nothing about internal staffing, and the customer did not ask why.", "Soften it."], answer: 1, why: "Honest about what happened to the customer, silent about internal arrangements. The brief's constraint decides, and the check enforces it." },
+      { kind: "choose", scenario: "The explanation mentions that the queue was uncovered on Thursday afternoons.", stem: "What happens?", options: ["Leave it in: it is honest and open with them.", "Take it out: it is internal staffing.", "Soften it so it sounds less blunt."], answer: 1, why: "Honest about what happened to the customer, silent about internal arrangements. The brief's constraint decides, and the check enforces it." },
     ],
   },
 };

@@ -395,7 +395,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
                 <blockquote className="cvp-stem-quote">&ldquo;{t(q.stem)}&rdquo;</blockquote>
               </>
             ) : (
-              <h1 className="cvp-h1 cvp-stem">{t(q.stem)}</h1>
+              <>
+                {q.scenario && <p className="cvp-scenario">{t(q.scenario)}</p>}
+                <h1 className="cvp-h1 cvp-stem">{t(q.stem)}</h1>
+              </>
             )}
           </div>
         </article>
@@ -418,6 +421,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         hint="One pick. You will see the answer straight away."
         next={{ label: last ? "See my result" : "Next item", onClick: next, disabled: picked === null }}
       >
+        {sim && q.kind === "choose" && q.scenario && <p className="cvp-coach-stem cvp-scenario">{t(q.scenario)}</p>}
         {sim && <p className="cvp-coach-stem">{t(q.stem)}</p>}
         <div className="cvp-opts" data-variant={q.kind === "choose" ? "text" : "class"} role="group" aria-label={`Item ${screen.i + 1}`}>
           {q.kind === "classify"

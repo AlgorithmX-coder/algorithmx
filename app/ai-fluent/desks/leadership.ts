@@ -268,7 +268,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", stem: "The cover note names the print division and the four roles. What happens?", options: ["Leave it; the board needs the detail.", "Take it out: the brief said \"a proposed consultation\" only, and the partners decided nothing is written before the team is told.", "Put it in an appendix."], answer: 1, why: "The brief's constraint and the partners' decision both say out. The detail is in the pack for the meeting; the cover note is the page most likely to be forwarded." },
+      { kind: "choose", scenario: "The cover note names the print division and the four roles.", stem: "What happens?", options: ["Leave it in: the board needs the full detail.", "Take it out: the team must be told first.", "Move it into an appendix to the note."], answer: 1, why: "The brief's constraint and the partners' decision both say out. The detail is in the pack for the meeting; the cover note is the page most likely to be forwarded." },
     ],
   },
 };

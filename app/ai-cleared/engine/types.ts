@@ -855,7 +855,9 @@ export type Practise = SandboxPractise | SortPractise | SituationsPractise | Ref
 
 export type ProveItem =
   | { kind: "classify"; stem: string; options: DataClass[]; answer: DataClass; why: string; from?: number }
-  | { kind: "choose"; stem: string; options: string[]; answer: number; why: string; sim?: SimRef; from?: number };
+  /* `scenario` is the situation, shown above the question on its own line;
+   * `stem` is then the question alone. Absent for a bare question. */
+  | { kind: "choose"; scenario?: string; stem: string; options: string[]; answer: number; why: string; sim?: SimRef; from?: number };
 
 /* ---- the per-track block and the module ---- */
 

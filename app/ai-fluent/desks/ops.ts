@@ -265,7 +265,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     ],
     prove: [
       ...SHARED_PROVE[9],
-      { kind: "choose", stem: "The briefing helpfully includes the new office's alarm code. What happens?", options: ["Leave it; staff need it.", "Take it out: the brief said no alarm code, and a code is given in person, not on a page sent to everyone.", "Put it in a footnote."], answer: 1, why: "A constraint in the brief and a restricted item in the firm's data rules. The check catches it before it leaves." },
+      { kind: "choose", scenario: "The briefing helpfully includes the new office's alarm code.", stem: "What happens?", options: ["Leave it in: staff will need it on day one.", "Take it out: codes are only given in person.", "Move it to a footnote at the end."], answer: 1, why: "A constraint in the brief and a restricted item in the firm's data rules. The check catches it before it leaves." },
     ],
   },
 };
