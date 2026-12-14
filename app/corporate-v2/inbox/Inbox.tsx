@@ -328,6 +328,7 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
       steps={MSGS.length}
       at={MSGS.filter((x) => isDone(x, picks[x.i])).length}
       exitHref={exitHref ?? START}
+      resizable
       coach={
         <Coach eyebrow={eyebrow} title={title} task={task} rules={rules} hint={`${MSGS.filter((x) => isDone(x, picks[x.i])).length} of ${MSGS.length} sorted`} next={next}>
           {verdict && (

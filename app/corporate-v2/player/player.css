@@ -250,7 +250,7 @@
 .cv2-mark:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 3px; }
 .cv2[data-look="cleared"] .cv2-chip { background: rgba(231, 244, 236, 0.85); }
 .cv2[data-look="cleared"] .cv2-toolchip { background: rgba(255, 255, 255, 0.85); }
-.cv2[data-look="cleared"] .cv2-body { gap: 14px; padding: 14px; }
+.cv2[data-look="cleared"] .cv2-body { --cv2-gutter: 14px; padding: 14px; }
 
 /* the coach and the reading page: frosted glass, a lit top edge */
 .cv2[data-look="cleared"] .cv2-coach,

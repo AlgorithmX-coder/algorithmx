@@ -545,6 +545,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       onChangeTool={() => router.push(`${pickerHref}?back=${encodeURIComponent(window.location.pathname + window.location.search)}`)}
       exitHref={exit}
       coach={coach}
+      resizable
     >
       <div className="cvp-screen" key={cur}>
         {left}
