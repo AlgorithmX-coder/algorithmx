@@ -317,7 +317,7 @@ const GENERAL_FIFTH: ProveItem = {
   kind: "choose",
   scenario: "The draft came back with gaps for [name] and [amount].",
   stem: "When do the real details go in?",
-  options: ["Never: the gaps are safer, so send it as it is.", "Afterwards, by you, in your own email or file.", "In a follow-up prompt, once the draft is right."],
+  options: ["In the first prompt, so the draft reads well.", "Afterwards, by you, in your own email or file.", "In a follow-up prompt, once the draft is right."],
   answer: 1,
   why: "The tool never sees them. You add them where the real data already lives.",
 };
@@ -326,7 +326,7 @@ const FINANCE_FIFTH: ProveItem = {
   kind: "choose",
   scenario: "You need board commentary on a rise in payroll.",
   stem: "What goes in the prompt?",
-  options: ["The payroll lines, so the tool can see the cause.", "The rise and its causes, with gaps for totals.", "The two new starters' salaries, without their names."],
+  options: ["The payroll lines, so that the tool can see the cause.", "The size of the rise and its causes, with no payroll lines.", "The two new starters' salaries, without their names."],
   answer: 1,
   why: "The tool needs the story, not the payroll. Salaries are RESTRICTED, with or without names.",
 };
