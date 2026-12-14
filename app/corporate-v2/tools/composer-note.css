@@ -1,0 +1,6 @@
+/* ComposerNote (shared.tsx): a course line just above a tool's composer,
+ * in the AI Fluent violet so it reads as the course speaking, not the
+ * vendor. Only drawn when a practice asks for it. */
+.tool-cnote { display: flex; align-items: flex-start; gap: 8px; width: 100%; max-width: 760px; box-sizing: border-box; margin: 0 auto 8px; padding: 8px 12px; border: 1.5px solid #5744c9; border-radius: 10px; background: #f4f1ff; color: #2a2370; font: 600 13px/1.4 var(--cv2-sans, system-ui, sans-serif); text-align: left; }
+.tool-cnote svg { flex: none; width: 16px; height: 16px; margin-top: 1px; display: inline-block; }
+.tool-cnote span { min-width: 0; overflow-wrap: anywhere; }

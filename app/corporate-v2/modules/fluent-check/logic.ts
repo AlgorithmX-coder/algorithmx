@@ -96,6 +96,25 @@ export function appOf(doc: AttachedDocument): MaterialApp {
   return "word";
 }
 
+export const APP_NAME: Record<MaterialApp, string> = { excel: "Excel", outlook: "Outlook", teams: "Teams", word: "Word" };
+const SOURCE_WORD: Record<MaterialApp, string> = { excel: "sheet", outlook: "emails", teams: "transcript", word: "document" };
+
+/** UAT 12-14 point 24: how to check a reply against its source, as two
+ * plain steps in the Do-this box. With the reply in Edge, the source is
+ * behind it on the taskbar; with the reply in the app's own Copilot pane,
+ * the source is beside it. */
+export function spotSteps(title: string, app: MaterialApp, inPane: boolean): string[] {
+  if (inPane)
+    return [
+      `The reply is in the Copilot pane; ${title} is beside it.`,
+      `Compare the reply line by line with the ${SOURCE_WORD[app]}, then click the line that does not match.`,
+    ];
+  return [
+    `Open ${title}: click the ${APP_NAME[app]} icon on the taskbar at the bottom.`,
+    `Compare it line by line with the reply (the Edge icon takes you back), then click the line that does not match.`,
+  ];
+}
+
 /** Whether the learner's Copilot answers inside the Office app (its pane
  * can show a reply whose sentences are picked). Word's Copilot pane has no
  * pickable sentences, so a Copilot learner reads that reply in Copilot in

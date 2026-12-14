@@ -104,9 +104,30 @@ export const FLUENT_MODULE_2: ModuleManifest = {
         material: SUPPLIER_STATEMENT,
         followUp: false,
         turns: [
-          { instruction: "Send 1: the task and the reader only. Say what you want done and who it is for.", rubric: { requires: ["task", "reader"], goal: "A reply aimed at the finance director's decision on the early settlement discount." }, placeholder: "Who is it for, and what do you want done…" },
-          { instruction: "Send 2: the same ask, now with a format and a length. Write the whole prompt again; this is a fresh chat.", rubric: { requires: ["task", "reader", "format", "length"], goal: "The same decision, in a shape and a size the finance director can use." }, placeholder: "Add the format and the length…" },
-          { instruction: "Send 3: the same ask, now with constraints and the material named. Tell it what to flag and what to leave out, and point it at the statement.", rubric: { requires: ["task", "reader", "format", "length", "constraints", "material"], goal: "A complete prompt: the decision, the shape, the size, what to flag, from the statement." }, placeholder: "Add what to flag, what to leave out, and name the statement…" },
+          {
+            instruction: "Send 1: the task and the reader only. Say what you want done and who it is for.",
+            rubric: { requires: ["task", "reader"], goal: "A reply aimed at the finance director's decision on the early settlement discount." },
+            placeholder: "Who is it for, and what do you want done…",
+            steps: ["Say what you want done with the supplier statement.", "Say it is for the finance director.", "Say what she must decide.", "Add nothing else yet, then send."],
+            shape: "[Task verb] the [document] for [who], who must decide whether to [decision].",
+            hint: "The finance director has two questions: the discount, and whether anything should be held back. Most people ask about only one.",
+          },
+          {
+            instruction: "Send 2: the same ask, now with a format and a length. Write the whole prompt again; this is a fresh chat.",
+            rubric: { requires: ["task", "reader", "format", "length"], goal: "The same decision, in a shape and a size the finance director can use." },
+            placeholder: "Add the format and the length…",
+            steps: ["Write the whole prompt again: task and reader.", "Add a format, such as a short list.", "Add a length as a number."],
+            shape: "[Task verb] the [document] for [who], who must decide whether to [decision]. As [format], under [number] words.",
+            hint: "This is a new chat: it has not seen send 1. Type the whole prompt, then add the two new elements.",
+          },
+          {
+            instruction: "Send 3: the same ask, now with constraints and the material named. Tell it what to flag and what to leave out, and point it at the statement.",
+            rubric: { requires: ["task", "reader", "format", "length", "constraints", "material"], goal: "A complete prompt: the decision, the shape, the size, what to flag, from the statement." },
+            placeholder: "Add what to flag, what to leave out, and name the statement…",
+            steps: ["Write the whole prompt again.", "Say what to flag and what to leave out.", "Point it at the supplier statement."],
+            shape: "From the attached [document], [task verb] for [who], who must decide whether to [decision]. As [format], under [number] words. Flag [what], and leave out [what].",
+            hint: "Ask it to flag anything that should be held back, and why. Without that, the reply covers the discount and nothing else.",
+          },
         ],
       },
       prove: [

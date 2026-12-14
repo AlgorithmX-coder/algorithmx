@@ -82,8 +82,21 @@ export const FLUENT_MODULE_7: ModuleManifest = {
           followUp: true,
           webMode: true,
           turns: [
-            { instruction: "Send 1: the question, for the finance director, with the constraints that matter: UK only, current rules, cite sources, say when each was last updated.", rubric: { requires: ["task", "reader", "constraints"], goal: "A short note on statutory interest and recovery sums for a late commercial payment in the UK, with sources and their dates." }, placeholder: "For the finance director: what interest and recovery costs can a UK business claim on a late commercial payment… UK only, current rules, cite sources with dates…" },
-            { instruction: "Send 2: ask for the sources as a numbered list with the publisher, the page title and the date, and ask it to mark any it is not certain exists.", placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…" },
+            {
+              instruction: "Send 1: the question, for the finance director, with the constraints that matter: UK only, current rules, cite sources, say when each was last updated.",
+              rubric: { requires: ["task", "reader", "constraints"], goal: "A short note on statutory interest and recovery sums for a late commercial payment in the UK, with sources and their dates." },
+              placeholder: "For the finance director: what interest and recovery costs can a UK business claim on a late commercial payment… UK only, current rules, cite sources with dates…",
+              steps: ["Name the finance director as the reader.", "Ask about statutory interest and recovery costs.", "Say UK only and current rules.", "Ask for sources with the date each was updated."],
+              shape: "For [who], as a short note she can forward to [whom]: what can [a business] claim in [what] on [situation]? UK only, current rules. Cite your sources and say when each was last updated.",
+              hint: "Keep every client out of it; the question works without them. The dates matter because the interest rate moves with Bank Rate.",
+            },
+            {
+              instruction: "Send 2: ask for the sources as a numbered list with the publisher, the page title and the date, and ask it to mark any it is not certain exists.",
+              placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
+              steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
+              shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
+              hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
+            },
           ],
           playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: ask with the reader and the constraints, UK only and current, and demand sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
         },

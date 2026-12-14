@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { TOOL_LABEL } from "@/app/ai-cleared/engine/types";
 import type { SoftwareLearnProps } from "@/app/corporate-v2/player/learn/types";
+import { useToolChat } from "@/app/corporate-v2/tools";
 import { compareSides } from "./logic";
 import { Parts, SideSwitch, ToolInEdge, type Side } from "./parts";
 import "./fln.css";
@@ -12,7 +14,11 @@ import "./fln.css";
  * template with its slots; M3's fix, typed into the same chat. The coach
  * switches the two sides and carries each side's words (the live
  * player's), the marked parts standing out as they do there, and the
- * after side's note. Continue waits for the reveal, as in the live player. */
+ * after side's note. Continue waits for the reveal, as in the live player.
+ *
+ * M3 (UAT 12-14 point 19): once the fix is shown, the send arrow is on and
+ * sending it gets the manifest's scripted reply (chat.fixReply) in the same
+ * chat, streamed as the tool would. Authored, never live: no API call. */
 
 export default function CompareLearn({ screen, t, learnerName, firm, tool, setCoach }: SoftwareLearnProps<"compare">) {
   const sides = useMemo(() => compareSides(screen), [screen]);
@@ -20,7 +26,7 @@ export default function CompareLearn({ screen, t, learnerName, firm, tool, setCo
   const [shown, setShown] = useState(false);
   const cur = sides[side];
   /* M3: the chat the fix is typed into, prompt and long reply on screen. */
-  const messages = useMemo(
+  const base = useMemo(
     () =>
       screen.chat
         ? [
@@ -30,6 +36,19 @@ export default function CompareLearn({ screen, t, learnerName, firm, tool, setCo
         : [],
     [screen.chat, t],
   );
+
+  /* M3: the fix can be sent, and gets its scripted reply. */
+  const fixReply = screen.chat?.fixReply;
+  const reply = useCallback(() => (fixReply ? t(fixReply) : ""), [fixReply, t]);
+  const chat = useToolChat({ reply });
+  const { setDraft } = chat;
+  const sendable = !!fixReply && side === "after";
+  const fixSent = chat.messages.length > 0;
+  const fixDone = fixSent && !chat.busy;
+  const afterComposer = t(sides.after.composer);
+  useEffect(() => {
+    if (fixReply && !fixSent) setDraft(afterComposer);
+  }, [fixReply, fixSent, afterComposer, setDraft]);
 
   useEffect(() => {
     setCoach({
@@ -54,14 +73,32 @@ export default function CompareLearn({ screen, t, learnerName, firm, tool, setCo
               {t(screen.revealLabel)}
             </button>
           )}
+          {sendable && !fixSent && (
+            <p className="cv2-task">
+              <b>Do this</b>
+              Press send in {TOOL_LABEL[tool]} to send the fix, then read the new reply.
+            </p>
+          )}
+          {sendable && fixDone && <p className="fln-hint">Same chat, one line of fix: read the new reply against what the fix asked for.</p>}
         </div>
       ),
     });
-  }, [setCoach, shown, side, sides, cur, t, screen.after.note, screen.revealLabel]);
+  }, [setCoach, shown, side, sides, cur, t, screen.after.note, screen.revealLabel, sendable, fixSent, fixDone, tool]);
 
+  const messages = sendable && fixSent ? [...base, ...chat.messages] : base;
   return (
-    <div className="fln" data-learn="compare" data-side={side} data-tool={tool}>
-      <ToolInEdge key={side} tool={tool} tier="enterprise" firmName={firm.name} learnerName={learnerName} messages={messages} draft={t(cur.composer)} />
+    <div className="fln" data-learn="compare" data-side={side} data-tool={tool} data-fix={sendable ? (fixDone ? "replied" : fixSent ? "sending" : "ready") : undefined}>
+      <ToolInEdge
+        key={side}
+        tool={tool}
+        tier="enterprise"
+        firmName={firm.name}
+        learnerName={learnerName}
+        messages={messages}
+        draft={sendable ? chat.draft : t(cur.composer)}
+        onSend={sendable ? chat.send : undefined}
+        canSend={sendable && !fixSent && chat.canSend}
+      />
     </div>
   );
 }
