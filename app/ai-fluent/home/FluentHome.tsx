@@ -7,6 +7,7 @@ import Frame from "@/app/ai-cleared/Frame";
 import TrackChange from "@/app/ai-cleared/TrackChange";
 import ToolSwitch from "../ToolSwitch";
 import FluentToolCard from "./FluentToolCard";
+import NameChange from "./NameChange";
 import { FLUENT_TOOL_CHANGE } from "../toolGate";
 import { duration, resumeLine, type HomeModel, type StepState } from "./model";
 import "./fluent-home.css";
@@ -78,15 +79,18 @@ export default function FluentHome({
       <div className="fh" style={vars} data-mood={mood}>
         <div className="fh-main">
           <div className="fh-hello">
-            <h1 className="fh-h1">
-              {mood === "complete" ? (
-                <>You are <span className="fh-grad">{c.doneName}</span>.</>
-              ) : mood === "new" ? (
-                <>Hello, <span className="fh-grad">{learnerName}</span>. Let&rsquo;s get you fluent.</>
-              ) : (
-                <>Welcome back, <span className="fh-grad">{learnerName}</span>.</>
-              )}
-            </h1>
+            <div className="fh-hi">
+              <h1 className="fh-h1">
+                {mood === "complete" ? (
+                  <>You are <span className="fh-grad">{c.doneName}</span>.</>
+                ) : mood === "new" ? (
+                  <>Hello, <span className="fh-grad">{learnerName}</span>. Let&rsquo;s get you fluent.</>
+                ) : (
+                  <>Welcome back, <span className="fh-grad">{learnerName}</span>.</>
+                )}
+              </h1>
+              {mood !== "complete" && <NameChange current={learnerName} />}
+            </div>
             <span className="fh-sum">
               {model.doneCount} of {model.total} done{model.leftMinutes > 0 ? <> · about {duration(model.leftMinutes)} left</> : null}
             </span>

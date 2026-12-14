@@ -6,8 +6,9 @@ import { ACCOUNT_EXISTS_CODE } from "@/app/lib/existingAccount";
 import { startSignup } from "@/app/lib/pendingSignup";
 import { CODE_ERRORS } from "@/app/lib/signupCode";
 import { passwordProblem } from "@/app/lib/passwordPolicy";
+import { cleanPreferredName, preferredNameProblem } from "@/app/lib/learnerName";
 
-/* POST /api/signup  { name, email, password, course? }
+/* POST /api/signup  { name, email, password, course?, preferredName? }
  * The first half of signing up. A new address gets a 6-digit code by email
  * and the answer is `202 { verify: true, id }`; no account exists until
  * that code comes back to /api/signup/verify with the id (owner,
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   if (!limited.ok) return tooManyResponse(limited);
 
   try {
-    const { name, email: rawEmail, password, course } = await request.json();
+    const { name, email: rawEmail, password, course, preferredName: rawPreferred } = await request.json();
     /* Stored trimmed and lowercased, and refused if any account already
        holds the address in any case (app/lib/emailIdentity.ts says why). */
     const email = normaliseEmail(rawEmail);
@@ -38,6 +39,14 @@ export async function POST(request: Request) {
     if (!EMAIL_RE.test(email)) {
       return NextResponse.json({ error: CODE_ERRORS.badEmail }, { status: 400 });
     }
+
+    /* Optional: the name the workplace courses greet them by. Markup is
+       stripped and an empty value stores nothing (app/lib/learnerName.ts). */
+    const preferredBad = preferredNameProblem(rawPreferred);
+    if (preferredBad) {
+      return NextResponse.json({ error: preferredBad }, { status: 400 });
+    }
+    const preferredName = cleanPreferredName(rawPreferred);
 
     /* One rule for every place a password is set (app/lib/passwordPolicy.ts). */
     const weak = passwordProblem(password);
@@ -78,6 +87,7 @@ export async function POST(request: Request) {
 
     const id = await startSignup({
       name: String(name).slice(0, 200),
+      preferredName,
       email,
       hashedPassword: await bcrypt.hash(password, 12),
       course: typeof course === "string" ? course.slice(0, 60) : null,

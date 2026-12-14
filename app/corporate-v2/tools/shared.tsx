@@ -65,15 +65,65 @@ export function Svg({ html, className }: { html: string; className?: string }) {
   return <span className={className} aria-hidden dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/* The composer grows with its text up to a cap, then scrolls. */
-export function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: string, max: number) {
-  useLayoutEffect(() => {
+/* How tall the composer's text box should be: its content, up to the cap,
+ * less whatever would push the page region it sits in past its bottom
+ * (overflowBy), but never under the floor. Scrolls inside when cut. */
+export function fitHeight(content: number, cap: number, overflowBy: number, floor: number): { height: number; scroll: boolean } {
+  let height = Math.min(cap, content);
+  if (overflowBy > 0) height = Math.max(Math.min(floor, content), height - overflowBy);
+  return { height, scroll: content > height + 1 };
+}
+
+/* The composer grows with its text up to a cap, then scrolls inside. It
+ * re-measures when the text changes, when the layout key changes (a switch
+ * to the tall layout) and whenever the box changes width (a ResizeObserver),
+ * and skips while hidden so it never measures 0. Inside a hero marked
+ * data-grow-room it also stops growing where the hero runs out of height,
+ * so the box and its buttons never spill out of the page. */
+export function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: string, max: number, layout?: string | number | boolean) {
+  const measure = useCallback(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || el.clientWidth === 0) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(max, el.scrollHeight)}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
-  }, [ref, value, max]);
+    const content = el.scrollHeight;
+    el.style.height = `${Math.min(max, content)}px`;
+    const room = el.closest<HTMLElement>("[data-grow-room]");
+    const overflowBy = room ? room.scrollHeight - room.clientHeight : 0;
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
+    const fit = fitHeight(content, max, overflowBy, Math.round(lh * 2));
+    el.style.height = `${fit.height}px`;
+    el.style.overflowY = fit.scroll ? "auto" : "hidden";
+  }, [ref, max]);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure, value, layout]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const room = el.closest<HTMLElement>("[data-grow-room]");
+    let w = el.clientWidth;
+    let rh = room?.clientHeight ?? 0;
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      /* Only a change of width (or of the hero's height) re-measures: the
+         height this hook sets must not set it off again. */
+      const nw = el.clientWidth;
+      const nrh = room?.clientHeight ?? 0;
+      if (nw === w && nrh === rh) return;
+      w = nw;
+      rh = nrh;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    });
+    ro.observe(el);
+    if (room) ro.observe(room);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [ref, measure]);
 }
 
 /* Enter sends, Shift+Enter makes a new line. */

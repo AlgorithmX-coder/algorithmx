@@ -3,6 +3,7 @@ CREATE TABLE "PendingSignup" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "name" TEXT NOT NULL,
+    "preferredName" TEXT,
     "hashedPassword" TEXT NOT NULL,
     "course" TEXT,
     "codeHash" TEXT NOT NULL,

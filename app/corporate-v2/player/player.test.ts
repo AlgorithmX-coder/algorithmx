@@ -6,12 +6,14 @@ vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class", style: { fontFamily: "font" } });
   return { Google_Sans_Flex: font };
 });
-import { DEFAULT_FIRM, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
+import { DEFAULT_FIRM, TRACKS, practisesOf, resolveTrack, type ModuleManifest, type ProveItem } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_LIST, getAwarenessModule } from "@/app/cyber-awareness/manifests";
+import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
+import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 import { MODULE_2 } from "@/app/ai-cleared/manifests/module2";
 import { buildScreens, CARD_BUDGET, itemCount, legacyPractiseScreens, partsFor, partsOf, screenWeight, sliceFor, startOf, withoutTapLine } from "./screens";
-import { drawProve, isRight, scoreProve, stableProve } from "./prove";
-import { resumeIndex } from "./resume";
+import { drawProve, isRight, scoreProve, shuffleChoices, stableProve } from "./prove";
+import { drawProveRefs, resumeIndex } from "./resume";
 import { bestOfFluent, bestOfVerdict, screenBody } from "./progress";
 import { defaultToolFor, pickTool } from "./toolChoice";
 import { isShowpieceInbox } from "./practice/InboxAdapter";
@@ -21,6 +23,11 @@ const FIRM = { ...DEFAULT_FIRM, name: "Marlow Fenwick LLP", contactName: "Priya 
 
 function modules(): ModuleManifest[] {
   return AWARENESS_MODULE_LIST.map((m) => getAwarenessModule(m.n)!);
+}
+
+/* Every AI Fluent and AI Cleared module. */
+function workplaceModules(): ModuleManifest[] {
+  return [...FLUENT_MODULE_LIST.map((m) => getFluentModule(m.n)!), ...MODULE_LIST.map((m) => getModule(m.n)!)];
 }
 
 describe("splitting learn screens", () => {
@@ -148,6 +155,72 @@ describe("prove", () => {
       expect(stableProve(m, block.prove)).toEqual(block.prove);
       expect(drawProve(m, block.prove)).toHaveLength(stableProve(m, block.prove).length);
     }
+  });
+
+  it("shuffles the options on every AI Fluent and AI Cleared module, final assessments included", () => {
+    for (const m of workplaceModules()) {
+      expect(m.shuffleOptions, `${m.course ?? "ai-cleared"} module ${m.n}`).toBe(true);
+    }
+  });
+
+  it("moves the answer with its option on every AI Fluent and AI Cleared draw, and leaves classify items alone", () => {
+    for (const m of workplaceModules()) {
+      for (const track of TRACKS) {
+        const { block } = resolveTrack(m, track);
+        const pool = [...block.prove, ...(m.final?.bank ?? [])];
+        for (const q of drawProve(m, block.prove)) {
+          const src = pool.find((p) => p.kind === q.kind && p.stem === q.stem && p.why === q.why && [...p.options].sort().join("|") === [...q.options].sort().join("|"));
+          expect(src, `${m.course} module ${m.n} ${track}: "${q.stem}" comes from the module`).toBeTruthy();
+          if (q.kind === "choose" && src!.kind === "choose") expect(q.options[q.answer]).toBe(src!.options[src!.answer]);
+          if (q.kind === "classify" || (q.kind === "choose" && q.fixedOrder)) expect(q).toEqual(src);
+        }
+      }
+    }
+  });
+
+  it("puts the right answer in every position across attempts", () => {
+    const m = getFluentModule(1)!;
+    const { block } = resolveTrack(m, "general");
+    const seen = new Set<number>();
+    for (let k = 0; k < 200; k++) {
+      const q = drawProve(m, block.prove)[0];
+      if (q.kind === "choose") seen.add(q.answer);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2]);
+  });
+
+  it("keeps a fixedOrder item in its authored order on every attempt", () => {
+    const scale: ProveItem = { kind: "choose", fixedOrder: true, stem: "Which column?", options: ["No harm", "This week", "Today"], answer: 1, why: "" };
+    const loose: ProveItem = { kind: "choose", stem: "Which?", options: ["a", "b", "c"], answer: 0, why: "" };
+    const orders = new Set<string>();
+    for (let k = 0; k < 300; k++) {
+      const [s, l] = shuffleChoices([scale, loose]);
+      expect(s).toEqual(scale);
+      if (l.kind === "choose") orders.add(l.options.join(""));
+      const { refs, items } = drawProveRefs({ ...getModule(5)!, final: undefined }, [scale, loose]);
+      expect(items[0]).toEqual(scale);
+      expect(refs[0].o).toBeUndefined();
+    }
+    /* the shuffle itself still runs on the other items */
+    expect(orders.size).toBe(6);
+  });
+
+  it("marks every scale item fixedOrder, and the right answer still moves along the scale", () => {
+    const flagged: ProveItem[] = [];
+    for (const m of [...workplaceModules(), ...modules()]) {
+      for (const track of TRACKS) {
+        for (const q of [...resolveTrack(m, track).block.prove, ...(m.final?.bank ?? [])]) {
+          if (q.kind !== "choose") continue;
+          const scale = /Which column\?|Which tier is this window\?|How many/.test(q.stem);
+          expect(Boolean(q.fixedOrder), `${m.course ?? "ai-cleared"} module ${m.n}: "${q.stem}"`).toBe(scale);
+          if (q.fixedOrder) flagged.push(q);
+        }
+      }
+    }
+    const columns = flagged.filter((q) => q.stem.includes("Which column?"));
+    expect(new Set(columns.map((q) => q.answer))).toEqual(new Set([0, 1, 2]));
+    const tiers = flagged.filter((q) => q.stem.includes("Which tier is this window?"));
+    expect(new Set(tiers.map((q) => q.answer)).size).toBeGreaterThan(1);
   });
 
   it("marks and passes as the live player does", () => {

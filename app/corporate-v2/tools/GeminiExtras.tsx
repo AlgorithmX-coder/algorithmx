@@ -105,7 +105,7 @@ export function GemAccountCard({ p, sim, close }: { p: ToolProps; sim: Sim; clos
   const ref = useDismiss(true, close);
   const note = (t: string) => { sim.say(t); close(); };
   const work = (p.tier ?? "enterprise") === "enterprise";
-  const first = p.learnerName.trim().split(/\s+/)[0] || p.learnerName;
+  const first = p.learnerName.trim() || p.learnerName;
   const switching = work || !!p.onSwitchAccount;
   const other = work ? signedInEmail({ ...p, tier: "consumer-free" }) : `${first.toLowerCase()}@${firmDomain(p.firmName)}`;
   return (

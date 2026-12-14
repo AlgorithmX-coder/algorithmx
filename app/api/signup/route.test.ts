@@ -52,7 +52,7 @@ describe("/api/signup with a new address", () => {
     const res = await signup("desk-ready", "Password!1", "  T@Example.invalid ");
     expect(res.status).toBe(202);
     expect(await res.json()).toEqual({ verify: true, id: "p1" });
-    expect(m.startSignup).toHaveBeenCalledWith({ name: "T", email: "t@example.invalid", hashedPassword: "hashed", course: "desk-ready" });
+    expect(m.startSignup).toHaveBeenCalledWith({ name: "T", preferredName: null, email: "t@example.invalid", hashedPassword: "hashed", course: "desk-ready" });
   });
 
   it("something that is not an address: 400 and no email", async () => {
@@ -135,5 +135,29 @@ describe("/api/signup with an address that already has an account", () => {
     const res = await signup("cyberstart");
     expect(res.status).toBe(429);
     expect(m.emailTaken).not.toHaveBeenCalled();
+  });
+});
+
+describe("/api/signup preferred name (What should we call you?)", () => {
+  const withPreferred = (preferredName: unknown) =>
+    POST(new Request("http://x/api/signup", { method: "POST", body: JSON.stringify({ name: "Mrs Jane Smith", preferredName, email: "j@example.invalid", password: "Password!1", course: "ai-fluent" }) }));
+
+  it("holds a cleaned preferred name for the new account", async () => {
+    const res = await withPreferred("  <i>Jane</i> ");
+    expect(res.status).toBe(202);
+    expect(m.startSignup).toHaveBeenCalledWith({ name: "Mrs Jane Smith", email: "j@example.invalid", hashedPassword: "hashed", preferredName: "Jane", course: "ai-fluent" });
+  });
+
+  it("an empty or missing preferred name stores nothing", async () => {
+    await withPreferred("   ");
+    expect((m.startSignup.mock.calls[0][0] as { preferredName: unknown }).preferredName).toBeNull();
+    await signup("ai-fluent");
+    expect((m.startSignup.mock.calls[1][0] as { preferredName: unknown }).preferredName).toBeNull();
+  });
+
+  it("refuses one over 40 characters, and starts nothing", async () => {
+    const res = await withPreferred("x".repeat(41));
+    expect(res.status).toBe(400);
+    expect(m.startSignup).not.toHaveBeenCalled();
   });
 });

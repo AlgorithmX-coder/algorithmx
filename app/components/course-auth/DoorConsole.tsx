@@ -124,6 +124,7 @@ export default function DoorConsole({ course, mode }: { course: DoorKey; mode: A
           <>
             <div className="r8-fields two">
               {renderField({ id: "ca-name", k: "name", type: "text", auto: "name" })}
+              {renderField({ id: "ca-preferred", k: "preferred", type: "text", auto: "nickname" })}
               {renderField({ id: "ca-email", k: "email", type: "email", auto: "email" })}
               {renderField({ id: "ca-password", k: "password", type: pwType, auto: "new-password", toggle: true })}
               {renderField({ id: "ca-confirm", k: "confirm", type: pwType, auto: "new-password" })}

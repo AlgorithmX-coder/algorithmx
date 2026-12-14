@@ -47,7 +47,7 @@ export async function purgePendingSignups(now = Date.now()): Promise<number> {
 }
 
 /** Hold the details and email the first code. Null when the email could not go. */
-export async function startSignup(d: { name: string; email: string; hashedPassword: string; course: string | null }): Promise<string | null> {
+export async function startSignup(d: { name: string; preferredName: string | null; email: string; hashedPassword: string; course: string | null }): Promise<string | null> {
   await purgePendingSignups().catch((err: unknown) => console.error("[signup] purge failed", err));
   const id = crypto.randomBytes(24).toString("base64url");
   const code = newCode();
@@ -116,7 +116,7 @@ export async function finishSignup(id: string, rawCode: unknown): Promise<Finish
       /* Any other attempt on this address is finished with too. */
       await tx.pendingSignup.deleteMany({ where: { email: row.email } });
       return tx.user.create({
-        data: { name: row.name, email: row.email, hashedPassword: row.hashedPassword, emailVerified: new Date() },
+        data: { name: row.name, preferredName: row.preferredName, email: row.email, hashedPassword: row.hashedPassword, emailVerified: new Date() },
       });
     });
     if (!user) return { ok: false, why: "gone", left: 0 };

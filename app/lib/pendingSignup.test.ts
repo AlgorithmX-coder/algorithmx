@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * new code retires the old one. Runs against a small in-memory stand-in for
  * the one table involved. */
 
-interface Row { id: string; email: string; name: string; hashedPassword: string; course: string | null; codeHash: string; attempts: number; sends: number; expiresAt: Date; createdAt: Date }
+interface Row { id: string; email: string; name: string; preferredName: string | null; hashedPassword: string; course: string | null; codeHash: string; attempts: number; sends: number; expiresAt: Date; createdAt: Date }
 type Where = { id?: string; email?: string; attempts?: { lt: number }; sends?: { lt: number }; expiresAt?: { gt: Date }; createdAt?: { lt: Date } };
 type Data = Record<string, unknown>;
 
@@ -63,7 +63,7 @@ import { Prisma } from "@prisma/client";
 import { finishSignup, purgePendingSignups, resendCode, startSignup } from "./pendingSignup";
 import { cleanCode } from "./signupCode";
 
-const details = { name: "Sam", email: "sam@example.invalid", hashedPassword: "hash-sam", course: "cyberstart" };
+const details = { name: "Mr Sam Carter", preferredName: "Sam" as string | null, email: "sam@example.invalid", hashedPassword: "hash-sam", course: "cyberstart" };
 const lastCode = () => /(\d{6})/.exec(h.mails[h.mails.length - 1].subject)![1];
 const wrongFor = (code: string) => (code === "000000" ? "111111" : "000000");
 const start = async (d = details) => (await startSignup(d))!;
@@ -85,7 +85,7 @@ describe("signing up with an emailed code", () => {
 
     const r = await finishSignup(id, lastCode());
     expect(r).toEqual({ ok: true, userId: "u1", course: "cyberstart" });
-    expect(h.users[0]).toMatchObject({ email: "sam@example.invalid", name: "Sam", hashedPassword: "hash-sam" });
+    expect(h.users[0]).toMatchObject({ email: "sam@example.invalid", name: "Mr Sam Carter", preferredName: "Sam", hashedPassword: "hash-sam" });
     expect(h.users[0].emailVerified).toBeInstanceOf(Date);
     expect(rows.size).toBe(0);
   });

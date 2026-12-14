@@ -22,6 +22,7 @@ import { signIn } from "next-auth/react";
 import { LOGIN_LIMITED_CODE, TOO_MANY } from "@/app/lib/rateLimitWords";
 import { courseHomeFor, safeCourseSlug } from "@/app/lib/courseIntent";
 import { passwordProblem } from "@/app/lib/passwordPolicy";
+import { PREFERRED_NAME_MAX } from "@/app/lib/learnerName";
 import { trackGoal } from "@/app/lib/plausible";
 import { ACCOUNT_EXISTS_CODE, existingAccountNext, existingAccountSignIn } from "@/app/lib/existingAccount";
 import { SHARED, authPack, type AuthPackKey } from "./content";
@@ -29,7 +30,7 @@ import type { AccountExists } from "./AccountExistsMessage";
 import { useCodeStep } from "./useCodeStep";
 
 export type AuthMode = "login" | "signup";
-export type FieldKey = "name" | "email" | "password" | "confirm";
+export type FieldKey = "name" | "preferred" | "email" | "password" | "confirm";
 
 export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const t = authPack(course);
@@ -49,6 +50,8 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
   const existingNext = existingAccountNext(callback, t.slug, t.home ?? courseHomeFor(safeCourseSlug(t.slug)));
 
   const [name, setName] = useState("");
+  /* Optional, workplace forms only: the name the course greets them by. */
+  const [preferred, setPreferred] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -78,8 +81,8 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
     onGone: setError,
   }, !isLogin);
 
-  const setters: Record<FieldKey, (v: string) => void> = { name: setName, email: setEmail, password: setPassword, confirm: setConfirm };
-  const values: Record<FieldKey, string> = { name, email, password, confirm };
+  const setters: Record<FieldKey, (v: string) => void> = { name: setName, preferred: setPreferred, email: setEmail, password: setPassword, confirm: setConfirm };
+  const values: Record<FieldKey, string> = { name, preferred, email, password, confirm };
   /** value + onChange for one input; typing in a marked field clears its mark. */
   const field = (key: FieldKey) => ({
     value: values[key],
@@ -109,6 +112,11 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
       if (!name.trim()) {
         setError(SHARED.errors.empty);
         setInvalid(["name"]);
+        return;
+      }
+      if (preferred.trim().length > PREFERRED_NAME_MAX) {
+        setError(SHARED.errors.preferredLong);
+        setInvalid(["preferred"]);
         return;
       }
       /* The server's own rule, so the form never lets through a password
@@ -141,7 +149,7 @@ export function useCourseAuth(course: AuthPackKey, mode: AuthMode) {
         const res = await fetch("/api/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: name.trim(), email: email.trim(), password, course: t.slug }),
+          body: JSON.stringify({ name: name.trim(), ...(preferred.trim() ? { preferredName: preferred.trim() } : {}), email: email.trim(), password, course: t.slug }),
         });
         const data = await res.json().catch(() => null);
         if (res.status === 409 && data?.code === ACCOUNT_EXISTS_CODE) {

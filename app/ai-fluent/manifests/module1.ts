@@ -14,6 +14,7 @@ export const FLUENT_MODULE_1: ModuleManifest = {
   minutes: 18,
   course: "ai-fluent",
   promise: "Run the loop on a real piece of your job: say what you want, look, fix the prompt, check.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

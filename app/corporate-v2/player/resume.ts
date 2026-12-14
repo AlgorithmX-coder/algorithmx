@@ -50,7 +50,7 @@ export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[])
     const t = trackProve.indexOf(q);
     const s = t >= 0 ? "t" : "b";
     const i = t >= 0 ? t : bank.indexOf(q);
-    const o = manifest.shuffleOptions && q.kind === "choose" ? shuffle(q.options.map((_, k) => k)) : undefined;
+    const o = manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? shuffle(q.options.map((_, k) => k)) : undefined;
     return o ? { s, i, o, h: itemPrint(q) } : { s, i, h: itemPrint(q) };
   });
   return { refs, items: refs.map((r, k) => withOrder(drawn[k], r.o)) };
@@ -84,6 +84,8 @@ export function restoreProve(manifest: ModuleManifest, trackProve: ProveItem[], 
   if (!manifest.final && refs.length !== trackProve.length) return null;
   const bank = manifest.final?.bank ?? [];
   const items: ProveItem[] = [];
+  const outRefs: ProveRef[] = [];
+  const outAnswers: (string | null)[] = [];
   for (let k = 0; k < refs.length; k++) {
     const r = refs[k];
     if (!r || (r.s !== "t" && r.s !== "b") || !Number.isInteger(r.i)) return null;
@@ -92,9 +94,20 @@ export function restoreProve(manifest: ModuleManifest, trackProve: ProveItem[], 
     if (r.o !== undefined && (base.kind !== "choose" || !isPermutation(r.o, base.options.length))) return null;
     const q = withOrder(base, r.o);
     if (!answerFits(q, answers[k])) return null;
+    if (r.o && base.kind === "choose" && base.fixedOrder) {
+      /* Saved shuffled before the item was marked fixedOrder: back to the
+       * authored order, the answer given moved with its option. */
+      const a = answers[k];
+      outRefs.push({ s: r.s, i: r.i, h: r.h });
+      outAnswers.push(a === null ? null : String(r.o[Number(a)]));
+      items.push(base);
+      continue;
+    }
+    outRefs.push(r);
+    outAnswers.push(answers[k]);
     items.push(q);
   }
-  return { refs, items, answers: answers.slice() };
+  return { refs: outRefs, items, answers: outAnswers };
 }
 
 /* A ResumePoint state read from the database, checked for shape. */

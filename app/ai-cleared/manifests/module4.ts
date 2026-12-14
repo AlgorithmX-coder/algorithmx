@@ -164,6 +164,7 @@ export const MODULE_4: ModuleManifest = {
   title: "Trust but verify",
   minutes: 20,
   promise: "Catch the invented source, the instruction that came from inside a document, and the folder that should never have been open.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

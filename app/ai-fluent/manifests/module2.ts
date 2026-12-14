@@ -13,6 +13,7 @@ export const FLUENT_MODULE_2: ModuleManifest = {
   minutes: 22,
   course: "ai-fluent",
   promise: "Write a prompt that carries the reader, the format, the length and the constraints, so the first reply is close.",
+  shuffleOptions: true,
   passMark: 4,
   learn: [
     {

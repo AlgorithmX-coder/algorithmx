@@ -19,6 +19,10 @@ datasource db {
 model User {
   id             String    @id @default(cuid())
   name           String?
+  /// What the workplace courses call the learner ("Jane" for "Mrs Jane
+  /// Smith"). Optional; asked on the workplace sign-up forms and changeable
+  /// on the AI Fluent course home. Read through firstNameOf only.
+  preferredName  String?
   email          String    @unique
   emailVerified  DateTime?
   image          String?
@@ -124,6 +128,7 @@ model PendingSignup {
   id             String   @id
   email          String
   name           String
+  preferredName  String?
   /// bcrypt, the same hash the account is created with.
   hashedPassword String
   /// The course they signed up through, for the tester grant.

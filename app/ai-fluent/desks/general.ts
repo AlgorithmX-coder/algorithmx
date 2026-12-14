@@ -123,7 +123,7 @@ const SHARED_PROVE: Record<number, ProveItem[]> = {
   7: [
     { kind: "choose", stem: "A citation you have not opened is", options: ["proof.", "a claim the tool made.", "a link."], answer: 1, why: "Opening it turns a claim into evidence." },
     { kind: "choose", stem: "Which source is most likely invented?", options: ["A government page with a plain title.", "A named handbook with a year and a page number.", "An Act of Parliament."], answer: 1, why: "Invented sources are specific. Specificity is not evidence." },
-    { kind: "choose", stem: "How many sources do you open, as a habit?", options: ["All.", "Two, the ones carrying the figures.", "None."], answer: 1, why: "Two, always." },
+    { kind: "choose", fixedOrder: true, stem: "How many sources do you open, as a habit?", options: ["None.", "Two, the ones carrying the figures.", "All."], answer: 1, why: "Two, always." },
     { kind: "choose", stem: "Why ask when a source was last updated?", options: ["To cite it properly.", "Because rules change; a correct answer from 2023 can be wrong today.", "Older pages load slowly."], answer: 1, why: "The date is part of the citation." },
     { kind: "choose", stem: "Asking for sources changes the reply because", options: ["it does not.", "the tool is more careful when it must show where each claim came from.", "it makes the reply shorter."], answer: 1, why: "It changes how the tool answers, not only how you check." },
   ],

@@ -101,7 +101,7 @@ function CldSettingsPage({ p, setOpen, training, setTraining, prefs, setPref, si
   const work = (p.tier ?? "enterprise") === "enterprise";
   const tier = p.tier ?? "enterprise";
   const email = signedInEmail(p);
-  const first = p.learnerName.trim().split(/\s+/)[0] || p.learnerName;
+  const first = p.learnerName.trim() || p.learnerName;
   const row = (label: string, sub: string | null, control: ReactNode) => (
     <div className="cld-setp-row">
       <span className="l"><b>{label}</b>{sub && <small>{sub}</small>}</span>

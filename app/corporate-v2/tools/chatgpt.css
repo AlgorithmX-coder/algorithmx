@@ -96,11 +96,13 @@
 .gpt-upg { font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--gpt-line); }
 
 /* empty state */
-.gpt-hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 16px 64px; }
+/* safe center: when the hero runs out of height its content overflows
+ * downwards, where the composer can measure it and stop growing (useAutoGrow). */
+.gpt-hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 0 16px 64px; }
 .gpt-hero h1 { margin: 0 0 30px; font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -0.005em; color: var(--gpt-ink); text-align: center; }
 
 /* composer: 768 wide, 52 tall pill; tall layout once the text wraps */
-.gpt-comp { position: relative; width: 100%; max-width: 768px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "plus text right"; align-items: center; column-gap: 12px; min-height: 52px; padding: 9px 10px 9px 12px; background: #fff; border: 1px solid #dcdcdc; border-radius: 28px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); cursor: text; }
+.gpt-comp { position: relative; flex: none; width: 100%; max-width: 768px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "plus text right"; align-items: center; column-gap: 12px; min-height: 52px; padding: 9px 10px 9px 12px; background: #fff; border: 1px solid #dcdcdc; border-radius: 28px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); cursor: text; }
 .gpt-comp:focus-within { border-color: #d2d2d2; }
 .gpt-comp .plus { grid-area: plus; }
 .gpt-comp .plus svg.d { width: 24px; height: 24px; stroke-width: 1.55; }
@@ -108,7 +110,8 @@
 .gpt-comp textarea::placeholder { color: var(--gpt-faint); opacity: 1; }
 .gpt-right { grid-area: right; display: flex; align-items: center; gap: 8px; }
 .gpt-right .gpt-ib svg.d { width: 22px; height: 22px; stroke-width: 1.6; }
-.gpt-comp[data-multi="1"] { grid-template-areas: "att att att" "text text text" "plus . right"; row-gap: 6px; padding: 12px 10px 10px 12px; border-radius: 28px; }
+/* Tall: + and send on one bottom row, inset clear of the rounded corner. */
+.gpt-comp[data-multi="1"] { grid-template-areas: "att att att" "text text text" "plus . right"; row-gap: 8px; padding: 14px 14px 12px 14px; border-radius: 24px; }
 .gpt-comp[data-multi="1"] textarea { padding: 2px 8px 0; }
 .gpt-att { grid-area: att; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; padding: 8px 14px 8px 8px; border: 1px solid var(--gpt-line); border-radius: 16px; }
 .gpt-att .ic { width: 36px; height: 36px; border-radius: 8px; background: #ff5588; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
