@@ -100,7 +100,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     dataPack: HR_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the probation file for the people partner, inside Word, then find out what the summary left out.",
+      task: "Summarise the probation file for the people partner, {{where.word}}, then find out what the summary left out.",
       brief: "Nadia has five minutes before she meets the line manager. She needs the targets as numbers, the employee's side, the manager's recommendation and nothing about the background. The file is open in Word; {{tool}} has it.",
       material: PROBATION_FILE,
       office: "word",
@@ -130,7 +130,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     dataPack: HR_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to Omar inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to Omar {{where.outlook}}, then fix its tone in one turn.",
       brief: "Omar has offered to train a colleague on the escalation queue. You want to thank him, say a meeting is booked for Thursday, confirm the decision will come within the two months, and promise nothing about the outcome. Reply as the people team.",
       material: FLEXIBLE_THREAD,
       office: "outlook",
@@ -176,7 +176,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
+        task: "Now ask the sheet the question that would have caught that guess, {{where.excel}}.",
         brief: "Leadership want to know, from the sheet alone, which team has the highest short-term absence per head once the long-term case is set aside, and how many days that is. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: ABSENCE_TABLE,
         office: "excel",
@@ -244,7 +244,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "The managing partner missed the people team weekly and wants a recap: what was decided, then the actions with an owner and a date each. The occupational health item stays out of anything that leaves the team. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: PEOPLE_MEETING,
         office: "teams",
@@ -292,7 +292,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the probation file into a one-page recommendation for the managing partner, inside Word, in three turns.",
+        task: "Turn the probation file into a one-page recommendation for the managing partner, {{where.word}}, in three turns.",
         brief: "The managing partner signs off probation decisions. They want one page: the facts as numbers, the employee's side, the recommendation, and the plan with measures and dates. Fair, plain, nothing about health or anyone else. The file is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: PROBATION_FILE,
         office: "word",

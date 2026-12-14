@@ -29,7 +29,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
       eyebrow: "Module 8 of 9 · about 20 minutes",
       heading: "Two minutes, every time, before it leaves.",
       lead: "Everything in this course ends the same way: the output is checked against the source before anyone else sees it. This module makes that a two-minute routine, then shows where a prompt you run every week should become a template, and where it should not.",
-      note: "The practice runs inside Teams, on a meeting recap.",
+      note: "{{copilot|The practice runs inside Teams, on a meeting recap.|The practice runs in {{tool}}, on a meeting recap, with the transcript attached.}}",
       cta: "Show me the two minutes",
     },
     {
@@ -81,7 +81,7 @@ export const FLUENT_MODULE_8: ModuleManifest = {
       practises: [
         {
           kind: "loop",
-          task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+          task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
           brief: "Helen missed the stand-up and wants a recap: what was decided, then the actions with an owner and a date each. You will run the same template twice, the second time for a different reader, in a fresh chat each time.",
           material: MONTH_END_STANDUP,
           office: "teams",

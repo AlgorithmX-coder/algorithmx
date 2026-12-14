@@ -30,7 +30,7 @@ export const FLUENT_MODULE_4: ModuleManifest = {
       eyebrow: "Module 4 of 9 · about 20 minutes",
       heading: "A summary is a decision about what to leave out.",
       lead: "The tool can shorten anything. Whether the short version is any use depends on one thing: did you tell it who is reading and what they will do next. This module is the first of the five workflows, and the one you will use most: summarise, for a reader, at a length, flagging what matters.",
-      note: "The practice runs inside Word, where the document already is, with {{tool}} beside it.",
+      note: "{{copilot|The practice runs inside Word, where the document already is, with Copilot beside it.|The practice runs in {{tool}}, with the document attached. It is open in Word too, on the taskbar.}}",
       cta: "Show me two summaries",
     },
     {
@@ -64,7 +64,7 @@ export const FLUENT_MODULE_4: ModuleManifest = {
         { title: "What to flag", tag: "Constraint", tint: "C", body: "Disputes, deadlines, risks, anything unresolved.", detail: "A summary that buries the disputed balance in paragraph three has failed. Name what must surface and it will." },
         { title: "What to leave out", tag: "Constraint", tint: "C", body: "Process notes, history, anything the reader already knows.", detail: "Saying what to drop is as powerful as saying what to keep. \"No process notes\" removes a paragraph nobody at board level needs." },
       ],
-      note: "Material is the fifth: inside Word the document is already in front of Copilot; in a chat tool you attach or paste it.",
+      note: "{{copilot|Material is the fifth: inside Word the document is already in front of Copilot; in a chat tool you attach or paste it.|Material is the fifth: attach the document to {{tool}} or paste it in, so the summary comes from the real thing.}}",
     },
     {
       kind: "reveal",
@@ -92,7 +92,7 @@ export const FLUENT_MODULE_4: ModuleManifest = {
       dataPack: FINANCE_PACK,
       practise: {
         kind: "loop",
-        task: "Summarise the month-end commentary for the finance director, inside Word, then find out what the summary left out.",
+        task: "Summarise the month-end commentary for the finance director, {{where.word}}, then find out what the summary left out.",
         brief: "Helen has five minutes before the board. She needs the decisions, a flag on anything unresolved, and nothing about process. The commentary is open in Word; {{tool}} has it.",
         material: MONTH_END_COMMENTARY,
         office: "word",
@@ -121,7 +121,7 @@ export const FLUENT_MODULE_4: ModuleManifest = {
         { kind: "choose", stem: "What is the most useful first question to ask once a summary arrives?", options: ["Is all of this correct?", "What did you leave out?", "Can you make it shorter?"], answer: 1, why: "The tool does not volunteer what it cut. Asking lists it, and you decide what goes back." },
         { kind: "choose", scenario: "A summary says \"the plan is performing well\". The document says two instalments have been received on time.", stem: "What is the issue?", options: ["None: two payments on time means it is performing well.", "\"Performing well\" is the tool's own judgement, not the document's.", "The summary is too short to be of use to the board."], answer: 1, why: "Ask the tool to separate what the document says from what it concluded. The board should get the fact." },
         { kind: "choose", scenario: "The finance director has five minutes.", stem: "Which prompt serves her?", options: ["Summarise this document clearly and simply for the finance director.", "Summarise all of it in full detail so that nothing important is missed.", "Decisions first, under 100 words, flag open items, skip process notes."], answer: 2, why: "Reader, length, flag, leave out. Four things, one prompt, a usable page." },
-        { kind: "choose", stem: "Why run this practice inside Word rather than a chat window?", options: ["Copilot in Word runs a stronger model than chat does.", "Copilot reads the open document; nothing is pasted.", "A chat window cannot summarise a long Word file."], answer: 1, why: "Where the work happens is where the summary should happen. The material is in front of the tool without being copied anywhere." },
+        { kind: "choose", stem: "{{copilot|Why run this practice inside Word rather than a chat window?|Why attach the commentary rather than describe it to {{tool}}?}}", options: ["{{copilot|Copilot in Word runs a stronger model than chat does.|An attached file makes {{tool}} use a stronger model.}}", "{{copilot|Copilot reads the open document; nothing is pasted.|{{tool}} reads the document itself, word for word.}}", "{{copilot|A chat window cannot summarise a long Word file.|A described document cannot be summarised at all.}}"], answer: 1, why: "{{copilot|Where the work happens is where the summary should happen. The material is in front of the tool without being copied anywhere.|The summary should come from the document, not your memory of it. Attached, the material is in front of the tool as it was written.}}" },
       ],
     },
   },

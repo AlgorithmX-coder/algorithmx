@@ -30,7 +30,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
       eyebrow: "Module 6 of 9 · about 22 minutes",
       heading: "\"Analyse this\" is not a question.",
       lead: "Given a table and no question, the tool describes the table. Given a question, it answers it, and sometimes it answers with a figure that is not in the table: a hallucination with a decimal point. This module is the workflow for numbers: ask for the comparison you actually want, ask for the workings, and check the one figure that matters before it goes anywhere.",
-      note: "The practice runs inside Excel, with the aged debtors sheet open and {{tool}} beside it.",
+      note: "{{copilot|The practice runs inside Excel, with the aged debtors sheet open and Copilot beside it.|The practice runs in {{tool}}, with the aged debtors sheet attached. It is open in Excel too, on the taskbar.}}",
       cta: "Show me the difference",
     },
     {
@@ -95,7 +95,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
         },
         {
           kind: "loop",
-          task: "Now ask the sheet the question that would have caught that guess, inside Excel.",
+          task: "Now ask the sheet the question that would have caught that guess, {{where.excel}}.",
           brief: "You want to know, from the sheet alone, what Oakhurst's plan status is and how much of the over-60 total it accounts for. Ask for the figures and the workings from named columns, and ask {{tool}} to say if anything it states is not in the sheet.",
           material: AGED_DEBTORS,
           office: "excel",
@@ -118,7 +118,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
         { kind: "choose", stem: "Why ask for the workings from named columns?", options: ["It makes the reply fuller and more formal.", "A wrong figure becomes visible in the steps.", "The tool cannot do the sums correctly without them."], answer: 1, why: "Workings are how you check. Named columns tie each figure to a cell." },
         { kind: "choose", scenario: "A reply says a client \"has paid nothing against its plan\". The sheet's status column says two instalments were received.", stem: "What is this?", options: ["A rounding difference in the totals.", "A guess the source does not support.", "A different reading of the same data."], answer: 1, why: "Plausible, specific, wrong. Every figure or claim not in the sheet is a guess until checked." },
         { kind: "choose", stem: "What does \"ask what it assumed\" catch?", options: ["Spelling and grammar slips in the reply's wording.", "Quiet choices, like a blank cell read as zero.", "Broken formulas sitting in the sheet itself."], answer: 1, why: "The tool makes choices it does not announce. Asking surfaces them." },
-        { kind: "choose", stem: "Before a figure from Copilot goes into the board pack, what is the minimum check?", options: ["Ask Copilot whether it is sure of it.", "Trace that one figure to the cells it came from.", "Check it looks about right against last month."], answer: 1, why: "One figure, one trace, two minutes. Asking the tool to confirm itself is not a check." },
+        { kind: "choose", stem: "Before a figure from {{tool}} goes into the board pack, what is the minimum check?", options: ["Ask {{tool}} whether it is sure of it.", "Trace that one figure to the cells it came from.", "Check it looks about right against last month."], answer: 1, why: "One figure, one trace, two minutes. Asking the tool to confirm itself is not a check." },
       ],
     },
   },

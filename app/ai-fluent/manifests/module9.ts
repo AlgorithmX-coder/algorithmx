@@ -48,7 +48,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
       eyebrow: "Module 9 of 9 · about 22 minutes",
       heading: "Brief in, verified output out.",
       lead: "Everything so far was a move. This is the whole loop on a real piece of your job, in the tool where it happens: say what you want with every element that matters, look, fix the prompt twice, then check the output against the source. The prompt you end with goes to your playbook, and the final assessment draws from all nine modules.",
-      note: "Finance desk: the messy aged-debtors export into a one-page board note with three actions, verified against the numbers.",
+      note: "Your desk: {{desk}}. One real piece of your work, from the brief to an output checked against the source, in three turns.",
       cta: "Open the brief",
     },
   ],
@@ -66,7 +66,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
       practises: [
         {
           kind: "loop",
-          task: "Turn the aged-debtors export into a one-page board note with three actions, inside Excel, in three turns.",
+          task: "Turn the aged-debtors export into a one-page board note with three actions, {{where.excel}}, in three turns.",
           brief: "The board meets Thursday. They want one page: the position in a paragraph, what changed since last month, and three actions with an owner each. Plain English; they are not all finance people. The export is open in Excel; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
           material: AGED_DEBTORS,
           office: "excel",
@@ -115,7 +115,7 @@ export const FLUENT_MODULE_9: ModuleManifest = {
       ],
       prove: [
         { kind: "choose", scenario: "The board note's three actions have no owners.", stem: "What is the fluent move?", options: ["Add the owners yourself in the note, by hand.", "Reply: give each action an owner the material supports.", "Remove the actions until owners can be agreed."], answer: 1, why: "Fix the prompt. One line, and the tool adds what it can support from the material." },
-        { kind: "choose", stem: "Why does the capstone run inside Excel?", options: ["Its built-in tool writes better board notes.", "The export is open there, so nothing gets copied.", "Chat tools cannot read large tables accurately."], answer: 1, why: "Where the work happens, with the material in front of the tool." },
+        { kind: "choose", stem: "{{copilot|Why does the capstone run inside Excel?|Why attach the export to {{tool}} for the capstone?}}", options: ["{{copilot|Its built-in tool writes better board notes.|An attached file gets better board notes.}}", "{{copilot|The export is open there, so nothing gets copied.|The tool reads the real figures, not a retelling.}}", "{{copilot|Chat tools cannot read large tables accurately.|Pasted tables are always read inaccurately.}}"], answer: 1, why: "{{copilot|Where the work happens, with the material in front of the tool.|The material in front of the tool, as it is: the figures in the note come from the export.}}" },
         { kind: "choose", stem: "What goes into the playbook at the end?", options: ["The finished board note, as a model.", "The prompt, with when to use it and the check.", "The export the board note was written from."], answer: 1, why: "The playbook keeps prompts, not outputs. The output changes every month; the prompt is the asset." },
         { kind: "choose", scenario: "A note says the plan balance is 61 days overdue; the sheet says 92.", stem: "How is it found?", options: ["By reading the note through very carefully.", "By tracing the figure to the Days column.", "By asking the tool if it is sure."], answer: 1, why: "A swapped figure from an adjacent row reads fine. Only a trace to the cell finds it." },
       ],

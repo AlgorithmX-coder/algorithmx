@@ -101,7 +101,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     dataPack: LEGAL_PACK,
     practise: {
       kind: "loop",
-      task: "Summarise the Brantwood renewal draft for the managing partner, inside Word, then find out what the summary left out.",
+      task: "Summarise the Brantwood renewal draft for the managing partner, {{where.word}}, then find out what the summary left out.",
       brief: "The managing partner has five minutes before a call with Brantwood. They need the open points, what each would cost the firm, and nothing about the clauses already agreed. The draft is open in Word; {{tool}} has it.",
       material: SERVICES_AGREEMENT,
       office: "word",
@@ -131,7 +131,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     dataPack: LEGAL_PACK,
     practise: {
       kind: "loop",
-      task: "Draft the reply to the requester inside Outlook, then fix its tone in one turn.",
+      task: "Draft the reply to the requester {{where.outlook}}, then fix its tone in one turn.",
       brief: "Daniel Pryce has confirmed his employee number and widened his request to exit interview notes and references. You want to confirm the one-month deadline, say that some material may be withheld where it contains other people's data or legal advice, and ask nothing further of him. Reply as the compliance team.",
       material: SAR_THREAD,
       office: "outlook",
@@ -177,7 +177,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "loop",
-        task: "Now ask the register the question that would have caught that guess, inside Excel.",
+        task: "Now ask the register the question that would have caught that guess, {{where.excel}}.",
         brief: "You want to know, from the register alone, which contracts are unresolved with a deadline inside thirty days, and the annual value at risk if Brantwood is not signed. Ask for the figures and the workings from named columns, and ask {{tool}} to mark anything not in the sheet.",
         material: CONTRACT_REGISTER,
         office: "excel",
@@ -245,7 +245,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Write the recap prompt once with slots, run it twice inside Teams, then check the second run against the transcript.",
+        task: "Write the recap prompt once with slots, run it twice {{where.teams}}, then check the second run against the transcript.",
         brief: "The managing partner missed the compliance stand-up and wants a recap: what was decided, then the actions with an owner and a date each. Run the same template twice, the second time for a colleague who needs only their own actions, in a fresh chat each time.",
         material: COMPLIANCE_STANDUP,
         office: "teams",
@@ -293,7 +293,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Turn the marked-up agreement into a one-page position note for the managing partner, inside Word, in three turns.",
+        task: "Turn the marked-up agreement into a one-page position note for the managing partner, {{where.word}}, in three turns.",
         brief: "Fiona Okafor wants the firm's position on three open points by the 20th. The managing partner wants one page: each open point, the firm's position, the risk if conceded, and a recommendation with the clause number. Plain English. The draft is open in Word; {{tool}} has it. Three turns: ask, fix, finish. Then check it.",
         material: SERVICES_AGREEMENT,
         office: "word",
