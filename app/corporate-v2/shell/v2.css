@@ -14,6 +14,8 @@
   --cv2-line: #dcdfe6;
   --cv2-accent: #0a7085;
   --cv2-accent-soft: rgba(10, 112, 133, 0.1);
+  /* the accent deepened for type that must stand out (the quiz question) */
+  --cv2-accent-dark: #075c6e;
   --cv2-ok: #0e7a45;
   --cv2-ok-soft: #e7f4ec;
   --cv2-warn: #8a5400;

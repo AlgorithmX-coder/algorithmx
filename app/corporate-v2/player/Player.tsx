@@ -21,6 +21,7 @@ import {
 } from "@/app/ai-cleared/engine/types";
 import { FLUENT_LABEL, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
+import { isLongStem } from "./stem";
 import { isRight, scoreProve, stableProve } from "./prove";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
@@ -31,6 +32,7 @@ import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
 import CircuitField from "@/app/ai-cleared/CircuitField";
 import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { GENERIC_AI_RULES_PANEL, type AiRulesPanel } from "@/app/lib/firmAiRules";
 import AiRulesBlock from "./AiRulesBlock";
 import "./player.css";
@@ -397,7 +399,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             ) : (
               <>
                 {q.scenario && <p className="cvp-scenario">{t(q.scenario)}</p>}
-                <h1 className="cvp-h1 cvp-stem">{t(q.stem)}</h1>
+                <h1 className="cvp-h1 cvp-stem" data-long={isLongStem(q, t(q.stem)) ? "true" : undefined}>{t(q.stem)}</h1>
               </>
             )}
           </div>
@@ -535,8 +537,17 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     <>
     <Workstation
       course={courseDef.brand}
-      look={course === "ai-cleared" ? "cleared" : undefined}
-      mark={course === "ai-cleared" ? <ClearedLockup size={26} /> : undefined}
+      look={course === "ai-cleared" ? "cleared" : course === "ai-fluent" ? "fluent" : undefined}
+      mark={
+        course === "ai-cleared" ? (
+          <ClearedLockup size={26} />
+        ) : course === "ai-fluent" ? (
+          <span className="cvp-lockup">
+            <FluentSpark size={26} />
+            <span className="cvp-lockup-word">{courseDef.brand}</span>
+          </span>
+        ) : undefined
+      }
       backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
       where={where}
       steps={3}
