@@ -31,6 +31,7 @@ import { practiceEntry } from "./practice/registry";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
 import CircuitField from "@/app/ai-cleared/CircuitField";
 import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
+import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { GENERIC_AI_RULES_PANEL, type AiRulesPanel } from "@/app/lib/firmAiRules";
 import AiRulesBlock from "./AiRulesBlock";
 import "./player.css";
@@ -535,8 +536,17 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     <>
     <Workstation
       course={courseDef.brand}
-      look={course === "ai-cleared" ? "cleared" : undefined}
-      mark={course === "ai-cleared" ? <ClearedLockup size={26} /> : undefined}
+      look={course === "ai-cleared" ? "cleared" : course === "ai-fluent" ? "fluent" : undefined}
+      mark={
+        course === "ai-cleared" ? (
+          <ClearedLockup size={26} />
+        ) : course === "ai-fluent" ? (
+          <span className="cvp-lockup">
+            <FluentSpark size={26} />
+            <span className="cvp-lockup-word">{courseDef.brand}</span>
+          </span>
+        ) : undefined
+      }
       backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
       where={where}
       steps={3}
