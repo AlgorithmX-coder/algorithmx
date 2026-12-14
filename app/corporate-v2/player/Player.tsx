@@ -21,6 +21,7 @@ import {
 } from "@/app/ai-cleared/engine/types";
 import { FLUENT_LABEL, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
+import { isLongStem } from "./stem";
 import { isRight, scoreProve, stableProve } from "./prove";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
@@ -398,7 +399,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             ) : (
               <>
                 {q.scenario && <p className="cvp-scenario">{t(q.scenario)}</p>}
-                <h1 className="cvp-h1 cvp-stem">{t(q.stem)}</h1>
+                <h1 className="cvp-h1 cvp-stem" data-long={isLongStem(q, t(q.stem)) ? "true" : undefined}>{t(q.stem)}</h1>
               </>
             )}
           </div>
