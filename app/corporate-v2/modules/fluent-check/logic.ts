@@ -102,15 +102,16 @@ const SOURCE_WORD: Record<MaterialApp, string> = { excel: "sheet", outlook: "ema
 /** UAT 12-14 point 24: how to check a reply against its source, as two
  * plain steps in the Do-this box. With the reply in Edge, the source is
  * behind it on the taskbar; with the reply in the app's own Copilot pane,
- * the source is beside it. */
+ * the source is beside it. The title is in quotes so it reads as a
+ * title on every desk. */
 export function spotSteps(title: string, app: MaterialApp, inPane: boolean): string[] {
   if (inPane)
     return [
-      `The reply is in the Copilot pane; ${title} is beside it.`,
+      `The reply is in the Copilot pane; "${title}" is beside it.`,
       `Compare the reply line by line with the ${SOURCE_WORD[app]}, then click the line that does not match.`,
     ];
   return [
-    `Open ${title}: click the ${APP_NAME[app]} icon on the taskbar at the bottom.`,
+    `Open "${title}": click the ${APP_NAME[app]} icon on the taskbar at the bottom.`,
     `Compare it line by line with the reply (the Edge icon takes you back), then click the line that does not match.`,
   ];
 }

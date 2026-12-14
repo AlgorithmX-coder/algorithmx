@@ -79,7 +79,7 @@ export const FLUENT_MODULE_6: ModuleManifest = {
       practises: [
         {
           kind: "spot",
-          task: "Read {{tool}}'s reply about the debtors sheet. One sentence states something the sheet does not say. Tap it.",
+          task: "Read {{tool}}'s reply about the debtors sheet. One sentence states something the sheet does not say. Click it.",
           prompt: "Summarise what this sheet says about the over-60-day accounts",
           sentences: [
             "Total outstanding is £82,870 across four clients.",

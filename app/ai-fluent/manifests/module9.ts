@@ -91,14 +91,14 @@ export const FLUENT_MODULE_9: ModuleManifest = {
               placeholder: "Check every figure and name in the note against the sheet and mark anything not stated in it…",
               steps: ["Ask it to check every figure against the sheet.", "Ask it to check names and days overdue too.", "Ask it to mark anything the sheet does not say."],
               shape: "Check every [figure], [name] and [number of days] in the note against the sheet. Mark anything you stated that the sheet does not say.",
-              hint: "Figures from rows next to each other are easy to swap. Ask for the check column by column, and read what it marks yourself.",
+              hint: "Name the sheet as the source and ask it to mark anything the sheet does not say. Then check each thing it marks yourself, column by column.",
             },
           ],
           playbook: { workflow: "Your real task", whenToUse: "The board page, every month: reader, shape, length, what to flag, from the export; then fix, then check.", check: "Every figure and name traced to the sheet; the tool asked to mark anything the sheet does not say; the three actions each have an owner the sheet or the stand-up supports." },
         },
         {
           kind: "spot",
-          task: "Here is a board note a colleague's prompt produced from the same export. One figure is wrong. Tap the sentence.",
+          task: "Here is a board note a colleague's prompt produced from the same export. One figure is wrong. Click the sentence.",
           prompt: "One page for the board: the position, what changed, three actions with owners, under 150 words, from the sheet.",
           sentences: [
             "Position: £82,870 is outstanding across four clients; £69,900 of it is over 60 days and sits with two of them.",

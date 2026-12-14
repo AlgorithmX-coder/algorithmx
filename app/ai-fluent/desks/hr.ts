@@ -161,7 +161,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "spot",
-        task: "Read {{tool}}'s reply about the absence figures. One sentence states something the sheet does not say. Tap it.",
+        task: "Read {{tool}}'s reply about the absence figures. One sentence states something the sheet does not say. Click it.",
         prompt: "Summarise what this sheet says about absence last quarter",
         sentences: [
           "131 days were lost across 36 people last quarter, 3.6 days per head.",
@@ -212,14 +212,14 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "For the people partner: how long does a UK employer have to decide a flexible working request and on what grounds may it refuse… current guidance, cite sources with dates…",
             steps: ["Name the people partner as the reader.", "Ask the deadline and the grounds for refusal.", "Say UK only and current guidance.", "Ask for sources with the date each was updated."],
             shape: "For [who]: how long does [an employer] have to [decide what], and on what grounds may it [refuse]? A short list. UK only, current guidance. Cite your sources and say when each was last updated.",
-            hint: "Keep the employee and the firm out of it; the question works on its own. The rules on flexible working changed recently, so the date of each source matters.",
+            hint: "Keep the employee and your company out of it; the question works on its own. The rules on flexible working changed recently, so the date of each source matters.",
           },
           {
             instruction: "Send 2: ask for the sources as a numbered list with publisher, title and date, and ask it to mark any it is not certain exists.",
             placeholder: "List your sources with publisher, title and date, and mark any you are not certain exist…",
             steps: ["Ask for the sources as a numbered list.", "Ask for publisher, page title and date for each.", "Ask it to mark any it is not sure exist."],
             shape: "List your sources as [a numbered list] with [the details you want for each]. Mark any you are not certain exists.",
-            hint: "A handbook with a year and a chapter number looks the most solid. That is the one to open first.",
+            hint: "Asking it to mark doubtful sources is the part people skip. It will not always catch its own invention, so you still open two yourself.",
           },
         ],
         playbook: { workflow: "Research", whenToUse: "A question you cannot answer from your own files: reader, constraints, UK only and current, sources with dates.", check: "Open two of the sources. If one does not exist, trust nothing in the reply." },
@@ -271,7 +271,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "spot",
-        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Tap it.",
+        task: "Here is the recap a colleague's template produced. One action has a detail the transcript does not support. Click it.",
         prompt: "Recap the people team weekly for the managing partner: decisions, then actions with owner and date, under 100 words.",
         sentences: [
           "Decided: the flexible working request is approved on a three-month trial from the 1st.",
@@ -311,21 +311,21 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
             placeholder: "The plan needs the two-day logging rule; the pipeline value must be stated; shorter…",
             steps: ["Read it as the managing partner would.", "Name what is wrong, or narrow it.", "Change one or two things, not the whole ask."],
             shape: "[What is wrong]: [the fix]. Keep [what works], and cut [what is not needed].",
-            hint: "Look at the plan first: a plan without a measurable rule cannot be reviewed. Check the employee's side has not shrunk to a line.",
+            hint: "Check the plan has a measure and a date, as the brief asks, and that the employee's side has not shrunk to a line.",
           },
           {
             instruction: "Turn 3: ask it to check every figure and date against the file and mark anything it stated that the file does not.",
             placeholder: "Check every figure and date in the note against the file and mark anything not stated in it…",
             steps: ["Ask it to check every figure against the file.", "Ask it to check every date and time limit.", "Ask it to mark anything the file does not say."],
             shape: "Check every [figure] and [date or time limit] in the note against [the source]. Mark anything you stated that [the source] does not say.",
-            hint: "The numbers in the plan are the ones that matter most, because the employee will be held to them. Ask for the check, then trace those yourself.",
+            hint: "Ask it to quote the line in the file behind every number and date, then compare those lines yourself. A note that only sounds fair is not yet checked.",
           },
         ],
         playbook: { workflow: "Your real task", whenToUse: "A probation or case recommendation: reader, shape, length, what to flag and leave out, from the file; then fix, then check.", check: "Every figure and date traced to the file; the tool asked to mark anything the file does not say; nothing about health or third parties." },
       },
       {
         kind: "spot",
-        task: "Here is a recommendation a colleague's prompt produced from the same file. One figure is wrong. Tap the sentence.",
+        task: "Here is a recommendation a colleague's prompt produced from the same file. One figure is wrong. Click the sentence.",
         prompt: "One page for the managing partner: the targets as numbers, the employee's side, the recommendation and a plan, under 150 words, from the file.",
         sentences: [
           "Targets: eight qualified meetings a month; five, nine and six were achieved, so two of three months were missed.",
