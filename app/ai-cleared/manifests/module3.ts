@@ -380,7 +380,7 @@ export const MODULE_3: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · the tool does not change the habit",
-      heading: "Copilot at work or Claude at home: one habit for both",
+      heading: "{{copilot|Copilot at work or at home|Copilot at work or {{tool}} at home}}: one habit for both",
       lead: "Three cards, one idea.",
       reveal: true,
       cards: [

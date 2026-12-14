@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { practisesOf, resolveTrack, TRACKS, type ReframePractise, type Track } from "@/app/ai-cleared/engine/types";
+import { chooseForTool, fill, practisesOf, resolveTrack, DEFAULT_FIRM, TRACKS, type ReframePractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 import { MODULE_3 } from "@/app/ai-cleared/manifests/module3";
 import { factsIn, nextLabel, optionState, reframeTitle, reframeTone } from "./logic";
 
 const practiseOf = (t: Track) => practisesOf(resolveTrack(MODULE_3, t).block)[0] as ReframePractise;
+const TOOLS: Tool[] = ["copilot", "chatgpt", "gemini", "claude"];
 const AUTHORED: Track[] = ["general", "finance", "legal", "hr"];
 
 describe("Module 3, Get the answer without the data", () => {
@@ -87,8 +88,20 @@ describe("AI Cleared wording", () => {
   });
 
   it("uses only the slots the course fills", () => {
-    const slots = new Set(all.match(/\{\{[^}]*\}\}/g) ?? []);
+    /* {{copilot|A|B}} is settled first: each tool's learner reads one side */
+    const slots = new Set(TOOLS.flatMap((tool) => chooseForTool(all, tool).match(/\{\{[^}]*\}\}/g) ?? []));
     for (const s of slots) expect(["{{tool}}", "{{firm.contact}}", "{{firm.name}}", "{{class.P}}", "{{class.I}}", "{{class.C}}", "{{class.R}}"]).toContain(s);
+  });
+
+  it("names the learner's own tool in the Module 3 work-or-home headline", () => {
+    const L = MODULE_3.learn[1];
+    const read = (tool: Tool) => ("heading" in L ? fill(L.heading, { firm: DEFAULT_FIRM, tool }) : "");
+    expect(TOOLS.map(read)).toEqual([
+      "Copilot at work or at home: one habit for both",
+      "Copilot at work or ChatGPT at home: one habit for both",
+      "Copilot at work or Gemini at home: one habit for both",
+      "Copilot at work or Claude at home: one habit for both",
+    ]);
   });
 
   it("writes Module 3 with no em dashes and none of the words the owner rules out", () => {
