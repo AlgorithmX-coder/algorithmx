@@ -4,7 +4,7 @@ import { anthropicClient, apiKeyStatus, safeErrorMessage } from "@/app/lib/anthr
 import { manifestFor } from "@/app/lib/courseModules";
 import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
 import { DEFAULT_COACH, DEFAULT_WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
-import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type LoopPractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
+import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type LoopPractise, type RubricElement, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { rulesGrade, scoreFrom, verdictFrom } from "@/app/ai-fluent/engine/rubric";
 import { FLUENT_COACH, type ElementScore, type FluentGrade, type TurnScore } from "@/app/ai-fluent/engine/grading";
 
@@ -43,10 +43,11 @@ Elements: role (who the tool writes as), reader (who the output is for), task (o
 
 Scoring an element: 0 = absent; 1 = present but weak (vague, generic, or wrong for the task); 2 = present and apt for this task and this reader. Score only the elements the rubric requires; you may list others at 0 marks if they are notably absent, but never invent presence. In a conversation that is kept between turns, an element stated on an earlier turn still counts on a later one: a follow-up that only fixes the length has not lost the reader. Scope is judged on the latest turn alone.
 
-Scoring a turn: "moved" = the turn told the tool what was wrong, narrowed, added an element, or asked for a check; "repeated" = it restated the task or re-pasted an earlier prompt; "wandered" = it went to a different task. Turn 0 is always "moved".
+Scoring a turn: "moved" = the turn told the tool what was wrong, narrowed, added an element, or asked for a check; "repeated" = it restated the task or re-pasted an earlier prompt; "wandered" = it went to a different task. Turn 0 is always "moved". When each send starts a fresh chat, the learner has been told to write the whole prompt again, so restating the task is expected there and is never "repeated".
 
 Rules for your answer:
 - One why line per element and per turn, short, plain, British English, no exclamation marks, addressed to the learner as "you".
+- Every why line and the coaching are full sentences that start with a capital letter and end with a full stop.
 - Coaching is one sentence, specific to what happened, never a lecture.
 - Never repeat any client name, contact, amount or personal detail from the material or the prompt in a why line or the coaching. Name it by its kind.
 - Never score the reply. If the prompt was good and the reply was poor, the prompt still scores well.`;
@@ -129,28 +130,44 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
     });
     const out = res.parsed_output;
     if (res.stop_reason === "refusal" || !out) return base;
-
-    /* Merge: the model's score for every required element; a rules
-     * "repeated" is never overturned. */
-    const modelEl = new Map(out.elements.map((e) => [e.key, e]));
-    const elements: ElementScore[] = requires.map((key) => {
-      const m = modelEl.get(key);
-      const rulesScore = base.elements.find((e) => e.key === key)?.score ?? 0;
-      const score = (m ? Math.max(0, Math.min(2, m.score)) : rulesScore) as 0 | 1 | 2;
-      return { key, score, why: m?.why?.trim() || base.elements.find((e) => e.key === key)?.why || "" };
-    });
-    const modelTurns = new Map(out.turns.map((t) => [t.i, t]));
-    const turnsScored: TurnScore[] = base.turns.map((t) => {
-      const m = modelTurns.get(t.i);
-      if (t.i === 0) return { ...t, why: m?.why?.trim() || t.why };
-      if (t.move === "repeated") return { ...t, why: m?.why?.trim() || t.why };
-      return { i: t.i, move: m?.move ?? t.move, why: m?.why?.trim() || t.why };
-    });
-    const verdict = verdictFrom(requires, elements, turnsScored);
-    const coach = out.coach.trim() || FLUENT_COACH[verdict];
-    return { verdict, score: scoreFrom(requires, elements, turnsScored), elements, turns: turnsScored, coach, source: "model" };
+    return mergeModelGrade({ base, out, requires, followUp: loop.followUp });
   } catch (err) {
     console.error("[ai-fluent/grade] model call failed, rules-only grade served:", safeErrorMessage(err));
     return base;
   }
+}
+
+/* A line of feedback printed after a bold label reads as a sentence, so it
+ * starts with a capital whatever the model sent: "you restated" becomes
+ * "You restated". Leading quotes or brackets are kept. */
+export function sentenceStart(text: string): string {
+  const t = text.trim();
+  return t.replace(/^([^\p{L}\p{N}]*)(\p{Ll})/u, (_, lead: string, first: string) => lead + first.toUpperCase());
+}
+
+/* Merge the model's answer into the rules grade: the model's score for
+ * every required element; a rules "repeated" is never overturned. In a
+ * practice where every send starts a fresh chat (followUp false) the
+ * learner is told to write the whole prompt again, so a model "repeated"
+ * is never applied there: the turn keeps the rules move and line. */
+export function mergeModelGrade(args: { base: FluentGrade; out: z.infer<typeof Grade>; requires: RubricElement[]; followUp: boolean }): FluentGrade {
+  const { base, out, requires, followUp } = args;
+  const modelEl = new Map(out.elements.map((e) => [e.key, e]));
+  const elements: ElementScore[] = requires.map((key) => {
+    const m = modelEl.get(key);
+    const rulesScore = base.elements.find((e) => e.key === key)?.score ?? 0;
+    const score = (m ? Math.max(0, Math.min(2, m.score)) : rulesScore) as 0 | 1 | 2;
+    return { key, score, why: sentenceStart(m?.why?.trim() || base.elements.find((e) => e.key === key)?.why || "") };
+  });
+  const modelTurns = new Map(out.turns.map((t) => [t.i, t]));
+  const turnsScored: TurnScore[] = base.turns.map((t) => {
+    const m = modelTurns.get(t.i);
+    if (t.i === 0) return { ...t, why: sentenceStart(m?.why?.trim() || t.why) };
+    if (t.move === "repeated") return { ...t, why: sentenceStart(m?.why?.trim() || t.why) };
+    if (!followUp && m?.move === "repeated") return { ...t, why: sentenceStart(t.why) };
+    return { i: t.i, move: m?.move ?? t.move, why: sentenceStart(m?.why?.trim() || t.why) };
+  });
+  const verdict = verdictFrom(requires, elements, turnsScored);
+  const coach = sentenceStart(out.coach.trim() || FLUENT_COACH[verdict]);
+  return { verdict, score: scoreFrom(requires, elements, turnsScored), elements, turns: turnsScored, coach, source: "model" };
 }
