@@ -379,7 +379,8 @@
 }
 .cv2[data-look="fluent"] .cv2-top { background: #fbf7f0; }
 .cv2[data-look="fluent"] .cv2-nav { background-color: #faf5ec; }
-.cv2[data-look="fluent"] .cv2-btn,
+/* plain buttons only: the primary keeps the shell's gradient */
+.cv2[data-look="fluent"] .cv2-btn:not(.pri),
 .cv2[data-look="fluent"] .cv2-toolchip,
 .cv2[data-look="fluent"] .cvp-opt { background: var(--cv2-panel); }
 .cv2[data-look="fluent"] .cv2-toolchip small { color: var(--cv2-accent); }
