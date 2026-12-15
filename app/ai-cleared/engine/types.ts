@@ -482,7 +482,7 @@ export interface LoopPractise {
   starter?: string;
   followUp: boolean;
   turns: LoopTurn[];
-  /* The tool's web mode is on: replies cite numbered sources. */
+  /* Web search is on: replies cite numbered sources. */
   webMode?: boolean;
   /* Offered at the end: save the best prompt to the playbook under this workflow. */
   playbook?: { workflow: string; whenToUse: string; check: string };

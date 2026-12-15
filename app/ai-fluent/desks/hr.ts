@@ -201,7 +201,7 @@ export const HR_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the people partner with web mode on, then get the sources.",
+        task: "Research a question for the people partner with web search on, then get the sources.",
         brief: "Nadia wants to know how long a UK employer has to decide a flexible working request and what the grounds for refusing one are, as a short list. Do not name the employee or the firm in the prompt.",
         followUp: true,
         webMode: true,
