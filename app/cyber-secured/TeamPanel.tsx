@@ -6,15 +6,16 @@ import { K } from "@/app/ai-cleared/engine/tokens";
 import { TRACKS, TRACK_LABEL, type Track } from "@/app/ai-cleared/engine/types";
 import type { PersonRow, TeamTrack } from "@/app/lib/aiClearedAdmin";
 import { CYBER_SECURED_NAME } from "@/app/lib/cyberSecured";
-import { AI_RULES_LIMITS, EMPTY_AI_RULES, hasAiRules, type FirmAiRulesInput } from "@/app/lib/firmAiRules";
+import { AI_RULES_LIMITS, EMPTY_AI_RULES, type FirmContactInput } from "@/app/lib/firmAiRules";
 
 /* The firm admin's view of Cyber Secured. It answers the questions the
  * person paying asks, in the order they ask them: how many seats, who has
  * one, how far each person has got on each course, and is anyone using it.
- * Then the things they do here: invite people, and, if they want to, set
- * the firm's own AI rules (owner, 2026-12-10), which every module shows
- * in its rules panel. Nothing else about the company is asked (owner,
- * 2026-12-09), and the courses work without the rules. One seat is one person on every course, so the register is
+ * Then the things they do here: invite people, and, if they want to, name
+ * who their people should ask about AI (owner, 2026-12-10), which every
+ * module shows in its rules panel. Nothing else about the company is asked
+ * (owner, 2026-12-09 and 2026-12-15: no tool lists), and the courses work
+ * without it. One seat is one person on every course, so the register is
  * one table with a column per course. Staff acting from the ops console
  * get the same panel with `orgId` set.
  *
@@ -57,8 +58,8 @@ export default function TeamPanel({
   teamLink?: TeamLinkView | null;
   /* The signed-in admin, so their own row never offers Remove. */
   selfEmail?: string | null;
-  /* The firm's own AI rules as saved, or three empty boxes. */
-  aiRules?: FirmAiRulesInput;
+  /* Who to ask, as saved, or an empty box. */
+  aiRules?: FirmContactInput;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("people");
@@ -71,8 +72,8 @@ export default function TeamPanel({
   const [copied, setCopied] = useState<string | null>(null);
   const [link, setLink] = useState<TeamLinkView | null>(teamLink ?? null);
   const [staffList, setStaffList] = useState("");
-  const [rulesDraft, setRulesDraft] = useState<FirmAiRulesInput>(aiRules);
-  const rulesSet = hasAiRules(aiRules);
+  const [rulesDraft, setRulesDraft] = useState<FirmContactInput>({ askWho: aiRules.askWho });
+  const rulesSet = !!aiRules.askWho.trim();
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   /* Every call names the firm when staff are acting on it. */
@@ -154,9 +155,9 @@ export default function TeamPanel({
     });
   const saveRules = () =>
     call("rules", () => fetch(api("/api/org/ai-rules"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rulesDraft) }), (j) => {
-      const saved = (j.rules as FirmAiRulesInput | undefined) ?? rulesDraft;
+      const saved = (j.rules as FirmContactInput | undefined) ?? rulesDraft;
       setRulesDraft(saved);
-      return hasAiRules(saved) ? "Saved. Your team sees these rules in every module from the next screen they open." : "Cleared. Every module shows the standard rule: work data goes only into an account your company gave you, never a personal one.";
+      return saved.askWho ? `Saved. Every module now says to ask ${saved.askWho}, from the next screen your team opens.` : "Cleared. Every module says to ask your manager or IT team.";
     });
   const nudge = () => call("nudge", () => fetch(api("/api/org/nudge"), { method: "POST" }), (j) => `Reminder sent to ${j.sent as number} of ${j.eligible as number} people, under your name.`);
 
@@ -242,14 +243,14 @@ export default function TeamPanel({
 
       {!rulesSet && tab !== "rules" && (
         <div className="cf-card tp-prompt">
-          <span><b>Add your AI rules so your team sees them in every module.</b> Which AI tools are approved, which are not allowed, and who to ask. It takes a minute, and you can change them any time.</span>
-          <button type="button" className="cf-btn cf-btn-pri" onClick={() => setTab("rules")}>Add your AI rules</button>
+          <span><b>Name who your team should ask about AI.</b> Every module shows the standard AI rule, ending &ldquo;ask your manager or IT team&rdquo;. Add a name or a role and it says that instead. You can change it any time.</span>
+          <button type="button" className="cf-btn cf-btn-pri" onClick={() => setTab("rules")}>Add who to ask</button>
         </div>
       )}
 
       <div className="tp-tabs">
         {(["people", "missing", "invite", "rules"] as const).map((t) => (
-          <button key={t} type="button" className={`tp-tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t === "people" ? `People (${people})` : t === "missing" ? "Who hasn’t joined" : t === "invite" ? "Invite by email" : "Your AI rules"}</button>
+          <button key={t} type="button" className={`tp-tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t === "people" ? `People (${people})` : t === "missing" ? "Who hasn’t joined" : t === "invite" ? "Invite by email" : "Who to ask"}</button>
         ))}
         <a className="cf-btn tp-csv" href={api("/api/org/register", "format=csv")}>Download CSV</a>
         <button type="button" className="cf-btn" onClick={nudge} disabled={busy === "nudge"}>{busy === "nudge" ? "Sending…" : "Nudge everyone unfinished"}</button>
@@ -351,22 +352,13 @@ export default function TeamPanel({
 
       {tab === "rules" && (
         <div className="cf-card tp-form">
-          <p className="tp-rules-say">Your team sees these in the rules panel of every module, on every course, under &ldquo;Your company&rsquo;s AI rules&rdquo;. Fill in as much or as little as you like. Leave them empty and every module shows the standard rule: work data goes only into an account your company gave you, never a personal one.</p>
-          <div className="tp-row three">
-            <label>Approved tools
-              <textarea rows={4} maxLength={AI_RULES_LIMITS.list} value={rulesDraft.approved} onChange={(e) => setRulesDraft({ ...rulesDraft, approved: e.target.value })} placeholder="Microsoft 365 Copilot on your work account" />
-              <small>One per line.</small>
-            </label>
-            <label>Not allowed
-              <textarea rows={4} maxLength={AI_RULES_LIMITS.list} value={rulesDraft.notAllowed} onChange={(e) => setRulesDraft({ ...rulesDraft, notAllowed: e.target.value })} placeholder="Personal ChatGPT" />
-              <small>One per line.</small>
-            </label>
+          <p className="tp-rules-say">Every module, on every course, shows the standard AI rule: nothing from work in a personal account, work data only in the account your company gave you. Its last line tells your team who to ask. Leave this empty and it says your manager or IT team.</p>
+          <div className="tp-row one">
             <label>Who to ask
-              <input maxLength={AI_RULES_LIMITS.askWho} value={rulesDraft.askWho} onChange={(e) => setRulesDraft({ ...rulesDraft, askWho: e.target.value })} placeholder="A name or a role, such as the IT team" />
-              <small>Shown as &ldquo;Ask&rdquo;. Left empty, it says your manager or IT team.</small>
+              <input maxLength={AI_RULES_LIMITS.askWho} value={rulesDraft.askWho} onChange={(e) => setRulesDraft({ askWho: e.target.value })} placeholder="A name or a role, such as the IT team" />
             </label>
           </div>
-          <button type="button" className="cf-btn cf-btn-pri" onClick={saveRules} disabled={busy === "rules"}>{busy === "rules" ? "Saving…" : "Save your AI rules"}</button>
+          <button type="button" className="cf-btn cf-btn-pri" onClick={saveRules} disabled={busy === "rules"}>{busy === "rules" ? "Saving…" : "Save who to ask"}</button>
         </div>
       )}
 
@@ -426,8 +418,9 @@ export default function TeamPanel({
         .tp-form label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: ${K.muted}; }
         .tp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
         .tp-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .tp-row.one { grid-template-columns: minmax(0, 28rem); }
         .tp-form .cf-btn { align-self: flex-start; }
-        @media (max-width: 760px) { .tp-row, .tp-row.four { grid-template-columns: 1fr; } .tp-csv { margin-left: 0; } .tp-opt { display: none; } .tp-table { min-width: 0; } .tp-link-url { flex-basis: 100%; } .tp-link-btn { flex: 1; } .tp-seats .cf-btn { width: 100%; } }
+        @media (max-width: 760px) { .tp-row, .tp-row.four, .tp-row.one { grid-template-columns: 1fr; } .tp-csv { margin-left: 0; } .tp-opt { display: none; } .tp-table { min-width: 0; } .tp-link-url { flex-basis: 100%; } .tp-link-btn { flex: 1; } .tp-seats .cf-btn { width: 100%; } }
       `}</style>
       {/* Global, because the cells come from a helper and styled-jsx does
           not scope JSX built outside the returned tree. tp- keeps them ours. */}

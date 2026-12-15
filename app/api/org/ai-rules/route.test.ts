@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* Saving a firm's own AI rules from the Cyber Secured team page. Only an
+/* Saving who to ask about AI from the Cyber Secured team page. Only an
  * ADMIN or MANAGER of the firm may save them, and only for their own firm:
  * the firm comes from who is signed in, never from what the page sends. */
 
@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   members: [] as Member[],
   staff: new Set<string>(),
   upsert: vi.fn(),
+  updateMany: vi.fn(),
   deleteMany: vi.fn(),
 }));
 
@@ -32,7 +33,7 @@ vi.mock("@/app/lib/prisma", () => ({
       }),
     },
     user: { findUnique: vi.fn(async ({ where }: { where: { id: string } }) => ({ name: null, email: `${where.id}@example.test` })) },
-    firmAiRules: { upsert: m.upsert, deleteMany: m.deleteMany },
+    firmAiRules: { upsert: m.upsert, updateMany: m.updateMany, deleteMany: m.deleteMany },
   },
 }));
 
@@ -41,7 +42,7 @@ import { PUT } from "./route";
 const put = (body: unknown, query = "") =>
   PUT(new Request(`http://x/api/org/ai-rules${query}`, { method: "PUT", body: typeof body === "string" ? body : JSON.stringify(body) }) as never);
 
-const RULES = { approved: "Microsoft 365 Copilot on your work account", notAllowed: "Personal ChatGPT", askWho: "Priya Nair" };
+const RULES = { askWho: "Priya Nair" };
 
 describe("PUT /api/org/ai-rules", () => {
   beforeEach(() => {
@@ -116,17 +117,32 @@ describe("PUT /api/org/ai-rules", () => {
     expect((m.upsert.mock.calls[0][0] as { where: { orgId: string } }).where.orgId).toBe("org-a");
   });
 
-  it("refuses a body that is not JSON or is over the caps", async () => {
+  it("refuses a body that is not JSON or is over the cap", async () => {
     expect((await put("not json")).status).toBe(400);
-    expect((await put({ approved: "a".repeat(401) })).status).toBe(400);
+    expect((await put({ askWho: "a".repeat(121) })).status).toBe(400);
     expect((await put({ askWho: ["x"] })).status).toBe(400);
     expect(m.upsert).not.toHaveBeenCalled();
   });
 
-  it("three empty boxes clear the rules, so modules go back to the generic rule", async () => {
-    const res = await put({ approved: " ", notAllowed: "", askWho: "" });
+  it("refuses tool lists: nothing is saved", async () => {
+    const res = await put({ approved: "Microsoft 365 Copilot", notAllowed: "Personal ChatGPT", askWho: "Priya Nair" });
+    expect(res.status).toBe(400);
+    expect(m.upsert).not.toHaveBeenCalled();
+    expect(m.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("writes only who to ask, so lists saved before stay as they were", async () => {
+    await put(RULES);
+    const arg = m.upsert.mock.calls[0][0] as { update: Record<string, unknown>; create: Record<string, unknown> };
+    expect(Object.keys(arg.update).sort()).toEqual(["askWho", "updatedById"]);
+    expect(Object.keys(arg.create).sort()).toEqual(["askWho", "orgId", "updatedById"]);
+  });
+
+  it("an empty box clears the contact and keeps the row", async () => {
+    const res = await put({ askWho: "" });
     expect(res.status).toBe(200);
     expect(m.upsert).not.toHaveBeenCalled();
-    expect(m.deleteMany).toHaveBeenCalledWith({ where: { orgId: "org-a" } });
+    expect(m.deleteMany).not.toHaveBeenCalled();
+    expect(m.updateMany).toHaveBeenCalledWith({ where: { orgId: "org-a" }, data: { askWho: "", updatedById: "admin-a" } });
   });
 });

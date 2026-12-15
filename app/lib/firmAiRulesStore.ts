@@ -1,25 +1,28 @@
 import { prisma } from "@/app/lib/prisma";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
-import { aiRulesPanelFor, EMPTY_AI_RULES, hasAiRules, type AiRulesPanel, type FirmAiRulesInput } from "@/app/lib/firmAiRules";
+import { aiRulesPanelFor, EMPTY_AI_RULES, type AiRulesPanel, type FirmContactInput } from "@/app/lib/firmAiRules";
 
-/* Reads and writes for a firm's own AI rules (firmAiRules.ts). Server
- * only: this file reaches Prisma. */
+/* Reads and writes for who a firm's people should ask about AI
+ * (firmAiRules.ts). Server only: this file reaches Prisma. Only askWho is
+ * read or written; any tool lists a firm saved before 2026-12-15 stay in
+ * the row untouched. */
 
-/* The firm's saved rules, or the three empty boxes. */
-export async function getFirmAiRules(orgId: string): Promise<FirmAiRulesInput> {
-  const row = await prisma.firmAiRules.findUnique({ where: { orgId }, select: { approved: true, notAllowed: true, askWho: true } });
-  return row ?? { ...EMPTY_AI_RULES };
+/* The firm's saved contact, or an empty box. */
+export async function getFirmAiRules(orgId: string): Promise<FirmContactInput> {
+  const row = await prisma.firmAiRules.findUnique({ where: { orgId }, select: { askWho: true } });
+  return row ? { askWho: row.askWho } : { ...EMPTY_AI_RULES };
 }
 
-/* Save the firm's rules. Three empty boxes clear them, so every module
- * goes back to the generic rule. `orgId` always comes from the caller's
- * admin context, never from what the page sent. */
-export async function saveFirmAiRules(orgId: string, rules: FirmAiRulesInput, updatedById: string | null) {
-  if (!hasAiRules(rules)) {
-    await prisma.firmAiRules.deleteMany({ where: { orgId } });
+/* Save who to ask. An empty box clears the contact, so every module goes
+ * back to "your manager or IT team"; the row itself is kept. `orgId`
+ * always comes from the caller's admin context, never from what the page
+ * sent. */
+export async function saveFirmAiRules(orgId: string, value: FirmContactInput, updatedById: string | null) {
+  if (!value.askWho) {
+    await prisma.firmAiRules.updateMany({ where: { orgId }, data: { askWho: "", updatedById } });
     return;
   }
-  const data = { approved: rules.approved, notAllowed: rules.notAllowed, askWho: rules.askWho, updatedById };
+  const data = { askWho: value.askWho, updatedById };
   await prisma.firmAiRules.upsert({ where: { orgId }, update: data, create: { orgId, ...data } });
 }
 
@@ -27,6 +30,6 @@ export async function saveFirmAiRules(orgId: string, rules: FirmAiRulesInput, up
  * enrolment sits under. */
 export async function aiRulesPanelForOrg(org: { id: string; slug: string } | null | undefined): Promise<AiRulesPanel> {
   if (!org || isIndividualLearnersOrg(org)) return aiRulesPanelFor(null, null);
-  const rules = await prisma.firmAiRules.findUnique({ where: { orgId: org.id }, select: { approved: true, notAllowed: true, askWho: true } });
+  const rules = await prisma.firmAiRules.findUnique({ where: { orgId: org.id }, select: { askWho: true } });
   return aiRulesPanelFor(org, rules);
 }
