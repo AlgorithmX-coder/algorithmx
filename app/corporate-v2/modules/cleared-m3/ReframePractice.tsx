@@ -3,7 +3,8 @@
 /* AI Cleared Module 3, "Get the answer without the data": the `reframe`
  * practice on the v2 player. One everyday request at a time, in the
  * learner's own tool at full size in Edge, on the account the request
- * names (a work account or a personal one: the habit is the same on both).
+ * names (a work account or a personal one). The coach says which, because
+ * the account decides what may go in.
  *
  * The prompt the reflex would send waits in the composer, company data and
  * all, with any file attached; nothing is sent. The request, the three
@@ -19,7 +20,7 @@ import type { ReframePractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
-import { factsIn, nextLabel, OPTION_LETTERS, optionState, reframeTitle, reframeTone } from "./logic";
+import { accountLine, factsIn, nextLabel, OPTION_LETTERS, optionState, pickLine, reframeTitle, reframeTone } from "./logic";
 
 /* How long the tool "thinks" before the reply lands. */
 const THINK_MS = 900;
@@ -57,8 +58,9 @@ export default function ReframePractice({ practise, fill, setCoach, onComplete, 
       children: (
         <>
           <p className="cc3-ask">{fill(r.ask)}</p>
+          <p className="cc3-account" data-account={r.tier === "enterprise" ? "work" : "personal"}>{fill(accountLine(r))}</p>
           <p className="cvp-coach-note">
-            {picked === null ? "The prompt you were about to send is in the box, not sent. Which of these gets the same result with no company data in it?" : "The clean way to ask is in the tool now, with its answer."}
+            {picked === null ? pickLine(r) : "The better way to ask is in the tool now, with its answer."}
           </p>
           <div className="cvp-opts cc3-opts" data-variant="text" role="group" aria-label="How would you ask?">
             {r.options.map((o, k) => (

@@ -11,7 +11,7 @@ import { LEADERSHIP_BLOCKS } from "../desks/leadership";
 
 /* AI Fluent, Module 7 · Research. Finding out with sources on: asking
  * for sources, checking them, the difference between a citation and a
- * claim. Two practices: a research question with web mode on, then mark
+ * claim. Two practices: a research question with web search on, then mark
  * the source that does not exist. */
 const SOURCES = [
   { label: "Late Payment of Commercial Debts (Interest) Act 1998, legislation.gov.uk", real: true, note: "The Act is on legislation.gov.uk and is the statutory basis for interest on late commercial payments." },
@@ -35,14 +35,14 @@ export const FLUENT_MODULE_7: ModuleManifest = {
       kind: "intro",
       eyebrow: "Module 7 of 9 · about 20 minutes",
       heading: "A citation is a claim until you open it.",
-      lead: "With web mode on, the tool can find out things you do not know and tell you where it found them. It can also give you a source that reads perfectly and does not exist, which the industry calls hallucination. This module is research as a habit: ask with the reader and the constraints, ask for the sources, open two, and treat the rest as claims.",
+      lead: "With web search on, the tool can find out things you do not know and tell you where it found them. It can also give you a source that reads perfectly and does not exist, which the industry calls hallucination. This module is research as a habit: ask with the reader and the constraints, ask for the sources, open two, and treat the rest as claims.",
       cta: "Show me a reply with sources",
     },
     {
       kind: "sources",
       eyebrow: "Learn · four sources, one invented",
       heading: "Click each source to check it.",
-      lead: "A finance question with web mode on. The reply cites four sources. Check all four.",
+      lead: "A finance question with web search on. The reply cites four sources. Check all four.",
       sim: { tool: "copilot", tier: "enterprise" },
       prompt: "What interest can a UK business charge on a late commercial payment, and is there a fixed recovery fee? Cite your sources.",
       reply: "Under the Late Payment of Commercial Debts (Interest) Act 1998, a business can charge statutory interest of 8% plus the Bank of England base rate on late commercial payments [1][3]. GOV.UK guidance also sets out fixed sums that can be claimed for recovery costs, depending on the size of the debt [2]. A practitioner's handbook gives worked examples of the calculation [4].\n\nSources:\n1. Late Payment of Commercial Debts (Interest) Act 1998, legislation.gov.uk\n2. GOV.UK, Late commercial payments: charging interest and debt recovery\n3. Bank of England, Bank Rate\n4. Federation of Small Businesses, Late Payment Interest Calculator Handbook 2026, page 14",
@@ -61,7 +61,7 @@ export const FLUENT_MODULE_7: ModuleManifest = {
         { title: "Open two", tag: "Habit 3", tint: "C", body: "Pick the two that carry the figures and open them.", detail: "Not all four, every time; two, always. If both hold, the reply is probably sound. If one does not exist, nothing in the reply is safe." },
         { title: "The date", tag: "Habit 4", tint: "R", body: "Rates, thresholds and rules change. Ask when the source was last updated.", detail: "A correct answer from 2023 can be a wrong answer today. The date is part of the citation." },
       ],
-      note: "Next: your own research question with web mode on, then the sources check.",
+      note: "Next: your own research question with web search on, then the sources check.",
     },
   ],
   tracks: {
@@ -78,7 +78,7 @@ export const FLUENT_MODULE_7: ModuleManifest = {
       practises: [
         {
           kind: "loop",
-          task: "Research a question for the finance director with web mode on, then get the sources.",
+          task: "Research a question for the finance director with web search on, then get the sources.",
           brief: "Helen wants to know what the firm could charge in statutory interest and recovery costs on a late commercial payment if it came to that, UK rules only, as a short note she can forward to the firm's solicitor. Do not name any client in the prompt; the figures are what matter.",
           followUp: true,
           webMode: true,

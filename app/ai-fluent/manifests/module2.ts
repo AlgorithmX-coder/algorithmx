@@ -101,7 +101,7 @@ export const FLUENT_MODULE_2: ModuleManifest = {
       practise: {
         kind: "loop",
         task: "Rewrite one prompt three times, adding elements each time, and watch the reply close in on what you need.",
-        brief: "The finance director wants to know whether to take the supplier's early settlement discount this month, and whether anything on the statement should be held back. Each send starts a fresh chat, so the reply reflects your prompt alone.",
+        brief: "The finance director wants to know whether to take the supplier's early settlement discount this month, and whether anything on the statement should be held back. Each send starts a fresh chat, so the reply reflects that prompt, not the sends before it.",
         material: SUPPLIER_STATEMENT,
         followUp: false,
         turns: [
@@ -135,7 +135,7 @@ export const FLUENT_MODULE_2: ModuleManifest = {
         { kind: "choose", scenario: "A reply is accurate but three paragraphs long and the finance director wanted one line.", stem: "Which element was missing?", options: ["The role the tool should play.", "The length the reply should be.", "The material it should work from."], answer: 1, why: "Length is the element people skip most. A number in the prompt would have produced one line." },
         { kind: "choose", scenario: "\"Summarise this statement and then draft a reply to the supplier and list what we owe.\"", stem: "What is wrong with this prompt?", options: ["Nothing: one prompt for three tasks saves time.", "Three asks in one prompt: each gets half done.", "Nothing, as long as the statement is attached."], answer: 1, why: "One thing at a time. The tool does three tasks badly where it would do one well." },
         { kind: "choose", stem: "Which of these is the strongest single element to add to a weak prompt?", options: ["A role, so the tool sounds professional.", "A reader with a decision to make.", "A request to keep the reply concise."], answer: 1, why: "A reader with a decision shapes the content, the tone and the length at once. The other two shape only the surface." },
-        { kind: "choose", scenario: "You want a reply in your company's house style.", stem: "What works best?", options: ["Say \"use our house style\" in the prompt.", "Paste one paragraph you wrote as an example.", "Describe the style: formal, warm and concise."], answer: 1, why: "The tool has never seen your house style. One real example beats any number of adjectives." },
+        { kind: "choose", scenario: "You want a reply in your company's house style.", stem: "What works best?", options: ["Say \"use our house style\" in the prompt.", "Paste one paragraph you wrote as an example.", "Describe the style: formal, warm and concise."], answer: 1, why: "Unless you have saved an example in its instructions, the tool has not seen your house style. One real example beats any number of adjectives." },
         { kind: "choose", stem: "Why does the practice start a fresh chat for each send?", options: ["Because the tool forgets everything after one reply anyway.", "So each reply reflects that prompt and nothing else.", "Because a long chat costs more to run each time."], answer: 1, why: "In Module 3 the conversation is kept on purpose. Here the point is to see what each element changes by itself." },
       ],
     },

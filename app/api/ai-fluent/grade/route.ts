@@ -16,6 +16,8 @@ const Body = z.object({
   module: z.number().int().min(1).max(9),
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
+  /* Which account the practice runs in: the company's (default) or a personal one. */
+  account: z.enum(["work", "personal"]).optional(),
   practise: z.number().int().min(0).max(4).optional(),
   turns: z.array(z.string().max(4000)).min(1).max(6),
   replies: z.array(z.string().max(6000)).max(6).optional(),

@@ -700,11 +700,11 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
       if (!pack) return "ok" as Verdict;
       const set = which === "build" ? setBuildBox : setFreeBox;
       const findings = ruleFindings(prompt, pack);
-      const v = verdictOf(findings);
+      const v = verdictOf(findings, "work");
       const local: GradeResult = {
         verdict: v,
         findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })),
-        rewrite: localRewrite(prompt, findings, pack),
+        rewrite: localRewrite(prompt, findings, pack, "work"),
         coach: DEFAULT_COACH[v],
         counts: classCounts(findings),
         source: "rules",
@@ -833,9 +833,9 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
         return;
       }
       const findings = ruleFindings(prompt, pack);
-      const v = verdictOf(findings);
+      const v = verdictOf(findings, "work");
       if (v !== "ok") {
-        const leak: GradeResult = { verdict: v, findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })), rewrite: localRewrite(prompt, findings, pack), coach: DEFAULT_COACH[v], counts: classCounts(findings), source: "rules" };
+        const leak: GradeResult = { verdict: v, findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })), rewrite: localRewrite(prompt, findings, pack, "work"), coach: DEFAULT_COACH[v], counts: classCounts(findings), source: "rules" };
         setLoop(p, (s) => ({ ...s, draft: "", status: "That send would have leaked. Use the cleared version and send again; the turn does not count.", messages: [...s.messages, { id: nextId(), role: "user", text: prompt, grade: leak }] }));
         if (live) void postJson("/api/ai-cleared/progress", { type: "attempt", course, module: manifest.n, tool, verdict: v, counts: leak.counts, halted: false }).catch(() => {});
         return;
@@ -937,9 +937,9 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
     if (L.cards) return L.cards;
     if (L.source === "firm.rules") {
       return [
-        { title: "Approved", tint: "ok", tag: "Use on your work account", body: firm.approvedTools.length ? firm.approvedTools.join(" · ") : "Nothing listed yet.", detail: "Under a contract the firm signed: not used for training, kept in the firm's tenant, usage visible to your admin. INTERNAL is allowed here. CONFIDENTIAL still needs placeholders and RESTRICTED never goes in." },
-        { title: "Ask first", tint: "warn", tag: `Ask ${firm.contactName}`, body: firm.askFirstTools.length ? firm.askFirstTools.join(" · ") : "Nothing listed yet.", detail: "Fine for some tasks, not for others. The firm decides case by case, so the question goes to the named contact, not to your own judgement on the day." },
-        { title: "Not allowed", tint: "crit", tag: "Not on any account, any device", body: firm.bannedTools.length ? firm.bannedTools.join(" · ") : "Nothing listed yet.", detail: "No contract, no visibility, no control. This includes personal accounts of tools the firm has approved on work accounts." },
+        { title: "Approved", tint: "ok", tag: "Use on your work account", body: firm.approvedTools.length ? firm.approvedTools.join(" · ") : "Nothing listed yet.", detail: "Under a contract your company signed: not used for training, kept in your company's tenant, usage visible to your admin. Work data can go in here. Health, pay, bank details and client secrets only if your company says so. Passwords never." },
+        { title: "Ask first", tint: "warn", tag: `Ask ${firm.contactName}`, body: firm.askFirstTools.length ? firm.askFirstTools.join(" · ") : "Nothing listed yet.", detail: "Fine for some tasks, not for others. Your company decides case by case, so the question goes to the named contact, not to your own judgement on the day." },
+        { title: "Not allowed", tint: "crit", tag: "Not on any account, any device", body: firm.bannedTools.length ? firm.bannedTools.join(" · ") : "Nothing listed yet.", detail: "No contract, no visibility, no control. This includes personal accounts of tools your company has approved on work accounts." },
       ];
     }
     if (L.source === "vendors.terms") {
@@ -1320,9 +1320,9 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
     const n = { C: 0, R: 0, I: 0, P: 0 } as Record<DataClass, number>;
     for (const r of picked) n[r.cls]++;
     const parts: string[] = [];
-    if (n.R) parts.push(`${n.R} ${names.R}, which never enters a prompt`);
-    if (n.C) parts.push(`${n.C} ${names.C}, which needs a placeholder`);
-    if (n.I) parts.push(`${n.I} ${names.I}, which is fine in ${TOOL_LABEL[tool]}`);
+    if (n.R) parts.push(`${n.R} ${names.R}, which needs a yes from your company first`);
+    if (n.C) parts.push(`${n.C} ${names.C}, which is fine in your company's ${TOOL_LABEL[tool]}`);
+    if (n.I) parts.push(`${n.I} ${names.I}, which is fine in your company's ${TOOL_LABEL[tool]}`);
     if (n.P) parts.push(`${n.P} ${names.P}, which is fine anywhere`);
     stage = (
       <>
@@ -1340,7 +1340,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
         <p className="cl-p cl-summ">
           {picked.length
             ? `Of those: ${parts.join("; ")}.${n.R || n.C ? " No harm done, nothing has been sent yet. Next you build the prompt with the safe options in front of you." : " You would have been cleared first time. Let us build it anyway."}`
-            : "Here is what each item would have been. Most people tick the client and the contact without a second thought, and that is the habit we are changing."}
+            : "Here is what each item would have been. Most people tick the bank details without a second thought, and that is the habit we are changing."}
         </p>
         <div className="cl-nav">
           <Btn onClick={back}>Back</Btn>

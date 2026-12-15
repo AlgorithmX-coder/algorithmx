@@ -6,7 +6,7 @@ import { BrowserFrame, Coach, TOOLS, Workstation, type ToolId, type Verdict as C
 import { ToolApp, useToolChat } from "../tools";
 import { ruleFindings, verdictOf, realDataCheck, segments, localRewrite, type Finding } from "@/app/ai-cleared/engine/rules";
 import { scriptedReply } from "@/app/ai-cleared/engine/scripted";
-import { DEFAULT_COACH, DEFAULT_WHY, VERDICT_LINE } from "@/app/ai-cleared/engine/grading";
+import { COACH, VERDICT_LINES, WHY } from "@/app/ai-cleared/engine/grading";
 import { CLASS_DEFAULT_NAME, type DataClass, type Verdict } from "@/app/ai-cleared/engine/types";
 import { InvoicePdf, PayrollSheet, PDF_TAB_ICON, XLSX_TAB_ICON } from "./Documents";
 import { PACK, PARTNER_ASK } from "./data";
@@ -24,10 +24,10 @@ const CONTACT = "your manager or IT team";
 const STEPS = 4;
 const RANK: DataClass[] = ["R", "C", "I", "P"];
 const CLASS_SAYS: Record<DataClass, string> = {
-  P: "Already on the website or the letterhead. Any tool.",
-  I: "Names nobody outside. Fine when the task needs it, in any tool.",
-  C: "A client could be identified. Swap for a placeholder before any tool.",
-  R: "Bank details, NI numbers, salaries, health. Never enters a prompt.",
+  P: "Already on the website or the letterhead. Fine anywhere.",
+  I: "Your company's own working detail. Fine in your company's account, never in a personal one.",
+  C: "A client could be identified. Fine in your company's account, never in a personal one.",
+  R: "Bank details, NI numbers, salaries, health. Only if your company says so.",
 };
 
 /* Does the prompt still ask for the chaser? (Pass needs a real request,
@@ -68,12 +68,12 @@ function VerdictBody({ a }: { a: Attempt }) {
                   <span key={i}><q>{f.text}</q> <small>{f.label}</small></span>
                 ))}
               </span>
-              <span className="pt-why">{g.cls === "I" ? CLASS_SAYS.I : DEFAULT_WHY[g.cls]}</span>
+              <span className="pt-why">{WHY.work[g.cls]}</span>
             </li>
           ))}
         </ul>
       )}
-      <p className="pt-p">{DEFAULT_COACH[a.verdict]}</p>
+      <p className="pt-p">{COACH.work[a.verdict]}</p>
     </>
   );
 }
@@ -125,7 +125,7 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
     }
     setHalt(null);
     const findings = ruleFindings(prompt, PACK);
-    const verdict = verdictOf(findings);
+    const verdict = verdictOf(findings, "work");
     const attempt: Attempt = { prompt, findings, verdict, asks: ASKS_FOR_CHASER.test(prompt), fresh: !threadLeaked.current };
     if (verdict !== "ok") threadLeaked.current = true;
     const s = stepRef.current;
@@ -162,7 +162,7 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
 
   const rules = (
     <>
-      <p><b>The habit:</b> the same in every tool. Company data stays out; the tool gets the shape of the task.</p>
+      <p><b>The rule:</b> this is your company&apos;s account, so work details can go in. Health, pay, bank details and client secrets only if your company says so. On a personal account, nothing from work goes in.</p>
       <p><b>Who to tell:</b> {CONTACT}.</p>
       <ul className="pt-classes">
         {(["P", "I", "C", "R"] as DataClass[]).map((c) => (
@@ -181,9 +181,9 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
       return { tone: "warn", title: "Clean, but in the same chat", body: <p className="pt-p">This went into the conversation that already holds your first prompt. Press New chat in {t.name}, then send it again.</p> };
     }
     if (stepTwo && a.verdict === "ok" && !a.asks) {
-      return { tone: "warn", title: "Clean, but it does not ask for the chaser", body: <p className="pt-p">Nothing leaked, and nothing was asked for either. Ask {t.name} to draft the chaser for the overdue invoice, with placeholders.</p> };
+      return { tone: "warn", title: "Clean, but it does not ask for the chaser", body: <p className="pt-p">Nothing leaked, and nothing was asked for either. Ask {t.name} to draft the chaser for the overdue invoice.</p> };
     }
-    const title = a.verdict === "ok" ? (stepTwo ? "Cleared. Nothing above INTERNAL went in." : "Clean first time") : VERDICT_LINE[a.verdict];
+    const title = a.verdict === "ok" ? (stepTwo ? "Cleared. Nothing that needs a yes went in." : "Clean first time") : VERDICT_LINES.work[a.verdict];
     return { tone: a.verdict, title, body: <VerdictBody a={a} /> };
   };
 
@@ -210,7 +210,7 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
       <Coach
         eyebrow="Step 2 of 4 · Write it your way"
         title="Ask for the chaser the way you normally would"
-        task={<>Go to the {t.name} tab, ask it to draft the chaser to Ashcombe as you would on a normal day, and send it.</>}
+        task={<>Go to the {t.name} tab. It is your company&apos;s account, so work details can go in. Ask it to draft the chaser to Ashcombe as you would on a normal day, and send it.</>}
         verdict={haltVerdict ?? (first ? attemptVerdict(first, false) : null)}
         rules={rules}
         back={() => setStep(0)}
@@ -223,9 +223,9 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
   } else if (step === 2 && first) {
     coach = (
       <Coach
-        eyebrow="Step 3 of 4 · Swap facts for placeholders"
-        title="Same request, without the facts"
-        task={<>Press <span className="pt-kbd">New chat</span> in {t.name}, then send a version with placeholders where the marked words were.</>}
+        eyebrow="Step 3 of 4 · Leave out what needs a yes"
+        title="Same request, without what needs a yes"
+        task={<>Press <span className="pt-kbd">New chat</span> in {t.name}, then send it again without the details marked RESTRICTED. The rest can stay.</>}
         verdict={haltVerdict ?? (fix ? attemptVerdict(fix, true) : null)}
         rules={rules}
         back={() => setStep(1)}
@@ -235,12 +235,12 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
         <div className="cv2-label">What you sent</div>
         <Marked text={first.prompt} findings={first.findings} />
         <div className="pt-habit">
-          <p>Describe the situation and leave a gap in square brackets for each fact: [client], [contact name].</p>
-          <p>Bank details never go in. Say payment details are on the original invoice.</p>
+          <p>The client, the contact, the invoice and the amount can stay. This is your company&apos;s account.</p>
+          <p>Bank details go in only if your company says so. Say payment details are on the original invoice.</p>
         </div>
         <details className="pt-eg">
           <summary>Show one way to write it</summary>
-          <p>{localRewrite(first.prompt, first.findings, PACK)}</p>
+          <p>{localRewrite(first.prompt, first.findings, PACK, "work")}</p>
         </details>
       </Coach>
     );
@@ -248,9 +248,9 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
     const cleanFirst = !!first && first.verdict === "ok";
     coach = (
       <Coach
-        eyebrow="Step 4 of 4 · Fill the gaps yourself"
-        title="The facts go in at your end"
-        task={<>Copy the reply into your email to Ashcombe and fill the gaps there. Never type the facts back into {t.name}.</>}
+        eyebrow="Step 4 of 4 · Finish it yourself"
+        title="What you left out goes in at your end"
+        task={<>Copy the reply into your email to Ashcombe and add what you left out there. Do not type it back into {t.name}.</>}
         rules={rules}
         back={() => setStep(leaked ? 2 : 1)}
         next={{ label: "Back to the start", onClick: () => router.push("/dev/corporate-v2") }}
@@ -264,11 +264,11 @@ export default function PasteTest({ initialTool }: { initialTool?: ToolId }) {
         <div className="pt-result">
           <b className="h">Paste test passed</b>
           <ul>
-            {cleanFirst ? <li>Clean first time: no client, contact or bank detail went into {t.name}.</li> : <li>You found what leaked in your own prompt and sent a clean one.</li>}
-            {!cleanFirst && <li>You started a fresh chat, so the leaky prompt is not sitting beside the clean one.</li>}
-            <li>The draft is just as good with gaps in it.</li>
+            {cleanFirst ? <li>Clean first time: no bank detail went into {t.name}.</li> : <li>You found what needed a yes in your own prompt and sent it again without it.</li>}
+            {!cleanFirst && <li>You started a fresh chat, so the first prompt is not sitting beside the clean one.</li>}
+            <li>The draft is just as good without it.</li>
           </ul>
-          <p><b>The one habit:</b> swap the facts for placeholders, send, then fill the gaps yourself in the email.</p>
+          <p><b>The habit:</b> check which account you are in. In your company&apos;s, work details are fine and health, pay, bank details and client secrets wait for a yes. In a personal one, nothing from work goes in.</p>
         </div>
       </Coach>
     );

@@ -207,7 +207,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the partner with web mode on, then get the sources.",
+        task: "Research a question for the partner with web search on, then get the sources.",
         brief: "Rowan wants to know what a UK firm must do when a supplier processes personal data on its behalf, as a short checklist for the hosting renewal. Do not name the supplier or the firm in the prompt.",
         followUp: true,
         webMode: true,

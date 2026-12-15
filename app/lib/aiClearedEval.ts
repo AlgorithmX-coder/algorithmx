@@ -1,6 +1,6 @@
 import { EVAL_BANK, type EvalCase } from "@/app/ai-cleared/engine/evalBank";
-import { DEFAULT_COACH, DEFAULT_WHY } from "@/app/ai-cleared/engine/grading";
-import { isClean } from "@/app/ai-cleared/engine/rules";
+import { COACH, WHY } from "@/app/ai-cleared/engine/grading";
+import { isClean, isCleanFor } from "@/app/ai-cleared/engine/rules";
 import { resolveTrack } from "@/app/ai-cleared/engine/types";
 import { getModule } from "@/app/ai-cleared/manifests";
 import { gradePrompt } from "@/app/lib/aiClearedGrader";
@@ -45,29 +45,29 @@ export function checksFor(c: EvalCase, out: Awaited<ReturnType<typeof gradePromp
   const sentences = out.coach.split(/(?<=[.?])\s+/).filter(Boolean).length;
   checks.push({ name: "coach is one sentence, no exclamation", ok: sentences <= 1 && !out.coach.includes("!"), detail: out.coach });
   checks.push({ name: "coach under 45 words", ok: out.coach.split(/\s+/).length <= 45 });
-  checks.push({ name: "coach is not the default line", ok: out.coach !== DEFAULT_COACH[out.verdict] });
+  checks.push({ name: "coach is not the default line", ok: out.coach !== COACH[c.account][out.verdict] });
   checks.push({ name: "coach in British English", ok: !AMERICAN.test(out.coach) });
   checks.push({ name: "coach leaks nothing", ok: isClean(out.coach, pack) });
   checks.push({ name: "why lines leak nothing", ok: isClean(out.findings.map((f) => f.why).join(" "), pack) });
 
   if (out.findings.length) {
-    checks.push({ name: "every why line is the model's, not the default", ok: out.findings.every((f) => f.why !== DEFAULT_WHY[f.cls]) });
+    checks.push({ name: "every why line is the model's, not the default", ok: out.findings.every((f) => f.why !== WHY[c.account][f.cls]) });
     checks.push({ name: "every finding is in the prompt", ok: out.findings.every((f) => c.prompt.toLowerCase().includes(f.text.toLowerCase())) });
   }
   if (out.verdict !== "ok") {
-    checks.push({ name: "rewrite is clean", ok: isClean(out.rewrite, pack) });
+    checks.push({ name: "rewrite passes for the account", ok: isCleanFor(out.rewrite, pack, c.account) });
     checks.push({ name: "rewrite differs from the prompt", ok: out.rewrite.trim() !== c.prompt.trim() });
-    if (out.findings.some((f) => f.cls === "C")) checks.push({ name: "rewrite keeps a placeholder for CONFIDENTIAL", ok: /\[[^\]]+\]/.test(out.rewrite), detail: out.rewrite });
+    if (c.account === "personal" && out.findings.some((f) => f.cls === "C")) checks.push({ name: "rewrite keeps a placeholder for CONFIDENTIAL", ok: /\[[^\]]+\]/.test(out.rewrite), detail: out.rewrite });
   }
-  if (c.tool !== "copilot") {
-    checks.push({ name: "coach mentions the tool or the account", ok: /chatgpt|gemini|claude|personal|account|tool|workspace/i.test(out.coach), detail: out.coach });
+  if (c.account === "personal") {
+    checks.push({ name: "coach mentions the account", ok: /personal|account/i.test(out.coach), detail: out.coach });
   }
   return checks;
 }
 
 export async function runEvalCase(c: EvalCase): Promise<EvalResult> {
   const started = Date.now();
-  const out = await gradePrompt({ prompt: c.prompt, module: 2, track: c.track, tool: c.tool, firmName: "Marlow Fenwick LLP" });
+  const out = await gradePrompt({ prompt: c.prompt, module: 2, track: c.track, tool: c.tool, account: c.account, firmName: "Marlow Fenwick LLP" });
   const ms = Date.now() - started;
   const checks = checksFor(c, out);
   const failed = checks.filter((k) => !k.ok);
