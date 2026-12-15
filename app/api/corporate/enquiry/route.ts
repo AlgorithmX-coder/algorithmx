@@ -10,6 +10,10 @@ import { RULES, clientIp, hit, rateKey, tooManyResponse } from "@/app/lib/rateLi
  * enquiry with reply-to set to the enquirer. No database table yet: the
  * organisation and seat data model lands with the AI Cleared build, and
  * enquiries can move there then.
+ *
+ * We do not ask which AI tools a company uses (owner, 2026-12-15). A page
+ * cached from before that may still send `tools`; it is ignored, never
+ * read, logged or emailed.
  */
 export const runtime = "nodejs";
 
@@ -29,14 +33,6 @@ const SIZES: Record<string, string> = {
   "50-249": "50 to 249 staff",
   "250-999": "250 to 999 staff",
   "1000+": "1,000+ staff",
-};
-const TOOLS: Record<string, string> = {
-  copilot: "Microsoft 365 Copilot",
-  chatgpt: "ChatGPT",
-  gemini: "Gemini",
-  claude: "Claude",
-  other: "Other",
-  unsure: "Not sure yet",
 };
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) =>
@@ -69,9 +65,6 @@ export async function POST(req: Request) {
   const role = str("role");
   const size = str("size");
   const message = str("message", 2000);
-  const tools = Array.isArray(b.tools)
-    ? (b.tools as unknown[]).filter((t): t is string => typeof t === "string" && t in TOOLS).map((t) => TOOLS[t])
-    : [];
 
   if (name.length < 2) {
     return NextResponse.json({ error: "Please tell us your name." }, { status: 400 });
@@ -88,7 +81,6 @@ export async function POST(req: Request) {
     company,
     role: ROLES[role] ?? "Not given",
     size: SIZES[size] ?? "Not given",
-    tools: tools.length ? tools.join(", ") : "Not given",
     message,
     at: new Date().toISOString(),
   };
@@ -104,7 +96,6 @@ export async function POST(req: Request) {
     ["Firm", company],
     ["Role", record.role],
     ["Headcount", record.size],
-    ["AI tools in use", record.tools],
     ["Message", message || "(none)"],
   ];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");

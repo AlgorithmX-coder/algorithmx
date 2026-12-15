@@ -591,7 +591,7 @@ export const AXC = {
       plain: "Thinking of ",
       gradient: "securing your firm?"
     },
-    lede: "Tell us your headcount and the tools in use. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.",
+    lede: "Tell us your headcount. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.",
     emailLine: {
       text: "Prefer email? ",
       link: {
@@ -672,27 +672,6 @@ export const AXC = {
             "50-249",
             "250-999",
             "1000+"
-          ]
-        },
-        {
-          id: "corp-tools",
-          label: "AI tools in use",
-          type: "toggle-chips",
-          options: [
-            "Microsoft 365 Copilot",
-            "ChatGPT",
-            "Gemini",
-            "Claude",
-            "Other",
-            "Not sure yet"
-          ],
-          optionValues: [
-            "copilot",
-            "chatgpt",
-            "gemini",
-            "claude",
-            "other",
-            "unsure"
           ]
         },
         {
