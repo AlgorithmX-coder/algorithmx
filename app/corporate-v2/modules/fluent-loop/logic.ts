@@ -197,9 +197,11 @@ export function introLine(sends: number, toolLabel: string, followUp: boolean): 
   return `${sends} send${sends === 1 ? "" : "s"}. Each one is scored on the rubric the moment you send it; ${toolLabel} answers after the score. ${followUp ? "The conversation is kept between sends, so reply to what it gave you." : "Each send starts a fresh chat."}`;
 }
 
-/** ClearedPlayer.tsx line 1632: what the coach's Next says after a send. */
-export function nextLabel(turn: number, turns: number, playbook: boolean): string {
-  return turn < turns - 1 ? "Next send" : playbook ? "Save to my playbook" : "Continue to Prove";
+/** ClearedPlayer.tsx line 1632: what the coach's Next says after a send.
+ * `more`: another practice follows in the same module, so the last Next
+ * goes there ("Continue"), not to Prove. */
+export function nextLabel(turn: number, turns: number, playbook: boolean, more = false): string {
+  return turn < turns - 1 ? "Next send" : playbook ? "Save to my playbook" : more ? "Continue" : "Continue to Prove";
 }
 
 /** ClearedPlayer.tsx line 1639: the best-scoring send, ties to the first. */

@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { TOOLS } from "@/app/ai-cleared/engine/types";
+import { CAN_LABEL, FACTS_CHECKED, factsFor, TOOL_FACTS, UK_LABEL, ukText, type CanKind } from "./toolFacts";
+
+/* The per-tool block is re-checked monthly. Every line must carry its UK
+ * mark, its plan, a source and the date it was checked, and keep to the
+ * house rules, so a monthly edit cannot quietly drop one. */
+
+const BACKSLASH = String.fromCharCode(92);
+const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+describe("toolFacts: the per-tool block", () => {
+  it("gives every line a UK mark, a plan, an https source and a checked date", () => {
+    for (const f of TOOL_FACTS) {
+      expect(UK_LABEL[f.uk], f.feature).toBeTruthy();
+      expect(f.plan.trim(), f.feature).not.toBe("");
+      expect(f.source, f.feature).toMatch(/^https:\/\/[^\s]+$/);
+      expect(f.checked, f.feature).toBe(FACTS_CHECKED);
+    }
+  });
+
+  it("keeps each line short enough for a card", () => {
+    for (const f of TOOL_FACTS) {
+      expect(words(f.detail), f.feature).toBeLessThanOrEqual(32);
+      expect(words(f.feature), f.feature).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("puts every 'can' line under one of the six things, and only those", () => {
+    for (const f of TOOL_FACTS) {
+      if (f.topic === "can") expect(Object.keys(CAN_LABEL)).toContain(f.can as CanKind);
+      else expect(f.can, f.feature).toBeUndefined();
+    }
+  });
+
+  it("covers each of the four tools with a version line and at least four things it can do", () => {
+    for (const t of TOOLS) {
+      expect(factsFor(t, ["version"]).length, t).toBeGreaterThanOrEqual(2);
+      const can = factsFor(t, ["can"]);
+      expect(can.length, t).toBeGreaterThanOrEqual(6);
+      expect(new Set(can.map((f) => f.can)).size, t).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("never lists a feature twice for the same tool", () => {
+    for (const t of TOOLS) {
+      const names = TOOL_FACTS.filter((f) => f.tool === t).map((f) => f.feature);
+      expect(new Set(names).size, t).toBe(names.length);
+    }
+  });
+
+  it("writes the UK mark with its catch", () => {
+    expect(ukText({ uk: "no" })).toBe("Not in the UK");
+    expect(ukText({ uk: "yes", ukNote: "since 16 June 2026" })).toBe("In the UK, since 16 June 2026");
+  });
+
+  it("keeps the house rules: no em-dash, en-dash as punctuation, emoji or backslash; never 'your firm'", () => {
+    const all = TOOL_FACTS.flatMap((f) => [f.feature, f.detail, f.plan, f.ukNote ?? ""]).join("\n");
+    expect(all.includes(String.fromCharCode(0x2014))).toBe(false);
+    expect(all.includes(String.fromCharCode(0x2013))).toBe(false);
+    expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(all).not.toContain(BACKSLASH);
+    expect(all).not.toMatch(/your firm/i);
+  });
+});

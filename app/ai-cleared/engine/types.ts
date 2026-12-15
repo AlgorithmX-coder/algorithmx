@@ -271,7 +271,24 @@ export type LearnScreen =
       reply: string;
       revealLabel: string;
       note: string;
+    }
+  | {
+      /* AI Fluent library: what each tool can do now, read at render time
+       * from app/ai-fluent/toolFacts.ts, the one per-tool block that is
+       * re-checked every month without touching the lesson. The learner's
+       * own tool shows first; the other three are a tap away. Each line
+       * says whether it is in the UK, which kind of plan has it, its source
+       * and the date it was checked. */
+      kind: "toolFacts";
+      eyebrow: string;
+      heading: string;
+      lead?: string;
+      topics: ToolFactTopic[];
+      note?: string;
     };
+
+/* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
+export type ToolFactTopic = "version" | "can" | "handover";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -462,6 +479,12 @@ export interface LoopTurn {
   steps?: string[];
   shape?: string;
   hint?: string;
+  /* The tool's reply when there is no model (a dev preview, an outage),
+   * written for this turn's own material so the offline run stays on
+   * topic: `shaped` for a prompt with the turn's elements in it, `flat`
+   * (else the engine's generic flat reply) for one without. Absent: the
+   * engine's generic scripted reply, as before. */
+  scripted?: { flat?: string; shaped: string };
 }
 
 /* Fluent's main practice: one or more sends, scored on the rubric, with
@@ -509,6 +532,30 @@ export interface SourcesPractise {
   prompt: string;
   reply: string;
   sources: { label: string; real: boolean; note: string }[];
+}
+
+/* AI Fluent library: everyday requests, one at a time, each sorted into one
+ * of a few bins ("quick ask", "give it files", "hand over the job", "not a
+ * job for AI"). The request waits in the learner's tool, not sent; the
+ * bins are in the coach. A `trap` request looks like it belongs in another
+ * bin: one of the module's planted mistakes. */
+export interface BinsRequest {
+  id: string;
+  /* Whose request it is, in a few words: "Site manager". */
+  who: string;
+  text: string;
+  /* The id of the right bin. */
+  bin: string;
+  why: string;
+  trap?: boolean;
+}
+export interface BinsPractise {
+  kind: "bins";
+  task: string;
+  bins: { id: string; label: string; hint: string }[];
+  requests: BinsRequest[];
+  /* The account the tool shows. Default: the company account. */
+  tier?: SimTier;
 }
 
 /* ---- Cyber Awareness practices ---- */
@@ -869,7 +916,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 

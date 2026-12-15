@@ -143,6 +143,7 @@ describe("the loop's turns", () => {
     expect(introLine(3, "Copilot", true)).toBe("3 sends. Each one is scored on the rubric the moment you send it; Copilot answers after the score. The conversation is kept between sends, so reply to what it gave you.");
     expect(introLine(1, "ChatGPT", false)).toMatch(/^1 send\. .*Each send starts a fresh chat\.$/);
     expect([nextLabel(0, 3, true), nextLabel(2, 3, true), nextLabel(2, 3, false)]).toEqual(["Next send", "Save to my playbook", "Continue to Prove"]);
+    expect(nextLabel(0, 1, false, true)).toBe("Continue");
   });
 
   it("keeps the best-scoring send for the playbook, the first on a tie", () => {

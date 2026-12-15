@@ -6,6 +6,7 @@ import { VENDOR_TERMS_INTRO } from "@/app/ai-cleared/content/vendors";
 import { cardsFor, sameTint, sliceFor, softwareKind, withoutTapLine } from "../screens";
 import { SoftwareLearnPlaceholder } from "./Placeholders";
 import FlipList from "@/app/corporate-v2/modules/cyber-toggles/FlipList";
+import ToolFactsBlock from "@/app/corporate-v2/modules/fluent-library/ToolFactsBlock";
 import type { LearnCoach, LearnVerdict } from "./types";
 
 export type { LearnCoach, SoftwareLearnProps } from "./types";
@@ -309,6 +310,19 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
         next: shown ? { label: "Continue" } : { label: L.revealLabel, onClick: () => setSt({ shown: true }) },
       };
     }
+
+    case "toolFacts":
+      /* AI Fluent library: the per-tool block, read from toolFacts.ts at
+       * render time. Keyed on the tool: the stored pick lands after mount. */
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={L.lead ? t(L.lead) : undefined} wide>
+            <ToolFactsBlock key={tool} topics={L.topics} tool={tool} />
+          </Page>
+        ),
+        coachNote: L.note ? t(L.note) : undefined,
+        next: { label: "Continue" },
+      };
 
     case "contact":
       return {

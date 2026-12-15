@@ -1,0 +1,41 @@
+/* The per-tool block (ToolFactsBlock.tsx). Prefix tfx-. Sits inside the
+ * player's reading page, so it takes the course look's variables. */
+
+.tfx { margin-top: 18px; }
+.tfx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tfx-tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--cv2-line); background: var(--cv2-panel);
+  font: 600 13.5px/1.2 var(--cv2-sans); color: var(--cv2-ink); cursor: pointer;
+}
+.tfx-tab img { width: 18px; height: 18px; object-fit: contain; }
+.tfx-tab small { font: 600 10.5px var(--cv2-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cv2-accent); }
+.tfx-tab[data-on="true"] { border-color: var(--cv2-accent); background: var(--cv2-accent-soft); box-shadow: inset 0 0 0 1px var(--cv2-accent); }
+.tfx-tab:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+
+.tfx-panel { margin-top: 16px; display: grid; gap: 18px; }
+.tfx-h { margin: 0 0 8px; font: 700 16px/1.3 var(--cv2-display); color: var(--cv2-ink); }
+.tfx-group + .tfx-group { margin-top: 10px; }
+.tfx-gh { margin: 0 0 6px; font: 600 11.5px var(--cv2-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cv2-accent-dark); }
+.tfx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tfx-row {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 6px 18px;
+  padding: 12px 14px; border: 1px solid var(--cv2-line); border-radius: 10px; background: var(--cv2-panel);
+}
+.tfx-main b { display: block; font-size: 14px; color: var(--cv2-ink); }
+.tfx-main p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--cv2-body); }
+.tfx-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 12.5px; }
+.tfx-uk { padding: 2px 9px; border-radius: 999px; font-weight: 600; line-height: 1.45; }
+.tfx-uk[data-uk="yes"] { background: var(--cv2-ok-soft); color: var(--cv2-ok); }
+.tfx-uk[data-uk="no"] { background: var(--cv2-crit-soft); color: var(--cv2-crit); }
+.tfx-uk[data-uk="not-stated"] { background: #f1ece3; color: var(--cv2-muted); }
+.tfx-plan { color: var(--cv2-ink); }
+.tfx-src { color: var(--cv2-accent-dark); text-decoration: underline; text-underline-offset: 2px; }
+.tfx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tfx-foot { margin: 0; font-size: 12.5px; color: var(--cv2-muted); }
+
+@media (max-width: 760px) {
+  .tfx-row { grid-template-columns: minmax(0, 1fr); }
+  .tfx-tab { padding: 6px 12px; }
+}

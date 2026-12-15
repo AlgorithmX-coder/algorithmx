@@ -1,4 +1,20 @@
+import type { LoopTurn } from "@/app/ai-cleared/engine/types";
 import { detectElements } from "./rubric";
+
+/* The offline reply for one turn of a loop. A turn with its own `scripted`
+ * reply (written for that turn's material) answers in kind: the shaped
+ * reply once the prompt holds at least half of the elements the turn's
+ * rubric asks for (two, when the turn has no rubric), else the flat one.
+ * Any other turn gets the generic reply below, as before. */
+export function fluentTurnReply(turn: LoopTurn | undefined, prompt: string, turnNo: number, material?: string): string {
+  if (!turn?.scripted) return fluentScriptedReply(prompt, turnNo, material);
+  const e = detectElements(prompt);
+  const wanted = (turn.rubric?.requires ?? []).filter((k) => k !== "scope");
+  const have = wanted.filter((k) => e[k]).length;
+  const shaped = wanted.length ? have * 2 >= wanted.length : [e.task, e.format, e.material, e.reader].filter(Boolean).length >= 2;
+  if (shaped) return turn.scripted.shaped;
+  return turn.scripted.flat ?? fluentScriptedReply(prompt, turnNo, material);
+}
 
 /* The reply a Fluent simulator shows when there is no model: the offline
  * preview, a refusal, an outage. It reads the prompt for the elements the

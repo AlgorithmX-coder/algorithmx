@@ -5,7 +5,7 @@ import { TOOL_LABEL, type DataPack, type LoopPractise, type Tool, type Track } f
 import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
 import { DEFAULT_COACH, DEFAULT_WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { rulesGrade } from "@/app/ai-fluent/engine/rubric";
-import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
+import { fluentTurnReply } from "@/app/ai-fluent/engine/scripted";
 import { FLUENT_RANK, type FluentGrade, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import { postJson } from "@/app/corporate-v2/player/progress";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
@@ -129,7 +129,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
         replyText += chunk;
         setSt((s) => ({ ...s, messages: s.messages.map((m) => (m.id === aiId ? { ...m, text: m.text + chunk } : m)) }));
       };
-      const scripted = () => fluentScriptedReply(prompt, turns.length, loop.material?.title);
+      const scripted = () => fluentTurnReply(loop.turns[turnIndex], prompt, turns.length, loop.material?.title);
       if (live) {
         try {
           const r = await postJson("/api/ai-fluent/reply", { prompt, history, module, track, tool, practise: index, firmName });
