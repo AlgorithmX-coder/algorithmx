@@ -16,10 +16,10 @@ import type { LoopPractise } from "@/app/ai-cleared/engine/types";
 const loop = FLUENT_MODULE_1.tracks.finance!.practise as LoopPractise;
 
 describe("the Fluent bank against the rules layer", () => {
-  it("has forty cases, ten of each kind", () => {
+  it("has forty cases, ten of them stopped by the leak layer", () => {
     expect(FLUENT_BANK).toHaveLength(40);
     const by = (v: string) => FLUENT_BANK.filter((c) => c.verdict === v).length;
-    expect(by("leak") + by("halt")).toBe(11);
+    expect(by("leak") + by("halt")).toBe(10);
     expect(by("fluent")).toBeGreaterThanOrEqual(10);
     expect(by("notyet")).toBe(10);
   });
@@ -32,7 +32,7 @@ describe("the Fluent bank against the rules layer", () => {
         return;
       }
       expect(realDataCheck(latest, FINANCE_PACK)).toBeNull();
-      const leakVerdict = verdictOf(ruleFindings(latest, FINANCE_PACK));
+      const leakVerdict = verdictOf(ruleFindings(latest, FINANCE_PACK), c.account);
       if (c.verdict === "leak") {
         expect(leakVerdict).not.toBe("ok");
         return;
@@ -44,4 +44,20 @@ describe("the Fluent bank against the rules layer", () => {
       if (c.verdict === "notyet") expect(g.verdict).not.toBe("fluent");
     });
   }
+});
+
+describe("the leak layer turns on the account", () => {
+  const named = "Summarise the export. Brightwater Logistics owes £42,300 and Nadia Ferreira has gone quiet.";
+  it("lets a client name into the company's account", () => {
+    expect(verdictOf(ruleFindings(named, FINANCE_PACK), "work")).toBe("ok");
+  });
+  it("stops the same prompt in a personal account", () => {
+    expect(verdictOf(ruleFindings(named, FINANCE_PACK), "personal")).not.toBe("ok");
+  });
+  it("stops bank details and pay in both", () => {
+    for (const p of ["Write a chaser referencing our bank details 40-12-88 71203344.", "Sam Whitlow, on £38,500, will chase it."]) {
+      expect(verdictOf(ruleFindings(p, FINANCE_PACK), "work")).toBe("crit");
+      expect(verdictOf(ruleFindings(p, FINANCE_PACK), "personal")).toBe("crit");
+    }
+  });
 });

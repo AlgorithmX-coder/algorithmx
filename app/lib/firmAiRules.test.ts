@@ -94,6 +94,12 @@ describe("the panel's words", () => {
     const all = JSON.stringify(AI_RULES_COPY);
     expect(all).not.toMatch(/—/);
     expect(all).not.toMatch(/\b(free|trial|pilot)\b/i);
-    expect(AI_RULES_COPY.generic.join(" ")).toBe("Never put company data into any AI tool. If you are unsure, ask your manager or IT team.");
+    const generic = AI_RULES_COPY.generic.join(" ");
+    expect(generic).toMatch(/^Your personal account, even a paid one: nothing from work, ever\./);
+    expect(generic).toMatch(/The account your company gave you: work data can go in\./);
+    expect(generic).toMatch(/only if your company says so\. Passwords never\./);
+    expect(generic).toMatch(/Treat it as personal, and ask your manager or IT team\.$/);
+    expect(generic).not.toMatch(/firm/i);
+    expect(generic).not.toMatch(/Never put company data/);
   });
 });

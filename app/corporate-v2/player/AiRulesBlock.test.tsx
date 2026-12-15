@@ -20,7 +20,7 @@ describe("AiRulesBlock", () => {
     expect(out).toContain("Microsoft 365 Copilot on your work account");
     expect(out).toContain("Personal ChatGPT");
     expect(out).toContain("Priya Nair");
-    expect(out).not.toContain("Never put company data");
+    expect(out).not.toContain("nothing from work goes in");
     /* the firm is never named; its slug is not shown either */
     expect(out).not.toContain("harbour");
   });
@@ -28,8 +28,10 @@ describe("AiRulesBlock", () => {
   it("a firm member whose admin set nothing sees the generic rule", () => {
     const out = html({ slug: "harbour-legal" }, null);
     expect(out).toContain('data-kind="generic"');
-    expect(out).toContain("Never put company data into any AI tool.");
-    expect(out).toContain("If you are unsure, ask your manager or IT team.");
+    expect(out).toContain("Your personal account, even a paid one: nothing from work, ever.");
+    expect(out).toContain("The account your company gave you: work data can go in.");
+    expect(out).toContain("Treat it as personal, and ask your manager or IT team.");
+    expect(out).not.toContain("Never put company data");
     expect(out).not.toContain("Your company's AI rules");
   });
 

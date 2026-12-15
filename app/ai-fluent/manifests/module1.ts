@@ -29,7 +29,7 @@ export const FLUENT_MODULE_1: ModuleManifest = {
     /* The safety rules in brief. The three tracks of Cyber Secured run in
      * any order with no prerequisite, so a learner can arrive here without
      * AI Cleared. Every rule is distilled from what Cleared teaches (M2 the
-     * classes and placeholders, M3 the approved tool and the account, M4
+     * classes, M1 and M3 the account and the answer without the data, M4
      * checking and accountability, M5 the same-day report); none is new.
      * A reminder, not a gate: static cards, no quiz, no reveal. */
     {
@@ -38,9 +38,9 @@ export const FLUENT_MODULE_1: ModuleManifest = {
       heading: "Six rules run under every prompt you write.",
       lead: "Whichever course you started with, these apply from your first send.",
       cards: [
-        { title: "Company data stays out of every AI tool", tag: "Rule 1", tint: "I", body: "Whatever tool you use, on whatever account, the habit is the same: company data never goes in. Unsure? Ask {{firm.contact}} first." },
-        { title: "{{class.R}} never goes in", tag: "Rule 2", tint: "R", body: "Bank details, National Insurance numbers, salaries, health and HR records. Never in a prompt, not once." },
-        { title: "{{class.C}} goes in as placeholders", tag: "Rule 3", tint: "C", body: "Client names, contacts, disputes, draft advice: swap them for placeholders, then fill the gaps in yourself afterwards." },
+        { title: "Work data goes into your company's account", tag: "Rule 1", tint: "I", body: "A personal account, even one you pay for, takes nothing from work. Not sure which you are in? Treat it as personal." },
+        { title: "{{class.R}} needs a yes", tag: "Rule 2", tint: "R", body: "Health, pay, bank details and client secrets go in only if your company says so, even in its own account. Passwords never." },
+        { title: "{{class.C}} stays out of a personal account", tag: "Rule 3", tint: "C", body: "Client names, contacts, disputes: fine in your company's account. On a personal one, use placeholders instead." },
         { title: "Check it before you rely on it", tag: "Rule 4", tint: "warn", body: "Anything the tool supplied, rather than you, is a claim until you check it against a source you trust. Open every citation." },
         { title: "You remain accountable", tag: "Rule 5", tint: "ok", body: "The tool is not accountable for what it wrote. You are. Would you sign it under your own name?" },
         { title: "A slip? Tell {{firm.contact}} today", tag: "Rule 6", tint: "crit", body: "Stop. Do not delete and hope. Say what went in, which tool and account, and when. Early is containable." },

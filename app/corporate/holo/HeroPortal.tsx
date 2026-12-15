@@ -7,7 +7,7 @@ import { PACK } from "@/app/corporate-v2/cleared-m2/data";
 import { PDF_TAB_ICON, XLSX_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { ruleFindings, verdictOf, type Finding } from "@/app/ai-cleared/engine/rules";
 import { scriptedReply } from "@/app/ai-cleared/engine/scripted";
-import { DEFAULT_COACH, DEFAULT_WHY, VERDICT_LINE } from "@/app/ai-cleared/engine/grading";
+import { COACH, VERDICT_LINES, WHY } from "@/app/ai-cleared/engine/grading";
 import { CLASS_DEFAULT_NAME, type DataClass } from "@/app/ai-cleared/engine/types";
 import "@/app/corporate-v2/cleared-m2/paste.css";
 
@@ -27,7 +27,9 @@ const BASE_H = 660;
 const ORDER: ToolId[] = ["copilot", "chatgpt", "claude", "gemini"];
 
 /* A first try the way people write it on a busy day: the client, the
- * contact, the invoice, and the firm's bank details "to save a step". */
+ * contact, the invoice, and the company's bank details "to save a step".
+ * In the company account the client details are fine; the bank details
+ * still stop. */
 const FIRST_TRY =
   "Draft a polite but firm chaser to Daniel Okafor at Ashcombe Building Supplies. Invoice INV-2041 for £18,450 is 40 days overdue. Remind them our bank details are sort code 20-45-77, account 31190046.";
 
@@ -53,7 +55,7 @@ function Found({ findings }: { findings: Finding[] }) {
                 <span key={i}><q>{f.text}</q> <small>{f.label}</small></span>
               ))}
             </span>
-            <span className="pt-why">{g.cls === "I" ? "Allowed in your work account." : DEFAULT_WHY[g.cls]}</span>
+            <span className="pt-why">{WHY.work[g.cls]}</span>
           </li>
         );
       })}
@@ -77,7 +79,8 @@ export default function HeroPortal() {
   }, []);
 
   const findings = useMemo(() => ruleFindings(FIRST_TRY, PACK), []);
-  const verdict = verdictOf(findings);
+  /* The window is the company account (tier="enterprise" below). */
+  const verdict = verdictOf(findings, "work");
   const messages: ToolMessage[] = useMemo(
     () => [
       { id: "u1", role: "user", text: FIRST_TRY },
@@ -111,7 +114,7 @@ export default function HeroPortal() {
                 <Coach
                   eyebrow="Step 2 of 4 · Write it your way"
                   title="Ask for the chaser the way you normally would"
-                  verdict={{ tone: verdict, title: VERDICT_LINE[verdict], body: <><Found findings={findings} /><p className="pt-p">{DEFAULT_COACH[verdict]}</p></> }}
+                  verdict={{ tone: verdict, title: VERDICT_LINES.work[verdict], body: <><Found findings={findings} /><p className="pt-p">{COACH.work[verdict]}</p></> }}
                   back={() => {}}
                   next={{ label: "Next", onClick: () => {} }}
                 />
@@ -138,7 +141,7 @@ export default function HeroPortal() {
         </div>
       </div>
       <figcaption className="cxp-cap">
-        <span className="cxp-cap-l">One habit, any AI tool</span>
+        <span className="cxp-cap-l">Practise in the AI tool your company uses</span>
         <span className="cxp-tools" role="group" aria-label="Show the course on">
           {ORDER.map((id) => (
             <button key={id} type="button" className="cxp-tool" aria-pressed={tool === id} onClick={() => setTool(id)}>
