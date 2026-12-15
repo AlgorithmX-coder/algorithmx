@@ -231,11 +231,6 @@
 .kv1 .corp-form-grid textarea{height:110px!important;padding:12px 14px!important;resize:vertical}
 .kv1 .corp-form-grid input:hover,.kv1 .corp-form-grid select:hover,.kv1 .corp-form-grid textarea:hover{border-color:#aab6c9!important}
 .kv1 .corp-form-grid input:focus-visible,.kv1 .corp-form-grid select:focus-visible,.kv1 .corp-form-grid textarea:focus-visible{border-color:#00b4d8!important;box-shadow:0 0 0 4px rgba(0,229,255,.22),0 0 18px rgba(0,229,255,.25)!important;outline:none}
-.kv1 .corp-form-tools{display:flex;flex-wrap:wrap;gap:8px}
-.kv1 .corp-form-tools{min-height:48px;align-items:center}
-.kv1 .corp-form-tool{font-size:13px;font-weight:500;color:var(--body);padding:8px 13px;border-radius:999px;border:1px solid var(--line2);background:#fff;transition:background .25s,color .25s,border-color .25s}
-.kv1 .corp-form-tool:hover{border-color:var(--teal)}
-.kv1 .corp-form-tool.on{background:var(--teal);border-color:var(--teal);color:#fff}
 /* faq */
 .kv1 .faq{max-width:900px}
 .kv1 .faq-item{border-top:1px solid var(--line2)}
@@ -253,7 +248,7 @@
 .kv1 .enq .line a{color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(10,112,133,.4)}
 .kv1 .form{padding:28px}
 .kv1 .corp-form-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.kv1 .corp-form-span,.kv1 .corp-form-grid > div:has(> .corp-form-tools){grid-column:1/-1}
+.kv1 .corp-form-span{grid-column:1/-1}
 /* footer */
 .kv1 footer{margin-top:40px;background:linear-gradient(180deg,var(--bg),#e6ebf4 40%);border-top:1px solid var(--line2);position:relative;overflow:hidden}
 .kv1 footer .bigcube{position:absolute;right:-70px;bottom:-90px;opacity:.08;color:var(--teal);animation:kv-spin 70s linear infinite}
