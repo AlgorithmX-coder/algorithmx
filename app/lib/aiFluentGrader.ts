@@ -3,13 +3,13 @@ import { z } from "zod";
 import { anthropicClient, apiKeyStatus, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { manifestFor } from "@/app/lib/courseModules";
 import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
-import { DEFAULT_COACH, DEFAULT_WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
-import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type LoopPractise, type RubricElement, type Tool, type Track } from "@/app/ai-cleared/engine/types";
+import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
+import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type Account, type LoopPractise, type RubricElement, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { rulesGrade, scoreFrom, verdictFrom } from "@/app/ai-fluent/engine/rubric";
 import { FLUENT_COACH, type ElementScore, type FluentGrade, type TurnScore } from "@/app/ai-fluent/engine/grading";
 
 /* The AI Fluent rubric grader, shared by the API route and the eval.
- * Leak rules first (a CONFIDENTIAL or RESTRICTED finding returns the
+ * Leak rules first (a finding the account does not allow returns the
  * Cleared panel and no Fluent score), then the rules layer for an
  * instant grade, then Claude for the aptness of each element, the move
  * of each turn and one sentence of coaching, as structured output. The
@@ -26,6 +26,9 @@ export interface FluentGradeInput {
   turns: string[];
   /* The tool's replies so far, aligned with turns (the last may be absent). */
   replies?: string[];
+  /* Which account the practice runs in. The Fluent practices run in the
+     company's account, so that is the default. */
+  account?: Account;
   firmName?: string;
 }
 
@@ -115,13 +118,14 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
     const real = realDataCheck(latest, pack);
     if (real) return { halted: real };
     const findings = ruleFindings(latest, pack);
-    const v = verdictOf(findings);
+    const account: Account = input.account === "personal" ? "personal" : "work";
+    const v = verdictOf(findings, account);
     if (v !== "ok") {
       const leak: GradeResult = {
         verdict: v,
-        findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })),
-        rewrite: localRewrite(latest, findings, pack),
-        coach: DEFAULT_COACH[v],
+        findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: WHY[account][f.cls] })),
+        rewrite: localRewrite(latest, findings, pack, account),
+        coach: COACH[account][v],
         counts: classCounts(findings),
         source: "rules",
       };

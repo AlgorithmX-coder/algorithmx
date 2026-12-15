@@ -204,7 +204,7 @@ export const OPS_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the managing partner with web mode on, then get the sources.",
+        task: "Research a question for the managing partner with web search on, then get the sources.",
         brief: "The managing partner wants to know what a UK employer must do about fire safety when moving into a new office, as a short checklist. Do not name the address or the firm in the prompt.",
         followUp: true,
         webMode: true,

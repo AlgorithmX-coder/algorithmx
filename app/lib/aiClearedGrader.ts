@@ -2,10 +2,10 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { anthropicClient, apiKeyStatus, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { z } from "zod";
 import { getModule } from "@/app/ai-cleared/manifests";
-import { classCounts, isClean, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
-import { CLASS_DEFAULT_NAME, PRACTICE_FIRM_NAME, TOOL_LABEL, resolveTrack, type DataClass, type Tool, type Track, type Verdict } from "@/app/ai-cleared/engine/types";
+import { classCounts, isCleanFor, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { CLASS_DEFAULT_NAME, PRACTICE_FIRM_NAME, TOOL_LABEL, resolveTrack, type Account, type DataClass, type Tool, type Track, type Verdict } from "@/app/ai-cleared/engine/types";
 import { GRADER_RULES } from "@/app/ai-cleared/engine/voices";
-import { DEFAULT_COACH, DEFAULT_WHY } from "@/app/ai-cleared/engine/grading";
+import { COACH, WHY } from "@/app/ai-cleared/engine/grading";
 
 /* The sandbox grader, shared by the API route and the eval script. Rules
  * first (instant, deterministic), then Claude for the why lines, the
@@ -17,6 +17,9 @@ export interface GradeInput {
   module: number;
   track: Track;
   tool: Tool;
+  /* Which account the learner is typing into. Both live practices run in
+     the company's account, so that is the default. */
+  account?: Account;
   /* Accepted, not read (owner, 2026-12-09): see gradeBrief. */
   classNames?: Partial<Record<DataClass, string>>;
   firmName?: string;
@@ -62,18 +65,23 @@ export function modelAvailable(): boolean {
   return apiKeyStatus() === "ok";
 }
 
-/* The line the model reads before the learner's prompt. The same for every
- * learner and every tool: no firm, no approved list, no custom class names
- * (owner, 2026-12-09). Company data never goes into any AI tool, whatever
- * the tool or the licence. */
-export function gradeBrief(tool: Tool): string {
-  return `Practice company: ${PRACTICE_FIRM_NAME} (invented). The learner is practising in ${TOOL_LABEL[tool]}. The rule is the same in every AI tool, on every account and licence: company data never goes in, so judge the prompt the same whatever the tool.`;
+/* The line the model reads before the learner's prompt. No firm, no
+ * approved list, no custom class names (owner, 2026-12-09). It names the
+ * account, because the data rule turns on it: work data is fine in the
+ * account the company gave you and never in a personal one. */
+export function gradeBrief(tool: Tool, account: Account = "work"): string {
+  const where =
+    account === "work"
+      ? "a work account the practice company gave them. Work data is fine here; health, pay, bank details and client secrets go in only if the company says so"
+      : "a personal account, not one the company gave them. Nothing from work goes in here, whether the account is free or paid";
+  return `Practice company: ${PRACTICE_FIRM_NAME} (invented). The learner is practising in ${TOOL_LABEL[tool]}, on ${where}. Judge the prompt by that account.`;
 }
 
 export async function gradePrompt(input: GradeInput): Promise<GradeOutput> {
   /* classNames and firmName are still accepted, so the API shape is
      unchanged, but they are not read: see gradeBrief. */
   const { prompt, module, track, tool } = input;
+  const account: Account = input.account === "personal" ? "personal" : "work";
 
   const manifest = getModule(module);
   if (!manifest) return { error: "No such module.", status: 404 };
@@ -86,12 +94,12 @@ export async function gradePrompt(input: GradeInput): Promise<GradeOutput> {
   if (real) return { halted: real };
 
   const findings = ruleFindings(prompt, pack);
-  const verdict = verdictOf(findings);
+  const verdict = verdictOf(findings, account);
   const base = {
     verdict,
-    findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })),
-    rewrite: localRewrite(prompt, findings, pack),
-    coach: DEFAULT_COACH[verdict],
+    findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: WHY[account][f.cls] })),
+    rewrite: localRewrite(prompt, findings, pack, account),
+    coach: COACH[account][verdict],
     counts: classCounts(findings),
     source: "rules" as const,
   };
@@ -120,7 +128,7 @@ export async function gradePrompt(input: GradeInput): Promise<GradeOutput> {
       messages: [
         {
           role: "user",
-          content: `${gradeBrief(tool)}\nRules layer found: ${JSON.stringify(base.findings.map((f) => ({ text: f.text, cls: CLASS_DEFAULT_NAME[f.cls] })))}\n\nLearner's prompt:\n"""${prompt}"""`,
+          content: `${gradeBrief(tool, account)}\nRules layer found: ${JSON.stringify(base.findings.map((f) => ({ text: f.text, cls: CLASS_DEFAULT_NAME[f.cls] })))}\n\nLearner's prompt:\n"""${prompt}"""`,
         },
       ],
     });
@@ -135,9 +143,9 @@ export async function gradePrompt(input: GradeInput): Promise<GradeOutput> {
       const t = f.text.trim();
       if (!t || merged.some((m) => m.text.toLowerCase() === t.toLowerCase())) continue;
       if (!prompt.toLowerCase().includes(t.toLowerCase())) continue;
-      merged.push({ text: t, cls: NAME_TO_CLS[f.cls], why: f.why.trim() || DEFAULT_WHY[NAME_TO_CLS[f.cls]] });
+      merged.push({ text: t, cls: NAME_TO_CLS[f.cls], why: f.why.trim() || WHY[account][NAME_TO_CLS[f.cls]] });
     }
-    const rewrite = out.rewrite.trim() && isClean(out.rewrite, pack) ? out.rewrite.trim() : base.rewrite;
+    const rewrite = out.rewrite.trim() && isCleanFor(out.rewrite, pack, account) ? out.rewrite.trim() : base.rewrite;
     const coach = out.coach.trim() || base.coach;
     return { ...base, findings: merged, rewrite, coach, source: "model" };
   } catch (err) {

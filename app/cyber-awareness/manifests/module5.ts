@@ -409,7 +409,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "AI tools",
           tint: "I",
           body: "Pasting client or personal data into a chatbot to tidy it up.",
-          detail: "That is AI Cleared's ground: whatever AI tool you use, company data never goes in it.",
+          detail: "That is AI Cleared's ground: work data goes only into an AI account your company gave you, never a personal one.",
         },
       ],
       note: "The rule under all six: work data stays on work systems, where the firm can protect it and you can find it again.",

@@ -96,7 +96,12 @@ export function aiRulesPanelFor(org: { slug: string } | null | undefined, rules:
 export const AI_RULES_COPY = {
   firmTitle: "Your company's AI rules",
   genericTitle: "The AI rule",
-  generic: ["Never put company data into any AI tool.", `If you are unsure, ask ${GENERIC_CONTACT}.`],
+  generic: [
+    "Your personal account, even a paid one: nothing from work, ever.",
+    "The account your company gave you: work data can go in.",
+    "Client secrets, health records, pay and bank details only if your company says so. Passwords never.",
+    `Not sure which? Treat it as personal, and ask ${GENERIC_CONTACT}.`,
+  ],
   approved: "Approved",
   notAllowed: "Not allowed",
   ask: "Ask",
