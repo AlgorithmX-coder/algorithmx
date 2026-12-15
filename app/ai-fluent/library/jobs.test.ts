@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHOOSABLE, LIBRARY, libraryModule } from "./catalogue";
-import { CLEARED_TITLES_COVERED, FALLBACK_SKILLS, JOB_MAP, PROFILES, becauseOf, jobByTitle, searchJobs, suggest, withArticle } from "./jobs";
+import { CLEARED_TITLES_COVERED, JOB_MAP, MIN_SUGGESTED, PROFILES, jobByTitle, jobPhrase, searchJobs, suggest, withArticle, type ProfileKey } from "./jobs";
+import { GROUPED_PROFILES, everyReason } from "./reasons";
 
 /* The job map behind the picker (BUILD-SPEC section 4). */
 
@@ -43,23 +44,58 @@ describe("the job map", () => {
     }
   });
 
-  it("maps every job to available modules: something to tick for every title, all of it choosable", () => {
-    for (const j of JOB_MAP) {
+  it("arrives with at least four valid, unique ticks for every title and a typed job, at a desk and on their feet", () => {
+    const typed = jobByTitle("Lighthouse keeper");
+    expect(typed).toBeNull();
+    for (const j of [...JOB_MAP, typed]) {
       for (const onFeet of [false, true, null]) {
+        const label = `${j?.title ?? "typed"} ${onFeet}`;
         const { picks } = suggest(j, onFeet, ALL_OPEN);
-        expect(picks.length, j.title).toBeGreaterThanOrEqual(2);
-        expect(picks.length, j.title).toBeLessThanOrEqual(5);
-        for (const p of picks) {
-          expect(CHOOSABLE, j.title).toContain(p.n);
-          expect(p.why.length).toBeGreaterThan(5);
-        }
+        const ns = picks.map((p) => p.n);
+        expect(ns.length, label).toBeGreaterThanOrEqual(MIN_SUGGESTED);
+        expect(ns.length, label).toBeLessThanOrEqual(5);
+        expect(new Set(ns).size, label).toBe(ns.length);
+        for (const n of ns) expect(CHOOSABLE, label).toContain(n);
       }
     }
   });
 
-  it("gives most jobs at least four suggestions, enough to finish", () => {
-    const short = JOB_MAP.filter((j) => j.profile !== "none" && suggest(j, false, ALL_OPEN).picks.length < 4).map((j) => j.title);
-    expect(short).toEqual([]);
+  it("gives every module a profile suggests its own reason, except the desk and none profiles", () => {
+    const missing: string[] = [];
+    for (const j of JOB_MAP) {
+      if (j.profile === "desk" || j.profile === "none") continue;
+      const p = PROFILES[j.profile as ProfileKey];
+      for (const onFeet of [false, true]) {
+        for (const s of suggest(j, onFeet, ALL_OPEN).picks) {
+          const fromProfile = (p.jobs as readonly number[]).includes(s.n) || (p.skills as readonly number[]).includes(s.n) || onFeet;
+          if (fromProfile && !s.why) missing.push(`${j.title} ${s.n}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("never shows the same reason twice for one job", () => {
+    for (const j of JOB_MAP) {
+      for (const onFeet of [false, true]) {
+        const lines = suggest(j, onFeet, ALL_OPEN).picks.map((p) => p.why).filter(Boolean);
+        expect(new Set(lines).size, `${j.title} ${onFeet}`).toBe(lines.length);
+      }
+    }
+  });
+
+  it("puts every job profile in a group of reasons", () => {
+    const grouped = new Set(GROUPED_PROFILES);
+    const loose = (Object.keys(PROFILES) as ProfileKey[]).filter((k) => k !== "desk" && k !== "none" && !grouped.has(k));
+    expect(loose).toEqual([]);
+  });
+
+  it("keeps every reason short, plain and about the job", () => {
+    for (const r of everyReason()) {
+      expect(r.split(/\s+/).length, r).toBeLessThanOrEqual(8);
+      expect(r, r).not.toMatch(/\u2014|\bfirm\b|^Because/);
+      expect(r, r).not.toMatch(/\.$/);
+    }
   });
 
   it("suggests only modules that are open", () => {
@@ -74,13 +110,21 @@ describe("suggestions", () => {
     const { picks, nothingForJob } = suggest(jobByTitle("Structural engineer"), false, ALL_OPEN);
     expect(nothingForJob).toBe(false);
     expect(picks.slice(0, 2).map((p) => p.n)).toEqual([320, 321]);
-    expect(picks[0].why).toBe("Because you are a structural engineer");
+    expect(picks.map((p) => p.why)).toEqual([
+      "You work from drawings",
+      "You work with calculations",
+      "Specs, codes and reports run long",
+      "Your schedules and loads live in spreadsheets",
+      "Site photos and marked-up sketches",
+    ]);
+    expect(new Set(picks.map((p) => p.why)).size).toBe(picks.length);
   });
 
   it("a self-employed electrician gets the phone-first trades modules", () => {
     const { picks } = suggest(jobByTitle("Self-employed electrician"), true, ALL_OPEN);
     expect(picks.map((p) => p.n)).toEqual(expect.arrayContaining([326, 327, 212]));
-    expect(picks.find((p) => p.n === 212)?.why).toBe("Because you work on your feet");
+    expect(picks.find((p) => p.n === 212)?.why).toBe("Quotes and messages happen on the move");
+    expect(picks.find((p) => p.n === 326)?.why).toBe("You quote for jobs");
   });
 
   it("a finance assistant gets invoices and the spreadsheet skill", () => {
@@ -88,12 +132,20 @@ describe("suggestions", () => {
     expect(picks.map((p) => p.n)).toEqual(expect.arrayContaining([303, 203]));
   });
 
-  it("a job with nothing suitable gets the phone and photo skills, and says so", () => {
+  it("a job with nothing suitable gets four skills by how they work, and says so", () => {
+    const apprentice = suggest(jobByTitle("Apprentice"), true, ALL_OPEN);
+    expect(apprentice.nothingForJob).toBe(true);
+    expect(apprentice.picks.length).toBeGreaterThanOrEqual(4);
     for (const j of [jobByTitle("Cleaner"), null]) {
-      const { picks, nothingForJob } = suggest(j, null, ALL_OPEN);
-      expect(nothingForJob).toBe(true);
-      expect(picks.map((p) => p.n)).toEqual([...FALLBACK_SKILLS]);
+      const feet = suggest(j, true, ALL_OPEN);
+      expect(feet.nothingForJob).toBe(true);
+      expect(feet.picks.map((p) => p.n)).toEqual([212, 211, 201, 207]);
+      expect(feet.picks[0].why).toBe("You work away from a desk");
+      const desk = suggest(j, false, ALL_OPEN);
+      expect(desk.nothingForJob).toBe(true);
+      expect(desk.picks.map((p) => p.n)).toEqual([201, 202, 203, 204]);
     }
+    expect(suggest(jobByTitle("Structural engineer"), false, ALL_OPEN).nothingForJob).toBe(false);
   });
 
   it("reads right: a, an, and work in", () => {
@@ -101,8 +153,10 @@ describe("suggestions", () => {
     expect(withArticle("HR manager")).toBe("an HR manager");
     expect(withArticle("QA tester")).toBe("a QA tester");
     expect(withArticle("Site manager")).toBe("a site manager");
-    expect(becauseOf(jobByTitle("Procurement")!)).toBe("Because you work in procurement");
-    expect(becauseOf(jobByTitle("IT support")!)).toBe("Because you work in IT support");
+    expect(jobPhrase("Procurement")).toBe("people in procurement");
+    expect(jobPhrase("IT support")).toBe("people in IT support");
+    expect(jobPhrase("Cleaner")).toBe("a cleaner");
+    expect(jobPhrase("Lighthouse keeper")).toBe("a lighthouse keeper");
   });
 });
 

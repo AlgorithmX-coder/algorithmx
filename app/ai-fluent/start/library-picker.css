@@ -4,6 +4,9 @@
 
 .cf-page:has(.lp) .cf-word { color: #5744c9; font-size: 12px; }
 .cf-page:has(.lp) .cf-body { padding-top: 36px; }
+/* Frame hides overflow, which stops sticky working; clip still trims the
+ * backdrop but lets the running total hold at the foot of the screen. */
+.cf-page:has(.lp) { overflow: clip; }
 
 .lp { max-width: 640px; margin: 0 auto; color: var(--lp-body); font-family: var(--lp-sans); font-size: 15px; line-height: 1.5; }
 .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
@@ -70,7 +73,7 @@
 .lp-fam .lp-mods { padding: 10px; }
 
 /* the running total, held at the foot of the screen */
-.lp-total { position: sticky; bottom: 12px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 28px; padding: 14px 16px 14px 20px; border-radius: 18px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px); border: 1px solid rgba(87, 68, 201, 0.2); box-shadow: 0 18px 44px -14px rgba(42, 31, 122, 0.35); }
+.lp-total { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 28px; padding: 14px 16px 14px 20px; border-radius: 18px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px); border: 1px solid rgba(87, 68, 201, 0.2); box-shadow: 0 18px 44px -14px rgba(42, 31, 122, 0.35); }
 .lp-total > span:first-child { flex: 1 1 260px; display: flex; flex-direction: column; color: var(--lp-ink); font-size: 15px; }
 .lp-total small { color: var(--lp-muted); font-size: 12.5px; max-width: 42ch; }
 .lp-total-go { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -80,7 +83,7 @@
   .cf-page:has(.lp) .cf-body { padding: 24px 16px 40px; }
   .lp-q { font-size: 31px; }
   .lp-row { min-height: 60px; padding: 12px 14px; }
-  .lp-total { bottom: 8px; padding: 12px 14px; }
+  .lp-total { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 12px 14px; }
   .lp-total-go { width: 100%; justify-content: space-between; }
   .lp-total .lp-btn { flex: 1; justify-content: center; }
 }

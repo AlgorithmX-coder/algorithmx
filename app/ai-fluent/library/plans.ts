@@ -8,16 +8,21 @@ import type { Tool } from "@/app/ai-cleared/engine/types";
 
 export type Scope = "personal" | "company";
 
-export const PLANS: Record<Tool, Record<Scope, readonly { id: string; label: string }[]>> = {
+export type Plan = { id: string; label: string; sub?: string };
+
+export const PLANS: Record<Tool, Record<Scope, readonly Plan[]>> = {
   copilot: {
     personal: [
       { id: "free", label: "Free" },
       { id: "m365-personal", label: "Microsoft 365 Personal or Family" },
       { id: "m365-premium", label: "Microsoft 365 Premium" },
     ],
+    /* The three work labels Microsoft shows under your name in Copilot
+     * (research notes 02 and 03, confirmed by note 12, December 2026). */
     company: [
-      { id: "chat", label: "Copilot Chat, with no paid Copilot licence" },
-      { id: "paid", label: "A paid Copilot licence for work" },
+      { id: "chat-basic", label: "Copilot Chat (Basic)", sub: "No Copilot inside Word, Excel or PowerPoint" },
+      { id: "m365-basic", label: "M365 Copilot (Basic)", sub: "Copilot in Word, Excel and PowerPoint, with limits" },
+      { id: "m365-premium", label: "M365 Copilot (Premium)", sub: "The paid licence, with your mail, files and meetings" },
     ],
   },
   chatgpt: {
@@ -62,6 +67,9 @@ export const UNSURE = "unsure";
 /* The data rule, in the owner's words (BUILD-SPEC section 1). */
 export const RULE_PERSONAL = "On a personal account, nothing from work goes in, ever. Paying for it yourself does not change this.";
 export const RULE_COMPANY = "On an account your company gave you, work data can go in. Client secrets, health records, pay and bank details only if your company says so. Passwords never.";
+/* Where a Copilot work user finds their label (research note 02). */
+export const COPILOT_LABEL_HINT = "Sign in to Copilot with your work account: the label is under your name at the bottom of the page.";
+
 export const HOW_TO_TELL = "Look for your company's name or a work label on the account. Still not sure: treat it as personal.";
 
 export function planKey(scope: Scope, id: string): string {

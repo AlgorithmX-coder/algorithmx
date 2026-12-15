@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import type { Tool } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import type { JobFamily, LibraryModule } from "../library/catalogue";
-import { jobByTitle, searchJobs, suggest, withArticle, type JobTitle, type Suggestion } from "../library/jobs";
-import { HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
+import { jobByTitle, jobPhrase, searchJobs, suggest, type JobTitle, type Suggestion } from "../library/jobs";
+import { COPILOT_LABEL_HINT, HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
 import "./library-picker.css";
 
 /* The AI Fluent picker (edition 2): five short steps, one question a
@@ -61,11 +61,22 @@ export default function LibraryPicker({
   const [ticked, setTicked] = useState<Set<number> | null>(editing ? new Set(saved.picks) : null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+
+  /* Step 5: the running total holds at the foot of the screen, so a row
+   * reached with the keyboard is scrolled clear of it. */
+  const keepFocusClear = (e: FocusEvent<HTMLDivElement>) => {
+    const b = bar.current;
+    const t = e.target;
+    if (!b || !(t instanceof HTMLElement) || b.contains(t)) return;
+    const over = t.getBoundingClientRect().bottom - b.getBoundingClientRect().top + 12;
+    if (over > 0) window.scrollBy({ top: over });
+  };
 
   const job: JobTitle | null = jobTitle ? jobByTitle(jobTitle) : null;
   const results = useMemo(() => searchJobs(query, 6), [query]);
   const { picks: suggested, nothingForJob } = useMemo(() => suggest(job, onFeet, open), [job, onFeet, open]);
-  const reasons = useMemo(() => new Map<number, string>(suggested.map((s: Suggestion) => [s.n, s.why])), [suggested]);
+  const reasons = useMemo(() => new Map<number, string | null>(suggested.map((s: Suggestion) => [s.n, s.why])), [suggested]);
 
   const core = modules.filter((m) => m.group === "core");
   const finish = modules.filter((m) => m.group === "finish");
@@ -140,7 +151,7 @@ export default function LibraryPicker({
     </button>
   );
 
-  const moduleRow = (m: LibraryModule, why?: string) => {
+  const moduleRow = (m: LibraryModule, why?: string | null) => {
     const on = chosen.has(m.n);
     return (
       <li key={m.n}>
@@ -237,12 +248,16 @@ export default function LibraryPicker({
       </>
     );
   } else if (step === "plan" && tool && (scope === "personal" || scope === "company")) {
-    const plans = [...PLANS[tool][scope], UNKNOWN_PLAN];
+    const plans: { id: string; label: string; sub?: string }[] = [...PLANS[tool][scope], UNKNOWN_PLAN];
+    const copilotWork = tool === "copilot" && scope === "company";
     body = (
       <>
-        {head("Which plan is it?", "Some features are only on some plans. We will tell you when one is.")}
+        {head(
+          copilotWork ? "Which Copilot label do you have?" : "Which plan is it?",
+          copilotWork ? COPILOT_LABEL_HINT : "Some features are only on some plans. We will tell you when one is.",
+        )}
         <div className="lp-rows" role="group" aria-label="Which plan">
-          {plans.map((p) => row(p.id, plan === p.id, () => setPlan(p.id), p.label))}
+          {plans.map((p) => row(p.id, plan === p.id, () => setPlan(p.id), p.label, p.sub))}
         </div>
         <div className="lp-foot">
           {back("scope")}
@@ -280,7 +295,8 @@ export default function LibraryPicker({
     const shownFirst = suggested.map((s) => s.n);
     const extraTicked = [...chosen].filter((n) => !shownFirst.includes(n)).sort((a, b) => a - b);
     const short = Math.max(0, need - chosen.size);
-    const jobWords = jobTitle ? withArticle(jobTitle) : "your job";
+    const jobWords = jobTitle ? jobPhrase(jobTitle) : "your job";
+    const countWord = ["no", "one", "two", "three", "four", "five", "six"][suggested.length] ?? String(suggested.length);
     body = (
       <>
         <p className="lp-step">Step 5 of 5</p>
@@ -298,7 +314,7 @@ export default function LibraryPicker({
           <h2>Chosen for you</h2>
           {nothingForJob && (
             <p className="lp-honest" role="note">
-              Nothing in the library is written for {jobWords} yet. We have ticked two skills that help in almost any job. Add any others below.
+              Nothing in the library is written for {jobWords} yet. We have ticked {countWord} {suggested.length === 1 ? "skill" : "skills"} that help in almost any job. Add any others below.
             </p>
           )}
           <ul className="lp-mods">
@@ -329,8 +345,8 @@ export default function LibraryPicker({
           <p className="lp-inline">{finish.map((m) => m.title).join(" · ")}: one real piece of your own work, then the final assessment.</p>
         </section>
 
-        <div className="lp-total" role="status">
-          <span>
+        <div className="lp-total" ref={bar}>
+          <span role="status">
             <span><b>{chosen.size} chosen</b> · about {duration(minutes)} in all</span>
             <small>{short ? `Tick ${short} more to make ${need}: you finish with the core, ${need} of yours and your own job.` : `You finish with the core, any ${need} of yours and your own job.`}</small>
           </span>
@@ -347,7 +363,7 @@ export default function LibraryPicker({
   }
 
   return (
-    <div className="lp" style={vars} data-step={step}>
+    <div className="lp" style={vars} data-step={step} onFocus={step === "course" ? keepFocusClear : undefined}>
       {body}
     </div>
   );

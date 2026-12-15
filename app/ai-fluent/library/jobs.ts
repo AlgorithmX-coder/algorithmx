@@ -1,4 +1,5 @@
 import { JOB_TITLES } from "@/app/ai-cleared/engine/jobTitles";
+import { ON_FEET_REASON, reasonFor } from "./reasons";
 
 /* The job map for the AI Fluent picker: everyday UK job titles, each with
  * the words people also type for it, its SOC 2020 sub-major group (so no
@@ -8,8 +9,8 @@ import { JOB_TITLES } from "@/app/ai-cleared/engine/jobTitles";
  *
  * A title points at a profile, a short list of job modules then skills,
  * most useful first. A job with nothing suitable in the library points at
- * "none": the picker then ticks the phone and photo skills and says
- * plainly that nothing is written for that job yet. */
+ * "none": the picker tops up from the skills and says plainly that
+ * nothing is written for that job yet. */
 
 export interface Profile {
   jobs: readonly number[];
@@ -152,7 +153,7 @@ export interface JobTitle {
   soc: number;
   /* Other words people type for it. */
   also?: readonly string[];
-  /* "because you work in procurement", not "because you are a procurement". */
+  /* Said "people in procurement", not "a procurement". */
   work?: boolean;
 }
 
@@ -586,6 +587,14 @@ export function searchJobs(query: string, limit = 8): JobTitle[] {
     .map((x) => x.j);
 }
 
+/* "a cleaner" or "people in procurement", for "Nothing in the library is written for ... yet". */
+export function jobPhrase(title: string): string {
+  const job = jobByTitle(title);
+  if (!job?.work) return withArticle(title);
+  const acronym = /^[A-Z]{2,}/.test(job.title);
+  return `people in ${acronym ? job.title : job.title.charAt(0).toLowerCase() + job.title.slice(1)}`;
+}
+
 /* "a site manager", "an HR manager", "an electrician" */
 export function withArticle(title: string): string {
   const first = title.split(/[\s-]/)[0];
@@ -595,37 +604,44 @@ export function withArticle(title: string): string {
   return `${an ? "an" : "a"} ${shown}`;
 }
 
-/* The reason under a ticked module: "because you are a site manager". */
-export function becauseOf(job: JobTitle): string {
-  const shown = job.title.charAt(0).toLowerCase() + job.title.slice(1);
-  const acronym = /^[A-Z]{2,}/.test(job.title);
-  return job.work ? `Because you work in ${acronym ? job.title : shown}` : `Because you are ${withArticle(job.title)}`;
-}
-
-export const ON_FEET_REASON = "Because you work on your feet";
-export const FALLBACK_REASON = "Helps in almost any job";
-
 export interface Suggestion {
   n: number;
-  why: string;
+  /* One short line tied to the job, or null when there is no honest one. */
+  why: string | null;
 }
 
-/* About five modules to tick, each with its reason: the job modules for the
- * job (three at most), the phone and photo skills for someone on their
- * feet, then the job's skills. Only modules in `open` (available) are
- * suggested. A job with nothing suitable, or a title we do not know, gets
- * the phone and photo skills, and `nothingForJob` says so. */
+/* Every course needs this many chosen modules passed (MIN_CHOSEN_PASSED),
+ * so the picker always arrives with at least this many ticked. */
+export const MIN_SUGGESTED = 4;
+
+/* When the job gives fewer than four, the rest come from the skills, by how
+ * the person works: on their feet, the phone-friendly skills first. */
+export const TOP_UP_DESK: readonly number[] = [201, 202, 203, 204, 212, 211];
+export const TOP_UP_FEET: readonly number[] = [212, 211, 201, 207, 204, 202];
+
+/* About five modules to tick, at least four: the job modules for the job
+ * (three at most), the phone and photo skills for someone on their feet,
+ * then the job's skills, then a top-up from the skills. Only modules in
+ * `open` (available) are suggested. `nothingForJob` is true when nothing in
+ * the library is written for the job, so the picker can say so. */
 export function suggest(job: JobTitle | null, onFeet: boolean | null, open: ReadonlySet<number>, max = 5): { picks: Suggestion[]; nothingForJob: boolean } {
   const out: Suggestion[] = [];
-  const add = (n: number, why: string) => {
+  const title = job?.title ?? null;
+  const profile = job ? job.profile : null;
+  const add = (n: number, why: string | null) => {
     if (open.has(n) && !out.some((s) => s.n === n)) out.push({ n, why });
   };
-  const profile = job ? PROFILES[job.profile] : null;
-  const why = job ? becauseOf(job) : "";
-  if (profile) profile.jobs.slice(0, 3).forEach((n) => add(n, why));
-  if (onFeet) FALLBACK_SKILLS.forEach((n) => add(n, ON_FEET_REASON));
-  if (profile) profile.skills.forEach((n) => add(n, why));
-  const nothingForJob = out.length === 0 || (!!job && job.profile === "none") || !job;
-  if (out.length === 0) FALLBACK_SKILLS.forEach((n) => add(n, FALLBACK_REASON));
-  return { picks: out.slice(0, max), nothingForJob };
+  const own = (n: number) => reasonFor(title, profile, n);
+  const jobs = profile ? PROFILES[profile].jobs : [];
+  const skills = profile ? PROFILES[profile].skills : [];
+  jobs.slice(0, 3).forEach((n) => add(n, own(n)));
+  if (onFeet) FALLBACK_SKILLS.forEach((n) => add(n, own(n) ?? ON_FEET_REASON[n] ?? null));
+  skills.forEach((n) => add(n, own(n)));
+  /* "none" and "desk" have no job module: nothing is written for the job itself. */
+  const nothingForJob = !job || jobs.length === 0 || out.length === 0;
+  for (const n of onFeet ? TOP_UP_FEET : TOP_UP_DESK) {
+    if (out.length >= MIN_SUGGESTED) break;
+    add(n, onFeet ? (ON_FEET_REASON[n] ?? null) : null);
+  }
+  return { picks: out.slice(0, Math.max(max, MIN_SUGGESTED)), nothingForJob };
 }

@@ -19,7 +19,7 @@ import { courseList } from "../library/editions";
 import { fluentHome, libraryStages } from "../home/model";
 
 const req = (body: unknown) => new Request("http://localhost/api/ai-fluent/plan", { method: "POST", body: JSON.stringify(body) }) as never;
-const good = { jobTitle: "Structural engineer", tool: "copilot", toolPlan: "company:paid", onFeet: false, picks: [320, 321, 202, 203] };
+const good = { jobTitle: "Structural engineer", tool: "copilot", toolPlan: "company:m365-premium", onFeet: false, picks: [320, 321, 202, 203] };
 
 describe("plan keys", () => {
   it("accepts each tool's own plans, I do not know, and not sure", () => {
@@ -34,6 +34,12 @@ describe("plan keys", () => {
     expect(isPlanKey("claude", "personal:plus")).toBe(false);
     expect(isPlanKey("gemini", "work:free")).toBe(false);
     expect(isPlanKey("copilot", 3)).toBe(false);
+  });
+  it("offers Copilot's three work labels by Microsoft's names, plus I do not know", () => {
+    expect(PLANS.copilot.company.map((p) => p.label)).toEqual(["Copilot Chat (Basic)", "M365 Copilot (Basic)", "M365 Copilot (Premium)"]);
+    for (const id of ["chat-basic", "m365-basic", "m365-premium", "unknown"]) expect(isPlanKey("copilot", `company:${id}`), id).toBe(true);
+    expect(isPlanKey("copilot", "company:paid")).toBe(false);
+    expect(isPlanKey("copilot", "company:chat")).toBe(false);
   });
   it("treats not sure as no scope, and says the personal rule plainly", () => {
     expect(scopeOf(UNSURE)).toBeNull();
@@ -79,7 +85,17 @@ describe("POST /api/ai-fluent/plan", () => {
     const open = new Set(LIBRARY.filter((m) => m.available).map((m) => m.n));
     /* tests run without the developer preview, so only modules marked available survive */
     expect(call.data.picks).toEqual([203, 320].filter((n) => open.has(n)));
-    expect(call.data).toMatchObject({ jobTitle: "Structural engineer", tool: "copilot", toolPlan: "company:paid", onFeet: false });
+    expect(call.data).toMatchObject({ jobTitle: "Structural engineer", tool: "copilot", toolPlan: "company:m365-premium", onFeet: false });
+  });
+
+  it("saves each Copilot work label as it was picked", async () => {
+    for (const id of ["chat-basic", "m365-basic", "m365-premium", "unknown"]) {
+      db.enrolment.update.mockClear();
+      const res = await POST(req({ ...good, toolPlan: `company:${id}` }));
+      expect(res.status, id).toBe(200);
+      expect(db.enrolment.update.mock.calls[0][0].data.toolPlan).toBe(`company:${id}`);
+    }
+    expect((await POST(req({ ...good, toolPlan: "company:paid" }))).status).toBe(400);
   });
 
   it("never touches saved progress when picks change", async () => {
