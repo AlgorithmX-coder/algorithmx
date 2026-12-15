@@ -36,13 +36,13 @@ describe("the migration", () => {
     expect(statements[0]).toMatch(/^ALTER TABLE "Enrolment" ADD COLUMN/);
     expect(sql).not.toMatch(/\b(DROP|RENAME|UPDATE|DELETE|TRUNCATE|ALTER COLUMN|TYPE)\b/i);
     const added = [...sql.matchAll(/ADD COLUMN\s+"(\w+)"/g)].map((m) => m[1]).sort();
-    expect(added).toEqual(["edition", "jobTitle", "onFeet", "picks", "toolPlan"]);
+    expect(added).toEqual(["edition", "picks", "toolPlan"]);
   });
 
   it("gives every existing enrolment edition 1 through a constant default, and leaves the rest empty", () => {
     /* A constant default is filled without rewriting the table (Postgres 11 and later). */
     expect(sql).toMatch(/"edition" INTEGER NOT NULL DEFAULT 1/);
-    for (const c of ["jobTitle", "onFeet", "toolPlan"]) expect(sql).not.toMatch(new RegExp(`"${c}"[^,;]*NOT NULL`));
+    for (const c of ["toolPlan"]) expect(sql).not.toMatch(new RegExp(`"${c}"[^,;]*NOT NULL`));
     expect(sql).toMatch(/"picks" INTEGER\[\] DEFAULT ARRAY\[\]::INTEGER\[\]/);
     expect(editionOf(1)).toBe(1);
     expect(editionOf(null)).toBe(1);
