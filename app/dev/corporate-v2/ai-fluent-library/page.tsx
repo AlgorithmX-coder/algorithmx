@@ -3,12 +3,13 @@ import { DEFAULT_FIRM, TRACKS, type ModuleManifest, type Phase } from "@/app/ai-
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 import { FLUENT_MODULE_101 } from "@/app/ai-fluent/manifests/module101";
+import { FLUENT_MODULE_105 } from "@/app/ai-fluent/manifests/module105";
 
 /* Dev-only preview of the new AI Fluent library modules on the v2 player,
  * before the catalogue and the picker reach them: no database and no model,
  * replies are scripted and nothing persists. Middleware 404s /dev in
  * production, so this route is never reachable there.
- * ?m=101 picks the module, ?track= the desk (every library module has one
+ * ?m=101 or ?m=105 picks the module, ?track= the desk (every library module has one
  * block for all desks), ?phase=practise|prove starts there, ?tool= sets the
  * tool (a pick stored in localStorage cv2:tool still wins after mount). */
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export const metadata = { title: "AI Fluent library · preview" };
 
 const LIBRARY: Record<number, ModuleManifest> = {
   101: FLUENT_MODULE_101,
+  105: FLUENT_MODULE_105,
 };
 const LIST: ModuleSummary[] = Object.values(LIBRARY).map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: true }));
 const getModule = (n: number) => LIBRARY[n] ?? null;
