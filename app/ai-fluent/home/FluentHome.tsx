@@ -32,6 +32,7 @@ export default function FluentHome({
   isStaff,
   playbookCount,
   tool,
+  library,
 }: {
   model: HomeModel;
   learnerName: string;
@@ -41,6 +42,9 @@ export default function FluentHome({
   isStaff?: boolean;
   playbookCount: number;
   tool: Tool;
+  /* AI Fluent edition 2, the module library: the learner's job and where
+   * to change their modules. Absent on edition 1, which stays as it was. */
+  library?: { jobTitle: string; changeHref: string };
 }) {
   const c = COURSES["ai-fluent"];
   const { mood, resume } = model;
@@ -59,13 +63,23 @@ export default function FluentHome({
     "--fh-mono": K.mono,
   } as CSSProperties;
 
+  /* The number a row shows: the module number on edition 1, its place on
+   * the route in the library, whose numbers (101, 320) mean nothing to a
+   * learner. */
+  const place = new Map(model.rows.map((row, i) => [row.n, i + 1]));
+  const label = (n: number) => (library ? place.get(n) ?? n : n);
+
   const r = 34;
   const circ = 2 * Math.PI * r;
 
   const meta = (
     <>
       <span className="cf-meta fh-who">
-        {learnerName} · {TRACK_LABEL[track]} desk <TrackChange current={track} locked={trackLocked} course="ai-fluent" />
+        {library ? (
+          <>{learnerName} · {library.jobTitle} <Link href={library.changeHref} className="fh-change">Change your modules</Link></>
+        ) : (
+          <>{learnerName} · {TRACK_LABEL[track]} desk <TrackChange current={track} locked={trackLocked} course="ai-fluent" /></>
+        )}
       </span>
       <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />
       <Link href="/cyber-secured" className="cf-link">All my courses</Link>
@@ -98,7 +112,7 @@ export default function FluentHome({
 
           {mood === "complete" ? (
             <section className="fh-card" data-kind="certificate" aria-label="Your certificate">
-              <span className="fh-eyebrow">Course complete · {model.total} of {model.total} done</span>
+              <span className="fh-eyebrow">Course complete · {library ? model.doneCount : model.total} of {model.total} done</span>
               <h2>{c.certificate ? `Your ${c.name} certificate is ready` : "Every module done"}</h2>
               <p>
                 {c.certificate
@@ -114,7 +128,7 @@ export default function FluentHome({
             </section>
           ) : resume ? (
             <section className="fh-card" data-kind="resume" aria-label="Pick up where you left off">
-              <span className="fh-eyebrow">{resume.begun ? "Pick up where you left off" : mood === "new" ? "Start here" : "Up next"} · Module {resume.n}</span>
+              <span className="fh-eyebrow">{resume.begun ? "Pick up where you left off" : mood === "new" ? "Start here" : "Up next"} · Module {label(resume.n)}</span>
               <h2>{resume.title}</h2>
               <p>{resumeLine(resume.minutes, resume.steps, resume.begun)}</p>
               <div className="fh-card-foot">
@@ -146,6 +160,7 @@ export default function FluentHome({
               <div className="fh-stage-h">
                 <h3>{s.title}</h3>
                 <small>{s.range} · {s.minutes} min</small>
+                {library && s.title === "Your modules" && <Link href={library.changeHref} className="fh-change">Change</Link>}
               </div>
               <ol className="fh-route">
                 {s.rows.map((m) => {
@@ -160,11 +175,11 @@ export default function FluentHome({
                   );
                   return (
                     <li key={m.n} data-state={m.state}>
-                      <span className="fh-node" aria-hidden>{m.done ? "\u2713" : m.n}</span>
+                      <span className="fh-node" aria-hidden>{m.done ? "\u2713" : label(m.n)}</span>
                       {m.state === "locked" ? (
                         <div className="fh-row" data-state={m.state}>{body}</div>
                       ) : (
-                        <Link href={`${c.base}/m/${m.n}`} className="fh-row" data-state={m.state} aria-label={`Module ${m.n}, ${m.title}: ${m.go}`}>{body}</Link>
+                        <Link href={`${c.base}/m/${m.n}`} className="fh-row" data-state={m.state} aria-label={`Module ${label(m.n)}, ${m.title}: ${m.go}`}>{body}</Link>
                       )}
                     </li>
                   );
@@ -203,6 +218,7 @@ export default function FluentHome({
                 </p>
               </div>
             </div>
+            {library && <p className="fh-finish-rule">To finish: the core, any four of your modules and your own job. The rest stay open to you.</p>}
           </div>
 
           <div className="fh-box">

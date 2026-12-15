@@ -7,7 +7,11 @@ import { AI_FLUENT_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } fro
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "../manifests";
 import FluentHome from "../home/FluentHome";
-import { fluentHome } from "../home/model";
+import { fluentHome, isBegun, libraryStages } from "../home/model";
+import { courseList, editionOf } from "../library/editions";
+import { CORE_MODULES, FINISH_MODULE } from "../library/catalogue";
+import { libraryPreview } from "@/app/lib/fluentLibrary";
+import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { courseHomeTool, FLUENT_TOOL_PICKER } from "../toolGate";
@@ -53,17 +57,30 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   /* The first question (owner, 2026-12-09): which AI tool they use. Until
      it is answered the course home sends them to it; the answer lives on
      the enrolment and sets the tool shown here and in every module. */
+  /* Edition 2, the module library: the picker comes first (job, tool,
+     version, desk or on your feet, then the modules), and the home shows
+     the core, their modules and the finish. Edition 1 is exactly as before. */
+  const library = editionOf(enrolment.edition) === 2;
+  if (library && (!enrolment.jobTitle || !isTool(enrolment.tool) || !enrolment.toolPlan || enrolment.onFeet == null)) redirect("/ai-fluent/start");
+
   const tool = courseHomeTool(enrolment.tool, (await searchParams).tool);
   if (!tool) redirect(FLUENT_TOOL_PICKER);
 
   const playbookCount = await prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } });
+  const saved = enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt }));
   /* Design A, "The Route" (owner pick 2026-12-09): the modules on a path in
      three stages, worked out from the saved progress in ./home/model.ts. */
-  const model = fluentHome(
-    FLUENT_MODULE_LIST,
-    enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt })),
-    !!enrolment.completedAt,
-  );
+  let model;
+  if (library) {
+    const preview = libraryPreview();
+    /* a module only opened (a Learn row at screen 0) is not progress, so it
+       does not join the route unless it was ticked */
+    const begun = saved.filter(isBegun).map((m) => m.module);
+    const list = courseList(2, enrolment.picks, begun, preview);
+    model = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), !!enrolment.completedAt, libraryStages(list, CORE_MODULES, FINISH_MODULE));
+  } else {
+    model = fluentHome(FLUENT_MODULE_LIST, saved, !!enrolment.completedAt);
+  }
 
   return (
     <FluentHome
@@ -75,6 +92,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
       isStaff={staff}
       playbookCount={playbookCount}
       tool={tool}
+      library={library ? { jobTitle: enrolment.jobTitle ?? "", changeHref: "/ai-fluent/start?step=course" } : undefined}
     />
   );
 }
