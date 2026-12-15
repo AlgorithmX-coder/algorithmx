@@ -1,4 +1,5 @@
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
+import { libraryModule, WORK_GROUPS } from "@/app/ai-fluent/library/catalogue";
 
 /* The AI Fluent course home, design A "The Route" (owner pick 2026-12-09):
  * everything the page shows, worked out from the learner's saved progress
@@ -147,12 +148,21 @@ export function resumeLine(minutes: number, steps: [StepState, StepState, StepSt
 }
 
 /* The module library's route (AI Fluent edition 2): the core, the modules
- * the learner chose (and any they began without ticking), then the finish.
+ * the learner chose (and any they began without ticking) in the picker's
+ * order of kinds of work, then the finish.
  * Library numbers (101, 320) mean nothing to a learner, so each stage
  * counts its modules instead of naming a range. */
 export function libraryStages(list: ModuleSummary[], coreNs: readonly number[], finishN: number): StageDef[] {
   const core = list.filter((m) => coreNs.includes(m.n)).map((m) => m.n);
-  const mine = list.filter((m) => !coreNs.includes(m.n) && m.n !== finishN).map((m) => m.n);
+  const kind = (n: number) => {
+    const w = libraryModule(n)?.work;
+    const i = WORK_GROUPS.findIndex((g) => g.id === w);
+    return i < 0 ? WORK_GROUPS.length : i;
+  };
+  const mine = list
+    .filter((m) => !coreNs.includes(m.n) && m.n !== finishN)
+    .map((m) => m.n)
+    .sort((a, b) => kind(a) - kind(b) || a - b);
   const count = (k: number) => `${k} module${k === 1 ? "" : "s"}`;
   return [
     { title: "The core", modules: core, range: count(core.length) },

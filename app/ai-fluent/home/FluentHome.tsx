@@ -42,9 +42,9 @@ export default function FluentHome({
   isStaff?: boolean;
   playbookCount: number;
   tool: Tool;
-  /* AI Fluent edition 2, the module library: the learner's job and where
-   * to change their modules. Absent on edition 1, which stays as it was. */
-  library?: { jobTitle: string; changeHref: string };
+  /* AI Fluent edition 2, the module library: where to change their
+   * modules. Absent on edition 1, which stays as it was. */
+  library?: { changeHref: string };
 }) {
   const c = COURSES["ai-fluent"];
   const { mood, resume } = model;
@@ -64,9 +64,9 @@ export default function FluentHome({
   } as CSSProperties;
 
   /* The number a row shows: the module number on edition 1, its place on
-   * the route in the library, whose numbers (101, 320) mean nothing to a
-   * learner. */
-  const place = new Map(model.rows.map((row, i) => [row.n, i + 1]));
+   * the route in the library, in the order the route shows them, whose
+   * numbers (101, 320) mean nothing to a learner. */
+  const place = new Map(model.stages.flatMap((st) => st.rows).map((row, i) => [row.n, i + 1]));
   const label = (n: number) => (library ? place.get(n) ?? n : n);
 
   const r = 34;
@@ -76,7 +76,7 @@ export default function FluentHome({
     <>
       <span className="cf-meta fh-who">
         {library ? (
-          <>{learnerName} · {library.jobTitle} <Link href={library.changeHref} className="fh-change">Change your modules</Link></>
+          <>{learnerName} <Link href={library.changeHref} className="fh-change">Change your modules</Link></>
         ) : (
           <>{learnerName} · {TRACK_LABEL[track]} desk <TrackChange current={track} locked={trackLocked} course="ai-fluent" /></>
         )}

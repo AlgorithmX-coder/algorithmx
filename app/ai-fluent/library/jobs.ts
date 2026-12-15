@@ -1,17 +1,15 @@
 import { JOB_TITLES } from "@/app/ai-cleared/engine/jobTitles";
-import { ON_FEET_REASON, reasonFor } from "./reasons";
 
-/* The job map for the AI Fluent picker: everyday UK job titles, each with
- * the words people also type for it, its SOC 2020 sub-major group (so no
- * part of the workforce is missed: research note 09, section 1) and the
- * library modules suggested for it. Data and plain functions only, safe on
- * the server and the client.
+/* The job map behind the AI Fluent picker's search: everyday UK job
+ * titles, each with the words people also type for it, its SOC 2020
+ * sub-major group (so no part of the workforce is missed: research note 09,
+ * section 1) and the library modules that fit it. Data and plain functions
+ * only, safe on the server and the client.
  *
- * A title points at a profile, a short list of job modules then skills,
- * most useful first. Every title has at least one job module. While none
- * of a job's modules is available, and for a job typed in that is not on
- * the list, the picker tops up from the skills and says they help in
- * almost any job. */
+ * The picker never asks for a job and never shows one (BUILD-SPEC section
+ * 9): these are hidden search words, so typing "nurse" or "Revit" still
+ * finds the right modules. A title points at a profile, a short list of
+ * job modules then skills. Every title has at least one job module. */
 
 export interface Profile {
   jobs: readonly number[];
@@ -73,11 +71,11 @@ export const PROFILES = {
   complaints: { jobs: [319, 336, 311], skills: [202, 201, 205] },
   travel: { jobs: [336, 352], skills: [201, 207, 203] },
   /* IT and digital */
-  developer: { jobs: [337], skills: [208, 210, 209, 206] },
-  itSupport: { jobs: [337], skills: [208, 209, 201, 211] },
-  data: { jobs: [337], skills: [203, 206, 204, 209] },
-  product: { jobs: [337, 313], skills: [205, 206, 204] },
-  itLeader: { jobs: [337, 316], skills: [209, 210, 204] },
+  developer: { jobs: [354, 337, 355], skills: [208, 210, 209, 206] },
+  itSupport: { jobs: [337, 354], skills: [208, 209, 201, 211] },
+  data: { jobs: [355, 354], skills: [203, 206, 204, 209] },
+  product: { jobs: [355, 313], skills: [205, 206, 204] },
+  itLeader: { jobs: [337, 316, 354], skills: [209, 210, 204] },
   /* engineering and construction */
   structural: { jobs: [320, 321], skills: [202, 203, 211] },
   civil: { jobs: [320, 321, 324], skills: [202, 203] },
@@ -170,10 +168,6 @@ export const PROFILES = {
 } as const satisfies Record<string, Profile>;
 
 export type ProfileKey = keyof typeof PROFILES;
-
-/* What the picker ticks when a job has nothing suitable: core plus these,
- * said honestly. */
-export const FALLBACK_SKILLS: readonly number[] = [212, 211];
 
 export interface JobTitle {
   title: string;
@@ -614,64 +608,4 @@ export function searchJobs(query: string, limit = 8): JobTitle[] {
     .sort((a, b) => b.s - a.s || a.j.title.length - b.j.title.length || a.j.title.localeCompare(b.j.title))
     .slice(0, limit)
     .map((x) => x.j);
-}
-
-/* The line above the ticks when nothing is written for the job itself:
- * the benefit, with the count right, and no hint they were written for it. */
-export function generalSkillsNote(count: number): string {
-  const words = ["", "one", "two", "three", "four", "five", "six"];
-  const n = words[count] ?? String(count);
-  const lead = count === 1 ? "This skill helps" : `These ${n} skills help`;
-  return `${lead} in almost any job. Add any others below.`;
-}
-
-/* "a site manager", "an HR manager", "an electrician" */
-export function withArticle(title: string): string {
-  const first = title.split(/[\s-]/)[0];
-  const acronym = first.length > 1 && first === first.toUpperCase() && /[A-Z]/.test(first);
-  const shown = acronym ? title : title.charAt(0).toLowerCase() + title.slice(1);
-  const an = acronym ? /^[AEFHILMNORSX]/.test(first) : /^[aeiou]/i.test(first) && !/^(uni|use|eu|one)/i.test(first);
-  return `${an ? "an" : "a"} ${shown}`;
-}
-
-export interface Suggestion {
-  n: number;
-  /* One short line tied to the job, or null when there is no honest one. */
-  why: string | null;
-}
-
-/* Every course needs this many chosen modules passed (MIN_CHOSEN_PASSED),
- * so the picker always arrives with at least this many ticked. */
-export const MIN_SUGGESTED = 4;
-
-/* When the job gives fewer than four, the rest come from the skills, by how
- * the person works: on their feet, the phone-friendly skills first. */
-export const TOP_UP_DESK: readonly number[] = [201, 202, 203, 204, 212, 211];
-export const TOP_UP_FEET: readonly number[] = [212, 211, 201, 207, 204, 202];
-
-/* About five modules to tick, at least four: the job modules for the job
- * (three at most), the phone and photo skills for someone on their feet,
- * then the job's skills, then a top-up from the skills. Only modules in
- * `open` (available) are suggested, so a module not yet built is never
- * ticked. `nothingForJob` is true for a job not on the list, or while none
- * of its job modules is available; the picker then shows the general note. */
-export function suggest(job: JobTitle | null, onFeet: boolean | null, open: ReadonlySet<number>, max = 5): { picks: Suggestion[]; nothingForJob: boolean } {
-  const out: Suggestion[] = [];
-  const title = job?.title ?? null;
-  const profile = job ? job.profile : null;
-  const add = (n: number, why: string | null) => {
-    if (open.has(n) && !out.some((s) => s.n === n)) out.push({ n, why });
-  };
-  const own = (n: number) => reasonFor(title, profile, n);
-  const jobs = profile ? PROFILES[profile].jobs : [];
-  const skills = profile ? PROFILES[profile].skills : [];
-  jobs.slice(0, 3).forEach((n) => add(n, own(n)));
-  if (onFeet) FALLBACK_SKILLS.forEach((n) => add(n, own(n) ?? ON_FEET_REASON[n] ?? null));
-  skills.forEach((n) => add(n, own(n)));
-  const nothingForJob = !job || !jobs.some((n) => open.has(n));
-  for (const n of onFeet ? TOP_UP_FEET : TOP_UP_DESK) {
-    if (out.length >= MIN_SUGGESTED) break;
-    add(n, onFeet ? (ON_FEET_REASON[n] ?? null) : null);
-  }
-  return { picks: out.slice(0, Math.max(max, MIN_SUGGESTED)), nothingForJob };
 }

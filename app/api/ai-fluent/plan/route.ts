@@ -5,24 +5,25 @@ import { prisma } from "@/app/lib/prisma";
 import { AI_FLUENT_SLUG } from "@/app/lib/aiCleared";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { cleanPicks, editionOf } from "@/app/ai-fluent/library/editions";
+import { libraryFor, MIN_CHOSEN_PASSED } from "@/app/ai-fluent/library/catalogue";
 import { isPlanKey } from "@/app/ai-fluent/library/plans";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 
-/* POST /api/ai-fluent/plan { jobTitle, tool, toolPlan, onFeet, picks }
+/* POST /api/ai-fluent/plan { tool, toolPlan, picks }
  * Saves the AI Fluent picker's answers on the signed-in learner's own
- * edition 2 enrolment: their job, tool, which version of it, desk or on
- * their feet, and the skills and jobs they ticked. The enrolment comes from
- * the session, never the body. The server keeps only picks it offers
- * (available skills and jobs), and never touches saved progress: unticking
- * a module leaves everything done in it where it was. */
+ * edition 2 enrolment: their tool, which version of it, and the skills and
+ * jobs they ticked. No job and nothing about how they work is collected
+ * (BUILD-SPEC section 9). The enrolment comes from the session, never the
+ * body. The server keeps only picks it offers (available skills and jobs),
+ * needs at least four of them (all of them while fewer are open), and
+ * never touches saved progress: unticking a module leaves everything done
+ * in it where it was. */
 
 export const runtime = "nodejs";
 
 const Body = z.object({
-  jobTitle: z.string().trim().min(2).max(80),
   tool: z.string(),
   toolPlan: z.string().max(40),
-  onFeet: z.boolean(),
   picks: z.array(z.number().int()).max(100),
 });
 
@@ -39,10 +40,13 @@ export async function POST(req: NextRequest) {
   /* Edition 1 has no picker: its nine modules are fixed. */
   if (editionOf(enrolment.edition) !== 2) return Response.json({ ok: false, error: "Not on this course." }, { status: 409 });
 
-  const picks = cleanPicks(b.picks, libraryPreview());
+  const preview = libraryPreview();
+  const picks = cleanPicks(b.picks, preview);
+  const open = libraryFor(preview).filter((m) => m.available && (m.group === "skill" || m.group === "job")).length;
+  if (picks.length < Math.min(MIN_CHOSEN_PASSED, open) || picks.length === 0) return Response.json({ ok: false, error: "Choose at least four." }, { status: 400 });
   await prisma.enrolment.update({
     where: { id: enrolment.id },
-    data: { jobTitle: b.jobTitle.replace(/\s+/g, " "), tool: b.tool, toolPlan: b.toolPlan, onFeet: b.onFeet, picks },
+    data: { tool: b.tool, toolPlan: b.toolPlan, picks },
   });
   return Response.json({ ok: true, picks });
 }

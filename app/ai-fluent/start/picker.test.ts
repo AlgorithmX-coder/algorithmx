@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /* The AI Fluent picker's server side and the edition 2 course home model:
  * the plan keys, the save route (edition 2 only, picks cleaned, progress
@@ -19,7 +19,7 @@ import { courseList } from "../library/editions";
 import { fluentHome, libraryStages } from "../home/model";
 
 const req = (body: unknown) => new Request("http://localhost/api/ai-fluent/plan", { method: "POST", body: JSON.stringify(body) }) as never;
-const good = { jobTitle: "Structural engineer", tool: "copilot", toolPlan: "company:m365-premium", onFeet: false, picks: [320, 321, 202, 203] };
+const good = { tool: "copilot", toolPlan: "company:m365-premium", picks: [320, 321, 202, 203] };
 
 describe("plan keys", () => {
   it("accepts each tool's own plans, I do not know, and not sure", () => {
@@ -51,7 +51,10 @@ describe("plan keys", () => {
 });
 
 describe("POST /api/ai-fluent/plan", () => {
+  afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
+    /* the developer preview opens every module, as on a dev machine */
+    vi.stubEnv("FLUENT_LIBRARY_PREVIEW", "1");
     session.value = { user: { id: "u1" } };
     db.enrolment.findFirst.mockReset().mockResolvedValue({ id: "e2", edition: 2 });
     db.enrolment.update.mockReset().mockResolvedValue({});
@@ -77,15 +80,31 @@ describe("POST /api/ai-fluent/plan", () => {
   });
 
   it("saves the answers on the learner's own enrolment, keeping only picks it offers", async () => {
-    const r = await POST(req({ ...good, picks: [101, 320, 320, 9, 999, 401, 203] }));
+    const r = await POST(req({ ...good, picks: [101, 320, 320, 9, 999, 401, 203, 202, 321] }));
     expect(r.status).toBe(200);
     const call = db.enrolment.update.mock.calls[0][0];
     expect(call.where).toEqual({ id: "e2" });
     expect(db.enrolment.findFirst.mock.calls[0][0].where).toMatchObject({ userId: "u1" });
-    const open = new Set(LIBRARY.filter((m) => m.available).map((m) => m.n));
-    /* tests run without the developer preview, so only modules marked available survive */
-    expect(call.data.picks).toEqual([203, 320].filter((n) => open.has(n)));
-    expect(call.data).toMatchObject({ jobTitle: "Structural engineer", tool: "copilot", toolPlan: "company:m365-premium", onFeet: false });
+    expect(call.data).toEqual({ tool: "copilot", toolPlan: "company:m365-premium", picks: [202, 203, 320, 321] });
+  });
+
+  it("needs at least four of the modules it offers", async () => {
+    /* six sent, but only three are skills or jobs it offers */
+    expect((await POST(req({ ...good, picks: [320, 320, 101, 999, 203, 202] }))).status).toBe(400);
+    expect((await POST(req({ ...good, picks: [] }))).status).toBe(400);
+    expect(db.enrolment.update).not.toHaveBeenCalled();
+  });
+
+  it("accepts only available modules: with none built, nothing can be saved", async () => {
+    vi.unstubAllEnvs();
+    expect(LIBRARY.some((m) => m.available)).toBe(false);
+    expect((await POST(req(good))).status).toBe(400);
+    expect(db.enrolment.update).not.toHaveBeenCalled();
+  });
+
+  it("collects no job and nothing about how they work", async () => {
+    await POST(req({ ...good, jobTitle: "Nurse", onFeet: true }));
+    expect(Object.keys(db.enrolment.update.mock.calls[0][0].data).sort()).toEqual(["picks", "tool", "toolPlan"]);
   });
 
   it("saves each Copilot work label as it was picked", async () => {
@@ -99,10 +118,10 @@ describe("POST /api/ai-fluent/plan", () => {
   });
 
   it("never touches saved progress when picks change", async () => {
-    await POST(req({ ...good, picks: [] }));
+    await POST(req({ ...good, picks: [201, 202, 203, 204] }));
     expect(db.moduleProgress.deleteMany).not.toHaveBeenCalled();
     expect(db.moduleProgress.updateMany).not.toHaveBeenCalled();
-    expect(Object.keys(db.enrolment.update.mock.calls[0][0].data).sort()).toEqual(["jobTitle", "onFeet", "picks", "tool", "toolPlan"]);
+    expect(Object.keys(db.enrolment.update.mock.calls[0][0].data).sort()).toEqual(["picks", "tool", "toolPlan"]);
   });
 });
 

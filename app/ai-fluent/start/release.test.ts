@@ -41,7 +41,7 @@ const render = async (search: Record<string, string> = {}) => {
   const child = el.props.children;
   child.type(child.props);
 };
-const plan = { jobTitle: "Cleaner", tool: "chatgpt", toolPlan: "company:unknown", onFeet: true, picks: [] };
+const plan = { tool: "chatgpt", toolPlan: "company:unknown", picks: [201, 202, 203, 204] };
 const req = () => new Request("http://localhost/api/ai-fluent/plan", { method: "POST", body: JSON.stringify(plan) }) as never;
 
 describe("the picker while the library switch is off", () => {
@@ -59,9 +59,9 @@ describe("the picker while the library switch is off", () => {
   });
 
   it("sends an edition 1 learner straight to their course, picker unseen", async () => {
-    state.enrolment = { id: "e1", edition: 1, jobTitle: null, tool: "copilot", toolPlan: null, onFeet: null, picks: [] };
+    state.enrolment = { id: "e1", edition: 1, tool: "copilot", toolPlan: null, picks: [] };
     await expect(open()).rejects.toThrow("REDIRECT /ai-fluent/course");
-    await expect(open({ step: "course" })).rejects.toThrow("REDIRECT /ai-fluent/course");
+    await expect(open({ step: "work" })).rejects.toThrow("REDIRECT /ai-fluent/course");
     expect(state.pickerProps).toBeNull();
   });
 
@@ -75,10 +75,9 @@ describe("the picker while the library switch is off", () => {
   it("offers no module in production, even with the preview flag set", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("FLUENT_LIBRARY_PREVIEW", "1");
-    state.enrolment = { id: "e2", edition: 2, jobTitle: null, tool: null, toolPlan: null, onFeet: null, picks: [] };
+    state.enrolment = { id: "e2", edition: 2, tool: null, toolPlan: null, picks: [] };
     await render();
     expect(state.pickerProps?.modules).toEqual([]);
-    expect(state.pickerProps?.families).toEqual([]);
   });
 
   it("refuses to save a plan for an edition 1 learner, and changes nothing", async () => {

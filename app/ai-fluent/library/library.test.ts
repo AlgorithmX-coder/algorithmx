@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FLUENT_MODULE_LIST, getFluentModule } from "../manifests";
-import { CHOOSABLE, CORE_MODULES, FINAL_DRAWS_FROM, FINISH_MODULE, JOB_FAMILIES, LIBRARY, MIN_CHOSEN_PASSED, libraryFor, libraryModule } from "./catalogue";
+import { CHOOSABLE, CORE_MODULES, FINAL_DRAWS_FROM, FINISH_MODULE, LIBRARY, MIN_CHOSEN_PASSED, libraryFor, libraryModule } from "./catalogue";
 import { cleanPicks, courseList, editionModules, editionOf, editionTwoComplete, finalModuleFor, isModuleInEdition, passedForCertificate } from "./editions";
 import { FLUENT_LIBRARY_FOR_NEW_ENROLMENTS } from "./switch";
 import { moduleAllowed, newEnrolmentEdition } from "@/app/lib/fluentLibrary";
@@ -11,14 +11,15 @@ import { moduleAllowed, newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 const n = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe("the catalogue", () => {
-  it("numbers core 101 to 105, skills 201 to 212, jobs 301 to 353 and the finish 401, each once: 71 in all", () => {
+  it("numbers core 101 to 105, skills 201 to 212, jobs 301 to 355 and the finish 401, each once: 73 in all", () => {
     const by = (g: string) => LIBRARY.filter((m) => m.group === g).map((m) => m.n);
     expect(by("core")).toEqual(n(101, 105));
     expect(by("skill")).toEqual(n(201, 212));
-    expect(by("job")).toEqual(n(301, 353));
+    expect(by("job")).toEqual(n(301, 355));
     expect(by("finish")).toEqual([401]);
     expect(new Set(LIBRARY.map((m) => m.n)).size).toBe(LIBRARY.length);
-    expect(LIBRARY.length).toBe(71);
+    expect(LIBRARY.length).toBe(73);
+    expect(CHOOSABLE.length).toBe(67);
   });
 
   it("never reuses edition 1's numbers 1 to 9", () => {
@@ -34,21 +35,24 @@ describe("the catalogue", () => {
     expect(libraryModule(346)?.title).toBe("Read it, say it, report it");
     expect(libraryModule(349)?.title).toBe("Between patients");
     expect(libraryModule(353)?.title).toBe("New to the job");
+    expect(libraryModule(301)?.title).toBe("Sort out a messy week");
+    expect(libraryModule(337)?.title).toBe("Find the fault and explain it");
+    expect(libraryModule(354)?.title).toBe("Write a script and check it");
+    expect(libraryModule(355)?.title).toBe("Ask your data a question");
     for (const x of [346, 347, 348, 351, 352]) expect(libraryModule(x)?.phoneFirst, String(x)).toBe(true);
-    for (const x of n(346, 353)) expect(libraryModule(x)?.available, String(x)).toBe(false);
+    for (const x of n(346, 355)) expect(libraryModule(x)?.available, String(x)).toBe(false);
     expect(libraryModule(401)?.title).toBe("Your own job");
   });
 
-  it("gives every module a promise, minutes, the date it was checked, and a family for every job", () => {
-    const families = new Set(JOB_FAMILIES.map((f) => f.id));
+  it("gives every module a promise, minutes and the date it was checked, and every skill and job a kind of work and an I line", () => {
     for (const m of LIBRARY) {
       expect(m.promise.length, `${m.n}`).toBeGreaterThan(10);
       expect(m.minutes).toBeGreaterThan(0);
       expect(m.lastChecked).toBe("December 2026");
-      if (m.group === "job") expect(families.has(m.family!), `${m.n}`).toBe(true);
-      else expect(m.family).toBeUndefined();
+      const choosable = m.group === "skill" || m.group === "job";
+      expect(!!m.work, `${m.n}`).toBe(choosable);
+      expect(!!m.does, `${m.n}`).toBe(choosable);
     }
-    for (const f of JOB_FAMILIES) expect(LIBRARY.some((m) => m.family === f.id), f.id).toBe(true);
   });
 
   it("marks 326 and the phone skill phone-first", () => {
@@ -91,7 +95,7 @@ describe("the two editions", () => {
   });
 
   it("refuses an unknown module number on either edition", () => {
-    for (const x of [0, 10, 100, 106, 213, 354, 400, 402, 999, 1.5, -1]) {
+    for (const x of [0, 10, 100, 106, 213, 356, 400, 402, 999, 1.5, -1]) {
       expect(isModuleInEdition(1, x, true), `${x}`).toBe(false);
       expect(isModuleInEdition(2, x, true), `${x}`).toBe(false);
     }

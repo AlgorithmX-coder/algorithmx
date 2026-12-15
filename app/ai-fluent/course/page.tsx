@@ -57,11 +57,11 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   /* The first question (owner, 2026-12-09): which AI tool they use. Until
      it is answered the course home sends them to it; the answer lives on
      the enrolment and sets the tool shown here and in every module. */
-  /* Edition 2, the module library: the picker comes first (job, tool,
-     version, desk or on your feet, then the modules), and the home shows
+  /* Edition 2, the module library: the picker comes first (tool, whose
+     account and version, then what they do at work), and the home shows
      the core, their modules and the finish. Edition 1 is exactly as before. */
   const library = editionOf(enrolment.edition) === 2;
-  if (library && (!enrolment.jobTitle || !isTool(enrolment.tool) || !enrolment.toolPlan || enrolment.onFeet == null)) redirect("/ai-fluent/start");
+  if (library && (!isTool(enrolment.tool) || !enrolment.toolPlan)) redirect("/ai-fluent/start");
 
   const tool = courseHomeTool(enrolment.tool, (await searchParams).tool);
   if (!tool) redirect(FLUENT_TOOL_PICKER);
@@ -92,7 +92,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
       isStaff={staff}
       playbookCount={playbookCount}
       tool={tool}
-      library={library ? { jobTitle: enrolment.jobTitle ?? "", changeHref: "/ai-fluent/start?step=course" } : undefined}
+      library={library ? { changeHref: "/ai-fluent/start?step=work" } : undefined}
     />
   );
 }

@@ -5,26 +5,28 @@ import { useRouter } from "next/navigation";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import type { Tool } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
-import type { JobFamily, LibraryModule } from "../library/catalogue";
-import { generalSkillsNote, jobByTitle, searchJobs, suggest, type JobTitle, type Suggestion } from "../library/jobs";
+import type { LibraryModule, WorkGroup } from "../library/catalogue";
+import { groupsOf, searchModules } from "../library/work";
 import { COPILOT_LABEL_HINT, HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
 import "./library-picker.css";
 
-/* The AI Fluent picker (edition 2): five short steps, one question a
- * screen, in the course's own look: a bold question with big answers
- * under it and one clear button. The last step is "Here is your course",
- * about five modules ticked with the reason for each, tick and untick,
- * browse by job family, and a running total of minutes. Everything is
- * saved once, at the end, through /api/ai-fluent/plan; the server keeps
- * only what it offers. */
+/* The AI Fluent picker (edition 2), three steps (BUILD-SPEC section 9):
+ * the AI tool, whose account and which version, then "What do you do at
+ * work?". No job question: the modules are grouped by kind of work, each
+ * led by what the person does ("I send quotes to customers"), and nothing
+ * is ticked for them. One search box over the list finds tasks, files and
+ * software, and a typed job still finds sensible modules without the
+ * screen showing a job. At least four to start. Everything is saved once,
+ * at the end, through /api/ai-fluent/plan; the server keeps only what it
+ * offers. */
 
 const TOOL_ORDER: Tool[] = ["copilot", "chatgpt", "claude", "gemini"];
-const MIN_CHOSEN = 4;
+export const MIN_CHOSEN = 4;
 
-type Step = "job" | "tool" | "scope" | "plan" | "where" | "course";
-const STEP_NO: Record<Step, number> = { job: 1, tool: 2, scope: 3, plan: 3, where: 4, course: 5 };
+type Step = "tool" | "scope" | "plan" | "work";
+const STEP_NO: Record<Step, number> = { tool: 1, scope: 2, plan: 2, work: 3 };
 
-export type SavedAnswers = { jobTitle: string | null; tool: Tool | null; toolPlan: string | null; onFeet: boolean | null; picks: number[] };
+export type SavedAnswers = { tool: Tool | null; toolPlan: string | null; picks: number[] };
 
 function duration(min: number): string {
   const h = Math.floor(min / 60);
@@ -33,37 +35,24 @@ function duration(min: number): string {
   return m ? `${h} hr ${m} min` : `${h} hr`;
 }
 
-export default function LibraryPicker({
-  modules,
-  families,
-  saved,
-  startAtCourse,
-  editing,
-}: {
-  modules: LibraryModule[];
-  families: { id: JobFamily; title: string }[];
-  saved: SavedAnswers;
-  startAtCourse: boolean;
-  editing: boolean;
-}) {
+export default function LibraryPicker({ modules, saved, startAtWork, editing }: { modules: LibraryModule[]; saved: SavedAnswers; startAtWork: boolean; editing: boolean }) {
   const router = useRouter();
-  const open = useMemo(() => new Set(modules.map((m) => m.n)), [modules]);
   const byN = useMemo(() => new Map(modules.map((m) => [m.n, m])), [modules]);
 
-  const [step, setStep] = useState<Step>(startAtCourse ? "course" : "job");
-  const [query, setQuery] = useState(saved.jobTitle ?? "");
-  const [jobTitle, setJobTitle] = useState<string | null>(saved.jobTitle);
+  const [step, setStep] = useState<Step>(startAtWork ? "work" : "tool");
   const [tool, setTool] = useState<Tool | null>(saved.tool);
   const savedScope = scopeOf(saved.toolPlan);
   const [scope, setScope] = useState<Scope | "unsure" | null>(saved.toolPlan === UNSURE ? "unsure" : savedScope);
   const [plan, setPlan] = useState<string | null>(saved.toolPlan && saved.toolPlan !== UNSURE ? saved.toolPlan.split(":")[1] ?? null : null);
-  const [onFeet, setOnFeet] = useState<boolean | null>(saved.onFeet);
-  const [ticked, setTicked] = useState<Set<number> | null>(editing ? new Set(saved.picks) : null);
+  const [chosen, setChosen] = useState<Set<number>>(() => new Set(editing ? saved.picks.filter((n) => byN.has(n)) : []));
+  const [query, setQuery] = useState("");
+  const [closed, setClosed] = useState<Set<WorkGroup>>(() => new Set());
+  const [showChosen, setShowChosen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
 
-  /* Step 5: the running total holds at the foot of the screen, so a row
+  /* The count and Start bar holds at the foot of the screen, so a card
    * reached with the keyboard is scrolled clear of it. */
   const keepFocusClear = (e: FocusEvent<HTMLDivElement>) => {
     const b = bar.current;
@@ -73,17 +62,15 @@ export default function LibraryPicker({
     if (over > 0) window.scrollBy({ top: over });
   };
 
-  const job: JobTitle | null = jobTitle ? jobByTitle(jobTitle) : null;
-  const results = useMemo(() => searchJobs(query, 6), [query]);
-  const { picks: suggested, nothingForJob } = useMemo(() => suggest(job, onFeet, open), [job, onFeet, open]);
-  const reasons = useMemo(() => new Map<number, string | null>(suggested.map((s: Suggestion) => [s.n, s.why])), [suggested]);
-
   const core = modules.filter((m) => m.group === "core");
   const finish = modules.filter((m) => m.group === "finish");
-  const chosen = ticked ?? new Set(suggested.map((s) => s.n));
-  const choosableOpen = modules.filter((m) => m.group === "skill" || m.group === "job").length;
-  const need = Math.min(MIN_CHOSEN, choosableOpen);
+  const choosable = useMemo(() => modules.filter((m) => m.group === "skill" || m.group === "job"), [modules]);
+  const groups = useMemo(() => groupsOf(choosable), [choosable]);
+  const need = Math.min(MIN_CHOSEN, choosable.length);
+  const short = Math.max(0, need - chosen.size);
   const minutes = [...core, ...finish].reduce((a, m) => a + m.minutes, 0) + [...chosen].reduce((a, n) => a + (byN.get(n)?.minutes ?? 0), 0);
+  const searching = query.trim().length >= 2;
+  const found = useMemo(() => (searching ? searchModules(query, choosable) : null), [searching, query, choosable]);
 
   const vars = {
     "--lp-ink": K.ink,
@@ -101,23 +88,31 @@ export default function LibraryPicker({
     setStep(s);
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
   };
-  const toggle = (n: number) => {
-    const next = new Set(chosen);
-    if (next.has(n)) next.delete(n);
-    else next.add(n);
-    setTicked(next);
-  };
+  const toggle = (n: number) =>
+    setChosen((c) => {
+      const next = new Set(c);
+      if (next.has(n)) next.delete(n);
+      else next.add(n);
+      return next;
+    });
+  const toggleGroup = (g: WorkGroup) =>
+    setClosed((c) => {
+      const next = new Set(c);
+      if (next.has(g)) next.delete(g);
+      else next.add(g);
+      return next;
+    });
   const toPlanKey = (): string => (scope === "unsure" || !scope ? UNSURE : planKey(scope, plan ?? UNKNOWN_PLAN.id));
 
   const save = async () => {
-    if (!jobTitle || !tool || onFeet == null || busy) return;
+    if (!tool || busy || short > 0) return;
     setBusy(true);
     setFailed(false);
     try {
       const r = await fetch("/api/ai-fluent/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobTitle, tool, toolPlan: toPlanKey(), onFeet, picks: [...chosen] }),
+        body: JSON.stringify({ tool, toolPlan: toPlanKey(), picks: [...chosen] }),
       });
       if (!r.ok) throw new Error(String(r.status));
       router.push("/ai-fluent/course");
@@ -134,7 +129,7 @@ export default function LibraryPicker({
   );
   const head = (question: string, lead?: string) => (
     <>
-      <p className="lp-step">Step {STEP_NO[step]} of 5</p>
+      <p className="lp-step">Step {STEP_NO[step]} of 3</p>
       <h1 className="lp-q">{question}</h1>
       {lead && <p className="lp-lead">{lead}</p>}
     </>
@@ -151,55 +146,28 @@ export default function LibraryPicker({
     </button>
   );
 
-  const moduleRow = (m: LibraryModule, why?: string | null) => {
+  const card = (m: LibraryModule) => {
     const on = chosen.has(m.n);
     return (
       <li key={m.n}>
-        <button type="button" className="lp-mod" data-on={on ? "" : undefined} aria-pressed={on} onClick={() => toggle(m.n)}>
-          <span className="lp-tick" aria-hidden>{on ? "✓" : ""}</span>
-          <span className="lp-mod-t">
-            <b>{m.title}</b>
-            <small>{m.promise}</small>
-            {why && <em>{why}</em>}
+        <button type="button" className="lp-card" data-on={on ? "" : undefined} aria-pressed={on} onClick={() => toggle(m.n)}>
+          <span className="lp-tick" aria-hidden>
+            {on ? "✓" : ""}
           </span>
-          <span className="lp-min">{m.minutes} min{m.phoneFirst ? <i>Phone</i> : null}</span>
+          <span className="lp-card-t">
+            <b>{m.does}</b>
+            <small>
+              {m.title} · <span className="lp-nw">{m.minutes} min</span>
+              {m.phoneFirst ? <i>Phone</i> : null}
+            </small>
+          </span>
         </button>
       </li>
     );
   };
 
   let body: ReactNode;
-  if (step === "job") {
-    const typed = query.trim();
-    const exact = results.some((r) => r.title.toLowerCase() === typed.toLowerCase());
-    body = (
-      <>
-        {head("What is your job?", "Type it the way you would say it. We will suggest the modules that fit.")}
-        <label className="lp-search">
-          <span className="lp-sr">Your job title</span>
-          <input
-            type="search"
-            value={query}
-            autoFocus
-            autoComplete="off"
-            placeholder="For example: site manager, nurse, payroll"
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setJobTitle(null);
-            }}
-          />
-        </label>
-        <div className="lp-rows" role="group" aria-label="Matching jobs">
-          {results.map((r) => row(r.title, jobTitle === r.title, () => setJobTitle(r.title), r.title))}
-          {typed.length >= 2 && !exact && row("typed", jobTitle === typed && !jobByTitle(typed), () => setJobTitle(typed), <>Use &ldquo;{typed}&rdquo;</>, "My job is not in the list")}
-        </div>
-        <div className="lp-foot">
-          <span />
-          <button type="button" className="lp-btn" disabled={!jobTitle} onClick={() => go("tool")}>Next <span aria-hidden>&rarr;</span></button>
-        </div>
-      </>
-    );
-  } else if (step === "tool") {
+  if (step === "tool") {
     body = (
       <>
         {head("Which AI tool do you use at work?", "Your practice screens will be a full-size copy of it, on practice data.")}
@@ -220,22 +188,32 @@ export default function LibraryPicker({
           )}
         </div>
         <div className="lp-foot">
-          {back("job")}
-          <button type="button" className="lp-btn" disabled={!tool} onClick={() => go("scope")}>Next <span aria-hidden>&rarr;</span></button>
+          <span />
+          <button type="button" className="lp-btn" disabled={!tool} onClick={() => go("scope")}>
+            Next <span aria-hidden>&rarr;</span>
+          </button>
         </div>
       </>
     );
   } else if (step === "scope" && tool) {
     body = (
       <>
-        {head(`Which ${TOOLS[tool].name} do you use?`)}
-        <div className="lp-rows" role="group" aria-label="Which version">
+        {head(`Whose ${TOOLS[tool].name} is it?`)}
+        <div className="lp-rows" role="group" aria-label="Whose account">
           {row("personal", scope === "personal", () => setScope("personal"), "My own account", "Free or paid, set up by me")}
           {row("company", scope === "company", () => setScope("company"), "My company gave it to me", "A work account or licence")}
           {row("unsure", scope === "unsure", () => setScope("unsure"), "Not sure")}
         </div>
-        {scope === "personal" && <p className="lp-rule" role="note">{RULE_PERSONAL}</p>}
-        {scope === "company" && <p className="lp-rule" data-tone="company" role="note">{RULE_COMPANY}</p>}
+        {scope === "personal" && (
+          <p className="lp-rule" role="note">
+            {RULE_PERSONAL}
+          </p>
+        )}
+        {scope === "company" && (
+          <p className="lp-rule" data-tone="company" role="note">
+            {RULE_COMPANY}
+          </p>
+        )}
         {scope === "unsure" && (
           <div className="lp-rule" role="note">
             <b>How to tell.</b> {HOW_TO_TELL} {RULE_PERSONAL}
@@ -243,7 +221,9 @@ export default function LibraryPicker({
         )}
         <div className="lp-foot">
           {back("tool")}
-          <button type="button" className="lp-btn" disabled={!scope} onClick={() => go(scope === "unsure" ? "where" : "plan")}>Next <span aria-hidden>&rarr;</span></button>
+          <button type="button" className="lp-btn" disabled={!scope} onClick={() => go(scope === "unsure" ? "work" : "plan")}>
+            Next <span aria-hidden>&rarr;</span>
+          </button>
         </div>
       </>
     );
@@ -252,118 +232,124 @@ export default function LibraryPicker({
     const copilotWork = tool === "copilot" && scope === "company";
     body = (
       <>
-        {head(
-          copilotWork ? "Which Copilot label do you have?" : "Which plan is it?",
-          copilotWork ? COPILOT_LABEL_HINT : "Some features are only on some plans. We will tell you when one is.",
-        )}
+        {head(copilotWork ? "Which Copilot label do you have?" : "Which plan is it?", copilotWork ? COPILOT_LABEL_HINT : "Some features are only on some plans. We will tell you when one is.")}
         <div className="lp-rows" role="group" aria-label="Which plan">
           {plans.map((p) => row(p.id, plan === p.id, () => setPlan(p.id), p.label, p.sub))}
         </div>
         <div className="lp-foot">
           {back("scope")}
-          <button type="button" className="lp-btn" disabled={!plan} onClick={() => go("where")}>Next <span aria-hidden>&rarr;</span></button>
-        </div>
-      </>
-    );
-  } else if (step === "where") {
-    body = (
-      <>
-        {head("Where do you do most of your work?")}
-        <div className="lp-rows" role="group" aria-label="Where you work">
-          {row("desk", onFeet === false, () => setOnFeet(false), "At a desk", "In an office, at home or at a counter")}
-          {row("feet", onFeet === true, () => setOnFeet(true), "On my feet", "On site, on the road, on a ward or a shop floor")}
-        </div>
-        <div className="lp-foot">
-          {back(scope === "unsure" ? "scope" : "plan")}
-          <button
-            type="button"
-            className="lp-btn"
-            disabled={onFeet == null}
-            onClick={() => {
-              /* the suggestions follow the answers, unless they are editing a saved course */
-              if (!editing) setTicked(null);
-              go("course");
-            }}
-          >
+          <button type="button" className="lp-btn" disabled={!plan} onClick={() => go("work")}>
             Next <span aria-hidden>&rarr;</span>
           </button>
         </div>
       </>
     );
   } else {
-    const skills = modules.filter((m) => m.group === "skill");
-    const shownFirst = suggested.map((s) => s.n);
-    const extraTicked = [...chosen].filter((n) => !shownFirst.includes(n)).sort((a, b) => a - b);
-    const short = Math.max(0, need - chosen.size);
+    const shownGroups = groups
+      .map((g) => ({ ...g, list: found ? g.modules.filter((m) => found.has(m.n)) : g.modules }))
+      .filter((g) => g.list.length > 0);
+    const chosenList = [...chosen].map((n) => byN.get(n)).filter((m): m is LibraryModule => !!m);
     body = (
       <>
-        <p className="lp-step">Step 5 of 5</p>
-        <h1 className="lp-q">Here is your course</h1>
-        <p className="lp-lead">
-          {editing ? "Tick or untick as you like. Anything you have done stays done." : "We have ticked the modules that fit. Tick or untick as you like, and change it any time from your course."}
+        {head(
+          "What do you do at work?",
+          editing ? "Tick or untick as you like. Anything you have done stays done." : `Tick the things you do. Each one is a short module on that task. Choose at least ${need}, and change them any time.`,
+        )}
+        <p className="lp-core">
+          Everyone also takes {core.length === 1 ? "one short core module" : `${core.length} short core modules`} first, and finishes with one real piece of their own work.
         </p>
 
-        <section className="lp-block" aria-label="Always in your course">
-          <h2>Everyone starts with these</h2>
-          <p className="lp-inline">{core.map((m) => m.title).join(" · ")}</p>
-        </section>
-
-        <section className="lp-block" aria-label="Chosen for you">
-          <h2>Chosen for you</h2>
-          {nothingForJob && (
-            <p className="lp-honest" role="note">
-              {generalSkillsNote(suggested.length)}
+        <div className="lp-find">
+          <label className="lp-search">
+            <span className="lp-sr">Search for a task or a tool</span>
+            <input type="search" value={query} autoComplete="off" placeholder="Search for a task or a tool" onChange={(e) => setQuery(e.target.value)} />
+          </label>
+          {searching && (
+            <p className="lp-found" role="status">
+              {found && found.size > 0 ? `${found.size} ${found.size === 1 ? "module matches" : "modules match"}` : ""}
+              {query && (
+                <button type="button" className="lp-clear" onClick={() => setQuery("")}>
+                  Clear search
+                </button>
+              )}
             </p>
           )}
-          <ul className="lp-mods">
-            {shownFirst.map((n) => byN.get(n)).filter((m): m is LibraryModule => !!m).map((m) => moduleRow(m, reasons.get(m.n)))}
-            {extraTicked.map((n) => byN.get(n)).filter((m): m is LibraryModule => !!m).map((m) => moduleRow(m))}
-          </ul>
-        </section>
+        </div>
 
-        <section className="lp-block" aria-label="Add more">
-          <h2>Add more</h2>
-          <details className="lp-fam">
-            <summary>Skills for any job <small>{skills.length}</small></summary>
-            <ul className="lp-mods">{skills.map((m) => moduleRow(m, reasons.get(m.n)))}</ul>
-          </details>
-          {families.map((f) => {
-            const list = modules.filter((m) => m.family === f.id);
+        {searching && found && found.size === 0 && (
+          <div className="lp-empty" role="status">
+            <b>Nothing matches &ldquo;{query.trim()}&rdquo;.</b>
+            <p>Try a task, like invoices or rotas, a file, like a spreadsheet, or a tool you use, like Excel.</p>
+            <button type="button" className="lp-btn lp-btn-quiet" onClick={() => setQuery("")}>
+              Show every module
+            </button>
+          </div>
+        )}
+
+        <div className="lp-groups">
+          {shownGroups.map((g) => {
+            const isClosed = !searching && closed.has(g.id);
+            const ticked = g.list.filter((m) => chosen.has(m.n));
+            const list = isClosed ? ticked : g.list;
             return (
-              <details className="lp-fam" key={f.id}>
-                <summary>{f.title} <small>{list.length}</small></summary>
-                <ul className="lp-mods">{list.map((m) => moduleRow(m, reasons.get(m.n)))}</ul>
-              </details>
+              <section key={g.id} className="lp-group" data-closed={isClosed ? "" : undefined} aria-labelledby={`lp-g-${g.id}`}>
+                <h2 className="lp-group-h" id={`lp-g-${g.id}`}>
+                  <button type="button" aria-expanded={!isClosed} disabled={searching} onClick={() => toggleGroup(g.id)}>
+                    <span className="lp-chev" aria-hidden />
+                    <span className="lp-group-t">{g.title}</span>
+                    <span className="lp-group-n">
+                      {ticked.length > 0 && <em>{ticked.length} ticked</em>}
+                      <span>{g.list.length}</span>
+                    </span>
+                  </button>
+                </h2>
+                {list.length > 0 && <ul className="lp-cards">{list.map(card)}</ul>}
+              </section>
             );
           })}
-        </section>
-
-        <section className="lp-block" aria-label="To finish">
-          <h2>To finish</h2>
-          <p className="lp-inline">{finish.map((m) => m.title).join(" · ")}: one real piece of your own work, then the final assessment.</p>
-          {/* on a phone the running total drops this line, so it is said here */}
-          <p className="lp-inline lp-finish-rule">You finish with the core, any {need} of yours and your own job.</p>
-        </section>
+        </div>
 
         <div className="lp-total" ref={bar} data-short={short ? "" : undefined}>
-          <span role="status">
-            <span><b>{chosen.size} chosen</b> · about {duration(minutes)} in all</span>
-            <small>{short ? `Tick ${short} more to make ${need}: you finish with the core, ${need} of yours and your own job.` : `You finish with the core, any ${need} of yours and your own job.`}</small>
-          </span>
-          <span className="lp-total-go">
-            {!startAtCourse && back("where")}
-            <button type="button" className="lp-btn" disabled={busy || short > 0} onClick={save}>
-              {busy ? "Saving" : editing ? "Save my course" : "Start my course"} <span aria-hidden>&rarr;</span>
-            </button>
+          {showChosen && chosenList.length > 0 && (
+            <ul className="lp-chosen" aria-label="Your modules">
+              {chosenList.map((m) => (
+                <li key={m.n}>
+                  <span>{m.does}</span>
+                  <button type="button" aria-label={`Remove: ${m.does}`} onClick={() => toggle(m.n)}>
+                    <span aria-hidden>&times;</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <span className="lp-total-row">
+            <span role="status" className="lp-total-s">
+              <button type="button" className="lp-count" aria-expanded={showChosen} disabled={!chosen.size} onClick={() => setShowChosen((v) => !v)}>
+                <b>{chosen.size} chosen</b>
+                {chosen.size > 0 && <span className="lp-chev" aria-hidden />}
+              </button>
+              <span className="lp-total-m">about {duration(minutes)} in all</span>
+              {short > 0 && <small>Choose {short} more to start.</small>}
+            </span>
+            <span className="lp-total-go">
+              {!startAtWork && back(scope === "unsure" ? "scope" : "plan")}
+              <button type="button" className="lp-btn" disabled={busy || short > 0} onClick={save}>
+                {busy ? "Saving" : editing ? "Save my course" : "Start my course"} <span aria-hidden>&rarr;</span>
+              </button>
+            </span>
           </span>
         </div>
-        {failed && <p className="lp-error" role="alert">That did not save. Check your connection and try again.</p>}
+        {failed && (
+          <p className="lp-error" role="alert">
+            That did not save. Check your connection and try again.
+          </p>
+        )}
       </>
     );
   }
 
   return (
-    <div className="lp" style={vars} data-step={step} onFocus={step === "course" ? keepFocusClear : undefined}>
+    <div className="lp" style={vars} data-step={step} onFocus={step === "work" ? keepFocusClear : undefined}>
       {body}
     </div>
   );
