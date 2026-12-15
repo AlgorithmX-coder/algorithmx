@@ -487,6 +487,81 @@ export const TOOL_FACTS: ToolFact[] = [
     source: "https://support.google.com/gemini/answer/17094507?hl=en-GB",
     checked: C,
   },
+
+  /* ---------------- Drawings and CAD files (module 320) ----------------
+   * From note 07 (part A, vendor pages opened) and note 13 section 5.3.
+   * No vendor page names DWG, DXF, RVT, IFC, STEP or STL, so no line says
+   * any tool reads one. */
+  {
+    tool: "copilot",
+    topic: "drawings",
+    feature: "The files it lists",
+    detail: "Microsoft's list for work accounts covers documents, PDF, Excel, CSV, PowerPoint and images such as PNG and JPG. It names no CAD format, such as DWG.",
+    uk: "not-stated",
+    plan: "Work accounts with a Copilot licence",
+    source: "https://support.microsoft.com/en-gb/topic/file-formats-supported-by-copilot-1afb9a70-2232-4753-85c2-602c422af3a8",
+    checked: C,
+  },
+  {
+    tool: "chatgpt",
+    topic: "drawings",
+    feature: "The files it lists",
+    detail: "OpenAI gives examples such as PDF, Word, Excel, CSV, PowerPoint and PNG. No CAD format is among them. The list is examples only, so it neither promises nor rules one out.",
+    uk: "not-stated",
+    plan: "All plans",
+    source: "https://help.openai.com/en/articles/8983675-what-types-of-files-are-supported",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "drawings",
+    feature: "The files it lists",
+    detail: "Anthropic lists PDF, Word, CSV, text, Excel and images such as PNG and JPEG. It names no CAD format.",
+    uk: "not-stated",
+    plan: "All plans",
+    source: "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "drawings",
+    feature: "Long PDF sets",
+    detail: "It reads the pictures in a PDF of up to 100 pages. Beyond that it reads the text only, so drawings in a big set are missed.",
+    uk: "not-stated",
+    plan: "All plans",
+    source: "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "drawings",
+    feature: "Autodesk Fusion connector",
+    detail: "Works on a live Fusion model on your computer: it can create, change and inspect geometry. Fusion and Claude Desktop must both be running. Work on a copy.",
+    uk: "not-stated",
+    plan: "Claude plan not stated; needs Fusion",
+    source: "https://claude.com/connectors/autodesk-fusion",
+    checked: C,
+  },
+  {
+    tool: "gemini",
+    topic: "drawings",
+    feature: "The files it lists",
+    detail: "Google says Gemini Apps support most file types, and gives no list. That is not a promise that it understands a CAD file.",
+    uk: "not-stated",
+    plan: "Gemini Apps",
+    source: "https://support.google.com/gemini/answer/14903178?hl=en",
+    checked: C,
+  },
+  {
+    tool: "gemini",
+    topic: "drawings",
+    feature: "How many files",
+    detail: "Up to 10 files in one prompt, and up to 100 MB for each file that is not a video.",
+    uk: "not-stated",
+    plan: "Gemini Apps",
+    source: "https://support.google.com/gemini/answer/14903178?hl=en",
+    checked: C,
+  },
 ];
 
 /* The lines for one tool on one or more topics, in file order. */

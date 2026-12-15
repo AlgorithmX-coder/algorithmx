@@ -4,7 +4,7 @@
  * each tool can do now, read from app/ai-fluent/toolFacts.ts. The
  * learner's own tool shows first; the other three are one tap away.
  *
- * "Which version is this?" is open. The six things (module 101) are six
+ * "Which version is this?" and the drawings lines (module 320) are open. The six things (module 101) are six
  * rows, each its name and a one-line answer for this tool, opening to the
  * detail; other topics open per line. A UK tag shows only when there is
  * something to say; the footer says the rest once. Plan and source sit on
@@ -21,7 +21,11 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   version: "Which version is this?",
   can: "What it can do",
   handover: "Handing over a job",
+  drawings: "Drawings and CAD files",
 };
+
+/* Topics short enough to show open, one line under another. */
+const OPEN_TOPICS: ToolFactTopic[] = ["version", "drawings"];
 
 const CAN_ORDER: CanKind[] = ["read", "lookup", "file", "apps", "remember", "job"];
 
@@ -74,7 +78,7 @@ export default function ToolFactsBlock({ topics, tool }: { topics: ToolFactTopic
               <h2 className="tfx-h" id={`tfx-h-${topic}`}>
                 {TOPIC_HEAD[topic]}
               </h2>
-              {topic === "version" ? (
+              {OPEN_TOPICS.includes(topic) ? (
                 <ul className="tfx-list">
                   {facts.map((f) => (
                     <li key={f.feature} className="tfx-open">

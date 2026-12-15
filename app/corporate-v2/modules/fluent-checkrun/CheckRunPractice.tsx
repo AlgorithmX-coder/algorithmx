@@ -321,7 +321,7 @@ function Plan({ plan, fill }: { plan: CheckRunPlan; fill: (x: string) => string 
             <line x1={d.x1} y1={d.y1} x2={d.x2} y2={d.y2} />
             <line x1={d.x1 - 3} y1={d.y1 - 3} x2={d.x1 + 3} y2={d.y1 + 3} />
             <line x1={d.x2 - 3} y1={d.y2 - 3} x2={d.x2 + 3} y2={d.y2 + 3} />
-            <text x={(d.x1 + d.x2) / 2 + (d.x1 === d.x2 ? 4 : 0)} y={(d.y1 + d.y2) / 2 - (d.y1 === d.y2 ? 3 : 0)}>
+            <text x={(d.x1 + d.x2) / 2 + (d.x1 === d.x2 ? 18 : 0)} y={(d.y1 + d.y2) / 2 - (d.y1 === d.y2 ? 3 : 0)}>
               {fill(d.text)}
             </text>
           </g>
