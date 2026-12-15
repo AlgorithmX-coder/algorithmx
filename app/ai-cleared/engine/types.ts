@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover";
+export type ToolFactTopic = "version" | "can" | "handover" | "helper";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -663,6 +663,67 @@ export interface TaskRunPractise {
   tier?: SimTier;
 }
 
+/* AI Fluent library: a helper built on your documents (module 208),
+ * scripted so it plays without an AI key. The learner picks which files go
+ * in (one is out of date, one is not for everyone), sets what it does when
+ * the answer is not there, tests it with questions they know the answer to
+ * (one answer is made up), then checks the files again and shares it, and
+ * sees what a colleague could get out of it. */
+export type HelperFileKind = "use" | "old" | "private";
+/* What the learner says about a test answer: right, wrong, or "that is in
+ * no document". */
+export type HelperMark = "right" | "wrong" | "none";
+export interface HelperFile {
+  id: string;
+  /* The file as listed: "Expenses policy v4.docx". */
+  name: string;
+  /* The line under the name: "Word · October 2026". */
+  meta: string;
+  kind: HelperFileKind;
+  /* The file's text, as the learner can open it. */
+  lines: string[];
+  /* Why it belongs in the helper, or why not. */
+  why: string;
+}
+export interface HelperAnswer {
+  text: string;
+  /* The file it names as its source, if any. */
+  cites?: string;
+  /* What a careful tester marks it. */
+  mark: HelperMark;
+  why: string;
+}
+export interface HelperQuestion {
+  id: string;
+  ask: string;
+  answer: HelperAnswer;
+  /* The answer it gives instead while this file is in the helper. */
+  ifIn?: { file: string; answer: HelperAnswer };
+}
+export interface HelperPractise {
+  kind: "helper";
+  /* The helper's name: "Ask the office". */
+  title: string;
+  task: string;
+  scene: string;
+  /* Its standing instructions, before the learner adds the rule for when
+   * the files do not say. */
+  instructions: string;
+  files: HelperFile[];
+  /* What it must do when the answer is not in the files. */
+  rule: TaskRunChoice[];
+  questions: HelperQuestion[];
+  /* The made-up answer: which question, what to tell it, and its answer
+   * once told. */
+  invented: { id: string; fix: TaskRunChoice[]; after: string };
+  /* Who can use it, and how. */
+  share: TaskRunChoice[];
+  /* A colleague's question once it is shared: what the private file gives
+   * away while it is in, and the answer once it is out. */
+  colleague: { who: string; ask: string; file: string; leak: string; safe: string };
+  tier?: SimTier;
+}
+
 /* ---- Cyber Awareness practices ---- */
 
 /* A working morning, one moment after another (an email, a call, a
@@ -1021,7 +1082,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | TaskRunPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | TaskRunPractise | HelperPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 

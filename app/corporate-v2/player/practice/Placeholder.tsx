@@ -57,5 +57,6 @@ function countOf(pr: Practise): string {
     case "inspect": return `${pr.sources.length} sources`;
     case "bins": return `${pr.requests.length} requests`;
     case "taskRun": return `${pr.approvals.length} approvals`;
+    case "helper": return `${pr.files.length} files, ${pr.questions.length} test questions`;
   }
 }
