@@ -12,7 +12,8 @@ import type { ModuleManifest, TaskRunPractise } from "@/app/ai-cleared/engine/ty
  * an instruction hidden in one of the files, and a finished list with one
  * snag missing. The job, the people and the addresses are fictional. */
 
-const ADDRESS = "snags@snaglog-uk.co.uk";
+/* A reserved .example domain, so it can never be a real address. */
+const ADDRESS = "snags@snaglog.example";
 
 const TASK_RUN: TaskRunPractise = {
   kind: "taskRun",
@@ -187,13 +188,17 @@ export const FLUENT_MODULE_105: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
+  /* The practice company and its recent chats, to match the job. Invented:
+   * a web search finds no UK company of this name. */
+  sim: { company: "Hollinsby Refurbishment", recents: ["Elm Rise handover date", "Gas check letters", "Tile order for Ashdown Road", "Rota for the decorators"] },
+  practiseLine: "1 job, start to finish: the brief, the plan, 4 approvals, then the check",
   promise: "Hand your AI a job with several steps, and stay in charge of it from the brief to the finished file.",
   shuffleOptions: true,
   passMark: 4,
   learn: [
     {
       kind: "intro",
-      eyebrow: "Core 5 of 5 · about 25 minutes",
+      eyebrow: "About 25 minutes",
       heading: "Hand over a whole job, and stay in charge of it.",
       lead: "Your AI can now take a job with several steps: read the files, make the list, save it, even send it. It works fast and sounds sure. Four things keep you in charge: the brief, the plan, the approvals, and the check at the end.",
       note: "By the end you will have run a whole job in {{tool}}, from the brief to the finished file.",
@@ -210,7 +215,7 @@ export const FLUENT_MODULE_105: ModuleManifest = {
         { title: "What not to do", tag: "The limits", body: "Say what it must not touch: \"Do not send anything. Do not change the tenant list.\" A limit you leave out is a door you left open." },
         { title: "When to stop and ask", tag: "Coming back to you", body: "\"If a flat has no free date, or a tenant has asked for a time, ask me.\" Without this it guesses, and keeps going." },
       ],
-      note: "The same four work for a rota, a stock check or a snag list. Thirty seconds on the brief saves an hour of putting things right.",
+      note: "The same four work for a rota, a stock check or a snag list. A clear brief now means less to put right later.",
     },
     {
       kind: "cards",

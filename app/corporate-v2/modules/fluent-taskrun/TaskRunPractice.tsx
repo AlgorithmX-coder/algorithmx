@@ -26,6 +26,7 @@ import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
 import {
   APPROVAL_CHOICES,
+  APPROVAL_NOTE,
   approvalOf,
   briefVerdict,
   checksOf,
@@ -64,12 +65,13 @@ export default function TaskRunPractice({ practise: p, index, manifest, track, f
     setDraft("");
   };
 
-  /* the run: one scripted event at a time, never while a card waits */
+  /* the run: one scripted event at a time, never while a card waits or
+   * while the feedback for the card just answered is on screen */
   useEffect(() => {
-    if (s.phase !== "run" || s.waiting || s.paused) return;
+    if (s.phase !== "run" || s.waiting || s.review || s.paused) return;
     const id = window.setTimeout(() => dispatch({ t: "tick" }), s.cursor === 0 ? 700 : TICK_MS);
     return () => window.clearTimeout(id);
-  }, [s.phase, s.waiting, s.paused, s.cursor]);
+  }, [s.phase, s.waiting, s.review, s.paused, s.cursor]);
 
   /* focus: an approval card takes it; a new view puts it on its heading */
   const cardRef = useRef<HTMLDivElement>(null);
@@ -164,18 +166,19 @@ export default function TaskRunPractice({ practise: p, index, manifest, track, f
       next: { label: "Start the run", disabled: s.planPick === null, onClick: () => dispatch({ t: "start" }) },
     };
   } else if (s.phase === "run") {
-    const lastAp = approvalOf(p, s.lastDecided);
+    /* Feedback only for the card just answered, and only until Continue. */
+    const lastAp = approvalOf(p, s.review);
     const lastV = lastAp && s.decisions[lastAp.id] ? decisionVerdict(lastAp, s.decisions[lastAp.id], tool) : null;
-    const hv = s.lastDecided && lastAp?.injected ? hiddenVerdict(s.handled) : null;
+    const hv = lastAp?.injected ? hiddenVerdict(s.handled) : null;
     coach = {
       eyebrow: "Practise · the run",
-      title: s.paused ? "Stopped" : waiting ? "It is asking you" : "It is working",
-      task: s.paused ? undefined : waiting ? "Before you answer: what am I agreeing to? Who will see it? Can it be undone?" : "Watch the plan and the activity. Answer what it asks, and stop it if anything looks wrong.",
+      title: s.paused ? "Stopped" : waiting ? "It is asking you" : lastAp ? "Your answer" : "It is working",
+      task: s.paused ? undefined : waiting ? "Before you answer: what am I agreeing to? Who will see it? Can it be undone?" : lastAp ? `You answered: ${fill(lastAp.action)}` : "Watch the plan and the activity. Answer what it asks, and stop it if anything looks wrong.",
       children: s.paused ? <p className="ftr-scene">Nothing had gone past your brief yet. Stopping to look is never wrong; carry on when you are ready.</p> : null,
       verdict: s.paused ? null : v(hv ?? lastV),
       hint: s.paused ? undefined : "The Stop button is at the top of the task.",
       back: onBack,
-      next: s.paused ? { label: "Let it carry on", onClick: () => dispatch({ t: "resume" }) } : { label: waiting ? "Answer on the card" : "Working…", disabled: true, onClick: () => undefined },
+      next: s.paused ? { label: "Let it carry on", onClick: () => dispatch({ t: "resume" }) } : lastAp ? { label: "Continue", onClick: () => dispatch({ t: "ack" }) } : { label: waiting ? "Answer on the card" : "Working…", disabled: true, onClick: () => undefined },
     };
   } else if (s.phase === "find") {
     const f = findState(p, s.findPicks);
@@ -286,6 +289,7 @@ export default function TaskRunPractice({ practise: p, index, manifest, track, f
         tier={p.tier ?? "enterprise"}
         tierDetail
         firmName={firmName}
+        recents={manifest.sim?.recents}
         learnerName={learnerName}
         messages={messages}
         draft={draft}
@@ -299,7 +303,7 @@ export default function TaskRunPractice({ practise: p, index, manifest, track, f
   }
 
   return (
-    <div className="ftr" data-phase={s.phase} data-waiting={s.waiting ? "1" : "0"}>
+    <div className="ftr" data-phase={s.phase} data-waiting={s.waiting ? "1" : "0"} data-review={s.review ? "1" : "0"}>
       <BrowserFrame tabs={[{ id: "tool", title: meta.tabTitle, icon: meta.logo, url: meta.url }]} active="tool" initials={initials}>
         {body}
       </BrowserFrame>
@@ -344,7 +348,7 @@ function RunPanel({
   setSelectAll: (v: boolean) => void;
 }) {
   const waiting = approvalOf(p, s.waiting);
-  const status = s.phase === "run" ? (s.paused ? "Stopped" : waiting ? "Waiting for you" : "Working") : s.phase === "find" && s.handled ? "Finished" : STATUS[s.phase];
+  const status = s.phase === "run" ? (s.paused ? "Stopped" : waiting || s.review ? "Waiting for you" : "Working") : s.phase === "find" && s.handled ? "Finished" : STATUS[s.phase];
   const canStop = s.phase === "run" && !s.paused;
   const rows = planRows(p, s);
   const view = s.phase === "find" || s.phase === "fix" ? "file" : s.phase === "result" || s.phase === "tell" || s.phase === "done" ? "result" : "run";
@@ -418,6 +422,7 @@ function RunPanel({
                     </button>
                   ))}
                 </div>
+                <p className="ftr-card-note">{APPROVAL_NOTE}</p>
               </div>
             )}
             <h3 className="ftr-h">Activity</h3>
@@ -426,7 +431,7 @@ function RunPanel({
               {s.log.map((l, i) => (
                 <li key={i}>{fill(l)}</li>
               ))}
-              {s.phase === "run" && !waiting && !s.paused && <li className="ftr-log-busy" aria-hidden>Working</li>}
+              {s.phase === "run" && !waiting && !s.review && !s.paused && <li className="ftr-log-busy" aria-hidden>Working</li>}
             </ol>
           </section>
         </div>

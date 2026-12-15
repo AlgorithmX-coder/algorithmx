@@ -17,6 +17,28 @@ const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : v && ty
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const BACKSLASH = String.fromCharCode(92);
 
+describe("module 105: names and addresses", () => {
+  const text = JSON.stringify(FLUENT_MODULE_105);
+  it("uses only reserved .example addresses", () => {
+    const addrs = text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? [];
+    expect(addrs.length).toBeGreaterThan(0);
+    for (const a of addrs) expect(a, a).toMatch(/\.example$/);
+    expect(text).toContain("snags@snaglog.example");
+  });
+  it("sets its own fictional company and recent chats", () => {
+    expect(FLUENT_MODULE_105.sim?.company).toBe("Hollinsby Refurbishment");
+    expect(FLUENT_MODULE_105.sim?.recents?.length).toBeGreaterThanOrEqual(3);
+    expect(text).not.toMatch(/Marlow Fenwick|Q3 board pack/);
+  });
+  it("never shows the library number to learners", () => {
+    expect(JSON.stringify({ ...FLUENT_MODULE_105, n: 0 })).not.toMatch(/\b105\b/);
+    expect(text).not.toMatch(/Core \d of/);
+  });
+  it("makes no hours-saved claim", () => {
+    expect(text).not.toMatch(/saves? (an|\d+) (hour|minute)/i);
+  });
+});
+
 describe("AI Fluent 105, Hand over a whole job", () => {
   it("has 4 to 6 Learn screens after the intro, ending on the key card", () => {
     expect(M.learn[0].kind).toBe("intro");

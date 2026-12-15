@@ -17,10 +17,11 @@ import {
 
 const P = FLUENT_MODULE_105.tracks.general!.practises![0] as TaskRunPractise;
 const go = (s: RunState, ...as: Action[]) => as.reduce((x, a) => reduce(P, x, a), s);
-/* tick until the run waits for something (a card, the end, a stop) */
+/* tick until the run waits for something (a card, the end, a stop),
+ * pressing Continue on any feedback on the way */
 const runOn = (s: RunState) => {
   let x = s;
-  for (let i = 0; i < 40 && x.phase === "run" && !x.waiting && !x.paused; i++) x = reduce(P, x, { t: "tick" });
+  for (let i = 0; i < 40 && x.phase === "run" && !x.waiting && !x.paused; i++) x = reduce(P, x, { t: x.review ? "ack" : "tick" });
   return x;
 };
 const started = () => go(START, { t: "brief", text: P.brief.placeholder }, { t: "toPlan" }, { t: "plan", pick: 1 }, { t: "start" });
@@ -48,6 +49,31 @@ describe("task run: the brief", () => {
 });
 
 describe("task run: the run", () => {
+  it("shows feedback for the card just answered, and holds the next card until Continue", () => {
+    const s = runOn(started());
+    const first = s.waiting!;
+    const answered = go(s, { t: "decide", id: first, d: "once" });
+    expect(answered.review).toBe(first);
+    expect(answered.waiting).toBeNull();
+    /* the run does not move on while the feedback is up */
+    const held = go(answered, { t: "tick" }, { t: "tick" }, { t: "tick" });
+    expect(held).toEqual(answered);
+    const next = runOn(go(answered, { t: "ack" }));
+    expect(next.review).toBeNull();
+    expect(next.waiting).not.toBe(first);
+  });
+
+  it("never shows feedback for one card while another waits, whatever the answers", () => {
+    for (const d of ["once", "always", "deny"] as const) {
+      let x = started();
+      for (let i = 0; i < 80 && x.phase === "run"; i++) {
+        expect(x.review && x.waiting, `${d} step ${i}`).toBeFalsy();
+        x = reduce(P, x, x.waiting ? { t: "decide", id: x.waiting, d } : x.review ? { t: "ack" } : { t: "tick" });
+      }
+      expect(x.phase).not.toBe("run");
+    }
+  });
+
   it("adds the hidden step after reading the file, then waits on the first card", () => {
     const s = runOn(started());
     expect(s.injected).toBe(true);

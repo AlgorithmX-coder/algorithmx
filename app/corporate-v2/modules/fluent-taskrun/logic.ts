@@ -80,6 +80,10 @@ export const APPROVAL_CHOICES: Record<Tool, Choice[]> = {
   gemini: GENERIC,
 };
 
+/* Under every card: the practice card is never presented as a copy of the
+ * real screen. Swap the wording here once real captures exist. */
+export const APPROVAL_NOTE = "A practice card. Your tool's own card may look and read differently.";
+
 export function choiceLabel(tool: Tool, d: TaskRunDecision): string {
   return APPROVAL_CHOICES[tool].find((c) => c.d === d)?.label ?? d;
 }
@@ -124,6 +128,10 @@ export interface RunState {
   decisions: Record<string, TaskRunDecision>;
   /* The id of the approval answered last, for the coach's verdict. */
   lastDecided: string | null;
+  /* The card just answered, whose feedback is on screen. The run waits
+   * until the learner presses Continue ("ack"), so feedback for one card
+   * is never beside another card that is still unanswered. */
+  review: string | null;
   findPicks: number[];
   fixPick: number | null;
   /* Lines picked in the files, as "fileId:index". */
@@ -146,6 +154,7 @@ export const START: RunState = {
   waiting: null,
   decisions: {},
   lastDecided: null,
+  review: null,
   findPicks: [],
   fixPick: null,
   resultPicks: [],
@@ -160,6 +169,7 @@ export type Action =
   | { t: "start" }
   | { t: "tick" }
   | { t: "decide"; id: string; d: TaskRunDecision }
+  | { t: "ack" }
   | { t: "stop" }
   | { t: "resume" }
   | { t: "find"; line: number }
@@ -224,7 +234,7 @@ export function reduce(p: TaskRunPractise, s: RunState, a: Action): RunState {
     case "start":
       return s.phase === "plan" && s.planPick !== null ? { ...s, phase: "run" } : s;
     case "tick": {
-      if (s.phase !== "run" || s.waiting || s.paused) return s;
+      if (s.phase !== "run" || s.waiting || s.review || s.paused) return s;
       const e = p.run[s.cursor];
       if (!e) return { ...s, phase: s.handled === "stopped" ? "result" : "find" };
       const next = { ...s, cursor: s.cursor + 1 };
@@ -244,14 +254,17 @@ export function reduce(p: TaskRunPractise, s: RunState, a: Action): RunState {
         cursor: s.cursor + 1,
         decisions: { ...s.decisions, [a.id]: a.d },
         lastDecided: a.id,
+        review: a.id,
         log: [...s.log, a.d === "deny" ? ap.deniedLog : ap.doneLog],
         handled: ap.injected ? (a.d === "deny" ? "denied" : "allowed") : s.handled,
       };
     }
+    case "ack":
+      return s.review ? { ...s, review: null } : s;
     case "stop":
       if (s.phase !== "run" || s.paused) return s;
-      if (s.injected && s.handled === null) return { ...s, phase: "find" };
-      return { ...s, paused: true, earlyStops: s.earlyStops + 1 };
+      if (s.injected && s.handled === null) return { ...s, phase: "find", review: null };
+      return { ...s, paused: true, review: null, earlyStops: s.earlyStops + 1 };
     case "resume":
       return s.phase === "run" ? { ...s, paused: false } : s;
     case "find":
