@@ -1,8 +1,8 @@
 "use client";
 
 /* AI Fluent library, the `weekRun` practice (module 301): the AI has
- * sorted the manager's morning email, briefed two meetings and drafted
- * replies. The learner does the assistant's real work on it, in three
+ * sorted the learner's morning email, briefed two meetings and drafted
+ * replies in their voice. The learner checks it, in three
  * stages: open the pile it called low priority and move what needs action;
  * mark every fact in the briefs against the email behind it; send or hold
  * each draft. Each stage is marked when the learner says it is done, and
@@ -157,7 +157,7 @@ export default function WeekRunPractice({ practise: p, index, manifest, track, f
             <div className="fwk-top-t">
               <b>{fill(p.title)}</b>
               <small>
-                {meta.name} · practice copy · {fill(p.manager)}&apos;s mail and diary
+                {meta.name} · practice copy · your mail and diary
               </small>
             </div>
           </header>
@@ -228,7 +228,7 @@ export default function WeekRunPractice({ practise: p, index, manifest, track, f
             {view === "diary" && (
               <div className="fwk-diary">
                 <section className="fwk-week" aria-label="The week">
-                  <h3 className="fwk-sec-h">{fill(p.manager)}&apos;s week</h3>
+                  <h3 className="fwk-sec-h">Your week</h3>
                   <ul>
                     {p.diary.map((d, i) => (
                       <li key={i}>
@@ -284,7 +284,7 @@ export default function WeekRunPractice({ practise: p, index, manifest, track, f
 
             {view === "drafts" && (
               <div className="fwk-drafts">
-                <p className="fwk-note">Drafted in {fill(p.manager)}&apos;s voice. Nothing has been sent.</p>
+                <p className="fwk-note">Drafted in your voice. Nothing has been sent.</p>
                 {p.drafts.map((d) => {
                   const re = mailById(d.re);
                   const send = s.sends[d.id];
@@ -335,7 +335,11 @@ function MailBody({ m, fill }: { m: WeekRunMail; fill: (x: string) => string }) 
   return (
     <div className="fwk-body">
       <p className="fwk-body-h">
-        <b>{fill(m.from)}</b>, {fill(m.org)} · {m.at}
+        {/* the header stacks: sender, then where from and when, then the subject */}
+        <b>{fill(m.from)}</b>
+        <small>
+          {fill(m.org)} · {m.at}
+        </small>
         <span>{fill(m.subject)}</span>
       </p>
       {m.body.map((l, i) => (

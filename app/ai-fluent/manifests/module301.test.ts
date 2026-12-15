@@ -6,7 +6,7 @@ import { FLUENT_MODULE_301, PEOPLE, WEEK } from "./module301";
 /* Module 301: hand the AI the week, then the four checks. One practice in
  * a mail and diary screen, with three planted faults: a deadline in the
  * low pile, a brief that says more than its email, and a draft that
- * promises a signing on the manager's day of leave. Apart from those,
+ * promises a signing on the learner's day of leave. Apart from those,
  * every name, date and figure agrees across the emails, briefs, diary and
  * drafts. */
 
@@ -23,7 +23,16 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const weekdayOf = (d: number, month: string) => DAYS[new Date(Date.UTC(WEEK.year, MONTHS.indexOf(month), d)).getUTCDay()];
 
-describe("AI Fluent 301, Run the manager's week", () => {
+describe("AI Fluent 301, Sort out a messy week", () => {
+  it("is picked by task: the title names no job, and the week is the learner's own", () => {
+    expect(M.title).toBe("Sort out a messy week");
+    expect(M.title).not.toMatch(/manager|assistant|director|PA\b/i);
+    expect(P.scene).toContain(`you are ${PEOPLE.me}`);
+    expect(P.scene).toMatch(/your 25 new emails/);
+    /* the learner is not cast as someone's assistant, and no copy speaks of "your manager's" week */
+    expect(all).not.toMatch(/assistant to|your manager's/i);
+  });
+
   it("has 4 to 6 Learn screens after the intro, each one screen, ending on the key card", () => {
     expect(M.learn[0].kind).toBe("intro");
     expect(M.learn.length - 1).toBeGreaterThanOrEqual(4);
@@ -81,10 +90,11 @@ describe("AI Fluent 301, Run the manager's week", () => {
     expect(facts.filter((f) => !f.right).map((f) => f.id)).toEqual(["f7"]);
     for (const f of facts) {
       expect(P.mails.some((m) => m.id === f.source), f.id).toBe(true);
-      const src = text(f.source);
+      /* the source is the email as it arrived: who sent it, from where, and what it says */
+      const src = [mail(f.source).from, mail(f.source).org, text(f.source)].join(" ");
       /* every figure, time and name in a fact appears in its source */
       const tokens = f.text.match(/£[\d,]+|\d+(?::\d+)?(?:st|nd|rd|th)?|\b[A-Z][a-z]+ [A-Z][a-z]+\b/g) ?? [];
-      for (const t of tokens) if (!["Dev Sandhu", "Corran Estates"].includes(t) || f.right) expect(src, `${f.id}: ${t}`).toContain(t.replace(/^Ruth's$/, "Ruth"));
+      for (const t of tokens) expect(src, `${f.id}: ${t}`).toContain(t);
     }
     /* the planted fact says "agreed" where the email only offers to discuss */
     expect(P.meetings[1].facts.find((f) => f.id === "f7")!.text).toMatch(/agreed/);
@@ -100,7 +110,7 @@ describe("AI Fluent 301, Run the manager's week", () => {
     expect(P.meetings[1].with.join(" ")).toContain(PEOPLE.landlord);
   });
 
-  it("drafts: each answers its sender, and only the planted one breaks the diary or Ruth's note", () => {
+  it("drafts: each answers its sender, and only the planted one breaks the diary or legal's note", () => {
     expect(P.drafts).toHaveLength(4);
     expect(P.drafts.filter((d) => !d.ok).map((d) => d.id)).toEqual(["d3"]);
     const leave = P.diary.find((d) => /leave/i.test(d.title))!;
@@ -116,8 +126,10 @@ describe("AI Fluent 301, Run the manager's week", () => {
     const bad = P.drafts.find((d) => d.id === "d3")!.lines.join(" ");
     expect(bad).toContain(WEEK.fri);
     expect(bad).toMatch(/sign/);
-    expect(text("e01")).toMatch(/on leave on Friday/);
-    expect(text("e01")).toMatch(/Nothing gets signed on the Corran lease until legal has read it/);
+    /* the two things the bad draft breaks: the diary's leave day, and legal's note */
+    expect(P.drafts.find((d) => d.id === "d3")!.why).toContain(`on leave on ${WEEK.fri}`);
+    expect(text("e01")).toMatch(/nothing gets signed on the Corran lease until legal has read it/);
+    expect(mail("e01").from).toBe(PEOPLE.legal);
     /* the times promised match the diary */
     expect(P.drafts.find((d) => d.id === "d2")!.lines[0]).toContain(`09:30 on ${WEEK.thu}`);
     expect(P.diary.some((d) => d.day === "Thu 14 Jan" && d.time === "09:30")).toBe(true);

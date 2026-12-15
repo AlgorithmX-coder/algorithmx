@@ -75,6 +75,7 @@
 .fwk-body p { margin: 0 0 6px; font: 13.5px/1.5 "Calibri", "Segoe UI", var(--cv2-sans); }
 .fwk-body p:last-child { margin-bottom: 0; }
 .fwk-body-h { display: flex; flex-direction: column; font-size: 12.5px !important; color: #4b4b52; }
+.fwk-body-h small { font-size: inherit; }
 .fwk-body-h span { font-weight: 700; color: #1d1d1f; }
 .fwk-move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .fwk-move > span { font-size: 12.5px; font-weight: 600; color: #4b4b52; }

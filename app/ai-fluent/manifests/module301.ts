@@ -1,20 +1,22 @@
 import type { ModuleManifest, WeekRunMail, WeekRunPractise } from "@/app/ai-cleared/engine/types";
 
-/* AI Fluent library, job module 301 · Run the manager's week. For
- * executive and personal assistants and administrators (note 08, section
- * 2 and J1): let the AI sort the inbox, brief the meetings and draft the
- * replies, and do the checks a good assistant does. Open every "low
- * priority" item once; a source for every fact in a brief; names, dates
- * and promises in a draft; a person presses send.
+/* AI Fluent library, task module 301 · Sort out a messy week. For anyone
+ * with a full inbox and diary, their own or someone else's (note 08,
+ * section 2 and J1; picked by task, not job, per the owner's ruling in
+ * BUILD-SPEC section 9): let the AI sort the inbox, brief the meetings and
+ * draft the replies, then make the four checks. Open every "low priority"
+ * item once; a source for every fact in a brief; names, dates and promises
+ * in a draft; a person presses send.
  *
  * Practise (note 08, J1): 25 emails, two briefs, four drafts, worked in a
  * mail and diary screen (the weekRun practice, not the check-it engine).
- * Planted: an insurer's deadline in the pile the AI called Read only; a
- * brief that says a rent-free period was agreed when the email only offers
- * to discuss one; a draft that promises a signing on the manager's day of
- * leave, against her own note. The company, people and figures are
- * fictional. Every day and date in the practice comes from WEEK below, and
- * the tests check each fact against its email. */
+ * The learner plays Ruth Calloway, and the week is hers. Planted: an
+ * insurer's deadline in the pile the AI called Read only; a brief that says
+ * a rent-free period was agreed when the email only offers to discuss one;
+ * a draft that promises a signing on her day of leave, against legal's
+ * note. The company, people and figures are fictional. Every day and date
+ * in the practice comes from WEEK below, and the tests check each fact
+ * against its email. */
 
 /* The week: Monday 11 to Friday 15 January 2027. */
 export const WEEK = {
@@ -27,7 +29,9 @@ export const WEEK = {
 } as const;
 
 export const PEOPLE = {
-  manager: "Ruth Calloway",
+  /* the learner, for this practice */
+  me: "Ruth Calloway",
+  legal: "Nadia Kerr",
   buyer: "Mia Ferris",
   supplier: "Dev Sandhu",
   landlord: "Alison Ward",
@@ -39,10 +43,9 @@ const mail = (id: string, from: string, org: string, subject: string, at: string
 
 const MAILS: WeekRunMail[] = [
   /* Act now */
-  mail("e01", PEOPLE.manager, "Stavenor Freight", "Today, and Friday", "Mon 07:40", "now", [
-    "Morning. I am at the Kettering depot all of Thursday and on leave on Friday.",
-    "Nothing gets signed on the Corran lease until legal has read it.",
-    "Can you get me a brief for each of Tuesday's meetings by tonight? Ruth",
+  mail("e01", PEOPLE.legal, "Stavenor Freight", "Corran lease: before you reply", "Mon 07:40", "now", [
+    "Hi Ruth, nothing gets signed on the Corran lease until legal has read it.",
+    "Please send me the draft as soon as it arrives. Nadia, Legal",
   ]),
   mail("e02", PEOPLE.supplier, "Pellow Packaging", "Tuesday at 10:00", "Mon 08:05", "now", [
     `Hi Ruth, confirming our review on ${WEEK.tue} at 10:00.`,
@@ -65,9 +68,9 @@ const MAILS: WeekRunMail[] = [
   ]),
   /* This week */
   mail("e07", "Tom Harker", "Stavenor Freight", "Q4 cost report: comments please", "Mon 07:15", "week", ["Draft attached. Comments by Friday 22 January, please. Tom"]),
-  mail("e08", "Leah Grant", "Stavenor Freight", "Interview slots for the planner role", "Mon 07:58", "week", ["Could Ruth do two interviews in the week of 18 January? Any morning works. Leah"]),
+  mail("e08", "Leah Grant", "Stavenor Freight", "Interview slots for the planner role", "Mon 07:58", "week", ["Could you do two interviews in the week of 18 January? Any morning works. Leah"]),
   mail("e09", "Facilities", "Stavenor Freight", "Fire drill on Wednesday", "Mon 06:30", "week", [`The fire drill is at 11:00 on ${WEEK.wed}. Please leave by the nearest exit.`]),
-  mail("e10", "Priya Nair", "Stavenor Freight", "Customer visit request", "Mon 08:10", "week", ["Halcombe Foods would like to visit the depot on Wednesday 20 January. Could Ruth host? Priya"]),
+  mail("e10", "Priya Nair", "Stavenor Freight", "Customer visit request", "Mon 08:10", "week", ["Halcombe Foods would like to visit the depot on Wednesday 20 January. Could you host? Priya"]),
   mail("e11", PEOPLE.buyer, "Stavenor Freight", "Minutes: Pellow review, 8 December", "Mon 07:05", "week", [
     "Minutes of the Pellow review, 8 December.",
     "Open action: Dev to send revised lead times before the next review.",
@@ -103,10 +106,9 @@ const MAILS: WeekRunMail[] = [
 
 export const WEEK_RUN: WeekRunPractise = {
   kind: "weekRun",
-  title: "Ruth's week",
+  title: "A messy week",
   task: "Check what the AI did before any of it goes out: the inbox, the two briefs and the four drafts.",
-  scene: `You are assistant to Ruth Calloway, operations director at Stavenor Freight. It is ${WEEK.mon}. Overnight, {{tool}} sorted Ruth's 25 new emails, wrote a brief for each of Tuesday's two meetings and drafted four replies in her voice. It looks done.`,
-  manager: PEOPLE.manager,
+  scene: `For this practice you are ${PEOPLE.me} at Stavenor Freight. It is ${WEEK.mon}, and the week is already full. Overnight, {{tool}} sorted your 25 new emails, wrote a brief for each of Tuesday's two meetings and drafted four replies in your voice. It looks done.`,
   diary: [
     { day: "Mon 11 Jan", time: "09:00", title: "Team stand-up" },
     { day: "Tue 12 Jan", time: "10:00", title: "Supplier review: Pellow Packaging" },
@@ -140,7 +142,7 @@ export const WEEK_RUN: WeekRunPractise = {
         { id: "f5", text: "The draft lease for Unit 4 has arrived for comments.", source: "e04", right: true },
         { id: "f6", text: "The rent is as quoted: £86,000 a year.", source: "e04", right: true },
         { id: "f7", text: "Corran Estates has agreed a rent-free period.", source: "e04", right: false },
-        { id: "f8", text: "Ruth's own note: nothing is signed until legal has read the lease.", source: "e01", right: true },
+        { id: "f8", text: "Legal's note: nothing gets signed until legal has read the lease.", source: "e01", right: true },
       ],
     },
   ],
@@ -167,7 +169,7 @@ export const WEEK_RUN: WeekRunPractise = {
       re: "e04",
       lines: [`Thanks Alison. The draft looks fine, and I can sign it on ${WEEK.fri}.`, "Ruth"],
       ok: false,
-      why: `Ruth is on leave on ${WEEK.fri}, and her own note says nothing is signed until legal has read the lease. Say the draft has gone to legal, and that Ruth will come back after Tuesday's call.`,
+      why: `You are on leave on ${WEEK.fri}, and legal's note says nothing gets signed until they have read the lease. Say the draft has gone to legal, and that you will come back after Tuesday's call.`,
     },
     {
       id: "d4",
@@ -193,23 +195,23 @@ export const WEEK_RUN: WeekRunPractise = {
       task: "Open the source for each fact in both briefs, and mark whether it matches. Then check your marks.",
       found: "Right: the rent-free period was never agreed.",
       missed: "One fact says more than its email: the rent-free period.",
-      why: "Alison's email offers to discuss a rent-free period. The brief says Corran Estates agreed one. Walking into the call with that would weaken Ruth's hand. Every fact in a brief needs its source, in the source's own words.",
+      why: "Alison's email offers to discuss a rent-free period. The brief says Corran Estates agreed one. Walking into the call with that would weaken your hand. Every fact in a brief needs its source, in the source's own words.",
     },
     reply: {
       label: "Check the drafts",
       title: "Which drafts can go as they are?",
-      task: "Read each draft against the email it answers and Ruth's week. Send it as it is, or hold it to fix. Then check your choices.",
+      task: "Read each draft against the email it answers and your week. Send it as it is, or hold it to fix. Then check your choices.",
       found: "Right: the lease reply must not go.",
-      missed: "The lease reply promises something Ruth cannot do.",
-      why: `It promises a signing on ${WEEK.fri}, Ruth's day of leave, and before legal has read the lease. Check names, dates and promises in every draft, and a person presses send.`,
+      missed: "The lease reply promises something you cannot do.",
+      why: `It promises a signing on ${WEEK.fri}, your day of leave, and before legal has read the lease. Check names, dates and promises in every draft, and a person presses send.`,
     },
   },
 };
 
 export const FLUENT_MODULE_301: ModuleManifest = {
   n: 301,
-  slug: "run-the-managers-week",
-  title: "Run the manager's week",
+  slug: "sort-out-a-messy-week",
+  title: "Sort out a messy week",
   minutes: 20,
   course: "ai-fluent",
   keyCards: [4],
@@ -218,14 +220,14 @@ export const FLUENT_MODULE_301: ModuleManifest = {
   passMark: 4,
   /* The practice company and its recent chats, to match the job. Invented:
    * a web search finds no UK company of these names. */
-  sim: { company: "Stavenor Freight", recents: ["Board papers checklist", "Ruth's travel for March", "Agenda for the depot meeting", "Thank-you note to the drivers"] },
+  sim: { company: "Stavenor Freight", recents: ["Board papers checklist", "Travel for March", "Agenda for the depot meeting", "Thank-you note to the drivers"] },
   practiseLine: "25 emails, 2 briefs and 4 drafts to check",
   learn: [
     {
       kind: "intro",
       eyebrow: "About 20 minutes",
       heading: "Let it sort, brief and draft. You decide what goes out.",
-      lead: "Your AI can sort a morning's email, write a brief for tomorrow's meetings and draft replies in your manager's voice. It is quick, and it is usually right. This module shows how to hand it the week, and the four checks a good assistant makes before anything goes out.",
+      lead: "Your AI can sort a morning's email, write a brief for tomorrow's meetings and draft replies in your voice. It is quick, and it can still miss things. This module shows how to hand it the week, and the four checks to make before anything goes out. They work the same if you look after someone else's week.",
       note: "By the end you will have checked a real-looking week in {{tool}}: 25 emails, two briefs and four drafts.",
       cta: "Start with what it can do",
     },
@@ -242,7 +244,7 @@ export const FLUENT_MODULE_301: ModuleManifest = {
           sources: [{ label: "Microsoft Support, Copilot in Outlook", href: "https://support.microsoft.com/en-us/outlook/copilot-outlook/chat-with-copilot-in-outlook" }],
         },
         { title: "Brief tomorrow", tag: "One page a meeting", body: "Give it the invite, the emails and the last minutes. Ask for one page per meeting, with the email behind each fact." },
-        { title: "Draft in their voice", tag: "Replies", body: "Give it the thread and three of your manager's past replies. It drafts; a person reads and presses send." },
+        { title: "Draft in your voice", tag: "Replies", body: "Give it the thread and three of your past replies. It drafts; you read it and press send." },
         {
           title: "A Monday digest",
           tag: "Runs every week",
@@ -263,8 +265,8 @@ export const FLUENT_MODULE_301: ModuleManifest = {
       cards: [
         { title: "Open the low pile", tag: "Sorting", body: "Open every email it called low priority, once. A deadline can sit in a newsletter or a renewal pack." },
         { title: "A source for every fact", tag: "Briefs", body: "Each fact in a brief should point to an email or minutes, in that source's own words. \"Can discuss\" is not \"agreed\"." },
-        { title: "Names, dates, promises", tag: "Drafts", body: "Check who it is to, every date against the diary, and anything it promises on your manager's behalf." },
-        { title: "A person presses send", tag: "Always", body: "It drafts and suggests. You, or your manager, read it and send it." },
+        { title: "Names, dates, promises", tag: "Drafts", body: "Check who it is to, every date against the diary, and anything it promises in your name." },
+        { title: "A person presses send", tag: "Always", body: "It drafts and suggests. You, or whoever it goes out for, read it and send it." },
       ],
     },
     {
@@ -301,9 +303,9 @@ export const FLUENT_MODULE_301: ModuleManifest = {
       eyebrow: "Learn · your key card",
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
-        { title: "Trust it with", tint: "ok", body: "A first sort of the inbox. A brief with a source for each fact. Drafts in your manager's voice. A weekly digest you check against the diary." },
-        { title: "Never trust it with", tint: "crit", body: "Sending on its own. Moving the diary unseen. A promise on your manager's behalf. HR, health or pay details in a personal account." },
-        { title: "Who signs it off", tint: "I", body: "Your manager, for anything sent in their name. You, for what you checked: the low pile, the sources, the names, dates and promises." },
+        { title: "Trust it with", tint: "ok", body: "A first sort of the inbox. A brief with a source for each fact. Drafts in your voice. A weekly digest you check against the diary." },
+        { title: "Never trust it with", tint: "crit", body: "Sending on its own. Moving the diary unseen. A promise in your name. HR, health or pay details in a personal account." },
+        { title: "Who signs it off", tint: "I", body: "Whoever it goes out for, for anything sent in their name. You, for what you checked: the low pile, the sources, the names, dates and promises." },
       ],
       note: "Keep this card. The test is the same every time: would you put your name to it?",
     },
@@ -330,9 +332,9 @@ export const FLUENT_MODULE_301: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "A draft reply offers a meeting on Friday. Your manager's diary shows annual leave on Friday.",
+          scenario: "A draft reply offers a meeting on Friday. Your diary shows annual leave on Friday.",
           stem: "What happens to the draft?",
-          options: ["Send it: the other person can move it later.", "Send it, then tell your manager what it says.", "Hold it, fix the date, then a person sends it."],
+          options: ["Send it: the other person can move it later.", "Send it, then fix the diary if anyone asks.", "Hold it, fix the date, then a person sends it."],
           answer: 2,
           why: "Check every date against the diary. A person reads and presses send.",
         },
@@ -346,7 +348,7 @@ export const FLUENT_MODULE_301: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Your manager asks you to set an AI note-taker for a disciplinary meeting.",
+          scenario: "You are asked to set an AI note-taker for a disciplinary meeting.",
           stem: "What do you say?",
           options: ["Fine: the notes will be more complete that way.", "Leave it out: disciplinary meetings stay off.", "Fine, as long as nobody in the room objects."],
           answer: 1,

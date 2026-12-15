@@ -573,11 +573,11 @@ export interface BinsPractise {
   tier?: SimTier;
 }
 
-/* AI Fluent library: the run-the-week practice (fluent-week, module 301).
- * The AI has sorted the morning's email, briefed two meetings and drafted
- * replies. The learner works through it as an assistant would: opens the
- * pile it called low priority and moves what needs action, marks each fact
- * in the briefs against its source, and decides which drafts go out. */
+/* AI Fluent library: the messy-week practice (fluent-week, module 301).
+ * The AI has sorted the learner's morning email, briefed two meetings and
+ * drafted replies in their voice. The learner checks it: opens the pile it
+ * called low priority and moves what needs action, marks each fact in the
+ * briefs against its source, and decides which drafts go out. */
 export type WeekPile = "now" | "week" | "read";
 export interface WeekRunMail {
   id: string;
@@ -631,8 +631,7 @@ export interface WeekRunPractise {
   title: string;
   task: string;
   scene: string;
-  /* The manager whose week it is, and the week's diary. */
-  manager: string;
+  /* The learner's own diary for the week. */
   diary: { day: string; time: string; title: string }[];
   mails: WeekRunMail[];
   meetings: WeekRunMeeting[];
