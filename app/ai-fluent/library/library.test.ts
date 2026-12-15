@@ -11,13 +11,14 @@ import { moduleAllowed, newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 const n = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe("the catalogue", () => {
-  it("numbers core 101 to 105, skills 201 to 212, jobs 301 to 345 and the finish 401, each once", () => {
+  it("numbers core 101 to 105, skills 201 to 212, jobs 301 to 353 and the finish 401, each once: 71 in all", () => {
     const by = (g: string) => LIBRARY.filter((m) => m.group === g).map((m) => m.n);
     expect(by("core")).toEqual(n(101, 105));
     expect(by("skill")).toEqual(n(201, 212));
-    expect(by("job")).toEqual(n(301, 345));
+    expect(by("job")).toEqual(n(301, 353));
     expect(by("finish")).toEqual([401]);
     expect(new Set(LIBRARY.map((m) => m.n)).size).toBe(LIBRARY.length);
+    expect(LIBRARY.length).toBe(71);
   });
 
   it("never reuses edition 1's numbers 1 to 9", () => {
@@ -30,6 +31,11 @@ describe("the catalogue", () => {
     expect(libraryModule(320)?.title).toBe("Drawings and CAD files");
     expect(libraryModule(326)?.title).toBe("Quote, message, done");
     expect(libraryModule(345)?.title).toBe("Raise it right");
+    expect(libraryModule(346)?.title).toBe("Read it, say it, report it");
+    expect(libraryModule(349)?.title).toBe("Between patients");
+    expect(libraryModule(353)?.title).toBe("New to the job");
+    for (const x of [346, 347, 348, 351, 352]) expect(libraryModule(x)?.phoneFirst, String(x)).toBe(true);
+    for (const x of n(346, 353)) expect(libraryModule(x)?.available, String(x)).toBe(false);
     expect(libraryModule(401)?.title).toBe("Your own job");
   });
 
@@ -85,7 +91,7 @@ describe("the two editions", () => {
   });
 
   it("refuses an unknown module number on either edition", () => {
-    for (const x of [0, 10, 100, 106, 213, 346, 400, 402, 999, 1.5, -1]) {
+    for (const x of [0, 10, 100, 106, 213, 354, 400, 402, 999, 1.5, -1]) {
       expect(isModuleInEdition(1, x, true), `${x}`).toBe(false);
       expect(isModuleInEdition(2, x, true), `${x}`).toBe(false);
     }

@@ -3,7 +3,7 @@
  *
  * Saved progress is keyed by module number, so a number never changes its
  * meaning: 1 to 9 stay edition 1's nine modules for ever, and the library
- * numbers by group: core 101 to 105, skills 201 to 212, jobs 301 to 345,
+ * numbers by group: core 101 to 105, skills 201 to 212, jobs 301 to 353,
  * the finish 401. A new module takes the next free number in its group.
  *
  * Only modules marked `available` are ever shown to a learner. A module is
@@ -148,6 +148,15 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("public", { n: 343, title: "Plan, adapt, report", minutes: 25, promise: "Better resources and reports, with every child's details kept safe.", nations: "Exam rules are JCQ's, for England, Wales and Northern Ireland. Scotland differs." }),
   job("public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters that survive a challenge." }),
   job("public", { n: 345, title: "Raise it right", minutes: 25, promise: "Bids and appeals that are true, warm and allowed." }),
+  /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
+  job("making", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Understand an instruction, report a problem and message the team, from your phone.", phoneFirst: true }),
+  job("frontline", { n: 347, title: "Kitchen and counter", minutes: 15, promise: "Prep lists, orders and menu wording, with every allergy answer from the label.", phoneFirst: true }),
+  job("frontline", { n: 348, title: "The incident report", minutes: 15, promise: "Write down what happened, in order, without adding a thing you did not see.", phoneFirst: true }),
+  job("care", { n: 349, title: "Between patients", minutes: 25, promise: "Plain letters, leaflets and notes to check, and no clinical answers from a chat window." }),
+  job("finance", { n: 350, title: "Advice on money, in plain words", minutes: 25, promise: "Explain a product or a decision clearly, and keep the advice yours." }),
+  job("trades", { n: 351, title: "Land, plants and animals", minutes: 20, promise: "Plans, records and paperwork for outdoor work, with labels and rules checked.", phoneFirst: true }),
+  job("trades", { n: 352, title: "Clients, bookings and reviews", minutes: 15, promise: "Fill the diary, answer messages and reply to reviews in your own voice.", phoneFirst: true }),
+  job("office", { n: 353, title: "New to the job", minutes: 20, promise: "Learn faster with AI, and still be able to do it yourself." }),
 
   /* The finish: everyone takes it last. */
   finish({ n: 401, title: "Your own job", minutes: 30, promise: "One real piece of your own work, from brief to checked result, then the final assessment.", replaces: [9] }),

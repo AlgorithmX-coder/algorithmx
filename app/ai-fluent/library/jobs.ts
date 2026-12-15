@@ -8,8 +8,9 @@ import { ON_FEET_REASON, reasonFor } from "./reasons";
  * the server and the client.
  *
  * A title points at a profile, a short list of job modules then skills,
- * most useful first. A job with nothing suitable in the library points at
- * "none": the picker tops up from the skills and says they help in
+ * most useful first. Every title has at least one job module. While none
+ * of a job's modules is available, and for a job typed in that is not on
+ * the list, the picker tops up from the skills and says they help in
  * almost any job. */
 
 export interface Profile {
@@ -35,7 +36,9 @@ export const PROFILES = {
   audit: { jobs: [306, 304], skills: [202, 203, 206] },
   tax: { jobs: [305, 317], skills: [206, 202, 203] },
   treasury: { jobs: [304], skills: [203, 206, 204, 209] },
-  insurance: { jobs: [319, 336], skills: [202, 203, 201] },
+  insurance: { jobs: [350, 319, 336], skills: [202, 203, 201] },
+  moneyAdvice: { jobs: [350, 336], skills: [202, 201, 203] },
+  actuary: { jobs: [350, 304], skills: [203, 206, 204] },
   /* law and governance */
   solicitor: { jobs: [307, 308], skills: [202, 206, 204] },
   litigator: { jobs: [307], skills: [202, 206, 204, 205] },
@@ -67,6 +70,8 @@ export const PROFILES = {
   support: { jobs: [336, 302], skills: [201, 208, 205] },
   success: { jobs: [336, 332], skills: [201, 205, 208] },
   estate: { jobs: [335], skills: [211, 201, 212, 204] },
+  complaints: { jobs: [319, 336, 311], skills: [202, 201, 205] },
+  travel: { jobs: [336, 352], skills: [201, 207, 203] },
   /* IT and digital */
   developer: { jobs: [337], skills: [208, 210, 209, 206] },
   itSupport: { jobs: [337], skills: [208, 209, 201, 211] },
@@ -89,10 +94,14 @@ export const PROFILES = {
   ownTrade: { jobs: [326, 327, 328], skills: [212, 211] },
   builder: { jobs: [326, 327, 325], skills: [212, 211] },
   mechanic: { jobs: [328, 326], skills: [211, 212, 207] },
-  soleTrader: { jobs: [327], skills: [212, 211, 201, 207] },
+  soleTrader: { jobs: [327, 352], skills: [212, 211, 201, 207] },
+  personalService: { jobs: [352, 327], skills: [212, 211, 207, 201] },
+  tutor: { jobs: [352, 343, 327], skills: [204, 212, 207] },
+  funeral: { jobs: [352, 336], skills: [201, 204, 207] },
   smallBusiness: { jobs: [327, 316], skills: [203, 201, 212] },
-  freelanceCreative: { jobs: [327, 334], skills: [211, 204, 201] },
-  grower: { jobs: [327], skills: [212, 211, 203, 207] },
+  freelanceCreative: { jobs: [327, 334, 352], skills: [211, 204, 201] },
+  grower: { jobs: [351, 326, 327], skills: [212, 211, 203, 207] },
+  farm: { jobs: [351, 327], skills: [203, 212, 211, 207] },
   /* factories, buildings and labs */
   maintenance: { jobs: [328, 329, 325], skills: [211, 212] },
   production: { jobs: [329, 325], skills: [203, 211, 205] },
@@ -102,18 +111,40 @@ export const PROFILES = {
   lab: { jobs: [331], skills: [203, 206, 202, 211] },
   scientist: { jobs: [331, 318], skills: [206, 202, 203] },
   energy: { jobs: [330, 329], skills: [203, 206, 204] },
+  /* hands-on work on a floor, a round or a farm */
+  operative: { jobs: [346, 329], skills: [212, 211, 207] },
+  labourer: { jobs: [346, 325], skills: [212, 211, 207] },
+  goodsOperative: { jobs: [346, 338], skills: [212, 211, 207] },
+  cleaning: { jobs: [346], skills: [212, 211, 207, 201] },
+  kitchenPorter: { jobs: [346, 347], skills: [212, 211, 207] },
+  cleaningLead: { jobs: [339, 346, 330], skills: [212, 203, 211] },
+  farmWorker: { jobs: [351, 346], skills: [212, 211, 207] },
   /* shops, hospitality and logistics */
   warehouse: { jobs: [338, 339], skills: [203, 211, 212] },
+  warehouseOp: { jobs: [338, 346], skills: [212, 211, 203] },
   logistics: { jobs: [338, 314], skills: [203, 201, 209] },
   driver: { jobs: [338], skills: [212, 211, 207] },
   shopManager: { jobs: [339, 338], skills: [212, 211, 203] },
-  shopFloor: { jobs: [339], skills: [212, 211, 207] },
-  hospitality: { jobs: [339, 338], skills: [212, 211, 203] },
+  shopFloor: { jobs: [346, 339], skills: [212, 211, 207] },
+  hospitality: { jobs: [347, 339, 338], skills: [212, 211, 203] },
+  kitchen: { jobs: [347], skills: [212, 211, 203, 207] },
+  tableService: { jobs: [347], skills: [212, 207, 211] },
+  venue: { jobs: [339, 336, 330], skills: [212, 203, 201] },
+  /* security, enforcement and travel crews */
+  security: { jobs: [348], skills: [212, 211, 207] },
+  securityLead: { jobs: [348, 339, 325], skills: [212, 211, 203] },
+  enforcement: { jobs: [348, 344], skills: [212, 211, 207] },
+  cabinCrew: { jobs: [348, 339], skills: [212, 207] },
+  passengerDriver: { jobs: [346, 348], skills: [212, 207] },
   events: { jobs: [333, 339], skills: [201, 204, 203] },
   /* health and care */
   clinicAdmin: { jobs: [340], skills: [205, 204, 201, 202] },
-  clinician: { jobs: [340], skills: [212, 202, 206, 211] },
-  pharmacyCounter: { jobs: [339, 340], skills: [212, 211] },
+  clinician: { jobs: [349, 340], skills: [202, 206, 212, 211] },
+  nurse: { jobs: [349, 341], skills: [212, 202, 206, 211] },
+  paramedic: { jobs: [349, 348], skills: [212, 211, 206] },
+  alliedHealth: { jobs: [349, 342], skills: [202, 206, 204, 212] },
+  healthOther: { jobs: [349], skills: [206, 202, 212, 211] },
+  pharmacyCounter: { jobs: [349, 339], skills: [212, 211] },
   careWorker: { jobs: [341], skills: [212, 211, 207] },
   careManager: { jobs: [341, 339], skills: [204, 205, 212] },
   social: { jobs: [342], skills: [205, 202, 212] },
@@ -127,17 +158,15 @@ export const PROFILES = {
   earlyYears: { jobs: [343], skills: [211, 212, 207] },
   civilService: { jobs: [344, 317], skills: [202, 206, 205] },
   council: { jobs: [344], skills: [201, 202, 206, 205] },
-  police: { jobs: [344], skills: [202, 205, 212, 211] },
-  fire: { jobs: [344, 325], skills: [212, 211, 205] },
-  enforcement: { jobs: [344], skills: [212, 211, 207] },
-  forces: { jobs: [325, 313], skills: [212, 205, 202] },
+  police: { jobs: [344, 348], skills: [202, 205, 212, 211] },
+  policeStaff: { jobs: [344], skills: [202, 201, 203, 205] },
+  fire: { jobs: [325, 348, 344], skills: [212, 211, 205] },
+  forces: { jobs: [325, 348, 313], skills: [212, 205, 202] },
   charity: { jobs: [345], skills: [206, 204, 201] },
   volunteer: { jobs: [345], skills: [201, 212, 204] },
   faith: { jobs: [345], skills: [204, 205, 201, 206] },
-  /* a desk job with no job module of its own: the desk skills */
-  desk: { jobs: [], skills: [201, 202, 203, 204] },
-  /* nothing in the library is written for it yet */
-  none: { jobs: [], skills: [] },
+  /* new to work */
+  newStarter: { jobs: [353], skills: [201, 202, 203, 204] },
 } as const satisfies Record<string, Profile>;
 
 export type ProfileKey = keyof typeof PROFILES;
@@ -195,13 +224,13 @@ const ROWS: R[] = [
   ["Property manager", "facilities", 12, ["block manager", "estates manager"]],
   ["Restaurant manager", "hospitality", 12, ["cafe manager", "general manager restaurant"]],
   ["Pub landlord", "hospitality", 12, ["publican", "pub manager", "bar manager"]],
-  ["Hotel manager", "hospitality", 12, ["front office manager", "guest house owner"]],
+  ["Hotel manager", "venue", 12, ["front office manager", "guest house owner"]],
   ["Care home manager", "careManager", 12, ["registered manager", "home manager", "nursing home manager"]],
   ["GP practice manager", "clinicAdmin", 12, ["practice manager", "surgery manager"]],
   ["Shop manager", "shopManager", 12, ["store manager", "branch manager"]],
-  ["Leisure centre manager", "hospitality", 12, ["gym manager", "duty manager"]],
+  ["Leisure centre manager", "venue", 12, ["gym manager", "duty manager"]],
   ["Garage owner", "mechanic", 12, ["garage manager"]],
-  ["Farm manager", "grower", 12, ["estate manager farm"]],
+  ["Farm manager", "farm", 12, ["estate manager farm"]],
   ["Letting agency owner", "estate", 12, ["estate agency owner"]],
 
   /* 21 Science, research, engineering and technology professionals */
@@ -238,22 +267,22 @@ const ROWS: R[] = [
   ["Research scientist", "scientist", 21, ["scientist", "researcher", "chemist", "biologist", "physicist"]],
 
   /* 22 Health professionals */
-  ["Nurse", "clinician", 22, ["registered nurse", "staff nurse", "rgn", "ward sister", "charge nurse"]],
-  ["District nurse", "clinician", 22, ["community nurse"]],
-  ["Practice nurse", "clinician", 22, ["gp nurse"]],
-  ["Midwife", "clinician", 22, ["community midwife"]],
+  ["Nurse", "nurse", 22, ["registered nurse", "staff nurse", "rgn", "ward sister", "charge nurse"]],
+  ["District nurse", "nurse", 22, ["community nurse"]],
+  ["Practice nurse", "nurse", 22, ["gp nurse"]],
+  ["Midwife", "nurse", 22, ["community midwife"]],
   ["Doctor", "clinician", 22, ["gp", "general practitioner", "consultant doctor", "junior doctor", "physician", "surgeon"]],
-  ["Pharmacist", "clinician", 22, ["community pharmacist", "hospital pharmacist"]],
-  ["Physiotherapist", "clinician", 22, ["physio"]],
-  ["Occupational therapist", "clinician", 22, ["ot"]],
-  ["Paramedic", "clinician", 22, ["ambulance paramedic"]],
+  ["Pharmacist", "healthOther", 22, ["community pharmacist", "hospital pharmacist"]],
+  ["Physiotherapist", "alliedHealth", 22, ["physio"]],
+  ["Occupational therapist", "alliedHealth", 22, ["ot"]],
+  ["Paramedic", "paramedic", 22, ["ambulance paramedic"]],
   ["Dentist", "clinician", 22, ["dental surgeon"]],
   ["Optometrist", "clinician", 22, ["optician"]],
-  ["Radiographer", "clinician", 22, ["sonographer"]],
-  ["Speech and language therapist", "clinician", 22, ["salt"]],
+  ["Radiographer", "alliedHealth", 22, ["sonographer"]],
+  ["Speech and language therapist", "alliedHealth", 22, ["salt"]],
   ["Psychologist", "therapist", 22, ["clinical psychologist"]],
-  ["Dietitian", "clinician", 22, ["nutritionist"]],
-  ["Vet", "clinician", 22, ["veterinary surgeon"]],
+  ["Dietitian", "alliedHealth", 22, ["nutritionist"]],
+  ["Vet", "healthOther", 22, ["veterinary surgeon"]],
 
   /* 23 Teaching and other educational professionals */
   ["Teacher", "teacher", 23, ["school teacher", "classroom teacher"]],
@@ -263,7 +292,7 @@ const ROWS: R[] = [
   ["Head teacher", "schoolLeader", 23, ["headteacher", "head", "principal", "deputy head", "assistant head"]],
   ["Lecturer", "lecturer", 23, ["university lecturer", "college lecturer", "professor", "academic"]],
   ["Further education tutor", "lecturer", 23, ["fe tutor", "college tutor"]],
-  ["Private tutor", "soleTrader", 23, ["tutor", "home tutor"]],
+  ["Private tutor", "tutor", 23, ["tutor", "home tutor"]],
   ["Nursery teacher", "earlyYears", 23, ["early years teacher"]],
 
   /* 24 Business, media and public service professionals */
@@ -273,7 +302,7 @@ const ROWS: R[] = [
   ["Internal auditor", "audit", 24, ["internal audit"]],
   ["Tax adviser", "tax", 24, ["tax advisor", "tax accountant"]],
   ["Treasury analyst", "treasury", 24, ["treasurer"]],
-  ["Actuary", "treasury", 24],
+  ["Actuary", "actuary", 24],
   ["Solicitor", "solicitor", 24, ["lawyer", "attorney"]],
   ["Barrister", "litigator", 24, ["advocate", "counsel"]],
   ["Litigation solicitor", "litigator", 24, ["litigator", "dispute resolution lawyer"]],
@@ -311,7 +340,7 @@ const ROWS: R[] = [
 
   /* 32 Health and social care associate professionals */
   ["Pharmacy technician", "pharmacyCounter", 32, ["pharmacy tech"]],
-  ["Dental nurse", "clinician", 32, ["dental assistant"]],
+  ["Dental nurse", "healthOther", 32, ["dental assistant"]],
   ["Youth worker", "social", 32, ["youth support worker"]],
   ["Housing officer", "housing", 32, ["housing manager", "tenancy officer", "housing support officer", "housing association"]],
   ["Counsellor", "therapist", 32, ["therapist", "psychotherapist", "mental health practitioner"]],
@@ -322,10 +351,10 @@ const ROWS: R[] = [
 
   /* 33 Protective service occupations */
   ["Police officer", "police", 33, ["police constable", "pc", "detective", "sergeant"]],
-  ["Police staff", "police", 33, ["police civilian", "police admin", "police support staff", "police"], true],
+  ["Police staff", "policeStaff", 33, ["police civilian", "police admin", "police support staff", "police"], true],
   ["Police community support officer", "police", 33, ["pcso"]],
   ["Firefighter", "fire", 33, ["fire officer", "fire service", "fireman"]],
-  ["Prison officer", "police", 33, ["custody officer", "prison"]],
+  ["Prison officer", "enforcement", 33, ["custody officer", "prison"]],
   ["Armed forces", "forces", 33, ["soldier", "army", "navy", "raf", "military"], true],
 
   /* 34 Culture, media and sports occupations */
@@ -335,7 +364,7 @@ const ROWS: R[] = [
   ["Writer", "freelanceCreative", 34, ["author", "copywriter", "content writer"]],
   ["Translator", "freelanceCreative", 34, ["interpreter"]],
   ["Producer", "creative", 34, ["tv producer", "film producer", "video producer"]],
-  ["Fitness instructor", "soleTrader", 34, ["personal trainer", "pt", "coach", "sports coach", "yoga teacher"]],
+  ["Fitness instructor", "personalService", 34, ["personal trainer", "pt", "coach", "sports coach", "yoga teacher"]],
 
   /* 35 Business and public service associate professionals */
   ["Account manager", "sales", 35, ["key account manager"]],
@@ -365,8 +394,8 @@ const ROWS: R[] = [
   ["Data protection officer", "dataProtection", 35, ["dpo", "privacy officer", "gdpr"]],
   ["Underwriter", "insurance", 35, ["insurance underwriter"]],
   ["Claims handler", "insurance", 35, ["claims adjuster", "loss adjuster", "claims"]],
-  ["Mortgage adviser", "insurance", 35, ["mortgage advisor", "mortgage broker", "financial adviser", "financial advisor"]],
-  ["Bank adviser", "insurance", 35, ["bank cashier", "bank clerk", "banking", "customer adviser bank"]],
+  ["Mortgage adviser", "moneyAdvice", 35, ["mortgage advisor", "mortgage broker", "financial adviser", "financial advisor"]],
+  ["Bank adviser", "moneyAdvice", 35, ["bank cashier", "bank clerk", "banking", "customer adviser bank"]],
   ["Data analyst", "data", 35, ["reporting analyst", "bi analyst", "insight analyst", "analyst"]],
   ["Product manager", "product", 35, ["product owner"]],
   ["Paralegal", "paralegal", 35, ["legal executive", "cilex"]],
@@ -382,7 +411,7 @@ const ROWS: R[] = [
   ["Public services associate", "council", 35, ["benefits assessor", "case worker", "caseworker"]],
   ["Fundraiser", "charity", 35, ["fundraising manager", "bid writer charity", "grants officer"]],
   ["Charity manager", "charity", 35, ["charity worker", "charity officer", "community worker"]],
-  ["Travel agent", "support", 35, ["travel consultant"]],
+  ["Travel agent", "travel", 35, ["travel consultant"]],
   ["Credit controller", "creditControl", 35, ["credit control", "collections"]],
 
   /* 41 Administrative occupations */
@@ -420,7 +449,7 @@ const ROWS: R[] = [
 
   /* 51 Skilled agricultural and related trades */
   ["Gardener", "grower", 51, ["landscaper", "landscape gardener", "groundskeeper", "tree surgeon"]],
-  ["Farmer", "grower", 51, ["farming", "dairy farmer", "agriculture"]],
+  ["Farmer", "farm", 51, ["farming", "dairy farmer", "agriculture"]],
 
   /* 52 Skilled metal, electrical and electronic trades */
   ["Electrician", "trade", 52, ["sparky", "electrical contractor", "approved electrician"]],
@@ -453,13 +482,13 @@ const ROWS: R[] = [
 
   /* 54 Textiles, printing and other skilled trades */
   ["Chef", "hospitality", 54, ["head chef", "sous chef", "chef de partie"]],
-  ["Cook", "shopFloor", 54, ["school cook", "care home cook"]],
+  ["Cook", "kitchen", 54, ["school cook", "care home cook"]],
   ["Catering manager", "hospitality", 54, ["kitchen manager"]],
-  ["Baker", "shopFloor", 54],
-  ["Butcher", "shopFloor", 54],
-  ["Florist", "soleTrader", 54],
+  ["Baker", "kitchen", 54],
+  ["Butcher", "kitchen", 54],
+  ["Florist", "personalService", 54],
   ["Printer", "production", 54, ["print finisher", "print operator"]],
-  ["Tailor", "soleTrader", 54, ["dressmaker", "seamstress", "upholsterer"]],
+  ["Tailor", "personalService", 54, ["dressmaker", "seamstress", "upholsterer"]],
 
   /* 61 Caring personal service occupations */
   ["Care worker", "careWorker", 61, ["carer", "care assistant", "support worker", "home carer", "domiciliary carer"]],
@@ -471,13 +500,13 @@ const ROWS: R[] = [
   ["Personal assistant to a disabled person", "careWorker", 61, ["personal care assistant"]],
 
   /* 62 Leisure, travel and related personal service */
-  ["Hairdresser", "soleTrader", 62, ["barber", "hair stylist", "stylist"]],
-  ["Beautician", "soleTrader", 62, ["beauty therapist", "nail technician", "makeup artist"]],
-  ["Cleaning supervisor", "shopFloor", 62, ["housekeeping supervisor", "cleaning manager", "head housekeeper"]],
+  ["Hairdresser", "personalService", 62, ["barber", "hair stylist", "stylist"]],
+  ["Beautician", "personalService", 62, ["beauty therapist", "nail technician", "makeup artist"]],
+  ["Cleaning supervisor", "cleaningLead", 62, ["housekeeping supervisor", "cleaning manager", "head housekeeper"]],
   ["Caretaker", "facilities", 62, ["site caretaker", "school caretaker", "janitor"]],
-  ["Cabin crew", "shopFloor", 62, ["flight attendant", "air steward", "airport staff"]],
-  ["Funeral director", "soleTrader", 62, ["undertaker"]],
-  ["Dog groomer", "soleTrader", 62, ["dog walker", "pet sitter"]],
+  ["Cabin crew", "cabinCrew", 62, ["flight attendant", "air steward", "airport staff"]],
+  ["Funeral director", "funeral", 62, ["undertaker"]],
+  ["Dog groomer", "personalService", 62, ["dog walker", "pet sitter"]],
 
   /* 63 Community and civil enforcement */
   ["Civil enforcement officer", "enforcement", 63, ["parking warden", "traffic warden", "parking enforcement officer"]],
@@ -499,12 +528,12 @@ const ROWS: R[] = [
   ["Customer service team leader", "support", 72, ["call centre team leader", "customer service supervisor"]],
   ["Client services", "support", 72, ["client service executive"], true],
   ["Front of house", "reception", 72, ["foh"], true],
-  ["Complaints handler", "insurance", 72, ["complaints officer", "complaints manager"]],
+  ["Complaints handler", "complaints", 72, ["complaints officer", "complaints manager"]],
 
   /* 81 Process, plant and machine operatives */
-  ["Factory operative", "none", 81, ["factory worker", "production operative", "line worker", "assembly worker"]],
-  ["Machine operator", "none", 81, ["cnc operator", "press operator"]],
-  ["Food production operative", "none", 81, ["food operative", "food factory worker"]],
+  ["Factory operative", "operative", 81, ["factory worker", "production operative", "line worker", "assembly worker"]],
+  ["Machine operator", "operative", 81, ["cnc operator", "press operator"]],
+  ["Food production operative", "operative", 81, ["food operative", "food factory worker"]],
   ["Production supervisor", "production", 81, ["shift supervisor factory", "line leader", "production team leader"]],
   ["Quality inspector", "quality", 81, ["goods inspector", "quality checker"]],
   ["Quality manager", "quality", 81, ["quality assurance manager", "qa manager", "quality engineer"]],
@@ -512,35 +541,35 @@ const ROWS: R[] = [
   /* 82 Transport and mobile machine drivers */
   ["Delivery driver", "driver", 82, ["courier", "van driver", "multi-drop driver"]],
   ["HGV driver", "driver", 82, ["lorry driver", "truck driver", "class 1 driver", "class 2 driver"]],
-  ["Bus driver", "driver", 82, ["coach driver"]],
+  ["Bus driver", "passengerDriver", 82, ["coach driver"]],
   ["Taxi driver", "soleTrader", 82, ["private hire driver", "cab driver", "uber driver", "chauffeur"]],
   ["Forklift driver", "driver", 82, ["forklift operator", "reach truck driver"]],
-  ["Train driver", "driver", 82],
+  ["Train driver", "passengerDriver", 82],
   ["Driver", "driver", 82, ["drivers"]],
 
   /* 91 Elementary trades and related */
-  ["Labourer", "none", 91, ["general labourer", "construction labourer", "groundworker"]],
-  ["Packer", "none", 91, ["packing operative"]],
-  ["Farm worker", "none", 91, ["farm hand", "agricultural worker", "fruit picker"]],
+  ["Labourer", "labourer", 91, ["general labourer", "construction labourer", "groundworker"]],
+  ["Packer", "goodsOperative", 91, ["packing operative"]],
+  ["Farm worker", "farmWorker", 91, ["farm hand", "agricultural worker", "fruit picker"]],
 
   /* 92 Elementary administration and service */
-  ["Cleaner", "none", 92, ["cleaning operative", "office cleaner", "domestic cleaner", "housekeeper", "hotel housekeeper"]],
-  ["Kitchen porter", "none", 92, ["kp", "kitchen assistant", "pot wash"]],
-  ["Warehouse operative", "warehouse", 92, ["warehouse worker", "picker", "stock controller", "warehouse assistant"]],
+  ["Cleaner", "cleaning", 92, ["cleaning operative", "office cleaner", "domestic cleaner", "housekeeper", "hotel housekeeper"]],
+  ["Kitchen porter", "kitchenPorter", 92, ["kp", "kitchen assistant", "pot wash"]],
+  ["Warehouse operative", "warehouseOp", 92, ["warehouse worker", "picker", "stock controller", "warehouse assistant"]],
   ["Warehouse supervisor", "warehouse", 92, ["warehouse team leader", "shift manager warehouse"]],
-  ["Waiter", "none", 92, ["waitress", "waiting staff", "server", "barista"]],
-  ["Bar staff", "none", 92, ["bartender", "bar worker", "barman", "barmaid"]],
-  ["Security officer", "none", 92, ["security guard", "door supervisor", "bouncer"]],
-  ["Security supervisor", "shopFloor", 92, ["security manager"]],
-  ["Postal worker", "none", 92, ["postman", "postwoman", "postie", "mail sorter"]],
+  ["Waiter", "tableService", 92, ["waitress", "waiting staff", "server", "barista"]],
+  ["Bar staff", "tableService", 92, ["bartender", "bar worker", "barman", "barmaid"]],
+  ["Security officer", "security", 92, ["security guard", "door supervisor", "bouncer"]],
+  ["Security supervisor", "securityLead", 92, ["security manager"]],
+  ["Postal worker", "goodsOperative", 92, ["postman", "postwoman", "postie", "mail sorter"]],
   ["Window cleaner", "soleTrader", 92],
-  ["Refuse collector", "none", 92, ["bin man", "waste operative"]],
-  ["Car valeter", "none", 92, ["car washer"]],
+  ["Refuse collector", "cleaning", 92, ["bin man", "waste operative"]],
+  ["Car valeter", "cleaning", 92, ["car washer"]],
 
-  /* Anyone at a desk whose job has no module of its own */
-  ["Apprentice", "desk", 41, ["apprenticeship"]],
-  ["Intern", "desk", 41, ["work experience"]],
-  ["Graduate trainee", "desk", 41, ["graduate", "grad scheme"]],
+  /* Starting out, working for yourself, and a few that fit anywhere */
+  ["Apprentice", "newStarter", 41, ["apprenticeship"]],
+  ["Intern", "newStarter", 41, ["work experience"]],
+  ["Graduate trainee", "newStarter", 41, ["graduate", "grad scheme"]],
   ["Contractor", "soleTrader", 41, ["freelancer", "freelance", "self-employed", "sole trader", "self employed"]],
   ["Volunteer", "volunteer", 92, ["volunteering"]],
   ["Team leader", "teamLeader", 41, ["supervisor", "team manager", "line manager", "manager"]],
@@ -623,8 +652,9 @@ export const TOP_UP_FEET: readonly number[] = [212, 211, 201, 207, 204, 202];
 /* About five modules to tick, at least four: the job modules for the job
  * (three at most), the phone and photo skills for someone on their feet,
  * then the job's skills, then a top-up from the skills. Only modules in
- * `open` (available) are suggested. `nothingForJob` is true when nothing in
- * the library is written for the job, so the picker shows the general note. */
+ * `open` (available) are suggested, so a module not yet built is never
+ * ticked. `nothingForJob` is true for a job not on the list, or while none
+ * of its job modules is available; the picker then shows the general note. */
 export function suggest(job: JobTitle | null, onFeet: boolean | null, open: ReadonlySet<number>, max = 5): { picks: Suggestion[]; nothingForJob: boolean } {
   const out: Suggestion[] = [];
   const title = job?.title ?? null;
@@ -638,8 +668,7 @@ export function suggest(job: JobTitle | null, onFeet: boolean | null, open: Read
   jobs.slice(0, 3).forEach((n) => add(n, own(n)));
   if (onFeet) FALLBACK_SKILLS.forEach((n) => add(n, own(n) ?? ON_FEET_REASON[n] ?? null));
   skills.forEach((n) => add(n, own(n)));
-  /* "none" and "desk" have no job module: nothing is written for the job itself. */
-  const nothingForJob = !job || jobs.length === 0 || out.length === 0;
+  const nothingForJob = !job || !jobs.some((n) => open.has(n));
   for (const n of onFeet ? TOP_UP_FEET : TOP_UP_DESK) {
     if (out.length >= MIN_SUGGESTED) break;
     add(n, onFeet ? (ON_FEET_REASON[n] ?? null) : null);

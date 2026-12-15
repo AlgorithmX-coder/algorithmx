@@ -21,23 +21,27 @@ type Group =
   | "trades"
   | "making"
   | "frontline"
+  | "hands"
+  | "guard"
   | "care"
   | "public";
 
 const GROUPS: Record<Group, readonly ProfileKey[]> = {
-  office: ["pa", "admin", "officeManager", "reception", "medReception"],
-  finance: ["financeAssistant", "payables", "creditControl", "mgmtAccountant", "financeLead", "bookkeeper", "payroll", "audit", "tax", "treasury", "insurance"],
+  office: ["pa", "admin", "officeManager", "reception", "medReception", "newStarter"],
+  finance: ["financeAssistant", "payables", "creditControl", "mgmtAccountant", "financeLead", "bookkeeper", "payroll", "audit", "tax", "treasury", "insurance", "moneyAdvice", "actuary"],
   law: ["solicitor", "litigator", "paralegal", "conveyancer", "inhouse", "compliance", "dataProtection", "cosec", "contracts"],
   people: ["hr", "recruiter", "learning"],
   projects: ["pm", "analyst", "buyer", "leader", "consultant", "teamLeader"],
-  customers: ["sales", "bid", "marketing", "comms", "creative", "journalist", "support", "success", "estate"],
+  customers: ["sales", "bid", "marketing", "comms", "creative", "journalist", "support", "success", "estate", "complaints", "travel"],
   tech: ["developer", "itSupport", "data", "product", "itLeader"],
   build: ["structural", "civil", "services", "architect", "cad", "qs", "surveyor", "site", "safety", "planner"],
-  trades: ["trade", "ownTrade", "builder", "mechanic", "soleTrader", "smallBusiness", "freelanceCreative", "grower"],
+  trades: ["trade", "ownTrade", "builder", "mechanic", "soleTrader", "smallBusiness", "freelanceCreative", "grower", "farm", "personalService", "tutor", "funeral"],
   making: ["maintenance", "production", "quality", "facilities", "housing", "lab", "scientist", "energy"],
-  frontline: ["warehouse", "logistics", "driver", "shopManager", "shopFloor", "hospitality", "events"],
-  care: ["clinicAdmin", "clinician", "pharmacyCounter", "careWorker", "careManager", "social", "therapist"],
-  public: ["teacher", "schoolSupport", "schoolOffice", "schoolLeader", "lecturer", "earlyYears", "civilService", "council", "police", "fire", "enforcement", "forces", "charity", "volunteer", "faith"],
+  frontline: ["warehouse", "warehouseOp", "logistics", "driver", "shopManager", "shopFloor", "hospitality", "kitchen", "tableService", "venue", "events"],
+  hands: ["operative", "labourer", "goodsOperative", "cleaning", "kitchenPorter", "cleaningLead", "farmWorker"],
+  guard: ["security", "securityLead", "enforcement", "cabinCrew", "passengerDriver"],
+  care: ["clinicAdmin", "clinician", "nurse", "paramedic", "alliedHealth", "healthOther", "pharmacyCounter", "careWorker", "careManager", "social", "therapist"],
+  public: ["teacher", "schoolSupport", "schoolOffice", "schoolLeader", "lecturer", "earlyYears", "civilService", "council", "police", "policeStaff", "fire", "forces", "charity", "volunteer", "faith"],
 };
 
 const GROUP_OF = new Map<ProfileKey, Group>(
@@ -91,6 +95,14 @@ export const MODULE_REASON: Reasons = {
   343: "You plan, teach or support learning",
   344: "You serve the public",
   345: "You raise money or support a cause",
+  346: "You take instructions and report problems",
+  347: "You work with food and allergens",
+  348: "You write down what happened",
+  349: "You work with patients",
+  350: "You explain money products or decisions",
+  351: "You work outdoors with land, plants or animals",
+  352: "You look after clients and bookings",
+  353: "You are learning a new job",
 };
 
 /* The skills, said for a group of jobs. A skill a group never gets has no line. */
@@ -199,6 +211,19 @@ const GROUP_REASON: Record<Group, Reasons> = {
     211: "Delivery notes and labels to read fast",
     212: "You work away from a desk",
   },
+  hands: {
+    201: "Rotas and notices come by email",
+    203: "Rotas and checklists live in spreadsheets",
+    207: "Messages to the team in your own words",
+    211: "Labels, notices and forms to read fast",
+    212: "You work away from a desk",
+  },
+  guard: {
+    203: "Logs and rotas live in spreadsheets",
+    207: "Reports in your own words, every time",
+    211: "Photos and paper logs to capture",
+    212: "You work away from a desk",
+  },
   care: {
     201: "Referrals and queries come by email",
     202: "Guidance and records run long",
@@ -229,6 +254,27 @@ const PROFILE_REASON: Partial<Record<ProfileKey, Reasons>> = {
   bookkeeper: { 327: "Helps if you work for yourself" },
   tax: { 317: "Tax rules keep changing" },
   insurance: { 319: "You write to customers about claims" },
+  actuary: { 304: "You explain what the numbers mean" },
+  complaints: { 202: "Complaint files run long", 311: "Some complaints run to many pages", 211: "Letters and forms often arrive on paper", 212: "You work away from a desk" },
+  travel: { 211: "Tickets and documents to read fast", 212: "Bookings and changes on the go" },
+  shopFloor: { 339: "Rotas and team messages come by phone" },
+  kitchen: { 207: "Menus and notices in your own words" },
+  police: { 211: "Notebooks and paper forms to capture" },
+  policeStaff: { 211: "Notebooks and paper forms to capture" },
+  forces: { 211: "Notebooks and paper forms to capture" },
+  newStarter: { 202: "New policies and guides to take in" },
+  kitchenPorter: { 347: "You work in a kitchen" },
+  cleaningLead: { 330: "You report repairs and building faults" },
+  venue: { 336: "Guests write in and leave reviews", 330: "You look after the building" },
+  securityLead: { 339: "You run shifts and rotas", 325: "You assess risks on site" },
+  cabinCrew: { 339: "You work rotas and shifts" },
+  clinician: { 340: "You write clinic letters" },
+  paramedic: { 348: "You record what happened on scene" },
+  grower: { 327: "Helps if you work for yourself" },
+  farm: { 327: "Helps if you run the business", 203: "Yields, costs and records in one place", 211: "Labels, tags and records to capture", 212: "You work away from a desk" },
+  personalService: { 327: "Helps if you work for yourself" },
+  tutor: { 327: "Helps if you work for yourself", 343: "You plan lessons and report progress", 204: "You make worksheets and reports", 211: "Worksheets and handwritten work to capture", 212: "Bookings and messages on the go" },
+  funeral: { 352: "You look after families and arrangements", 204: "You write notices and letters", 211: "Forms and paper records to capture", 212: "Calls and messages happen on the move" },
   leader: { 313: "You read and send status reports", 315: "You sit on or report to a board" },
   consultant: { 316: "You advise leaders on decisions" },
   teamLeader: { 316: "You lead a team" },
@@ -260,12 +306,12 @@ const PROFILE_REASON: Partial<Record<ProfileKey, Reasons>> = {
   shopManager: { 338: "You manage deliveries and stock" },
   hospitality: { 338: "You manage deliveries and stock" },
   events: { 333: "You promote events", 339: "You run staff on the day" },
-  pharmacyCounter: { 339: "You serve customers at a counter", 340: "You work in a health setting" },
+  pharmacyCounter: { 339: "You serve customers at a counter" },
   careManager: { 339: "You run rotas and shifts" },
   schoolSupport: { 343: "You support children's learning" },
   earlyYears: { 343: "You plan and record children's learning" },
   lecturer: { 312: "You turn know-how into courses" },
-  fire: { 325: "You assess risk for a living" },
+  fire: { 325: "You assess risk for a living", 211: "Notebooks and paper forms to capture" },
 };
 
 /* Where one title needs its own words. Keep this short. */
