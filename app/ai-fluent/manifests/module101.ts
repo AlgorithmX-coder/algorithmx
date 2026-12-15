@@ -68,7 +68,7 @@ export const FLUENT_MODULE_101: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Core 1 of 5 · about 20 minutes",
+      eyebrow: "About 20 minutes",
       heading: "It used to answer. Now it does the work.",
       lead: "Not long ago you typed a question and read the reply. Now your AI can read the files you give it, make the finished document, work inside your email and spreadsheets, and carry out a job with several steps. This module shows what yours can do this week, which version you are in, and what stays with you.",
       note: "By the end you will have sorted twelve real requests and run one of them in {{tool}}.",

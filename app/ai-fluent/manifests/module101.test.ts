@@ -119,4 +119,11 @@ describe("AI Fluent 101, What your AI can do now", () => {
     expect(all).not.toMatch(/your firm/i);
     expect(all).not.toMatch(/\{\{(?!tool\}\}|firm\.contact\}\})/);
   });
+
+  it("never shows the library number, and sets its own practice company", () => {
+    const all = strings([M.learn, block, M.promise, M.title, M.practiseLine]).join("\n");
+    expect(all).not.toMatch(/\b101\b|Core \d of/);
+    expect(M.sim?.company).toBe("Tarnbrook Building Services");
+    expect(all).not.toMatch(/Marlow Fenwick|rubric/);
+  });
 });
