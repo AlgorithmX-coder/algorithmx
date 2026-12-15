@@ -16,7 +16,7 @@ import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
 import { binDot, binsNextLabel, binsScore, binVerdict, type BinPicks } from "./binsLogic";
 
-export default function BinsPractice({ practise, fill, setCoach, onComplete, onBack, firmName, learnerName, tool }: PracticeProps<BinsPractise>) {
+export default function BinsPractice({ practise, manifest, fill, setCoach, onComplete, onBack, firmName, learnerName, tool }: PracticeProps<BinsPractise>) {
   const list = practise.requests;
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<BinPicks>({});
@@ -82,7 +82,7 @@ export default function BinsPractice({ practise, fill, setCoach, onComplete, onB
   return (
     <div className="fbn" data-screen="bins" data-item={i} data-picked={picked === undefined ? "0" : "1"}>
       <BrowserFrame tabs={[{ id: "tool", title: meta.tabTitle, icon: meta.logo, url: meta.url }]} active="tool" initials={learnerName.slice(0, 1).toUpperCase()}>
-        <ToolApp key={r.id} tool={tool} tier={practise.tier ?? "enterprise"} tierDetail firmName={firmName} learnerName={learnerName} messages={[]} draft={fill(r.text)} onDraftChange={() => undefined} onSend={() => undefined} canSend={false} />
+        <ToolApp key={r.id} tool={tool} tier={practise.tier ?? "enterprise"} tierDetail firmName={firmName} learnerName={learnerName} recents={manifest.sim?.recents} messages={[]} draft={fill(r.text)} onDraftChange={() => undefined} onSend={() => undefined} canSend={false} />
       </BrowserFrame>
     </div>
   );

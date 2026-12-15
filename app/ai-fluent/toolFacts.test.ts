@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "@/app/ai-cleared/engine/types";
-import { CAN_LABEL, FACTS_CHECKED, factsFor, TOOL_FACTS, UK_LABEL, ukText, type CanKind } from "./toolFacts";
+import { CAN_LABEL, CAN_SUMMARY, FACTS_CHECKED, factsFor, TOOL_FACTS, UK_LABEL, ukTag, type CanKind } from "./toolFacts";
 
 /* The per-tool block is re-checked monthly. Every line must carry its UK
  * mark, its plan, a source and the date it was checked, and keep to the
@@ -49,13 +49,24 @@ describe("toolFacts: the per-tool block", () => {
     }
   });
 
-  it("writes the UK mark with its catch", () => {
-    expect(ukText({ uk: "no" })).toBe("Not in the UK");
-    expect(ukText({ uk: "yes", ukNote: "since 16 June 2026" })).toBe("In the UK, since 16 June 2026");
+  it("shows a UK tag only when there is something to say, in a few words", () => {
+    expect(ukTag({ uk: "no" })).toBe("Not in the UK");
+    expect(ukTag({ uk: "not-stated" })).toBeNull();
+    expect(ukTag({ uk: "yes" })).toBeNull();
+    expect(ukTag({ uk: "yes", ukTag: "In the UK since 16 June 2026" })).toBe("In the UK since 16 June 2026");
+    for (const f of TOOL_FACTS) {
+      const tag = ukTag(f);
+      if (tag) expect(words(tag), f.feature).toBeLessThanOrEqual(7);
+      if (f.uk === "not-stated") expect(f.ukTag, f.feature).toBeUndefined();
+    }
+  });
+
+  it("gives each tool a one-line answer for each of the six things", () => {
+    for (const t of TOOLS) for (const k of Object.keys(CAN_LABEL) as CanKind[]) expect(words(CAN_SUMMARY[t][k]), `${t} ${k}`).toBeLessThanOrEqual(12);
   });
 
   it("keeps the house rules: no em-dash, en-dash as punctuation, emoji or backslash; never 'your firm'", () => {
-    const all = TOOL_FACTS.flatMap((f) => [f.feature, f.detail, f.plan, f.ukNote ?? ""]).join("\n");
+    const all = TOOL_FACTS.flatMap((f) => [f.feature, f.detail, f.plan, f.ukTag ?? ""]).join("\n");
     expect(all.includes(String.fromCharCode(0x2014))).toBe(false);
     expect(all.includes(String.fromCharCode(0x2013))).toBe(false);
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u);

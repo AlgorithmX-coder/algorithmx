@@ -63,12 +63,14 @@ export const FLUENT_MODULE_101: ModuleManifest = {
   promise: "Know what your AI can do this week, which version you are in, and which jobs to give it, keep, or check.",
   shuffleOptions: true,
   passMark: 4,
+  sim: { company: "Tarnbrook Building Services", recents: ["Plot 7 delivery check", "Rota for next week", "Reply about the late parcel", "Gas check letters"] },
+  practiseLine: "12 requests to sort, 1 to send, then 1 mistake to find",
   learn: [
     {
       kind: "intro",
       eyebrow: "Core 1 of 5 · about 20 minutes",
       heading: "It used to answer. Now it does the work.",
-      lead: "A year ago you typed a question and read the reply. Now your AI can read the files you give it, make the finished document, work inside your email and spreadsheets, and carry out a job with several steps. This module shows what yours can do this week, which version you are in, and what stays with you.",
+      lead: "Not long ago you typed a question and read the reply. Now your AI can read the files you give it, make the finished document, work inside your email and spreadsheets, and carry out a job with several steps. This module shows what yours can do this week, which version you are in, and what stays with you.",
       note: "By the end you will have sorted twelve real requests and run one of them in {{tool}}.",
       cta: "Show me the six",
     },
@@ -76,7 +78,7 @@ export const FLUENT_MODULE_101: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · six things it can do now",
       heading: "Six things it can do now, with a job for each.",
-      lead: "Each one can save you time this week. Each one still needs you to check what comes back.",
+      lead: "You can use each one this week. Each one still needs you to check what comes back.",
       cards: [
         { title: "Reads what you give it", tag: "Site", body: "Photograph the delivery note in the site cabin and ask which lines are short against the order. It reads photos, scans, PDFs and spreadsheets. Check each count against the paper before you chase the supplier." },
         { title: "Looks things up", tag: "Kitchen", body: "Ask what changed in the latest guidance on allergen labelling, with links. It searches the web and lists its sources. Open two of them before you change a menu card." },
@@ -116,9 +118,9 @@ export const FLUENT_MODULE_101: ModuleManifest = {
       kind: "toolFacts",
       eyebrow: "Learn · what yours can do",
       heading: "What yours can do now, checked this month.",
-      lead: "Your tool first. Each line says whether it works in the UK, which kind of plan has it, and where we checked. Tap another tool to compare.",
+      lead: "Your tool first. Which version you are in, then the six things, each with a one-line answer for your tool. Tap another tool to compare.",
       topics: ["version", "can"],
-      note: "\"No UK limit found\" means the maker's page sets no country limit. Your company can still switch any of it off.",
+      note: "Tap a row to see the detail, the kind of plan that has it, and where we checked.",
     },
     {
       kind: "cards",

@@ -35,7 +35,7 @@ export default function KeyCardDrawer({
   if (!own) return null;
   const [key, ...more] = own.screens;
   return (
-    <Drawer name="keycard" label="Key card" eyebrow={`Module ${own.n} · ${own.title}`} onClose={onClose} returnFocus={returnFocus}>
+    <Drawer name="keycard" label="Key card" eyebrow={`${numbered(own.n, " · ")}${own.title}`} onClose={onClose} returnFocus={returnFocus}>
       <KeyCardView L={key} label={keyCardLabel(key, own.title)} t={t} firm={firm} action={saveButton?.(key, own)} />
       {more.map((L, i) => (
         <details key={i} className="cvp-kc-fold">
@@ -49,7 +49,7 @@ export default function KeyCardDrawer({
           {earlier.map((s) => (
             <details key={s.n} className="cvp-kc-fold">
               <summary>
-                Module {s.n}: {s.title}
+                {numbered(s.n, ": ")}{s.title}
               </summary>
               {s.screens.map((L, i) => (
                 <KeyCardView key={i} L={L} label={keyCardLabel(L, s.title)} t={t} firm={firm} action={saveButton?.(L, s)} />
@@ -175,4 +175,10 @@ export function KeyCardView({ L, label, t, firm, action }: { L: LearnScreen; lab
       {action}
     </article>
   );
+}
+
+/* Edition 1 cards carry their module number; a library module (101 and
+ * up) never shows its number to a learner, only its title. */
+function numbered(n: number, sep: string): string {
+  return n < 100 ? `Module ${n}${sep}` : "";
 }

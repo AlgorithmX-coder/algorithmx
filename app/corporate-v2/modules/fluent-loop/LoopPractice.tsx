@@ -227,7 +227,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               Attached in {toolName}: {material.title} · {material.kind}
             </p>
           )}
-          <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp)}</p>
+          <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp, manifest.n >= 100)}</p>
         </>
       ),
       back: onBack,
@@ -514,6 +514,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 tier="enterprise"
                 firmName={firmName}
                 learnerName={learnerName}
+                recents={manifest.sim?.recents}
                 messages={toolMsgs}
                 draft={draft}
                 onDraftChange={setDraft}
