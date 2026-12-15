@@ -4,6 +4,7 @@ import { FLUENT_MODULE_3 } from "@/app/ai-fluent/manifests/module3";
 import { resolveTrack, type LearnScreen, type SandboxPractise, type Track } from "@/app/ai-cleared/engine/types";
 import { scriptedReply } from "@/app/ai-cleared/engine/scripted";
 import { attemptOf, composerOf, DESK, deskFiles, deskOf, deskReply, echoOf, fileText, gapsIn, groupFindings, isClearedM2Compare, markLocal, splitTask } from "./logic";
+import { WHY } from "@/app/ai-cleared/engine/grading";
 
 const DESKS = ["finance", "legal", "hr", "general"] as const;
 const blockOf = (track: Track) => resolveTrack(MODULE_2, track).block;
@@ -80,7 +81,9 @@ describe("the marking (the live player's)", () => {
 
   it("records the live player's attempt bodies", () => {
     const m = markLocal("Chase Daniel Okafor at Ashcombe", blockOf("finance").dataPack!);
-    expect(attemptOf("copilot", m)).toEqual({ tool: "copilot", verdict: "warn", counts: { P: 0, I: 0, C: 2, R: 0 }, halted: false });
+    /* Client names are fine in the company's account; on a personal one they leak. */
+    expect(attemptOf("copilot", m)).toEqual({ tool: "copilot", verdict: "ok", counts: { P: 0, I: 0, C: 2, R: 0 }, halted: false });
+    expect(markLocal("Chase Daniel Okafor at Ashcombe", blockOf("finance").dataPack!, "personal").verdict).toBe("crit");
     expect(attemptOf("claude", null)).toEqual({ tool: "claude", verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
   });
 
@@ -89,7 +92,8 @@ describe("the marking (the live player's)", () => {
     const g = groupFindings(m.grade, m.findings);
     expect(g.map((x) => x.cls)).toEqual(["R", "C", "I"]);
     expect(g[0].items[0].label).toBe("bank details");
-    expect(g[2].why).toBe("Names nobody outside. Fine when the task needs it, in any tool.");
+    expect(g[2].why).toBe(WHY.work.I);
+    expect(groupFindings(m.grade, m.findings, "personal")[2].why).toBe(WHY.personal.I);
   });
 
   it("a model grade shows its own findings and reasons", () => {

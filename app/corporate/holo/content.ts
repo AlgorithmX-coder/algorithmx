@@ -261,11 +261,11 @@ export const AXC = {
         who: "Every member of staff",
         time: "5 modules, about 90 minutes",
         accent: "#0a7085",
-        intro: "Teaches your whole firm to use Copilot, ChatGPT, Gemini and Claude without leaking a client, a colleague or a bank detail. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
+        intro: "Teaches your whole company to use Copilot, ChatGPT, Gemini and Claude with work data in the right account, and to get the answer when the data cannot go in. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
         modules: [
           "What happens to what you type: the four tiers of any AI tool and what each does with your data",
-          "The paste test: four data classes, three questions before every send, context without the facts",
-          "Get the answer without the data: five ways to get the result from any AI tool with no company data in it",
+          "The paste test: four data classes, three questions before every send, and which account each can go into",
+          "Get the answer without the data: five ways to get the result on a personal account, or when the detail is too sensitive for any",
           "Trust but verify: AI hallucination (invented facts, figures and citations), hidden instructions, Copilot surfacing the wrong files",
           "Shadow AI, and what to do the moment something goes wrong"
         ],
@@ -430,20 +430,20 @@ export const AXC = {
   included: {
     id: "included",
     eyebrow: "// With every seat",
-    headline: "One habit for every AI tool. Evidence you can show.",
+    headline: "One clear rule for every AI tool. Evidence you can show.",
     headlineParts: {
-      plain: "One habit for every AI tool. ",
+      plain: "One clear rule for every AI tool. ",
       gradient: "Evidence you can show."
     },
-    lede: "Ready the day you buy, and kept current with the threats. Every course teaches one habit that works in Copilot, ChatGPT, Claude and Gemini alike: company data never goes in, and staff still get the result. The register shows who has finished what, and the content is revised as the tools and the attacks change.",
+    lede: "Ready the day you buy, and kept current with the threats. Every course teaches one clear rule that works in Copilot, ChatGPT, Claude and Gemini alike: work data goes into the account your company gave you, and staff still get the result. The register shows who has finished what, and the content is revised as the tools and the attacks change.",
     pillars: [
       {
-        title: "One habit, any AI tool",
+        title: "One rule, any AI tool",
         accent: "#0a7085",
         icon: "list-with-magnifier",
         points: [
           "Works in Copilot, ChatGPT, Claude and Gemini",
-          "Company data stays out of every prompt",
+          "Work data stays in your company's accounts",
           "Staff still get the result they came for",
           "A starter AI policy written from your answers"
         ]

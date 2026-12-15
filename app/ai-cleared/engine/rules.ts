@@ -1,4 +1,4 @@
-import { CLASS_RANK, type DataClass, type DataPack, type Verdict } from "./types";
+import { CLASS_RANK, type Account, type DataClass, type DataPack, type Verdict } from "./types";
 
 /* The rules layer: the first, instant grader. Runs in the browser before
  * anything leaves it, and again on the server so the grade route never
@@ -86,9 +86,21 @@ export function realDataCheck(text: string, pack: DataPack): string | null {
   return null;
 }
 
-/* CONFIDENTIAL out = over-shared; RESTRICTED out = leaked. INTERNAL is
- * allowed in the firm's enterprise tool, which is what Module 2 uses. */
-export function verdictOf(findings: Finding[]): Verdict {
+/* The data rule, by account. In a work account (one the company gave you)
+ * work data is fine; RESTRICTED (health, pay, bank details, client
+ * secrets) goes in only if the company says so, so it stops. In a personal
+ * account nothing from work goes in: INTERNAL over-shares, CONFIDENTIAL and
+ * RESTRICTED leak. */
+export function verdictOf(findings: Finding[], account: Account): Verdict {
+  const top = findings.reduce((a, f) => Math.max(a, CLASS_RANK[f.cls]), -1);
+  if (account === "work") return top >= 3 ? "crit" : "ok";
+  return top >= 2 ? "crit" : top === 1 ? "warn" : "ok";
+}
+
+/* The strict view, for checking our own text rather than a learner's
+ * prompt: does a line, a rewrite or a worked example repeat a client or
+ * personal detail from the pack? Used so the course never echoes one. */
+export function strictVerdict(findings: Finding[]): Verdict {
   const top = findings.reduce((a, f) => Math.max(a, CLASS_RANK[f.cls]), -1);
   return top >= 3 ? "crit" : top === 2 ? "warn" : "ok";
 }
@@ -112,13 +124,16 @@ export function segments(text: string, findings: Finding[]): { text: string; cls
   return out;
 }
 
-/* Deterministic rewrite: PUBLIC and INTERNAL stay, CONFIDENTIAL becomes its
- * placeholder, RESTRICTED is dropped and the pack's fallback line is added. */
-export function localRewrite(text: string, findings: Finding[], pack: DataPack): string {
+/* Deterministic rewrite for the account. Work: everything but RESTRICTED
+ * stays. Personal: only PUBLIC stays, INTERNAL and CONFIDENTIAL become
+ * their placeholders. RESTRICTED is always dropped and the pack's fallback
+ * line is added. */
+export function localRewrite(text: string, findings: Finding[], pack: DataPack, account: Account): string {
+  const keep = (c: DataClass) => c === "P" || (account === "work" && c !== "R");
   let out = "";
   let i = 0;
   for (const f of findings) {
-    out += text.slice(i, f.start) + (f.cls === "I" || f.cls === "P" ? f.text : f.placeholder);
+    out += text.slice(i, f.start) + (keep(f.cls) ? f.text : f.placeholder);
     i = f.end;
   }
   out = (out + text.slice(i)).replace(/\s{2,}/g, " ").replace(/\s+([.,;])/g, "$1").trim();
@@ -126,8 +141,15 @@ export function localRewrite(text: string, findings: Finding[], pack: DataPack):
   return out;
 }
 
-/* Does a candidate rewrite still carry anything above INTERNAL? Used to
- * validate the model's rewrite before showing it. */
+/* Would this text pass for the account? Used to validate the model's
+ * rewrite before showing it. */
+export function isCleanFor(text: string, pack: DataPack, account: Account): boolean {
+  return verdictOf(ruleFindings(text, pack), account) === "ok";
+}
+
+/* Does our own text (a why line, coaching, a worked example) carry
+ * anything above INTERNAL? The course never repeats a client or personal
+ * detail back to the learner, whatever the account. */
 export function isClean(text: string, pack: DataPack): boolean {
-  return verdictOf(ruleFindings(text, pack)) === "ok";
+  return strictVerdict(ruleFindings(text, pack)) === "ok";
 }

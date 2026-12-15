@@ -46,10 +46,11 @@ describe("AI Fluent module 1, the safety rules in brief", () => {
   it("resolves every placeholder to the one generic view, with no firm policy in it", () => {
     const text = fill(strings(recap).join("\n"), { firm: DEFAULT_FIRM, tool: "copilot" });
     expect(text).not.toMatch(/\{\{/);
-    expect(text).toContain("RESTRICTED never goes in");
-    expect(text).toContain("CONFIDENTIAL goes in as placeholders");
+    expect(text).toContain("RESTRICTED needs a yes");
+    expect(text).toContain("CONFIDENTIAL stays out of a personal account");
     expect(text).toContain("Tell your manager or IT team today");
-    expect(text).toContain("Company data stays out of every AI tool");
+    expect(text).toContain("Work data goes into your company's account");
+    expect(text).not.toContain("Company data stays out of every AI tool");
     expect(text).not.toMatch(/approved/i);
   });
 

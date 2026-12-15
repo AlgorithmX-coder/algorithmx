@@ -225,6 +225,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             </p>
           )}
           <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp)}</p>
+          <p className="fll-p fll-muted">You are in {toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.</p>
         </>
       ),
       back: onBack,
@@ -259,7 +260,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             body: (
               <LeakBody
                 leak={leak}
-                line={sentHere ? "" : "That send would have leaked. Use the cleared version and send again; the turn does not count."}
+                line={sentHere ? "" : "That send has something that needs a yes from your company. Use the cleared version and send again; the turn does not count."}
                 onUse={(r) => setDraft(r)}
               />
             ),
