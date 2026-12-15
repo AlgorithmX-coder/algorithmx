@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover";
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -586,15 +586,52 @@ export interface CheckRunLine {
   /* Small print, such as a footer. */
   quiet?: boolean;
 }
-/* A plain floor plan for a drawing (module 320): rooms, door tags and
- * figured dimensions, in the plan's own units. The text alternative is
- * read instead of the picture. */
+/* A door on a general arrangement plan. Walls run either across ("h") or
+ * up and down ("v"); "low" and "high" are the ends of the opening with the
+ * smaller and larger coordinate. */
+export interface CheckRunPlanDoor {
+  tag: string;
+  /* The centre of the opening, on the wall's centre line. */
+  x: number;
+  y: number;
+  wall: "h" | "v";
+  /* The opening's width. */
+  width: number;
+  leaves: 1 | 2;
+  /* A single leaf hangs at the low (-1) or high (1) end of the opening. */
+  hinge: -1 | 1;
+  /* The side of the wall it opens to: -1 up or left, 1 down or right. */
+  swing: -1 | 1;
+  /* The side of the wall its tag sits on, the room the door serves. */
+  side: -1 | 1;
+  /* Where the tag goes, if the usual place is crowded. */
+  tagAt?: { x: number; y: number };
+  /* Double-acting: the leaves swing both ways, as on a cross-corridor
+   * doorset, so both swings are drawn. */
+  both?: boolean;
+}
+/* A small building's general arrangement plan (module 320), in
+ * millimetres: walls with real openings, doors with swings, windows, room
+ * names, grid lines, figured dimensions, a north point and a title block.
+ * The text alternative is read instead of the picture. */
 export interface CheckRunPlan {
+  /* The sheet, in millimetres: its top left corner and size. */
+  x: number;
+  y: number;
   w: number;
   h: number;
-  rooms: { x: number; y: number; w: number; h: number; label?: string }[];
-  doors: { x: number; y: number; tag: string }[];
+  /* Wall centre lines, each straight across or straight up, and thickness. */
+  walls: { x1: number; y1: number; x2: number; y2: number; t: number; ext?: boolean }[];
+  /* A label may break over lines at a newline; `size` shrinks it for a small room. */
+  rooms: { x: number; y: number; label: string; size?: number }[];
+  doors: CheckRunPlanDoor[];
+  windows: { x: number; y: number; wall: "h" | "v"; width: number }[];
+  /* A grid line runs along x ("x": a vertical line at x = at) or y. */
+  grids: { label: string; axis: "x" | "y"; at: number; from: number; to: number }[];
+  /* Figured dimensions; vertical ones read beside the line. */
   dims: { x1: number; y1: number; x2: number; y2: number; text: string }[];
+  north: { x: number; y: number };
+  titleBlock: { x: number; y: number; w: number; firm: string; rows: { label: string; value: string }[]; revisions: string[][] };
   alt: string;
 }
 export interface CheckRunDoc {
