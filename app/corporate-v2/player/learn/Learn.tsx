@@ -154,7 +154,7 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
         <>
           {lead && <p className="cv2-p">{lead}</p>}
           {coach?.body}
-          {note && <p className="cvp-coach-note">{note}</p>}
+          {note && <p className="cvp-coach-note cvp-coach-key">{note}</p>}
         </>
       ),
       verdict: coach?.verdict ?? null,

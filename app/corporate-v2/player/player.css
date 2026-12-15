@@ -152,6 +152,11 @@
 .cvp-coach-stem.cvp-scenario { font-size: 14px; }
 .cvp-coach-stem:not(.cvp-scenario) { font-weight: 700; color: var(--cv2-accent-dark); }
 .cvp-coach-note { margin: 0; font-size: 12.5px; color: var(--cv2-muted); }
+/* AI Cleared: a screen's closing note is its point, so it reads as one,
+ * never as small grey print (UAT 12-14). The generic AI rule likewise. */
+.cv2[data-look="cleared"] .cvp-coach-key { padding: 11px 12px; border-left: 3px solid var(--cv2-accent); background: var(--cv2-accent-soft); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--cv2-ink); }
+.cv2[data-look="cleared"] .cvp-airules .cvp-rule-line { font-size: 13.5px; color: var(--cv2-ink); }
+.cv2[data-look="cleared"] .cvp-airules[data-kind="generic"] .cvp-rule-line:first-child { font-weight: 600; }
 .cvp-coach-point { margin: 0; padding: 11px 12px; border-left: 3px solid var(--cv2-accent); background: var(--cv2-accent-soft); border-radius: 0 8px 8px 0; font-size: 13.5px; color: var(--cv2-ink); }
 .cvp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .cvp-opts[data-variant="text"] { flex-direction: column; gap: 8px; }
