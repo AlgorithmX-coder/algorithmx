@@ -648,6 +648,9 @@ export interface CheckRunPractise {
   prompt: string;
   docs: CheckRunDoc[];
   steps: CheckRunStep[];
+  /* "phone": the tool is drawn as a phone app, for work done away from a
+   * desk (module 326). Default: the tool in a browser. */
+  device?: "phone";
 }
 
 /* ---- Cyber Awareness practices ---- */
