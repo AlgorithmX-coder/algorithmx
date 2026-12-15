@@ -606,6 +606,9 @@ export interface CheckRunPlanDoor {
   side: -1 | 1;
   /* Where the tag goes, if the usual place is crowded. */
   tagAt?: { x: number; y: number };
+  /* Double-acting: the leaves swing both ways, as on a cross-corridor
+   * doorset, so both swings are drawn. */
+  both?: boolean;
 }
 /* A small building's general arrangement plan (module 320), in
  * millimetres: walls with real openings, doors with swings, windows, room
@@ -619,7 +622,8 @@ export interface CheckRunPlan {
   h: number;
   /* Wall centre lines, each straight across or straight up, and thickness. */
   walls: { x1: number; y1: number; x2: number; y2: number; t: number; ext?: boolean }[];
-  rooms: { x: number; y: number; label: string }[];
+  /* A label may break over lines at a newline; `size` shrinks it for a small room. */
+  rooms: { x: number; y: number; label: string; size?: number }[];
   doors: CheckRunPlanDoor[];
   windows: { x: number; y: number; wall: "h" | "v"; width: number }[];
   /* A grid line runs along x ("x": a vertical line at x = at) or y. */

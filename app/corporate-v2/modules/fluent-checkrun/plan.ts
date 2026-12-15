@@ -52,14 +52,15 @@ export function wallOf(walls: Wall[], o: Opening): Wall | undefined {
 const at = (d: CheckRunPlanDoor, u: number, v: number) => (d.wall === "h" ? { x: d.x + u, y: d.y + v } : { x: d.x + v, y: d.y + u });
 
 /* A door's leaves and swing arcs as SVG path data, drawn from the face of
- * the wall it opens to. */
+ * the wall it opens to. A double-acting door is drawn swung both ways. */
 export function doorPaths(d: CheckRunPlanDoor, t: number): string[] {
-  const face = d.swing * (t / 2);
+  const swings = d.both ? [d.swing, -d.swing] : [d.swing];
   const leaves = d.leaves === 2 ? [{ hinge: -1, w: d.width / 2 }, { hinge: 1, w: d.width / 2 }] : [{ hinge: d.hinge, w: d.width }];
-  return leaves.map(({ hinge, w }) => {
+  return swings.flatMap((swing) => leaves.map(({ hinge, w }) => {
+    const face = swing * (t / 2);
     const hingeU = hinge * (d.width / 2);
     const h0 = at(d, hingeU, face);
-    const tip = at(d, hingeU, face + d.swing * w);
+    const tip = at(d, hingeU, face + swing * w);
     const latch = at(d, hingeU - hinge * w, face);
     /* the arc turns from the open leaf back to the latch side of the
      * opening; its direction follows from where those points lie */
@@ -67,7 +68,7 @@ export function doorPaths(d: CheckRunPlanDoor, t: number): string[] {
     const sweep = cross > 0 ? 1 : 0;
     const r = (n: number) => Math.round(n);
     return `M${r(h0.x)} ${r(h0.y)}L${r(tip.x)} ${r(tip.y)}A${r(w)} ${r(w)} 0 0 ${sweep} ${r(latch.x)} ${r(latch.y)}`;
-  });
+  }));
 }
 
 /* Door tags are this size on the sheet, and sit this far from the wall. */

@@ -33,6 +33,11 @@ describe("general arrangement geometry", () => {
     expect(doorPaths(door({ hinge: 1 }), 300)).toEqual(["M5500 150L5500 1150A1000 1000 0 0 1 4500 150"]);
     expect(doorPaths(door({ swing: -1 }), 300)).toEqual(["M4500 -150L4500 -1150A1000 1000 0 0 1 5500 -150"]);
     expect(doorPaths(door({ leaves: 2, width: 1800 }), 300)).toHaveLength(2);
+    /* a double-acting pair is drawn swung both ways: the second pair mirrors the first across the wall */
+    const both = doorPaths(door({ leaves: 2, width: 1800, both: true }), 300);
+    expect(both).toHaveLength(4);
+    expect(both.slice(0, 2)).toEqual(doorPaths(door({ leaves: 2, width: 1800 }), 300));
+    expect(both.slice(2)).toEqual(doorPaths(door({ leaves: 2, width: 1800, swing: -1 }), 300));
   });
 
   it("puts a tag on its room's side, past the latch when the door swings that way", () => {

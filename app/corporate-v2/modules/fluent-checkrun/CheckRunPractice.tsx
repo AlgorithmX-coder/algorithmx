@@ -420,11 +420,20 @@ function Plan({ plan, fill, live, marks, onPick }: { plan: CheckRunPlan; fill: (
             </g>
           ))}
 
-          {plan.rooms.map((r) => (
-            <text key={r.label} x={r.x} y={r.y} className="fck-ga-room" fontSize={560}>
-              {fill(r.label)}
-            </text>
-          ))}
+          {plan.rooms.map((r) => {
+            /* a label over two lines stays centred on its point */
+            const rows = fill(r.label).split("\n");
+            const size = r.size ?? 560;
+            return (
+              <text key={r.label} x={r.x} y={r.y} className="fck-ga-room" fontSize={size}>
+                {rows.map((row, i) => (
+                  <tspan key={i} x={r.x} dy={i === 0 ? -((rows.length - 1) * size * 1.15) / 2 : size * 1.15}>
+                    {row}
+                  </tspan>
+                ))}
+              </text>
+            );
+          })}
 
           {plan.dims.map((d, i) => {
             const v = d.x1 === d.x2;
