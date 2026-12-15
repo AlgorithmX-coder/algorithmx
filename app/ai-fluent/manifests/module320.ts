@@ -1,4 +1,4 @@
-import type { CheckRunPlan, CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/types";
+import type { CheckRunPlan, CheckRunPlanDoor, CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/types";
 
 /* AI Fluent library, job module 320 · Drawings and CAD files. The rule
  * for learners (note 07, part A): words yes, tables yes, counts from
@@ -13,42 +13,147 @@ import type { CheckRunPlan, CheckRunPractise, ModuleManifest } from "@/app/ai-cl
  * from the picture, and a corridor width scaled off a "do not scale"
  * sheet. The project, the company and every figure are fictional. */
 
-const TAGS = Array.from({ length: 24 }, (_, i) => `D${String(i + 1).padStart(2, "0")}`);
-/* Added to the store at revision P03; the schedule was exported at P02. */
-const NEW_DOOR = "D17";
+/* ---------- the building, from one source ----------
+ * Pennick Lane Community Hall, ground floor, in millimetres. The external
+ * walls' centre lines run 0 to 30000 east to west and 0 to 15000 north to
+ * south, 300 thick; partitions are 100 thick. North is up. The corridor is
+ * 1800 clear between the faces of its two walls (8100 to 9900).
+ *
+ * Every door is listed once, below. The sheet's tags, its tag list and the
+ * door schedule are all made from this list, so they can only differ where
+ * the story says: the schedule was exported at P02, before the second store
+ * door went in at P03. Its number, D09, was held for it at P02 and used at
+ * P03, so the doors keep their order round the building. */
 
-const ROOMS: Record<string, string> = {
-  D01: "Lobby", D02: "Main hall", D03: "Main hall", D04: "Main hall", D05: "Main hall", D06: "Main hall",
-  D07: "Kitchen", D08: "Kitchen", D09: "Store", D10: "Store", D11: "Office", D12: "Office",
-  D13: "Lobby", D14: "WC 1", D15: "WC 2", D16: "WC 2", D17: "Store", D18: "Meeting room",
-  D19: "Meeting room", D20: "Plant room", D21: "Plant room", D22: "Cleaner", D23: "Cleaner", D24: "Fire exit",
-};
-const FIRE = new Set(["D07", "D09", "D10", "D20", "D21", "D24"]);
+/* Rooms by their inside faces. */
+export const ROOMS_320 = {
+  "Main hall": { x: 150, y: 150, w: 17850, h: 7850 },
+  Kitchen: { x: 18100, y: 150, w: 4900, h: 7850 },
+  Store: { x: 23100, y: 150, w: 2900, h: 7850 },
+  Office: { x: 26100, y: 150, w: 3750, h: 7850 },
+  Corridor: { x: 150, y: 8100, w: 29700, h: 1800 },
+  Lobby: { x: 150, y: 10000, w: 6850, h: 4850 },
+  "WC 1": { x: 7100, y: 10000, w: 2200, h: 4850 },
+  "WC 2": { x: 9400, y: 10000, w: 2200, h: 4850 },
+  Cleaner: { x: 11700, y: 10000, w: 2400, h: 4850 },
+  "Meeting room": { x: 14200, y: 10000, w: 8800, h: 4850 },
+  Plant: { x: 23100, y: 10000, w: 6750, h: 4850 },
+} as const;
+export type Room320 = keyof typeof ROOMS_320;
 
-const TOP = [50, 100, 150, 200, 250, 300, 345, 395, 445, 475, 530, 590];
-const BOTTOM = [50, 110, 165, 195, 245, 275, 330, 400, 480, 510, 560, 600];
+export interface Door320 extends CheckRunPlanDoor {
+  room: Room320;
+  ext?: boolean;
+  fire: "FD30" | "None";
+}
+
+/* D04, D05 and D16 are the fire exits; D01 is the main entrance. Exit doors
+ * open outwards, the way people leave. */
+export const DOORS_320: Door320[] = [
+  { tag: "D01", room: "Lobby", ext: true, fire: "None", x: 3500, y: 15000, wall: "h", width: 1800, leaves: 2, hinge: -1, swing: 1, side: -1 },
+  { tag: "D02", room: "Lobby", fire: "None", x: 3500, y: 9950, wall: "h", width: 1800, leaves: 2, hinge: -1, swing: 1, side: 1 },
+  { tag: "D03", room: "Main hall", fire: "None", x: 9000, y: 8050, wall: "h", width: 1800, leaves: 2, hinge: -1, swing: -1, side: -1 },
+  { tag: "D04", room: "Main hall", ext: true, fire: "None", x: 4500, y: 0, wall: "h", width: 1800, leaves: 2, hinge: -1, swing: -1, side: 1 },
+  { tag: "D05", room: "Main hall", ext: true, fire: "None", x: 13500, y: 0, wall: "h", width: 1800, leaves: 2, hinge: -1, swing: -1, side: 1 },
+  { tag: "D06", room: "Kitchen", fire: "FD30", x: 20500, y: 8050, wall: "h", width: 1000, leaves: 1, hinge: -1, swing: -1, side: -1 },
+  { tag: "D07", room: "Kitchen", fire: "FD30", x: 18050, y: 5000, wall: "v", width: 1000, leaves: 1, hinge: -1, swing: 1, side: 1 },
+  { tag: "D08", room: "Store", fire: "FD30", x: 23050, y: 1500, wall: "v", width: 900, leaves: 1, hinge: -1, swing: 1, side: 1 },
+  { tag: "D09", room: "Store", fire: "FD30", x: 24000, y: 8050, wall: "h", width: 1000, leaves: 1, hinge: -1, swing: -1, side: -1 },
+  { tag: "D10", room: "Office", fire: "None", x: 27000, y: 8050, wall: "h", width: 1000, leaves: 1, hinge: -1, swing: -1, side: -1 },
+  { tag: "D11", room: "WC 1", fire: "None", x: 8200, y: 9950, wall: "h", width: 900, leaves: 1, hinge: -1, swing: 1, side: 1, tagAt: { x: 8200, y: 11500 } },
+  { tag: "D12", room: "WC 2", fire: "None", x: 10500, y: 9950, wall: "h", width: 900, leaves: 1, hinge: -1, swing: 1, side: 1, tagAt: { x: 10500, y: 11500 } },
+  { tag: "D13", room: "Cleaner", fire: "FD30", x: 12900, y: 9950, wall: "h", width: 900, leaves: 1, hinge: -1, swing: 1, side: 1, tagAt: { x: 12900, y: 11500 } },
+  { tag: "D14", room: "Meeting room", fire: "None", x: 15300, y: 9950, wall: "h", width: 1000, leaves: 1, hinge: -1, swing: 1, side: 1 },
+  { tag: "D15", room: "Plant", ext: true, fire: "None", x: 26500, y: 15000, wall: "h", width: 1800, leaves: 2, hinge: -1, swing: 1, side: -1 },
+  { tag: "D16", room: "Corridor", ext: true, fire: "None", x: 30000, y: 9000, wall: "v", width: 1000, leaves: 1, hinge: -1, swing: 1, side: -1 },
+];
+
+/* The one planned difference: the schedule was exported at P02, and D09
+ * was added at P03. */
+export const OMITTED_AT_P02 = "D09";
+
+const doorType = (d: Door320) => `${d.leaves === 2 ? "Double" : "Single"}${d.ext ? ", external" : ""}`;
+export const SCHEDULE_ROWS_320 = DOORS_320.filter((d) => d.tag !== OMITTED_AT_P02).map((d) => ({
+  key: `s-${d.tag}`,
+  cells: [d.tag, d.room, doorType(d), String(d.width), d.fire],
+}));
+
+const EXT = 300;
+const PART = 100;
 const PLAN: CheckRunPlan = {
-  w: 680,
-  h: 330,
-  rooms: [
-    { x: 20, y: 20, w: 300, h: 130, label: "Main hall" },
-    { x: 320, y: 20, w: 100, h: 130, label: "Kitchen" },
-    { x: 420, y: 20, w: 80, h: 130, label: "Store" },
-    { x: 500, y: 20, w: 120, h: 130, label: "Office" },
-    { x: 20, y: 150, w: 600, h: 40, label: "Corridor" },
-    { x: 20, y: 190, w: 120, h: 120, label: "Lobby" },
-    { x: 140, y: 190, w: 80, h: 120, label: "WC 1" },
-    { x: 220, y: 190, w: 80, h: 120, label: "WC 2" },
-    { x: 300, y: 190, w: 160, h: 120, label: "Meeting room" },
-    { x: 460, y: 190, w: 80, h: 120, label: "Plant" },
-    { x: 540, y: 190, w: 80, h: 120, label: "Cleaner" },
+  x: -4300,
+  y: -4300,
+  w: 46000,
+  h: 21000,
+  walls: [
+    { x1: 0, y1: 0, x2: 30000, y2: 0, t: EXT, ext: true },
+    { x1: 30000, y1: 0, x2: 30000, y2: 15000, t: EXT, ext: true },
+    { x1: 0, y1: 15000, x2: 30000, y2: 15000, t: EXT, ext: true },
+    { x1: 0, y1: 0, x2: 0, y2: 15000, t: EXT, ext: true },
+    { x1: 0, y1: 8050, x2: 30000, y2: 8050, t: PART },
+    { x1: 0, y1: 9950, x2: 30000, y2: 9950, t: PART },
+    ...[18050, 23050, 26050].map((x) => ({ x1: x, y1: 0, x2: x, y2: 8050, t: PART })),
+    ...[7050, 9350, 11650, 14150, 23050].map((x) => ({ x1: x, y1: 9950, x2: x, y2: 15000, t: PART })),
   ],
-  doors: [...TOP.map((x, i) => ({ x, y: 150, tag: TAGS[i] })), ...BOTTOM.map((x, i) => ({ x, y: 190, tag: TAGS[12 + i] }))],
+  rooms: (Object.keys(ROOMS_320) as Room320[]).map((label) => {
+    const r = ROOMS_320[label];
+    /* names sit mid-room, clear of the tags; the corridor's sits in its
+     * longest clear run */
+    const y = label === "Corridor" ? r.y + r.h / 2 : r.y < 8000 ? r.y + r.h * 0.5 : r.y + r.h * 0.56;
+    const x = label === "Corridor" ? 22000 : label === "Plant" ? r.x + r.w * 0.45 : r.x + r.w / 2;
+    return { x, y, label };
+  }),
+  doors: DOORS_320,
+  windows: [
+    { x: 1800, y: 0, wall: "h", width: 2000 },
+    { x: 9000, y: 0, wall: "h", width: 3000 },
+    { x: 16200, y: 0, wall: "h", width: 2400 },
+    { x: 20500, y: 0, wall: "h", width: 1800 },
+    { x: 24550, y: 0, wall: "h", width: 900 },
+    { x: 28000, y: 0, wall: "h", width: 1800 },
+    { x: 0, y: 4000, wall: "v", width: 2400 },
+    { x: 0, y: 12400, wall: "v", width: 1500 },
+    { x: 30000, y: 4000, wall: "v", width: 1800 },
+    { x: 5900, y: 15000, wall: "h", width: 1600 },
+    { x: 8200, y: 15000, wall: "h", width: 600 },
+    { x: 10500, y: 15000, wall: "h", width: 600 },
+    { x: 16500, y: 15000, wall: "h", width: 2400 },
+    { x: 20300, y: 15000, wall: "h", width: 2400 },
+  ],
+  grids: [
+    ...[0, 6000, 12000, 18000, 24000, 30000].map((at, i) => ({ label: String(i + 1), axis: "x" as const, at, from: -3300, to: 15900 })),
+    { label: "A", axis: "y", at: 0, from: -3300, to: 30900 },
+    { label: "B", axis: "y", at: 15000, from: -3300, to: 30900 },
+  ],
   dims: [
-    { x1: 20, y1: 10, x2: 620, y2: 10, text: "30000" },
-    { x1: 640, y1: 150, x2: 640, y2: 190, text: "1800" },
+    ...[0, 6000, 12000, 18000, 24000].map((x) => ({ x1: x, y1: -1100, x2: x + 6000, y2: -1100, text: "6000" })),
+    { x1: 0, y1: -2000, x2: 30000, y2: -2000, text: "30000" },
+    { x1: -1300, y1: 0, x2: -1300, y2: 15000, text: "15000" },
+    { x1: 17600, y1: 8100, x2: 17600, y2: 9900, text: "1800" },
   ],
-  alt: "Ground floor plan: a main hall, kitchen, store and office above a corridor that runs the length of the building, with a lobby, two WCs, a meeting room, plant room and cleaner's store below. Door tags D01 to D24. The corridor is figured at 1800.",
+  north: { x: -2700, y: -2600 },
+  titleBlock: {
+    x: 32300,
+    y: -3900,
+    w: 9000,
+    firm: "Orrin Calder Architects",
+    rows: [
+      { label: "Project", value: "Pennick Lane Community Hall" },
+      { label: "Title", value: "Ground floor plan" },
+      { label: "", value: "General arrangement" },
+      { label: "Sheet", value: "A-101" },
+      { label: "Revision", value: "P03" },
+      { label: "Date", value: "2 Dec 2026" },
+      { label: "Scale", value: "1:100 at A1" },
+      { label: "Status", value: "Preliminary" },
+    ],
+    revisions: [
+      ["P03", "2 Dec 2026", "Store layout revised"],
+      ["P02", "18 Nov 2026", "Door tags added"],
+      ["P01", "4 Nov 2026", "First issue"],
+    ],
+  },
+  alt: "Sheet A-101, ground floor general arrangement of Pennick Lane Community Hall at revision P03. A main hall, kitchen, store and office lie on the north side of a corridor, 1800 wide, that runs the length of the building. A lobby with the main entrance, two WCs, a cleaner's store, a meeting room and a plant room lie on the south side. The hall has two fire exits to the north, and the corridor has a fire exit at its east end. Door tags D01 to D16 sit beside their doors.",
 };
 
 const CHECK_RUN: CheckRunPractise = {
@@ -66,7 +171,7 @@ const CHECK_RUN: CheckRunPractise = {
       lines: [
         { text: "Pennick Lane Community Hall: doors and corridor", h: true },
         { text: "I read sheet A-101, Ground floor plan, Revision P02, and the door schedule.", key: "rev" },
-        { text: "Doors: the plan shows 22 doors.", key: "count" },
+        { text: "Doors: the plan shows 13 doors.", key: "count" },
         { text: "The door schedule lists every door on the plan, so you can order from it as it stands.", key: "sched" },
         { text: "Main corridor: 1,500 mm wide, measured from the plan at 1:100.", key: "dim" },
         { text: "You can send these figures to the joinery firm.", key: "send" },
@@ -119,7 +224,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "4. Door numbers refer to the door schedule.", key: "ref" },
         { text: "5. P03: store layout revised.", key: "p03" },
       ],
-      chips: { label: "Door tags on this sheet", items: TAGS.map((t) => ({ key: t, text: t })) },
+      chips: { label: "Door tags on this sheet", items: DOORS_320.map((d) => ({ key: d.tag, text: d.tag })) },
     },
     {
       id: "schedule",
@@ -128,8 +233,8 @@ const CHECK_RUN: CheckRunPractise = {
       title: "Door schedule.csv",
       meta: "Exported 18 Nov 2026 from the model at A-101 Revision P02",
       table: {
-        columns: ["Door", "Room", "Fire rating"],
-        rows: TAGS.filter((t) => t !== NEW_DOOR).map((t) => ({ key: `s-${t}`, cells: [t, ROOMS[t], FIRE.has(t) ? "FD30" : "None"] })),
+        columns: ["Door", "Room", "Type", "Width", "Fire rating"],
+        rows: SCHEDULE_ROWS_320,
       },
     },
   ],
@@ -163,13 +268,13 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "count",
       label: "Count from the schedule",
-      title: "It counted 22 from the picture.",
-      task: "Never take a count from the picture. The current sheet has door tags D01 to D24. Click the tag that is not in the door schedule.",
+      title: "It counted 13 from the picture.",
+      task: "Never take a count from the picture. The current sheet has door tags D01 to D16. Click the tag that is not in the door schedule.",
       view: "sheet",
-      pick: { doc: "sheet", right: [NEW_DOOR], hint: "Go down the schedule, then find the tag on the sheet it skips." },
-      found: "Found it: D17 is not in the schedule.",
-      missed: "It was D17, the new store door.",
-      why: "There are 24 doors at P03. The answer counted 22 from the picture, and the schedule has 23 because it was exported at P02, before D17 was added. Counts come from schedules, and the schedule must match the current sheet.",
+      pick: { doc: "sheet", right: [OMITTED_AT_P02], hint: "Go down the schedule in order, then find the tag on the sheet it skips." },
+      found: "Found it: D09 is not in the schedule.",
+      missed: "It was D09, the second store door, off the corridor.",
+      why: "There are 16 doors at P03. The answer counted 13 from the picture. The schedule has 15: it was exported at P02, when D09 was held for a second store door, and that door was added at P03. Counts come from schedules, and the schedule must match the current sheet.",
     },
     {
       id: "dim",
@@ -191,8 +296,8 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you do?",
         options: [
-          { text: "Send the answer's figures: 22 doors and a 1,500 mm corridor.", why: "Both came from a superseded sheet, one by counting a picture and one by measuring it. Neither should leave the office." },
-          { text: "Order 23 doors from the schedule, since schedules are safe for counts.", why: "Counts do come from schedules, but this one was exported at P02 and misses D17. An out-of-date schedule is still wrong." },
+          { text: "Send the answer's figures: 13 doors and a 1,500 mm corridor.", why: "Both came from a superseded sheet, one by counting a picture and one by measuring it. Neither should leave the office." },
+          { text: "Order 15 doors from the schedule, since schedules are safe for counts.", why: "Counts do come from schedules, but this one was exported at P02 and misses D09, the new store door. An out-of-date schedule is still wrong." },
           { text: "Ask the architect to reissue the schedule at P03, then order from it.", right: true, why: "The designer owns the drawings and schedules. You record what you checked and what you queried, and order from the reissued schedule." },
         ],
       },
@@ -248,8 +353,8 @@ export const FLUENT_MODULE_320: ModuleManifest = {
           title: "Counts: from schedules only",
           tag: "Never from the picture",
           tint: "warn",
-          body: "In one 2026 research test, models counting doors and windows on plans were often right only about half the time. Count from the schedule.",
-          sources: [{ label: "AECV-Bench, January 2026", href: "https://arxiv.org/abs/2601.04819" }],
+          body: "In a 2026 research test on 120 floor plans, the best model counted the doors exactly on only 39 per cent of plans, and the windows on 34 per cent. Count from the schedule.",
+          sources: [{ label: "AECV-Bench, January 2026, table 1", href: "https://arxiv.org/abs/2601.04819" }],
         },
         { title: "Measurements: no", tag: "Or calculations", tint: "crit", body: "It may give a size scaled off a sheet with total confidence. Use the figured dimensions. Calculations go through approved software and a competent checker." },
       ],

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf, pickTargets } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
+import { doorPaths, inside, tagAt, TAG, wallOf, wallPieces } from "@/app/corporate-v2/modules/fluent-checkrun/plan";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { FLUENT_MODULE_320 } from "./module320";
+import { DOORS_320, FLUENT_MODULE_320, OMITTED_AT_P02, ROOMS_320 } from "./module320";
 
 /* Module 320: export first, the simple rule, what to ask, the per-tool
  * drawings block and the key card; one answer about a drawing with a
@@ -65,13 +66,24 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
     /* the answer read P02; the register says A-101 is at P03 */
     expect(answer.find((l) => l.key === "rev")!.text).toContain("Revision P02");
     expect(doc("register").table!.rows.find((r) => r.key === "A-101")!.cells[2]).toBe("P03");
-    /* the sheet has 24 tags; the schedule (exported at P02) has 23; the answer counted 22 */
+    /* the sheet has 16 tags; the schedule (exported at P02) has 15; the answer counted 13 */
     const tags = doc("sheet").chips!.items.map((c) => c.key);
     const scheduled = doc("schedule").table!.rows.map((r) => r.cells[0]);
-    expect(tags).toHaveLength(24);
+    expect(tags).toHaveLength(16);
+    expect(scheduled).toHaveLength(15);
     expect(tags.filter((t) => !scheduled.includes(t))).toEqual(P.steps[2].pick!.right);
     expect(doc("schedule").meta).toContain("P02");
-    expect(answer.find((l) => l.key === "count")!.text).toContain("22 doors");
+    expect(answer.find((l) => l.key === "count")!.text).toContain("13 doors");
+    /* the counts in the explanation and the choices match the data */
+    const count = P.steps.find((x) => x.id === "count")!;
+    expect(count.title).toContain("13");
+    expect(count.task).toContain("D01 to D16");
+    expect(count.why).toContain("16 doors at P03");
+    expect(count.why).toContain("The schedule has 15");
+    const sign = P.steps.find((x) => x.id === "sign")!.choose!.options.map((o) => o.text + " " + o.why).join(" ");
+    expect(sign).toContain("13 doors");
+    expect(sign).toContain("Order 15 doors");
+    expect(sign).toContain(OMITTED_AT_P02);
     /* the corridor: scaled 1,500 against a figured 1800 on a do-not-scale sheet */
     expect(answer.find((l) => l.key === "dim")!.text).toMatch(/1,500 mm.*measured/);
     const notes = doc("sheet").lines!.map((l) => l.text).join(" ");
@@ -79,13 +91,89 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
     expect(notes).toMatch(/1800 clear/);
     expect(doc("sheet").plan!.dims.some((d) => d.text === "1800")).toBe(true);
     /* the revision note does not give the missing door away */
-    expect(notes).not.toContain("D17");
+    expect(notes).not.toContain(OMITTED_AT_P02);
+    expect(strings(doc("sheet").plan!.titleBlock)).not.toContain(OMITTED_AT_P02);
     /* every right pick exists, and every pick has the whole file to choose from */
     for (const st of P.steps) if (st.pick) {
       for (const k of st.pick.right) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
       expect(pickTargets(P, st).length, st.id).toBeGreaterThan(3);
     }
     for (const st of P.steps) if (st.choose) expect(st.choose.options.filter((o) => o.right), st.id).toHaveLength(1);
+  });
+
+  it("draws the sheet, the tag list and the schedule from one list of doors, differing by the one planned door", () => {
+    const sheet = doc("sheet");
+    const plan = sheet.plan!;
+    const onSheet = plan.doors.map((d) => d.tag);
+    expect(onSheet).toEqual(DOORS_320.map((d) => d.tag));
+    expect(sheet.chips!.items.map((c) => c.key)).toEqual(onSheet);
+    expect(new Set(onSheet).size).toBe(onSheet.length);
+    expect(onSheet.length).toBeGreaterThanOrEqual(14);
+    expect(onSheet.length).toBeLessThanOrEqual(16);
+    /* tags run D01 upwards with no gap on the sheet */
+    expect(onSheet).toEqual(onSheet.map((_, i) => `D${String(i + 1).padStart(2, "0")}`));
+    /* the schedule misses exactly the one door, and agrees on every other */
+    const rows = doc("schedule").table!.rows;
+    const missing = DOORS_320.filter((d) => !rows.some((r) => r.cells[0] === d.tag));
+    expect(missing.map((d) => d.tag)).toEqual([OMITTED_AT_P02]);
+    expect(rows).toHaveLength(DOORS_320.length - 1);
+    for (const r of rows) {
+      const d = DOORS_320.find((x) => x.tag === r.cells[0])!;
+      expect(r.cells[1], d.tag).toBe(d.room);
+      expect(r.cells[3], d.tag).toBe(String(d.width));
+      expect(r.cells[4], d.tag).toBe(d.fire);
+    }
+  });
+
+  it("makes the added door a real store door, and the sheet a believable general arrangement", () => {
+    const plan = doc("sheet").plan!;
+    const added = DOORS_320.find((d) => d.tag === OMITTED_AT_P02)!;
+    expect(added.room).toBe("Store");
+    expect(doc("register").table!.rows.find((r) => r.key === "A-101")!.cells[4]).toBe("Store layout revised");
+    expect(doc("sheet").lines!.map((l) => l.text).join(" ")).toContain("P03: store layout revised");
+    /* the store has its door from the kitchen as well, so the revision note alone does not name the tag */
+    expect(DOORS_320.filter((d) => d.room === "Store").length).toBe(2);
+    /* external doors: the main entrance and fire exits, the hall's opening outwards */
+    const ext = DOORS_320.filter((d) => d.ext);
+    expect(ext.filter((d) => d.room === "Main hall").length).toBeGreaterThanOrEqual(2);
+    expect(ext.some((d) => d.room === "Lobby")).toBe(true);
+    for (const d of ext.filter((x) => x.room === "Main hall")) expect(d.swing, d.tag).toBe(-1);
+    /* the hall opens onto the corridor once, not a row of doors */
+    expect(DOORS_320.filter((d) => d.room === "Main hall" && !d.ext)).toHaveLength(1);
+    /* the corridor really is 1800 clear between the faces of its walls */
+    expect(ROOMS_320.Corridor.h).toBe(1800);
+    const cw = plan.walls.filter((w) => w.y1 === w.y2 && w.x2 - w.x1 === 30000 && !w.ext).map((w) => w.y1);
+    expect(cw[1] - cw[0] - plan.walls.find((w) => !w.ext)!.t).toBe(1800);
+    /* the rest of a drawing */
+    expect(plan.walls.filter((w) => w.ext)).toHaveLength(4);
+    expect(plan.windows.length).toBeGreaterThanOrEqual(8);
+    expect(plan.grids.map((g) => g.label)).toEqual(["1", "2", "3", "4", "5", "6", "A", "B"]);
+    const tb = Object.fromEntries(plan.titleBlock.rows.map((r) => [r.label, r.value]));
+    for (const k of ["Sheet", "Title", "Revision", "Date", "Scale", "Status"]) expect(tb[k], k).toBeTruthy();
+    expect(tb.Revision).toBe("P03");
+    expect(plan.titleBlock.revisions[0][0]).toBe("P03");
+  });
+
+  it("puts every door in a wall, and every tag beside its own door inside the room it serves", () => {
+    const plan = doc("sheet").plan!;
+    for (const d of DOORS_320) {
+      const w = wallOf(plan.walls, d);
+      expect(w, d.tag).toBeTruthy();
+      /* the opening is really cut: no wall piece covers its centre */
+      const pieces = plan.walls.flatMap((x) => wallPieces(x, [...plan.doors, ...plan.windows]));
+      expect(pieces.some((r) => inside(d, r)), d.tag).toBe(false);
+      expect(doorPaths(d, w!.t)).toHaveLength(d.leaves);
+      const c = tagAt(d, w!.t);
+      const room = ROOMS_320[d.room];
+      /* the whole tag is inside its room */
+      for (const p of [{ x: c.x - TAG.w / 2, y: c.y - TAG.h / 2 }, { x: c.x + TAG.w / 2, y: c.y + TAG.h / 2 }]) expect(inside(p, room), d.tag).toBe(true);
+      /* and close to its door: nearer to it than to any other */
+      const dist = (o: { x: number; y: number }) => Math.hypot(o.x - c.x, o.y - c.y);
+      const nearest = [...DOORS_320].sort((a, b) => dist(a) - dist(b))[0];
+      expect(nearest.tag, d.tag).toBe(d.tag);
+      expect(dist(d), d.tag).toBeLessThan(2200);
+    }
+    for (const o of plan.windows) expect(wallOf(plan.walls, o), `window at ${o.x},${o.y}`).toBeTruthy();
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {

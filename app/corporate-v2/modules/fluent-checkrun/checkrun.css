@@ -75,15 +75,65 @@
 button.fck-chip { cursor: pointer; }
 button.fck-chip:hover:not(:disabled) { border-color: #1d1d1f; }
 
-/* the plan */
-.fck-plan-fig { margin: 0 0 10px; border: 1px solid #e3e3e6; border-radius: 6px; background: #fcfcfd; }
-.fck-plan-fig svg { display: block; width: 100%; height: auto; }
-.fck-room { fill: none; stroke: #1d1d1f; stroke-width: 2; }
-.fck-room-t { font: 9px var(--cv2-sans); fill: #4b4b52; text-anchor: middle; dominant-baseline: middle; }
-.fck-dim line { stroke: #2a5bd7; stroke-width: 0.8; }
-.fck-dim text { font: 600 8.5px var(--cv2-sans); fill: #2a5bd7; text-anchor: middle; }
-.fck-door circle { fill: #fff; stroke: #a33a08; stroke-width: 1; }
-.fck-door text { font: 600 7px var(--cv2-sans); fill: #a33a08; text-anchor: middle; dominant-baseline: central; }
+/* the lines of a file, in their own column */
+.fck-lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* a drawing: the sheet across the top, its notes and its tag list below,
+   side by side where there is room */
+.fck-doc[data-kind="drawing"] { max-width: none; }
+.fck-body[data-kind="drawing"] { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4px 18px; align-items: start; }
+.fck-body[data-kind="drawing"] { margin-bottom: 10px; }
+.fck-body[data-kind="drawing"] .fck-chips { margin-top: 6px; }
+.fck-body[data-kind="drawing"] .fck-chips ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+
+/* the sheet */
+.fck-ga { margin: 0 0 8px; min-width: 0; border: 1px solid #d5d5da; border-radius: 6px; background: #fff; }
+.fck-ga-bar { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid #e3e3e6; }
+.fck-ga-zoom { padding: 4px 10px; border: 1px solid #c9c9ce; border-radius: 6px; background: #fff; font: 600 12.5px var(--cv2-sans); color: #1d1d1f; cursor: pointer; }
+.fck-ga-zoom:hover { border-color: #1d1d1f; }
+.fck-ga-zoom:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+.fck-ga-tip { font-size: 12px; color: #6b6b72; }
+.fck-ga-box { max-width: 100%; overflow: hidden; }
+.fck-ga svg { display: block; width: 100%; height: auto; }
+.fck-ga[data-zoom="1"] .fck-ga-box { overflow: auto; max-height: min(62vh, 600px); overscroll-behavior: contain; cursor: grab; touch-action: pan-x pan-y; }
+.fck-ga[data-zoom="1"] svg { width: max(1150px, 190%); max-width: none; }
+
+.fck-ga svg * { vector-effect: non-scaling-stroke; }
+.fck-ga text { font-family: var(--cv2-sans); text-anchor: middle; dominant-baseline: central; }
+.fck-ga-border { fill: none; stroke: #1d1d1f; stroke-width: 1.2px; }
+.fck-ga-grid line { stroke: #8a8a91; stroke-width: 0.6px; stroke-dasharray: 1400 260 220 260; }
+.fck-ga-grid circle { fill: #fff; stroke: #4b4b52; stroke-width: 1px; }
+.fck-ga-grid text { fill: #1d1d1f; font-weight: 600; }
+.fck-ga-wo { fill: #1d1d1f; stroke: #1d1d1f; stroke-width: 2px; }
+.fck-ga-we { fill: #9b9ba2; }
+.fck-ga-wi { fill: #d4d4d9; }
+.fck-ga-win rect { fill: #fff; stroke: #1d1d1f; stroke-width: 0.8px; }
+.fck-ga-win line { stroke: #1d1d1f; stroke-width: 0.8px; }
+.fck-ga-door path { fill: none; stroke: #1d1d1f; stroke-width: 0.9px; }
+.fck-ga-room { fill: #3a3a40; font-weight: 600; letter-spacing: 0.02em; }
+.fck-ga-dim line { stroke: #2a5bd7; stroke-width: 0.8px; }
+.fck-ga-dim text { fill: #2a5bd7; font-weight: 600; }
+.fck-ga-tag rect { fill: #fff; stroke: #a33a08; stroke-width: 1px; }
+.fck-ga-tag text { fill: #a33a08; font-weight: 700; }
+.fck-ga-tag[data-live="1"] { cursor: pointer; }
+.fck-ga-tag[data-live="1"]:hover rect { fill: #fff3d6; stroke-width: 1.6px; }
+.fck-ga-tag[data-state="right"] rect { fill: var(--cv2-ok-soft); stroke: var(--cv2-ok); stroke-width: 1.6px; }
+.fck-ga-tag[data-state="right"] text { fill: var(--cv2-ok); }
+.fck-ga-tag[data-state="wrong"] rect { fill: var(--cv2-crit-soft); stroke: var(--cv2-crit); }
+.fck-ga-tag[data-state="mark"] rect { fill: #fff3d6; stroke: #d99a2b; stroke-width: 1.6px; }
+.fck-ga-north circle { fill: none; stroke: #1d1d1f; stroke-width: 1px; }
+.fck-ga-north path { fill: #1d1d1f; }
+.fck-ga-north text { fill: #1d1d1f; font-weight: 700; }
+.fck-ga-tb rect { fill: #fff; stroke: #1d1d1f; stroke-width: 1.2px; }
+.fck-ga-tb line { stroke: #1d1d1f; stroke-width: 0.8px; }
+.fck-ga-tb text { text-anchor: start; }
+.fck-ga-tb-firm { fill: #1d1d1f; font-weight: 700; }
+.fck-ga-tb-l { fill: #6b6b72; text-transform: uppercase; letter-spacing: 0.08em; }
+.fck-ga-tb-v { fill: #1d1d1f; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .fck-body[data-kind="drawing"] { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 760px) {
   .fck-top { padding: 8px 12px; }
