@@ -261,6 +261,14 @@ describe("the module as a whole", () => {
     expect(sheet).toBe(FUNCTION_SHEET);
   });
 
+  it("puts every named weekday on the right date for the coming spring", () => {
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const found = [...all.matchAll(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)\b/g)];
+    expect(found.length).toBeGreaterThan(0);
+    for (const [text, day, d, month] of found) expect(DAYS[new Date(Date.UTC(2027, MONTHS.indexOf(month), Number(d))).getUTCDay()], text).toBe(day);
+  });
+
   it("keeps the house rules, its own company, and no library number", () => {
     expect(all.includes(String.fromCharCode(0x2014)), "no em-dash").toBe(false);
     expect(all.includes(String.fromCharCode(0x2013)), "no en-dash").toBe(false);

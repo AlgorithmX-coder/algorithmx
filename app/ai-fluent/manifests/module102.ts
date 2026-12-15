@@ -22,7 +22,7 @@ import type { AttachedDocument, CheckRunPractise, ModuleManifest } from "@/app/a
 /* ---------- practice 1: housekeeping ---------- */
 
 export const HOUSEKEEPING_NOTES: AttachedDocument = {
-  title: "Housekeeping notes, Saturday 14 March",
+  title: "Housekeeping notes, Saturday 13 March",
   kind: "Word document",
   sections: [
     { heading: "Rooms", paragraphs: [{ text: "38 rooms to turn before 14:00. The 22 wedding rooms first: rooms 101 to 122, first floor. Then 16 rooms on the second floor, all but 205 and 207." }] },
@@ -46,7 +46,7 @@ export const HOUSEKEEPING_SHAPED =
 
 /* The booking form, as the events manager typed it up. */
 export const BOOKING_LINES = [
-  "Wedding of Priya Shah and Tom Ellery, Saturday 14 March",
+  "Wedding of Priya Shah and Tom Ellery, Saturday 13 March",
   "Room: the Orchard Room",
   "Day guests: 86. Evening guests: 34 more, 120 in all.",
   "13:00 Ceremony, Orchard Room",
@@ -85,7 +85,7 @@ export const FUNCTION_SHEET: CheckRunPractise = {
       kind: "reply",
       title: "The answer",
       lines: [
-        { text: "Function sheet: Shah and Ellery wedding, Saturday 14 March", h: true },
+        { text: "Function sheet: Shah and Ellery wedding, Saturday 13 March", h: true },
         { text: "Congratulations to you both! We cannot wait to make your day perfect.", key: SHEET_FAULTS.reader },
         { text: "Orchard Room. 86 day guests; 120 in the evening.", key: "s-room" },
         { text: "13:00 Ceremony, Orchard Room.", key: "s-1300" },
@@ -160,7 +160,7 @@ export const FUNCTION_SHEET: CheckRunPractise = {
       follow: {
         you: FIXED_REQUEST,
         reply: [
-          "Function sheet: Shah and Ellery wedding, Saturday 14 March",
+          "Function sheet: Shah and Ellery wedding, Saturday 13 March",
           "Orchard Room. 86 day guests; 120 in the evening.",
           "13:00 Ceremony, Orchard Room.",
           "13:45 Drinks reception on the terrace; the conservatory if wet.",
@@ -262,8 +262,8 @@ export const FLUENT_MODULE_102: ModuleManifest = {
         note: "Polite, and no use. No time, no day, nothing about bags or where to park, because the request gave it nothing and named no reader.",
       },
       after: {
-        prompt: "For the bride's family, who will forward it to the guests staying over: write a short email saying check-in for the wedding rooms is from 14:00 on Saturday 14 March, bags can be left at reception from 11:00, and parking is in the rear car park. Under 100 words, warm but plain, from these details only. Do not mention prices.",
-        reply: "Subject: Checking in on Saturday 14 March\n\nHello,\n\nWe are looking forward to seeing you at Larkhollow for the wedding.\n\nYour room will be ready from 14:00 on Saturday 14 March. If you arrive earlier, leave your bags at reception from 11:00 and we will look after them.\n\nPlease park in the rear car park.\n\nSee you on Saturday.",
+        prompt: "For the bride's family, who will forward it to the guests staying over: write a short email saying check-in for the wedding rooms is from 14:00 on Saturday 13 March, bags can be left at reception from 11:00, and parking is in the rear car park. Under 100 words, warm but plain, from these details only. Do not mention prices.",
+        reply: "Subject: Checking in on Saturday 13 March\n\nHello,\n\nWe are looking forward to seeing you at Larkhollow for the wedding.\n\nYour room will be ready from 14:00 on Saturday 13 March. If you arrive earlier, leave your bags at reception from 11:00 and we will look after them.\n\nPlease park in the rear car park.\n\nSee you on Saturday.",
         note: "Same tool. The second request named the reader, the job, the shape, the limits and the material. Every detail in the answer came from the request.",
       },
       revealLabel: "Show the second request",
