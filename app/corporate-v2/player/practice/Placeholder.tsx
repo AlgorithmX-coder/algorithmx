@@ -56,5 +56,6 @@ function countOf(pr: Practise): string {
     case "sandbox": return `${pr.builder.length} builder groups`;
     case "inspect": return `${pr.sources.length} sources`;
     case "bins": return `${pr.requests.length} requests`;
+    case "weekRun": return `${pr.mails.length} emails`;
   }
 }
