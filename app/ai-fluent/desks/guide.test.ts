@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TRACKS, practisesOf, resolveTrack, type LoopTurn, type Track } from "@/app/ai-cleared/engine/types";
-import { realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { realDataCheck, ruleFindings, strictVerdict } from "@/app/ai-cleared/engine/rules";
 import { getFluentModule } from "../manifests";
 
 /* The Do-this box on every AI Fluent practice turn (UAT 12-14, point 17):
@@ -102,7 +102,7 @@ describe("AI Fluent Do-this guides", () => {
       if (!block.dataPack) continue;
       for (const s of texts(turn)) {
         const hits = ruleFindings(s, block.dataPack);
-        if (realDataCheck(s, block.dataPack) || verdictOf(hits) !== "ok") bad.push(`${where}: ${hits.map((h) => h.text).join(", ")} in "${s}"`);
+        if (realDataCheck(s, block.dataPack) || strictVerdict(hits) !== "ok") bad.push(`${where}: ${hits.map((h) => h.text).join(", ")} in "${s}"`);
       }
     }
     expect(bad).toEqual([]);

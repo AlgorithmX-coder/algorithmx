@@ -202,7 +202,7 @@ export const LEGAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the managing partner with web mode on, then get the sources.",
+        task: "Research a question for the managing partner with web search on, then get the sources.",
         brief: "The managing partner wants to know what a UK employer may withhold when answering a subject access request, as a short list. Do not name the requester or the firm in the prompt.",
         followUp: true,
         webMode: true,

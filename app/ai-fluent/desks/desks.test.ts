@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TRACKS, practisesOf, resolveTrack, type Practise, type Track } from "@/app/ai-cleared/engine/types";
 import { getFluentModule as fluentManifest } from "../manifests";
-import { realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { realDataCheck, ruleFindings, strictVerdict } from "@/app/ai-cleared/engine/rules";
 
 /* Every desk's content has the shape the player and the grader expect:
  * a block for every track on every module, a rubric on every scored
@@ -84,7 +84,7 @@ describe("AI Fluent desks", () => {
             if (!t.placeholder) continue;
             const eg = t.placeholder.replace(/…/g, "");
             const hits = ruleFindings(eg, block.dataPack);
-            if (realDataCheck(eg, block.dataPack) || verdictOf(hits) !== "ok") bad.push(`module ${n}, ${track}: ${hits.map((h) => h.text).join(", ")} in "${eg}"`);
+            if (realDataCheck(eg, block.dataPack) || strictVerdict(hits) !== "ok") bad.push(`module ${n}, ${track}: ${hits.map((h) => h.text).join(", ")} in "${eg}"`);
           }
         }
       }

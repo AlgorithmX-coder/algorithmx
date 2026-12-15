@@ -156,7 +156,7 @@ export default function TeamPanel({
     call("rules", () => fetch(api("/api/org/ai-rules"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rulesDraft) }), (j) => {
       const saved = (j.rules as FirmAiRulesInput | undefined) ?? rulesDraft;
       setRulesDraft(saved);
-      return hasAiRules(saved) ? "Saved. Your team sees these rules in every module from the next screen they open." : "Cleared. Every module shows the standard rule: never put company data into any AI tool.";
+      return hasAiRules(saved) ? "Saved. Your team sees these rules in every module from the next screen they open." : "Cleared. Every module shows the standard rule: work data goes only into an account your company gave you, never a personal one.";
     });
   const nudge = () => call("nudge", () => fetch(api("/api/org/nudge"), { method: "POST" }), (j) => `Reminder sent to ${j.sent as number} of ${j.eligible as number} people, under your name.`);
 
@@ -351,7 +351,7 @@ export default function TeamPanel({
 
       {tab === "rules" && (
         <div className="cf-card tp-form">
-          <p className="tp-rules-say">Your team sees these in the rules panel of every module, on every course, under &ldquo;Your company&rsquo;s AI rules&rdquo;. Fill in as much or as little as you like. Leave them empty and every module shows the standard rule: never put company data into any AI tool.</p>
+          <p className="tp-rules-say">Your team sees these in the rules panel of every module, on every course, under &ldquo;Your company&rsquo;s AI rules&rdquo;. Fill in as much or as little as you like. Leave them empty and every module shows the standard rule: work data goes only into an account your company gave you, never a personal one.</p>
           <div className="tp-row three">
             <label>Approved tools
               <textarea rows={4} maxLength={AI_RULES_LIMITS.list} value={rulesDraft.approved} onChange={(e) => setRulesDraft({ ...rulesDraft, approved: e.target.value })} placeholder="Microsoft 365 Copilot on your work account" />

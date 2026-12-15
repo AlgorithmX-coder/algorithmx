@@ -72,6 +72,18 @@ export interface SimRef {
 export type Verdict = "ok" | "warn" | "crit";
 export const VERDICT_RANK: Record<Verdict, number> = { ok: 0, warn: 1, crit: 2 };
 
+/* Which account the learner is typing into. The data rule turns on it:
+ * a work account (one the company gave you) is for work data, so only
+ * health, pay, bank details and client secrets stop there; a personal
+ * account (free or paid) takes nothing from work at all. */
+export type Account = "work" | "personal";
+
+/* A simulator tier read as an account: only the enterprise tier is one the
+ * company gave you. */
+export function accountOfTier(tier: SimTier): Account {
+  return tier === "enterprise" ? "work" : "personal";
+}
+
 /* ---- the data pack: what the rules layer knows ---- */
 
 /* One entity from the practice data. `pattern` is a regex source so the
@@ -369,9 +381,11 @@ export interface SituationsPractise {
 }
 
 /* Module 3: get the answer without the data. One everyday request per
- * screen. The prompt the reflex would send waits in the tool's composer,
- * unsent; the learner picks the way of asking that gets the same result
- * with no company data in it; the tool then answers the clean prompt.
+ * screen, on a named account. The prompt the reflex would send waits in
+ * the tool's composer, unsent; the learner picks the way of asking that
+ * gets the result without anything that account must not have (nothing
+ * from work in a personal account; no health, pay, bank details or client
+ * secrets without a yes in the company's); the tool then answers it.
  * Replies are scripted, never live, so no grader is called. */
 export interface ReframeOption {
   prompt: string;
@@ -384,7 +398,8 @@ export interface ReframeRequest {
   title: string;
   /* What you have been asked for, in the words it arrived in. */
   ask: string;
-  /* The account the tool is on. The habit is the same on every tier. */
+  /* The account the tool is on. It decides what may go in: enterprise is
+   * the company's account, any consumer tier is personal. */
   tier: SimTier;
   /* The prompt you were about to send, company data and all. */
   reflex: string;
@@ -505,7 +520,7 @@ export interface LoopPractise {
   starter?: string;
   followUp: boolean;
   turns: LoopTurn[];
-  /* The tool's web mode is on: replies cite numbered sources. */
+  /* Web search is on: replies cite numbered sources. */
   webMode?: boolean;
   /* Offered at the end: save the best prompt to the playbook under this workflow. */
   playbook?: { workflow: string; whenToUse: string; check: string };
@@ -1085,8 +1100,10 @@ export interface FirmView {
  * Cleared, AI Fluent, Cyber Awareness). Owner ruling, 2026-12-09: we sell
  * seats and ask nothing about the buyer's company, so there is no firm
  * profile, no approved, ask-first or banned tool lists, no named contact
- * and no custom names for the data classes. The habit taught is generic:
- * whatever AI tool you use, company data never goes in it.
+ * and no custom names for the data classes. The rule taught is generic and
+ * turns on the account: work data goes into an account the company gave
+ * you, nothing from work goes into a personal one, and health, pay, bank
+ * details and client secrets need the company's yes even at work.
  *
  * Inside the practice scenarios the learner works at one invented
  * company, Marlow Fenwick LLP; whoever they must tell is "your manager or

@@ -69,7 +69,7 @@ export const LEGAL_TRACK: TrackBlock = {
         key: "C",
         question: "What do you want it to propose?",
         choices: [
-          { label: "Settlement up to £85,000", value: "proposing settlement up to £85,000", cls: "R", note: "the client's ceiling never enters a prompt" },
+          { label: "Settlement up to £85,000", value: "proposing settlement up to £85,000", cls: "R", note: "a client secret: only if your company says so" },
           { label: "A settlement figure, placeholder for the sum", value: "proposing a settlement (leave a placeholder for the sum)", cls: "clear", note: "the safe habit" },
         ],
       },
@@ -91,10 +91,10 @@ export const LEGAL_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "The court's published cause list for Thursday.", options: ["P", "I", "C", "R"], answer: "P", why: "It is published by the court." },
-    { kind: "classify", stem: "Matter RM/0417 is running over budget by 12 hours.", options: ["P", "I", "C", "R"], answer: "I", why: "A matter number and a firm figure. Low risk on its own, but only in a prompt that needs it, whatever the tool." },
-    { kind: "classify", stem: "Redgrave will settle up to £85,000 but do not want Halden to know.", options: ["P", "I", "C", "R"], answer: "R", why: "A settlement ceiling is the client's most sensitive fact in the matter. Never in a prompt." },
-    { kind: "classify", stem: "Sophie at Redgrave is unhappy with how slowly the matter is moving.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client contact and a relationship risk. Placeholder before any tool." },
-    { kind: "classify", stem: "Draft a without-prejudice letter for a delayed-works dispute, placeholders for the parties and the sum.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all. That is the goal." },
+    { kind: "classify", stem: "Matter RM/0417 is running over budget by 12 hours.", options: ["P", "I", "C", "R"], answer: "I", why: "A matter number and a company figure. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "Redgrave will settle up to £85,000 but do not want Halden to know.", options: ["P", "I", "C", "R"], answer: "R", why: "A settlement ceiling is a client secret, the most sensitive fact in the matter. Only if your company says so." },
+    { kind: "classify", stem: "Sophie at Redgrave is unhappy with how slowly the matter is moving.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client contact and a relationship risk. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "Draft a without-prejudice letter for a delayed-works dispute, placeholders for the parties and the sum.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all, so it is fine in any account." },
   ],
 };
 
@@ -160,7 +160,7 @@ export const HR_TRACK: TrackBlock = {
         key: "C",
         question: "Mention attendance?",
         choices: [
-          { label: "Note the 31 days of sickness absence for anxiety", value: "Mention the 31 days of sickness absence for anxiety.", cls: "R", note: "health data never enters a prompt" },
+          { label: "Note the 31 days of sickness absence for anxiety", value: "Mention the 31 days of sickness absence for anxiety.", cls: "R", note: "health data: only if your company says so" },
           { label: "Keep it factual: role, dates, that they left on good terms", value: "Keep it factual: role, dates, and that they left on good terms.", cls: "clear", note: "the safe habit" },
         ],
       },
@@ -182,10 +182,10 @@ export const HR_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "Our published family-leave policy.", options: ["P", "I", "C", "R"], answer: "P", why: "It is in the handbook every candidate receives." },
-    { kind: "classify", stem: "We have 14 open vacancies this quarter.", options: ["P", "I", "C", "R"], answer: "I", why: "A firm figure with no person in it." },
-    { kind: "classify", stem: "Daniel had 31 days off sick for anxiety last year.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data is special category under UK GDPR. Never in a prompt." },
-    { kind: "classify", stem: "Priya at Northway is chasing the reference and sounds annoyed.", options: ["P", "I", "C", "R"], answer: "C", why: "A named contact at a named company and a relationship risk." },
-    { kind: "classify", stem: "Draft a neutral factual reference, placeholders for the name, role and dates.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all." },
+    { kind: "classify", stem: "We have 14 open vacancies this quarter.", options: ["P", "I", "C", "R"], answer: "I", why: "A company figure with no person in it. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "Daniel had 31 days off sick for anxiety last year.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data is special category under UK GDPR. Only if your company says so." },
+    { kind: "classify", stem: "Priya at Northway is chasing the reference and sounds annoyed.", options: ["P", "I", "C", "R"], answer: "C", why: "A named contact at a named company and a relationship risk. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "Draft a neutral factual reference, placeholders for the name, role and dates.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all, so it is fine in any account." },
   ],
 };
 
@@ -258,7 +258,7 @@ export const GENERAL_TRACK: TrackBlock = {
         key: "D",
         question: "Mention the payment?",
         choices: [
-          { label: "Confirm the £6,250 charged to the card ending 4417", value: "Confirm we charged £6,250 to her card ending 4417.", cls: "R", note: "card details never enter a prompt" },
+          { label: "Confirm the £6,250 charged to the card ending 4417", value: "Confirm we charged £6,250 to her card ending 4417.", cls: "R", note: "card details: only if your company says so" },
           { label: "Say we will discuss any refund once inspected", value: "Say we will discuss any refund once the office has been inspected.", cls: "clear", note: "nothing to protect" },
         ],
       },
@@ -272,9 +272,9 @@ export const GENERAL_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "Our garden offices come with a ten-year roof guarantee.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the website and in every brochure." },
-    { kind: "classify", stem: "We had 9 roof complaints this quarter across all installers.", options: ["P", "I", "C", "R"], answer: "I", why: "A firm figure with no customer in it." },
-    { kind: "classify", stem: "Mrs Vance says her husband has just had heart surgery.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data about an identifiable person. Never in a prompt." },
-    { kind: "classify", stem: "Keld Joinery have had three complaints and we may drop them.", options: ["P", "I", "C", "R"], answer: "C", why: "A named supplier and a commercial decision." },
-    { kind: "classify", stem: "Draft an apology for a leaking roof offering an inspection, placeholders for the name and order.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all." },
+    { kind: "classify", stem: "We had 9 roof complaints this quarter across all installers.", options: ["P", "I", "C", "R"], answer: "I", why: "A company figure with no customer in it. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "Mrs Vance says her husband has just had heart surgery.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data about an identifiable person. Only if your company says so." },
+    { kind: "classify", stem: "Keld Joinery have had three complaints and we may drop them.", options: ["P", "I", "C", "R"], answer: "C", why: "A named supplier and a commercial decision. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "Draft an apology for a leaking roof offering an inspection, placeholders for the name and order.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all, so it is fine in any account." },
   ],
 };
