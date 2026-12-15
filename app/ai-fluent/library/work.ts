@@ -21,9 +21,9 @@ export const SEARCH_WORDS: Record<number, string> = {
   205: "teams zoom google meet minutes actions notes recording transcript",
   206: "research sources citations web search references evidence",
   207: "memory instructions preferences style tone custom instructions",
-  208: "helper assistant gpt gem project knowledge faq policy questions",
-  209: "weekly monday schedule scheduled task repeat routine automate automation",
-  210: "agent browser clicking forms websites booking portal",
+  208: "helper assistant ai agent agents agent builder copilot studio gpt gpts custom gpt gem gems project projects knowledge faq policy questions",
+  209: "weekly monday schedule scheduled task tasks repeat routine automate automation automations ai agent agents cowork",
+  210: "ai agent agents agent mode browser computer use cowork dots clicking forms websites booking portal automation",
   211: "photo photos camera picture whiteboard handwriting handwritten scan label",
   212: "phone mobile voice voice note app text message whatsapp on the go",
   301: "diary inbox priorities plan week schedule organise",
@@ -83,7 +83,21 @@ export const SEARCH_WORDS: Record<number, string> = {
   355: "data query queries sql database dashboard report analysis power bi",
 };
 
+/* Hidden search words for the core modules, which everyone takes and the
+ * list does not show. A search that finds one says so, so nobody hunts the
+ * list for a module they already have. */
+export const CORE_SEARCH_WORDS: Record<number, string> = {
+  105: "ai agent agents agent mode cowork copilot studio delegate hand over whole job plan approve steps",
+};
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9&+ ]+/g, " ").replace(/\s+/g, " ").trim();
+
+/* Every typed word starts a word of the text, or the whole phrase is in it. */
+function matches(q: string, text: string): boolean {
+  const words = norm(text).split(" ");
+  const joined = ` ${words.join(" ")} `;
+  return q.split(" ").every((t) => words.some((w) => w.startsWith(t))) || (q.includes(" ") && joined.includes(` ${q}`));
+}
 
 /* The modules in each group, in the order the picker shows them. Groups
  * with nothing in `modules` are left out. */
@@ -93,24 +107,30 @@ export function groupsOf(modules: readonly LibraryModule[]): { id: WorkGroup; ti
 
 /* The module numbers in `modules` that match what was typed: every word of
  * it starts a word in the module's own text or hidden words, or it names
- * a job (exactly, or else the two best matches), whose own job modules it finds
- * (not their skills, which would crowd the list). An empty query matches
+ * a job (exactly, or else the two best matches when the words found
+ * nothing), whose own job modules it finds (not their skills, which would
+ * crowd the list). An empty query matches
  * nothing. */
 export function searchModules(query: string, modules: readonly LibraryModule[]): Set<number> {
   const q = norm(query);
   const out = new Set<number>();
   if (q.length < 2) return out;
-  const terms = q.split(" ");
-  for (const m of modules) {
-    const words = norm(`${m.does ?? ""} ${m.title} ${m.promise} ${SEARCH_WORDS[m.n] ?? ""}`).split(" ");
-    const text = ` ${words.join(" ")} `;
-    const hit = terms.every((t) => words.some((w) => w.startsWith(t))) || (q.includes(" ") && text.includes(` ${q}`));
-    if (hit) out.add(m.n);
-  }
+  for (const m of modules) if (matches(q, `${m.does ?? ""} ${m.title} ${m.promise} ${SEARCH_WORDS[m.n] ?? ""}`)) out.add(m.n);
   const offered = new Set(modules.map((m) => m.n));
-  /* a job named exactly ("nurse") stands alone; a part word ("engin") takes the best two */
+  /* a job named exactly ("nurse") stands alone; a part of a job title
+   * ("engin") takes the best two, but only when the words found nothing
+   * themselves, so "agent" finds the agent modules and not estate agents */
   const jobs = searchJobs(query, 2);
   const exact = jobs.find((j) => norm(j.title) === q || (j.also ?? []).some((x) => norm(x) === q));
-  for (const job of exact ? [exact] : jobs) for (const n of PROFILES[job.profile].jobs) if (offered.has(n)) out.add(n);
+  const viaJobs = exact ? [exact] : out.size ? [] : jobs;
+  for (const job of viaJobs) for (const n of PROFILES[job.profile].jobs) if (offered.has(n)) out.add(n);
   return out;
+}
+
+/* The core modules a search names by their hidden words only ("agent"
+ * finds "Hand over a whole job"), so the picker can say everyone takes them. */
+export function coreMatches(query: string, core: readonly LibraryModule[]): LibraryModule[] {
+  const q = norm(query);
+  if (q.length < 2) return [];
+  return core.filter((m) => CORE_SEARCH_WORDS[m.n] && matches(q, CORE_SEARCH_WORDS[m.n]));
 }

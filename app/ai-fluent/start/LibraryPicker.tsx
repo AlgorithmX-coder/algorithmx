@@ -6,7 +6,7 @@ import { K } from "@/app/ai-cleared/engine/tokens";
 import type { Tool } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import type { LibraryModule, WorkGroup } from "../library/catalogue";
-import { groupsOf, searchModules } from "../library/work";
+import { coreMatches, groupsOf, searchModules } from "../library/work";
 import { COPILOT_LABEL_HINT, HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
 import "./library-picker.css";
 
@@ -57,12 +57,13 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
   const keepFocusClear = (e: FocusEvent<HTMLDivElement>) => {
     const b = bar.current;
     const t = e.target;
-    if (!b || !(t instanceof HTMLElement) || b.contains(t)) return;
+    /* keyboard only: moving the page under a tap or a click loses it */
+    if (!b || !(t instanceof HTMLElement) || b.contains(t) || !t.matches(":focus-visible")) return;
     const over = t.getBoundingClientRect().bottom - b.getBoundingClientRect().top + 12;
     if (over > 0) window.scrollBy({ top: over });
   };
 
-  const core = modules.filter((m) => m.group === "core");
+  const core = useMemo(() => modules.filter((m) => m.group === "core"), [modules]);
   const finish = modules.filter((m) => m.group === "finish");
   const choosable = useMemo(() => modules.filter((m) => m.group === "skill" || m.group === "job"), [modules]);
   const groups = useMemo(() => groupsOf(choosable), [choosable]);
@@ -71,6 +72,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
   const minutes = [...core, ...finish].reduce((a, m) => a + m.minutes, 0) + [...chosen].reduce((a, n) => a + (byN.get(n)?.minutes ?? 0), 0);
   const searching = query.trim().length >= 2;
   const found = useMemo(() => (searching ? searchModules(query, choosable) : null), [searching, query, choosable]);
+  const inCore = useMemo(() => (searching ? coreMatches(query, core) : []), [searching, query, core]);
 
   const vars = {
     "--lp-ink": K.ink,
@@ -274,9 +276,19 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
               )}
             </p>
           )}
+          {inCore.length > 0 && (
+            <p className="lp-incore" role="status">
+              {inCore.map((m, i) => (
+                <span key={m.n}>
+                  {i > 0 && " "}
+                  <b>&ldquo;{m.title}&rdquo;</b> is in the core: everyone takes it.
+                </span>
+              ))}
+            </p>
+          )}
         </div>
 
-        {searching && found && found.size === 0 && (
+        {searching && found && found.size === 0 && inCore.length === 0 && (
           <div className="lp-empty" role="status">
             <b>Nothing matches &ldquo;{query.trim()}&rdquo;.</b>
             <p>Try a task, like invoices or rotas, a file, like a spreadsheet, or a tool you use, like Excel.</p>
@@ -328,7 +340,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
                 <b>{chosen.size} chosen</b>
                 {chosen.size > 0 && <span className="lp-chev" aria-hidden />}
               </button>
-              <span className="lp-total-m">about {duration(minutes)} in all</span>
+              <span className="lp-total-m">{chosen.size ? `about ${duration(minutes)} in all` : `Core and finish: about ${duration(minutes)}`}</span>
               {short > 0 && <small>Choose {short} more to start.</small>}
             </span>
             <span className="lp-total-go">

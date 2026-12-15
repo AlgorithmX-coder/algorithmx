@@ -55,6 +55,7 @@
 .lp-find .lp-search input { box-shadow: 0 10px 30px -16px rgba(42, 31, 122, 0.35); }
 .lp-found { display: flex; align-items: center; gap: 12px; margin: 8px 2px 0; font-size: 13.5px; color: var(--lp-muted); }
 .lp-clear { border: 0; background: none; padding: 0; font-size: 13.5px; font-weight: 600; color: #5744c9 !important; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lp-incore { margin: 8px 2px 0; padding: 10px 14px; border-radius: 12px; background: rgba(87, 68, 201, 0.08); color: var(--lp-ink); font-size: 14px; }
 .lp-empty { margin: 18px 0 0; padding: 22px 22px 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.82); border: 1px dashed rgba(87, 68, 201, 0.35); color: var(--lp-ink); }
 .lp-empty b { font-size: 17px; }
 .lp-empty p { margin: 6px 0 14px; color: var(--lp-muted); font-size: 14.5px; }
@@ -116,6 +117,7 @@
   .lp-card { min-height: 58px; padding: 11px 12px; }
   .lp-total { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px; }
   .lp-total-row { gap: 8px; }
+  .lp-chosen { max-height: min(28dvh, 240px); overscroll-behavior: contain; }
   .lp-total-s { flex-basis: 100%; }
   .lp-total-go { width: 100%; justify-content: space-between; }
   .lp-total .lp-btn { flex: 1; justify-content: center; }

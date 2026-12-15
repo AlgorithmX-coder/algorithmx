@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHOOSABLE, LIBRARY, WORK_GROUPS, libraryFor, libraryModule, type WorkGroup } from "./catalogue";
 import { JOB_MAP } from "./jobs";
-import { SEARCH_WORDS, groupsOf, searchModules } from "./work";
+import { CORE_SEARCH_WORDS, SEARCH_WORDS, coreMatches, groupsOf, searchModules } from "./work";
 
 /* The picker's "What do you do at work?" list (BUILD-SPEC section 9): by
  * kind of work, never by job role. */
@@ -101,6 +101,41 @@ describe("search", () => {
     expect(find("error message")).toContain(337);
     expect(find("python")).toContain(354);
     expect(find("sql")).toContain(355);
+  });
+
+  it("finds the agent modules by every name people use for them", () => {
+    const has = (q: string, ns: number[]) => expect(find(q), q).toEqual(expect.arrayContaining(ns));
+    for (const q of ["agent", "agents", "AI agent", "Agents"]) {
+      has(q, [208, 209, 210]);
+      /* not estate agents or customer service agents */
+      expect(find(q).filter((n) => ![208, 209, 210].includes(n)), q).toEqual([]);
+    }
+    has("cowork", [209, 210]);
+    has("copilot studio", [208]);
+    has("agent builder", [208]);
+    has("gpt", [208]);
+    has("custom GPT", [208]);
+    has("gem", [208]);
+    has("automation", [209]);
+    has("dots", [210]);
+    has("agent mode", [210]);
+    /* and not the wrong one */
+    expect(find("copilot studio")).not.toContain(210);
+    expect(find("gem")).not.toContain(210);
+  });
+
+  it("says the core already has Hand over a whole job when someone looks for agents", () => {
+    const core = libraryFor(true).filter((m) => m.group === "core");
+    for (const q of ["agent", "agents", "AI agent", "cowork", "delegate"]) expect(coreMatches(q, core).map((m) => m.title), q).toEqual(["Hand over a whole job"]);
+    for (const q of ["invoice", "nurse", "zzqx", "a", ""]) expect(coreMatches(q, core), q).toEqual([]);
+    for (const k of Object.keys(CORE_SEARCH_WORDS)) expect(libraryModule(Number(k))?.group, k).toBe("core");
+  });
+
+  it("keeps every hidden word plain: lower case and plain characters", () => {
+    for (const [k, v] of Object.entries({ ...SEARCH_WORDS, ...CORE_SEARCH_WORDS })) {
+      expect(v, k).toBe(v.toLowerCase());
+      expect(v, k).toMatch(/^[a-z0-9 &+-]+$/);
+    }
   });
 
   it("still finds sensible modules for a job typed in, without a job on screen", () => {
