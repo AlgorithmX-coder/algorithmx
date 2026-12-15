@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CHOOSABLE, LIBRARY, libraryModule } from "./catalogue";
-import { CLEARED_TITLES_COVERED, FALLBACK_SKILLS, JOB_MAP, PROFILES, becauseOf, jobByTitle, searchJobs, suggest, withArticle } from "./jobs";
+import { libraryModule } from "./catalogue";
+import { CLEARED_TITLES_COVERED, JOB_MAP, PROFILES, jobByTitle, searchJobs } from "./jobs";
 
-/* The job map behind the picker (BUILD-SPEC section 4). */
-
-const ALL_OPEN = new Set(LIBRARY.map((m) => m.n));
+/* The job map behind the picker's search (BUILD-SPEC sections 4 and 9):
+ * hidden search words, never shown and never asked for. */
 
 /* Every SOC 2020 sub-major group (research note 09, section 1). */
 const SOC_SUB_MAJOR = [11, 12, 21, 22, 23, 24, 31, 32, 33, 34, 35, 41, 42, 51, 52, 53, 54, 61, 62, 63, 71, 72, 81, 82, 91, 92];
@@ -43,66 +42,50 @@ describe("the job map", () => {
     }
   });
 
-  it("maps every job to available modules: something to tick for every title, all of it choosable", () => {
+});
+
+/* BUILD-SPEC section 8: the eight modules added so every job has one, and who they are for. */
+const SECTION_8: Record<number, string[]> = {
+  346: ["Factory operative", "Machine operator", "Food production operative", "Packer", "Labourer", "Cleaner", "Refuse collector", "Postal worker", "Car valeter", "Kitchen porter"],
+  347: ["Chef", "Cook", "Baker", "Butcher", "Catering manager", "Restaurant manager", "Pub landlord", "Waiter", "Bar staff"],
+  348: ["Security officer", "Security supervisor", "Civil enforcement officer", "Community warden"],
+  349: ["Nurse", "District nurse", "Practice nurse", "Midwife", "Doctor", "Pharmacist", "Physiotherapist", "Occupational therapist", "Speech and language therapist", "Paramedic", "Dentist", "Dental nurse", "Optometrist", "Radiographer", "Dietitian", "Vet"],
+  350: ["Mortgage adviser", "Bank adviser", "Underwriter", "Claims handler", "Actuary"],
+  351: ["Farmer", "Farm manager", "Farm worker", "Gardener"],
+  352: ["Hairdresser", "Beautician", "Fitness instructor", "Private tutor", "Dog groomer", "Florist", "Tailor"],
+  353: ["Apprentice", "Intern", "Graduate trainee"],
+};
+
+describe("every job has a module of its own", () => {
+  it("leaves no title without a job module", () => {
     for (const j of JOB_MAP) {
-      for (const onFeet of [false, true, null]) {
-        const { picks } = suggest(j, onFeet, ALL_OPEN);
-        expect(picks.length, j.title).toBeGreaterThanOrEqual(2);
-        expect(picks.length, j.title).toBeLessThanOrEqual(5);
-        for (const p of picks) {
-          expect(CHOOSABLE, j.title).toContain(p.n);
-          expect(p.why.length).toBeGreaterThan(5);
-        }
+      const jobs = PROFILES[j.profile].jobs as readonly number[];
+      expect(jobs.length, j.title).toBeGreaterThan(0);
+      for (const n of jobs) expect(libraryModule(n)?.group, `${j.title} ${n}`).toBe("job");
+    }
+  });
+
+  it("puts the section 8 module first for every title it was written for", () => {
+    for (const [n, titles] of Object.entries(SECTION_8)) {
+      for (const t of titles) {
+        const j = jobByTitle(t);
+        expect(j, t).not.toBeNull();
+        expect(PROFILES[j!.profile].jobs[0], t).toBe(Number(n));
       }
     }
   });
 
-  it("gives most jobs at least four suggestions, enough to finish", () => {
-    const short = JOB_MAP.filter((j) => j.profile !== "none" && suggest(j, false, ALL_OPEN).picks.length < 4).map((j) => j.title);
-    expect(short).toEqual([]);
+  it("splits computer work by task: scripts, faults and data", () => {
+    expect(PROFILES[jobByTitle("Software developer")!.profile].jobs[0]).toBe(354);
+    expect(PROFILES[jobByTitle("IT support")!.profile].jobs[0]).toBe(337);
+    expect(PROFILES[jobByTitle("Data analyst")!.profile].jobs[0]).toBe(355);
   });
 
-  it("suggests only modules that are open", () => {
-    const open = new Set([212, 320]);
-    const { picks } = suggest(jobByTitle("Structural engineer"), true, open);
-    expect(picks.map((p) => p.n).sort()).toEqual([212, 320]);
-  });
-});
-
-describe("suggestions", () => {
-  it("a structural engineer gets drawings and calculations first, said in a few words", () => {
-    const { picks, nothingForJob } = suggest(jobByTitle("Structural engineer"), false, ALL_OPEN);
-    expect(nothingForJob).toBe(false);
-    expect(picks.slice(0, 2).map((p) => p.n)).toEqual([320, 321]);
-    expect(picks[0].why).toBe("Because you are a structural engineer");
-  });
-
-  it("a self-employed electrician gets the phone-first trades modules", () => {
-    const { picks } = suggest(jobByTitle("Self-employed electrician"), true, ALL_OPEN);
-    expect(picks.map((p) => p.n)).toEqual(expect.arrayContaining([326, 327, 212]));
-    expect(picks.find((p) => p.n === 212)?.why).toBe("Because you work on your feet");
-  });
-
-  it("a finance assistant gets invoices and the spreadsheet skill", () => {
-    const { picks } = suggest(jobByTitle("Finance assistant"), false, ALL_OPEN);
-    expect(picks.map((p) => p.n)).toEqual(expect.arrayContaining([303, 203]));
-  });
-
-  it("a job with nothing suitable gets the phone and photo skills, and says so", () => {
-    for (const j of [jobByTitle("Cleaner"), null]) {
-      const { picks, nothingForJob } = suggest(j, null, ALL_OPEN);
-      expect(nothingForJob).toBe(true);
-      expect(picks.map((p) => p.n)).toEqual([...FALLBACK_SKILLS]);
-    }
-  });
-
-  it("reads right: a, an, and work in", () => {
-    expect(withArticle("Electrician")).toBe("an electrician");
-    expect(withArticle("HR manager")).toBe("an HR manager");
-    expect(withArticle("QA tester")).toBe("a QA tester");
-    expect(withArticle("Site manager")).toBe("a site manager");
-    expect(becauseOf(jobByTitle("Procurement")!)).toBe("Because you work in procurement");
-    expect(becauseOf(jobByTitle("IT support")!)).toBe("Because you work in IT support");
+  it("keeps chefs and cooks apart from shop staff, and clinic letters second only for clinicians who write them", () => {
+    expect(jobByTitle("Chef")!.profile).not.toBe(jobByTitle("Shop assistant")!.profile);
+    expect(jobByTitle("Cook")!.profile).not.toBe(jobByTitle("Shop assistant")!.profile);
+    const with340 = JOB_MAP.filter((j) => (PROFILES[j.profile].jobs as readonly number[]).includes(349) && (PROFILES[j.profile].jobs as readonly number[]).includes(340)).map((j) => j.title).sort();
+    expect(with340).toEqual(["Dentist", "Doctor", "Optometrist"]);
   });
 });
 
