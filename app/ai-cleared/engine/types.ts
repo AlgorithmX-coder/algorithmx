@@ -573,6 +573,75 @@ export interface BinsPractise {
   tier?: SimTier;
 }
 
+/* AI Fluent library: the messy-week practice (fluent-week, module 301).
+ * The AI has sorted the learner's morning email, briefed two meetings and
+ * drafted replies in their voice. The learner checks it: opens the pile it
+ * called low priority and moves what needs action, marks each fact in the
+ * briefs against its source, and decides which drafts go out. */
+export type WeekPile = "now" | "week" | "read";
+export interface WeekRunMail {
+  id: string;
+  from: string;
+  org: string;
+  subject: string;
+  /* When it arrived: "Mon 07:40". */
+  at: string;
+  body: string[];
+  /* Where the AI put it, and where it belongs. They differ only where a
+   * fault is planted. */
+  ai: WeekPile;
+  belongs: WeekPile;
+}
+export interface WeekRunFact {
+  id: string;
+  text: string;
+  /* The email it came from. */
+  source: string;
+  /* False where the brief says more than its source. */
+  right: boolean;
+}
+export interface WeekRunMeeting {
+  id: string;
+  day: string;
+  time: string;
+  title: string;
+  with: string[];
+  facts: WeekRunFact[];
+}
+export interface WeekRunDraft {
+  id: string;
+  to: string;
+  /* The email it answers. */
+  re: string;
+  lines: string[];
+  /* False where the draft must not go as it stands. */
+  ok: boolean;
+  why: string;
+}
+export interface WeekRunStage {
+  label: string;
+  title: string;
+  task: string;
+  found: string;
+  missed: string;
+  why: string;
+}
+export interface WeekRunPractise {
+  kind: "weekRun";
+  title: string;
+  task: string;
+  scene: string;
+  /* The person the learner plays, if not themselves. The browser's profile
+   * letter follows it, so the screen and the story agree. */
+  playing?: string;
+  /* The learner's own diary for the week. */
+  diary: { day: string; time: string; title: string }[];
+  mails: WeekRunMail[];
+  meetings: WeekRunMeeting[];
+  drafts: WeekRunDraft[];
+  stages: { sort: WeekRunStage; brief: WeekRunStage; reply: WeekRunStage };
+}
+
 /* ---- Cyber Awareness practices ---- */
 
 /* A working morning, one moment after another (an email, a call, a
@@ -931,7 +1000,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | WeekRunPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
