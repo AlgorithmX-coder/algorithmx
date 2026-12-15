@@ -1,4 +1,5 @@
 import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/types";
+import { SELF_EMPLOYED_ACCOUNT } from "@/app/ai-fluent/selfEmployed";
 
 /* AI Fluent library, task module 326 · Quote, message, done. In the group
  * "Shifts, stock and small business", phone-first (BUILD-SPEC sections 8
@@ -252,6 +253,7 @@ export const FLUENT_MODULE_326: ModuleManifest = {
         { title: "Keys, codes and alarms", tag: "Never", tint: "crit", body: "Key safe codes, alarm codes and where a key is hidden are a way into someone's home. Keep them in your own notes, and out of quotes and messages." },
         { title: "Customers' numbers and addresses", tag: "Only if needed", tint: "warn", body: "A quote for a room does not need them. Leave them out of what you paste." },
         { title: "Tax, certificates and reviews", tag: "Not its job", body: "It does not settle your tax, and it does not sign certificates. Never use it to write reviews of your own work." },
+        { ...SELF_EMPLOYED_ACCOUNT, tint: "warn" },
       ],
     },
     {

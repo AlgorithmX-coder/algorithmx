@@ -3,6 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf, pickTargets } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { AI_QUOTE, AI_TINS, CUSTOMER, FLUENT_MODULE_326, INVENTED, PRICES, RIGHT_QUOTE, ROOM, START, tinsNeeded, wallArea } from "./module326";
+import { SELF_EMPLOYED_ACCOUNT } from "@/app/ai-fluent/selfEmployed";
 
 /* Module 326: a quote from site notes, checked on a phone. Note 07's three
  * traps (an invented price, the wrong paint, a missing exclusion) and note
@@ -148,5 +149,12 @@ describe("AI Fluent 326, Quote, message, done", () => {
     expect(all).not.toMatch(/\b326\b/);
     expect(all).not.toMatch(/@(?!\w+\.example\b)[\w.-]+\.\w+/);
     expect(M.sim?.company).toBe("Lewin Ashby Decorating");
+  });
+
+  it("tells someone who works for themselves which account, from the one shared wording", () => {
+    const keepOut = M.learn.find((s) => "heading" in s && s.heading === "Some things never go in.")!;
+    const cards = ("cards" in keepOut ? keepOut.cards : undefined) ?? [];
+    expect(cards.some((c) => c.body === SELF_EMPLOYED_ACCOUNT.body && c.title === SELF_EMPLOYED_ACCOUNT.title)).toBe(true);
+    expect(all.split(SELF_EMPLOYED_ACCOUNT.body).length - 1).toBe(1);
   });
 });
