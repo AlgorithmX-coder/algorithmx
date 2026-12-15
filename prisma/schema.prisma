@@ -773,14 +773,9 @@ model Enrolment {
   /// AI Fluent edition 2: the skill and job modules the learner ticked, by
   /// module number. Unticking one never touches its saved progress.
   picks          Int[]         @default([])
-  /// AI Fluent edition 2: the job title the learner gave in the picker.
-  jobTitle       String?
   /// AI Fluent edition 2: which version of their AI tool they use, as a
   /// short key such as "personal:plus" or "company:unknown".
   toolPlan       String?
-  /// AI Fluent edition 2: true when they mostly work on their feet, false
-  /// at a desk, null until they answer.
-  onFeet         Boolean?
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
