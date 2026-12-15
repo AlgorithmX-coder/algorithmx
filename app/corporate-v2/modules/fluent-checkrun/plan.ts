@@ -91,4 +91,15 @@ export function windowRect(o: Opening, t: number): Rect {
   return o.wall === "h" ? { x: o.x - o.width / 2, y: o.y - t / 2, w: o.width, h: t } : { x: o.x - t / 2, y: o.y - o.width / 2, w: t, h: o.width };
 }
 
-export const inside = (p: { x: number; y: number }, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
+/* A dimension's figure sits above its line (left of it, for an upright
+ * line), with clear space between the line and the bottom of the figure. The
+ * text is drawn centred on this point, so the gap is half the size plus a
+ * margin. The ticks are 220 each side of the line. */
+export const DIM = { size: 440, clear: 140 };
+export function dimLabelAt(d: { x1: number; y1: number; x2: number; y2: number }): { x: number; y: number; upright: boolean } {
+  const off = DIM.size / 2 + DIM.clear;
+  const upright = d.x1 === d.x2;
+  return upright ? { x: d.x1 - off, y: (d.y1 + d.y2) / 2, upright } : { x: (d.x1 + d.x2) / 2, y: d.y1 - off, upright };
+}
+
+export const inside =(p: { x: number; y: number }, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;

@@ -20,7 +20,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { practisesOf, resolveTrack, type CheckRunDoc, type CheckRunLine, type CheckRunPlan, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
-import { doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
+import { DIM, dimLabelAt, doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
 import { current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
 export default function CheckRunPractice({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, learnerName, tool }: PracticeProps<CheckRunPractise>) {
@@ -436,22 +436,16 @@ function Plan({ plan, fill, live, marks, onPick }: { plan: CheckRunPlan; fill: (
           })}
 
           {plan.dims.map((d, i) => {
-            const v = d.x1 === d.x2;
+            const at = dimLabelAt(d);
             const tick = (x: number, y: number) => <line x1={x - 220} y1={y + 220} x2={x + 220} y2={y - 220} />;
             return (
               <g key={i} className="fck-ga-dim">
                 <line x1={d.x1} y1={d.y1} x2={d.x2} y2={d.y2} />
                 {tick(d.x1, d.y1)}
                 {tick(d.x2, d.y2)}
-                {v ? (
-                  <text x={d.x1 - 160} y={(d.y1 + d.y2) / 2} fontSize={440} transform={`rotate(-90 ${d.x1 - 160} ${(d.y1 + d.y2) / 2})`}>
-                    {fill(d.text)}
-                  </text>
-                ) : (
-                  <text x={(d.x1 + d.x2) / 2} y={d.y1 - 160} fontSize={440}>
-                    {fill(d.text)}
-                  </text>
-                )}
+                <text x={at.x} y={at.y} fontSize={DIM.size} transform={at.upright ? `rotate(-90 ${at.x} ${at.y})` : undefined}>
+                  {fill(d.text)}
+                </text>
               </g>
             );
           })}

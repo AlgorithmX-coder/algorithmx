@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CheckRunPlanDoor } from "@/app/ai-cleared/engine/types";
-import { doorPaths, tagAt, wallOf, wallPieces, windowRect } from "./plan";
+import { DIM, dimLabelAt, doorPaths, tagAt, wallOf, wallPieces, windowRect } from "./plan";
 
 const wall = { x1: 0, y1: 0, x2: 10000, y2: 0, t: 300 };
 const door = (o: Partial<CheckRunPlanDoor>): CheckRunPlanDoor => ({ tag: "D01", x: 5000, y: 0, wall: "h", width: 1000, leaves: 1, hinge: -1, swing: 1, side: 1, ...o });
@@ -51,5 +51,16 @@ describe("general arrangement geometry", () => {
 
   it("draws a window across the wall's thickness", () => {
     expect(windowRect({ x: 3000, y: 0, wall: "h", width: 1200 }, 300)).toEqual({ x: 2400, y: -150, w: 1200, h: 300 });
+  });
+
+  it("keeps every dimension figure clear of its own line", () => {
+    const flat = dimLabelAt({ x1: 0, y1: -1550, x2: 6000, y2: -1550 });
+    expect(flat).toEqual({ x: 3000, y: -1550 - DIM.size / 2 - DIM.clear, upright: false });
+    /* the bottom of the figure sits above the line, with room to spare */
+    expect(-1550 - (flat.y + DIM.size / 2)).toBeGreaterThanOrEqual(100);
+    const up = dimLabelAt({ x1: -1300, y1: 0, x2: -1300, y2: 15000 });
+    expect(up.upright).toBe(true);
+    expect(up.y).toBe(7500);
+    expect(-1300 - (up.x + DIM.size / 2)).toBeGreaterThanOrEqual(100);
   });
 });
