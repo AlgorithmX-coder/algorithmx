@@ -157,7 +157,6 @@ export default function Footer({ tone = "night", variant = "site" }: { tone?: Fo
               label="Trust"
               links={[
                 { name: "Security and data handling", href: "/corporate/security" },
-                { name: "Free AI use policy", href: "/corporate#policy" },
                 { name: "Terms", href: "/terms" },
                 { name: "Privacy", href: "/privacy" },
               ]}

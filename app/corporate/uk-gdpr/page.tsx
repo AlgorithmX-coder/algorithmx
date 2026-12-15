@@ -83,7 +83,6 @@ export default function UkGdprPage() {
         },
       ]}
       maps={[
-        "The policy: a starter AI use policy that names the approved tools, the four data classes and the reporting route, written from your own answers.",
         "The training: AI Cleared's five modules on what each tool does with data and what to do the moment something goes wrong, with the firm's own contact on screen, and Cyber Awareness on spotting the attacks aimed at staff.",
         "The record: a team register showing who has finished each course, module by module, with a CSV download for the ICO, an insurer or a client.",
         "The habit: the paste test, practised against a live AI on invented data, so the rule is a reflex rather than a page in a handbook.",

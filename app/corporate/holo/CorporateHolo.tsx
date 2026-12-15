@@ -6,7 +6,6 @@ import Link from "next/link";
 import CubeMark from "@/app/components/CubeMark";
 import CorporateBrand from "../CorporateBrand";
 import EnquiryForm from "../EnquiryForm";
-import PolicyBuilder from "../PolicyBuilder";
 import OfficeHero from "./OfficeHero";
 import AtmoField from "./AtmoField";
 import { AXC } from "./content";
@@ -21,8 +20,7 @@ import "./corporate.css";
  * shield powering three picture-window course cards along wires.
  *
  * Same copy and section order as the page it replaces; what stayed real:
- * HeroSim (the course's own Copilot simulator), PolicyBuilder (six questions,
- * the generated policy, PDF / email / copy), EnquiryForm (posting to
+ * HeroSim (the course's own Copilot simulator), EnquiryForm (posting to
  * /api/corporate/enquiry), the checkoutLive variants of every CTA, and every
  * link. Everything lives under .kv1 so the stylesheet cannot leak. */
 
@@ -115,7 +113,7 @@ const WINPOS = ["12% 45%", "50% 40%", "88% 45%"];
 export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const powerRef = useRef<HTMLDivElement>(null);
-  const P = AXC.proof, CO = AXC.courses, AT = AXC.attacks, HW = AXC.how, IN = AXC.included, PR = AXC.pricing, PO = AXC.policy, EN = AXC.enquiry, FO = AXC.footer;
+  const P = AXC.proof, CO = AXC.courses, AT = AXC.attacks, HW = AXC.how, IN = AXC.included, PR = AXC.pricing, EN = AXC.enquiry, FO = AXC.footer;
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
@@ -241,15 +239,6 @@ export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?:
             ))}
           </div>
           <div className="plines" data-reveal>{PR.lines.map((l) => <p key={l.text}>{l.text}<A href={l.link.href}>{l.link.label}<Arrow /></A></p>)}</div>
-        </section>
-
-        {/* policy: the intro with the two duties, then the real six-question builder on glass */}
-        <section className="s wrap" id={PO.id}>
-          <div className="shead polHead" data-reveal>
-            <Pill>{PO.eyebrow}</Pill><h2 className="h2"><Grad parts={PO.headlineParts} /></h2><p className="lede2">{PO.lede}</p>
-            <div className="reg"><p>{PO.regLine.text}</p><div className="links">{PO.regLine.links.map((l) => <A key={l.href} href={l.href}>{l.label}<Arrow /></A>)}</div></div>
-          </div>
-          <div className="polBuild" data-reveal style={{ "--d": ".1s" } as React.CSSProperties}><PolicyBuilder /></div>
         </section>
 
         <Faq />
