@@ -31,7 +31,9 @@ describe("cleared M1 toggles", () => {
 
   it("draws each control's own icon and gives steps back to it, in plain text", () => {
     expect(WHERE_ICON.claude.temporary.n).toBe("ghost");
-    for (const k of ["copilot", "chatgpt", "gemini"] as const) expect(WHERE_ICON[k].temporary).toEqual({ n: "chatDashed", dashed: true });
+    expect(WHERE_ICON.chatgpt.temporary).toEqual({ n: "hatGlasses" });
+    expect(STEPS.chatgpt.temporary).toBe("Start a New chat, then press the hat and glasses icon, top right.");
+    for (const k of ["copilot", "gemini"] as const) expect(WHERE_ICON[k].temporary).toEqual({ n: "chatDashed", dashed: true });
     expect(STEPS.claude.temporary).toBe("Start a New chat, then press the ghost icon, top right.");
     for (const k of Object.keys(TOOL_LABEL) as Tool[]) {
       for (const s of ["training", "temporary", "account"] as const) {
