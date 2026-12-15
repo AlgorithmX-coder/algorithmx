@@ -9,8 +9,8 @@ import { ON_FEET_REASON, reasonFor } from "./reasons";
  *
  * A title points at a profile, a short list of job modules then skills,
  * most useful first. A job with nothing suitable in the library points at
- * "none": the picker tops up from the skills and says plainly that
- * nothing is written for that job yet. */
+ * "none": the picker tops up from the skills and says they help in
+ * almost any job. */
 
 export interface Profile {
   jobs: readonly number[];
@@ -587,12 +587,13 @@ export function searchJobs(query: string, limit = 8): JobTitle[] {
     .map((x) => x.j);
 }
 
-/* "a cleaner" or "people in procurement", for "Nothing in the library is written for ... yet". */
-export function jobPhrase(title: string): string {
-  const job = jobByTitle(title);
-  if (!job?.work) return withArticle(title);
-  const acronym = /^[A-Z]{2,}/.test(job.title);
-  return `people in ${acronym ? job.title : job.title.charAt(0).toLowerCase() + job.title.slice(1)}`;
+/* The line above the ticks when nothing is written for the job itself:
+ * the benefit, with the count right, and no hint they were written for it. */
+export function generalSkillsNote(count: number): string {
+  const words = ["", "one", "two", "three", "four", "five", "six"];
+  const n = words[count] ?? String(count);
+  const lead = count === 1 ? "This skill helps" : `These ${n} skills help`;
+  return `${lead} in almost any job. Add any others below.`;
 }
 
 /* "a site manager", "an HR manager", "an electrician" */
@@ -623,7 +624,7 @@ export const TOP_UP_FEET: readonly number[] = [212, 211, 201, 207, 204, 202];
  * (three at most), the phone and photo skills for someone on their feet,
  * then the job's skills, then a top-up from the skills. Only modules in
  * `open` (available) are suggested. `nothingForJob` is true when nothing in
- * the library is written for the job, so the picker can say so. */
+ * the library is written for the job, so the picker shows the general note. */
 export function suggest(job: JobTitle | null, onFeet: boolean | null, open: ReadonlySet<number>, max = 5): { picks: Suggestion[]; nothingForJob: boolean } {
   const out: Suggestion[] = [];
   const title = job?.title ?? null;

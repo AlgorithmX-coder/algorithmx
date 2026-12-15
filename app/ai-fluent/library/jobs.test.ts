@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHOOSABLE, LIBRARY, libraryModule } from "./catalogue";
-import { CLEARED_TITLES_COVERED, JOB_MAP, MIN_SUGGESTED, PROFILES, jobByTitle, jobPhrase, searchJobs, suggest, withArticle, type ProfileKey } from "./jobs";
+import { CLEARED_TITLES_COVERED, JOB_MAP, MIN_SUGGESTED, PROFILES, generalSkillsNote, jobByTitle, searchJobs, suggest, withArticle, type ProfileKey } from "./jobs";
 import { GROUPED_PROFILES, everyReason } from "./reasons";
 
 /* The job map behind the picker (BUILD-SPEC section 4). */
@@ -148,15 +148,25 @@ describe("suggestions", () => {
     expect(suggest(jobByTitle("Structural engineer"), false, ALL_OPEN).nothingForJob).toBe(false);
   });
 
-  it("reads right: a, an, and work in", () => {
+  it("reads right: a and an", () => {
     expect(withArticle("Electrician")).toBe("an electrician");
     expect(withArticle("HR manager")).toBe("an HR manager");
     expect(withArticle("QA tester")).toBe("a QA tester");
     expect(withArticle("Site manager")).toBe("a site manager");
-    expect(jobPhrase("Procurement")).toBe("people in procurement");
-    expect(jobPhrase("IT support")).toBe("people in IT support");
-    expect(jobPhrase("Cleaner")).toBe("a cleaner");
-    expect(jobPhrase("Lighthouse keeper")).toBe("a lighthouse keeper");
+  });
+
+  it("says what the general skills do, with the count right, and never what is missing", () => {
+    expect(generalSkillsNote(4)).toBe("These four skills help in almost any job. Add any others below.");
+    expect(generalSkillsNote(5)).toBe("These five skills help in almost any job. Add any others below.");
+    expect(generalSkillsNote(1)).toBe("This skill helps in almost any job. Add any others below.");
+    for (const j of [jobByTitle("Cleaner"), null]) {
+      for (const onFeet of [false, true]) {
+        const { picks } = suggest(j, onFeet, ALL_OPEN);
+        const note = generalSkillsNote(picks.length);
+        expect(note).toMatch(new RegExp(`^These ${["", "one", "two", "three", "four", "five"][picks.length]} skills`));
+        expect(note).not.toMatch(/nothing|not written|yet|cleaner|\u2014/i);
+      }
+    }
   });
 });
 

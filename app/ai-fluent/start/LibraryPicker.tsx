@@ -6,7 +6,7 @@ import { K } from "@/app/ai-cleared/engine/tokens";
 import type { Tool } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import type { JobFamily, LibraryModule } from "../library/catalogue";
-import { jobByTitle, jobPhrase, searchJobs, suggest, type JobTitle, type Suggestion } from "../library/jobs";
+import { generalSkillsNote, jobByTitle, searchJobs, suggest, type JobTitle, type Suggestion } from "../library/jobs";
 import { COPILOT_LABEL_HINT, HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
 import "./library-picker.css";
 
@@ -295,8 +295,6 @@ export default function LibraryPicker({
     const shownFirst = suggested.map((s) => s.n);
     const extraTicked = [...chosen].filter((n) => !shownFirst.includes(n)).sort((a, b) => a - b);
     const short = Math.max(0, need - chosen.size);
-    const jobWords = jobTitle ? jobPhrase(jobTitle) : "your job";
-    const countWord = ["no", "one", "two", "three", "four", "five", "six"][suggested.length] ?? String(suggested.length);
     body = (
       <>
         <p className="lp-step">Step 5 of 5</p>
@@ -314,7 +312,7 @@ export default function LibraryPicker({
           <h2>Chosen for you</h2>
           {nothingForJob && (
             <p className="lp-honest" role="note">
-              Nothing in the library is written for {jobWords} yet. We have ticked {countWord} {suggested.length === 1 ? "skill" : "skills"} that help in almost any job. Add any others below.
+              {generalSkillsNote(suggested.length)}
             </p>
           )}
           <ul className="lp-mods">
@@ -343,9 +341,11 @@ export default function LibraryPicker({
         <section className="lp-block" aria-label="To finish">
           <h2>To finish</h2>
           <p className="lp-inline">{finish.map((m) => m.title).join(" · ")}: one real piece of your own work, then the final assessment.</p>
+          {/* on a phone the running total drops this line, so it is said here */}
+          <p className="lp-inline lp-finish-rule">You finish with the core, any {need} of yours and your own job.</p>
         </section>
 
-        <div className="lp-total" ref={bar}>
+        <div className="lp-total" ref={bar} data-short={short ? "" : undefined}>
           <span role="status">
             <span><b>{chosen.size} chosen</b> · about {duration(minutes)} in all</span>
             <small>{short ? `Tick ${short} more to make ${need}: you finish with the core, ${need} of yours and your own job.` : `You finish with the core, any ${need} of yours and your own job.`}</small>
