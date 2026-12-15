@@ -29,8 +29,10 @@ export interface ToolFact {
   /* What it does for a worker, and the limit that matters. */
   detail: string;
   uk: UkStatus;
-  /* Said after the UK mark, when the UK answer has a catch. */
-  ukNote?: string;
+  /* The UK tag the learner sees, in a few words. Shown only when there is
+   * something to say: not in the UK, off by default in the UK, or a dated
+   * UK start. A line with nothing to say shows no tag (see ukTag). */
+  ukTag?: string;
   plan: string;
   source: string;
   checked: string;
@@ -80,9 +82,8 @@ export const TOOL_FACTS: ToolFact[] = [
     tool: "copilot",
     topic: "version",
     feature: "Claude models inside Copilot",
-    detail: "Claude may now be in your model list. Your company can switch it off. It may be processed outside the UK.",
+    detail: "Claude may be in your model list: on by default since 9 December unless your company chose otherwise, say press reports. It may be processed outside the UK.",
     uk: "yes",
-    ukNote: "on by default since 9 December 2026 unless your company chose otherwise, from press reports of Microsoft's notice",
     plan: "Work accounts",
     source: "https://learn.microsoft.com/en-us/copilot/implement/copilot-anthropic-apps",
     checked: C,
@@ -182,7 +183,6 @@ export const TOOL_FACTS: ToolFact[] = [
     feature: "Cowork",
     detail: "Hand over a whole job across your Microsoft apps. It asks before it sends, posts or changes things.",
     uk: "yes",
-    ukNote: "all Microsoft 365 Copilot organisations worldwide",
     plan: "The paid licence, and your company must set a spending policy that covers you",
     source: "https://learn.microsoft.com/en-us/copilot/cowork/whats-new",
     checked: C,
@@ -260,7 +260,6 @@ export const TOOL_FACTS: ToolFact[] = [
     feature: "Add-ins for Word, Excel, PowerPoint and Google Sheets",
     detail: "Work on the file in front of you. In Word, save a copy first.",
     uk: "yes",
-    ukNote: "the Excel and Sheets add-in is available globally",
     plan: "Every plan, limited on Free and Go",
     source: "https://help.openai.com/en/articles/20001526-chatgpt-for-word",
     checked: C,
@@ -294,7 +293,7 @@ export const TOOL_FACTS: ToolFact[] = [
     feature: "Computer Use",
     detail: "It operates apps on your Windows PC or Mac for you. On Windows it takes over the pointer and keyboard. Your company can block it.",
     uk: "yes",
-    ukNote: "since 16 June 2026",
+    ukTag: "In the UK since 16 June 2026",
     plan: "Plan not stated by OpenAI",
     source: "https://learn.chatgpt.com/docs/changelog",
     checked: C,
@@ -447,9 +446,9 @@ export const TOOL_FACTS: ToolFact[] = [
     topic: "can",
     can: "apps",
     feature: "Gemini in Gmail, Docs, Sheets and Drive",
-    detail: "Email summaries and Help me write in Gmail, and help inside Docs, Sheets and Drive. All of it needs smart features switched on.",
+    detail: "Email summaries and Help me write in Gmail, and help inside Docs, Sheets and Drive. All of it needs smart features, which you or your admin must switch on.",
     uk: "yes",
-    ukNote: "but smart features are off by default in the UK: you or your admin must switch them on",
+    ukTag: "Off by default in the UK",
     plan: "Every account, 18 and over",
     source: "https://support.google.com/mail/answer/15604322?hl=en-GB",
     checked: C,
@@ -461,7 +460,7 @@ export const TOOL_FACTS: ToolFact[] = [
     feature: "Gemini in Chrome",
     detail: "Ask about the page you have open in Chrome on a computer.",
     uk: "yes",
-    ukNote: "on desktop since 14 July 2026",
+    ukTag: "In the UK since 14 July 2026",
     plan: "Plan not stated",
     source: "https://blog.google/products-and-platforms/products/chrome/were-expanding-gemini-in-chrome-to-users-in-the-uk/",
     checked: C,
@@ -495,7 +494,49 @@ export function factsFor(tool: Tool, topics: readonly ToolFactTopic[]): ToolFact
   return TOOL_FACTS.filter((f) => f.tool === tool && topics.includes(f.topic));
 }
 
-/* The UK mark as shown: the label, then the catch if there is one. */
-export function ukText(f: Pick<ToolFact, "uk" | "ukNote">): string {
-  return f.ukNote ? `${UK_LABEL[f.uk]}, ${f.ukNote}` : UK_LABEL[f.uk];
+/* The UK tag as shown, or null when there is nothing to say: the footer
+ * covers every other line once (the maker sets no UK limit). */
+export function ukTag(f: Pick<ToolFact, "uk" | "ukTag">): string | null {
+  if (f.uk === "no") return f.ukTag ?? UK_LABEL.no;
+  return f.ukTag ?? null;
 }
+
+/* Said once, under the block, for every line without a tag. */
+export const UK_FOOTER = "Unless a line says otherwise, the maker's page sets no UK limit. Your company can still switch any of it off.";
+
+/* The one-line answer on each of the six rows (module 101), per tool. The
+ * detail, plan and source open under it, from TOOL_FACTS. */
+export const CAN_SUMMARY: Record<Tool, Record<CanKind, string>> = {
+  copilot: {
+    read: "Yes: upload a file to Copilot Chat.",
+    lookup: "In Edge at work: the page or PDF you have open.",
+    file: "Decks from a document or meeting; work sources need Premium.",
+    apps: "Outlook on every label; Word, Excel, PowerPoint on paid labels.",
+    remember: "Drafts in your own style; saved skills on Premium.",
+    job: "Cowork, on the paid licence your company sets up.",
+  },
+  chatgpt: {
+    read: "Yes: upload and ask; 3 uploads a day on Free.",
+    lookup: "Deep research writes a report with its sources.",
+    file: "Documents, sheets, decks and PDFs on paid plans.",
+    apps: "Add-ins for Word, Excel, PowerPoint and Google Sheets.",
+    remember: "Custom instructions and Projects, on every plan.",
+    job: "Computer Use works your apps for you.",
+  },
+  claude: {
+    read: "PDFs, photos and scans; pictures read on the first 100 pages.",
+    lookup: "Web search on every plan; Research on paid plans.",
+    file: "Word, Excel, PowerPoint and PDF files, Free included.",
+    apps: "Word, Excel and Outlook add-ins on paid plans.",
+    remember: "Memory and Projects on every plan.",
+    job: "Hands back finished work on paid plans, rolling out.",
+  },
+  gemini: {
+    read: "Up to 10 files a prompt, 100 MB each.",
+    lookup: "Deep Research writes a report with its sources.",
+    file: "Documents, sheets, decks and PDFs beside the chat.",
+    apps: "Gmail, Docs, Sheets and Drive, once smart features are on.",
+    remember: "Skills you save and use again.",
+    job: "Not in the UK yet: Tasks are excluded here.",
+  },
+};

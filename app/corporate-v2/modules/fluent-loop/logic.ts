@@ -193,7 +193,9 @@ export function scoredOn(requires: RubricElement[]): string {
 }
 
 /** ClearedPlayer.tsx line 1590. */
-export function introLine(sends: number, toolLabel: string, followUp: boolean): string {
+export function introLine(sends: number, toolLabel: string, followUp: boolean, plain = false): string {
+  /* Library modules (101 and up) say it without the word "rubric". */
+  if (plain) return `${sends} send${sends === 1 ? "" : "s"}. You see what worked as soon as you send; ${toolLabel} answers after that. ${followUp ? "The conversation is kept between sends, so reply to what it gave you." : "Each send starts a fresh chat."}`;
   return `${sends} send${sends === 1 ? "" : "s"}. Each one is scored on the rubric the moment you send it; ${toolLabel} answers after the score. ${followUp ? "The conversation is kept between sends, so reply to what it gave you." : "Each send starts a fresh chat."}`;
 }
 

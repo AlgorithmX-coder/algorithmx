@@ -951,6 +951,15 @@ export interface ModuleManifest {
   title: string;
   minutes: number;
   promise: string;
+  /* AI Fluent library: the fictional workplace its practices are set in,
+   * matching the scene (a builder for a site job, not the learner's own
+   * company): the name on the tool's account and the recent chats in its
+   * sidebar. Absent (every edition 1 module) = the firm and the tools'
+   * own defaults, exactly as before. */
+  sim?: { company: string; recents?: string[] };
+  /* AI Fluent library: the line under Practise in the coach, in plain
+   * words. Absent = each practice's own line, as before. */
+  practiseLine?: string;
   /* Which course the module belongs to; AI Cleared when absent. */
   course?: "ai-cleared" | "ai-fluent" | "cyber-awareness";
   /* Shuffle each choose item's options once per attempt (held in state,

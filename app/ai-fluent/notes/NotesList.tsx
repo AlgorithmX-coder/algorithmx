@@ -44,7 +44,7 @@ export default function NotesList({
     <div className="fn-groups">
       {groupByModule(notes).map((g) => (
         <section key={g.module ?? "none"} className="fn-group">
-          <h3 className="fn-group-h">{g.module ? `Module ${g.module}${moduleTitles[g.module] ? `: ${moduleTitles[g.module]}` : ""}` : "Other notes"}</h3>
+          <h3 className="fn-group-h">{g.module ? (g.module >= 100 ? moduleTitles[g.module] ?? "Other notes" : `Module ${g.module}${moduleTitles[g.module] ? `: ${moduleTitles[g.module]}` : ""}`) : "Other notes"}</h3>
           {g.notes.map((n) => {
             const isEditing = editing?.id === n.id;
             return (
