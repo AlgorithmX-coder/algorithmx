@@ -104,6 +104,15 @@ describe("AI Cleared wording", () => {
     ]);
   });
 
+  it("names the learner's own tool in the Module 3 opening page", () => {
+    const L = MODULE_3.learn[0];
+    const read = (tool: Tool) => ("lead" in L && L.lead ? fill(L.lead, { firm: DEFAULT_FIRM, tool }) : "");
+    expect(read("copilot")).toContain("a licensed Copilot at work or another tool on your own account");
+    expect(read("chatgpt")).toContain("a licensed Copilot at work or ChatGPT on your own account");
+    expect(read("gemini")).toContain("a licensed Copilot at work or Gemini on your own account");
+    expect(read("claude")).toContain("a licensed Copilot at work or Claude on your own account");
+  });
+
   it("writes Module 3 with no em dashes and none of the words the owner rules out", () => {
     const m3 = JSON.stringify(MODULE_3);
     expect(m3).not.toMatch(/—/);

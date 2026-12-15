@@ -373,7 +373,7 @@ export const MODULE_3: ModuleManifest = {
       kind: "intro",
       eyebrow: "Module 3 of 5 · about 18 minutes",
       heading: "You can get the answer without giving the tool the data.",
-      lead: "Whatever AI tool you use, a licensed Copilot at work or Claude on your own account because it does the job better, the habit is the same: company data stays out, and you still get the result. This module shows you five ways to do it, each with a before and an after, then gives you everyday requests to try them on.",
+      lead: "Whatever AI tool you use, a licensed Copilot at work or {{copilot|another tool|{{tool}}}} on your own account because it does the job better, the habit is the same: company data stays out, and you still get the result. This module shows you five ways to do it, each with a before and an after, then gives you everyday requests to try them on.",
       note: "The practice company is Marlow Fenwick LLP. Every client, colleague and figure in this module is invented.",
       cta: "Start",
     },
