@@ -631,6 +631,9 @@ export interface WeekRunPractise {
   title: string;
   task: string;
   scene: string;
+  /* The person the learner plays, if not themselves. The browser's profile
+   * letter follows it, so the screen and the story agree. */
+  playing?: string;
   /* The learner's own diary for the week. */
   diary: { day: string; time: string; title: string }[];
   mails: WeekRunMail[];

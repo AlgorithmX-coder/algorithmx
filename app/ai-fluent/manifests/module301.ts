@@ -109,6 +109,7 @@ export const WEEK_RUN: WeekRunPractise = {
   title: "A messy week",
   task: "Check what the AI did before any of it goes out: the inbox, the two briefs and the four drafts.",
   scene: `For this practice you are ${PEOPLE.me} at Stavenor Freight. It is ${WEEK.mon}, and the week is already full. Overnight, {{tool}} sorted your 25 new emails, wrote a brief for each of Tuesday's two meetings and drafted four replies in your voice. It looks done.`,
+  playing: PEOPLE.me,
   diary: [
     { day: "Mon 11 Jan", time: "09:00", title: "Team stand-up" },
     { day: "Tue 12 Jan", time: "10:00", title: "Supplier review: Pellow Packaging" },

@@ -145,7 +145,7 @@ export default function WeekRunPractice({ practise: p, index, manifest, track, f
     setOpenMail((x) => (x === id ? null : id));
     dispatch({ t: "open", id });
   };
-  const initials = learnerName.slice(0, 1).toUpperCase();
+  const initials = (p.playing ?? learnerName).trim().slice(0, 1).toUpperCase();
 
   return (
     <div className="fwk" data-at={s.at} data-view={view}>

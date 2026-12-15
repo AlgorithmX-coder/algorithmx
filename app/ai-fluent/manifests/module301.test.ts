@@ -28,6 +28,8 @@ describe("AI Fluent 301, Sort out a messy week", () => {
     expect(M.title).toBe("Sort out a messy week");
     expect(M.title).not.toMatch(/manager|assistant|director|PA\b/i);
     expect(P.scene).toContain(`you are ${PEOPLE.me}`);
+    /* the browser profile letter follows the person the learner plays */
+    expect(P.playing).toBe(PEOPLE.me);
     expect(P.scene).toMatch(/your 25 new emails/);
     /* the learner is not cast as someone's assistant, and no copy speaks of "your manager's" week */
     expect(all).not.toMatch(/assistant to|your manager's/i);
