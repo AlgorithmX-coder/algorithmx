@@ -23,7 +23,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   207: "memory instructions preferences style tone custom instructions",
   208: "helper assistant ai agent agents agent builder copilot studio gpt gpts custom gpt gem gems project projects knowledge faq policy questions",
   209: "weekly monday schedule scheduled task tasks repeat routine automate automation automations ai agent agents cowork",
-  210: "ai agent agents agent mode browser computer use cowork dots clicking forms websites booking portal automation",
+  210: "ai agent agents agent mode browser computer use cowork clicking forms websites booking portal automation",
   211: "photo photos camera picture whiteboard handwriting handwritten scan label",
   212: "phone mobile voice voice note app text message whatsapp on the go",
   301: "diary inbox priorities plan week schedule organise",
@@ -90,13 +90,23 @@ export const CORE_SEARCH_WORDS: Record<number, string> = {
   105: "ai agent agents agent mode cowork copilot studio delegate hand over whole job plan approve steps",
 };
 
+/* Names that are also the start of everyday words, matched only when typed
+ * whole: "dot" and "dots" (ChatGPT's assistant that keeps working between
+ * chats) find these, and "do" or "dotted" do not. */
+export const WHOLE_WORDS: Record<number, string[]> = {
+  105: ["dot", "dots"],
+  209: ["dot", "dots"],
+  210: ["dot", "dots"],
+};
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9&+ ]+/g, " ").replace(/\s+/g, " ").trim();
 
-/* Every typed word starts a word of the text, or the whole phrase is in it. */
-function matches(q: string, text: string): boolean {
+/* Every typed word starts a word of the text or is one of its whole
+ * words, or the whole phrase is in the text. */
+function matches(q: string, text: string, whole: readonly string[] = []): boolean {
   const words = norm(text).split(" ");
   const joined = ` ${words.join(" ")} `;
-  return q.split(" ").every((t) => words.some((w) => w.startsWith(t))) || (q.includes(" ") && joined.includes(` ${q}`));
+  return q.split(" ").every((t) => whole.includes(t) || words.some((w) => w.startsWith(t))) || (q.includes(" ") && joined.includes(` ${q}`));
 }
 
 /* The modules in each group, in the order the picker shows them. Groups
@@ -115,7 +125,7 @@ export function searchModules(query: string, modules: readonly LibraryModule[]):
   const q = norm(query);
   const out = new Set<number>();
   if (q.length < 2) return out;
-  for (const m of modules) if (matches(q, `${m.does ?? ""} ${m.title} ${m.promise} ${SEARCH_WORDS[m.n] ?? ""}`)) out.add(m.n);
+  for (const m of modules) if (matches(q, `${m.does ?? ""} ${m.title} ${m.promise} ${SEARCH_WORDS[m.n] ?? ""}`, WHOLE_WORDS[m.n])) out.add(m.n);
   const offered = new Set(modules.map((m) => m.n));
   /* a job named exactly ("nurse") stands alone; a part of a job title
    * ("engin") takes the best two, but only when the words found nothing
@@ -132,5 +142,5 @@ export function searchModules(query: string, modules: readonly LibraryModule[]):
 export function coreMatches(query: string, core: readonly LibraryModule[]): LibraryModule[] {
   const q = norm(query);
   if (q.length < 2) return [];
-  return core.filter((m) => CORE_SEARCH_WORDS[m.n] && matches(q, CORE_SEARCH_WORDS[m.n]));
+  return core.filter((m) => CORE_SEARCH_WORDS[m.n] && matches(q, CORE_SEARCH_WORDS[m.n], WHOLE_WORDS[m.n]));
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHOOSABLE, LIBRARY, WORK_GROUPS, libraryFor, libraryModule, type WorkGroup } from "./catalogue";
 import { JOB_MAP } from "./jobs";
-import { CORE_SEARCH_WORDS, SEARCH_WORDS, coreMatches, groupsOf, searchModules } from "./work";
+import { CORE_SEARCH_WORDS, SEARCH_WORDS, WHOLE_WORDS, coreMatches, groupsOf, searchModules } from "./work";
 
 /* The picker's "What do you do at work?" list (BUILD-SPEC section 9): by
  * kind of work, never by job role. */
@@ -117,7 +117,9 @@ describe("search", () => {
     has("custom GPT", [208]);
     has("gem", [208]);
     has("automation", [209]);
-    has("dots", [210]);
+    has("dot", [209, 210]);
+    has("dots", [209, 210]);
+    has("Dots", [209, 210]);
     has("agent mode", [210]);
     /* and not the wrong one */
     expect(find("copilot studio")).not.toContain(210);
@@ -126,9 +128,21 @@ describe("search", () => {
 
   it("says the core already has Hand over a whole job when someone looks for agents", () => {
     const core = libraryFor(true).filter((m) => m.group === "core");
-    for (const q of ["agent", "agents", "AI agent", "cowork", "delegate"]) expect(coreMatches(q, core).map((m) => m.title), q).toEqual(["Hand over a whole job"]);
+    for (const q of ["agent", "agents", "AI agent", "cowork", "delegate", "dot", "dots"]) expect(coreMatches(q, core).map((m) => m.title), q).toEqual(["Hand over a whole job"]);
     for (const q of ["invoice", "nurse", "zzqx", "a", ""]) expect(coreMatches(q, core), q).toEqual([]);
     for (const k of Object.keys(CORE_SEARCH_WORDS)) expect(libraryModule(Number(k))?.group, k).toBe("core");
+  });
+
+  it("matches dot and dots as whole words only", () => {
+    const core = libraryFor(true).filter((m) => m.group === "core");
+    for (const q of ["dott", "dotted"]) {
+      expect(find(q), q).toEqual([]);
+      expect(coreMatches(q, core), q).toEqual([]);
+    }
+    /* "do" finds what it always found, and nothing only because of "dots" */
+    const viaDots = find("do").filter((n) => !norm(`${libraryModule(n)!.does} ${libraryModule(n)!.title} ${libraryModule(n)!.promise} ${SEARCH_WORDS[n]}`).match(/ do/));
+    expect(viaDots).toEqual([]);
+    for (const k of Object.keys(WHOLE_WORDS)) expect(["core", "skill", "job"], k).toContain(libraryModule(Number(k))?.group);
   });
 
   it("keeps every hidden word plain: lower case and plain characters", () => {
