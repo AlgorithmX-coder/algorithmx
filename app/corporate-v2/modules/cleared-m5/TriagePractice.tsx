@@ -234,7 +234,7 @@ export default function TriagePractice({ practise, manifest, track, firm, firmNa
     );
   } else if (s === "draft") {
     /* "{{tool}} on your own account": the learner's tool, personal and
-     * paid for, because the habit is the same in any tool. */
+     * paid for, where the skill of Module 3 keeps everything from work out. */
     windowEl = toolWindow({ id: tool, tier: "consumer-paid", who: learnerName, messages: asked(desk.clearPrompt, desk.clearReply) });
   } else if (s === "bank") {
     windowEl = toolWindow({ id: tool, tier: "enterprise", who: learnerName, messages: asked(desk.bankPrompt, desk.bankReply) });

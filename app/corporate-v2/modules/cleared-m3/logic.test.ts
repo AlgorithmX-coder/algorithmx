@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chooseForTool, fill, practisesOf, resolveTrack, DEFAULT_FIRM, TRACKS, type ReframePractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 import { MODULE_3 } from "@/app/ai-cleared/manifests/module3";
-import { factsIn, nextLabel, optionState, reframeTitle, reframeTone } from "./logic";
+import { accountLine, accountOf, factsIn, nextLabel, optionState, pickLine, reframeTitle, reframeTone } from "./logic";
 
 const practiseOf = (t: Track) => practisesOf(resolveTrack(MODULE_3, t).block)[0] as ReframePractise;
 const TOOLS: Tool[] = ["copilot", "chatgpt", "gemini", "claude"];
@@ -51,13 +51,21 @@ describe("Module 3, Get the answer without the data", () => {
   it("marks a pick as the coach shows it", () => {
     const r = practiseOf("general").requests[0];
     expect(reframeTone(r, r.answer)).toBe("ok");
-    expect(reframeTitle(r, r.answer)).toBe("Same result, no company data.");
+    expect(accountOf(r)).toBe("work");
+    expect(reframeTitle(r, r.answer)).toBe("Same result, nothing that needs a yes.");
     const restricted = r.options.findIndex((o) => o.leaks === "R");
     expect(reframeTone(r, restricted)).toBe("crit");
     expect(reframeTitle(r, restricted)).toBe("That puts {{class.R}} data in the prompt.");
-    const confidential = r.options.findIndex((o) => o.leaks === "C");
-    expect(reframeTone(r, confidential)).toBe("warn");
+    const held = r.options.findIndex((o, k) => k !== r.answer && !o.leaks);
+    expect(reframeTone(r, held)).toBe("warn");
+    expect(reframeTitle(r, held)).toBe("Nothing given away, but less help than you could have had.");
+
     const cv = practiseOf("general").requests[1];
+    expect(accountOf(cv)).toBe("personal");
+    expect(reframeTitle(cv, cv.answer)).toBe("Same result, nothing from work in it.");
+    const named = cv.options.findIndex((o) => o.leaks === "C");
+    expect(reframeTone(cv, named)).toBe("crit");
+    expect(reframeTitle(cv, named)).toBe("That puts {{class.C}} data into a personal account.");
     const nothing = cv.options.findIndex((o, k) => k !== cv.answer && !o.leaks);
     expect(reframeTitle(cv, nothing)).toBe("Nothing given away, and no result either.");
     expect(optionState(0, null, 1)).toBe("");
@@ -97,10 +105,10 @@ describe("AI Cleared wording", () => {
     const L = MODULE_3.learn[1];
     const read = (tool: Tool) => ("heading" in L ? fill(L.heading, { firm: DEFAULT_FIRM, tool }) : "");
     expect(TOOLS.map(read)).toEqual([
-      "Copilot at work or at home: one habit for both",
-      "Copilot at work or ChatGPT at home: one habit for both",
-      "Copilot at work or Gemini at home: one habit for both",
-      "Copilot at work or Claude at home: one habit for both",
+      "Copilot at work or at home: what each one can take",
+      "Copilot at work or ChatGPT at home: what each one can take",
+      "Copilot at work or Gemini at home: what each one can take",
+      "Copilot at work or Claude at home: what each one can take",
     ]);
   });
 
@@ -108,5 +116,24 @@ describe("AI Cleared wording", () => {
     const m3 = JSON.stringify(MODULE_3);
     expect(m3).not.toMatch(/—/);
     expect(m3).not.toMatch(/\b(free|trial|pilot)\b/i);
+  });
+});
+
+describe("Module 3 names the account on every request", () => {
+  it.each(AUTHORED)("%s: each request says which account it is on, and uses both", (t) => {
+    const reqs = practiseOf(t).requests;
+    for (const r of reqs) {
+      expect(accountLine(r)).toMatch(r.tier === "enterprise" ? /account your company gave you/ : /personal account/);
+      expect(pickLine(r)).toMatch(/not sent/);
+    }
+    expect(reqs.some((r) => accountOf(r) === "work")).toBe(true);
+    expect(reqs.some((r) => accountOf(r) === "personal")).toBe(true);
+  });
+
+  it("never marks client data as a leak in the company's account", () => {
+    for (const t of AUTHORED) for (const r of practiseOf(t).requests) {
+      if (accountOf(r) !== "work") continue;
+      for (const o of r.options) expect(o.leaks === "C" || o.leaks === "I", `${r.title}: ${o.prompt}`).toBe(false);
+    }
   });
 });

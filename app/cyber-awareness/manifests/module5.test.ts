@@ -84,8 +84,8 @@ describe("Cyber Awareness module 5", () => {
     const tiles = m5.learn.find((l) => l.kind === "tiles");
     expect(tiles && tiles.kind === "tiles" ? tiles.tiles.map((x) => x.cls) : []).toEqual(["P", "I", "C", "R"]);
     expect(outbox().items.every((i) => i.cls), "every draft carries the firm's label").toBe(true);
-    /* AI Cleared gets a pointer, not a lesson: the one generic habit. */
-    expect(allText).toMatch(/AI Cleared's ground: whatever AI tool you use, company data never goes in it./);
+    /* AI Cleared gets a pointer, not a lesson: the account rule in one line. */
+    expect(allText).toMatch(/AI Cleared's ground: work data goes only into an AI account your company gave you, never a personal one\./);
   });
 
   it("proves with five choose items, explained, with no answer tell", () => {

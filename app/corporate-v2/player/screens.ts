@@ -64,13 +64,14 @@ export function sameTint(cards: Pick<LearnCard, "tint">[]): boolean {
  * cards at render time. */
 export function cardsFor(L: Extract<LearnScreen, { kind: "cards" }>, firm: FirmView): LearnCard[] {
   if (L.cards) return L.cards;
-  /* No firm's tool lists any more (owner, 2026-12-09): the one generic
-   * habit, the same for every learner, in every tool. */
+  /* No company's tool lists (owner, 2026-12-09): the same rule for every
+   * learner, and the account decides. Work data can go into the account
+   * the company gave you; nothing from work goes into a personal one. */
   if (L.source === "firm.rules") {
     return [
-      { title: "Every AI tool, every account", tint: "warn", tag: "The same habit", body: "Copilot, ChatGPT, Gemini or Claude, on a work account or a personal one: company data never goes in.", detail: "A licence or a work sign-in changes who holds the data, not the habit. Take out anything that is the company's to protect before you type." },
-      { title: "Not sure?", tint: "I", tag: `Ask ${firm.contactName}`, body: "Ask before anything goes in, not after.", detail: "A quick question costs nothing. A paste cannot be taken back." },
-      { title: "A slip", tint: "crit", tag: "Tell them today", body: `Tell ${firm.contactName} the same day: what went in, which tool, and when.`, detail: "Early is containable. Nobody is blamed for reporting." },
+      { title: "Your company's account", tint: "ok", tag: "Work data can go in", body: "An account or licence your company gave you is there for work data. Health records, pay, bank details and client secrets only if your company says so. Passwords never.", detail: "One account per company: a client's workspace is the client's, not yours." },
+      { title: "A personal account", tint: "warn", tag: "Nothing from work", body: "Free or paid, nothing from work goes in, ever. Paying for it yourself does not change that.", detail: "Not sure which one you are in? Look for your company's name or a work label on the account. Still not sure: treat it as personal." },
+      { title: "Not sure, or a slip?", tint: "I", tag: `Ask ${firm.contactName}`, body: `Ask before anything goes in, not after. If something slipped in, tell ${firm.contactName} the same day: what went in, which tool, and when.`, detail: "A quick question costs nothing. Early is containable, and nobody is blamed for reporting." },
     ];
   }
   if (L.source === "vendors.terms") {
