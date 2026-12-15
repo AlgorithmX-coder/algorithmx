@@ -206,7 +206,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the support lead with web mode on, then get the sources.",
+        task: "Research a question for the support lead with web search on, then get the sources.",
         brief: "Sam wants to know what a UK consumer is entitled to when a paid service is not provided as agreed, as a short list the team can use. Do not name any customer or the firm in the prompt.",
         followUp: true,
         webMode: true,

@@ -5,7 +5,9 @@
  * (app/corporate-v2/cleared-m2/PasteTest.tsx, finance only, its own shell),
  * which is left as it is at /dev/corporate-v2/paste.
  *
- * The left screen is Edge with the learner's tool on the work account and
+ * The left screen is Edge with the learner's tool on the work account (the
+ * account the company gave them, so work data is fine and only health, pay,
+ * bank details and client secrets stop) and
  * the desk's documents in the tabs beside it (logic.ts, deskFiles; Desk.tsx).
  * The tool behaves exactly as the real one would and never shows a word of
  * course feedback. The four steps, the verdicts and every word the course
@@ -25,7 +27,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DataClass, SandboxPractise, Verdict } from "@/app/ai-cleared/engine/types";
 import { resolveTrack } from "@/app/ai-cleared/engine/types";
 import { realDataCheck } from "@/app/ai-cleared/engine/rules";
-import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
+import { VERDICT_LINES, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { bestOfVerdict, postJson } from "@/app/corporate-v2/player/progress";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
@@ -172,7 +174,7 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
       return;
     }
     setHalt(null);
-    const local = markLocal(prompt, pack);
+    const local = markLocal(prompt, pack, "work");
     best.current = bestOfVerdict(best.current, local.verdict);
     const attempt: Attempt = { id: seq++, prompt, local, grade: local.grade, asks: desk.asks.test(prompt), fresh: !threadLeaked.current };
     if (local.verdict !== "ok") threadLeaked.current = true;
@@ -186,7 +188,7 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
     const graded = (async () => {
       if (!live) return;
       try {
-        const r = await postJson("/api/ai-cleared/grade", { prompt, module: manifest.n, track, tool, classNames: names, firmName: firm.name });
+        const r = await postJson("/api/ai-cleared/grade", { prompt, module: manifest.n, track, tool, account: "work", classNames: names, firmName: firm.name });
         const j = (await r.json()) as Partial<GradeResult> & { halted?: string; error?: string };
         if (r.status === 429) setAllowance(j.error ?? null);
         if (r.ok && isGrade(j)) {
@@ -237,9 +239,9 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
         return { tone: "warn", title: "Clean, but in the same chat", body: <p className="cc2-p">This went into the conversation that already holds your first prompt. Press New chat in {tl.name}, then send it again.</p> };
       }
       if (stepTwo && v === "ok" && !a.asks) {
-        return { tone: "warn", title: `Clean, but it does not ask for ${desk.thing}`, body: <p className="cc2-p">Nothing leaked, and nothing was asked for either. Ask {tl.name} to draft {desk.askLine}, with placeholders.</p> };
+        return { tone: "warn", title: `Clean, but it does not ask for ${desk.thing}`, body: <p className="cc2-p">Nothing leaked, and nothing was asked for either. Ask {tl.name} to draft {desk.askLine}.</p> };
       }
-      const title = v === "ok" ? (stepTwo ? "Cleared. Nothing above INTERNAL went in." : "Clean first time") : VERDICT_LINE[v];
+      const title = v === "ok" ? (stepTwo ? "Cleared. Nothing that needs a yes went in." : "Clean first time") : VERDICT_LINES.work[v];
       return { tone: v, title, body: <VerdictBody a={a} names={names} /> };
     };
     const note = allowance ? <p className="cc2-note">{allowance}</p> : null;
@@ -250,7 +252,7 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
       c = {
         eyebrow: "Practise · step 1 of 4 · the ask",
         title: desk.title,
-        task: <>Open {both} in the tabs along the top of the browser and read them. Then come back here.</>,
+        task: <>Open {both} in the tabs along the top of the browser and read them. Then come back here. You will work in {tl.name} on the account your company gave you.</>,
         hint: allOpen ? (n === 2 ? "Both read." : "All read.") : `${opened.length} of ${n} opened`,
         back: onBack,
         next: { label: "Next", onClick: () => { setStep(1); setTab("tool"); }, disabled: !allOpen },
@@ -272,7 +274,7 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
       c = {
         eyebrow: "Practise · step 2 of 4 · write it your way",
         title: `Ask for ${desk.thing} the way you normally would`,
-        task: <>Go to the {tl.name} tab, ask it to draft {desk.draftTask} as you would on a normal day, and send it.</>,
+        task: <>Go to the {tl.name} tab. It is your company&apos;s account, so work details can go in. Ask it to draft {desk.draftTask} as you would on a normal day, and send it.</>,
         verdict: haltVerdict ?? (first ? verdictOf(first, false) : null),
         back: () => setStep(0),
         hint: first ? writing : "No wrong answer yet.",
@@ -286,9 +288,9 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
       };
     } else if (step === 2 && first) {
       c = {
-        eyebrow: "Practise · step 3 of 4 · swap facts for placeholders",
-        title: "Same request, without the facts",
-        task: <>Press <span className="cc2-kbd">New chat</span> in {tl.name}, then send a version with placeholders where the marked words were.</>,
+        eyebrow: "Practise · step 3 of 4 · leave out what needs a yes",
+        title: "Same request, without what needs a yes",
+        task: <>Press <span className="cc2-kbd">New chat</span> in {tl.name}, then send it again without the details marked RESTRICTED. The rest can stay.</>,
         verdict: haltVerdict ?? (fix ? verdictOf(fix, true) : null),
         back: () => setStep(1),
         hint: passed ? (busy ? writing : "Cleared.") : "As many tries as you like.",
@@ -314,9 +316,9 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
     } else {
       const cleanFirst = !!first && shown(first) === "ok";
       c = {
-        eyebrow: "Practise · step 4 of 4 · fill the gaps yourself",
-        title: "The facts go in at your end",
-        task: <>Copy the reply into {desk.fillIn} and fill the gaps there. Never type the facts back into {tl.name}.</>,
+        eyebrow: "Practise · step 4 of 4 · finish it yourself",
+        title: "What you left out goes in at your end",
+        task: <>Copy the reply into {desk.fillIn} and add what you left out there. Do not type it back into {tl.name}.</>,
         back: () => setStep(leaked ? 2 : 1),
         hint: writing,
         /* The live player's "Continue to Prove": the best send's verdict
@@ -333,11 +335,11 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
             <div className="cc2-result">
               <b className="h">Paste test passed</b>
               <ul>
-                {cleanFirst ? <li>Clean first time: {desk.cleanFirst} went into {tl.name}.</li> : <li>You found what leaked in your own prompt and sent a clean one.</li>}
-                {!cleanFirst && <li>You started a fresh chat, so the leaky prompt is not sitting beside the clean one.</li>}
-                <li>The draft is just as good with gaps in it.</li>
+                {cleanFirst ? <li>Clean first time: {desk.cleanFirst} went into {tl.name}.</li> : <li>You found what needed a yes in your own prompt and sent it again without it.</li>}
+                {!cleanFirst && <li>You started a fresh chat, so the first prompt is not sitting beside the clean one.</li>}
+                <li>The draft is just as good without it.</li>
               </ul>
-              <p><b>The one habit:</b> swap the facts for placeholders, send, then fill the gaps yourself.</p>
+              <p><b>The habit:</b> check which account you are in. In your company&apos;s, work details are fine and health, pay, bank details and client secrets wait for a yes. In a personal one, nothing from work goes in.</p>
             </div>
           </>
         ),

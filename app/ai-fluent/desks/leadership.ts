@@ -207,7 +207,7 @@ export const LEADERSHIP_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the partners with web mode on, then get the sources.",
+        task: "Research a question for the partners with web search on, then get the sources.",
         brief: "The partners want to know what a UK employer must do before making fewer than twenty roles redundant, as a short checklist with timings. Do not name the firm, the division or any person in the prompt.",
         followUp: true,
         webMode: true,

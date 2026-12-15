@@ -51,7 +51,7 @@ export function fluentChecksFor(c: FluentCase, out: FluentGradeOutput): EvalChec
 
 export async function runFluentCase(c: FluentCase): Promise<EvalResult> {
   const started = Date.now();
-  const out = await gradeFluent({ module: 1, track: "finance", tool: c.tool, practise: 0, turns: c.turns, firmName: "Marlow Fenwick LLP" });
+  const out = await gradeFluent({ module: 1, track: "finance", tool: c.tool, account: c.account, practise: 0, turns: c.turns, firmName: "Marlow Fenwick LLP" });
   const ms = Date.now() - started;
   const checks = fluentChecksFor(c, out);
   const failed = checks.filter((k) => !k.ok);

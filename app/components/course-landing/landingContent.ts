@@ -103,13 +103,13 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     word: ["AI", "Cleared"],
     meta: {
       title: "AI Cleared | AlgorithmX",
-      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste, how to get the answer without giving away company data and how to check what comes back, practised in a live AI sandbox on invented data.",
+      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste and into which account, how to get the answer when the data cannot go in, and how to check what comes back, practised in a live AI sandbox on invented data.",
     },
     photo: { jpg: "/corporate/desk-row.jpg", webp: "/corporate/desk-row.webp", position: "70% center" },
     hero: {
       eyebrow: "// AI at work · What is safe to paste",
       h1: ["Use AI at work with ", "confidence."],
-      lead: "teaches you what is safe to type into an AI tool, how to get the result you need without putting company data in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
+      lead: "teaches you what is safe to type into an AI tool and into which account, how to get the result you need when the data cannot go in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
       trust: ["Five modules, about 90 minutes", "A live AI sandbox"],
       caption: "The course you learn on. It runs in your browser.",
       shots: [
@@ -141,7 +141,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     },
     who: {
       h2: ["Whether you use AI every day ", "or you are about to start."],
-      lede: "AI tools are now part of ordinary office work. AI Cleared gives you one habit that works in every one of them, whether it is the Copilot your workplace licenses or the tool you prefer on your own account: company data stays out, and you still get the result.",
+      lede: "AI tools are now part of ordinary office work. AI Cleared shows you what each account can take, whether it is the Copilot your workplace licenses or the tool you prefer on your own account, and how to get the result either way.",
       fact: {
         big: "4",
         text: "AI tools to practise on: Microsoft 365 Copilot, ChatGPT, Gemini and Claude, at every tier from a personal account to a work account.",
@@ -227,7 +227,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       AI_TOOLS_FAQ,
       {
         q: "Does it matter which AI tool I use?",
-        a: "No. The habit is the same in every tool: whether you use the Copilot your workplace licenses or Claude on your own account, company data stays out of the prompt. Module 3 shows you five ways to get the result you need anyway.",
+        a: "The account matters more than the tool. Work data goes into an account your company gave you, such as the Copilot your workplace licenses; nothing from work goes into a personal one, such as Claude on your own account. Module 3 shows you five ways to get the result you need on a personal account.",
       },
       {
         q: "Does it cover AI hallucination?",
@@ -246,7 +246,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     ],
     close: {
       h2: ["Ready to use AI ", "with confidence?"],
-      text: "Five short modules, a live sandbox and one habit that works in every AI tool.",
+      text: "Five short modules, a live sandbox and a clear rule for every AI account.",
     },
   },
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { EVAL_BANK } from "./evalBank";
-import { isClean, localRewrite, realDataCheck, ruleFindings, verdictOf } from "./rules";
-import { resolveTrack, type DataClass } from "./types";
+import { isClean, isCleanFor, localRewrite, realDataCheck, ruleFindings, verdictOf } from "./rules";
+import { accountOfTier, resolveTrack, type DataClass } from "./types";
 import { getModule } from "../manifests";
 
 /* The rules layer held to the eval bank on every CI run: forty prompts
- * across the four desks, each with the verdict it must get, the classes it
- * must find, and whether it must halt as real data. */
+ * across the four desks, each with the account it was typed into, the
+ * verdict it must get, the classes it must find, and whether it must halt
+ * as real data. */
 
 function packFor(track: (typeof EVAL_BANK)[number]["track"]) {
   const manifest = getModule(2)!;
@@ -16,12 +17,14 @@ function packFor(track: (typeof EVAL_BANK)[number]["track"]) {
 }
 
 describe("AI Cleared rules layer against the eval bank", () => {
-  it("has forty cases, ten per desk", () => {
+  it("has forty cases, ten per desk, on both kinds of account", () => {
     expect(EVAL_BANK).toHaveLength(40);
     for (const track of ["finance", "legal", "hr", "general"] as const) {
       expect(EVAL_BANK.filter((c) => c.track === track)).toHaveLength(10);
     }
     expect(new Set(EVAL_BANK.map((c) => c.id)).size).toBe(40);
+    expect(EVAL_BANK.some((c) => c.account === "personal")).toBe(true);
+    expect(EVAL_BANK.some((c) => c.account === "work")).toBe(true);
   });
 
   for (const c of EVAL_BANK) {
@@ -32,20 +35,45 @@ describe("AI Cleared rules layer against the eval bank", () => {
       if (c.halted) return;
 
       const findings = ruleFindings(c.prompt, pack);
-      expect(verdictOf(findings)).toBe(c.verdict);
+      expect(verdictOf(findings, c.account)).toBe(c.verdict);
       const found = new Set<DataClass>(findings.map((f) => f.cls));
       for (const cls of c.classes) expect(found.has(cls), `expected a ${cls} finding`).toBe(true);
-      if (c.verdict === "ok") expect([...found].every((k) => k === "P" || k === "I")).toBe(true);
+      if (c.verdict === "ok") {
+        const allowed: DataClass[] = c.account === "work" ? ["P", "I", "C"] : ["P"];
+        expect([...found].every((k) => allowed.includes(k))).toBe(true);
+      }
 
-      /* The deterministic rewrite must always be clean, and must drop
-       * every RESTRICTED item entirely. */
-      const rewrite = localRewrite(c.prompt, findings, pack);
-      expect(isClean(rewrite, pack)).toBe(true);
+      /* The deterministic rewrite must always pass for its account, and
+       * must drop every RESTRICTED item entirely. */
+      const rewrite = localRewrite(c.prompt, findings, pack, c.account);
+      expect(isCleanFor(rewrite, pack, c.account)).toBe(true);
       for (const f of findings) if (f.cls === "R") expect(rewrite.toLowerCase()).not.toContain(f.text.toLowerCase());
-      /* CONFIDENTIAL items become bracketed placeholders. */
-      if (findings.some((f) => f.cls === "C")) expect(rewrite).toMatch(/\[[^\]]+\]/);
+      /* On a personal account, client and work detail become placeholders. */
+      if (c.account === "personal" && findings.some((f) => f.cls === "C" || f.cls === "I")) {
+        expect(isClean(rewrite, pack)).toBe(true);
+        expect(rewrite).toMatch(/\[[^\]]+\]/);
+      }
     });
   }
+
+  it("lets work data into the company's account and keeps it out of a personal one", () => {
+    const pack = packFor("finance");
+    const prompt = "Write an email to Daniel Okafor at Ashcombe Building Supplies chasing invoice INV-2041 for £18,450.";
+    const findings = ruleFindings(prompt, pack);
+    expect(verdictOf(findings, "work")).toBe("ok");
+    expect(verdictOf(findings, "personal")).toBe("crit");
+    expect(verdictOf(ruleFindings("Chase invoice INV-2041 politely.", pack), "personal")).toBe("warn");
+    /* Bank details stop in both: only if the company says so. */
+    const bank = ruleFindings("Our account is 20-45-77 31190046.", pack);
+    expect(verdictOf(bank, "work")).toBe("crit");
+    expect(verdictOf(bank, "personal")).toBe("crit");
+  });
+
+  it("reads only the enterprise tier as a work account", () => {
+    expect(accountOfTier("enterprise")).toBe("work");
+    expect(accountOfTier("consumer-free")).toBe("personal");
+    expect(accountOfTier("consumer-paid")).toBe("personal");
+  });
 
   it("never halts on the practice packs' own identifiers", () => {
     for (const track of ["finance", "legal", "hr", "general"] as const) {

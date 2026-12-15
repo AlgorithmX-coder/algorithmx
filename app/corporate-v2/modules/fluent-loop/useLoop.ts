@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOOL_LABEL, type DataPack, type LoopPractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
-import { DEFAULT_COACH, DEFAULT_WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
+import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { rulesGrade } from "@/app/ai-fluent/engine/rubric";
 import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
 import { FLUENT_RANK, type FluentGrade, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
@@ -89,10 +89,11 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
           return "stopped";
         }
         const findings = ruleFindings(prompt, pack);
-        const v = verdictOf(findings);
+        /* The Fluent practices run in the company's account (tier="enterprise"). */
+        const v = verdictOf(findings, "work");
         if (v !== "ok") {
-          const grade: GradeResult = { verdict: v, findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })), rewrite: localRewrite(prompt, findings, pack), coach: DEFAULT_COACH[v], counts: classCounts(findings), source: "rules" };
-          setSt((s) => ({ ...s, leak: { prompt, grade, turn: turnIndex }, status: "That send would have leaked. Use the cleared version and send again; the turn does not count." }));
+          const grade: GradeResult = { verdict: v, findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: WHY.work[f.cls] })), rewrite: localRewrite(prompt, findings, pack, "work"), coach: COACH.work[v], counts: classCounts(findings), source: "rules" };
+          setSt((s) => ({ ...s, leak: { prompt, grade, turn: turnIndex }, status: "That send has something that needs a yes from your company. Use the cleared version and send again; the turn does not count." }));
           recordAttempt({ tool, verdict: v, counts: grade.counts, halted: false });
           return "leak";
         }
@@ -107,7 +108,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       let graded: FluentGrade = local;
       if (live) {
         try {
-          const r = await postJson("/api/ai-fluent/grade", { module, track, tool, practise: index, turns, replies: cur.replies, firmName });
+          const r = await postJson("/api/ai-fluent/grade", { module, track, tool, account: "work", practise: index, turns, replies: cur.replies, firmName });
           const j = (await r.json()) as Partial<FluentGrade> & { error?: string };
           if (r.status === 429) setSt((s) => ({ ...s, allowance: j.error ?? null }));
           if (r.ok && j.verdict && Array.isArray(j.elements)) {
