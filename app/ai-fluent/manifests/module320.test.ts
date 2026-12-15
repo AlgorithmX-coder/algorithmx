@@ -4,7 +4,7 @@ import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf, pickTargets } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { doorPaths, inside, tagAt, TAG, wallOf, wallPieces } from "@/app/corporate-v2/modules/fluent-checkrun/plan";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { DOORS_320, FLUENT_MODULE_320, OMITTED_AT_P02, ROOMS_320 } from "./module320";
+import { DOORS_320, FLUENT_MODULE_320, OMITTED_AT_C01, ROOMS_320 } from "./module320";
 
 /* Module 320: export first, the simple rule, what to ask, the per-tool
  * drawings block and the key card; one answer about a drawing with a
@@ -63,27 +63,27 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
 
   it("plants the traps from note 07: old revision, a door missing from the schedule, a picture count, a scaled size", () => {
     const answer = doc("reply").lines!;
-    /* the answer read P02; the register says A-101 is at P03 */
-    expect(answer.find((l) => l.key === "rev")!.text).toContain("Revision P02");
-    expect(doc("register").table!.rows.find((r) => r.key === "A-101")!.cells[2]).toBe("P03");
-    /* the sheet has 16 tags; the schedule (exported at P02) has 15; the answer counted 13 */
+    /* the answer read C01; the register says A-101 is at C02 */
+    expect(answer.find((l) => l.key === "rev")!.text).toContain("Revision C01");
+    expect(doc("register").table!.rows.find((r) => r.key === "A-101")!.cells[2]).toBe("C02");
+    /* the sheet has 16 tags; the schedule (exported at C01) has 15; the answer counted 13 */
     const tags = doc("sheet").chips!.items.map((c) => c.key);
     const scheduled = doc("schedule").table!.rows.map((r) => r.cells[0]);
     expect(tags).toHaveLength(16);
     expect(scheduled).toHaveLength(15);
     expect(tags.filter((t) => !scheduled.includes(t))).toEqual(P.steps[2].pick!.right);
-    expect(doc("schedule").meta).toContain("P02");
+    expect(doc("schedule").meta).toContain("C01");
     expect(answer.find((l) => l.key === "count")!.text).toContain("13 doors");
     /* the counts in the explanation and the choices match the data */
     const count = P.steps.find((x) => x.id === "count")!;
     expect(count.title).toContain("13");
     expect(count.task).toContain("D01 to D16");
-    expect(count.why).toContain("16 doors at P03");
+    expect(count.why).toContain("16 doors at C02");
     expect(count.why).toContain("The schedule has 15");
     const sign = P.steps.find((x) => x.id === "sign")!.choose!.options.map((o) => o.text + " " + o.why).join(" ");
     expect(sign).toContain("13 doors");
     expect(sign).toContain("Order 15 doors");
-    expect(sign).toContain(OMITTED_AT_P02);
+    expect(sign).toContain(OMITTED_AT_C01);
     /* the corridor: scaled 1,500 against a figured 1800 on a do-not-scale sheet */
     expect(answer.find((l) => l.key === "dim")!.text).toMatch(/1,500 mm.*measured/);
     const notes = doc("sheet").lines!.map((l) => l.text).join(" ");
@@ -91,8 +91,8 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
     expect(notes).toMatch(/1800 clear/);
     expect(doc("sheet").plan!.dims.some((d) => d.text === "1800")).toBe(true);
     /* the revision note does not give the missing door away */
-    expect(notes).not.toContain(OMITTED_AT_P02);
-    expect(strings(doc("sheet").plan!.titleBlock)).not.toContain(OMITTED_AT_P02);
+    expect(notes).not.toContain(OMITTED_AT_C01);
+    expect(strings(doc("sheet").plan!.titleBlock)).not.toContain(OMITTED_AT_C01);
     /* every right pick exists, and every pick has the whole file to choose from */
     for (const st of P.steps) if (st.pick) {
       for (const k of st.pick.right) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
@@ -115,7 +115,7 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
     /* the schedule misses exactly the one door, and agrees on every other */
     const rows = doc("schedule").table!.rows;
     const missing = DOORS_320.filter((d) => !rows.some((r) => r.cells[0] === d.tag));
-    expect(missing.map((d) => d.tag)).toEqual([OMITTED_AT_P02]);
+    expect(missing.map((d) => d.tag)).toEqual([OMITTED_AT_C01]);
     expect(rows).toHaveLength(DOORS_320.length - 1);
     for (const r of rows) {
       const d = DOORS_320.find((x) => x.tag === r.cells[0])!;
@@ -127,10 +127,10 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
 
   it("makes the added door a real store door, and the sheet a believable general arrangement", () => {
     const plan = doc("sheet").plan!;
-    const added = DOORS_320.find((d) => d.tag === OMITTED_AT_P02)!;
+    const added = DOORS_320.find((d) => d.tag === OMITTED_AT_C01)!;
     expect(added.room).toBe("Store");
     expect(doc("register").table!.rows.find((r) => r.key === "A-101")!.cells[4]).toBe("Store layout revised");
-    expect(doc("sheet").lines!.map((l) => l.text).join(" ")).toContain("P03: store layout revised");
+    expect(doc("sheet").lines!.map((l) => l.text).join(" ")).toContain("C02: store layout revised");
     /* the store has its door from the kitchen as well, so the revision note alone does not name the tag */
     expect(DOORS_320.filter((d) => d.room === "Store").length).toBe(2);
     /* external doors: the main entrance and fire exits, the hall's opening outwards */
@@ -150,8 +150,20 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
     expect(plan.grids.map((g) => g.label)).toEqual(["1", "2", "3", "4", "5", "6", "A", "B"]);
     const tb = Object.fromEntries(plan.titleBlock.rows.map((r) => [r.label, r.value]));
     for (const k of ["Sheet", "Title", "Revision", "Date", "Scale", "Status"]) expect(tb[k], k).toBeTruthy();
-    expect(tb.Revision).toBe("P03");
-    expect(plan.titleBlock.revisions[0][0]).toBe("P03");
+    expect(tb.Revision).toBe("C02");
+    expect(plan.titleBlock.revisions[0][0]).toBe("C02");
+    /* a joinery order comes from a construction issue: A-101 is C02,
+     * status Construction, and no preliminary revision is left but P01 */
+    expect(tb.Status).toBe("Construction");
+    expect(plan.titleBlock.revisions.map((r) => r[0])).toEqual(["C02", "C01", "P01"]);
+    expect(all).not.toMatch(/\bP0[2-9]\b/);
+    for (const r of doc("register").table!.rows) expect(r.cells[2], r.cells[0]).toMatch(/^C0\d$/);
+    expect(doc("folder").table!.rows.map((r) => r.cells[0]).filter((n) => n.endsWith(".pdf"))).toEqual(["A-101 Ground floor plan C01.pdf", "A-101 Ground floor plan C02.pdf"]);
+    /* the sheet tab, title, note and register agree on C02; the answer and schedule on C01 */
+    expect(doc("sheet").tab).toContain("C02");
+    expect(doc("sheet").title).toContain("Revision C02");
+    expect(doc("register").table!.rows.find((r) => r.key === "A-101")!.cells.slice(2)).toEqual([tb.Revision, tb.Date, plan.titleBlock.revisions[0][2]]);
+    expect(doc("schedule").meta).toContain(`${plan.titleBlock.revisions[1][1]} from the model at A-101 Revision C01`);
   });
 
   it("puts every door in a wall, and every tag beside its own door inside the room it serves", () => {

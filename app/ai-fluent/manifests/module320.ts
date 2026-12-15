@@ -21,9 +21,9 @@ import type { CheckRunPlan, CheckRunPlanDoor, CheckRunPractise, ModuleManifest }
  *
  * Every door is listed once, below. The sheet's tags, its tag list and the
  * door schedule are all made from this list, so they can only differ where
- * the story says: the schedule was exported at P02, before the second store
- * door went in at P03. Its number, D09, was held for it at P02 and used at
- * P03, so the doors keep their order round the building. */
+ * the story says: the schedule was exported at C01, before the second store
+ * door went in at C02. Its number, D09, was held for it at C01 and used at
+ * C02, so the doors keep their order round the building. */
 
 /* Rooms by their inside faces. */
 export const ROOMS_320 = {
@@ -68,12 +68,12 @@ export const DOORS_320: Door320[] = [
   { tag: "D16", room: "Corridor", ext: true, fire: "None", x: 30000, y: 9000, wall: "v", width: 1000, leaves: 1, hinge: -1, swing: 1, side: -1 },
 ];
 
-/* The one planned difference: the schedule was exported at P02, and D09
- * was added at P03. */
-export const OMITTED_AT_P02 = "D09";
+/* The one planned difference: the schedule was exported at C01, and D09
+ * was added at C02. */
+export const OMITTED_AT_C01 = "D09";
 
 const doorType = (d: Door320) => `${d.leaves === 2 ? "Double" : "Single"}${d.ext ? ", external" : ""}`;
-export const SCHEDULE_ROWS_320 = DOORS_320.filter((d) => d.tag !== OMITTED_AT_P02).map((d) => ({
+export const SCHEDULE_ROWS_320 = DOORS_320.filter((d) => d.tag !== OMITTED_AT_C01).map((d) => ({
   key: `s-${d.tag}`,
   cells: [d.tag, d.room, doorType(d), String(d.width), d.fire],
 }));
@@ -142,18 +142,18 @@ const PLAN: CheckRunPlan = {
       { label: "Title", value: "Ground floor plan" },
       { label: "", value: "General arrangement" },
       { label: "Sheet", value: "A-101" },
-      { label: "Revision", value: "P03" },
+      { label: "Revision", value: "C02" },
       { label: "Date", value: "2 Dec 2026" },
       { label: "Scale", value: "1:100 at A1" },
-      { label: "Status", value: "Preliminary" },
+      { label: "Status", value: "Construction" },
     ],
     revisions: [
-      ["P03", "2 Dec 2026", "Store layout revised"],
-      ["P02", "18 Nov 2026", "Door tags added"],
+      ["C02", "2 Dec 2026", "Store layout revised"],
+      ["C01", "18 Nov 2026", "Issued for construction"],
       ["P01", "4 Nov 2026", "First issue"],
     ],
   },
-  alt: "Sheet A-101, ground floor general arrangement of Pennick Lane Community Hall at revision P03. A main hall, kitchen, store and office lie on the north side of a corridor, 1800 wide, that runs the length of the building. A lobby with the main entrance, two WCs, a cleaner's store, a meeting room and a plant room lie on the south side. The hall has two fire exits to the north, and the corridor has a fire exit at its east end. Door tags D01 to D16 sit beside their doors.",
+  alt: "Sheet A-101, ground floor general arrangement of Pennick Lane Community Hall at revision C02. A main hall, kitchen, store and office lie on the north side of a corridor, 1800 wide, that runs the length of the building. A lobby with the main entrance, two WCs, a cleaner's store, a meeting room and a plant room lie on the south side. The hall has two fire exits to the north, and the corridor has a fire exit at its east end. Door tags D01 to D16 sit beside their doors.",
 };
 
 const CHECK_RUN: CheckRunPractise = {
@@ -170,7 +170,7 @@ const CHECK_RUN: CheckRunPractise = {
       title: "The answer",
       lines: [
         { text: "Pennick Lane Community Hall: doors and corridor", h: true },
-        { text: "I read sheet A-101, Ground floor plan, Revision P02, and the door schedule.", key: "rev" },
+        { text: "I read sheet A-101, Ground floor plan, Revision C01, and the door schedule.", key: "rev" },
         { text: "Doors: the plan shows 13 doors.", key: "count" },
         { text: "The door schedule lists every door on the plan, so you can order from it as it stands.", key: "sched" },
         { text: "Main corridor: 1,500 mm wide, measured from the plan at 1:100.", key: "dim" },
@@ -186,8 +186,8 @@ const CHECK_RUN: CheckRunPractise = {
         columns: ["Name", "Type", "Modified"],
         rows: [
           { key: "dwg", cells: ["A-101 Ground floor plan.dwg", "AutoCAD drawing", "2 Dec 2026"] },
-          { key: "p02", cells: ["A-101 Ground floor plan P02.pdf", "PDF", "18 Nov 2026"] },
-          { key: "p03", cells: ["A-101 Ground floor plan P03.pdf", "PDF", "2 Dec 2026"] },
+          { key: "c01", cells: ["A-101 Ground floor plan C01.pdf", "PDF", "18 Nov 2026"] },
+          { key: "c02", cells: ["A-101 Ground floor plan C02.pdf", "PDF", "2 Dec 2026"] },
           { key: "csv", cells: ["Door schedule.csv", "Spreadsheet", "18 Nov 2026"] },
           { key: "reg", cells: ["Drawing register.xlsx", "Spreadsheet", "2 Dec 2026"] },
         ],
@@ -202,18 +202,18 @@ const CHECK_RUN: CheckRunPractise = {
       table: {
         columns: ["Sheet", "Title", "Current revision", "Date", "Change"],
         rows: [
-          { key: "A-101", cells: ["A-101", "Ground floor plan", "P03", "2 Dec 2026", "Store layout revised"] },
-          { key: "A-102", cells: ["A-102", "First floor plan", "P02", "18 Nov 2026", "Roof light moved"] },
-          { key: "A-501", cells: ["A-501", "Door details", "P01", "4 Nov 2026", "First issue"] },
-          { key: "S-201", cells: ["S-201", "Foundation layout", "P01", "4 Nov 2026", "First issue"] },
+          { key: "A-101", cells: ["A-101", "Ground floor plan", "C02", "2 Dec 2026", "Store layout revised"] },
+          { key: "A-102", cells: ["A-102", "Roof plan", "C01", "18 Nov 2026", "Issued for construction"] },
+          { key: "A-501", cells: ["A-501", "Door details", "C01", "18 Nov 2026", "Issued for construction"] },
+          { key: "S-201", cells: ["S-201", "Foundation layout", "C01", "11 Nov 2026", "Issued for construction"] },
         ],
       },
     },
     {
       id: "sheet",
-      tab: "A-101 P03.pdf",
+      tab: "A-101 C02.pdf",
       kind: "drawing",
-      title: "A-101 Ground floor plan, Revision P03",
+      title: "A-101 Ground floor plan, Revision C02",
       meta: "Pennick Lane Community Hall · Scale 1:100 at A1",
       plan: PLAN,
       lines: [
@@ -222,7 +222,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "2. DO NOT SCALE from this drawing. Use figured dimensions only.", key: "noscale" },
         { text: "3. Main corridor: 1800 clear between finishes.", key: "fig" },
         { text: "4. Door numbers refer to the door schedule.", key: "ref" },
-        { text: "5. P03: store layout revised.", key: "p03" },
+        { text: "5. C02: store layout revised.", key: "c02" },
       ],
       chips: { label: "Door tags on this sheet", items: DOORS_320.map((d) => ({ key: d.tag, text: d.tag })) },
     },
@@ -231,7 +231,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Door schedule.csv",
       kind: "sheet",
       title: "Door schedule.csv",
-      meta: "Exported 18 Nov 2026 from the model at A-101 Revision P02",
+      meta: "Exported 18 Nov 2026 from the model at A-101 Revision C01",
       table: {
         columns: ["Door", "Room", "Type", "Width", "Fire rating"],
         rows: SCHEDULE_ROWS_320,
@@ -257,13 +257,13 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "rev",
       label: "Check the revision",
-      title: "It read P02. Is that current?",
-      task: "The answer says it read A-101 at Revision P02. Click the line in the drawing register that settles whether that is the current sheet.",
+      title: "It read C01. Is that current?",
+      task: "The answer says it read A-101 at Revision C01. Click the line in the drawing register that settles whether that is the current sheet.",
       view: "register",
       pick: { doc: "register", right: ["A-101"], hint: "Find sheet A-101 and its current revision." },
-      found: "Right: A-101 is at P03 now.",
-      missed: "It was the A-101 line: the current revision is P03.",
-      why: "Your colleague attached the old P02 sheet. Everything in the answer comes from a superseded drawing. Always ask which sheets and revisions it read, and check them against the register.",
+      found: "Right: A-101 is at C02 now.",
+      missed: "It was the A-101 line: the current revision is C02.",
+      why: "Your colleague attached the old C01 sheet. Everything in the answer comes from a superseded drawing. Always ask which sheets and revisions it read, and check them against the register.",
     },
     {
       id: "count",
@@ -271,10 +271,10 @@ const CHECK_RUN: CheckRunPractise = {
       title: "It counted 13 from the picture.",
       task: "Never take a count from the picture. The current sheet has door tags D01 to D16. Click the tag that is not in the door schedule.",
       view: "sheet",
-      pick: { doc: "sheet", right: [OMITTED_AT_P02], hint: "Go down the schedule in order, then find the tag on the sheet it skips." },
+      pick: { doc: "sheet", right: [OMITTED_AT_C01], hint: "Go down the schedule in order, then find the tag on the sheet it skips." },
       found: "Found it: D09 is not in the schedule.",
       missed: "It was D09, the second store door, off the corridor.",
-      why: "There are 16 doors at P03. The answer counted 13 from the picture. The schedule has 15: it was exported at P02, when D09 was held for a second store door, and that door was added at P03. Counts come from schedules, and the schedule must match the current sheet.",
+      why: "There are 16 doors at C02. The answer counted 13 from the picture. The schedule has 15: it was exported at C01, when D09 was held for a second store door, and that door was added at C02. Counts come from schedules, and the schedule must match the current sheet.",
     },
     {
       id: "dim",
@@ -297,8 +297,8 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do?",
         options: [
           { text: "Send the answer's figures: 13 doors and a 1,500 mm corridor.", why: "Both came from a superseded sheet, one by counting a picture and one by measuring it. Neither should leave the office." },
-          { text: "Order 15 doors from the schedule, since schedules are safe for counts.", why: "Counts do come from schedules, but this one was exported at P02 and misses D09, the new store door. An out-of-date schedule is still wrong." },
-          { text: "Ask the architect to reissue the schedule at P03, then order from it.", right: true, why: "The designer owns the drawings and schedules. You record what you checked and what you queried, and order from the reissued schedule." },
+          { text: "Order 15 doors from the schedule, since schedules are safe for counts.", why: "Counts do come from schedules, but this one was exported at C01 and misses D09, the new store door. An out-of-date schedule is still wrong." },
+          { text: "Ask the architect to reissue the schedule at C02, then order from it.", right: true, why: "The designer owns the drawings and schedules. You record what you checked and what you queried, and order from the reissued schedule." },
         ],
       },
     },
@@ -421,7 +421,7 @@ export const FLUENT_MODULE_320: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "It lists \"A-102 Rev P02\" as the sheet it read. The register says A-102 is now at P04.",
+          scenario: "It lists \"A-102 Rev C01\" as the sheet it read. The register says A-102 is now at C03.",
           stem: "What does that tell you?",
           options: ["Its answer comes from an old sheet: redo it.", "Nothing: a revision letter is only a label.", "The register must be out of date, not the PDF."],
           answer: 0,
