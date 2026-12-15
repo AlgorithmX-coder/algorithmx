@@ -1,0 +1,50 @@
+/* The per-tool block (ToolFactsBlock.tsx). Prefix tfx-. Sits inside the
+ * player's reading page, so it takes the course look's variables. */
+
+.tfx { position: relative; margin-top: 18px; }
+.tfx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tfx-tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--cv2-line); background: var(--cv2-panel);
+  font: 600 13.5px/1.2 var(--cv2-sans); color: var(--cv2-ink); cursor: pointer;
+}
+.tfx-tab img { width: 18px; height: 18px; object-fit: contain; }
+.tfx-tab small { font: 600 10.5px var(--cv2-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cv2-accent); }
+.tfx-tab[data-on="true"] { border-color: var(--cv2-accent); background: var(--cv2-accent-soft); box-shadow: inset 0 0 0 1px var(--cv2-accent); }
+.tfx-tab:focus-visible, .tfx-fold-btn:focus-visible, .tfx-quiet a:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+
+.tfx-panel { margin-top: 16px; display: grid; gap: 16px; }
+.tfx-h { margin: 0 0 8px; font: 700 16px/1.3 var(--cv2-display); color: var(--cv2-ink); }
+.tfx-list, .tfx-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tfx-open { padding: 10px 14px; border: 1px solid var(--cv2-line); border-radius: 10px; background: var(--cv2-panel); }
+
+.tfx-fold { border: 1px solid var(--cv2-line); border-radius: 10px; background: var(--cv2-panel); }
+.tfx-fold[data-open="true"] { border-color: var(--cv2-accent); }
+.tfx-fold-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 9px 14px;
+  border: 0; border-radius: 10px; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.tfx-fold-btn:hover { background: var(--cv2-accent-soft); }
+.tfx-fold-t { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr); gap: 2px 14px; align-items: baseline; }
+.tfx-fold-t b { font-size: 14px; color: var(--cv2-ink); }
+.tfx-fold-t span { font-size: 13.5px; color: var(--cv2-body); line-height: 1.45; }
+.tfx-chev { flex: none; width: 8px; height: 8px; border: solid var(--cv2-muted); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -4px 4px 0; transition: transform 0.15s; }
+.tfx-fold[data-open="true"] .tfx-chev { transform: rotate(-135deg); margin-top: 4px; }
+.tfx-fold-body { padding: 2px 14px 12px; display: grid; gap: 10px; }
+.tfx-fold-body[hidden] { display: none; }
+
+.tfx-line b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; color: var(--cv2-ink); }
+.tfx-line p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--cv2-body); }
+.tfx-line .tfx-quiet { margin-top: 4px; font-size: 12px; color: var(--cv2-muted); }
+.tfx-quiet a { color: var(--cv2-muted); text-decoration: underline; text-underline-offset: 2px; }
+.tfx-uk { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--cv2-warn-soft); color: var(--cv2-ink); font-size: 11.5px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.tfx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tfx-foot { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--cv2-muted); }
+
+@media (max-width: 760px) {
+  .tfx-fold-t { grid-template-columns: minmax(0, 1fr); }
+  .tfx-tab { padding: 6px 12px; }
+  .tfx-uk { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .tfx-chev { transition: none; } }

@@ -3,7 +3,7 @@
 import "@/app/corporate-v2/inbox/inbox.css";
 import "./fluent-loop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { TOOL_LABEL, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
+import { TOOL_LABEL, practisesOf, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
 import { VERDICT_COLOUR } from "@/app/ai-cleared/engine/tokens";
 import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { FLUENT_LABEL, verdictTitle } from "@/app/ai-fluent/engine/grading";
@@ -91,6 +91,9 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const notes = useMemo(() => (material ? notesOf(material) : []), [material]);
   const pack = useMemo(() => resolveTrack(manifest, track).block.dataPack, [manifest, track]);
   const N = loop.turns.length;
+  /* another practice follows this one (a loop then a spot): the last Next
+   * goes there, not to Prove */
+  const more = useMemo(() => index < practisesOf(resolveTrack(manifest, track).block).length - 1, [index, manifest, track]);
 
   const engine = useLoop({ loop, index, module: manifest.n, track, tool, firmName: firm.name, live, pack, recordAttempt });
   const { st } = engine;
@@ -224,7 +227,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               Attached in {toolName}: {material.title} · {material.kind}
             </p>
           )}
-          <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp)}</p>
+          <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp, manifest.n >= 100)}</p>
           <p className="fll-p fll-muted">You are in {toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.</p>
         </>
       ),
@@ -270,7 +273,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
           : null,
       hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? newChatLine(tool, place.inApp) : "Press send in the composer.",
       back: step === 0 ? () => setStep(-1) : () => setStep(step - 1),
-      next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
+      next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook, more), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
     };
   } else {
     coach = {
@@ -512,6 +515,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 tier="enterprise"
                 firmName={firmName}
                 learnerName={learnerName}
+                recents={manifest.sim?.recents}
                 messages={toolMsgs}
                 draft={draft}
                 onDraftChange={setDraft}

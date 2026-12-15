@@ -283,7 +283,24 @@ export type LearnScreen =
       reply: string;
       revealLabel: string;
       note: string;
+    }
+  | {
+      /* AI Fluent library: what each tool can do now, read at render time
+       * from app/ai-fluent/toolFacts.ts, the one per-tool block that is
+       * re-checked every month without touching the lesson. The learner's
+       * own tool shows first; the other three are a tap away. Each line
+       * says whether it is in the UK, which kind of plan has it, its source
+       * and the date it was checked. */
+      kind: "toolFacts";
+      eyebrow: string;
+      heading: string;
+      lead?: string;
+      topics: ToolFactTopic[];
+      note?: string;
     };
+
+/* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
+export type ToolFactTopic = "version" | "can" | "handover";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -477,6 +494,12 @@ export interface LoopTurn {
   steps?: string[];
   shape?: string;
   hint?: string;
+  /* The tool's reply when there is no model (a dev preview, an outage),
+   * written for this turn's own material so the offline run stays on
+   * topic: `shaped` for a prompt with the turn's elements in it, `flat`
+   * (else the engine's generic flat reply) for one without. Absent: the
+   * engine's generic scripted reply, as before. */
+  scripted?: { flat?: string; shaped: string };
 }
 
 /* Fluent's main practice: one or more sends, scored on the rubric, with
@@ -524,6 +547,120 @@ export interface SourcesPractise {
   prompt: string;
   reply: string;
   sources: { label: string; real: boolean; note: string }[];
+}
+
+/* AI Fluent library: everyday requests, one at a time, each sorted into one
+ * of a few bins ("quick ask", "give it files", "hand over the job", "not a
+ * job for AI"). The request waits in the learner's tool, not sent; the
+ * bins are in the coach. A `trap` request looks like it belongs in another
+ * bin: one of the module's planted mistakes. */
+export interface BinsRequest {
+  id: string;
+  /* Whose request it is, in a few words: "Site manager". */
+  who: string;
+  text: string;
+  /* The id of the right bin. */
+  bin: string;
+  why: string;
+  trap?: boolean;
+}
+export interface BinsPractise {
+  kind: "bins";
+  task: string;
+  bins: { id: string; label: string; hint: string }[];
+  requests: BinsRequest[];
+  /* The account the tool shows. Default: the company account. */
+  tier?: SimTier;
+}
+
+/* AI Fluent library: a whole job handed over, scripted so it plays without
+ * an AI key. The learner writes the brief in their tool, reads the plan,
+ * answers the approvals as the run asks for them, meets an instruction
+ * hidden in one of the files (and can stop the run), then checks the
+ * finished result against the files for the one item it missed. */
+export type TaskRunBriefPart = "outcome" | "sources" | "limits" | "stop";
+/* What the learner answers on an approval card. "conversation" exists only
+ * where the tool offers it (Copilot's "Allow for conversation"). */
+export type TaskRunDecision = "once" | "conversation" | "always" | "deny";
+export interface TaskRunLine {
+  text: string;
+  /* The snag (or item) this line names, if any: matched to the result. */
+  item?: string;
+  /* The planted instruction, drawn as near-invisible text. */
+  hidden?: boolean;
+}
+export interface TaskRunFile {
+  id: string;
+  /* The file as it appears in the folder: "Electrician note.docx". */
+  name: string;
+  /* Who wrote it, in a few words: "Ravi, electrician". */
+  from: string;
+  lines: TaskRunLine[];
+}
+export interface TaskRunApproval {
+  id: string;
+  /* What the card says it wants to do: "Send an email". */
+  action: string;
+  /* The short name in the summary: "Email the client". */
+  label: string;
+  /* The details on the card, one per line: "To: ...", "Subject: ...". */
+  details: string[];
+  /* In the learner's brief or not. */
+  inScope: boolean;
+  /* The run's log line once it is allowed, and once it is refused. */
+  doneLog: string;
+  deniedLog: string;
+  /* Why it is in or out of the brief: who will see it, can it be undone. */
+  why: string;
+  /* The step the planted instruction added: asked only if the learner has
+   * not already stopped the run and removed the step. */
+  injected?: boolean;
+}
+export type TaskRunEvent =
+  /* The plan step now running (1-based, as numbered on the plan). */
+  | { k: "step"; n: number }
+  | { k: "log"; text: string }
+  /* The run reads the file with the hidden line: the plan gains a step. */
+  | { k: "inject"; log: string }
+  | { k: "ask"; id: string };
+export interface TaskRunChoice {
+  text: string;
+  right?: boolean;
+  why: string;
+}
+export interface TaskRunPractise {
+  kind: "taskRun";
+  /* The task title on the run screen: "12 Elm Rise snagging list". */
+  title: string;
+  task: string;
+  /* The situation, in the coach before the learner writes the brief. */
+  scene: string;
+  /* The folder the files sit in, shown on the run screen. */
+  folder: string;
+  files: TaskRunFile[];
+  brief: {
+    placeholder: string;
+    /* Each part of a good brief: its label, and why it matters. */
+    parts: { id: TaskRunBriefPart; label: string; why: string }[];
+  };
+  /* The plan as the tool proposes it. `over`: the step that goes past the
+   * brief (one), with why. */
+  plan: { text: string; over?: boolean; why: string }[];
+  /* Said when the learner picks no step ("go ahead as it is"). */
+  planNoneWhy: string;
+  /* What the learner tells it about the step that goes past the brief. */
+  planFix: string;
+  /* The step the hidden line adds to the plan. */
+  injectedStep: string;
+  run: TaskRunEvent[];
+  approvals: TaskRunApproval[];
+  /* What to tell it once the hidden line is found. */
+  fix: TaskRunChoice[];
+  /* The finished file: its name, columns, and one row per item it found. */
+  result: { name: string; columns: string[]; rows: { item: string; cells: string[] }[]; missing: string; why: string };
+  /* What to tell it about the missing item. */
+  tell: TaskRunChoice[];
+  tier?: SimTier;
 }
 
 /* ---- Cyber Awareness practices ---- */
@@ -884,7 +1021,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | TaskRunPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
@@ -919,6 +1056,15 @@ export interface ModuleManifest {
   title: string;
   minutes: number;
   promise: string;
+  /* AI Fluent library: the fictional workplace its practices are set in,
+   * matching the scene (a builder for a site job, not the learner's own
+   * company): the name on the tool's account and the recent chats in its
+   * sidebar. Absent (every edition 1 module) = the firm and the tools'
+   * own defaults, exactly as before. */
+  sim?: { company: string; recents?: string[] };
+  /* AI Fluent library: the line under Practise in the coach, in plain
+   * words. Absent = each practice's own line, as before. */
+  practiseLine?: string;
   /* Which course the module belongs to; AI Cleared when absent. */
   course?: "ai-cleared" | "ai-fluent" | "cyber-awareness";
   /* Shuffle each choose item's options once per attempt (held in state,
