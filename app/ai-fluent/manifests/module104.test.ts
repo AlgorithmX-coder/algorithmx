@@ -43,11 +43,16 @@ describe("AI Fluent 104, Check it", () => {
     expect(text).toContain("there was no such fixture");
     expect(text).toContain("one of several inaccuracies");
     expect(text).toContain("nothing about any person is proven");
-    expect(text).toContain("Another person told inspectors");
+    expect(text).toContain("12 January 2026");
+    expect(text).toContain("arose from a use of Microsoft Copilot");
+    expect(story.lead).toBe("What the published record says so far.");
     /* never that AI caused the outcome, and no named person */
     expect(text).not.toMatch(/AI caused|caused the ban|Maccabi|chief constable|retired/i);
     const hrefs = story.cards!.flatMap((c) => (c.sources ?? []).map((s) => s.href));
     expect(hrefs).toContain("https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf");
+    expect(hrefs).toContain("https://www.theregister.com/2026/01/19/copper_chief_cops_it_after/");
+    /* the date of the invented match could not be read in the letter */
+    expect(text).not.toContain("9 November 2023");
     for (const c of story.cards!.slice(0, 3)) expect(c.sources?.length, c.title).toBeGreaterThan(0);
   });
 

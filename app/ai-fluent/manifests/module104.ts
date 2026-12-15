@@ -2,11 +2,13 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
 
 /* AI Fluent library, core module 104 · Check it. Four checks: count it,
  * open it, trace it, ask them. The opening story is the West Midlands
- * Police case, told only as far as the inspectorate's letter and note 14
- * of the December 2026 research confirm: the invented fixture, what the
- * force said, one interviewee's account of a Copilot search, and that it
- * was one of several mistakes. No person is named; nothing about any
- * person is presented as proven.
+ * Police case, told only as far as the published record confirms: the
+ * inspectorate's letter (the invented fixture, one of several mistakes,
+ * the force's first answer that AI was not used, an interviewee's account
+ * of a Copilot search) and The Register of 19 January 2026 (the force's
+ * letter to MPs of 12 January saying the error arose from a use of
+ * Microsoft Copilot). No person is named, and nothing says AI caused the
+ * decision.
  *
  * Practise: one short board summary that looks finished, with four
  * planted faults, one for each check: a dropped row, an invented source,
@@ -177,19 +179,19 @@ export const FLUENT_MODULE_104: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · a real case",
       heading: "A match that never happened.",
-      lead: "What the police inspectorate's letter of January 2026 confirms, and no more.",
+      lead: "What the published record says so far.",
       cards: [
         {
           title: "The fixture",
           tag: "West Midlands Police",
-          body: "A force report of 24 October 2025 cited a West Ham match on 9 November 2023. The inspectorate wrote that \"there was no such fixture\".",
+          body: "A force report of 24 October 2025 cited a West Ham match as evidence. The police inspectorate later wrote that \"there was no such fixture\".",
           sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }],
         },
         {
           title: "Where it came from",
-          tag: "Copilot, by one account",
-          body: "The force's leadership told inspectors, and then MPs, that AI was not used. Another person told inspectors the error came from a search using Microsoft Copilot.",
-          sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }],
+          tag: "Microsoft Copilot",
+          body: "The force first told MPs that AI was not used. On 12 January 2026 it wrote to them that the error arose from a use of Microsoft Copilot. One of its staff had told inspectors the same.",
+          sources: [{ label: "The Register, 19 January 2026", href: "https://www.theregister.com/2026/01/19/copper_chief_cops_it_after/" }, { label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }],
         },
         {
           title: "One of several",
@@ -293,10 +295,10 @@ export const FLUENT_MODULE_104: ModuleManifest = {
         },
         {
           kind: "choose",
-          stem: "What does the inspectorate's letter on West Midlands Police confirm?",
-          options: ["A match the report cited never took place.", "AI alone caused the decision it fed into.", "Copilot was then switched off in every force."],
+          stem: "What does the published record on the West Midlands Police case say?",
+          options: ["A match the report cited never took place.", "AI alone caused the decision it fed into.", "The force never said that AI had been used."],
           answer: 0,
-          why: "The letter says there was no such fixture, and that it was one of several mistakes. It does not say AI alone caused the outcome.",
+          why: "The inspectorate found there was no such fixture, one of several mistakes, and the force later said it came from Copilot. Nothing says AI alone caused the outcome.",
         },
       ],
     },
