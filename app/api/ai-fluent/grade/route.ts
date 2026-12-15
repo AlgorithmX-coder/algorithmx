@@ -4,6 +4,8 @@ import { auth } from "@/app/lib/auth";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { TRACKS } from "@/app/ai-cleared/engine/types";
 import { gradeFluent } from "@/app/lib/aiFluentGrader";
+import { fluentEdition } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 /* POST /api/ai-fluent/grade
  * The rubric grader. The grading lives in app/lib/aiFluentGrader so the
@@ -13,7 +15,8 @@ import { gradeFluent } from "@/app/lib/aiFluentGrader";
 export const runtime = "nodejs";
 
 const Body = z.object({
-  module: z.number().int().min(1).max(9),
+  /* Any whole number here; whether this learner's edition has it is checked below. */
+  module: z.number().int().min(1).max(999),
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   /* Which account the practice runs in: the company's (default) or a personal one. */
@@ -31,6 +34,9 @@ export async function POST(req: NextRequest) {
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
+
+  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
+  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, parsed.data.module)) return Response.json({ error: "No such module." }, { status: 404 });
 
   const out = await gradeFluent(parsed.data);
   if ("error" in out) return Response.json({ error: out.error }, { status: out.status });

@@ -17,7 +17,8 @@ const title = z
 export const CreateNote = z.object({
   body,
   title,
-  module: z.number().int().min(1).max(9).nullable().optional(),
+  /* Any whole number here; the route checks it is in the learner's edition. */
+  module: z.number().int().min(1).max(999).nullable().optional(),
   source: z.enum(["card", "typed"]).optional(),
 });
 export const UpdateNote = z.object({ id: z.string().min(1).max(64), body, title });
