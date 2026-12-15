@@ -3,6 +3,8 @@ import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { CertificateSheet } from "@/app/lib/certificateSheet";
+import { editionOf, passedForCertificate } from "@/app/ai-fluent/library/editions";
+import { FINISH_MODULE, isChoosable } from "@/app/ai-fluent/library/catalogue";
 
 /* Certificates for the firm courses: one per enrolment once the course is
  * complete, valid for 12 months (owner decision 2026-09-28), each with a
@@ -71,9 +73,69 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   },
 };
 
+/* "3 hours", "2 hours 35 minutes", "50 minutes" */
+export function studyTime(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  const hours = h ? `${h} hour${h === 1 ? "" : "s"}` : "";
+  const mins = r ? `${r} minute${r === 1 ? "" : "s"}` : "";
+  return [hours, mins].filter(Boolean).join(" ") || "0 minutes";
+}
+
+/* The paper's summary has room for about three lines; past this many
+ * characters the chosen modules are cut short with "and N more". */
+export const LIBRARY_SUMMARY_MAX = 300;
+
+/* AI Fluent edition 2, the module library: the certificate names every
+ * module the learner passed and their minutes together. Edition 1 keeps
+ * CERT_COPY["ai-fluent"] word for word. */
+export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
+  const { modules, minutes } = passedForCertificate(passed);
+  const chosen = modules.filter((m) => isChoosable(m.n));
+  const core = modules.filter((m) => !isChoosable(m.n) && m.n !== FINISH_MODULE);
+  const fin = modules.find((m) => m.n === FINISH_MODULE);
+  const every = modules.map((m) => m.title).join("; ");
+  const lead = `The ${core.length === 5 ? "five" : core.length} core modules, ${fin ? `${fin.title}, ` : ""}the final assessment, and ${chosen.length} chosen for their work: `;
+  let list = "";
+  for (let i = 0; i < chosen.length; i++) {
+    const rest = chosen.length - i - 1;
+    const next = `${list ? `${list}; ` : ""}${chosen[i].title}`;
+    const tail = rest ? `; and ${rest} more.` : ".";
+    if ((lead + next + tail).length > LIBRARY_SUMMARY_MAX && list) {
+      list = `${list}; and ${chosen.length - i} more`;
+      break;
+    }
+    list = next;
+  }
+  const summary = `${lead}${list}.`;
+  const groups = [
+    { label: "CORE", count: core.length + (fin ? 1 : 0) },
+    { label: "SKILLS", count: chosen.filter((m) => m.n < 300).length },
+    { label: "JOBS", count: chosen.filter((m) => m.n >= 300).length },
+  ].filter((g) => g.count > 0);
+  return {
+    ...CERT_COPY["ai-fluent"],
+    completed: `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    pdfBody: `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    summary,
+    length: studyTime(minutes),
+    chips: groups.map((g) => `${g.count} ${g.label}`),
+    chipColours: groups.map(() => "#4b3fc0"),
+  };
+}
+
+/* The words for one enrolment's certificate: AI Fluent's edition 2 lists
+ * what was passed; every other enrolment gets its course's own words. */
+export function certCopyFor(course: CertifiedCourseSlug, enrolment: { edition?: number | null; modules: { module: number; completedAt: Date | null }[] }): CertCopy {
+  if (course === "ai-fluent" && editionOf(enrolment.edition) === 2) return fluentLibraryCertCopy(enrolment.modules.filter((m) => m.completedAt).map((m) => m.module));
+  return CERT_COPY[course];
+}
+
 /** The paper for a firm-course certificate (certificateSheet.ts). The date
  *  is the day the course was completed; a certificate made before that was
- *  recorded falls back to its issue date. */
+ *  recorded falls back to its issue date. `copy` is the words for this
+ *  enrolment (certCopyFor); left out, the course's own. */
 export function enrolmentCertificateSheet(args: {
   course: CertifiedCourseSlug;
   holder: string;
@@ -83,9 +145,10 @@ export function enrolmentCertificateSheet(args: {
   issuedAt: Date;
   expiresAt: Date;
   serial: string;
+  copy?: CertCopy;
 }): CertificateSheet {
   const c = COURSES[args.course];
-  const copy = CERT_COPY[args.course];
+  const copy = args.copy ?? CERT_COPY[args.course];
   const facts = [
     ...(args.track ? [{ label: "Track", value: args.track }] : []),
     { label: "Completed", value: fmtDate(args.completedAt ?? args.issuedAt) },

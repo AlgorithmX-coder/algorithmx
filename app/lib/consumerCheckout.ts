@@ -16,6 +16,11 @@ import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
+import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
+
+/* The edition column only when it is not the default, so a course without
+   editions writes exactly what it always wrote. */
+const editionFor = (slug: string) => (newEnrolmentEdition(slug) === 2 ? { edition: 2 } : {});
 
 /** The metadata tag the webhook routes on. */
 export const CONSUMER_PRODUCT = "consumer-course";
@@ -129,7 +134,7 @@ export async function grantPurchasedCourse(userId: string, course: ConsumerCours
     create: { userId, productId: product.id, source: "PURCHASE" },
     update: { source: "PURCHASE" },
   });
-  if (course.workplace) await enrolIndividual(userId, product.id);
+  if (course.workplace) await enrolIndividual(userId, product.id, course.slug);
 }
 
 /** The house record individual buyers of the workplace courses sit under. */
@@ -150,7 +155,7 @@ async function individualLearnersOrgId(): Promise<string> {
  * Someone already enrolled through their firm keeps that enrolment, desk
  * and progress untouched.
  */
-async function enrolIndividual(userId: string, productId: string): Promise<void> {
+async function enrolIndividual(userId: string, productId: string, slug: string): Promise<void> {
   const held = await prisma.enrolment.findUnique({ where: { userId_productId: { userId, productId } }, select: { id: true } });
   if (held) return;
   /* Their desk on any other workplace course, so a second purchase starts
@@ -158,7 +163,7 @@ async function enrolIndividual(userId: string, productId: string): Promise<void>
   const other = await prisma.enrolment.findFirst({ where: { userId }, orderBy: { startedAt: "asc" }, select: { track: true } });
   const orgId = await individualLearnersOrgId();
   await prisma.enrolment.createMany({
-    data: [{ userId, productId, orgId, track: other?.track ?? "GENERAL" }],
+    data: [{ userId, productId, orgId, track: other?.track ?? "GENERAL", ...editionFor(slug) }],
     skipDuplicates: true,
   });
 }
@@ -195,7 +200,7 @@ export async function testerEnrolWorkplace(userId: string, slug: string): Promis
       create: { userId, productId: product.id, source: "MANUAL" },
       update: {},
     });
-    await enrolIndividual(userId, product.id);
+    await enrolIndividual(userId, product.id, course.slug);
     return true;
   } catch (err) {
     console.error("[testerEnrolWorkplace] grant failed", slug, err instanceof Error ? err.message : err);

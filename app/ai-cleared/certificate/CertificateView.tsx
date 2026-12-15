@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
-import { CERT_COPY, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { certCopyFor, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
+import { editionOf } from "@/app/ai-fluent/library/editions";
 import { TRACK_LABEL } from "../engine/types";
 import LightTable, { type LightTableLook } from "./LightTable";
 
@@ -35,10 +36,14 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   if (!issued.ok) redirect(c.home);
 
   const valid = issued.expiresAt > new Date();
-  const copy = CERT_COPY[course];
+  /* AI Fluent's edition 2 names the modules passed; everything else, the course's own words. */
+  const copy = certCopyFor(course, enrolment);
+  const library = course === "ai-fluent" && editionOf(enrolment.edition) === 2;
   const firm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
   const facts = [
-    ...(c.deskPractice ? [{ label: "Track", value: TRACK_LABEL[DB_TO_TRACK[enrolment.track]] }] : []),
+    /* the library (AI Fluent edition 2) has no desks; it gives the study time instead */
+    ...(c.deskPractice && !library ? [{ label: "Track", value: TRACK_LABEL[DB_TO_TRACK[enrolment.track]] }] : []),
+    ...(library ? [{ label: "Study time", value: copy.length }] : []),
     { label: "Completed", value: fmtDate(enrolment.completedAt ?? issued.issuedAt) },
     { label: "Valid until", value: fmtDate(issued.expiresAt) },
     { label: "Serial", value: issued.serial },

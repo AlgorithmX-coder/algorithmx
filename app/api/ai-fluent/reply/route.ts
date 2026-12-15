@@ -9,6 +9,8 @@ import { realDataCheck } from "@/app/ai-cleared/engine/rules";
 import { TRACKS, practisesOf, resolveTrack, type AttachedDocument } from "@/app/ai-cleared/engine/types";
 import { voiceFor } from "@/app/ai-cleared/engine/voices";
 import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
+import { fluentEdition } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 /* POST /api/ai-fluent/reply
  * The assistant answers the latest prompt in the simulator's voice, with
@@ -24,7 +26,8 @@ export const maxDuration = 60;
 const Body = z.object({
   prompt: z.string().min(1).max(4000),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(6000) })).max(12).optional(),
-  module: z.number().int().min(1).max(9),
+  /* Any whole number here; whether this learner's edition has it is checked below. */
+  module: z.number().int().min(1).max(999),
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   practise: z.number().int().min(0).max(4).optional(),
@@ -50,6 +53,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
   const { prompt, history = [], module, track, tool, firmName } = parsed.data;
 
+  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
+  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });
   const manifest = manifestFor("ai-fluent", module);
   if (!manifest) return Response.json({ error: "No such module." }, { status: 404 });
   const { block } = resolveTrack(manifest, track);

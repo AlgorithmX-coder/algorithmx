@@ -2,7 +2,8 @@ import { NextRequest } from "next/server";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { auth } from "@/app/lib/auth";
 import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
-import { emailCertificate, enrolmentCertificateSheet, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { editionOf } from "@/app/ai-fluent/library/editions";
+import { certCopyFor, emailCertificate, enrolmentCertificateSheet, issueCertificate } from "@/app/lib/aiClearedCertificate";
 import { renderCertificatePdf } from "@/app/lib/certificateSheet";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
@@ -85,11 +86,13 @@ export async function GET(req: NextRequest) {
       holder,
       /* an individual learner has no firm to name */
       firm: isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name,
-      track: c.deskPractice ? TRACK_LABEL[DB_TO_TRACK[enrolment.track]] : null,
+      /* the library (AI Fluent edition 2) has no desks */
+      track: c.deskPractice && !(course === "ai-fluent" && editionOf(enrolment.edition) === 2) ? TRACK_LABEL[DB_TO_TRACK[enrolment.track]] : null,
       completedAt: enrolment.completedAt,
       issuedAt: issued.issuedAt,
       expiresAt: issued.expiresAt,
       serial: issued.serial,
+      copy: certCopyFor(course, enrolment),
     }),
   );
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { getEnrolment, TOOL_TO_DB } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 /* POST   /api/ai-fluent/playbook  { module, workflow, tool, prompt, whenToUse?, check? }
  * DELETE /api/ai-fluent/playbook  { id }
@@ -11,7 +12,8 @@ import { getEnrolment, TOOL_TO_DB } from "@/app/lib/aiCleared";
  * tool's reply is ever accepted here. */
 
 const Save = z.object({
-  module: z.number().int().min(1).max(9),
+  /* Any whole number here; whether this learner's edition has it is checked below. */
+  module: z.number().int().min(1).max(999),
   workflow: z.string().min(1).max(40),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   prompt: z.string().min(1).max(4000),
@@ -29,6 +31,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
   const enrolment = await getEnrolment(session.user.id, "ai-fluent");
   if (!enrolment) return Response.json({ error: "No enrolment." }, { status: 403 });
+  if (!moduleAllowed("ai-fluent", enrolment.edition, parsed.data.module)) return Response.json({ error: "No such module." }, { status: 404 });
   const count = await prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } });
   if (count >= MAX_ENTRIES) return Response.json({ error: "Your playbook is full. Remove an entry to save another." }, { status: 409 });
   const b = parsed.data;
