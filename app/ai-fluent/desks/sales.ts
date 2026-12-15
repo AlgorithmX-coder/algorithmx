@@ -205,7 +205,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for the partner with web mode on, then get the sources.",
+        task: "Research a question for the partner with web search on, then get the sources.",
         brief: "Rowan wants to know what the rules are on sending marketing emails to business contacts in the UK, as a short checklist for the team. Do not name any client or the firm in the prompt.",
         followUp: true,
         webMode: true,

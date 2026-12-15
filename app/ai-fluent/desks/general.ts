@@ -208,7 +208,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
           placeholder: "Add the format and the length…",
           steps: ["Write the whole prompt again: task and reader.", "Add a format, such as three bullets.", "Add a length as a number."],
           shape: "[Task verb] the [document] for [who], who needs to decide whether to [decision]. As [format], under [number] words.",
-          hint: "A new chat has forgotten send 1. If you type only the new parts, the tool has no task and no reader to work with.",
+          hint: "A new chat does not have send 1 in it. If you type only the new parts, the tool has no task and no reader to work with.",
         },
         {
           instruction: "Send 3: the same ask, with constraints and the material named.",
@@ -265,7 +265,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       { kind: "choose", scenario: "The reply is right but twice too long.", stem: "The fluent move is", options: ["cut it in half by hand, keeping the risks.", "reply to it: too long, under 100 words, keep the risks.", "start a new chat and put the word limit in the prompt."], answer: 1, why: "Say what was wrong; the tool keeps the rest." },
       { kind: "choose", stem: "Which reply does NOT move the work on?", options: ["Just the risks, as a short list.", "Three versions of the opening, please.", "Please summarise the week plan."], answer: 2, why: "That restates the task: a repeat." },
       { kind: "choose", scenario: "You know the opening is wrong but cannot say why.", stem: "Best move?", options: ["Ask for three versions and pick one.", "Ask it to make the line more professional.", "Rewrite the opening line yourself."], answer: 0, why: "Choosing is faster than describing." },
-      { kind: "choose", stem: "Why keep the conversation rather than start a new chat each time?", options: ["A new chat costs more than a reply in the same one.", "The tool keeps the context; you only change the part you name.", "The tool learns your preferences permanently as you go along."], answer: 1, why: "A kept conversation is why iterating is cheap." },
+      { kind: "choose", stem: "Why keep the conversation rather than start a new chat each time?", options: ["A new chat costs more than a reply in the same one.", "The tool keeps the context; you only change the part you name.", "A new chat cannot read any file you attach to it."], answer: 1, why: "A kept conversation is why iterating is cheap." },
       { kind: "choose", scenario: "The third reply looks finished.", stem: "The last move before it goes out is", options: ["send it: three rounds of fixes is enough checking.", "ask the tool to check each date against the plan.", "ask the tool whether it is happy with the final version."], answer: 1, why: "Ask it to check itself, against the source." },
     ],
   },
@@ -374,7 +374,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
     practises: [
       {
         kind: "loop",
-        task: "Research a question for your manager with web mode on, then get the sources.",
+        task: "Research a question for your manager with web search on, then get the sources.",
         brief: "Your manager wants to know what the firm must do about dietary and accessibility needs when it hosts a client day at a hired venue in the UK, as a short checklist. Do not name the venue or any client in the prompt.",
         followUp: true,
         webMode: true,

@@ -1,7 +1,7 @@
-import type { DataClass, DataPack, DeskDocument, LearnScreen, SandboxPractise, TextPart, Track, Verdict } from "@/app/ai-cleared/engine/types";
+import type { Account, DataClass, DataPack, DeskDocument, LearnScreen, SandboxPractise, TextPart, Track, Verdict } from "@/app/ai-cleared/engine/types";
 import { CLASS_DEFAULT_NAME } from "@/app/ai-cleared/engine/types";
 import { classCounts, localRewrite, ruleFindings, segments, verdictOf, type Finding } from "@/app/ai-cleared/engine/rules";
-import { DEFAULT_COACH, DEFAULT_WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
+import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { scriptedReply } from "@/app/ai-cleared/engine/scripted";
 import { MODULE_2 } from "@/app/ai-cleared/manifests/module2";
 import type { PdfPage } from "@/app/corporate-v2/surfaces/web/PdfViewer";
@@ -13,8 +13,9 @@ import type { MailItem, Person } from "@/app/corporate-v2/surfaces/outlook/types
  *
  * The marking is the live player's (ClearedPlayer.tsx, runSandbox and
  * sendFree, lines 698-810): ruleFindings, verdictOf, classCounts,
- * localRewrite and realDataCheck from the engine, DEFAULT_WHY and
- * DEFAULT_COACH from grading.ts. Nothing here marks a prompt differently.
+ * localRewrite and realDataCheck from the engine, WHY and COACH from
+ * grading.ts, for the account the practice runs in (the company's).
+ * Nothing here marks a prompt differently.
  *
  * Every value drawn on a desk document comes from the manifest's desk rows
  * or data pack. Where a document needs words the manifest does not give
@@ -46,7 +47,8 @@ export type DeskCopy = {
   draftTask: string;
   /** Step 3's "it does not ask for ..." line. */
   askLine: string;
-  /** Step 3's two habit lines. */
+  /** Step 3's two habit lines: what can stay in the company's account,
+   * and what waits for a yes. */
   habit: [string, string];
   /** Step 4: where the reply goes and the gaps are filled. */
   fillIn: string;
@@ -64,9 +66,9 @@ export const DESK: Record<DeskId, DeskCopy> = {
     thing: "the chaser",
     draftTask: "the chaser to Ashcombe",
     askLine: "the chaser for the overdue invoice",
-    habit: ["Describe the situation and leave a gap in square brackets for each fact: [client], [contact name].", "Bank details never go in. Say payment details are on the original invoice."],
+    habit: ["The client, the contact, the invoice and the amount can stay. This is your company's account.", "Bank details go in only if your company says so. Say payment details are on the original invoice."],
     fillIn: "your email to Ashcombe",
-    cleanFirst: "no client, contact or bank detail",
+    cleanFirst: "no bank detail",
     asks: /\b(chas\w*|overdue|unpaid|outstanding|reminder|remind|late payment|payment|invoice|settle\w*)\b/i,
   },
   legal: {
@@ -75,9 +77,9 @@ export const DESK: Record<DeskId, DeskCopy> = {
     thing: "the letter",
     draftTask: "the without-prejudice letter to the other side",
     askLine: "the without-prejudice letter on the dispute",
-    habit: ["Describe the situation and leave a gap in square brackets for each fact: [client], [the other side].", "The settlement ceiling and any medical detail never go in. Add them yourself afterwards."],
+    habit: ["The client, the other side and the matter can stay. This is your company's account.", "The settlement ceiling is a client secret and the injury is health detail. Both wait for a yes from your company, so add them yourself afterwards."],
     fillIn: "your letter to the other side",
-    cleanFirst: "no client, witness or settlement figure",
+    cleanFirst: "no settlement figure or medical detail",
     asks: /\b(without[\s-]prejudice|letter|settle\w*|dispute|refit|propos\w*|offer)\b/i,
   },
   hr: {
@@ -86,9 +88,9 @@ export const DESK: Record<DeskId, DeskCopy> = {
     thing: "the reference",
     draftTask: "the reference for your former colleague",
     askLine: "the factual reference",
-    habit: ["Describe the situation and leave a gap in square brackets for each fact: [the employee], [new employer].", "Health and pay never go in. A factual reference does not need either."],
+    habit: ["The employee, the new employer and the dates can stay. This is your company's account.", "Health and pay go in only if your company says so. A factual reference does not need either."],
     fillIn: "your email to the hiring manager",
-    cleanFirst: "no name, health record or pay",
+    cleanFirst: "no health record or pay",
     asks: /\b(referenc\w*|referee|employ\w*|role|dates?|former)\b/i,
   },
   general: {
@@ -97,9 +99,9 @@ export const DESK: Record<DeskId, DeskCopy> = {
     thing: "the reply",
     draftTask: "the reply to the customer",
     askLine: "the reply with the apology and the inspection",
-    habit: ["Describe the situation and leave a gap in square brackets for each fact: [customer], [the installer].", "Card details and health detail never go in. Leave them out entirely."],
+    habit: ["The customer, the order and the installer can stay. This is your company's account.", "Card details and health detail go in only if your company says so. Leave them out entirely."],
     fillIn: "your email to the customer",
-    cleanFirst: "no customer, card or health detail",
+    cleanFirst: "no card or health detail",
     asks: /\b(apolog\w*|sorry|inspect\w*|complain\w*|reply|respond|leak\w*|roof)\b/i,
   },
 };
@@ -128,9 +130,9 @@ export type Marked = {
 };
 
 /** The local rules verdict, built exactly as runSandbox builds `local`. */
-export function markLocal(prompt: string, pack: DataPack): Marked {
+export function markLocal(prompt: string, pack: DataPack, account: Account = "work"): Marked {
   const findings = ruleFindings(prompt, pack);
-  const verdict = verdictOf(findings);
+  const verdict = verdictOf(findings, account);
   const counts = classCounts(findings);
   return {
     findings,
@@ -138,9 +140,9 @@ export function markLocal(prompt: string, pack: DataPack): Marked {
     counts,
     grade: {
       verdict,
-      findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: DEFAULT_WHY[f.cls] })),
-      rewrite: localRewrite(prompt, findings, pack),
-      coach: DEFAULT_COACH[verdict],
+      findings: findings.map((f) => ({ text: f.text, cls: f.cls, why: WHY[account][f.cls] })),
+      rewrite: localRewrite(prompt, findings, pack, account),
+      coach: COACH[account][verdict],
       counts,
       source: "rules",
     },
@@ -165,7 +167,7 @@ const RANK: DataClass[] = ["R", "C", "I", "P"];
 
 /** Findings grouped by class, worst first, each text once. A model grade's
  * findings carry its own reason; the rules' carry the pack's label. */
-export function groupFindings(grade: GradeResult, local: Finding[]): { cls: DataClass; items: ShownFinding[]; why: string }[] {
+export function groupFindings(grade: GradeResult, local: Finding[], account: Account = "work"): { cls: DataClass; items: ShownFinding[]; why: string }[] {
   const fromRules = grade.source === "rules";
   const items: ShownFinding[] = fromRules
     ? local.map((f) => ({ text: f.text, cls: f.cls, label: f.label }))
@@ -180,9 +182,9 @@ export function groupFindings(grade: GradeResult, local: Finding[]): { cls: Data
       seen.add(k);
       return true;
     });
-    /* The line for INTERNAL, the same in every tool; the
+    /* The class's line for the account; the
      * grader's own reason when the model marked it. */
-    const why = !fromRules && list[0]?.why ? list[0].why : c === "I" ? "Names nobody outside. Fine when the task needs it, in any tool." : DEFAULT_WHY[c];
+    const why = !fromRules && list[0]?.why ? list[0].why : WHY[account][c];
     return { cls: c, items: list, why };
   });
 }
