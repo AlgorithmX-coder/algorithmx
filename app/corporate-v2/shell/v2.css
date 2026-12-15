@@ -161,4 +161,9 @@
   .cv2-grip { display: none; }
   .cv2-screen { height: min(78dvh, 720px); }
   .cv2-steps { display: none; }
+  /* every course: the top bar wraps to two lines rather than running off a
+   * phone (Cyber Awareness, 12-15); Cleared and Fluent did this already */
+  .cv2 { grid-template-rows: auto minmax(0, 1fr); }
+  .cv2-top { flex-wrap: wrap; padding: 10px 14px; row-gap: 8px; }
+  .cv2-sep { display: none; }
 }
