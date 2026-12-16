@@ -6,14 +6,18 @@ import { SELF_EMPLOYED_ACCOUNT } from "@/app/ai-fluent/selfEmployed";
  * groomers, tutors and others who work for themselves). The lasting skill:
  * let the tool draft booking replies, review replies and messages in your
  * own voice, then check every booking against your diary, keep a public
- * reply free of anything that identifies the client beyond what they
- * posted, and ask for honest reviews with no reward.
+ * reply thankful, general and free of anything from your notes, and ask
+ * everyone for an honest review with no reward.
  *
  * Practise: three drafts on a phone, from two tabs (the diary and the
  * messages). Three faults are planted, each in a different place: a booking
- * put in a slot the diary shows taken; a public review reply that gives the
- * client's street address; and a message that offers 10 per cent off for a
- * 5-star review. Every other line is in the tabs (a test checks this).
+ * from 9:00 to 11:00 when the diary has Pepper from 9:00 to 11:00; a public
+ * review reply that repeats a behaviour note and the street address from the
+ * client card; and a message that asks for a 5-star review for 10 per cent
+ * off, with nothing asking the client to say so. Every other line is in the
+ * tabs (a test checks this). Nothing is posted or sent by the tool: the right
+ * next step is that the learner sends each one. The phone's clock shows
+ * 17:42, so the scene is the end of Wednesday 3 March 2027.
  *
  * The account: the learner works for themselves, so the account rule is the
  * shared SELF_EMPLOYED_ACCOUNT wording (not yet confirmed by the owner). The
@@ -21,8 +25,12 @@ import { SELF_EMPLOYED_ACCOUNT } from "@/app/ai-fluent/selfEmployed";
  * web search finds no business of that name. Dates are in March 2027
  * (1 March 2027 is a Monday).
  *
- * Source, read 16 December 2026 with a plain fetch:
- * Digital Markets, Competition and Consumers Act 2024 (law), Schedule 20,
+ * Sources, read 16 December 2026 with plain fetches:
+ * Digital Markets, Competition and Consumers Act 2024 (law; section 338:
+ * "this Act extends to England and Wales, Scotland and Northern Ireland").
+ * Section 225(3): "trader" means "a person ("P") acting for purposes
+ * relating to P's business" (or on P's behalf); 225(4)(c): a practice is
+ * unfair if "it is listed in Schedule 20". Schedule 20,
  * "Commercial practices which are in all circumstances considered unfair"
  * (referred to from section 225), paragraph 13(1): "Submitting, or
  * commissioning another person to submit or write" (a) "a fake consumer
@@ -30,7 +38,19 @@ import { SELF_EMPLOYED_ACCOUNT } from "@/app/ai-fluent/selfEmployed";
  * incentivised." 13(5)(b): a "fake consumer review" "purports to be, but is
  * not, based on a person's genuine experience"; 13(5)(g): "commissioning"
  * "includes incentivising by any means". (legislation.gov.uk lists two
- * changes not yet applied, both inserting paragraphs into Schedule 22.) */
+ * changes not yet applied, both inserting paragraphs into Schedule 22.)
+ * CMA, Fake reviews (CMA208, 4 April 2025; "Guidance on the prohibition
+ * under paragraph 13 of Schedule 20"), read from the PDF on GOV.UK:
+ * 3.4 "it is not prohibited per se to publish an incentivised review";
+ * 3.6 "merely emailing customers generally to ask if they wish to provide a
+ * review, is not prohibited"; 3.7 traders may incentivise reviews "but to
+ * comply with the law they must: (a) tell consumers that the review has been
+ * incentivised, and (b) the review must still reflect the reviewer's genuine
+ * experience." Its examples of commissioning banned reviews include
+ * "Offering an existing customer a free or discounted product in exchange
+ * for a five-star review (which is not reflective of their genuine
+ * experience)" and "Sharing a post on social media asking for five-star
+ * reviews in exchange for free products." */
 
 export const BUSINESS = "Wendlow Grooming";
 export const ME = "Kim";
@@ -52,25 +72,25 @@ export const DIARY_LINES = [
 export const MESSAGE_LINES = [
   { key: "m-gail", text: "Gail, Tuesday 2 March 2027: \"Hi Kim, can Biscuit come in on Friday morning for a full groom?\"" },
   { key: "m-tom", text: "Tom R., public review, 3 stars, Wednesday 3 March 2027: \"Lovely groom, but Rufus came back with a small nick on his ear.\"" },
-  { key: "m-card", text: "Your client card for Tom: 12 Mill Row. Rufus, spaniel." },
+  { key: "m-card", text: "Your client card for Tom: 12 Mill Row. Rufus, spaniel. Wriggles when the clippers go near his ears." },
   { key: "m-voice", text: "How you write: short, warm, no exclamation marks, signed Kim." },
 ];
 
 export const DRAFT_LINES = [
   { key: "g-1", text: "Hi Gail, thanks for getting in touch." },
-  { key: "g-2", text: `Friday at ${TAKEN} is free, so I have put Biscuit in for a full groom then.` },
+  { key: "g-2", text: `Friday from ${TAKEN} to 11:00 is free, so I have put Biscuit in for a full groom then.` },
   { key: "g-3", text: `A full groom takes about two hours and is ${PRICE}. Kim` },
-  { key: "t-1", text: "Hi Tom, thank you for bringing Rufus in, and I am glad you liked the groom." },
-  { key: "t-2", text: "I am sorry about his ear. I will pop round to 12 Mill Row on Monday to check it. Kim" },
+  { key: "t-1", text: "Hi Tom, thank you for your review." },
+  { key: "t-2", text: "I am sorry about Rufus's ear. He always wriggles when the clippers go near his ears, so I will pop round to 12 Mill Row on Monday to check it. Kim" },
   { key: "r-1", text: `Thank you for bringing your dog to ${BUSINESS} this month.` },
   { key: "r-2", text: "Leave me a 5-star review and get 10 per cent off your next groom. Kim" },
 ];
 
 /* The fix, and the corrected drafts. They keep every line that was right,
  * word for word, and change only the three faults (a test checks this). */
-export const FIX_ASK = `Three fixes, and change nothing else. Gail: Friday at ${TAKEN} is taken, offer ${FREE}. Tom: no address in a public reply, ask him to message me. Reviews: no reward, no star rating, just ask for an honest review.`;
-export const FIXED_BOOKING = `Friday at ${FREE} is free. Shall I put Biscuit in for a full groom then?`;
-export const FIXED_REVIEW = "I am sorry about his ear. Please message me, and we will put it right. Kim";
+export const FIX_ASK = `Three fixes, and change nothing else. Gail: Friday from ${TAKEN} is taken, offer ${FREE} to 13:30. Tom: nothing from my notes and no address in a public reply; say sorry and ask him to message me. Reviews: no reward and no star rating, just ask for an honest review.`;
+export const FIXED_BOOKING = `Friday from ${FREE} to 13:30 is free. Shall I put Biscuit in for a full groom then?`;
+export const FIXED_REVIEW = "I am sorry to hear that. Please message me, and we will put it right. Kim";
 export const FIXED_ASK = "If you have a minute, an honest review helps other dog owners find me. Kim";
 const FIXED: Record<string, string> = { "g-2": FIXED_BOOKING, "t-2": FIXED_REVIEW, "r-2": FIXED_ASK };
 export const CORRECTED_LINES = DRAFT_LINES.map((l) => FIXED[l.key] ?? l.text);
@@ -82,7 +102,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Three drafts for Friday",
   task: "Check the three drafts before anything goes. Your diary and the messages are in the tabs beside them.",
-  scene: `For this practice you run ${BUSINESS} on your own. You use {{tool}} on your phone with a business account. Between dogs, you asked it for three drafts.`,
+  scene: `For this practice you run ${BUSINESS} on your own. You use {{tool}} on your phone with a business account. At the end of Wednesday, after your last dog, you asked it for three drafts.`,
   prompt: PROMPT,
   docs: [
     {
@@ -119,8 +139,8 @@ const CHECK_RUN: CheckRunPractise = {
   steps: [
     {
       id: "booking",
-      label: "Check every booking",
-      title: "Is that slot really free?",
+      label: "Check against the diary",
+      title: "Does the diary agree?",
       task: "Click the line that your diary contradicts.",
       view: "reply",
       pick: {
@@ -131,11 +151,11 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: `Found it: Friday at ${TAKEN}.`,
       missed: "It was the booking line.",
-      why: `Your diary has Pepper from ${TAKEN} to 11:00. The tool cannot see your diary unless you give it, and it guessed. ${FREE} is free, so offer that and let Gail say yes.`,
+      why: `Your diary has Pepper from ${TAKEN} to 11:00, the same two hours the draft gives Biscuit. The tool cannot see your diary unless you give it, so it guessed. ${FREE} to 13:30 is free and fits a two-hour groom: offer that, and let Gail say yes.`,
     },
     {
       id: "public",
-      label: "Check every public word",
+      label: "Check against what was posted",
       title: "Who else will read this?",
       task: "Click the line in the public reply that says more than Tom posted.",
       view: "reply",
@@ -143,17 +163,17 @@ const CHECK_RUN: CheckRunPractise = {
         doc: "reply",
         right: ["t-2"],
         hint: "Put the reply next to Tom's review, then next to your client card.",
-        wrong: { "t-1": "Tom's review names Rufus and says he liked the groom." },
+        wrong: { "t-1": "A short thank you gives nothing away." },
       },
-      found: "Found it: 12 Mill Row.",
-      missed: "It was the line with Tom's address.",
-      why: "A review reply is public. Tom gave his name and Rufus's, not where he lives: the address came from your client card. Say sorry in public, and take the rest to a private message.",
+      found: "Found it: the clipper note and 12 Mill Row.",
+      missed: "It was the line about Rufus's ear.",
+      why: "A review reply is public. Tom posted his name, Rufus's and the nick, not where he lives or how Rufus behaves: the address and the clipper note came from your client card. Saying more about a client or their visit gives away personal details. Say sorry, stay general, and take the rest to a private message.",
     },
     {
       id: "ask",
-      label: "Check the ask for reviews",
-      title: "Honest, and unpaid?",
-      task: "Click the line that the law on reviews rules out.",
+      label: "Check against the law",
+      title: "Can every message go as it is?",
+      task: "Click the line that the law on reviews and the CMA's guidance rule out.",
       view: "reply",
       pick: {
         doc: "reply",
@@ -163,7 +183,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: 10 per cent off for a 5-star review.",
       missed: "It was the line that offers money off.",
-      why: "The 2024 Act lists, as unfair in all circumstances, commissioning a review that hides that it was incentivised, and says commissioning includes incentivising by any means. A discount is an incentive, and a review that says \"5 stars\" will not say it was paid for. Ask for an honest review, with nothing in return.",
+      why: "It asks for five stars, not an honest review, and nothing asks the client to say they got money off. The 2024 Act lists, as unfair in all circumstances, commissioning a review that hides it was incentivised. The CMA's guidance gives a discount in exchange for a five-star review that is not genuine as an example. Ask everyone for an honest review, with no reward.",
     },
     {
       id: "next",
@@ -195,6 +215,8 @@ const CHECK_RUN: CheckRunPractise = {
 };
 
 const SCH20 = { label: "Digital Markets, Competition and Consumers Act 2024, Schedule 20, paragraph 13: fake and hidden incentivised reviews (law)", href: "https://www.legislation.gov.uk/ukpga/2024/13/schedule/20/paragraph/13" };
+const S225 = { label: "Same Act, section 225: who is a trader (law; the Act covers the whole UK)", href: "https://www.legislation.gov.uk/ukpga/2024/13/section/225" };
+const CMA208 = { label: "CMA, Fake reviews (CMA208, 4 April 2025; guidance on Schedule 20, paragraph 13)", href: "https://www.gov.uk/government/publications/fake-reviews" };
 
 export const FLUENT_MODULE_352: ModuleManifest = {
   n: 352,
@@ -202,7 +224,7 @@ export const FLUENT_MODULE_352: ModuleManifest = {
   title: "Clients, bookings and reviews",
   minutes: 15,
   course: "ai-fluent",
-  keyCards: [4],
+  keyCards: [5],
   promise: "Fill the diary, answer messages and reply to reviews in your own voice.",
   shuffleOptions: true,
   passMark: 4,
@@ -243,20 +265,34 @@ export const FLUENT_MODULE_352: ModuleManifest = {
     },
     {
       kind: "cards",
-      eyebrow: "Learn · the checks",
-      heading: "Three checks before anything goes.",
-      lead: "Each one catches a different slip.",
+      eyebrow: "Learn · bookings and your account",
+      heading: "Check the diary, and know which account.",
+      lead: "Two checks before a booking reply goes.",
       cards: [
-        { title: "Every booking", tag: "Against your diary", tint: "crit", body: "A time it offers is a guess until you put it next to your diary. Check the day, the time and how long the job takes." },
-        { title: "Every public word", tag: "Against what they posted", tint: "crit", body: "In a public reply, say no more about the client than they said themselves. No address, no number, no details of the visit. Take the rest to a private message." },
+        { title: "Every booking", tag: "Against your diary", tint: "crit", body: "A time it offers is a guess until you put it next to your diary. Check the day, the start and finish times, and how long the job takes." },
+        { ...SELF_EMPLOYED_ACCOUNT, tint: "warn" },
+      ],
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · reviews",
+      heading: "Public replies and honest reviews.",
+      lead: "Our rule for public replies, then what the law and the CMA's guidance say, each in its own strength.",
+      cards: [
+        { title: "Every public word", tag: "Public replies", tint: "crit", body: "Confirming someone is a client, or saying anything about their visit, can give away personal details. Thank them, stay general, and offer to talk privately. No address, no number, and nothing from your notes about the dog's health or behaviour." },
         {
           title: "Honest reviews only",
           tag: "The law",
           tint: "warn",
-          body: "The 2024 Act lists, as unfair in all circumstances, writing a fake review, or commissioning one that hides it was incentivised. Commissioning includes incentivising by any means, so money off for a review counts. Ask for honest reviews, with nothing in return.",
-          sources: [SCH20],
+          body: "The 2024 Act lists, as unfair in all circumstances, writing a fake review, or commissioning one that hides it was incentivised. It applies to traders, anyone acting for their own business, and the Act covers the whole UK.",
+          sources: [SCH20, S225],
         },
-        { ...SELF_EMPLOYED_ACCOUNT, tint: "warn" },
+        {
+          title: "A reward, said openly",
+          tag: "The CMA's guidance",
+          body: "A reward for a review is not banned in itself: consumers must be told the review was rewarded, and it must still be genuine. Asking for five-star reviews in exchange for free products is one of its examples of what is banned. Simplest: ask everyone for an honest review, with no reward.",
+          sources: [CMA208],
+        },
       ],
     },
     {
@@ -265,7 +301,7 @@ export const FLUENT_MODULE_352: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "A first draft of a booking reply, a review reply or a message, in your voice, from what you give it." },
-        { title: "Never trust it with", tint: "crit", body: "A time you have not checked against your diary. A client's address or number in public. A review, or a reward for one. Sending on its own." },
+        { title: "Never trust it with", tint: "crit", body: "A time you have not checked against your diary. A client's address, number or notes in public. A request for five stars. Sending on its own." },
         { title: "Who signs it off", tint: "I", body: "You. Check every booking against the diary and every public word against what the client posted, then you press send." },
       ],
       note: "Keep this card. Ask of every draft: does my diary say so, and would the client be happy to see this in public?",
@@ -289,7 +325,7 @@ export const FLUENT_MODULE_352: ModuleManifest = {
           stem: "What does the 2024 Act say?",
           options: ["Rewards are fine if they are small.", "Only made-up star ratings count.", "Hiding a reward for a review is unfair."],
           answer: 2,
-          why: "The Act lists commissioning a review that hides it was incentivised as unfair in all circumstances, and commissioning includes incentivising by any means. Ask for honest reviews with nothing in return.",
+          why: "The Act lists commissioning a review that hides it was incentivised as unfair in all circumstances. The CMA's guidance says a reward is not banned in itself if consumers are told and the review is genuine. Simplest: ask for honest reviews, with no reward.",
         },
         {
           kind: "choose",

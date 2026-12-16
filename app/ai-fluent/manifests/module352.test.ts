@@ -39,6 +39,8 @@ const draft = (key: string) => DRAFT_LINES.find((l) => l.key === key)!.text;
 const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
 const card = (t: string) => cards.find((c) => c.title === t)!;
 const SCH20 = "https://www.legislation.gov.uk/ukpga/2024/13/schedule/20/paragraph/13";
+const S225 = "https://www.legislation.gov.uk/ukpga/2024/13/section/225";
+const CMA208 = "https://www.gov.uk/government/publications/fake-reviews";
 const PLANTED = ["g-2", "t-2", "r-2"];
 const file = () => [...strings(doc("diary")), ...strings(doc("messages"))].join("\n");
 
@@ -80,11 +82,19 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
   });
 
   it("names the law as law, in its own strength, and only once", () => {
-    expect(card("Honest reviews only").sources!.map((s) => s.href)).toEqual([SCH20]);
+    expect(card("Honest reviews only").sources!.map((s) => s.href)).toEqual([SCH20, S225]);
+    expect(card("Honest reviews only").sources![1].label).toMatch(/who is a trader \(law; the Act covers the whole UK\)/);
+    expect(card("A reward, said openly").sources!.map((s) => s.href)).toEqual([CMA208]);
+    expect(card("A reward, said openly").sources![0].label).toMatch(/^CMA, Fake reviews \(CMA208, 4 April 2025; guidance/);
     expect(card("Honest reviews only").sources![0].label).toMatch(/\(law\)$/);
     expect(card("Honest reviews only").body).toMatch(/lists, as unfair in all circumstances, writing a fake review, or commissioning one that hides it was incentivised/);
-    expect(card("Honest reviews only").body).toMatch(/Commissioning includes incentivising by any means/);
-    expect(step("ask").why).toMatch(/commissioning includes incentivising by any means/);
+    /* who the law applies to, and where */
+    expect(card("Honest reviews only").body).toMatch(/It applies to traders, anyone acting for their own business, and the Act covers the whole UK/);
+    /* a reward is not banned in itself: the fault is five stars, and no disclosure */
+    expect(card("A reward, said openly").body).toMatch(/A reward for a review is not banned in itself: consumers must be told the review was rewarded, and it must still be genuine/);
+    expect(card("A reward, said openly").body).toMatch(/ask everyone for an honest review, with no reward/);
+    expect(step("ask").why).toMatch(/It asks for five stars, not an honest review, and nothing asks the client to say they got money off/);
+    expect(all).not.toMatch(/discount for a review (is|counts)|money off for a review counts/i);
     /* our own rules carry no official link */
     for (const t of ["Every booking", "Every public word", "Fill the diary", "In your own voice"]) expect(card(t).sources, t).toBeUndefined();
     expect(all).not.toMatch(/\bfine[sd]\b|penalt|criminal|prosecut|required by law|is illegal/i);
@@ -118,7 +128,7 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     const tie: Record<string, string[]> = {
       "g-1": ["gail", "hi kim"],
       "g-3": ["about two hours", PRICE.toLowerCase()],
-      "t-1": ["tom", "rufus", "lovely groom"],
+      "t-1": ["tom r.", "public review"],
       /* a thank you: the business name is in the scene */
       "r-1": [],
     };
@@ -126,10 +136,15 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     expect(P.scene).toContain("Wendlow Grooming");
     expect(Object.keys(tie).sort()).toEqual(DRAFT_LINES.map((l) => l.key).filter((k) => !PLANTED.includes(k)).sort());
     /* the faults, against the file */
-    expect(draft("g-2")).toContain(`Friday at ${TAKEN} is free`);
+    expect(draft("g-2")).toContain(`Friday from ${TAKEN} to 11:00 is free`);
+    /* the clash is on one screen: the diary gives both start and finish */
+    expect(DIARY_LINES.find((l) => l.key === "d-head")!.text).toBe("Friday 5 March 2027");
     expect(DIARY_LINES.find((l) => l.key === "d-pepper")!.text).toMatch(new RegExp(`^${TAKEN} to 11:00: Pepper`));
     expect(DIARY_LINES.find((l) => l.key === "d-free")!.text).toBe(`${FREE} to 13:30: free.`);
     expect(draft("t-2")).toContain("12 Mill Row");
+    expect(draft("t-2")).toMatch(/wriggles when the clippers go near his ears/);
+    expect(MESSAGE_LINES.find((l) => l.key === "m-card")!.text).toMatch(/Wriggles when the clippers go near his ears/);
+    expect(MESSAGE_LINES.find((l) => l.key === "m-tom")!.text).not.toMatch(/wriggl/i);
     expect(MESSAGE_LINES.find((l) => l.key === "m-tom")!.text).not.toContain("Mill Row");
     expect(MESSAGE_LINES.find((l) => l.key === "m-card")!.text).toContain("12 Mill Row");
     expect(draft("r-2")).toMatch(/5-star review and get 10 per cent off/);
@@ -137,6 +152,16 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     const pos = PLANTED.map((k) => DRAFT_LINES.findIndex((l) => l.key === k));
     expect(pos[1] - pos[0]).toBeGreaterThan(1);
     expect(pos[2] - pos[1]).toBeGreaterThan(1);
+  });
+
+  it("says where the address and the note came from, keeps titles neutral, and sets the scene at the phone's time", () => {
+    expect(step("public").why).toMatch(/the address and the clipper note came from your client card/);
+    expect(step("public").why).toMatch(/gives away personal details/);
+    const titles = P.steps.flatMap((st) => [st.title, st.label]).join("\n");
+    expect(titles).not.toMatch(/9:00|slot|address|Mill Row|reward|unpaid|star|discount|honest/i);
+    expect(P.scene).toMatch(/At the end of Wednesday/);
+    expect(card("Every public word").body).toMatch(/nothing from your notes about the dog's health or behaviour/);
+    expect(card("Every public word").body).toMatch(/Confirming someone is a client, or saying anything about their visit, can give away personal details/);
   });
 
   it("asks for each fault where it can be seen", () => {
@@ -165,10 +190,11 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     expect(CORRECTED_LINES[4]).toBe(FIXED_REVIEW);
     expect(CORRECTED_LINES[6]).toBe(FIXED_ASK);
     expect(FIXED_BOOKING).toContain(FREE);
-    expect(FIXED_REVIEW).not.toMatch(/Mill Row/);
+    expect(FIXED_REVIEW).not.toMatch(/Mill Row|wriggl|Rufus/);
+    expect(FIXED_REVIEW).toMatch(/Please message me/);
     expect(FIXED_ASK).toMatch(/honest review/);
     expect(FIXED_ASK).not.toMatch(/off|star|free|discount/i);
-    expect(CORRECTED_LINES.join("\n")).not.toMatch(/Mill Row|5-star|10 per cent|at 9:00 is free/);
+    expect(CORRECTED_LINES.join("\n")).not.toMatch(/Mill Row|5-star|10 per cent|from 9:00 to 11:00 is free|wriggl/);
     for (const t of [FREE, "no address", "no reward", "change nothing else"]) expect(FIX_ASK, t).toContain(t);
   });
 
