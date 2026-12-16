@@ -114,7 +114,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you send next?",
         options: [
           { text: `Tuesday is Unit ${UNIT}, not Unit ${WRONG_UNIT}. Friday cannot be read: say Kit's job is to be confirmed with Rob. Take out the key safe code. Keep the rest.`, right: true, why: "Now the unit matches the board, Friday says what is known, the code is out, and the lines that were right stay as they were." },
-          { text: "Read the photo again more carefully and correct the list.", why: "It read the same photo last time. You found the faults: tell it what they are." },
+          { text: "Read the photo again more carefully, line by line, and correct anything in the list that does not match the board exactly.", why: "It read the same photo last time. You found the faults: tell it what they are." },
           { text: "Make the list shorter and clearer for the team.", why: "A shorter list can keep the wrong unit and the guessed job. Tell it what to change and what to keep." },
         ],
       },

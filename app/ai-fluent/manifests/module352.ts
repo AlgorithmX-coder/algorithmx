@@ -95,7 +95,7 @@ export const FIXED_ASK = "If you have a minute, an honest review helps other dog
 const FIXED: Record<string, string> = { "g-2": FIXED_BOOKING, "t-2": FIXED_REVIEW, "r-2": FIXED_ASK };
 export const CORRECTED_LINES = DRAFT_LINES.map((l) => FIXED[l.key] ?? l.text);
 
-const RIGHT_NEXT = "Fix the three lines, check every booking against your diary and every public word against what the client posted, then send each one yourself.";
+const RIGHT_NEXT = "Fix the three, check bookings against your diary and public words against what clients posted, then send each yourself.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -195,7 +195,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Send all three: they sound like you, and clients will not notice.",
+            text: "Send all three now: they sound like you, they are polite and warm, and clients will not notice a small slip.",
             why: "Gail's dog would turn up on top of Pepper, Tom's address would be on a public page, and the discount for reviews would go to every client.",
           },
           {

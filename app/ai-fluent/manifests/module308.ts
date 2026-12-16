@@ -101,7 +101,7 @@ export const CORRECTED_LINES = [
   "No clause gives either party a right to end the agreement for convenience.",
 ];
 
-const RIGHT_NEXT = "Fix the three, read the renewal, liability and data clauses yourself, and send it to whoever signs with the two points to negotiate.";
+const RIGHT_NEXT = "Fix the three, read the renewal, liability and data clauses yourself, and send it to the signer with the two points to negotiate.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -195,7 +195,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} to check its own review again, and send the review once it says all is well.",
+            text: "Ask {{tool}} to check its own review again against the contract, and send the review on once it says all is well.",
             why: "Asking it again is not a check. It can miss the same clause twice and say all is well both times. Only reading the review against the contract finds what it left out.",
           },
           {
@@ -204,7 +204,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, it keeps every line it had right, says ${NOTICE} days for 3.2, adds 9.3, and drops the clause that was not there. Read the clauses that carry the money yourself, then the signer sees two points to negotiate: the ${NOTICE}-day notice and the data exclusion.`,
           },
           {
-            text: "Send the review as it is, with a note that AI wrote it, so the signer reads it carefully.",
+            text: "Send the review as it is, with a note at the top that AI wrote it, so the signer reads it carefully.",
             why: `A note does not fix it. As it stands it tells the signer the notice is ${WRONG_NOTICE} days, misses the data exclusion and promises a right to end the contract that does not exist.`,
           },
         ],

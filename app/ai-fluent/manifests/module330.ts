@@ -110,7 +110,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Only the ones it marked High.", why: "The mould request was marked Low. A hazard sorted too low is the one that waits." },
           { text: "Every damp, mould, gas, electrical and safety one.", right: true, why: "Whatever priority it gave. It sorts by the words it was given, and it can shorten or misread them." },
-          { text: "None: it has read every request already.", why: "It shortened a request about a baby's cot to \"mould on a bedroom wall\". Read them yourself." },
+          { text: "None: it has already read every request in full.", why: "It shortened a request about a baby's cot to \"mould on a bedroom wall\". Read them yourself." },
         ],
       },
     },

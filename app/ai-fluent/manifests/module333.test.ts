@@ -221,8 +221,7 @@ describe("AI Fluent 333, Publish without regret", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check every claim against the test report and the product sheet/);
-    expect(right[0].text).toMatch(/keep that evidence before anything is posted/);
+    expect(right[0].text).toMatch(/check every claim against the test report and product sheet, and keep that evidence before posting/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });

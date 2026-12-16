@@ -209,7 +209,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Please check it all again, and rank the gaps by their value.", why: "It would check against the same mistakes, and the tomatoes and the theft guess stay in. Tell it what to fix." },
           { text: "PO 5512 goes Thursday 17. Tomatoes: cases of 6, no gap. Roll: in returns.", right: true, why: "Now the order goes out on time, the tomatoes drop out, and the blue roll is booked out to returns, not blamed on anyone." },
-          { text: "Keep the list as it is, and ask the night shift about the roll.", why: "The order still goes out a day late, the tomatoes are still a gap, and the night shift is questioned over a move." },
+          { text: "Keep the list as it is, and ask the night shift about the missing roll.", why: "The order still goes out a day late, the tomatoes are still a gap, and the night shift is questioned over a move." },
         ],
       },
       follow: {

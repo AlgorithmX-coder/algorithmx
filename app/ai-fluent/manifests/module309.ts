@@ -199,7 +199,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} whether every enquiry is now closed, and send the client update once it says yes.",
+            text: "Ask {{tool}} whether every enquiry is now closed or chased, and send the client update once it says yes.",
             why: "Asking it again is not a check. It marked a promise as an answer once, and only reading each reply against its enquiry finds that.",
           },
           {

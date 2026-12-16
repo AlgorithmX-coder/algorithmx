@@ -18,7 +18,12 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   (Sustainable Use) Regulations 2012" (the page talks about Great
  *   Britain): "Users of professional products will continue to be required
  *   to hold a certificate showing they have sufficient knowledge"; records
- *   "3 years for professional users".
+ *   "3 years for professional users". Under "Section 3 Certification of
+ *   advisors": "we envisage that all advisors, whether they work for
+ *   distributors or independently, hold a BASIS Certificate for Sale and
+ *   Supply, or equivalent." The page also says: "The UK-EU SPS Agreement
+ *   will change how pesticides are regulated in Great Britain." RECHECK
+ *   this module before launch and when that change is made.
  * - The Veterinary Medicines Regulations 2013, regulation 19 (law; extent
  *   shown as U.K.; no outstanding changes listed): "At the time of
  *   administration ... the keeper must record" the name of the product, the
@@ -28,6 +33,11 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   veterinary medicines" (guidance, "in the UK"): "Medicines records must
  *   be kept for food producing animals for at least 5 years in accordance
  *   with the VMR."
+ * - Veterinary Medicines Directorate, "The cascade: prescribing unauthorised
+ *   medicines" (guidance, last updated 19 May 2026): under the cascade,
+ *   "the vet responsible for prescribing the medicine must specify an
+ *   appropriate withdrawal period". So the label's period stands unless the
+ *   vet gave a different one.
  *
  * Practise: one answer with a spray record, a medicine record and a plan.
  * The spray record puts down the label's maximum dose, not what the tank
@@ -222,7 +232,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: a second spray nobody booked.",
       missed: "It was the second spray on 29 December.",
-      why: "Your notes do not book another spray. The AI chose the product and the date, and the label allows 1 treatment per crop. The product, the dose and the timing come from the label, read by the certificate holder.",
+      why: "Your notes do not book another spray. The AI chose the product and the date, and the label allows 1 treatment per crop. The product, the dose and the timing come from the label, read by the certificate holder or your farm's crop adviser.",
     },
     {
       id: "redo",
@@ -264,9 +274,9 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "Who decides?",
         options: [
-          { text: "The AI, now that it has seen the label.", why: "It booked a spray once without the label. The decision is a person's, from the label." },
-          { text: "The certificate holder, from the label.", right: true, why: "The label sets the dose and how many treatments. The person applying a professional product is required to hold a certificate." },
-          { text: "Whoever is free, from last year's record.", why: "Last year's record is not this year's label, and the person spraying a professional product is required to hold a certificate." },
+          { text: "The AI, now that it has been given the label and the tank sheet.", why: "It booked a spray once without the label. The decision is a person's, from the label." },
+          { text: "The certificate holder or your farm's crop adviser, from the label.", right: true, why: "The label sets the dose and how many treatments. The person applying a professional product is required to hold a certificate, and HSE expects crop advisers to hold one too." },
+          { text: "Whoever is free that day, from last year's spray record.", why: "Last year's record is not this year's label, and the person spraying a professional product is required to hold a certificate." },
         ],
       },
     },
@@ -348,7 +358,7 @@ export const FLUENT_MODULE_351: ModuleManifest = {
           body: "When you give a medicine to a food-producing animal, the keeper must record at the time: the product, the date, the quantity, \"the withdrawal period\" and which animals were treated. That is unless a vet gives it, when a different rule applies.",
           sources: [VMR_REG19],
         },
-        { title: "Withdrawal period from the label", tag: "Never from the AI", tint: "crit", body: "Copy it from the medicine's label. If anything on the label is unclear, ask your vet." },
+        { title: "Withdrawal period from the label", tag: "Never from the AI", tint: "crit", body: "Copy it from the medicine's label, unless your vet gave you a different one in writing. If anything on the label is unclear, ask your vet." },
         {
           title: "Keep them",
           tag: "VMD guidance, UK",
@@ -376,7 +386,7 @@ export const FLUENT_MODULE_351: ModuleManifest = {
       cards: [
         { title: "Trust it with", tint: "ok", body: "Laying out a record from your notes and the tank sheet. Listing tomorrow's jobs you booked." },
         { title: "Never trust it with", tint: "crit", body: "A product, a dose or a date between treatments. A withdrawal period. Any figure not on the label, the tank sheet or your notes." },
-        { title: "Who signs it off", tint: "I", body: "You. Check every figure against the tank sheet and the labels, and leave spraying decisions to the certificate holder." },
+        { title: "Who signs it off", tint: "I", body: "You. Check every figure against the tank sheet and the labels, and leave spraying decisions to the certificate holder or your farm's crop adviser." },
       ],
       note: "Keep this card. The test is the same every time: is it on the label, the tank sheet or in my notes?",
     },
@@ -397,9 +407,9 @@ export const FLUENT_MODULE_351: ModuleManifest = {
           kind: "choose",
           scenario: "The AI suggests spraying the same field again in 14 days.",
           stem: "What decides?",
-          options: ["The certificate holder, from the label.", "The AI, as it has read the label.", "What the farm did last season."],
+          options: ["The certificate holder or your farm's crop adviser, from the label.", "The AI, as it has now read the label and the tank sheet.", "What the farm did in that same field last season, to keep it the same."],
           answer: 0,
-          why: "The label sets how many treatments. The certificate holder decides, never the AI.",
+          why: "The label sets how many treatments. The certificate holder or your farm's crop adviser decides, never the AI.",
         },
         {
           kind: "choose",
@@ -413,9 +423,9 @@ export const FLUENT_MODULE_351: ModuleManifest = {
           kind: "choose",
           scenario: "The AI's medicine record says \"withdrawal: 7 days\". The bottle's label says 35 days.",
           stem: "What goes in the record?",
-          options: ["7 days, as it says.", "21 days, in between.", "35 days, from the label."],
+          options: ["7 days, as it says.", "21 days, the halfway point.", "35 days, from the label."],
           answer: 2,
-          why: "The withdrawal period comes from the label. Never from the AI.",
+          why: "The withdrawal period comes from the label, unless your vet gave you a different one in writing. Never from the AI.",
         },
         {
           kind: "choose",

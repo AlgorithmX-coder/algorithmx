@@ -129,7 +129,7 @@ export const FIXED_LEASE = `Leasehold, with about ${YEARS_LEFT} years left on th
 const FIXED: Record<string, string> = { "l-2": FIXED_PARK, "l-5": FIXED_WALK, "l-8": FIXED_LEASE };
 export const CORRECTED_LINES = DRAFT_LINES.map((l) => FIXED[l.key] ?? l.text);
 
-const RIGHT_NEXT = "Fix the three lines, check every line against the seller's form, the floor plan and your title notes, and ask the seller to confirm before it goes live.";
+const RIGHT_NEXT = "Fix the three, check each line against the form, plan and title notes, and have the seller confirm before it goes live.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -229,7 +229,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Put it live: the seller can correct anything once buyers start asking.",
+            text: "Put it live now: the seller can read it online and correct anything once buyers start asking.",
             why: `By then buyers will have booked viewings on a private space, a ${CLAIMED_MINUTES}-minute walk and ${LEASE_TERM} years left. None of those is true, and every one is in your company's name.`,
           },
           {
@@ -238,7 +238,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, it keeps every line it had right, says shared parking, ${MILES} miles to the station and about ${YEARS_LEFT} years left. With the seller's confirmation, every claim is checked against the file.`,
           },
           {
-            text: "Add \"details not guaranteed\" at the bottom, then put it live as it is.",
+            text: "Add \"details not guaranteed\" at the bottom, then put it live as it is, so buyers know to check for themselves.",
             why: "A line at the bottom does not make the parking, the walk or the lease true. Buyers decide on what the listing says, and the law counts false information about the home.",
           },
         ],

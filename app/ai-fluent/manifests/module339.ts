@@ -352,7 +352,7 @@ export const FLUENT_MODULE_339: ModuleManifest = {
           kind: "choose",
           scenario: "Your rule is at least 11 hours between shifts. A rota has Sam closing at 23:00 on Friday and opening at 07:00 on Saturday. Sam is 18 or over.",
           stem: "What do you do?",
-          options: ["Keep it: it is only one weekend.", "Start Sam at 10:00 or later Saturday.", "Ask Sam whether they mind it."],
+          options: ["Keep it: it is only for one weekend.", "Start Sam at 10:00 or later Saturday.", "Ask Sam whether they mind it."],
           answer: 1,
           why: "23:00 to 07:00 is 8 hours. Your rule is at least 11, so Saturday starts at 10:00 or later.",
         },

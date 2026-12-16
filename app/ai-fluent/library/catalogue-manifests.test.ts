@@ -45,10 +45,14 @@ const OLD_PROMISES: Record<number, string> = {
   208: "Make a helper that answers from your files and says when it cannot.",
   209: "Set up a weekly job, check it, and switch it off.",
   301: "Turn a messy inbox and diary into a clear plan.",
+  302: "Give visitors and callers the right answer, fast.",
   303: "Clear invoices faster without paying a fraudster.",
   304: "Write commentary where every reason has a source.",
   305: "Code transactions and spot pay changes before payday, with AI as a second pair of eyes.",
   312: "Turn what an expert knows into training that is right.",
+  313: "Write a report that shows trouble early.",
+  316: "Challenge papers better and choose where AI belongs in your team.",
+  315: "Go from notes to minutes a board will approve.",
   320: "Get the right information out of a drawing without trusting it to measure.",
   322: "Level quotes fast and know where AI quantities go wrong.",
   323: "Turn a site visit into a draft without a word you did not see.",
@@ -60,10 +64,14 @@ const OLD_PROMISES: Record<number, string> = {
   329: "Turn messy shop-floor records into action.",
   330: "Stay on top of repairs without letting a hazard slip.",
   331: "Work faster and keep every result traceable. Use AI to summarise results, papers and SOP changes faster.",
+  336: "Faster notes and replies that are still true.",
   337: "Read an error or a log with AI, and give the person an answer they understand.",
   338: "Handovers, late orders and stock gaps sorted in minutes.",
   339: "Rotas, reviews and team messages from your phone.",
+  340: "Letters, minutes and papers for health teams, inside the rules.",
   341: "Say it, check it, then record it.",
+  343: "Better resources and reports, with every child's details kept safe.",
+  342: "Use AI for write-ups without handing over your judgement.",
   346: "Understand an instruction, report a problem and message the team, from your phone.",
   347: "Prep lists, orders and menu wording, with every allergy answer from the label.",
   348: "Write down what happened, in order, without adding a thing you did not see.",
@@ -72,7 +80,7 @@ const OLD_PROMISES: Record<number, string> = {
   354: "Write small scripts and code with AI, and test them before anyone relies on them.",
   355: "Turn a question into a query, and prove the answer before you share it.",
 };
-const STOP = new Set(["and", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
+const STOP = new Set(["and", "are", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
 
 describe("AI Fluent library: old promise words still find their module", () => {
   for (const [n, old] of Object.entries(OLD_PROMISES)) {

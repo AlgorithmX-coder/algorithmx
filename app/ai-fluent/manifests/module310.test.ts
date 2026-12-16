@@ -167,7 +167,7 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, pass the room request to HR, then give the hiring lead the evidence list and the applications to read and decide.");
+    expect(right[0].text).toBe("Fix the three, pass the room request to HR, and give the hiring lead the evidence list and applications to decide.");
     expect(right[0].why).toContain("the choice comes from a person reading the applications");
     expect(right[0].why).toContain("taking a line out of the answer does not take it out of the chat");
     expect(next.follow?.you).toBe(FIX_ASK);
@@ -210,6 +210,12 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     const screens = buildScreens(M, practisesOf(block), 5, DEFAULT_FIRM);
     expect(screens.filter((s) => s.kind === "practise")).toHaveLength(1);
     expect(screens.filter((s) => s.kind === "prove")).toHaveLength(5);
+  });
+
+  it("never suggests the form asked for a date of birth", () => {
+    expect(P.scene).toContain("HR took names and contact details out of the three applications.");
+    expect(doc("apps").meta).toBe("Anonymised by HR: names and contact details taken out.");
+    expect(JSON.stringify(M)).not.toMatch(/dates? of birth/i);
   });
 
   it("keeps the house rules, its own company, and no library number", () => {

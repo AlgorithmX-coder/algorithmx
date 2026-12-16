@@ -31,16 +31,22 @@ export const HSE_TRAINING = {
   label: "HSE, training and supervision, updated 4 June 2024",
 };
 
-/* The changeover card as issued, and the answer's plain version of it. */
+/* The changeover card as issued, and the answer's plain version of it.
+ * The line is switched off and locked off before anyone clears or washes
+ * it, and unlocked only after the supervisor's check (HSE maintenance page:
+ * "isolate electrical and other power supplies", "lock off machines";
+ * PUWER 1998 counts cleaning as use). The plain version keeps the lock-off
+ * word for word in its step 1; the only planted difference is the dropped
+ * step 4, which is where the unlocking sits. */
 export const CARD = [
-  { key: "i-stop", text: "1. At the end of the batch, stop the line and tell the supervisor." },
+  { key: "i-stop", text: "1. At the end of the batch, stop the line and tell the supervisor. The supervisor switches it off and locks it off." },
   { key: "i-clear", text: "2. Clear every loaf and bag of the old product from the belt." },
   { key: "i-wash", text: "3. Wash the belt and the bag chute with the blue cloths, then dry them." },
-  { key: "i-sign", text: "4. The supervisor checks the clean and signs the changeover sheet." },
+  { key: "i-sign", text: "4. The supervisor checks the clean, signs the changeover sheet and unlocks the line." },
   { key: "i-start", text: "5. Start the new product only when the sheet is signed." },
 ];
 export const PLAIN = [
-  { key: "p-stop", text: "1. Stop the line when the batch ends. Tell the supervisor." },
+  { key: "p-stop", text: "1. Stop the line when the batch ends. Tell the supervisor. The supervisor switches it off and locks it off." },
   { key: "p-clear", text: "2. Take all the old loaves and bags off the belt." },
   { key: "p-wash", text: "3. Wash the belt and the bag chute with the blue cloths. Dry them." },
   { key: "p-start", text: "4. Then start the new loaf." },
@@ -110,9 +116,9 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "Hold each step on the card next to its plain version.",
         wrong: { "i-start": "Its step 4 starts the new loaf, but straight after washing. Look at the step before that." },
       },
-      found: "Found it: the supervisor's check and signature.",
-      missed: "It was step 4: the supervisor checks the clean and signs the sheet.",
-      why: "Its version goes straight from washing to the new loaf. The check and signature in between are the step that matters most. Count the steps: the card has 5, its version has 4.",
+      found: "Found it: the supervisor's check, signature and unlocking.",
+      missed: "It was step 4: the supervisor checks the clean, signs the sheet and unlocks the line.",
+      why: "Its version goes straight from washing to the new loaf. The check, the signature and the unlocking in between are the step that matters most: the line stays locked off until the supervisor has checked. Count the steps: the card has 5, its version has 4.",
     },
     {
       id: "unsure",
@@ -169,7 +175,7 @@ const CHECK_RUN: CheckRunPractise = {
           PLAIN[0].text,
           PLAIN[1].text,
           PLAIN[2].text,
-          "4. The supervisor checks the clean and signs the sheet.",
+          "4. The supervisor checks the clean, signs the sheet and unlocks the line.",
           "5. Start the new loaf only when the sheet is signed.",
           `Problem report: ${REPORT[0].text} ${REPORT[1].text} ${REPORT[3].text}`,
         ],

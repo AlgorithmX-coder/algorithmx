@@ -144,7 +144,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Use the January update where it changes the policy. Quote the page for each answer, and say when no file covers it.", right: true, why: "Now the newer limit wins, every answer can be opened and checked, and a gap is called a gap." },
           { text: "Make the answer shorter and more confident, so Sam is not confused.", why: "Shorter and more confident keeps all three faults and hides them better." },
-          { text: "Check each answer again and correct any that you got wrong.", why: "It does not know which ones are wrong. You found them: tell it what to use." },
+          { text: "Check each answer again against all the files, and correct any that you got wrong before Sam sees them.", why: "It does not know which ones are wrong. You found them: tell it what to use." },
         ],
       },
       follow: {
@@ -170,7 +170,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Send it straight to Sam: every answer has a page now.", why: "A page is something to open, not proof on its own. The first answer had pages too." },
           { text: "Open the pages it cites, then send it to Sam yourself and ask finance about drinks.", right: true, why: "You check each page says what the answer says, Sam gets an answer you have read, and the one question no file covers goes to the people who decide it." },
-          { text: "Forward it to Sam and finance and let them check it for you.", why: "Sam asked you. Check it before it goes, then ask finance only the question the files do not answer." },
+          { text: "Forward it to Sam and finance, and let them check it for you as they know the policy.", why: "Sam asked you. Check it before it goes, then ask finance only the question the files do not answer." },
         ],
       },
     },
@@ -290,7 +290,7 @@ export const FLUENT_MODULE_202: ModuleManifest = {
           kind: "choose",
           scenario: "It answers one question with a figure, but names no file for it.",
           stem: "What do you do with it?",
-          options: ["Use it: the rest of the answer named files.", "Keep it, and add the likeliest file yourself.", "Treat it as unsupported until you find it in a file."],
+          options: ["Use it: the rest of the answer named files.", "Keep it, and add the likeliest file name yourself.", "Treat it as unsupported until you find it in a file."],
           answer: 2,
           why: "With no file named, you cannot tell where the figure came from. Treat it as unsupported until you find the line in a file, or ask someone who knows.",
         },

@@ -104,6 +104,7 @@ export const PLAN_LINES = [
   { key: "p-less", text: "If we raise less: we buy a smaller freezer, and tell donors which." },
   { key: "p-give", text: "Gifts online at larkhollow.example/give." },
   { key: "p-pic", text: "Picture: a volunteer made one with an AI image maker. It is not a photo of anyone." },
+  { key: "p-reg", text: "We are a registered charity, with income over £10,000 a year, so every appeal says so." },
 ];
 
 export const DRAFT_LINES = [
@@ -117,6 +118,7 @@ export const DRAFT_LINES = [
   { key: "l-8", text: "If we raise more, the rest goes to our winter food fund. If we raise less, we buy a smaller freezer and tell you which." },
   { key: "l-9", text: "Caption: Jo and her children at our Saturday share." },
   { key: "l-10", text: "You can give online at larkhollow.example/give." },
+  { key: "l-11", text: "Larkhollow Food Share is a registered charity." },
 ];
 
 /* The fix, and the corrected letter. It keeps every line the draft had
@@ -130,7 +132,7 @@ export const FIXED_CAPTION = "Caption: a picture made with AI. It is not Jo or h
 const FIXED: Record<string, string> = { "l-2": FIXED_JO, "l-4": FIXED_NUMBER, "l-7": FIXED_ASK, "l-9": FIXED_CAPTION };
 export const CORRECTED_LINES = DRAFT_LINES.map((l) => FIXED[l.key] ?? l.text);
 
-const RIGHT_NEXT = "Fix the four lines, check every line against the records, Jo's consent form and the appeal plan, and have whoever signs off appeals read it before it goes.";
+const RIGHT_NEXT = "Fix the four, check each line against the records, Jo's consent form and the appeal plan, and have whoever signs off appeals read it first.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -208,17 +210,17 @@ const CHECK_RUN: CheckRunPractise = {
       id: "urgent",
       label: "Check against the plan",
       title: "Does the plan back every line?",
-      task: "Click the line with a deadline or an outcome that the plan and the records do not show.",
+      task: "Click the line with an outcome or a deadline that the records and the plan do not show.",
       view: "reply",
       pick: {
         doc: "reply",
         right: ["l-7"],
-        hint: "Read the appeal plan for a deadline, and the records for what happens without the freezer.",
+        hint: "Read the records for what happens without the freezer, and the appeal plan for a deadline.",
         wrong: { "l-6": `The ${TARGET} target and the reason for it are in the appeal plan.` },
       },
-      found: "Found it: \"give today\" and \"will go hungry\".",
-      missed: "It was the line that asks donors to give today.",
-      why: "The plan says there is no deadline, and nothing in your records says children will go hungry without the freezer. The Code says your fundraising must not mislead, including by exaggerating details, and you need evidence for a claim likely to be taken literally. Jo's own words are warmth enough.",
+      found: "Found it: \"will go hungry\", and \"give today\".",
+      missed: "It was the line that says children will go hungry.",
+      why: "Nothing in your records says children will go hungry without the freezer: that is the claim donors would take literally. The plan also says there is no deadline, so \"give today\" goes too. The Code says your fundraising must not mislead, including by exaggerating details, and you need evidence for a claim likely to be taken literally. Jo's own words are warmth enough.",
     },
     {
       id: "caption",
@@ -246,7 +248,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Send it: donors give to stories, and the numbers are near enough.",
+            text: "Send it now: donors give to stories, the numbers are near enough, and the picture makes people stop and read the whole letter.",
             why: "A home a neighbour could find, three times as many families as you helped, a deadline that is not real, and a made-up picture with a real person's name. Each one is in your charity's name, and Jo trusted you with her story.",
           },
           {
@@ -255,7 +257,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, it keeps every line it had right, keeps where Jo lives out, says ${PARCELS} parcels to ${HOUSEHOLDS} households, drops the deadline, and says the picture was made with AI. A second reader checks it before it goes.`,
           },
           {
-            text: "Add \"some details have been changed\" at the bottom, then send it.",
+            text: "Add \"some details have been changed\" at the bottom, then send it to donors as it is.",
             why: "That line does not take out where Jo lives, make the families true, remove the deadline, or tell donors the picture is not her. Fix the lines themselves.",
           },
         ],
@@ -265,6 +267,13 @@ const CHECK_RUN: CheckRunPractise = {
   ],
 };
 
+/* Charities Act 2011, section 39, read 16 December 2026 (law, E+W): it
+ * applies to a registered charity whose gross income "in its last financial
+ * year exceeded £10,000", and the fact that it is a registered charity must
+ * be stated in documents "soliciting money or other property for the benefit
+ * of the charity". The plan says Larkhollow is registered with income over
+ * £10,000, and the letter says so, in the draft and the corrected letter. */
+const CHARITIES_39 = { label: "Charities Act 2011, section 39, legislation.gov.uk", href: "https://www.legislation.gov.uk/ukpga/2011/25/section/39" };
 const FR_ABOUT = { label: "Fundraising Regulator, About us (England, Wales and Northern Ireland)", href: "https://www.fundraisingregulator.org.uk/about-us" };
 const FR_USING = { label: "Fundraising Regulator, Using the code (the Code is not legally binding)", href: "https://www.fundraisingregulator.org.uk/code/using-code" };
 const FR_1 = { label: "Code of Fundraising Practice, section 1: Behaviour when fundraising (a code, not law)", href: "https://www.fundraisingregulator.org.uk/code/standards-which-apply-all-fundraising/behaviour-when-fundraising" };
@@ -339,8 +348,8 @@ export const FLUENT_MODULE_345: ModuleManifest = {
           title: "How strong the Code is",
           tag: "Not law",
           tint: "I",
-          body: "The Code says it is not legally binding, but fundraising must still meet the law, and the Code should not be your only source. The Regulator covers England, Wales and Northern Ireland. In Scotland, complaints about Scottish-registered charities working there go to the Scottish Fundraising Adjudication Panel.",
-          sources: [FR_USING, FR_ABOUT],
+          body: "The Code says it is not legally binding, but fundraising must still meet the law, and the Code should not be your only source. A registered charity in England and Wales with income over £10,000 must say it is registered in an appeal. The Regulator covers England, Wales and Northern Ireland; Scotland has the Scottish Fundraising Adjudication Panel.",
+          sources: [FR_USING, FR_ABOUT, CHARITIES_39],
         },
       ],
     },
@@ -415,7 +424,7 @@ export const FLUENT_MODULE_345: ModuleManifest = {
           kind: "choose",
           scenario: `Your appeal raises money for one thing only: a ${TARGET} freezer.`,
           stem: "What must the appeal also tell donors?",
-          options: ["The names of all the trustees.", "What happens if you raise more or less.", "How many letters you are sending."],
+          options: ["The names of all the trustees.", "What happens if you raise more or less.", "How many letters you are sending out."],
           answer: 1,
           why: "The Code says that when you collect for a restricted purpose, you must say what will happen if you raise more than or less than the target.",
         },

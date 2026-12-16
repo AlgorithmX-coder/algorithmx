@@ -193,8 +193,7 @@ describe("AI Fluent 332, Win the meeting", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check them against the call and the price list/);
-    expect(right[0].text).toMatch(/ask your sales manager about a discount/);
+    expect(right[0].text).toMatch(/check them against the call and price list, and ask your sales manager about any discount first/);
     expect(right[0].why).toContain(pounds(BOOTS));
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);

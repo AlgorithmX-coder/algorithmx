@@ -143,6 +143,16 @@ button.fck-chip:hover:not(:disabled) { border-color: #1d1d1f; }
   .fck-panel { padding: 12px; }
   .fck-doc { padding: 12px; }
 }
+
+/* On a phone the tabs wrap onto more lines instead of scrolling sideways,
+   so every file is visible. Each tab is a small rounded button there; a long
+   file name breaks inside its tab. The laptop strip is unchanged, and the
+   dot that marks the tab a check needs stays in its corner. */
+@media (max-width: 760px) {
+  .fck-tabs { flex-wrap: wrap; overflow-x: visible; gap: 6px; padding: 8px 12px; }
+  .fck-tab { flex: 0 1 auto; max-width: 100%; padding: 6px 14px 6px 10px; border: 1px solid #e3e3e6; border-radius: 7px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .fck-tab[aria-selected="true"] { margin-bottom: 0; border-color: #1d1d1f; }
+}
 .fck-sheet td:first-child { white-space: nowrap; }
 
 /* a narrow sheet, as on a phone: each row stacks, its first cell as the

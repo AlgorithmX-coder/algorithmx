@@ -147,7 +147,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you do?",
         options: [
-          { text: "Sign it yourself: every gap is listed now.", why: "A checked draft is still a template with gaps found. Ruth writes the assessment with the crew, and signs it." },
+          { text: "Sign it yourself: every gap it had is listed now.", why: "A checked draft is still a template with gaps found. Ruth writes the assessment with the crew, and signs it." },
           { text: "Take your findings to Ruth to write it with the crew.", right: true, why: "The draft was a list of gaps, not the assessment. Ruth writes or rewrites it with the crew who will do the work, and signs it. The toolbox talk comes from her signed version." },
           { text: "Ask it to mark the assessment as reviewed.", why: "It has never seen the street. Its review is not a review." },
         ],

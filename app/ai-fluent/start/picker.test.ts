@@ -101,7 +101,10 @@ describe("POST /api/ai-fluent/plan", () => {
     /* Modules not built yet, worked out each time, so the test keeps its
      * meaning as more modules are built. */
     const notYet = LIBRARY.filter((m) => !m.available && (m.group === "skill" || m.group === "job")).map((m) => m.n);
-    expect(notYet.length).toBeGreaterThanOrEqual(2);
+    /* Once every module is built, numbers outside the catalogue stand in:
+     * the server refuses them the same way. */
+    for (const n of [998, 999]) if (notYet.length < 2) notYet.push(n);
+    expect(notYet.every((n) => !open.has(n))).toBe(true);
     const mixed = { ...good, picks: [320, 321, ...notYet.slice(0, 2)] };
     expect(mixed.picks.filter((x) => open.has(x)).length).toBeLessThan(4);
     expect((await POST(req(mixed))).status).toBe(400);

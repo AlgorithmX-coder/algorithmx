@@ -60,7 +60,7 @@ export const SUMMARY_LINES: { key: string; text: string; cites?: string; right: 
   { key: "s-gc", text: "Going concern: a revised cash flow forecast is being prepared (minute 2026/10/4).", cites: "m-1004", right: false },
 ];
 
-const RIGHT_NEXT = "Record the three faults on the review record, read all twelve sets of minutes yourself, and tell the team that owns the prompt library.";
+const RIGHT_NEXT = "Record the three faults on the review record, read all twelve sets of minutes, and tell the prompt owners.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",

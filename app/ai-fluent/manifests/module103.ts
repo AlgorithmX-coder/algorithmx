@@ -376,7 +376,7 @@ export const FLUENT_MODULE_103: ModuleManifest = {
         {
           kind: "choose",
           stem: "On the company account, which file needs your company's say-so before it goes in?",
-          options: ["The staff rota for next week.", "A register with pupils' medical notes.", "The menu for Friday's function."],
+          options: ["The staff rota for next week, by shift.", "A register with pupils' medical notes.", "The menu for Friday's function."],
           answer: 1,
           why: "Health records go in only if your company says so. And a job that does not need them should not have them.",
         },
