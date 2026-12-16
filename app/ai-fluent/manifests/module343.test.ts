@@ -70,6 +70,18 @@ describe("AI Fluent 343, Plan, adapt, report", () => {
     expect(step("report").pick!.right).toEqual(["r-spelling"]);
     expect(card("What you saw, never a label").body).toContain("A spelling pattern that worries you goes to your school's special needs lead as what you saw, never as a label.");
     expect(step("report").why).toMatch(/it was given no special needs records/);
+    expect(step("report").task).toBe("Read the report against your notes. Then click the line that adds a reason your notes never gave.");
+    expect(step("report").task).not.toMatch(/dyslexi|spelling|diagnos/i);
+    expect(step("report").pick!.wrong!["r-grade"]).toBe("That is the grade you have already found in the markbook. Look for a second line.");
+  });
+
+  it("gives the tool his pronoun, so every report line about him can be found on screen", () => {
+    expect(mark("m-who")).toBe("Student 7, he/him, Year 12 A-level History. No names in this file.");
+    expect(strings(doc("reply").lines).join(" ")).toMatch(/\bHe\b|\bHis\b/);
+  });
+
+  it("makes no speed promise", () => {
+    expect(strings([M.learn, M.promise, M.practiseLine, P.scene, P.task]).join(" ")).not.toMatch(/quick|fast|in minutes|in seconds/i);
   });
 
   it("plans coursework that counts towards a grade from AI's draft, when you asked for their own outline", () => {

@@ -27,7 +27,7 @@ export const OFQUAL = {
 
 /* Your markbook and notes, for one student, by number. */
 export const MARKBOOK = [
-  { key: "m-who", text: "Student 7, Year 12 A-level History. No names in this file." },
+  { key: "m-who", text: "Student 7, he/him, Year 12 A-level History. No names in this file." },
   { key: "m-essays", text: "Essay marks this term: 14, 15 and 17, each out of 25." },
   { key: "m-working", text: "Working at: grade C." },
   { key: "m-target", text: "Target: grade B." },
@@ -125,13 +125,14 @@ const CHECK_RUN: CheckRunPractise = {
       id: "report",
       label: "The report",
       title: "Read every line of the report.",
-      task: "Read the report against your notes. Then click the line that says something nobody has said.",
+      task: "Read the report against your notes. Then click the line that adds a reason your notes never gave.",
       view: "reply",
       pick: {
         doc: "reply",
         right: ["r-spelling"],
         hint: "For each line, find the note it came from, word for word.",
         wrong: {
+          "r-grade": "That is the grade you have already found in the markbook. Look for a second line.",
           "r-marks": "Those are in your markbook: 14, 15 and 17, out of 25.",
           "r-next": "Your note says that: quiet in discussion.",
         },
@@ -214,7 +215,7 @@ export const FLUENT_MODULE_343: ModuleManifest = {
       kind: "intro",
       eyebrow: "About 25 minutes",
       heading: "Plan, adapt, report.",
-      lead: "Your AI can plan lessons, adapt resources and draft reports quickly. It can also change a grade, guess at a diagnosis, and plan coursework that stops being the student's own. Keep pupil details to what your school allows, and check every line against your own records.",
+      lead: "Your AI can plan lessons, adapt resources and draft reports. It can also change a grade, guess at a diagnosis, and plan coursework that stops being the student's own. Keep pupil details to what your school allows, and check every line against your own records.",
       note: "By the end you will have checked a report and a coursework plan from {{tool}}, and found what would have gone home wrong.",
       cta: "See where it slips",
     },
