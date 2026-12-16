@@ -10,13 +10,17 @@ import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
  * https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/special-category-data/
  * https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/what-is-personal-data/what-is-personal-data/
  *   (the Information Commissioner's Office: guidance for organisations on
- *   the UK GDPR, which is the law; the guidance itself is not the law)
+ *   the UK GDPR, which is the law; the guidance itself is not the law.
+ *   The personal data page says: "Due to changes made by the Data (Use and
+ *   Access) Act, this guidance is under review and may be subject to
+ *   change", so its label says under review. The special category data page
+ *   was updated for that Act and carries no such notice.)
  * https://www.england.nhs.uk/long-read/guidance-on-the-use-of-ai-enabled-ambient-scribing-products-in-health-and-care-settings/
  *   (NHS England, version 3, updated 18 November 2026: guidance for the
  *   people leading AI adoption in health and care settings in England only) */
 
 const ICO_SCD = { label: "ICO: special category data (guidance on the UK GDPR)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/special-category-data/" };
-const ICO_PD = { label: "ICO: what is personal data (guidance on the UK GDPR)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/what-is-personal-data/what-is-personal-data/" };
+const ICO_PD = { label: "ICO: what is personal data (guidance on the UK GDPR, under review)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/what-is-personal-data/what-is-personal-data/" };
 const NHS_SCRIBE = { label: "NHS England: AI note-takers in health and care (guidance for England)", href: "https://www.england.nhs.uk/long-read/guidance-on-the-use-of-ai-enabled-ambient-scribing-products-in-health-and-care-settings/" };
 
 const NOTE_CHECK: SpotPractise = {
