@@ -493,10 +493,19 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     where = `${unit} · ${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
     if (sim) {
       const tl = TOOLS[sim.tool];
+      /* On a phone the coach, with the question, sits under the window, so
+       * the question is shown above the window as well (AI Cleared, player.css).
+       * That copy is hidden from screen readers: the coach reads it out once. */
       left = (
-        <BrowserFrame tabs={[{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }]} active="tool" initials={learnerName.slice(0, 1).toUpperCase()}>
-          <ToolApp tool={sim.tool} tier={sim.tier} firmName={firm.name} learnerName={learnerName} messages={[]} draft="" onDraftChange={() => {}} onSend={() => {}} canSend={false} />
-        </BrowserFrame>
+        <div className="cvp-sim">
+          <div className="cvp-sim-ask" aria-hidden="true">
+            {q.kind === "choose" && q.scenario && <p className="cvp-sim-scenario">{t(q.scenario)}</p>}
+            <p className="cvp-sim-stem">{t(q.stem)}</p>
+          </div>
+          <BrowserFrame tabs={[{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }]} active="tool" initials={learnerName.slice(0, 1).toUpperCase()}>
+            <ToolApp tool={sim.tool} tier={sim.tier} firmName={firm.name} learnerName={learnerName} messages={[]} draft="" onDraftChange={() => {}} onSend={() => {}} canSend={false} />
+          </BrowserFrame>
+        </div>
       );
     } else {
       /* Layout B (UAT 12-14): the answers sit under the question in the
