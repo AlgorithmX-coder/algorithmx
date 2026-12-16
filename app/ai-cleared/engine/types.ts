@@ -574,6 +574,10 @@ export interface BinsPractise {
   task: string;
   bins: { id: string; label: string; hint: string }[];
   requests: BinsRequest[];
+  /* The question under each request, and the button after the last one.
+   * Defaults: "What kind of request is it?" and "Run one of them" (101). */
+  ask?: string;
+  done?: string;
   /* The account the tool shows. Default: the company account. */
   tier?: SimTier;
 }

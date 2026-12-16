@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 208, 209, 301, 303, 320, 326]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 208, 209, 301, 303, 320, 326, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -177,6 +177,18 @@ export const MIN_CHOSEN_PASSED = 4;
 
 /* The final assessment draws its questions from these modules only. */
 export const FINAL_DRAWS_FROM: readonly number[] = CORE_MODULES;
+
+/* Edition 2's completion rule: all five core modules, the finish, and at
+ * least four passed from the skills and jobs. Passed is a module with a
+ * completion date. Every passed skill or job counts, ticked or not. */
+export function editionTwoComplete(passed: Iterable<number>): boolean {
+  const done = new Set(passed);
+  if (!CORE_MODULES.every((n) => done.has(n))) return false;
+  if (!done.has(FINISH_MODULE)) return false;
+  let chosen = 0;
+  for (const n of done) if (isChoosable(n)) chosen++;
+  return chosen >= MIN_CHOSEN_PASSED;
+}
 
 /* The library with each module's `available` worked out: as marked, or
  * every module when the developer preview is on (never in production; the
