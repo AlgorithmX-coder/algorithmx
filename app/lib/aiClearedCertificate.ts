@@ -39,6 +39,9 @@ export interface CertCopy {
   fine: string;
   chips: string[];
   chipColours: string[];
+  /** AI Fluent edition 2 past what the paper holds: every module passed, in
+   *  catalogue order, listed beside the certificate and on the PDF's second page. */
+  listed?: string[];
 }
 export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   "ai-cleared": {
@@ -87,6 +90,11 @@ export function studyTime(min: number): string {
  * characters the chosen modules are cut short with "and N more". */
 export const LIBRARY_SUMMARY_MAX = 300;
 
+/* The most module titles the paper names in its sentence. Past this, or
+ * when the PDF's summary has to be cut short, the paper gives the count and
+ * the full set is listed beside it (CertCopy.listed). */
+export const CERT_INLINE_MAX = 12;
+
 /* AI Fluent edition 2, the module library: the certificate names every
  * module the learner passed and their minutes together. Edition 1 keeps
  * CERT_COPY["ai-fluent"] word for word. */
@@ -98,17 +106,21 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
   const every = modules.map((m) => m.title).join("; ");
   const lead = `The ${core.length === 5 ? "five" : core.length} core modules, ${fin ? `${fin.title}, ` : ""}the final assessment, and ${chosen.length} chosen for their work: `;
   let list = "";
+  let cut = false;
   for (let i = 0; i < chosen.length; i++) {
     const rest = chosen.length - i - 1;
     const next = `${list ? `${list}; ` : ""}${chosen[i].title}`;
     const tail = rest ? `; and ${rest} more.` : ".";
     if ((lead + next + tail).length > LIBRARY_SUMMARY_MAX && list) {
       list = `${list}; and ${chosen.length - i} more`;
+      cut = true;
       break;
     }
     list = next;
   }
-  const summary = `${lead}${list}.`;
+  const over = cut || modules.length > CERT_INLINE_MAX;
+  const counted = `the ${core.length === 5 ? "five" : core.length} core modules, ${fin ? `${fin.title}, ` : ""}and ${chosen.length} chosen for their work`;
+  const summary = over ? `${counted.charAt(0).toUpperCase()}${counted.slice(1)}, with the final assessment. Every module is listed on the next page.` : `${lead}${list}.`;
   const groups = [
     { label: "CORE", count: core.length + (fin ? 1 : 0) },
     { label: "SKILLS", count: chosen.filter((m) => m.n < 300).length },
@@ -116,8 +128,9 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
   ].filter((g) => g.count > 0);
   return {
     ...CERT_COPY["ai-fluent"],
-    completed: `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
-    pdfBody: `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    completed: over ? `has completed AI Fluent and passed ${modules.length} modules: ${counted}. Every module is listed with this certificate.` : `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    pdfBody: over ? `has completed AI Fluent and passed ${modules.length} modules: ${counted}. Every module is listed on the next page.` : `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    ...(over ? { listed: modules.map((m) => m.title) } : {}),
     summary,
     length: studyTime(minutes),
     chips: groups.map((g) => `${g.count} ${g.label}`),
@@ -126,9 +139,14 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
 }
 
 /* The words for one enrolment's certificate: AI Fluent's edition 2 lists
- * what was passed; every other enrolment gets its course's own words. */
-export function certCopyFor(course: CertifiedCourseSlug, enrolment: { edition?: number | null; modules: { module: number; completedAt: Date | null }[] }): CertCopy {
-  if (course === "ai-fluent" && editionOf(enrolment.edition) === 2) return fluentLibraryCertCopy(enrolment.modules.filter((m) => m.completedAt).map((m) => m.module));
+ * what was passed when the course was completed, and a module first passed
+ * after that never changes it; every other enrolment gets its course's own
+ * words. */
+export function certCopyFor(course: CertifiedCourseSlug, enrolment: { edition?: number | null; completedAt?: Date | null; modules: { module: number; completedAt: Date | null }[] }): CertCopy {
+  if (course === "ai-fluent" && editionOf(enrolment.edition) === 2) {
+    const by = enrolment.completedAt?.getTime();
+    return fluentLibraryCertCopy(enrolment.modules.filter((m) => m.completedAt && (by == null || m.completedAt.getTime() <= by)).map((m) => m.module));
+  }
   return CERT_COPY[course];
 }
 
@@ -162,6 +180,7 @@ export function enrolmentCertificateSheet(args: {
     of: args.firm,
     courseName: c.name,
     summary: copy.summary,
+    ...(copy.listed ? { listed: { heading: `Every module passed (${copy.listed.length})`, items: copy.listed } } : {}),
     chips: copy.chips.map((label, i) => ({ label, colour: copy.chipColours[i] })),
     facts,
     fine: [copy.fine, "AlgorithmX  ·  algorithmx.io  ·  admissions@algorithmx.co.uk"],
