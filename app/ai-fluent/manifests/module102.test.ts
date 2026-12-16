@@ -18,6 +18,8 @@ import {
   SAVED_REQUEST,
   SHEET_FAULTS,
 } from "./module102";
+import { FLUENT_MODULE_1 } from "./module1";
+import { FLUENT_MODULE_3 } from "./module3";
 
 /* Module 102: the five things a good request says, looking at the answer
  * against the request, and fixing the request rather than the answer. Three
@@ -35,6 +37,9 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const all = strings([M.learn, block, M.promise, M.title, M.practiseLine]).join("\n");
 const times = (s: string): string[] => s.match(/\b\d{2}:\d{2}\b/g) ?? [];
 const pounds = (s: string): string[] => s.match(/£[\d,]+(\.\d{2})?/g) ?? [];
+/* What a line of the booking form carries: its times, numbers and
+ * capitalised words (names, rooms, the items on the day). */
+const carried = (s: string): string[] => [...new Set(s.match(/\d{2}:\d{2}|\d+|\b[A-Z][a-z]+\b/g) ?? [])];
 const money = (s: string) => Number(s.replace(/[£,]/g, ""));
 
 const housekeeping = practises[0] as LoopPractise;
@@ -117,6 +122,13 @@ describe("practice 1: housekeeping, fixed in the same chat", () => {
     expect(fluentTurnReply(housekeeping.turns[1], housekeeping.starter!, 2)).toBe(HOUSEKEEPING_FLAT);
   });
 
+  it("does not score the send it asked to be thin, and scores the fix", () => {
+    expect(housekeeping.turns[0].asSent).toMatch(/could not tell/);
+    expect(housekeeping.turns[1].asSent).toBeUndefined();
+    /* the old course's modules keep their scored first sends */
+    for (const m of [FLUENT_MODULE_1, FLUENT_MODULE_3]) for (const pr of Object.values(m.tracks).flatMap((b) => (b ? practisesOf(b) : []))) if (pr.kind === "loop") for (const t of pr.turns) expect(t.asSent).toBeUndefined();
+  });
+
   it("puts only what is in the notes into the shaped answer", () => {
     const nums = HOUSEKEEPING_SHAPED.match(/\b\d+(:\d{2})?\b/g)!;
     for (const n of nums) expect(notes, n).toMatch(new RegExp(`\\b${n}\\b`));
@@ -132,7 +144,7 @@ describe("practice 2: the function sheet, one fault per look", () => {
   it("agrees with itself: 86 by day and 34 more make 120", () => {
     expect(formText).toContain("Day guests: 86. Evening guests: 34 more, 120 in all.");
     expect(86 + 34).toBe(120);
-    expect(reply.lines!.find((l) => l.key === "s-room")!.text).toBe("Orchard Room. 86 day guests; 120 in the evening.");
+    expect(reply.lines!.find((l) => l.key === "s-room")!.text).toBe("Orchard Room. 86 day guests; 34 more in the evening, 120 in all.");
     expect(formText).toContain("6 vegetarian, 2 vegan, 1 gluten-free");
   });
 
@@ -154,6 +166,17 @@ describe("practice 2: the function sheet, one fault per look", () => {
     expect(formText).not.toMatch(/firework/i);
     /* every time in the form is in the answer: nothing dropped by accident */
     for (const t of times(formText)) expect(replyLines.some((l) => times(l.text).includes(t)), t).toBe(true);
+  });
+
+  it("drops nothing by accident: every line of the booking form is in the answer, or is the price", () => {
+    for (const text of [reply.lines!.map((l) => l.text).join("\n"), sheet.steps[3].follow!.reply.join("\n")]) {
+      for (const line of BOOKING_LINES) {
+        if (line.includes("£")) continue;
+        /* carried() gives only letters, digits and colons: safe in a pattern */
+        for (const w of carried(line)) expect(text, `${w} (${line})`).toMatch(new RegExp(`(^|[^\\w:])${w}($|[^\\w:])`, "i"));
+      }
+    }
+    expect(BOOKING_LINES.filter((l) => l.includes("£"))).toHaveLength(1);
   });
 
   it("keeps the answer to the request's length, so length is not a fault", () => {

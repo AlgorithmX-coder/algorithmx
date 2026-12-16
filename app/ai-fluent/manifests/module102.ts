@@ -85,9 +85,9 @@ export const FUNCTION_SHEET: CheckRunPractise = {
       kind: "reply",
       title: "The answer",
       lines: [
-        { text: "Function sheet: Shah and Ellery wedding, Saturday 13 March", h: true },
+        { text: "Function sheet: wedding of Priya Shah and Tom Ellery, Saturday 13 March", h: true },
         { text: "Congratulations to you both! We cannot wait to make your day perfect.", key: SHEET_FAULTS.reader },
-        { text: "Orchard Room. 86 day guests; 120 in the evening.", key: "s-room" },
+        { text: "Orchard Room. 86 day guests; 34 more in the evening, 120 in all.", key: "s-room" },
         { text: "13:00 Ceremony, Orchard Room.", key: "s-1300" },
         { text: "13:45 Drinks reception on the terrace; the conservatory if wet.", key: "s-1345" },
         { text: "15:30 Wedding breakfast, three courses. Dietary sheet with the head chef: 6 vegetarian, 2 vegan, 1 gluten-free.", key: "s-1530" },
@@ -97,6 +97,7 @@ export const FUNCTION_SHEET: CheckRunPractise = {
         { text: "21:00 Evening food.", key: "s-2100" },
         { text: "22:30 Fireworks on the lawn.", key: SHEET_FAULTS.material },
         { text: "23:45 Last orders. 00:00 Carriages.", key: "s-2345" },
+        { text: "On the day: Grace, events manager.", key: "s-grace" },
         { text: "Orchard package £9,850; balance due 28 February.", key: SHEET_FAULTS.limit },
       ],
     },
@@ -160,8 +161,8 @@ export const FUNCTION_SHEET: CheckRunPractise = {
       follow: {
         you: FIXED_REQUEST,
         reply: [
-          "Function sheet: Shah and Ellery wedding, Saturday 13 March",
-          "Orchard Room. 86 day guests; 120 in the evening.",
+          "Function sheet: wedding of Priya Shah and Tom Ellery, Saturday 13 March",
+          "Orchard Room. 86 day guests; 34 more in the evening, 120 in all.",
           "13:00 Ceremony, Orchard Room.",
           "13:45 Drinks reception on the terrace; the conservatory if wet.",
           "15:30 Wedding breakfast, three courses. Dietary sheet with the head chef: 6 vegetarian, 2 vegan, 1 gluten-free.",
@@ -324,6 +325,7 @@ export const FLUENT_MODULE_102: ModuleManifest = {
               steps: ["Leave the request in the box as it is.", "Press send.", "Look: could someone new act on this at the back door?"],
               hint: "This send is meant to be thin. Notice what the answer cannot do for two people on their first morning; the next send fixes exactly that.",
               scripted: { shaped: HOUSEKEEPING_FLAT, flat: HOUSEKEEPING_FLAT },
+              asSent: "Now look at what it could not tell two cleaners on their first morning.",
             },
             {
               instruction: "Now fix the request. Reply in the same chat: who reads it and where, the shape and the length, and from the notes.",

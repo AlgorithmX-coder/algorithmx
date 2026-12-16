@@ -22,7 +22,7 @@ import "./fln.css";
  * waits until the after side has been shown, as the live player shows
  * Continue only after the reveal. */
 
-export default function BeforeAfterLearn({ screen, t, learnerName, firm, tool, setCoach }: SoftwareLearnProps<"beforeAfter">) {
+export default function BeforeAfterLearn({ screen, t, learnerName, firm, tool, setCoach, sim }: SoftwareLearnProps<"beforeAfter">) {
   const setup = useMemo(() => baSetup(screen), [screen]);
   const [side, setSide] = useState<Side>("before");
   const [shown, setShown] = useState(false);
@@ -57,16 +57,19 @@ export default function BeforeAfterLearn({ screen, t, learnerName, firm, tool, s
   }, [setCoach, shown, side, cur.note, t, screen.revealLabel]);
 
   const office = setup.office;
+  /* a library module's own workplace, else the practice company */
+  const firmName = sim?.company ?? firm.name;
+  const recents = sim?.recents;
   const inApp = office !== null && tool === "copilot";
   return (
     <div className="fln" data-learn="beforeAfter" data-side={side} data-tool={tool} data-where={inApp ? office : "tool"}>
       {inApp ? (
-        <InOffice setup={setup} side={side} prompt={t(cur.prompt)} reply={t(cur.reply)} learnerName={learnerName} firmName={firm.name} />
+        <InOffice setup={setup} side={side} prompt={t(cur.prompt)} reply={t(cur.reply)} learnerName={learnerName} firmName={firmName} recents={recents} />
       ) : (
         <Screen
           office={office}
-          edge={<ChatSide key={side} setup={setup} side={side} prompt={t(cur.prompt)} reply={t(cur.reply)} tool={tool} tier={screen.sim.tier} learnerName={learnerName} firmName={firm.name} />}
-          app={office && <PlainApp setup={setup} learnerName={learnerName} firmName={firm.name} />}
+          edge={<ChatSide key={side} setup={setup} side={side} prompt={t(cur.prompt)} reply={t(cur.reply)} tool={tool} tier={screen.sim.tier} learnerName={learnerName} firmName={firmName} recents={recents} />}
+          app={office && <PlainApp setup={setup} learnerName={learnerName} firmName={firmName} />}
         />
       )}
     </div>
@@ -75,7 +78,7 @@ export default function BeforeAfterLearn({ screen, t, learnerName, firm, tool, s
 
 /* ---------------- in the learner's tool ---------------- */
 
-function ChatSide({ setup, side, prompt, reply, tool, tier, learnerName, firmName }: { setup: BaSetup; side: Side; prompt: string; reply: string; tool: SoftwareLearnProps<"beforeAfter">["tool"]; tier: SoftwareLearnProps<"beforeAfter">["screen"]["sim"]["tier"]; learnerName: string; firmName: string }) {
+function ChatSide({ setup, side, prompt, reply, tool, tier, learnerName, firmName, recents }: { setup: BaSetup; side: Side; prompt: string; reply: string; tool: SoftwareLearnProps<"beforeAfter">["tool"]; tier: SoftwareLearnProps<"beforeAfter">["screen"]["sim"]["tier"]; learnerName: string; firmName: string; recents?: string[] }) {
   const doc = setup.material;
   const messages = useMemo<ToolMessage[]>(() => {
     const paste = doc && isEmail(doc);
@@ -87,7 +90,7 @@ function ChatSide({ setup, side, prompt, reply, tool, tier, learnerName, firmNam
   const root = usePromptAtTop(".cop-log, .gpt-log, .gem-log, .cld-log", ".cop-u, .gpt-u, .gem-u, .cld-u");
   return (
     <div className="fln-wrap" ref={root}>
-      <ToolInEdge tool={tool} tier={tier} firmName={firmName} learnerName={learnerName} messages={messages} draft="" />
+      <ToolInEdge tool={tool} tier={tier} firmName={firmName} recents={recents} learnerName={learnerName} messages={messages} draft="" />
     </div>
   );
 }
@@ -106,14 +109,14 @@ function PlainApp({ setup, learnerName, firmName }: { setup: BaSetup; learnerNam
 
 /* ---------------- in the Office app's Copilot ---------------- */
 
-function InOffice({ setup, side, prompt, reply, learnerName, firmName }: { setup: BaSetup; side: Side; prompt: string; reply: string; learnerName: string; firmName: string }) {
+function InOffice({ setup, side, prompt, reply, learnerName, firmName, recents }: { setup: BaSetup; side: Side; prompt: string; reply: string; learnerName: string; firmName: string; recents?: string[] }) {
   const doc = setup.material;
   const office = setup.office;
   return (
     <Screen
       office={office}
       start={office ?? "edge"}
-      edge={<ToolInEdge tool="copilot" firmName={firmName} learnerName={learnerName} messages={[]} draft="" />}
+      edge={<ToolInEdge tool="copilot" firmName={firmName} recents={recents} learnerName={learnerName} messages={[]} draft="" />}
       app={doc && office === "word" ? <WordSide key={side} doc={doc} side={side} prompt={prompt} reply={reply} /> : doc && office === "excel" ? <ExcelSide key={side} doc={doc} side={side} prompt={prompt} reply={reply} learnerName={learnerName} /> : doc ? <OutlookSide key={side} doc={doc} side={side} prompt={prompt} reply={reply} learnerName={learnerName} firmName={firmName} /> : null}
     />
   );
