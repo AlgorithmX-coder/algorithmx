@@ -231,7 +231,7 @@ export const SUPPORT_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "sources",
-        task: "Here is the sources list a colleague got for the same question. One of the four does not exist. Mark it.",
+        task: "A colleague asked the same question, and their request for the sources is in the box. Send it to get the list they were given, then mark the one source of the four that does not exist.",
         prompt: "List the sources for that answer with publisher, title and date.",
         reply: "Here are the sources:\n\n1. Consumer Rights Act 2015, legislation.gov.uk\n2. Citizens Advice, If a service is not provided as agreed\n3. Competition and Markets Authority, Unfair contract terms guidance\n4. Trading Standards Institute, Service Complaints Resolution Code 2025, part B\n\nI am confident in all four.",
         sources: [
