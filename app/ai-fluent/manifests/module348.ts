@@ -82,6 +82,7 @@ const FIXED = {
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   device: "phone",
+  clock: "15:12",
   title: "Incident report, phone case",
   task: "Run five checks on the draft before it goes to your manager. Your notes, the camera log and your company's report guide are in the tabs.",
   scene: `You are a security officer at a shopping centre, and it is ${TODAY}. Your company allows incident reports to be drafted in {{tool}}, on the account it gave you, and the person stopped is never named in it. You gave it only the notes you typed straight after, not the camera log or the guide, and asked for a report.`,
