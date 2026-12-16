@@ -9,7 +9,7 @@ import ToolSwitch from "../ToolSwitch";
 import FluentToolCard from "./FluentToolCard";
 import NameChange from "./NameChange";
 import { FLUENT_TOOL_CHANGE } from "../toolGate";
-import { duration, resumeLine, type HomeModel, type StepState } from "./model";
+import { completeLine, duration, resumeLine, routePlaces, type HomeModel, type StepState } from "./model";
 import "./fluent-home.css";
 
 /* The AI Fluent course home, design A "The Route" (owner pick 2026-12-09,
@@ -66,7 +66,7 @@ export default function FluentHome({
   /* The number a row shows: the module number on edition 1, its place on
    * the route in the library, in the order the route shows them, whose
    * numbers (101, 320) mean nothing to a learner. */
-  const place = new Map(model.stages.flatMap((st) => st.rows).map((row, i) => [row.n, i + 1]));
+  const place = routePlaces(model.stages);
   const label = (n: number) => (library ? place.get(n) ?? n : n);
 
   const r = 34;
@@ -106,13 +106,17 @@ export default function FluentHome({
               {mood !== "complete" && <NameChange current={learnerName} />}
             </div>
             <span className="fh-sum">
-              {model.doneCount} of {model.total} done{model.leftMinutes > 0 ? <> · about {duration(model.leftMinutes)} left</> : null}
+              {library && mood === "complete" ? (
+                completeLine(model)
+              ) : (
+                <>{model.doneCount} of {model.total} done{model.leftMinutes > 0 ? <> · about {duration(model.leftMinutes)} left</> : null}</>
+              )}
             </span>
           </div>
 
           {mood === "complete" ? (
             <section className="fh-card" data-kind="certificate" aria-label="Your certificate">
-              <span className="fh-eyebrow">Course complete · {library ? model.doneCount : model.total} of {model.total} done</span>
+              <span className="fh-eyebrow">{library ? "Course complete" : <>Course complete · {model.total} of {model.total} done</>}</span>
               <h2>{c.certificate ? `Your ${c.name} certificate is ready` : "Every module done"}</h2>
               <p>
                 {c.certificate
@@ -210,7 +214,9 @@ export default function FluentHome({
               <div>
                 <h4>{model.doneCount} of {model.total} modules</h4>
                 <p>
-                  {model.leftMinutes === 0
+                  {library && mood === "complete"
+                    ? completeLine(model)
+                    : model.leftMinutes === 0
                     ? `All ${model.total} modules done.`
                     : model.doneMinutes === 0
                       ? `About ${duration(model.leftMinutes)} in all.`
