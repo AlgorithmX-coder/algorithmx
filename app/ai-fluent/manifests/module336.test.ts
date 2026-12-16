@@ -5,7 +5,7 @@ import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { LIBRARY_MANIFESTS } from "./library";
-import { CALL_LINES, COMPANY, CORRECTED_LINES, CUSTOMER, DAYS_RIGHT, DAYS_WRONG, EMAIL_LINES, FIX_ASK, FLUENT_MODULE_336, NOTE_LINES, ORDER, POLICY_LINES, PROMPT, TODAY } from "./module336";
+import { CALL_LINES, COMPANY, CRA_RIGHT_TO_REJECT, CORRECTED_LINES, CUSTOMER, DAYS_RIGHT, DAYS_WRONG, EMAIL_LINES, FIX_ASK, FLUENT_MODULE_336, NOTE_LINES, ORDER, POLICY_LINES, PROMPT, TODAY } from "./module336";
 
 /* Module 336: what it does well, four ways a tidy note can be untrue, four
  * checks before you save or send, the per-tool block on drafting replies in
@@ -49,18 +49,39 @@ describe("AI Fluent 336, The reply and the record", () => {
     expect(LIBRARY_MANIFESTS[336]).toBe(M);
   });
 
-  it("teaches the title and the promise: the reply and the record, faster, and still true", () => {
+  it("teaches the title and the promise: the reply and the record, checked against the call and the policy in force", () => {
     expect(all).toContain("a note for the record and a reply to the customer");
-    expect(all).toContain("a faster first draft");
-    expect(all).toContain("a reply and a record that are still true");
+    expect(all).toContain("Each one gives you a first draft");
+    expect(all).toContain("sent a reply and a record that match the call.");
+    expect(M.promise).toBe("Notes and replies to customers, each one checked against the call and the policy in force.");
+    expect(all).not.toMatch(/faster|still true/i);
     const checks = M.learn[3];
     if (checks.kind !== "cards") throw new Error("cards");
     expect(checks.cards!.map((c) => c.title)).toEqual(["Did they really say it?", "Did they really get it?", "Is the policy current?", "A person decides"]);
   });
 
-  it("names no official body, so links none", () => {
-    for (const c of cards) expect(c.sources ?? [], c.title).toEqual([]);
-    expect(all).not.toMatch(/GOV\.UK|Ofcom|FCA|ICO\b|Consumer Rights/);
+  it("links the Consumer Rights Act on the one card that names it, and calls it law for consumers buying from a business", () => {
+    const named = cards.filter((c) => /Consumer Rights Act/.test(c.body));
+    expect(named.map((c) => c.title)).toEqual(["Is the policy current?"]);
+    expect(named[0].body).toContain("No policy takes away a customer's legal rights. The Consumer Rights Act 2015 is law for consumers buying from a business.");
+    expect(named[0].body).toContain("If a draft or a policy seems to refuse a refund on faulty goods, ask before you send.");
+    expect(named[0].sources).toEqual([{ label: "legislation.gov.uk, Consumer Rights Act 2015, section 20", href: CRA_RIGHT_TO_REJECT }]);
+    expect(CRA_RIGHT_TO_REJECT).toBe("https://www.legislation.gov.uk/ukpga/2015/15/section/20");
+    for (const c of cards) if (!/Consumer Rights Act/.test(c.body)) expect(c.sources ?? [], c.title).toEqual([]);
+    expect(all).not.toMatch(/GOV\.UK|Ofcom|FCA|ICO\b/);
+  });
+
+  it("never teaches against the customer's rights: a cracked lamp gets a replacement or a full refund, no approval needed", () => {
+    expect(policy("p5-2")).toBe("Damaged on arrival: we collect it free. The customer can choose a replacement, if one is in stock, or a full refund.");
+    expect(policy("p5-3")).toBe("Goodwill credit: only a team leader can approve it.");
+    expect(call("t-4")).toContain("If not, you can have a full refund instead.");
+    expect(call("t-8")).toBe("You: I'll ask my team leader about a goodwill credit. I can't promise one today.");
+    expect(note("n-2")).toBe("Outcome: a replacement if one can arrive by 23 December; if not, a full refund.");
+    expect(email("r-5")).toContain("If it cannot, you can have a full refund.");
+    const text = strings([M, CALL_LINES, POLICY_LINES, NOTE_LINES, EMAIL_LINES, CORRECTED_LINES, FIX_ASK]).join("\n");
+    expect(text).not.toMatch(/team leader can approve a refund|can't promise a refund|ask my team leader about a refund/i);
+    const decides = cards.find((c) => c.title === "A person decides")!;
+    expect(decides.body).toContain("A refund that is the customer's right is not a favour.");
   });
 
   it("keeps button steps in the per-tool block, with a mail line for every tool", () => {
@@ -95,8 +116,8 @@ describe("AI Fluent 336, The reply and the record", () => {
     expect(new Date(Date.UTC(2026, 11, 17)).getUTCDay()).toBe(4);
     expect(note("n-1")).toContain("Monday 14 December");
     expect(call("t-1")).toContain("My lamp came on Monday");
-    expect(note("n-4")).toContain("Thursday 17 December before 12.00");
-    expect(call("t-9")).toContain("tomorrow before 12");
+    expect(note("n-5")).toContain("Thursday 17 December before 12.00");
+    expect(call("t-11")).toContain("tomorrow before 12");
   });
 
   it("never gives the customer a pronoun or a title", () => {
@@ -106,10 +127,10 @@ describe("AI Fluent 336, The reply and the record", () => {
   });
 
   it("plants three faults and nothing else: every other line has its place in the call or the policy", () => {
-    /* n-2: a refund recorded as agreed */
-    expect(note("n-2")).toBe("Outcome: refund agreed for the lamp.");
-    expect(call("t-4")).toContain("I'll ask my team leader about a refund. I can't promise a refund today.");
-    expect(policy("p5-2")).toContain("If not, a team leader can approve a refund.");
+    /* n-3: a goodwill credit recorded as agreed */
+    expect(note("n-3")).toBe("Goodwill: credit agreed for the trouble.");
+    expect(call("t-7")).toContain("Could you take something off for the trouble?");
+    expect(policy("p5-3")).toContain("only a team leader can approve it");
     /* r-3: a drop-off point, where a free collection was promised */
     expect(email("r-3")).toContain("drop-off point");
     expect(call("t-5")).toContain("I don't drive");
@@ -119,12 +140,14 @@ describe("AI Fluent 336, The reply and the record", () => {
     expect(email("r-4")).toContain(`within ${DAYS_WRONG} of delivery`);
     expect(policy("p4-1")).toContain(DAYS_WRONG);
     expect(policy("p5-1")).toContain(DAYS_RIGHT);
-    expect(call("t-8")).toContain(`you have ${DAYS_RIGHT} from delivery`);
+    expect(call("t-10")).toContain(`you have ${DAYS_RIGHT} from delivery`);
     expect(POLICY_LINES[0].text).toBe("Returns policy, version 5, in force from 1 November 2026");
     /* the rest */
-    expect(note("n-3")).toBe("Return: we book a free courier collection for the lamp and the matching shade.");
-    expect(note("n-5")).toBe("The customer said they knew it was not the adviser's fault.");
-    expect(call("t-10")).toContain("I know it's not your fault.");
+    expect(note("n-4")).toBe("Return: we book a free courier collection for the lamp and the matching shade.");
+    expect(note("n-6")).toBe("The customer said they knew it was not the adviser's fault.");
+    expect(call("t-12")).toContain("I know it's not your fault.");
+    expect(note("n-5")).toContain("with the stock answer and the team leader's answer");
+    expect(call("t-11")).toContain("with the stock answer and my team leader's answer");
     expect(email("r-5")).toContain("whether a replacement can reach you by 23 December");
     expect(call("t-3")).toContain(ORDER);
     expect(PROMPT).toContain("confirming what we agreed");
@@ -134,12 +157,17 @@ describe("AI Fluent 336, The reply and the record", () => {
     for (const st of P.steps) if (st.pick) for (const k of st.pick.right) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
     for (const st of P.steps) if (st.pick) for (const k of Object.keys(st.pick.wrong ?? {})) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
     for (const st of P.steps) if (st.pick) expect(st.view, st.id).toBe(st.pick.doc);
-    expect(step("agreed").pick!.right).toEqual(["n-2"]);
+    expect(step("agreed").pick!.right).toEqual(["n-3"]);
+    /* neutral titles: they send the learner to compare, and give nothing away */
+    expect(step("said").title).toBe("How does the broken lamp go back?");
+    expect(step("version").title).toBe("How long does the customer have for the shade?");
+    for (const id of ["said", "version"]) expect(step(id).title, id).not.toMatch(/drop-off|30|60|courier/);
     expect(step("said").pick!.right).toEqual(["t-6"]);
     expect(step("version").pick!.right).toEqual(["p5-1"]);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(3);
     expect(step("version").why).toContain("half the time they have");
     expect(step("agreed").why).toContain("only a team leader can approve it");
+    expect(step("agreed").why).toContain("if no replacement can come in time, it is the customer's right, so the note keeps it.");
     expect(step("said").why).toContain("because the customer does not drive");
   });
 
@@ -154,21 +182,21 @@ describe("AI Fluent 336, The reply and the record", () => {
   });
 
   it("keeps everything that was right when it gives the corrected note and email", () => {
-    for (const k of ["n-1", "n-3", "n-4", "n-5"]) expect(CORRECTED_LINES, k).toContain(note(k));
+    for (const k of ["n-1", "n-2", "n-4", "n-5", "n-6"]) expect(CORRECTED_LINES, k).toContain(note(k));
     for (const k of ["r-1", "r-2", "r-5", "r-6"]) expect(CORRECTED_LINES, k).toContain(email(k));
-    expect(CORRECTED_LINES).not.toContain(note("n-2"));
+    expect(CORRECTED_LINES).not.toContain(note("n-3"));
     for (const k of ["r-3", "r-4"]) expect(CORRECTED_LINES, k).not.toContain(email(k));
     const text = CORRECTED_LINES.join("\n");
-    expect(text).not.toMatch(/Outcome: refund agreed|drop-off|30 days/);
-    expect(text).toContain("Outcome: no refund agreed.");
+    expect(text).not.toMatch(/credit agreed|drop-off|30 days/);
+    expect(text).toContain("Goodwill: not agreed.");
     expect(text).toContain("We will book a courier to collect it from you, free, so you do not need to take it anywhere.");
     expect(text).toContain(`within ${DAYS_RIGHT} of delivery. The courier can take both.`);
-    for (const t of ["change nothing else", "no refund is agreed", "free courier collection", DAYS_RIGHT, "version 5"]) expect(FIX_ASK, t).toContain(t);
+    for (const t of ["change nothing else", "no goodwill credit is agreed", "free courier collection", DAYS_RIGHT, "version 5"]) expect(FIX_ASK, t).toContain(t);
   });
 
   it("proves with new situations, not the practice's", () => {
     const p = block.prove.map((q) => strings(q).join(" ")).join("\n");
-    for (const f of ["lamp", "shade", "courier", "drop-off", "60", "30", "version 5", "Penhallow", "Wendlecombe", "team leader"]) expect(p, f).not.toContain(f);
+    for (const f of ["lamp", "shade", "courier", "drop-off", "60", "30", "version 5", "Penhallow", "Wendlecombe", "team leader", "credit", "goodwill"]) expect(p, f).not.toContain(f);
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
