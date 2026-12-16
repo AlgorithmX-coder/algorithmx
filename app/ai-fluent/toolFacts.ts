@@ -1294,7 +1294,7 @@ export const TOOL_FACTS: ToolFact[] = [
     tool: "gemini",
     topic: "clicks",
     feature: "Take over task, or Stop",
-    detail: "It aims to ask before submitting forms, sending messages or sites with sensitive financial or health data. Take over task lets you do a step; Stop ends it. Our advice: watch it.",
+    detail: "It aims to ask before submitting forms, sending messages or opening sites with sensitive financial or health data. Stop ends the task. Our advice: watch it.",
     uk: "no",
     plan: "Personal Google AI Plus, Pro or Ultra",
     source: "https://support.google.com/chrome/answer/16821166?hl=en-GB",
