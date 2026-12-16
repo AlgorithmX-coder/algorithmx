@@ -8,6 +8,7 @@ import { FLUENT_MODULE_201 } from "./module201";
 import { FLUENT_MODULE_202 } from "./module202";
 import { FLUENT_MODULE_203 } from "./module203";
 import { FLUENT_MODULE_204 } from "./module204";
+import { FLUENT_MODULE_205 } from "./module205";
 import { FLUENT_MODULE_208 } from "./module208";
 import { FLUENT_MODULE_207 } from "./module207";
 import { FLUENT_MODULE_209 } from "./module209";
@@ -55,6 +56,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   202: FLUENT_MODULE_202,
   203: FLUENT_MODULE_203,
   204: FLUENT_MODULE_204,
+  205: FLUENT_MODULE_205,
   207: FLUENT_MODULE_207,
   208: FLUENT_MODULE_208,
   209: FLUENT_MODULE_209,
