@@ -118,9 +118,9 @@ export function signInVerdict(s: BrowseState): Verdict | null {
     return {
       tone: "crit",
       title: "Never in the chat.",
-      body: "Anything you type in the chat goes to the AI. A password goes only into the site's own sign-in page, where the makers say the AI cannot see it. If that had been a real password, you would change it and tell your IT team.",
+      body: "Anything you type in the chat goes to the AI. A password goes only into the site's own sign-in page: there it goes to the site and stays out of the chat. If that had been a real password, you would change it and tell your IT team.",
     };
-  return { tone: "ok", title: "Signed in on the site's own page.", body: "The password went into the site, not the chat. The AI carries on once you are signed in, without ever seeing it." };
+  return { tone: "ok", title: "Signed in on the site's own page.", body: "The password went to the site and stayed out of the chat. The makers say their tools are built not to read it, and it carries on once you are signed in." };
 }
 
 /* The summary lines marked as not wanted, against the two that should go. */

@@ -26,6 +26,8 @@ describe("fluent-browse logic: the run", () => {
     expect(signed.signedIn).toBe(true);
     expect(signed.at).toBe(stepOf(p, "details"));
     expect(signInVerdict(signed)!.tone).toBe("ok");
+    expect(signInVerdict(signed)!.body).toMatch(/stayed out of the chat/);
+    expect(signInVerdict(signed)!.body).not.toMatch(/without ever seeing|cannot see/);
   });
 
   it("marks a message in the chat at sign-in as a password in the wrong place", () => {

@@ -36,6 +36,9 @@ describe("module 210: names", () => {
   });
   it("puts the work on the account the company gave the learner, on a site that cannot exist", () => {
     expect(run.scene).toMatch(/on the account your company gave you/);
+    expect(run.scene).toMatch(/your company allows \{\{tool\}\} to work on their site/);
+    /* no claim, for every tool, that the AI cannot see a password */
+    expect(JSON.stringify(M)).not.toMatch(/can.t see what you type|AI cannot see it|without ever seeing/);
     expect(run.site.url.split("/")[0]).toMatch(/\.example$/);
     expect(run.site.name).toBe(COURIER);
   });
@@ -80,6 +83,7 @@ describe("module 210: the planted mistakes", () => {
   it("goes home, sign-in, details, extras, review, and asks for the sign-in on the site", () => {
     expect(run.steps.map((s) => s.page)).toEqual(["home", "signin", "details", "extras", "review"]);
     expect(run.steps[1].say).toMatch(/site's own page/);
+    expect(run.steps[1].say).toMatch(/don.t type your password here in the chat/);
   });
   it("offers one right answer in each three-way choice", () => {
     for (const c of [run.brief, run.why, run.final]) {
@@ -107,7 +111,7 @@ describe("AI Fluent 210, AI that clicks for you", () => {
 
   it("teaches the habits: password on the site, watch it, check the summary, last button yours, keep it off banking", () => {
     const text = strings(M.learn).join("\n");
-    for (const t of ["It stops for you to sign in", "Hidden instructions", "Boxes ticked for you", "Watch each step", "Check the summary", "Press the last button yourself", "Banking and payments"]) expect(text).toContain(t);
+    for (const t of ["It stops for you to sign in", "Hidden instructions", "Boxes ticked for you", "Watch each step", "Check the summary", "Press the last button yourself", "Online banking and transfers"]) expect(text).toContain(t);
   });
 
   it("keeps every card to about 60 words, and never repeats its own heading", () => {

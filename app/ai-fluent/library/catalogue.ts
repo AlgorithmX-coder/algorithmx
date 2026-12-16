@@ -91,7 +91,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   skill("more", "I repeat the same instructions to my AI", { n: 207, title: "Save your way of working", minutes: 20, promise: "Teach it how you like things once, so you stop repeating yourself." }),
   skill("more", "I answer the same questions from our documents", { n: 208, title: "Build a helper that knows your documents", minutes: 20, promise: "Make a helper that answers from your files and says when it cannot." }),
   skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set up a weekly job, check it, and switch it off.", replaces: [8], needs: "Scheduled tasks are not on every plan. Do not count on them on a free plan." }),
-  skill("more", "I click through websites and fill in forms", { n: 210, title: "AI that clicks for you", minutes: 20, promise: "Let it do the steps while you keep your hand on the brake.", needs: "Mostly on paid plans, and your company can switch it off." }),
+  skill("more", "I click through websites and fill in forms", { n: 210, title: "AI that clicks for you", minutes: 20, promise: "Let your AI fill in a website for you, and stay the one who signs in, checks the total and presses the last button.", needs: "Mostly on paid plans, and your company can switch it off." }),
   skill("more", "I work from photos and handwritten notes", { n: 211, title: "Photos, pictures and handwriting", minutes: 15, promise: "Turn a photo, a whiteboard or a handwritten note into something you can use.", phoneFirst: true }),
   skill("more", "I work mostly from my phone", { n: 212, title: "On your phone", minutes: 15, promise: "Speak it, snap it, check names, numbers and promises, then send.", phoneFirst: true }),
 
