@@ -248,18 +248,7 @@ export const FLUENT_MODULE_341: ModuleManifest = {
       heading: "Care notes that are true.",
       lead: "On your phone, your AI can turn a voice note into a clear care note. It can also say a medicine was taken, leave out what you saw, and add a cause nobody saw. Say it, check it against the MAR chart and your voice note, then record it.",
       note: "By the end you will have checked a draft care note in {{tool}}, and found what would have gone in the care record wrong.",
-      cta: "See where it slips",
-    },
-    {
-      kind: "cards",
-      eyebrow: "Learn · where it slips",
-      heading: "Three slips that change the record.",
-      lead: "Each one reads like a good care note.",
-      cards: [
-        { title: "Taken, when it was declined", tag: "Medicines", tint: "crit", body: "It writes \"taken\" when the MAR chart says declined." },
-        { title: "No concerns", tag: "Left out", tint: "crit", body: "It drops what you saw, then says all was well." },
-        { title: "A cause nobody saw", tag: "Added", tint: "warn", body: "It says how something happened, when she said something else." },
-      ],
+      cta: "See what a care note says",
     },
     {
       kind: "cards",
@@ -322,6 +311,14 @@ export const FLUENT_MODULE_341: ModuleManifest = {
         { title: "Your company's account", tag: "Only", tint: "warn", body: "Only where your company allows care notes, on the account it gave you. Never a personal account." },
         { title: "No names", tag: "\"The person\"", tint: "crit", body: "Nobody's name goes in the tool. Leaving the name out does not make the note anonymous: her care details can still point to her. That is why it stays in your company's account, and your company's record links it to the person." },
       ],
+    },
+    {
+      kind: "toolFacts",
+      eyebrow: "Learn · in your tool",
+      heading: "Your tool on your phone.",
+      lead: "What each maker's own pages say about voice and the phone app. Tap another tool to compare.",
+      topics: ["phone"],
+      note: "You may not have all of this: it depends on your plan, and your company can switch it off. Care notes go in only where your company allows, on its account. Ask your manager or IT team.",
     },
     {
       kind: "cards",
