@@ -66,3 +66,15 @@
 .tx-radio-i:hover { background: rgba(0, 0, 0, 0.04) !important; }
 .tx-radio-i i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.55; }
 .tx-radio-i[aria-checked="true"] i { opacity: 1; border-width: 5px; border-color: #2c84db; }
+
+/* First paint on a phone. useNarrow (shared.tsx) can only measure the tool
+ * once the page has woken up, so the server HTML of every tool is the wide
+ * layout, side menu open. On a phone screen, until data-narrow arrives, the
+ * side menu is hidden and the chat takes the full width; the narrow layout
+ * then takes over as normal. Only the four tools carry data-rail, and the
+ * rule never matches once data-narrow is set or above phone width. */
+@media (max-width: 600px) {
+  [data-rail]:not([data-narrow]) { grid-template-columns: minmax(0, 1fr); }
+  [data-rail]:not([data-narrow]) > aside { display: none; }
+  [data-rail]:not([data-narrow]) > main { grid-column: 1; }
+}
