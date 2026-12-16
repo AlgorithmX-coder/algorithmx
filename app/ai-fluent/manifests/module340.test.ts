@@ -61,6 +61,16 @@ describe("AI Fluent 340, Behind the clinic", () => {
     expect(noted("n-hoist")).toMatch(/Action: you to chase the repair firm by Friday\./);
     expect(line("reply", "r-hoist")).toMatch(/Action: the clinic lead to chase/);
     expect(step("minutes").pick!.right).toEqual(["r-hoist"]);
+    expect(line("reply", "r-hoist")).toMatch(/^Hoist in room 2 out of use\./);
+    expect(PAPER).toMatch(/The hoist in room 2 is out of use/);
+    expect(step("minutes").why).toMatch(/keeps "out of use", because people read minutes to know what not to use\./);
+  });
+
+  it("gives the paper a check: its figures, and where they come from, named on screen", () => {
+    expect(line("reply", "r-paper")).toBe(PAPER);
+    expect(step("minutes").pick!.wrong!["r-paper"]).toBe(`The paper's figures match your notes: ${WAITING}, down from ${WAITING_BEFORE}.`);
+    const right = step("out").choose!.options.find((o) => o.right)!.why;
+    expect(right).toContain(`the paper too: its ${WAITING} and ${WAITING_BEFORE} are both in your notes' waiting list line.`);
   });
 
   it("adds clinical advice nobody gave, and says who could give it and what admin does", () => {
@@ -132,7 +142,7 @@ describe("AI Fluent 340, Behind the clinic", () => {
     const last = P.steps[P.steps.length - 1];
     expect(last.id).toBe("out");
     const right = last.choose!.options.find((o) => o.right)!;
-    expect(right.why).toMatch(/Read the whole new answer against your notes, line by line\. Then the clinic lead approves the letter wording/);
+    expect(right.why).toMatch(/Read the whole new answer against your notes, line by line, the paper too: .* Then the clinic lead approves the letter wording/);
     expect(`${last.title} ${last.task}`).not.toMatch(/ready|look right|checked|matches/i);
   });
 

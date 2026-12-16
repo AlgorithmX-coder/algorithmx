@@ -137,11 +137,12 @@ const CHECK_RUN: CheckRunPractise = {
         wrong: {
           "r-letter": "That matches your notes: you draft it, the clinic lead approves it.",
           "r-waiting": "That one is not an action, and it matches your notes.",
+          "r-paper": "The paper's figures match your notes: 64, down from 71.",
         },
       },
       found: "Found it: the hoist repair is yours, not the clinic lead's.",
       missed: "It was the hoist: your notes say you chase the repair firm.",
-      why: "Your notes say you chase the repair firm by Friday. The minutes give it to the clinic lead, so nobody would chase it. Every action keeps the name your notes give it.",
+      why: "Your notes say you chase the repair firm by Friday. The minutes give it to the clinic lead, so nobody would chase it. Every action keeps the name your notes give it. The line also keeps \"out of use\", because people read minutes to know what not to use.",
     },
     {
       id: "letter",
@@ -191,7 +192,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do?",
         options: [
           { text: "Send it all now: the advice is out of the letter.", why: "Your notes say the clinic lead approves the letter wording. Read the whole new answer against your notes first." },
-          { text: "Check it against my notes; the lead approves the letter.", right: true, why: "Read the whole new answer against your notes, line by line. Then the clinic lead approves the letter wording, as your notes say, and you sign it as the administrator." },
+          { text: "Check it against my notes; the lead approves the letter.", right: true, why: "Read the whole new answer against your notes, line by line, the paper too: its 64 and 71 are both in your notes' waiting list line. Then the clinic lead approves the letter wording, as your notes say, and you sign it as the administrator." },
           { text: "Ask the AI whether the letter is safe for patients.", why: "Its word is not a check. Your notes and the clinic lead are." },
         ],
       },
