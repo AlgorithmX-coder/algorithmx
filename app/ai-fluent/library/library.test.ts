@@ -40,7 +40,8 @@ describe("the catalogue", () => {
     expect(libraryModule(354)?.title).toBe("Write a script and check it");
     expect(libraryModule(355)?.title).toBe("Ask your data a question");
     for (const x of [346, 347, 348, 351, 352]) expect(libraryModule(x)?.phoneFirst, String(x)).toBe(true);
-    for (const x of n(346, 355)) expect(libraryModule(x)?.available, String(x)).toBe(false);
+    for (const x of n(346, 355).filter((x) => x !== 350)) expect(libraryModule(x)?.available, String(x)).toBe(false);
+    expect(libraryModule(350)?.available).toBe(true);
     expect(libraryModule(401)?.title).toBe("Your own job");
   });
 
