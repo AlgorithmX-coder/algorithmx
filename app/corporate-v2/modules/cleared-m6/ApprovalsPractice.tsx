@@ -27,6 +27,7 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
   const [picks, setPicks] = useState<Picks>({});
   const [passed, setPassed] = useState(0);
   const firstPicks = useRef<Picks>({});
+  const saidRef = useRef<HTMLDivElement>(null);
   const cards = useMemo(() => cardSteps(practise), [practise]);
   const run = runState(practise, picks, passed);
   const at = run.current;
@@ -99,6 +100,13 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picks, passed, at, run.over, run.stopped, run.shown, chosen, ready, practise, t, setCoach, onComplete, onBack]);
 
+  /* A new verdict scrolls into view inside the card, so it is seen on a
+   * short screen too. */
+  const saidKey = at === null ? "" : `${at}:${pick ?? ""}`;
+  useEffect(() => {
+    if (saidKey) saidRef.current?.scrollIntoView({ block: "nearest" });
+  }, [saidKey]);
+
   /* ---------- the screen ---------- */
 
   const messages: ToolMessage[] = (() => {
@@ -124,6 +132,11 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
     { id: "teams", label: "Microsoft Teams", icon: TB_ICON.teams, running: true },
   ];
   const card = step?.card;
+  /* The verdict, said under the buttons as well as in the coach: on a phone
+   * the coach is far below the card, so a tap must answer where it was made.
+   * The narrow copy shows by container width (approvals.css); the status
+   * line is for screen readers and is always there. */
+  const said = !run.over && chosen ? { tone: TONE[chosen.grade], title: verdictTitle(chosen), why: t(chosen.why) } : null;
 
   return (
     <div className="cc6" data-state={run.over ? (run.stopped ? "stopped" : "done") : "waiting"}>
@@ -162,9 +175,17 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
                 </button>
               ))}
             </div>
+            {said && (
+              <div className="cc6-said" data-tone={said.tone} ref={saidRef} aria-hidden="true">
+                <b>{said.title}</b> {said.why}
+              </div>
+            )}
           </section>
         </div>
       )}
+      <p className="cc6-sr" role="status" aria-live="polite">
+        {said ? `${said.title} ${said.why}` : ""}
+      </p>
     </div>
   );
 }
