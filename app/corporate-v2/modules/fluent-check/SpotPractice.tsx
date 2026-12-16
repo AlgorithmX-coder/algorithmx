@@ -121,7 +121,9 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
       </>
     ),
     verdict: s.done && s.verdict ? { tone: VERDICT_TONE[s.verdict], title: spotHeading(picked, err), body: <p className="flc-p">{fill(practise.why)}</p> } : null,
-    hint: spotHint(picked, err),
+    /* The Fluent rating word belongs to AI Fluent; AI Cleared Module 7
+     * reuses this practice and shows no rating once the check is done. */
+    hint: s.done && manifest.course !== "ai-fluent" ? undefined : spotHint(picked, err),
     back: onBack,
     next: { label: nextLabel(index, count, !!manifest.final), disabled: !s.done, onClick: () => s.verdict && onComplete({ bestFluent: s.verdict }) },
   };

@@ -381,7 +381,7 @@ export const MODULE_3: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 3 of 5 · about 20 minutes",
+      eyebrow: "Module 3 of 7 · about 20 minutes",
       heading: "When the data cannot go in, you can still get the answer.",
       lead: "Your company's account is there for work data. But sometimes you only have a personal account, where nothing from work goes in, or the detail is too sensitive even for the work one: health, pay, bank details, client secrets. This module shows you five ways to get the result anyway, each with a before and an after, then gives you everyday requests to try them on.",
       note: "The practice company is Marlow Fenwick LLP. Every client, colleague and figure in this module is invented.",
