@@ -175,3 +175,11 @@
 .cld-title svg.d { width: 13px; height: 13px; stroke-width: 1.8; color: var(--cld-muted); }
 .cld-share { height: 32px; padding: 0 12px !important; border-radius: 8px; border: 1px solid var(--cld-field-line) !important; background: var(--cld-field) !important; font-size: 14px; color: var(--cld-ink) !important; }
 .cld-share:hover { background: var(--cld-hover) !important; }
+
+/* Phone-narrow (data-narrow, from useNarrow): the rail starts closed, as
+ * the real app hides its side menu on a phone; opened, it lies over the
+ * chat instead of squeezing it. */
+.cld[data-narrow] { position: relative; }
+.cld[data-narrow][data-rail="open"] { grid-template-columns: 56px minmax(0, 1fr); }
+.cld[data-narrow][data-rail="open"] > main { grid-column: 2; }
+.cld[data-narrow][data-rail="open"] > aside { position: absolute; top: 0; bottom: 0; left: 0; width: min(288px, 86%); z-index: 30; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22); }

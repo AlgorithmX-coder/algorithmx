@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Google_Sans_Flex } from "next/font/google";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { GEM_PREFS, GemAccountCard, GemSettingsMenu, GemTemporaryHero, gemCite } from "./GeminiExtras";
 import "./gemini.css";
@@ -40,7 +40,9 @@ export default function Gemini(props: ToolProps) {
   const sim = useSim();
   const [prefs, setPref] = usePrefs(GEM_PREFS);
   const [mode, setMode] = useState(0);
-  const [rail, setRail] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(rootRef);
+  const [rail, setRail] = useRail(narrow);
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -117,7 +119,7 @@ export default function Gemini(props: ToolProps) {
   );
 
   return (
-    <div className={`gem ${gsans.variable}`} data-rail={rail ? "open" : "closed"}>
+    <div className={`gem ${gsans.variable}`} ref={rootRef} data-narrow={narrow ? "true" : undefined} data-rail={rail ? "open" : "closed"}>
       <aside className="gem-rail">
         <div className="gem-rail-head">
           {rail && <span className="gem-brand"><Sparkle className="gem-logo" />Gemini</span>}
