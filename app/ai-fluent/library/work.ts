@@ -50,7 +50,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   322: "quantities take off bill of quantities cost report estimate estimating",
   323: "survey site visit inspection photos report notes",
   324: "site diary rfi queries actions daily report",
-  325: "risk assessment rams method statement toolbox talk safety",
+  325: "risk assessment rams method statement toolbox talk safety missed never sign use hazards site visit competent hse",
   326: "quote quotes estimate job price customer message photo voice note",
   327: "self employed sole trader invoices chasing payments cash small business",
   328: "manual manuals fault faults repair diagnose wiring boiler machine",
