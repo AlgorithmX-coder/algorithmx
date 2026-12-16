@@ -41,9 +41,11 @@ export interface CertCopy {
 export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   "ai-cleared": {
     tagline: "Safe and effective AI use for staff",
-    completed: "has completed AI Cleared, the five modules on safe and effective AI use, and passed the final assessment.",
-    pdfBody: "has completed AI Cleared: the five modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and passed the final assessment.",
-    summary: "The five modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and the final assessment passed.",
+    /* No count of modules: the course grew from five to seven (December
+     * 2026), and a certificate earned on the five stays true. */
+    completed: "has completed AI Cleared, the modules on safe and effective AI use, and passed the final assessment.",
+    pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and passed the final assessment.",
+    summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and the final assessment passed.",
     length: "1.5 hours",
     fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"],
