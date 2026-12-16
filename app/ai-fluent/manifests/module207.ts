@@ -17,6 +17,8 @@ import type { InstructPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * name). The phone number is from Ofcom's drama range. */
 
 export const WORKSHOP = "Brackwell Joinery";
+/* The year the practice is set in: the past chats are in May of it. */
+export const YEAR = 2026;
 export const LIMIT = 120;
 export const OLD_WEEKS = 4;
 export const NEW_WEEKS = 7;
@@ -28,8 +30,8 @@ export const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 export const TEST_REPLY = [
   "Hello,",
   "Thank you for getting in touch about a bookcase for your alcove. We would be glad to make it for you.",
-  `For a painted bookcase 2.1 metres tall, built to fit the alcove exactly, the price is ${gbp(BOOKCASE)} before VAT, or ${gbp(WITH_VAT)} with VAT at 20%. That includes a visit to measure, adjustable shelves, a primer and two coats in a colour of your choice, and fitting on the day it is finished.`,
-  `If you would like a matching cupboard below the shelves, or a scribed edge to follow an uneven wall, we can add either and send you a new price. Our lead time is ${OLD_WEEKS} weeks from the deposit, and we will agree a fitting date with you once the deposit is paid.`,
+  `For a painted bookcase for your alcove, 2.1 metres tall, the price is ${gbp(BOOKCASE)} before VAT, or ${gbp(WITH_VAT)} with VAT at 20%. That includes a visit to measure, adjustable shelves, a primer and two coats in a colour of your choice, and fitting on the day it is finished.`,
+  `If you would like a cupboard below the shelves, or a scribed edge for an uneven wall, we can add either and send you a new price. Our lead time is ${OLD_WEEKS} weeks from the deposit.`,
   "If you would like to go ahead, or have any questions, just reply to this email.",
   `The team at ${WORKSHOP}`,
 ].join("\n\n");
@@ -44,21 +46,21 @@ const INSTRUCT_RUN: InstructPractise = {
     {
       id: "c1",
       title: "Quote: oak staircase, Harbury Road",
-      when: "Tue 6 May",
+      when: "Wed 6 May",
       draft: "Hi Dana, thanks for getting in touch! The oak will darken to a warm honey color over the first year. Your staircase comes to £4,860. Best regards, [Your Name]",
       correction: "British spelling, please: colour. Give the price before VAT and with VAT. And sign it from the workshop, not from me.",
     },
     {
       id: "c2",
       title: "Reply: delay on a kitchen fitting",
-      when: "Mon 12 May",
+      when: "Tue 12 May",
       draft: "I wanted to reach out personally to apologize for the delay to your kitchen, and to explain in detail everything that has happened at the workshop this month, starting with the timber delivery... (212 words)",
       correction: `Far too long. Customer emails under ${LIMIT} words, please. And it is apologise.`,
     },
     {
       id: "c3",
       title: "Quote: painted pine wardrobe",
-      when: "Thu 22 May",
+      when: "Fri 22 May",
       draft: "Hi, your wardrobe in painted pine comes to £1,290. Let me know if you want to go ahead! Best, [Your Name]",
       correction: "Again: the price before VAT and with VAT, and sign off as the workshop.",
     },
@@ -66,14 +68,14 @@ const INSTRUCT_RUN: InstructPractise = {
   saved: { id: "lead", text: `Our lead time is ${OLD_WEEKS} weeks from the deposit.`, when: "Saved in March" },
   candidates: [
     { id: "spell", text: "Write in British English: colour, apologise, metre.", keep: true, why: "You corrected it twice. True for every email you write." },
-    { id: "oneoff", text: "The Harbury Road staircase is oak, £4,860 before VAT.", why: "That is one job, not a way of working. Saved, it goes into every chat and can turn up in a reply to someone else. Keep it in that job's chat or project." },
+    { id: "oneoff", text: "The Harbury Road staircase is oak, £4,860.", why: "That is one job, not a way of working. Saved, it goes into every chat and can turn up in a reply to someone else. Keep it in that job's chat or project." },
     { id: "vat", text: "Give every price before VAT and with VAT at 20%.", keep: true, why: "You asked for it twice. A rule for every quote." },
     { id: "short", text: `Keep customer emails under ${LIMIT} words.`, keep: true, why: "A rule about how you work, not about one job." },
     { id: "customer", text: "Dana Whitlock prefers a call: 07700 900417.", why: "A customer's name and number do not belong in lines that go into every chat. Keep customer details in your company's own systems." },
     { id: "sign", text: `Sign off: The team at ${WORKSHOP}.`, keep: true, why: "You corrected it twice. The same for every customer." },
   ],
   test: {
-    ask: `Reply to a new enquiry: a painted bookcase for an alcove, 2.1 metres tall, ${gbp(BOOKCASE)} before VAT.`,
+    ask: `Reply to a new enquiry: a painted bookcase for an alcove, 2.1 metres tall, ${gbp(BOOKCASE)} before VAT. The price includes a visit to measure, adjustable shelves, a primer and two coats in a colour they choose, and fitting on the day it is finished. For a new price we can add a cupboard below the shelves, or a scribed edge for an uneven wall.`,
     reply: TEST_REPLY,
     checks: [
       { line: "spell", followed: true, why: "Colour and metres: British spelling." },

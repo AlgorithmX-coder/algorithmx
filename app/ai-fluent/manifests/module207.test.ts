@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_FIRM, practisesOf, type InstructPractise } from "@/app/ai-cleared/engine/types";
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { factsFor, TOOL_FACTS } from "@/app/ai-fluent/toolFacts";
-import { BOOKCASE, FLUENT_MODULE_207, LIMIT, NEW_WEEKS, OLD_WEEKS, TEST_REPLY, TEST_WORDS, WITH_VAT, WORKSHOP, words } from "./module207";
+import { BOOKCASE, FLUENT_MODULE_207, LIMIT, NEW_WEEKS, OLD_WEEKS, TEST_REPLY, TEST_WORDS, WITH_VAT, WORKSHOP, YEAR, words } from "./module207";
 
 /* Module 207: what to save, where it lives, testing it, keeping it up to
  * date, the per-tool block and the key card; one scripted practice with a
@@ -171,5 +171,27 @@ describe("AI Fluent 207, Save your way of working", () => {
     expect(all).not.toContain(BACKSLASH);
     expect(all).not.toMatch(/your firm/i);
     expect(all).not.toMatch(/\{\{(?!tool\}\}|firm\.contact\}\})/);
+  });
+});
+
+describe("module 207: dates and what the test reply may say", () => {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  it(`gives each past chat the right weekday in ${YEAR}`, () => {
+    for (const c of run.chats) {
+      const [day, date, month] = c.when.split(" ");
+      const d = new Date(Date.UTC(YEAR, MONTHS.indexOf(month), Number(date)));
+      expect(DAYS[d.getUTCDay()], c.when).toBe(day);
+    }
+  });
+  it("only says what the request or a saved line gave it, so length is the only fault", () => {
+    const given = `${run.test.ask} ${run.saved.text} ${run.candidates.map((c) => c.text).join(" ")}`;
+    for (const fact of ["visit to measure", "adjustable shelves", "primer and two coats", "fitting on the day it is finished", "cupboard below the shelves", "scribed edge", "2.1 metres", `£${BOOKCASE}`, `${OLD_WEEKS} weeks from the deposit`]) {
+      expect(TEST_REPLY, fact).toContain(fact);
+      expect(given, fact).toContain(fact);
+    }
+  });
+  it("never says whether the staircase price is before VAT, since the chat does not", () => {
+    expect(run.candidates.find((c) => c.id === "oneoff")!.text).not.toMatch(/VAT/);
   });
 });
