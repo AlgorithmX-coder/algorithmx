@@ -97,11 +97,11 @@ describe("practice chip", () => {
 describe("the AI Fluent library's practices", () => {
   const practicesOf = (n: number) => practisesOf(resolveTrack(getFluentModule(n)!, "general").block);
 
-  it("the practice on the learner's own work says real details go in brackets, keyed on bracketCheck", () => {
+  it("the practice on the learner's own work says brackets, not real details, keyed on bracketCheck", () => {
     expect(chipFor(sample("loop", { bracketCheck: true }))).toBe(OWN_WORK_CHIP);
     expect(chipFor(sample("loop"))).toBe(MADE_UP_CHIP);
     const own = practicesOf(401).find((p) => p.kind === "loop")!;
-    expect(chipFor(own)).toBe("Practice copy · real details in [brackets]");
+    expect(chipFor(own)).toBe("Practice copy · [brackets], not real details");
     for (const n of [101, 102]) for (const p of practicesOf(n).filter((x) => x.kind === "loop")) expect(chipFor(p)).toBe(MADE_UP_CHIP);
   });
 

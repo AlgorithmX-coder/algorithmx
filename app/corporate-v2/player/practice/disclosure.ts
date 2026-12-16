@@ -22,9 +22,9 @@ export type PracticeSends = {
 
 export const NOTHING_SENT_CHIP = "Practice copy · nothing is sent";
 export const MADE_UP_CHIP = "Practice copy · use made-up details";
-/* A practice on the learner's own work (LoopPractise.bracketCheck): real
-   details go in [square brackets] before anything is sent. */
-export const OWN_WORK_CHIP = "Practice copy · real details in [brackets]";
+/* A practice on the learner's own work (LoopPractise.bracketCheck): a
+   placeholder in [square brackets] goes in place of each real detail. */
+export const OWN_WORK_CHIP = "Practice copy · [brackets], not real details";
 
 const NONE: PracticeSends = { model: "none" };
 

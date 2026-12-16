@@ -9,7 +9,6 @@
 
 import { RUBRIC_LABEL, type AttachedDocument, type LoopPractise, type LoopTurn, type OfficeApp, type RubricElement, type Tool } from "@/app/ai-cleared/engine/types";
 import type { FluentGrade } from "@/app/ai-fluent/engine/grading";
-import { libraryModule } from "@/app/ai-fluent/library/catalogue";
 
 /* ---------- where it runs ---------- */
 
@@ -325,19 +324,19 @@ export function nearestScrollTop(p: { scrollTop: number; height: number; top: nu
   return to - p.height;
 }
 
-/** The lead on a practice's playbook page. A library module says what the
- * library's playbook page says: the company's admin does not see it.
- * Edition 1 keeps its own line. */
-export function playbookLead(module: number): string {
-  const whose = libraryModule(module) ? "It is yours: your company's admin does not see it." : "It is yours: your admin sees only that it exists.";
-  return `Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. ${whose}`;
-}
+/** The lead on a practice's playbook page, the same in both editions: no
+ * admin view shows playbook entries. */
+export const PLAYBOOK_LEAD = "Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your company's admin does not see it.";
+
+/** Under the save button on own work: the placeholder goes in place of
+ * the detail, never round it. */
+export const OWN_WORK_SAVE_NOTE = "Leave out real details: write what each one is in square brackets, like [client name], then save.";
 
 /** The account line under a practice's brief. A practice with the bracket
  * check is the learner's own work, typed into this practice rather than
- * their company's account, so it asks for brackets instead of saying work
- * details can go in. */
+ * their company's account, so it asks for a placeholder in place of each
+ * real detail instead of saying work details can go in. */
 export function accountLine(toolName: string, bracketCheck: boolean | undefined): string {
-  if (bracketCheck) return "This practice is not your company's account, so keep real names, figures and clients in square brackets. On the day, you fill them in on the account your company gave you.";
+  if (bracketCheck) return "This practice is not your company's account, so leave out real names, figures and clients. Write what each one is in square brackets, like [client name]. On the day, you fill them in on the account your company gave you.";
   return `You are in ${toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.`;
 }

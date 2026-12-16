@@ -3,7 +3,7 @@ import { getFluentModule } from "@/app/ai-fluent/manifests";
 import { TRACKS, practisesOf, resolveTrack } from "@/app/ai-cleared/engine/types";
 import { practiceDataCheck } from "./practiceDataCheck";
 import { fluentSendStop, ownWorkCheck, ownWorkInsideLine, ownWorkStopLine } from "./ownWorkCheck";
-import { bracketExample } from "@/app/ai-cleared/engine/rules";
+import { bracketExample, ownWorkSaveLine } from "@/app/ai-cleared/engine/rules";
 import { ownWorkLine } from "@/app/ai-cleared/engine/practiceData";
 
 /* The AI Fluent library's practices that reach the model (the loops in
@@ -85,8 +85,17 @@ describe("401, the learner's own work: real details in [square brackets]", () =>
   });
 
   it("says what to do in plain words, with an example of the same kind", () => {
-    expect(ownWorkStopLine("a phone number")).toBe("That looks like a phone number. Put it in square brackets, like [phone number], and send it again.");
-    expect(ownWorkInsideLine("an email address")).toBe("Write what it is, not the detail itself, like [client email], and send it again.");
+    expect(ownWorkStopLine("a phone number")).toBe("That looks like a phone number. Write [phone number] instead, and send it again.");
+    expect(ownWorkInsideLine("an email address")).toBe("That still looks like an email address. Write [client email], not the address itself, and send it again.");
+    expect(ownWorkInsideLine("a phone number")).toBe("That still looks like a phone number. Write [phone number], not the number itself, and send it again.");
+    expect(ownWorkInsideLine("a sort code")).toBe("That still looks like a sort code. Write [sort code], not the code itself, and send it again.");
+    expect(ownWorkSaveLine("a phone number")).toBe("Not saved: that looks like a phone number. Write [phone number] instead, then save.");
+    /* the placeholder goes in place of the detail, never round it */
+    for (const what of ["an email address", "a phone number", "a sort code", "a card number"]) {
+      expect(ownWorkStopLine(what)).toMatch(/ instead, /);
+      expect(ownWorkInsideLine(what)).toMatch(/, not the \w+ itself, /);
+      expect(`${ownWorkStopLine(what)} ${ownWorkInsideLine(what)} ${ownWorkSaveLine(what)}`).not.toMatch(/put it in|in square brackets/i);
+    }
     expect(
       ["an email address", "a mobile number", "a phone number", "an account number", "a card number", "a National Insurance number", "a sort code"].map(bracketExample),
     ).toEqual(["[client email]", "[phone number]", "[phone number]", "[account number]", "[card number]", "[National Insurance number]", "[sort code]"]);

@@ -10,8 +10,9 @@ import { FLUENT_MODULE_105 } from "./module105";
  * Learn: choosing a first job, the account, the brief, planning the check,
  * and the key card. Practise: nine requests from many kinds of work, each
  * sorted by whether it is a good first job, then the learner writes the
- * request for one piece of their own work (real details in square
- * brackets, so nothing real is typed into a practice screen) and keeps it
+ * request for one piece of their own work (a placeholder in square
+ * brackets in place of each real detail, so nothing real is typed into a
+ * practice screen) and keeps it
  * in their playbook. Prove: the final assessment, ten items, pass at
  * eight: two from this module and eight from the five core modules.
  *
@@ -86,7 +87,7 @@ export const FLUENT_MODULE_401: ModuleManifest = {
         { title: "A personal account, free or paid", tag: "Nothing from work", tint: "crit", body: "Nothing from work goes in, ever. Paying for it yourself does not change this." },
         { title: "The account your company gave you", tag: "Work data can go in", tint: "ok", body: "Work data can go in. Client secrets, health records, pay and bank details only if your company says so. Passwords never." },
         { title: "Not sure which one?", tag: "Look for the name", tint: "I", body: "Look for your company's name or a work label on the account. Still not sure: treat it as personal, and ask {{firm.contact}}." },
-        { title: "Practising here", tag: "Use square brackets", tint: "warn", body: "In this module, put real names, figures and clients in square brackets: [client], [total]. The request works the same, and you fill them in on the day." },
+        { title: "Practising here", tag: "Use square brackets", tint: "warn", body: "In this module, leave out real names, figures and clients. Write what each one is in square brackets instead, like [client name] or [total]. The request works the same, and you fill them in on the day." },
       ],
     },
     {
@@ -154,13 +155,13 @@ export const FLUENT_MODULE_401: ModuleManifest = {
         {
           kind: "loop",
           bracketCheck: true,
-          task: "Write the request for one real piece of your own work. Put every real name, figure and client in [square brackets].",
-          brief: "Pick one job from your own week that you do often and can check. Write the request you would send on Monday. Keep real names, figures and clients in square brackets: on the day, you fill them in on the account your company gave you.",
+          task: "Write the request for one real piece of your own work. In place of each real name, figure and client, write what it is in square brackets, like [client name].",
+          brief: "Pick one job from your own week that you do often and can check. Write the request you would send on Monday. Leave out real names, figures and clients, and write what each one is in square brackets, like [client name]. On the day, you fill them in on the account your company gave you.",
           followUp: true,
           turns: [
             {
-              instruction: "Send the request for your job: who reads it, what you want, the shape, and what it works from. Real details in [square brackets].",
-              rubric: { requires: ["reader", "task", "format", "material"], goal: "A request for one piece of the learner's own work that names the reader, the job, the shape and the material it works from, with real details in square brackets." },
+              instruction: "Send the request for your job: who reads it, what you want, the shape, and what it works from. In place of each real detail, write what it is in square brackets.",
+              rubric: { requires: ["reader", "task", "format", "material"], goal: "A request for one piece of the learner's own work that names the reader, the job, the shape and the material it works from, with each real detail written as what it is in square brackets, like [client name], never the detail itself." },
               placeholder: "For the client, who needs to know what changed this week: from [the attached site diary notes], write the Friday progress email as five short bullet points…",
               steps: ["Choose one job from last week.", "Say who reads it and what you want.", "Ask for a shape, and say what it works from."],
               shape: "For [who]: from [your material], [what you want] as [the shape].",
