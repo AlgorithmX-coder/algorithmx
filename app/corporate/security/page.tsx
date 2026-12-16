@@ -29,7 +29,7 @@ export default function SecurityPage() {
       eyebrow="// Security · how the courses handle a firm's data"
       title={<>What we hold, where it lives, <span className="corp-sub-grad">and who can see it.</span></>}
       lede="A firm that puts its staff through Cyber Secured gives us very little: the names and work emails of the people on its seats, the modules each of them has finished, and the score and verdict on each practice send. Practice chats are never stored. This page sets out how that is handled, in the order a procurement questionnaire asks."
-      asOf="10 November 2026"
+      asOf="16 December 2026"
       mapsHeading="// In one line each"
       maps={[
         "The application and the database run in London. Prompts go to Anthropic for the reply, error reports go to Sentry's EU region, and email and payments run through Resend and Stripe.",
@@ -66,7 +66,7 @@ export default function SecurityPage() {
           heading: "The model, and what it sees",
           body: (
             <>
-              <p>Every practice send and every reply in the sandbox runs on Anthropic&rsquo;s Claude through its commercial API. Under those terms Anthropic does not use inputs or outputs to train its models; it may hold them for up to thirty days for trust and safety monitoring, and no longer. We send the learner&rsquo;s prompt, the invented practice documents and the firm&rsquo;s name so the reply reads naturally. We never send the learner&rsquo;s name or email, the register, or a real client document.</p>
+              <p>Every practice send and every reply in the sandbox runs on Anthropic&rsquo;s Claude through its commercial API. Under those terms Anthropic does not use inputs or outputs to train its models. Its <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">data retention page</a> says it deletes API inputs and outputs within 30 days of receiving or producing them, with exceptions: if its automated safety systems flag a send as breaking its Usage Policy, it may keep the inputs and outputs for up to 2 years and the safety scores for up to 7 years, and it may keep data for longer where the law requires. We send the learner&rsquo;s prompt, the invented practice documents and the firm&rsquo;s name so the reply reads naturally. We never send the learner&rsquo;s name or email, the register, or a real client document.</p>
               <p>The sandbox is built so that real data should never reach it: every practice uses invented firms, people and figures, and a rules layer in the browser halts a send that looks like a real email address, a National Insurance number, a bank detail or a card number before anything leaves the page. The learner is told why and nothing is sent.</p>
               <p>Each person has a daily allowance of model calls; past it the course carries on with its rules-based grading until the next day. That is what stops a runaway session or a script from spending without limit.</p>
             </>
@@ -80,7 +80,7 @@ export default function SecurityPage() {
               <ul>
                 <li><strong>Vercel Inc.</strong> Hosting and serverless compute, London region, and cookieless page-view analytics.</li>
                 <li><strong>Neon Inc.</strong> The Postgres database, AWS London.</li>
-                <li><strong>Anthropic PBC.</strong> The model behind the grader and the simulator replies, under its commercial terms: no training on inputs, retention of up to thirty days for trust and safety.</li>
+                <li><strong>Anthropic PBC.</strong> The model behind the grader and the simulator replies, under its commercial terms: no training on inputs; inputs and outputs deleted within 30 days, except that a send flagged as breaking its Usage Policy may be kept for up to 2 years, its safety scores for up to 7 years, and data for longer where the law requires.</li>
                 <li><strong>Resend Inc.</strong> Transactional email.</li>
                 <li><strong>Stripe Payments UK Ltd.</strong> Card payments, invoices and VAT receipts. The firm&rsquo;s billing contact and VAT number are held by Stripe under its own terms.</li>
                 <li><strong>Functional Software Inc. (Sentry).</strong> Error reports, in its EU region (ingest.de.sentry.io). Request bodies, cookies and sign-in headers are removed before a report is sent.</li>
