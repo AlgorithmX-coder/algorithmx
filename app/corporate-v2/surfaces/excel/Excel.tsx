@@ -6,8 +6,8 @@
  * Its look is the Desk Ready Excel's (app/desk-ready/v2/win11/excel), whose
  * stylesheet and icons it imports, so the two cannot drift apart.
  *
- * What works for real: switching sheets; right-clicking a sheet tab opens
- * Excel's sheet-tab menu; Unhide... opens Excel's Unhide dialog listing the
+ * What works for real: switching sheets; right-clicking a sheet tab, or
+ * pressing and holding it on a touch screen, opens Excel's sheet-tab menu; Unhide... opens Excel's Unhide dialog listing the
  * hidden sheets; OK reports which were chosen through onUnhide. Whether a
  * sheet is hidden is the caller's state.
  *
@@ -59,6 +59,9 @@ export type ExcelSurfaceProps = {
   tool?: string;
   copilot?: XlCopilotProps;
 };
+
+/** How long a press on a sheet tab is held before its menu opens. */
+export const LONG_PRESS_MS = 500;
 
 const TABS = ["File", "Home", "Insert", "Draw", "Page Layout", "Formulas", "Data", "Review", "View", "Help"];
 const DEFAULT_W = 64;
@@ -126,12 +129,42 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
     };
   }, [menu]);
 
-  const tabMenu = (e: React.MouseEvent, i: number) => {
-    e.preventDefault();
+  const menuAt = (x: number, y: number, i: number) => {
     const box = root.current!.getBoundingClientRect();
     if (i !== p.active) p.onActivate?.(i);
-    setMenu({ x: e.clientX - box.left, y: e.clientY - box.top, sheet: i });
+    setMenu({ x: x - box.left, y: y - box.top, sheet: i });
   };
+  const tabMenu = (e: React.MouseEvent, i: number) => {
+    e.preventDefault();
+    menuAt(e.clientX, e.clientY, i);
+  };
+  /* A touch screen has no right button, and iPhone Safari never fires
+   * contextmenu: pressing and holding a sheet tab for half a second opens
+   * the same menu, as it does in Excel for iPhone. Moving the finger
+   * first cancels it. */
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const endPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const startPress = (e: React.PointerEvent, i: number) => {
+    if (e.pointerType === "mouse") return;
+    endPress();
+    const { clientX: x, clientY: y } = e;
+    press.current = { x, y, timer: window.setTimeout(() => {
+      press.current = null;
+      menuAt(x, y, i);
+    }, LONG_PRESS_MS) };
+  };
+  const movePress = (e: React.PointerEvent) => {
+    if (press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 10) endPress();
+  };
+  useEffect(() => {
+    const held = press;
+    return () => {
+      if (held.current) window.clearTimeout(held.current.timer);
+    };
+  }, []);
 
   const name = p.fileName.replace(/[.]xlsx$/i, "");
   const userInitials = p.user
@@ -242,7 +275,13 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
                     data-on={i === p.active || undefined}
                     data-xlx-tab={i}
                     style={{ ["--tabc" as string]: "transparent" }}
-                    onPointerDown={(e) => e.button === 0 && p.onActivate?.(i)}
+                    onPointerDown={(e) => {
+                      if (e.button === 0) p.onActivate?.(i);
+                      startPress(e, i);
+                    }}
+                    onPointerMove={movePress}
+                    onPointerUp={endPress}
+                    onPointerCancel={endPress}
                     onContextMenu={(e) => tabMenu(e, i)}
                   >
                     {s.name}
