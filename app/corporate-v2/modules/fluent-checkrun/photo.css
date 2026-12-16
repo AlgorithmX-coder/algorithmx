@@ -1,12 +1,16 @@
 /* A photo of handwriting in the check-it practice (Photo.tsx). Prefix
  * fck-ph-. A whiteboard on a dark wall, slightly tilted, as a phone photo
- * of one looks. The handwriting face is Caveat (Open Font Licence),
- * self-hosted; its licence sits beside the file. */
+ * of one looks. The handwriting face is Caveat (Open Font Licence, no
+ * reserved font name), self-hosted; its licence sits beside the file.
+ * The file is one weight (600), cut down to printable Basic Latin plus
+ * the pound sign, curly quotes and apostrophes, the en dash and the
+ * ellipsis, so it stays light on a phone. A board line needing another
+ * character falls back to the next face in the list. */
 
 @font-face {
   font-family: "FckHand";
-  src: url("/fonts/caveat/Caveat.ttf") format("truetype");
-  font-weight: 400 700;
+  src: url("/fonts/caveat/Caveat-600-latin.ttf") format("truetype");
+  font-weight: 600;
   font-display: swap;
 }
 
