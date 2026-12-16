@@ -12,10 +12,11 @@ import { getEnrolment, recordAttempt, saveScreen } from "@/app/lib/aiCleared";
 
 const Course = z.enum(["ai-cleared", "ai-fluent", "cyber-awareness"]).optional();
 
+/* Up to 30: AI Cleared's optional add-ons have ids from 21. */
 const Screen = z.object({
   type: z.literal("screen"),
   course: Course,
-  module: z.number().int().min(1).max(9),
+  module: z.number().int().min(1).max(30),
   phase: z.enum(["learn", "practise", "prove", "done"]),
   screen: z.number().int().min(0).max(200),
   proveScore: z.number().int().min(0).max(50).optional(),

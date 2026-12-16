@@ -210,6 +210,9 @@ export type LearnScreen =
       reveal?: boolean;
       columns?: 1 | 2;
       note?: string;
+      /* The pages the note quotes, linked under it. A rule card that is
+       * ours carries no outside link; the note that quotes a body does. */
+      noteSources?: { label: string; href: string }[];
     }
   | {
       /* Switches the learner flips to see the consequence. Gates on every
@@ -971,6 +974,12 @@ export interface ModuleManifest {
    * comes last). Set from the course's module list (manifests/index.ts),
    * never by hand; what the learner reads as "Module n". Absent = n. */
   place?: number;
+  /* An optional add-on (AI Cleared, December 2026): about 7 minutes, picked
+   * by the task it covers ("I handle legal papers"), never part of the
+   * running order, and it never counts towards completion or the
+   * certificate. Its id is outside the course's module list. It has no
+   * practice: the account rule and the traps, then the questions. */
+  addon?: { task: string };
   slug: string;
   title: string;
   minutes: number;

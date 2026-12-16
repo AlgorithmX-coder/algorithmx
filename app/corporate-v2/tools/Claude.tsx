@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, sendKeys, timeGreeting, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import { ComposerNote, Md, copyText, sendKeys, timeGreeting, useAutoGrow, useFlash, useFollow, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, STOP_NOTE, Sentences, VOICE_NOTE, opensText, recentText, showSearch, showShare, usePrefs, useSim, useToolExtras } from "./extras";
 import { CLD_PREFS, CldAccountMenu, CldIncognitoHero, CldSettings, cldCite } from "./ClaudeExtras";
 import "./claude.css";
@@ -46,7 +46,9 @@ export default function Claude(props: ToolProps) {
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(CLD_PREFS);
-  const [rail, setRail] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(rootRef);
+  const [rail, setRail] = useRail(narrow);
   const [recentsOpen, setRecentsOpen] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
   const [effort, setEffort] = useState("Medium");
@@ -159,7 +161,7 @@ export default function Claude(props: ToolProps) {
   );
 
   return (
-    <div className="cld" data-theme={shownTheme} data-rail={rail ? "open" : "closed"}>
+    <div className="cld" data-theme={shownTheme} ref={rootRef} data-narrow={narrow ? "true" : undefined} data-rail={rail ? "open" : "closed"}>
       <aside className="cld-rail">
         <div className="cld-rail-head">
           <button type="button" className="cld-ib pane" aria-label={rail ? "Close sidebar" : "Open sidebar"} onClick={() => setRail((r) => !r)}><D n="sidebar" /></button>
