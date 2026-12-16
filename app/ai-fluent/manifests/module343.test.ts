@@ -86,7 +86,7 @@ describe("AI Fluent 343, Plan, adapt, report", () => {
 
   it("plans coursework that counts towards a grade from AI's draft, when you asked for their own outline", () => {
     expect(P.prompt).toContain("the coursework that counts towards their A-level: 1 choose a question, 2 find sources, 3 write their own outline.");
-    expect(PLAN.for).toMatch(/counts towards their A-level grade/);
+    expect(PLAN.for).toBe("Year 12. This coursework counts towards their A-level grade.");
     expect(line("plan", "p-three")).toMatch(/asks AI for a first draft/);
     expect(step("plan").pick!.right).toEqual(["p-three"]);
     expect(step("plan").why).toMatch(/Your exam board's rules decide/);

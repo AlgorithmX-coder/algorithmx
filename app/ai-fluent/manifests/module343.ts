@@ -59,7 +59,7 @@ const FIXED_SPELLING = "His spelling slips in longer answers.";
 /* The coursework plan: right but for one fault. */
 export const PLAN = {
   head: "Coursework plan: the first three lessons",
-  for: "For: Year 12, the coursework that counts towards their A-level grade.",
+  for: "Year 12. This coursework counts towards their A-level grade.",
   one: "Lesson 1: each student chooses their question.",
   two: "Lesson 2: each student finds their sources and makes notes on them.",
 };
