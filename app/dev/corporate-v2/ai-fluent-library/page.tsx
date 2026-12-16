@@ -3,6 +3,7 @@ import { DEFAULT_FIRM, TRACKS, type ModuleManifest, type Phase } from "@/app/ai-
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 import { FLUENT_MODULE_101 } from "@/app/ai-fluent/manifests/module101";
+import { FLUENT_MODULE_103 } from "@/app/ai-fluent/manifests/module103";
 import { FLUENT_MODULE_104 } from "@/app/ai-fluent/manifests/module104";
 
 /* Dev-only preview of the new AI Fluent library modules on the v2 player,
@@ -17,6 +18,7 @@ export const metadata = { title: "AI Fluent library · preview" };
 
 const LIBRARY: Record<number, ModuleManifest> = {
   101: FLUENT_MODULE_101,
+  103: FLUENT_MODULE_103,
   104: FLUENT_MODULE_104,
 };
 const LIST: ModuleSummary[] = Object.values(LIBRARY).map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: true }));
