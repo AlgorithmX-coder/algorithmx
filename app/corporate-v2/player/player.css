@@ -233,15 +233,19 @@
 /* a sim item: its question framed in the coach */
 .cvp-coach-stem:not(.cvp-scenario) { padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--cv2-accent); background: var(--cv2-accent-soft); }
 /* a sim item: the window, with a copy of its question above it on a phone
- * only (AI Cleared), so the learner knows what to look for before the coach */
+ * only (AI Cleared and AI Fluent), so the learner knows what to look for before the coach */
 .cvp-sim { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 .cvp-sim > :last-child { flex: 1; min-width: 0; min-height: 0; }
 .cvp-sim-ask { display: none; }
 @media (max-width: 1080px) {
-  .cv2[data-look="cleared"] .cvp-sim-ask { display: block; flex: none; padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--cv2-accent); background: var(--cv2-accent-soft); }
-  .cv2[data-look="cleared"] .cvp-sim-ask p { margin: 0; font-size: 14px; color: var(--cv2-ink); }
-  .cv2[data-look="cleared"] .cvp-sim-ask .cvp-sim-scenario { margin-bottom: 6px; }
-  .cv2[data-look="cleared"] .cvp-sim-ask .cvp-sim-stem { font-weight: 700; color: var(--cv2-accent-dark); }
+  .cv2[data-look="cleared"] .cvp-sim-ask,
+  .cv2[data-look="fluent"] .cvp-sim-ask { display: block; flex: none; padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--cv2-accent); background: var(--cv2-accent-soft); }
+  .cv2[data-look="cleared"] .cvp-sim-ask p,
+  .cv2[data-look="fluent"] .cvp-sim-ask p { margin: 0; font-size: 14px; color: var(--cv2-ink); }
+  .cv2[data-look="cleared"] .cvp-sim-ask .cvp-sim-scenario,
+  .cv2[data-look="fluent"] .cvp-sim-ask .cvp-sim-scenario { margin-bottom: 6px; }
+  .cv2[data-look="cleared"] .cvp-sim-ask .cvp-sim-stem,
+  .cv2[data-look="fluent"] .cvp-sim-ask .cvp-sim-stem { font-weight: 700; color: var(--cv2-accent-dark); }
 }
 @media (max-width: 1080px) {
   .cvp-qcard { padding: 22px 20px; border-left-width: 5px; border-radius: 14px; }

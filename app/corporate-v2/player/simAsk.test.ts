@@ -22,10 +22,11 @@ describe("the question above a Prove window on a phone", () => {
     expect(player).toMatch(/\{sim && \(\s*\/\* a simulated screen fills the main card, so its answers stay here \*\/\s*<div className="cvp-opts"/);
   });
 
-  it("shows only on an AI Cleared phone", () => {
+  it("shows only on an AI Cleared or AI Fluent phone", () => {
     expect(css).toMatch(/^\.cvp-sim-ask \{ display: none; \}$/m);
     const phone = css.slice(css.indexOf(".cvp-sim-ask { display: none; }"));
     const block = phone.slice(phone.indexOf("@media (max-width: 1080px)"), phone.indexOf("}\n}") + 3);
-    expect(block).toContain('.cv2[data-look="cleared"] .cvp-sim-ask { display: block;');
+    expect(block).toContain('.cv2[data-look="cleared"] .cvp-sim-ask,\n  .cv2[data-look="fluent"] .cvp-sim-ask { display: block;');
+    expect(block).not.toMatch(/data-look="awareness"/);
   });
 });

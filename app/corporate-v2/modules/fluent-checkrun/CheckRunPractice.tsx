@@ -21,6 +21,7 @@ import { practisesOf, resolveTrack, type CheckRunDoc, type CheckRunLine, type Ch
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { Photo } from "./Photo";
+import { revealStepHead } from "./stepHead";
 import { DIM, dimLabelAt, doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
 import { BRIEF_EYEBROW, current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
@@ -36,8 +37,23 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
   const [tabPick, setTabPick] = useState<{ at: number; id: string } | null>(null);
   const tab = tabPick && (tabPick.at === s.at || !st) ? tabPick.id : (st?.view ?? tabPick?.id ?? p.docs[0]?.id ?? "");
   const setTab = (id: string) => setTabPick({ at: s.at, id });
+  /* each check opens with the coach at its top; on a phone, the page brings
+   * the next check's heading and task into view (stepHead.ts). Not on the
+   * practice's first paint, which the player opens at the top. The coach's
+   * new words land a frame later, so it waits for them. */
+  const shownAt = useRef(s.at);
   useEffect(() => {
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
+    if (shownAt.current === s.at) return;
+    shownAt.current = s.at;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => revealStepHead());
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
   }, [s.at]);
 
   /* ---------- the coach ---------- */

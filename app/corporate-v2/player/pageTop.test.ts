@@ -21,8 +21,14 @@ describe("a new screen starts at the top of the page", () => {
     expect(p.calls).toEqual([]);
   });
 
-  it("leaves the other courses as they are", () => {
-    for (const course of ["ai-fluent", "cyber-awareness"]) {
+  it("moves a scrolled AI Fluent page back to the top too", () => {
+    const p = page(640);
+    expect(pageToTop("ai-fluent", p.win)).toBe(true);
+    expect(p.calls).toEqual([0]);
+  });
+
+  it("leaves Cyber Awareness as it is", () => {
+    for (const course of ["cyber-awareness"]) {
       const p = page(400);
       expect(pageToTop(course, p.win)).toBe(false);
       expect(p.calls).toEqual([]);

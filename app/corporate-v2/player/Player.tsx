@@ -513,7 +513,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     if (sim) {
       const tl = TOOLS[sim.tool];
       /* On a phone the coach, with the question, sits under the window, so
-       * the question is shown above the window as well (AI Cleared, player.css).
+       * the question is shown above the window as well (AI Cleared and AI
+       * Fluent, player.css).
        * That copy is hidden from screen readers: the coach reads it out once. */
       left = (
         <div className="cvp-sim">
