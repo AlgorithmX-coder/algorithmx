@@ -1,7 +1,7 @@
 /* Corporate (B2B) products are seat-licensed by a firm and never sold on
  * the consumer hub, so the hub and the age-track pages exclude them by
  * slug. Keep this list in step with prisma/seed.ts. */
-import { CLEARED_SALES } from "@/app/ai-cleared/salesFacts";
+import { CLEARED_SALES, ClearedLength } from "@/app/ai-cleared/salesFacts";
 
 export const CORPORATE_PRODUCT_SLUGS = ["ai-cleared", "ai-fluent"] as const;
 export type CorporateProductSlug = (typeof CORPORATE_PRODUCT_SLUGS)[number];
@@ -10,7 +10,7 @@ export const COURSE_NAME: Record<CorporateProductSlug, string> = { "ai-cleared":
 
 /* What the buyer is choosing between, in the words of the corporate page. */
 export const COURSE_BLURB: Record<CorporateProductSlug, string> = {
-  "ai-cleared": `The safety gate every member of staff passes. About ${CLEARED_SALES.minutes} minutes, in ${CLEARED_SALES.moduleMinutes} minute sittings.`,
+  "ai-cleared": `The safety gate every member of staff passes. ${ClearedLength}, in ${CLEARED_SALES.moduleMinutes} minute sittings.`,
   "ai-fluent": "The upskill for staff who hold an AI Cleared certificate. About 3 hours, in 20 minute sittings.",
 };
 

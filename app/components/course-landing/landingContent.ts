@@ -20,7 +20,7 @@
  * Client-safe: plain data, no imports beyond types and that plain constant.
  */
 
-import { ClearedCountWord, clearedCountWord, clearedLength, clearedModuleMinutesWord } from "@/app/ai-cleared/salesFacts";
+import { ClearedCountWord, ClearedLength, clearedCountWord, clearedLength, clearedModuleMinutesWord } from "@/app/ai-cleared/salesFacts";
 
 export type LandingSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 
@@ -244,7 +244,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
       {
         q: "How long does it take?",
-        a: `About ${clearedLength.replace(/^about /, "")} in all, in ${clearedCountWord} modules of around ${clearedModuleMinutesWord} minutes. Each module saves as you go, so you can take it in sittings.`,
+        a: `${ClearedLength} in all, in ${clearedCountWord} modules of around ${clearedModuleMinutesWord} minutes. Each module saves as you go, so you can take it in sittings.`,
       },
       FAQ_FIRM,
       FAQ_PRICE,

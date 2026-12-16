@@ -14,7 +14,9 @@
  *   moduleMinutes: about how long one module takes
  * salesFacts.test.ts keeps `shown` in step with the course's own modules.
  *
- * Client-safe: plain data, no imports. */
+ * Client-safe: plain data, and the length helper, which has no imports. */
+
+import { aboutLength } from "./engine/courseLength";
 
 export const CLEARED_SALES = {
   /** Module ids the landing lists, in the order it lists them. */
@@ -36,8 +38,11 @@ export const clearedCountWord = WORDS[clearedModuleCount] ?? String(clearedModul
 /** "Five", for the start of a sentence. */
 export const ClearedCountWord = clearedCountWord.charAt(0).toUpperCase() + clearedCountWord.slice(1);
 
-/** "about 90 minutes" */
-export const clearedLength = `about ${CLEARED_SALES.minutes} minutes`;
+/** "about two and a half hours", said as the course home says it (engine/courseLength.ts). */
+export const clearedLength = aboutLength(CLEARED_SALES.minutes);
+
+/** "About two and a half hours", for the start of a sentence. */
+export const ClearedLength = clearedLength.charAt(0).toUpperCase() + clearedLength.slice(1);
 
 /** "twenty" for the module length in words, or the digits. */
 const MINUTE_WORDS: Record<number, string> = { 10: "ten", 15: "fifteen", 20: "twenty", 25: "twenty-five", 30: "thirty" };
