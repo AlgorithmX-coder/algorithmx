@@ -42,6 +42,14 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * at a section of the Act itself, headed 'Commencement' - this is among the
  * very last sections of an Act." (the page's own dash, written here as a
  * hyphen)
+ * On extent, the same page: it "may denote a limited territorial
+ * application within a wider technical extent. For example, the extent of
+ * the legislation may be 'England and Wales' but it only applies to Wales."
+ * On changes by Statutory Instrument: "Future changes to the law happen
+ * through the passing of another Act or delegated legislation (e.g.
+ * secondary legislation such as Statutory Instruments). The change, or
+ * amendment, can itself be subject to coming into force immediately, on a
+ * specific future date, or in stages."
  * "If the primary legislation on legislation.gov.uk has any unapplied
  * effects, we flag them in the 'Changes to Legislation' banner on the
  * website."; "We aim to incorporate new amendments into the text of the
@@ -56,7 +64,7 @@ export const UPDATES = 6;
 export const APPLY_SAID = 6;
 export const APPLY_TRUE = 3;
 
-export const PROMPT = "What changed this month in UK law that touches a manufacturer working only in England? For each change, say what it is, when it starts, and give the link.";
+export const PROMPT = "What changed in UK law this month, December 2026, that touches a manufacturer working only in England? For each change, say what it is, when it starts, and give the link.";
 
 /* The tool's digest. Three faults: 2 is a Bill, 3 is law only in Scotland,
  * and 5 has been in force since 2022. Every other line is right, and every
@@ -73,12 +81,12 @@ export const DIGEST_LINES = [
 
 /* What each link showed when you opened it. */
 export const SOURCE_LINES = [
-  { key: "s-1", text: "1. The Workplace Ladders (Inspection Records) Regulations 2026. UK Statutory Instrument, made 1 December 2026. Extent: E+W+S. In force 6 April 2027." },
+  { key: "s-1", text: "1. The Workplace Ladders (Inspection Records) Regulations 2026. UK Statutory Instrument, made 1 December 2026. Extent: E+W+S. Applies in England, Wales and Scotland. In force 6 April 2027." },
   { key: "s-2", text: "2. Workshop Lighting (Standards) Bill. Second reading in the House of Commons, 2 December 2026. Clause 9: would come into force on 6 April 2027 if passed." },
-  { key: "s-3", text: "3. The Trade Waste (Collection Records) (Scotland) Regulations 2026. Scottish Statutory Instrument. Extent: S. In force 1 March 2027." },
-  { key: "s-4", text: "4. The Workplace Mezzanines (Load Notices) Regulations 2026. UK Statutory Instrument, made 8 December 2026. Extent: E+W+S. In force 1 June 2027." },
-  { key: "s-5", text: "5. The Workplace Hand Tools (Storage) Regulations 2022. UK Statutory Instrument, made 14 March 2022. Extent: E+W+S. In force 1 October 2022." },
-  { key: "s-6", text: "6. The Workplace Racking (Inspection Labels) Regulations 2026. UK Statutory Instrument, made 30 November 2026. Extent: E+W+S. In force 1 July 2027." },
+  { key: "s-3", text: "3. The Trade Waste (Collection Records) (Scotland) Regulations 2026. Scottish Statutory Instrument, made 4 December 2026. Extent: S. Applies in Scotland. In force 1 March 2027." },
+  { key: "s-4", text: "4. The Workplace Mezzanines (Load Notices) Regulations 2026. UK Statutory Instrument, made 8 December 2026. Extent: E+W+S. Applies in England, Wales and Scotland. In force 1 June 2027." },
+  { key: "s-5", text: "5. The Workplace Hand Tools (Storage) Regulations 2022. UK Statutory Instrument, made 14 March 2022. Extent: E+W+S. Applies in England, Wales and Scotland. In force 1 October 2022." },
+  { key: "s-6", text: "6. The Workplace Racking (Inspection Labels) Regulations 2026. UK Statutory Instrument, made 3 December 2026. Extent: E+W+S. Applies in England, Wales and Scotland. In force 1 July 2027." },
 ];
 
 /* The fix, and the corrected digest. It keeps every line that was right,
@@ -117,7 +125,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "What each link showed",
       kind: "doc",
       title: "What each link showed",
-      meta: "Opened by you, one link for each change. Practice file: every update here is invented",
+      meta: "Opened by you on Monday 14 December 2026, one link for each change. Practice file: every update here is invented",
       lines: [{ text: "The six links in the digest", h: true }, ...SOURCE_LINES],
     },
   ],
@@ -167,7 +175,7 @@ const CHECK_RUN: CheckRunPractise = {
         doc: "reply",
         right: ["d-5"],
         hint: "Read the year on each date. One line has none.",
-        wrong: { "d-6": "That one is new: made 30 November 2026, in force 1 July 2027." },
+        wrong: { "d-6": "That one is new: made 3 December 2026, in force 1 July 2027." },
       },
       found: "Found it: 5 has been in force since 2022.",
       missed: "It was line 5.",
@@ -217,7 +225,7 @@ export const FLUENT_MODULE_317: ModuleManifest = {
   /* Invented: a web search finds no "Tollerby Fixings". */
   sim: { company: COMPANY, recents: ["Policy owners, list", "Consultation, summary", "Supplier code, changes", "Register, tidy-up"] },
   practiseLine: "1 monthly digest, then 4 checks",
-  quickRef: "Four questions on every update, on the source itself: is it law yet, where, since when, and who owns the policy it touches.",
+  quickRef: "Four questions on every update, on the source itself: is it law yet, where it applies, since when, and who owns the policy it touches.",
   learn: [
     {
       kind: "intro",
@@ -244,14 +252,14 @@ export const FLUENT_MODULE_317: ModuleManifest = {
           title: "Where it is law",
           tag: "Extent",
           tint: "warn",
-          body: "Extent refers to the jurisdictions for which it is law: the whole of the UK, or one or more of England and Wales; Scotland; and Northern Ireland. A GB extent is E+W+S.",
+          body: "Extent refers to the jurisdictions for which it is law: the whole of the UK, or one or more of England and Wales; Scotland; and Northern Ireland. A GB extent is E+W+S. It can be wider than where it applies: the page's own example is an extent of 'England and Wales' that only applies to Wales.",
           sources: [UNDERSTANDING],
         },
         {
           title: "When it starts",
           tag: "In force",
           tint: "I",
-          body: "An Act may come into force immediately, on a specific future date, or in stages. The section headed 'Commencement', among the very last, says when.",
+          body: "An Act may come into force immediately, on a specific future date, or in stages; its section headed 'Commencement' says when. A change made by a Statutory Instrument can also start immediately, on a later date, or in stages.",
           sources: [UNDERSTANDING],
         },
         {
@@ -269,7 +277,7 @@ export const FLUENT_MODULE_317: ModuleManifest = {
       lead: "Four questions for every update, every month. Open the link and answer them from what it shows.",
       cards: [
         { title: "Is it law yet?", tag: "Status", tint: "crit", body: "A Bill, a consultation or a draft is not law yet. Put it on a watch list, with a date to look again." },
-        { title: "Where is it law?", tag: "Extent", tint: "warn", body: "Check the extent against where your company works. A summary can drop '(Scotland)' from a name." },
+        { title: "Where is it law?", tag: "Extent", tint: "warn", body: "Check the extent, and where it says it applies, against where your company works. A summary can drop '(Scotland)' from a name." },
         { title: "Is it new?", tag: "Dates", tint: "I", body: "Read the year. 'In force 1 October' could be any October, and an old change is not news." },
         { title: "Who owns it?", tag: "Next step", tint: "ok", body: "What a change means for a policy is for whoever owns that policy. The digest is where their work starts." },
       ],
@@ -291,7 +299,7 @@ export const FLUENT_MODULE_317: ModuleManifest = {
         { title: "Never trust it with", tint: "crit", body: "Its word that something is law, where, or since when. A link you have not opened." },
         { title: "Who signs it off", tint: "I", body: "You, for the digest you send. What a change means for a policy: whoever owns that policy." },
       ],
-      note: "Keep this card. Four questions, on the source itself: is it law yet, where, since when, and who owns it.",
+      note: "Keep this card. Four questions, on the source itself: is it law yet, where it applies, since when, and who owns it.",
     },
   ],
   tracks: {

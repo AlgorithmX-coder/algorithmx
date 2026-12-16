@@ -67,6 +67,12 @@ describe("AI Fluent 317, What changed, and does it touch us?", () => {
     expect(card("Where it is law").body).toContain("A GB extent is E+W+S");
     expect(card("When it starts").body).toContain("may come into force immediately, on a specific future date, or in stages");
     expect(card("When it starts").body).toContain("'Commencement'");
+    /* most sources are regulations: they can start later than the day they are made */
+    expect(card("When it starts").body).toMatch(/Statutory Instrument can also start immediately, on a later date, or in stages/);
+    /* extent can be wider than where it applies: the page's own example */
+    expect(card("Where it is law").body).toContain("an extent of 'England and Wales' that only applies to Wales");
+    expect(card("Where is it law?").body).toContain("Check the extent, and where it says it applies");
+    expect(M.quickRef).toContain("where it applies");
     /* the figure as the page gives it, and the banner only for Acts */
     expect(card("The text can lag").body).toContain("within three months of them coming into force");
     expect(card("The text can lag").body).toMatch(/For Acts, .*'Changes to Legislation' banner/);
@@ -100,6 +106,13 @@ describe("AI Fluent 317, What changed, and does it touch us?", () => {
     expect(COMPANY).toBe("Tollerby Fixings");
   });
 
+  it("shows the month the digest covers on screen", () => {
+    expect(P.prompt).toContain("this month, December 2026");
+    expect(doc("sources").meta).toContain("Monday 14 December 2026");
+    expect(step("new").pick!.wrong!["d-6"]).toContain("made 3 December 2026");
+    expect(strings(M).join("\n")).not.toMatch(/30 November/);
+  });
+
   it("says on screen that every update is invented", () => {
     expect(P.task).toContain("Every update here is invented for practice");
     expect(doc("sources").meta).toContain("every update here is invented");
@@ -112,15 +125,20 @@ describe("AI Fluent 317, What changed, and does it touch us?", () => {
     expect(line("d-2").text).not.toMatch(/Bill|if passed/);
     /* 3: law in Scotland only; the digest lost "(Scotland)" */
     expect(src("s-3").text).toMatch(/\(Scotland\).*Extent: S\./);
+    expect(new Date(Date.UTC(2026, 11, 14)).getUTCDay()).toBe(1);
     expect(line("d-3").text).not.toMatch(/Scotland/);
     expect(P.scene).toContain("works only in England");
     /* 5: in force since 2022; the digest dropped the year */
     expect(src("s-5").text).toContain("In force 1 October 2022");
     expect(line("d-5").text).toMatch(/in force 1 October\. /);
     /* the rest is right: made, GB extent, and the same in-force date as the source */
+    /* 3's only fault is where it applies: it has a made date like the others */
+    expect(src("s-3").text).toMatch(/made \d+ December 2026\. Extent: S\. Applies in Scotland\./);
+    for (const n of ["1", "4", "5", "6"]) expect(src(`s-${n}`).text, n).toContain("Applies in England, Wales and Scotland.");
     for (const n of ["1", "4", "6"]) {
       const s = src(`s-${n}`).text;
-      expect(s, n).toMatch(/UK Statutory Instrument, made \d+ \w+ 2026\. Extent: E\+W\+S\./);
+      /* made this month, so new this month */
+      expect(s, n).toMatch(/UK Statutory Instrument, made \d+ December 2026\. Extent: E\+W\+S\./);
       const date = s.match(/In force (\d+ \w+ 2027)\./)![1];
       expect(line(`d-${n}`).text, n).toContain(`in force ${date}.`);
     }
@@ -168,7 +186,7 @@ describe("AI Fluent 317, What changed, and does it touch us?", () => {
 
   it("uses real weekdays for the dates it names", () => {
     /* made and second-reading dates fall on weekdays */
-    for (const [d, m] of [[1, 11], [2, 11], [8, 11], [30, 10]] as const) {
+    for (const [d, m] of [[1, 11], [2, 11], [3, 11], [4, 11], [8, 11], [14, 11]] as const) {
       const day = new Date(Date.UTC(2026, m, d)).getUTCDay();
       expect(day > 0 && day < 6, `${d}/${m + 1}`).toBe(true);
     }
