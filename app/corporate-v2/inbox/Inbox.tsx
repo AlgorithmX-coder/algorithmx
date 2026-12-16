@@ -8,10 +8,10 @@
  * verdicts, the tells, the result) lives in the coach strip. */
 
 import "./inbox.css";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Coach, Workstation, type Verdict } from "@/app/corporate-v2/shell/Workstation";
-import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, fillFirm, hostOf, isDone, outcome, score, summaryLine, type AppId, type Msg, type Picks } from "./data";
+import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, fillFirm, hostOf, isDone, learnerOf, outcome, score, summaryLine, type AppId, type Msg, type Picks } from "./data";
 import { Desktop, type DeskApp } from "./Desktop";
 import { AppIcon } from "./icons";
 import { Outlook, type Folder, type OutlookView } from "./Outlook";
@@ -49,7 +49,8 @@ const WHAT: Record<AppId, string> = { outlook: "Email", teams: "Teams message", 
 
 /* onDone: when the inbox runs inside the course player, the result's
  * button hands control back instead of going to the showpiece start. */
-export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitHref?: string } = {}) {
+export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () => void; exitHref?: string; learnerName?: string } = {}) {
+  const me = useMemo(() => learnerOf(learnerName), [learnerName]);
   const router = useRouter();
   const [picks, setPicks] = useState<Picks>({});
   const [read, setRead] = useState<Record<number, true>>({});
@@ -363,9 +364,10 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
                 onOpen={opened}
                 onReport={(i, how) => report(i, how)}
                 onLink={link}
+                me={me}
               />
             ) : (
-              <Teams view={tm} setView={setTm} read={read} reported={reported} onOpen={opened} onReport={(i) => report(i, "teams")} onLink={link} />
+              <Teams view={tm} setView={setTm} read={read} reported={reported} onOpen={opened} onReport={(i) => report(i, "teams")} onLink={link} me={me} />
             )}
           </Desktop>
         </div>
