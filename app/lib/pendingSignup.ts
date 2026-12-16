@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail, signupCodeTemplate } from "@/app/lib/resend";
-import { emailTaken } from "@/app/lib/emailIdentity";
+import { emailTaken, findUserByEmail } from "@/app/lib/emailIdentity";
 import { CODE_LENGTH, CODE_MINUTES, MAX_ATTEMPTS, MAX_SENDS, cleanCode, type CodeRefusal } from "@/app/lib/signupCode";
 
 /* Signing up in two steps (owner, 2026-12-14): the details are held here
@@ -14,6 +14,13 @@ import { CODE_LENGTH, CODE_MINUTES, MAX_ATTEMPTS, MAX_SENDS, cleanCode, type Cod
  * people sign up with the same address, the mailbox's owner typing the code
  * from their own attempt can only ever create the account with their own
  * password.
+ *
+ * AN ADDRESS THAT ALREADY HAS AN ACCOUNT (owner, 2026-12-16: "I don't want
+ * to say, oh, an account already exists"). Signing up for another course
+ * with a different password starts an attempt here too, and the right code
+ * adds the course to that one account and makes the password just typed its
+ * password: the same thing a password reset does, proved the same way, by
+ * the mailbox. Every other session for the account ends, as on a reset.
  *
  * Never import from a client component. */
 
@@ -36,7 +43,8 @@ const newCode = () => crypto.randomInt(0, 10 ** CODE_LENGTH).toString().padStart
 const expiry = () => new Date(Date.now() + CODE_MINUTES * 60 * 1000);
 
 async function mailCode(to: string, code: string): Promise<void> {
-  const tpl = signupCodeTemplate({ code, expiryMinutes: CODE_MINUTES });
+  /* An account holder is told what the code will do to their password. */
+  const tpl = signupCodeTemplate({ code, expiryMinutes: CODE_MINUTES, existing: await emailTaken(to) });
   await sendEmail({ to, subject: tpl.subject, html: tpl.html, text: tpl.text });
 }
 
@@ -86,7 +94,8 @@ export async function resendCode(id: string): Promise<"sent" | "gone" | "max" | 
 }
 
 export type FinishResult =
-  | { ok: true; userId: string; course: string | null }
+  /** existing: the course joined an account the address already had. */
+  | { ok: true; userId: string; course: string | null; existing: boolean }
   | { ok: false; why: CodeRefusal; left: number }
   | { ok: false; why: "exists" };
 
@@ -108,7 +117,23 @@ export async function finishSignup(id: string, rawCode: unknown): Promise<Finish
     return { ok: false, why: left ? "wrong" : "spent", left };
   }
 
-  if (await emailTaken(row.email)) return { ok: false, why: "exists" };
+  const holder = await findUserByEmail(row.email);
+  if (holder) {
+    /* A pupil's address is made up and reaches nobody, but a pupil account
+       is never touched from here whatever it says. */
+    if (holder.role === "pupil") return { ok: false, why: "exists" };
+    const done = await prisma.$transaction(async (tx) => {
+      const used = await tx.pendingSignup.deleteMany({ where: { id } });
+      if (!used.count) return null;
+      await tx.pendingSignup.deleteMany({ where: { email: row.email } });
+      return tx.user.update({
+        where: { id: holder.id },
+        data: { hashedPassword: row.hashedPassword, passwordChangedAt: new Date(), emailVerified: holder.emailVerified ?? new Date() },
+      });
+    });
+    if (!done) return { ok: false, why: "gone", left: 0 };
+    return { ok: true, userId: holder.id, course: row.course, existing: true };
+  }
   try {
     const user = await prisma.$transaction(async (tx) => {
       const used = await tx.pendingSignup.deleteMany({ where: { id } });
@@ -120,7 +145,7 @@ export async function finishSignup(id: string, rawCode: unknown): Promise<Finish
       });
     });
     if (!user) return { ok: false, why: "gone", left: 0 };
-    return { ok: true, userId: user.id, course: row.course };
+    return { ok: true, userId: user.id, course: row.course, existing: false };
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") return { ok: false, why: "exists" };
     throw err;

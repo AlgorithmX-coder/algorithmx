@@ -40,6 +40,11 @@ vi.mock("@/app/lib/prisma", () => {
     },
   };
   const user = {
+    update: async ({ where, data }: { where: { id: string }; data: Data }) => {
+      const u = h.users.find((x) => x.id === where.id)!;
+      Object.assign(u, data);
+      return u;
+    },
     create: async ({ data }: { data: Data }) => {
       if (h.failCreate) throw h.failCreate;
       const u = { id: `u${h.users.length + 1}`, ...data };
@@ -49,7 +54,10 @@ vi.mock("@/app/lib/prisma", () => {
   };
   return { prisma: { pendingSignup, user, $transaction: (fn: (tx: unknown) => unknown) => fn({ pendingSignup, user }) } };
 });
-vi.mock("@/app/lib/emailIdentity", () => ({ emailTaken: async (e: string) => h.users.some((u) => u.email === e) }));
+vi.mock("@/app/lib/emailIdentity", () => ({
+  emailTaken: async (e: string) => h.users.some((u) => u.email === e),
+  findUserByEmail: async (e: string) => h.users.find((u) => u.email === e) ?? null,
+}));
 vi.mock("@/app/lib/resend", async (orig) => ({
   ...(await orig<typeof import("@/app/lib/resend")>()),
   sendEmail: async (m: (typeof h.mails)[number]) => {
@@ -84,7 +92,7 @@ describe("signing up with an emailed code", () => {
     expect(h.mails[0].to).toBe("sam@example.invalid");
 
     const r = await finishSignup(id, lastCode());
-    expect(r).toEqual({ ok: true, userId: "u1", course: "cyberstart" });
+    expect(r).toEqual({ ok: true, userId: "u1", course: "cyberstart", existing: false });
     expect(h.users[0]).toMatchObject({ email: "sam@example.invalid", name: "Mr Sam Carter", preferredName: "Sam", hashedPassword: "hash-sam" });
     expect(h.users[0].emailVerified).toBeInstanceOf(Date);
     expect(rows.size).toBe(0);
@@ -172,12 +180,37 @@ describe("signing up with an emailed code", () => {
     expect(h.users).toHaveLength(1);
   });
 
-  it("an address that got an account meanwhile says so", async () => {
+  it("an address with an account: the code adds the course to it and sets the new password", async () => {
+    h.users.push({ id: "u0", email: details.email, hashedPassword: "hash-old", role: "learner", emailVerified: null });
     const id = await start();
-    h.users.push({ id: "u0", email: details.email });
-    expect(await finishSignup(id, lastCode())).toEqual({ ok: false, why: "exists" });
+    const mail = h.mails[h.mails.length - 1];
+    expect(mail.text).toContain("add the course to your AlgorithmX account");
+    expect(mail.text).toContain("your password stays the same");
+    expect(await finishSignup(id, wrongFor(lastCode()))).toMatchObject({ ok: false, why: "wrong" });
+    expect(h.users[0].hashedPassword).toBe("hash-old");
 
-    h.users.length = 0;
+    expect(await finishSignup(id, lastCode())).toEqual({ ok: true, userId: "u0", course: "cyberstart", existing: true });
+    expect(h.users).toHaveLength(1);
+    expect(h.users[0].hashedPassword).toBe("hash-sam");
+    expect(h.users[0].passwordChangedAt).toBeInstanceOf(Date);
+    expect(h.users[0].emailVerified).toBeInstanceOf(Date);
+    expect(rows.size).toBe(0);
+    expect(await finishSignup(id, lastCode())).toMatchObject({ ok: false, why: "gone" });
+  });
+
+  it("a new address gets the new-account email", async () => {
+    await start();
+    expect(h.mails[0].text).toContain("finish creating your AlgorithmX account");
+  });
+
+  it("a pupil account is never changed by a code", async () => {
+    h.users.push({ id: "p0", email: details.email, hashedPassword: "hash-pupil", role: "pupil" });
+    const id = await start();
+    expect(await finishSignup(id, lastCode())).toEqual({ ok: false, why: "exists" });
+    expect(h.users[0].hashedPassword).toBe("hash-pupil");
+  });
+
+  it("an account made by someone else at the same moment says so", async () => {
     const again = await start();
     h.failCreate = new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "x" });
     expect(await finishSignup(again, lastCode())).toEqual({ ok: false, why: "exists" });
