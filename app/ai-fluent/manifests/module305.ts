@@ -218,7 +218,7 @@ export const FLUENT_MODULE_305: ModuleManifest = {
           title: "Half know someone who lost money",
           tag: "Survey, December 2025",
           tint: "warn",
-          body: "Of 500 UK accountants and bookkeepers asked, half knew a business that lost money through wrong AI advice. Most common: expenses (46%), VAT (41%) and payroll (34%). The survey was paid for by a company that sells bookkeeping software.",
+          body: "Of 500 UK accountants and bookkeepers asked, half knew a business that lost money through wrong AI advice. The errors they reported included expenses (46%), VAT (41%) and payroll (34%). The survey was paid for by a company that sells bookkeeping software.",
           sources: [{ label: "Dext and Censuswide, 18 December 2025", href: "https://dext.com/uk/news/uk-businesses-losing-money-to-chatgpt-style-tax-and-financial-advice-accountants-warn" }],
         },
         {
@@ -231,7 +231,7 @@ export const FLUENT_MODULE_305: ModuleManifest = {
         {
           title: "Treat it as a junior's draft",
           tag: "Tax and accountancy bodies",
-          body: "Guidance from the professional bodies, January 2026: regard AI output as if a less experienced junior colleague prepared it, and check that any case it cites is real. You remain accountable for the work.",
+          body: "Guidance from the professional bodies on tax work, January 2026: regard AI output as if a less experienced junior colleague prepared it, and check that any case it cites is real. You remain accountable for the work.",
           sources: [{ label: "PCRT guidance on AI, 19 January 2026", href: "https://www.icaew.com/technical/tax/working-in-tax/pcrt/topical-guidance-application-of-pcrt-to-ethical-use-of-artificial-intelligence-tools" }],
         },
       ],
@@ -266,7 +266,7 @@ export const FLUENT_MODULE_305: ModuleManifest = {
           title: "Never in a chat window",
           tag: "Payroll software",
           tint: "crit",
-          body: "Tax, National Insurance and statutory pay such as sick or maternity pay are worked out in payroll software. GOV.UK says you need payroll software to report to HMRC.",
+          body: "Tax, National Insurance and statutory pay such as sick or maternity pay are worked out in payroll software. GOV.UK says that if you run payroll yourself, you need payroll software to report to HMRC, unless you are exempt.",
           sources: [{ label: "GOV.UK, payroll software", href: "https://www.gov.uk/payroll-software" }],
         },
       ],
