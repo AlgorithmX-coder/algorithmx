@@ -131,6 +131,28 @@ describe("AI Cleared add-ons", () => {
     }
   });
 
+  it("children: name no helpline, number or charity, and send every worry to the setting's safeguarding lead now", () => {
+    const kids = addons.find((m) => m.addon?.task === "I work with children or pupils");
+    if (!kids) return;
+    const text = JSON.stringify(kids);
+    expect(text).not.toMatch(/helpline|childline|nspcc|charity|samaritans|\b999\b|\b111\b|\b0[0-9]{3,4} ?[0-9]{3}/i);
+    expect(text).toMatch(/safeguarding lead/);
+    expect(text).toMatch(/never an item to sort, summarise or check later/);
+  });
+
+  it("buildings: no structural advice of our own, and an emergency is never for later", () => {
+    const b = addons.find((m) => m.addon?.task === "I work with drawings or buildings");
+    if (!b) return;
+    const text = JSON.stringify(b);
+    expect(text).toMatch(/Anything structural goes to the engineer/);
+    expect(text).toMatch(/emergency procedure/);
+    expect(text).not.toMatch(/\b999\b|\b0800\b/);
+    const p = practisesOf(resolveTrack(b, "general").block)[0];
+    if (p?.kind !== "spot") throw new Error("spot practice");
+    expect(p.why).toMatch(/24 × 0\.15 = 3\.6/);
+    expect(p.why).toMatch(/ten times/);
+  });
+
   it("never count towards completion or the register", () => {
     const core = new Set(MODULE_LIST.map((m) => m.n));
     const withAddons = new Set([...core, ...ADDON_LIST.map((a) => a.n)]);
