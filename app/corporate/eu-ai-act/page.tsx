@@ -89,7 +89,6 @@ export default function EuAiActPage() {
         "Depth by role: AI Fluent's eight role desks, with scenarios and practice data from that role's own work.",
         "Content matched to the tools: every vendor fact carries the date it was verified, and the course refreshes as the tools change.",
         "The record: a team register showing who has finished each course, module by module, with a CSV download for a client questionnaire or an audit.",
-        "The policy: a starter AI use policy written from your own profile answers, free, on the Cyber Secured page.",
       ]}
     />
   );

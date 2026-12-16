@@ -27,22 +27,12 @@ const SIZES = [
   ["1000+", "1,000+ staff"],
 ] as const;
 
-const TOOLS = [
-  ["copilot", "Microsoft 365 Copilot"],
-  ["chatgpt", "ChatGPT"],
-  ["gemini", "Gemini"],
-  ["claude", "Claude"],
-  ["other", "Other"],
-  ["unsure", "Not sure yet"],
-] as const;
-
 type Form = {
   name: string;
   email: string;
   company: string;
   role: string;
   size: string;
-  tools: string[];
   message: string;
   website: string;
 };
@@ -94,7 +84,6 @@ export default function EnquiryForm() {
     company: "",
     role: "",
     size: "",
-    tools: [],
     message: "",
     website: "",
   });
@@ -105,8 +94,6 @@ export default function EnquiryForm() {
     setF((p) => ({ ...p, [k]: v }));
     if (state === "error") setState("idle");
   };
-  const toggleTool = (t: string) =>
-    set("tools", f.tools.includes(t) ? f.tools.filter((x) => x !== t) : [...f.tools, t]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,25 +179,6 @@ export default function EnquiryForm() {
             <option value="">Choose one</option>
             {SIZES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-        </div>
-        <div>
-          <span style={label} id="corp-tools-label">AI tools in use</span>
-          <div role="group" aria-labelledby="corp-tools-label" className="corp-form-tools">
-            {TOOLS.map(([v, l]) => {
-              const on = f.tools.includes(v);
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggleTool(v)}
-                  className={`corp-form-tool${on ? " on" : ""}`}
-                >
-                  {l}
-                </button>
-              );
-            })}
-          </div>
         </div>
         <div className="corp-form-span">
           <label htmlFor="corp-message" style={label}>Anything else (optional)</label>

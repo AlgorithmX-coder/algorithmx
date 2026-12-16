@@ -434,7 +434,6 @@ export default function ReadingRoom({
                   </ul>
                   <div className="dc-doors">
                     <Link className="btn" href="/corporate#enquiry">Get in touch {ARR}</Link>
-                    <Link className="btn" data-kind="ghost" href="/corporate#policy">Write our AI policy, free</Link>
                   </div>
                 </div>
               </aside>

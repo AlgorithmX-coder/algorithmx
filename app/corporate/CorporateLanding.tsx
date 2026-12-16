@@ -12,7 +12,6 @@ import CorporateBrand from "./CorporateBrand";
 import EnquiryForm from "./EnquiryForm";
 import HeroVideo from "./HeroVideo";
 import HeroSim from "./HeroSim";
-import PolicyBuilder from "./PolicyBuilder";
 
 /**
  * The corporate landing page: Cyber Secured, the one thing a firm buys.
@@ -597,11 +596,6 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
               <Link href="/corporate/eu-ai-act">EU AI Act, Article 4</Link>
               <Link href="/corporate/uk-gdpr">UK GDPR and the ICO</Link>
             </p>
-          </FadeUp>
-          <FadeUp delay={0.08}>
-            <div style={{ marginTop: 30 }}>
-              <PolicyBuilder />
-            </div>
           </FadeUp>
         </section>
 
