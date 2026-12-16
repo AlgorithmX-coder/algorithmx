@@ -160,8 +160,8 @@ export function seatsTakenLine(seatsPurchased: number): string {
   return `All ${seatsPurchased} seats are taken.`;
 }
 
-/* Who to ask, in a sentence: the lead by name, or the firm's admin. */
+/* Who to ask, in a sentence: the lead by name, or the company's admin. */
 export function askLine(leadName: string | null | undefined, what: string): string {
-  const who = leadName?.trim() || "your firm's admin";
+  const who = leadName?.trim() || "your company's admin";
   return `Ask ${who} ${what}`;
 }

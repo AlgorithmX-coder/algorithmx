@@ -38,7 +38,7 @@ export default async function CyberSecuredHome() {
         <h1 className="cf-h1">Your firm reserves your seat. Then you are <span className="cf-grad">in</span>.</h1>
         <p className="cf-lead">{CYBER_SECURED_NAME} is licensed by firms, one seat per person. Your admin sends an invite link that claims your seat; open that link while signed in as {session.user.email}.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/corporate" className="cf-btn cf-btn-pri">About {CYBER_SECURED_NAME} for firms</Link>
+          <Link href="/corporate" className="cf-btn cf-btn-pri">About {CYBER_SECURED_NAME} for companies</Link>
           <a href="mailto:admissions@algorithmx.co.uk" className="cf-btn">Email admissions</a>
         </div>
       </Frame>

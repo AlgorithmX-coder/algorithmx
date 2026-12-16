@@ -8,7 +8,7 @@ import CorporateSubpage from "../CorporateSubpage";
  * The reading is dated on the page; check it at each refresh of the course.
  */
 export const metadata: Metadata = {
-  title: "EU AI Act Article 4: the AI literacy duty for firms | Cyber Secured by AlgorithmX",
+  title: "EU AI Act Article 4: the AI literacy duty for companies | Cyber Secured by AlgorithmX",
   description:
     "Since February 2025, firms that deploy AI have had a duty to ensure their staff are AI literate. What Article 4 asks, whether it reaches a UK firm, what counts as evidence, and where Cyber Secured fits.",
   alternates: { canonical: "https://algorithmx.io/corporate/eu-ai-act" },
