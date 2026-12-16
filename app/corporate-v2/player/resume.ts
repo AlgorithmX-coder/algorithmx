@@ -21,7 +21,9 @@ import type { V2Screen } from "./screens";
  * item so an edited manifest never restores the wrong question. */
 export type ProveRef = { s: "t" | "b"; i: number; o?: number[]; h: string };
 export type ProveSnap = { refs: ProveRef[]; answers: (string | null)[] };
-export type CorpSnapshot = { v: 1; at: number; phase: Phase; legacy: number; prove?: ProveSnap };
+/* pv: the module's placesVersion when the snapshot was saved (absent on a
+ * module that has none, and on every save from before it existed). */
+export type CorpSnapshot = { v: 1; at: number; phase: Phase; legacy: number; prove?: ProveSnap; pv?: number };
 
 /* What the live route reads back for a module that is not complete. */
 export type ResumeFrom = { phase: Phase; legacy?: number; snap?: CorpSnapshot | null };
@@ -117,7 +119,23 @@ export function parseSnapshot(raw: unknown): CorpSnapshot | null {
   if (s.v !== 1 || !Number.isInteger(s.at) || !Number.isInteger(s.legacy)) return null;
   if (s.phase !== "learn" && s.phase !== "practise" && s.phase !== "prove" && s.phase !== "done") return null;
   const prove = s.prove && typeof s.prove === "object" && Array.isArray(s.prove.refs) && Array.isArray(s.prove.answers) ? s.prove : undefined;
-  return { v: 1, at: s.at as number, phase: s.phase, legacy: s.legacy as number, prove };
+  const pv = Number.isInteger(s.pv) ? (s.pv as number) : undefined;
+  return { v: 1, at: s.at as number, phase: s.phase, legacy: s.legacy as number, prove, ...(pv !== undefined ? { pv } : {}) };
+}
+
+/* A saved place from before the module's screens last moved. A module
+ * that sets placesVersion (screens added or removed in Learn, so the saved
+ * numbers now point at different screens) trusts a place only when the
+ * snapshot was saved under that version and agrees with the row. Any other
+ * place is stale: the learner goes back to the start of the phase they
+ * were in, so nobody lands part way into a screen they have not seen, and
+ * a phase already passed stays passed. A module without placesVersion
+ * keeps the exact place, as before. */
+export function isStalePlace(from: ResumeFrom | undefined, placesVersion: number | undefined): boolean {
+  if (!from || placesVersion === undefined) return false;
+  const snap = from.snap;
+  if (!snap || snap.pv !== placesVersion) return true;
+  return snap.phase !== from.phase || (from.legacy !== undefined && snap.legacy !== from.legacy);
 }
 
 /* The screen a saved (phase, legacy screen) points at. The exact screen
@@ -149,9 +167,18 @@ export function screenFor(screens: V2Screen[], phase: Phase, legacy?: number): n
  *    without it: the first Prove item, with a fresh draw;
  *  - a finished attempt that did not pass (phase "done", not complete): the
  *    result with its Try again when the attempt is restored, else the first
- *    Prove item. */
-export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, answers: (string | null)[] | null): number {
+ *    Prove item;
+ *  - a stale place (isStalePlace): the start of its phase, and in Prove
+ *    the first unanswered item of a restored attempt. */
+export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, answers: (string | null)[] | null, placesVersion?: number): number {
   if (!from) return 0;
+  if (isStalePlace(from, placesVersion) && from.phase !== "done") {
+    const start = screens.findIndex((s) => s.phase === from.phase);
+    if (start < 0) return 0;
+    if (from.phase !== "prove" || !answers) return start;
+    const open = answers.indexOf(null);
+    return start + (open < 0 ? answers.length - 1 : open);
+  }
   const proveStart = screens.findIndex((s) => s.phase === "prove");
   if (from.phase === "done") {
     const result = screens.findIndex((s) => s.kind === "result");
