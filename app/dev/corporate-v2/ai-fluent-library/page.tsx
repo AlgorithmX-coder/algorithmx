@@ -4,6 +4,7 @@ import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 import { FLUENT_MODULE_101 } from "@/app/ai-fluent/manifests/module101";
 import { FLUENT_MODULE_102 } from "@/app/ai-fluent/manifests/module102";
+import { FLUENT_MODULE_103 } from "@/app/ai-fluent/manifests/module103";
 import { FLUENT_MODULE_104 } from "@/app/ai-fluent/manifests/module104";
 import { FLUENT_MODULE_105 } from "@/app/ai-fluent/manifests/module105";
 import { FLUENT_MODULE_301 } from "@/app/ai-fluent/manifests/module301";
@@ -25,6 +26,7 @@ export const metadata = { title: "AI Fluent library · preview" };
 const LIBRARY: Record<number, ModuleManifest> = {
   101: FLUENT_MODULE_101,
   102: FLUENT_MODULE_102,
+  103: FLUENT_MODULE_103,
   104: FLUENT_MODULE_104,
   105: FLUENT_MODULE_105,
   301: FLUENT_MODULE_301,

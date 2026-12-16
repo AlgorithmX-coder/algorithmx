@@ -24,6 +24,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   drawings: "Drawings and CAD files",
   sheets: "Spreadsheets",
   invoices: "Invoices and payments",
+  files: "Reading your files",
 };
 
 /* Topics short enough to show open, one line under another. */

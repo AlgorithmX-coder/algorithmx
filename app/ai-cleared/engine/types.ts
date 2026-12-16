@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices";
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -576,6 +576,44 @@ export interface BinsPractise {
   requests: BinsRequest[];
   /* The account the tool shows. Default: the company account. */
   tier?: SimTier;
+}
+
+/* AI Fluent library: the file desk (fluent-files, module 103). The files
+ * for one job lie on the learner's desk. One at a time, each goes on a pile
+ * ("send it", "fix it first", "leave it out"), marked at once with its
+ * reason. A `trap` file looks right and is not: an older version, or one
+ * that must not go in. Then the learner chooses the first line of the
+ * request. Scores nothing: like the bins, it unlocks the next practice. */
+export interface FileDeskFile {
+  id: string;
+  /* The file name as the desk shows it: "Pool works programme v3.pdf". */
+  name: string;
+  kind: "pdf" | "scan" | "doc" | "sheet" | "photo";
+  /* One line under the name: "PDF, 4 pages · from the contractor, 12 January". */
+  meta: string;
+  /* What the file shows when it is opened, a line or page at a time. */
+  preview: string[];
+  /* Scanned on its side: drawn turned, until it is on a pile. */
+  sideways?: boolean;
+  /* A spreadsheet drawn as a small table: its column headings, a few rows
+   * blanked out (nothing that reads as a real person), and the preview
+   * lines below it ("212 rows"). */
+  grid?: { columns: string[]; blankRows: number };
+  /* The id of the right pile. */
+  pile: string;
+  why: string;
+  trap?: boolean;
+}
+export interface FileDeskPractise {
+  kind: "fileDesk";
+  /* The job, on the desk's title bar. */
+  title: string;
+  task: string;
+  scene: string;
+  piles: { id: string; label: string; hint: string }[];
+  files: FileDeskFile[];
+  /* After the files: the first line of the request, chosen. */
+  ask: { stem: string; options: CheckRunChoice[] };
 }
 
 /* AI Fluent library: the check-it practice (fluent-checkrun, modules 104
@@ -1211,7 +1249,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
