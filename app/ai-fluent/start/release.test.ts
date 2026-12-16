@@ -80,7 +80,8 @@ describe("the picker while the library switch is off", () => {
     await render();
     const shown = (state.pickerProps?.modules ?? []) as { n: number }[];
     expect(shown.map((m) => m.n)).toEqual(LIBRARY.filter((m) => m.available).map((m) => m.n));
-    expect(shown.length).toBeLessThan(LIBRARY.length);
+    /* Every module may be built by now; none that is not available is shown. */
+    expect(shown.every((m) => LIBRARY.find((r) => r.n === m.n)?.available)).toBe(true);
   });
 
   it("refuses to save a plan for an edition 1 learner, and changes nothing", async () => {
