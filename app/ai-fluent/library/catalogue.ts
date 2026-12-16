@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 330, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 330, 331, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -126,7 +126,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
   job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Turn messy shop-floor records into action." }),
   job("drawings", "I look after repairs and building records", { n: 330, title: "Repairs, contractors and building records", minutes: 20, promise: "Let AI sort repairs and read the registers, and never let it bury a hazard or call a certificate current." }),
-  job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Work faster and keep every result traceable." }),
+  job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Use AI to summarise results, papers and SOP changes faster, with every blank left blank, every reference read and the raw file untouched." }),
   job("customers", "I prepare for sales meetings", { n: 332, title: "Win the meeting", minutes: 25, promise: "Walk in prepared, and leave with a follow-up you can stand behind." }),
   job("customers", "I write posts and adverts", { n: 333, title: "Publish without regret", minutes: 25, promise: "Turn one story into a week of posts that pass the advertising rules." }),
   job("customers", "I make designs, pictures or music", { n: 334, title: "Create with AI, keep it yours", minutes: 25, promise: "Use AI for rough ideas without losing your rights, style or trust." }),
