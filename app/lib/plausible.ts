@@ -1,22 +1,28 @@
 /* Plausible custom events (goals). Client-safe, no React.
  *
- * PlausibleScript.tsx loads https://plausible.io/js/script.js only when
- * NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set. With the variable unset nothing
- * here does anything: no queue, no call, no storage write.
+ * PlausibleScript.tsx loads Plausible only when NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID
+ * or NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set. With both unset nothing here does
+ * anything: no queue, no call, no storage write.
  *
  * With it set, a goal can fire before the script has finished loading
  * (a goal on page mount runs straight after hydration, while the script
  * loads afterInteractive). Plausible's documented answer is a queue stub:
  * calls push onto window.plausible.q, and script.js replays the queue when
- * it arrives. We install that stub only when the domain is set.
+ * it arrives. We install that stub only when Plausible is configured.
+ *
+ * Every goal carries the page address grouped by route (analyticsUrl), the
+ * same as page views, so the older script never sends the raw address.
  *
  * Nothing here ever throws: analytics must never break a page. */
+
+import { analyticsUrl } from "./analyticsPath";
 
 export type PlausibleProps = Record<string, string | number | boolean>;
 
 export type PlausibleOptions = {
   props?: PlausibleProps;
   revenue?: { currency: string; amount: number };
+  url?: string;
 };
 
 type PlausibleFn = ((event: string, opts?: PlausibleOptions) => void) & { q?: unknown[] };
@@ -39,7 +45,7 @@ function plausibleFn(): PlausibleFn | null {
   const w = view();
   if (typeof w.plausible === "function") return w.plausible;
   /* Literal access so Next inlines it into the client bundle. */
-  if (!process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN) return null;
+  if (!process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && !process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID) return null;
   const stub: PlausibleFn = function (...args: unknown[]) {
     (stub.q = stub.q || []).push(args);
   };
@@ -47,13 +53,26 @@ function plausibleFn(): PlausibleFn | null {
   return stub;
 }
 
+/** The goal options plus the grouped page address, when there is one. */
+function withUrl(opts?: GoalOptions): PlausibleOptions {
+  const out: PlausibleOptions = {};
+  if (opts?.props) out.props = opts.props;
+  if (opts?.revenue) out.revenue = opts.revenue;
+  try {
+    const href = window.location?.href;
+    if (href) out.url = analyticsUrl(href);
+  } catch {
+    /* No address: Plausible groups it through transformRequest instead. */
+  }
+  return out;
+}
+
 /** Fire the goal; true when it was handed to Plausible (or its queue). */
 function fire(name: string, opts?: GoalOptions): boolean {
   try {
     const fn = plausibleFn();
     if (!fn) return false;
-    if (opts && (opts.props || opts.revenue)) fn(name, opts);
-    else fn(name);
+    fn(name, withUrl(opts));
     return true;
   } catch {
     return false;
