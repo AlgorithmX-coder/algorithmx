@@ -20,6 +20,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { practisesOf, resolveTrack, type CheckRunDoc, type CheckRunLine, type CheckRunPlan, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
+import { DIM, dimLabelAt, doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
 import { current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
 export default function CheckRunPractice({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, learnerName, tool }: PracticeProps<CheckRunPractise>) {
@@ -203,8 +204,10 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
                   {fill(doc.title)}
                   {doc.meta && <small>{fill(doc.meta)}</small>}
                 </h3>
-                {doc.plan && <Plan plan={doc.plan} fill={fill} />}
+                {/* a drawing's notes and tag list come first, so what a check
+                    asks for is in reach without scrolling past the sheet */}
                 <DocBody d={doc} fill={fill} live={doc.id === target} marks={marks} onPick={pick} />
+                {doc.plan && <Plan plan={doc.plan} fill={fill} live={doc.id === target} marks={marks} onPick={pick} />}
               </div>
             )}
           </div>
@@ -230,11 +233,15 @@ function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill: (x: s
     );
   };
   return (
-    <div className="fck-body">
-      {(d.lines ?? []).map((l, i) => {
-        const k = lineKey("l", i, l.key);
-        return <div key={k}>{line(l, k)}</div>;
-      })}
+    <div className="fck-body" data-kind={d.kind}>
+      {d.lines && (
+        <div className="fck-lines">
+          {d.lines.map((l, i) => {
+            const k = lineKey("l", i, l.key);
+            return <div key={k}>{line(l, k)}</div>;
+          })}
+        </div>
+      )}
       {d.table && (
         <div className="fck-sheet">
           <table>
@@ -299,43 +306,205 @@ function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill: (x: s
   );
 }
 
-/* A plain floor plan: rooms, door tags and figured dimensions, drawn from
- * the manifest. Read by its text alternative; the tags and notes beside it
- * are the parts a learner picks. */
-function Plan({ plan, fill }: { plan: CheckRunPlan; fill: (x: string) => string }) {
+/* The sheet: a general arrangement plan drawn from the manifest, with walls
+ * cut for real openings, door swings, windows, grids, figured dimensions, a
+ * north point and a title block. It reads by its text alternative. On the
+ * file a check is about, a tag on the drawing can be clicked as well as its
+ * button in the tag list below; the list is the keyboard route. "Open
+ * larger" draws the sheet wider inside its own scrolling box, so a phone
+ * can pan across it while the page itself never scrolls sideways. */
+function Plan({ plan, fill, live, marks, onPick }: { plan: CheckRunPlan; fill: (x: string) => string; live: boolean; marks: Record<string, string>; onPick: (k: string) => void }) {
+  const [zoom, setZoom] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; l: number; t: number; moved: boolean } | null>(null);
+  const moved = useRef(false);
+  const openings = [...plan.doors, ...plan.windows];
+  const pieces = plan.walls.map((w) => ({ ext: !!w.ext, rects: wallPieces(w, openings) }));
+  const tOf = (o: { x: number; y: number; wall: "h" | "v"; width: number }) => wallOf(plan.walls, o)?.t ?? 100;
+  const tb = plan.titleBlock;
+  const tbH = plan.y + plan.h - 400 - tb.y;
+  /* a row with a label takes a label line and a value line; a row without
+   * one continues the value above */
+  const rowY: number[] = [];
+  let ry = tb.y + 2200;
+  for (const r of tb.rows) {
+    if (r.label) ry += rowY.length ? 1250 : 0;
+    else ry += 560;
+    rowY.push(ry);
+  }
+  const revTop = ry + 1750;
+  const n = plan.north;
+
+  /* a mouse can drag the larger sheet about; touch scrolls it natively */
+  const down = (e: React.PointerEvent) => {
+    moved.current = false;
+    if (!zoom || e.pointerType !== "mouse" || e.button !== 0 || !box.current) return;
+    drag.current = { x: e.clientX, y: e.clientY, l: box.current.scrollLeft, t: box.current.scrollTop, moved: false };
+  };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || !box.current) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    d.moved = moved.current = true;
+    box.current.scrollLeft = d.l - dx;
+    box.current.scrollTop = d.t - dy;
+  };
+  const up = () => {
+    drag.current = null;
+  };
+
   return (
-    <figure className="fck-plan-fig">
-      <svg viewBox={`0 0 ${plan.w} ${plan.h}`} role="img" aria-label={fill(plan.alt)}>
-        {plan.rooms.map((r, i) => (
-          <g key={i}>
-            <rect x={r.x} y={r.y} width={r.w} height={r.h} className="fck-room" />
-            {r.label && (
-              <text x={r.x + r.w / 2} y={r.y + r.h / 2} className="fck-room-t">
-                {fill(r.label)}
+    <figure className="fck-ga" data-zoom={zoom ? "1" : "0"}>
+      <div className="fck-ga-bar">
+        <button type="button" className="fck-ga-zoom" aria-pressed={zoom} onClick={() => setZoom((z) => !z)}>
+          {zoom ? "Fit to width" : "Open larger"}
+        </button>
+        {zoom && <span className="fck-ga-tip">Drag or scroll to move around the sheet.</span>}
+      </div>
+      <div
+        className="fck-ga-box"
+        ref={box}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerLeave={up}
+        onClickCapture={(e) => {
+          if (moved.current) {
+            e.stopPropagation();
+            moved.current = false;
+          }
+        }}
+      >
+        <svg viewBox={`${plan.x} ${plan.y} ${plan.w} ${plan.h}`} role="img" aria-label={fill(plan.alt)}>
+          <rect x={plan.x + 200} y={plan.y + 200} width={plan.w - 400} height={plan.h - 400} className="fck-ga-border" />
+
+          {/* grids, under everything */}
+          {plan.grids.map((g) => {
+            const [x1, y1, x2, y2] = g.axis === "x" ? [g.at, g.from + 450, g.at, g.to] : [g.from + 450, g.at, g.to, g.at];
+            const [bx, by] = g.axis === "x" ? [g.at, g.from] : [g.from, g.at];
+            return (
+              <g key={g.label} className="fck-ga-grid">
+                <line x1={x1} y1={y1} x2={x2} y2={y2} />
+                <circle cx={bx} cy={by} r={450} />
+                <text x={bx} y={by} fontSize={460}>
+                  {g.label}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* walls: every outline first, then every fill over them, so the
+              walls join with no lines across the joints */}
+          {pieces.map((p, i) => p.rects.map((r, j) => <rect key={`o${i}-${j}`} x={r.x} y={r.y} width={r.w} height={r.h} className="fck-ga-wo" />))}
+          {[...pieces.filter((p) => !p.ext), ...pieces.filter((p) => p.ext)].map((p, i) =>
+            p.rects.map((r, j) => <rect key={`f${i}-${j}`} x={r.x} y={r.y} width={r.w} height={r.h} className={p.ext ? "fck-ga-we" : "fck-ga-wi"} />),
+          )}
+
+          {plan.windows.map((o, i) => {
+            const r = windowRect(o, tOf(o));
+            return (
+              <g key={i} className="fck-ga-win">
+                <rect x={r.x} y={r.y} width={r.w} height={r.h} />
+                {o.wall === "h" ? <line x1={r.x} y1={o.y} x2={r.x + r.w} y2={o.y} /> : <line x1={o.x} y1={r.y} x2={o.x} y2={r.y + r.h} />}
+              </g>
+            );
+          })}
+
+          {plan.doors.map((d) => (
+            <g key={d.tag} className="fck-ga-door">
+              {doorPaths(d, tOf(d)).map((p, i) => (
+                <path key={i} d={p} />
+              ))}
+            </g>
+          ))}
+
+          {plan.rooms.map((r) => {
+            /* a label over two lines stays centred on its point */
+            const rows = fill(r.label).split("\n");
+            const size = r.size ?? 560;
+            return (
+              <text key={r.label} x={r.x} y={r.y} className="fck-ga-room" fontSize={size}>
+                {rows.map((row, i) => (
+                  <tspan key={i} x={r.x} dy={i === 0 ? -((rows.length - 1) * size * 1.15) / 2 : size * 1.15}>
+                    {row}
+                  </tspan>
+                ))}
               </text>
-            )}
-          </g>
-        ))}
-        {plan.dims.map((d, i) => (
-          <g key={i} className="fck-dim">
-            <line x1={d.x1} y1={d.y1} x2={d.x2} y2={d.y2} />
-            <line x1={d.x1 - 3} y1={d.y1 - 3} x2={d.x1 + 3} y2={d.y1 + 3} />
-            <line x1={d.x2 - 3} y1={d.y2 - 3} x2={d.x2 + 3} y2={d.y2 + 3} />
-            <text x={(d.x1 + d.x2) / 2 + (d.x1 === d.x2 ? 4 : 0)} y={(d.y1 + d.y2) / 2 - (d.y1 === d.y2 ? 3 : 0)}>
-              {fill(d.text)}
+            );
+          })}
+
+          {plan.dims.map((d, i) => {
+            const at = dimLabelAt(d);
+            const tick = (x: number, y: number) => <line x1={x - 220} y1={y + 220} x2={x + 220} y2={y - 220} />;
+            return (
+              <g key={i} className="fck-ga-dim">
+                <line x1={d.x1} y1={d.y1} x2={d.x2} y2={d.y2} />
+                {tick(d.x1, d.y1)}
+                {tick(d.x2, d.y2)}
+                <text x={at.x} y={at.y} fontSize={DIM.size} transform={at.upright ? `rotate(-90 ${at.x} ${at.y})` : undefined}>
+                  {fill(d.text)}
+                </text>
+              </g>
+            );
+          })}
+
+          {plan.doors.map((d) => {
+            const c = tagAt(d, tOf(d));
+            const state = marks[d.tag] ?? "";
+            const pickable = live && !state;
+            return (
+              <g key={d.tag} className="fck-ga-tag" data-state={state} data-live={pickable ? "1" : undefined} onClick={pickable ? () => onPick(d.tag) : undefined}>
+                <rect x={c.x - TAG.w / 2} y={c.y - TAG.h / 2} width={TAG.w} height={TAG.h} rx={110} />
+                <text x={c.x} y={c.y} fontSize={420}>
+                  {d.tag}
+                </text>
+              </g>
+            );
+          })}
+
+          <g className="fck-ga-north">
+            <circle cx={n.x} cy={n.y} r={620} />
+            <path d={`M${n.x} ${n.y - 560}L${n.x + 300} ${n.y + 380}L${n.x} ${n.y + 200}L${n.x - 300} ${n.y + 380}Z`} />
+            <text x={n.x + 950} y={n.y} fontSize={520}>
+              N
             </text>
           </g>
-        ))}
-        {plan.doors.map((d) => (
-          <g key={d.tag} className="fck-door">
-            <circle cx={d.x} cy={d.y} r={7} />
-            <text x={d.x} y={d.y}>
-              {d.tag.replace(/^D/, "")}
+
+          <g className="fck-ga-tb">
+            <rect x={tb.x} y={tb.y} width={tb.w} height={tbH} />
+            <text x={tb.x + 400} y={tb.y + 900} fontSize={520} className="fck-ga-tb-firm">
+              {fill(tb.firm)}
             </text>
+            <line x1={tb.x} y1={tb.y + 1600} x2={tb.x + tb.w} y2={tb.y + 1600} />
+            {tb.rows.map((r, i) => {
+              const y = rowY[i];
+              return (
+                <g key={i}>
+                  {r.label && (
+                    <text x={tb.x + 400} y={y} fontSize={320} className="fck-ga-tb-l">
+                      {fill(r.label)}
+                    </text>
+                  )}
+                  <text x={tb.x + 400} y={y + 560} fontSize={r.label === "Sheet" || r.label === "Revision" ? 560 : 440} className="fck-ga-tb-v">
+                    {fill(r.value)}
+                  </text>
+                </g>
+              );
+            })}
+            <line x1={tb.x} y1={revTop - 600} x2={tb.x + tb.w} y2={revTop - 600} />
+            <text x={tb.x + 400} y={revTop} fontSize={320} className="fck-ga-tb-l">
+              Revisions
+            </text>
+            {tb.revisions.map((r, i) => (
+              <text key={i} x={tb.x + 400} y={revTop + 650 + i * 620} fontSize={360} className="fck-ga-tb-v">
+                {r.map((c) => fill(c)).join("   ")}
+              </text>
+            ))}
           </g>
-        ))}
-      </svg>
+        </svg>
+      </div>
     </figure>
   );
 }
-
