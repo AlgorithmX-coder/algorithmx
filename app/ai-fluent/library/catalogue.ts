@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 301, 303, 304, 305, 306, 307, 308, 309, 310, 312, 314, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 341, 344, 345, 346, 347, 348, 350, 351, 352, 353, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 301, 303, 304, 305, 306, 307, 308, 309, 310, 312, 314, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 341, 343, 344, 345, 346, 347, 348, 350, 351, 352, 353, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -138,7 +138,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("care", "I do letters and papers for a clinic", { n: 340, title: "Behind the clinic", minutes: 25, promise: "Letters, minutes and papers for health teams, inside the rules.", nations: "Written from NHS England guidance. The other nations have their own." }),
   job("care", "I write care notes after visits", { n: 341, title: "Care notes that are true", minutes: 15, promise: "A care note with AI, from your phone: what you saw, did and heard, with every medicine as the MAR chart (medicines administration record) shows it.", phoneFirst: true, nations: "Written from CQC's rules for England and NICE guidance. The other nations have their own." }),
   job("care", "I write up assessments and case notes", { n: 342, title: "Think first, then draft", minutes: 25, promise: "Use AI for write-ups without handing over your judgement." }),
-  job("care", "I plan lessons and write reports", { n: 343, title: "Plan, adapt, report", minutes: 25, promise: "Better resources and reports, with every child's details kept safe.", nations: "Exam rules are JCQ's, for England, Wales and Northern Ireland. Scotland differs." }),
+  job("care", "I plan lessons and write reports", { n: 343, title: "Plan, adapt, report", minutes: 25, promise: "Use AI to plan lessons, adapt resources and draft reports, with pupil details only as your school allows, and every line checked against your own records.", nations: "Written from Department for Education guidance and Ofqual, which apply in England. For coursework, your exam board's rules decide. Elsewhere in the UK, follow your own nation's guidance and your school's policy." }),
   job("research", "I write briefings and letters for the public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters with every figure traced to its source." }),
   job("customers", "I write bids and fundraising appeals", { n: 345, title: "Raise it right", minutes: 25, promise: "Warm bids and appeals, with every claim checked against your records and the Code.", nations: "The Fundraising Regulator covers England, Wales and Northern Ireland. In Scotland, complaints about Scottish-registered charities working there go to the Scottish Fundraising Adjudication Panel." }),
   /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
