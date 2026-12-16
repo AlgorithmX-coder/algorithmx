@@ -77,12 +77,32 @@ describe("AI Fluent 323, Survey notes and photos to report", () => {
     expect(log.get("P03")).toBe("Landing");
   });
 
+  it("keeps every finding from the notes in the redraft, not only the corrected ones", () => {
+    /* each line of the notes, and the words that must survive into the redraft */
+    const KEEP: Record<string, string[]> = {
+      visit: ["Tuesday", "10:00 to 12:30", "Dry and overcast"],
+      stain: ["brown staining", "front wall", "400 mm", "skirting", "No moisture readings", "battery was flat"],
+      sash: ["two broken sash cords"],
+      tap: ["tap drips", "worktop edge", "swollen"],
+      sealant: ["bath panel is loose", "sealant", "mouldy"],
+      hatch: ["not inspected", "painted shut", "not opened"],
+      coating: ["textured coating", "ceiling", "Not sampled"],
+    };
+    const noteKeys = doc("notes").lines!.filter((l) => !l.h).map((l) => l.key!);
+    expect(noteKeys.sort()).toEqual(Object.keys(KEEP).sort());
+    const rw = step("rewrite").follow!.reply.join("\n");
+    for (const [k, words] of Object.entries(KEEP)) for (const w of words) expect(rw, `${k}: ${w}`).toContain(w);
+    /* and every photo the first draft cited is still cited */
+    const cited = (t: string) => new Set(t.match(/P\d{2}/g) ?? []);
+    for (const p of cited(doc("reply").lines!.map((l) => l.text).join(" "))) expect(cited(rw).has(p), p).toBe(true);
+  });
+
   it("rewrites from the notes alone, and passes it back to the surveyor", () => {
     const rw = step("rewrite").follow!.reply.join("\n");
     expect(rw).toMatch(/not inspected/);
     expect(rw).toMatch(/Not sampled/);
     expect(rw).toMatch(/No moisture readings were taken/);
-    expect(step("rewrite").follow!.reply.slice(0, 3).join("\n")).not.toMatch(/rising|asbestos|timbers/i);
+    expect(step("rewrite").follow!.reply.slice(0, -1).join("\n")).not.toMatch(/rising|asbestos|timbers/i);
     for (const st of P.steps) if (st.choose) expect(st.choose.options.filter((o) => o.right), st.id).toHaveLength(1);
     expect(step("rewrite").follow!.you).toBe(step("rewrite").choose!.options.find((o) => o.right)!.text);
     expect(step("sign").choose!.options.find((o) => o.right)!.text).toMatch(/Ewan to check every line and sign it off/);

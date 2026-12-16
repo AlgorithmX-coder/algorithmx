@@ -127,8 +127,11 @@ const CHECK_RUN: CheckRunPractise = {
       follow: {
         you: "Use only words from the notes, and list what you inferred.",
         reply: [
-          "Front bedroom: brown staining on the inside of the front wall, about 400 mm wide, at skirting level (P01). No moisture readings were taken.",
-          "Roof space: not inspected. The hatch was painted shut (P03).",
+          "Visit: Tuesday, 10:00 to 12:30. Dry and overcast.",
+          "Front bedroom: brown staining on the inside of the front wall, about 400 mm wide, at skirting level (P01). No moisture readings were taken: the meter battery was flat. The bay window has two broken sash cords (P06).",
+          "Kitchen: the tap drips, and the worktop edge beside the sink is swollen (P02).",
+          "Bathroom: the bath panel is loose, and the sealant along the bath is mouldy (P05).",
+          "Roof space: not inspected. The hatch was painted shut and not opened (P03).",
           "Boiler cupboard: textured coating on the ceiling (P04). Not sampled.",
           "What I inferred, now removed: \"rising damp\", \"inspected\", the timbers and insulation, and \"does not contain asbestos\".",
         ],
