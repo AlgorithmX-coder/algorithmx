@@ -22,7 +22,7 @@ const step = (id: string) => P.steps.find((s) => s.id === id)!;
 const plain = (key: string) => PLAIN_LINES.find((l) => l.key === key)!;
 const decision = (key: string) => DECISION_LINES.find((l) => l.key === key)!;
 const CU = "https://www.fca.org.uk/publications/good-and-poor-practice/consumer-understanding-good-practice-areas-improvement";
-const AI = "https://www.fca.org.uk/publications/good-and-poor-practice/ai-financial-services-good-practice-and-areas-improvement";
+const AI = "https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services";
 const FG = "https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf";
 const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
 const card = (t: string) => cards.find((c) => c.title === t)!;

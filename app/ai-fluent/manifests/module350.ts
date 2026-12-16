@@ -200,7 +200,7 @@ const CHECK_RUN: CheckRunPractise = {
 
 const CU = { label: "FCA, Consumer understanding: good practice and areas for improvement, 13 March 2026", href: "https://www.fca.org.uk/publications/good-and-poor-practice/consumer-understanding-good-practice-areas-improvement" };
 const FG22_5 = { label: "FCA, FG22/5 Consumer Duty guidance, July 2022", href: "https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf" };
-const AI = { label: "FCA, AI in financial services: good practice and areas for improvement, October 2026", href: "https://www.fca.org.uk/publications/good-and-poor-practice/ai-financial-services-good-practice-and-areas-improvement" };
+const AI = { label: "FCA, AI in financial services: good practice and areas for improvement, October 2026", href: "https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services" };
 
 export const FLUENT_MODULE_350: ModuleManifest = {
   n: 350,
