@@ -46,13 +46,17 @@ describe("AI Fluent 314, Fair quotes, clean tenders", () => {
     if (rules.kind !== "cards") throw new Error("rules");
     const text = strings(rules).join("\n");
     expect(text).toMatch(/suppliers' use of AI is not prohibited/);
-    expect(text).toMatch(/should not be scored or taken into account when assessing a tender/);
+    /* not scored: the example questions only, and the tender documents say what is scored */
+    expect(text).toMatch(/example questions on how a supplier used AI are for information only: they should not be scored or taken into account when assessing a tender/);
+    expect(text).toMatch(/Whether any question is scored should be set out in the tender notice or tender documents/);
     expect(text).toMatch(/statements, facts or references that look plausible but are false/);
-    expect(text).toMatch(/with the support of AI, not a reliance on it/);
-    /* who it is for, and what kind of document: guidance, never a rule */
-    expect(rules.eyebrow).toBe("Learn · the guidance");
-    expect(rules.lead).toMatch(/guidance written for central government buyers, and other public bodies may choose to follow it/);
-    expect(rules.lead).toMatch(/It is not law/);
+    /* support, not reliance: a general point in the note, not about scoring bids */
+    expect(text).toMatch(/As a general point, not only about bids, the note says decisions should be made with the support of AI systems, not a reliance on them/);
+    /* who it is for, and what kind of document: a policy note, not law, never a rule; the note never calls itself guidance */
+    expect(rules.eyebrow).toBe("Learn · the policy note");
+    expect(rules.lead).toMatch(/Cabinet Office policy note .* for central government departments and their agencies/);
+    expect(rules.lead).toMatch(/It is not law, and other public bodies may choose to apply it/);
+    expect(all).not.toMatch(/guidance/i);
     expect(all).not.toMatch(/\brules?\b/i);
     expect(rules.cards!.flatMap((c) => (c.sources ?? []).map((s) => s.href))).toEqual([PPN, PPN, PPN]);
   });
@@ -116,6 +120,17 @@ describe("AI Fluent 314, Fair quotes, clean tenders", () => {
     expect(line("quotes", "q-c-cons").text).toMatch(/included/i);
     expect(line("quotes", "q-b-cons").text).toMatch(/not included/);
     expect(COMPARISON.cons).toMatch(/All three quotes include/);
+    /* contract length: every quote matches the requirement, so scope is the only gap */
+    expect(line("req", "r-term").text).toMatch(/Twelve-month contract/);
+    for (const k of ["q-a-cons", "q-b-cons", "q-c-cons"]) expect(line("quotes", k).text, k).toMatch(/Twelve-month contract/);
+  });
+
+  it("asks the scoring question only where the answer is certain: PPN 017's own example question", () => {
+    const q = block.prove.find((p) => p.kind === "choose" && p.stem === "How does that change its score?");
+    if (!q || q.kind !== "choose") throw new Error("score item");
+    expect(q.scenario).toMatch(/used its example AI question, for information only/);
+    expect(q.options[q.answer]).toMatch(/not scored/);
+    expect(q.why).toMatch(/example AI questions are for information only/);
   });
 
   it("asks for each fault where it can be seen, and explains its size", () => {

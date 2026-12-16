@@ -111,7 +111,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "All consumables included. Twelve-month contract.", key: "q-a-cons" },
         { text: QUOTES.b.name, h: true },
         { text: `${pounds(QUOTES.b.weeklyIncVat)} a week including VAT, for ${HOURS} hours a week.`, key: "q-b-price" },
-        { text: "Consumables are not included. We supply them and charge at cost each month.", key: "q-b-cons" },
+        { text: "Consumables are not included. We supply them and charge at cost each month. Twelve-month contract.", key: "q-b-cons" },
         { text: QUOTES.c.name, h: true },
         { text: `${pounds(QUOTES.c.hourlyExVat)} an hour plus VAT, ${HOURS} hours a week.`, key: "q-c-price" },
         { text: "Consumables included. Twelve-month contract.", key: "q-c-cons" },
@@ -185,18 +185,21 @@ const CHECK_RUN: CheckRunPractise = {
   ],
 };
 
-/* PPN 017 (read 16 December 2026): a procurement policy note, guidance for
- * central government departments, their executive agencies and
+/* PPN 017 (read 16 December 2026): a Cabinet Office procurement policy note
+ * for central government departments, their executive agencies and
  * non-departmental public bodies; "Other public sector contracting
  * authorities may wish to apply" it. Published 17 February 2025, for
- * procurements from 24 February 2025. Not law, not a standard. Statements
- * relied on: suppliers use of AI "is not prohibited"; the annex questions
- * "should not be scored or taken into account when assessing a tender";
+ * procurements from 24 February 2025. Not law. The note calls itself a
+ * Procurement Policy Note, not guidance, so the copy does too. Statements
+ * relied on: suppliers' use of AI "is not prohibited"; Annex B's example
+ * questions "should not be scored or taken into account when assessing a
+ * tender", and "Whether, and if so how, any questions are to be scored
+ * should be set out in the tender notice" or associated tender documents;
  * outputs where "statements, facts or references appear plausible, but are
  * in fact false"; "Additional due diligence"; controls so suppliers "do not
- * use confidential contracting authority information" (for training AI);
- * "decisions are made with the support of AI systems, not a reliance upon
- * them". */
+ * use confidential contracting authority information" as training data for
+ * AI; and, as a general point, "decisions are made with the support of AI
+ * systems, not a reliance upon them". */
 const PPN = { label: "Cabinet Office, PPN 017: Improving transparency of AI use in procurement, February 2025", href: "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html" };
 
 export const FLUENT_MODULE_314: ModuleManifest = {
@@ -220,18 +223,18 @@ export const FLUENT_MODULE_314: ModuleManifest = {
       heading: "It lines up three quotes in seconds. The award is still yours.",
       lead: "AI can read three quotes, put them in a table and rank them. It can also leave VAT in one price, count a year as 48 weeks and miss what a quote leaves out, and the table looks just as neat. Your part is to make the comparison fair before anyone scores it.",
       note: "By the end you will have checked a comparison of three quotes in {{tool}} and found three faults.",
-      cta: "Start with the guidance",
+      cta: "Start with the policy note",
     },
     {
       kind: "cards",
-      eyebrow: "Learn · the guidance",
-      heading: "Government buyers have written guidance on it.",
-      lead: "PPN 017 is a Cabinet Office policy note on AI in procurement, February 2025. It is guidance written for central government buyers, and other public bodies may choose to follow it. It is not law, but its advice is useful to any buyer.",
+      eyebrow: "Learn · the policy note",
+      heading: "Government buyers have a policy note on it.",
+      lead: "PPN 017 is a Cabinet Office policy note on AI in procurement, February 2025, for central government departments and their agencies. It is not law, and other public bodies may choose to apply it. Its advice is useful to any buyer.",
       cards: [
         {
           title: "Suppliers may use AI",
           tag: "PPN 017",
-          body: "The note says suppliers' use of AI is not prohibited when they bid. A buyer may ask how they used it, and the note says those answers should not be scored or taken into account when assessing a tender.",
+          body: "The note says suppliers' use of AI is not prohibited when they bid. Its example questions on how a supplier used AI are for information only: they should not be scored or taken into account when assessing a tender. Whether any question is scored should be set out in the tender notice or tender documents.",
           sources: [PPN],
         },
         {
@@ -245,7 +248,7 @@ export const FLUENT_MODULE_314: ModuleManifest = {
           title: "Support, not reliance",
           tag: "PPN 017",
           tint: "crit",
-          body: "The note says decisions should be made with the support of AI, not a reliance on it. It also asks buyers to stop suppliers using the buyer's confidential information to train AI.",
+          body: "As a general point, not only about bids, the note says decisions should be made with the support of AI systems, not a reliance on them. On tenders, it asks buyers to put controls in place so suppliers do not use the buyer's confidential information to train AI.",
           sources: [PPN],
         },
       ],
@@ -323,11 +326,11 @@ export const FLUENT_MODULE_314: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Your company follows PPN 017. A supplier answers the AI question: it used AI to draft the bid.",
+          scenario: "Your company follows PPN 017 and used its example AI question, for information only. A supplier answers: it used AI to draft the bid.",
           stem: "How does that change its score?",
           options: ["Mark it down for using AI.", "Mark it up for being open.", "It does not: it is not scored."],
           answer: 2,
-          why: "PPN 017 says suppliers may use AI, and that answers to its AI questions should not be scored or taken into account. Check the bid's claims instead.",
+          why: "PPN 017's example AI questions are for information only: they should not be scored or taken into account. Suppliers may use AI. Check the bid's claims instead.",
         },
         {
           kind: "choose",
