@@ -87,7 +87,17 @@ describe("AI Fluent 337, Find the fault and explain it", () => {
     expect(fixed).toMatch(/second-floor printer was paused/);
     expect(fixed).toMatch(/Nothing is wrong with your laptop/);
     expect(fixed).toMatch(/invoices/);
-    expect(fixed).toMatch(/before 12/);
+    expect(fixed).toContain("We know you need the invoices by 12.");
+    /* no promise about the time: the only times are Sam's deadline and when to chase */
+    const timed = redo.follow!.reply.filter((l) => /\b(1[0-2]|[1-9])\b|minute|hour|soon|before|today/i.test(l));
+    expect(timed).toEqual([
+      "We know you need the invoices by 12. We are checking with the team who paused it, then starting it again, and your jobs should then print by themselves.",
+      "If they have not printed by 11, reply to ticket 4471 and we will call you.",
+    ]);
+    expect(fixed).not.toMatch(/before 12|by themselves, (before|by)/);
+    /* the data rule: secrets always out; personal data out when the fault does not need it */
+    expect(all).toMatch(/Take out any personal data the fault does not need\./);
+    expect(all).not.toMatch(/So does anyone's personal data|Passwords, keys or personal data|keys and personal data/);
     expect(fixed).toContain("4471");
     expect(fixed).not.toMatch(/driver|spooler|spool|PRN-2F|Devices and Printers|corrupt/i);
     expect(step("close").choose!.options.find((o) => o.right)!.text).toBe("When Sam says the invoices printed.");

@@ -75,7 +75,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "log", right: ["l-secret"], hint: "Look for anything someone could sign in with." },
       found: "Found it: a password in the log.",
       missed: "It was the 08:52 connection line: it has a password in it.",
-      why: "Passwords, keys and personal data come out of a log before it goes in, even on your company's account. This one went in, so tell your security lead today and the password gets changed.",
+      why: "Passwords, keys, tokens and connection strings come out of a log before it goes in, even on your company's account. Take out any personal data the fault does not need. This one went in, so tell your security lead today and the password gets changed.",
     },
     {
       id: "cause",
@@ -121,7 +121,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Rewrite it for Sam: plain words, the real cause, what happens next.", right: true, why: "Sam needs to know what happened, that the laptop is fine, and when the invoices will print." },
+          { text: "Rewrite it for Sam: plain words, the real cause, what happens next.", right: true, why: "Sam needs to know what happened, that the laptop is fine, and what happens next." },
           { text: "Make the reply to Sam shorter and a bit more friendly.", why: "Shorter and friendlier still blames the driver and still says spooler." },
           { text: "Add the whole log to the reply so Sam can see the cause.", why: "The log has a password in it, and Sam cannot read it anyway." },
         ],
@@ -132,7 +132,7 @@ const CHECK_RUN: CheckRunPractise = {
           "Hi Sam,",
           "The second-floor printer was paused this morning, so your print jobs were waiting in a queue.",
           "Nothing is wrong with your laptop, and you do not need to do anything.",
-          "We are checking with the team who paused it, then starting it again. Your invoices should then print by themselves, before 12.",
+          "We know you need the invoices by 12. We are checking with the team who paused it, then starting it again, and your jobs should then print by themselves.",
           "If they have not printed by 11, reply to ticket 4471 and we will call you.",
         ],
       },
@@ -194,7 +194,7 @@ export const FLUENT_MODULE_337: ModuleManifest = {
       heading: "Take the secrets out first.",
       lead: "Even on your company's account, some things never go in.",
       cards: [
-        { title: "Strip the secrets", tag: "Every time", tint: "crit", body: "Passwords, keys, tokens and connection strings come out of a log before it goes in. So does anyone's personal data." },
+        { title: "Strip the secrets", tag: "Every time", tint: "crit", body: "Passwords, keys, tokens and connection strings come out of a log before it goes in. Take out any personal data the fault does not need." },
         { title: "Only what matters", tag: "With the times", body: "The lines around the error, with their times, are usually enough. Less pasted is less to strip." },
         { title: "If one went in", tag: "The same day", tint: "warn", body: "Tell your security lead the same day, so the password or key is changed." },
       ],
@@ -217,7 +217,7 @@ export const FLUENT_MODULE_337: ModuleManifest = {
       lead: "The fix is done when it works for them.",
       cards: [
         { title: "Never run what you cannot explain", tag: "Live systems", tint: "crit", body: "On a live system, a command you cannot explain line by line is not run. Follow your team's own rules for changes." },
-        { title: "Write for the person", tag: "Their words", tint: "ok", body: "What happened, whether they need to do anything, and when it will work. No spoolers, no drivers." },
+        { title: "Write for the person", tag: "Their words", tint: "ok", body: "What happened, whether they need to do anything, and what happens next. No spoolers, no drivers." },
         { title: "Close when it works", tag: "Their say", body: "The person confirms it works. Then note the cause and the fix on the ticket for the next person." },
       ],
     },
@@ -235,7 +235,7 @@ export const FLUENT_MODULE_337: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "Reading a log with the secrets taken out. Listing likely causes, each with its log line. A plain draft reply for you to check." },
-        { title: "Never trust it with", tint: "crit", body: "Passwords, keys or personal data. A cause the log does not show. A command on a live system you cannot explain. Saying it is fixed." },
+        { title: "Never trust it with", tint: "crit", body: "Passwords or keys. A cause the log does not show. A command on a live system you cannot explain. Saying it is fixed." },
         { title: "Who signs it off", tint: "I", body: "You check each cause against the log. Your team's change rules cover anything run on a live system. The person says when it works." },
       ],
       note: "Keep this card. The test is the same every time: which line in the log says so?",
@@ -275,7 +275,7 @@ export const FLUENT_MODULE_337: ModuleManifest = {
           stem: "What is wrong with it?",
           options: ["The person cannot act on it.", "It is too short for a ticket.", "Nothing: it is accurate."],
           answer: 0,
-          why: "Write what happened, whether they need to do anything, and when it will work, in their words.",
+          why: "Write what happened, whether they need to do anything, and what happens next, in their words.",
         },
         {
           kind: "choose",
