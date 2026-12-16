@@ -41,4 +41,24 @@ describe("Teams recap with Copilot open at phone width", () => {
     expect(b).toMatch(/\.tmr\[data-copilot="true"\] \.tmr-meet \{\s*display: none;/);
     expect(b).toMatch(/\.tmr\[data-copilot="true"\] \.tmr-cp \{\s*flex: 1 1 auto;\s*width: auto;\s*min-width: 0;/);
   });
+
+  it("shows the meeting or the chat list, one at a time, with the back arrow only then", () => {
+    const all = css("teamsrecap/recap.css");
+    const b = blocks(all, "@container ibt (max-width: 700px)");
+    expect(b).toMatch(/\.tmr\[data-show="meet"\] \.tmr-list,\s*\.tmr\[data-show="list"\] \.tmr-meet \{\s*display: none;/);
+    expect(b).toMatch(/\.tmr\[data-show="list"\] \.tmr-list \{\s*flex: 1 1 auto;\s*width: auto;/);
+    expect(b).toMatch(/\.tmr\[data-show="meet"\] \.tmr-back \{\s*display: grid;/);
+    expect(all).toMatch(/^\.tmr-back \{\s*display: none;\s*\}/m);
+  });
+
+  it("gives the tabs their own row when the meeting is narrower than its header, and keeps Join and Copilot", () => {
+    const all = css("teamsrecap/recap.css");
+    expect(all).toMatch(/\.tmr-meet \{[^}]*container: tmrmeet \/ inline-size;/);
+    const b = blocks(all, "@container tmrmeet (max-width: 600px)");
+    expect(b).toMatch(/\.tmr-head \{\s*height: auto;\s*flex-wrap: wrap;/);
+    expect(b).toMatch(/\.tmr-tabs \{\s*order: 1;\s*flex: 1 0 100%;/);
+    const tight = blocks(all, "@container tmrmeet (max-width: 460px)");
+    expect(tight).toMatch(/\.tmr-extra,\s*\.tmr-vsep \{\s*display: none;/);
+    expect(tight).not.toMatch(/tmr-join[^{]*\{\s*display: none/);
+  });
 });

@@ -204,9 +204,19 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
   const cp = props.tool === "copilot";
   const pane = cp ? props.copilot ?? null : null;
   const [tab, setTab] = useMaybe<RecapTab>(props.tab, props.onTab, "summary");
+  /* A window as narrow as a phone shows one pane at a time, as the Teams
+   * phone app does: the meeting filling the width with a back arrow to the
+   * chat list, or the list, where the meeting's row brings it back. The CSS
+   * decides by width (recap.css); this says which pane is in front. */
+  const [toList, setToList] = useState(false);
 
   const header = (
     <header className="tmr-head">
+      {layout === "main" && (
+        <button type="button" className="tmr-ib tmr-back" title="Back to Chat" aria-label="Back to Chat" onClick={() => setToList(true)}>
+          <Fl n="arrow_forward_20_regular" s={20} style={{ transform: "scaleX(-1)" }} />
+        </button>
+      )}
       <span className="tmr-tile" aria-hidden="true">
         <T n="calendar_ltr_20_regular" s={20} />
       </span>
@@ -229,7 +239,7 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
           <T n="people_add_20_regular" s={20} />
           {meeting.attendees.length}
         </span>
-        <span className="tmr-ib" title="Meeting details">
+        <span className="tmr-ib tmr-extra" title="Meeting details">
           <T n="text_bullet_list_ltr_20_regular" s={20} />
         </span>
         {cp && (
@@ -241,7 +251,7 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
           </>
         )}
         {layout === "main" && (
-          <span className="tmr-ib" title="Open in new window">
+          <span className="tmr-ib tmr-extra" title="Open in new window">
             <T n="window_new_20_regular" s={20} />
           </span>
         )}
@@ -258,7 +268,7 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
           <T n="chevron_down_20_regular" s={16} />
         </span>
         <span className="tmr-grow" />
-        <span className="tmr-barbtn">
+        <span className="tmr-barbtn tmr-extra">
           <T n="share_20_regular" s={18} />
           Share
           <T n="chevron_down_12_regular" s={12} />
@@ -269,7 +279,7 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
             Copilot
           </button>
         )}
-        <span className="tmr-ib tmr-ib-sm" title="More options">
+        <span className="tmr-ib tmr-ib-sm tmr-extra" title="More options">
           <T n="more_horizontal_20_regular" s={18} />
         </span>
       </div>
@@ -301,7 +311,7 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
   );
 
   return (
-    <div className="ibt tmr" data-layout={layout} data-copilot={!!pane}>
+    <div className="ibt tmr" data-layout={layout} data-copilot={!!pane} data-show={layout === "main" ? (toList ? "list" : "meet") : undefined}>
       {layout === "main" ? (
         <div className="ibt-titlebar">
           <span className="ibt-tb-nav" aria-hidden="true">
@@ -368,7 +378,20 @@ export function TeamsRecapSurface(props: TeamsRecapProps) {
                 <Fl n="chevron_down_12_regular" s={10} />
                 Recent
               </div>
-              <div className="ibt-row tmr-row" data-active="true">
+              <div
+                className="ibt-row tmr-row"
+                data-active="true"
+                role="button"
+                tabIndex={0}
+                aria-label={`Open ${meeting.title}`}
+                onClick={() => setToList(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setToList(false);
+                  }
+                }}
+              >
                 <span className="tmr-rowtile" aria-hidden="true">
                   <T n="calendar_ltr_20_regular" s={16} />
                 </span>
