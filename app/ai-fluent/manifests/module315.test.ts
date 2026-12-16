@@ -127,8 +127,13 @@ describe("AI Fluent 315, Minutes a board can sign", () => {
     expect(how.body).toBe("The usual way is for the chair to sign the minutes once the board has approved them. Your company's own rules come first.");
     expect(how.sources).toBeUndefined();
     const law = M.learn.find((L) => L.kind === "cards" && L.heading === "Minutes of directors' meetings: the law.");
-    expect(law && law.kind === "cards" && law.lead).toBe("The Companies Act 2006, for meetings of a company's directors. Charities, councils and school governing boards have their own rules.");
+    /* charitable companies and academy trusts are companies: section 248 covers them too */
+    const WHO = "Charities and academy trusts set up as companies are covered too, and have extra rules. Other charities, councils and maintained schools have their own.";
+    expect(law && law.kind === "cards" && law.lead).toBe(`The Companies Act 2006, for meetings of a company's directors. ${WHO}`);
     expect(LIBRARY.find((m) => m.n === 315)!.nations).toMatch(/for meetings of a company's directors/);
+    expect(LIBRARY.find((m) => m.n === 315)!.nations).toContain(WHO);
+    expect(JSON.stringify(M)).not.toMatch(/school governing boards|what was said and decided/);
+    expect(JSON.stringify(M)).toContain("what was decided, and the main points of the discussion");
     expect(all).not.toMatch(/offence/i);
   });
 
