@@ -25,6 +25,7 @@ import { CopilotPane, CopilotRibbonButton } from "./Copilot";
 import { Fx } from "./icons";
 import { PeopleFolders, PeopleList, PersonDetails } from "./People";
 import { Reading, ReportItems, type CardState } from "./Reading";
+import { paneInFront } from "./onePane";
 import type { ComposeDraft, ComposeHandlers, MailFolder, MailItem, OutlookCopilot, Person, ReportHow } from "./types";
 
 const FOLDERS: { id: MailFolder; name: string; icon: string }[] = [
@@ -149,6 +150,19 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
     setMenu(null);
     if (open) props.onReport?.(open.id, how);
   };
+  /* A window as narrow as a phone shows one pane at a time, as Outlook's
+   * phone app does: the open message or reply fills the width, and its back
+   * arrow returns to the list. The CSS decides by width (outlook-x.css);
+   * this says which pane is the one in front. The back arrow holds for
+   * the message or reply it was pressed on; another one comes to the
+   * front. */
+  const readKey = inline ? "compose" : `mail:${openKey ?? ""}`;
+  const [listAt, setListAt] = useState<string | null>(null);
+  const front = paneInFront({ reading: !!(inline || open), toList: listAt === readKey });
+  const openFromList = (id: string) => {
+    setListAt(null);
+    props.onOpen?.(id);
+  };
 
   const cpButton = (drafting: boolean) =>
     cp ? <CopilotRibbonButton paneOpen={cpOpen} canDraft={drafting} onPane={cp.onPane} onDraft={cp.draftHandlers?.onOpen} /> : null;
@@ -227,7 +241,7 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
             {tabs}
           </div>
           <div className="ibo-ribbon">{ribbon}</div>
-          <div className="ibo-panes" data-pane={pane}>
+          <div className="ibo-panes" data-pane={pane} data-show={module === "mail" ? front : undefined}>
             {module === "people" ? (
               <>
                 {pane && <PeopleFolders count={people.length} />}
@@ -253,8 +267,16 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
                     ))}
                   </div>
                 )}
-                <MessageList items={items} folder={folder} folderName={folderName} openId={inline ? null : open?.id ?? null} onOpen={props.onOpen} />
+                <MessageList items={items} folder={folder} folderName={folderName} openId={inline ? null : open?.id ?? null} onOpen={openFromList} />
                 <section className="ibo-read" aria-label="Reading pane">
+                  {(inline || open) && (
+                    <div className="olx-back">
+                      <button type="button" className="ibo-ibtn" aria-label={`Back to ${folderName}`} title={`Back to ${folderName}`} onClick={() => setListAt(readKey)}>
+                        <Fx n="arrow_left_20_regular" s={20} />
+                      </button>
+                      <span className="ibo-ellipsis">{folderName}</span>
+                    </div>
+                  )}
                   {inline ? (
                     <Compose
                       draft={inline.draft}
