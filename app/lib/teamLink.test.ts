@@ -146,6 +146,6 @@ describe("words", () => {
   });
   it("names the lead, or falls back to the admin", () => {
     expect(askLine("Amara Okafor", "for more.")).toBe("Ask Amara Okafor for more.");
-    expect(askLine("  ", "for more.")).toBe("Ask your firm's admin for more.");
+    expect(askLine("  ", "for more.")).toBe("Ask your company's admin for more.");
   });
 });

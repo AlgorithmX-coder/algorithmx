@@ -35,10 +35,10 @@ export default async function CyberSecuredHome() {
     return (
       <Frame brand={BRAND} meta={<span className="cf-meta">{session.user.email}</span>}>
         <span className="cf-eyebrow">No seat yet</span>
-        <h1 className="cf-h1">Your firm reserves your seat. Then you are <span className="cf-grad">in</span>.</h1>
-        <p className="cf-lead">{CYBER_SECURED_NAME} is licensed by firms, one seat per person. Your admin sends an invite link that claims your seat; open that link while signed in as {session.user.email}.</p>
+        <h1 className="cf-h1">Your company reserves your seat. Then you are <span className="cf-grad">in</span>.</h1>
+        <p className="cf-lead">{CYBER_SECURED_NAME} is licensed by companies, one seat per person. Your admin sends an invite link that claims your seat; open that link while signed in as {session.user.email}.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/corporate" className="cf-btn cf-btn-pri">About {CYBER_SECURED_NAME} for firms</Link>
+          <Link href="/corporate" className="cf-btn cf-btn-pri">About {CYBER_SECURED_NAME} for companies</Link>
           <a href="mailto:admissions@algorithmx.co.uk" className="cf-btn">Email admissions</a>
         </div>
       </Frame>
@@ -112,7 +112,7 @@ export default async function CyberSecuredHome() {
             <span className="cf-avatar" aria-hidden>{org.name.charAt(0).toUpperCase()}</span>
             <div>
               <b>{org.name}</b>
-              <small>Your firm&rsquo;s {CYBER_SECURED_NAME} seat</small>
+              <small>Your company&rsquo;s {CYBER_SECURED_NAME} seat</small>
             </div>
           </div>
           {isAdmin && (

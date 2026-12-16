@@ -38,7 +38,7 @@ const FAQS: QA[] = [
   {
     icon: "ages",
     q: "Who is AlgorithmX for?",
-    a: "Anyone who wants to understand the tech shaping their world. We have pathways for ages 6 to 9, 10 to 13, 14 to 17 and 18 plus, with workplace courses for firms and licensing for schools. Each one is pitched at the right level, so a 9-year-old and a career switcher get very different experiences.",
+    a: "Anyone who wants to understand the tech shaping their world. We have pathways for ages 6 to 9, 10 to 13, 14 to 17 and 18 plus, with workplace courses for companies and licensing for schools. Each one is pitched at the right level, so a 9-year-old and a career switcher get very different experiences.",
   },
   {
     icon: "tag",
