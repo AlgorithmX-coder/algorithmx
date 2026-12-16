@@ -35,3 +35,32 @@ describe("a send the server stops", () => {
     expect(stoppedOnServer(before, before, undefined).status).toBe("Stopped. That looks like real data. Swap it for a made-up one and send it again.");
   });
 });
+
+describe("a library send the server stops (own work, an unscored turn)", () => {
+  it("takes the turn back, keeps what was there, and shows the brackets line", () => {
+    const now: LoopState = {
+      ...before,
+      busy: true,
+      status: "Sending…",
+      turns: [...before.turns, "Ring the client on 01632 960123 first."],
+      messages: [...before.messages, { id: "c", role: "user", text: "Ring the client on 01632 960123 first." }],
+    };
+    /* the route's line (ownWorkStopLine, pinned in app/lib/libraryPracticeCheck.test.ts) */
+    const line = "That looks like a phone number. Put real details in square brackets, like [client email], and send it again.";
+    const out = stoppedOnServer(now, before, line);
+    expect(out.busy).toBe(false);
+    expect(out.turns).toEqual(before.turns);
+    expect(out.messages).toEqual(before.messages);
+    expect(out.status).toBe(`Stopped. ${line}`);
+  });
+});
+
+describe("the composer keeps the learner's text on a stop", () => {
+  it("LoopPractice clears the draft only when the send was not stopped", async () => {
+    const { readFileSync } = await import("fs");
+    const { join } = await import("path");
+    const src = readFileSync(join(process.cwd(), "app/corporate-v2/modules/fluent-loop/LoopPractice.tsx"), "utf8");
+    expect(src).toMatch(/if \(r !== "stopped"\) setDraft\(""\)/);
+    expect(src).toMatch(/st\.status\.startsWith\("Stopped"\)/);
+  });
+});

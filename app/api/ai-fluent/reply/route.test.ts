@@ -32,6 +32,12 @@ vi.mock("@/app/lib/courseModules", async (importOriginal) => {
   };
 });
 
+vi.mock("@/app/lib/aiCleared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app/lib/aiCleared")>()),
+  /* the learner's AI Fluent edition (the module library is edition 2) */
+  fluentEdition: vi.fn(async () => ({ id: "e1", edition: 1 })),
+}));
+
 import { POST } from "./route";
 
 function fakeStream(text: string) {

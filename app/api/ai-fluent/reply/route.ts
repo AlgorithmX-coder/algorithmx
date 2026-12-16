@@ -60,14 +60,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
   const { prompt, history = [], module, track, tool, firmName } = parsed.data;
 
-  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
-  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });
-  const manifest = manifestFor("ai-fluent", module);
-  if (!manifest) return Response.json({ error: "No such module." }, { status: 404 });
-  const { block } = resolveTrack(manifest, track);
-  const list = practisesOf(block);
-  const practise = list[parsed.data.practise ?? 0];
-  const loop = practise?.kind === "loop" ? practise : null;
+  /* Every turn the learner typed runs the practice data check first, before
+     anything else (app/lib/practiceDataCheck, app/lib/ownWorkCheck). */
   const real = practiceDataCheck({
     course: "ai-fluent",
     module,
@@ -79,6 +73,15 @@ export async function POST(req: NextRequest) {
   /* own work (the library's last module): real details in [square brackets] */
   const own = ownWorkCheck({ module, track, practise: parsed.data.practise, texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)] });
   if (own) return Response.json({ error: ownWorkStopLine(own), halted: true }, { status: 422 });
+
+  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
+  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });
+  const manifest = manifestFor("ai-fluent", module);
+  if (!manifest) return Response.json({ error: "No such module." }, { status: 404 });
+  const { block } = resolveTrack(manifest, track);
+  const list = practisesOf(block);
+  const practise = list[parsed.data.practise ?? 0];
+  const loop = practise?.kind === "loop" ? practise : null;
 
   const material = loop?.material ? materialText(loop.material) : undefined;
   const turn = history.filter((h) => h.role === "user").length + 1;
