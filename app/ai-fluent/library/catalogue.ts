@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 314, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 341, 344, 345, 346, 347, 348, 350, 351, 352, 353, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 314, 315, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 341, 344, 345, 346, 347, 348, 350, 351, 352, 353, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -112,7 +112,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("care", "I turn know-how into training", { n: 312, title: "From expert to lesson", minutes: 25, promise: "Turn what an expert knows into a lesson and a quiz with AI: the expert's steps, in their order, with their standards, checked by the expert before anyone is trained.", nations: "Works in any UK nation: the steps and standards here are the expert's own." }),
   job("meetings", "I report on how a project is going", { n: 313, title: "The honest status report", minutes: 25, promise: "Write a report that shows trouble early." }),
   job("numbers", "I compare quotes and run tenders", { n: 314, title: "Fair quotes, clean tenders", minutes: 25, promise: "Compare bids on equal terms and keep the award with a person." }),
-  job("meetings", "I take minutes for a board or committee", { n: 315, title: "Minutes a board can sign", minutes: 25, promise: "Go from notes to minutes a board will approve." }),
+  job("meetings", "I take minutes for a board or committee", { n: 315, title: "Minutes a board can sign", minutes: 25, promise: "Turn your notes into draft minutes a board can approve and its chair can sign, checked against your notes and the agenda.", nations: "Written from the Companies Act 2006, which applies across the UK, for meetings of a company's directors. Charities, councils and school governing boards have their own rules." }),
   job("meetings", "I lead a team and make the calls", { n: 316, title: "Lead with AI, decide yourself", minutes: 25, promise: "Challenge papers better and choose where AI belongs in your team." }),
   job("research", "I keep up with new rules", { n: 317, title: "What changed, and does it touch us?", minutes: 25, promise: "Follow new rules without chasing rumours." }),
   job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line.", nations: GB_EMPLOYMENT }),
