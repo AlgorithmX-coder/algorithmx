@@ -9,7 +9,7 @@ import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck
 import { ownWorkCheck, ownWorkStopLine } from "@/app/lib/ownWorkCheck";
 import { TRACKS, practisesOf, resolveTrack, type AttachedDocument } from "@/app/ai-cleared/engine/types";
 import { voiceFor } from "@/app/ai-cleared/engine/voices";
-import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
+import { fluentTurnReply, turnIndexFor } from "@/app/ai-fluent/engine/scripted";
 import { fluentEdition } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
@@ -17,7 +17,8 @@ import { moduleAllowed } from "@/app/lib/fluentLibrary";
  * The assistant answers the latest prompt in the simulator's voice, with
  * the conversation so far and the practice's material in front of it,
  * streamed back as chunked plain text. A refusal or an outage becomes the
- * scripted reply, never a blank bubble. Nothing is stored.
+ * reply written for that turn of the practice (fluentTurnReply), never a
+ * blank bubble. Nothing is stored.
  *
  * Every send runs the practice data check first (app/lib/practiceDataCheck):
  * the new prompt and the learner's earlier turns. The assistant turns in
@@ -38,6 +39,10 @@ const Body = z.object({
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   practise: z.number().int().min(0).max(4).optional(),
+  /* Which of the practice's turns this send is, counted from 0, as the
+     player counts it (useLoop's turnIndex). Absent: the learner's turns in
+     the history, as before. */
+  turn: z.number().int().min(0).max(19).optional(),
   firmName: z.string().max(120).optional(),
 });
 
@@ -84,8 +89,11 @@ export async function POST(req: NextRequest) {
   const loop = practise?.kind === "loop" ? practise : null;
 
   const material = loop?.material ? materialText(loop.material) : undefined;
-  const turn = history.filter((h) => h.role === "user").length + 1;
-  const fallback = fluentScriptedReply(prompt, turn, material);
+  /* The practice's own turn, found on the server: the index the player
+     sent (a practice without follow-ups sends no history, so the history
+     cannot tell the turns apart), kept inside the practice's turns. */
+  const index = turnIndexFor(parsed.data.turn, history, loop?.turns.length ?? 0);
+  const fallback = fluentTurnReply(loop?.turns[index], prompt, index + 1, loop?.material?.title);
   const ai = anthropicClient({ timeout: 20_000 });
   if (!ai) return new Response(fallback, { headers: TEXT_HEADERS });
   await recordModelCall(session.user.id, "AI_FLUENT", "reply");
