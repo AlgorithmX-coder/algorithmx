@@ -232,6 +232,9 @@ export function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill
       </p>
     );
   };
+  /* each cell carries its column name, so a narrow sheet can stack a row as
+     label and value (checkrun.css) */
+  const labels = d.table?.columns.map((c) => fill(c)) ?? [];
   return (
     <div className="fck-body" data-kind={d.kind}>
       {d.lines && (
@@ -261,7 +264,7 @@ export function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill
                 return (
                   <tr key={k} data-state={marks[k] ?? ""}>
                     {cells.map((c, j) => (
-                      <td key={j}>
+                      <td key={j} data-label={labels[j] ?? ""}>
                         {j === 0 && live ? (
                           <button type="button" className="fck-rowpick" disabled={!!marks[k]} onClick={() => onPick(k)} aria-label={cells.join(", ")}>
                             {c}
