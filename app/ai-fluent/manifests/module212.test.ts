@@ -130,7 +130,7 @@ describe("AI Fluent 212, On your phone", () => {
     expect(P.clock).toBe("13:54");
     const cards = M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] : []));
     const drive = cards.find((c) => c.title === "Parked, engine off")!;
-    expect(drive.body).toMatch(/^The law: never hold your phone while driving, even stopped at traffic lights or queuing in traffic\./);
+    expect(drive.body).toMatch(/^The law, with a few narrow exceptions: never hold your phone while driving, even stopped at traffic lights or queuing in traffic\./);
     expect(drive.body).toContain("Our advice: leave AI until you are parked safely with the engine off.");
     expect(drive.sources!.map((x) => x.href)).toEqual(["https://www.gov.uk/using-mobile-phones-when-driving-the-law", "https://www.nidirect.gov.uk/articles/using-your-mobile-phone-while-driving"]);
     expect(cards.find((c) => c.title === "Read it out to you")!.body).toContain("Not while driving.");

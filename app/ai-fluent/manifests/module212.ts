@@ -209,7 +209,7 @@ export const FLUENT_MODULE_212: ModuleManifest = {
           title: "Parked, engine off",
           tag: "Driving",
           tint: "crit",
-          body: "The law: never hold your phone while driving, even stopped at traffic lights or queuing in traffic. Hands-free is allowed only if you never hold it, and you must stay in full control. Our advice: leave AI until you are parked safely with the engine off.",
+          body: "The law, with a few narrow exceptions: never hold your phone while driving, even stopped at traffic lights or queuing in traffic. Hands-free is allowed only if you never hold it, and you must stay in full control. Our advice: leave AI until you are parked safely with the engine off.",
           sources: [
             { label: "GOV.UK: using a phone when driving", href: "https://www.gov.uk/using-mobile-phones-when-driving-the-law" },
             { label: "nidirect: the same for Northern Ireland", href: "https://www.nidirect.gov.uk/articles/using-your-mobile-phone-while-driving" },
