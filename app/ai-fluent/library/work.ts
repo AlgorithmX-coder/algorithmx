@@ -56,7 +56,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   328: "manual manuals fault faults error code repair diagnose machine equipment dishwasher engineer know stop page faster",
   329: "downtime defects breakdowns work instructions production line maintenance pareto scrap 8d root cause messy shop floor records action",
   330: "repairs contractors building records facilities compliance certificates stay top slip hazard damp mould gas register quotes letting lettings",
-  331: "lab laboratory results experiments papers research data",
+  331: "lab laboratory results experiments papers research data sop raw file blank missing reference citation traceable faster keep every work result",
   332: "sales meeting prospect pitch proposal follow up crm",
   333: "social media posts adverts advertising marketing newsletter",
   334: "design images music art writing creative copyright",
