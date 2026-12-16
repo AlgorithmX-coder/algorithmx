@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 314, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 337, 346, 350, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 314, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 337, 339, 346, 350, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -134,7 +134,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("write", "I reply to customers and keep records", { n: 336, title: "The reply and the record", minutes: 25, promise: "Faster notes and replies that are still true." }),
   job("computers", "I sort out computer problems for people", { n: 337, title: "Find the fault and explain it", minutes: 25, promise: "Read an error or a log with AI, back every cause with the log, run nothing you cannot explain, and give the person an answer they understand." }),
   job("shifts", "I keep deliveries and stock moving", { n: 338, title: "Keep it moving", minutes: 25, promise: "Handovers, late orders and stock gaps sorted in minutes." }),
-  job("shifts", "I run shifts and write rotas", { n: 339, title: "Run the shift", minutes: 15, promise: "Rotas, reviews and team messages from your phone.", phoneFirst: true }),
+  job("shifts", "I run shifts and write rotas", { n: 339, title: "Run the shift", minutes: 15, promise: "A weekend rota, a review reply and a team message with AI, from your phone, each checked against your rules and the allergen chart.", phoneFirst: true }),
   job("care", "I do letters and papers for a clinic", { n: 340, title: "Behind the clinic", minutes: 25, promise: "Letters, minutes and papers for health teams, inside the rules.", nations: "Written from NHS England guidance. The other nations have their own." }),
   job("care", "I write care notes after visits", { n: 341, title: "Care notes that are true", minutes: 15, promise: "Say it, check it, then record it.", phoneFirst: true, nations: "Written from guidance for England. The other nations have their own." }),
   job("care", "I write up assessments and case notes", { n: 342, title: "Think first, then draft", minutes: 25, promise: "Use AI for write-ups without handing over your judgement." }),

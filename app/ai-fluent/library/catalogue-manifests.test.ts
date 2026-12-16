@@ -58,6 +58,7 @@ const OLD_PROMISES: Record<number, string> = {
   330: "Stay on top of repairs without letting a hazard slip.",
   331: "Work faster and keep every result traceable.",
   337: "Read an error or a log with AI, and give the person an answer they understand.",
+  339: "Rotas, reviews and team messages from your phone.",
   346: "Understand an instruction, report a problem and message the team, from your phone.",
   354: "Write small scripts and code with AI, and test them before anyone relies on them.",
   355: "Turn a question into a query, and prove the answer before you share it.",
