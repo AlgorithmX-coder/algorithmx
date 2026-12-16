@@ -62,5 +62,7 @@ function countOf(pr: Practise): string {
     case "fileDesk": return `${pr.files.length} files`;
     case "helper": return `${pr.files.length} files, ${pr.questions.length} test questions`;
     case "schedule": return `${pr.setup.length} settings, ${pr.runs.length} runs`;
+    case "browse": return `${pr.steps.length} steps on ${pr.site.name}`;
+    case "instruct": return `${pr.chats.length} past chats, ${pr.candidates.length} lines to choose from`;
   }
 }
