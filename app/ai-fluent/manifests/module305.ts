@@ -14,7 +14,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * taught in Learn and Prove. The scene says the company allows payroll
  * exports in its account, as the 15 December data rule requires for pay.
  * Every figure is worked out from the rows below, so the files agree except
- * where a fault is planted. The haulier and its figures are fictional. */
+ * where a fault is planted. The haulier and its figures are fictional.
+ * The first record card is our own teaching, with no figures and no link:
+ * the spec allows no sponsored or supplier sources. */
 
 type Row = { id: string; team: string; oct: number | null; nov: number | null };
 
@@ -212,14 +214,13 @@ export const FLUENT_MODULE_305: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · what the record says",
       heading: "Wrong advice costs real money.",
-      lead: "Three things from the last few years in the UK.",
+      lead: "Where a wrong answer does damage, and two things from the UK record.",
       cards: [
         {
-          title: "Half know someone who lost money",
-          tag: "Survey, December 2025",
+          title: "Where a wrong answer costs",
+          tag: "Expenses, VAT, payroll",
           tint: "warn",
-          body: "Of 500 UK accountants and bookkeepers asked, half knew a business that lost money through wrong AI advice. The errors they reported included expenses (46%), VAT (41%) and payroll (34%). The survey was paid for by a company that sells bookkeeping software.",
-          sources: [{ label: "Dext and Censuswide, 18 December 2025", href: "https://dext.com/uk/news/uk-businesses-losing-money-to-chatgpt-style-tax-and-financial-advice-accountants-warn" }],
+          body: "In the books, a wrong AI answer does most damage in three places: an expense it says you can claim, a VAT treatment it picks, and a figure in a pay run. Check each one in your bookkeeping or payroll software, or on GOV.UK, before it is used.",
         },
         {
           title: "Nine cases that did not exist",
