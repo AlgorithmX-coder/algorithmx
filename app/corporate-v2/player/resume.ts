@@ -43,16 +43,43 @@ function withOrder(q: ProveItem, o: number[] | undefined): ProveItem {
   return { ...q, options: o.map((i) => q.options[i]), answer: o.indexOf(q.answer) };
 }
 
+/* A permutation that is not `prev`: `perm` itself, or, when it came out
+ * the same, `perm` turned by one place (never the same for two or more). */
+export function unlike(perm: number[], prev: readonly number[] | undefined): number[] {
+  if (!prev || perm.length < 2 || prev.length !== perm.length || perm.some((v, k) => v !== prev[k])) return perm;
+  return [...perm.slice(1), perm[0]];
+}
+
 /* The same draw as prove.ts drawProve (drawFinal, then the option shuffle
- * when the manifest asks for it), kept as references so it can be saved. */
-export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[]): { refs: ProveRef[]; items: ProveItem[] } {
+ * when the manifest asks for it), kept as references so it can be saved.
+ *
+ * `previous` is the attempt just failed, given on a retry (Player's Try
+ * again). Then the retry is never a replay of it:
+ *  - a module's own five come in a different order;
+ *  - the final assessment draws the questions not just seen first, from its
+ *    spare ones, and comes in a different order;
+ *  - an item asked again has its options in a different order.
+ * The first attempt is drawn as before. How a pass is marked and stored is
+ * not touched. */
+export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[], previous?: readonly ProveRef[] | null): { refs: ProveRef[]; items: ProveItem[] } {
   const bank = manifest.final?.bank ?? [];
-  const drawn = drawFinal(manifest, trackProve);
+  const source = (r: ProveRef) => (r.s === "t" ? trackProve : bank)[r.i];
+  const last = (previous ?? []).filter((r) => source(r) && itemPrint(source(r)) === r.h);
+  const lastOrder = new Map(last.map((r) => [source(r), r.o]));
+  let drawn = drawFinal(manifest, trackProve, last.length ? new Set(last.map(source)) : undefined);
+  if (last.length) {
+    const prevSeq = last.map(source);
+    const order = unlike(
+      shuffle(drawn.map((_, k) => k)),
+      drawn.length === prevSeq.length && drawn.every((q) => prevSeq.includes(q)) ? prevSeq.map((q) => drawn.indexOf(q)) : undefined,
+    );
+    drawn = order.map((k) => drawn[k]);
+  }
   const refs = drawn.map<ProveRef>((q) => {
     const t = trackProve.indexOf(q);
     const s = t >= 0 ? "t" : "b";
     const i = t >= 0 ? t : bank.indexOf(q);
-    const o = manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? shuffle(q.options.map((_, k) => k)) : undefined;
+    const o = manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? unlike(shuffle(q.options.map((_, k) => k)), lastOrder.get(q)) : undefined;
     return o ? { s, i, o, h: itemPrint(q) } : { s, i, h: itemPrint(q) };
   });
   return { refs, items: refs.map((r, k) => withOrder(drawn[k], r.o)) };
