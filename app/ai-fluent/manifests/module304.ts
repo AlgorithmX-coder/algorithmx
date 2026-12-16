@@ -223,7 +223,7 @@ export const FLUENT_MODULE_304: ModuleManifest = {
           tag: "ICAEW, July 2026",
           tint: "ok",
           body: "A Copilot agent found that income received in advance had been entered as accrued income, and proposed reversing the journal. The business had its external accountants check the fix the next day before relying on it.",
-          sources: [{ label: "ICAEW, 23 July 2026", href: "https://www.icaew.com/insights/viewpoints-on-the-news/2026/jul-2026/how-to-use-copilot-to-detect-balance-sheet-errors" }],
+          sources: [{ label: "ICAEW, 23 July 2026, written while ICAEW was working with Microsoft", href: "https://www.icaew.com/insights/viewpoints-on-the-news/2026/jul-2026/how-to-use-copilot-to-detect-balance-sheet-errors" }],
         },
         {
           title: "Treat it as a junior's draft",

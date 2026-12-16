@@ -182,4 +182,11 @@ describe("AI Fluent 304, Month end: the why behind the number", () => {
     expect(all).not.toMatch(/sort code|account number|salary of|National Insurance number/i);
     for (const a of all.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []) expect(a).toMatch(/\.example$/);
   });
+
+  it("says, on the ICAEW source, that ICAEW was working with Microsoft", () => {
+    const srcs = M.learn.flatMap((L) => (L.kind === "cards" ? L.cards!.flatMap((c) => c.sources ?? []) : []));
+    const icaew = srcs.filter((x) => x.href.includes("how-to-use-copilot"));
+    expect(icaew).toHaveLength(1);
+    expect(icaew[0].label).toMatch(/working with Microsoft/);
+  });
 });
