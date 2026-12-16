@@ -6,7 +6,7 @@ import { AI_CLEARED_SLUG, AI_FLUENT_SLUG, FIRM_ORG } from "@/app/lib/aiCleared";
 import { FIRM_THRESHOLD, newInviteToken, seatsLeft, sendAdminWelcome } from "@/app/lib/aiClearedAdmin";
 import { checkFirmSeats } from "@/app/lib/firmSeats";
 import { moduleListFor } from "@/app/lib/courseModules";
-import { COURSES, courseByKey, corporateCourse, courseOfSerial, type CourseSlug } from "@/app/ai-cleared/engine/courses";
+import { COURSES, courseByKey, corporateCourse, courseOfSerial, isCourseSlug, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
 import { emailEquals, normaliseEmail } from "@/app/lib/emailIdentity";
 import { defaultTeamDomain, newTeamToken } from "@/app/lib/teamLink";
@@ -243,12 +243,13 @@ export interface LookupHit {
   modulesDone: number;
 }
 
-/* A serial (AXC- or AXF-XXXX-XXXX) or an email address. A person gets one
- * hit per seat, each with its course. */
+/* A serial (AXC-, AXF- or AXW-XXXX-XXXX) or an email address. A person gets
+ * one hit per seat, each with its course, and one per course they are
+ * enrolled on without a seat to this address (Cyber Awareness has no seats). */
 export async function lookup(q: string): Promise<LookupHit[]> {
   const s = q.trim();
   if (!s) return [];
-  if (/^AX[CF]-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(s)) {
+  if (/^AX[CFW]-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(s)) {
     const c = await prisma.certificate.findUnique({ where: { serial: s.toUpperCase() }, include: { org: true, enrolment: { include: { user: true, product: { select: { slug: true } } } } } });
     if (!c) return [];
     const course = courseOfSerial(c.serial)?.slug ?? (c.enrolment.product.slug === "ai-fluent" ? "ai-fluent" : "ai-cleared");
@@ -257,7 +258,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
   }
   const email = normaliseEmail(s);
   const seats = await prisma.seat.findMany({ where: { email }, include: { org: true, user: true }, orderBy: [{ course: "asc" }] });
-  const enrolments = await prisma.enrolment.findMany({ where: { user: { email: emailEquals(email) } }, include: { certificate: true, modules: true, org: true, product: { select: { slug: true } } } });
+  const enrolments = await prisma.enrolment.findMany({ where: { user: { email: emailEquals(email) } }, include: { certificate: true, modules: true, org: true, user: { select: { name: true } }, product: { select: { slug: true } } } });
   const byOrgCourse = new Map(enrolments.map((e) => [`${e.orgId}:${e.product.slug}`, e]));
   const hits: LookupHit[] = seats.map((seat) => {
     const course = courseByKey(corporateCourse(seat.course)).slug;
@@ -281,12 +282,14 @@ export async function lookup(q: string): Promise<LookupHit[]> {
    * signed in with another email) still shows, from the enrolment itself. */
   const seen = new Set(seats.map((s) => `${s.orgId}:${courseByKey(corporateCourse(s.course)).slug}`));
   for (const e of enrolments) {
-    const course = (e.product.slug === "ai-fluent" ? "ai-fluent" : "ai-cleared") as CourseSlug;
+    /* The enrolment's own course, never a guess from the seat keys. */
+    if (!isCourseSlug(e.product.slug)) continue;
+    const course: CourseSlug = e.product.slug;
     if (seen.has(`${e.orgId}:${course}`)) continue;
     hits.push({
       kind: "person",
       course,
-      name: null,
+      name: e.user?.name ?? null,
       email,
       firm: e.org.name,
       firmSlug: e.org.slug,

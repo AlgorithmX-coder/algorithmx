@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { K } from "../engine/tokens";
 import type { LookupHit } from "@/app/lib/aiClearedOps";
+import { lookupCourseLine } from "./lookupLine";
 import type { EvalResult } from "@/app/lib/aiClearedEval";
 
 /* The two staff actions that need a form: create a firm by hand, and look
@@ -164,7 +165,7 @@ export default function OpsPanel() {
         <h2 className="op-h2">Look up</h2>
         <p className="cf-note">A certificate serial, or a person&rsquo;s email address, across every firm.</p>
         <div className="op-find">
-          <input id="op-q" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") find(); }} placeholder="AXC-XXXX-XXXX, AXF-XXXX-XXXX or name@firm.co.uk" />
+          <input id="op-q" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") find(); }} placeholder="AXC-, AXF- or AXW-XXXX-XXXX, or name@firm.co.uk" />
           <button type="button" className="cf-btn cf-btn-pri" onClick={find} disabled={busy === "find" || q.trim().length < 3}>{busy === "find" ? "Looking…" : "Find"}</button>
         </div>
         {hits && hits.length === 0 && <p className="cf-note">Nothing matches that.</p>}
@@ -173,7 +174,7 @@ export default function OpsPanel() {
             {hits.map((h, i) => (
               <li key={i}>
                 <b>{h.name ?? h.email}</b>
-                <span>{h.name ? h.email : ""} · <a href={`/ai-cleared/ops/${h.firmSlug}?course=${h.course}`}>{h.firm}</a> · {h.course === "ai-fluent" ? "AI Fluent" : "AI Cleared"} · {h.status === "cleared" ? (h.course === "ai-fluent" ? "Fluent" : "Cleared") : h.status === "started" ? `${h.modulesDone} modules done` : "Invited, not yet claimed"}</span>
+                <span>{h.name ? h.email : ""} · <a href={`/ai-cleared/ops/${h.firmSlug}?course=${h.course}`}>{h.firm}</a> · {lookupCourseLine(h)}</span>
                 {h.serial && <span>Certificate {h.serial}, {h.score}%, issued {day(h.issuedAt)}, expires {day(h.expiresAt)}</span>}
                 {i === 0 && h.kind === "person" && !erase && <span><button type="button" className="cf-btn" onClick={() => setErase({ email: h.email, confirm: "" })}>Remove this person&rsquo;s data</button></span>}
               </li>
