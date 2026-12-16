@@ -63,7 +63,10 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       valid={valid}
       completed={copy.completed}
       chips={copy.chips}
-      lead={c.certificate
+      listed={copy.listed}
+      lead={library
+        ? "The core, your chosen modules and the final assessment, all passed. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
+        : c.certificate
         ? "Every module done. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
         : "Every module done and the final assessment passed. The certificate was issued to you and is yours to download; it carries its own serial."}
       note={c.certificate

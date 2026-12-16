@@ -5,6 +5,7 @@ import "./fluent-loop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { TOOL_LABEL, practisesOf, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
 import { VERDICT_COLOUR } from "@/app/ai-cleared/engine/tokens";
+import { unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { FLUENT_LABEL, verdictTitle } from "@/app/ai-fluent/engine/grading";
 import { GradeBody } from "./GradeBody";
@@ -175,6 +176,8 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const pbRef = useRef(pb);
   pbRef.current = pb;
   const [pbSaved, setPbSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  /* own work: a real detail outside [square brackets] is not saved */
+  const [pbStop, setPbStop] = useState("");
   const toPlaybook = () => {
     if (!loop.playbook) return;
     if (!pb) {
@@ -186,6 +189,12 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const savePlaybook = async () => {
     const d = pbRef.current;
     if (!d || !loop.playbook) return;
+    const real = loop.bracketCheck ? [d.prompt, d.whenToUse, d.check].map((t) => unbracketedRealData(t)).find(Boolean) : null;
+    if (real) {
+      setPbStop(`Not saved: that looks like ${real}. Put it in square brackets, like [client email], then save.`);
+      return;
+    }
+    setPbStop("");
     setPbSaved("saving");
     if (!live) {
       setPbSaved("saved");
@@ -193,6 +202,11 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     }
     try {
       const r = await postJson("/api/ai-fluent/playbook", { module: manifest.n, workflow: loop.playbook.workflow, tool, prompt: d.prompt, whenToUse: d.whenToUse, check: d.check });
+      if (r.status === 422) {
+        setPbStop(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Put real details in square brackets, then save.");
+        setPbSaved("idle");
+        return;
+      }
       setPbSaved(r.ok ? "saved" : "failed");
     } catch {
       setPbSaved("failed");
@@ -291,7 +305,8 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               {pbSaved === "saving" ? "Saving…" : "Save to my playbook"}
             </button>
           )}
-          <p className="fll-p fll-muted">{pbSaved === "saved" ? "Saved to your playbook." : pbSaved === "failed" ? "Could not save just now; you can add it from the playbook page later." : "Optional. Skip if you would rather not keep it."}</p>
+          {pbStop && pbSaved !== "saved" && <p className="fll-stop">{pbStop}</p>}
+          <p className="fll-p fll-muted">{pbSaved === "saved" ? "Saved to your playbook, on your account. You can remove it from the playbook page." : pbSaved === "failed" ? "Could not save just now; you can add it from the playbook page later." : `Optional. Saving keeps this prompt and its two lines on your account, so you can print them later; practice chats are never stored.${loop.bracketCheck ? " Keep real details in [square brackets]." : ""}`}</p>
         </>
       ),
       back: () => setStep(N - 1),
@@ -299,7 +314,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     };
   }
 
-  const coachKey = JSON.stringify({ step, n: st.turns.length, g: st.grades.length, busy: st.busy, status: st.status, leak: st.leak?.prompt, al: st.allowance, waitNew, pbSaved, best, tool, empty: !pb?.prompt.trim() });
+  const coachKey = JSON.stringify({ step, n: st.turns.length, g: st.grades.length, busy: st.busy, status: st.status, leak: st.leak?.prompt, al: st.allowance, waitNew, pbSaved, pbStop, best, tool, empty: !pb?.prompt.trim() });
   const coachRef = useRef(coach);
   coachRef.current = coach;
   useEffect(() => {

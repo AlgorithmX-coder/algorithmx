@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOOL_LABEL, type DataPack, type LoopPractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
-import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, realDataCheck, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { rulesGrade } from "@/app/ai-fluent/engine/rubric";
 import { fluentTurnReply } from "@/app/ai-fluent/engine/scripted";
@@ -80,6 +80,15 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
     async (prompt: string, turnIndex: number, attached = false): Promise<"sent" | "leak" | "stopped"> => {
       const cur = ref.current;
       if (!prompt.trim() || cur.busy) return "stopped";
+      /* own work: real details go in [square brackets] (LoopPractise.bracketCheck) */
+      if (loop.bracketCheck) {
+        const real = unbracketedRealData(prompt);
+        if (real) {
+          setSt((s) => ({ ...s, leak: null, status: `Stopped: that looks like ${real}. Put it in square brackets, like [client email], and send again. Nothing was sent.` }));
+          recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
+          return "stopped";
+        }
+      }
       /* the leak layer under every send (ClearedPlayer.tsx line 828) */
       if (pack) {
         const real = realDataCheck(prompt, pack);
