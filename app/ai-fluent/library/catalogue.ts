@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 344, 346, 347, 348, 350, 351, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 318, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 344, 346, 347, 348, 350, 351, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -113,7 +113,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("meetings", "I take minutes for a board or committee", { n: 315, title: "Minutes a board can sign", minutes: 25, promise: "Go from notes to minutes a board will approve." }),
   job("meetings", "I lead a team and make the calls", { n: 316, title: "Lead with AI, decide yourself", minutes: 25, promise: "Challenge papers better and choose where AI belongs in your team." }),
   job("research", "I keep up with new rules", { n: 317, title: "What changed, and does it touch us?", minutes: 25, promise: "Follow new rules without chasing rumours." }),
-  job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line." }),
+  job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line.", nations: GB_EMPLOYMENT }),
   job("write", "I write to customers about decisions", { n: 319, title: "Clear words, right decisions", minutes: 25, promise: "Write to customers clearly and keep a person in charge of the decision." }),
   job("drawings", "I read drawings and CAD files", { n: 320, title: "Drawings and CAD files", minutes: 20, promise: "Get the right information out of a drawing with your AI, without trusting it to count from a picture or measure." }),
   job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 20, promise: "Question an AI's sum: estimate it first, make it show its units and assumptions, and never let it sign off." }),
