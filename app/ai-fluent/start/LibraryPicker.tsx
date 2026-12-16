@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import type { Tool } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
-import type { LibraryModule, WorkGroup } from "../library/catalogue";
+import { moduleNotes, type LibraryModule, type WorkGroup } from "../library/catalogue";
 import { coreMatches, groupsOf, searchModules } from "../library/work";
 import { COPILOT_LABEL_HINT, HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
 import "./library-picker.css";
@@ -150,6 +150,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
 
   const card = (m: LibraryModule) => {
     const on = chosen.has(m.n);
+    const note = moduleNotes(m).join(" ");
     return (
       <li key={m.n}>
         <button type="button" className="lp-card" data-on={on ? "" : undefined} aria-pressed={on} onClick={() => toggle(m.n)}>
@@ -162,6 +163,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
               {m.title} · <span className="lp-nw">{m.minutes} min</span>
               {m.phoneFirst ? <i>Phone</i> : null}
             </small>
+            {note && <span className="lp-card-note">{note}</span>}
           </span>
         </button>
       </li>

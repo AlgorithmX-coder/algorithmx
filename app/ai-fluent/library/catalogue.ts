@@ -90,7 +90,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   skill("research", "I look things up and need real sources", { n: 206, title: "Research with real sources", minutes: 20, promise: "Research a question and open every source that matters.", replaces: [7] }),
   skill("more", "I repeat the same instructions to my AI", { n: 207, title: "Save your way of working", minutes: 20, promise: "Teach your AI how you like things once, test it, and keep what it remembers up to date." }),
   skill("more", "I answer the same questions from our documents", { n: 208, title: "Build a helper that knows your documents", minutes: 20, promise: "Give your AI the right documents so it answers your team's questions, and know what it may give away." }),
-  skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set your AI to do a weekly job for you, and know how to check it, keep a person in charge, and pause it.", replaces: [8], needs: "Scheduled tasks are not on every plan. Do not count on them on a free plan." }),
+  skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set your AI to do a weekly job for you, and know how to check it, keep a person in charge, and pause it.", replaces: [8], needs: "Scheduled tasks depend on your plan: Copilot needs a paid licence and Claude a paid plan. OpenAI's pages disagree about ChatGPT's free plan, so check yours." }),
   skill("more", "I click through websites and fill in forms", { n: 210, title: "AI that clicks for you", minutes: 20, promise: "Let your AI fill in a website for you, and stay the one who signs in, checks the total and presses the last button.", needs: "Mostly on paid plans, and your company can switch it off." }),
   skill("more", "I work from photos and handwritten notes", { n: 211, title: "Photos, pictures and handwriting", minutes: 15, promise: "Turn a photo, a whiteboard or a handwritten note into something you can use.", phoneFirst: true }),
   skill("more", "I work mostly from my phone", { n: 212, title: "On your phone", minutes: 15, promise: "Speak it, snap it, check names, numbers and promises, then send.", phoneFirst: true }),
@@ -160,6 +160,13 @@ export const LIBRARY: readonly LibraryModule[] = [
 ];
 
 const BY_N = new Map(LIBRARY.map((m) => [m.n, m]));
+
+/* What a learner is told about one module: where it was written for, then
+ * any plan note. Shown as one quiet line on its picker card and on its first
+ * Learn screen; the wording lives only in the rows above. */
+export function moduleNotes(m: Pick<LibraryModule, "nations" | "needs"> | null | undefined): string[] {
+  return m ? [m.nations, m.needs].filter((s): s is string => !!s) : [];
+}
 
 export function libraryModule(n: number): LibraryModule | null {
   return BY_N.get(n) ?? null;

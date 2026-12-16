@@ -158,6 +158,7 @@
 .cv2 .cvp-coach-key { padding: 11px 12px; border-left: 3px solid var(--cv2-accent); background: var(--cv2-accent-soft); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--cv2-ink); }
 .cv2-rules .cvp-rule-line { font-size: 13.5px; line-height: 1.45; color: var(--cv2-ink); }
 .cvp-airules[data-kind="generic"] .cvp-rule-line:first-child { font-weight: 600; }
+.cvp-coach-quiet { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--cv2-muted); }
 .cvp-coach-point { margin: 0; padding: 11px 12px; border-left: 3px solid var(--cv2-accent); background: var(--cv2-accent-soft); border-radius: 0 8px 8px 0; font-size: 13.5px; color: var(--cv2-ink); }
 .cvp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .cvp-opts[data-variant="text"] { flex-direction: column; gap: 8px; }
