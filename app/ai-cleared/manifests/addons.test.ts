@@ -154,6 +154,25 @@ describe("AI Cleared add-ons", () => {
     expect(p.why).toMatch(/ten times/);
   });
 
+  it("homes: photos of a home and every code never go in, and danger is acted on now", () => {
+    const h = addons.find((m) => m.addon?.task === "I work in people's homes");
+    if (!h) return;
+    const rule = h.learn[1];
+    if (rule.kind !== "cards") throw new Error("rule card second");
+    const never = (rule.cards ?? []).find((c) => c.title === "Never, in any account");
+    expect(never?.body).toMatch(/inside of someone's home/);
+    expect(never?.body).toMatch(/access codes, key safe codes and alarm codes/);
+    const text = JSON.stringify(h);
+    expect(text).toMatch(/emergency or safeguarding procedure/);
+    expect(text).toMatch(/never an item to sort, summarise or check later|None of it is an item to sort, summarise or check later/);
+    expect(text).not.toMatch(/\b999\b|\b111\b|\b0800\b/);
+  });
+
+  it("cover all eight tasks in the spec, once each", () => {
+    expect(ADDON_LIST.map((a) => a.task).sort()).toEqual([...SPEC_TASKS].sort());
+    expect(ADDON_LIST.map((a) => a.n)).toEqual([21, 22, 23, 24, 25, 26, 27, 28]);
+  });
+
   it("spread the planted sentence: no position used by more than two add-ons", () => {
     const uses = new Map<number, number>();
     for (const m of addons) {
