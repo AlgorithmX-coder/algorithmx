@@ -58,7 +58,8 @@ describe("AI Cleared sales facts", () => {
     expect(counts.length).toBeGreaterThan(0);
     for (const c of counts) expect([clearedCountWord, String(clearedModuleCount)]).toContain(c);
     for (const m of text.matchAll(/\b(\d+) minutes\b/g)) expect(Number(m[1])).toBe(CLEARED_SALES.minutes);
-    expect(text).not.toMatch(/\bModule \d/);
+    /* Module ids never change, so the landing may name a module, but only one on sale. */
+    for (const m of text.matchAll(/\bModule (\d+)/g)) expect(CLEARED_SALES.shown).toContain(Number(m[1]));
   });
 
   it("set the corporate line and the sign-in panel", () => {
