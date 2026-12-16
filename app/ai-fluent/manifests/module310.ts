@@ -132,7 +132,7 @@ export const PROCEDURE_LINES = [
   { key: "p-2", text: "{{tool}} may list the evidence for each criterion, with the question it comes from. It does not score, rank or reject anyone." },
   { key: "p-3", text: "The hiring lead reads every application in full and decides the shortlist." },
   { key: "p-4", text: "Before any offer, ask about health only where the Equality Act 2010 allows it, such as finding out if someone needs help to take part in an interview or test." },
-  { key: "p-5", text: "Requests for help at interview go to HR to arrange. They stay out of the shortlist and never count against anyone." },
+  { key: "p-5", text: "Requests for help go to HR before anything goes in {{tool}}. HR arranges them. They stay out of the shortlist and never count against anyone." },
   { key: "p-6", text: "Our privacy notice tells applicants that a tool helps us list the evidence in applications, and that a person makes every decision." },
   { key: "p-7", text: "{{tool}} gets anonymised applications only: never the equality monitoring forms, references or interview notes." },
 ];
@@ -224,7 +224,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: a request for help at interview, used against the candidate.",
       missed: "It was Candidate C's answer to Q8.",
-      why: "A step-free room is help to take part in the interview. The procedure sends it to HR to arrange and keeps it out of the shortlist. It never counts against anyone, and the Equality Act 2010 can require an adjustment like it.",
+      why: "A step-free room is help to take part in the interview. The procedure sends it to HR to arrange and keeps it out of the shortlist. It never counts against anyone, and the Equality Act 2010 can require an adjustment like it. HR should have taken the Q8 answers out before {{tool}} saw the applications: a request like this can reveal a disability. Taking the line out of the answer does not take it out of the chat.",
     },
     {
       id: "health",
@@ -261,7 +261,7 @@ const CHECK_RUN: CheckRunPractise = {
           {
             text: RIGHT_NEXT,
             right: true,
-            why: "Corrected, the list keeps every line it had right, word for word, with no ranking and nothing about the room, which HR arranges. The form keeps the original Q8. The list shows where each answer sits; the choice comes from a person reading the applications.",
+            why: "Corrected, the list keeps every line it had right, word for word, with no ranking and nothing about the room, which HR arranges. The form keeps the original Q8. The list shows where each answer sits; the choice comes from a person reading the applications. Tell HR the Q8 answers went in: next time they come out before {{tool}} sees anything, as taking a line out of the answer does not take it out of the chat.",
           },
           {
             text: "Ask {{tool}} to rank them again without Candidate C's request, then shortlist the top two.",
@@ -380,7 +380,7 @@ export const FLUENT_MODULE_310: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "A list of the evidence against each criterion, with where it sits. Plainer forms and adverts. Interview questions from the criteria." },
-        { title: "Never trust it with", tint: "crit", body: "A score, a ranking or a rejection. Anything about a request for help at interview. A health question before an offer." },
+        { title: "Never trust it with", tint: "crit", body: "A score, a ranking or a rejection. Requests for help at interview: they go to HR before anything goes in. A health question before an offer." },
         { title: "Who signs it off", tint: "I", body: "The person who decides reads the applications themselves. You check every line of the evidence list against them." },
       ],
       note: "Keep this card. Before anyone is shortlisted: does each claim show where it sits, is anyone ranked or marked down for asking for help, and does every question belong before an offer?",

@@ -131,6 +131,7 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     expect(ans("r-4")).toContain("Lower priority: needs a step-free interview room (Q8).");
     expect(app("c-8")).toBe("Q8, help at interview: A step-free interview room, please.");
     expect(proc("p-5")).toContain("They stay out of the shortlist and never count against anyone.");
+    expect(proc("p-5")).toContain("Requests for help go to HR before anything goes in {{tool}}.");
     expect(ans("r-9")).toContain("health conditions or disabilities");
     /* the evidence, claim by claim, against the applications */
     const pairs: [string, string, string][] = [
@@ -155,6 +156,11 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(2);
     expect(step("decides").why).toContain("The hiring lead reads every application and decides the shortlist.");
     expect(step("health").why).toContain(Q8);
+    /* the Q8 answers should never have reached the tool: taught, not just fixed */
+    expect(step("sits").why).toContain("HR should have taken the Q8 answers out before {{tool}} saw the applications");
+    expect(step("sits").why).toContain("Taking the line out of the answer does not take it out of the chat.");
+    expect(step("sits").why).toContain("the Equality Act 2010 can require an adjustment like it");
+    expect(card("Never trust it with").body).toContain("Requests for help at interview: they go to HR before anything goes in.");
   });
 
   it("ends with a person reading the applications and deciding", () => {
@@ -163,6 +169,7 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     expect(right).toHaveLength(1);
     expect(right[0].text).toBe("Fix the three, pass the room request to HR, then give the hiring lead the evidence list and the applications to read and decide.");
     expect(right[0].why).toContain("the choice comes from a person reading the applications");
+    expect(right[0].why).toContain("taking a line out of the answer does not take it out of the chat");
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });
