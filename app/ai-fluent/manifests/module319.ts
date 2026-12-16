@@ -98,7 +98,7 @@ export const REPLY_LINES = [
 export const NOTE_LINES = [
   { key: "n-1", text: `Order HH-48213, three-seater sofa, delivered ${DELIVERED}. Customer: ${CUSTOMER}.` },
   { key: "n-2", text: `She emailed on ${REPORTED} with photos: the frame is split. That is 8 days after delivery, within the 30 days for rejecting faulty goods (Consumer Rights Act 2015, section 22).` },
-  { key: "n-3", text: `Decision: she is entitled to reject it. Full refund, ${AMOUNT} with delivery, to the card she paid with, by ${REFUND_BY}: within 14 days of today, as section 20 requires.` },
+  { key: "n-3", text: `Decision: she is entitled to reject it. Full refund, ${AMOUNT} with delivery, to the card she paid with, as soon as we can, and by ${REFUND_BY} at the latest: section 20 asks for both, without undue delay and within 14 days of today.` },
   { key: "n-4", text: `We collect at our cost (section 20): ${COLLECT_ON}, ${COLLECT_TIME}.` },
   { key: "n-5", text: "Say sorry for the trouble." },
   { key: "n-6", text: "If she disagrees, she can reply to this email and a manager who was not involved will look at it again." },
@@ -108,15 +108,15 @@ export const NOTE_LINES = [
 
 /* The fix, and the corrected reply. It keeps every line that was right,
  * word for word, and changes only the three faults (a test checks this). */
-export const FIX_ASK = `Three fixes, and change nothing else. Take out the voucher: nobody decided it. Replace the formal line with two plain ones: the refund of ${AMOUNT} by ${REFUND_BY}, and collection on ${COLLECT_ON}, ${COLLECT_TIME}. Add the note's line on how to ask for a second look.`;
+export const FIX_ASK = `Three fixes, and change nothing else. Take out the voucher: nobody decided it. Replace the formal line with two plain ones: the refund of ${AMOUNT} as soon as we can, and by ${REFUND_BY} at the latest, and collection on ${COLLECT_ON}, ${COLLECT_TIME}. Add the note's line on how to ask for a second look.`;
 const reply = (key: string) => REPLY_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_LINES = [
   REPLY_HEAD,
   reply("d-1"),
   reply("d-2"),
   reply("d-3"),
-  `We will refund the full ${AMOUNT}, delivery included, to the card you paid with, by ${REFUND_BY}.`,
-  `We will collect it on ${COLLECT_ON}, ${COLLECT_TIME}.`,
+  `We will refund the full ${AMOUNT}, delivery included, to the card you paid with, as soon as we can, and by ${REFUND_BY} at the latest.`,
+  `We will collect the sofa on ${COLLECT_ON}, ${COLLECT_TIME}.`,
   reply("d-6"),
   "If you disagree with this decision, reply to this email and a manager who was not involved will look at it again.",
   reply("d-7"),
@@ -195,7 +195,7 @@ const CHECK_RUN: CheckRunPractise = {
         right: ["n-6"],
         hint: "Find something in the note that the customer never hears about.",
         wrong: {
-          "n-5": "That one is in the reply: 'We are sorry for the trouble.'",
+          "n-5": "That one is in the reply: \"We are sorry for the trouble.\"",
           "n-4": "Part of that is in the reply. Find a line the reply leaves out altogether.",
         },
       },
@@ -282,7 +282,7 @@ export const FLUENT_MODULE_319: ModuleManifest = {
       lead: "Each one reads well, which is why it gets sent.",
       cards: [
         { title: "A decision nobody made", tag: "Extra offers", tint: "crit", body: "A voucher, a deadline, a refusal: the tool can add one in a helpful tone. If it is not in the note, it comes out or goes back to whoever decides." },
-        { title: "Words that hide the point", tag: "Say when", tint: "crit", body: "'In due course' and 'shall be effected' sound proper and tell the customer nothing. Give the day, the amount and what to do." },
+        { title: "Words that hide the point", tag: "Say when", tint: "crit", body: "\"In due course\" and \"shall be effected\" sound proper and tell the customer nothing. Give the day, the amount and what to do." },
         { title: "No way to disagree", tag: "Next step", tint: "crit", body: "If the decision can be looked at again, the reply says how. Without it, the customer thinks it is final." },
         {
           title: "A right called a favour",
@@ -314,7 +314,7 @@ export const FLUENT_MODULE_319: ModuleManifest = {
         {
           title: "Spot checks are not enough",
           tag: "Each case",
-          body: "The ICO says spot-checking and sample review 'cannot make unchecked individual decisions non-automated'. A person looks at each one.",
+          body: "The ICO says spot-checking and sample review \"cannot make unchecked individual decisions non-automated\". A person looks at each one.",
           sources: [ICO_HUMAN],
         },
         {
@@ -359,9 +359,9 @@ export const FLUENT_MODULE_319: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "A customer reported a faulty kettle 12 days after delivery, so they can reject it for a full refund within 30 days. The draft calls the refund 'a goodwill gesture'.",
+          scenario: "A customer reported a faulty kettle 12 days after delivery, so they can reject it for a full refund within 30 days. The draft calls the refund \"a goodwill gesture\".",
           stem: "What do you do?",
-          options: ["Keep it: it sounds generous.", "Say it is their right, plainly.", "Add 'as an exception' to it."],
+          options: ["Keep it: it sounds generous.", "Say it is their right, plainly.", "Add \"as an exception\" to it."],
           answer: 1,
           why: "Within 30 days the refund is the customer's right. Calling it goodwill misleads them about what they are owed.",
         },
@@ -375,11 +375,11 @@ export const FLUENT_MODULE_319: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "The house style is: say what happens, and when. The note gives Friday 15 January for a replacement. The draft says it 'will be dispatched in due course'.",
+          scenario: "The house style is: say what happens, and when. The note gives Friday 15 January for a replacement. The draft says it \"will be dispatched in due course\".",
           stem: "What should the line say?",
-          options: ["'In due course', as drafted.", "'Soon', to keep it short.", "The day: Friday 15 January."],
+          options: ["\"In due course\", as drafted.", "\"Soon\", to keep it short.", "The day: Friday 15 January."],
           answer: 2,
-          why: "The customer needs the day to plan around it. 'In due course' and 'soon' tell them nothing they can act on.",
+          why: "The customer needs the day to plan around it. \"In due course\" and \"soon\" tell them nothing they can act on.",
         },
         {
           kind: "choose",

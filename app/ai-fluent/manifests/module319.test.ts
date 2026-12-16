@@ -63,7 +63,7 @@ describe("AI Fluent 319, Clear words, right decisions", () => {
     expect(scope.lead).toContain("as a good test");
     expect(card("Active, not a token").body).toContain("must be active, not just a token gesture");
     expect(card("Before it applies").body).toContain("should assess the decision before it is applied");
-    expect(card("Spot checks are not enough").body).toContain("'cannot make unchecked individual decisions non-automated'");
+    expect(card("Spot checks are not enough").body).toContain("\"cannot make unchecked individual decisions non-automated\"");
     expect(card("A way to disagree").body).toContain("make representations, request human intervention and contest the outcome");
     for (const t of ["Active, not a token", "Before it applies", "Spot checks are not enough"]) expect(card(t).sources![0].href, t).toBe(ICO_SAY);
     expect(card("A way to disagree").sources!.map((s) => s.href)).toEqual([ICO_SAFEGUARDS, ICO_ADM]);
@@ -71,6 +71,8 @@ describe("AI Fluent 319, Clear words, right decisions", () => {
     expect(ICO_ADM).toBe("https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/automated-decision-making/");
     for (const c of cards) if (!/ICO|Act/.test(c.body)) expect(c.sources ?? [], c.title).toEqual([]);
     expect(all).not.toMatch(/\brules?\b/i);
+    /* quotes use double marks, as the other modules do */
+    expect(all).not.toMatch(/(^|[\s(])'[^']+'/m);
   });
 
   it("keeps button steps in the per-tool block, with an email line for every tool", () => {
@@ -113,7 +115,7 @@ describe("AI Fluent 319, Clear words, right decisions", () => {
     expect(note("n-2")).toContain("That is 8 days after delivery, within the 30 days");
     /* refund within 14 days beginning with the day it is agreed (section 20(15)): 16 December is day 1 */
     expect((Date.UTC(2026, 11, 29) - Date.UTC(2026, 11, 16)) / 864e5 + 1).toBe(14);
-    expect(note("n-3")).toContain(`by ${REFUND_BY}: within 14 days of today, as section 20 requires`);
+    expect(note("n-3")).toContain(`as soon as we can, and by ${REFUND_BY} at the latest: section 20 asks for both, without undue delay and within 14 days of today`);
     expect(note("n-4")).toContain("We collect at our cost (section 20)");
     expect(CRA_22).toBe("https://www.legislation.gov.uk/ukpga/2015/15/section/22");
     expect(CRA_20).toBe("https://www.legislation.gov.uk/ukpga/2015/15/section/20");
@@ -168,8 +170,9 @@ describe("AI Fluent 319, Clear words, right decisions", () => {
     for (const k of ["d-4", "d-5"]) expect(CORRECTED_LINES, k).not.toContain(reply(k));
     const text = CORRECTED_LINES.join("\n");
     expect(text).not.toMatch(/goodwill|exception|voucher|in due course|pursuant/i);
-    expect(text).toContain(`We will refund the full ${AMOUNT}, delivery included, to the card you paid with, by ${REFUND_BY}.`);
-    expect(text).toContain(`We will collect it on ${COLLECT_ON}, ${COLLECT_TIME}.`);
+    expect(text).toContain(`We will refund the full ${AMOUNT}, delivery included, to the card you paid with, as soon as we can, and by ${REFUND_BY} at the latest.`);
+    expect(text).toContain(`We will collect the sofa on ${COLLECT_ON}, ${COLLECT_TIME}.`);
+    expect(FIX_ASK).toContain(`as soon as we can, and by ${REFUND_BY} at the latest`);
     expect(text).toContain("a manager who was not involved will look at it again");
     for (const t of ["change nothing else", "Take out the voucher", REFUND_BY, COLLECT_ON, "second look"]) expect(FIX_ASK, t).toContain(t);
   });
