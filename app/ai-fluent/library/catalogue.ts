@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 330, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 329, 330, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -124,7 +124,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, chasers and cash sorted in one afternoon a week.", phoneFirst: true }),
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
-  job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Turn messy shop-floor records into action." }),
+  job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Use AI to turn shop-floor records into a chart and a clear instruction, with one name per fault, causes the team proves and every number kept." }),
   job("drawings", "I look after repairs and building records", { n: 330, title: "Repairs, contractors and building records", minutes: 20, promise: "Let AI sort repairs and read the registers, and never let it bury a hazard or call a certificate current." }),
   job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Work faster and keep every result traceable." }),
   job("customers", "I prepare for sales meetings", { n: 332, title: "Win the meeting", minutes: 25, promise: "Walk in prepared, and leave with a follow-up you can stand behind." }),
