@@ -9,7 +9,7 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Practise: the tool's monthly digest of six updates, and what each link
  * showed when you opened it. Three faults are planted: a Bill presented as
  * law, a change that is law only in Scotland (its name lost "(Scotland)" in
- * the digest) for a company that works only in England, and a change in
+ * the digest) for a company that works and sells only in England, and a change in
  * force since 2022 called new (the digest dropped the year). The last check
  * is what to do before the digest goes anywhere.
  *
@@ -64,7 +64,7 @@ export const UPDATES = 6;
 export const APPLY_SAID = 6;
 export const APPLY_TRUE = 3;
 
-export const PROMPT = "What changed in UK law this month, December 2026, that touches a manufacturer working only in England? For each change, say what it is, when it starts, and give the link.";
+export const PROMPT = "What changed in UK law this month, December 2026, that touches a manufacturer working and selling only in England? For each change, say what it is, when it starts, and give the link.";
 
 /* The tool's digest. Three faults: 2 is a Bill, 3 is law only in Scotland,
  * and 5 has been in force since 2022. Every other line is right, and every
@@ -91,14 +91,14 @@ export const SOURCE_LINES = [
 
 /* The fix, and the corrected digest. It keeps every line that was right,
  * word for word, and changes only the three faults (a test checks this). */
-export const FIX_ASK = "Three fixes, and change nothing else. 2 is a Bill, not yet law: put it on a watch list. 3 is law in Scotland only, and we work only in England. 5 has been in force since 1 October 2022, so it is not new.";
+export const FIX_ASK = "Three fixes, and change nothing else. 2 is a Bill, not yet law: put it on a watch list. 3 is law in Scotland only, and we work and sell only in England. 5 has been in force since 1 October 2022, so it is not new.";
 const digestText = (key: string) => DIGEST_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_HEAD = `${UPDATES} updates: ${APPLY_TRUE} apply to us, 1 to watch, 1 Scotland only, 1 not new.`;
 export const CORRECTED_LINES = [
   CORRECTED_HEAD,
   digestText("d-1"),
   "2 Workshop lighting standards: a Bill, not yet law. If passed, in force 6 April 2027. To watch.",
-  "3 Trade waste collection records: law in Scotland only, and we work only in England. Not for us.",
+  "3 Trade waste collection records: law in Scotland only, and we work and sell only in England. Not for us.",
   digestText("d-4"),
   "5 Hand tool storage: in force since 1 October 2022. Not new.",
   digestText("d-6"),
@@ -110,7 +110,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Monthly digest, December",
   task: "Check the digest before it goes to anyone. What each link showed is in the other tab. Every update here is invented for practice.",
-  scene: `You keep the compliance register at ${COMPANY}, a manufacturer that works only in England. Each month you ask {{tool}} what changed. You gave it only the kind of work you do and where, nothing confidential, then opened every link it gave.`,
+  scene: `You keep the compliance register at ${COMPANY}, a manufacturer that works and sells only in England. Each month you ask {{tool}} what changed. You gave it only the kind of work you do and where, nothing confidential, then opened every link it gave.`,
   prompt: PROMPT,
   docs: [
     {
@@ -163,7 +163,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: 3 is law in Scotland only.",
       missed: "It was source 3.",
-      why: "Its extent is S, and its full name says '(Scotland)'. The digest shortened the name and lost that. Your company works only in England, so it does not touch you.",
+      why: "Its extent is S, and its full name says '(Scotland)'. The digest shortened the name and lost that. Your company works and sells only in England, so it does not touch you.",
     },
     {
       id: "new",
@@ -312,15 +312,15 @@ export const FLUENT_MODULE_317: ModuleManifest = {
           stem: "Is it law yet?",
           options: ["No: a Bill is not law.", "Yes, from April on.", "Yes: it has a date set."],
           answer: 0,
-          why: "A Bill becomes an Act only once both Houses approve it and it has Royal Assent. Put it on a watch list.",
+          why: "A Bill becomes an Act when both Houses approve it and it has Royal Assent. Put it on a watch list.",
         },
         {
           kind: "choose",
-          scenario: "Your company works only in England. An update's extent is S, Scotland only.",
+          scenario: "Your company works and sells only in England. An update's extent is S, Scotland only.",
           stem: "Does it touch you?",
           options: ["Yes: it is UK news.", "Not where you work.", "Yes, from next year."],
           answer: 1,
-          why: "Extent says where it is law. S is Scotland only, so it does not touch a company that works only in England.",
+          why: "Extent says where it is law. S is Scotland only, so it does not touch a company that works and sells only in England.",
         },
         {
           kind: "choose",
