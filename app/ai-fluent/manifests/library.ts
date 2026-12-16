@@ -20,6 +20,7 @@ import { FLUENT_MODULE_321 } from "./module321";
 import { FLUENT_MODULE_323 } from "./module323";
 import { FLUENT_MODULE_324 } from "./module324";
 import { FLUENT_MODULE_326 } from "./module326";
+import { FLUENT_MODULE_329 } from "./module329";
 import { FLUENT_MODULE_401 } from "./module401";
 
 /* AI Fluent edition 2: every library module that has a manifest, by its
@@ -47,5 +48,6 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   323: FLUENT_MODULE_323,
   324: FLUENT_MODULE_324,
   326: FLUENT_MODULE_326,
+  329: FLUENT_MODULE_329,
   401: FLUENT_MODULE_401,
 };
