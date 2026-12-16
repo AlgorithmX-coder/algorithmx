@@ -1606,6 +1606,59 @@ export const TOOL_FACTS: ToolFact[] = [
     source: "https://workspaceupdates.googleblog.com/2026/08/take-notes-with-me-for-in-person-meetings-is-now-available.html",
     checked: C,
   },
+  /* ---------------- Research with sources (module 206) ----------------
+   * Read with a plain fetch on 16 December 2026; each line keeps to its
+   * page. Rows confirmed in the December fact checks (notes 12 and 13). */
+  {
+    tool: "copilot",
+    topic: "research",
+    feature: "Researcher reports",
+    detail: "Researcher takes on multistep questions and writes a report with its sources cited, from the web and, at work, the files, emails, meetings and chats you can open.",
+    uk: "not-stated",
+    plan: "Copilot add-on licence at work; Microsoft 365 Premium and Pro",
+    source: "https://support.microsoft.com/Microsoft-365-Copilot/get-started-with-researcher-in-microsoft-365-copilot",
+    checked: C,
+  },
+  {
+    tool: "copilot",
+    topic: "research",
+    feature: "See what it searched for",
+    detail: "In Copilot Chat, the citations show the exact searches it sent to Bing, for 24 hours. Not in the Copilot pane in Word or PowerPoint. Your company can turn web search off.",
+    uk: "not-stated",
+    plan: "Copilot Chat",
+    source: "https://learn.microsoft.com/en-us/copilot/plan/manage-public-web-access",
+    checked: C,
+  },
+  {
+    tool: "chatgpt",
+    topic: "research",
+    feature: "Deep research with citations",
+    detail: "Compares sources and gives a report with citations or source links so you can verify it. You can limit it to sites you choose, or use files you upload.",
+    uk: "not-stated",
+    plan: "Every plan, limited on Free and Go",
+    source: "https://help.openai.com/en/articles/10500283-deep-research-faq",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "research",
+    feature: "Research across your tools",
+    detail: "Research runs several searches that build on each other, on the web and your connected tools. It needs web search on, and can use connectors without asking each time.",
+    uk: "not-stated",
+    plan: "Paid plans: Pro, Max, Ultra, Team and Enterprise",
+    source: "https://support.claude.com/en/articles/11088861",
+    checked: C,
+  },
+  {
+    tool: "gemini",
+    topic: "research",
+    feature: "Choose the sources",
+    detail: "Google Search is a source by default. You can add others, such as Gmail or Drive, or untick Google Search, and edit the research plan before the report.",
+    uk: "not-stated",
+    plan: "Every account, 18 and over; limits by plan",
+    source: "https://support.google.com/gemini/answer/15719111?hl=en-GB",
+    checked: C,
+  },
 ];
 
 /* The lines for one tool on one or more topics, in file order. */
