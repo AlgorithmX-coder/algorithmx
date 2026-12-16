@@ -93,3 +93,19 @@ describe("AI Fluent sales copy", () => {
     expect(fluentJoinCard.rows.map((r) => r.mark)).toEqual(["1", "2", "3", "4", "5", `+${FLUENT_SALES.pick}`, "End"]);
   });
 });
+
+describe("the landing's pictures, retaken from the module library", () => {
+  const L = LANDING["ai-fluent"];
+  const shots = [...L.hero.shots, ...L.how.steps].map((s) => ({ file: s.file, alt: s.alt }));
+
+  it("every picture is in public at both sizes, and its alt names no old course shape", () => {
+    for (const s of shots) {
+      for (const size of ["", "-960"]) expect(() => readFileSync(join(process.cwd(), "public/course-landings/ai-fluent", `${s.file}${size}.webp`)), `${s.file}${size}`).not.toThrow();
+      expect(s.alt, s.file).not.toMatch(/nine modules|aged debtors|Module 1 in a copy of Excel|Module 4 in a copy of Word|Module 7/);
+    }
+  });
+
+  it("the course home's alt describes the library home", () => {
+    expect(L.how.steps.find((s) => s.file === "how-home")!.alt).toBe("The AI Fluent course home: Module 4 ready to resume, a progress ring at 30 per cent, the core modules with the finished ones ticked, and one prompt saved to the playbook.");
+  });
+});
