@@ -8,6 +8,7 @@ import { FLUENT_MODULE_201 } from "./module201";
 import { FLUENT_MODULE_202 } from "./module202";
 import { FLUENT_MODULE_203 } from "./module203";
 import { FLUENT_MODULE_204 } from "./module204";
+import { FLUENT_MODULE_205 } from "./module205";
 import { FLUENT_MODULE_208 } from "./module208";
 import { FLUENT_MODULE_207 } from "./module207";
 import { FLUENT_MODULE_209 } from "./module209";
@@ -21,6 +22,7 @@ import { FLUENT_MODULE_307 } from "./module307";
 import { FLUENT_MODULE_308 } from "./module308";
 import { FLUENT_MODULE_309 } from "./module309";
 import { FLUENT_MODULE_314 } from "./module314";
+import { FLUENT_MODULE_317 } from "./module317";
 import { FLUENT_MODULE_320 } from "./module320";
 import { FLUENT_MODULE_321 } from "./module321";
 import { FLUENT_MODULE_322 } from "./module322";
@@ -34,8 +36,10 @@ import { FLUENT_MODULE_329 } from "./module329";
 import { FLUENT_MODULE_330 } from "./module330";
 import { FLUENT_MODULE_331 } from "./module331";
 import { FLUENT_MODULE_332 } from "./module332";
+import { FLUENT_MODULE_333 } from "./module333";
 import { FLUENT_MODULE_337 } from "./module337";
 import { FLUENT_MODULE_338 } from "./module338";
+import { FLUENT_MODULE_339 } from "./module339";
 import { FLUENT_MODULE_344 } from "./module344";
 import { FLUENT_MODULE_346 } from "./module346";
 import { FLUENT_MODULE_350 } from "./module350";
@@ -56,6 +60,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   202: FLUENT_MODULE_202,
   203: FLUENT_MODULE_203,
   204: FLUENT_MODULE_204,
+  205: FLUENT_MODULE_205,
   207: FLUENT_MODULE_207,
   208: FLUENT_MODULE_208,
   209: FLUENT_MODULE_209,
@@ -69,6 +74,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   308: FLUENT_MODULE_308,
   309: FLUENT_MODULE_309,
   314: FLUENT_MODULE_314,
+  317: FLUENT_MODULE_317,
   320: FLUENT_MODULE_320,
   321: FLUENT_MODULE_321,
   322: FLUENT_MODULE_322,
@@ -82,8 +88,10 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   330: FLUENT_MODULE_330,
   331: FLUENT_MODULE_331,
   332: FLUENT_MODULE_332,
+  333: FLUENT_MODULE_333,
   337: FLUENT_MODULE_337,
   338: FLUENT_MODULE_338,
+  339: FLUENT_MODULE_339,
   344: FLUENT_MODULE_344,
   346: FLUENT_MODULE_346,
   350: FLUENT_MODULE_350,
