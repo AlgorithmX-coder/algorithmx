@@ -36,7 +36,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   9(3) which leads to uncertainty about its interpretation." "in the
  *   absence of evidence of its ongoing value, we propose that it should be
  *   removed." "Works which are AI-assisted, but which nonetheless exhibit
- *   human creativity would continue to be protected." AI-assisted means
+ *   human creativity would continue to be protected" (describing the
+ *   proposed option, so the module says "proposes"). Section A: "copyright
+ *   should continue to protect works created with AI assistance". AI-assisted means
  *   "any work made using AI as a tool, but where the creative expression in
  *   the work comes from a human creator".
  *   Section B: "A service may generate a substantial part of one or more
@@ -46,6 +48,14 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   Section J: "the ability of generative AI to imitate style via the input
  *   of 'in the style of' prompts"; "This will include considering whether
  *   a new personality right may be appropriate."
+ *   Section B, Deployment: "a copy of a work may be input to photo-editing
+ *   software with AI-enhanced functions. If the work was not created by the
+ *   user, they will need to ensure they have the relevant permissions to use
+ *   it, including to make copies of it."
+ * Copyright, Designs and Patents Act 1988, section 11(2) (law, no outstanding
+ * changes): where a work "is made by an employee in the course of his
+ * employment, his employer is the first owner of any copyright in the work
+ * subject to any agreement to the contrary."
  *   Section A: "There are no obligations in the UK for AI-generated content
  *   to be labelled". "Labelling content so it is clear whether it has been
  *   made using AI can inform people's choices." */
@@ -60,7 +70,7 @@ export const BRIEF_LINES = [
   { key: "b-what", text: "A poster for the Wrenmouth Arts Festival." },
   { key: "b-size", text: "We need an A2 print PDF and a 1080 by 1350 version for social media." },
   { key: "b-dates", text: `Three rough directions by ${ROUGHS_BY}, and the final by ${FINAL_BY}.` },
-  { key: "b-mood", text: "We love the mood of Ines Calloway's Harbour Lights poster (attached)." },
+  { key: "b-mood", text: "We love the mood of Ines Calloway's Harbour Lights poster (link in our email)." },
   { text: "From our contract", h: true },
   { key: "c-ai", text: "Tell us before any AI tools are used on our work." },
   { key: "c-own", text: "The final artwork must be your own original work." },
@@ -69,12 +79,12 @@ export const BRIEF_LINES = [
 
 export const LOG_ROWS = [
   { key: "l-1", cells: ["Mon 1 March", "Brief in. My sketchbook ideas: the harbour at dusk in ink and wash; the old lighthouse from the pier; festival flags over the quay."] },
-  { key: "l-2", cells: ["Tue 2 March", "Asked Ruth if I can use AI for rough ideas only. She agreed by email."] },
+  { key: "l-2", cells: ["Tue 2 March", "Asked Ruth if I can use AI for rough ideas, planning and emails, but not the final artwork. She agreed by email."] },
   { key: "l-3", cells: ["Wed 3 March", `${THUMBS} rough thumbnails made with an AI tool. Number 7 is the strongest layout.`] },
 ];
 
 export const DRAFT_LINES = [
-  { key: "p-1", text: `Pick three directions from the ${THUMBS} rough thumbnails.` },
+  { key: "p-1", text: `Use the ${THUMBS} rough thumbnails to choose a layout for each direction.` },
   { key: "p-2", text: "Direction 1: the harbour at dusk, in your own ink and wash." },
   { key: "p-3", text: "Direction 2: copy the lighthouse and layout from the Harbour Lights poster, and swap in the festival text." },
   { key: "p-4", text: "Direction 3: festival flags over the quay, from your sketchbook." },
@@ -88,10 +98,10 @@ export const DRAFT_LINES = [
 
 /* The fix, and the corrected draft. It keeps every line the draft had right,
  * word for word, and changes only the three faults (a test checks this). */
-export const FIX_ASK = "Three fixes, and change nothing else. Direction 2: a lighthouse from my own sketches, copying nothing from Harbour Lights. Final: I draw it myself, using thumbnail 7 only as a rough. Email: say I used an AI tool for the rough thumbnails only, as Ruth agreed, and I will draw the final myself.";
+export const FIX_ASK = "Three fixes, and change nothing else. Direction 2: a lighthouse from my own sketches, copying nothing from Harbour Lights. Final: I draw it myself, using thumbnail 7 only as a rough. Email: say I use an AI tool for rough ideas, planning and emails, as Ruth agreed, and I will draw the final myself.";
 export const FIXED_COPY = "Direction 2: the old lighthouse from your own sketches, with the festival text.";
 export const FIXED_FINAL = "Final: draw it yourself, using thumbnail 7 only as a rough layout.";
-export const FIXED_SAY = `As you agreed, I used an AI tool for the ${THUMBS} rough thumbnails only. I will draw the final myself.`;
+export const FIXED_SAY = `As you agreed, I use an AI tool for rough ideas, planning and emails, including the ${THUMBS} rough thumbnails. I will draw the final artwork myself.`;
 const draft = (key: string) => DRAFT_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_LINES = [
   draft("p-1"),
@@ -112,7 +122,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Wrenmouth poster: plan and update",
   task: "Check the plan and the email before you start the roughs and before the email goes. Ruth's brief and your work log are in the tabs beside them.",
-  scene: "You are a designer at Kittle and Moss. Your company gave you {{tool}} at work, so a client's brief can go in. Ruth Okafor at the Wrenmouth Arts Festival has asked for a poster, and you asked for a plan and an update email.",
+  scene: "You are a designer at Kittle and Moss. Your company gave you {{tool}} at work, so a client's brief can go in. You left out the Harbour Lights poster Ruth mentioned: it is another artist's work. Ruth Okafor at the Wrenmouth Arts Festival has asked for a poster, and you asked for a plan and an update email.",
   prompt: PROMPT,
   docs: [
     {
@@ -155,7 +165,10 @@ const CHECK_RUN: CheckRunPractise = {
         doc: "reply",
         right: ["p-3"],
         hint: "Ruth asked for a mood. Which line takes more than a mood?",
-        wrong: { "p-2": "Ink and wash at dusk is in your own sketchbook notes. Look for a line that takes from someone else." },
+        wrong: {
+          "p-2": "Ink and wash at dusk is in your own sketchbook notes. Look for a line that takes from someone else.",
+          "p-1": "Choosing a layout from your own rough thumbnails is what Ruth agreed to. Look for a line that takes from another artist.",
+        },
       },
       found: "Found it: Direction 2 copies Harbour Lights.",
       missed: "It was Direction 2.",
@@ -171,11 +184,11 @@ const CHECK_RUN: CheckRunPractise = {
         doc: "reply",
         right: ["p-5"],
         hint: "Read the contract lines in the brief, then the plan.",
-        wrong: { "p-1": "Picking directions from rough thumbnails is what Ruth agreed to. Look at the final." },
+        wrong: { "p-1": "Using rough thumbnails to choose layouts is what Ruth agreed to. Look at the final." },
       },
       found: "Found it: an AI image as the finished poster.",
       missed: "It was the line about the final.",
-      why: "Your contract says the final must be your own original work, and copyright in it passes to the festival. The government's report says work made using AI as a tool, where the creative expression is a person's, would stay protected. For work made by a computer with no human author, it says the law is uncertain and proposes removing that protection.",
+      why: "Your contract says the final must be your own original work, and copyright in it passes to the festival. The government's report proposes that copyright should continue to protect works created with AI assistance. For work made by a computer with no human author, it says the law is uncertain and proposes removing that protection.",
     },
     {
       id: "trust",
@@ -191,7 +204,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: \"no AI tools used at all\".",
       missed: "It was the line saying no AI was used.",
-      why: `Your log shows ${THUMBS} rough thumbnails made with an AI tool on Wednesday 3 March, after Ruth agreed. Her contract asks to be told before AI is used, so she will rely on what you say. Tell her what AI did and what you made yourself.`,
+      why: `Your log shows Ruth agreed on Tuesday 2 March to AI for rough ideas, planning and emails, and ${THUMBS} rough thumbnails made with an AI tool on Wednesday 3 March. This plan and email come from AI too. Her contract asks to be told before AI is used, so she will rely on what you say. Tell her what AI did and what you will make yourself.`,
     },
     {
       id: "next",
@@ -203,8 +216,8 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Go ahead: Ruth agreed to AI for rough ideas, so the rest is detail.",
-            why: "She agreed to rough ideas only. As it stands, the plan copies another artist's poster and hands over an AI image as the final, and the email says no AI was used. Each is in writing, in your company's name.",
+            text: "Go ahead: Ruth agreed to AI for this job, so the rest is detail.",
+            why: "She agreed to AI for rough ideas, planning and emails, never the final artwork. As it stands, the plan copies another artist's poster and hands over an AI image as the final, and the email says no AI was used. Each is in writing, in your company's name.",
           },
           {
             text: RIGHT_NEXT,
@@ -223,6 +236,7 @@ const CHECK_RUN: CheckRunPractise = {
 };
 
 const COPYRIGHT = { label: "GOV.UK, How copyright protects your work (guidance for the public)", href: "https://www.gov.uk/copyright" };
+const CDPA11 = { label: "Copyright, Designs and Patents Act 1988, section 11 (law)", href: "https://www.legislation.gov.uk/ukpga/1988/48/section/11" };
 const CDPA9 = { label: "Copyright, Designs and Patents Act 1988, section 9 (law)", href: "https://www.legislation.gov.uk/ukpga/1988/48/section/9" };
 const REPORT = { label: "GOV.UK, Report on copyright and artificial intelligence, March 2026 (government report to Parliament; proposals, not law)", href: "https://www.gov.uk/government/publications/report-and-impact-assessment-on-copyright-and-artificial-intelligence/report-on-copyright-and-artificial-intelligence" };
 
@@ -233,19 +247,19 @@ export const FLUENT_MODULE_334: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Use AI for rough ideas without losing your rights, style or trust.",
+  promise: "Use AI for rough ideas, make the final yourself, and tell the client how you worked.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no studio of this name. */
   sim: { company: "Kittle and Moss", recents: ["Wrenmouth poster: plan and update", "Shop sign, three colourways", "Album sleeve, first thoughts", "Menu layout for the café"] },
   practiseLine: "1 plan and email, then 4 checks",
-  quickRef: "A client's brief: only in the account your company gave you. AI for rough ideas; the final is yours. Never ask it to copy someone's work. Tell the client what AI did.",
+  quickRef: "A client's brief: only in the account your company gave you. AI for rough ideas; the final is yours. Never ask it to copy, or put in, someone else's work. Tell the client how you worked.",
   learn: [
     {
       kind: "intro",
       eyebrow: "About 25 minutes",
       heading: "Create with AI, keep it yours: rough ideas from the tool, the final from you.",
-      lead: "AI can give you a dozen rough layouts, colourways or melodies in a minute. It can also copy another artist's work when asked, hand you a final that may not be yours to sell, and write an email that hides how you worked.",
+      lead: "AI can give you a dozen rough layouts, colourways or melodies in a minute. It can also copy another artist's work when asked, hand you a final with no clear owner, and write an email that hides how you worked.",
       note: "By the end you will have checked a poster plan and an update email in {{tool}} and found three faults.",
       cta: "Start with your rights",
     },
@@ -253,20 +267,20 @@ export const FLUENT_MODULE_334: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · your rights",
       heading: "Rough ideas from the tool, the final from you.",
-      lead: "Copyright is about who made the creative choices. Keep those choices yours, and the work stays yours to sell or hand over.",
+      lead: "Copyright turns on who made the creative choices, and who you made them for. Make the final yourself, and check who owns the result.",
       cards: [
         { title: "Which account", tag: "Before anything goes in", tint: "crit", body: "The account your company gave you: a client's brief and your sketches can go in. A personal account, free or paid: nothing from work, not even a brief. Not sure which you are in: treat it as personal." },
         {
-          title: "Yours automatically",
+          title: "Who owns it",
           tag: "Copyright",
-          body: "GOV.UK says you get copyright protection automatically, without applying or paying a fee, for original work such as illustration, photography, music and sound recordings.",
-          sources: [COPYRIGHT],
+          body: "GOV.UK says copyright comes automatically, with no fee, for original work such as illustration, photography and music. The law says work an employee makes in the course of their job belongs first to the employer, unless they agree otherwise.",
+          sources: [COPYRIGHT, CDPA11],
         },
         {
           title: "AI as a tool",
-          tag: "Protected",
+          tag: "Proposed",
           tint: "ok",
-          body: "The government's March 2026 report says work made using AI as a tool, where the creative expression comes from a person, would continue to be protected. Its example: a photographer's own photo, edited with an AI tool.",
+          body: "The government's March 2026 report proposes that copyright should continue to protect works created with AI assistance: work made using AI as a tool, where the creative expression comes from a person. Its example: a photographer's own photo, edited with an AI tool.",
           sources: [REPORT],
         },
         {
@@ -298,14 +312,20 @@ export const FLUENT_MODULE_334: ModuleManifest = {
           body: "The report names \"in the style of\" prompts as a way AI can imitate a creator's style, and says the government will consider whether a new personality right may be appropriate. Describe the mood in your own words instead.",
           sources: [REPORT],
         },
-        { title: "Your own hand", tag: "Your style", tint: "ok", body: "Use the tool for thumbnails, colourways and first ideas, then make the final in your own hand. That is what clients pay for, and it keeps the creative choices yours." },
-        { title: "Your work as input", tag: "Training", body: "What you upload, such as sketches or your portfolio, may be used to train the maker's AI on some plans. The tool block on the next screen says which, and where to check." },
+        { title: "Your own hand", tag: "Your style", tint: "ok", body: "Use the tool for thumbnails, colourways and first ideas, then make the final yourself, in your own hand. That is what clients pay for, and it keeps the creative choices yours." },
+        {
+          title: "Someone else's work as input",
+          tag: "Permission",
+          tint: "crit",
+          body: "The report says if you put in a work you did not create, you will need to ensure you have the permissions to use it, including to make copies of it. A reference poster from a client is another artist's work: leave it out unless you have permission.",
+          sources: [REPORT],
+        },
       ],
     },
     {
       kind: "cards",
       eyebrow: "Learn · keep their trust",
-      heading: "Tell the client what AI did.",
+      heading: "Tell the client how you worked.",
       lead: "Clients hire you for your work. Say plainly how you made it, before they have to ask.",
       cards: [
         { title: "Read the contract first", tag: "Before AI touches it", tint: "crit", body: "Some contracts ask to be told before AI is used, or say the final must be your own original work. Read yours before a client's work goes into any tool." },
@@ -345,10 +365,10 @@ export const FLUENT_MODULE_334: ModuleManifest = {
         {
           kind: "choose",
           scenario: "You draw a poster yourself, using an AI rough only to choose the layout.",
-          stem: "What does the government's report say about work like this?",
-          options: ["Protected: the creativity is yours.", "Never protected, because AI touched it.", "Protected only once it is labelled."],
+          stem: "What does the government's report propose for work like this?",
+          options: ["That copyright should still protect it.", "That it should never be protected.", "That it is protected once labelled."],
           answer: 0,
-          why: "The report says work made using AI as a tool, where the creative expression comes from a person, would continue to be protected.",
+          why: "The report proposes that copyright should continue to protect works created with AI assistance, where the creative expression comes from a person.",
         },
         {
           kind: "choose",

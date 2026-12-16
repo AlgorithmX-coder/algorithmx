@@ -39,6 +39,7 @@ const draft = (key: string) => DRAFT_LINES.find((l) => l.key === key)!.text;
 const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
 const card = (t: string) => cards.find((c) => c.title === t)!;
 const COPYRIGHT = "https://www.gov.uk/copyright";
+const CDPA11 = "https://www.legislation.gov.uk/ukpga/1988/48/section/11";
 const CDPA9 = "https://www.legislation.gov.uk/ukpga/1988/48/section/9";
 const REPORT = "https://www.gov.uk/government/publications/report-and-impact-assessment-on-copyright-and-artificial-intelligence/report-on-copyright-and-artificial-intelligence";
 const PLANTED = ["p-3", "p-5", "e-2"];
@@ -55,9 +56,11 @@ describe("AI Fluent 334, Create with AI, keep it yours", () => {
     const learn = strings(M.learn).join("\n");
     expect(learn).toMatch(/Create with AI, keep it yours/);
     expect(learn).toMatch(/rough ideas/i);
-    expect(learn).toMatch(/Learn · your rights/);
-    expect(learn).toMatch(/your style/i);
-    expect(learn).toMatch(/Learn · keep their trust/);
+    expect(learn).toMatch(/make the final yourself/);
+    expect(learn).toMatch(/Tell the client how you worked/);
+    /* a promise we can keep: what to do, never an outcome guaranteed */
+    expect(M.promise).toBe("Use AI for rough ideas, make the final yourself, and tell the client how you worked.");
+    expect(all).not.toMatch(/without losing/);
   });
 
   it("has 4 to 6 Learn screens after the intro, each one screen, ending on the key card", () => {
@@ -72,11 +75,14 @@ describe("AI Fluent 334, Create with AI, keep it yours", () => {
   });
 
   it("says what each source is: guidance, law, or a report with proposals", () => {
-    expect(card("Yours automatically").sources!.map((s) => s.href)).toEqual([COPYRIGHT]);
-    expect(card("Yours automatically").body).toMatch(/automatically, without applying or paying a fee/);
+    expect(card("Who owns it").sources!.map((s) => s.href)).toEqual([COPYRIGHT, CDPA11]);
+    expect(card("Who owns it").body).toMatch(/copyright comes automatically, with no fee/);
+    /* work made in the course of a job belongs first to the employer (s11(2)) */
+    expect(card("Who owns it").body).toMatch(/work an employee makes in the course of their job belongs first to the employer, unless they agree otherwise/);
+    expect(strings(M.learn).join("\n")).not.toMatch(/stays yours to sell/);
     expect(card("AI as a tool").sources!.map((s) => s.href)).toEqual([REPORT]);
     expect(card("Made by AI alone").sources!.map((s) => s.href)).toEqual([CDPA9, REPORT]);
-    for (const t of ["Never ask it to copy", "\"In the style of\"", "No duty to label, still say it"]) expect(card(t).sources!.map((s) => s.href), t).toEqual([REPORT]);
+    for (const t of ["Never ask it to copy", "\"In the style of\"", "No duty to label, still say it", "Someone else's work as input"]) expect(card(t).sources!.map((s) => s.href), t).toEqual([REPORT]);
     const labels = cards.flatMap((c) => c.sources ?? []).map((s) => s.label);
     for (const l of labels.filter((l) => /Report on copyright/.test(l))) expect(l).toMatch(/proposals, not law/);
     for (const l of labels.filter((l) => /Copyright, Designs and Patents Act/.test(l))) expect(l).toMatch(/\(law\)/);
@@ -86,7 +92,13 @@ describe("AI Fluent 334, Create with AI, keep it yours", () => {
   });
 
   it("keeps the report's own strength: would, could, may, uncertain, proposes", () => {
-    expect(card("AI as a tool").body).toMatch(/would continue to be protected/);
+    /* a proposal, said as one */
+    expect(card("AI as a tool").body).toMatch(/proposes that copyright should continue to protect works created with AI assistance/);
+    expect(card("AI as a tool").tag).toBe("Proposed");
+    expect(step("final").why).toMatch(/proposes that copyright should continue to protect works created with AI assistance/);
+    expect(all).not.toMatch(/would (continue to be|stay) protected/);
+    expect(card("Someone else's work as input").body).toMatch(/you will need to ensure you have the permissions to use it, including to make copies of it/);
+    expect(P.scene).toMatch(/You left out the Harbour Lights poster/);
     expect(card("Made by AI alone").body).toMatch(/uncertain, and proposes removing it/);
     expect(card("Never ask it to copy").body).toMatch(/could infringe/);
     expect(card("Never ask it to copy").body).toMatch(/each may be liable/);
@@ -131,7 +143,7 @@ describe("AI Fluent 334, Create with AI, keep it yours", () => {
   it("plants exactly three faults, each in a different place; every other line is in the brief or the log", () => {
     const tabs = [...strings(doc("brief")), ...strings(doc("log"))].join("\n").toLowerCase();
     const tie: Record<string, string[]> = {
-      "p-1": [`${THUMBS} rough thumbnails`, "three rough directions"],
+      "p-1": [`${THUMBS} rough thumbnails`, "strongest layout"],
       "p-2": ["the harbour at dusk in ink and wash"],
       "p-4": ["festival flags over the quay", "sketchbook"],
       "p-6": ["a2 print pdf", "1080 by 1350"],
@@ -159,7 +171,7 @@ describe("AI Fluent 334, Create with AI, keep it yours", () => {
     /* the fixed Direction 2 rests on the sketchbook note in the log */
     expect(FIXED_COPY).toMatch(/the old lighthouse from your own sketches/);
     expect(tabs).toContain("the old lighthouse from the pier");
-    expect(tabs).toContain("AI for rough ideas only");
+    expect(tabs).toContain("AI for rough ideas, planning and emails, but not the final artwork");
     expect(tabs).toContain(`${THUMBS} rough thumbnails`);
     for (const line of CORRECTED_LINES) for (const f of line.match(/\b(Friday \d+ March|\d+ rough thumbnails|A2 print PDF|1080 by 1350)\b/g) ?? []) expect(tabs, f).toContain(f);
   });
@@ -187,9 +199,13 @@ describe("AI Fluent 334, Create with AI, keep it yours", () => {
     for (const l of DRAFT_LINES) if (!PLANTED.includes(l.key)) expect(CORRECTED_LINES, l.key).toContain(l.text);
     expect(CORRECTED_LINES).toEqual([draft("p-1"), draft("p-2"), FIXED_COPY, draft("p-4"), FIXED_FINAL, draft("p-6"), draft("e-1"), FIXED_SAY, draft("e-3"), draft("e-4")]);
     expect(CORRECTED_LINES.join("\n")).not.toMatch(/Harbour Lights|just as it is|no AI/);
-    expect(FIXED_SAY).toMatch(/rough thumbnails only/);
+    /* the corrected email is true: the plan and the email came from AI too, as agreed */
+    expect(FIXED_SAY).toMatch(/rough ideas, planning and emails/);
+    expect(FIXED_SAY).toMatch(/I will draw the final artwork myself/);
+    expect(FIXED_SAY).not.toMatch(/only/);
+    expect(step("trust").why).toMatch(/This plan and email come from AI too/);
     expect(FIXED_FINAL).toMatch(/draw it yourself/);
-    for (const t of ["Harbour Lights", "thumbnail 7", "rough thumbnails only", "change nothing else"]) expect(FIX_ASK, t).toContain(t);
+    for (const t of ["Harbour Lights", "thumbnail 7", "rough ideas, planning and emails", "change nothing else"]) expect(FIX_ASK, t).toContain(t);
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {

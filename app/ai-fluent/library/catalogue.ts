@@ -129,7 +129,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Use AI to summarise results, papers and SOP changes faster, with every blank left blank, every reference read and the raw file untouched." }),
   job("customers", "I prepare for sales meetings", { n: 332, title: "Win the meeting", minutes: 25, promise: "Walk in prepared, and leave with a follow-up you can stand behind." }),
   job("customers", "I write posts and adverts", { n: 333, title: "Publish without regret", minutes: 25, promise: "Turn one story into a week of posts, each claim checked against the advertising rules." }),
-  job("customers", "I make designs, pictures or music", { n: 334, title: "Create with AI, keep it yours", minutes: 25, promise: "Use AI for rough ideas without losing your rights, style or trust." }),
+  job("customers", "I make designs, pictures or music", { n: 334, title: "Create with AI, keep it yours", minutes: 25, promise: "Use AI for rough ideas, make the final yourself, and tell the client how you worked." }),
   job("customers", "I write property listings", { n: 335, title: "Honest listings", minutes: 25, promise: "Property copy that sells and stands up to challenge." }),
   job("write", "I reply to customers and keep records", { n: 336, title: "The reply and the record", minutes: 25, promise: "Faster notes and replies that are still true." }),
   job("computers", "I sort out computer problems for people", { n: 337, title: "Find the fault and explain it", minutes: 25, promise: "Read an error or a log with AI, back every cause with the log, run nothing you cannot explain, and give the person an answer they understand." }),
