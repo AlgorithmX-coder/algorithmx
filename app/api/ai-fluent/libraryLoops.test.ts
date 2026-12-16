@@ -33,7 +33,7 @@ import { POST as grade } from "./grade/route";
 import { getFluentModule } from "@/app/ai-fluent/manifests";
 import { practisesOf, resolveTrack } from "@/app/ai-cleared/engine/types";
 import { practiceStopLine } from "@/app/lib/practiceDataCheck";
-import { ownWorkStopLine } from "@/app/lib/ownWorkCheck";
+import { ownWorkInsideLine, ownWorkStopLine } from "@/app/lib/ownWorkCheck";
 
 function fakeStream(text: string) {
   return {
@@ -74,9 +74,9 @@ async function expectStopped(res: Response, line: string, typed: string) {
   expect(m.recordModelCall).not.toHaveBeenCalled();
 }
 
-const EMAIL_LINE = practiceStopLine("an email address");
-
 for (const n of [101, 102, 401]) {
+  /* 401 is the learner's own work: an email outside brackets gets the brackets line */
+  const EMAIL_LINE = n === 401 ? ownWorkStopLine("an email address") : practiceStopLine("an email address");
   describe(`module ${n}, the loop practice`, () => {
     it("reply: a real-looking item in the prompt or an earlier turn is stopped", async () => {
       await expectStopped(await reply(replyReq(n, REAL)), EMAIL_LINE, "sam.jones");
@@ -121,6 +121,25 @@ describe("module 401: a real detail outside [square brackets]", () => {
   it("the same detail in brackets goes through", async () => {
     expect((await reply(replyReq(401, "Ring the client on [client phone] first."))).status).toBe(200);
     expect(m.stream).toHaveBeenCalledTimes(1);
+  });
+
+  it("matches the example to the kind of detail", () => {
+    expect(line).toBe("That looks like a phone number. Put it in square brackets, like [phone number], and send it again.");
+  });
+
+  it("a detail that is real-looking even inside brackets still stops, on both routes, with the same line", async () => {
+    const inside = "Copy in [sam.jones@gmail.com] on it.";
+    const want = ownWorkInsideLine("an email address");
+    expect(want).toBe("Write what it is, not the detail itself, like [client email], and send it again.");
+    await expectStopped(await reply(replyReq(401, inside)), want, "sam.jones");
+    vi.clearAllMocks();
+    await expectStopped(await reply(replyReq(401, CLEAN, [inside])), want, "sam.jones");
+    vi.clearAllMocks();
+    await expectStopped(await grade(gradeReq(401, [CLEAN, inside])), want, "sam.jones");
+  });
+
+  it("checks brackets first: a detail outside them gets the brackets line, not the made-up one", async () => {
+    await expectStopped(await reply(replyReq(401, REAL)), ownWorkStopLine("an email address"), "sam.jones");
   });
 
   it("the core loops do not ask for brackets", async () => {

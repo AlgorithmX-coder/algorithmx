@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOOL_LABEL, type DataPack, type LoopPractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
-import { classCounts, localRewrite, realDataCheck, realDataStopLine, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, realDataCheck, realDataStopLine, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { ownWorkLine } from "@/app/ai-cleared/engine/practiceData";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { rulesGrade } from "@/app/ai-fluent/engine/rubric";
 import { fluentTurnReply } from "@/app/ai-fluent/engine/scripted";
@@ -37,9 +38,13 @@ export type LoopState = {
   leak: Leak | null;
   /** The day's model allowance is spent (a grade route's 429). */
   allowance: string | null;
+  /** How many sends have been stopped, so the line by the composer is
+   *  announced and the text box focused again on every stop, even when the
+   *  line is the same as the last one. */
+  stops: number;
 };
 
-const EMPTY: LoopState = { messages: [], turns: [], replies: [], grades: [], busy: false, status: "", leak: null, allowance: null };
+const EMPTY: LoopState = { messages: [], turns: [], replies: [], grades: [], busy: false, status: "", leak: null, allowance: null, stops: 0 };
 
 /** The state after the server stopped a send (422): the chat, turns,
  *  replies and grades as they were before it, and the server's line as
@@ -54,6 +59,7 @@ export function stoppedOnServer(now: LoopState, before: LoopState, line: string 
     grades: before.grades,
     messages: before.messages,
     status: `Stopped. ${line || "That looks like real data. Swap it for a made-up one and send it again."}`,
+    stops: now.stops + 1,
   };
 }
 
@@ -96,11 +102,13 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
     async (prompt: string, turnIndex: number, attached = false): Promise<"sent" | "leak" | "stopped"> => {
       const cur = ref.current;
       if (!prompt.trim() || cur.busy) return "stopped";
-      /* own work: real details go in [square brackets] (LoopPractise.bracketCheck) */
+      /* own work: real details go in [square brackets] (LoopPractise.bracketCheck),
+         and a detail that is real-looking even inside them still stops; the
+         server's order and lines (app/lib/ownWorkCheck.ts fluentSendStop) */
       if (loop.bracketCheck) {
-        const real = unbracketedRealData(prompt);
-        if (real) {
-          setSt((s) => ({ ...s, leak: null, status: `Stopped: that looks like ${real}. Put it in square brackets, like [client email], and send again. Nothing was sent.` }));
+        const line = ownWorkLine(loop, pack, [prompt]);
+        if (line) {
+          setSt((s) => ({ ...s, leak: null, status: `Stopped. ${line} Nothing was sent.`, stops: s.stops + 1 }));
           recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
           return "stopped";
         }
@@ -109,7 +117,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       if (pack) {
         const real = realDataCheck(prompt, pack);
         if (real) {
-          setSt((s) => ({ ...s, leak: null, status: `Stopped. ${realDataStopLine(real)} Nothing was sent.` }));
+          setSt((s) => ({ ...s, leak: null, status: `Stopped. ${realDataStopLine(real)} Nothing was sent.`, stops: s.stops + 1 }));
           recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
           return "stopped";
         }

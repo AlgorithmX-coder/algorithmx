@@ -5,7 +5,7 @@ import "./fluent-loop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { TOOL_LABEL, practisesOf, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
 import { VERDICT_COLOUR } from "@/app/ai-cleared/engine/tokens";
-import { unbracketedRealData } from "@/app/ai-cleared/engine/rules";
+import { bracketExample, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { FLUENT_LABEL, verdictTitle } from "@/app/ai-fluent/engine/grading";
 import { GradeBody } from "./GradeBody";
@@ -13,6 +13,7 @@ import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/pra
 import { postJson } from "@/app/corporate-v2/player/progress";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
+import type { StopNote } from "@/app/corporate-v2/tools/types";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { WordMark, WordSurface, type WordCopilotProps } from "@/app/corporate-v2/surfaces/word";
 import { ExcelSurface, GBP0, type XlCell, type XlCopilotMode, type XlCopilotProps, type XlSheet } from "@/app/corporate-v2/surfaces/excel/Excel";
@@ -35,6 +36,7 @@ import {
   mailOf,
   materialApp,
   minutesOf,
+  nearestScrollTop,
   newChatLine,
   nextLabel,
   notesOf,
@@ -127,6 +129,11 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const sendTurn = sendTurnOf(step, N, st.turns.length);
   const waitNew = sendTurn > 0 && waitsForNewChat({ followUp: loop.followUp, turn: sendTurn, sent: st.turns.length, chatLength: st.messages.length, hasNewChat });
   const canSend = !!draft.trim() && !st.busy && sendTurn >= 0 && !waitNew;
+  /* Why the last send was stopped, drawn right above the composer the
+     learner pressed send in, in every tool and Office app (the coach keeps
+     its own copy). `n` counts the stops, so each one is announced and the
+     text box gets the focus back. */
+  const stopNote = !st.busy && st.status.startsWith("Stopped") ? { text: st.status, n: st.stops } : undefined;
 
   const send = useCallback(
     async (text?: string) => {
@@ -191,7 +198,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     if (!d || !loop.playbook) return;
     const real = loop.bracketCheck ? [d.prompt, d.whenToUse, d.check].map((t) => unbracketedRealData(t)).find(Boolean) : null;
     if (real) {
-      setPbStop(`Not saved: that looks like ${real}. Put it in square brackets, like [client email], then save.`);
+      setPbStop(`Not saved: that looks like ${real}. Put it in square brackets, like ${bracketExample(real)}, then save.`);
       return;
     }
     setPbStop("");
@@ -323,6 +330,21 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   useEffect(() => {
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
   }, [step]);
+  /* A stop line lands below the coach's fold: the coach's own scroll area
+     brings it into view, and the page never moves. */
+  useEffect(() => {
+    if (!st.stops) return;
+    const id = window.setTimeout(() => {
+      const box = document.querySelector<HTMLElement>(".cv2-coach-scroll");
+      const line = box?.querySelector<HTMLElement>(".fll-stop");
+      if (!box || !line) return;
+      const b = box.getBoundingClientRect();
+      const r = line.getBoundingClientRect();
+      const top = nearestScrollTop({ scrollTop: box.scrollTop, height: box.clientHeight, top: r.top - b.top + box.scrollTop, size: r.height });
+      if (top !== box.scrollTop) box.scrollTo({ top, behavior: "smooth" });
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [st.stops]);
   /* a verdict lands below the coach's fold on a laptop */
   const verdictAt = `${st.grades.length}:${st.leak?.prompt ?? ""}`;
   useEffect(() => {
@@ -382,6 +404,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
           suggestions: WORD_SUGGESTIONS,
           onSuggestion: (s) => setDraft(s),
           onNewChat: engine.newChat,
+          stop: stopNote,
         }
       : null;
     appEl = <WordSurface key="word" fileName={file?.name ?? ""} status="Saved" sensitivity="General" autoSave blocks={wordBlocks(material)} copilot={copilot} />;
@@ -404,6 +427,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
           onNewChat: engine.newChat,
           mode: xlMode,
           onMode: setXlMode,
+          stop: stopNote,
         }
       : undefined;
     appEl = <ExcelSurface key="excel" fileName={file?.name ?? ""} user={learnerName} status="Saved" sheets={[sheet]} active={0} tool={place.inApp ? "copilot" : undefined} copilot={copilot} />;
@@ -422,7 +446,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             ? undefined
             : olDraftMode
               ? {
-                  draft: olBox ? olDraft({ busy: st.busy, pendingEmpty: !!lastReply?.pending && !lastReply.text, prompt: lastUser?.text ?? draft, draft, reply: lastReply?.text, showDraft: !!lastReply && !olPrompt, first: st.messages.length === 0 }) : null,
+                  draft: olBox ? olDraft({ busy: st.busy, pendingEmpty: !!lastReply?.pending && !lastReply.text, prompt: lastUser?.text ?? draft, draft, reply: lastReply?.text, showDraft: !!lastReply && !olPrompt, first: st.messages.length === 0, stop: stopNote }) : null,
                   draftHandlers: {
                     onOpen: () => {
                       setReplyOpen(true);
@@ -458,6 +482,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                         canSend,
                         suggestions: st.messages.length ? undefined : PANE_SUGGESTIONS,
                         onSuggestion: (x) => setDraft(x),
+                        stop: stopNote,
                       }
                     : null,
                   onPane: (o) => {
@@ -504,6 +529,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 canSend,
                 suggestions: RECAP_QUESTIONS,
                 onSuggestion: (s) => setDraft(s),
+                stop: stopNote,
               }
             : null
         }
@@ -545,6 +571,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 attachment={file && st.messages.length === 0 ? { title: file.name, kind: file.kind } : undefined}
                 webSearch={!!loop.webMode}
                 composerNote={waitNew ? newChatLine(tool, false) : undefined}
+                composerStop={stopNote}
               />
             </div>
           )}
@@ -576,10 +603,10 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
 
 /** Draft with Copilot's stage from the conversation: writing, the draft
  * (streaming in), or the prompt box. */
-function olDraft(p: { busy: boolean; pendingEmpty: boolean; prompt: string; draft: string; reply?: string; showDraft: boolean; first: boolean }): CopilotDraft {
+function olDraft(p: { busy: boolean; pendingEmpty: boolean; prompt: string; draft: string; reply?: string; showDraft: boolean; first: boolean; stop?: StopNote }): CopilotDraft {
   if (p.busy && (p.pendingEmpty || !p.reply)) return { stage: "generating", prompt: p.prompt };
-  if (p.showDraft && p.reply) return { stage: "draft", prompt: p.prompt, body: draftParagraphs(p.reply), refine: p.draft };
-  return { stage: "prompt", prompt: p.draft, suggestions: p.first && !p.draft ? DRAFT_SUGGESTIONS : undefined };
+  if (p.showDraft && p.reply) return { stage: "draft", prompt: p.prompt, body: draftParagraphs(p.reply), refine: p.draft, stop: p.stop };
+  return { stage: "prompt", prompt: p.draft, suggestions: p.first && !p.draft ? DRAFT_SUGGESTIONS : undefined, stop: p.stop };
 }
 
 function OutlookPane({ material, me, domain, now, inApp, replyOpen, kept, copilot }: {

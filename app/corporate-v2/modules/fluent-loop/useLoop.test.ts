@@ -10,6 +10,7 @@ const before: LoopState = {
   status: "",
   leak: null,
   allowance: null,
+  stops: 0,
 };
 
 describe("a send the server stops", () => {
@@ -29,6 +30,9 @@ describe("a send the server stops", () => {
     /* LoopPractice shows a status that starts "Stopped" as the stop line. */
     expect(out.status).toBe(`Stopped. ${line}`);
     expect(out.status.startsWith("Stopped")).toBe(true);
+    /* every stop is counted, so the line by the composer is announced again */
+    expect(out.stops).toBe(1);
+    expect(stoppedOnServer(out, before, line).stops).toBe(2);
   });
 
   it("still says something useful when the server sent no line", () => {
@@ -46,7 +50,7 @@ describe("a library send the server stops (own work, an unscored turn)", () => {
       messages: [...before.messages, { id: "c", role: "user", text: "Ring the client on 01632 960123 first." }],
     };
     /* the route's line (ownWorkStopLine, pinned in app/lib/libraryPracticeCheck.test.ts) */
-    const line = "That looks like a phone number. Put real details in square brackets, like [client email], and send it again.";
+    const line = "That looks like a phone number. Put it in square brackets, like [phone number], and send it again.";
     const out = stoppedOnServer(now, before, line);
     expect(out.busy).toBe(false);
     expect(out.turns).toEqual(before.turns);

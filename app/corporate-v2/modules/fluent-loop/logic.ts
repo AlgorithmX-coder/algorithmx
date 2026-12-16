@@ -311,3 +311,15 @@ export function sendTurnOf(step: number, turns: number, sent: number): number {
   if (sent === step + 1 && sent < turns) return sent;
   return -1;
 }
+
+/** Where a scroll area should scroll to so an item inside it is in view,
+ * moving as little as it can (the browser's "nearest"), with a little
+ * room round it. `top` is the item's offset from the top of the scroll
+ * area's content. Unchanged when the item is already in view. */
+export function nearestScrollTop(p: { scrollTop: number; height: number; top: number; size: number }, pad = 12): number {
+  const from = p.top - pad;
+  const to = p.top + p.size + pad;
+  if (from >= p.scrollTop && to <= p.scrollTop + p.height) return p.scrollTop;
+  if (from < p.scrollTop || p.size + 2 * pad > p.height) return Math.max(0, from);
+  return to - p.height;
+}

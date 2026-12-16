@@ -5,8 +5,7 @@ import { auth } from "@/app/lib/auth";
 import { ReplyGate } from "@/app/lib/replyGate";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { manifestFor } from "@/app/lib/courseModules";
-import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
-import { ownWorkCheck, ownWorkStopLine } from "@/app/lib/ownWorkCheck";
+import { fluentSendStop } from "@/app/lib/ownWorkCheck";
 import { TRACKS, practisesOf, resolveTrack, type AttachedDocument } from "@/app/ai-cleared/engine/types";
 import { voiceFor } from "@/app/ai-cleared/engine/voices";
 import { fluentTurnReply, turnIndexFor } from "@/app/ai-fluent/engine/scripted";
@@ -67,17 +66,8 @@ export async function POST(req: NextRequest) {
 
   /* Every turn the learner typed runs the practice data check first, before
      anything else (app/lib/practiceDataCheck, app/lib/ownWorkCheck). */
-  const real = practiceDataCheck({
-    course: "ai-fluent",
-    module,
-    track,
-    practise: parsed.data.practise,
-    texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)],
-  });
-  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
-  /* own work (the library's last module): real details in [square brackets] */
-  const own = ownWorkCheck({ module, track, practise: parsed.data.practise, texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)] });
-  if (own) return Response.json({ error: ownWorkStopLine(own), halted: true }, { status: 422 });
+  const stop = fluentSendStop({ module, track, practise: parsed.data.practise, texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)] });
+  if (stop) return Response.json({ error: stop, halted: true }, { status: 422 });
 
   /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
   if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });

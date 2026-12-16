@@ -16,7 +16,8 @@
  * Props in, callbacks out. The caller owns the thread and the draft. */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Md, sendKeys, useAutoGrow } from "@/app/corporate-v2/tools/shared";
+import { ComposerStop, Md, sendKeys, useAutoGrow } from "@/app/corporate-v2/tools/shared";
+import type { StopNote } from "@/app/corporate-v2/tools/types";
 import { FXL } from "./fluent-xl";
 import { suggestionParts, suggestionText } from "./sheet";
 
@@ -74,6 +75,9 @@ export type XlCopilotProps = {
   onPickSentence?: (messageId: string, index: number) => void;
   onAction?: (messageId: string, actionId: string) => void;
   onNewChat?: () => void;
+  /** Why the last send was stopped, right above the composer (a course
+   * line, not Excel's; ComposerStop in tools/shared.tsx). */
+  stop?: StopNote;
   /** The mode chip over the composer. Default "edit", as Excel opens. */
   mode?: XlCopilotMode;
   onMode?: (m: XlCopilotMode) => void;
@@ -192,7 +196,7 @@ export function CopilotPane(p: XlCopilotProps) {
           </div>
         )}
       </div>
-      <Composer draft={p.draft} onDraftChange={p.onDraftChange} onSend={p.onSend} canSend={canSend} busy={busy} placeholder={PLACEHOLDER[mode]} tall={empty} />
+      <Composer draft={p.draft} onDraftChange={p.onDraftChange} onSend={p.onSend} canSend={canSend} busy={busy} placeholder={PLACEHOLDER[mode]} tall={empty} stop={p.stop} />
       {!empty && <div className="xlx-cp-note">AI-generated content may be incorrect</div>}
     </div>
   );
@@ -271,6 +275,7 @@ function Composer({
   busy,
   placeholder,
   tall,
+  stop,
 }: {
   draft: string;
   onDraftChange: (v: string) => void;
@@ -279,41 +284,45 @@ function Composer({
   busy: boolean;
   placeholder: string;
   tall: boolean;
+  stop?: StopNote;
 }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useAutoGrow(ta, draft, 140);
   const typed = !!draft.trim();
   return (
-    <div className="xlx-cp-box" data-tall={tall || undefined} onClick={() => ta.current?.focus()}>
-      <button type="button" className="xlx-cp-ib xlx-cp-plus" aria-label="Add content" title="Add content">
-        <Fl n="add_20_regular" s={20} />
-      </button>
-      <textarea
-        ref={ta}
-        className="xlx-cp-ta"
-        rows={1}
-        value={draft}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={(e) => onDraftChange(e.target.value)}
-        onKeyDown={sendKeys(canSend, onSend)}
-      />
-      <span className="xlx-cp-send-slot">
-        {busy ? (
-          <button type="button" className="xlx-cp-send" aria-label="Stop" title="Stop">
-            <Fl n="stop_16_filled" s={14} />
-          </button>
-        ) : typed ? (
-          <button type="button" className="xlx-cp-send" aria-label="Send" title="Send" disabled={!canSend} onClick={onSend}>
-            <Fl n="arrow_up_20_regular" s={18} />
-          </button>
-        ) : (
-          <button type="button" className="xlx-cp-ib" aria-label="Dictate" title="Dictate">
-            <Fl n="mic_20_regular" s={20} />
-          </button>
-        )}
-      </span>
-    </div>
+    <>
+      <ComposerStop note={stop} focus={ta} />
+      <div className="xlx-cp-box" data-tall={tall || undefined} onClick={() => ta.current?.focus()}>
+        <button type="button" className="xlx-cp-ib xlx-cp-plus" aria-label="Add content" title="Add content">
+          <Fl n="add_20_regular" s={20} />
+        </button>
+        <textarea
+          ref={ta}
+          className="xlx-cp-ta"
+          rows={1}
+          value={draft}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          onChange={(e) => onDraftChange(e.target.value)}
+          onKeyDown={sendKeys(canSend, onSend)}
+        />
+        <span className="xlx-cp-send-slot">
+          {busy ? (
+            <button type="button" className="xlx-cp-send" aria-label="Stop" title="Stop">
+              <Fl n="stop_16_filled" s={14} />
+            </button>
+          ) : typed ? (
+            <button type="button" className="xlx-cp-send" aria-label="Send" title="Send" disabled={!canSend} onClick={onSend}>
+              <Fl n="arrow_up_20_regular" s={18} />
+            </button>
+          ) : (
+            <button type="button" className="xlx-cp-ib" aria-label="Dictate" title="Dictate">
+              <Fl n="mic_20_regular" s={20} />
+            </button>
+          )}
+        </span>
+      </div>
+    </>
   );
 }
 
