@@ -55,6 +55,7 @@ const OLD_PROMISES: Record<number, string> = {
   328: "Get to the right page faster, and know when to stop.",
   329: "Turn messy shop-floor records into action.",
   330: "Stay on top of repairs without letting a hazard slip.",
+  346: "Understand an instruction, report a problem and message the team, from your phone.",
 };
 const STOP = new Set(["and", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
 

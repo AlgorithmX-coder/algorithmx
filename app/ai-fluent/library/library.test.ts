@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FLUENT_MODULE_LIST, getFluentModule } from "../manifests";
+import { LIBRARY_MANIFESTS } from "../manifests/library";
 import { CHOOSABLE, CORE_MODULES, FINAL_DRAWS_FROM, FINISH_MODULE, LIBRARY, MIN_CHOSEN_PASSED, libraryFor, libraryModule } from "./catalogue";
 import { cleanPicks, courseList, editionModules, editionOf, editionTwoComplete, finalModuleFor, isModuleInEdition, passedForCertificate } from "./editions";
 import { FLUENT_LIBRARY_FOR_NEW_ENROLMENTS } from "./switch";
@@ -40,7 +41,8 @@ describe("the catalogue", () => {
     expect(libraryModule(354)?.title).toBe("Write a script and check it");
     expect(libraryModule(355)?.title).toBe("Ask your data a question");
     for (const x of [346, 347, 348, 351, 352]) expect(libraryModule(x)?.phoneFirst, String(x)).toBe(true);
-    for (const x of n(346, 355)) expect(libraryModule(x)?.available, String(x)).toBe(false);
+    /* the later modules show only once their manifest is built */
+    for (const x of n(346, 355)) expect(libraryModule(x)?.available, String(x)).toBe(LIBRARY_MANIFESTS[x] !== undefined);
     expect(libraryModule(401)?.title).toBe("Your own job");
   });
 
