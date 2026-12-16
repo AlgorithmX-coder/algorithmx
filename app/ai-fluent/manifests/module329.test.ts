@@ -77,7 +77,7 @@ describe("AI Fluent 329, Downtime, defects and work instructions", () => {
     const rows = doc("log").table!.rows;
     expect(doc("log").table!.columns).toEqual(["Cause as written", "Day stops", "Night stops", "Stops", "Minutes"]);
     for (const r of rows) expect(Number(r.cells[1]) + Number(r.cells[2]), r.key).toBe(Number(r.cells[3]));
-    const infeed = rows.filter((r) => SAME_FAULT.includes(r.key));
+    const infeed = rows.filter((r) => r.key !== undefined && SAME_FAULT.includes(r.key));
     for (const r of infeed) expect(Number(r.cells[2]), r.key).toBeGreaterThan(Number(r.cells[1]));
     const nights = infeed.reduce((n, r) => n + Number(r.cells[2]), 0);
     const stops = infeed.reduce((n, r) => n + Number(r.cells[3]), 0);
