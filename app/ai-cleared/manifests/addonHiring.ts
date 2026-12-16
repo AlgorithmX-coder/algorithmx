@@ -109,7 +109,7 @@ export const ADDON_HIRING: ModuleManifest = {
       lead: "AI tools that read, rank and filter candidates are sold to employers everywhere. Some of them sort people on things that have nothing to do with the job.",
       cards: [
         { title: "What the ICO found", tint: "R", body: "In 2024 the ICO, the UK's data protection regulator, audited AI tools used in recruitment. Some let recruiters filter out candidates with certain protected characteristics. Some guessed a candidate's gender and ethnicity from their name.", sources: [ICO_REC] },
-        { title: "Old bias, at scale", tint: "warn", body: "A tool that learns from past hiring decisions can repeat their bias. The government's guidance for employers says such a tool “is likely to perpetuate these biases at scale”.", sources: [DSIT] },
+        { title: "Old bias, at scale", tint: "warn", body: "If there is historical bias in the data a tool learned from, the government's guidance for employers says it “is likely to perpetuate these biases at scale”.", sources: [DSIT] },
         { title: "The habit", tint: "ok", body: "Use only the hiring tools your company has chosen, and never ask any AI tool to rank or filter people on anything but the job." },
       ],
     },
