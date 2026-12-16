@@ -132,6 +132,28 @@ describe("AI Cleared add-ons", () => {
     }
   });
 
+  it("children: name no helpline, number or charity, and send every worry to the setting's safeguarding lead now", () => {
+    const kids = addons.find((m) => m.addon?.task === "I work with children or pupils");
+    if (!kids) return;
+    const text = JSON.stringify(kids);
+    expect(text).not.toMatch(/helpline|childline|nspcc|charity|samaritans|\b999\b|\b111\b|\b0[0-9]{3,4} ?[0-9]{3}/i);
+    expect(text).toMatch(/safeguarding lead/);
+    expect(text).toMatch(/never an item to sort, summarise or check later/);
+  });
+
+  it("buildings: no structural advice of our own, and an emergency is never for later", () => {
+    const b = addons.find((m) => m.addon?.task === "I work with drawings or buildings");
+    if (!b) return;
+    const text = JSON.stringify(b);
+    expect(text).toMatch(/Anything structural goes to the engineer/);
+    expect(text).toMatch(/emergency procedure/);
+    expect(text).not.toMatch(/\b999\b|\b0800\b/);
+    const p = practisesOf(resolveTrack(b, "general").block)[0];
+    if (p?.kind !== "spot") throw new Error("spot practice");
+    expect(p.why).toMatch(/24 × 0\.15 = 3\.6/);
+    expect(p.why).toMatch(/ten times/);
+  });
+
   it("spread the planted sentence: no position used by more than two add-ons", () => {
     const uses = new Map<number, number>();
     for (const m of addons) {
@@ -186,6 +208,13 @@ describe("AI Cleared add-ons", () => {
 
   it("hiring: the bias warning keeps its condition", () => {
     expect(JSON.stringify(getModule(24))).toMatch(/If there is historical bias in the data a tool learned from/);
+  });
+
+  it("children: KCSIE links the part one page its words come from, and pupils' work keeps the copyright exception", () => {
+    const children = JSON.stringify(getModule(25));
+    expect(children).toMatch(/keeping-children-safe-in-education--2\/part-one-overview-for-all-staff/);
+    expect(children).not.toMatch(/keeping-children-safe-in-education--2"/);
+    expect(children).toMatch(/an exception to copyright applies/);
   });
 
   it("health: says only what the NHS page says, a consideration and not a requirement", () => {
