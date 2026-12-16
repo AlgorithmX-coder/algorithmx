@@ -31,7 +31,7 @@ function Spark({ pts, color }: { pts: ReadonlyArray<number>; color: string }) {
   return <svg viewBox="0 0 140 40" width="140" height="40" fill="none" aria-hidden="true"><path d={d} stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="spark-path" /><circle cx={cx} cy={cy} r="3" fill={color} /></svg>;
 }
 
-type Track = { family: string; label: string; accent: string; verb: string; ages: string; items: ReadonlyArray<readonly [string, string]>; n?: string; status?: string; href?: string };
+type Track = { family: string; label: string; accent: string; verb: string; ages: string; items: ReadonlyArray<readonly [string, string]>; /** Every module is listed, so no "plus many more". */ all?: boolean; n?: string; status?: string; href?: string };
 
 /* The course artwork and branded lockups, the same ones the /cybersecurity
  * cards use (owner: "these cards need their logos in there, and the
@@ -83,7 +83,7 @@ function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyo
         {acc && <div className="accRow"><span className="accChip"><img src={acc.seal} alt="" />{chipLabel(acc)}</span></div>}
         <div className="syll">
           <ul>{t.items.map((it) => <li key={it[0] + it[1]}><span>{it[0]}</span>{it[1]}</li>)}</ul>
-          <div className="more">{more}</div>
+          {!t.all && <div className="more">{more}</div>}
         </div>
       </div>
       {/* owner 2026-12-07: a homepage card takes you to that course's own

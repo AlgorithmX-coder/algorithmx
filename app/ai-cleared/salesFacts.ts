@@ -17,6 +17,7 @@
 
 import { aboutLength } from "./engine/courseLength";
 import { CLEARED_MODULE_MINUTES } from "./moduleMinutes";
+import { MODULE_LIST } from "./moduleList";
 
 /** Module ids the landing lists, in the order it lists them. */
 const SHOWN: readonly number[] = [1, 2, 3, 4, 6, 7, 5];
@@ -34,6 +35,13 @@ export const CLEARED_SALES = {
 };
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** The modules the sales pages list, in their order: the place a learner
+ *  reads ("Module 3") and the title, from the course's own list. */
+export const clearedSalesModules: ReadonlyArray<{ place: number; title: string }> = SHOWN.map((n, i) => ({
+  place: i + 1,
+  title: MODULE_LIST.find((m) => m.n === n)?.title ?? "",
+}));
 
 /** How many modules the sales pages quote. */
 export const clearedModuleCount = CLEARED_SALES.shown.length;

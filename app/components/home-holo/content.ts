@@ -1,5 +1,11 @@
 /* Homepage copy and structure. Ported verbatim from the live page (2026-11-21) via the
  * landing-lab content file; every word here is the approved copy. Do not add copy. */
+import { clearedModuleCount, clearedSalesModules } from "@/app/ai-cleared/salesFacts";
+
+/* AI Cleared's module count and titles come from salesFacts.ts, like every
+ * other sales page. */
+const CLEARED_ITEMS = clearedSalesModules.map((m) => [`MODULE ${m.place}`, m.title] as const);
+
 export const AX = {
   "nav": {
     "brand": "ALGORITHMX",
@@ -395,27 +401,11 @@ export const AX = {
           "label": "Cleared",
           "accent": "#2bbdd0",
           "verb": "USE AI SAFELY",
-          "ages": "FIRMS · 5 MODULES",
+          "ages": `FIRMS · ${clearedModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-cleared",
-          "items": [
-            [
-              "MODULE 2",
-              "The paste test"
-            ],
-            [
-              "MODULE 3",
-              "Get the answer without the data"
-            ],
-            [
-              "MODULE 4",
-              "Trust but verify"
-            ],
-            [
-              "MODULE 5",
-              "Shadow AI and when to ask"
-            ]
-          ]
+          "items": CLEARED_ITEMS,
+          "all": true
         },
         {
           "family": "Cyber",
