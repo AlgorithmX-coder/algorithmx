@@ -893,3 +893,18 @@
   text-overflow: ellipsis;
   pointer-events: none;
 }
+
+/* A phone: the centred search would sit over the profile picture. It
+   folds to its icon, in the row after the arrows. */
+@container ibt (max-width: 560px) {
+  .ibt-search {
+    position: static;
+    transform: none;
+    width: 32px;
+    flex: none;
+    justify-content: center;
+    padding: 0;
+    margin-left: 8px;
+    font-size: 0;
+  }
+}

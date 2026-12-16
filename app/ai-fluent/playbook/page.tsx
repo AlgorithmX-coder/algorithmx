@@ -11,6 +11,7 @@ import PlaybookList from "./PlaybookList";
 import PlaybookNotes from "./PlaybookNotes";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { playbookView } from "./playbookView";
+import { courseNoteFor } from "@/app/ai-cleared/engine/courseNote";
 import { MAX_NOTES, toNoteRow } from "@/app/ai-fluent/notes/notes";
 
 /* /ai-fluent/playbook: the learner's saved prompts, grouped by workflow,
@@ -37,7 +38,7 @@ export default async function PlaybookPage() {
   const rows = entries.map((e) => ({ id: e.id, module: e.module, workflow: e.workflow, tool: TOOL_LABEL[TOOL_OF[e.tool] ?? "copilot"], prompt: e.prompt, whenToUse: e.whenToUse, check: e.check, createdAt: e.createdAt.toISOString() }));
 
   return (
-    <Frame course="ai-fluent" courseLink meta={<span className="cf-meta">{first}</span>} aside={<CourseAside course="ai-fluent" learnerName={first} modules={view.list} done={enrolment.modules.filter((m) => m.completedAt).map((m) => m.module)} />}>
+    <Frame course="ai-fluent" courseLink courseNote={courseNoteFor(!!view.list)} meta={<span className="cf-meta">{first}</span>} aside={<CourseAside course="ai-fluent" learnerName={first} modules={view.list} done={enrolment.modules.filter((m) => m.completedAt).map((m) => m.module)} />}>
       <span className="cf-eyebrow">Your playbook</span>
       <h1 className="cf-h1">The prompts you wrote that <span className="cf-grad">worked</span>.</h1>
       <p className="cf-lead">
