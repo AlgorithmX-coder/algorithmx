@@ -824,6 +824,72 @@ export const TOOL_FACTS: ToolFact[] = [
     source: "https://support.google.com/docs/answer/14356410?hl=en-GB",
     checked: C,
   },
+
+  /* ---------------- Invoices and payments (module 303) ----------------
+   * From notes 03, 05, 06 and 08, corrected by 12 and 13, each line
+   * re-opened on the maker's page on 15 December 2026. None of these
+   * approves a payment or changes bank details; the module says that is a
+   * person's job. */
+  {
+    tool: "copilot",
+    topic: "invoices",
+    feature: "Finance agent",
+    detail: "Microsoft's UK price list includes Sales, Service and Finance agents with Microsoft 365 Copilot, not with Copilot Chat. Your company has to have it: you may not have this yet.",
+    uk: "yes",
+    plan: "Microsoft 365 Copilot, enterprise plans",
+    source: "https://www.microsoft.com/en-gb/microsoft-365-copilot/pricing/enterprise",
+    checked: C,
+  },
+  {
+    tool: "copilot",
+    topic: "invoices",
+    feature: "Reconciliation skill in Excel",
+    detail: "Matches transactions across ledgers and bank statements, flags missing or duplicate entries, and proposes fixes for you to review. In Microsoft's Frontier programme only: you may not have this yet.",
+    uk: "not-stated",
+    plan: "Frontier programme",
+    source: "https://support.microsoft.com/excel/copilot/copilot-in-excel-built-in-skills",
+    checked: C,
+  },
+  {
+    tool: "chatgpt",
+    topic: "invoices",
+    feature: "Tables for row-by-row review",
+    detail: "Upload spreadsheets and PDFs and it can build a table to check line by line. OpenAI says to review the code, outputs and assumptions before relying on it.",
+    uk: "not-stated",
+    plan: "Depends on your plan and workspace settings",
+    source: "https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "invoices",
+    feature: "Xero connector",
+    detail: "Read-only: it can look at invoices, bills, contacts, purchase orders and bank transactions in Xero to answer questions. It cannot change anything there.",
+    uk: "not-stated",
+    plan: "Needs a Xero sign-in; plan not stated",
+    source: "https://claude.com/marketplace/connectors/xero",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "invoices",
+    feature: "Files from suppliers",
+    detail: "Anthropic warns that outside files, such as a supplier's spreadsheet, can hide instructions that make Claude for Excel change data. Read every step it asks you to confirm.",
+    uk: "not-stated",
+    plan: "Pro, Max, Team and Enterprise",
+    source: "https://claude.com/docs/office-agents/excel",
+    checked: C,
+  },
+  {
+    tool: "gemini",
+    topic: "invoices",
+    feature: "Several files in one prompt",
+    detail: "Attach up to 10 files in one prompt, each up to 100 MB. Google says most file types work but gives no list, so check it read every file.",
+    uk: "not-stated",
+    plan: "Gemini Apps",
+    source: "https://support.google.com/gemini/answer/14903178?hl=en",
+    checked: C,
+  },
 ];
 
 /* The lines for one tool on one or more topics, in file order. */

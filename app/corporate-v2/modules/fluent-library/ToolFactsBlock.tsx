@@ -23,6 +23,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   handover: "Handing over a job",
   drawings: "Drawings and CAD files",
   sheets: "Spreadsheets",
+  invoices: "Invoices and payments",
 };
 
 /* Topics short enough to show open, one line under another. */
