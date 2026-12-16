@@ -163,7 +163,7 @@ describe("AI Fluent 307, Does this case exist?", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check each entry again against the judgment yourself/);
+    expect(right[0].text).toMatch(/check each entry against the judgment yourself, then the solicitor with conduct signs it off/);
     expect(right[0].text).toMatch(/signs it off/);
     expect(next.choose!.options.find((o) => /confirm each case is real/.test(o.text))!.why).toMatch(/does not materially reduce the risk/);
     expect(next.follow?.you).toBe(FIX_ASK);

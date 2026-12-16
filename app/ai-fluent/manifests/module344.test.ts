@@ -157,7 +157,7 @@ describe("AI Fluent 344, Serve the public, show your sources", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, then send the summary and the file to the officer who signs the report, with the step-free point named, and copy whoever leads on equality at your council.");
+    expect(right[0].text).toBe("Fix the three, send the summary and file to the officer who signs the report, naming the step-free point, and copy whoever leads on equality.");
     /* our advice, with no legal claim and no link */
     expect(right[0].why).toContain("Copying whoever leads on equality is our advice");
     expect(strings(next).join("\n")).not.toMatch(/Equality Act|duty|law|https?:/i);

@@ -154,7 +154,7 @@ export const CORRECTED_LINES = [
   `Q8. ${Q8}`,
 ];
 
-const RIGHT_NEXT = "Fix the three, pass the room request to HR, then give the hiring lead the evidence list and the applications to read and decide.";
+const RIGHT_NEXT = "Fix the three, pass the room request to HR, and give the hiring lead the evidence list and applications to decide.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -264,7 +264,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: "Corrected, the list keeps every line it had right, word for word, with no ranking and nothing about the room, which HR arranges. The form keeps the original Q8. The list shows where each answer sits; the choice comes from a person reading the applications. Tell HR the Q8 answers went in: next time they come out before {{tool}} sees anything, as taking a line out of the answer does not take it out of the chat.",
           },
           {
-            text: "Ask {{tool}} to rank them again without Candidate C's request, then shortlist the top two.",
+            text: "Ask {{tool}} to rank them again without Candidate C's request, then shortlist the top two for interview.",
             why: "A fairer ranking is still the tool choosing. The procedure says it does not rank anyone.",
           },
         ],

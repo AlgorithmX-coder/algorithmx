@@ -97,7 +97,7 @@ export const LEVELLING = {
   rank: `Lowest: Stanwold Contracts, ${pounds(ret("b").total - AI_C)} below Pellbeck Builders.`,
 };
 
-const RIGHT_NEXT = "Correct the sheet, record that it has a material impact and why, and write the reliability decision with a surveyor's name on it.";
+const RIGHT_NEXT = "Correct the sheet, record why the impact is material, and write the reliability decision with a surveyor's name.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -202,7 +202,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `A levelling relied on in a tender report can influence the service, so decide whether it has a material impact and record why. Then write the reliability decision, and put a qualified surveyor's name to it. Corrected, Pellbeck is ${pounds(GAP)} below Stanwold before its scaffolding allowance.`,
           },
           {
-            text: "Leave AI out of the report and the file: after your corrections, the work is your own.",
+            text: "Leave AI out of the report and the file: after your corrections, the work and every figure are your own.",
             why: "Where the impact is material, the RICS standard asks the member or company to record that, and the reasoning. Recording a decision either way keeps the file clear. The council and the contractors agreed in advance, so the file should show how the tool was used.",
           },
         ],

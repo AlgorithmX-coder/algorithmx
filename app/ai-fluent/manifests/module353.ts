@@ -186,7 +186,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Make it shorter, so it fits on one card by the till.", why: "Shorter keeps the same mistakes: £100, the kettle, and the missing first step. Tell it what to fix." },
+          { text: "Make it shorter and simpler, so it fits on one card by the till.", why: "Shorter keeps the same mistakes: £100, the kettle, and the missing first step. Tell it what to fix." },
           { text: `Order check first. Limit £${LIMIT}. A faulty kettle goes to the supervisor.`, right: true, why: "Now the first step is there, the limit matches the doc, the quiz key is right, and everything else stays as it was." },
           { text: "Check it all again, and make sure it is right this time.", why: "It would check its own work against the same gaps. Name what to fix." },
         ],

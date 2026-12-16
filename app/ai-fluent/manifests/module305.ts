@@ -169,7 +169,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: `Work out the right tax and National Insurance for ${RISE} and ${STARTER}.`, why: "Tax and National Insurance come from the payroll software. A chat window is the wrong place for them." },
+          { text: `Work out the right tax and National Insurance for ${RISE} and ${STARTER}, and add both figures to the comparison.`, why: "Tax and National Insurance come from the payroll software. A chat window is the wrong place for them." },
           { text: ASK, right: true, why: "Now every change points at a signed form, and a payment with no form stands out. Then open each form yourself." },
           { text: "Check the comparison again and confirm that it is ready to run.", why: "Asked to check itself, it often says yes. The forms and the exports are the check." },
         ],

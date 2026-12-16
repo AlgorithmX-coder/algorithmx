@@ -100,7 +100,7 @@ export const CORRECTED_LINES = [
   plainText("p-q"),
 ];
 
-const RIGHT_NEXT = "Fix the three points, check every line against the decision letter, and get the wording approved the way your company says before it goes.";
+const RIGHT_NEXT = "Fix the three, check each line against the decision letter, and get it approved the way your company says before it goes.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -179,7 +179,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Send it now: it is much plainer than the decision letter, so she will understand it better.",
+            text: "Send it now as it is: it is much plainer than the decision letter, so she will understand her claim better.",
             why: `Plainer is not the same as right: as it stands it promises ${pounds(EXCESS)} too much and drops the flooring. The FCA lists assuming AI output is clear without testing it as an area to improve.`,
           },
           {
@@ -317,7 +317,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
           kind: "choose",
           scenario: "The tool's plain version of a mortgage letter ends: \"This product is the best choice for you.\"",
           stem: "What do you do with that line?",
-          options: ["Take it out: it is advice nobody gave.", "Keep it: it sounds friendly.", "Soften it to say a good choice."],
+          options: ["Take it out: it is advice nobody gave.", "Keep it: it sounds friendly.", "Soften it to say it is a good choice."],
           answer: 0,
           why: "That line is a recommendation. Advice comes from the right person through your company's process, not from a tool making words plainer.",
         },

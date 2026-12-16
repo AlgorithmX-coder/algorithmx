@@ -206,7 +206,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Make it kinder, and keep \"no concerns\" at the end.", why: "Kinder words keep the same mistakes: taken, no concerns, and a fall. Tell it what to fix." },
           { text: "Tablets declined twice. Add the bruise, in her words. No fall.", right: true, why: "Now the medicines match the chart, the bruise is there in her words, and it adds nothing." },
-          { text: "Say she should take the tablets with lunch instead.", why: "Never advise taking a medicine later or doubling up, and never let the AI suggest it. The office decides what happens next." },
+          { text: "Say she should take the morning tablets with lunch instead.", why: "Never advise taking a medicine later or doubling up, and never let the AI suggest it. The office decides what happens next." },
         ],
       },
       follow: {
@@ -352,7 +352,7 @@ export const FLUENT_MODULE_341: ModuleManifest = {
           kind: "choose",
           scenario: "You see a bruise on her shin. She does not know how it happened. Her care plan says to tell the office straight away about any injury.",
           stem: "What do you do?",
-          options: ["Note it, and check it next visit.", "Ask the AI what probably happened.", "Tell the office straight away, and note it."],
+          options: ["Note it, and check it again next visit.", "Ask the AI what probably happened.", "Tell the office straight away, and note it."],
           answer: 2,
           why: "Report any injury to the office straight away, explained or not, as the care plan says. If you think she may be being hurt or neglected, follow your company's safeguarding procedure now.",
         },

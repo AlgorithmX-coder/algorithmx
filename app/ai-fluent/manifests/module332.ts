@@ -101,7 +101,7 @@ export const CORRECTED_LINES = [
   draft("e-quote"),
 ];
 
-const RIGHT_NEXT = "Fix the three lines, check them against the call and the price list, and ask your sales manager about a discount before it goes.";
+const RIGHT_NEXT = "Fix the three, check them against the call and price list, and ask your sales manager about any discount first.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -199,7 +199,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Send it now: Priya will soon tell you if anything in the email is wrong.",
+            text: "Send it now: Priya will soon tell you if anything in the email is wrong, and you can put it right then.",
             why: `As it stands it quotes boots ${poundsWhole(BOOTS_SHORT)} under your list and promises ${poundsWhole(DISCOUNT)} off that nobody approved, in writing and in your name. The note would also keep a guess about Priya as fact.`,
           },
           {

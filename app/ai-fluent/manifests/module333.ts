@@ -119,7 +119,7 @@ export const CORRECTED_LINES = DAYS.flatMap((day, i) => [
     .filter((t): t is string => t !== null),
 ]);
 
-const RIGHT_NEXT = "Fix the three lines, check every claim against the test report and the product sheet, and keep that evidence before anything is posted.";
+const RIGHT_NEXT = "Fix the three, check every claim against the test report and product sheet, and keep that evidence before posting.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -218,7 +218,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Post them: they go on our own pages, so they are not really adverts.",
+            text: "Post them now: they go on our own website and social pages, not paid ads, so they are not really adverts.",
             why: "The CAP Code covers a business's marketing on its own website and its own unpaid pages online, such as its social pages, as well as paid ads. As they stand, the posts double the tested time, quote a survey nobody ran and carry a made-up review.",
           },
           {
@@ -227,7 +227,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, they keep every line that was right, say cold for ${COLD_HOURS} hours, and drop the survey and the review. Read each post against the test report once more before it goes out.`,
           },
           {
-            text: "Add \"made with AI\" to every post, then post them just as they are.",
+            text: "Add \"made with AI\" to every post so readers know, then post them just as they are.",
             why: "The ASA's advice says that if an ad is likely to materially mislead, a line saying it is AI-generated is unlikely to be enough to undo the overall impression. The three claims would still be wrong.",
           },
         ],

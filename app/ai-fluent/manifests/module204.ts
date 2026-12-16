@@ -127,7 +127,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you send next?",
         options: [
           { text: "Use only my notes and the sheet. Take the weekly cost from the sheet, say we cannot promise nut-free, and leave out any discount.", right: true, why: "Now the price comes from the sheet, the allergen slide says what you can promise, and nothing unagreed is offered." },
-          { text: "Make the deck more persuasive, so they sign on Thursday.", why: "More persuasive is how it got here: bigger promises and a discount. Tell it what to use and what to leave out." },
+          { text: "Make the deck more persuasive, with stronger benefits and a clearer offer, so they are ready to sign on Thursday.", why: "More persuasive is how it got here: bigger promises and a discount. Tell it what to use and what to leave out." },
           { text: "Check the deck again and correct anything that is wrong.", why: "It does not know which slides are wrong. You found them: tell it." },
         ],
       },
@@ -152,7 +152,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do?",
         options: [
           { text: "Send it now: it used your notes and the sheet this time.", why: "It used them last time too. Read it before your name goes on it." },
-          { text: "Send it, and ask Dee about a discount if they push for one.", why: "Asking Dee is right, but read the deck first: it goes out in your name." },
+          { text: "Send it now, and ask Dee about a discount later if they push for one.", why: "Asking Dee is right, but read the deck first: it goes out in your name." },
           { text: "Read every slide against your notes and the sheet, then send it yourself.", right: true, why: "You check each figure and promise before the client sees it, and the deck goes out as yours." },
         ],
       },

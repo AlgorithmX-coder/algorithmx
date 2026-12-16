@@ -179,7 +179,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you send next?",
         options: [
           { text: "Say \"possible dyslexia\" instead, to be careful.", why: "A guess is still a guess. Write what you saw, and tell your school's special needs lead if it worries you." },
-          { text: "Make the report warmer, and keep the plan as it is.", why: "Warmer keeps the same mistakes. Name what to fix." },
+          { text: "Make the report a little warmer, and keep the plan as it is.", why: "Warmer keeps the same mistakes. Name what to fix." },
           { text: "Grade C, as marked. No diagnosis. Lesson 3: their own outline.", right: true, why: "Now the grade is your markbook's, the report says only what you saw, and the outline is the student's own work. Everything else stays as it was." },
         ],
       },

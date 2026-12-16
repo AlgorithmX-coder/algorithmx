@@ -178,7 +178,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Make it more professional, and keep the conclusion.", why: "The conclusion is the AI's judgement, not yours. Name what to fix." },
+          { text: "Make it more professional, and keep the conclusion as it is.", why: "The conclusion is the AI's judgement, not yours. Name what to fix." },
           { text: "My judgement only. Two falls. Tablets: their accounts differ.", right: true, why: "Now the judgement is yours, the falls are as they happened, each view is that person's, and everything else stays as it was." },
           { text: "Add that the daughter knows her mother best.", why: "That is an opinion too. Each person's words go in as theirs." },
         ],

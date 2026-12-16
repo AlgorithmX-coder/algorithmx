@@ -171,7 +171,7 @@ describe("AI Fluent 317, What changed, and does it touch us?", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/put the Bill on a watch list, and send each of the three that apply to whoever owns the policy it touches/);
+    expect(right[0].text).toMatch(/put the Bill on a watch list, and send each that applies to whoever owns the policy it touches/);
     expect(next.choose!.options.find((o) => /check its own digest again/.test(o.text))!.why).toMatch(/Asking it again is not a check/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);

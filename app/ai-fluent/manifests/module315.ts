@@ -166,7 +166,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Make it more formal, in the board's usual style.", why: "More formal keeps the same mistakes. Name what to fix." },
+          { text: "Make it more formal, in the board's usual style for signed minutes.", why: "More formal keeps the same mistakes. Name what to fix." },
           { text: "Lease: subject to the survey. Add item 4. Vote: 4 for, 1 against.", right: true, why: "Now the lease keeps its condition, every item has a minute, and the vote is as it happened. Everything else stays as it was." },
           { text: "Drop the vote count: minutes record decisions only.", why: "A director asked for the vote to be minuted. It goes in." },
         ],

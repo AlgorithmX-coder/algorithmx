@@ -209,7 +209,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} to check all six answers against the sheet again, then send them all as they come back.",
+            text: "Ask {{tool}} to check all six answers against the sheet again, then send them all today as they come back.",
             why: "Asking it again is not a check. It wrote the bike store with the sheet in front of it, and only your reading found it.",
           },
           {

@@ -214,8 +214,7 @@ describe("AI Fluent 335, Honest listings", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check every line against the seller's form, the floor plan and your title notes/);
-    expect(right[0].text).toMatch(/ask the seller to confirm before it goes live/);
+    expect(right[0].text).toMatch(/check each line against the form, plan and title notes, and have the seller confirm before it goes live/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });

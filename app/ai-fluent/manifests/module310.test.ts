@@ -167,7 +167,7 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, pass the room request to HR, then give the hiring lead the evidence list and the applications to read and decide.");
+    expect(right[0].text).toBe("Fix the three, pass the room request to HR, and give the hiring lead the evidence list and applications to decide.");
     expect(right[0].why).toContain("the choice comes from a person reading the applications");
     expect(right[0].why).toContain("taking a line out of the answer does not take it out of the chat");
     expect(next.follow?.you).toBe(FIX_ASK);

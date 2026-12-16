@@ -158,8 +158,7 @@ describe("AI Fluent 306, Audit: a summary is not evidence", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/read all twelve sets of minutes yourself/);
-    expect(right[0].text).toMatch(/team that owns the prompt library/);
+    expect(right[0].text).toMatch(/read all twelve sets of minutes, and tell the prompt owners/);
     expect(right[0].text).not.toMatch(/your own prompt/i);
     expect(next.follow).toBeUndefined();
     const own = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : [])).find((c) => c.title === "Use the library prompt")!;

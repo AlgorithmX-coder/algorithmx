@@ -116,7 +116,7 @@ export const CORRECTED_LINES = [
   draft("e-4"),
 ];
 
-const RIGHT_NEXT = "Fix the three lines, make the final yourself, and tell Ruth plainly what AI did and did not do.";
+const RIGHT_NEXT = "Fix the three, make the final yourself, and tell Ruth plainly what AI did and did not do.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -225,7 +225,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: "Corrected, it keeps every line it had right, draws Direction 2 from your own sketches, makes the final yours, and tells Ruth what the AI did. Check it against the brief once more before you send it.",
           },
           {
-            text: "Take the AI line out of the email, and keep the plan just as it is.",
+            text: "Take the AI line out of the email so Ruth is not worried, and keep the plan just as it is.",
             why: "Ruth asked to be told about AI, so the email should say how you used it. The plan would still copy Harbour Lights and hand over an AI image as the final, which the contract rules out.",
           },
         ],

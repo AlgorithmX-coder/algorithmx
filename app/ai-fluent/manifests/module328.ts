@@ -161,7 +161,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you do?",
         options: [
-          { text: "Restart it once more and see if it holds.", why: "The manual says do not restart again once E4 returns." },
+          { text: "Restart it once more and see if it holds this time.", why: "The manual says do not restart again once E4 returns." },
           { text: "Note it in the log and call your service engineer.", right: true, why: "The manual for this model says so. You did every check it gives anyone. The rest is the engineer's." },
           { text: "Ask it for other ways to get it filling.", why: "The manual has already said what to do next. More ideas from the chat are not the manual." },
         ],

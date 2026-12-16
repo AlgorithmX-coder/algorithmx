@@ -189,8 +189,7 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check every booking against your diary and every public word against what the client posted/);
-    expect(right[0].text).toMatch(/send each one yourself/);
+    expect(right[0].text).toMatch(/check bookings against your diary and public words against what clients posted, then send each yourself/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });

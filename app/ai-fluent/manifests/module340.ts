@@ -359,7 +359,7 @@ export const FLUENT_MODULE_340: ModuleManifest = {
           kind: "choose",
           scenario: "The AI drafts a letter explaining a patient's home exercise plan.",
           stem: "Who signs it?",
-          options: ["The physiotherapist: it is clinical.", "You, because you asked the AI.", "The receptionist, who posts it."],
+          options: ["The physiotherapist: it is clinical.", "You, because you asked the AI.", "The receptionist, who posts it out."],
           answer: 0,
           why: "Anything clinical is signed by the clinician who wrote it. You can lay it out; you never write or reword the advice.",
         },

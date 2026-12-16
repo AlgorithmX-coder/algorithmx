@@ -201,7 +201,7 @@ describe("AI Fluent 350, Advice on money, in plain words", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check every line against the decision letter/);
+    expect(right[0].text).toMatch(/check each line against the decision letter, and get it approved the way your company says before it goes/);
     expect(right[0].text).toMatch(/approved/);
     expect(right[0].why).toContain(pounds(PAY));
     expect(next.follow?.you).toBe(FIX_ASK);

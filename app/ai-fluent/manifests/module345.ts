@@ -132,7 +132,7 @@ export const FIXED_CAPTION = "Caption: a picture made with AI. It is not Jo or h
 const FIXED: Record<string, string> = { "l-2": FIXED_JO, "l-4": FIXED_NUMBER, "l-7": FIXED_ASK, "l-9": FIXED_CAPTION };
 export const CORRECTED_LINES = DRAFT_LINES.map((l) => FIXED[l.key] ?? l.text);
 
-const RIGHT_NEXT = "Fix the four lines, check every line against the records, Jo's consent form and the appeal plan, and have whoever signs off appeals read it before it goes.";
+const RIGHT_NEXT = "Fix the four, check each line against the records, Jo's consent form and the appeal plan, and have whoever signs off appeals read it first.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -248,7 +248,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Send it: donors give to stories, and the numbers are near enough.",
+            text: "Send it now: donors give to stories, the numbers are near enough, and the picture makes people stop and read the whole letter.",
             why: "A home a neighbour could find, three times as many families as you helped, a deadline that is not real, and a made-up picture with a real person's name. Each one is in your charity's name, and Jo trusted you with her story.",
           },
           {
@@ -257,7 +257,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, it keeps every line it had right, keeps where Jo lives out, says ${PARCELS} parcels to ${HOUSEHOLDS} households, drops the deadline, and says the picture was made with AI. A second reader checks it before it goes.`,
           },
           {
-            text: "Add \"some details have been changed\" at the bottom, then send it.",
+            text: "Add \"some details have been changed\" at the bottom, then send it to donors as it is.",
             why: "That line does not take out where Jo lives, make the families true, remove the deadline, or tell donors the picture is not her. Fix the lines themselves.",
           },
         ],
@@ -424,7 +424,7 @@ export const FLUENT_MODULE_345: ModuleManifest = {
           kind: "choose",
           scenario: `Your appeal raises money for one thing only: a ${TARGET} freezer.`,
           stem: "What must the appeal also tell donors?",
-          options: ["The names of all the trustees.", "What happens if you raise more or less.", "How many letters you are sending."],
+          options: ["The names of all the trustees.", "What happens if you raise more or less.", "How many letters you are sending out."],
           answer: 1,
           why: "The Code says that when you collect for a restricted purpose, you must say what will happen if you raise more than or less than the target.",
         },

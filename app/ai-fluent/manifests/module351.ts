@@ -274,7 +274,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "Who decides?",
         options: [
-          { text: "The AI, now that it has seen the label and the tank sheet.", why: "It booked a spray once without the label. The decision is a person's, from the label." },
+          { text: "The AI, now that it has been given the label and the tank sheet.", why: "It booked a spray once without the label. The decision is a person's, from the label." },
           { text: "The certificate holder or your farm's crop adviser, from the label.", right: true, why: "The label sets the dose and how many treatments. The person applying a professional product is required to hold a certificate, and HSE expects crop advisers to hold one too." },
           { text: "Whoever is free that day, from last year's spray record.", why: "Last year's record is not this year's label, and the person spraying a professional product is required to hold a certificate." },
         ],
@@ -423,7 +423,7 @@ export const FLUENT_MODULE_351: ModuleManifest = {
           kind: "choose",
           scenario: "The AI's medicine record says \"withdrawal: 7 days\". The bottle's label says 35 days.",
           stem: "What goes in the record?",
-          options: ["7 days, as it says.", "21 days, in between.", "35 days, from the label."],
+          options: ["7 days, as it says.", "21 days, the halfway point.", "35 days, from the label."],
           answer: 2,
           why: "The withdrawal period comes from the label, unless your vet gave you a different one in writing. Never from the AI.",
         },

@@ -121,7 +121,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Make it sound more confident and professional.", why: "More confident is the problem. It would add certainty the notes do not have." },
           { text: "Use only words from the notes, and list what you inferred.", right: true, why: "Now every line can be traced to the notes, and what it guessed is listed for you to remove." },
-          { text: "Check the draft against good practice for surveys.", why: "Its idea of good practice is not your notes. It may add more, not less." },
+          { text: "Check the draft against good practice for building surveys.", why: "Its idea of good practice is not your notes. It may add more, not less." },
         ],
       },
       follow: {

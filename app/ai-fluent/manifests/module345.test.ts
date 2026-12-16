@@ -256,8 +256,7 @@ describe("AI Fluent 345, Raise it right", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/check every line against the records, Jo's consent form and the appeal plan/);
-    expect(right[0].text).toMatch(/whoever signs off appeals read it before it goes/);
+    expect(right[0].text).toMatch(/check each line against the records, Jo's consent form and the appeal plan, and have whoever signs off appeals read it first/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });
