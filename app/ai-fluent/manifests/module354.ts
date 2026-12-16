@@ -7,8 +7,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * try the odd cases, and keep a copy made before the run as the undo.
  *
  * The one source is a blog post on the NCSC site by a named author (Toby W,
- * Principal Security Architect, 18 June 2026). It is called a blog, not NCSC
- * guidance, and our use of it is marked as our reading.
+ * Principal Security Architect, 18 June 2026). It is called a blog post, as
+ * the page labels itself, and our use of it is marked as our reading.
  *
  * Practise: a Python script to rename a month of invoice PDFs. It has a
  * password placeholder written into it; two invoices from one supplier get
@@ -69,7 +69,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "A script to rename the March invoices",
   task: "Run five checks on the script before it touches the folder. The folder's files are in the tab beside it.",
-  scene: "You do the admin for the accounts team. {{tool}} is on your company's account, and your company allows scripts and file names in it, with no passwords. Your IT team has said you may run small Python scripts on your work laptop. You asked for a script to rename this month's invoices.",
+  scene: "You do the admin for the accounts team. {{tool}} is on your company's account, and your company allows scripts and file names in it, with no passwords. Your IT team has said you may run small Python scripts on your work laptop. You asked for a script to rename the March invoices.",
   prompt: `Write a Python script that renames every invoice in ${FOLDER} from "Supplier_YYYY-MM-DD.pdf" to "YYYY-MM Supplier.pdf".`,
   docs: [
     {
@@ -168,13 +168,13 @@ const CHECK_RUN: CheckRunPractise = {
       id: "run",
       label: "Before the real run",
       title: "The new script looks right.",
-      task: "What do you do before it touches the real folder?",
+      task: "Read every line of the new script. Then, before it touches the real folder, what do you do?",
       view: "reply",
       choose: {
         stem: "What do you do?",
         options: [
           { text: "Run it on the real folder: renames can be undone.", why: "Nothing records the old names. Your undo is a copy made before the run." },
-          { text: "Copy the folder first, run it on the copy, then check.", right: true, why: "A copy made before the run is your undo. Check the names on the copy, then run it on the real folder, and keep the copy until you are sure." },
+          { text: "Copy the folder first, run it on the copy, then check.", right: true, why: "A copy made before the run is your undo. For the test, change the script's folder line to the copy, or the run hits the real folder. Check the names on the copy, then run it on the real folder, and keep the copy until you are sure." },
           { text: "Ask it whether the script is now safe to run.", why: "Its word is not a test. A run on a copy is." },
         ],
       },
@@ -245,9 +245,9 @@ export const FLUENT_MODULE_354: ModuleManifest = {
       cards: [
         {
           title: "Care to match the stakes",
-          tag: "A blog, not guidance",
-          body: `In a blog post on the NCSC site, ${NCSC.author}, writes that "${NCSC.quote}". Posted ${NCSC.date}; read ${NCSC.read}.`,
-          sources: [{ label: "NCSC blog, the vibe coding spectrum", href: NCSC.href }],
+          tag: "A blog post",
+          body: `In a blog post on the NCSC site, ${NCSC.author}, writes that "${NCSC.quote}". Posted ${NCSC.date}.`,
+          sources: [{ label: `NCSC blog, the vibe coding spectrum, read ${NCSC.read}`, href: NCSC.href }],
         },
         { title: "A small script, real records", tag: "Our reading", body: "A small script can still change your company's records. So every script gets a test on a copy, however short it is." },
       ],
@@ -274,7 +274,7 @@ export const FLUENT_MODULE_354: ModuleManifest = {
           stem: "What do you do?",
           options: ["Run it at home on a copy of the files.", "Ask IT, and accept the answer if it is no.", "Turn macros on just for this one file."],
           answer: 1,
-          why: "Ask IT first. If the company blocks them, that is the answer: do not work round it.",
+          why: "Ask IT first. If the company blocks them, that is the answer: do not work round it. Work files stay off personal computers and personal accounts, so home is not a way round it either.",
         },
         {
           kind: "choose",

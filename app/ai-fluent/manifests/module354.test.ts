@@ -103,17 +103,27 @@ describe("AI Fluent 354, Write a script and check it", () => {
     const blocked = block.prove[0];
     if (blocked.kind !== "choose") throw new Error("prove 1");
     expect(blocked.options[blocked.answer]).toMatch(/^Ask IT/);
+    expect(blocked.why).toMatch(/Work files stay off personal computers and personal accounts/);
+    /* the last check: read every line, and point the test run at the copy */
+    expect(step("run").task).toMatch(/^Read every line of the new script\./);
+    expect(step("run").choose!.options.find((o) => o.right)!.why).toMatch(/change the script's folder line to the copy, or the run hits the real folder/);
+    expect(SCRIPT[1].code).toContain(FOLDER);
     expect(P.scene).toMatch(/is on your company's account, and your company allows scripts and file names in it, with no passwords\. Your IT team has said you may run small Python scripts/);
+    expect(P.scene).toMatch(/rename the March invoices\.$/);
+    expect(FOLDER).toMatch(/March$/);
+    expect(P.title).toMatch(/March invoices/);
   });
 
-  it("calls the NCSC piece a blog by a named author, quotes it word for word, and marks our reading", () => {
+  it("calls the NCSC piece a blog post by a named author, quotes it word for word, and marks our reading", () => {
     expect(NCSC.quote).toBe("different code deserves different levels of care and oversight");
     expect(NCSC.href).toBe("https://www.ncsc.gov.uk/blogs/the-vibe-coding-spectrum-approach-to-AI-assisted-software-development");
     expect(NCSC.date).toBe("18 June 2026");
     const q = card("Care to match the stakes");
-    expect(q.tag).toBe("A blog, not guidance");
-    expect(q.body).toBe(`In a blog post on the NCSC site, Toby W, a Principal Security Architect at the NCSC, writes that "${NCSC.quote}". Posted 18 June 2026; read 16 December 2026.`);
-    expect(q.sources![0].href).toBe(NCSC.href);
+    expect(q.tag).toBe("A blog post");
+    expect(q.body).toBe(`In a blog post on the NCSC site, Toby W, a Principal Security Architect at the NCSC, writes that "${NCSC.quote}". Posted 18 June 2026.`);
+    expect(q.sources).toEqual([{ label: "NCSC blog, the vibe coding spectrum, read 16 December 2026", href: NCSC.href }]);
+    /* the post does not say whether it is guidance, so neither do we */
+    expect(all).not.toMatch(/not guidance/i);
     expect(card("A small script, real records").tag).toBe("Our reading");
     expect(card("A small script, real records").sources).toBeUndefined();
     expect(all).not.toMatch(/NCSC guidance|NCSC says|NCSC recommends/);
