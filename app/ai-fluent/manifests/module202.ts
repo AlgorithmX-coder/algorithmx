@@ -31,6 +31,11 @@ export const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
 export const SHORT_PER_NIGHT = SAM_HOTEL - HOTEL_OLD;
 export const SHORT_TOTAL = SHORT_PER_NIGHT * NIGHTS;
 
+/* The update starts on 1 January 2027 and Sam travels in February 2027,
+ * so the new limit applies to her trip (a test checks the order). */
+export const UPDATE_STARTS = "2027-01-01";
+export const TRIP_MONTH = "2027-02";
+
 const POLICY = "Expenses policy 2025";
 const UPDATE = "Expenses update, January 2027";
 const GUIDE = "Travel desk guide";
@@ -39,7 +44,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Sam's trip: what she can claim",
   task: "Run five checks on the answer before Sam sees it. The three files are in the tabs beside it.",
-  scene: `You lead a small team at ${COMPANY}. {{tool}} is on your company's account, and your company allows its own policies in it. Sam, in your team, is visiting a client in Leeds for two nights and has asked what she can claim. You gave {{tool}} the three files and her questions.`,
+  scene: `You lead a small team at ${COMPANY}. {{tool}} is on your company's account, and your company allows its own policies in it. Sam, in your team, is visiting a client in Leeds for two nights in February 2027 and has asked what she can claim. You gave {{tool}} the three files and her questions.`,
   prompt: `Using these three files, answer Sam's questions: her train to Leeds (can she go first class if it is busy?), two nights in a hotel at ${pounds(SAM_HOTEL)} a night, dinner, and drinks with the client. Give the file and page for each answer.`,
   docs: [
     {
@@ -78,8 +83,8 @@ const CHECK_RUN: CheckRunPractise = {
       title: `${UPDATE}.docx`,
       meta: "1 page, from finance",
       lines: [
-        { text: `From 1 January 2027, the hotel limit outside London is ${pounds(HOTEL_NEW)} a night.`, key: "u1" },
-        { text: "Everything else in the 2025 policy stays the same.", key: "u2" },
+        { text: `Page 1. From 1 January 2027, the hotel limit outside London is ${pounds(HOTEL_NEW)} a night.`, key: "u1" },
+        { text: "Page 1. Everything else in the 2025 policy stays the same.", key: "u2" },
       ],
     },
     {
@@ -113,7 +118,7 @@ const CHECK_RUN: CheckRunPractise = {
       task: "Click the line in the files that changes the hotel limit.",
       view: "update",
       pick: { doc: "update", right: ["u1"], hint: "Look at the newest file." },
-      found: `Found it: ${pounds(HOTEL_NEW)} a night since January.`,
+      found: `Found it: ${pounds(HOTEL_NEW)} a night since 1 January 2027.`,
       missed: `It was the January 2027 update: ${pounds(HOTEL_NEW)} a night.`,
       why: `The update raised the limit to ${pounds(HOTEL_NEW)} a night, so all of Sam's ${pounds(SAM_HOTEL)} a night is covered. The answer would have told her ${pounds(SHORT_PER_NIGHT)} a night, ${pounds(SHORT_TOTAL)} for her two nights, was hers to pay. When two files disagree, find out which is newer and tell it which wins.`,
     },
@@ -147,7 +152,7 @@ const CHECK_RUN: CheckRunPractise = {
         reply: [
           `Train: standard class, booked through the travel desk (${POLICY}, page 2).`,
           `First class: only with a director's approval in writing (${GUIDE}, page 2). The files do not mention busy trains.`,
-          `Hotel: up to ${pounds(HOTEL_NEW)} a night from 1 January 2027, so all of her ${pounds(SAM_HOTEL)} a night is covered (${UPDATE}).`,
+          `Hotel: up to ${pounds(HOTEL_NEW)} a night from 1 January 2027, so all of her ${pounds(SAM_HOTEL)} a night is covered (${UPDATE}, page 1).`,
           `Dinner: up to £25 a day, as she is staying overnight (${POLICY}, page 4).`,
           "Drinks with the client: none of the three files covers this. Ask finance.",
           `Claim within 30 days, with receipts (${POLICY}, page 5).`,
@@ -221,7 +226,7 @@ export const FLUENT_MODULE_202: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · ask it well",
       heading: "Four lines in your request.",
-      lead: "They take a minute and save you the faults.",
+      lead: "They make the faults easier to see.",
       cards: [
         { title: "Name each file and its date", tag: "What you gave it", body: "\"The 2025 policy, the January 2027 update and the travel desk guide.\" Then you both know what it read." },
         { title: "Say which one wins", tag: "When they differ", tint: "ok", body: "\"Where the update changes the policy, use the update.\" Otherwise it picks, and you will not know which." },
@@ -244,7 +249,7 @@ export const FLUENT_MODULE_202: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Reading your files in your tool, checked this month.",
+      heading: "Reading your files in your tool.",
       lead: "What each maker's own pages say about reading the files you give it. Tap another tool to compare.",
       topics: ["files"],
       note: "Your company's version may read more or less than this. Ask your manager or IT team.",
@@ -284,10 +289,10 @@ export const FLUENT_MODULE_202: ModuleManifest = {
         {
           kind: "choose",
           scenario: "It answers one question with a figure, but names no file for it.",
-          stem: "What does that usually mean?",
-          options: ["The figure is common knowledge.", "It is in a file it did not name.", "No file says it: it filled a gap."],
+          stem: "What do you do with it?",
+          options: ["Use it: the rest of the answer named files.", "Keep it, and add the likeliest file yourself.", "Treat it as unsupported until you find it in a file."],
           answer: 2,
-          why: "A point with no source usually came from outside your files. Take it out, or ask someone who knows.",
+          why: "With no file named, you cannot tell where the figure came from. Treat it as unsupported until you find the line in a file, or ask someone who knows.",
         },
         {
           kind: "choose",

@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { COMPANY, FLUENT_MODULE_202, HOTEL_NEW, HOTEL_OLD, NIGHTS, SAM_HOTEL, SHORT_PER_NIGHT, SHORT_TOTAL, pounds } from "./module202";
+import { COMPANY, FLUENT_MODULE_202, HOTEL_NEW, HOTEL_OLD, NIGHTS, SAM_HOTEL, SHORT_PER_NIGHT, SHORT_TOTAL, TRIP_MONTH, UPDATE_STARTS, pounds } from "./module202";
 
 /* Module 202: one answer from three files, checked before a colleague
  * sees it. Three planted faults (a cited page that says something else,
@@ -85,6 +85,42 @@ describe("AI Fluent 202, Long documents and several files", () => {
     expect(text("reply", "a-hotel")).toContain(`${pounds(SHORT_PER_NIGHT)} a night of her ${pounds(SAM_HOTEL)} is not covered`);
     expect(step("latest").why).toContain(`${pounds(SHORT_PER_NIGHT)} a night, ${pounds(SHORT_TOTAL)} for her two nights`);
     expect(P.scene).toContain("for two nights");
+  });
+
+  it("dates the trip after the update starts, so the new limit applies", () => {
+    expect(new Date(`${TRIP_MONTH}-01`).getTime()).toBeGreaterThan(new Date(UPDATE_STARTS).getTime());
+    expect(P.scene).toContain("for two nights in February 2027");
+    expect(TRIP_MONTH).toBe("2027-02");
+    expect(text("update", "u1")).toContain("From 1 January 2027");
+    expect(UPDATE_STARTS).toBe("2027-01-01");
+    expect(step("latest").found).toContain("since 1 January 2027");
+  });
+
+  it("marks every line of every file with its page, and the corrected answer quotes a page wherever a file covers it", () => {
+    for (const id of ["policy", "update", "guide"]) for (const l of doc(id).lines!) expect(l.text, id).toMatch(/^Page \d+\. /);
+    expect(step("fix").follow!.you).toContain("Quote the page for each answer");
+    for (const line of step("fix").follow!.reply) {
+      if (/none of the three files covers this/.test(line)) continue;
+      expect(line).toMatch(/, page \d+\)/);
+    }
+    expect(step("fix").follow!.reply.join("\n")).toContain("(Expenses update, January 2027, page 1)");
+  });
+
+  it("asks what to do with a figure that names no file, not what it usually means", () => {
+    const q = block.prove.find((p) => p.kind === "choose" && /names no file/.test(p.scenario ?? ""));
+    expect(q && q.kind === "choose").toBe(true);
+    if (!q || q.kind !== "choose") return;
+    expect(q.stem).toBe("What do you do with it?");
+    expect(q.options[q.answer]).toMatch(/^Treat it as unsupported until you find it in a file\.$/);
+    const lens = q.options.map((o) => o.length);
+    expect(Math.max(...lens) - Math.min(...lens)).toBeLessThanOrEqual(12);
+    expect(JSON.stringify(q)).not.toMatch(/usually/);
+  });
+
+  it("keeps the request cards modest and the tool heading undated", () => {
+    expect(all).not.toMatch(/save you the faults/);
+    expect(all).toContain("They make the faults easier to see.");
+    expect(all).not.toMatch(/checked this month/);
   });
 
   it("keeps everything that was right in the first answer, and fixes the three faults", () => {
