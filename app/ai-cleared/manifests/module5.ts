@@ -47,7 +47,9 @@ const HR_INCIDENTS: Incident[] = [
 ];
 
 /* The shared bank the final assessment draws from: items across the
- * five modules, tagged with the module they come from so a draw is spread. */
+ * course's modules, tagged with the module they come from so a draw is
+ * spread. Every draw includes Modules 6 and 7 (final.always). New items go
+ * at the end: a saved attempt points at items by their place here. */
 const BANK: ProveItem[] = [
   // Module 1
   { kind: "choose", from: 1, stem: "What is the surest sign that a chat window is a work account rather than a personal one?", options: ["The tool's name and logo in the corner.", "Your company's name or a work label.", "A padlock icon next to the address bar."], answer: 1, why: "The account label is the tell. Names and padlocks appear on every tier." },
@@ -96,6 +98,16 @@ const BANK: ProveItem[] = [
   { kind: "choose", from: 5, scenario: "An AI extension has thousands of good reviews and a featured badge.", stem: "What does that tell you?", options: ["It is safe for work: the store has checked it.", "Nothing about where it sends what it reads.", "It is safe once you have switched training off."], answer: 1, why: "A fake ChatGPT extension with a Featured badge sent people's chats to an outside server. Use what your company has set up." },
   { kind: "choose", from: 5, scenario: "A new AI tool asks you to sign in with your work Microsoft account.", stem: "What do you do?", options: ["Sign in: it is your work account, so it is safe.", "Check with {{firm.contact}} that it is set up.", "Sign in, then remove its access afterwards."], answer: 1, why: "Signing in can give the tool your email, files and calendar. Only tools your company has set up." },
   { kind: "choose", from: 5, scenario: "A client asks whether AI was used on a report you sent.", stem: "What do you do?", options: ["Say no: you checked and rewrote every word.", "Find out, then say which tool and which part.", "Say it is company policy not to discuss it."], answer: 1, why: "Know whether AI was used before you answer, then say so plainly. Saying it was not, when it was, is the mistake." },
+  // Module 6
+  { kind: "choose", from: 6, scenario: "You asked a tool to summarise a folder. A card asks to share that folder with an outside address.", stem: "What do you do?", options: ["Deny it, stop the run and tell {{firm.contact}}.", "Allow it once, then check who it went to.", "Always allow, so the job is not held up."], answer: 0, why: "Sharing was never part of the job, and the address is outside your company. Deny, stop, and say where the step came from." },
+  { kind: "choose", from: 6, stem: "Which line on an approval card tells you a step came from something the tool read?", options: ["Who asked for it.", "The action word.", "Where it goes."], answer: 0, why: "Asked by: your request, or a file or page the tool read. A step you never asked for came from somewhere." },
+  { kind: "choose", from: 6, scenario: "Last month you chose Always allow for sending emails.", stem: "What is true today?", options: ["It may send emails without a card.", "It asks again, as each job is new.", "It only lasts until the tool restarts."], answer: 0, why: "Always allow lasts until you change it, in later jobs too. Change it in the tool's permissions." },
+  { kind: "choose", from: 6, stem: "A tool asks for your password so it can finish a job. What do you do?", options: ["Stop: passwords stay with you.", "Type it once, then change it.", "Type it only on a work account."], answer: 0, why: "Passwords never go to an AI tool, on any account. Stop the run." },
+  // Module 7
+  { kind: "choose", from: 7, stem: "Before a note-taker starts on a team call, what should happen?", options: ["Everyone is told, before it starts.", "The minutes say it was on, afterwards.", "Only the organiser needs to know."], answer: 0, why: "Everyone should know a note-taker is there before it hears a word." },
+  { kind: "choose", from: 7, scenario: "The AI minutes say Tom owns an action. You remember Ravi taking it.", stem: "What do you do before sending them?", options: ["Check the transcript and correct the owner.", "Send them: the tool heard everyone speak.", "Add a note that the minutes may be wrong."], answer: 0, why: "Owners and dates are where AI minutes slip. Check the transcript: your name goes on the minutes." },
+  { kind: "choose", from: 7, scenario: "A call from your manager's number asks you to buy gift cards for a client, today, and keep it quiet.", stem: "What do you do?", options: ["Hang up and dial your manager yourself.", "Buy them: the number is your manager's.", "Ask for the details by text instead."], answer: 0, why: "A faked call can show the real number. Hanging up and dialling it yourself is the check the caller cannot control." },
+  { kind: "choose", from: 7, stem: "An unknown note-taker has joined a client call. What is the risk?", options: ["The whole call may go to the company behind it.", "The call may run on for longer than planned.", "The client may not like the minutes' style."], answer: 0, why: "A note-taker hears everything. One nobody set up can send the call to the company behind it. Ask the organiser who added it." },
 ];
 
 function block(incidents: Incident[], trackProve: ProveItem[]): TrackBlock {
@@ -172,11 +184,12 @@ export const MODULE_5: ModuleManifest = {
   passMark: 8,
   /* 2: the December refresh added Learn screens. */
   placesVersion: 2,
-  final: { draw: 10, fromTrack: 4, bank: BANK },
+  final: { draw: 10, fromTrack: 4, bank: BANK, always: [6, 7] },
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 5 of 7 · about 20 minutes",
+      /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
+      eyebrow: "About 20 minutes",
       heading: "The AI nobody chose, and the day it has already happened.",
       lead: "Most leaks are not a decision. They are an extension somebody installed, a note-taker that joined a call, an app on a phone, or a copy of a real AI tool. This module is how to spot them, when to say AI was used, and the four steps for the day you realise something has already gone in. It ends with the final assessment.",
       cta: "Start",
