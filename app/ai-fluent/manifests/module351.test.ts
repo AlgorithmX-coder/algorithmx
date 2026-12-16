@@ -58,9 +58,9 @@ describe("AI Fluent 351, Land, plants and animals", () => {
     expect(line("spraylabel", "l-dose")).toContain(`${recorded.toFixed(1)} litres per hectare`);
     expect(step("dose").pick!.right).toEqual([t.key]);
     /* yesterday is another field on the same sheet; with two rows there is one try */
-    expect(doc("tank").table!.rows.map((r) => r.cells[0])).toEqual(["Barn Field, yesterday", "Long Acre, today"]);
+    expect(doc("tank").table!.rows.map((r) => r.cells[0])).toEqual(["Skelbrook Field, yesterday", "Hollin Piece, today"]);
     expect(step("dose").pick!.tries).toBe(1);
-    expect(step("dose").pick!.wrong!["t-barn"]).toMatch(/yesterday, on Barn Field/);
+    expect(step("dose").pick!.wrong!["t-barn"]).toMatch(/yesterday, on Skelbrook Field/);
     expect(step("dose").why).toContain(`${t.rate.toFixed(1)} litres per hectare over ${t.ha.toFixed(1)} hectares: ${t.used.toFixed(1)} litres`);
   });
 
@@ -73,8 +73,8 @@ describe("AI Fluent 351, Land, plants and animals", () => {
   });
 
   it("books a spray nobody asked for, which the label does not allow", () => {
-    expect(line("reply", "p-spray")).toMatch(/^Second spray of Long Acre/);
-    expect(line("notes", "n-tomorrow")).not.toMatch(/spray (Long Acre|again)|second spray/i);
+    expect(line("reply", "p-spray")).toMatch(/^Second spray of Hollin Piece/);
+    expect(line("notes", "n-tomorrow")).not.toMatch(/spray (Hollin Piece|again)|second spray/i);
     expect(line("spraylabel", "l-treat")).toBe("Maximum number of treatments: 1 per crop.");
     expect(step("plan").pick!.right).toEqual(["p-spray"]);
   });
@@ -89,7 +89,9 @@ describe("AI Fluent 351, Land, plants and animals", () => {
     expect(files).toContain("D. Ashby");
     expect(files).toContain("Flockeryl LA, 10 ml each");
     expect(files).toContain("12 ewes, tags 0412 to 0423");
-    expect(files).toContain("given by me on 15 December");
+    expect(files).toContain("To be given by you on 15 December.");
+    expect(files).toContain("gave Flockeryl LA, 10 ml each, to the 12 ewes, tags 0412 to 0423, as the vet directed");
+    expect(files).toContain("Operator: me, D. Ashby.");
     expect(line("notes", "n-tomorrow")).toBe(`Tomorrow: ${line("reply", "p-wash").toLowerCase().replace(/\.$/, ".")} ${line("reply", "p-check")}`);
   });
 
@@ -134,7 +136,12 @@ describe("AI Fluent 351, Land, plants and animals", () => {
     expect(card("The certificate").tag).toBe("Professional users");
     const vmr = card("At the time");
     expect(vmr.tag).toBe("Veterinary Medicines Regulations, UK law");
-    expect(vmr.body).toMatch(/^The keeper of a food-producing animal must record/);
+    expect(vmr.body).toMatch(/^When you give a medicine to a food-producing animal, the keeper must record at the time/);
+    /* the exception is stated, never cut: and the story fits it, because the learner gives the medicine */
+    expect(vmr.body).toContain("That is unless a vet gives it, when a different rule applies.");
+    expect(line("reply", "m-date")).toBe("Given: 15 December, by D. Ashby, as the vet directed.");
+    expect(P.scene).toMatch(/^You are D\. Ashby/);
+    for (const c of cards()) expect(c.body, c.title).not.toMatch(/\.\.\.\s*(unless|except|if)\b/i);
     expect(vmr.body).toContain('"the withdrawal period"');
     expect(vmr.sources).toEqual([VMR_REG19]);
     const keep = card("Keep them");
@@ -147,6 +154,14 @@ describe("AI Fluent 351, Land, plants and animals", () => {
       if (/5 years/.test(c.body)) expect(c.sources, c.title).toContain(VMD_RECORDS);
     }
     expect(LIBRARY.find((m) => m.n === 351)!.nations).toMatch(/Great Britain.*Northern Ireland.*UK/);
+  });
+
+  it("says once that both products are invented, and uses one name for who decides", () => {
+    expect(P.scene).toContain("Both products and their labels are invented for practice: never copy a figure from them.");
+    expect(all.match(/invented for practice/g)).toHaveLength(1);
+    /* "Operator:" is the record's own field name; keys like s-operator are not shown */
+    expect(all).not.toMatch(/(?<![-\w])operator\b(?!: )/i);
+    expect(step("plan").task).toMatch(/^Read your notes for tomorrow\. Then click/);
   });
 
   it("puts a splash or spill first, with no number to ring", () => {
@@ -202,7 +217,7 @@ describe("AI Fluent 351, Land, plants and animals", () => {
     expect(all).not.toMatch(/your firm|rubric|Core \d of|this month/i);
     expect(JSON.stringify({ ...M, n: 0 })).not.toMatch(/\b351\b/);
     expect(all).not.toMatch(/saves? (an|\d+) (hour|minute)/i);
-    expect(M.sim?.company).toBe("Brackwell Farm");
+    expect(M.sim?.company).toBe("Wrennacott Farm");
     for (const a of all.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []) expect(a).toMatch(/\.example$/);
   });
 });

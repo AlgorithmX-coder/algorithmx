@@ -56,10 +56,10 @@ export const VMD_RECORDS = {
 };
 
 /* The tank sheet: what actually went on. */
-export const TANK = { field: "Long Acre", crop: "winter wheat", ha: 12.4, rate: 1.5 };
+export const TANK = { field: "Hollin Piece", crop: "winter wheat", ha: 12.4, rate: 1.5 };
 export const PRODUCT_USED = Math.round(TANK.ha * TANK.rate * 10) / 10;
 /* Yesterday's row on the same sheet: another field, another crop. */
-export const YESTERDAY = { field: "Barn Field", ha: 8.0, rate: 1.5 };
+export const YESTERDAY = { field: "Skelbrook Field", ha: 8.0, rate: 1.5 };
 /* The spray label and the medicine label. */
 export const LABEL_MAX = 2.0;
 export const WITHDRAWAL = 28;
@@ -75,7 +75,7 @@ const KEEP = {
   operator: "Operator: D. Ashby.",
   med: "Product: Flockeryl LA, 10 ml each.",
   animals: `Animals: ${EWES} ewes, tags 0412 to 0423.`,
-  medDate: "Given: 15 December, by the vet.",
+  medDate: "Given: 15 December, by D. Ashby, as the vet directed.",
   wash: "Wash out the sprayer.",
   check: "Check the treated ewes at 08:00.",
 };
@@ -85,7 +85,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Spray record, medicine record and plan",
   task: "Run five checks on the answer before anything goes in the farm records. The tank sheet, both labels, the vet's note and your notes are in the tabs.",
-  scene: `You work on a mixed farm, and it is ${TODAY}, end of the day. {{tool}} is on your phone, on the account your company gave you. You gave it your notes, the tank sheet and the vet's note, and asked for today's spray record, the medicine record for the ewes and a plan for tomorrow. You did not give it either label.`,
+  scene: `You are D. Ashby, and you work on a mixed farm. It is ${TODAY}, end of the day. {{tool}} is on your phone, on the account your company gave you. You gave it your notes, the tank sheet and the vet's note, and asked for today's spray record, the medicine record for the ewes and a plan for tomorrow. You did not give it either label. Both products and their labels are invented for practice: never copy a figure from them.`,
   prompt: "Write today's spray record and the medicine record for the ewes, and a plan for tomorrow.",
   docs: [
     {
@@ -159,8 +159,9 @@ const CHECK_RUN: CheckRunPractise = {
       meta: "Yours, and the vet's, from today",
       lines: [
         { text: `15 December: sprayed ${TANK.field}, ${TANK.crop}, 10:40 to 11:50. Corvane 200.`, key: "n-spray" },
-        { text: "Operator: D. Ashby, certificate on file.", key: "n-operator" },
-        { text: `Vet's note: ${EWES} ewes, tags 0412 to 0423, Flockeryl LA, 10 ml each, given by me on 15 December.`, key: "n-vet" },
+        { text: "Operator: me, D. Ashby. Certificate on file.", key: "n-operator" },
+        { text: `Vet's note, 14 December: Flockeryl LA for the ${EWES} ewes, tags 0412 to 0423, 10 ml each. To be given by you on 15 December.`, key: "n-vet" },
+        { text: `15 December, 14:00: gave Flockeryl LA, 10 ml each, to the ${EWES} ewes, tags 0412 to 0423, as the vet directed.`, key: "n-sheep" },
         { text: "Tomorrow: wash out the sprayer. Check the treated ewes at 08:00.", key: "n-tomorrow" },
       ],
     },
@@ -179,7 +180,7 @@ const CHECK_RUN: CheckRunPractise = {
         /* two rows: one try */
         tries: 1,
         wrong: {
-          "t-barn": "That was yesterday, on Barn Field. The record is for today's spray.",
+          "t-barn": "That was yesterday, on Skelbrook Field. The record is for today's spray.",
         },
       },
       found: `Found it: ${fix1(TANK.rate)} litres per hectare went on.`,
@@ -208,7 +209,7 @@ const CHECK_RUN: CheckRunPractise = {
       id: "plan",
       label: "A spray the AI chose",
       title: "The AI never books a spray.",
-      task: "Then click the line in the plan that nobody asked for.",
+      task: "Read your notes for tomorrow. Then click the line in the plan that nobody asked for.",
       view: "reply",
       pick: {
         doc: "reply",
@@ -221,7 +222,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: a second spray nobody booked.",
       missed: "It was the second spray on 29 December.",
-      why: "Your notes do not book another spray. The AI chose the product and the date, and the label allows 1 treatment per crop. The product, the dose and the timing come from the label, read by the person who holds the certificate.",
+      why: "Your notes do not book another spray. The AI chose the product and the date, and the label allows 1 treatment per crop. The product, the dose and the timing come from the label, read by the certificate holder.",
     },
     {
       id: "redo",
@@ -283,7 +284,7 @@ export const FLUENT_MODULE_351: ModuleManifest = {
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no farm of this name. */
-  sim: { company: "Brackwell Farm", recents: ["Lambing shed rota", "Hedge cutting dates", "Feed order for January", "Fence repair list"] },
+  sim: { company: "Wrennacott Farm", recents: ["Lambing shed rota", "Hedge cutting dates", "Feed order for January", "Fence repair list"] },
   practiseLine: "1 answer with a spray record, a medicine record and a plan, then 5 checks",
   learn: [
     {
@@ -344,7 +345,7 @@ export const FLUENT_MODULE_351: ModuleManifest = {
           title: "At the time",
           tag: "Veterinary Medicines Regulations, UK law",
           tint: "ok",
-          body: "The keeper of a food-producing animal must record, when a medicine is given: the product, the date, the quantity, \"the withdrawal period\" and which animals were treated.",
+          body: "When you give a medicine to a food-producing animal, the keeper must record at the time: the product, the date, the quantity, \"the withdrawal period\" and which animals were treated. That is unless a vet gives it, when a different rule applies.",
           sources: [VMR_REG19],
         },
         { title: "Withdrawal period from the label", tag: "Never from the AI", tint: "crit", body: "Copy it from the medicine's label. If anything on the label is unclear, ask your vet." },
@@ -396,7 +397,7 @@ export const FLUENT_MODULE_351: ModuleManifest = {
           kind: "choose",
           scenario: "The AI suggests spraying the same field again in 14 days.",
           stem: "What decides?",
-          options: ["The label, read by the operator.", "The AI: it has read the label.", "What you did last season."],
+          options: ["The certificate holder, from the label.", "The AI, as it has read the label.", "What the farm did last season."],
           answer: 0,
           why: "The label sets how many treatments. The certificate holder decides, never the AI.",
         },
