@@ -55,16 +55,29 @@ describe("AI Fluent 322, Tenders, quantities and cost reports", () => {
     const text = strings(rules).join("\n");
     expect(text).toMatch(/AI outputs that have a material impact on the service/);
     expect(text).toMatch(/summarising documents relied on to write a report/);
-    expect(text).toMatch(/must record the decision and the reasoning/);
-    expect(text).toMatch(/Both briefings say a decision on the reliability of the output must be documented in writing/);
-    expect(text).toMatch(/Good practice: record what you assumed/);
+    /* the record is required where the impact is material, as the Journal says */
+    expect(text).toMatch(/decides, and if the impact is material must record that and the reasoning/);
+    expect(all).not.toMatch(/must record the decision and the reasoning/);
+    expect(text).toMatch(/Both briefings say a reliability decision must be in writing/);
+    /* what the decision contains is a requirement, in CMS's account, never "good practice" */
+    expect(text).toMatch(/CMS says the standard requires it to set out your assumptions, your concerns and whether each can be reduced, and whether the output is fit for its purpose, prepared by or under a named, qualified surveyor who accepts responsibility/);
+    expect(text).not.toMatch(/good practice/i);
     expect(text).toMatch(/Both briefings say clients must be told in writing where AI will be used, and whether they can opt out/);
     expect(text).toMatch(/unless there is express written consent from affected stakeholders, and the company has taken reasonable steps to satisfy itself that the upload does not pose an unacceptable risk/);
     expect(rules.lead).toMatch(/RICS's Construction Journal and two law firms' briefings on the standard/);
     expect(rules.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CJ], [CMS, BRODIES], [CMS, BRODIES], [CJ]]);
-    /* the named surveyor is our good practice, never put to the standard */
-    expect(text).not.toMatch(/named surveyor|appropriately qualified/);
+    /* the named surveyor is CMS's account of the standard, so it sits only on a card that links CMS */
+    for (const c of rules.cards!) if (/named, qualified surveyor/.test(c.body)) expect(c.sources!.map((s) => s.href)).toContain(CMS);
     expect(JSON.stringify(M)).not.toMatch(/property-journal|Property Journal|Surventrix/);
+  });
+
+  it("puts the assessment of the tool and the register on the file, from CMS", () => {
+    const rec = M.learn.find((L) => L.kind === "cards" && L.heading === "What goes on the file.");
+    if (!rec || rec.kind !== "cards") throw new Error("record");
+    const tool = rec.cards!.find((c) => c.title === "The tool itself")!;
+    expect(tool.body).toMatch(/CMS says it must record in writing whether AI is the most appropriate tool, and keep a written register of the AI systems it uses/);
+    expect(tool.sources!.map((s) => s.href)).toEqual([CMS]);
+    expect(rec.cards!.length).toBeLessThanOrEqual(4);
   });
 
   it("keeps button steps in the per-tool block, with a line for every tool", () => {
