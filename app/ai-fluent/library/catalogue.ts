@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 337, 338, 339, 346, 350, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 337, 338, 339, 344, 346, 350, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -139,7 +139,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("care", "I write care notes after visits", { n: 341, title: "Care notes that are true", minutes: 15, promise: "Say it, check it, then record it.", phoneFirst: true, nations: "Written from guidance for England. The other nations have their own." }),
   job("care", "I write up assessments and case notes", { n: 342, title: "Think first, then draft", minutes: 25, promise: "Use AI for write-ups without handing over your judgement." }),
   job("care", "I plan lessons and write reports", { n: 343, title: "Plan, adapt, report", minutes: 25, promise: "Better resources and reports, with every child's details kept safe.", nations: "Exam rules are JCQ's, for England, Wales and Northern Ireland. Scotland differs." }),
-  job("research", "I write briefings and letters for the public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters that survive a challenge." }),
+  job("research", "I write briefings and letters for the public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters with every figure traced to its source." }),
   job("customers", "I write bids and fundraising appeals", { n: 345, title: "Raise it right", minutes: 25, promise: "Bids and appeals that are true, warm and allowed." }),
   /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
   job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.", phoneFirst: true }),
