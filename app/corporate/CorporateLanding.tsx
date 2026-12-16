@@ -8,6 +8,7 @@ import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
+import { clearedLength, clearedModuleCount } from "@/app/ai-cleared/salesFacts";
 import CorporateBrand from "./CorporateBrand";
 import EnquiryForm from "./EnquiryForm";
 import HeroVideo from "./HeroVideo";
@@ -112,7 +113,7 @@ const COURSES: ReadonlyArray<{ id: string; name: string; tag: string; who: strin
     name: "AI Cleared",
     tag: "Use AI safely",
     who: "Every member of staff",
-    time: "5 modules, about 90 minutes",
+    time: `${clearedModuleCount} modules, ${clearedLength}`,
     accent: "#0a7085",
     intro: "Teaches your whole firm to use Copilot, ChatGPT, Gemini and Claude without leaking a client, a colleague or a bank detail. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
     items: [

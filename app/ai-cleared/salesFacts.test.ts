@@ -1,0 +1,77 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+import { describe, expect, it } from "vitest";
+import { MODULE_LIST } from "./manifests";
+import { CLEARED_SALES, ClearedCountWord, clearedCountWord, clearedLength, clearedModuleCount, clearedModuleMinutesWord } from "./salesFacts";
+import { LANDING } from "@/app/components/course-landing/landingContent";
+import { landingModules } from "@/app/components/course-landing/landingModules";
+import { COURSE_BLURB } from "@/app/lib/corporateProducts";
+import { SECURED_SIDE } from "@/app/components/course-auth/doorContent";
+
+/* BUILD-SPEC section 11: course length and module counts on sales pages
+ * change only at go-live, and are set in one place. These keep every sales
+ * page reading from salesFacts.ts, and keep its list in step with the course. */
+
+/* Every string in a value, however deep. */
+function strings(v: unknown): string[] {
+  if (typeof v === "string") return [v];
+  if (Array.isArray(v)) return v.flatMap(strings);
+  if (v && typeof v === "object") return Object.values(v).flatMap(strings);
+  return [];
+}
+
+const COUNT_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+";
+
+/* The source files of every page that quotes AI Cleared's count or length. */
+const SALES_SOURCES = [
+  "app/components/course-landing/landingContent.ts",
+  "app/corporate/CorporateLanding.tsx",
+  "app/corporate/holo/content.ts",
+  "app/lib/corporateProducts.ts",
+  "app/corporate/eu-ai-act/page.tsx",
+  "app/corporate/uk-gdpr/page.tsx",
+  "app/components/course-auth/doorContent.ts",
+];
+
+describe("AI Cleared sales facts", () => {
+  it("list real modules, each once", () => {
+    expect(CLEARED_SALES.shown.length).toBeGreaterThan(0);
+    expect(new Set(CLEARED_SALES.shown).size).toBe(CLEARED_SALES.shown.length);
+    for (const n of CLEARED_SALES.shown) expect(MODULE_LIST.some((m) => m.n === n)).toBe(true);
+  });
+
+  it("put the landing's module list in the order given", () => {
+    expect(landingModules("ai-cleared").map((m) => m.n)).toEqual([...CLEARED_SALES.shown]);
+  });
+
+  it("give the count and length in words that read", () => {
+    expect(clearedModuleCount).toBe(CLEARED_SALES.shown.length);
+    expect(clearedCountWord).toMatch(/^[a-z]+$/);
+    expect(ClearedCountWord.toLowerCase()).toBe(clearedCountWord);
+    expect(clearedLength).toBe(`about ${CLEARED_SALES.minutes} minutes`);
+    expect(clearedModuleMinutesWord).toMatch(/^[a-z-]+$/);
+  });
+
+  it("are the only count and length on the AI Cleared landing", () => {
+    const text = strings(LANDING["ai-cleared"]).join("\n");
+    const counts = [...text.matchAll(new RegExp(`\\b(${COUNT_WORDS})( short)? modules\\b`, "gi"))].map((m) => m[1].toLowerCase());
+    expect(counts.length).toBeGreaterThan(0);
+    for (const c of counts) expect([clearedCountWord, String(clearedModuleCount)]).toContain(c);
+    for (const m of text.matchAll(/\b(\d+) minutes\b/g)) expect(Number(m[1])).toBe(CLEARED_SALES.minutes);
+    /* Module ids never change, so the landing may name a module, but only one on sale. */
+    for (const m of text.matchAll(/\bModule (\d+)/g)) expect(CLEARED_SALES.shown).toContain(Number(m[1]));
+  });
+
+  it("set the corporate line and the sign-in panel", () => {
+    expect(COURSE_BLURB["ai-cleared"]).toContain(`About ${CLEARED_SALES.minutes} minutes, in ${CLEARED_SALES.moduleMinutes} minute sittings`);
+    expect(SECURED_SIDE.tracks.find((t) => t.key === "cleared")?.count).toBe(`${clearedModuleCount} modules`);
+  });
+
+  it.each(SALES_SOURCES)("%s quotes no AI Cleared count or length of its own", (file) => {
+    const src = readFileSync(join(process.cwd(), file), "utf8");
+    const cleared = file.endsWith("landingContent.ts") ? src.slice(src.indexOf('"ai-cleared": {'), src.indexOf('"ai-fluent": {')) : src;
+    expect(cleared).not.toMatch(/\b(five|six|seven|5|6|7) (short )?modules\b/i);
+    expect(cleared).not.toMatch(/AI Cleared'?s? (five|six|seven) modules/i);
+    expect(cleared).not.toMatch(/\b90 minutes\b|about ninety minutes/i);
+  });
+});
