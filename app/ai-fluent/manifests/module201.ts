@@ -251,7 +251,7 @@ export const FLUENT_MODULE_201: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Email and calendar in your tool, checked this month.",
+      heading: "Email and calendar in your tool.",
       lead: "What each maker's own pages say about working in your mail and diary. Tap another tool to compare.",
       topics: ["mail"],
       note: "You may not have all of this: it depends on your plan, and your company can switch it off. Ask your manager or IT team.",

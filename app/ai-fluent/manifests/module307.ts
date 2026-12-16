@@ -358,7 +358,7 @@ export const FLUENT_MODULE_307: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Judgments and files in your tool, checked this month.",
+      heading: "Judgments and files in your tool.",
       lead: "Give it the judgment you found, and it can point you to the paragraph to read. What each maker's own pages say about reading files. Tap another tool to compare.",
       topics: ["files"],
       note: "Each line says the kind of plan that has it, and where we checked. Your company may have switched some of it off: ask your manager or IT team.",

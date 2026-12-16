@@ -59,6 +59,8 @@ const OLD_PROMISES: Record<number, string> = {
   331: "Work faster and keep every result traceable.",
   337: "Read an error or a log with AI, and give the person an answer they understand.",
   346: "Understand an instruction, report a problem and message the team, from your phone.",
+  354: "Write small scripts and code with AI, and test them before anyone relies on them.",
+  355: "Turn a question into a query, and prove the answer before you share it.",
 };
 const STOP = new Set(["and", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
 
@@ -80,5 +82,15 @@ describe("AI Fluent library: core modules found by their old promise words", () 
     for (const q of ["today", "version"]) expect(finds(q), q).toContain(101);
     for (const q of ["count", "open", "trace"]) expect(finds(q), q).toContain(104);
     for (const q of ["brief", "plan", "approve", "steps"]) expect(finds(q), q).toContain(105);
+  });
+});
+
+/* The date the facts were checked is printed under every tool block, so a
+ * heading never says "this month": it would go stale. */
+describe("tool screen headings", () => {
+  it("never date themselves", () => {
+    for (const [n, m] of Object.entries(LIBRARY_MANIFESTS)) {
+      for (const s of m!.learn) if (s.kind === "toolFacts") expect(`${s.heading} ${s.lead ?? ""}`, n).not.toMatch(/this month/i);
+    }
   });
 });

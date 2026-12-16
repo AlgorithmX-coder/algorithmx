@@ -434,7 +434,7 @@ export const FLUENT_MODULE_320: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Drawings in your tool, checked this month.",
+      heading: "Drawings in your tool.",
       lead: "What each maker's own pages say about the files it reads, and any CAD connection. Tap another tool to compare.",
       topics: ["drawings"],
       note: "Each line says the kind of plan that has it, and where we checked. A connector your company has set up may do more: ask your manager or IT team.",

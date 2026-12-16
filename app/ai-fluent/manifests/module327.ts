@@ -31,7 +31,7 @@ export const INVOICES = [
 ];
 export const PAID = "INV-036";
 
-/* The business bank account this month. */
+/* The business bank account, December. */
 export const OPENING = 2150;
 export const BANK = [
   { key: "b-0312", day: "3 Dec", what: "Paint supplier", in: 0, out: 210 },

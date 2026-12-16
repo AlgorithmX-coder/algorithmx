@@ -228,7 +228,7 @@ export const FLUENT_MODULE_323: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Files and photos in your tool, checked this month.",
+      heading: "Files and photos in your tool.",
       lead: "What each maker's own pages say about reading documents, scans and pictures. Tap another tool to compare.",
       topics: ["files"],
       note: "Each line says where we checked. Your company may have set some of these differently: ask your manager or IT team.",

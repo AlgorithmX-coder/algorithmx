@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 314, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 337, 346, 350, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 314, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 337, 346, 350, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -152,8 +152,8 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("more", "I am learning a new job", { n: 353, title: "New to the job", minutes: 20, promise: "Learn faster with AI, and still be able to do it yourself." }),
 
   /* Computers, split by task, not role (BUILD-SPEC section 9). Minutes are placeholders. */
-  job("computers", "I write small scripts or code", { n: 354, title: "Write a script and check it", minutes: 20, promise: "Write small scripts and code with AI, and test them before anyone relies on them." }),
-  job("computers", "I pull answers out of data", { n: 355, title: "Ask your data a question", minutes: 20, promise: "Turn a question into a query, and prove the answer before you share it." }),
+  job("computers", "I write small scripts or code", { n: 354, title: "Write a script and check it", minutes: 20, promise: "Write small scripts with AI, read every line in plain words, and test them on a copy before anyone relies on them." }),
+  job("computers", "I pull answers out of data", { n: 355, title: "Ask your data a question", minutes: 20, promise: "Turn a question into a query with AI, and prove the answer against the source before you share it." }),
 
   /* The finish: everyone takes it last. */
   finish({ n: 401, title: "Your own job", minutes: 30, promise: "One real piece of your own work, from brief to checked result, then the final assessment.", replaces: [9] }),

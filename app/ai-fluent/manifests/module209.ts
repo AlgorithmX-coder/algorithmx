@@ -234,7 +234,7 @@ export const FLUENT_MODULE_209: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Scheduled jobs in your tool, checked this month.",
+      heading: "Scheduled jobs in your tool.",
       lead: "Where you set one up, where you pause it, and which plans have it. Tap another tool to compare.",
       topics: ["schedule"],
       note: "You may not have this yet: it depends on your plan, and your company can switch it off. Ask your manager or IT team.",
