@@ -37,8 +37,12 @@ export function Workstation({
   resizable = false,
   actions,
   overlay,
+  chip = "Practice copy · nothing is sent",
 }: {
   course: string;
+  /** The top bar chip: what happens to what the learner types here. The
+   * course player sets it per practice (player/practice/disclosure.ts). */
+  chip?: string;
   /** A course's own look (AI Cleared, owner 2026-12-09): its lockup in
    * place of the wordmark, and a backdrop behind the desk. */
   look?: string;
@@ -78,7 +82,7 @@ export function Workstation({
             <i key={i} className={i < at ? "done" : i === at ? "now" : ""} />
           ))}
         </span>
-        <span className="cv2-chip">Practice copy · nothing is sent</span>
+        <span className="cv2-chip">{chip}</span>
         {tool && (
           <button type="button" className="cv2-toolchip" onClick={onChangeTool} title="Change the tool you practise on">
             {/* eslint-disable-next-line @next/next/no-img-element */}

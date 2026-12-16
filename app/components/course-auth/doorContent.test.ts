@@ -35,6 +35,9 @@ describe("the Cyber Secured door", () => {
     expect(authPack("cleared")).toBe(COURSE_AUTH_CONTENT.cleared);
   });
 
+  it("says the admin sees how many modules, as the team register and its CSV show, never which", () => {
+    expect(SECURED_SIDE.note).toBe("Take them in any order. Your company's admin sees how many modules you have finished, never your practice chats.");
+  });
   it("has no em-dashes in its words", () => {
     expect(JSON.stringify([SECURED_SIDE, SECURED_FORM, SECURED_AUTH])).not.toMatch(/\u2014/);
   });

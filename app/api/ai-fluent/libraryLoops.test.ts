@@ -124,13 +124,13 @@ describe("module 401: a real detail outside [square brackets]", () => {
   });
 
   it("matches the example to the kind of detail", () => {
-    expect(line).toBe("That looks like a phone number. Put it in square brackets, like [phone number], and send it again.");
+    expect(line).toBe("That looks like a phone number. Write [phone number] instead, and send it again.");
   });
 
   it("a detail that is real-looking even inside brackets still stops, on both routes, with the same line", async () => {
     const inside = "Copy in [sam.jones@gmail.com] on it.";
     const want = ownWorkInsideLine("an email address");
-    expect(want).toBe("Write what it is, not the detail itself, like [client email], and send it again.");
+    expect(want).toBe("That still looks like an email address. Write [client email], not the address itself, and send it again.");
     await expectStopped(await reply(replyReq(401, inside)), want, "sam.jones");
     vi.clearAllMocks();
     await expectStopped(await reply(replyReq(401, CLEAN, [inside])), want, "sam.jones");

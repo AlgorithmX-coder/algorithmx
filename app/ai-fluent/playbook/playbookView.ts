@@ -29,7 +29,7 @@ export type PlaybookView = {
   footer: string;
 };
 
-const EDITION_ONE_LEAD = "At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your admin sees only that it exists. Print it from the browser and keep it by your desk.";
+const EDITION_ONE_LEAD = "At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your company's admin does not see it. Print it from the browser and keep it by your desk.";
 const EDITION_ONE_FOOTER = "Everything here was written about invented practice material. The prompts are stored on your enrolment and deleted with it.";
 /* Edition 2 learners bring their own work in, so the page says whose it
  * is, where it is kept and what to leave out. */

@@ -344,7 +344,7 @@ export function showSearch(sim: Sim, recents: string[]) {
 export function showShare(sim: Sim) {
   sim.show({
     title: "Share chat",
-    body: <p>A share link lets anyone who has it read this chat. In this practice copy no link is made and nothing leaves your browser.</p>,
+    body: <p>A share link lets anyone who has it read this chat. In this practice copy no link is made and nothing is shared.</p>,
     actions: [{ label: "Cancel" }, { label: "Create link", tone: "primary", run: () => sim.say("No link was made. This is a practice copy.") }],
   });
 }

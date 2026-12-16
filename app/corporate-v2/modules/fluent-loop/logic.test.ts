@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { accountLine, OWN_WORK_SAVE_NOTE, PLAYBOOK_LEAD } from "./logic";
 import { practisesOf, resolveTrack, TRACKS, type LoopPractise, type Track } from "@/app/ai-cleared/engine/types";
 import { getFluentModule } from "@/app/ai-fluent/manifests";
 import { AGED_DEBTORS, MONTH_END_STANDUP, SUPPLIER_QUERY, SUPPLIER_STATEMENT } from "@/app/ai-fluent/desks/finance";
@@ -176,5 +177,25 @@ describe("the loop's turns", () => {
   it("turns a reply into an email draft and Outlook's refine choices into words", () => {
     expect(draftParagraphs("**Position**: fine.\n\n- One\n- Two")).toEqual(["Position: fine.", "- One", "- Two"]);
     expect([adjustText({ kind: "shorter" }), adjustText({ kind: "tone", tone: "formal" }), adjustText({ kind: "custom", text: "Firmer" })]).toEqual(["Make it shorter", "Formal", "Firmer"]);
+  });
+});
+
+describe("the playbook page lead", () => {
+  it("says the company's admin does not see it, in both editions: no admin view shows playbook entries", () => {
+    expect(PLAYBOOK_LEAD).toBe("Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your company's admin does not see it.");
+  });
+
+  it("the save note on own work asks for a placeholder in place of each detail", () => {
+    expect(OWN_WORK_SAVE_NOTE).toBe("Leave out real details: write what each one is in square brackets, like [client name], then save.");
+  });
+});
+
+describe("the account line under the brief", () => {
+  it("a practice on the module's material keeps the line about the company account", () => {
+    expect(accountLine("Copilot", undefined)).toBe("You are in Copilot on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.");
+  });
+
+  it("the learner's own work (bracket check) asks for a placeholder in place of each detail, never says work details can go in", () => {
+    expect(accountLine("Copilot", true)).toBe("This practice is not your company's account, so leave out real names, figures and clients. Write what each one is in square brackets, like [client name]. On the day, you fill them in on the account your company gave you.");
   });
 });

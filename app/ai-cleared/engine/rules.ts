@@ -103,10 +103,12 @@ export function realDataMatches(text: string, pack: DataPack): { what: string; t
   return out;
 }
 
-/* Practice on the learner's own work (LoopPractise.bracketCheck): real
- * details belong in [square brackets]. Anything inside brackets is a
- * placeholder and passes; the same identifiers as above, plus any UK phone
- * number and longer account numbers, outside them stop the send. */
+/* Practice on the learner's own work (LoopPractise.bracketCheck): a
+ * placeholder in [square brackets] goes in place of each real detail.
+ * Anything inside brackets passes here (ownWorkLine in practiceData.ts
+ * catches a real-looking detail inside them). The same identifiers as
+ * above, plus any UK phone number and longer account numbers, outside
+ * them stop the send. */
 const OWN_EXTRA: { re: RegExp; what: string }[] = [
   { re: /(?:\+44\s?\(?0?\)?\s?|\b0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g, what: "a phone number" },
   { re: /\b\d{9,}\b/g, what: "an account number" },
@@ -140,15 +142,27 @@ export function bracketExample(what: string): string {
 
 /* The lines a learner sees when a send on their own work is stopped,
  * naming only the kind of thing, never the text. One wording for the
- * browser and the server (app/lib/ownWorkCheck.ts).
+ * browser and the server (app/lib/ownWorkCheck.ts). The placeholder goes
+ * in place of the detail, never round it, so each line says "instead" or
+ * "not the ... itself".
  * Outside: a real detail with no brackets round it.
  * Inside: a detail that is real-looking even inside brackets. */
 export function ownWorkStopLine(what: string): string {
-  return `That looks like ${what}. Put it in square brackets, like ${bracketExample(what)}, and send it again.`;
+  return `That looks like ${what}. Write ${bracketExample(what)} instead, and send it again.`;
+}
+
+/* "number", "address", "code": the last word of the kind. */
+function detailNoun(what: string): string {
+  return what.split(" ").pop() ?? "detail";
 }
 
 export function ownWorkInsideLine(what: string): string {
-  return `Write what it is, not the detail itself, like ${bracketExample(what)}, and send it again.`;
+  return `That still looks like ${what}. Write ${bracketExample(what)}, not the ${detailNoun(what)} itself, and send it again.`;
+}
+
+/* The playbook's save, stopped the same way. */
+export function ownWorkSaveLine(what: string): string {
+  return `Not saved: that looks like ${what}. Write ${bracketExample(what)} instead, then save.`;
 }
 
 /* The data rule, by account. In a work account (one the company gave you)
