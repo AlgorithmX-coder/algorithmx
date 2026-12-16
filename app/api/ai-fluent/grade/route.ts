@@ -6,8 +6,7 @@ import { TRACKS } from "@/app/ai-cleared/engine/types";
 import { gradeFluent } from "@/app/lib/aiFluentGrader";
 import { fluentEdition } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
-import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
-import { ownWorkCheck, ownWorkStopLine } from "@/app/lib/ownWorkCheck";
+import { fluentSendStop } from "@/app/lib/ownWorkCheck";
 
 /* POST /api/ai-fluent/grade
  * The rubric grader. The grading lives in app/lib/aiFluentGrader so the
@@ -43,11 +42,9 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
   const { module, track, practise, turns } = parsed.data;
-  const real = practiceDataCheck({ course: "ai-fluent", module, track, practise, texts: turns });
-  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
-  /* own work (the library's last module): real details in [square brackets] */
-  const own = ownWorkCheck({ module, track, practise, texts: turns });
-  if (own) return Response.json({ error: ownWorkStopLine(own), halted: true }, { status: 422 });
+  /* the practice data check, and on the learner's own work the brackets (app/lib/ownWorkCheck) */
+  const stop = fluentSendStop({ module, track, practise, texts: turns });
+  if (stop) return Response.json({ error: stop, halted: true }, { status: 422 });
 
   /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
   if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });

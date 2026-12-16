@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Google_Sans_Flex } from "next/font/google";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useNarrow, usePopover, useRail } from "./shared";
+import { ComposerNote, ComposerStop, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { GEM_PREFS, GemAccountCard, GemSettingsMenu, GemTemporaryHero, gemCite } from "./GeminiExtras";
 import "./gemini.css";
@@ -34,7 +34,7 @@ function Sparkle({ className }: { className?: string }) {
 }
 
 export default function Gemini(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, webSearch, onOpenCitation, onPickSentence, composerNote, composerStop } = props;
   const x = useToolExtras(props);
   const tempShown = props.temporary !== undefined || !!props.onTemporaryChange;
   const sim = useSim();
@@ -46,6 +46,7 @@ export default function Gemini(props: ToolProps) {
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
+  const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
   const tall = draft.includes("\n") || draft.length > 70 || !!attachment || !!webSearch;
   useAutoGrow(ta, draft, 216, tall);
@@ -179,6 +180,7 @@ export default function Gemini(props: ToolProps) {
                 <h1>Where should we start?</h1>
               </>
             )}
+            {stopEl}
             {composer}
           </div>
         ) : (
@@ -222,6 +224,7 @@ export default function Gemini(props: ToolProps) {
             </div>
             <div className="gem-dock">
               {composerNote && <ComposerNote text={composerNote} />}
+              {stopEl}
               {composer}
               <div className="gem-disc">Gemini isn&rsquo;t human. It can make mistakes, including about people, so double-check it. <u>Your privacy &amp; Gemini</u></div>
             </div>

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { libraryModuleLabel } from "./moduleLabel";
-import { editionTwoComplete, libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
+import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
+import { libraryCompletion } from "./completion";
 import { useRouter } from "next/navigation";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
@@ -578,7 +579,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
      * own rule: the core, the finish and four chosen. A ticked module left
      * open does not hold it back. Every other course: every module done. */
     const library = course === "ai-fluent" && manifest.n >= 100;
-    const courseDone = passed && (library ? editionTwoComplete([...courseMap.filter((m) => m.done).map((m) => m.n), manifest.n]) : courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n));
+    const libraryDone = libraryCompletion(courseMap.filter((m) => m.done).map((m) => m.n), manifest.n, passed);
+    const courseDone = library ? libraryDone.courseDone : passed && courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n);
+    /* this pass is what completed the library course (not a replay after it) */
+    const completedNow = library && libraryDone.completedNow;
     const nextOpen = !courseMap.some((m) => !m.available) || courseMap.some((m) => m.available && !m.done && m.n !== manifest.n);
     const left2 = courseMap.filter((m) => m.available && !m.done && m.n !== manifest.n);
     /* Last in the running order, not the highest id. */
@@ -593,13 +597,15 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         : isFinal
         ? courseDone
           ? library
-            ? `You passed the final assessment with ${correct} of ${proveSet.length}. That completes the course, and it is on your record. Any module you have not done stays open to you.`
+            ? completedNow
+              ? `You passed the final assessment with ${correct} of ${proveSet.length}. That completes the course, and it is on your record. Any module you have not done stays open to you.`
+              : `You passed the final assessment with ${correct} of ${proveSet.length}. This module is on your record.`
             : `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
           : library
             ? `You passed the final assessment with ${correct} of ${proveSet.length}. Pass the rest of the core and four of your own modules, and the course is complete.`
             : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
         : fluent
-          ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. ${library && courseDone ? "That completes the course. It is on your record." : "This module is on your record."}`
+          ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. ${completedNow ? "That completes the course. It is on your record." : "This module is on your record."}`
           : sandbox
             ? clean
               ? `You classified ${correct} snippets correctly and sent a cleared prompt in the sandbox. This module's score is on your record.`
@@ -615,7 +621,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         ? "Thank you. The habits are the point, and they are yours to keep."
         : courseDone
           ? library
-            ? "That completes the course. Any module you have not done stays open to you."
+            ? completedNow
+              ? "That completes the course. Any module you have not done stays open to you."
+              : "Any module you have not done stays open to you."
             : "That is every module. Thank you: the habits are yours to keep."
           : left2.length && lastInCourse
             ? "The modules you have left are waiting on the course page."

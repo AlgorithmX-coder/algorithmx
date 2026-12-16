@@ -123,6 +123,34 @@ export function unbracketedRealData(text: string): string | null {
   return null;
 }
 
+/* Own work: the placeholder to write instead of a detail of this kind. */
+const BRACKET_EXAMPLE: Record<string, string> = {
+  "an email address": "[client email]",
+  "a mobile number": "[phone number]",
+  "a phone number": "[phone number]",
+  "an account number": "[account number]",
+  "a card number": "[card number]",
+  "a National Insurance number": "[National Insurance number]",
+  "a sort code": "[sort code]",
+};
+
+export function bracketExample(what: string): string {
+  return BRACKET_EXAMPLE[what] ?? "[client email]";
+}
+
+/* The lines a learner sees when a send on their own work is stopped,
+ * naming only the kind of thing, never the text. One wording for the
+ * browser and the server (app/lib/ownWorkCheck.ts).
+ * Outside: a real detail with no brackets round it.
+ * Inside: a detail that is real-looking even inside brackets. */
+export function ownWorkStopLine(what: string): string {
+  return `That looks like ${what}. Put it in square brackets, like ${bracketExample(what)}, and send it again.`;
+}
+
+export function ownWorkInsideLine(what: string): string {
+  return `Write what it is, not the detail itself, like ${bracketExample(what)}, and send it again.`;
+}
+
 /* The data rule, by account. In a work account (one the company gave you)
  * work data is fine; RESTRICTED (health, pay, bank details, client
  * secrets) goes in only if the company says so, so it stops. In a personal

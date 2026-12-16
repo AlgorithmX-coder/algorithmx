@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, useNarrow, usePopover, useRail } from "./shared";
+import { ComposerNote, ComposerStop, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { COP_PREFS, CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
 import "./copilot.css";
@@ -46,7 +46,7 @@ function NewChatIcon() {
 }
 
 export default function Copilot(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote, composerStop } = props;
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(COP_PREFS);
@@ -57,6 +57,7 @@ export default function Copilot(props: ToolProps) {
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
+  const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
   /* Once the draft wraps, or a file or web search is on, the tall layout:
      the text across the top, + and send on one row beneath it. */
@@ -191,6 +192,7 @@ export default function Copilot(props: ToolProps) {
           <div className="cop-hero" data-grow-room>
             <div className="cop-stack">
               {x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}
+              {stopEl}
               {composer}
               <div className="cop-chips">
                 {chips.map((c) => <button type="button" key={c} className="cop-chip" onClick={() => sim.say(`In the real app, this suggests prompts for ${c.toLowerCase()}.`)}>{c}</button>)}
@@ -240,6 +242,7 @@ export default function Copilot(props: ToolProps) {
             </div>
             <div className="cop-dock">
               {composerNote && <ComposerNote text={composerNote} />}
+              {stopEl}
               {composer}
               <div className="cop-disc">{work ? "AI-generated content may be incorrect" : "Copilot may make mistakes"}</div>
             </div>

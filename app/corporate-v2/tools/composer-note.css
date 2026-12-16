@@ -4,3 +4,5 @@
 .tool-cnote { display: flex; align-items: flex-start; gap: 8px; width: 100%; max-width: 760px; box-sizing: border-box; margin: 0 auto 8px; padding: 8px 12px; border: 1.5px solid #5744c9; border-radius: 10px; background: #f4f1ff; color: #2a2370; font: 600 13px/1.4 var(--cv2-sans, system-ui, sans-serif); text-align: left; }
 .tool-cnote svg { flex: none; width: 16px; height: 16px; margin-top: 1px; display: inline-block; }
 .tool-cnote span { min-width: 0; overflow-wrap: anywhere; }
+/* ComposerStop: why a send was stopped, in the course's warning amber. */
+.tool-cnote[data-tone="stop"] { border-color: #8a5400; background: #fbf1dd; color: #5c3800; }
