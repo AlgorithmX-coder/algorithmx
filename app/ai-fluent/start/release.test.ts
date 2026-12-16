@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
   enrolment: null as Record<string, unknown> | null,
   pickerProps: null as Record<string, unknown> | null,
 }));
-const db = vi.hoisted(() => ({ enrolment: { findFirst: vi.fn(), update: vi.fn() }, moduleProgress: { deleteMany: vi.fn(), updateMany: vi.fn() } }));
+const db = vi.hoisted(() => ({ enrolment: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn(async () => ({ count: 0 })) }, moduleProgress: { deleteMany: vi.fn(), updateMany: vi.fn() } }));
 
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("@/app/lib/prisma", () => ({ prisma: db }));
@@ -59,11 +59,28 @@ describe("the picker while the library switch is off", () => {
     expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(true);
   });
 
-  it("sends an edition 1 learner straight to their course, picker unseen", async () => {
-    state.enrolment = { id: "e1", edition: 1, tool: "copilot", toolPlan: null, picks: [] };
+  it("sends an edition 1 learner who has begun straight to their course, picker unseen, row untouched", async () => {
+    state.enrolment = { id: "e1", edition: 1, tool: "copilot", toolPlan: null, picks: [], completedAt: null, modules: [{ module: 1 }] };
     await expect(open()).rejects.toThrow("REDIRECT /ai-fluent/course");
     await expect(open({ step: "work" })).rejects.toThrow("REDIRECT /ai-fluent/course");
     expect(state.pickerProps).toBeNull();
+    expect(db.enrolment.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("sends an edition 1 learner the guard refuses (something saved elsewhere) to their course", async () => {
+    db.enrolment.updateMany.mockResolvedValueOnce({ count: 0 });
+    state.enrolment = { id: "e1", edition: 1, tool: null, toolPlan: null, picks: [], completedAt: null, modules: [] };
+    await expect(open()).rejects.toThrow("REDIRECT /ai-fluent/course");
+    expect(state.pickerProps).toBeNull();
+  });
+
+  it("moves an edition 1 learner who never began to the library and shows the picker", async () => {
+    db.enrolment.updateMany.mockResolvedValueOnce({ count: 1 });
+    state.enrolment = { id: "e1", edition: 1, tool: null, toolPlan: null, picks: [], completedAt: null, modules: [] };
+    await render();
+    expect(state.pickerProps).not.toBeNull();
+    expect(db.enrolment.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "e1", edition: 1 }), data: { edition: 2 } }));
+    state.pickerProps = null;
   });
 
   it("sends someone with no AI Fluent enrolment to the course, and a signed-out visitor to sign in", async () => {

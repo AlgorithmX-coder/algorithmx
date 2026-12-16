@@ -6,6 +6,7 @@ import { FIRM_ORG, deskOf, enrolOnEveryTrack, firstNameOf } from "@/app/lib/aiCl
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { securedTrackView } from "@/app/lib/securedHome";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
+import { untouchedEditionOne } from "@/app/lib/fluentUpgrade";
 import { CYBER_SECURED_BRAND, CYBER_SECURED_NAME, SECURED_TRACKS } from "@/app/lib/cyberSecured";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import Frame from "@/app/ai-cleared/Frame";
@@ -73,8 +74,10 @@ export default async function CyberSecuredHome() {
 
   const enrolments = await prisma.enrolment.findMany({
     where: { userId, orgId: member.orgId },
-    select: { completedAt: true, startedAt: true, edition: true, tool: true, toolPlan: true, picks: true, product: { select: { slug: true } }, modules: { select: { module: true, phase: true, screen: true, completedAt: true, updatedAt: true } } },
+    select: { completedAt: true, startedAt: true, finalScore: true, edition: true, tool: true, toolPlan: true, picks: true, product: { select: { slug: true } }, modules: { select: { module: true, phase: true, screen: true, completedAt: true, updatedAt: true } }, certificate: { select: { id: true } }, _count: { select: { attempts: true, playbook: true, notes: true } } },
   });
+  /* AI Fluent's saved resume points, for the "never begun" rule below */
+  const fluentResumePoints = enrolments.some((e) => e.product.slug === "ai-fluent") ? await prisma.resumePoint.count({ where: { userId, course: "ai-fluent" } }) : 0;
 
   /* each course by its own rule: AI Fluent edition 2 counts and resumes as
    * its own course home does (securedHome.ts) */
@@ -82,7 +85,10 @@ export default async function CyberSecuredHome() {
   const tracks = SECURED_TRACKS.filter((t) => t.live).flatMap((t) => {
     const e = enrolments.find((x) => x.product.slug === t.slug);
     if (!e) return [];
-    return [{ ...t, ...securedTrackView(t, e, preview) }];
+    /* an AI Fluent edition 1 row never begun moves to the library when they
+     open it (app/lib/fluentUpgrade.ts), so it shows as the library now */
+    const untouched = t.slug === "ai-fluent" && untouchedEditionOne({ edition: e.edition, completedAt: e.completedAt, finalScore: e.finalScore, modules: e.modules.length, attempts: e._count.attempts, certificate: !!e.certificate, playbook: e._count.playbook, notes: e._count.notes, resumePoints: fluentResumePoints });
+    return [{ ...t, ...securedTrackView(t, { ...e, untouched }, preview) }];
   });
 
   /* The one to pick up: the course touched most recently and not finished. */

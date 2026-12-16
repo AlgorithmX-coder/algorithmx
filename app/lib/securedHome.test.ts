@@ -84,3 +84,16 @@ describe("securedTrackView: AI Fluent edition 2", () => {
     expect(v.next).toBeNull();
   });
 });
+
+describe("securedTrackView: an AI Fluent edition 1 row never begun", () => {
+  it("shows as the library, never 0 of 9: Continue goes to the course home, which moves it", () => {
+    const v = securedTrackView(FLUENT, { completedAt: null, edition: 1, tool: "copilot", toolPlan: null, picks: [], modules: [], untouched: true }, false);
+    expect(v).toMatchObject({ total: 10, done: 0, complete: false });
+    expect(v.next).toEqual({ href: "/ai-fluent/course", label: "Choose your modules" });
+  });
+
+  it("a begun edition 1 row is the nine modules, as before", () => {
+    const e = { completedAt: null, edition: 1, modules: [row(1, false)], untouched: false };
+    expect(securedTrackView(FLUENT, e, false)).toMatchObject({ total: oldView("ai-fluent", "/ai-fluent", e).total });
+  });
+});
