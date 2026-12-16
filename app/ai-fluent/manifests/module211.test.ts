@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
+import { photoPlain, photoRuns } from "@/app/corporate-v2/modules/fluent-checkrun/photoText";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { TOOLS } from "@/app/ai-cleared/engine/types";
@@ -21,10 +22,12 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const all = strings([M.learn, block, M.promise, M.title, M.practiseLine]).join("\n");
 const doc = (id: string) => P.docs.find((d) => d.id === id)!;
 const text = (id: string, key: string) => doc(id).lines!.find((l) => l.key === key)!.text;
+const board = (key: string) => doc("photo").photo!.lines.find((l) => l.key === key)!;
 const step = (id: string) => P.steps.find((s) => s.id === id)!;
-/* A board line in the list's words: "MON 18 · Flat 4 Elm Ct · boiler
- * service · Dan" becomes its parts. */
-const parts = (key: string) => text("photo", key).split(" · ");
+/* A board line in its parts: "Mon 18   Flat 4 Elm Ct - boiler service -
+ * Dan" becomes ["Mon 18", "Flat 4 Elm Ct", "boiler service", "Dan"], with
+ * the seven read as 7 and a smear as "". */
+const parts = (key: string) => board(key).text.split(/ {3}| - /).map(photoPlain);
 
 describe("AI Fluent 211, Photos, pictures and handwriting", () => {
   it("has 4 to 6 Learn screens after the intro, each one screen, ending on the key card", () => {
@@ -59,11 +62,11 @@ describe("AI Fluent 211, Photos, pictures and handwriting", () => {
   it("puts every day on the board on the date it says", () => {
     const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(",", "");
     expect(day(WEEK_START)).toBe("Monday 18 January");
-    const days = ["MON", "TUE", "WED", "THU", "FRI"];
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
     days.forEach((d, i) => {
       const iso = `2027-01-${18 + i}`;
       const name = day(iso);
-      expect(name.slice(0, 3).toUpperCase(), iso).toBe(d);
+      expect(name.slice(0, 3), iso).toBe(d);
       expect(parts(`p-${d.toLowerCase()}`)[0]).toBe(`${d} ${18 + i}`);
       expect(text("reply", `r-${d.toLowerCase()}`).startsWith(`${name.split(" ")[0]} ${18 + i}:`), d).toBe(true);
     });
@@ -76,23 +79,46 @@ describe("AI Fluent 211, Photos, pictures and handwriting", () => {
     const PLANTED = new Set(["r-tue", "r-fri", "r-code"]);
     const right = doc("reply").lines!.filter((l) => !l.h && !PLANTED.has(l.key!));
     expect(right.map((l) => l.key)).toEqual(["r-mon", "r-wed", "r-thu"]);
-    expect(parts("p-mon")).toEqual(["MON 18", "Flat 4 Elm Ct", "boiler service", "Dan"]);
+    expect(parts("p-mon")).toEqual(["Mon 18", "Flat 4 Elm Ct", "boiler service", "Dan"]);
     expect(text("reply", "r-mon")).toBe("Monday 18: Flat 4, Elm Court. Boiler service. Dan.");
-    expect(parts("p-wed")).toEqual(["WED 20", "12 Mill Ln", "leak under kitchen sink", "URGENT", "Dan"]);
+    expect(parts("p-wed")).toEqual(["Wed 20", "12 Mill Ln", "leak under kitchen sink", "URGENT", "Dan"]);
     expect(text("reply", "r-wed")).toBe("Wednesday 20: 12 Mill Lane. Leak under the kitchen sink, urgent. Dan.");
-    expect(parts("p-thu")).toEqual(["THU 21", "Elm Ct", "gutters", "Aisha + Dan"]);
+    expect(parts("p-thu")).toEqual(["Thu 21", "Elm Ct", "gutters", "Aisha + Dan"]);
     expect(text("reply", "r-thu")).toBe("Thursday 21: Elm Court. Clear the gutters. Aisha and Dan.");
     /* Tuesday is right but for the unit number */
-    expect(parts("p-tue")).toEqual(["TUE 19", `Unit ${UNIT} Brookside`, "fire door check", "Aisha"]);
+    expect(parts("p-tue")).toEqual(["Tue 19", `Unit ${UNIT} Brookside`, "fire door check", "Aisha"]);
     expect(text("reply", "r-tue")).toBe(`Tuesday 19: Unit ${WRONG_UNIT}, Brookside. Fire door check. Aisha.`);
     expect([UNIT, WRONG_UNIT]).toEqual([7, 1]);
     /* Friday is rubbed out, and Kit is the only thing that can be read */
-    expect(parts("p-fri")[1]).toMatch(/cannot be read/);
-    expect(parts("p-fri")[2]).toBe("Kit");
+    expect(parts("p-fri")).toEqual(["Fri 22", "", "Kit"]);
+    expect(photoRuns(board("p-fri").text).map((r) => r.t)).toEqual(["text", "smear", "text"]);
     expect(text("reply", "r-fri")).toMatch(/^Friday 22: .*Kit\.$/);
     /* the code comes only from the corner of the board */
-    expect(text("photo", "p-code")).toContain(CODE);
+    expect(board("p-code").text).toContain(CODE);
+    expect(board("p-code").corner).toBe(true);
     expect(text("reply", "r-code")).toContain(CODE);
+  });
+
+  it("draws the board as a photo, read the same way by a screen reader", () => {
+    const ph = doc("photo");
+    expect(ph.kind).toBe("photo");
+    expect(ph.lines).toBeUndefined();
+    expect(ph.photo!.surface).toBe("whiteboard");
+    expect(ph.photo!.lines.map((l) => l.key)).toEqual(["p-mon", "p-tue", "p-wed", "p-thu", "p-fri", "p-code"]);
+    /* the 7 that passes for a 1 is drawn only on Tuesday */
+    for (const l of ph.photo!.lines) expect(l.text.includes("{7}"), l.key).toBe(l.key === "p-tue");
+    expect(board("p-tue").label).toContain(`Unit ${UNIT}, written with a short, faint top stroke`);
+    expect(board("p-fri").label).toBe("Friday 22, a smudged line, then Kit");
+    expect(board("p-code").label).toContain(CODE);
+    for (const l of ph.photo!.lines) expect(l.label.length, l.key).toBeGreaterThan(10);
+    expect(P.device).toBe("phone");
+  });
+
+  it("never gives the answer away in the first check", () => {
+    const st = step("number");
+    const said = [st.title, st.task, st.pick!.hint].join(" ");
+    expect(said).not.toMatch(/Tue|Unit|Brookside|\b7\b|\b1\b|seven|one looks/i);
+    expect(said).toContain("Zoom in");
   });
 
   it("asks the learner to find each fault in its source", () => {
@@ -136,6 +162,7 @@ describe("AI Fluent 211, Photos, pictures and handwriting", () => {
     if (q.kind !== "choose") throw new Error("choose");
     expect(18 - 13).toBe(5);
     expect(q.why).toContain("If the note says 13, ordering 18 is 5 chairs too many");
+    expect(q.scenario).toContain("The note could say 13 or 18.");
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
@@ -161,6 +188,8 @@ describe("AI Fluent 211, Photos, pictures and handwriting", () => {
     for (const t of TOOLS) expect(factsFor(t, ["photos"]).length, t).toBe(2);
     const free = factsFor("chatgpt", ["photos"]).find((f) => /Ask about a photo/.test(f.feature))!;
     expect(free.plan).toContain("Free has 3 uploads a day");
+    const copilot = factsFor("copilot", ["photos"]).find((f) => f.feature === "Attach a photo to the chat")!;
+    expect(copilot.detail).toMatch(/PNG and JPG/);
   });
 
   it("says the tool can slip, not that it always does", () => {

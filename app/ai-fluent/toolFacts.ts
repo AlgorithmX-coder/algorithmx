@@ -1609,11 +1609,11 @@ export const TOOL_FACTS: ToolFact[] = [
   {
     tool: "copilot",
     topic: "photos",
-    feature: "Show it your camera in a voice chat",
-    detail: "Copilot can look at your screen or your camera, but only inside a voice chat.",
+    feature: "Attach a photo to the chat",
+    detail: "Microsoft's list of files Copilot reads for work accounts includes images such as PNG and JPG, so you can attach a photo and ask what it says.",
     uk: "not-stated",
-    plan: "Plan not stated by Microsoft",
-    source: "https://support.microsoft.com/microsoft-365-copilot/how-vision-microsoft-365-works",
+    plan: "Work accounts with a Copilot licence",
+    source: "https://support.microsoft.com/en-gb/topic/file-formats-supported-by-copilot-1afb9a70-2232-4753-85c2-602c422af3a8",
     checked: C,
   },
   {

@@ -14,37 +14,21 @@
  *
  * On the file a check is about, every line is a button, read by its own
  * label, so keyboard and screen reader users pick the same lines. "Zoom
- * in" draws the board twice the size inside its own scrolling box, so a
- * phone can pan across it while the page never scrolls sideways. */
+ * in" draws the board two and a half times the size inside its own
+ * scrolling box, so a phone can pan across it while the page never scrolls
+ * sideways. */
 
 import "./photo.css";
 import { useState } from "react";
 import type { CheckRunPhoto, CheckRunPhotoLine } from "@/app/ai-cleared/engine/types";
-
-/* A line's text, split into plain runs and the two drawn marks. */
-export function photoRuns(text: string): { t: "text" | "7" | "smear"; v: string }[] {
-  return text
-    .split(/(\{7\}|\{smear\})/)
-    .filter((x) => x !== "")
-    .map((x) => (x === "{7}" ? { t: "7" as const, v: "7" } : x === "{smear}" ? { t: "smear" as const, v: "" } : { t: "text" as const, v: x }));
-}
-
-/* What the line says once the marks are read the way a careful reader
- * would: the seven as 7, the smear as nothing. For tests and search. */
-export function photoPlain(text: string): string {
-  return photoRuns(text)
-    .map((r) => (r.t === "smear" ? "" : r.v))
-    .join("")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+import { photoRuns } from "./photoText";
 
 function Seven() {
   /* a long, nearly upright stem and a short, faint top stroke */
   return (
     <svg className="fck-ph-7" viewBox="0 0 50 100" aria-hidden="true" focusable="false">
-      <path d="M17 17 L33 13" className="fck-ph-7-top" />
-      <path d="M33 13 C 31 40, 29 68, 27 92" className="fck-ph-7-stem" />
+      <path d="M6 17 L34 11" className="fck-ph-7-top" />
+      <path d="M34 11 C 32 40, 29 68, 27 92" className="fck-ph-7-stem" />
     </svg>
   );
 }

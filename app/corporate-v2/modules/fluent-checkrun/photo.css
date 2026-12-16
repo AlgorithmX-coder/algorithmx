@@ -18,7 +18,7 @@
 .fck-ph-tip { font-size: 12px; color: #6b6b72; }
 
 /* the photo: a wall behind the board, and the board a little turned */
-.fck-ph-box { overflow: auto; border-radius: 10px; padding: 16px 12px 20px; background: radial-gradient(120% 90% at 30% 20%, #5b6068 0%, #3d4148 55%, #2c2f35 100%); }
+.fck-ph-box { container-type: inline-size; overflow: auto; border-radius: 10px; padding: 16px 12px 20px; background: radial-gradient(120% 90% at 30% 20%, #5b6068 0%, #3d4148 55%, #2c2f35 100%); }
 .fck-ph-board {
   position: relative;
   width: 100%;
@@ -32,10 +32,11 @@
     linear-gradient(180deg, #fbfbfa 0%, #f1f2f0 55%, #dfe1df 100%);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px #9aa0a8, inset 0 -18px 30px rgba(60, 64, 70, 0.12);
   font-family: "FckHand", "Segoe Print", "Bradley Hand", cursive;
-  font-size: clamp(19px, 5.2vw, 27px);
+  /* sized by the photo's own width, so the phone frame and a phone read the same */
+  font-size: clamp(15px, 6.4cqi, 28px);
   line-height: 1.25;
 }
-.fck-ph[data-zoom="1"] .fck-ph-board { width: 200%; font-size: clamp(38px, 10.4vw, 54px); }
+.fck-ph[data-zoom="1"] .fck-ph-board { width: 250%; font-size: clamp(36px, 16cqi, 70px); }
 /* the old ghosting of wiped boards, very faint */
 .fck-ph-board::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(-8deg, rgba(120, 128, 140, 0.035) 0 14px, rgba(255, 255, 255, 0) 14px 40px); }
 .fck-ph-tray { position: absolute; left: 6%; right: 6%; bottom: -14px; height: 8px; border-radius: 0 0 4px 4px; background: #aab0b8; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35); }
@@ -55,13 +56,13 @@ button.fck-ph-l:disabled { cursor: default; }
 
 /* the corner note: small, faint, a little crooked */
 .fck-ph-corner { position: absolute; right: 0.6em; bottom: 0.15em; transform: rotate(3deg); }
-.fck-ph-l[data-corner="1"] { font-size: 0.52em; font-weight: 500; opacity: 0.85; }
+.fck-ph-l[data-corner="1"] { font-size: 0.6em; font-weight: 500; opacity: 0.85; }
 
 /* a seven that passes for a one at a glance */
 .fck-ph-7 { display: inline-block; width: 0.42em; height: 0.9em; margin: 0 0.02em; vertical-align: -0.12em; overflow: visible; }
 .fck-ph-7 path { fill: none; stroke: currentColor; stroke-linecap: round; }
 .fck-ph-7-stem { stroke-width: 8; }
-.fck-ph-7-top { stroke-width: 4.5; opacity: 0.55; }
+.fck-ph-7-top { stroke-width: 6; opacity: 0.6; }
 
 /* a rubbed-out patch: a grey wipe over the ghost of a word */
 .fck-ph-smear { position: relative; display: inline-block; width: 4.2em; height: 1em; margin: 0 0.15em; vertical-align: -0.15em; }
