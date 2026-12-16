@@ -157,3 +157,7 @@
 .gem[data-narrow][data-rail="open"] { grid-template-columns: 72px minmax(0, 1fr); }
 .gem[data-narrow][data-rail="open"] > main { grid-column: 2; }
 .gem[data-narrow][data-rail="open"] > aside { position: absolute; top: 0; bottom: 0; left: 0; width: min(288px, 86%); z-index: 30; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22); }
+/* on a phone the message box takes its own row, with the buttons below it,
+ * so the placeholder ("Ask Gemini" at this width) stays on one line */
+.gem[data-narrow] .gem-comp { grid-template-areas: "att att att" "text text text" "plus . right"; row-gap: 6px; border-radius: 28px; padding: 16px 12px 10px 10px; }
+.gem[data-narrow] .gem-comp textarea { padding: 0 12px; }
