@@ -77,6 +77,14 @@ export function realDataCheck(text: string, pack: DataPack): string | null {
   return realDataMatches(text, pack)[0]?.what ?? null;
 }
 
+/* The line a learner sees when a send is stopped, naming only the kind of
+ * thing ("an email address"), never the text. Shared by the browser and
+ * the server so both say the same. */
+export function realDataStopLine(what: string): string {
+  const noun = what.replace(/^(a|an) /, "");
+  return `That looks like a real ${noun}. Swap it for a made-up one and send it again.`;
+}
+
 /* Every real-world identifier in the text that the pack does not cover,
  * in the order realDataCheck reports them: what kind it is and the words
  * that matched. The server check uses the words to allow identifiers the

@@ -1,4 +1,4 @@
-import { realDataMatches } from "@/app/ai-cleared/engine/rules";
+import { realDataMatches, realDataStopLine } from "@/app/ai-cleared/engine/rules";
 import { practisesOf, resolveTrack, type DataPack, type Track } from "@/app/ai-cleared/engine/types";
 import type { CourseSlug } from "@/app/ai-cleared/engine/courses";
 import { manifestFor } from "@/app/lib/courseModules";
@@ -74,7 +74,4 @@ export function practiceDataCheck(args: {
 }
 
 /** The line the learner sees on a 422, naming only the kind of thing. */
-export function practiceStopLine(what: string): string {
-  const noun = what.replace(/^(a|an) /, "");
-  return `That looks like a real ${noun}. Swap it for a made-up one and send it again.`;
-}
+export const practiceStopLine = realDataStopLine;

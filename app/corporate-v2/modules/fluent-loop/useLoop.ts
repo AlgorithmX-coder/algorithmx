@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOOL_LABEL, type DataPack, type LoopPractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
-import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, realDataCheck, realDataStopLine, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { rulesGrade } from "@/app/ai-fluent/engine/rubric";
 import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
@@ -100,7 +100,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       if (pack) {
         const real = realDataCheck(prompt, pack);
         if (real) {
-          setSt((s) => ({ ...s, leak: null, status: `Stopped: that looks like ${real} that is not in the practice material. Nothing was sent.` }));
+          setSt((s) => ({ ...s, leak: null, status: `Stopped. ${realDataStopLine(real)} Nothing was sent.` }));
           recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
           return "stopped";
         }
