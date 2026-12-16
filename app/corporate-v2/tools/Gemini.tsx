@@ -49,7 +49,7 @@ export default function Gemini(props: ToolProps) {
   const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
   const tall = draft.includes("\n") || draft.length > 70 || !!attachment || !!webSearch;
-  useAutoGrow(ta, draft, 216, tall);
+  useAutoGrow(ta, draft, 216, tall, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -172,14 +172,16 @@ export default function Gemini(props: ToolProps) {
 
         {empty ? (
           <div className="gem-hero" data-grow-room>
-            {x.temporary ? (
-              <GemTemporaryHero />
-            ) : (
-              <>
-                <div className="gem-hi"><Sparkle className="gem-hi-spark" />Hi {first}</div>
-                <h1>Where should we start?</h1>
-              </>
-            )}
+            <div className="tool-give" data-grow-give="2">
+              {x.temporary ? (
+                <GemTemporaryHero />
+              ) : (
+                <>
+                  <div className="gem-hi"><Sparkle className="gem-hi-spark" />Hi {first}</div>
+                  <h1>Where should we start?</h1>
+                </>
+              )}
+            </div>
             {stopEl}
             {composer}
           </div>

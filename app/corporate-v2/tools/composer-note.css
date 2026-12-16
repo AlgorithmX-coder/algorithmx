@@ -6,3 +6,10 @@
 .tool-cnote span { min-width: 0; overflow-wrap: anywhere; }
 /* ComposerStop: why a send was stopped, in the course's warning amber. */
 .tool-cnote[data-tone="stop"] { border-color: #8a5400; background: #fbf1dd; color: #5c3800; }
+/* The empty chat on a narrow screen (useAutoGrow, shared.tsx): when the
+ * text box cannot reach four lines (or its whole text), the suggestion
+ * buttons give way first (data-squeeze 1), then the greeting (2). The
+ * greeting's wrapper adds no box of its own. */
+.tool-give { display: contents; }
+[data-grow-room][data-squeeze="1"] [data-grow-give="1"],
+[data-grow-room][data-squeeze="2"] [data-grow-give] { display: none; }

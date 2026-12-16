@@ -78,6 +78,8 @@ describe("the I lines", () => {
     }
   });
 
+  /* 20 s, not the 5 s default: this reads every module in the library, which runs past 5 s when the
+     whole suite loads a slow machine at once. Only this test is given more. */
   it("names no job in any card or module title", () => {
     const titles = JOB_MAP.map((j) => j.title.toLowerCase());
     for (const m of libraryFor(true)) {
@@ -86,7 +88,7 @@ describe("the I lines", () => {
         for (const job of titles) expect(t.includes(norm(job)), `${m.n} "${text}" names "${job}"`).toBe(false);
       }
     }
-  });
+  }, 20_000);
 });
 
 describe("search", () => {

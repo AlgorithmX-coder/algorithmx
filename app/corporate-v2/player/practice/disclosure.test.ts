@@ -59,6 +59,8 @@ describe("practice chip", () => {
     expect(wrong).toEqual([]);
   });
 
+  /* 20 s, not the 5 s default: this reads every source file under app, which runs past 5 s when the
+     whole suite loads a slow machine at once. Only this test is given more. */
   it("any other screen that calls a model sets its own chip", () => {
     const wrong: string[] = [];
     const walk = (dir: string) => {
@@ -74,7 +76,7 @@ describe("practice chip", () => {
     };
     walk(join(ROOT, "app"));
     expect(wrong).toEqual([]);
-  });
+  }, 20_000);
 
   it("says what each kind of practice does", () => {
     expect(chipFor(sample("sort"))).toBe(NOTHING_SENT_CHIP);

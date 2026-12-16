@@ -58,7 +58,7 @@ export default function Claude(props: ToolProps) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
-  useAutoGrow(ta, draft, 220);
+  useAutoGrow(ta, draft, 220, undefined, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -220,7 +220,7 @@ export default function Claude(props: ToolProps) {
         )}
         {empty ? (
           <div className="cld-hero" data-grow-room>
-            {x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}
+            <div className="tool-give" data-grow-give="2">{x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}</div>
             {stopEl}
             {composer}
           </div>

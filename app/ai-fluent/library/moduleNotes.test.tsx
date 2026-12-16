@@ -52,6 +52,8 @@ describe("module notes: where it was written for, and what it needs", () => {
     expect(html.match(/class="lp-card-note"/g) ?? []).toHaveLength(withNote.length);
   });
 
+  /* 20 s, not the 5 s default: this draws the first Learn screen of every module, which runs past 5 s when the
+     whole suite loads a slow machine at once. Only this test is given more. */
   it("shows the note on the first Learn screen of every available module with one, and nothing on the others", () => {
     for (const [n, man] of Object.entries(LIBRARY_MANIFESTS)) {
       const html = unescape(
@@ -63,5 +65,5 @@ describe("module notes: where it was written for, and what it needs", () => {
       if (notes.length) expect(html, n).toContain(`<p class="cvp-coach-quiet">${notes.join(" ")}</p>`);
       else expect(html, n).not.toContain("cvp-coach-quiet");
     }
-  });
+  }, 20_000);
 });

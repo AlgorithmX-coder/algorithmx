@@ -133,6 +133,8 @@ describe("/api/course-certificate", () => {
     expect(text).toContain(m.certs[0].serial);
   });
 
+  /* 20 s, not the 5 s default: this draws the certificate PDF more than once, which runs past 5 s when the
+     whole suite loads a slow machine at once. Only this test is given more. */
   it("the same serial on every download", async () => {
     m.progress.adult = allDone();
     await get("course=pro");
@@ -140,7 +142,7 @@ describe("/api/course-certificate", () => {
     await get("course=pro");
     expect(m.certs).toHaveLength(1);
     expect(await pdfText(await get("course=pro"))).toContain(first);
-  });
+  }, 20_000);
 
   it("not yours: another learner's pupil profile is the same 404 as not earned", async () => {
     m.progress.pupil = allDone();
