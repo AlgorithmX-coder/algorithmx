@@ -149,3 +149,15 @@
 .gem-acct small { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--gem-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gem-acct small svg.d { width: 12px; height: 12px; stroke-width: 1.8; }
 .gem[data-rail="closed"] .gem-acct { justify-content: center; }
+
+/* Phone-narrow (data-narrow, from useNarrow): the rail starts closed, as
+ * the real app hides its side menu on a phone; opened, it lies over the
+ * chat instead of squeezing it. */
+.gem[data-narrow] { position: relative; }
+.gem[data-narrow][data-rail="open"] { grid-template-columns: 72px minmax(0, 1fr); }
+.gem[data-narrow][data-rail="open"] > main { grid-column: 2; }
+.gem[data-narrow][data-rail="open"] > aside { position: absolute; top: 0; bottom: 0; left: 0; width: min(288px, 86%); z-index: 30; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22); }
+/* on a phone the message box takes its own row, with the buttons below it,
+ * so the placeholder ("Ask Gemini" at this width) stays on one line */
+.gem[data-narrow] .gem-comp { grid-template-areas: "att att att" "text text text" "plus . right"; row-gap: 6px; border-radius: 28px; padding: 16px 12px 10px 10px; }
+.gem[data-narrow] .gem-comp textarea { padding: 0 12px; }
