@@ -108,6 +108,7 @@ export function keysOf(d: CheckRunDoc): string[] {
     ...(d.table?.rows ?? []).map((r, i) => lineKey("r", i, r.key)),
     ...(d.tail ?? []).map((l, i) => lineKey("t", i, l.key)),
     ...(d.chips?.items ?? []).map((c) => c.key),
+    ...(d.photo?.lines ?? []).map((l) => l.key),
   ];
 }
 

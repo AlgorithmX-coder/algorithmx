@@ -35,6 +35,8 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   mail: "Email and calendar",
   docs: "Documents and slides",
   meetings: "Meeting notes",
+  research: "Research with sources",
+  photos: "Photos and handwriting",
 };
 
 /* Topics short enough to show open, one line under another. */
