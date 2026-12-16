@@ -31,7 +31,7 @@ export const MODULE_1: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 1 of 5 · about 20 minutes",
+      eyebrow: "Module 1 of 7 · about 20 minutes",
       heading: "Same question, four different answers. The window tells you which.",
       lead: "Every AI assistant looks like a chat box. Underneath, what happens to your words depends on the account you are signed into. By the end of this module you will read that from the screen in a second, in your own tool, and you will know the three habits that stop words leaving by the side door: memory, shared links and the thumbs buttons.",
       note: "No company data in this module. It is about the tools.",

@@ -868,6 +868,12 @@ export interface CallsPractise {
   /* One line under the task that sets the week up. */
   scene?: string;
   calls: IncomingCall[];
+  /* When the week falls. Absent: the week ending Friday 4 December 2026,
+   * the showpieces' week (Cyber Awareness Module 7). A short weekday
+   * ("Thu"): each call falls on the first such day after the last one of
+   * these on or before today, so the call follows a meeting the module has
+   * dated that day (AI Cleared Module 7). */
+  after?: "Mon" | "Tue" | "Wed" | "Thu" | "Fri";
 }
 
 /* A day of things going wrong, and the report the learner writes for each:
