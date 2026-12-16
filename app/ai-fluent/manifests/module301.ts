@@ -292,10 +292,15 @@ export const FLUENT_MODULE_301: ModuleManifest = {
         },
         {
           title: "Recording meetings",
-          tag: "Ask first",
+          tag: "A law firm's view",
+          body: "Linklaters suggests employers consider a framework for which meetings have AI transcription switched on. Board discussions, legal advice and formal HR meetings may sit outside it.",
+          sources: [{ label: "Linklaters, 1 July 2026", href: "https://www.linklaters.com/insights/blogs/employmentlinks/2026/june/ai-and-transcription" }],
+        },
+        {
+          title: "Before you press record",
+          tag: "Our reading",
           tint: "warn",
-          body: "Do not record by default. Leave grievance, disciplinary, board and legal-advice meetings out of AI note-takers.",
-          sources: [{ label: "Linklaters, July 2026", href: "https://www.linklaters.com/insights/blogs/employmentlinks/2026/june/ai-and-transcription" }],
+          body: "Ask first, and do not switch a note-taker on for every meeting by default. Leave grievance, disciplinary, board and legal-advice meetings out.",
         },
       ],
     },

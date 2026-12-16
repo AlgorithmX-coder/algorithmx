@@ -43,7 +43,8 @@ describe("AI Fluent 320, Drawings and CAD files", () => {
     /* the Revit server: read-only first, ask IT, and "work on a copy" marked as our advice */
     expect(all).toMatch(/Revit server is a technical preview: start read-only, and ask IT first\. Our advice: work on a copy/);
     /* the research figure says which models it tested */
-    expect(all).toContain("the best of the late 2025 models counted the doors exactly on only 39 per cent");
+    expect(all).toContain("One test, not a rule. AECFoundry, a software company, with a researcher from UNSW");
+    expect(all).toContain("The best scored 0.39 for doors and 0.34 for windows on exact match: the count was exactly right on 39 and 34 per cent of plans.");
     /* the extra jobs card warns about changes nobody clouded */
     expect(all).toMatch(/miss a change nobody clouded/);
     /* "tick every tag off yourself" in Learn 4 and on the key card, not on the trust list */
