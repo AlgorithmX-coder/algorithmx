@@ -21,6 +21,7 @@ import FluentSources from "@/app/corporate-v2/modules/fluent-check/SourcesEntry"
 import FluentLoop from "@/app/corporate-v2/modules/fluent-loop/LoopEntry";
 import FluentBins from "@/app/corporate-v2/modules/fluent-library/BinsEntry";
 import FluentCheckRun from "@/app/corporate-v2/modules/fluent-checkrun/CheckRunEntry";
+import FluentFileDesk from "@/app/corporate-v2/modules/fluent-files/FileDeskEntry";
 
 /* Every practice kind the manifests use, mapped to its v2 component. A
  * kind still on the placeholder shows a clearly labelled stand-in. To add
@@ -62,6 +63,7 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   sources: { component: FluentSources as PracticeComponent, built: () => true },
   bins: { component: FluentBins as PracticeComponent, built: () => true },
   checkRun: { component: FluentCheckRun as PracticeComponent, built: () => true },
+  fileDesk: { component: FluentFileDesk as PracticeComponent, built: () => true },
 };
 
 export function practiceEntry(pr: Practise): PracticeEntry {

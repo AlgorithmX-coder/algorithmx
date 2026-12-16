@@ -42,6 +42,12 @@ describe("toolFacts: the per-tool block", () => {
     }
   });
 
+  it("gives each of the four tools at least one line on reading files", () => {
+    for (const t of TOOLS) expect(factsFor(t, ["files"]).length, t).toBeGreaterThanOrEqual(1);
+    /* no number Microsoft does not publish */
+    for (const f of factsFor("copilot", ["files"])) expect(f.detail, f.feature).not.toMatch(/\d+\s*(MB|GB|pages)/);
+  });
+
   it("never lists a feature twice for the same tool", () => {
     for (const t of TOOLS) {
       const names = TOOL_FACTS.filter((f) => f.tool === t).map((f) => f.feature);
