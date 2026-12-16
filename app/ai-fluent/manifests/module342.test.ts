@@ -4,7 +4,7 @@ import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { DRAFT, FLUENT_MODULE_342, JUDGEMENT, SWE, VISIT } from "./module342";
+import { CARE_ACT_12, DRAFT, FLUENT_MODULE_342, JUDGEMENT, SWE, VISIT } from "./module342";
 
 /* Module 342: the social worker's judgement is written first; the draft is
  * checked against it and the visit notes. */
@@ -112,6 +112,26 @@ describe("AI Fluent 342, Think first, then draft", () => {
     expect(visit("v-meals")).toMatch(/not cooked a hot meal since October/);
     expect(judged("j-needs")).toMatch(/a hot meal each day, and support at night to get out of bed safely/);
     expect(visit("v-told")).toMatch(/Occupational therapy referral/);
+    /* every "she said" in the notes stays hers in the draft, apart from the planted tablets line */
+    expect(DRAFT.meals).toBe("She said she has not cooked a hot meal since October. She needs a hot meal each day.");
+    expect(DRAFT.wish).toBe(visit("v-wish"));
+    const redo = step("redo").follow!.reply;
+    expect(redo).toContain(DRAFT.meals);
+    expect(redo.join(" ")).toContain("She said she was not injured.");
+    expect(redo.join(" ")).not.toMatch(/(^|\. )She has not cooked/);
+    /* the visit ends after the 11:40 call made before leaving */
+    expect(visit("v-when")).toContain("10:30 to 11:45");
+    expect(visit("v-told")).toMatch(/^11:40 .*before leaving/);
+  });
+
+  it("says she must be given a written copy, as the Care Act says, with the link", () => {
+    const copy = card("Her copy");
+    expect(copy.body).toBe("The Care Act 2014 is law, for England. Section 12 says the local authority must give a written record of a needs assessment to the adult it is about, and to her carer or anyone else if she asks.");
+    expect(copy.sources).toEqual([CARE_ACT_12]);
+    expect(CARE_ACT_12.href).toBe("https://www.legislation.gov.uk/ukpga/2014/23/section/12");
+    const daughter = step("file").choose!.options.find((o) => o.text === "Send it to her daughter to approve first.")!;
+    expect(daughter.why).toBe("The judgement is yours. She must be given a written copy, and others get one if she asks (Care Act 2014, section 12).");
+    expect(JSON.stringify(M)).not.toMatch(/as your team's procedure says/);
   });
 
   it("keeps everything right in the corrected draft, and fixes the three faults", () => {
