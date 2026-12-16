@@ -145,8 +145,7 @@ describe("AI Fluent 322, Tenders, quantities and cost reports", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/record that it has a material impact and why/);
-    expect(right[0].text).toMatch(/write the reliability decision with a surveyor's name on it/);
+    expect(right[0].text).toMatch(/record why the impact is material, and write the reliability decision with a surveyor.s name/);
     expect(right[0].why).toContain(pounds(GAP));
     expect(next.follow).toBeUndefined();
   });

@@ -345,7 +345,7 @@ export const FLUENT_MODULE_336: ModuleManifest = {
           kind: "choose",
           scenario: "A caller asked to move their delivery to Saturday. You said you would ask the depot. The AI note says: Delivery moved to Saturday.",
           stem: "What do you change?",
-          options: ["Nothing: the depot will most likely agree to it.", "Change it to: customer asked for Saturday; I will ask the depot.", "Delete the whole line, as nothing is settled yet."],
+          options: ["Nothing: the depot will most likely agree to it.", "Change it to: customer asked for Saturday; I will ask the depot.", "Delete the whole line, as nothing about Saturday is settled yet."],
           answer: 1,
           why: "The record says what happened: the customer asked, and you said you would ask the depot. Deleting it loses the request; leaving it promises a Saturday nobody has agreed.",
         },

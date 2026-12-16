@@ -100,7 +100,7 @@ export const CORRECTED_LINES = [
   summaryText("s-6"),
 ];
 
-const RIGHT_NEXT = "Fix the three, then send the summary and the file to the officer who signs the report, with the step-free point named, and copy whoever leads on equality at your council.";
+const RIGHT_NEXT = "Fix the three, send the summary and file to the officer who signs the report, naming the step-free point, and copy whoever leads on equality.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -196,7 +196,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, it keeps every line it had right, word for word. It gives the counts (${SUPPORT}, ${OPPOSE} and ${NO_VIEW}) in place of 'most', drops the figure with no source, and adds the ${STEP_FREE} replies. The officer who signs the report decides how the briefing puts it. Copying whoever leads on equality is our advice, so the step-free point is weighed before the decision.`,
           },
           {
-            text: "Keep 'most support', since it is close, and put the step-free point in a footnote for the officer who signs the report.",
+            text: "Keep 'most support', since it is close, and put the step-free point in a footnote, so the officer who signs the report still sees it.",
             why: `${SUPPORT} is not most of ${REPLIES}, and more replies oppose. A footnote hides the one point about who cannot get to the other branch.`,
           },
         ],

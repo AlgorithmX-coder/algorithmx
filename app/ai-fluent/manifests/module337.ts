@@ -123,7 +123,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Rewrite it for Sam: plain words, the real cause, what happens next.", right: true, why: "Sam needs to know what happened, that the laptop is fine, and what happens next." },
           { text: "Make the reply to Sam shorter and a bit more friendly.", why: "Shorter and friendlier still blames the driver and still says spooler." },
-          { text: "Add the whole log to the reply so Sam can see the cause.", why: "The log has a password in it, and Sam cannot read it anyway." },
+          { text: "Paste the whole log into the reply so Sam can see the cause.", why: "The log has a password in it, and Sam cannot read it anyway." },
         ],
       },
       follow: {

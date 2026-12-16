@@ -194,7 +194,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you ask for next?",
         options: [
-          { text: "Mark INV-20577 as matched, as the rest will arrive soon.", why: "It may not arrive, and then you have paid for it. Do not pay until the invoice is corrected." },
+          { text: "Mark INV-20577 as matched, as the other 100 will arrive soon.", why: "It may not arrive, and then you have paid for it. Do not pay until the invoice is corrected." },
           { text: QUERY, right: true, why: "A query with the invoice, order and delivery note numbers gets a credit note or a corrected invoice. Read the draft before it goes: the figures are yours to check." },
           { text: "Pay for the 500 boxes now, and work out the rest later.", why: "Paying part of an invoice by guesswork muddles the account. Do not pay until the invoice is corrected or a credit note arrives." },
         ],

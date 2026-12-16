@@ -121,7 +121,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you say next?",
         options: [
           { text: `It's Mrs Hayle, and the call-out is £${QUOTED}. Say I'll take a look and tell her what it needs, and a part could mean another day. Keep the rest.`, right: true, why: "Now the name and the price match the job sheet, the promise matches your note, and the lines that were right stay as they were." },
-          { text: "Check the text against my note and fix any mistakes.", why: "Two of the mistakes came from the note itself. The job sheet is right: tell it what to change." },
+          { text: "Check the whole text against my note again, fix any mistakes you find, and keep it friendly and short for the customer to read.", why: "Two of the mistakes came from the note itself. The job sheet is right: tell it what to change." },
           { text: "Make it friendlier, and keep it short.", why: "Friendlier can keep the wrong name, the wrong price and the promise. Tell it what to change and what to keep." },
         ],
       },
@@ -147,7 +147,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Send it now: you told it what to fix.", why: "It got three things wrong the first time. Read it before it goes." },
           { text: "Read the name, the price and the promise, then send it yourself.", right: true, why: "Those are what the customer will hold you to. A few seconds, then it goes out from you." },
-          { text: "Send it, and correct anything when you get there.", why: "By then she has read the price and the promise. Check them before it goes." },
+          { text: "Send it now, and correct anything with her when you get to the job.", why: "By then she has read the price and the promise. Check them before it goes." },
         ],
       },
     },

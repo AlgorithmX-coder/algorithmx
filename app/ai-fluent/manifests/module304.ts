@@ -171,7 +171,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Make the commentary sound more confident for the board pack.", why: "Confident wording over a made-up reason makes the mistake harder to spot, not less wrong." },
+          { text: "Make the commentary sound more confident and more polished, ready for the board pack.", why: "Confident wording over a made-up reason makes the mistake harder to spot, not less wrong." },
           { text: ASK, right: true, why: "Now every reason points at something you can open, and a gap shows as a gap. Then check each source yourself." },
           { text: "Check your reasons again and tell me whether they are right.", why: "Asked to check itself, it often says yes. The notes and the ledger are the check." },
         ],

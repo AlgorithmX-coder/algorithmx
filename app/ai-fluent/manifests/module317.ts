@@ -104,7 +104,7 @@ export const CORRECTED_LINES = [
   digestText("d-6"),
 ];
 
-const RIGHT_NEXT = "Fix the three, put the Bill on a watch list, and send each of the three that apply to whoever owns the policy it touches.";
+const RIGHT_NEXT = "Fix the three, put the Bill on a watch list, and send each that applies to whoever owns the policy it touches.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -191,7 +191,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} to check its own digest again, and send it round once it says it is right.",
+            text: "Ask {{tool}} to check its own digest again, line by line, and send it round once it says it is right.",
             why: "Asking it again is not a check. It called a Bill law once, and only the source shows that.",
           },
           {

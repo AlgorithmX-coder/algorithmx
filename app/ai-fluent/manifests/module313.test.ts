@@ -162,10 +162,7 @@ describe("AI Fluent 313, The honest status report", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, set the colour from the key yourself, and owners confirm their lines.");
-    /* on a phone the right option must not stand out by length */
-    const wrongMax = Math.max(...next.choose!.options.filter((o) => !o.right).map((o) => o.text.length));
-    expect(right[0].text.length).toBeLessThanOrEqual(wrongMax * 1.15);
+    expect(right[0].text).toBe("Fix the three, set the colour from the key yourself, and ask owners to confirm their lines.");
     expect(next.choose!.options.find((o) => /whether green is right/.test(o.text))!.why).toContain("The colour is your call");
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);

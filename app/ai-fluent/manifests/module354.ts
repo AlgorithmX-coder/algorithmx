@@ -149,7 +149,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "No password. Skip and list clashes and odd names. Show the plan first.", right: true, why: "Now nothing secret is in the file, nothing is overwritten, and you see every change before it happens." },
           { text: "Please check the script again and make sure it works.", why: "It would check its own work against the same gaps. Tell it what to change." },
-          { text: "Add my password, and I will rename the odd file by hand.", why: "A password never goes in the script, and the two Quorley files would still clash." },
+          { text: "Add my password so it runs, and I will rename the odd file by hand.", why: "A password never goes in the script, and the two Quorley files would still clash." },
         ],
       },
       follow: {

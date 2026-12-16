@@ -131,7 +131,7 @@ export const CORRECTED_LINES = [
   `Taken out: ${FAKE_NAME} and Ayinde. No case added in their place.`,
 ];
 
-const RIGHT_NEXT = "Fix the three, then check each entry again against the judgment yourself before the solicitor with conduct signs it off.";
+const RIGHT_NEXT = "Fix the three, check each entry against the judgment yourself, then the solicitor with conduct signs it off.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -230,7 +230,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} to confirm each case is real, and keep only the ones it confirms are genuine.",
+            text: "Ask {{tool}} to confirm each case is real and correctly quoted, and keep only the ones it confirms.",
             why: "The High Court said in Ayinde that asking the tool not to answer if it is unsure does not materially reduce the risk. The critical safeguard is to check against an authoritative source, not the tool's word on its own list.",
           },
           {

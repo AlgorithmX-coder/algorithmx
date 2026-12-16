@@ -145,7 +145,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you send next?",
         options: [
           { text: `Use Tom's last message for the time. Agree no price: ask him to hold ${pounds(RATE_NOW)}.`, right: true, why: "Now the time comes from the latest message, and the draft asks for the lower rate instead of accepting the higher one." },
-          { text: "Make the reply warmer and sound more sure of the plan.", why: "Sure of the wrong day and the wrong price is worse. Tell it which message to use and what not to agree." },
+          { text: "Make the reply warmer and sound more sure of the plan, so Tom says yes.", why: "Sure of the wrong day and the wrong price is worse. Tell it which message to use and what not to agree." },
           { text: "Check your work again and fix anything you got wrong.", why: "It does not know what it got wrong. You found it: tell it." },
         ],
       },

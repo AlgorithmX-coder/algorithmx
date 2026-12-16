@@ -61,7 +61,7 @@ export const COMPARISON = {
   award: `Recommendation: award the contract to ${QUOTES.c.name}.`,
 };
 
-const RIGHT_NEXT = "Correct the two totals, ask Tillbrook to price the consumables, and give the panel the comparison to score against the guide.";
+const RIGHT_NEXT = "Correct the two totals, ask Tillbrook to price the consumables, and let the panel score against the guide.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
@@ -176,7 +176,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, Tillbrook is ${pounds(TRUE_B)}, Ferncastle ${pounds(TRUE_C)} and Sallowgate ${pounds(TRUE_A)}. Tillbrook is ${pounds(TRUE_C - TRUE_B)} below Ferncastle, but without consumables, so ask it to price them. Then the panel scores like-for-like prices against the guide.`,
           },
           {
-            text: "Ask the tool to score the quality sections too, so the panel gets a full ranking.",
+            text: "Ask the tool to score the quality sections against the guide too, so the panel gets a full ranking.",
             why: "The scoring guide is for the panel. A ranking from the tool would still rest on two wrong totals and a missing cost, and it would put a recommendation in front of the people meant to decide.",
           },
         ],
@@ -328,7 +328,7 @@ export const FLUENT_MODULE_314: ModuleManifest = {
           kind: "choose",
           scenario: "Your company follows PPN 017 and used its example AI question, for information only. A supplier answers: it used AI to draft the bid.",
           stem: "How does that change its score?",
-          options: ["Mark it down for using AI.", "Mark it up for being open.", "It does not: it is not scored."],
+          options: ["Mark it down for using AI at all.", "Mark it up for being open.", "It does not: it is not scored."],
           answer: 2,
           why: "PPN 017's example AI questions are for information only: they should not be scored or taken into account. Suppliers may use AI. Check the bid's claims instead.",
         },

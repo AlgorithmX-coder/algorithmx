@@ -177,7 +177,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Add the three big orders back in, and send me the new total.", why: "It fixes the fault you found, not the ones you did not. The October order and the double would still be in." },
+          { text: "Add the three big orders back in, and send me the new total and the new count.", why: "It fixes the fault you found, not the ones you did not. The October order and the double would still be in." },
           { text: "Are you sure these figures are right? Please check them again.", why: "Asked if it is sure, it often just says yes. The control total is the check, not its word." },
           {
             text: "Start again from the original. List every row you changed, with the count and total.",

@@ -174,7 +174,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you add?",
         options: [
-          { text: "A line saying the prices may change at any time.", why: "That helps no one. Joanne needs to know what the price leaves out, and what she must do first." },
+          { text: "A line saying the prices may change at any time before work starts.", why: "That helps no one. Joanne needs to know what the price leaves out, and what she must do first." },
           { text: "The ceiling is not included, and Joanne clears the room first.", right: true, why: "Both are in your notes and missing from the quote. Saying what is not included, and what the customer does, stops a dispute later." },
           { text: "Nothing: a friendly quote should be short.", why: "Short is good, but not at the cost of what is not included. A missing exclusion is the argument on day two." },
         ],
@@ -190,7 +190,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do?",
         options: [
           { text: "Let it send now, so Joanne has it tonight.", why: "It still has a made-up line, the wrong paint, the wrong totals and no exclusions. Your price and your name are on it." },
-          { text: "Send it, then text Joanne the right figures after.", why: "Joanne may say yes to the first figures. Fix it before it goes." },
+          { text: "Send it now, then text Joanne the right figures straight after.", why: "Joanne may say yes to the first figures. Fix it before it goes." },
           { text: "Fix it, check every figure yourself, then send it yourself.", right: true, why: "Your price, your name on it. Fix the lines, check the sums and the VAT on your own calculator, add what is not included, then you press send." },
         ],
       },

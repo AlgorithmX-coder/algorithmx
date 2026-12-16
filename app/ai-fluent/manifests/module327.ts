@@ -200,7 +200,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you send next?",
         options: [
           { text: "Woodwork at £120. Drop Pryce: paid. Start from the 18 December balance.", right: true, why: "Now every price is yours, nobody who has paid is chased, and the forecast starts from today's money." },
-          { text: "Please check all three again, and make the chasers firmer.", why: "It would check against the same mistakes, and firmer chasers still go to Pryce. Tell it what to fix." },
+          { text: "Please check all three again carefully, and make the chasers firmer.", why: "It would check against the same mistakes, and firmer chasers still go to Pryce. Tell it what to fix." },
           { text: "Round the quote to £850 and leave the forecast as it is.", why: "A rounded price is still not your price, and the forecast still starts from the wrong day." },
         ],
       },

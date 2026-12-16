@@ -172,7 +172,7 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you send next?",
         options: [
-          { text: "Make the questions sharper and more challenging.", why: "Sharper keeps the same mistakes. Name what to fix." },
+          { text: "Make the questions sharper and more challenging for the manager.", why: "Sharper keeps the same mistakes. Name what to fix." },
           { text: "Keep the decision, but add the reasons for it.", why: "The decision is yours, with or without reasons. It comes out." },
           { text: "Pilot: 30, not 300. No decision. Credits over £250: not yet.", right: true, why: "Now every figure matches the paper, the decision is left to you, and the credits stay with the team leader. Everything else stays as it was." },
         ],
@@ -193,7 +193,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Approve it now: the AI's questions are right.", why: "The questions are for the meeting, and the call comes after it." },
           { text: "Read the paper myself, put the questions, then decide.", right: true, why: "Read the paper and its appendix yourself, against the new answer. Put the questions to the manager who wrote it. Then the call is yours." },
-          { text: "Ask the AI to decide, since it read all of it.", why: "It read the paper; the decision is still yours." },
+          { text: "Ask the AI to decide, since it read all of the paper.", why: "It read the paper; the decision is still yours." },
         ],
       },
     },

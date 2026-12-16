@@ -255,7 +255,7 @@ const CHECK_RUN: CheckRunPractise = {
             why: `Corrected, the letter keeps every line it had right and says what the lab note says: two results within range, the ferritin below it, and a GP review on ${REVIEW}. The leaflet keeps its other lines and says ${FAST_HOURS} hours, nothing but water. A GP and the lead nurse have the final say.`,
           },
           {
-            text: "Ask {{tool}} to check its own drafts against the protocol, then send them.",
+            text: "Ask {{tool}} to check its own drafts against the protocol and the lab note, then send them both out.",
             why: "A tool checking itself can miss the same thing twice, and neither draft has been approved by the person the procedures name.",
           },
         ],
