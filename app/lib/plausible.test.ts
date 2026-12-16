@@ -13,14 +13,16 @@ function fakeStorage() {
   } as unknown as Storage;
 }
 
-type Win = { plausible?: unknown; sessionStorage: Storage };
+type Win = { plausible?: unknown; sessionStorage: Storage; location?: { href: string } };
 const g = globalThis as unknown as { window?: Win };
 
 describe("plausible goals", () => {
   const savedDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
+  const savedId = process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID;
 
   beforeEach(() => {
     delete process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
+    delete process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID;
     g.window = { sessionStorage: fakeStorage() };
   });
 
@@ -28,6 +30,8 @@ describe("plausible goals", () => {
     delete g.window;
     if (savedDomain === undefined) delete process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
     else process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN = savedDomain;
+    if (savedId === undefined) delete process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID;
+    else process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID = savedId;
   });
 
   it("does nothing on the server", () => {
@@ -49,7 +53,18 @@ describe("plausible goals", () => {
     trackGoal("Purchase", { props: { course: "cyber-heroes" }, revenue: { currency: "GBP", amount: 99 } });
     trackGoal("School Enquiry");
     expect(fn).toHaveBeenNthCalledWith(1, "Purchase", { props: { course: "cyber-heroes" }, revenue: { currency: "GBP", amount: 99 } });
-    expect(fn).toHaveBeenNthCalledWith(2, "School Enquiry");
+    expect(fn).toHaveBeenNthCalledWith(2, "School Enquiry", {});
+  });
+
+  it("sends the page address grouped by route with every goal", () => {
+    const fn = vi.fn();
+    g.window!.plausible = fn;
+    g.window!.location = { href: "https://algorithmx.io/schools/join/k9m8n7b6v5c4x3z2?confirm=1&utm_source=mail" };
+    trackGoal("Sign Up", { props: { course: "ai-cleared" } });
+    expect(fn).toHaveBeenCalledWith("Sign Up", {
+      props: { course: "ai-cleared" },
+      url: "https://algorithmx.io/schools/join/invite?utm_source=mail",
+    });
   });
 
   it("never throws when Plausible itself throws", () => {
@@ -91,5 +106,12 @@ describe("plausible goals", () => {
     const stub = g.window!.plausible as { q?: unknown[][] };
     expect(typeof stub).toBe("function");
     expect(stub.q).toEqual([["Purchase", { props: { course: "cyber-heroes" } }]]);
+  });
+
+  it("queues goals when only the per-site script id is set", () => {
+    process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID = "pa-test";
+    trackGoal("School Enquiry");
+    const stub = g.window!.plausible as { q?: unknown[][] };
+    expect(stub.q).toEqual([["School Enquiry", {}]]);
   });
 });

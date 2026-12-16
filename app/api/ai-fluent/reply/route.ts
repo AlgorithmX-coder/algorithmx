@@ -5,7 +5,7 @@ import { auth } from "@/app/lib/auth";
 import { ReplyGate } from "@/app/lib/replyGate";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { manifestFor } from "@/app/lib/courseModules";
-import { realDataCheck } from "@/app/ai-cleared/engine/rules";
+import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
 import { TRACKS, practisesOf, resolveTrack, type AttachedDocument } from "@/app/ai-cleared/engine/types";
 import { voiceFor } from "@/app/ai-cleared/engine/voices";
 import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
@@ -14,7 +14,13 @@ import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
  * The assistant answers the latest prompt in the simulator's voice, with
  * the conversation so far and the practice's material in front of it,
  * streamed back as chunked plain text. A refusal or an outage becomes the
- * scripted reply, never a blank bubble. Nothing is stored. */
+ * scripted reply, never a blank bubble. Nothing is stored.
+ *
+ * Every send runs the practice data check first (app/lib/practiceDataCheck):
+ * the new prompt and the learner's earlier turns. The assistant turns in
+ * the history are the tool's own words, not the learner's, so they are
+ * not checked. A hit is a 422 before the model, the allowance or the
+ * scripted reply. */
 
 export const runtime = "nodejs";
 /* A long reply streams for well under a minute; this stops the platform
@@ -56,7 +62,14 @@ export async function POST(req: NextRequest) {
   const list = practisesOf(block);
   const practise = list[parsed.data.practise ?? 0];
   const loop = practise?.kind === "loop" ? practise : null;
-  if (block.dataPack && realDataCheck(prompt, block.dataPack)) return Response.json({ error: "Halted: that looks like real data." }, { status: 422 });
+  const real = practiceDataCheck({
+    course: "ai-fluent",
+    module,
+    track,
+    practise: parsed.data.practise,
+    texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)],
+  });
+  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
 
   const material = loop?.material ? materialText(loop.material) : undefined;
   const turn = history.filter((h) => h.role === "user").length + 1;

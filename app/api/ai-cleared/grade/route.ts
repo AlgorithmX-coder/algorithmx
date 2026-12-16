@@ -33,8 +33,11 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
-  const out = await gradePrompt(parsed.data);
+  /* Counted only when the model was really asked: a stopped send, a
+     rules-only grade or a missing key spends nothing. */
+  let asked = false;
+  const out = await gradePrompt(parsed.data, { onModelCall: () => (asked = true) });
   if ("error" in out) return Response.json({ error: out.error }, { status: out.status });
-  await recordModelCall(session.user.id, "AI_CLEARED", "grade");
+  if (asked) await recordModelCall(session.user.id, "AI_CLEARED", "grade");
   return Response.json(out);
 }

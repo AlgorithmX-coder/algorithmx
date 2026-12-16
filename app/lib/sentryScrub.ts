@@ -13,9 +13,17 @@
  * beforeSend / beforeSendTransaction and removes whatever request data
  * survived, so a future SDK default cannot quietly put it back.
  *
+ * Page addresses are grouped by route the same way as analytics
+ * (app/lib/analyticsPath.ts): the request address, the transaction name,
+ * span and breadcrumb addresses (fetches and navigations) and the Referer
+ * header keep their route and lose the query, so a link with a code or an
+ * id in it is reported as its route.
+ *
  * It never drops an event. Error reporting keeps working; only the
  * learner's words, their cookies and their credentials are taken out.
  */
+
+import { analyticsPath } from "./analyticsPath";
 
 /** Routes where a learner's own words travel in the request. */
 const PRIVATE_TEXT_ROUTES = [
@@ -41,10 +49,10 @@ const SECRET_HEADERS = new Set([
 /** Span attributes that hold only the query string. */
 const QUERY_ONLY_ATTRS = ["url.query", "http.query"];
 /**
- * Span and breadcrumb attributes that hold a URL or target which may end
- * in a query. ("url" is the fetch / http breadcrumb's key.)
+ * Span and breadcrumb attributes that hold an address or a path. ("url" is
+ * the fetch / http breadcrumb's key; "from" and "to" the navigation's.)
  */
-const URL_ATTRS = ["url.full", "http.url", "http.target", "url"];
+const URL_ATTRS = ["url.full", "http.url", "http.target", "url.path", "url", "from", "to"];
 
 type Attributes = Record<string, unknown>;
 
@@ -59,11 +67,12 @@ export type ScrubbableEvent = {
   };
   transaction?: string;
   contexts?: Record<string, unknown>;
-  spans?: Array<{ data?: Attributes }>;
+  spans?: Array<{ data?: Attributes; description?: string }>;
   breadcrumbs?: Array<{ data?: Attributes }>;
 };
 
-/** True when the URL, path or transaction name points at a private-text route. */
+/** True when the URL, path or transaction name points at a private-text
+ *  route. (The scrub now removes every query; this stays as a check.) */
 export function isPrivateTextRoute(value: unknown): boolean {
   if (typeof value !== "string" || value === "") return false;
   return PRIVATE_TEXT_ROUTES.some((route) => {
@@ -75,26 +84,38 @@ export function isPrivateTextRoute(value: unknown): boolean {
   });
 }
 
-function stripQuery(url: string): string {
-  const cut = url.search(/[?#]/);
-  return cut === -1 ? url : url.slice(0, cut);
+/**
+ * An address, path or "METHOD /path" with its path grouped by route and
+ * its query and hash removed. Anything else is returned as it is.
+ */
+export function groupAddress(value: string): string {
+  try {
+    const method = /^([A-Z]+) (\/.*)$/.exec(value);
+    if (method) return `${method[1]} ${groupAddress(method[2])}`;
+    if (value.startsWith("/")) return analyticsPath(value);
+    if (/^https?:\/\//i.test(value)) {
+      const url = new URL(value);
+      return url.origin + analyticsPath(url.pathname);
+    }
+    return value;
+  } catch {
+    const cut = value.search(/[?#]/);
+    return cut === -1 ? value : value.slice(0, cut);
+  }
 }
 
-function scrubQueryAttributes(data: Attributes | undefined, force: boolean): void {
+function scrubAddressAttributes(data: Attributes | undefined): void {
   if (!data) return;
-  const onPrivateRoute =
-    force || URL_ATTRS.some((key) => isPrivateTextRoute(data[key]));
-  if (!onPrivateRoute) return;
   for (const key of QUERY_ONLY_ATTRS) delete data[key];
   for (const key of URL_ATTRS) {
     const value = data[key];
-    if (typeof value === "string") data[key] = stripQuery(value);
+    if (typeof value === "string") data[key] = groupAddress(value);
   }
 }
 
 /**
- * Remove request bodies, cookies, credential headers, and (on the
- * private-text routes) query strings from a Sentry event. Mutates and
+ * Remove request bodies, cookies, credential headers and query strings
+ * from a Sentry event, and group its addresses by route. Mutates and
  * returns the same event, so it can be passed straight to beforeSend.
  */
 export function scrubSentryEvent<T extends ScrubbableEvent>(event: T): T {
@@ -103,32 +124,37 @@ export function scrubSentryEvent<T extends ScrubbableEvent>(event: T): T {
     | undefined;
 
   const request = event.request;
-  const onPrivateRoute =
-    isPrivateTextRoute(request?.url) ||
-    isPrivateTextRoute(event.transaction) ||
-    isPrivateTextRoute(contexts?.nextjs?.request_path);
 
   if (request) {
     delete request.data;
     delete request.cookies;
+    delete request.query_string;
+    if (typeof request.url === "string") request.url = groupAddress(request.url);
 
     if (request.headers) {
       for (const name of Object.keys(request.headers)) {
+        const value = request.headers[name];
         if (SECRET_HEADERS.has(name.toLowerCase())) delete request.headers[name];
+        // Referer and any other header that carries one of our addresses.
+        else if (typeof value === "string" && /^(\/|https?:\/\/)/i.test(value)) {
+          request.headers[name] = groupAddress(value);
+        }
       }
-    }
-
-    if (onPrivateRoute) {
-      delete request.query_string;
-      if (typeof request.url === "string") request.url = stripQuery(request.url);
     }
   }
 
-  scrubQueryAttributes(contexts?.trace?.data, onPrivateRoute);
-  for (const span of event.spans ?? []) scrubQueryAttributes(span.data, onPrivateRoute);
-  // A breadcrumb describes some other request (a fetch from the browser, an
-  // outgoing call from the server), so it is judged by its own URL alone.
-  for (const crumb of event.breadcrumbs ?? []) scrubQueryAttributes(crumb.data, false);
+  if (typeof event.transaction === "string") event.transaction = groupAddress(event.transaction);
+  const nextjs = contexts?.nextjs;
+  if (nextjs && typeof nextjs.request_path === "string") {
+    nextjs.request_path = groupAddress(nextjs.request_path);
+  }
+
+  scrubAddressAttributes(contexts?.trace?.data);
+  for (const span of event.spans ?? []) {
+    scrubAddressAttributes(span.data);
+    if (typeof span.description === "string") span.description = groupAddress(span.description);
+  }
+  for (const crumb of event.breadcrumbs ?? []) scrubAddressAttributes(crumb.data);
 
   return event;
 }

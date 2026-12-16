@@ -52,7 +52,7 @@ describe("scrubSentryEvent", () => {
     expect(event.request?.url).toContain("/api/ai-cleared/reply");
   });
 
-  it("keeps the query string on ordinary routes, but still drops body and cookies", () => {
+  it("drops the query string on every route, with the body and cookies", () => {
     const event = scrubSentryEvent({
       transaction: "GET /courses",
       request: {
@@ -63,8 +63,8 @@ describe("scrubSentryEvent", () => {
         headers: { cookie: "a=b" },
       },
     });
-    expect(event.request?.query_string).toBe("tab=ai");
-    expect(event.request?.url).toBe("https://algorithmx.io/courses?tab=ai");
+    expect(event.request?.query_string).toBeUndefined();
+    expect(event.request?.url).toBe("https://algorithmx.io/courses");
     expect(event.request?.data).toBeUndefined();
     expect(event.request?.cookies).toBeUndefined();
     expect(event.request?.headers).toEqual({});
@@ -78,7 +78,7 @@ describe("scrubSentryEvent", () => {
     expect(event.request?.query_string).toBeUndefined();
   });
 
-  it("strips query strings from transaction span data on practice routes", () => {
+  it("strips query strings from transaction span data", () => {
     const event = scrubSentryEvent({
       transaction: "GET /dashboard",
       contexts: {
@@ -94,15 +94,14 @@ describe("scrubSentryEvent", () => {
         { data: { "url.full": "https://api.anthropic.com/v1/messages" } },
       ],
     });
-    // The page's own query survives: it is not a practice route.
     expect(event.contexts?.trace).toEqual({
-      data: { "url.full": "https://algorithmx.io/dashboard?x=1", "url.query": "?x=1" },
+      data: { "url.full": "https://algorithmx.io/dashboard" },
     });
     expect(event.spans?.[0].data).toEqual({ "http.target": "/api/ai-fluent/reply" });
     expect(event.spans?.[1].data).toEqual({ "url.full": "https://api.anthropic.com/v1/messages" });
   });
 
-  it("strips the query from a breadcrumb that called a practice route", () => {
+  it("strips the query from every breadcrumb address", () => {
     const event = scrubSentryEvent({
       transaction: "GET /ai-fluent/module/2",
       breadcrumbs: [
@@ -122,7 +121,38 @@ describe("scrubSentryEvent", () => {
       "http.method": "POST",
     });
     expect(event.breadcrumbs?.[1].data).toEqual({ url: "/api/ai-cleared/grade", method: "POST" });
-    expect(event.breadcrumbs?.[2].data).toEqual({ url: "/api/courses?tab=ai", method: "GET" });
+    expect(event.breadcrumbs?.[2].data).toEqual({ url: "/api/courses", method: "GET" });
+  });
+
+  it("groups page addresses by route in the request, transaction and referer", () => {
+    const event = scrubSentryEvent({
+      transaction: "/ai-cleared/join/a1b2c3d4e5f6g7h8i9j0",
+      contexts: { nextjs: { request_path: "/schools/join/k9m8n7b6v5c4x3z2" } },
+      request: {
+        url: "https://algorithmx.io/ai-cleared/join/a1b2c3d4e5f6g7h8i9j0?confirm=1",
+        headers: { Referer: "https://algorithmx.io/c/ABCD-EFG", "user-agent": "Mozilla/5.0" },
+      },
+    });
+    expect(event.transaction).toBe("/ai-cleared/join/invite");
+    expect(event.contexts?.nextjs).toEqual({ request_path: "/schools/join/invite" });
+    expect(event.request?.url).toBe("https://algorithmx.io/ai-cleared/join/invite");
+    expect(event.request?.headers).toEqual({
+      Referer: "https://algorithmx.io/c/code",
+      "user-agent": "Mozilla/5.0",
+    });
+  });
+
+  it("groups navigation breadcrumbs and span descriptions by route", () => {
+    const event = scrubSentryEvent({
+      spans: [{ description: "GET /schools/classes/cls_8f2k3j4h5g6f7d8s/report?who=all" }],
+      breadcrumbs: [
+        { data: { from: "/reset-password?token=abc123", to: "/schools/classes/cls_8f2k3j4h5g6f7d8s" } },
+        { data: { url: "/api/progress?childProfileId=ck123456789abcdef" } },
+      ],
+    });
+    expect(event.spans?.[0].description).toBe("GET /schools/classes/class/report");
+    expect(event.breadcrumbs?.[0].data).toEqual({ from: "/reset-password", to: "/schools/classes/class" });
+    expect(event.breadcrumbs?.[1].data).toEqual({ url: "/api/progress" });
   });
 
   it("passes an event with no request straight through", () => {

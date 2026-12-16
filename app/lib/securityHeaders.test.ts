@@ -7,7 +7,7 @@ describe("securityHeaders", () => {
   it("sends the fixed headers", () => {
     expect(byKey["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
     expect(byKey["X-Content-Type-Options"]).toBe("nosniff");
-    expect(byKey["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
+    expect(byKey["Referrer-Policy"]).toBe("strict-origin");
     expect(byKey["X-Frame-Options"]).toBe("SAMEORIGIN");
   });
 
