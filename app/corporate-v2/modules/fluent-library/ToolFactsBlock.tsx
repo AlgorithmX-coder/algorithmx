@@ -6,7 +6,8 @@
  *
  * "Which version is this?" and the drawings lines (module 320) are open. The six things (module 101) are six
  * rows, each its name and a one-line answer for this tool, opening to the
- * detail; other topics open per line. A UK tag shows only when there is
+ * detail; other topics open per line. A block with only one topic (most
+ * modules) shows its lines open, so the screen never looks empty. A UK tag shows only when there is
  * something to say; the footer says the rest once. Plan and source sit on
  * one quiet line. Nothing here is lesson text: the file is replaced
  * monthly without touching the module. */
@@ -35,6 +36,13 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
 
 /* Topics short enough to show open, one line under another. */
 const OPEN_TOPICS: ToolFactTopic[] = ["version", "drawings"];
+
+/* Open when the topic is short, or when it is the block's only topic. The
+ * six things ("can") keep their rows: each row already shows its answer. */
+export function showsOpen(topics: ToolFactTopic[], topic: ToolFactTopic): boolean {
+  if (topic === "can") return false;
+  return OPEN_TOPICS.includes(topic) || topics.length === 1;
+}
 
 const CAN_ORDER: CanKind[] = ["read", "lookup", "file", "apps", "remember", "job"];
 
@@ -87,7 +95,7 @@ export default function ToolFactsBlock({ topics, tool }: { topics: ToolFactTopic
               <h2 className="tfx-h" id={`tfx-h-${topic}`}>
                 {TOPIC_HEAD[topic]}
               </h2>
-              {OPEN_TOPICS.includes(topic) ? (
+              {showsOpen(topics, topic) ? (
                 <ul className="tfx-list">
                   {facts.map((f) => (
                     <li key={f.feature} className="tfx-open">
