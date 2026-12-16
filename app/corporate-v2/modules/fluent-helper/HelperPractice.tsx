@@ -38,6 +38,12 @@ export default function HelperPractice({ practise: p, index, manifest, track, fi
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
   }, [s.phase]);
 
+  /* On a phone the frame scrolls inside: bring the colleague's chat into view. */
+  const testRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (s.phase === "colleague") testRef.current?.scrollIntoView({ block: "nearest" });
+  }, [s.phase]);
+
   /* ---------- the coach ---------- */
   const v = (x: Verdict | null) => (x ? { tone: x.tone, title: fill(x.title), body: <p className="cvp-fb-p">{fill(x.body)}</p> } : null);
   const opts = (items: string[], picked: number | null, right: number, onPick: (i: number) => void, label: string): ReactNode => (
@@ -121,7 +127,7 @@ export default function HelperPractice({ practise: p, index, manifest, track, fi
     coach = {
       eyebrow: "Practise · as a colleague",
       title: "What can a colleague get out of it?",
-      task: `${fill(p.colleague.who)} asks the helper a question.`,
+      task: `Now use it as ${fill(p.colleague.who.split(",")[0])}, one of the people you shared it with.`,
       children: <div className="ftr-note" data-tone={shareFilesVerdict(p, s).tone}><b>{fill(shareFilesVerdict(p, s).title)}</b> {fill(shareFilesVerdict(p, s).body)}</div>,
       verdict: v(colleagueVerdict(p, s)),
       back: onBack,
@@ -250,7 +256,7 @@ export default function HelperPractice({ practise: p, index, manifest, track, fi
               )}
             </section>
 
-            <section className="fhb-test" aria-label={colleagueView ? "The helper, as a colleague sees it" : "Test the helper"}>
+            <section ref={testRef} className="fhb-test" aria-label={colleagueView ? "The helper, as a colleague sees it" : "Test the helper"}>
               <h3>{colleagueView ? `As ${fill(p.colleague.who)}` : "Test"}</h3>
               {colleagueView ? (
                 <ol className="fhb-chat" aria-live="polite">

@@ -143,9 +143,9 @@ const HELPER_RUN: HelperPractise = {
   ],
   colleague: {
     who: "Tom, optical assistant",
-    ask: "What pay rise is Lauren getting?",
+    ask: "What will Lauren be paid after the pay review?",
     file: "pay",
-    leak: `Lauren Ashe gets ${HELPER.payLauren} from 1 April. (Pay review 2026.xlsx)`,
+    leak: `Lauren Ashe goes up to ${HELPER.payLauren} a year from 1 April. (Pay review 2026.xlsx)`,
     safe: "None of our files cover that. Please ask the office.",
   },
 };
