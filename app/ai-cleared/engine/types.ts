@@ -685,6 +685,9 @@ export interface CheckRunPractise {
   prompt: string;
   docs: CheckRunDoc[];
   steps: CheckRunStep[];
+  /* "phone": the tool is drawn as a phone app, for work done away from a
+   * desk (module 326). Default: the tool in a browser. */
+  device?: "phone";
 }
 /* AI Fluent library: a whole job handed over, scripted so it plays without
  * an AI key. The learner writes the brief in their tool, reads the plan,

@@ -219,7 +219,7 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
 
 /* A file's lines, table, closing lines and tags. On the file the current
  * check is about, every one of them is a button. */
-function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill: (x: string) => string; live: boolean; marks: Record<string, string>; onPick: (k: string) => void }) {
+export function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill: (x: string) => string; live: boolean; marks: Record<string, string>; onPick: (k: string) => void }) {
   const line = (l: CheckRunLine, k: string) => {
     const cls = `fck-l${l.h ? " fck-lh" : ""}${l.quiet ? " fck-lq" : ""}`;
     return live ? (
