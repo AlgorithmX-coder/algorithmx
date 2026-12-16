@@ -60,6 +60,7 @@ const OLD_PROMISES: Record<number, string> = {
   337: "Read an error or a log with AI, and give the person an answer they understand.",
   338: "Handovers, late orders and stock gaps sorted in minutes.",
   346: "Understand an instruction, report a problem and message the team, from your phone.",
+  347: "Prep lists, orders and menu wording, with every allergy answer from the label.",
   354: "Write small scripts and code with AI, and test them before anyone relies on them.",
   355: "Turn a question into a query, and prove the answer before you share it.",
 };
