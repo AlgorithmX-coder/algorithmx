@@ -113,7 +113,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("meetings", "I take minutes for a board or committee", { n: 315, title: "Minutes a board can sign", minutes: 25, promise: "Go from notes to minutes a board will approve." }),
   job("meetings", "I lead a team and make the calls", { n: 316, title: "Lead with AI, decide yourself", minutes: 25, promise: "Challenge papers better and choose where AI belongs in your team." }),
   job("research", "I keep up with new rules", { n: 317, title: "What changed, and does it touch us?", minutes: 25, promise: "Follow new rules without chasing rumours." }),
-  job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line." }),
+  job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line.", nations: GB_EMPLOYMENT }),
   job("write", "I write to customers about decisions", { n: 319, title: "Clear words, right decisions", minutes: 25, promise: "Write to customers clearly and keep a person in charge of the decision." }),
   job("drawings", "I read drawings and CAD files", { n: 320, title: "Drawings and CAD files", minutes: 20, promise: "Get the right information out of a drawing with your AI, without trusting it to count from a picture or measure." }),
   job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 20, promise: "Question an AI's sum: estimate it first, make it show its units and assumptions, and never let it sign off." }),

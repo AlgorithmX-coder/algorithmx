@@ -46,6 +46,8 @@ describe("AI Fluent 318, Every reference opened", () => {
     expect(M.promise).toBe(row.promise);
     expect(row.available).toBe(true);
     expect(LIBRARY_MANIFESTS[318]).toBe(M);
+    /* the practice is Great Britain employment law */
+    expect(row.nations).toBe("Employment law here is for Great Britain. Northern Ireland has its own.");
   });
 
   it("teaches every word of the title and promise: open every reference, defend client work line by line", () => {
