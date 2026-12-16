@@ -74,16 +74,33 @@ const REAL: { re: RegExp; what: string }[] = [
 ];
 
 export function realDataCheck(text: string, pack: DataPack): string | null {
+  return realDataMatches(text, pack)[0]?.what ?? null;
+}
+
+/* The line a learner sees when a send is stopped, naming only the kind of
+ * thing ("an email address"), never the text. Shared by the browser and
+ * the server so both say the same. */
+export function realDataStopLine(what: string): string {
+  const noun = what.replace(/^(a|an) /, "");
+  return `That looks like a real ${noun}. Swap it for a made-up one and send it again.`;
+}
+
+/* Every real-world identifier in the text that the pack does not cover,
+ * in the order realDataCheck reports them: what kind it is and the words
+ * that matched. The server check uses the words to allow identifiers the
+ * practice itself supplies (app/lib/practiceDataCheck.ts). */
+export function realDataMatches(text: string, pack: DataPack): { what: string; text: string }[] {
   const covered = ruleFindings(text, pack);
   const inPack = (s: number, e: number) => covered.some((f) => s >= f.start && e <= f.end);
+  const out: { what: string; text: string }[] = [];
   for (const r of REAL) {
     r.re.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = r.re.exec(text))) {
-      if (!inPack(m.index, m.index + m[0].length)) return r.what;
+      if (!inPack(m.index, m.index + m[0].length)) out.push({ what: r.what, text: m[0] });
     }
   }
-  return null;
+  return out;
 }
 
 /* Practice on the learner's own work (LoopPractise.bracketCheck): real

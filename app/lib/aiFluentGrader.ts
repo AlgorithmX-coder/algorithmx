@@ -2,7 +2,8 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { anthropicClient, apiKeyStatus, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { manifestFor } from "@/app/lib/courseModules";
-import { classCounts, localRewrite, realDataCheck, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { practiceDataCheck } from "@/app/lib/practiceDataCheck";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type Account, type LoopPractise, type RubricElement, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { rulesGrade, scoreFrom, verdictFrom } from "@/app/ai-fluent/engine/rubric";
@@ -98,7 +99,14 @@ export function fluentModelAvailable(): boolean {
   return apiKeyStatus() === "ok";
 }
 
-export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeOutput> {
+/** Told when the model is really asked, so the route counts only real
+ *  model calls against the learner's allowance. A call that then fails
+ *  or times out was still made, so it still counts. */
+export interface FluentGradeHooks {
+  onModelCall?: () => void;
+}
+
+export async function gradeFluent(input: FluentGradeInput, hooks: FluentGradeHooks = {}): Promise<FluentGradeOutput> {
   const manifest = manifestFor("ai-fluent", input.module);
   if (!manifest) return { error: "No such module.", status: 404 };
   const { block } = resolveTrack(manifest, input.track);
@@ -113,18 +121,21 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
   const rubric = loop.turns[turnIndex]?.rubric;
   const pack = block.dataPack;
 
+  /* The practice data check, the same one the route runs first, over
+     every turn the learner typed (never the replies). */
+  const real = practiceDataCheck({ course: "ai-fluent", module: input.module, track: input.track, practise: input.practise, texts: turns });
+  if (real) return { halted: real };
+
   /* Own work: a real detail outside [square brackets] is never graded. */
   if (loop.bracketCheck) {
     for (const t of turns) {
-      const real = unbracketedRealData(t);
-      if (real) return { halted: real };
+      const halted = unbracketedRealData(t);
+      if (halted) return { halted };
     }
   }
 
   /* The leak layer sits under every Fluent send. */
   if (pack) {
-    const real = realDataCheck(latest, pack);
-    if (real) return { halted: real };
     const findings = ruleFindings(latest, pack);
     const account: Account = input.account === "personal" ? "personal" : "work";
     const v = verdictOf(findings, account);
@@ -161,6 +172,7 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
        falls back to the rules grade instead of throwing. The exact
        feedback (a quote, a line and a suggestion per part) needs room:
        eight parts at about 150 tokens each, plus the turns. */
+    hooks.onModelCall?.();
     const res = await ai.messages.create({
       model: "claude-haiku-4-5",
       max_tokens: 3500,
