@@ -63,7 +63,7 @@ export default function Copilot(props: ToolProps) {
      the text across the top, + and send on one row beneath it. */
   const multi = useMultiline(ta, draft, 24);
   const tall = multi || !!attachment || !!webSearch;
-  useAutoGrow(ta, draft, 200, tall);
+  useAutoGrow(ta, draft, 200, tall, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -191,10 +191,10 @@ export default function Copilot(props: ToolProps) {
         {empty ? (
           <div className="cop-hero" data-grow-room>
             <div className="cop-stack">
-              {x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}
+              <div className="tool-give" data-grow-give="2">{x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}</div>
               {stopEl}
               {composer}
-              <div className="cop-chips">
+              <div className="cop-chips" data-grow-give="1">
                 {chips.map((c) => <button type="button" key={c} className="cop-chip" onClick={() => sim.say(`In the real app, this suggests prompts for ${c.toLowerCase()}.`)}>{c}</button>)}
                 <button type="button" className="cop-ib dots" aria-label="More prompts" onClick={() => sim.say("In the real app, this shows more prompt ideas.")}><D n="more" /></button>
               </div>

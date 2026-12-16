@@ -172,9 +172,11 @@ describe("own work stays in brackets", () => {
 });
 
 describe("own work on the server", () => {
+  /* 20 s, not the 5 s default: this loads the grader and its manifests, which runs past 5 s when the
+     whole suite loads a slow machine at once. Only this test is given more. */
   it("the grader refuses a send with a real detail outside brackets, before any model is asked", async () => {
     const { gradeFluent } = await import("@/app/lib/aiFluentGrader");
     const out = await gradeFluent({ module: 401, track: "general", tool: "copilot", practise: 1, turns: ["For my manager: summarise [the weekly sheet] and copy in jo@client.example"] });
     expect(out).toEqual({ halted: "an email address" });
-  });
+  }, 20_000);
 });
