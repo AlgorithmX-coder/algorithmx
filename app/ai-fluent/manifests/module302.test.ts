@@ -153,7 +153,7 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(step("day").pick!.right).toEqual(["s-hours"]);
     expect(step("number").pick!.right).toEqual(["m-4"]);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(2);
-    expect(step("day").why).toContain("half an hour before she arrives");
+    expect(step("day").why).toContain("half an hour before the visitor arrives");
     expect(step("number").why).toContain("The last two digits are swapped");
     expect(step("sheet").why).toContain("it can still guess");
   });
@@ -163,7 +163,7 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
     expect(right[0].text).toBe("Fix the three, tell the cyclist you will check, and send each answer yourself today: the first visitor comes tomorrow.");
-    expect(right[0].why).toContain("Answer 1 has to go today, because she comes tomorrow at 16.30.");
+    expect(right[0].why).toContain("Answer 1 has to go today, because the visit is tomorrow at 16.30.");
     expect(next.choose!.options.find((o) => /against the sheet again/.test(o.text))!.why).toMatch(/Asking it again is not a check/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
@@ -217,6 +217,8 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(JSON.stringify({ ...M, n: 0 })).not.toMatch(/\b302\b/);
     expect(all).not.toMatch(/saves? (an|\d+) (hour|minute)|in seconds/i);
     expect(all).not.toMatch(/\balways\b/i);
+    /* Priya Desai's pronoun is never given: nothing says she or her */
+    expect(strings([M, FIX_ASK, CORRECTED_LINES]).join("\n")).not.toMatch(/\b(she|her|hers|herself)\b/i);
     /* quotes in double marks: no single-quoted phrase */
     expect(all).not.toMatch(/(^|[\s(])'[A-Z]/m);
     expect(P.scene + ENQUIRY_LINES[0].text).not.toMatch(/this morning/i);

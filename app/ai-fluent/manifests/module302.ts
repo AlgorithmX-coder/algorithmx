@@ -88,7 +88,7 @@ export const MESSAGE_LINES = [
 
 /* The fix, and the corrected answers. They keep every line that was right,
  * word for word, and change only the three faults (a test checks this). */
-export const FIX_ASK = `Three fixes, and change nothing else. Answer 1: reception closes at 16.00 on Fridays, so it will be closed when she arrives at 16.30; ask her to arrange with her host how she will get in. Answer 4: the sheet says nothing about bikes, so say I will check with the building team and reply today. In the message, the number is ${NUMBER_RIGHT}.`;
+export const FIX_ASK = `Three fixes, and change nothing else. Answer 1: reception closes at 16.00 on Fridays, so it will be closed at 16.30, when the visitor arrives; ask the visitor to arrange with their host how to get in. Answer 4: the sheet says nothing about bikes, so say I will check with the building team and reply today. In the message, the number is ${NUMBER_RIGHT}.`;
 const answer = (key: string) => ANSWER_LINES.find((l) => l.key === key)!.text;
 const message = (key: string) => MESSAGE_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_LINES = [
@@ -169,15 +169,15 @@ const CHECK_RUN: CheckRunPractise = {
       pick: {
         doc: "sheet",
         right: ["s-hours"],
-        hint: "Read the opening hours for the day she is coming.",
+        hint: "Read the opening hours for the day of the visit.",
         wrong: {
-          "s-sign": "Answer 1 is right about that: she signs in at reception. Find when reception closes on a Friday.",
+          "s-sign": "Answer 1 is right about that: visitors sign in at reception. Find when reception closes on a Friday.",
           "s-xmas": "Those are the Christmas hours. Tomorrow is an ordinary Friday.",
         },
       },
       found: "Found it: on Fridays reception closes at 16.00.",
       missed: "It was the line with reception's hours.",
-      why: "On Fridays reception closes at 16.00, half an hour before she arrives, so answer 1 sends her to a closed desk. It gave the hours for Monday to Thursday. The sheet does not say how visitors get in after that, so the fix tells her reception will be closed and asks her to arrange it with her host.",
+      why: "On Fridays reception closes at 16.00, half an hour before the visitor arrives, so answer 1 sends them to a closed desk. It gave the hours for Monday to Thursday. The sheet does not say how visitors get in after that, so the fix says reception will be closed and asks the visitor to arrange it with their host.",
     },
     {
       id: "number",
@@ -215,7 +215,7 @@ const CHECK_RUN: CheckRunPractise = {
           {
             text: RIGHT_NEXT,
             right: true,
-            why: "Corrected, it keeps the four answers it had right, word for word, and the message's first three lines. Answer 1 now says reception closes at 16.00 on Fridays, answer 4 says you will check, and the message has the number from your notes. Answer 1 has to go today, because she comes tomorrow at 16.30. Each answer goes from you, and the building team decides about bikes.",
+            why: "Corrected, it keeps the four answers it had right, word for word, and the message's first three lines. Answer 1 now says reception closes at 16.00 on Fridays, answer 4 says you will check, and the message has the number from your notes. Answer 1 has to go today, because the visit is tomorrow at 16.30. Each answer goes from you, and the building team decides about bikes.",
           },
           {
             text: "Send the answers you are sure of now, and leave the bike question until the caller rings back to ask.",
