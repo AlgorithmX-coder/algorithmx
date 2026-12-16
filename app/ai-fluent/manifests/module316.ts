@@ -252,7 +252,7 @@ export const FLUENT_MODULE_316: ModuleManifest = {
       cards: [
         { title: "Use", tag: "Errors cheap and caught", tint: "ok", body: "Frequent work where an error is cheap and someone reads the result: summaries, first drafts." },
         { title: "Try", tag: "Check every one", tint: "warn", body: "Work where an error costs more: try it on a few, check every one, and count the time the checking takes." },
-        { title: "Not yet", tag: "Errors cost most", tint: "crit", body: "Work where an error costs money, a complaint or someone's rights, and one person approves each. If checking takes longer than doing the task, stop using AI for it." },
+        { title: "Not yet", tag: "Errors cost most", tint: "crit", body: "Letting AI approve anything where an error costs money, a complaint or someone's rights. It can help look for mistakes; a person approves each one. If checking takes longer than doing the task, stop using AI for it." },
       ],
     },
     {
@@ -272,7 +272,7 @@ export const FLUENT_MODULE_316: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "Questions to put to a paper, the case against a proposal, and a first sort of your team's tasks." },
-        { title: "Never trust it with", tint: "crit", body: "A figure you have not checked against the paper. The decision. Work where an error costs money or a complaint." },
+        { title: "Never trust it with", tint: "crit", body: "A figure you have not checked against the paper. The decision. Approving anything where an error costs money, a complaint or someone's rights." },
         { title: "Who signs it off", tint: "I", body: "You. You read the paper, check every figure, put the questions, and make the call." },
       ],
       note: "Keep this card. The test is the same every time: is this figure in the paper, and is this decision mine?",
@@ -300,11 +300,11 @@ export const FLUENT_MODULE_316: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Payroll changes take your team 3 hours a week. An error means someone is paid the wrong amount.",
-          stem: "Where does it go in your table?",
+          scenario: "Your team makes payroll changes, 3 hours a week. An error means someone is paid the wrong amount.",
+          stem: "Where does letting AI make them go in your table?",
           options: ["Not yet: an error costs someone's pay.", "Use: it is regular and repetitive.", "Use, as long as it is quicker."],
           answer: 0,
-          why: "An error there costs someone's pay. That is work where an error costs most, so it is \"Not yet\".",
+          why: "An error there costs someone's pay, so letting AI make the changes is \"Not yet\". AI can help look for mistakes, but a person makes and approves each change.",
         },
         {
           kind: "choose",

@@ -121,6 +121,17 @@ describe("AI Fluent 316, Lead with AI, decide yourself", () => {
     expect(strings([M.learn, M.promise, M.practiseLine, P.scene, P.task]).join(" ")).not.toMatch(/quick|fast|in minutes|in seconds|saves? (an|\d+) (hour|minute)/i);
   });
 
+  it("never rules out AI as a second pair of eyes: a person approves where an error costs money, a complaint or someone's rights", () => {
+    expect(card("Never trust it with").body).toBe("A figure you have not checked against the paper. The decision. Approving anything where an error costs money, a complaint or someone's rights.");
+    expect(card("Not yet").body).toContain("Letting AI approve anything where an error costs money, a complaint or someone's rights. It can help look for mistakes; a person approves each one.");
+    const q = block.prove.find((p) => p.kind === "choose" && /payroll/.test(p.scenario ?? ""))!;
+    if (q.kind !== "choose") throw new Error("choose");
+    expect(q.scenario).toBe("Your team makes payroll changes, 3 hours a week. An error means someone is paid the wrong amount.");
+    expect(q.stem).toBe("Where does letting AI make them go in your table?");
+    expect(q.why).toContain("AI can help look for mistakes, but a person makes and approves each change.");
+    expect(all).not.toMatch(/Work where an error costs money or a complaint/);
+  });
+
   it("ends on reading the paper and making the call, and never says it is ready", () => {
     const last = P.steps[P.steps.length - 1];
     expect(last.id).toBe("call");
