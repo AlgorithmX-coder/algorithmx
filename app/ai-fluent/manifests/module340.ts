@@ -33,17 +33,21 @@ const note = (k: string) => NOTES.find((n) => n.key === k)!.text;
 export const WAITING = 64;
 export const WAITING_BEFORE = 71;
 
+/* The minutes go to the whole team, so they never say "you": the notes'
+ * "you" becomes "the administrator" (a test checks this is the only change). */
+export const ROLE = "the administrator";
+export const asMinute = (s: string) => s.replace(/\byou\b/g, ROLE);
 const MINUTES = {
   head: "Minutes, team meeting, Monday 14 December",
-  present: note("n-present"),
+  present: asMinute(note("n-present")),
   waiting: note("n-waiting"),
-  letter: note("n-letter"),
+  letter: asMinute(note("n-letter")),
   next: note("n-next"),
 };
 const WRONG_SATURDAY = "Agreed: Saturday clinics start in March.";
 const FIXED_SATURDAY = note("n-saturday");
 const WRONG_HOIST = "Hoist in room 2 out of use. Action: the clinic lead to chase the repair firm by Friday.";
-const FIXED_HOIST = note("n-hoist");
+export const FIXED_HOIST = asMinute(note("n-hoist"));
 export const PAPER = `The waiting list stands at ${WAITING} people, down from ${WAITING_BEFORE} at the November meeting. The hoist in room 2 is out of use, and the repair is being chased.`;
 
 export const LETTER = {
@@ -135,14 +139,14 @@ const CHECK_RUN: CheckRunPractise = {
         right: ["r-hoist"],
         hint: "For each action, check who your notes say will do it.",
         wrong: {
-          "r-letter": "That matches your notes: you draft it, the clinic lead approves it.",
+          "r-letter": "That matches your notes: the administrator, you, drafts it, and the clinic lead approves it.",
           "r-waiting": "That one is not an action, and it matches your notes.",
           "r-paper": "The paper's figures match your notes: 64, down from 71.",
         },
       },
-      found: "Found it: the hoist repair is yours, not the clinic lead's.",
+      found: "Found it: the hoist repair is the administrator's, yours, not the clinic lead's.",
       missed: "It was the hoist: your notes say you chase the repair firm.",
-      why: "Your notes say you chase the repair firm by Friday. The minutes give it to the clinic lead, so nobody would chase it. Every action keeps the name your notes give it. The line also keeps \"out of use\", because people read minutes to know what not to use.",
+      why: "Your notes say you chase the repair firm by Friday. The minutes go to the whole team, so they say \"the administrator\", never \"you\". They give it to the clinic lead instead, so nobody would chase it. Every action keeps the person your notes give it. The line also keeps \"out of use\", because people read minutes to know what not to use.",
     },
     {
       id: "letter",
@@ -161,7 +165,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: advice on treatment that nobody gave.",
       missed: "It was the line about rest, ice and ibuprofen.",
-      why: "Nobody gave that advice. Advice on treatment or medicines can only come from the physiotherapist who assesses the patient. Admin staff never soften or reword it: it comes out, and you tell the physiotherapist the AI added it.",
+      why: "Nobody gave that advice. Advice on treatment or medicines can only come from a clinician, such as the physiotherapist who assesses the patient. Admin staff never soften or reword it: it comes out, and you tell the physiotherapist the AI added it.",
     },
     {
       id: "redo",
@@ -199,6 +203,12 @@ const CHECK_RUN: CheckRunPractise = {
     },
   ],
 };
+
+/* ICO, data minimisation, read 16 December 2026: "You must ensure the
+ * personal data you are processing is: [...] limited to what is necessary".
+ * The page says it is under review after the Data (Use and Access) Act, and
+ * the card says so. */
+export const ICO_MIN = { label: "ICO, data minimisation (under review)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/" };
 
 export const CALDICOTT = {
   label: "National Data Guardian, the Caldicott Principles, read 16 December 2026",
@@ -264,7 +274,7 @@ export const FLUENT_MODULE_340: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · only what the job needs",
       heading: "The least information that does the job.",
-      lead: "Only the information the job needs. Guidance for health and social care, in England.",
+      lead: "Only the information the job needs. The Caldicott Principles are guidance for health and social care in England. Data protection law covers the whole UK.",
       cards: [
         {
           title: "Who it applies to",
@@ -279,6 +289,12 @@ export const FLUENT_MODULE_340: ModuleManifest = {
           tint: "warn",
           body: "\"Where use of confidential information is considered to be necessary, each item of information must be justified so that only the minimum amount of confidential information is included as necessary for a given function.\" For a paper, that means counts, not names.",
           sources: [CALDICOTT],
+        },
+        {
+          title: "Across the UK",
+          tag: "ICO, data protection law",
+          body: "The ICO says you must ensure the personal data you process is \"limited to what is necessary\". That is data protection law, across the UK. The ICO marks its page as under review after the Data (Use and Access) Act.",
+          sources: [ICO_MIN],
         },
         { title: "Your company's account", tag: "No patient names", tint: "crit", body: "Only where your company allows, on the account it gave you. Leaving names out does not make notes anonymous, so they stay on that account. Never a personal account." },
       ],
