@@ -1,7 +1,7 @@
 /* One calm line for the signed-in portals: the courses are accredited and a
  * certificate follows completion. Inline styles only, so it reads the same
  * inside the school portal and the firm console. */
-const SEAL = { ylea: "/logos/ylea-accredited-course.webp", cpd: "/logos/cpd-accredited-course.webp" } as const;
+const SEAL = { ylea: "/logos/ylea-accredited-course-cpd26-126.webp", cpd: "/logos/cpd-accredited-course-cpd26-803.webp" } as const;
 const ALT = { ylea: "YLEA Accredited Course", cpd: "CPD Accredited Course" } as const;
 
 export function AccreditedStrip({
