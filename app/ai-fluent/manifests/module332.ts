@@ -248,7 +248,7 @@ export const FLUENT_MODULE_332: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · walk in prepared",
-      heading: "A brief in minutes, from what you already have.",
+      heading: "A brief from what you already have.",
       lead: "Give it the client's recent emails, the last order and their website. Ask for one page: who they are, what they bought, what may have changed, and what to ask.",
       cards: [
         { title: "Which account", tag: "Before anything goes in", tint: "crit", body: "The account your company gave you: the client's emails and your notes can go in. A personal account, free or paid: nothing from work, not even one email. Not sure which you are in: treat it as personal." },

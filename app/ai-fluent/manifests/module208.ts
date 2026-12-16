@@ -216,7 +216,7 @@ export const FLUENT_MODULE_208: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · share it",
       heading: "Share it with care, and keep it up to date.",
-      lead: "Sharing is where a helper saves time for everyone, and where a wrong file reaches everyone.",
+      lead: "Sharing is where a helper helps everyone, and where a wrong file reaches everyone.",
       cards: [
         { title: "Every file is shared with it", tag: "The big one", tint: "crit", body: "The makers say it plainly: anyone who can use the helper may get answers from files uploaded into it. Check the file list again just before you share." },
         { title: "Most people only ask", tag: "Use, not edit", body: "Let most people use it, and only one or two change it. Anyone who can edit it can add a file it will then answer from." },

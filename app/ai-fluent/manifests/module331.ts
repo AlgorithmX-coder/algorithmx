@@ -1,7 +1,7 @@
 import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/types";
 
 /* AI Fluent library, job module 331 · Lab records and papers (note 07,
- * T14 and C12). Work faster and keep every result traceable. Note 07's
+ * T14 and C12). Keep every result traceable. Note 07's
  * rule: never create or fill missing data, alter raw records, choose
  * outliers silently, release a result, or cite papers no one opened. So
  * the module teaches the checks: blanks stay blank, every reference is a
@@ -205,7 +205,7 @@ export const FLUENT_MODULE_331: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Use AI to summarise results, papers and SOP changes faster, with every blank left blank, every reference read and the raw file untouched.",
+  promise: "Use AI to summarise results, papers and SOP changes, with every blank left blank, every reference read and the raw file untouched.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no company of this name. */
@@ -216,7 +216,7 @@ export const FLUENT_MODULE_331: ModuleManifest = {
       kind: "intro",
       eyebrow: "About 25 minutes",
       heading: "A summary in seconds. Every result still traceable.",
-      lead: "Your AI can summarise results, read papers and compare two versions of an SOP faster than you can. It also fills a gap with a guess, cites a paper nobody has read, and misses a change. Every number has to trace back to the raw file, and every reference to a paper someone opened.",
+      lead: "Your AI can summarise results, read papers and compare two versions of an SOP. It also fills a gap with a guess, cites a paper nobody has read, and misses a change. Every number has to trace back to the raw file, and every reference to a paper someone opened.",
       note: "By the end you will have checked a summary in {{tool}}, and found three things that would have gone into the meeting.",
       cta: "See where it slips",
     },

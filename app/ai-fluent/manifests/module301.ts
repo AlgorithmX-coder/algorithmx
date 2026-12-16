@@ -273,14 +273,14 @@ export const FLUENT_MODULE_301: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · where to slow down",
-      heading: "Where it saves time, and where it does not.",
+      heading: "Where it helps, and where it does not.",
       lead: "What one trial found, and two places to keep a person in charge.",
       cards: [
         {
-          title: "Drafting is quicker",
+          title: "What people reported",
           tag: "A 2025 government trial",
           tint: "ok",
-          body: "People said drafting with Copilot saved about 1.3 hours a task. Scheduling took about 0.6 hours longer. Let it draft; do not let it move the diary unseen.",
+          body: "People said drafting with Copilot took less time, and scheduling took longer. Let it draft; do not let it move the diary unseen.",
           sources: [{ label: "Department for Business and Trade, August 2025", href: "https://assets.publishing.service.gov.uk/media/68adbe409e1cebdd2c96a19d/dbt-microsoft-365-copilot-evaluation.pdf" }],
         },
         {
