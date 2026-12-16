@@ -98,12 +98,17 @@ describe("POST /api/ai-fluent/plan", () => {
   it("accepts only available modules: picks not built yet are dropped, and too few left is refused", async () => {
     vi.unstubAllEnvs();
     const open = new Set(LIBRARY.filter((m) => m.available).map((m) => m.n));
-    expect(good.picks.filter((x) => open.has(x)).length).toBeLessThan(4);
-    expect((await POST(req(good))).status).toBe(400);
+    /* Modules not built yet, worked out each time, so the test keeps its
+     * meaning as more modules are built. */
+    const notYet = LIBRARY.filter((m) => !m.available && (m.group === "skill" || m.group === "job")).map((m) => m.n);
+    expect(notYet.length).toBeGreaterThanOrEqual(2);
+    const mixed = { ...good, picks: [320, 321, ...notYet.slice(0, 2)] };
+    expect(mixed.picks.filter((x) => open.has(x)).length).toBeLessThan(4);
+    expect((await POST(req(mixed))).status).toBe(400);
     expect(db.enrolment.update).not.toHaveBeenCalled();
     const built = LIBRARY.filter((m) => m.available && (m.group === "skill" || m.group === "job")).map((m) => m.n).slice(0, 4);
     expect(built).toHaveLength(4);
-    expect((await POST(req({ ...good, picks: [...built, 202] }))).status).toBe(200);
+    expect((await POST(req({ ...good, picks: [...built, notYet[0]] }))).status).toBe(200);
     expect(db.enrolment.update.mock.calls[0][0].data.picks).toEqual(built);
   });
 
