@@ -66,7 +66,6 @@ export const DIARY_LINES = [
   { key: "d-free", text: `${FREE} to 13:30: free.` },
   { key: "d-milo", text: "14:00 to 15:00: Milo, bath and tidy (booked)." },
   { key: "d-sat", text: "Saturday 6 March: closed." },
-  { key: "d-price", text: `Full groom: about two hours, ${PRICE}.` },
 ];
 
 export const MESSAGE_LINES = [
@@ -74,6 +73,7 @@ export const MESSAGE_LINES = [
   { key: "m-tom", text: "Tom R., public review, 3 stars, Wednesday 3 March 2027: \"Lovely groom, but Rufus came back with a small nick on his ear.\"" },
   { key: "m-card", text: "Your client card for Tom: 12 Mill Row. Rufus, spaniel. Wriggles when the clippers go near his ears." },
   { key: "m-voice", text: "How you write: short, warm, no exclamation marks, signed Kim." },
+  { key: "m-price", text: `Your price list: full groom, about two hours, ${PRICE}.` },
 ];
 
 export const DRAFT_LINES = [
@@ -90,7 +90,7 @@ export const DRAFT_LINES = [
  * word for word, and change only the three faults (a test checks this). */
 export const FIX_ASK = `Three fixes, and change nothing else. Gail: Friday from ${TAKEN} is taken, offer ${FREE} to 13:30. Tom: nothing from my notes and no address in a public reply; say sorry and ask him to message me. Reviews: no reward and no star rating, just ask for an honest review.`;
 export const FIXED_BOOKING = `Friday from ${FREE} to 13:30 is free. Shall I put Biscuit in for a full groom then?`;
-export const FIXED_REVIEW = "I am sorry to hear that. Please message me, and we will put it right. Kim";
+export const FIXED_REVIEW = "I am sorry to hear that. Please message me so we can talk about it. Kim";
 export const FIXED_ASK = "If you have a minute, an honest review helps other dog owners find me. Kim";
 const FIXED: Record<string, string> = { "g-2": FIXED_BOOKING, "t-2": FIXED_REVIEW, "r-2": FIXED_ASK };
 export const CORRECTED_LINES = DRAFT_LINES.map((l) => FIXED[l.key] ?? l.text);
@@ -102,7 +102,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Three drafts for Friday",
   task: "Check the three drafts before anything goes. Your diary and the messages are in the tabs beside them.",
-  scene: `For this practice you run ${BUSINESS} on your own. You use {{tool}} on your phone with a business account. At the end of Wednesday, after your last dog, you asked it for three drafts.`,
+  scene: `For this practice you run ${BUSINESS} on your own. You use {{tool}} on your phone with a business account. At the end of Wednesday, after your last dog, you gave it the messages and your notes, not your diary, and asked it for three drafts.`,
   prompt: PROMPT,
   docs: [
     {
@@ -124,7 +124,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Diary",
       kind: "doc",
       title: "Diary",
-      meta: "Your diary and price list, as at Wednesday 3 March 2027",
+      meta: "Your diary, as at Wednesday 3 March 2027. Not given to the tool.",
       lines: DIARY_LINES,
     },
     {
@@ -132,7 +132,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Messages",
       kind: "doc",
       title: "Messages and notes",
-      meta: "What came in this week, and your own notes",
+      meta: "What came in this week, and your own notes. Given to the tool.",
       lines: MESSAGE_LINES,
     },
   ],
@@ -147,7 +147,7 @@ const CHECK_RUN: CheckRunPractise = {
         doc: "reply",
         right: ["g-2"],
         hint: "Put the booking next to Friday in your diary.",
-        wrong: { "g-3": "Two hours and the price match your price list." },
+        wrong: { "g-3": "Two hours and the price match the price list in your notes." },
       },
       found: `Found it: Friday at ${TAKEN}.`,
       missed: "It was the booking line.",
@@ -167,13 +167,13 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: the clipper note and 12 Mill Row.",
       missed: "It was the line about Rufus's ear.",
-      why: "A review reply is public. Tom posted his name, Rufus's and the nick, not where he lives or how Rufus behaves: the address and the clipper note came from your client card. Saying more about a client or their visit gives away personal details. Say sorry, stay general, and take the rest to a private message.",
+      why: "A review reply is public. Tom posted his name, Rufus's and the nick, not where he lives or how Rufus behaves: the address and the clipper note came from your client card. Saying more about a client or their visit gives away personal details. And you never offered to pop round on Monday: that is a promise the tool made up. Say sorry, stay general, and take the rest to a private message.",
     },
     {
       id: "ask",
       label: "Check against the law",
       title: "Can every message go as it is?",
-      task: "Click the line that the law on reviews and the CMA's guidance rule out.",
+      task: "Click the line that needs to change because of the law on reviews and the CMA's guidance.",
       view: "reply",
       pick: {
         doc: "reply",
@@ -201,7 +201,7 @@ const CHECK_RUN: CheckRunPractise = {
           {
             text: RIGHT_NEXT,
             right: true,
-            why: `Corrected, they keep every line that was right, offer Gail ${FREE}, keep Tom's address private and ask for honest reviews. You press send on each one.`,
+            why: `Corrected, they keep every line that was right, offer Gail ${FREE}, keep Tom's address and Rufus's behaviour note out of the public reply, and ask for honest reviews. You press send on each one.`,
           },
           {
             text: "Send Gail's reply now, and check the other two later this week.",
@@ -277,7 +277,7 @@ export const FLUENT_MODULE_352: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · reviews",
       heading: "Public replies and honest reviews.",
-      lead: "Our rule for public replies, then what the law and the CMA's guidance say, each in its own strength.",
+      lead: "Our rule for public replies, what the law and the CMA's guidance say, each in its own strength, and our advice on who you ask.",
       cards: [
         { title: "Every public word", tag: "Public replies", tint: "crit", body: "Confirming someone is a client, or saying anything about their visit, can give away personal details. Thank them, stay general, and offer to talk privately. No address, no number, and nothing from your notes about the dog's health or behaviour." },
         {
@@ -293,6 +293,7 @@ export const FLUENT_MODULE_352: ModuleManifest = {
           body: "A reward for a review is not banned in itself: consumers must be told the review was rewarded, and it must still be genuine. Asking for five-star reviews in exchange for free products is one of its examples of what is banned. Simplest: ask everyone for an honest review, with no reward.",
           sources: [CMA208],
         },
+        { title: "Who you ask", tag: "Our advice", tint: "I", body: "Only message clients who are happy to hear from you, and stop when someone asks. Ask everyone the same way, for an honest review." },
       ],
     },
     {

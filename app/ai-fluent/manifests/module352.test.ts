@@ -96,7 +96,11 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     expect(step("ask").why).toMatch(/It asks for five stars, not an honest review, and nothing asks the client to say they got money off/);
     expect(all).not.toMatch(/discount for a review (is|counts)|money off for a review counts/i);
     /* our own rules carry no official link */
-    for (const t of ["Every booking", "Every public word", "Fill the diary", "In your own voice"]) expect(card(t).sources, t).toBeUndefined();
+    for (const t of ["Every booking", "Every public word", "Fill the diary", "In your own voice", "Who you ask"]) expect(card(t).sources, t).toBeUndefined();
+    expect(card("Who you ask").tag).toBe("Our advice");
+    expect(card("Who you ask").body).toMatch(/Only message clients who are happy to hear from you, and stop when someone asks/);
+    expect(step("ask").task).toBe("Click the line that needs to change because of the law on reviews and the CMA's guidance.");
+    expect(all).not.toMatch(/rule out|not yet confirmed|working wording|\bthe owner\b/i);
     expect(all).not.toMatch(/\bfine[sd]\b|penalt|criminal|prosecut|required by law|is illegal/i);
   });
 
@@ -121,6 +125,14 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     expect(file()).toMatch(/Wednesday 3 March 2027/);
     expect(file()).toMatch(/Friday 5 March 2027/);
     expect(file()).toMatch(/Saturday 6 March: closed/);
+  });
+
+  it("draws every line from what the tool was given: the messages and notes, not the diary", () => {
+    expect(P.scene).toMatch(/you gave it the messages and your notes, not your diary/);
+    expect(doc("diary").meta).toMatch(/Not given to the tool/);
+    const given = strings(doc("messages")).join("\n").toLowerCase();
+    for (const t of ["about two hours", PRICE.toLowerCase(), "gail", "tom r."]) expect(given, t).toContain(t);
+    expect(strings(doc("diary")).join("\n")).not.toContain(PRICE);
   });
 
   it("plants exactly three faults, each in a different place; every other line is in the file", () => {
@@ -191,7 +203,9 @@ describe("AI Fluent 352, Clients, bookings and reviews", () => {
     expect(CORRECTED_LINES[6]).toBe(FIXED_ASK);
     expect(FIXED_BOOKING).toContain(FREE);
     expect(FIXED_REVIEW).not.toMatch(/Mill Row|wriggl|Rufus/);
-    expect(FIXED_REVIEW).toMatch(/Please message me/);
+    expect(FIXED_REVIEW).toBe("I am sorry to hear that. Please message me so we can talk about it. Kim");
+    expect(step("next").choose!.options.find((o) => o.right)!.why).toMatch(/keep Tom's address and Rufus's behaviour note out of the public reply/);
+    expect(step("public").why).toMatch(/you never offered to pop round on Monday: that is a promise the tool made up/);
     expect(FIXED_ASK).toMatch(/honest review/);
     expect(FIXED_ASK).not.toMatch(/off|star|free|discount/i);
     expect(CORRECTED_LINES.join("\n")).not.toMatch(/Mill Row|5-star|10 per cent|from 9:00 to 11:00 is free|wriggl/);
