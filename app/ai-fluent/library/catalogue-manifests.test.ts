@@ -48,6 +48,7 @@ const OLD_PROMISES: Record<number, string> = {
   304: "Write commentary where every reason has a source.",
   305: "Code transactions and spot pay changes before payday, with AI as a second pair of eyes.",
   312: "Turn what an expert knows into training that is right.",
+  315: "Go from notes to minutes a board will approve.",
   320: "Get the right information out of a drawing without trusting it to measure.",
   323: "Turn a site visit into a draft without a word you did not see.",
   324: "Finish the paperwork before you leave site.",
