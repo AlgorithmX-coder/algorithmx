@@ -4,9 +4,10 @@ import { getAdminContext, orgRefOf } from "@/app/lib/aiClearedAdmin";
 import { parseAiRules } from "@/app/lib/firmAiRules";
 import { saveFirmAiRules } from "@/app/lib/firmAiRulesStore";
 
-/* PUT /api/org/ai-rules: the firm's own AI rules, shown in the rules
- * panel of every module its people take (owner, 2026-12-10). Only an
- * ADMIN or MANAGER of the firm may save them. The firm is the caller's
+/* PUT /api/org/ai-rules: who the firm's people should ask about AI, shown
+ * in the rules panel of every module they take (owner, 2026-12-10). Tool
+ * lists are refused (owner, 2026-12-15). Only an
+ * ADMIN or MANAGER of the firm may save it. The firm is the caller's
  * own, worked out from their session (staff name it with ?org= from the
  * ops console); whatever the body says about an organisation is ignored. */
 export async function PUT(req: NextRequest) {

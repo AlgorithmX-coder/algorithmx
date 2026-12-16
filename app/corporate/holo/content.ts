@@ -47,11 +47,6 @@ export const AXC = {
         href: "#pricing"
       },
       {
-        id: "policy",
-        label: "Free policy",
-        href: "#policy"
-      },
-      {
         id: "questions",
         label: "Questions",
         href: "#questions"
@@ -445,7 +440,7 @@ export const AXC = {
           "Works in Copilot, ChatGPT, Claude and Gemini",
           "Work data stays in your company's accounts",
           "Staff still get the result they came for",
-          "A starter AI policy written from your answers"
+          "Practised in the AI tool your team uses"
         ]
       },
       {
@@ -491,7 +486,7 @@ export const AXC = {
       plain: "One seat per person. ",
       gradient: "All three courses included."
     },
-    lede: "Per person, per year, plus VAT. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register, the free policy and each quarterly Threat Briefing the day it is released.",
+    lede: "Per person, per year, plus VAT. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register and each quarterly Threat Briefing the day it is released.",
     unit: "per person, per year, plus VAT",
     included: [
       "AI Cleared",
@@ -545,29 +540,6 @@ export const AXC = {
       }
     ]
   },
-  policy: {
-    id: "policy",
-    eyebrow: "// Free · Your AI use policy",
-    headline: "Six answers. A policy your firm can adopt today.",
-    headlineParts: {
-      plain: "Six answers. ",
-      gradient: "A policy your firm can adopt today."
-    },
-    lede: "Every firm needs one before the first member of staff opens Copilot. Answer six questions and the policy writes itself, in plain English, with your tools, your data rules and your contact in it. Download the PDF or email yourself a copy, free.",
-    regLine: {
-      text: "Two duties already apply. Read them in plain English:",
-      links: [
-        {
-          label: "EU AI Act, Article 4",
-          href: "/corporate/eu-ai-act"
-        },
-        {
-          label: "UK GDPR and the ICO",
-          href: "/corporate/uk-gdpr"
-        }
-      ]
-    }
-  },
   faq: {
     id: "questions",
     eyebrow: "// Before you ask",
@@ -579,7 +551,7 @@ export const AXC = {
     items: [
       {
         q: "What does one seat include?",
-        a: "All three courses for one person, for a year: AI Cleared, AI Fluent and Cyber Awareness, open from day one in any order. Each new Cyber Awareness module reaches every seat the day it goes live, and every seat includes the team register and the free policy."
+        a: "All three courses for one person, for a year: AI Cleared, AI Fluent and Cyber Awareness, open from day one in any order. Each new Cyber Awareness module reaches every seat the day it goes live, and every seat includes the team register."
       },
       {
         q: "How do you keep up with how fast attacks change?",
@@ -603,7 +575,7 @@ export const AXC = {
       },
       {
         q: "Does it make us compliant?",
-        a: "It gives you training and a record of it: a register showing who has finished each course, module by module, which is the kind of evidence auditors, insurers and clients ask to see. Your own policies and legal advice stay yours, and the free policy below is written as a starting point for your review."
+        a: "It gives you training and a record of it: a register showing who has finished each course, module by module, which is the kind of evidence auditors, insurers and clients ask to see. Your own policies and legal advice stay yours."
       },
       {
         q: "How is it licensed?",
@@ -619,7 +591,7 @@ export const AXC = {
       plain: "Thinking of ",
       gradient: "securing your firm?"
     },
-    lede: "Tell us your headcount and the tools in use. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.",
+    lede: "Tell us your headcount. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.",
     emailLine: {
       text: "Prefer email? ",
       link: {
@@ -703,27 +675,6 @@ export const AXC = {
           ]
         },
         {
-          id: "corp-tools",
-          label: "AI tools in use",
-          type: "toggle-chips",
-          options: [
-            "Microsoft 365 Copilot",
-            "ChatGPT",
-            "Gemini",
-            "Claude",
-            "Other",
-            "Not sure yet"
-          ],
-          optionValues: [
-            "copilot",
-            "chatgpt",
-            "gemini",
-            "claude",
-            "other",
-            "unsure"
-          ]
-        },
-        {
           id: "corp-message",
           label: "Anything else (optional)",
           type: "textarea",
@@ -789,10 +740,6 @@ export const AXC = {
           {
             name: "Security and data handling",
             href: "/corporate/security"
-          },
-          {
-            name: "Free AI use policy",
-            href: "/corporate#policy"
           },
           {
             name: "Terms",

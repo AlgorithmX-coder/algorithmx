@@ -160,7 +160,7 @@ export default function Gemini(props: ToolProps) {
       <main className="gem-main" data-empty={empty ? "1" : "0"}>
         {empty && <div className="gem-glow" aria-hidden />}
         <header className="gem-top">
-          {tempShown && <button type="button" className="gem-ib temp" data-on={x.temporary ? "1" : undefined} aria-label="Temporary chat" onClick={() => x.setTemporary(!x.temporary)}><D n="chatDashed" dashed /></button>}
+          {tempShown && <button type="button" className="gem-ib temp" data-on={x.temporary ? "1" : undefined} aria-label="Temporary chat" onClick={() => x.setTemporary(!x.temporary)}><D n="dotPencil" /></button>}
           {free && <button type="button" className="gem-upg" onClick={() => sim.say(UPGRADE_NOTE)}>Upgrade</button>}
           <button type="button" className="gem-ib apps" aria-label="Google apps" onClick={() => sim.say(opensText("the Google apps"))}><svg viewBox="0 0 24 24" aria-hidden>{[6, 12, 18].flatMap((y) => [6, 12, 18].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" fill="currentColor" />))}</svg></button>
           <span className="gem-av" data-tier={tier} role="button" tabIndex={0} aria-expanded={x.menu} onClick={() => x.setMenu(!x.menu)} title={work ? `${learnerName} (${firmName})` : learnerName}>{initials(learnerName)}</span>

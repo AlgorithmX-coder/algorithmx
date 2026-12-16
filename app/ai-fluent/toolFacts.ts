@@ -1167,6 +1167,41 @@ export const TOOL_FACTS: ToolFact[] = [
     checked: C,
   },
 
+  /* ---------------- Finance (module 304) ----------------
+   * From notes 03, 05 and 08, corrected by 12 and 13, each line re-opened
+   * on the maker's page on 15 December 2026. ChatGPT and Gemini have no
+   * finance-only feature: their spreadsheet lines cover them. */
+  {
+    tool: "copilot",
+    topic: "finance",
+    feature: "Finance skills in Excel",
+    detail: "Finance skills in Copilot in Excel are generally available. Accounting skills, for reconciliations, journals and reporting against plan, are Frontier only: you may not have them yet.",
+    uk: "not-stated",
+    plan: "Where Copilot in Excel is on",
+    source: "https://www.microsoft.com/copilot/blog/2026/10/29/microsoft-copilot-for-finance-purpose-built-for-the-way-finance-teams-work/",
+    checked: C,
+  },
+  {
+    tool: "copilot",
+    topic: "finance",
+    feature: "Finance plugin for Cowork",
+    detail: "Works across several files and chats, such as a close review pack. Microsoft says finance staff keep control of every decision and approval that follows.",
+    uk: "not-stated",
+    plan: "Cowork, where your company has it: you may not have this yet",
+    source: "https://www.microsoft.com/copilot/blog/2026/10/29/microsoft-copilot-for-finance-purpose-built-for-the-way-finance-teams-work/",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "finance",
+    feature: "Finance plugin",
+    detail: "Month-end close, journal entries, reconciliations and variance analysis. Anthropic says a qualified finance professional should review every output before reporting or filing.",
+    uk: "not-stated",
+    plan: "Plan not stated: you may not have this yet",
+    source: "https://claude.com/marketplace/plugins/finance",
+    checked: C,
+  },
+
   /* ---------------- AI that clicks for you (module 210) ---------------- */
   {
     tool: "copilot",
