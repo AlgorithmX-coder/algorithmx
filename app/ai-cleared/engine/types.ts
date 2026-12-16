@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule" | "finance" | "clicks" | "instruct" | "mail" | "docs" | "meetings" | "research";
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule" | "finance" | "clicks" | "instruct" | "mail" | "docs" | "meetings" | "research" | "photos";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -686,12 +686,33 @@ export interface CheckRunPlan {
   titleBlock: { x: number; y: number; w: number; firm: string; rows: { label: string; value: string }[]; revisions: string[][] };
   alt: string;
 }
+/* A photo of handwriting (module 211): a whiteboard drawn by the player,
+ * with a slight tilt, a frame and shade, the lines in a handwriting face.
+ * Every line is a pick target read by its label, which must be fair: it
+ * says what a careful reader can see, never the answer. In a line's text,
+ * "{7}" draws a seven that can pass for a one until you look closely, and
+ * "{smear}" a rubbed-out patch nobody can read. */
+export interface CheckRunPhotoLine {
+  key: string;
+  text: string;
+  /* What a screen reader hears for the line. */
+  label: string;
+  ink?: "black" | "blue" | "red" | "green";
+  /* Small, in the bottom corner: easy to overlook. */
+  corner?: boolean;
+}
+export interface CheckRunPhoto {
+  surface: "whiteboard";
+  /* The whole photo, for a screen reader. */
+  alt: string;
+  lines: CheckRunPhotoLine[];
+}
 export interface CheckRunDoc {
   id: string;
   /* The file tab's label: "Complaints log.xlsx". */
   tab: string;
   /* "reply" is the AI's answer, drawn under the learner's question. */
-  kind: "reply" | "doc" | "sheet" | "drawing" | "folder";
+  kind: "reply" | "doc" | "sheet" | "drawing" | "folder" | "photo";
   title: string;
   meta?: string;
   lines?: CheckRunLine[];
@@ -702,6 +723,8 @@ export interface CheckRunDoc {
   /* Small labels to pick, such as the door tags on a sheet. */
   chips?: { label: string; items: { key: string; text: string }[] };
   plan?: CheckRunPlan;
+  /* A photo the learner took, drawn by the player (no picture file). */
+  photo?: CheckRunPhoto;
 }
 export interface CheckRunChoice {
   text: string;
