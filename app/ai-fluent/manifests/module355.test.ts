@@ -151,6 +151,8 @@ describe("AI Fluent 355, Ask your data a question", () => {
     expect(JSON.stringify({ ...M, n: 0 })).not.toMatch(/\b355\b/);
     expect(all).not.toMatch(/saves? (an|\d+) (hour|minute)/i);
     expect(M.sim?.company).toBe("Pellbrook Garden Supplies");
+    /* the dated line under each tool fact does the dating, not the heading */
+    expect(all).not.toMatch(/this month/i);
     for (const a of all.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []) expect(a).toMatch(/\.example$/);
   });
 });
