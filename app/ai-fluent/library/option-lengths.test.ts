@@ -17,7 +17,7 @@ function questionsOf(n: string, m: ModuleManifest): Question[] {
     for (const p of block.practises ?? []) {
       if (!("steps" in p) || !Array.isArray(p.steps)) continue;
       p.steps.forEach((s, i) => {
-        if (!s.choose) return;
+        if (!("choose" in s) || !s.choose) return;
         out.push({
           where: `${n} ${track} check ${i + 1} (${s.id})`,
           right: s.choose.options.filter((o) => o.right).map((o) => o.text),
