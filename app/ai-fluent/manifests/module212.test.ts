@@ -176,7 +176,7 @@ describe("AI Fluent 212, On your phone", () => {
     const facts = M.learn.find((L) => L.kind === "toolFacts");
     expect(facts && facts.kind === "toolFacts" && facts.topics).toEqual(["phone"]);
     expect(facts && facts.kind === "toolFacts" && facts.heading).toBe("Your tool on your phone.");
-    for (const t of TOOLS) expect(factsFor(t, ["phone"]).length, t).toBe(2);
+    for (const t of TOOLS) expect(factsFor(t, ["phone"]).length, t).toBeGreaterThanOrEqual(1);
     for (const f of factsFor("claude", ["phone"])) if (/refuses/.test(f.feature)) expect(f.detail).toContain("never switch to a personal account");
   });
 

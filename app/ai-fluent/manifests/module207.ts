@@ -175,7 +175,7 @@ export const FLUENT_MODULE_207: ModuleManifest = {
         { title: "Figures change", tag: "Prices, times, names", tint: "warn", body: "Lead times, charges, opening hours, who to contact. Saved in spring, a line can still be quoted in autumn." },
         { title: "It sounds just as sure", tag: "No warning", tint: "crit", body: "An out-of-date line gives a confident, wrong answer. Nothing on the screen tells you it is old." },
         { title: "Fix the line, not the reply", tag: "At the source", tint: "ok", body: "Correct one reply and the next one repeats the mistake. Change or remove the saved line." },
-        { title: "Read them when things change", tag: "Review", body: "New prices, a new process, a new manager: read your saved lines and memories again. In ChatGPT and Copilot, deleting a chat does not delete a saved memory." },
+        { title: "Read them when things change", tag: "Review", body: "New prices, a new process, a new manager: read your saved lines and memories again. In Copilot, deleting a chat does not delete a saved memory, and in ChatGPT it may not." },
       ],
     },
     {

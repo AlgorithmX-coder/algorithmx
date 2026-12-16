@@ -199,7 +199,7 @@ export const FLUENT_MODULE_209: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · while you are away",
       heading: "It runs whether or not you are watching.",
-      lead: "That is the point of a schedule. Claude says its scheduled tasks run even when your computer is off. So nobody looks at a run unless you do.",
+      lead: "That is the point of a schedule. Claude says its scheduled tasks run even when your computer is asleep. So nobody looks at a run unless you do.",
       cards: [
         { title: "Completed means it ran", tag: "Not that it is right", tint: "warn", body: "A run that read the wrong file still says it completed. The status tells you it finished, nothing more." },
         { title: "A missing file does not stop it", tag: "Unless you say so", tint: "crit", body: "If the file it needs is not there, it may use whatever it finds. Tell it what to do when the file is missing." },
