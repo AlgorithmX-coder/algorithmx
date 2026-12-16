@@ -20,7 +20,8 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const all = strings([M.learn, block, M.promise, M.title, M.practiseLine]).join("\n");
 const doc = (id: string) => P.docs.find((d) => d.id === id)!;
 const text = (id: string, key: string) => doc(id).lines!.find((l) => l.key === key)!.text;
-const cell = (key: string) => doc("job").table!.rows.find((r) => r.key === key)!.cells[1];
+/* a job sheet line "Customer: Mrs J Hayle" gives its value */
+const cell = (key: string) => doc("job").lines!.find((l) => l.key === key)!.text.split(": ")[1];
 const step = (id: string) => P.steps.find((s) => s.id === id)!;
 
 describe("AI Fluent 212, On your phone", () => {

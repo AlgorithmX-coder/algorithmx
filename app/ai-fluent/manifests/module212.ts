@@ -63,19 +63,17 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "job",
       tab: "Job sheet",
-      kind: "sheet",
+      kind: "doc",
       title: "Job sheet",
       meta: "Today's 14:00 visit",
-      table: {
-        columns: ["Item", "Detail"],
-        rows: [
-          { key: "j-name", cells: ["Customer", "Mrs J Hayle"] },
-          { key: "j-where", cells: ["Address", "14 Orchard Road"] },
-          { key: "j-time", cells: ["Booked", "14:00"] },
-          { key: "j-job", cells: ["Job", "Boiler losing pressure"] },
-          { key: "j-price", cells: ["Call-out quoted", `£${QUOTED}`] },
-        ],
-      },
+      /* a phone shows the sheet as label and value, one field a line */
+      lines: [
+        { text: "Customer: Mrs J Hayle", key: "j-name" },
+        { text: "Address: 14 Orchard Road", key: "j-where" },
+        { text: "Booked: 14:00", key: "j-time" },
+        { text: "Job: Boiler losing pressure", key: "j-job" },
+        { text: `Call-out quoted: £${QUOTED}`, key: "j-price" },
+      ],
     },
   ],
   steps: [
@@ -85,9 +83,9 @@ const CHECK_RUN: CheckRunPractise = {
       title: "The text says Mrs Hale.",
       task: "Open the job sheet and click the customer's name.",
       view: "job",
-      pick: { doc: "job", right: ["j-name"], hint: "The first row." },
+      pick: { doc: "job", right: ["j-name"], hint: "The first line." },
       found: "Found it: Mrs Hayle.",
-      missed: "It was the customer row: Mrs J Hayle.",
+      missed: "It was the customer line: Mrs J Hayle.",
       why: "Dictation writes a name as it sounds, and Hale and Hayle sound the same. A name spelled wrong is the first thing a customer notices. Check every name against the job sheet or the contact.",
     },
     {
@@ -98,7 +96,7 @@ const CHECK_RUN: CheckRunPractise = {
       view: "job",
       pick: { doc: "job", right: ["j-price"], hint: "Look for the call-out." },
       found: `Found it: £${QUOTED}.`,
-      missed: `It was the call-out row: £${QUOTED}.`,
+      missed: `It was the call-out line: £${QUOTED}.`,
       why: `You quoted £${QUOTED}. Dictation typed sixty-five, and the text says £${HEARD}: £${UNDER} less than the quote, in writing, to the customer. Spoken numbers can be typed wrong. Check every price, time and number before you send.`,
     },
     {
