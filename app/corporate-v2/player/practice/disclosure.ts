@@ -43,6 +43,8 @@ export const PRACTICE_SENDS: Record<Practise["kind"], PracticeSends> = {
   reframe: NONE,
   triage: NONE,
   inspect: NONE,
+  /* Module 6: sorted and marked in the browser. */
+  approvals: NONE,
   /* AI Fluent. The AI Fluent grade route marks each send and the reply
      route answers it; a prompt is kept only if the learner saves it to
      their playbook. */
