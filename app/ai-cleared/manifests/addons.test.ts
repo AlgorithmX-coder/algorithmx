@@ -194,4 +194,10 @@ describe("AI Cleared add-ons", () => {
     expect(health).toMatch(/may need to consider/);
     expect(health).toMatch(/some staff may use products outside their setting's supervision/);
   });
+
+  it("health: labels the ICO personal data page as under review, as the page says", () => {
+    const labels = JSON.stringify(getModule(22)).match(/"label":"ICO:[^"]*"/g) ?? [];
+    expect(labels.some((l) => /what is personal data/.test(l) && /under review/.test(l))).toBe(true);
+    expect(labels.some((l) => /special category data/.test(l) && !/under review/.test(l))).toBe(true);
+  });
 });
