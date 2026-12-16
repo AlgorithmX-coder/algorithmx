@@ -115,6 +115,11 @@ button.tmr-ib {
   display: flex;
   flex-direction: column;
   background: var(--ibt-pane);
+  container: tmrmeet / inline-size;
+}
+/* the back arrow to the chat list shows only on a phone-width window */
+.tmr-back {
+  display: none;
 }
 .tmr-head {
   height: 56px;
@@ -806,10 +811,13 @@ button.tmr-barbtn {
     width: 300px;
   }
 }
-/* A window as narrow as a phone: the Copilot pane alone, until it is
- * closed, as Copilot opens in the Teams phone app. Beside it the meeting
- * would be squeezed to nothing and its header (Chat, Shared, Recap) would
- * print over the pane's own. */
+/* A window as narrow as a phone shows one pane at a time, as the Teams
+ * phone app does. With Copilot open, the Copilot pane alone until it is
+ * closed: beside it the meeting would be squeezed to nothing and its
+ * header would print over the pane's own. Otherwise the meeting, filling
+ * the width with a back arrow to the chat list, or the list (data-show,
+ * from Recap.tsx). At or under 700px the 236px list would leave the
+ * meeting under 400px. */
 @container ibt (max-width: 700px) {
   .tmr[data-copilot="true"] .tmr-meet {
     display: none;
@@ -818,6 +826,70 @@ button.tmr-barbtn {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
+  }
+  .tmr[data-show="meet"] .tmr-list,
+  .tmr[data-show="list"] .tmr-meet {
+    display: none;
+  }
+  .tmr[data-show="list"] .tmr-list {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    border-right: 0;
+  }
+  .tmr[data-show="meet"] .tmr-back {
+    display: grid;
+    margin-left: -6px;
+  }
+}
+
+/* A meeting narrower than its header (a phone, or Copilot open beside it
+ * on a tablet): the tabs take a row of their own under the title, so
+ * nothing runs past the meeting's edge or into the Copilot pane. Narrower
+ * still, the extra buttons (meeting details, open in a new window, Share,
+ * more options) and then the tile give way, never Join or Copilot. */
+@container tmrmeet (max-width: 600px) {
+  .tmr-head {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 8px 10px 0 16px;
+  }
+  .tmr-title {
+    flex: 1 1 0;
+    max-width: none;
+    font-size: 16px;
+  }
+  .tmr-tabs {
+    order: 1;
+    flex: 1 0 100%;
+    height: 44px;
+    margin-left: -8px;
+  }
+  .tmr-tab[data-active="true"]::after {
+    bottom: -6px;
+  }
+}
+@container tmrmeet (max-width: 460px) {
+  .tmr-extra,
+  .tmr-vsep {
+    display: none;
+  }
+  .tmr-join {
+    padding: 0 12px;
+    margin-right: 2px;
+  }
+  .tmr-head-acts {
+    gap: 2px;
+  }
+}
+@container tmrmeet (max-width: 340px) {
+  .tmr-tile {
+    display: none;
+  }
+  .tmr-head {
+    gap: 6px;
+    padding-left: 12px;
   }
 }
 .tmr-cp-head {
