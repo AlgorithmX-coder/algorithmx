@@ -180,5 +180,6 @@ export function practiseSub(pr: Practise): string {
   if (pr.kind === "bins") return `${pr.requests.length} requests to sort`;
   if (pr.kind === "checkRun") return `${pr.steps.length} checks on one answer`;
   if (pr.kind === "taskRun") return "One job, start to finish";
+  if (pr.kind === "weekRun") return `${pr.mails.length} emails, ${pr.meetings.length} briefs, ${pr.drafts.length} drafts`;
   return pr.kind === "sandbox" ? "in the simulator" : pr.kind === "sort" ? "which tier is this" : pr.kind === "situations" ? "ten situations" : pr.kind === "reframe" ? `${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][pr.requests.length] ?? pr.requests.length} everyday requests` : pr.kind === "inspect" ? "a document to check" : pr.kind === "triage" ? "six incidents" : pr.kind === "loop" ? `${pr.turns.length} send${pr.turns.length === 1 ? "" : "s"}, scored on the rubric` : pr.kind === "spot" ? "find the planted mistake" : pr.kind === "moments" ? "spot the moment" : pr.kind === "inbox" ? "triage the inbox" : pr.kind === "phone" ? "a day of sign-in prompts" : pr.kind === "scene" ? "spot the risk" : pr.kind === "outbox" ? "check the outbox" : pr.kind === "payments" ? "a week of payment requests" : pr.kind === "calls" ? "a week of incoming calls" : pr.kind === "reports" ? "a day of reports to write" : "check the sources";
 }
