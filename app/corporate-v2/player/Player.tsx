@@ -277,10 +277,12 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const onComplete = useCallback(
     (r: PracticeResult) => {
       if (r.bestVerdict) setBestVerdict((v) => bestOfVerdict(v, r.bestVerdict));
-      if (r.bestFluent) setBestFluent((v) => bestOfFluent(v, r.bestFluent));
+      /* A Fluent grade belongs to AI Fluent: AI Cleared Module 7 reuses the
+       * spot practice, and its check is not a graded send. */
+      if (r.bestFluent && course === "ai-fluent") setBestFluent((v) => bestOfFluent(v, r.bestFluent));
       go(cur + 1);
     },
-    [go, cur],
+    [go, cur, course],
   );
   const recordAttempt = useCallback<PracticeProps["recordAttempt"]>((b) => queues?.attempt.push([{ type: "attempt", course, module: manifest.n, ...b }]), [queues, course, manifest.n]);
 

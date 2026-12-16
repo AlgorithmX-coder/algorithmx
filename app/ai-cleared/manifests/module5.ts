@@ -176,7 +176,7 @@ export const MODULE_5: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 5 of 5 · about 20 minutes",
+      eyebrow: "Module 5 of 7 · about 20 minutes",
       heading: "The AI nobody chose, and the day it has already happened.",
       lead: "Most leaks are not a decision. They are an extension somebody installed, a note-taker that joined a call, an app on a phone, or a copy of a real AI tool. This module is how to spot them, when to say AI was used, and the four steps for the day you realise something has already gone in. It ends with the final assessment.",
       cta: "Start",

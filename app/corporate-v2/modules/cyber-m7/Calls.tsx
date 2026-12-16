@@ -24,6 +24,7 @@ import {
   bestOn,
   clockOf,
   coachOptionsAt,
+  framing,
   headline,
   holdFor,
   phoneDisplay,
@@ -113,10 +114,11 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
   const endedCount = walks.filter((w) => w.ended).length;
   const rightCount = walks.filter((w) => rightOn(w)).length;
   const genuineCount = calls.filter((c) => c.genuine).length;
+  const words = framing(total);
 
   useEffect(() => {
     const week = (
-      <ol className="cm7-week" aria-label="Calls this week">
+      <ol className="cm7-week" aria-label={words.stripLabel}>
         {calls.map((c, i) => {
           const state = !summary && i === at ? "current" : !walks[i].ended ? "upcoming" : rightOn(walks[i]) ? "right" : "wrong";
           return (
@@ -129,7 +131,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
         })}
         <li>
           <button type="button" data-state={summary ? "current" : "end"} disabled={summary || endedCount < total} onClick={() => go(total)}>
-            Week done
+            {words.endLabel}
           </button>
         </li>
       </ol>
@@ -137,17 +139,23 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
 
     if (summary) {
       setCoach({
-        eyebrow: "Practise · a week of incoming calls",
-        title: "That was your week.",
+        eyebrow: words.eyebrow,
+        title: words.summaryTitle,
         children: (
           <>
             {week}
-            <p className="cv2-p">
-              <b>
-                {rightCount} of {total}
-              </b>{" "}
-              handled safely. {genuineCount} of the {total} callers were genuine, and each was happy to be checked. The habit under every call: an unusual request gets a check the caller cannot control, before anything is done.
-            </p>
+            {total === 1 ? (
+              <p className="cv2-p">
+                <b>{rightCount ? "Handled safely." : "Not handled safely."}</b> The habit: an unusual request gets a check the caller cannot control, before anything is done.
+              </p>
+            ) : (
+              <p className="cv2-p">
+                <b>
+                  {rightCount} of {total}
+                </b>{" "}
+                handled safely. {genuineCount} of the {total} callers were genuine, and each was happy to be checked. The habit under every call: an unusual request gets a check the caller cannot control, before anything is done.
+              </p>
+            )}
             <ol className="cm7-log">
               {calls.map((c, i) => {
                 const ok = rightOn(walks[i]);
@@ -269,7 +277,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     }
 
     setCoach({
-      eyebrow: "Practise · a week of incoming calls",
+      eyebrow: words.eyebrow,
       title: `${t(call.caller)}, ${t(call.role)}`,
       task,
       children: (
@@ -280,7 +288,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
       ),
       hint: `Call ${at + 1} of ${total}`,
       back: at > 0 ? () => go(at - 1) : onBack,
-      next: { label: at === total - 1 ? "See your week" : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
+      next: { label: at === total - 1 ? words.toSummary : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, t, setCoach, onComplete, onBack]);

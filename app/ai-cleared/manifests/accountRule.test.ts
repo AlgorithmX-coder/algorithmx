@@ -4,6 +4,8 @@ import { MODULE_2 } from "./module2";
 import { MODULE_3 } from "./module3";
 import { MODULE_4 } from "./module4";
 import { MODULE_5 } from "./module5";
+import { MODULE_6 } from "./module6";
+import { MODULE_7 } from "./module7";
 import { VENDORS } from "../content/vendors";
 
 /* The account rule (build spec section 1): in the company's account, client
@@ -37,7 +39,7 @@ describe("the account rule: passwords are the only never", () => {
     expect(breaksAccountRule({ why: "Passwords never go in, even payroll ones." })).toHaveLength(0);
   });
 
-  it("holds in all five modules, the final bank and the vendor facts", () => {
-    expect(breaksAccountRule([MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, VENDORS])).toEqual([]);
+  it("holds in every module, the final bank and the vendor facts", () => {
+    expect(breaksAccountRule([MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, VENDORS])).toEqual([]);
   });
 });

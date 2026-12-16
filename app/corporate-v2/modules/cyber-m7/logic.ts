@@ -150,3 +150,13 @@ export function clockOf(time: string): { time: string; date: string } {
   const [day, hm] = time.split(" ");
   return { time: hm ?? time, date: DAYS[day] ?? DAYS.Fri };
 }
+
+/* ---------- one call, or a week of them ---------- */
+
+/* The practice's own words, read from how many calls it has: Cyber
+ * Awareness Module 7 runs a week of five; AI Cleared Module 7 runs one. */
+export function framing(total: number): { eyebrow: string; summaryTitle: string; stripLabel: string; endLabel: string; toSummary: string } {
+  return total === 1
+    ? { eyebrow: "Practise · one incoming call", summaryTitle: "That was the call.", stripLabel: "The call", endLabel: "Done", toSummary: "See how it went" }
+    : { eyebrow: "Practise · a week of incoming calls", summaryTitle: "That was your week.", stripLabel: "Calls this week", endLabel: "Week done", toSummary: "See your week" };
+}

@@ -122,7 +122,7 @@ export const MODULE_6: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 6 · about 20 minutes",
+      eyebrow: "Module 6 of 7 · about 20 minutes",
       heading: "When the tool does things, not just says things.",
       lead: "Some AI tools can now take steps for you: open files, save them, send an email. That is useful, and it means the tool can also do the wrong thing for you. This module is how to keep it safe: what it may do alone, what it must ask you about, how to read the card it shows you, and how to stop it.",
       note: "Which tools can act, and what they ask before they do, depends on the tool, your plan and how your company has set it up.",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_7 } from "@/app/cyber-awareness/manifests/module7";
-import { clockOf, coachOptionsAt, displayName, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
+import { clockOf, coachOptionsAt, displayName, framing, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
 
 const CALLS = (Object.values(AWARENESS_MODULE_7.tracks)[0]!.practise as CallsPractise).calls;
 const byCaller = (name: string, genuine?: boolean) => CALLS.findIndex((c) => c.caller === name && (genuine === undefined || c.genuine === genuine));
@@ -127,5 +127,12 @@ describe("what the screens show", () => {
   it("puts each call on its day in the week ending Friday 4 December 2026", () => {
     expect(clockOf("Mon 09:10")).toEqual({ time: "09:10", date: "30/11/2026" });
     expect(clockOf("Fri 10:20")).toEqual({ time: "10:20", date: "04/12/2026" });
+  });
+});
+
+describe("framing", () => {
+  it("words a single call as one call and five as a week", () => {
+    expect(framing(1)).toMatchObject({ eyebrow: "Practise · one incoming call", summaryTitle: "That was the call.", toSummary: "See how it went" });
+    expect(framing(5)).toMatchObject({ eyebrow: "Practise · a week of incoming calls", summaryTitle: "That was your week.", toSummary: "See your week" });
   });
 });
