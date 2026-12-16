@@ -64,7 +64,10 @@ describe("AI Fluent 201, Email and calendar", () => {
     expect(step("count").title).toContain(`lists ${due.length - 1} emails`);
     const short = INBOX.find((m) => m.key === SKIPPED)!;
     expect(words(short.subject)).toBe(5);
-    expect(step("count").why).toContain("Five words");
+    expect(step("count").why).toContain("Five words from your manager");
+    /* the reason relies on Priya being the manager, so the scene says so */
+    expect(P.scene).toContain("Your manager is Priya Shah.");
+    expect(short.from).toBe("Priya Shah");
   });
 
   /* The faulty answer against its sources, line by line: every difference
@@ -82,7 +85,8 @@ describe("AI Fluent 201, Email and calendar", () => {
     /* the list: each "Today" has a source that asks for today */
     const rows = doc("reply").table!.rows;
     expect(rows.map((r) => r.cells[2])).toEqual(["Today", "Today"]);
-    expect(text("thread", "t4")).toContain("let me know today");
+    expect(text("thread", "t4")).toContain("Please let me know on Monday.");
+    expect(P.scene).toContain("It is Monday 11 January.");
     expect(subject("i-kerry")).toContain("today please");
     expect(rows[1].cells[1]).toBe("Lunch numbers for Thursday");
     /* the invite's hour comes from the thread; only its day and time are wrong */

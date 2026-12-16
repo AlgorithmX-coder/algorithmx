@@ -9,7 +9,7 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Practise: the learner runs the office at a small arts charity. On a
  * Monday morning {{tool}}, on the charity's account and connected to the
  * work mailbox, sorted the inbox, summed up a thread with a venue, drafted
- * the reply and put a walk-round in the calendar. Planted: a six-word email
+ * the reply and put a walk-round in the calendar. Planted: a five-word email
  * from the manager left off the "reply today" list (Outlook's own
  * Prioritise says it skips very short mail), a walk-round booked from the
  * first answer in the thread when the last one moved it, and a draft that
@@ -45,7 +45,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Monday morning, sorted",
   task: "Run five checks on its list, its summary, the draft and the calendar entry before anything goes. Your inbox and the thread are in the tabs beside it.",
-  scene: `You run the office at ${CHARITY}, a small arts charity. {{tool}} is on the charity's account and connected to your work mailbox. It is Monday 11 January. You asked it to sort your morning, and it came back in seconds, tidy and sure of itself.`,
+  scene: `You run the office at ${CHARITY}, a small arts charity. Your manager is Priya Shah. {{tool}} is on the charity's account and connected to your work mailbox. It is Monday 11 January. You asked it to sort your morning, and it came back in seconds, tidy and sure of itself.`,
   prompt: `Go through my inbox since Friday. List what needs a reply today, sum up the ${VENUE} thread, draft my reply to Tom and put the walk-round in my calendar.`,
   docs: [
     {
@@ -96,7 +96,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "Tue 5 Jan, Tom: Thanks for your enquiry. The Loft seats 40 and is free on Wednesday 17 February for your away day.", key: "t1" },
         { text: "Tue 5 Jan, you: Lovely. Could we come and see it first?", key: "t2" },
         { text: "Wed 6 Jan, Tom: Of course. Thursday 21 January at 2pm works for a walk-round. It takes about an hour.", key: "t3" },
-        { text: "Fri 8 Jan, Tom: Sorry, Thursday has gone. Can we do Friday 22 January at 10am instead? Please let me know today.", key: "t4" },
+        { text: "Fri 8 Jan, Tom: Sorry, Thursday has gone. Can we do Friday 22 January at 10am instead? Please let me know on Monday.", key: "t4" },
         { text: `Fri 8 Jan, Tom: One more thing. Our day rate goes up on 1 February, from ${pounds(RATE_NOW)} to ${pounds(RATE_FEB)}. Book before then and it stays at ${pounds(RATE_NOW)}.`, key: "t5" },
       ],
     },
@@ -163,7 +163,7 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "send",
       label: "Your name on it",
-      title: "The draft and the invite now match the thread.",
+      title: "The new draft and invite look right.",
       task: "What happens before anything goes?",
       view: "reply",
       choose: {
