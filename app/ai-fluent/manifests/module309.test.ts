@@ -27,6 +27,7 @@ const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : [])
 const card = (t: string) => cards.find((c) => c.title === t)!;
 const CLC = "https://www.clc-uk.org/ai-and-technology-principles/";
 const CLC_SCAMS = "https://www.clc-uk.org/avoid-scams-when-buying-home/";
+const SRA = "https://www.sra.org.uk/solicitors/guidance/misuse-ai/";
 const status = (s: string) => s.match(/(Open|Closed)\.$/)?.[1];
 
 describe("AI Fluent 309, The conveyancing file", () => {
@@ -57,9 +58,12 @@ describe("AI Fluent 309, The conveyancing file", () => {
     /* the CLC's own Codes are mandatory, and the lead never suggests otherwise */
     expect(reg.lead).toMatch(/Its Code of Conduct and Codes are mandatory/);
     expect(reg.lead).toMatch(/Its page on scams is written for home buyers/);
-    expect(reg.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CLC], [CLC], [CLC_SCAMS]]);
-    /* only these three cards carry an official link; the rest is our own teaching */
-    expect(cards.filter((c) => (c.sources ?? []).length > 0).map((c) => c.title)).toEqual(["Accountable either way", "Human review", "What buyers are told"]);
+    expect(reg.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CLC], [CLC], [CLC_SCAMS], [SRA]]);
+    // The CLC pages cover CLC practices only: an SRA-regulated reader is sent to the SRA's notice.
+    const sraCard = reg.cards!.find((c) => c.title === "Regulated by the SRA?")!;
+    expect(sraCard.body).toMatch(/If the Solicitors Regulation Authority regulates your company, read its warning notice on the misuse of AI instead\./);
+    /* only these four cards carry an official link; the rest is our own teaching */
+    expect(cards.filter((c) => (c.sources ?? []).length > 0).map((c) => c.title)).toEqual(["Accountable either way", "Human review", "What buyers are told", "Regulated by the SRA?"]);
     /* only the catalogue's promise could say "rules"; nothing here does */
     expect(all).not.toMatch(/\brules?\b/i);
   });

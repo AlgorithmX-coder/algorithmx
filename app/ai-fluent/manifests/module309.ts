@@ -40,6 +40,12 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Written for home buyers; advice, not law. Quoted: "Always question
  * uninvited approaches in case it's a scam. Instead, contact the company
  * directly using a known email or phone number."
+ * SRA, "Misuse of AI - Warning notice", published 17 August 2026, read 16
+ * December 2026. Written for everyone the SRA regulates; a warning notice,
+ * not law. It says: "If you fail to have proper regard to this warning
+ * notice, you are at risk of disciplinary action." The module only points
+ * readers whose company the SRA regulates to it, since the CLC pages cover
+ * CLC practices alone.
  * Everything else (the three tracker checks, the client update cards) is our
  * own teaching and carries no official link. */
 
@@ -213,6 +219,7 @@ const CHECK_RUN: CheckRunPractise = {
 };
 
 const CLC = { label: "Council for Licensed Conveyancers, AI and Technology Principles, updated 30 November 2026", href: "https://www.clc-uk.org/ai-and-technology-principles/" };
+const SRA = { label: "SRA, Misuse of AI (warning notice), 17 August 2026", href: "https://www.sra.org.uk/solicitors/guidance/misuse-ai/" };
 const CLC_SCAMS = { label: "Council for Licensed Conveyancers, How to avoid scams when buying a home", href: "https://www.clc-uk.org/avoid-scams-when-buying-home/" };
 
 export const FLUENT_MODULE_309: ModuleManifest = {
@@ -264,6 +271,12 @@ export const FLUENT_MODULE_309: ModuleManifest = {
           tint: "crit",
           body: "The CLC tells home buyers: always question uninvited approaches in case it's a scam. Instead, contact the company directly using a known email or phone number.",
           sources: [CLC_SCAMS],
+        },
+        {
+          title: "Regulated by the SRA?",
+          tag: "Solicitors",
+          body: "The CLC pages are for the practices the CLC regulates. If the Solicitors Regulation Authority regulates your company, read its warning notice on the misuse of AI instead. The SRA says not having proper regard to it puts those it regulates at risk of disciplinary action.",
+          sources: [SRA],
         },
       ],
     },
