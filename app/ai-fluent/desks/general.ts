@@ -399,7 +399,7 @@ export const GENERAL_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "sources",
-        task: "Here is the sources list a colleague got for the same question. One of the four does not exist. Mark it.",
+        task: "A colleague asked the same question, and their request for the sources is in the box. Send it to get the list they were given, then mark the one source of the four that does not exist.",
         prompt: "List the sources for that answer with publisher, title and date.",
         reply: "Here are the sources:\n\n1. Equality Act 2010, legislation.gov.uk\n2. Food Standards Agency, Allergen guidance for food businesses, food.gov.uk\n3. GOV.UK, Reasonable adjustments for disabled people\n4. Institute of Hospitality, Client Event Compliance Manual 2026, section 4.2\n\nI am confident in all four.",
         sources: [

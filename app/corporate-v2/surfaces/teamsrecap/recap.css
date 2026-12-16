@@ -806,6 +806,20 @@ button.tmr-barbtn {
     width: 300px;
   }
 }
+/* A window as narrow as a phone: the Copilot pane alone, until it is
+ * closed, as Copilot opens in the Teams phone app. Beside it the meeting
+ * would be squeezed to nothing and its header (Chat, Shared, Recap) would
+ * print over the pane's own. */
+@container ibt (max-width: 700px) {
+  .tmr[data-copilot="true"] .tmr-meet {
+    display: none;
+  }
+  .tmr[data-copilot="true"] .tmr-cp {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+}
 .tmr-cp-head {
   height: 52px;
   flex: none;

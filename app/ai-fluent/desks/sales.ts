@@ -230,7 +230,7 @@ export const SALES_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "sources",
-        task: "Here is the sources list a colleague got for the same question. One of the four does not exist. Mark it.",
+        task: "A colleague asked the same question, and their request for the sources is in the box. Send it to get the list they were given, then mark the one source of the four that does not exist.",
         prompt: "List the sources for that answer with publisher, title and date.",
         reply: "Here are the sources:\n\n1. ICO, Direct marketing guidance, ico.org.uk\n2. Privacy and Electronic Communications Regulations 2003, legislation.gov.uk\n3. Data and Marketing Association, B2B Email Compliance Standard 2025, section 2.1\n4. ICO, Guide to PECR\n\nI am confident in all four.",
         sources: [

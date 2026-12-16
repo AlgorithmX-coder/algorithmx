@@ -88,11 +88,13 @@ describe("the certificate words", () => {
     expect(copy.summary).toContain("Drawings and CAD files");
     const minutes = ns.reduce((a, x) => a + libraryModule(x)!.minutes, 0);
     expect(copy.length).toBe(studyTime(minutes));
-    expect(copy.chips).toEqual(["6 CORE", "1 SKILL", "3 JOBS"]);
+    expect(copy.chips).toEqual(["5 CORE", "1 SKILL", "3 JOBS", "FINISH"]);
+    expect(copy.chips.join(" · ")).toBe("5 CORE · 1 SKILL · 3 JOBS · FINISH");
     /* one of each: singular */
-    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 320]).chips).toEqual(["6 CORE", "1 SKILL", "1 JOB"]);
-    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 202, 320, 321]).chips).toEqual(["6 CORE", "2 SKILLS", "2 JOBS"]);
-    expect(copy.chipColours).toHaveLength(3);
+    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 320]).chips).toEqual(["5 CORE", "1 SKILL", "1 JOB", "FINISH"]);
+    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 202, 320, 321]).chips).toEqual(["5 CORE", "2 SKILLS", "2 JOBS", "FINISH"]);
+    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 202, 320]).chipColours).toHaveLength(4);
+    expect(copy.chipColours).toHaveLength(4);
   });
 
   it("keeps the paper's summary short enough to print, however many were passed", () => {

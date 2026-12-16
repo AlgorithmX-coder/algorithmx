@@ -463,3 +463,23 @@
     display: none;
   }
 }
+
+/* As narrow as a phone the title bar keeps to the window: the window
+   buttons and the file name (already squeezed to nothing) go, and so does
+   the Quick Access chevron. If it is still too tight, the Quick Access
+   group gives way first, so the profile picture is never cut. */
+@container xlx (max-width: 640px) {
+  .w11.xlx .xlx-caps,
+  .w11.xlx .xl-tb-name,
+  .w11.xlx .xl-qat-chev {
+    display: none;
+  }
+  .w11.xlx .xl-tb-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .w11.xlx .xl-tb-right {
+    flex: none;
+  }
+}

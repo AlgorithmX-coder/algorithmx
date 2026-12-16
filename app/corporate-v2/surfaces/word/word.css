@@ -1521,3 +1521,21 @@
     display: none;
   }
 }
+
+/* As narrow as a phone the title bar keeps to the window: the window
+   buttons, the file name (already squeezed to nothing), the spacer and the
+   Quick Access chevrons go. If it is still too tight, the Quick Access
+   group gives way first. */
+@container wdx (max-width: 640px) {
+  .wdx-caps,
+  .wdx-tb-name,
+  .wdx-tb-right,
+  .wdx-qat-chev {
+    display: none;
+  }
+  .wdx-tb-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
