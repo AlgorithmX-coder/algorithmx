@@ -37,6 +37,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   meetings: "Meeting notes",
   research: "Research with sources",
   photos: "Photos and handwriting",
+  phone: "On your phone",
   study: "Study help and quizzes",
 };
 
