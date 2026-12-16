@@ -299,11 +299,13 @@ function HowItWorks({ slug }: { slug: LandingSlug }) {
 
 /* The module grid: each module a dark panel, as Desk Ready's parts. Its
  * width in a 12-column row, so the rows end level: five modules run three
- * then two, eight run four and four, nine run three by three. */
+ * then two, seven run four then three, eight run four and four, nine run
+ * three by three. */
 function spanFor(i: number, count: number): number {
   if (count % 3 === 0) return 4;
   if (count % 4 === 0) return 3;
   if (count === 5) return i < 3 ? 4 : 6;
+  if (count === 7) return i < 4 ? 3 : 4;
   return 4;
 }
 
