@@ -37,7 +37,11 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   cases." and awards can be adjusted "by up to 25 per cent for
  *   unreasonable failure to comply". Paras 33, 34, 40 (meeting, explain,
  *   decide in writing, appeal: "should"); paras 35 to 39 (the companion).
- *   The page shows no update note.
+ *   The full-text page shows no update note, but the Code's main page
+ *   (ACAS_CODE_MAIN) says: "We will be updating this Code of Practice." The
+ *   consultation on the draft closed on 23 September 2026; no start date is
+ *   given, and the current Code still applies. The card says so.
+ *   RECHECK before launch and when the new Code is published.
  * Employment Relations Act 1999, legislation.gov.uk, the law (E+W+S):
  *   section 10 (ERELA_10): applies where a worker is invited to "a
  *   disciplinary or grievance hearing" and "reasonably requests to be
@@ -66,6 +70,7 @@ export const RECEIVED = "Monday 7 December 2026";
 export const MEETING = "Tuesday 22 December 2026";
 
 export const ACAS_CODE = "https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html";
+export const ACAS_CODE_MAIN = "https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures";
 export const ERELA_10 = "https://www.legislation.gov.uk/ukpga/1999/26/section/10";
 export const ERELA_13 = "https://www.legislation.gov.uk/ukpga/1999/26/section/13";
 export const TULRCA_207A = "https://www.legislation.gov.uk/ukpga/1992/52/section/207A";
@@ -270,6 +275,7 @@ const CHECK_RUN: CheckRunPractise = {
 };
 
 const CODE = { label: "Acas, Code of Practice on disciplinary and grievance procedures", href: ACAS_CODE };
+const CODE_MAIN = { label: "Acas, the Code's main page, with its update notice", href: ACAS_CODE_MAIN };
 const S10 = { label: "Employment Relations Act 1999, section 10", href: ERELA_10 };
 const S13 = { label: "Employment Relations Act 1999, section 13", href: ERELA_13 };
 const S207A = { label: "Trade Union and Labour Relations (Consolidation) Act 1992, section 207A", href: TULRCA_207A };
@@ -336,8 +342,8 @@ export const FLUENT_MODULE_311: ModuleManifest = {
         {
           title: "Not law in itself",
           tag: "Its status",
-          body: "The Code says: \"A failure to follow the Code does not, in itself, make a person or organisation liable to proceedings. However, employment tribunals will take the Code into account when considering relevant cases.\"",
-          sources: [CODE],
+          body: "The Code says: \"A failure to follow the Code does not, in itself, make a person or organisation liable to proceedings. However, employment tribunals will take the Code into account when considering relevant cases.\" Acas says it will update this Code. Open its page before you rely on it.",
+          sources: [CODE, CODE_MAIN],
         },
         {
           title: "Up to 25 per cent",
