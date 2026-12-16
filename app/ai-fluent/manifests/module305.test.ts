@@ -49,6 +49,9 @@ describe("AI Fluent 305, Bookkeeping and payroll checks", () => {
     const costs = rec.cards!.find((c) => c.title === "Where a wrong answer costs")!;
     expect(costs.sources).toBeUndefined();
     expect(costs.body).not.toMatch(/\d/);
+    /* no ranking we have no source for */
+    expect(costs.body).toMatch(/can cost money in places like these/);
+    expect(costs.body).not.toMatch(/most damage/);
     expect(costs.body).toMatch(/Check each one in your bookkeeping or payroll software, or on GOV\.UK, before it is used/);
     expect(JSON.stringify(M)).not.toMatch(/dext|censuswide|survey/i);
     expect(text).toMatch(/Guidance from the professional bodies on tax work, January 2026/);

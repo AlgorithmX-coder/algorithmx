@@ -220,7 +220,7 @@ export const FLUENT_MODULE_305: ModuleManifest = {
           title: "Where a wrong answer costs",
           tag: "Expenses, VAT, payroll",
           tint: "warn",
-          body: "In the books, a wrong AI answer does most damage in three places: an expense it says you can claim, a VAT treatment it picks, and a figure in a pay run. Check each one in your bookkeeping or payroll software, or on GOV.UK, before it is used.",
+          body: "In the books, a wrong AI answer can cost money in places like these: an expense it says you can claim, a VAT treatment it picks, and a figure in a pay run. Check each one in your bookkeeping or payroll software, or on GOV.UK, before it is used.",
         },
         {
           title: "Nine cases that did not exist",
