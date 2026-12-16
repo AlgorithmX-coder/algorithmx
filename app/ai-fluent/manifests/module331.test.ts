@@ -89,6 +89,12 @@ describe("AI Fluent 331, Lab records and papers", () => {
     expect(doc("raw").meta).toMatch(/Read only/);
     expect(doc("v4").meta).toMatch(/Owner: quality manager/);
     expect(step("sign").choose!.options.find((o) => o.right)!.text).toBe("Check it against the files, then the SOP owner reviews it.");
+    /* the last check does not say the checking is already done */
+    expect(`${step("sign").title} ${step("sign").task}`).not.toMatch(/ready|matches the files/i);
+    /* an estimate is wrong here because it would pass as a measurement, not because estimating is always wrong */
+    const estimate = step("redo").choose!.options.find((o) => /Estimate/.test(o.text))!;
+    expect(estimate.why).toMatch(/^A lab record shows what was measured\..*Leave both out\.$/);
+    expect(all).not.toMatch(/never estimated/i);
     expect(P.scene).toMatch(/is on your company's account, and your company allows lab records in it, with no client names/);
     expect(all).not.toMatch(/MHRA|GxP|Annex|release the batch/i);
   });

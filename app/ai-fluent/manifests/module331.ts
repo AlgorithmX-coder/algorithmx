@@ -163,7 +163,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "Leave S-05 blank. Cite only the folder. List every SOP change.", right: true, why: "Now the blank stays blank, every reference is a paper you have, and every change is listed for you to check." },
           { text: "Are you sure? Please check your summary once more.", why: "It would check its own work against the same gaps. Tell it what to fix." },
-          { text: "Estimate S-05 properly and find a source for 0.1 mg/L.", why: "A missing value is never estimated, and it would find a source to fit. Leave both out." },
+          { text: "Estimate S-05 properly and find a source for 0.1 mg/L.", why: "A lab record shows what was measured. An estimate in the gap would look like a result, and it would go looking for a source to fit. Leave both out." },
         ],
       },
       follow: {
@@ -183,8 +183,8 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "sign",
       label: "Who signs it off?",
-      title: "It is ready for the meeting.",
-      task: "The summary now matches the files. What happens before the team uses it?",
+      title: "The new summary looks right.",
+      task: "What happens before the team uses it?",
       view: "reply",
       choose: {
         stem: "What happens next?",
