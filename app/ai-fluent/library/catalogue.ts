@@ -76,8 +76,8 @@ const GB_EMPLOYMENT = "Employment law here is for Great Britain. Northern Irelan
 export const LIBRARY: readonly LibraryModule[] = [
   /* The core: everyone takes all five. */
   core({ n: 101, title: "What your AI can do now", minutes: 20, promise: "Know what your AI can do this week, which version you are in, and which jobs to give it, keep, or check." }),
-  core({ n: 102, title: "Ask, look, fix", minutes: 20, promise: "Ask for what you need and fix the request, not the output.", replaces: [1, 2, 3] }),
-  core({ n: 103, title: "Give it the right material", minutes: 20, promise: "Hand it the right files, the right version, and nothing that must not go in." }),
+  core({ n: 102, title: "Ask, look, fix", minutes: 20, promise: "Ask for what you need, look at the answer against your request, and fix the request, not the output.", replaces: [1, 2, 3] }),
+  core({ n: 103, title: "Give it the right material", minutes: 20, promise: "Hand it the right files, the right version and nothing that must not go in, then check what it read." }),
   core({ n: 104, title: "Check it", minutes: 20, promise: "Check any answer in four moves before it goes anywhere: count it, open it, trace it, ask them.", replaces: [8] }),
   core({ n: 105, title: "Hand over a whole job", minutes: 25, promise: "Hand your AI a job with several steps, and stay in charge of it from the brief to the finished file." }),
 
@@ -99,8 +99,8 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("meetings", "I juggle a week that keeps changing", { n: 301, title: "Sort out a messy week", minutes: 20, promise: "Turn a messy inbox and diary into a clear plan, and catch what the AI missed before anything goes out." }),
   job("write", "I answer visitors and callers", { n: 302, title: "Front desk, calm and correct", minutes: 20, promise: "Give visitors and callers the right answer, fast." }),
   job("numbers", "I check and pay invoices", { n: 303, title: "Match it, query it, do not pay it yet", minutes: 25, promise: "Clear invoices faster without paying a fraudster." }),
-  job("numbers", "I explain the numbers at month end", { n: 304, title: "Month end: the why behind the number", minutes: 25, promise: "Write commentary where every reason has a source." }),
-  job("numbers", "I do the books or run payroll", { n: 305, title: "Bookkeeping and payroll checks", minutes: 25, promise: "Code transactions and spot pay changes before payday, with AI as a second pair of eyes." }),
+  job("numbers", "I explain the numbers at month end", { n: 304, title: "Month end: the why behind the number", minutes: 25, promise: "Draft commentary where every reason has a source." }),
+  job("numbers", "I do the books or run payroll", { n: 305, title: "Bookkeeping and payroll checks", minutes: 25, promise: "Spot pay and coding mistakes before anything is paid or filed." }),
   job("numbers", "I check records for an audit", { n: 306, title: "Audit: a summary is not evidence", minutes: 25, promise: "Use AI on long records without missing the risk." }),
   job("research", "I check case law before court", { n: 307, title: "Does this case exist?", minutes: 25, promise: "Check every authority before it goes near a court.", nations: "Written for the courts of England and Wales." }),
   job("research", "I review contracts against our rules", { n: 308, title: "Contract review with a playbook", minutes: 25, promise: "Find what matters in a contract against your own rules." }),

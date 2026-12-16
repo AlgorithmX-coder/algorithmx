@@ -9,7 +9,7 @@ import { LIBRARY_MANIFESTS } from "@/app/ai-fluent/manifests/library";
  * NOT_YET: modules whose card and manifest still differ, for their own
  * builders to align. Take a number out once it matches; the last test
  * fails while a listed module already matches, so the list only shrinks. */
-const NOT_YET = new Set([102, 103, 304, 305]);
+const NOT_YET = new Set<number>([]);
 
 const card = (n: number) => {
   const row = LIBRARY.find((x) => x.n === n);
@@ -45,6 +45,8 @@ const OLD_PROMISES: Record<number, string> = {
   208: "Make a helper that answers from your files and says when it cannot.",
   209: "Set up a weekly job, check it, and switch it off.",
   301: "Turn a messy inbox and diary into a clear plan.",
+  304: "Write commentary where every reason has a source.",
+  305: "Code transactions and spot pay changes before payday, with AI as a second pair of eyes.",
   320: "Get the right information out of a drawing without trusting it to measure.",
   323: "Turn a site visit into a draft without a word you did not see.",
   324: "Finish the paperwork before you leave site.",
