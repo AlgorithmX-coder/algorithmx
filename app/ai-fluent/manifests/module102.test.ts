@@ -133,7 +133,7 @@ describe("practice 2: the function sheet, one fault per look", () => {
     expect(formText).toContain("Day guests: 86. Evening guests: 34 more, 120 in all.");
     expect(86 + 34).toBe(120);
     expect(reply.lines!.find((l) => l.key === "s-room")!.text).toBe("Orchard Room. 86 day guests; 120 in the evening.");
-    expect(formText).toContain("6 vegetarian, 2 vegan, 1 coeliac");
+    expect(formText).toContain("6 vegetarian, 2 vegan, 1 gluten-free");
   });
 
   it("plants exactly one line that talks to the wrong reader", () => {
