@@ -48,7 +48,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   320: "drawing drawings cad dwg dxf autocad revit bim plans pdf drawings schedules",
   321: "calculations calcs engineering design checks loads",
   322: "quantities take off bill of quantities cost report estimate estimating",
-  323: "survey site visit inspection photos report notes",
+  323: "survey site visit inspection photos report notes draft word damp asbestos condition dictated did not see seen",
   324: "site diary rfi queries actions daily report",
   325: "risk assessment rams method statement toolbox talk safety",
   326: "quote quotes estimate job price customer message photo voice note",
