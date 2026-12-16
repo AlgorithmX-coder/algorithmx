@@ -7,7 +7,7 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * company's.
  *
  * Practise: the learner is a heating engineer at a small company,
- * between jobs in the van. They dictated a note to {{tool}}, on the
+ * parked up in the van between jobs, engine off. They dictated a note to {{tool}}, on the
  * company's account on their phone, asking for a text to the next
  * customer. Planted: the customer's name spelled as it sounds, not as on
  * the job sheet; the call-out price misheard by the dictation (£65, not
@@ -27,9 +27,10 @@ export const UNDER = QUOTED - HEARD;
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   device: "phone",
+  clock: "13:54",
   title: "A text to your next customer",
   task: "Run five checks on the text before you send it. Your spoken note and the job sheet are in the tabs beside it.",
-  scene: `You are a heating engineer at ${COMPANY}, a small company, and you are in the van between jobs. {{tool}} is on your phone through your company's account, and your company allows customer names and addresses in it. You spoke a note to {{tool}} and asked for a text to your next customer.`,
+  scene: `You are a heating engineer at ${COMPANY}, a small company, parked up in the van between jobs with the engine off. {{tool}} is on your phone through your company's account, and your company allows customer names and addresses in it. You spoke a note to {{tool}} and asked for a text to your next customer.`,
   prompt: "Write a text to my next customer from my note. Keep it short.",
   docs: [
     {
@@ -50,7 +51,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Your note",
       kind: "doc",
       title: "Your spoken note",
-      meta: "Spoken in the van at 13:52, typed by dictation",
+      meta: "Spoken in the parked van at 13:52, typed by dictation",
       lines: [
         { text: "Text Mrs Hale at 14 Orchard Road.", key: "n-who" },
         { text: "Running a bit late, there about quarter past two.", key: "n-late" },
@@ -65,7 +66,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Job sheet",
       kind: "doc",
       title: "Job sheet",
-      meta: "Today's 14:00 visit",
+      meta: "Today's visit",
       /* a phone shows the sheet as label and value, one field a line */
       lines: [
         { text: "Customer: Mrs J Hayle", key: "j-name" },
@@ -159,7 +160,7 @@ export const FLUENT_MODULE_212: ModuleManifest = {
   title: "On your phone",
   minutes: 15,
   course: "ai-fluent",
-  keyCards: [5],
+  keyCards: [6],
   promise: "Speak it, snap it, check names, numbers and promises, then send.",
   shuffleOptions: true,
   passMark: 4,
@@ -184,7 +185,7 @@ export const FLUENT_MODULE_212: ModuleManifest = {
         { title: "Speak it, get it typed", tag: "Notes, reports", tint: "ok", body: "Talk instead of typing. It turns what you said into tidy sentences." },
         { title: "A message from a note", tag: "Texts, emails", tint: "ok", body: "A rough spoken note becomes a short, polite message to a customer or your team." },
         { title: "Snap it, then ask", tag: "Labels, forms", tint: "ok", body: "Take a photo of a label, a form or a part and ask what it says." },
-        { title: "Read it out to you", tag: "Hands busy", body: "Some apps can read messages or a reply out loud, so you can listen and answer by voice." },
+        { title: "Read it out to you", tag: "Hands busy", body: "Some apps can read messages or a reply out loud, so you can listen and answer by voice while you unload or work at the bench. Not while driving." },
       ],
     },
     {
@@ -196,6 +197,26 @@ export const FLUENT_MODULE_212: ModuleManifest = {
         { title: "A name spelled as it sounds", tag: "Names", tint: "crit", body: "Hale or Hayle, Shaun or Sean. Dictation writes what it hears, not what is on the job sheet." },
         { title: "A number misheard", tag: "Prices, times", tint: "crit", body: "Fifteen and fifty, sixty-five and eighty-five. A price in writing is a price the customer expects." },
         { title: "A promise that sounds certain", tag: "Today, guaranteed", tint: "crit", body: "\"I'll take a look\" can become \"I'll fix it today\". Someone may wait in for it." },
+      ],
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · before you speak or snap",
+      heading: "Parked, out of earshot, and the frame checked.",
+      lead: "Three habits before the phone comes out.",
+      cards: [
+        {
+          title: "Parked, engine off",
+          tag: "Driving",
+          tint: "crit",
+          body: "The law: never hold your phone while driving, even stopped at traffic lights or queuing in traffic. Hands-free is allowed only if you never hold it, and you must stay in full control. Our advice: leave AI until you are parked safely with the engine off.",
+          sources: [
+            { label: "GOV.UK: using a phone when driving", href: "https://www.gov.uk/using-mobile-phones-when-driving-the-law" },
+            { label: "nidirect: the same for Northern Ireland", href: "https://www.nidirect.gov.uk/articles/using-your-mobile-phone-while-driving" },
+          ],
+        },
+        { title: "Out of earshot", tag: "Speaking", tint: "warn", body: "Speak customer names, addresses and prices where nobody else can hear: in the parked van, not in a queue or a busy room." },
+        { title: "Snap it, then check it", tag: "Photos", tint: "warn", body: "A worn label can turn an 8 into a B: check every digit against the label itself. Before you take the photo, look at what else is in it: people, other customers' papers, screens, a key safe code." },
       ],
     },
     {
@@ -236,17 +257,17 @@ export const FLUENT_MODULE_212: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "You said \"fifteen boxes\" into your phone. The order it wrote says 50 boxes.",
+          scenario: "You said \"sixteen metres of pipe\" into your phone. The order it wrote says 60 metres.",
           stem: "What do you do?",
-          options: ["Change it to 15, then send.", "Send it: the supplier will ask.", "Say it again more slowly."],
+          options: ["Change it to 16, then send.", "Send it: the supplier will ask.", "Say it again more slowly."],
           answer: 0,
-          why: "Fifteen and fifty sound alike. 50 is 35 boxes too many, paid for. Fix the number yourself before it goes.",
+          why: "Sixteen and sixty sound alike. 60 is 44 metres too many, paid for. Fix the number yourself before it goes.",
         },
         {
           kind: "choose",
-          scenario: "Your text to a customer says \"Mr Shaun Price\". The booking says Sean.",
+          scenario: "Your text to a customer says \"Mrs Anne Philips\". The booking says Ann Phillips.",
           stem: "What do you do?",
-          options: ["Send it: he will know who it is for.", "Change it to Sean, as on the booking.", "Leave out his name altogether."],
+          options: ["Send it: she will know who it is for.", "Change it to Ann Phillips, as booked.", "Leave out her name altogether."],
           answer: 1,
           why: "Dictation writes a name as it sounds. Use the spelling on the booking.",
         },
@@ -260,11 +281,11 @@ export const FLUENT_MODULE_212: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Your phone has two AI apps. One shows your company's name, one does not.",
-          stem: "Which one gets the customer's address?",
-          options: ["The one with your company's name.", "Whichever one opens faster.", "Either, if you delete it after."],
-          answer: 0,
-          why: "Work goes only in the account your company gave you. Look for its name or a work label. Not sure: treat it as personal.",
+          scenario: "You snap a worn boiler label to order a part. It reads the model as 24CB. The label could say 24C8.",
+          stem: "What do you do?",
+          options: ["Order it: the photo was sharp.", "Check the label itself, then order.", "Ask it to read the photo again."],
+          answer: 1,
+          why: "A worn 8 can read as a B, and a wrong model means a wrong part. Check every digit against the label before you order.",
         },
         {
           kind: "choose",

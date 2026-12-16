@@ -120,8 +120,40 @@ describe("AI Fluent 212, On your phone", () => {
   it("explains the size of the number in the order question", () => {
     const q = block.prove[0];
     if (q.kind !== "choose") throw new Error("choose");
-    expect(50 - 15).toBe(35);
-    expect(q.why).toContain("50 is 35 boxes too many");
+    expect(60 - 16).toBe(44);
+    expect(q.why).toContain("60 is 44 metres too many");
+  });
+
+  it("never uses the phone at the wheel: parked, engine off, and the law kept apart from our advice", () => {
+    expect(P.scene).toContain("parked up in the van between jobs with the engine off");
+    expect(doc("note").meta).toBe("Spoken in the parked van at 13:52, typed by dictation");
+    expect(P.clock).toBe("13:54");
+    const cards = M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] : []));
+    const drive = cards.find((c) => c.title === "Parked, engine off")!;
+    expect(drive.body).toMatch(/^The law: never hold your phone while driving, even stopped at traffic lights or queuing in traffic\./);
+    expect(drive.body).toContain("Our advice: leave AI until you are parked safely with the engine off.");
+    expect(drive.sources!.map((x) => x.href)).toEqual(["https://www.gov.uk/using-mobile-phones-when-driving-the-law", "https://www.nidirect.gov.uk/articles/using-your-mobile-phone-while-driving"]);
+    expect(cards.find((c) => c.title === "Read it out to you")!.body).toContain("Not while driving.");
+    expect(cards.find((c) => c.title === "Out of earshot")!.body).toContain("where nobody else can hear");
+    expect(all).not.toMatch(/while (you )?driv(e|ing)[^.]*(you can|ask|speak)/i);
+  });
+
+  it("teaches the photo it promises, and proves it", () => {
+    expect(M.promise).toMatch(/snap it/i);
+    const cards = M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] : []));
+    const snap = cards.find((c) => c.title === "Snap it, then check it")!;
+    expect(snap.body).toContain("check every digit against the label itself");
+    expect(snap.body).toMatch(/people, other customers' papers, screens, a key safe code/);
+    const q = block.prove.find((p) => p.kind === "choose" && /label/.test(p.scenario ?? ""));
+    expect(q && q.kind === "choose" && q.options[q.answer]).toBe("Check the label itself, then order.");
+  });
+
+  it("proves with examples the Learn screens did not use", () => {
+    const learn = strings(M.learn).join("\n");
+    const prove = strings(block.prove).join("\n");
+    for (const w of ["fifteen", "fifty", "Shaun", "Sean", "sixty-five", "eighty-five", "Hale", "Hayle"]) if (learn.includes(w)) expect(prove, w).not.toContain(w);
+    expect(prove).toContain("sixteen metres");
+    expect(prove).toContain("Ann Phillips");
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
