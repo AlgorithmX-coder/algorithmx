@@ -119,7 +119,7 @@ describe("AI Fluent 351, Land, plants and animals", () => {
   it("ends on who decides the next spray, and never says the answer is ready", () => {
     const last = P.steps[P.steps.length - 1];
     expect(last.id).toBe("decide");
-    expect(last.choose!.options.find((o) => o.right)!.text).toBe("The certificate holder, from the label.");
+    expect(last.choose!.options.find((o) => o.right)!.text).toBe("The certificate holder or your farm's crop adviser, from the label.");
     expect(`${last.title} ${last.task}`).not.toMatch(/ready|look right|checked|matches/i);
   });
 
@@ -170,6 +170,14 @@ describe("AI Fluent 351, Land, plants and animals", () => {
     const q = block.prove.find((x) => x.kind === "choose" && /splashed/.test(x.scenario ?? ""))!;
     if (q.kind !== "choose") throw new Error("choose");
     expect(q.options[q.answer]).toBe("Your emergency procedure, now.");
+  });
+
+  it("names the crop adviser beside the certificate holder, and the vet's written period beside the label's", () => {
+    expect(card("Who signs it off").body).toContain("the certificate holder or your farm's crop adviser");
+    expect(card("Withdrawal period from the label").body).toContain("unless your vet gave you a different one in writing");
+    const q = block.prove.find((x) => x.kind === "choose" && /withdrawal: 7 days/.test(x.scenario ?? ""))!;
+    expect(q.why).toContain("unless your vet gave you a different one in writing");
+    for (const x of block.prove) if (x.kind === "choose") expect(x.why).not.toMatch(/The certificate holder decides/);
   });
 
   it("never lets the AI choose a product, a dose or a time between treatments", () => {
