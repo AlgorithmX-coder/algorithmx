@@ -177,6 +177,17 @@ describe("AI Cleared add-ons", () => {
     expect(legal).not.toMatch(/(SRA|Solicitors Regulation Authority)'s guidance/);
   });
 
+  it("money: the fraud figure says what it covers, and the NCSC is quoted as a possibility", () => {
+    const money = JSON.stringify(getModule(23));
+    expect(money).toMatch(/invoice and mandate scams, where a payment is redirected/);
+    expect(money).toMatch(/can already be used to write convincing messages/);
+    expect(money).not.toMatch(/lures come without/);
+  });
+
+  it("hiring: the bias warning keeps its condition", () => {
+    expect(JSON.stringify(getModule(24))).toMatch(/If there is historical bias in the data a tool learned from/);
+  });
+
   it("health: says only what the NHS page says, a consideration and not a requirement", () => {
     const health = JSON.stringify(getModule(22));
     expect(health).not.toMatch(/says the same/);
