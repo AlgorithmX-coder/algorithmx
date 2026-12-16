@@ -48,7 +48,13 @@ describe("AI Fluent 341, Care notes that are true", () => {
 
   it("names nobody: the person is \"the person\", in the scene and every file", () => {
     expect(P.scene).toContain('with no names: the person you visit is "the person"');
-    expect(P.scene).toContain("After the visit, in your car and out of earshot, you dictated a voice note into that account");
+    expect(P.scene).toContain("After the visit, parked with the engine off and out of earshot, you dictated a voice note into that account");
+    expect(doc("voice").meta).toBe("Dictated at 08:40, parked, engine off");
+    expect(all).not.toMatch(/in your car/);
+    const anon = card("No names").body;
+    expect(anon).toMatch(/Leaving the name out does not make the note anonymous/);
+    expect(anon).toMatch(/stays in your company's account/);
+    expect((M.sim?.recents ?? []).join(" ")).not.toMatch(/key safe|code|password|pin\b/i);
     const files = strings(P.docs).join("\n");
     expect(files).not.toMatch(/\b(Mr|Mrs|Ms|Miss|Dr)\b\.?/);
     expect(voice("v-arrive")).toContain("The person");
@@ -89,7 +95,8 @@ describe("AI Fluent 341, Care notes that are true", () => {
     const head = card("Hit her head, or unwell");
     expect(head.body).toMatch(/If she hit her head or seems unwell, follow your company's emergency procedure now\./);
     const injury = card("Any injury");
-    expect(injury.body).toMatch(/Report any unexplained injury to the office that day\./);
+    expect(injury.body).toMatch(/Report any injury to the office that day, explained or not\./);
+    expect(all).not.toMatch(/unexplained/);
     expect(injury.body).toMatch(/Whether it is a safeguarding matter is for the manager to decide: not you, and not the AI\./);
     expect(all).not.toMatch(/\b999\b|\b111\b|\b112\b/);
   });
@@ -135,10 +142,11 @@ describe("AI Fluent 341, Care notes that are true", () => {
     const nice = card("Every medicine, every time");
     expect(nice.tag).toBe("NICE, for care workers");
     expect(nice.body).toContain('"must record the medicines support given to a person for each individual medicine on every occasion"');
-    expect(nice.body).toContain('"whether the person has taken or declined their medicine"');
+    expect(nice.body).toContain('every occasion", in line with Regulation 17.');
+    expect(nice.body).toContain('"recording whether the person has taken or declined their medicine"');
     const cqc = card("The record");
     expect(cqc.tag).toBe("CQC, a duty on your company");
-    expect(cqc.body).toContain('the provider, your company, must "maintain securely an accurate, complete and contemporaneous record in respect of each service user"');
+    expect(cqc.body).toContain('the provider, your company, must "maintain securely an accurate, complete and contemporaneous record in respect of each service user, including a record of the care and treatment provided to the service user and of decisions taken in relation to the care and treatment provided"');
     expect(cqc.sources).toEqual([CQC_REG17, CQC_ABOUT]);
     for (const c of cards()) expect(c.body, c.title).not.toMatch(/\.\.\.\s*(unless|except|if)\b/i);
     expect(LIBRARY.find((m) => m.n === 341)!.nations).toMatch(/England/);
@@ -181,6 +189,25 @@ describe("AI Fluent 341, Care notes that are true", () => {
     expect(row.available).toBe(true);
     expect(row.phoneFirst).toBe(true);
     expect(row.promise).toBe(M.promise);
+  });
+
+  it("names each check without giving its answer away", () => {
+    expect(P.steps.map((st) => st.label)).toEqual(["Medicines", "Anything missing", "Her words", "Ask again", "Your call to the office"]);
+    for (const st of P.steps) expect(`${st.label} ${st.title} ${st.task}`, st.id).not.toMatch(/bruise|declined|taken|fall|no concerns|cause/i);
+  });
+
+  it("spells out MAR once, at first use, in the promise the intro shows", () => {
+    expect(M.promise).toContain("MAR chart (medicines administration record)");
+    expect(all.split("medicines administration record")).toHaveLength(2);
+  });
+
+  it("tells the office when she declines twice, and the last check sends you back to read the whole note", () => {
+    const q = block.prove[0];
+    if (q.kind !== "choose") throw new Error("choose");
+    expect(q.scenario).toMatch(/Her care plan says to tell the office if she declines twice\./);
+    expect(q.why).toMatch(/Declining twice also means telling the office, as her care plan says\./);
+    expect(card("Never later, never double").body).toMatch(/If she declines, do what her care plan says, such as telling the office\./);
+    for (const o of step("call").choose!.options) expect(o.why, o.text).toMatch(/Then read the whole new note against your voice note and the chart, and record it yourself\.$/);
   });
 
   it("keeps the house rules, its own company, and no library number", () => {

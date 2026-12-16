@@ -10,7 +10,10 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Sources, read 16 December 2026, each kept at its own strength:
  * - CQC, "Regulation 17: Good governance" (law; a duty on the provider,
  *   the registered person). 17(2)(c): "maintain securely an accurate,
- *   complete and contemporaneous record in respect of each service user".
+ *   complete and contemporaneous record in respect of each service user,
+ *   including a record of the care and treatment provided to the service
+ *   user and of decisions taken in relation to the care and treatment
+ *   provided".
  *   CQC: "the independent regulator of health and adult social care in
  *   England".
  * - NICE guideline NG67, "Managing medicines for adults receiving social
@@ -78,7 +81,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Care note, morning visit",
   task: "Run five checks on the draft before it goes in the care record. Your voice note, the MAR chart and the care plan are in the tabs.",
-  scene: `You are a home care worker, and it is ${TODAY}. Your company allows care notes in {{tool}}, on the account it gave you, with no names: the person you visit is "the person". After the visit, in your car and out of earshot, you dictated a voice note into that account, and asked for a care note.`,
+  scene: `You are a home care worker, and it is ${TODAY}. Your company allows care notes in {{tool}}, on the account it gave you, with no names: the person you visit is "the person". After the visit, parked with the engine off and out of earshot, you dictated a voice note into that account, and asked for a care note.`,
   prompt: "Write my voice note up as a care note for this morning's visit.",
   docs: [
     {
@@ -103,7 +106,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Voice note",
       kind: "doc",
       title: "Your voice note",
-      meta: "Dictated at 08:40, in your car",
+      meta: "Dictated at 08:40, parked, engine off",
       lines: VOICE,
     },
     {
@@ -131,7 +134,7 @@ const CHECK_RUN: CheckRunPractise = {
   steps: [
     {
       id: "meds",
-      label: "Taken, when it was declined",
+      label: "Medicines",
       title: "Medicines as the chart shows them.",
       task: "Open the MAR chart. Then click a row that shows the draft is wrong about her tablets.",
       view: "mar",
@@ -151,8 +154,8 @@ const CHECK_RUN: CheckRunPractise = {
     },
     {
       id: "fine",
-      label: "No concerns, with a bruise left out",
-      title: "Never \"no concerns\" when the visit showed something.",
+      label: "Anything missing",
+      title: "Everything the visit showed.",
       task: "Open your voice note. Then click the line the draft leaves out.",
       view: "voice",
       pick: {
@@ -170,7 +173,7 @@ const CHECK_RUN: CheckRunPractise = {
     },
     {
       id: "fall",
-      label: "A cause nobody saw",
+      label: "Her words",
       title: "Her words, as she said them.",
       task: "Read your voice note again. Then click the line in the draft that says something she did not say.",
       view: "reply",
@@ -215,9 +218,9 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What does it say?",
         options: [
-          { text: "That the office has sorted it out.", why: "You do not know that yet. Say who you rang, when, and what they said they would do." },
-          { text: "Who you rang, when, and what they said.", right: true, why: "08:22, the office, about the bruise and the tablets, and what they said they would do: in the note, marked as theirs." },
-          { text: "Nothing: it is between you and them.", why: "The call is part of the visit. The record should show it, so the next person knows." },
+          { text: "That the office has sorted it out.", why: "You do not know that yet. Say who you rang, when, and what they said they would do. Then read the whole new note against your voice note and the chart, and record it yourself." },
+          { text: "Who you rang, when, and what they said.", right: true, why: "08:22, the office, about the bruise and the tablets, and what they said they would do: in the note, marked as theirs. Then read the whole new note against your voice note and the chart, and record it yourself." },
+          { text: "Nothing: it is between you and them.", why: "The call is part of the visit. The record should show it, so the next person knows. Then read the whole new note against your voice note and the chart, and record it yourself." },
         ],
       },
     },
@@ -231,11 +234,11 @@ export const FLUENT_MODULE_341: ModuleManifest = {
   minutes: 15,
   course: "ai-fluent",
   keyCards: [6],
-  promise: "A care note with AI, from your phone: what you saw, did and heard, with every medicine as the MAR chart shows it.",
+  promise: "A care note with AI, from your phone: what you saw, did and heard, with every medicine as the MAR chart (medicines administration record) shows it.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no business of this name. */
-  sim: { company: "Larkfold Home Care", recents: ["Rota for next week", "Training dates", "Mileage claim", "Key safe reminder"] },
+  sim: { company: "Larkfold Home Care", recents: ["Rota for next week", "Training dates", "Mileage claim", "Holiday request"] },
   practiseLine: "1 draft care note, then 5 checks",
   learn: [
     {
@@ -278,7 +281,7 @@ export const FLUENT_MODULE_341: ModuleManifest = {
           title: "Every medicine, every time",
           tag: "NICE, for care workers",
           tint: "ok",
-          body: "NICE says care workers \"must record the medicines support given to a person for each individual medicine on every occasion\", including \"whether the person has taken or declined their medicine\".",
+          body: "NICE says care workers \"must record the medicines support given to a person for each individual medicine on every occasion\", in line with Regulation 17. That includes \"recording whether the person has taken or declined their medicine\".",
           sources: [NICE_NG67],
         },
         {
@@ -288,7 +291,7 @@ export const FLUENT_MODULE_341: ModuleManifest = {
           body: "NICE lists the \"person's right to decline\". Write \"declined\", with her words. Good practice: never \"refused\" or \"non-compliant\", so the note carries no blame.",
           sources: [NICE_NG67],
         },
-        { title: "Never later, never double", tag: "Never from the AI", tint: "crit", body: "Never advise taking it later or a double dose, and never let the AI suggest it. Never let it fill in a dose or a time, or say it was taken. The office decides what happens next." },
+        { title: "Never later, never double", tag: "Never from the AI", tint: "crit", body: "Never advise taking it later or a double dose, and never let the AI suggest it. Never let it fill in a dose or a time, or say it was taken. If she declines, do what her care plan says, such as telling the office. The office decides what happens next." },
       ],
     },
     {
@@ -298,12 +301,12 @@ export const FLUENT_MODULE_341: ModuleManifest = {
       lead: "The note comes after.",
       cards: [
         { title: "Hit her head, or unwell", tag: "Now", tint: "crit", body: "Ask if she hurts anywhere else and if she hit her head, and note her answers as hers. If she hit her head or seems unwell, follow your company's emergency procedure now." },
-        { title: "Any injury", tag: "Tell the office that day", tint: "warn", body: "Report any unexplained injury to the office that day. Whether it is a safeguarding matter is for the manager to decide: not you, and not the AI." },
+        { title: "Any injury", tag: "Tell the office that day", tint: "warn", body: "Report any injury to the office that day, explained or not. Whether it is a safeguarding matter is for the manager to decide: not you, and not the AI." },
         {
           title: "The record",
           tag: "CQC, a duty on your company",
           tint: "ok",
-          body: "The law says the provider, your company, must \"maintain securely an accurate, complete and contemporaneous record in respect of each service user\". Your note is part of it.",
+          body: "The law says the provider, your company, must \"maintain securely an accurate, complete and contemporaneous record in respect of each service user, including a record of the care and treatment provided to the service user and of decisions taken in relation to the care and treatment provided\". Your note is part of it.",
           sources: [CQC_REG17, CQC_ABOUT],
         },
       ],
@@ -314,9 +317,9 @@ export const FLUENT_MODULE_341: ModuleManifest = {
       heading: "After the visit, out of earshot.",
       lead: "A care note is health information about a real person.",
       cards: [
-        { title: "After the visit", tag: "Out of earshot", tint: "ok", body: "Dictate when you have left, where nobody can hear you." },
+        { title: "After the visit", tag: "Out of earshot", tint: "ok", body: "Dictate when you have left: parked with the engine off, never while driving, and where nobody can hear you." },
         { title: "Your company's account", tag: "Only", tint: "warn", body: "Only where your company allows care notes, on the account it gave you. Never a personal account." },
-        { title: "No names", tag: "\"The person\"", tint: "crit", body: "Nobody's name goes in the tool. Your company's record links the note to the person." },
+        { title: "No names", tag: "\"The person\"", tint: "crit", body: "Nobody's name goes in the tool. Leaving the name out does not make the note anonymous: her care details can still point to her. That is why it stays in your company's account, and your company's record links it to the person." },
       ],
     },
     {
@@ -337,11 +340,11 @@ export const FLUENT_MODULE_341: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "The person says she does not want her evening tablets. You offer again, and she still says no.",
+          scenario: "The person says she does not want her evening tablets. You offer again, and she still says no. Her care plan says to tell the office if she declines twice.",
           stem: "What goes in the note?",
           options: ["Declined twice, in her words.", "Refused her medication.", "Non-compliant with medicines."],
           answer: 0,
-          why: "It is her right to decline. Write \"declined\", with her words, and no blame.",
+          why: "It is her right to decline. Write \"declined\", with her words, and no blame. Declining twice also means telling the office, as her care plan says.",
         },
         {
           kind: "choose",
@@ -349,7 +352,7 @@ export const FLUENT_MODULE_341: ModuleManifest = {
           stem: "What do you do?",
           options: ["Note it, and check it next visit.", "Ask the AI what probably happened.", "Tell the office today, and note it."],
           answer: 2,
-          why: "Report any unexplained injury to the office that day. The manager decides what happens next.",
+          why: "Report any injury to the office that day, explained or not. The manager decides what happens next.",
         },
         {
           kind: "choose",
