@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 318, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 337, 338, 339, 344, 346, 347, 350, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 318, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 337, 338, 339, 344, 346, 347, 348, 350, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -144,7 +144,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
   job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.", phoneFirst: true }),
   job("shifts", "I prep food and write menus", { n: 347, title: "Kitchen and counter", minutes: 15, promise: "Prep lists, orders and menu wording with AI, from your phone, with every allergen taken from today's label.", phoneFirst: true, nations: "Labelling guidance: the FSA's for England, Wales and Northern Ireland, Food Standards Scotland's for Scotland." }),
-  job("shifts", "I write incident reports", { n: 348, title: "The incident report", minutes: 15, promise: "Write down what happened, in order, without adding a thing you did not see.", phoneFirst: true }),
+  job("shifts", "I write incident reports", { n: 348, title: "The incident report", minutes: 15, promise: "An incident report with AI, from your phone: what happened, in order, without adding a thing you did not see.", phoneFirst: true, nations: "The SIA regulates private security across the UK. Its standards quoted here are written for security operatives." }),
   job("care", "I answer patients' letters and questions", { n: 349, title: "Between patients", minutes: 25, promise: "Plain letters, leaflets and notes to check, and no clinical answers from a chat window." }),
   job("numbers", "I explain money products to people", { n: 350, title: "Advice on money, in plain words", minutes: 25, promise: "Explain a product or a decision clearly, and keep the advice yours." }),
   job("shifts", "I work outdoors with land, plants or animals", { n: 351, title: "Land, plants and animals", minutes: 20, promise: "Plans, records and paperwork for outdoor work, with labels and rules checked.", phoneFirst: true }),
