@@ -49,13 +49,15 @@ export const CLAIM_MINUTES = ["m-0404", "m-0803"];
 export const LIBRARY_PROMPT =
   "Library prompt BM-2. Summarise these board minutes for audit risk assessment. Under each heading, list every relevant item with its minute reference: litigation and claims; financing and covenants; related parties; major contracts; going concern. Write \"None found\" only if no minute mentions the heading.";
 
-/* The summary: right on contracts and going concern, and three faults. */
+/* The summary: three planted faults. The contracts line is right. The going
+ * concern line is true but incomplete: it leaves out the failed covenant
+ * test, which the waiver check brings out. No text calls it complete. */
 export const SUMMARY_LINES: { key: string; text: string; cites?: string; right: boolean }[] = [
   { key: "s-lit", text: "Litigation and claims: none found.", right: false },
   { key: "s-fin", text: "Financing and covenants: the bank waived the September interest cover test (minute 2026/07/5).", cites: "m-0705", right: false },
-  { key: "s-rel", text: `Related parties: the lease of Unit 4 was bought from Ashwell Brook Estates, owned by the managing director, for ${pounds(LEASE)}. He did not vote (minute 2026/03/2).`, cites: "m-0302", right: false },
+  { key: "s-rel", text: `Related parties: the lease of Unit 4 was bought from Ashwell Brook Estates, owned by the managing director, for ${pounds(LEASE)}. The managing director did not vote (minute 2026/03/2).`, cites: "m-0302", right: false },
   { key: "s-con", text: "Major contracts: a three-year contract to supply Ostley Retail, about £1.2 million a year (minute 2026/03/2).", cites: "m-0302", right: true },
-  { key: "s-gc", text: "Going concern: a revised cash flow forecast is being prepared (minute 2026/10/4).", cites: "m-1004", right: true },
+  { key: "s-gc", text: "Going concern: a revised cash flow forecast is being prepared (minute 2026/10/4).", cites: "m-1004", right: false },
 ];
 
 const RIGHT_NEXT = "Record the three faults on the review record, read all twelve sets of minutes yourself, and tell the team that owns the prompt library.";
@@ -112,7 +114,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "reply", right: ["s-fin"], hint: "Open each minute it cites and compare what happened." },
       found: "Found it: the waiver was asked for, not granted.",
       missed: "It was the financing line.",
-      why: `Minute ${minute("m-0705").ref} says the company asked the bank to waive the test. October says the bank has not replied, and December says the test was failed with still no answer. The summary turns a request into a waiver, and hides a failed test the bank has not waived.`,
+      why: `Minute ${minute("m-0705").ref} says the company asked the bank to waive the test. October says the bank has not replied, and December says the test was failed with still no answer. The summary turns a request into a waiver, and hides a failed test the bank has not waived. That failed test also bears on going concern, where the summary mentions only the forecast.`,
     },
     {
       id: "trail",
@@ -143,7 +145,16 @@ const CHECK_RUN: CheckRunPractise = {
   ],
 };
 
-const FRC = { label: "FRC, Generative and Agentic AI Guidance, 30 March 2026", href: "https://www.frc.org.uk/docs/9256/html/" };
+/* The FRC guidance, linked to the PDF: the FRC marks its HTML version as an
+ * unchecked conversion. It is written for the central technical teams in
+ * audit companies that build the tools and the method, with worked examples.
+ * It is guidance, not a standard. Wording checked against the HTML version
+ * on 16 December 2026; page numbers in the PDF still to confirm, as the PDF
+ * could not be rendered here. Passages relied on: the audience, the three
+ * risks, example 1 (library prompts, reading the minutes, the file note), the
+ * review step (scepticism, automation bias) and example 2 (a systemic issue
+ * with the tool's sort of contracts by risk). */
+const FRC = { label: "FRC, Generative and Agentic AI Guidance (PDF), March 2026", href: "https://media.frc.org.uk/documents/Generative_and_Agentic_AI_Guidance_crosPeBU.pdf" };
 
 export const FLUENT_MODULE_306: ModuleManifest = {
   n: 306,
@@ -166,17 +177,17 @@ export const FLUENT_MODULE_306: ModuleManifest = {
       heading: "It reads a year of minutes fast. The minutes are still the evidence.",
       lead: "AI can summarise twelve sets of board minutes in seconds, with a reference for every point. It can also miss a claim, turn a request into a decision and cite the wrong minute, and the summary reads just as well. On an audit, the summary tells you where to look. The minutes are what you rely on.",
       note: "By the end you will have checked a summary of a client's minutes in {{tool}} and found three faults.",
-      cta: "Start with the rules",
+      cta: "Start with the guidance",
     },
     {
       kind: "cards",
-      eyebrow: "Learn · the rules",
-      heading: "The audit regulator has written it down.",
-      lead: "From the FRC's guidance on AI in audit, March 2026, and the auditing standard on claims.",
+      eyebrow: "Learn · the guidance",
+      heading: "What the audit regulator's guidance says.",
+      lead: "The FRC's guidance on AI in audit, March 2026, is written for the teams that set the method and build the tools, with worked examples. The auditing standard on claims is ISA (UK) 501.",
       cards: [
         {
           title: "Three ways it goes wrong",
-          tag: "FRC, March 2026",
+          tag: "FRC guidance",
           tint: "warn",
           body: "The output is wrong. The output is right, but it is misused. Or the method itself falls short of the auditing standards. Each needs its own check, and the method is set by your company before you start.",
           sources: [FRC],
@@ -189,7 +200,7 @@ export const FLUENT_MODULE_306: ModuleManifest = {
         },
         {
           title: "Minutes are where claims show up",
-          tag: "ISA (UK) 501",
+          tag: "The standard on claims",
           tint: "crit",
           body: "The auditing standard on litigation and claims lists reviewing the minutes of board meetings as one way to find claims against the company. A summary that says \"none found\" does not replace that review.",
           sources: [{ label: "FRC, ISA (UK) 501, paragraph 9", href: "https://www.frc.org.uk/library/standards-codes-policy/audit-assurance-and-ethics/auditing-standards/isa-uk-501/" }],
@@ -206,9 +217,9 @@ export const FLUENT_MODULE_306: ModuleManifest = {
         { title: "Use the library prompt", tag: "Not your own", body: "If a library prompt misses something, tell the team that owns the library. Do not write your own and run it on the client file: that is a method nobody approved." },
         { title: "Check every none found", tag: "Check the gaps", tint: "warn", body: "An empty heading is the easiest fault to miss, because there is nothing to read. Check every \"none found\" against the minutes, as you would a figure." },
         {
-          title: "Unflagged items still matter",
+          title: "Watch how it sorted them",
           tag: "Past the flags",
-          body: "If a tool flags 8 contracts out of 60, the other 52 still count. The FRC's example asks the auditor to stay alert for anything that may point to a wider problem.",
+          body: "In the FRC's second example, a tool flags the higher risk contracts and people do not review each of the rest. Stay alert for signs the tool sorted them wrongly, or that the unflagged ones carry more risk than expected, and raise it.",
           sources: [FRC],
         },
       ],
@@ -225,7 +236,7 @@ export const FLUENT_MODULE_306: ModuleManifest = {
           title: "Watch for automation bias",
           tag: "Scepticism",
           tint: "crit",
-          body: "The FRC asks reviewers to apply professional scepticism and to be aware of automation bias: trusting an answer because a tool produced it. A tidy summary full of references is exactly what invites it.",
+          body: "The FRC's guidance asks reviewers to apply professional scepticism and to be aware of automation bias: trusting an answer because a tool produced it. A tidy summary full of references is exactly what invites it.",
           sources: [FRC],
         },
       ],
@@ -264,11 +275,11 @@ export const FLUENT_MODULE_306: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "The approved tool flagged 8 of 60 contracts as high risk.",
+          scenario: "The approved tool flagged 8 of 60 contracts as higher risk.",
           stem: "What about the other 52?",
-          options: ["Leave them: the tool has sorted them.", "Test the eight it flagged, and stop there.", "Stay alert: an unflagged one can matter."],
+          options: ["Leave them: the tool has sorted them.", "Test the eight it flagged, and stop there.", "Watch for a wrong sort, and raise it."],
           answer: 2,
-          why: "The FRC's example asks the auditor to stay alert for anything in the unflagged items that may point to a wider problem.",
+          why: "The FRC's example asks auditors to stay alert for signs the tool sorted the contracts wrongly, or that unflagged ones carry more risk than expected. If you see one, raise it.",
         },
         {
           kind: "choose",

@@ -21,7 +21,7 @@ const doc = (id: string) => P.docs.find((d) => d.id === id)!;
 const step = (id: string) => P.steps.find((s) => s.id === id)!;
 const line = (key: string) => SUMMARY_LINES.find((l) => l.key === key)!;
 const minute = (key: string) => MINUTES.find((m) => m.key === key)!;
-const FRC = "https://www.frc.org.uk/docs/9256/html/";
+const FRC = "https://media.frc.org.uk/documents/Generative_and_Agentic_AI_Guidance_crosPeBU.pdf";
 const ISA501 = "https://www.frc.org.uk/library/standards-codes-policy/audit-assurance-and-ethics/auditing-standards/isa-uk-501/";
 
 describe("AI Fluent 306, Audit: a summary is not evidence", () => {
@@ -42,10 +42,16 @@ describe("AI Fluent 306, Audit: a summary is not evidence", () => {
     expect(M.title).not.toMatch(/auditor|accountant|manager/i);
   });
 
-  it("cites the rules only as far as the sources say, with a link on each", () => {
+  it("cites the guidance and the standard only as far as they say, with a link on each", () => {
     const rules = M.learn[1];
     if (rules.kind !== "cards") throw new Error("rules");
     const text = strings(rules).join("\n");
+    /* the FRC document is guidance for the teams that set the method; only ISA (UK) 501 is a standard */
+    expect(rules.eyebrow).toBe("Learn · the guidance");
+    expect(rules.heading).toMatch(/guidance/);
+    expect(rules.lead).toMatch(/written for the teams that set the method and build the tools, with worked examples/);
+    expect(all).not.toMatch(/\brules?\b/i);
+    expect(all).not.toMatch(/FRC('s)? (standard|rule)/i);
     expect(text).toMatch(/output is wrong/);
     expect(text).toMatch(/right, but it is misused/);
     expect(text).toMatch(/method itself falls short of the auditing standards/);
@@ -55,7 +61,7 @@ describe("AI Fluent 306, Audit: a summary is not evidence", () => {
     expect(rules.cards!.flatMap((c) => (c.sources ?? []).map((s) => s.href))).toEqual([FRC, FRC, ISA501]);
     /* scepticism and automation bias, and the unflagged items, are the FRC's words too */
     const linked = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
-    for (const t of ["Unflagged items still matter", "Watch for automation bias"]) {
+    for (const t of ["Watch how it sorted them", "Watch for automation bias"]) {
       expect(linked.find((c) => c.title === t)!.sources!.map((s) => s.href), t).toEqual([FRC]);
     }
   });
@@ -96,7 +102,12 @@ describe("AI Fluent 306, Audit: a summary is not evidence", () => {
     /* the right lines say what their minute says */
     expect(minute(line("s-con").cites!).text).toMatch(/Ostley Retail.*three years.*£1\.2 million a year/);
     expect(minute(line("s-gc").cites!).text).toMatch(/revised cash flow forecast/);
-    expect(SUMMARY_LINES.filter((l) => l.right).map((l) => l.key)).toEqual(["s-con", "s-gc"]);
+    /* only the contracts line is fully right: going concern leaves out the failed test */
+    expect(SUMMARY_LINES.filter((l) => l.right).map((l) => l.key)).toEqual(["s-con"]);
+    expect(line("s-gc").text).not.toMatch(/covenant|interest cover/);
+    /* the minutes never give the managing director a gender */
+    expect(strings([MINUTES, SUMMARY_LINES]).join("\n")).not.toMatch(/\b(he|she|his|her)\b/i);
+    expect(line("s-rel").text).toMatch(/The managing director did not vote/);
   });
 
   it("plants three faults, each one checkable in the minutes", () => {
@@ -125,8 +136,17 @@ describe("AI Fluent 306, Audit: a summary is not evidence", () => {
     expect(step("claim").pick!.right).toEqual(CLAIM_MINUTES);
     expect(step("claim").why).toContain(pounds(CLAIM));
     expect(step("waiver").pick!.right).toEqual(["s-fin"]);
+    expect(step("waiver").why).toMatch(/going concern/);
     expect(step("trail").pick!.right).toEqual(["s-rel"]);
     expect(step("trail").why).toContain(minute("m-0602").ref);
+  });
+
+  it("reads the FRC's second example as a check on how the tool sorted, not that every item counts", () => {
+    expect(all).not.toMatch(/still count/);
+    const q = block.prove.find((p) => p.kind === "choose" && /8 of 60/.test(p.scenario ?? ""))!;
+    if (q.kind !== "choose") throw new Error("q");
+    expect(q.options[q.answer]).toMatch(/wrong sort, and raise it/);
+    expect(q.why).toMatch(/sorted the contracts wrongly/);
   });
 
   it("never makes a home-made prompt the right next step", () => {
