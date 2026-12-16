@@ -9,7 +9,7 @@ import { AI_RULES_COPY, type AiRulesPanel } from "@/app/lib/firmAiRules";
 
 const CLASSES: DataClass[] = ["P", "I", "C", "R"];
 
-export default function AiRulesBlock({ panel, names }: { panel: AiRulesPanel; names: Record<DataClass, string> }) {
+export default function AiRulesBlock({ panel, names, extra }: { panel: AiRulesPanel; names: Record<DataClass, string>; extra?: string }) {
   return (
     <div className="cvp-airules" data-kind={panel.kind}>
       <p className="cvp-airules-h">
@@ -37,6 +37,11 @@ export default function AiRulesBlock({ panel, names }: { panel: AiRulesPanel; na
       ) : (
         <p>
           {AI_RULES_COPY.generic.map((line, i) => <span key={i} className="cvp-rule-line">{line}</span>)}
+        </p>
+      )}
+      {extra && (
+        <p className="cvp-airules-extra">
+          <span className="cvp-rule-line">{extra}</span>
         </p>
       )}
       <p className="cvp-classes">

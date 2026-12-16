@@ -156,5 +156,7 @@ describe("AI Fluent 326, Quote, message, done", () => {
     const cards = ("cards" in keepOut ? keepOut.cards : undefined) ?? [];
     expect(cards.some((c) => c.body === SELF_EMPLOYED_ACCOUNT.body && c.title === SELF_EMPLOYED_ACCOUNT.title)).toBe(true);
     expect(all.split(SELF_EMPLOYED_ACCOUNT.body).length - 1).toBe(1);
+    /* and the Quick reference beside it says the same, from the same constant */
+    expect(M.quickRef).toBe(SELF_EMPLOYED_ACCOUNT.body);
   });
 });

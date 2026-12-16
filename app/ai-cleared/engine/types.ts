@@ -1055,6 +1055,10 @@ export interface ModuleManifest {
   /* AI Fluent library: the line under Practise in the coach, in plain
    * words. Absent = each practice's own line, as before. */
   practiseLine?: string;
+  /* One line the module adds to its own Quick reference, under the AI rules:
+   * for a module where the usual rule needs a word more (326: working for
+   * yourself). */
+  quickRef?: string;
   /* Which course the module belongs to; AI Cleared when absent. */
   course?: "ai-cleared" | "ai-fluent" | "cyber-awareness";
   /* Shuffle each choose item's options once per attempt (held in state,
