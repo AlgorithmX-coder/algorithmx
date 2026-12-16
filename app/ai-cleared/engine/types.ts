@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule" | "clicks";
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule" | "clicks" | "instruct";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -1048,6 +1048,53 @@ export interface BrowsePractise {
   tier?: SimTier;
 }
 
+/* AI Fluent library, the `instruct` practice (module 207): saving a way of
+ * working. The learner reads past chats where they kept making the same
+ * corrections, picks the lines worth saving (planted: a one-off fact, and
+ * a customer's details), tests the saved instructions on a new case
+ * (planted: one line it did not follow), and months later finds the reply
+ * an old saved line got wrong, traces it, and fixes the line. */
+export interface InstructLine {
+  id: string;
+  text: string;
+  /* A standing rule worth saving; otherwise `why` says what is wrong. */
+  keep?: boolean;
+  why: string;
+}
+export interface InstructPractise {
+  kind: "instruct";
+  /* The settings page name: "Saved instructions". */
+  title: string;
+  task: string;
+  scene: string;
+  /* Past chats: what was asked, what it wrote, and the learner's correction. */
+  chats: { id: string; title: string; when: string; draft: string; correction: string }[];
+  /* Already saved before the practice starts (the one that goes stale). */
+  saved: { id: string; text: string; when: string };
+  /* Lines the learner may add. */
+  candidates: InstructLine[];
+  /* A new case run on the saved lines. */
+  test: {
+    ask: string;
+    reply: string;
+    /* For each kept line: did the reply follow it. */
+    checks: { line: string; followed: boolean; why: string }[];
+    fix: TaskRunChoice[];
+  };
+  /* Months later: the old saved line is out of date. */
+  later: {
+    when: string;
+    news: string;
+    ask: string;
+    /* The reply, sentence by sentence; one is wrong because of the old line. */
+    reply: { id: string; text: string; wrong?: boolean; fixed?: string }[];
+    /* The saved line, once fixed. */
+    fixed: string;
+    fix: TaskRunChoice[];
+  };
+  tier?: SimTier;
+}
+
 /* ---- Cyber Awareness practices ---- */
 
 /* A working morning, one moment after another (an email, a call, a
@@ -1406,7 +1453,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | BrowsePractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | BrowsePractise | InstructPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 

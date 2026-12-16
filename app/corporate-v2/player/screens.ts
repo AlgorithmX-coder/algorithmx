@@ -185,5 +185,6 @@ export function practiseSub(pr: Practise): string {
   if (pr.kind === "helper") return "Build it, test it, share it";
   if (pr.kind === "schedule") return "Set it up, check the runs, pause it";
   if (pr.kind === "browse") return "Watch it, sign in, check it, pay yourself";
+  if (pr.kind === "instruct") return "Save it, test it, keep it up to date";
   return pr.kind === "sandbox" ? "in the simulator" : pr.kind === "sort" ? "which tier is this" : pr.kind === "situations" ? "ten situations" : pr.kind === "reframe" ? `${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][pr.requests.length] ?? pr.requests.length} everyday requests` : pr.kind === "inspect" ? "a document to check" : pr.kind === "triage" ? "six incidents" : pr.kind === "loop" ? `${pr.turns.length} send${pr.turns.length === 1 ? "" : "s"}, scored on the rubric` : pr.kind === "spot" ? "find the planted mistake" : pr.kind === "moments" ? "spot the moment" : pr.kind === "inbox" ? "triage the inbox" : pr.kind === "phone" ? "a day of sign-in prompts" : pr.kind === "scene" ? "spot the risk" : pr.kind === "outbox" ? "check the outbox" : pr.kind === "payments" ? "a week of payment requests" : pr.kind === "calls" ? "a week of incoming calls" : pr.kind === "reports" ? "a day of reports to write" : "check the sources";
 }
