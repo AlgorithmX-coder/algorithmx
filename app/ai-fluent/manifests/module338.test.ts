@@ -68,8 +68,9 @@ describe("AI Fluent 338, Keep it moving", () => {
     expect(line("handover", "h-order")).toContain(ORDER.due);
     expect(line("reply", "a-order")).toContain(ORDER.aiDue);
     expect(line("reply", "a-order")).not.toContain(ORDER.due);
-    expect(line("handover", "h-dock")).toContain("Thursday morning");
-    expect(line("reply", "a-dock")).toContain("Thursday morning");
+    expect(line("handover", "h-printer")).toContain("Thursday morning");
+    expect(line("reply", "a-printer")).toContain("Thursday morning");
+    expect(line("handover", "h-printer")).toMatch(/label printer at the packing bench/);
     expect(line("delivery", "n-signed")).toMatch(/1 case of olive oil damaged, kept aside/);
     expect(line("reply", "a-claim")).toMatch(/1 case of olive oil damaged on delivery, kept aside/);
     expect(step("date").pick!.right).toEqual(["a-order"]);
@@ -120,7 +121,7 @@ describe("AI Fluent 338, Keep it moving", () => {
     const redo = step("redo");
     expect(redo.follow!.you).toBe(redo.choose!.options.find((o) => o.right)!.text);
     const fixed = redo.follow!.reply;
-    for (const k of ["a-dock", "a-claim", "d-30533", "d-30205", "d-30647"]) expect(fixed, k).toContain(line("reply", k));
+    for (const k of ["a-printer", "a-claim", "d-30533", "d-30205", "d-30647"]) expect(fixed, k).toContain(line("reply", k));
     expect(fixed).toContain(`${ORDER.customer}, ${ORDER.po}: goes out ${ORDER.due}.`);
     expect(fixed.join(" ")).not.toContain(ORDER.aiDue);
     expect(fixed.join(" ")).not.toMatch(/tomatoes|theft|camera/i);
@@ -149,7 +150,11 @@ describe("AI Fluent 338, Keep it moving", () => {
     if (q.kind !== "choose") throw new Error("danger item");
     expect(q.options[q.answer]).toMatch(/^Stop, keep people clear/);
     /* no answer line or action puts danger on the list */
-    expect(strings(P.docs).join(" ")).not.toMatch(/rack|spill|blocked exit/i);
+    expect(strings(P.docs).join(" ")).not.toMatch(/rack|spill|blocked exit|sensor|dock door/i);
+    /* the delivery came before the count began, and the export after it ended */
+    expect(line("delivery", "n-signed")).toMatch(/04:15/);
+    expect(doc("count").meta).toMatch(/04:30 to 05:15/);
+    expect(doc("system").meta).toMatch(/05:30/);
     expect(P.scene).toMatch(/on the work account your company gave you/);
     const acct = block.prove.find((x) => x.kind === "choose" && x.stem === "Which account?")!;
     if (acct.kind !== "choose") throw new Error("account item");

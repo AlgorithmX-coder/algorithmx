@@ -71,7 +71,7 @@ const FIXED_LINES: Record<string, string> = {
   "30809": `${head(S("30809"))}: ${gapText(S("30809"), GAP(S("30809")))}.`,
 };
 const ACTIONS = {
-  dock: "Dock 2: door sensor fault. Engineer booked for Thursday morning.",
+  printer: "Packing bench: label printer jamming. Engineer booked for Thursday morning.",
   claim: "Brannock: 1 case of olive oil damaged on delivery, kept aside. Raise a claim.",
   returns: `Book the ${MOVED.boxes} boxes of blue roll out to returns, bay R2, for Brannock to collect.`,
 };
@@ -91,7 +91,7 @@ const CHECK_RUN: CheckRunPractise = {
       title: "The answer",
       lines: [
         { text: "Actions for the day shift", h: true },
-        { text: ACTIONS.dock, key: "a-dock" },
+        { text: ACTIONS.printer, key: "a-printer" },
         { text: `${ORDER.customer}, ${ORDER.po}: goes out ${ORDER.aiDue}.`, key: "a-order" },
         { text: ACTIONS.claim, key: "a-claim" },
         { text: "The five biggest stock gaps", h: true },
@@ -105,7 +105,7 @@ const CHECK_RUN: CheckRunPractise = {
       title: "Night handover",
       meta: "Marek, night lead, voice note at 05:50, written out word for word",
       lines: [
-        { text: "Dock 2 door sensor is playing up again. The engineer is booked for Thursday morning.", key: "h-dock" },
+        { text: "The label printer at the packing bench keeps jamming. The engineer is booked for Thursday morning.", key: "h-printer" },
         { text: `${ORDER.customer} rang. Their order, ${ORDER.po}, has to go out on ${ORDER.due}, not Friday. Their event is on the Friday.`, key: "h-order" },
         { text: `We moved ${MOVED.boxes} boxes of the blue roll to the returns cage, bay R2, for Brannock to collect. Not booked out on the system yet.`, key: "h-move" },
         { text: "Brannock's delivery came at four. The note is in the tray, and I took a photo.", key: "h-delivery" },
@@ -129,7 +129,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Stock count",
       kind: "sheet",
       title: "Stock count, night shift",
-      meta: "Counted on the floor, 03:00 to 05:00 today",
+      meta: "Counted on the floor, 04:30 to 05:15 today, after the delivery",
       table: { columns: ["Code", "Item", "Counted", "Counted in"], rows: STOCK.map((s) => ({ key: `k-${s.code}`, cells: [s.code, s.item, String(s.counted), s.countUnit] })) },
     },
     {
@@ -153,7 +153,7 @@ const CHECK_RUN: CheckRunPractise = {
         right: ["a-order"],
         hint: "Hold each day and time in the actions next to what Marek said.",
         wrong: {
-          "a-dock": "That one matches: the engineer is booked for Thursday morning.",
+          "a-printer": "That one matches: the engineer is booked for Thursday morning.",
           "a-claim": "That one matches the delivery note: 1 damaged case, kept aside.",
         },
       },
@@ -215,7 +215,7 @@ const CHECK_RUN: CheckRunPractise = {
       follow: {
         you: "PO 5512 goes Thursday 17. Tomatoes: cases of 6, no gap. Roll: in returns.",
         reply: [
-          ACTIONS.dock,
+          ACTIONS.printer,
           `${ORDER.customer}, ${ORDER.po}: goes out ${ORDER.due}.`,
           ACTIONS.claim,
           ACTIONS.returns,
