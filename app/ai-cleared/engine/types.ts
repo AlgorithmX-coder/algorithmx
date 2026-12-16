@@ -512,6 +512,11 @@ export interface LoopTurn {
  * reply) or a fresh chat each send when it is false. */
 export interface LoopPractise {
   kind: "loop";
+  /* The learner types their own work here: a real detail outside [square
+   * brackets] (an email address, a phone number, a sort code, an account
+   * number) stops the send, in the browser and on the server
+   * (unbracketedRealData). */
+  bracketCheck?: boolean;
   tool?: Tool;
   task: string;
   /* The brief: what the person needs, in the words they would get it in. */

@@ -141,7 +141,7 @@ export const FLUENT_MODULE_401: ModuleManifest = {
           ],
           requests: [
             { id: "diary", who: "Site manager", bin: "good", text: "Turn this week's site diary notes into the Friday progress email for the client, five short bullets.", why: "Every week, from your own notes, and you know what happened on site. A good first job: read it before it goes." },
-            { id: "menu", who: "Café manager", bin: "good", text: "Write this week's menu descriptions from the chef's list of dishes, one line each.", why: "Wording from a list you hold. You can see at once whether each line is right. Allergy wording still comes from the label." },
+            { id: "menu", who: "Café manager", bin: "good", text: "Write this week's menu descriptions from the chef's list of dishes, one line each.", why: "Wording from a list you hold. You can see at once whether each line is right. Allergy information comes from the kitchen's own allergen records, never from the AI." },
             { id: "handover", who: "Warehouse team leader", bin: "good", text: "Write the night shift handover from my shift notes: what is done, what is waiting, who to call.", why: "The same note every shift, from notes you wrote. Check that nothing waiting has dropped off the list." },
             { id: "mileage", who: "Finance assistant", bin: "check", text: "Total this month's mileage claims from the expense sheet and flag any over the limit.", why: "Worth handing over, but people are paid on these figures. Trace every total back to the sheet before it goes to anyone." },
             { id: "reviews", who: "Shop owner", bin: "check", text: "Sort last month's 60 customer reviews into themes, with how many fall under each.", why: "A fair job, but counts are where it slips. Check that the themes add up to 60, and read a few under each." },
@@ -153,6 +153,7 @@ export const FLUENT_MODULE_401: ModuleManifest = {
         },
         {
           kind: "loop",
+          bracketCheck: true,
           task: "Write the request for one real piece of your own work. Put every real name, figure and client in [square brackets].",
           brief: "Pick one job from your own week that you do often and can check. Write the request you would send on Monday. Keep real names, figures and clients in square brackets: on the day, you fill them in on the account your company gave you.",
           followUp: true,

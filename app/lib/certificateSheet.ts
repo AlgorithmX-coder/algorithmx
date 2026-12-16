@@ -80,6 +80,8 @@ export interface CertificateSheet {
   facts: SheetFact[];
   /** The fine print, first line darker. */
   fine: string[];
+  /** More modules than the paper names: the full set, on a second page. */
+  listed?: { heading: string; items: string[] };
 }
 
 /** The PDF, as bytes. `accreditations` is for tests: leave it out and the
@@ -250,6 +252,8 @@ export function renderCertificatePdf(sheet: CertificateSheet, accreditations: Ac
   doc.setTextColor(MUTED);
   doc.text("Programme Director, AlgorithmX", right, 185, { align: "right" });
 
+  if (sheet.listed?.items.length) drawListedPage(doc, sheet, look.accent);
+
   doc.setProperties({
     title: `${sheet.holder} - ${sheet.courseName} certificate of completion`,
     subject: `${sheet.courseName} certificate of completion`,
@@ -257,6 +261,67 @@ export function renderCertificatePdf(sheet: CertificateSheet, accreditations: Ac
     author: "AlgorithmX",
   });
   return doc.output("arraybuffer");
+}
+
+/* The second page: every module passed, numbered, in up to three columns,
+ * with the holder, the course and the serial so it is never read alone. */
+function drawListedPage(doc: jsPDF, sheet: CertificateSheet, accent: string) {
+  const listed = sheet.listed!;
+  const W = SHEET_W;
+  const H = SHEET_H;
+  const x = 28;
+  const right = W - 28;
+  doc.addPage("a4", "landscape");
+  doc.setFillColor(PAPER);
+  doc.rect(0, 0, W, H, "F");
+  doc.setFillColor(accent);
+  doc.rect(14, 14, 2.2, H - 28, "F");
+  doc.setDrawColor(LINE);
+  doc.setLineWidth(0.3);
+  doc.rect(14, 14, W - 28, H - 28, "S");
+
+  doc.setFont("courier", "bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(accent);
+  doc.text(listed.heading.toUpperCase(), x, 31, { charSpace: 1.2 });
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(INK);
+  doc.text(`${sheet.holder}, ${sheet.courseName}`, x, 43);
+  const serial = sheet.facts.find((f) => f.label === "Serial")?.value;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(MUTED);
+  doc.text(`The modules on certificate${serial ? ` ${serial}` : ""}, as passed when the course was completed.`, x, 50);
+
+  const items = listed.items;
+  const cols = items.length > 30 ? 3 : 2;
+  const rows = Math.ceil(items.length / cols);
+  const top = 62;
+  const lineH = Math.min(7, (162 - top) / Math.max(rows, 1));
+  const size = lineH < 5.2 ? 8.5 : 10;
+  const colW = (right - x) / cols;
+  doc.setFontSize(size);
+  items.forEach((title, i) => {
+    const c = Math.floor(i / rows);
+    const r = i % rows;
+    const cx = x + c * colW;
+    const cy = top + r * lineH;
+    doc.setFont("courier", "bold");
+    doc.setTextColor(accent);
+    doc.text(String(i + 1).padStart(2, "0"), cx, cy);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(INK);
+    const line: string[] = doc.splitTextToSize(title, colW - 14);
+    doc.text(line.length > 1 ? `${line[0].replace(/[\s,;:]+$/, "")}...` : line[0], cx + 8, cy);
+  });
+
+  doc.setDrawColor(LINE);
+  doc.line(x, 168, right, 168);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(FAINT);
+  doc.text(sheet.fine[sheet.fine.length - 1] ?? "", x, 176);
 }
 
 /** The accreditation slot: one line of text per scheme at (x, y), and the

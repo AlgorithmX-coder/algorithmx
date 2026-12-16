@@ -5,7 +5,7 @@ import { auth } from "@/app/lib/auth";
 import { ReplyGate } from "@/app/lib/replyGate";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { manifestFor } from "@/app/lib/courseModules";
-import { realDataCheck } from "@/app/ai-cleared/engine/rules";
+import { realDataCheck, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 import { TRACKS, practisesOf, resolveTrack, type AttachedDocument } from "@/app/ai-cleared/engine/types";
 import { voiceFor } from "@/app/ai-cleared/engine/voices";
 import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
@@ -62,6 +62,8 @@ export async function POST(req: NextRequest) {
   const practise = list[parsed.data.practise ?? 0];
   const loop = practise?.kind === "loop" ? practise : null;
   if (block.dataPack && realDataCheck(prompt, block.dataPack)) return Response.json({ error: "Halted: that looks like real data." }, { status: 422 });
+  /* own work: real details go in [square brackets] */
+  if (loop?.bracketCheck && [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)].some((t) => unbracketedRealData(t))) return Response.json({ error: "Halted: put real details in square brackets." }, { status: 422 });
 
   const material = loop?.material ? materialText(loop.material) : undefined;
   const turn = history.filter((h) => h.role === "user").length + 1;

@@ -4,6 +4,7 @@ import { detectElements } from "@/app/ai-fluent/engine/rubric";
 import { fluentTurnReply } from "@/app/ai-fluent/engine/scripted";
 import { CORE_MODULES, FINAL_DRAWS_FROM, FINISH_MODULE, libraryModule } from "@/app/ai-fluent/library/catalogue";
 import { drawFinal } from "@/app/corporate-v2/player/prove";
+import { unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 import { getFluentModule } from "./index";
 import { FINAL_BANK, FLUENT_MODULE_401, OWN_FLAT, OWN_LISTED, OWN_SHAPED } from "./module401";
 
@@ -152,5 +153,23 @@ describe("the final assessment", () => {
       if (lens[q.answer] === Math.max(...lens)) longest++;
     }
     expect(longest).toBeLessThan(5);
+  });
+});
+
+describe("own work stays in brackets", () => {
+  it("stops a real detail typed outside brackets, in the send and the playbook", () => {
+    expect(own.bracketCheck).toBe(true);
+    expect(unbracketedRealData("Email [the client] at sam@client.example about it")).toBe("an email address");
+    expect(unbracketedRealData(OWN_SHAPED)).toBeNull();
+    expect(unbracketedRealData(OWN_LISTED)).toBeNull();
+    expect(unbracketedRealData(OWN_FLAT)).toBeNull();
+  });
+});
+
+describe("own work on the server", () => {
+  it("the grader refuses a send with a real detail outside brackets, before any model is asked", async () => {
+    const { gradeFluent } = await import("@/app/lib/aiFluentGrader");
+    const out = await gradeFluent({ module: 401, track: "general", tool: "copilot", practise: 1, turns: ["For my manager: summarise [the weekly sheet] and copy in jo@client.example"] });
+    expect(out).toEqual({ halted: "an email address" });
   });
 });

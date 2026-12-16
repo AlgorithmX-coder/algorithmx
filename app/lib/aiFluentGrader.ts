@@ -2,7 +2,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { anthropicClient, apiKeyStatus, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { manifestFor } from "@/app/lib/courseModules";
-import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, realDataCheck, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type Account, type LoopPractise, type RubricElement, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { rulesGrade, scoreFrom, verdictFrom } from "@/app/ai-fluent/engine/rubric";
@@ -112,6 +112,14 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
   const turnIndex = Math.min(turns.length - 1, loop.turns.length - 1);
   const rubric = loop.turns[turnIndex]?.rubric;
   const pack = block.dataPack;
+
+  /* Own work: a real detail outside [square brackets] is never graded. */
+  if (loop.bracketCheck) {
+    for (const t of turns) {
+      const real = unbracketedRealData(t);
+      if (real) return { halted: real };
+    }
+  }
 
   /* The leak layer sits under every Fluent send. */
   if (pack) {
