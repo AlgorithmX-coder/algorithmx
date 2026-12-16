@@ -80,7 +80,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   352: "bookings appointments reviews salon clients diary",
   353: "new job first job training learning apprenticeship",
   354: "script scripts code coding python powershell javascript sql vba macros test",
-  355: "data query queries sql database dashboard report analysis power bi",
+  355: "data query queries sql database dashboard report analysis power bi turn question prove answer share total totals join filter formula spreadsheet",
 };
 
 /* Hidden search words for the core modules, which everyone takes and the
