@@ -22,8 +22,10 @@ import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/pra
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { Photo } from "./Photo";
 import { revealStepHead } from "./stepHead";
+import { SeeNewReply } from "./SeeNewReply";
+import { NEW_REPLY } from "./seeNew";
 import { DIM, dimLabelAt, doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
-import { BRIEF_EYEBROW, current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
+import { BRIEF_EYEBROW, current, followScrollTop, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
 export default function CheckRunPractice({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, learnerName, tool }: PracticeProps<CheckRunPractise>) {
   const reducer = useMemo(() => (s: CheckState, a: CheckAction) => reduceCheck(p, s, a), [p]);
@@ -57,7 +59,20 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
   }, [s.at]);
 
   /* ---------- the coach ---------- */
-  const v = (x: Verdict | null) => (x ? { tone: x.tone, title: fill(x.title), body: <p className="cvp-fb-p">{fill(x.body)}</p> } : null);
+  /* after a follow-up, the verdict offers the way up to the new reply on a phone (SeeNewReply.tsx) */
+  const v = (x: Verdict | null, newReply = false) =>
+    x
+      ? {
+          tone: x.tone,
+          title: fill(x.title),
+          body: (
+            <>
+              <p className="cvp-fb-p">{fill(x.body)}</p>
+              {newReply && <SeeNewReply selector={NEW_REPLY.browser} />}
+            </>
+          ),
+        }
+      : null;
   let coach: PracticeCoach;
   if (s.at < 0) {
     coach = {
@@ -97,7 +112,7 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
           ))}
         </div>
       ) : null,
-      verdict: v(stepVerdict(st, s)),
+      verdict: v(stepVerdict(st, s), !!st.follow && done),
       hint: done || !st.pick ? undefined : `Click it in ${fill(p.docs.find((d) => d.id === st.pick!.doc)?.tab ?? "the file")}.`,
       back: onBack,
       next: { label: s.at === p.steps.length - 1 ? "See how you did" : "Continue", disabled: !done, onClick: () => dispatch({ t: "next" }) },
@@ -152,10 +167,16 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
   }
   const pick = (k: string) => dispatch({ t: "pick", key: k });
   const follows = followsOf(p, s);
-  /* a follow-up and its reply come into view as they arrive */
+  /* a follow-up and its reply come into view as they arrive, inside the
+   * answer's own box only: on a phone the page stays with the verdict, which
+   * offers "See the new reply" (SeeNewReply.tsx) */
   const followCount = follows.length;
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (followCount) document.querySelector(".fck-follow:last-child")?.scrollIntoView({ block: "start" });
+    const panel = panelRef.current;
+    const last = followCount ? panel?.querySelector<HTMLElement>(".fck-follow:last-child") : null;
+    if (!panel || !last) return;
+    panel.scrollTo({ top: followScrollTop(panel.getBoundingClientRect().top, panel.scrollTop, last.getBoundingClientRect().top) });
   }, [followCount, tab]);
   const initials = learnerName.slice(0, 1).toUpperCase();
 
@@ -189,7 +210,7 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
               </button>
             ))}
           </div>
-          <div className="fck-panel" id="fck-panel" role="tabpanel" aria-labelledby={`fck-tab-${doc.id}`}>
+          <div ref={panelRef} className="fck-panel" id="fck-panel" role="tabpanel" aria-labelledby={`fck-tab-${doc.id}`}>
             {doc.kind === "reply" ? (
               <div className="fck-chat">
                 <p className="fck-you">{fill(p.prompt)}</p>
@@ -199,7 +220,7 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
                   <DocBody d={doc} fill={fill} live={doc.id === target} marks={marks} onPick={pick} />
                 </div>
                 {follows.map((f) => (
-                  <div key={f.id} className="fck-follow">
+                  <div key={f.id} className="fck-follow" tabIndex={-1}>
                     <p className="fck-you">{fill(f.you)}</p>
                     <div className="fck-ai">
                       {/* eslint-disable-next-line @next/next/no-img-element */}

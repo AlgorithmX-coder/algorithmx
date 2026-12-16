@@ -137,7 +137,7 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
                   <DocBody d={doc} fill={fill} live={doc.id === target} marks={marks} onPick={pick} />
                 </div>
                 {follows.map((f) => (
-                  <div key={f.id} className="fph-follow">
+                  <div key={f.id} className="fph-follow" tabIndex={-1}>
                     <p className="fph-you">{fill(f.you)}</p>
                     <div className="fph-ai">
                       <div className="fck-body">
