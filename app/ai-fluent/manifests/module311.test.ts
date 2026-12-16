@@ -53,7 +53,10 @@ describe("AI Fluent 311, The 40-page grievance", () => {
   it("teaches every word of the title and promise: a 40-page grievance, the real issues and the hidden ones", () => {
     expect(all).toContain("A 40-page grievance is hard to hold in your head.");
     expect(all).toContain("Finding the real issues, and the ones hidden in it, means opening the pages yourself.");
-    expect(P.scene).toContain("a covering letter and 40 pages");
+    expect(P.scene).toContain("40 pages, starting with a two-page covering letter");
+    /* the pages add up: the letter is pages 1 and 2, the issues 3 to 27, the copies 28 to 40 */
+    expect(doc("pages").title).toBe("The grievance: pages 1 and 2, and 29 to 32 of 40");
+    expect(PAGE_LINES[0].text).toBe("Pages 1 and 2: covering letter");
   });
 
   it("states what the Acas Code is, in its own words, and keeps the 25 per cent conditional", () => {
@@ -81,7 +84,8 @@ describe("AI Fluent 311, The 40-page grievance", () => {
     expect(card("No companion").sources!.map((s) => s.href)).toEqual([ERELA_10, ERELA_13, ACAS_CODE]);
     expect(ERELA_10).toBe("https://www.legislation.gov.uk/ukpga/1999/26/section/10");
     expect(ERELA_13).toBe("https://www.legislation.gov.uk/ukpga/1999/26/section/13");
-    expect(step("companion").why).toContain("\"No one may come\" is wrong under both.");
+    expect(step("companion").why).toContain("The Acas Code covers it too. \"No one may come\" is wrong under both.");
+    expect(all).not.toMatch(/says the same/);
     expect(COMPANION).toBe("a fellow worker, a trade union representative, or an official employed by a trade union");
   });
 

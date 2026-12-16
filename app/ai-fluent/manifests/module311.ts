@@ -8,8 +8,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * keeps the right to be accompanied.
  *
  * Practise: an HR adviser at an invented print works in England. A machine
- * operator raised a formal grievance on Monday 7 December 2026: a covering
- * letter and 40 pages. The meeting is on Tuesday 22 December; it is
+ * operator raised a formal grievance on Monday 7 December 2026: 40 pages,
+ * starting with a two-page covering letter. The meeting is on Tuesday 22 December; it is
  * Wednesday 16 December, so no meeting has been held. {{tool}} wrote a
  * summary and the invitation letter. Planted: a fourth issue (unpaid
  * overtime, page 31) folded into "repeat the points above" (found in the
@@ -97,7 +97,7 @@ export const LETTER_LINES = [
 
 /* The grievance: the covering letter and four of the copies. */
 export const PAGE_LINES = [
-  { text: "Page 1: covering letter", h: true },
+  { text: "Pages 1 and 2: covering letter", h: true },
   { key: "g-1a", text: "I am raising a formal grievance about the way the shift lead has treated me since August." },
   { key: "g-1b", text: "Shift changes at short notice with no reason given: pages 3 to 9." },
   { key: "g-1c", text: "Comments in team meetings that I found belittling: pages 10 to 22." },
@@ -154,7 +154,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "A grievance and a meeting letter",
   task: "Check the summary and the letter against the papers and the procedure before anything goes out. They are in the other tabs.",
-  scene: `You are an HR adviser at ${COMPANY}, a print works in England. On ${RECEIVED} a machine operator raised a formal grievance about the shift lead: a covering letter and 40 pages of emails, notes and rotas. The meeting is set for ${MEETING}, and it is ${TODAY}. Your company allows grievance papers in its work {{tool}} account, in a chat only HR can open, with names swapped for roles and health details taken out first. You gave {{tool}} the 40 pages, prepared that way, and the grievance procedure. You did not give it the investigation notes or anyone's personnel file.`,
+  scene: `You are an HR adviser at ${COMPANY}, a print works in England. On ${RECEIVED} a machine operator raised a formal grievance about the shift lead: 40 pages, starting with a two-page covering letter, then emails, notes and rotas. The meeting is set for ${MEETING}, and it is ${TODAY}. Your company allows grievance papers in its work {{tool}} account, in a chat only HR can open, with names swapped for roles and health details taken out first. You gave {{tool}} the 40 pages, prepared that way, and the grievance procedure. You did not give it the investigation notes or anyone's personnel file.`,
   prompt: PROMPT,
   docs: [
     {
@@ -168,7 +168,7 @@ const CHECK_RUN: CheckRunPractise = {
       id: "pages",
       tab: "The grievance",
       kind: "doc",
-      title: "The grievance: page 1 and pages 29 to 32 of 40",
+      title: "The grievance: pages 1 and 2, and 29 to 32 of 40",
       meta: "Names swapped for roles and health details taken out by HR before it went in.",
       lines: PAGE_LINES,
     },
@@ -238,7 +238,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: the companion turned away.",
       missed: "It was the line that says no one may come.",
-      why: "The Employment Relations Act 1999 gives a worker the right to be accompanied at a grievance hearing about a duty the employer owes them, if they reasonably ask. Unpaid overtime is one. The Acas Code says the same. \"No one may come\" is wrong under both.",
+      why: "The Employment Relations Act 1999 gives a worker the right to be accompanied at a grievance hearing about a duty the employer owes them, if they reasonably ask. Unpaid overtime is one. The Acas Code covers it too. \"No one may come\" is wrong under both.",
     },
     {
       id: "next",
