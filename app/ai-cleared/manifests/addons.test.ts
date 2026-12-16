@@ -91,7 +91,8 @@ describe("AI Cleared add-ons", () => {
       const text = JSON.stringify(rule.cards);
       expect(text).toMatch(/personal account/i);
       expect(text).toMatch(/Nothing from work, ever/);
-      expect(text).toMatch(/only if your company says so/);
+      expect(text).toMatch(/only if your (company|setting) says so/);
+      expect(text).not.toMatch(/everything( else)? from work can go in/i);
       expect(text).toMatch(/Treat it as personal/);
       for (const c of rule.cards ?? []) expect(c.sources ?? []).toHaveLength(0);
     }
@@ -128,6 +129,26 @@ describe("AI Cleared add-ons", () => {
       const text = JSON.stringify(m);
       for (const code of text.match(/[0-9]{2}-[0-9]{2}-[0-9]{2}/g) ?? []) expect(code.startsWith("00")).toBe(true);
       expect(text).not.toMatch(/@(?![a-z0-9.-]*\.example)[a-z0-9-]+\.[a-z]/i);
+    }
+  });
+
+  it("spread the planted sentence: no position used by more than two add-ons", () => {
+    const uses = new Map<number, number>();
+    for (const m of addons) {
+      for (const pr of practisesOf(resolveTrack(m, "general").block)) {
+        if (pr.kind !== "spot") continue;
+        uses.set(pr.errorIndex, (uses.get(pr.errorIndex) ?? 0) + 1);
+      }
+    }
+    for (const [, n] of uses) expect(n).toBeLessThanOrEqual(2);
+  });
+
+  it("never let a card say everything from work can go in", () => {
+    for (const m of addons) {
+      for (const L of m.learn) {
+        if (L.kind !== "cards") continue;
+        for (const c of L.cards ?? []) expect(c.body).not.toMatch(/everything( else)?( from work)? can go in/i);
+      }
     }
   });
 
