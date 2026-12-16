@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MODULE_LIST } from "./manifests";
 import { CLEARED_SALES, ClearedCountWord, clearedCountWord, clearedLength, clearedModuleCount, clearedModuleMinutesWord } from "./salesFacts";
 import { LANDING } from "@/app/components/course-landing/landingContent";
+import { aboutLength } from "./engine/courseLength";
 import { landingModules } from "@/app/components/course-landing/landingModules";
 import { COURSE_BLURB } from "@/app/lib/corporateProducts";
 import { SECURED_SIDE } from "@/app/components/course-auth/doorContent";
@@ -40,6 +41,12 @@ describe("AI Cleared sales facts", () => {
     for (const n of CLEARED_SALES.shown) expect(MODULE_LIST.some((m) => m.n === n)).toBe(true);
   });
 
+  it("quote the modules' own total once every module is on sale", () => {
+    if (CLEARED_SALES.shown.length !== MODULE_LIST.length) return;
+    expect([...CLEARED_SALES.shown]).toEqual(MODULE_LIST.map((m) => m.n));
+    expect(CLEARED_SALES.minutes).toBe(MODULE_LIST.reduce((a, m) => a + m.minutes, 0));
+  });
+
   it("put the landing's module list in the order given", () => {
     expect(landingModules("ai-cleared").map((m) => m.n)).toEqual([...CLEARED_SALES.shown]);
   });
@@ -48,7 +55,7 @@ describe("AI Cleared sales facts", () => {
     expect(clearedModuleCount).toBe(CLEARED_SALES.shown.length);
     expect(clearedCountWord).toMatch(/^[a-z]+$/);
     expect(ClearedCountWord.toLowerCase()).toBe(clearedCountWord);
-    expect(clearedLength).toBe(`about ${CLEARED_SALES.minutes} minutes`);
+    expect(clearedLength).toBe(aboutLength(CLEARED_SALES.minutes));
     expect(clearedModuleMinutesWord).toMatch(/^[a-z-]+$/);
   });
 
@@ -63,7 +70,7 @@ describe("AI Cleared sales facts", () => {
   });
 
   it("set the corporate line and the sign-in panel", () => {
-    expect(COURSE_BLURB["ai-cleared"]).toContain(`About ${CLEARED_SALES.minutes} minutes, in ${CLEARED_SALES.moduleMinutes} minute sittings`);
+    expect(COURSE_BLURB["ai-cleared"]).toContain(`${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}, in ${CLEARED_SALES.moduleMinutes} minute sittings`);
     expect(SECURED_SIDE.tracks.find((t) => t.key === "cleared")?.count).toBe(`${clearedModuleCount} modules`);
   });
 

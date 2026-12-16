@@ -84,7 +84,7 @@ export default function UkGdprPage() {
         },
       ]}
       maps={[
-        `The training: AI Cleared's ${clearedCountWord} modules on what each tool does with data and what to do the moment something goes wrong, with the firm's own contact on screen, and Cyber Awareness on spotting the attacks aimed at staff.`,
+        `The training: AI Cleared's ${clearedCountWord} modules on what each tool does with data, what an AI tool may do on its own, AI note-takers and faked voices, and what to do the moment something goes wrong, with the firm's own contact on screen, and Cyber Awareness on spotting the attacks aimed at staff.`,
         "The record: a team register showing who has finished each course, module by module, with a CSV download for the ICO, an insurer or a client.",
         "The habit: the paste test, practised against a live AI on invented data, so the rule is a reflex rather than a page in a handbook.",
       ]}
