@@ -18,9 +18,9 @@
 
 export const CLEARED_SALES = {
   /** Module ids the landing lists, in the order it lists them. */
-  shown: [1, 2, 3, 4, 5] as readonly number[],
+  shown: [1, 2, 3, 4, 6, 7, 5] as readonly number[],
   /** The whole course, in minutes, as the sales pages say it. */
-  minutes: 90,
+  minutes: 146,
   /** One module, in minutes, as the sales pages say it. */
   moduleMinutes: 20,
 };

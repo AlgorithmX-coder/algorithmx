@@ -40,6 +40,12 @@ describe("AI Cleared sales facts", () => {
     for (const n of CLEARED_SALES.shown) expect(MODULE_LIST.some((m) => m.n === n)).toBe(true);
   });
 
+  it("quote the modules' own total once every module is on sale", () => {
+    if (CLEARED_SALES.shown.length !== MODULE_LIST.length) return;
+    expect([...CLEARED_SALES.shown]).toEqual(MODULE_LIST.map((m) => m.n));
+    expect(CLEARED_SALES.minutes).toBe(MODULE_LIST.reduce((a, m) => a + m.minutes, 0));
+  });
+
   it("put the landing's module list in the order given", () => {
     expect(landingModules("ai-cleared").map((m) => m.n)).toEqual([...CLEARED_SALES.shown]);
   });
