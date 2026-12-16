@@ -169,4 +169,15 @@ describe("AI Fluent 301, Sort out a messy week", () => {
     expect(all).not.toMatch(/@(?!\w+\.example\b)[\w.-]+\.\w+/);
     expect(M.sim?.company).toBe("Stavenor Freight");
   });
+  it("says what Linklaters says about recording, and keeps our advice separate and tagged", () => {
+    const cards = M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] : []));
+    const theirs = cards.find((c) => c.title === "Recording meetings")!;
+    expect(theirs.body).toMatch(/consider a framework/);
+    expect(theirs.body).toMatch(/may sit outside it/);
+    expect(theirs.body).not.toMatch(/Do not|default/);
+    expect(theirs.sources![0].href).toMatch(/linklaters\.com/);
+    const ours = cards.find((c) => c.title === "Before you press record")!;
+    expect(ours.tag).toBe("Our reading");
+    expect(ours.sources).toBeUndefined();
+  });
 });
