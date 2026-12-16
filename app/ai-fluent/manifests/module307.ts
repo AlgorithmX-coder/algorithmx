@@ -52,7 +52,11 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * truth that each authority "(a) exists; (b) may be located using the
  * citation provided; and (c) supports the proposition of law for which it is
  * cited". [21] client letters put "into an open source AI tool, such as
- * ChatGPT" breach "client confidentiality" and "waive legal privilege". [37]
+ * ChatGPT" breach "client confidentiality" and "waive legal privilege";
+ * "Closed source AI tools which do not place information in the public
+ * domain, such as Microsoft Copilot, are available for tasks such as
+ * summarising without these risks." That is what the tribunal said about
+ * confidentiality and privilege, not an approval of any product. [37]
  * "the qualified legal professional with conduct of the matter is expected
  * to ensure that such documents are checked". [38] a supervisor who fails to
  * catch false cases in a junior's work "is likely to be more culpable".
@@ -66,9 +70,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * outputs, regardless of how that work has been prepared"; supervisors
  * "remain accountable for the work carried out through them"; "Both free to
  * use and paid for AI systems may pose risks to client confidentiality";
- * "legal professional privilege may be permanently waived". The notice as
- * read on 16 December does not contain a "suitable defence" line, so the
- * copy does not use one. */
+ * "legal professional privilege may be permanently waived"; and, where a
+ * lawyer places false citations before the court, "Reliance on an output of
+ * AI would not be a suitable defence in this scenario". */
 
 export const DENTON = "Denton v TH White Ltd [2014] EWCA Civ 906";
 export const AYINDE = "R (Ayinde) v Haringey LBC [2025] EWHC 1383 (Admin)";
@@ -79,7 +83,7 @@ export const FAKE = `${FAKE_NAME} [2019] EWCA Civ 2241`;
 export const DENTON_24 = "A judge should address an application for relief from sanctions in three stages.";
 export const DENTON_26 = "Triviality is not part of the test described in the rule.";
 export const DENTON_28 = "If a judge concludes that a breach is not serious or significant, then relief from sanctions will usually be granted and it will usually be unnecessary to spend much time on the second or third stages.";
-/* The tool's version of [26]: one word changed, the point turned round. */
+/* The tool's version of [26]: "not" became "the first", and the point turned round. */
 export const WRONG_26 = "Triviality is the first part of the test described in the rule.";
 
 export const PROMPT = "List the leading authorities on relief from sanctions for a witness statement served late, with the paragraph and a short quote for each.";
@@ -194,7 +198,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: [26] says the opposite.",
       missed: "It was the quote from Denton at [26].",
-      why: `Denton at [26] says "${DENTON_26}" The list says triviality is the first part of the test. Changing one word turned the point round, and the quotation marks claim these are the court's own words.`,
+      why: `Denton at [26] says "${DENTON_26}" The list says triviality is the first part of the test. A small change turned the point round, and the quotation marks claim these are the court's own words.`,
     },
     {
       id: "point",
@@ -317,14 +321,14 @@ export const FLUENT_MODULE_307: ModuleManifest = {
         {
           title: "Accountable, however it was made",
           tag: "Your work",
-          body: "AI has no separate legal personality. The SRA says you remain accountable for your work and outputs, however the work was prepared, and supervisors remain accountable for the work done through them.",
+          body: "AI has no separate legal personality. The SRA says you remain accountable for your work and outputs, however the work was prepared, and supervisors for the work done through them. For false citations put before a court, the SRA says relying on an AI's output would not be a suitable defence.",
           sources: [SRA],
         },
         {
-          title: "Client papers stay out",
+          title: "Client papers: approved tools only",
           tag: "Confidentiality",
           tint: "crit",
-          body: "The SRA says free and paid AI tools may both pose risks to client confidentiality, and privilege may be permanently waived. The Upper Tribunal said client letters put into an open tool such as ChatGPT breach confidentiality.",
+          body: "The SRA says free and paid tools may both risk confidentiality, and privilege may be permanently waived. The Upper Tribunal said client letters in an open tool such as ChatGPT breach confidentiality; closed tools that keep information out of the public domain, such as Microsoft Copilot, can summarise without those risks. Client papers: only the tool your company approved.",
           sources: [SRA, MU],
         },
       ],

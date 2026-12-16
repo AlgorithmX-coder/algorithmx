@@ -62,8 +62,15 @@ describe("AI Fluent 307, Does this case exist?", () => {
     /* "rule" only inside the court's own words in Denton (CPR 3.9) */
     const court = [...DENTON_LINES.map((l) => l.text), DENTON_26, WRONG_26, DENTON_28];
     expect(court.reduce((t, c) => t.split(c).join(""), all)).not.toMatch(/\brules?\b/i);
-    /* the "suitable defence" line was not on the notice as read: never used */
-    expect(all).not.toMatch(/suitable defence/i);
+    /* the SRA line, narrowed to its scenario: false citations before a court */
+    expect(card("Accountable, however it was made").body).toContain("For false citations put before a court, the SRA says relying on an AI's output would not be a suitable defence.");
+    /* Munir [21] both ways, then the company rule; no product is approved by it */
+    const papers = card("Client papers: approved tools only").body;
+    expect(papers).toMatch(/client letters in an open tool such as ChatGPT breach confidentiality/);
+    expect(papers).toMatch(/closed tools that keep information out of the public domain, such as Microsoft Copilot, can summarise without those risks/);
+    expect(papers.endsWith("Client papers: only the tool your company approved.")).toBe(true);
+    expect(step("quote").why).toMatch(/A small change turned the point round/);
+    expect(all).not.toMatch(/one word/i);
   });
 
   it("puts the courts' and the SRA's words as they wrote them", () => {
