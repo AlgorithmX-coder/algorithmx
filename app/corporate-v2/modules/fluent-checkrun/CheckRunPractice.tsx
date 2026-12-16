@@ -232,6 +232,9 @@ export function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill
       </p>
     );
   };
+  /* each cell carries its column name, so a narrow sheet can stack a row as
+     label and value (checkrun.css) */
+  const labels = d.table?.columns.map((c) => fill(c)) ?? [];
   return (
     <div className="fck-body" data-kind={d.kind}>
       {d.lines && (
@@ -258,12 +261,26 @@ export function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill
               {d.table.rows.map((r, i) => {
                 const k = lineKey("r", i, r.key);
                 const cells = r.cells.map((c) => fill(c));
+                /* a click anywhere on a live row picks it, as the task says
+                   "click the row"; the button in the first cell is the same
+                   pick for keyboard and screen reader users, and stops its
+                   click there so one tap counts once */
+                const pickable = live && !marks[k];
                 return (
-                  <tr key={k} data-state={marks[k] ?? ""}>
+                  <tr key={k} data-state={marks[k] ?? ""} data-live={pickable ? "1" : undefined} onClick={pickable ? () => onPick(k) : undefined}>
                     {cells.map((c, j) => (
-                      <td key={j}>
+                      <td key={j} data-label={labels[j] ?? ""}>
                         {j === 0 && live ? (
-                          <button type="button" className="fck-rowpick" disabled={!!marks[k]} onClick={() => onPick(k)} aria-label={cells.join(", ")}>
+                          <button
+                            type="button"
+                            className="fck-rowpick"
+                            disabled={!!marks[k]}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onPick(k);
+                            }}
+                            aria-label={cells.join(", ")}
+                          >
                             {c}
                           </button>
                         ) : (
