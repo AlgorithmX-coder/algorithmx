@@ -144,7 +144,7 @@ export const FLUENT_MODULE_210: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "AI that clicks, in your tool, checked this month.",
+      heading: "AI that clicks, in your tool.",
       lead: "What it is called, where you sign in, how to stop it, and who has it. Tap another tool to compare.",
       topics: ["clicks"],
       note: "You may not have this yet: most of these are previews, paid plans or switched on by IT. Ask your manager or IT team.",

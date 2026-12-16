@@ -117,7 +117,7 @@ export const FLUENT_MODULE_101: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · what yours can do",
-      heading: "What yours can do now, checked this month.",
+      heading: "What yours can do now.",
       lead: "Your tool first. Which version you are in, then the six things, each with a one-line answer for your tool. Tap another tool to compare.",
       topics: ["version", "can"],
       note: "Tap a row to see the detail, the kind of plan that has it, and where we checked.",

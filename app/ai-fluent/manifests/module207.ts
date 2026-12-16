@@ -181,7 +181,7 @@ export const FLUENT_MODULE_207: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Saved instructions and memory, in your tool, checked this month.",
+      heading: "Saved instructions and memory, in your tool.",
       lead: "Where to save them, where to see what it remembers, and how to change it. Tap another tool to compare.",
       topics: ["instruct"],
       note: "You may not have all of this yet: your IT team can turn personalisation or memory off. Ask your manager or IT team.",

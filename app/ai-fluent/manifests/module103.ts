@@ -328,7 +328,7 @@ export const FLUENT_MODULE_103: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · what yours reads",
-      heading: "What yours reads, checked this month.",
+      heading: "What yours reads.",
       lead: "Your tool first, then the other three. Each line is from the maker's own help pages. Your screen may look different.",
       topics: ["files"],
       note: "Tap a row for the detail and where we checked it.",
