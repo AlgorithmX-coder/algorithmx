@@ -79,6 +79,7 @@ const FIXED = {
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   device: "phone",
+  clock: "08:45",
   title: "Care note, morning visit",
   task: "Run five checks on the draft before it goes in the care record. Your voice note, the MAR chart and the care plan are in the tabs.",
   scene: `You are a home care worker, and it is ${TODAY}. Your company allows care notes in {{tool}}, on the account it gave you, with no names: the person you visit is "the person". After the visit, parked with the engine off and out of earshot, you dictated a voice note into that account, and asked for a care note.`,
