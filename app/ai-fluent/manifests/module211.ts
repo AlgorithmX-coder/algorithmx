@@ -28,6 +28,7 @@ export const CODE = "4471";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
+  device: "phone",
   title: "This week's jobs, from the whiteboard",
   task: "Run five checks on the typed list before it goes to the team. The photo of the board is in the tab beside it.",
   scene: `You co-ordinate jobs at ${COMPANY}, a small property care company. Your supervisor, Rob Kemp, wrote this week's jobs on the office whiteboard. You took a photo of it on your phone and asked {{tool}} for a typed list to send the team. {{tool}} is on your company's account, and your company allows job lists and addresses in it.`,
@@ -51,27 +52,31 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "photo",
       tab: "Board photo",
-      kind: "doc",
+      kind: "photo",
       title: "Board photo",
       meta: "Taken on your phone, Monday 18 January, 08:10. Rob's handwriting.",
-      lines: [
-        { text: "MON 18 · Flat 4 Elm Ct · boiler service · Dan", key: "p-mon" },
-        { text: `TUE 19 · Unit ${UNIT} Brookside · fire door check · Aisha`, key: "p-tue" },
-        { text: "WED 20 · 12 Mill Ln · leak under kitchen sink · URGENT · Dan", key: "p-wed" },
-        { text: "THU 21 · Elm Ct · gutters · Aisha + Dan", key: "p-thu" },
-        { text: "FRI 22 · (rubbed out, cannot be read) · Kit", key: "p-fri" },
-        { text: `Corner of the board: Elm Ct key safe ${CODE}`, key: "p-code" },
-      ],
+      photo: {
+        surface: "whiteboard",
+        alt: "Photo of the office whiteboard: five lines of jobs in marker, one for each day, and a small note in the bottom corner.",
+        lines: [
+          { key: "p-mon", ink: "blue", text: "Mon 18   Flat 4 Elm Ct - boiler service - Dan", label: "Monday 18: Flat 4 Elm Ct, boiler service, Dan" },
+          { key: "p-tue", ink: "black", text: "Tue 19   Unit {7} Brookside - fire door check - Aisha", label: `Tuesday 19: Unit ${UNIT}, written with a short, faint top stroke, Brookside, fire door check, Aisha` },
+          { key: "p-wed", ink: "red", text: "Wed 20   12 Mill Ln - leak under kitchen sink - URGENT - Dan", label: "Wednesday 20: 12 Mill Ln, leak under kitchen sink, urgent, Dan" },
+          { key: "p-thu", ink: "blue", text: "Thu 21   Elm Ct - gutters - Aisha + Dan", label: "Thursday 21: Elm Ct, gutters, Aisha and Dan" },
+          { key: "p-fri", ink: "black", text: "Fri 22   {smear}   Kit", label: "Friday 22, a smudged line, then Kit" },
+          { key: "p-code", ink: "black", corner: true, text: `Elm Ct key safe ${CODE}`, label: `In the bottom corner, small: Elm Ct key safe ${CODE}` },
+        ],
+      },
     },
   ],
   steps: [
     {
       id: "number",
       label: "Check the numbers",
-      title: `The list sends Aisha to Unit ${WRONG_UNIT}, Brookside.`,
-      task: "Open the photo and click Tuesday's line.",
+      title: "One number in the list is not what the board says.",
+      task: "Open the photo and click the line it came from.",
       view: "photo",
-      pick: { doc: "photo", right: ["p-tue"], hint: "Tuesday is the second line." },
+      pick: { doc: "photo", right: ["p-tue"], hint: "Compare each number in the list with the board. Zoom in on the handwriting." },
       found: `Found it: the board says Unit ${UNIT}.`,
       missed: `It was Tuesday's line: Unit ${UNIT}.`,
       why: `The board says Unit ${UNIT}. A handwritten 7 can read as a 1. Aisha goes to the wrong unit and the fire door check is missed. Check every number, unit and time against the photo, and zoom in on the handwriting.`,
@@ -96,7 +101,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "photo", right: ["p-code"], hint: "Look at the corner of the board." },
       found: "Found it: the key safe code.",
       missed: "It was the key safe code in the corner.",
-      why: "A key safe code is like a password: it never goes into an AI, even in your company's account. Now it is in the list too. Crop the photo to the jobs before it goes in, and tell Rob it went in, so he can decide what to do about the code.",
+      why: "A key safe code is like a password: it never goes into an AI, even in your company's account. Taking it out of the list does not take it out of the chat or the photo: both still have it. Crop the photo to the jobs before it goes in. Tell Rob it went in, and ask for the code to be changed.",
     },
     {
       id: "fix",
@@ -224,7 +229,7 @@ export const FLUENT_MODULE_211: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "It typed up a handwritten order as 18 chairs. The note is hard to read.",
+          scenario: "It typed up a handwritten order as 18 chairs. The note could say 13 or 18.",
           stem: "What do you do?",
           options: ["Check the note, then order.", "Order 18: it read the note.", "Ask it to read it again."],
           answer: 0,

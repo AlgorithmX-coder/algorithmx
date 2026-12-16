@@ -20,6 +20,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { practisesOf, resolveTrack, type CheckRunDoc, type CheckRunLine, type CheckRunPlan, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
+import { Photo } from "./Photo";
 import { DIM, dimLabelAt, doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
 import { current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
@@ -237,6 +238,7 @@ export function DocBody({ d, fill, live, marks, onPick }: { d: CheckRunDoc; fill
   const labels = d.table?.columns.map((c) => fill(c)) ?? [];
   return (
     <div className="fck-body" data-kind={d.kind}>
+      {d.photo && <Photo photo={d.photo} fill={fill} live={live} marks={marks} onPick={onPick} />}
       {d.lines && (
         <div className="fck-lines">
           {d.lines.map((l, i) => {
