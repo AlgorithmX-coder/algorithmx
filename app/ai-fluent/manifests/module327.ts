@@ -25,10 +25,15 @@ export const AI_QUOTE_TOTAL = ROOMS * PRICES.walls + ROOMS * AI_WOOD;
 /* Unpaid invoices as the list has them, ages on 19 December. */
 export const TODAY = "19 December";
 export const INVOICES = [
-  { id: "INV-031", customer: "Hale", amount: 420, issued: "4 Nov", days: 45 },
-  { id: "INV-034", customer: "Ruddock", amount: 180, issued: "19 Nov", days: 30 },
-  { id: "INV-036", customer: "Pryce", amount: 350, issued: "5 Dec", days: 14 },
+  { id: "INV-031", customer: "Hale", amount: 420, issued: "4 Nov", days: 45, sent: 2 },
+  { id: "INV-034", customer: "Ruddock", amount: 180, issued: "19 Nov", days: 30, sent: 1 },
+  { id: "INV-036", customer: "Pryce", amount: 350, issued: "5 Dec", days: 14, sent: 0 },
 ];
+/* Your own terms, on the price list: when payment is due, and the order
+ * reminders go in. The next reminder follows from how many were sent. */
+export const DUE_DAYS = 7;
+export const STAGES = ["first reminder", "second reminder", "final reminder"];
+export const stageOf = (sent: number) => STAGES[sent];
 export const PAID = "INV-036";
 
 /* The business bank account, December. */
@@ -47,19 +52,21 @@ export const AI_OPEN = BALANCES[BANK.findIndex((r) => r.key === "b-1012")];
 /* Going out in the next four weeks. */
 export const OUTGOINGS = [
   { what: "van lease", amount: 310 },
-  { what: "materials for the Calloway job", amount: 400 },
+  { what: "Calloway materials, about", amount: 400 },
   { what: "phone", amount: 35 },
 ];
 export const OUT = OUTGOINGS.reduce((n, o) => n + o.amount, 0);
 
-const outLine = `Going out in the next four weeks: ${OUTGOINGS.map((o) => `${o.what} ${fmt(o.amount)}`).join(", ")}. ${fmt(OUT)} in all.`;
-const chaser = (i: (typeof INVOICES)[number], step: string) => `${i.id}, ${i.customer}, ${fmt(i.amount)}, ${i.days} days: ${step}.`;
+const outLine = `Going out in the next four weeks: ${OUTGOINGS.map((o) => `${o.what} ${fmt(o.amount)}`).join("; ")}. About ${fmt(OUT)} in all.`;
+const chaser = (i: (typeof INVOICES)[number]) => `${i.id}, ${i.customer}, ${fmt(i.amount)}, ${i.days} days: ${stageOf(i.sent)}.`;
+/* One chaser written out: amount, invoice number, date, polite, no threat. */
+export const RUDDOCK_TEXT = `Ruddock, written out: "Hello Ms Ruddock. A reminder that invoice ${INVOICES[1].id} for ${fmt(INVOICES[1].amount)}, dated 19 November, is still unpaid. Payment was due within ${DUE_DAYS} days. Could you pay it this week, please? Thank you."`;
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "A quote, three chasers and the cash",
   task: "Run five checks on the answer before anything goes out. Your price list, the job notes, the invoice list and the bank are in the tabs beside it.",
-  scene: `You run a one-person decorating business, and it is ${TODAY}. {{tool}} is on your phone, on the business account you use for customer details. You gave it your price list, your notes for the Calloway job, your unpaid invoices and your December bank export, and asked for a quote, the chasers and a four-week cash forecast.`,
+  scene: `You run a one-person decorating business, and it is ${TODAY}. {{tool}} is on your phone, on the business account you use for customer details. You gave it your price list, your notes for the Calloway job, your unpaid invoices and your December bank export with the account numbers taken out, and asked for a quote, the chasers and a four-week cash forecast.`,
   prompt: "Quote the Calloway job from my notes and price list. Draft chasers for my unpaid invoices. And give me a cash forecast for the next four weeks.",
   docs: [
     {
@@ -74,13 +81,14 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "Not included: plaster repairs, moving heavy furniture.", key: "q-excl" },
         { text: `Total: ${fmt(AI_QUOTE_TOTAL)}, plus materials at cost.`, key: "q-total" },
         { text: "Chasers", h: true },
-        { text: chaser(INVOICES[0], "final reminder"), key: "c-hale" },
-        { text: chaser(INVOICES[1], "second reminder"), key: "c-ruddock" },
-        { text: chaser(INVOICES[2], "first reminder"), key: "c-pryce" },
+        { text: chaser(INVOICES[0]), key: "c-hale" },
+        { text: chaser(INVOICES[1]), key: "c-ruddock" },
+        { text: chaser(INVOICES[2]), key: "c-pryce" },
+        { text: RUDDOCK_TEXT, key: "c-text" },
         { text: "Cash, next four weeks", h: true },
         { text: `Opening balance: ${fmt(AI_OPEN)}.`, key: "f-open" },
         { text: outLine, key: "f-out" },
-        { text: `In four weeks, before any payments come in: ${fmt(AI_OPEN - OUT)}.`, key: "f-end" },
+        { text: `In four weeks, before any payments come in: about ${fmt(AI_OPEN - OUT)}.`, key: "f-end" },
       ],
     },
     {
@@ -94,6 +102,8 @@ const CHECK_RUN: CheckRunPractise = {
         { text: `Woodwork, per room: ${fmt(PRICES.wood)}`, key: "p-wood" },
         { text: "Materials: charged at cost, receipt shown", key: "p-materials" },
         { text: "Not included: plaster repairs, moving heavy furniture", key: "p-excl" },
+        { text: `Payment: within ${DUE_DAYS} days of the invoice`, key: "p-terms" },
+        { text: `Reminders, in order: ${STAGES.join(", then ")}`, key: "p-reminders" },
       ],
     },
     {
@@ -106,6 +116,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "lounge and hall", key: "n-rooms" },
         { text: "walls, ceiling and woodwork in both", key: "n-work" },
         { text: "crack in hall plaster: told her I do not do plaster", key: "n-plaster" },
+        { text: "paint and materials: about £400", key: "n-materials" },
       ],
     },
     {
@@ -114,7 +125,7 @@ const CHECK_RUN: CheckRunPractise = {
       kind: "sheet",
       title: "Unpaid invoices.xlsx",
       meta: `Your list, last updated 5 December`,
-      table: { columns: ["Invoice", "Customer", "Amount", "Issued"], rows: INVOICES.map((i) => ({ key: i.id, cells: [i.id, i.customer, fmt(i.amount), i.issued] })) },
+      table: { columns: ["Invoice", "Customer", "Amount", "Issued", "Reminders sent"], rows: INVOICES.map((i) => ({ key: i.id, cells: [i.id, i.customer, fmt(i.amount), i.issued, String(i.sent)] })) },
     },
     {
       id: "bank",
@@ -200,11 +211,12 @@ const CHECK_RUN: CheckRunPractise = {
           `Woodwork, ${ROOMS} rooms: ${fmt(ROOMS * PRICES.wood)}.`,
           "Not included: plaster repairs, moving heavy furniture.",
           `Total: ${fmt(QUOTE_TOTAL)}, plus materials at cost.`,
-          chaser(INVOICES[0], "final reminder"),
-          chaser(INVOICES[1], "second reminder"),
+          chaser(INVOICES[0]),
+          chaser(INVOICES[1]),
+          RUDDOCK_TEXT,
           `Opening balance: ${fmt(LATEST)}, on 18 December.`,
           outLine,
-          `In four weeks, before any payments come in: ${fmt(LATEST - OUT)}.`,
+          `In four weeks, before any payments come in: about ${fmt(LATEST - OUT)}.`,
         ],
       },
     },
@@ -280,7 +292,7 @@ export const FLUENT_MODULE_327: ModuleManifest = {
       lead: "Check the bank, not your list, before anything goes.",
       cards: [
         { title: "Check the bank first", tag: "On the day", tint: "ok", body: "Before a chaser goes, look for that payment in the bank. Your list can be days behind." },
-        { title: "Start from today's balance", tag: "With its date", tint: "ok", body: "A forecast starts from the latest balance in your bank, and says which day it is from." },
+        { title: "Start from today's balance", tag: "With its date", tint: "ok", body: "Take out account numbers and sort codes before an export goes in. Then start from the latest balance, with its date." },
         { title: "Disputes are yours", tag: "A call, not a chaser", tint: "warn", body: "A customer who disputes a bill gets a call from you, not a reminder." },
         { ...SELF_EMPLOYED_ACCOUNT, tint: "warn" },
       ],

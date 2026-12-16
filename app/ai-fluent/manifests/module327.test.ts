@@ -25,7 +25,9 @@ const cards = () => M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] :
 const priceOf = (k: string) => money(line("prices", k));
 const bankRows = () => doc("bank").table!.rows.map((r) => ({ key: r.key!, day: r.cells[0], what: r.cells[1], in: money(r.cells[2]), out: money(r.cells[3]), balance: money(r.cells[4]) }));
 const brought = () => money(doc("bank").meta!);
-const invoices = () => doc("invoices").table!.rows.map((r) => ({ id: r.cells[0], customer: r.cells[1], amount: money(r.cells[2]) }));
+const invoices = () => doc("invoices").table!.rows.map((r) => ({ id: r.cells[0], customer: r.cells[1], amount: money(r.cells[2]), issued: r.cells[3], sent: Number(r.cells[4]) }));
+/* Every text a learner can read in the files beside the answer. */
+const fileText = () => P.docs.filter((d) => d.kind !== "reply").flatMap((d) => [d.meta ?? "", ...(d.lines ?? []).map((l) => l.text), ...(d.table?.rows ?? []).flatMap((r) => r.cells)]).join("\n");
 
 describe("AI Fluent 327, The one-person business", () => {
   it("has 4 to 6 Learn screens after the intro, each one screen, ending on the key card", () => {
@@ -98,7 +100,7 @@ describe("AI Fluent 327, The one-person business", () => {
     const redo = step("redo");
     expect(redo.follow!.you).toBe(redo.choose!.options.find((o) => o.right)!.text);
     const fixed = redo.follow!.reply;
-    for (const k of ["q-walls", "q-excl", "c-hale", "c-ruddock", "f-out"]) expect(fixed, k).toContain(line("reply", k));
+    for (const k of ["q-walls", "q-excl", "c-hale", "c-ruddock", "c-text", "f-out"]) expect(fixed, k).toContain(line("reply", k));
     const rooms = 2;
     expect(fixed).toContain(`Woodwork, 2 rooms: £${rooms * priceOf("p-wood")}.`);
     expect(fixed).toContain(`Total: £${rooms * priceOf("p-walls") + rooms * priceOf("p-wood")}, plus materials at cost.`);
@@ -119,6 +121,44 @@ describe("AI Fluent 327, The one-person business", () => {
     expect(`${step("send").title} ${step("send").task}`).not.toMatch(/ready|look right|checked/i);
     expect(step("send").choose!.options.find((o) => o.right)!.text).toBe("Check the bank again on the day, then send.");
     expect(P.scene).toMatch(/it is 19 December/);
+  });
+
+  it("takes each chaser's stage from the reminders sent, and chases only invoices past their due date", () => {
+    expect(doc("invoices").table!.columns).toContain("Reminders sent");
+    const order = line("prices", "p-reminders").replace(/^Reminders, in order: /, "").split(", then ");
+    expect(order).toEqual(["first reminder", "second reminder", "final reminder"]);
+    const due = Number(line("prices", "p-terms").match(/within (\d+) days/)![1]);
+    for (const i of invoices()) {
+      const c = doc("reply").lines!.find((l) => l.key === `c-${i.customer.toLowerCase()}`)!.text;
+      expect(c, i.id).toMatch(new RegExp(`: ${order[i.sent]}\\.$`));
+      const days = Number(c.match(/(\d+) days/)![1]);
+      expect(days, i.id).toBeGreaterThan(due);
+    }
+  });
+
+  it("writes one chaser out in full, polite and with the facts on screen, and keeps it word for word", () => {
+    const t = line("reply", "c-text");
+    const r = invoices().find((i) => i.customer === "Ruddock")!;
+    expect(t).toContain(r.id);
+    expect(t).toContain(`£${r.amount}`);
+    expect(t).toContain(`dated ${r.issued.replace("Nov", "November")}`);
+    expect(t).toMatch(/Thank you/);
+    expect(t).not.toMatch(/court|legal|solicitor|fee|interest|final|or else|must/i);
+    expect(step("redo").follow!.reply).toContain(t);
+  });
+
+  it("puts every outgoing in the forecast in a file the learner can open, and takes account numbers out", () => {
+    const parts = line("reply", "f-out").replace(/^Going out in the next four weeks: /, "").split(". ")[0].split("; ");
+    expect(parts).toHaveLength(3);
+    for (const p of parts) {
+      const amount = p.match(/£[\d,]+/)![0];
+      expect(fileText(), p).toContain(amount);
+    }
+    expect(line("notes", "n-materials")).toBe("paint and materials: about £400");
+    expect(line("reply", "f-out")).toMatch(/Calloway materials, about £400/);
+    expect(line("reply", "f-end")).toMatch(/: about £/);
+    expect(P.scene).toMatch(/bank export with the account numbers taken out/);
+    expect(cards().some((c) => /account numbers and sort codes/.test(c.body))).toBe(true);
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
