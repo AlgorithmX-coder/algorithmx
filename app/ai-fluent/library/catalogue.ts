@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 208, 209, 301, 303, 304, 305, 320, 326, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 320, 326, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -75,11 +75,11 @@ const GB_EMPLOYMENT = "Employment law here is for Great Britain. Northern Irelan
 
 export const LIBRARY: readonly LibraryModule[] = [
   /* The core: everyone takes all five. */
-  core({ n: 101, title: "What your AI can do now", minutes: 20, promise: "Know what your AI can do for you today, and which version you are in." }),
+  core({ n: 101, title: "What your AI can do now", minutes: 20, promise: "Know what your AI can do this week, which version you are in, and which jobs to give it, keep, or check." }),
   core({ n: 102, title: "Ask, look, fix", minutes: 20, promise: "Ask for what you need and fix the request, not the output.", replaces: [1, 2, 3] }),
   core({ n: 103, title: "Give it the right material", minutes: 20, promise: "Hand it the right files, the right version, and nothing that must not go in." }),
-  core({ n: 104, title: "Check it", minutes: 20, promise: "Count it, open it, trace it, ask them: catch what it got wrong.", replaces: [8] }),
-  core({ n: 105, title: "Hand over a whole job", minutes: 20, promise: "Brief a job, read the plan, approve the steps, and check what comes back." }),
+  core({ n: 104, title: "Check it", minutes: 20, promise: "Check any answer in four moves before it goes anywhere: count it, open it, trace it, ask them.", replaces: [8] }),
+  core({ n: 105, title: "Hand over a whole job", minutes: 25, promise: "Hand your AI a job with several steps, and stay in charge of it from the brief to the finished file." }),
 
   /* Skills: for any job. */
   skill("write", "I deal with a busy inbox and diary", { n: 201, title: "Email and calendar", minutes: 20, promise: "Clear the inbox and plan the week with AI doing the sorting.", needs: "Gemini in Gmail needs smart features switched on, and in the UK they start off." }),
@@ -88,15 +88,15 @@ export const LIBRARY: readonly LibraryModule[] = [
   skill("write", "I write documents and slides to send", { n: 204, title: "Documents and slides you can send", minutes: 20, promise: "Get a finished document or deck you would put your name to.", replaces: [5], needs: "On ChatGPT, a finished file needs a paid plan." }),
   skill("meetings", "I run meetings and write up the notes", { n: 205, title: "Meetings", minutes: 20, promise: "Decide when to record, and fix the notes before anyone relies on them.", needs: "A Teams meeting recap needs Teams Premium or a Microsoft 365 Copilot licence." }),
   skill("research", "I look things up and need real sources", { n: 206, title: "Research with real sources", minutes: 20, promise: "Research a question and open every source that matters.", replaces: [7] }),
-  skill("more", "I repeat the same instructions to my AI", { n: 207, title: "Save your way of working", minutes: 20, promise: "Teach it how you like things once, so you stop repeating yourself." }),
-  skill("more", "I answer the same questions from our documents", { n: 208, title: "Build a helper that knows your documents", minutes: 20, promise: "Make a helper that answers from your files and says when it cannot." }),
-  skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set up a weekly job, check it, and switch it off.", replaces: [8], needs: "Scheduled tasks are not on every plan. Do not count on them on a free plan." }),
-  skill("more", "I click through websites and fill in forms", { n: 210, title: "AI that clicks for you", minutes: 20, promise: "Let it do the steps while you keep your hand on the brake.", needs: "Mostly on paid plans, and your company can switch it off." }),
+  skill("more", "I repeat the same instructions to my AI", { n: 207, title: "Save your way of working", minutes: 20, promise: "Teach your AI how you like things once, test it, and keep what it remembers up to date." }),
+  skill("more", "I answer the same questions from our documents", { n: 208, title: "Build a helper that knows your documents", minutes: 20, promise: "Give your AI the right documents so it answers your team's questions, and know what it may give away." }),
+  skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set your AI to do a weekly job for you, and know how to check it, keep a person in charge, and pause it.", replaces: [8], needs: "Scheduled tasks are not on every plan. Do not count on them on a free plan." }),
+  skill("more", "I click through websites and fill in forms", { n: 210, title: "AI that clicks for you", minutes: 20, promise: "Let your AI fill in a website for you, and stay the one who signs in, checks the total and presses the last button.", needs: "Mostly on paid plans, and your company can switch it off." }),
   skill("more", "I work from photos and handwritten notes", { n: 211, title: "Photos, pictures and handwriting", minutes: 15, promise: "Turn a photo, a whiteboard or a handwritten note into something you can use.", phoneFirst: true }),
   skill("more", "I work mostly from my phone", { n: 212, title: "On your phone", minutes: 15, promise: "Speak it, snap it, check names, numbers and promises, then send.", phoneFirst: true }),
 
   /* Jobs. */
-  job("meetings", "I juggle a week that keeps changing", { n: 301, title: "Sort out a messy week", minutes: 25, promise: "Turn a messy inbox and diary into a clear plan." }),
+  job("meetings", "I juggle a week that keeps changing", { n: 301, title: "Sort out a messy week", minutes: 20, promise: "Turn a messy inbox and diary into a clear plan, and catch what the AI missed before anything goes out." }),
   job("write", "I answer visitors and callers", { n: 302, title: "Front desk, calm and correct", minutes: 20, promise: "Give visitors and callers the right answer, fast." }),
   job("numbers", "I check and pay invoices", { n: 303, title: "Match it, query it, do not pay it yet", minutes: 25, promise: "Clear invoices faster without paying a fraudster." }),
   job("numbers", "I explain the numbers at month end", { n: 304, title: "Month end: the why behind the number", minutes: 25, promise: "Write commentary where every reason has a source." }),
@@ -115,13 +115,13 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("research", "I keep up with new rules", { n: 317, title: "What changed, and does it touch us?", minutes: 25, promise: "Follow new rules without chasing rumours." }),
   job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line." }),
   job("write", "I write to customers about decisions", { n: 319, title: "Clear words, right decisions", minutes: 25, promise: "Write to customers clearly and keep a person in charge of the decision." }),
-  job("drawings", "I read drawings and CAD files", { n: 320, title: "Drawings and CAD files", minutes: 25, promise: "Get the right information out of a drawing without trusting it to measure." }),
+  job("drawings", "I read drawings and CAD files", { n: 320, title: "Drawings and CAD files", minutes: 20, promise: "Get the right information out of a drawing with your AI, without trusting it to count from a picture or measure." }),
   job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 25, promise: "Use AI to understand a calculation and plan an independent check." }),
   job("numbers", "I work out quantities and costs", { n: 322, title: "Tenders, quantities and cost reports", minutes: 25, promise: "Level quotes fast and know where AI quantities go wrong." }),
   job("drawings", "I write reports after a site visit", { n: 323, title: "Survey notes and photos to report", minutes: 25, promise: "Turn a site visit into a draft without a word you did not see." }),
   job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 25, promise: "Finish the paperwork before you leave site." }),
   job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 25, promise: "Use AI to find what you missed, never to sign your risk assessment." }),
-  job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn a photo and a voice note into a quote you would send.", phoneFirst: true }),
+  job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, chasers and cash sorted in one afternoon a week.", phoneFirst: true }),
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Get to the right page faster, and know when to stop." }),
   job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Turn messy shop-floor records into action." }),
