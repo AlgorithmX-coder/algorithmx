@@ -72,6 +72,8 @@ const job = (work: WorkGroup, does: string, r: Row): LibraryModule => ({ phoneFi
 const finish = (r: Row): LibraryModule => ({ phoneFirst: false, ...r, group: "finish", lastChecked: CHECKED, available: AVAILABLE.has(r.n) });
 
 const GB_EMPLOYMENT = "Employment law here is for Great Britain. Northern Ireland has its own.";
+/** HSE regulates in Great Britain (hse.gov.uk, How HSE regulates); HSENI is the lead body in Northern Ireland. */
+const HSE_GB = "HSE regulates health and safety in Great Britain. In Northern Ireland, HSENI does.";
 
 export const LIBRARY: readonly LibraryModule[] = [
   /* The core: everyone takes all five. */
@@ -120,7 +122,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("numbers", "I work out quantities and costs", { n: 322, title: "Tenders, quantities and cost reports", minutes: 25, promise: "Level quotes fast and know where AI quantities go wrong." }),
   job("drawings", "I write reports after a site visit", { n: 323, title: "Survey notes and photos to report", minutes: 20, promise: "Turn site notes and photos into a draft report that says only what was seen, never a cause, inspection or all-clear nobody made." }),
   job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 20, promise: "Turn rough site notes into the diary, a query and the actions before you leave, and check each one first." }),
-  job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 20, promise: "Use AI to find what a risk assessment missed, stop for anything unsafe, and leave the writing and signing to the competent person and the crew." }),
+  job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 20, promise: "Use AI to find what a risk assessment missed, stop for anything unsafe, and leave the writing and signing to the competent person and the crew.", nations: HSE_GB }),
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, payment chasers and a cash forecast with AI, from your phone, each checked against your own prices, bank and balance.", phoneFirst: true }),
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
