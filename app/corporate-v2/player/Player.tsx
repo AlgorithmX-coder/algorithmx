@@ -27,6 +27,7 @@ import ProveCard, { proveOptions, proveVerdict } from "./ProveCard";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
 import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
+import { pageToTop } from "./pageTop";
 import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
@@ -247,6 +248,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* a new screen starts the coach and the page at the top */
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
     document.querySelector(".cvp-page")?.scrollTo({ top: 0 });
+    pageToTop(course);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur]);
 
