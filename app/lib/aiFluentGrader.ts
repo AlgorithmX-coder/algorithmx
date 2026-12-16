@@ -2,7 +2,8 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { anthropicClient, apiKeyStatus, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { manifestFor } from "@/app/lib/courseModules";
-import { classCounts, localRewrite, realDataCheck, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, ruleFindings, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { practiceDataCheck } from "@/app/lib/practiceDataCheck";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { RUBRIC_ELEMENTS, RUBRIC_LABEL, practisesOf, resolveTrack, TOOL_LABEL, type Account, type LoopPractise, type RubricElement, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { rulesGrade, scoreFrom, verdictFrom } from "@/app/ai-fluent/engine/rubric";
@@ -113,10 +114,13 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
   const rubric = loop.turns[turnIndex]?.rubric;
   const pack = block.dataPack;
 
+  /* The practice data check, the same one the route runs first, over
+     every turn the learner typed (never the replies). */
+  const real = practiceDataCheck({ course: "ai-fluent", module: input.module, track: input.track, practise: input.practise, texts: turns });
+  if (real) return { halted: real };
+
   /* The leak layer sits under every Fluent send. */
   if (pack) {
-    const real = realDataCheck(latest, pack);
-    if (real) return { halted: real };
     const findings = ruleFindings(latest, pack);
     const account: Account = input.account === "personal" ? "personal" : "work";
     const v = verdictOf(findings, account);
