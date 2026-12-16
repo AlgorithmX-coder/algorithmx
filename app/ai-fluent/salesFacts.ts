@@ -10,7 +10,7 @@
  *
  * Client-safe: plain data from the catalogue, which has no server imports. */
 
-import { CORE_MODULES, FINISH_MODULE, LIBRARY, MIN_CHOSEN_PASSED } from "./library/catalogue";
+import { CORE_MODULES, FINISH_MODULE, LIBRARY, MIN_CHOSEN_PASSED, WORK_GROUPS } from "./library/catalogue";
 
 const OPEN = LIBRARY.filter((m) => m.available);
 const minutesOf = (n: number) => LIBRARY.find((m) => m.n === n)?.minutes ?? 0;
@@ -60,3 +60,37 @@ export const fluentLeastLength = `at least ${hoursAndMinutes(FLUENT_SALES.leastM
 export const FluentLeastLength = fluentLeastLength.charAt(0).toUpperCase() + fluentLeastLength.slice(1);
 /** "15 to 30": how long one module takes. Followed by "minutes". */
 export const fluentModuleRange = FLUENT_SALES.shortest === FLUENT_SALES.longest ? String(FLUENT_SALES.longest) : `${FLUENT_SALES.shortest} to ${FLUENT_SALES.longest}`;
+
+const titleOf = (n: number) => LIBRARY.find((m) => m.n === n)?.title ?? "";
+
+/** The core modules, in the order a learner takes them: "Module 1" to "Module 5". */
+export const fluentCoreModules: ReadonlyArray<{ n: number; place: number; title: string; minutes: number }> = CORE_MODULES.map((n, i) => ({ n, place: i + 1, title: titleOf(n), minutes: minutesOf(n) }));
+
+/** The finish, by title. */
+export const fluentFinishTitle = titleOf(FINISH_MODULE);
+
+/** A module's title from the catalogue, for sales lines that name one. */
+export const fluentTitle = titleOf;
+
+/** How many kinds of work the picker groups the modules by: "eleven". */
+export const fluentWorkGroupWord = word(WORK_GROUPS.length);
+
+/** The course card on the join page: the core, one row for the pick, the finish. */
+export const fluentJoinCard = {
+  label: `${FLUENT_SALES.modules} modules · ${fluentLeastLength}`,
+  rows: [
+    ...fluentCoreModules.map((m) => ({ mark: String(m.place), title: m.title, minutes: `${m.minutes} min` })),
+    { mark: `+${FLUENT_SALES.pick}`, title: `At least ${fluentPickWord} you pick`, minutes: `${FLUENT_SALES.pick * FLUENT_SALES.shortest}+ min` },
+    { mark: "End", title: fluentFinishTitle, minutes: `${minutesOf(FINISH_MODULE)} min` },
+  ],
+};
+
+/** "Five", for the start of a sentence. */
+export const FluentCoreWord = fluentCoreWord.charAt(0).toUpperCase() + fluentCoreWord.slice(1);
+
+/** "3 h 15 min": the least length, short, for a fact chip. */
+export const fluentLeastShort = (() => {
+  const h = Math.floor(FLUENT_SALES.leastMinutes / 60);
+  const m = FLUENT_SALES.leastMinutes % 60;
+  return [h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ");
+})();

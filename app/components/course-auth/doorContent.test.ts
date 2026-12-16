@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { COURSE_AUTH_CONTENT, SECURED_AUTH, authPack, type CourseAuthKey } from "./content";
 import { DOOR_COURSES, DOOR_SIDE, SECURED_FORM, SECURED_SIDE, isDoorCourse } from "./doorContent";
+import { fluentModuleCount } from "@/app/ai-fluent/salesFacts";
 
 describe("the daylight door", () => {
   it("opens for AI Fluent and Cyber Awareness only", () => {
@@ -24,7 +25,7 @@ describe("the daylight door", () => {
 describe("the Cyber Secured door", () => {
   it("names the three tracks a seat opens, with their module counts", () => {
     expect(SECURED_SIDE.tracks.map((t) => t.name)).toEqual(["AI Cleared", "AI Fluent", "Cyber Awareness"]);
-    expect(SECURED_SIDE.tracks.map((t) => t.count)).toEqual(["7 modules", "9 modules", "8 modules"]);
+    expect(SECURED_SIDE.tracks.map((t) => t.count)).toEqual(["7 modules", `${fluentModuleCount} modules`, "8 modules"]);
   });
 
   it("signs in to the firm portal, with its own reset page", () => {

@@ -19,6 +19,7 @@ import { CONSUMER_CHECKOUT_OPEN, TESTER_FREE_ACCESS } from "@/app/lib/launchSwit
 import { FIRM_LICENCE_LINE, FIRMS_LINE, LANDING, REAL_SCREENS_LINE, withPrice, type LandingShot, type LandingSlug } from "./landingContent";
 import type { LandingModule } from "./landingModules";
 import { clearedLength } from "@/app/ai-cleared/salesFacts";
+import { FluentLeastLength, fluentModuleCount } from "@/app/ai-fluent/salesFacts";
 import "./course-landing.css";
 
 /**
@@ -533,8 +534,8 @@ export default function CourseLanding({
             </h2>
             <p style={lede}>{copy.learn.lede}</p>
             <p className="clp-learn-meta">
-              <span>{modules.length} modules</span>
-              <span>{slug === "ai-cleared" ? `${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}` : totalMinutes < 110 ? `About ${Math.round(totalMinutes / 5) * 5} minutes` : `About ${Math.round(totalMinutes / 60)} hours`} in all</span>
+              <span>{slug === "ai-fluent" ? fluentModuleCount : modules.length} modules</span>
+              <span>{slug === "ai-cleared" ? `${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}` : slug === "ai-fluent" ? FluentLeastLength : totalMinutes < 110 ? `About ${Math.round(totalMinutes / 5) * 5} minutes` : `About ${Math.round(totalMinutes / 60)} hours`} in all</span>
               <span>{released === modules.length ? "Every module released" : `${released} of ${modules.length} released`}</span>
             </p>
           </FadeUp>

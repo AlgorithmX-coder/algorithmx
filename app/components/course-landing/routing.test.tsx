@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   tester: false,
   /* The AI tool on the account (AI Cleared asks for it on the first visit). */
   aiTool: "copilot" as string | null,
+  /* Rows the AI Fluent upgrade guard moves (app/lib/fluentUpgrade.ts): 0 = this learner keeps edition 1. */
+  upgraded: 0,
 }));
 
 vi.mock("@/app/lib/auth", () => ({ auth: async () => h.session }));
@@ -30,6 +32,7 @@ vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     orgMember: { findFirst: async () => h.adminRow },
     playbookEntry: { count: async () => 0 },
+    enrolment: { updateMany: async () => ({ count: h.upgraded }) },
   },
 }));
 vi.mock("@/app/lib/aiCleared", async (importOriginal) => ({
@@ -145,6 +148,20 @@ describe.each(PAGES)("%s", (slug, Landing, Course, seat) => {
       expect(typeName(el)).toBe(slug === "ai-fluent" ? "FluentHome" : "ConsoleHome");
       if (slug !== "ai-fluent") expect(el.props.course ?? "ai-cleared").toBe(slug);
     });
+
+    if (slug === "ai-fluent") {
+      it("sends an edition 1 learner who never began to the picker, once the guard moves their row", async () => {
+        h.session = { user: { id: "u1" } };
+        h.entitled = true;
+        seat(enrolment());
+        h.upgraded = 1;
+        try {
+          await expect(Course()).rejects.toThrow("redirect /ai-fluent/start");
+        } finally {
+          h.upgraded = 0;
+        }
+      });
+    }
   });
 });
 

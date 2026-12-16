@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { clearedCountWord } from "@/app/ai-cleared/salesFacts";
+import { FLUENT_SALES, fluentCoreWord, fluentPickWord } from "@/app/ai-fluent/salesFacts";
 import CorporateSubpage from "../CorporateSubpage";
 
 /**
@@ -87,7 +88,7 @@ export default function EuAiActPage() {
       ]}
       maps={[
         `A baseline for everyone: AI Cleared's ${clearedCountWord} modules on what the tools do with data, the four data classes, getting the answer without the data, verifying output, AI that acts for you, meetings, voices and fakes, and shadow AI.`,
-        "Depth by role: AI Fluent's eight role desks, with scenarios and practice data from that role's own work.",
+        `Depth by the work people do: AI Fluent's ${fluentCoreWord} core modules for everyone, then at least ${fluentPickWord} more each person picks from ${FLUENT_SALES.choosable}, practised on data from that kind of work.`,
         "Content matched to the tools: every vendor fact carries the date it was verified, and the course refreshes as the tools change.",
         "The record: a team register showing who has finished each course, module by module, with a CSV download for a client questionnaire or an audit.",
       ]}
