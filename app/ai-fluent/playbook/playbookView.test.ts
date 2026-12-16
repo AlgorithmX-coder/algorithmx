@@ -12,7 +12,7 @@ describe("playbookView: edition 1 is exactly as before", () => {
       expect(v.list).toBeUndefined();
       expect(v.moduleTitles).toEqual(Object.fromEntries(FLUENT_MODULE_LIST.map((m) => [m.n, m.title])));
       expect(v.moduleLabels[4]).toBe("Module 4");
-      expect(v.lead).toBe("At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your admin sees only that it exists. Print it from the browser and keep it by your desk.");
+      expect(v.lead).toBe("At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your company's admin does not see it. Print it from the browser and keep it by your desk.");
       expect(v.empty).toBe("Your first entry arrives at the end of Module 4, Summarise. Until then the loop, the elements and iterating are the habits; the playbook is where the workflows land.");
       expect(v.footer).toBe("Everything here was written about invented practice material. The prompts are stored on your enrolment and deleted with it.");
     });

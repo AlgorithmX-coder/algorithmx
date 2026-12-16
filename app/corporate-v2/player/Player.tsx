@@ -34,6 +34,7 @@ import { pageToTop } from "./pageTop";
 import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
+import { chipFor, modelNoteFor } from "./practice/disclosure";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
 import CircuitField from "@/app/ai-cleared/CircuitField";
 import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
@@ -402,6 +403,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
   };
 
+  /* The top bar chip; a practice that sends text to a model sets its own. */
+  let chip: string | undefined;
+
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
   let coach: ReactNode = null;
@@ -478,6 +482,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       );
     where = `${modPre}Practise`;
     left = <Comp key={cur} {...props} />;
+    chip = chipFor(pr);
+    /* Only live sends reach a model; a dev preview sends nothing. */
+    const modelNote = live ? modelNoteFor(pr) : null;
     const c = practiceCoach;
     coach = (
       <Coach
@@ -491,6 +498,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         back={c?.back ?? back}
         next={c?.next}
       >
+        {modelNote && <p className="cv2-modelnote">{modelNote}</p>}
         {c?.children}
       </Coach>
     );
@@ -698,6 +706,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       }
       backdrop={course === "ai-cleared" ? <CircuitField /> : undefined}
       where={where}
+      chip={chip}
       steps={3}
       at={phaseIdx}
       tool={course === "cyber-awareness" ? undefined : tool}

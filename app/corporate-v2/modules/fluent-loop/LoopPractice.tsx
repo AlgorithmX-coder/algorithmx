@@ -5,7 +5,7 @@ import "./fluent-loop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { TOOL_LABEL, practisesOf, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
 import { VERDICT_COLOUR } from "@/app/ai-cleared/engine/tokens";
-import { bracketExample, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
+import { ownWorkSaveLine, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { FLUENT_LABEL, verdictTitle } from "@/app/ai-fluent/engine/grading";
 import { GradeBody } from "./GradeBody";
@@ -24,6 +24,8 @@ import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { docPdf, downloadsUrl } from "@/app/corporate-v2/modules/cleared-m4/doc";
 import { ExcelMark } from "@/app/desk-ready/v2/win11/excel/xlIcons";
 import {
+  accountLine,
+  OWN_WORK_SAVE_NOTE,
   addressOf,
   adjustText,
   bestIndex,
@@ -41,6 +43,7 @@ import {
   nextLabel,
   notesOf,
   placeOf,
+  PLAYBOOK_LEAD,
   scoredOn,
   sendTurnOf,
   sheetOf,
@@ -198,7 +201,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     if (!d || !loop.playbook) return;
     const real = loop.bracketCheck ? [d.prompt, d.whenToUse, d.check].map((t) => unbracketedRealData(t)).find(Boolean) : null;
     if (real) {
-      setPbStop(`Not saved: that looks like ${real}. Put it in square brackets, like ${bracketExample(real)}, then save.`);
+      setPbStop(ownWorkSaveLine(real));
       return;
     }
     setPbStop("");
@@ -210,7 +213,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     try {
       const r = await postJson("/api/ai-fluent/playbook", { module: manifest.n, workflow: loop.playbook.workflow, tool, prompt: d.prompt, whenToUse: d.whenToUse, check: d.check });
       if (r.status === 422) {
-        setPbStop(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Put real details in square brackets, then save.");
+        setPbStop(((await r.json().catch(() => ({}))) as { error?: string }).error ?? OWN_WORK_SAVE_NOTE);
         setPbSaved("idle");
         return;
       }
@@ -249,7 +252,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             </p>
           )}
           <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp, manifest.n >= 100)}</p>
-          <p className="fll-p fll-muted">You are in {toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.</p>
+          <p className="fll-p fll-muted">{accountLine(toolName, loop.bracketCheck)}</p>
         </>
       ),
       back: onBack,
@@ -313,7 +316,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             </button>
           )}
           {pbStop && pbSaved !== "saved" && <p className="fll-stop">{pbStop}</p>}
-          <p className="fll-p fll-muted">{pbSaved === "saved" ? "Saved to your playbook, on your account. You can remove it from the playbook page." : pbSaved === "failed" ? "Could not save just now; you can add it from the playbook page later." : `Optional. Saving keeps this prompt and its two lines on your account, so you can print them later; practice chats are never stored.${loop.bracketCheck ? " Keep real details in [square brackets]." : ""}`}</p>
+          <p className="fll-p fll-muted">{pbSaved === "saved" ? "Saved to your playbook, on your account. You can remove it from the playbook page." : pbSaved === "failed" ? "Could not save just now; you can add it from the playbook page later." : `Optional. Saving keeps this prompt and its two lines on your account, so you can print them later; practice chats are never stored.${loop.bracketCheck ? ` ${OWN_WORK_SAVE_NOTE}` : ""}`}</p>
         </>
       ),
       back: () => setStep(N - 1),
@@ -360,7 +363,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
         <div className="cvp-page-in">
           <div className="cvp-eyebrow">Practise · your playbook</div>
           <h1 className="cvp-h1">Keep the prompt that worked.</h1>
-          <p className="cvp-lead">Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your admin sees only that it exists.</p>
+          <p className="cvp-lead">{PLAYBOOK_LEAD}</p>
           <div className="fll-pbform">
             <label>
               <span className="cv2-label">The prompt</span>

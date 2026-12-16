@@ -6,10 +6,11 @@ import { getEnrolment, TOOL_TO_DB } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
 import { manifestFor } from "@/app/lib/courseModules";
 import { practisesOf, type ModuleManifest } from "@/app/ai-cleared/engine/types";
-import { unbracketedRealData } from "@/app/ai-cleared/engine/rules";
+import { ownWorkSaveLine, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 
-/* A module where the learner types their own work keeps real details in
- * [square brackets], here as in the send (LoopPractise.bracketCheck). */
+/* A module where the learner types their own work writes a placeholder in
+ * [square brackets] in place of each real detail, here as in the send
+ * (LoopPractise.bracketCheck). */
 function ownWork(manifest: ModuleManifest | null | undefined): boolean {
   return !!manifest && Object.values(manifest.tracks).some((b) => !!b && practisesOf(b).some((p) => p.kind === "loop" && !!p.bracketCheck));
 }
@@ -44,9 +45,8 @@ export async function POST(req: NextRequest) {
   const count = await prisma.playbookEntry.count({ where: { enrolmentId: enrolment.id } });
   if (count >= MAX_ENTRIES) return Response.json({ error: "Your playbook is full. Remove an entry to save another." }, { status: 409 });
   const b = parsed.data;
-  if (ownWork(manifestFor("ai-fluent", b.module)) && [b.prompt, b.whenToUse ?? "", b.check ?? ""].some((t) => unbracketedRealData(t))) {
-    return Response.json({ error: "Put real details in square brackets before you save." }, { status: 422 });
-  }
+  const real = ownWork(manifestFor("ai-fluent", b.module)) ? [b.prompt, b.whenToUse ?? "", b.check ?? ""].map((t) => unbracketedRealData(t)).find(Boolean) : null;
+  if (real) return Response.json({ error: ownWorkSaveLine(real) }, { status: 422 });
   const row = await prisma.playbookEntry.create({
     data: { enrolmentId: enrolment.id, module: b.module, workflow: b.workflow.trim(), tool: TOOL_TO_DB[b.tool], prompt: b.prompt.trim(), whenToUse: b.whenToUse?.trim() || null, check: b.check?.trim() || null },
   });

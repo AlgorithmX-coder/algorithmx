@@ -1643,7 +1643,7 @@ export default function ClearedPlayer({ manifest, track, firm, tool, learnerName
       <>
         <Eyebrow>Practise · your playbook</Eyebrow>
         <h1 className="cl-h1">Keep the prompt that worked.</h1>
-        <p className="cl-lead">Your best-scoring send from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours; your admin sees only that it exists.</p>
+        <p className="cl-lead">Your best-scoring send from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your company&apos;s admin does not see it.</p>
         <div className="cl-pbform">
           <label><span className="cl-label">The prompt</span><textarea rows={5} value={d.prompt} onChange={(e) => setPlaybookDraft({ ...d, prompt: e.target.value })} /></label>
           <label><span className="cl-label">When to use it</span><input value={d.whenToUse} onChange={(e) => setPlaybookDraft({ ...d, whenToUse: e.target.value })} /></label>

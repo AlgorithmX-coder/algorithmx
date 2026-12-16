@@ -79,7 +79,7 @@ export const SECURED_SIDE = {
     { key: "fluent", name: "AI Fluent", line: "Real work done with AI, start to finish", count: "9 modules", rgb: "87,68,201" },
     { key: "awareness", name: "Cyber Awareness", line: "Spot the attacks aimed at staff", count: "8 modules", rgb: "165,17,127" },
   ] as const,
-  note: "Take them in any order. Your company's admin sees which modules you have finished, never your practice chats.",
+  note: "Take them in any order. Your company's admin sees how many modules you have finished, never your practice chats.",
 } as const;
 
 /** The firm door's own words on the form side and around it. */

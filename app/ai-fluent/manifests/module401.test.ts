@@ -89,9 +89,14 @@ describe("practice 2: the request for your own job", () => {
     expect(own.material).toBeUndefined();
   });
 
-  it("says to keep real details in square brackets", () => {
-    expect(own.task).toMatch(/\[square brackets\]/);
-    expect(own.brief).toMatch(/square brackets/);
+  it("says to write a placeholder in place of each real detail, never the detail in brackets", () => {
+    expect(own.task).toBe("Write the request for one real piece of your own work. In place of each real name, figure and client, write what it is in square brackets, like [client name].");
+    expect(own.brief).toBe("Pick one job from your own week that you do often and can check. Write the request you would send on Monday. Leave out real names, figures and clients, and write what each one is in square brackets, like [client name]. On the day, you fill them in on the account your company gave you.");
+    expect(own.turns[0].instruction).toBe("Send the request for your job: who reads it, what you want, the shape, and what it works from. In place of each real detail, write what it is in square brackets.");
+    const card = M.learn.flatMap((s) => (s.kind === "cards" ? s.cards : [])).find((c) => c?.title === "Practising here")!;
+    expect(card.body).toBe("In this module, leave out real names, figures and clients. Write what each one is in square brackets instead, like [client name] or [total]. The request works the same, and you fill them in on the day.");
+    const said = [own.task, own.brief, card.body, ...own.turns.map((t) => t.instruction)].join(" ");
+    expect(said).not.toMatch(/real details in|put (every|it|them|real)[^.]*in (\[)?square brackets|keep real/i);
   });
 
   it("each placeholder meets its own rubric, and the shape keeps brackets", () => {
