@@ -62,7 +62,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   334: "design images music art writing creative copyright",
   335: "property listing listings estate agency descriptions particulars",
   336: "customer service replies tickets records notes call notes",
-  337: "error errors error message logs it support helpdesk tickets fault troubleshooting computer",
+  337: "error errors error message logs log read it support helpdesk tickets ticket fault faults troubleshooting computer computers printer printing password secrets cause command reply person answer understand plain words",
   338: "deliveries stock logistics orders warehouse handover",
   339: "rota rotas shifts staff team messages reviews",
   340: "clinic letters nhs referrals papers minutes patients",
