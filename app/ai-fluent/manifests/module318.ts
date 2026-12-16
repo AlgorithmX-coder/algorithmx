@@ -276,7 +276,7 @@ export const FLUENT_MODULE_318: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · what it does well",
       heading: "Four jobs it does well.",
-      lead: "Each one saves you time, and leaves the opening to you.",
+      lead: "Each one gives you a first draft, and leaves the opening to you.",
       cards: [
         { title: "A draft with references", tag: "A first go", tint: "ok", body: "Ask for a numbered reference on every line and it writes them as it goes, so you can see where each line came from." },
         { title: "A tidy reference list", tag: "One style", tint: "ok", body: "It puts titles, dates and links in one style, ready for you to check against the pages." },

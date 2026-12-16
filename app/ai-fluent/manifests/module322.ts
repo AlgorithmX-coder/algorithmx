@@ -260,7 +260,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Level quotes fast and know where AI quantities go wrong.",
+  promise: "Level quotes with AI, and know where its quantities go wrong.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no UK company of this name. */

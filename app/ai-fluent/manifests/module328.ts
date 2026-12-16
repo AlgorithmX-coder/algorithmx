@@ -1,7 +1,7 @@
 import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/types";
 
 /* AI Fluent library, job module 328 · Manuals and fault finding, safely
- * (note 07, T10 and C9). Get to the right page faster, and know when to
+ * (note 07, T10 and C9). Find the right page, and know when to
  * stop. Note 07's rule: never make up a test result, guide live electrical
  * work or quote a regulation from memory. So the module teaches no repair:
  * the steps come from the maker's manual for the exact model, and only the
@@ -177,7 +177,7 @@ export const FLUENT_MODULE_328: ModuleManifest = {
   minutes: 20,
   course: "ai-fluent",
   keyCards: [6],
-  promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop.",
+  promise: "Use AI to find the right page of the right manual, and stop where the manual says stop.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no UK company of this name, and no maker called Halvane. */
@@ -187,7 +187,7 @@ export const FLUENT_MODULE_328: ModuleManifest = {
     {
       kind: "intro",
       eyebrow: "About 20 minutes",
-      heading: "Get to the right page faster. Stop where it says stop.",
+      heading: "Find the right page. Stop where it says stop.",
       lead: "Your AI can find a fault code in a long manual in seconds. It can also read the manual for the wrong model, quote an old edition, or add a step no manual gives. On equipment, a wrong step can hurt someone. The manual for the exact model decides, and a qualified person takes over where it says so.",
       note: "By the end you will have checked an answer in {{tool}} about a dishwasher fault, and found three things that would have gone wrong.",
       cta: "See where it goes wrong",
