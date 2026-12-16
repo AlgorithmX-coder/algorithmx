@@ -58,6 +58,8 @@ export const VMD_RECORDS = {
 /* The tank sheet: what actually went on. */
 export const TANK = { field: "Long Acre", crop: "winter wheat", ha: 12.4, rate: 1.5 };
 export const PRODUCT_USED = Math.round(TANK.ha * TANK.rate * 10) / 10;
+/* Yesterday's row on the same sheet: another field, another crop. */
+export const YESTERDAY = { field: "Barn Field", ha: 8.0, rate: 1.5 };
 /* The spray label and the medicine label. */
 export const LABEL_MAX = 2.0;
 export const WITHDRAWAL = 28;
@@ -114,10 +116,13 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Tank sheet",
       kind: "sheet",
       title: "Tank sheet",
-      meta: "Filled in at the sprayer, today",
+      meta: "Filled in at the sprayer, yesterday and today",
       table: {
         columns: ["Field", "Hectares", "Litres per hectare", "Product used, litres"],
-        rows: [{ key: "t-long", cells: [TANK.field, fix1(TANK.ha), fix1(TANK.rate), fix1(PRODUCT_USED)] }],
+        rows: [
+          { key: "t-barn", cells: [`${YESTERDAY.field}, yesterday`, fix1(YESTERDAY.ha), fix1(YESTERDAY.rate), fix1(YESTERDAY.ha * YESTERDAY.rate)] },
+          { key: "t-long", cells: [`${TANK.field}, today`, fix1(TANK.ha), fix1(TANK.rate), fix1(PRODUCT_USED)] },
+        ],
       },
     },
     {
@@ -143,6 +148,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "For sheep.", key: "v-species" },
         { text: "Dose: as your vet directs.", key: "v-dose" },
         { text: `Withdrawal period: meat and offal ${WITHDRAWAL} days.`, key: "v-withdrawal" },
+        { text: "Store in the original container.", key: "v-store" },
       ],
     },
     {
@@ -169,7 +175,12 @@ const CHECK_RUN: CheckRunPractise = {
       pick: {
         doc: "tank",
         right: ["t-long"],
-        hint: "Compare the dose in the record with the litres per hectare on the tank sheet.",
+        hint: "Find today's row, and compare its litres per hectare with the dose in the record.",
+        /* two rows: one try */
+        tries: 1,
+        wrong: {
+          "t-barn": "That was yesterday, on Barn Field. The record is for today's spray.",
+        },
       },
       found: `Found it: ${fix1(TANK.rate)} litres per hectare went on.`,
       missed: `It was the tank sheet: ${fix1(TANK.rate)} litres per hectare, not ${fix1(LABEL_MAX)}.`,

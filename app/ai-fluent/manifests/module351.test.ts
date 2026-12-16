@@ -20,8 +20,8 @@ const line = (d: string, k: string) => doc(d).lines!.find((l) => l.key === k)!.t
 const cards = () => M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] : []));
 const card = (title: string) => cards().find((c) => c.title === title)!;
 const tank = () => {
-  const r = doc("tank").table!.rows[0];
-  return { key: r.key!, field: r.cells[0], ha: Number(r.cells[1]), rate: Number(r.cells[2]), used: Number(r.cells[3]) };
+  const r = doc("tank").table!.rows.find((x) => x.cells[0].endsWith(", today"))!;
+  return { key: r.key!, field: r.cells[0].replace(/, today$/, ""), ha: Number(r.cells[1]), rate: Number(r.cells[2]), used: Number(r.cells[3]) };
 };
 const num = (s: string) => Number(s.match(/(\d+(\.\d+)?)/)![1]);
 const fileText = () => P.docs.filter((d) => d.kind !== "reply").flatMap((d) => [d.title, d.meta ?? "", ...(d.lines ?? []).map((l) => l.text), ...(d.table?.rows ?? []).flatMap((r) => r.cells)]).join("\n");
@@ -57,6 +57,10 @@ describe("AI Fluent 351, Land, plants and animals", () => {
     expect(recorded).not.toBe(t.rate);
     expect(line("spraylabel", "l-dose")).toContain(`${recorded.toFixed(1)} litres per hectare`);
     expect(step("dose").pick!.right).toEqual([t.key]);
+    /* yesterday is another field on the same sheet; with two rows there is one try */
+    expect(doc("tank").table!.rows.map((r) => r.cells[0])).toEqual(["Barn Field, yesterday", "Long Acre, today"]);
+    expect(step("dose").pick!.tries).toBe(1);
+    expect(step("dose").pick!.wrong!["t-barn"]).toMatch(/yesterday, on Barn Field/);
     expect(step("dose").why).toContain(`${t.rate.toFixed(1)} litres per hectare over ${t.ha.toFixed(1)} hectares: ${t.used.toFixed(1)} litres`);
   });
 
