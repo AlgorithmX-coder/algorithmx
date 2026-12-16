@@ -26,6 +26,8 @@ const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : [])
 const card = (t: string) => cards.find((c) => c.title === t)!;
 const SRA = "https://www.sra.org.uk/solicitors/guidance/misuse-ai/";
 const UCTA = "https://www.legislation.gov.uk/ukpga/1977/50/section/2";
+const UCTA_SCH1 = "https://www.legislation.gov.uk/ukpga/1977/50/schedule/1";
+const UCTA_S16 = "https://www.legislation.gov.uk/ukpga/1977/50/section/16";
 const num = (s: string) => s.match(/^\d+\.\d/)?.[0];
 
 describe("AI Fluent 308, Contract review with a playbook", () => {
@@ -53,7 +55,9 @@ describe("AI Fluent 308, Contract review with a playbook", () => {
     expect(sra.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[SRA], [SRA]]);
     /* only these two cards and the law card carry an official link; the rest is our own teaching */
     expect(cards.filter((c) => (c.sources ?? []).length > 0).map((c) => c.title)).toEqual(["Convincing, with no basis", "Still your work", "The law sits underneath"]);
-    expect(card("The law sits underneath").sources!.map((s) => s.href)).toEqual([UCTA]);
+    expect(card("The law sits underneath").sources!.map((s) => s.href)).toEqual([UCTA, UCTA_SCH1, UCTA_S16]);
+    // The Act has exceptions and Scotland has its own section: say both.
+    expect(card("The law sits underneath").body).toMatch(/A few kinds of contract are left out, such as insurance and land\. Scotland has its own section\./);
     /* only the catalogue's promise says "rules", meaning the company's own positions */
     expect(all).not.toMatch(/\brules?\b/i);
   });
@@ -71,11 +75,13 @@ describe("AI Fluent 308, Contract review with a playbook", () => {
     if (p5.kind !== "choose") throw new Error("choose");
     expect(p5.scenario).toMatch(/between two businesses in England/);
     expect(p5.why).toMatch(/England, Wales and Northern Ireland/);
+    expect(p5.scenario).toMatch(/services contract/);
+    expect(p5.why).toMatch(/not one of the few kinds of contract left out/);
   });
 
-  it("links only to the two sources read with a plain fetch", () => {
+  it("links only to the sources read with a plain fetch", () => {
     const hrefs = new Set(cards.flatMap((c) => (c.sources ?? []).map((s) => s.href)));
-    expect([...hrefs].sort()).toEqual([UCTA, SRA].sort());
+    expect([...hrefs].sort()).toEqual([UCTA, UCTA_SCH1, UCTA_S16, SRA].sort());
     expect(JSON.stringify(M)).not.toMatch(/practice note/i);
   });
 
