@@ -24,9 +24,15 @@ export type PlaybookView = {
   moduleLabels: Record<number, string>;
   lead: string;
   empty: string;
+  /* the closing line on whose the page is and how long it is kept */
+  footer: string;
 };
 
 const EDITION_ONE_LEAD = "At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your admin sees only that it exists. Print it from the browser and keep it by your desk.";
+const EDITION_ONE_FOOTER = "Everything here was written about invented practice material. The prompts are stored on your enrolment and deleted with it.";
+/* Edition 2 learners bring their own work in, so the page says whose it
+ * is, where it is kept and what to leave out. */
+const EDITION_TWO_FOOTER = "Your prompts and notes are your own. They are kept with your enrolment and deleted with it. Leave out client names, personal details and passwords.";
 const EDITION_ONE_EMPTY = "Your first entry arrives at the end of Module 4, Summarise. Until then the loop, the elements and iterating are the habits; the playbook is where the workflows land.";
 
 /* Whether a module's practice ends with "Save to my playbook". */
@@ -43,6 +49,7 @@ export function playbookView(e: { edition?: number | null; picks?: readonly numb
       moduleLabels: Object.fromEntries(FLUENT_MODULE_LIST.map((m) => [m.n, `Module ${m.n}`])),
       lead: EDITION_ONE_LEAD,
       empty: EDITION_ONE_EMPTY,
+      footer: EDITION_ONE_FOOTER,
     };
   }
   const list = courseList(2, e.picks ?? [], e.modules.filter(isBegun).map((m) => m.module), preview);
@@ -56,7 +63,8 @@ export function playbookView(e: { edition?: number | null; picks?: readonly numb
     list,
     moduleTitles,
     moduleLabels,
-    lead: `At the end of a practice that offers it${savers ? `, starting with ${savers}` : ""}, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your admin sees only that it exists. Print it from the browser and keep it by your desk.`,
+    lead: `At the end of a practice that offers it${savers ? `, starting with ${savers}` : ""}, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your company's admin does not see it. Print it from the browser and keep it by your desk.`,
     empty: savers ? `Your first entry arrives at the end of ${savers}.` : "Your first entry arrives at the end of a practice that offers it.",
+    footer: EDITION_TWO_FOOTER,
   };
 }

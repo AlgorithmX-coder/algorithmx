@@ -14,6 +14,7 @@ describe("playbookView: edition 1 is exactly as before", () => {
       expect(v.moduleLabels[4]).toBe("Module 4");
       expect(v.lead).toBe("At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your admin sees only that it exists. Print it from the browser and keep it by your desk.");
       expect(v.empty).toBe("Your first entry arrives at the end of Module 4, Summarise. Until then the loop, the elements and iterating are the habits; the playbook is where the workflows land.");
+      expect(v.footer).toBe("Everything here was written about invented practice material. The prompts are stored on your enrolment and deleted with it.");
     });
   }
 });
@@ -44,5 +45,15 @@ describe("playbookView: edition 2 uses the learner's own map", () => {
     expect(v.empty).toBe(`Your first entry arrives at the end of Module 2, ${libraryModule(102)!.title}.`);
     expect(v.lead).toContain(`starting with Module 2, ${libraryModule(102)!.title}`);
     expect(`${v.lead} ${v.empty}`).not.toMatch(/Modules 4 to 9|Summarise/);
+  });
+
+  it("says the admin does not see it, never that the admin sees it exists", () => {
+    expect(v.lead).toContain("It is yours: your company's admin does not see it.");
+    expect(v.lead).not.toContain("sees only that it exists");
+  });
+
+  it("the closing line: the learner's own, kept with the enrolment, what to leave out; no invented material", () => {
+    expect(v.footer).toBe("Your prompts and notes are your own. They are kept with your enrolment and deleted with it. Leave out client names, personal details and passwords.");
+    expect(v.footer).not.toMatch(/invented/);
   });
 });

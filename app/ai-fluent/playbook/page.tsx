@@ -57,7 +57,7 @@ export default async function PlaybookPage() {
         <p className="cf-note" style={{ margin: 0, maxWidth: "60ch" }}>What you wrote in the Notes panel or saved from a Learn screen, newest first by module.</p>
         <PlaybookNotes initial={notes} moduleTitles={view.moduleTitles} />
       </section>
-      <p className="cf-note" style={{ marginTop: 22, maxWidth: "60ch" }}>Everything here was written about invented practice material. The prompts are stored on your enrolment and deleted with it.</p>
+      <p className="cf-note" style={{ marginTop: 22, maxWidth: "60ch" }}>{view.footer}</p>
     </Frame>
   );
 }
