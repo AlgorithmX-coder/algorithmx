@@ -54,7 +54,7 @@ describe("AI Fluent 314, Fair quotes, clean tenders", () => {
     expect(text).toMatch(/As a general point, not only about bids, the note says decisions should be made with the support of AI systems, not a reliance on them/);
     /* who it is for, and what kind of document: a policy note, not law, never a rule; the note never calls itself guidance */
     expect(rules.eyebrow).toBe("Learn · the policy note");
-    expect(rules.lead).toMatch(/Cabinet Office policy note .* for central government departments and their agencies/);
+    expect(rules.lead).toMatch(/Cabinet Office policy note .* for central government departments, their executive agencies and non-departmental public bodies\./);
     expect(rules.lead).toMatch(/It is not law, and other public bodies may choose to apply it/);
     expect(all).not.toMatch(/guidance/i);
     expect(all).not.toMatch(/\brules?\b/i);
@@ -175,6 +175,15 @@ describe("AI Fluent 314, Fair quotes, clean tenders", () => {
     if (vat.kind !== "choose") throw new Error("vat");
     expect(vat.options[vat.answer]).toContain(pounds(TRUE_B));
     expect(vat.why).toContain(pounds(AI_B - TRUE_B));
+  });
+
+  it("checks a bid's claim with the client named, never only with the supplier", () => {
+    const item = block.prove.find((p) => p.kind === "choose" && /hospital trust as a past client/.test(p.scenario ?? ""));
+    if (!item || item.kind !== "choose") throw new Error("choose");
+    expect(item.options[item.answer]).toBe("Check it with the client named.");
+    expect(item.options.join(" ")).not.toMatch(/client or supplier/);
+    expect(item.why).toMatch(/not the supplier who made the claim/);
+    expect(JSON.stringify(M)).not.toMatch(/the register or the supplier/);
   });
 
   it("builds on the player: Learn, one practice, five Prove items", () => {

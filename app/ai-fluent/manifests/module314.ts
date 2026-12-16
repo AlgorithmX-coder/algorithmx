@@ -229,7 +229,7 @@ export const FLUENT_MODULE_314: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · the policy note",
       heading: "Government buyers have a policy note on it.",
-      lead: "PPN 017 is a Cabinet Office policy note on AI in procurement, February 2025, for central government departments and their agencies. It is not law, and other public bodies may choose to apply it. Its advice is useful to any buyer.",
+      lead: "PPN 017 is a Cabinet Office policy note on AI in procurement, February 2025, for central government departments, their executive agencies and non-departmental public bodies. It is not law, and other public bodies may choose to apply it. Its advice is useful to any buyer.",
       cards: [
         {
           title: "Suppliers may use AI",
@@ -272,7 +272,7 @@ export const FLUENT_MODULE_314: ModuleManifest = {
       lead: "Three habits that keep a tender clean.",
       cards: [
         { title: "Bids only where approved", tag: "Confidential", tint: "crit", body: "A bid is confidential to the supplier who sent it. It goes only into the tool your company approved for supplier quotes. Never a personal account, even a paid one." },
-        { title: "Check what a bid claims", tag: "References", tint: "warn", body: "A past client, an accreditation or a figure in a bid may be true or may be invented. Check it with the client, the register or the supplier before the panel relies on it." },
+        { title: "Check what a bid claims", tag: "References", tint: "warn", body: "A past client, an accreditation or a figure in a bid may be true or may be invented. Check it with the client named, or the register, before the panel relies on it. Asking the supplier who made the claim is no check." },
         { title: "Scores belong to the panel", tag: "The award", body: "The tool can lay out the facts. The panel scores against the guide, and the person your company names approves the award. A tool's ranking is not a score." },
       ],
     },
@@ -312,9 +312,9 @@ export const FLUENT_MODULE_314: ModuleManifest = {
           kind: "choose",
           scenario: "A bid names a hospital trust as a past client, and the tool's summary repeats it.",
           stem: "Before the panel relies on it?",
-          options: ["Check it with the client or supplier.", "Trust it: the supplier put it in writing.", "Ask the tool whether it is true."],
+          options: ["Check it with the client named.", "Trust it: the supplier put it in writing.", "Ask the tool whether it is true."],
           answer: 0,
-          why: "A claim in a bid can be plausible and still false. Check it at the source. The tool can only repeat what the bid says.",
+          why: "A claim in a bid can be plausible and still false. Check it with the hospital trust itself, not the supplier who made the claim. The tool can only repeat what the bid says.",
         },
         {
           kind: "choose",

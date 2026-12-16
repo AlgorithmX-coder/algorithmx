@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { CORRECTED_LINES, COVERED, COVERED_TOTAL, DECISION_LINES, EXCESS, FLOOR, FIX_ASK, FLUENT_MODULE_350, INSPECTION, PAY, PHONE, PIPE, PLAIN_LINES, pounds, PROMPT } from "./module350";
+import { CORRECTED_LINES, COVERED, COVERED_TOTAL, DECISION_LINES, EXCESS, FLOOR, FIX_ASK, FLUENT_MODULE_350, INSPECTION, LETTER_DATE, PAY, PHONE, PIPE, PLAIN_LINES, pounds, PROMPT } from "./module350";
 
 /* Module 350: what the FCA's good and poor practice pages say (examples, not
  * rules), plain and right, keeping advice with people, the per-tool block on
@@ -22,7 +22,8 @@ const step = (id: string) => P.steps.find((s) => s.id === id)!;
 const plain = (key: string) => PLAIN_LINES.find((l) => l.key === key)!;
 const decision = (key: string) => DECISION_LINES.find((l) => l.key === key)!;
 const CU = "https://www.fca.org.uk/publications/good-and-poor-practice/consumer-understanding-good-practice-areas-improvement";
-const AI = "https://www.fca.org.uk/publications/good-and-poor-practice/ai-financial-services-good-practice-and-areas-improvement";
+const AI = "https://www.fca.org.uk/publications/good-poor-practice/ai-financial-services";
+const FG = "https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf";
 const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
 const card = (t: string) => cards.find((c) => c.title === t)!;
 
@@ -62,7 +63,58 @@ describe("AI Fluent 350, Advice on money, in plain words", () => {
     expect(text).toMatch(/reliably identify vulnerability, without enough testing or safeguards/);
     expect(fca.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CU], [AI], [AI]]);
     expect(card("Say who did what").sources!.map((s) => s.href)).toEqual([AI]);
-    expect(card("Test it on real readers").sources!.map((s) => s.href)).toEqual([CU]);
+    expect(card("Test it on real readers").sources!.map((s) => s.href)).toEqual([FG, CU]);
+  });
+
+  it("keeps each FCA point at its own strength", () => {
+    /* vulnerability: the area to improve is assuming it works without testing, so the condition stays */
+    expect(card("People spot vulnerability").tag).toBe("Area to improve");
+    const p3 = block.prove[2];
+    if (p3.kind !== "choose") throw new Error("choose");
+    expect(p3.why).toMatch(/assuming an AI model can reliably spot vulnerability, without enough testing or safeguards, as an area to improve/);
+    expect(all).not.toMatch(/relying on an AI model to spot vulnerability/);
+    /* testing: required where appropriate under the Consumer Duty, proportionate as good practice */
+    expect(card("Test it on real readers").body).toMatch(/companies must test communications where appropriate, and its good practice is to do it in a proportionate way/);
+    const p4 = block.prove[3];
+    if (p4.kind !== "choose") throw new Error("choose");
+    expect(p4.why).toMatch(/must test communications where appropriate/);
+    /* who did what rests on the FCA's auditable records, not on a finding the page does not make */
+    expect(card("Say who did what").body).toMatch(/companies kept auditable records of prompts, outputs, model versions and escalation decisions/);
+    expect(all).not.toMatch(/unclear about whether AI/);
+    const p5 = block.prove[4];
+    if (p5.kind !== "choose") throw new Error("choose");
+    expect(p5.why).toMatch(/auditable records/);
+  });
+
+  it("holds the inspection before the payment is due, on real weekdays", () => {
+    const day = (s: string) => {
+      const m = s.match(/^(Monday|Tuesday|Wednesday|Thursday|Friday) (\d+) (\w+) (\d{4})$/)!;
+      const d = new Date(`${m[2]} ${m[3]} ${m[4]} 12:00 UTC`);
+      expect(d.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" }), s).toBe(m[1]);
+      return d;
+    };
+    const sent = day(LETTER_DATE);
+    const inspect = day(INSPECTION);
+    /* ten working days from the letter, skipping weekends and the England and Wales bank holidays */
+    const HOLIDAYS = ["2026-12-25", "2026-12-28", "2027-01-01"];
+    const due = new Date(sent);
+    for (let n = 0; n < 10; ) {
+      due.setUTCDate(due.getUTCDate() + 1);
+      const wd = due.getUTCDay();
+      if (wd !== 0 && wd !== 6 && !HOLIDAYS.includes(due.toISOString().slice(0, 10))) n++;
+    }
+    expect(due.toISOString().slice(0, 10)).toBe("2027-01-04");
+    expect(inspect.getTime()).toBeGreaterThan(sent.getTime());
+    expect(inspect.getTime()).toBeLessThan(due.getTime());
+    const letter = P.docs.find((d) => d.title === "Decision letter.docx")!;
+    expect(letter.meta).toContain(LETTER_DATE);
+  });
+
+  it("proves with new figures, not the practice's", () => {
+    const p1 = block.prove[0];
+    if (p1.kind !== "choose") throw new Error("choose");
+    for (const n of [COVERED_TOTAL, PAY, EXCESS]) expect(JSON.stringify(p1), String(n)).not.toContain(pounds(n));
+    expect(p1.options[p1.answer]).toBe("£3,520: the excess comes off.");
   });
 
   it("keeps button steps in the per-tool block, with a line for every tool", () => {

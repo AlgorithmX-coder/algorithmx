@@ -163,7 +163,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Email",
       kind: "doc",
       title: "Change of bank details",
-      meta: `From ${SUPPLIER.email} · 25 November 2026`,
+      meta: `From ${SUPPLIER.email} · 26 November 2026`,
       lines: [
         { text: "Dear accounts team," },
         { text: "Please note we have moved our banking. Our new details are on invoice INV-20577, and all payments should go there from now on.", key: "em-change" },
@@ -194,9 +194,9 @@ const CHECK_RUN: CheckRunPractise = {
       choose: {
         stem: "What do you ask for next?",
         options: [
-          { text: "Mark INV-20577 as matched, as the rest will arrive soon.", why: "It may not arrive, and then you have paid for it. Pay for what came, against an invoice that says so." },
+          { text: "Mark INV-20577 as matched, as the rest will arrive soon.", why: "It may not arrive, and then you have paid for it. Do not pay until the invoice is corrected." },
           { text: QUERY, right: true, why: "A query with the invoice, order and delivery note numbers gets a credit note or a corrected invoice. Read the draft before it goes: the figures are yours to check." },
-          { text: "Pay for the 500 boxes now, and work out the rest later.", why: "Paying part of an invoice by guesswork muddles the account. Ask for a corrected invoice or a credit note first." },
+          { text: "Pay for the 500 boxes now, and work out the rest later.", why: "Paying part of an invoice by guesswork muddles the account. Do not pay until the invoice is corrected or a credit note arrives." },
         ],
       },
       follow: {
@@ -413,9 +413,9 @@ export const FLUENT_MODULE_303: ModuleManifest = {
           kind: "choose",
           scenario: "The invoice bills 50 chairs. The delivery note shows 45 received and 5 to follow.",
           stem: "What do you do?",
-          options: ["Pay all 50 now, as the rest will follow.", "Query it, and pay only for what arrived.", "Ask the AI to mark the invoice as matched."],
+          options: ["Pay all 50 now, as the rest will follow.", "Query it, and pay once it is corrected.", "Ask the AI to mark the invoice as matched."],
           answer: 1,
-          why: "Pay for what arrived, against an invoice that says so. Ask for a credit note or a corrected invoice for the 5.",
+          why: "Do not pay until the invoice is corrected. Ask for a credit note or a corrected invoice for the 5, then pay what it says.",
         },
         {
           kind: "choose",

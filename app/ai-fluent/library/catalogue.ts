@@ -72,6 +72,8 @@ const job = (work: WorkGroup, does: string, r: Row): LibraryModule => ({ phoneFi
 const finish = (r: Row): LibraryModule => ({ phoneFirst: false, ...r, group: "finish", lastChecked: CHECKED, available: AVAILABLE.has(r.n) });
 
 const GB_EMPLOYMENT = "Employment law here is for Great Britain. Northern Ireland has its own.";
+/** HSE regulates in Great Britain (hse.gov.uk, How HSE regulates); HSENI is the lead body in Northern Ireland. */
+const HSE_GB = "HSE regulates health and safety in Great Britain. In Northern Ireland, HSENI does.";
 
 export const LIBRARY: readonly LibraryModule[] = [
   /* The core: everyone takes all five. */
@@ -120,7 +122,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("numbers", "I work out quantities and costs", { n: 322, title: "Tenders, quantities and cost reports", minutes: 25, promise: "Level quotes fast and know where AI quantities go wrong." }),
   job("drawings", "I write reports after a site visit", { n: 323, title: "Survey notes and photos to report", minutes: 20, promise: "Turn site notes and photos into a draft report that says only what was seen, never a cause, inspection or all-clear nobody made." }),
   job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 20, promise: "Turn rough site notes into the diary, a query and the actions before you leave, and check each one first." }),
-  job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 20, promise: "Use AI to find what a risk assessment missed, stop for anything unsafe, and leave the writing and signing to the competent person and the crew." }),
+  job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 20, promise: "Use AI to find what a risk assessment missed, stop for anything unsafe, and leave the writing and signing to the competent person and the crew.", nations: HSE_GB }),
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, payment chasers and a cash forecast with AI, from your phone, each checked against your own prices, bank and balance.", phoneFirst: true }),
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
@@ -142,7 +144,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("research", "I write briefings and letters for the public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters with every figure traced to its source." }),
   job("customers", "I write bids and fundraising appeals", { n: 345, title: "Raise it right", minutes: 25, promise: "Warm bids and appeals, with every claim checked against your records and the Code.", nations: "The Fundraising Regulator covers England, Wales and Northern Ireland. In Scotland, complaints about Scottish-registered charities working there go to the Scottish Fundraising Adjudication Panel." }),
   /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
-  job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.", phoneFirst: true }),
+  job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.", phoneFirst: true, nations: HSE_GB }),
   job("shifts", "I prep food and write menus", { n: 347, title: "Kitchen and counter", minutes: 15, promise: "Prep lists, orders and menu wording with AI, from your phone, with every allergen taken from today's label.", phoneFirst: true, nations: "Labelling guidance: the FSA's for England, Wales and Northern Ireland, Food Standards Scotland's for Scotland." }),
   job("shifts", "I write incident reports", { n: 348, title: "The incident report", minutes: 15, promise: "An incident report with AI, from your phone: what happened, in order, without adding a thing you did not see.", phoneFirst: true, nations: "The SIA regulates private security across the UK. Its standards quoted here are written for security operatives." }),
   job("care", "I answer patients' letters and questions", { n: 349, title: "Between patients", minutes: 25, promise: "Plain letters, leaflets and replies to check, and no clinical answers from a chat window.", nations: "Written for people's health care in England, from CQC and NHS England guidance. Wales, Scotland and Northern Ireland have their own regulators. In a vet practice the same checks help, under that practice's own procedures." }),
