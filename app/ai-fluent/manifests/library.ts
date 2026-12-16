@@ -25,6 +25,7 @@ import { FLUENT_MODULE_308 } from "./module308";
 import { FLUENT_MODULE_309 } from "./module309";
 import { FLUENT_MODULE_314 } from "./module314";
 import { FLUENT_MODULE_317 } from "./module317";
+import { FLUENT_MODULE_318 } from "./module318";
 import { FLUENT_MODULE_319 } from "./module319";
 import { FLUENT_MODULE_320 } from "./module320";
 import { FLUENT_MODULE_321 } from "./module321";
@@ -41,6 +42,7 @@ import { FLUENT_MODULE_331 } from "./module331";
 import { FLUENT_MODULE_332 } from "./module332";
 import { FLUENT_MODULE_333 } from "./module333";
 import { FLUENT_MODULE_334 } from "./module334";
+import { FLUENT_MODULE_335 } from "./module335";
 import { FLUENT_MODULE_337 } from "./module337";
 import { FLUENT_MODULE_338 } from "./module338";
 import { FLUENT_MODULE_339 } from "./module339";
@@ -49,6 +51,7 @@ import { FLUENT_MODULE_346 } from "./module346";
 import { FLUENT_MODULE_347 } from "./module347";
 import { FLUENT_MODULE_348 } from "./module348";
 import { FLUENT_MODULE_350 } from "./module350";
+import { FLUENT_MODULE_351 } from "./module351";
 import { FLUENT_MODULE_354 } from "./module354";
 import { FLUENT_MODULE_355 } from "./module355";
 import { FLUENT_MODULE_401 } from "./module401";
@@ -83,6 +86,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   309: FLUENT_MODULE_309,
   314: FLUENT_MODULE_314,
   317: FLUENT_MODULE_317,
+  318: FLUENT_MODULE_318,
   319: FLUENT_MODULE_319,
   320: FLUENT_MODULE_320,
   321: FLUENT_MODULE_321,
@@ -99,6 +103,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   332: FLUENT_MODULE_332,
   333: FLUENT_MODULE_333,
   334: FLUENT_MODULE_334,
+  335: FLUENT_MODULE_335,
   337: FLUENT_MODULE_337,
   338: FLUENT_MODULE_338,
   339: FLUENT_MODULE_339,
@@ -107,6 +112,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   347: FLUENT_MODULE_347,
   348: FLUENT_MODULE_348,
   350: FLUENT_MODULE_350,
+  351: FLUENT_MODULE_351,
   354: FLUENT_MODULE_354,
   355: FLUENT_MODULE_355,
   401: FLUENT_MODULE_401,

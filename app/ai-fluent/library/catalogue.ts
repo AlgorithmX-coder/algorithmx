@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 337, 338, 339, 344, 346, 347, 348, 350, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 337, 338, 339, 344, 346, 347, 348, 350, 351, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -113,7 +113,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("meetings", "I take minutes for a board or committee", { n: 315, title: "Minutes a board can sign", minutes: 25, promise: "Go from notes to minutes a board will approve." }),
   job("meetings", "I lead a team and make the calls", { n: 316, title: "Lead with AI, decide yourself", minutes: 25, promise: "Challenge papers better and choose where AI belongs in your team." }),
   job("research", "I keep up with new rules", { n: 317, title: "What changed, and does it touch us?", minutes: 25, promise: "Follow new rules without chasing rumours." }),
-  job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line." }),
+  job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line.", nations: GB_EMPLOYMENT }),
   job("write", "I write to customers about decisions", { n: 319, title: "Clear words, right decisions", minutes: 25, promise: "Write to customers clearly and keep a person in charge of the decision." }),
   job("drawings", "I read drawings and CAD files", { n: 320, title: "Drawings and CAD files", minutes: 20, promise: "Get the right information out of a drawing with your AI, without trusting it to count from a picture or measure." }),
   job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 20, promise: "Question an AI's sum: estimate it first, make it show its units and assumptions, and never let it sign off." }),
@@ -130,7 +130,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("customers", "I prepare for sales meetings", { n: 332, title: "Win the meeting", minutes: 25, promise: "Walk in prepared, and leave with a follow-up you can stand behind." }),
   job("customers", "I write posts and adverts", { n: 333, title: "Publish without regret", minutes: 25, promise: "Turn one story into a week of posts, each claim checked against the advertising rules." }),
   job("customers", "I make designs, pictures or music", { n: 334, title: "Create with AI, keep it yours", minutes: 25, promise: "Use AI for rough ideas, make the final yourself, and tell the client how you worked." }),
-  job("customers", "I write property listings", { n: 335, title: "Honest listings", minutes: 25, promise: "Property copy that sells and stands up to challenge." }),
+  job("customers", "I write property listings", { n: 335, title: "Honest listings", minutes: 25, promise: "Property copy that sells, with every claim checked against the file.", nations: "Written for homes in England and Wales. The 2024 Act covers the whole UK, but selling a home in Scotland works differently: there the seller first gets a Home Report." }),
   job("write", "I reply to customers and keep records", { n: 336, title: "The reply and the record", minutes: 25, promise: "Faster notes and replies that are still true." }),
   job("computers", "I sort out computer problems for people", { n: 337, title: "Find the fault and explain it", minutes: 25, promise: "Read an error or a log with AI, back every cause with the log, run nothing you cannot explain, and give the person an answer they understand." }),
   job("shifts", "I keep deliveries and stock moving", { n: 338, title: "Keep it moving", minutes: 25, promise: "Handover actions, late orders and stock gaps with AI, each checked against the handover, the delivery note and the count." }),
@@ -147,7 +147,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("shifts", "I write incident reports", { n: 348, title: "The incident report", minutes: 15, promise: "An incident report with AI, from your phone: what happened, in order, without adding a thing you did not see.", phoneFirst: true, nations: "The SIA regulates private security across the UK. Its standards quoted here are written for security operatives." }),
   job("care", "I answer patients' letters and questions", { n: 349, title: "Between patients", minutes: 25, promise: "Plain letters, leaflets and notes to check, and no clinical answers from a chat window." }),
   job("numbers", "I explain money products to people", { n: 350, title: "Advice on money, in plain words", minutes: 25, promise: "Explain a product or a decision clearly, and keep the advice yours." }),
-  job("shifts", "I work outdoors with land, plants or animals", { n: 351, title: "Land, plants and animals", minutes: 20, promise: "Plans, records and paperwork for outdoor work, with labels and rules checked.", phoneFirst: true }),
+  job("shifts", "I work outdoors with land, plants or animals", { n: 351, title: "Land, plants and animals", minutes: 20, promise: "A spray record, a medicine record and a plan with AI, from your phone, each checked against the label and your notes.", phoneFirst: true, nations: "The pesticide guidance quoted is HSE's, which talks about Great Britain; Northern Ireland has its own pages, from DAERA. The medicine record rules quoted apply across the UK." }),
   job("customers", "I take bookings and answer reviews", { n: 352, title: "Clients, bookings and reviews", minutes: 15, promise: "Fill the diary, answer messages and reply to reviews in your own voice.", phoneFirst: true }),
   job("more", "I am learning a new job", { n: 353, title: "New to the job", minutes: 20, promise: "Learn faster with AI, and still be able to do it yourself." }),
 
