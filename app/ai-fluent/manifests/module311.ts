@@ -153,7 +153,7 @@ export const CORRECTED_LINES = [
   line("l-7"),
 ];
 
-const RIGHT_NEXT = "Fix the three, then give the production manager the summary and the papers to read before the meeting, and to decide after it.";
+const RIGHT_NEXT = "Fix the three, then the production manager reads the papers and decides after the meeting.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
