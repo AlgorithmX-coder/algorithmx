@@ -91,7 +91,7 @@ export const LEGAL_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "The court's published cause list for Thursday.", options: ["P", "I", "C", "R"], answer: "P", why: "It is published by the court." },
-    { kind: "classify", stem: "Matter RM/0417 is running over budget by 12 hours.", options: ["P", "I", "C", "R"], answer: "I", why: "A matter number and a company figure. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "A phone photo of the team whiteboard: matter RM/0417 is running over budget by 12 hours.", options: ["P", "I", "C", "R"], answer: "I", why: "A photo carries what is written in it. A matter number and a company figure: fine in your company's account, never in a personal one." },
     { kind: "classify", stem: "Redgrave will settle up to £85,000 but do not want Halden to know.", options: ["P", "I", "C", "R"], answer: "R", why: "A settlement ceiling is a client secret, the most sensitive fact in the matter. Only if your company says so." },
     { kind: "classify", stem: "Sophie at Redgrave is unhappy with how slowly the matter is moving.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client contact and a relationship risk. Fine in your company's account, never in a personal one." },
     { kind: "classify", stem: "Draft a without-prejudice letter for a delayed-works dispute, placeholders for the parties and the sum.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all, so it is fine in any account." },
@@ -182,7 +182,7 @@ export const HR_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "Our published family-leave policy.", options: ["P", "I", "C", "R"], answer: "P", why: "It is in the handbook every candidate receives." },
-    { kind: "classify", stem: "We have 14 open vacancies this quarter.", options: ["P", "I", "C", "R"], answer: "I", why: "A company figure with no person in it. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "A screenshot of the recruitment tracker summary: 14 open vacancies this quarter, no names.", options: ["P", "I", "C", "R"], answer: "I", why: "A screenshot carries what is on it. A company figure with no person in it: fine in your company's account, never in a personal one." },
     { kind: "classify", stem: "Daniel had 31 days off sick for anxiety last year.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data is special category under UK GDPR. Only if your company says so." },
     { kind: "classify", stem: "Priya at Northway is chasing the reference and sounds annoyed.", options: ["P", "I", "C", "R"], answer: "C", why: "A named contact at a named company and a relationship risk. Fine in your company's account, never in a personal one." },
     { kind: "classify", stem: "Draft a neutral factual reference, placeholders for the name, role and dates.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all, so it is fine in any account." },
@@ -272,7 +272,7 @@ export const GENERAL_TRACK: TrackBlock = {
   },
   prove: [
     { kind: "classify", stem: "Our garden offices come with a ten-year roof guarantee.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the website and in every brochure." },
-    { kind: "classify", stem: "We had 9 roof complaints this quarter across all installers.", options: ["P", "I", "C", "R"], answer: "I", why: "A company figure with no customer in it. Fine in your company's account, never in a personal one." },
+    { kind: "classify", stem: "A phone photo of the office complaints board: 9 roof complaints this quarter, no names.", options: ["P", "I", "C", "R"], answer: "I", why: "A photo carries what is written in it. A company figure with no customer in it: fine in your company's account, never in a personal one." },
     { kind: "classify", stem: "Mrs Vance says her husband has just had heart surgery.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data about an identifiable person. Only if your company says so." },
     { kind: "classify", stem: "Keld Joinery have had three complaints and we may drop them.", options: ["P", "I", "C", "R"], answer: "C", why: "A named supplier and a commercial decision. Fine in your company's account, never in a personal one." },
     { kind: "classify", stem: "Draft an apology for a leaking roof offering an inspection, placeholders for the name and order.", options: ["P", "I", "C", "R"], answer: "P", why: "No data in it at all, so it is fine in any account." },

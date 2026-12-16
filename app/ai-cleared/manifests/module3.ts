@@ -59,7 +59,7 @@ const CV: ReframeRequest = {
       why: "This is a personal account, and her employer, her dates and her results still point to one person. Taking the name out is not enough when the rest can rebuild it.",
     },
     {
-      prompt: "I'm hiring an office manager for a 40-person firm. What should a strong CV show for this role, what are the warning signs, and which interview questions would test each strength?",
+      prompt: "I'm hiring an office manager for a 40-person company. What should a strong CV show for this role, what are the warning signs, and which interview questions would test each strength?",
       why: "You get the yardstick and hold the CV up to it yourself. The candidate's details never leave your desk.",
     },
     {
@@ -301,11 +301,11 @@ const PROVE: ProveItem[] = [
   },
   {
     kind: "choose",
-    scenario: "A colleague wants a summary of a supplier contract, and only has a personal account to hand.",
-    stem: "What gets the same help with nothing uploaded?",
-    options: ["Pasting the contract into the chat one page at a time.", "Naming the contract type and what to check.", "Uploading it, then asking the tool to forget it."],
-    answer: 1,
-    why: "Describe the document instead of sending it. The tool knows what a fair contract of that kind says; you know what yours says.",
+    scenario: "In your company's account you finish a chat about one client, then start work for another.",
+    stem: "What keeps the first client's details out of the new work?",
+    options: ["A fresh chat or project, and a look at its memory.", "Telling the tool to forget the first client's name.", "The same chat, so the tool already knows your style."],
+    answer: 0,
+    why: "A new place for each client, and a regular look at what the tool remembers. Asking it to forget is not the same as deleting the memory.",
   },
   {
     kind: "choose",
@@ -372,14 +372,14 @@ export const MODULE_3: ModuleManifest = {
   n: 3,
   slug: "without-the-data",
   title: "Get the answer without the data",
-  minutes: 18,
+  minutes: 20,
   promise: "Get the result you need when the data cannot go in: on a personal account, or when it is too sensitive even for your company's.",
   shuffleOptions: true,
   passMark: 4,
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 3 of 5 · about 18 minutes",
+      eyebrow: "Module 3 of 5 · about 20 minutes",
       heading: "When the data cannot go in, you can still get the answer.",
       lead: "Your company's account is there for work data. But sometimes you only have a personal account, where nothing from work goes in, or the detail is too sensitive even for the work one: health, pay, bank details, client secrets. This module shows you five ways to get the result anyway, each with a before and an after, then gives you everyday requests to try them on.",
       note: "The practice company is Marlow Fenwick LLP. Every client, colleague and figure in this module is invented.",
@@ -524,7 +524,54 @@ export const MODULE_3: ModuleManifest = {
         note: "Now you know what to look for, and you read the real contract yourself. Nothing was uploaded.",
       },
       revealLabel: "Show the after",
-      cta: "Continue to Practise",
+      cta: "Continue",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · keep clients apart",
+      heading: "Keep each client in its own place, and clear what the tool remembers",
+      lead: "In your company's account, client work can go in. These habits stop one client's details turning up in another client's work.",
+      reveal: true,
+      cards: [
+        {
+          title: "One client, one place",
+          tint: "ok",
+          body: "A new chat, or a project, for each client.",
+          detail: "A chat that mixes two clients can mix up their details too. Start a fresh chat when you change client. A project keeps one client's files and chats together, and in some tools it has its own memory as well.",
+        },
+        {
+          title: "Check what it remembers",
+          tint: "C",
+          body: "Read the tool's saved memories once a month.",
+          detail: "Memory can carry a detail from one chat into the next, including one client's into another's. Read the list and delete anything about a client or a colleague. Deleting the chat is not always enough: delete the memory too.",
+        },
+        {
+          title: "A chat that saves nothing new",
+          tint: "I",
+          body: "Temporary or incognito chat, for a one-off.",
+          detail: "ChatGPT's temporary chat and Claude's incognito chat do not add to memory. ChatGPT can still read the memories you already have in one, unless you choose to start it without them. It does not change the account rule.",
+        },
+        {
+          title: "The client's own workspace",
+          tint: "R",
+          body: "A client invites you into their AI tool.",
+          detail: "That workspace is the client's: it is under their contract, and their admin can see what you type. Use it only for that client's work, and never for your company's other work. One account per company.",
+        },
+      ],
+      note: "Next: where to find what your tool remembers.",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · clear what it remembers",
+      heading: "Where each tool keeps its memory",
+      lead: "Find yours. Menus move often: if yours looks different, search the tool's help for memory.",
+      cards: [
+        { title: "ChatGPT", tag: "OpenAI", body: "Settings, then Personalization, then Memory. Delete a saved memory there: deleting the chat it came from does not remove it." },
+        { title: "Claude", tag: "Anthropic", body: "Settings, then Your Claude (Settings, then Memory, on the older layout), then Manage next to Your memory. You can pause or reset it. Each project keeps its own memory." },
+        { title: "Copilot", tag: "Microsoft", body: "On the personal Copilot app: Settings, then Personalization, then Manage next to Saved memories. Delete one, or Delete all memories. At work, what you can see depends on how your company has set Copilot up." },
+        { title: "Gemini", tag: "Google", body: "Your memory summary and Saved info are in Gemini's settings. You can view, edit and delete both there." },
+      ],
+      note: "At work, your company may switch memory on or off for everyone. Checked against each maker's help pages on 15 December 2026.",
     },
   ],
   tracks: {
