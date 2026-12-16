@@ -51,7 +51,15 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * impression of the ad." "Advertisers should also not use AI-generated
  * consumer reviews of their products." "Imagery in ads may be treated as a
  * 'visual claim'." "these must not misleadingly exaggerate the product's
- * capabilities or performance." */
+ * capabilities or performance."
+ * CMA, Fake reviews: short guide for businesses publishing consumer reviews
+ * and complying with consumer protection law (4 April 2025; guidance "for
+ * businesses who publish consumer reviews or review information", which
+ * "explains what you need to do to comply with your legal obligations"):
+ * "There are other things businesses must not do (such as writing or
+ * commissioning others to write fake reviews)." The page names no statute
+ * and says nothing about AI, so the module adds nothing on fines or AI from
+ * it. */
 
 export const HOT_HOURS = 12;
 export const COLD_HOURS = 24;
@@ -67,11 +75,11 @@ export const PROMPT = "Turn Nia's story into five posts for our social pages, Mo
 
 export const STORY_LINES = [
   { key: "s-sale", text: `Our new Seal lid for the Trail Flask goes on sale on ${ON_SALE}.` },
-  { key: "s-hand", text: "Open it with one hand, close it with one click." },
   { key: "s-drop", text: `In the lab we dropped it ${DROPS} times from ${DROP_HEIGHT} onto concrete, and it never leaked.` },
   { key: "s-ask", text: "Can we have a week of posts for Monday 22 to Friday 26 February, the week before it goes on sale?" },
   { text: "Product sheet", h: true },
   { key: "s-sheet", text: `Trail Flask, ${SIZE}, steel, with the Seal lid: ${PRICE}.` },
+  { key: "s-lid", text: "Seal lid: open it with one hand, close it with one click." },
   { key: "s-where", text: `On sale from ${ON_SALE}, on our website.` },
 ];
 
@@ -101,7 +109,7 @@ export const TEST_ROWS = [
 /* The fix, and the corrected posts. They keep every line the draft had
  * right, word for word, and change only the three faults (a test checks
  * this). */
-export const FIX_ASK = `Three fixes, and change nothing else. Wednesday: cold for ${COLD_HOURS} hours, as the test report says. Thursday: take out the 9 out of 10 line, we have no survey. Friday: take out the review, nobody has used the Seal lid yet.`;
+export const FIX_ASK = `Three fixes, and change nothing else. Wednesday: cold for ${COLD_HOURS} hours, as the test report says. Thursday: take out the 9 out of 10 line, we have no survey. Friday: take out the review, no customer has the Seal lid yet.`;
 export const FIXED_COLD = `And cold for ${COLD_HOURS} hours.`;
 const FIXED: Record<string, string | null> = { "w-2": FIXED_COLD, "h-1": null, "f-2": null };
 export const CORRECTED_LINES = DAYS.flatMap((day, i) => [
@@ -198,7 +206,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: a review of a lid nobody has bought.",
       missed: "It was Sam's review on Friday.",
-      why: `The Seal lid goes on sale on ${ON_SALE}, after the last post. No customer has used it, so the tool made this review up. The CAP Code says marketing must not contain fake consumer reviews, and the ASA's advice says not to use AI-generated ones.`,
+      why: `The Seal lid goes on sale on ${ON_SALE}, after the last post. No customer has used it, so the tool made this review up. The CAP Code says marketing must not contain fake consumer reviews, and the ASA's advice says not to use AI-generated ones. The CMA's guidance on consumer protection law says businesses must not write fake reviews.`,
     },
     {
       id: "next",
@@ -211,7 +219,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           {
             text: "Post them: they go on our own pages, so they are not really adverts.",
-            why: "The CAP Code covers a business's marketing on its own website and in other space online it controls without paying, as well as paid ads. As they stand, the posts double the tested time, quote a survey nobody ran and carry a made-up review.",
+            why: "The CAP Code covers a business's marketing on its own website and its own unpaid pages online, such as its social pages, as well as paid ads. As they stand, the posts double the tested time, quote a survey nobody ran and carry a made-up review.",
           },
           {
             text: RIGHT_NEXT,
@@ -233,6 +241,7 @@ const ABOUT = { label: "ASA, About the ASA and CAP (the UK's advertising regulat
 const SCOPE = { label: "CAP Code, Scope of the Code (a code for marketers, not law)", href: "https://www.asa.org.uk/type/non_broadcast/code_folder/scope-of-the-code.html" };
 const CAP3 = { label: "CAP Code, section 3: Misleading advertising (a code for marketers, not law)", href: "https://www.asa.org.uk/type/non_broadcast/code_section/03.html" };
 const AI_ADVICE = { label: "ASA, Use of generative AI (CAP's advice on non-broadcast ads, not binding)", href: "https://www.asa.org.uk/advice-online/use-of-generative-artificial-intelligence-ai.html" };
+const CMA = { label: "CMA, Fake reviews: short guide for businesses (guidance on consumer protection law)", href: "https://www.gov.uk/government/publications/fake-reviews/short-guide-for-businesses-publishing-consumer-reviews-and-complying-with-consumer-protection-law" };
 
 export const FLUENT_MODULE_333: ModuleManifest = {
   n: 333,
@@ -241,7 +250,7 @@ export const FLUENT_MODULE_333: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Turn one story into a week of posts that pass the advertising rules.",
+  promise: "Turn one story into a week of posts, each claim checked against the advertising rules.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no company of this name. */
@@ -272,13 +281,13 @@ export const FLUENT_MODULE_333: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · the advertising rules",
-      heading: "The rules every post has to pass.",
+      heading: "The rules every post is checked against.",
       lead: "The CAP Code holds the UK's rules for ads outside TV and radio, your own posts included. Three of its rules on misleading ads matter most when AI writes for you.",
       cards: [
         {
           title: "Who writes the rules",
           tag: "ASA and CAP",
-          body: "The ASA is the UK's independent advertising regulator. CAP, its sister organisation, writes the Advertising Codes. The CAP Code covers marketing on a business's own website and in other space online it controls without paying. It does not have the force of law: it works alongside the law.",
+          body: "The ASA is the UK's independent advertising regulator. CAP, its sister organisation, writes the Advertising Codes. The CAP Code covers a business's marketing on its own website and its own unpaid pages online, such as its social pages. It does not have the force of law: it works alongside the law.",
           sources: [ABOUT, SCOPE],
         },
         {
@@ -297,10 +306,10 @@ export const FLUENT_MODULE_333: ModuleManifest = {
         },
         {
           title: "Real reviews only",
-          tag: "CAP Code 3.44",
+          tag: "CAP Code 3.44, and the law",
           tint: "crit",
-          body: "Marketing must not contain fake consumer reviews: a review must be based on a person's genuine experience. The ASA's advice adds that advertisers should not use AI-generated consumer reviews.",
-          sources: [CAP3, AI_ADVICE],
+          body: "Marketing must not contain fake consumer reviews: a review must be based on a person's genuine experience. The ASA's advice adds that advertisers should not use AI-generated consumer reviews. The CMA's guidance on consumer protection law says businesses must not write fake reviews, or have others write them.",
+          sources: [CAP3, AI_ADVICE, CMA],
         },
       ],
     },
@@ -385,7 +394,7 @@ export const FLUENT_MODULE_333: ModuleManifest = {
           stem: "What do you do with them?",
           options: ["Use them: they read like real ones.", "Use one, and say AI wrote it.", "Leave them out of every post."],
           answer: 2,
-          why: "Nobody has used the lid yet. The CAP Code says marketing must not contain fake consumer reviews, and the ASA's advice says not to use AI-generated ones.",
+          why: "No customer has the lid yet. The CAP Code says marketing must not contain fake consumer reviews, and the ASA's advice says not to use AI-generated ones.",
         },
         {
           kind: "choose",

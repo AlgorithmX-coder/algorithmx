@@ -45,6 +45,7 @@ const ABOUT = "https://www.asa.org.uk/about-asa-and-cap/about-regulation/about-t
 const SCOPE = "https://www.asa.org.uk/type/non_broadcast/code_folder/scope-of-the-code.html";
 const CAP3 = "https://www.asa.org.uk/type/non_broadcast/code_section/03.html";
 const AI = "https://www.asa.org.uk/advice-online/use-of-generative-artificial-intelligence-ai.html";
+const CMA = "https://www.gov.uk/government/publications/fake-reviews/short-guide-for-businesses-publishing-consumer-reviews-and-complying-with-consumer-protection-law";
 const PLANTED = ["w-2", "h-1", "f-2"];
 
 describe("AI Fluent 333, Publish without regret", () => {
@@ -59,8 +60,11 @@ describe("AI Fluent 333, Publish without regret", () => {
     const learn = strings(M.learn).join("\n");
     expect(learn).toMatch(/Publish without regret/);
     expect(learn).toMatch(/Turn one story into a week of posts/);
-    expect(learn).toMatch(/The rules every post has to pass/);
+    expect(learn).toMatch(/The rules every post is checked against/);
     expect(learn).toMatch(/advertising rules/);
+    /* a promise we can keep: each claim checked, never "pass" */
+    expect(M.promise).toBe("Turn one story into a week of posts, each claim checked against the advertising rules.");
+    expect(all).not.toMatch(/\bpass(es)? the advertising rules/);
   });
 
   it("has 4 to 6 Learn screens after the intro, each one screen, ending on the key card", () => {
@@ -80,7 +84,17 @@ describe("AI Fluent 333, Publish without regret", () => {
     expect(card("Who writes the rules").body).toMatch(/sister organisation, writes the Advertising Codes/);
     expect(card("Who writes the rules").body).toMatch(/does not have the force of law/);
     for (const t of ["Prove it first", "Do not stretch it"]) expect(card(t).sources!.map((s) => s.href), t).toEqual([CAP3]);
-    expect(card("Real reviews only").sources!.map((s) => s.href)).toEqual([CAP3, AI]);
+    expect(card("Real reviews only").sources!.map((s) => s.href)).toEqual([CAP3, AI, CMA]);
+    /* fake reviews are not only a code matter: the CMA's guidance on consumer protection law */
+    expect(card("Real reviews only").body).toMatch(/The CMA's guidance on consumer protection law says businesses must not write fake reviews, or have others write them/);
+    expect(step("review").why).toMatch(/The CMA's guidance on consumer protection law says businesses must not write fake reviews/);
+    expect(card("Real reviews only").sources!.find((s) => s.href === CMA)!.label).toMatch(/guidance on consumer protection law/);
+    expect(all).not.toMatch(/fine|penalt/i);
+    /* the lab has used the lid; customers have not */
+    expect(FIX_ASK).toMatch(/no customer has the Seal lid yet/);
+    expect(all).not.toMatch(/nobody has used/i);
+    /* plain words for the scope */
+    expect(card("Who writes the rules").body).toMatch(/its own website and its own unpaid pages online, such as its social pages/);
     for (const t of ["A picture is a claim", "Saying it is AI-made", "A label does not fix it", "Advice, not a rule"]) expect(card(t).sources!.map((s) => s.href), t).toEqual([AI]);
     expect(card("Advice, not a rule").body).toMatch(/does not bind CAP or the ASA/);
     /* labels say what each page is */
@@ -150,8 +164,11 @@ describe("AI Fluent 333, Publish without regret", () => {
     expect(new Date(Date.UTC(2027, 2, 1)).getUTCDay()).toBe(1);
   });
 
-  it("plants exactly three faults, each in a different post and place; every other claim is in a tab", () => {
-    const tabs = [...strings(doc("story")), ...strings(doc("tests"))].join("\n");
+  it("plants exactly three faults, each in a different post and place; every other claim is in the evidence folder", () => {
+    /* the folder: the product sheet and the test report, never only Nia's email */
+    const sheetAt = STORY_LINES.findIndex((l) => l.h);
+    const folder = [...STORY_LINES.slice(sheetAt + 1).map((l) => l.text), ...strings(doc("tests"))].join("\n");
+    const tabs = folder;
     const tie: Record<string, string[]> = {
       "m-1": ["1 March"],
       "m-2": ["open it with one hand, close it with one click"],
