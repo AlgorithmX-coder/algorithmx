@@ -72,7 +72,7 @@ const PROVE: ProveItem[] = [
     stem: "What comes first?",
     options: ["Check your setting allows it, then ask the person.", "Try it on one visit, and keep the notes if they read well.", "Use it, and tell the person afterwards what it was for."],
     answer: 0,
-    why: "A tool your setting has not agreed to is outside its policy, and the person should agree before anything listens. NHS England's guidance, for settings in England, says the same.",
+    why: "A tool your setting has not agreed to is outside its policy, and the person should agree before anything listens. NHS England's guidance, for settings in England, notes that some staff use products outside their setting's supervision, getting round its policies and approvals.",
   },
 ];
 
@@ -126,7 +126,7 @@ export const ADDON_HEALTH: ModuleManifest = {
       lead: "Apps that listen to a visit or a consultation and write the note are spreading fast. Follow your own setting's policy on them, wherever in the UK you work.",
       cards: [
         { title: "Only a tool your setting allows", tint: "R", body: "NHS England's guidance, for settings in England, treats tools used outside a setting's supervision as a risk. A free app you found yourself is outside it.", sources: [NHS_SCRIBE] },
-        { title: "The person's permission", tint: "warn", body: "The same guidance, for England, asks settings to show staff how to get the person's permission before the tool listens.", sources: [NHS_SCRIBE] },
+        { title: "The person's permission", tint: "warn", body: "The same guidance, for England, lists training staff in how to get the person's permission as something settings may need to consider. Our advice: ask before the tool listens.", sources: [NHS_SCRIBE] },
         { title: "Read it before it is saved", tint: "ok", body: "The note can be wrong. NHS England's guidance says staff stay responsible for reviewing what the tool wrote. Read it before it goes on the record.", sources: [NHS_SCRIBE] },
       ],
       note: "Elsewhere in the UK, follow your own setting's policy on AI note-takers.",
