@@ -46,8 +46,9 @@ describe("AI Fluent 203, Spreadsheets you can trust", () => {
     for (const t of ["copilot", "chatgpt", "claude", "gemini"] as const) {
       const lines = factsFor(t, ["sheets"]);
       expect(lines.length, t).toBeGreaterThanOrEqual(2);
-      /* where a plan, rollout or admin decides it, at least one line says so */
-      expect(lines.some((f) => /you may not have this yet/i.test(`${f.detail} ${f.plan}`)), t).toBe(true);
+      /* where a plan, rollout or admin decides it, at least one line says so:
+       * a hedge the maker's page supports, or a plan line naming who has it */
+      expect(lines.some((f) => /you may not have this yet|may need to (allow|approve)/i.test(`${f.detail} ${f.plan}`) || !/^(Every|Not listed|Plan not stated)/.test(f.plan)), t).toBe(true);
     }
     /* the retired Excel function is never taught */
     expect(all).not.toMatch(/=COPILOT|App Skills|Agent Mode/);

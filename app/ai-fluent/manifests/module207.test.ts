@@ -108,7 +108,7 @@ describe("AI Fluent 207, Save your way of working", () => {
 
   it("teaches the habits: what to save and leave out, test on a new case, fix the line not the reply", () => {
     const text = strings(M.learn).join("\n");
-    for (const t of ["How you like things", "One job's facts", "People's details and passwords", "Give it something new", "Check each line", "Fix the line, not the reply", "deleting a chat does not delete a saved memory"]) expect(text).toContain(t);
+    for (const t of ["How you like things", "One job's facts", "People's details and passwords", "Give it something new", "Check each line", "Fix the line, not the reply", "deleting a chat does not delete a saved memory, and in ChatGPT it may not"]) expect(text).toContain(t);
   });
 
   it("keeps every card to about 60 words, and never repeats its own heading", () => {

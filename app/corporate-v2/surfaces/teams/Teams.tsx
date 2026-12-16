@@ -116,8 +116,16 @@ export function previewOf(c: TeamsChat, draft?: string[]): string {
 export function TeamsSurface({ me, firmName, chats, openId, onOpen, draft, onSend, onReport, reported = {}, onLink }: TeamsSurfaceProps) {
   const open = chats.find((c) => c.id === openId) ?? null;
   const [status, setStatus] = useState<string | null>(null);
+  /* A window as narrow as a phone shows one pane at a time, as the Teams
+   * phone app does: the open chat filling the width with a back arrow to
+   * the chat list, or the list, where a row opens its chat. The CSS decides
+   * by width (inbox/teams.css); this says which pane is in front. Back
+   * holds for the chat it was pressed on, so a chat the caller opens next
+   * comes to the front by itself. */
+  const [backOn, setBackOn] = useState<string | null>(null);
+  const show = open && backOn !== open.id ? "chat" : "list";
   return (
-    <div className="ibt tmx">
+    <div className="ibt tmx" data-show={show}>
       <div className="ibt-titlebar">
         <span className="ibt-tb-nav" aria-hidden="true">
           <Fl n="arrow_forward_20_regular" s={16} style={{ transform: "scaleX(-1)" }} />
@@ -168,7 +176,17 @@ export function TeamsSurface({ me, firmName, chats, openId, onOpen, draft, onSen
             Recent
           </div>
           {chats.map((c) => (
-            <button type="button" key={c.id} className="ibt-row" data-unread={!!c.unread} data-active={open?.id === c.id} onClick={() => onOpen?.(c.id)}>
+            <button
+              type="button"
+              key={c.id}
+              className="ibt-row"
+              data-unread={!!c.unread}
+              data-active={open?.id === c.id}
+              onClick={() => {
+                setBackOn(null);
+                onOpen?.(c.id);
+              }}
+            >
               <Av p={c.who} s={32} presence={!c.who.external} />
               <span className="ibt-row-main">
                 <span className="ibt-row-l1">
@@ -188,6 +206,7 @@ export function TeamsSurface({ me, firmName, chats, openId, onOpen, draft, onSen
             <Conversation
               key={open.id}
               c={open}
+              onBack={() => setBackOn(open.id)}
               firmName={firmName}
               draft={draft ?? []}
               onSend={onSend}
@@ -269,6 +288,7 @@ function ProfileCard({ p, firmName, onEnter, onLeave }: { p: TeamsPerson; firmNa
 
 function Conversation({
   c,
+  onBack,
   firmName,
   draft,
   onSend,
@@ -278,6 +298,7 @@ function Conversation({
   onStatus,
 }: {
   c: TeamsChat;
+  onBack: () => void;
   firmName: string;
   draft: string[];
   onSend?: () => void;
@@ -519,6 +540,9 @@ function Conversation({
   return (
     <>
       <header className="ibt-conv-head">
+        <button type="button" className="ibt-ibtn ibt-back" title="Back to Chat" aria-label="Back to Chat" onClick={onBack}>
+          <Fl n="arrow_forward_20_regular" s={20} style={{ transform: "scaleX(-1)" }} />
+        </button>
         <Av p={who} s={32} presence={!who.external} />
         {name("head", true)}
         {who.external && (

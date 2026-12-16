@@ -208,7 +208,9 @@ export function Outlook({
               <Fl n="more_horizontal_20_regular" s={20} />
             </span>
           </div>
-          <div className="ibo-panes" data-pane={view.pane}>
+          {/* On a window as narrow as a phone, one pane at a time (outlook.css):
+              the open message with a back arrow to the list, or the list. */}
+          <div className="ibo-panes" data-pane={view.pane} data-show={open ? "read" : "list"}>
             {view.pane && (
               <div className="ibo-folders" role="navigation" aria-label="Folders">
                 <div className="ibo-fp-head">
@@ -291,6 +293,14 @@ export function Outlook({
               </div>
             </section>
             <section className="ibo-read" aria-label="Reading pane">
+              {open && (
+                <div className="ibo-back">
+                  <button type="button" className="ibo-ibtn" aria-label={`Back to ${folderName}`} title={`Back to ${folderName}`} onClick={() => setView({ open: null })}>
+                    <Fl n="arrow_forward_20_regular" s={20} style={{ transform: "scaleX(-1)" }} />
+                  </button>
+                  <span className="ibo-ellipsis">{folderName}</span>
+                </div>
+              )}
               {open ? (
                 <Reading
                   m={open}
@@ -401,6 +411,14 @@ function Reading({
     leaveT.current = setTimeout(() => setCard(false), 400);
   };
   const keepCard = () => leaveT.current && clearTimeout(leaveT.current);
+  /* A tap or click opens the card at once and keeps it: on a touch screen
+   * the pointer leaves before the click, and that pending close must not
+   * land after it. */
+  const openCard = () => {
+    if (hoverT.current) clearTimeout(hoverT.current);
+    if (leaveT.current) clearTimeout(leaveT.current);
+    setCard(true);
+  };
 
   const linkProps = (href: string) => ({
     href,
@@ -478,7 +496,7 @@ function Reading({
           <Av name={m.from} seed={m.address} s={40} />
           <div className="ibo-card-who">
             <div className="ibo-card-from">
-              <button type="button" className="ibo-person" onPointerEnter={enterName} onPointerLeave={leaveName} onClick={() => setCard(true)}>
+              <button type="button" className="ibo-person" onPointerEnter={enterName} onPointerLeave={leaveName} onClick={openCard}>
                 {m.from}
               </button>
               <span className="ibo-addr">&lt;{m.address}&gt;</span>

@@ -20,7 +20,7 @@ export const AX = {
         "name": "Cyber Essentials"
       },
       {
-        "logo": "/logos/cpd-accredited-course.webp",
+        "logo": "/logos/cpd-accredited-course-cpd26-803.webp",
         "word": "ACCREDITED",
         "name": "CPD Accredited Course, CPD International Group",
         "seal": true
@@ -111,14 +111,14 @@ export const AX = {
         "desc": "AlgorithmX is part of the Microsoft for Startups programme."
       },
       {
-        "logo": "/logos/cpd-accredited-course.webp",
+        "logo": "/logos/cpd-accredited-course-cpd26-803.webp",
         "seal": true,
         "alt": "CPD Accredited Course",
         "title": "CPD accredited courses",
         "desc": "Cyber Pro and our workplace courses are CPD accredited. Complete a course and you receive a CPD accredited certificate."
       },
       {
-        "logo": "/logos/ylea-accredited-course.webp",
+        "logo": "/logos/ylea-accredited-course-cpd26-126.webp",
         "seal": true,
         "alt": "YLEA Accredited Course",
         "title": "YLEA accredited courses",

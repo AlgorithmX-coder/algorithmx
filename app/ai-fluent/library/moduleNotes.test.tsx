@@ -34,10 +34,10 @@ describe("module notes: where it was written for, and what it needs", () => {
     expect(noted.length).toBeGreaterThan(5);
   });
 
-  it("never promises scheduled tasks on a free plan (OpenAI's pages disagree; note 13, O5)", () => {
+  it("gives ChatGPT's free plan its own limit, as OpenAI's scheduled tasks page states (read 16 December 2026)", () => {
     const note = libraryModule(209)!.needs!;
-    expect(note).toBe("Scheduled tasks depend on your plan: Copilot needs a paid licence and Claude a paid plan. OpenAI's pages disagree about ChatGPT's free plan, so check yours.");
-    expect(note).not.toMatch(/free plan (has|keeps|gets|includes)|\b\d+ at a time|on (the|a|every) free plan/i);
+    expect(note).toBe("Scheduled tasks depend on your plan: Copilot needs a paid licence and Claude a paid plan. On ChatGPT's free plan, a repeating task runs once a day at most.");
+    expect(note).not.toMatch(/\b\d+ at a time|on every free plan/i);
   });
 
   it("shows every available module's note as one quiet line on its picker card, and none on the others", () => {

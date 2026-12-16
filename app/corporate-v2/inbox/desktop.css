@@ -231,6 +231,22 @@
     display: none;
   }
 }
+/* A desk as narrow as a phone (or a small tablet beside the phone): the
+ * centred apps would run under the tray, and a tap on Teams would land on
+ * the clock. Windows' own answer is the left-aligned taskbar, so the apps
+ * start at the left edge, the weather gives way, and the tray keeps only
+ * the clock (and the VPN icon where there is one). */
+@container ibscreen (max-width: 660px) {
+  .ibw-tb-left,
+  .ibw-tb-right > .ibw-tray:not(.ibw-clock) {
+    display: none;
+  }
+  .ibw-tb-centre {
+    left: 4px;
+    transform: none;
+    gap: 2px;
+  }
+}
 /* Phone width: the centred icons ran under the tray and the clock. Keep
  * the clock and the app icons, drop the weather and the tray icons, and
  * line the icons up from the left so the two never meet. */

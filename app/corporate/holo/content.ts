@@ -215,7 +215,7 @@ export const AXC = {
       {
         name: "CPD accredited courses",
         copy: "AI Cleared, AI Fluent and Cyber Awareness are CPD accredited. Staff who complete a course receive a CPD accredited certificate.",
-        src: "/logos/cpd-accredited-course.webp",
+        src: "/logos/cpd-accredited-course-cpd26-803.webp",
         alt: "CPD Accredited Course",
         plate: "seal"
       },

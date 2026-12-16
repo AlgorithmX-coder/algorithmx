@@ -8,7 +8,7 @@
   display: flex;
   align-items: flex-end;
   gap: 14px;
-  container-type: size;
+  container: ibx / size;
 }
 .ibx-monitor {
   flex: 1;
@@ -27,6 +27,82 @@
   flex: none;
   width: min(250px, calc(100cqh * 0.455));
   padding-bottom: 2px;
+}
+
+/* ---------- a narrow screen: the computer or the phone ----------
+   Too narrow for both side by side (at or under 600px, deskSide.tsx
+   DESK_SIDE_MAX: Outlook beside the iPhone would be under 320px), the
+   screen shows one at a time at full width, with a two-way switch above
+   them. data-side on the screen says which is in front. Decided by the
+   screen's own width, never by module; a wider screen is as before. */
+.ibx-switch {
+  display: none;
+}
+.ibx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@container ibx (max-width: 600px) {
+  .ibx-switch {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    height: 40px;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(20, 22, 29, 0.07);
+  }
+  .ibx-switch-btn {
+    flex: 1;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font: 600 13.5px/1 var(--cv2-sans, system-ui, sans-serif);
+    color: var(--cv2-muted, #5b6070);
+    cursor: pointer;
+  }
+  .ibx-switch-btn[aria-pressed="true"] {
+    background: #fff;
+    color: var(--cv2-ink, #14161d);
+    box-shadow: 0 1px 3px rgba(20, 22, 29, 0.16);
+  }
+  .ibx-switch-btn:focus-visible {
+    outline: 2px solid var(--cv2-accent, #3b5bdb);
+    outline-offset: 1px;
+  }
+  .ibx-switch-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--cv2-crit, #d63a2f);
+  }
+  .ibx-screen[data-side="phone"] > .ibx-monitor,
+  .ibx-screen[data-side="phone"] > .cm8-scene,
+  .ibx-screen[data-side="computer"] > .ibx-phone {
+    display: none;
+  }
+  .ibx-screen[data-side] > .ibx-monitor,
+  .ibx-screen[data-side] > .cm8-scene {
+    height: calc(100% - 48px);
+  }
+  .ibx-screen[data-side] > .ibx-phone {
+    width: min(100%, calc((100cqh - 48px) * 0.455));
+    margin: 0 auto;
+  }
 }
 
 /* coach additions */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { factsFor } from "@/app/ai-fluent/toolFacts";
+import { checkedOn, factsFor } from "@/app/ai-fluent/toolFacts";
 import ToolFactsBlock, { OPEN_MAX_LINES, showsOpen } from "./ToolFactsBlock";
 
 /* A tool block with one topic shows its lines open, so the screen is never
@@ -58,5 +58,12 @@ describe("ToolFactsBlock: which topics show open", () => {
     const html = renderToStaticMarkup(<ToolFactsBlock topics={["finance", "sheets"]} tool="copilot" />);
     expect(html).toContain("tfx-fold");
     expect(html).toMatch(/aria-expanded="false"/);
+  });
+});
+
+describe("ToolFactsBlock: the footer", () => {
+  it("dates the check by the oldest line on screen", () => {
+    const html = renderToStaticMarkup(<ToolFactsBlock topics={["mail"]} tool="chatgpt" />);
+    expect(html).toContain(`Checked ${checkedOn(factsFor("chatgpt", ["mail"]))} on each maker`);
   });
 });
