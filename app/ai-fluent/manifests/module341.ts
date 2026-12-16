@@ -139,6 +139,8 @@ const CHECK_RUN: CheckRunPractise = {
         doc: "mar",
         right: ["m-1", "m-2"],
         hint: "Find this morning's rows, and compare them with what the draft says.",
+        /* three rows, two of them right: one try */
+        tries: 1,
         wrong: {
           "m-lunch": "That is lunchtime, the next visit. Look at this morning.",
         },

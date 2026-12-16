@@ -62,6 +62,7 @@ describe("AI Fluent 341, Care notes that are true", () => {
     expect(morning.map((m) => m.time)).toEqual(["08:10", "08:20"]);
     expect(voice("v-meds")).toMatch(/08:10.*Offered again at 08:20/);
     expect(step("meds").pick!.right).toEqual(morning.map((m) => m.key));
+    expect(step("meds").pick!.tries).toBe(1);
   });
 
   it("drops the bruise and says \"No concerns\"", () => {
