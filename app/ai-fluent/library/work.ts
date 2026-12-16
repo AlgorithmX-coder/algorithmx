@@ -55,7 +55,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   327: "self employed sole trader invoices chasing payments cash small business",
   328: "manual manuals fault faults repair diagnose wiring boiler machine",
   329: "downtime defects breakdowns work instructions production line maintenance",
-  330: "repairs contractors building records facilities compliance certificates",
+  330: "repairs contractors building records facilities compliance certificates stay top slip hazard damp mould gas register quotes letting lettings",
   331: "lab laboratory results experiments papers research data",
   332: "sales meeting prospect pitch proposal follow up crm",
   333: "social media posts adverts advertising marketing newsletter",
