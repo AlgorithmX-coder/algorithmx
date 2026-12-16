@@ -32,6 +32,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   instruct: "Saved instructions and memory",
   finance: "Finance",
   mail: "Email and calendar",
+  docs: "Documents and slides",
 };
 
 /* Topics short enough to show open, one line under another. */
