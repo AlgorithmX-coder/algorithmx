@@ -246,7 +246,7 @@ export const FLUENT_MODULE_105: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Handing over a job in your tool, checked this month.",
+      heading: "Handing over a job in your tool.",
       lead: "What each tool can now do on its own, how it asks before it acts, and what is not in the UK. Tap another tool to compare.",
       topics: ["handover"],
       note: "Where a line says your admin decides, ask {{firm.contact}} what you have. We never ask about your company's set-up.",

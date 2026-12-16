@@ -228,7 +228,7 @@ export const FLUENT_MODULE_208: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "A helper on your documents, in your tool, checked this month.",
+      heading: "A helper on your documents, in your tool.",
       lead: "Each tool does this its own way: an agent, a project or a notebook. What it is called, how you share it, and what people you share it with can see. Tap another tool to compare.",
       topics: ["helper"],
       note: "Your company decides what you can build and share. Ask your manager or IT team.",

@@ -82,3 +82,13 @@ describe("AI Fluent library: core modules found by their old promise words", () 
     for (const q of ["brief", "plan", "approve", "steps"]) expect(finds(q), q).toContain(105);
   });
 });
+
+/* The date the facts were checked is printed under every tool block, so a
+ * heading never says "this month": it would go stale. */
+describe("tool screen headings", () => {
+  it("never date themselves", () => {
+    for (const [n, m] of Object.entries(LIBRARY_MANIFESTS)) {
+      for (const s of m!.learn) if (s.kind === "toolFacts") expect(`${s.heading} ${s.lead ?? ""}`, n).not.toMatch(/this month/i);
+    }
+  });
+});

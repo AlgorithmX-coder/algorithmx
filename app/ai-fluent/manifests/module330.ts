@@ -226,7 +226,7 @@ export const FLUENT_MODULE_330: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Spreadsheets in your tool, checked this month.",
+      heading: "Spreadsheets in your tool.",
       lead: "What each maker's own pages say about working on a log or a register. Tap another tool to compare.",
       topics: ["sheets"],
       note: "Each line says the kind of plan that has it, and where we checked. Your company may have switched some of these off: ask your manager or IT team.",

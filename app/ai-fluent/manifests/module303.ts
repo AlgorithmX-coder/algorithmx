@@ -364,7 +364,7 @@ export const FLUENT_MODULE_303: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Invoices in your tool, checked this month.",
+      heading: "Invoices in your tool.",
       lead: "What each maker's own pages say about reading orders, invoices and accounts. Tap another tool to compare.",
       topics: ["invoices"],
       note: "Each line says the kind of plan that has it, and where we checked. Your company may have switched some of it off: ask your manager or IT team.",
