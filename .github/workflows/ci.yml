@@ -185,7 +185,10 @@ jobs:
     # failed before any spec ran.
     services:
       postgres:
-        image: postgres:16
+        # Same official image, from the AWS public mirror. Docker Hub refused
+        # anonymous pulls of postgres:16 on 2026-12-16 ("unauthorized"),
+        # which failed every e2e run before a single test started.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
