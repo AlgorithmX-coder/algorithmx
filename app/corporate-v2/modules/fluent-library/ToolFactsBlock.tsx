@@ -27,6 +27,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   files: "Reading your files",
   helper: "A helper on your documents",
   schedule: "A job on a schedule",
+  clicks: "AI that clicks for you",
   finance: "Finance",
 };
 
