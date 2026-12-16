@@ -820,3 +820,40 @@
     font-size: 27px !important;
   }
 }
+
+/* ---------- a window as narrow as a phone: one pane at a time ----------
+   As Outlook's phone app does: the message list, or the open message or
+   reply filling the width with a back arrow to the list. Decided by the
+   main area's own width, so a Copilot pane beside it counts; at or under
+   540px (onePane.ts, ONE_PANE_MAX_MAIN) the 220px list would leave the
+   reading pane under 300px. Which pane is in front comes from data-show. */
+.olx .ibo-main {
+  container: olxmain / inline-size;
+}
+.olx-back {
+  display: none;
+}
+@container olxmain (max-width: 540px) {
+  .olx .ibo-panes[data-show="read"] > .ibo-list,
+  .olx .ibo-panes[data-show="list"] > .ibo-read {
+    display: none;
+  }
+  .olx .ibo-panes[data-show] > .ibo-list {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .olx .ibo-panes[data-show="read"] .olx-back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    padding: 0 10px 0 4px;
+    border-bottom: 1px solid var(--ibo-stroke2);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ibo-text2);
+    white-space: nowrap;
+  }
+}

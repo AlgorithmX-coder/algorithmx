@@ -844,3 +844,49 @@
   flex: none;
   padding: 0 12px 8px;
 }
+
+/* A window as narrow as a phone: the Copilot pane alone, over the mail,
+   until it is closed, as Copilot opens in Outlook's phone app. At or under
+   660px (onePane.ts, COPILOT_FULL_MAX) the mail beside it would be under
+   300px. The ribbon's Copilot button moves up beside New mail so it can
+   always be reached. */
+@container ibo (max-width: 660px) {
+  .olx[data-cp-pane="true"] .ibo-main {
+    display: none;
+  }
+  .olx[data-cp-pane="true"] .olc-pane {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .olx .ibo-ribbon > .ibo-newmail {
+    order: -2;
+  }
+  .olx .ibo-ribbon > .olc-rb {
+    order: -1;
+  }
+}
+
+/* The same narrow window, Draft with Copilot: the box takes the reading
+   pane's width and its words get a row of their own, the Copilot mark and
+   buttons under them, so there is always room to type. */
+@container olxmain (max-width: 540px) {
+  .olx .olc-box {
+    width: 100%;
+  }
+  .olx .olx-c-scroll {
+    padding: 0 8px 12px;
+  }
+  .olx .olc-box-in {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 6px 8px;
+  }
+  .olx .olc-box-input {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  .olx .olc-box-in > .olc-mark {
+    margin-right: auto;
+  }
+}
