@@ -133,7 +133,8 @@ describe("AI Fluent 327, The one-person business", () => {
       answers.add(q.answer);
     }
     expect(longest).toBeLessThan(block.prove.length);
-    expect(answers.size).toBeGreaterThan(1);
+    expect(answers.size).toBe(3);
+    expect(block.prove.filter((q) => q.answer === 0).length).toBeLessThanOrEqual(2);
     for (const st of P.steps) {
       if (!st.choose) continue;
       const lens = st.choose.options.map((o) => o.text.length);
