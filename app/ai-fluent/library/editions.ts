@@ -1,6 +1,6 @@
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { FLUENT_MODULE_LIST } from "../manifests";
-import { FINISH_MODULE, LIBRARY, editionTwoComplete, isChoosable, libraryFor, libraryModule, type LibraryModule } from "./catalogue";
+import { FINISH_MODULE, LIBRARY, WORK_GROUPS, editionTwoComplete, isChoosable, libraryFor, libraryModule, type LibraryModule } from "./catalogue";
 
 /* AI Fluent's two editions. Edition 1 is the nine-module course, exactly
  * as it was: every enrolment made before the library is on it, and stays
@@ -22,6 +22,13 @@ export function editionOf(v: number | null | undefined): Edition {
 export function finalModuleFor(edition: Edition): number {
   return edition === 2 ? FINISH_MODULE : 9;
 }
+
+/* Where a module's kind of work comes in the picker; the core and the
+ * finish have none and sort by their own group. */
+const workOrder = (m: LibraryModule) => {
+  const i = WORK_GROUPS.findIndex((g) => g.id === m.work);
+  return i < 0 ? WORK_GROUPS.length : i;
+};
 
 const summary = (m: LibraryModule): ModuleSummary => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available });
 
@@ -49,19 +56,22 @@ export function cleanPicks(raw: readonly unknown[], preview: boolean): number[] 
 }
 
 /* The modules an edition 2 learner's course home shows, in order: the core,
- * then what they ticked, then any skill or job they have started or passed
- * without ticking it (unticking never hides progress), then the finish.
- * Edition 1 is the nine. */
+ * then their modules, then the finish. Their modules are what they ticked
+ * and any skill or job they have started or passed without ticking it
+ * (unticking never hides progress), together, in the picker's order of
+ * kinds of work (WORK_GROUPS), then by number. This order is the one rule
+ * behind every "Module n" (learnerMap.ts): the home shows its stages in it
+ * and never sorts them again. Edition 1 is the nine. */
 export function courseList(edition: Edition, picks: readonly number[], started: readonly number[], preview: boolean): ModuleSummary[] {
   if (edition === 1) return FLUENT_MODULE_LIST;
   const lib = libraryFor(preview);
   const ticked = new Set(picks);
   const begun = new Set(started);
   const pick = (m: LibraryModule) => m.available && (m.group === "core" || m.group === "finish" || ticked.has(m.n) || begun.has(m.n));
-  const order = (m: LibraryModule) => (m.group === "core" ? 0 : m.group === "finish" ? 3 : ticked.has(m.n) ? 1 : 2);
+  const order = (m: LibraryModule) => (m.group === "core" ? 0 : m.group === "finish" ? 2 : 1);
   return lib
     .filter(pick)
-    .sort((a, b) => order(a) - order(b) || a.n - b.n)
+    .sort((a, b) => order(a) - order(b) || workOrder(a) - workOrder(b) || a.n - b.n)
     .map(summary);
 }
 
