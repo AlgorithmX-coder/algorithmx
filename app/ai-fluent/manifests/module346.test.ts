@@ -159,6 +159,8 @@ describe("AI Fluent 346, Read it, say it, report it", () => {
     const row = LIBRARY.find((m) => m.n === 346)!;
     expect(row.available).toBe(true);
     expect(row.phoneFirst).toBe(true);
+    /* HSE regulates in Great Britain: the row says so, and names HSENI */
+    expect(row.nations).toBe("HSE regulates health and safety in Great Britain. In Northern Ireland, HSENI does.");
   });
 
   it("keeps the house rules, its own company, and no library number", () => {
