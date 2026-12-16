@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 320, 326, 328]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 323, 324, 326, 328, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -116,10 +116,10 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("write", "I use sources and references in client work", { n: 318, title: "Every reference opened", minutes: 25, promise: "Send client work you can defend, line by line." }),
   job("write", "I write to customers about decisions", { n: 319, title: "Clear words, right decisions", minutes: 25, promise: "Write to customers clearly and keep a person in charge of the decision." }),
   job("drawings", "I read drawings and CAD files", { n: 320, title: "Drawings and CAD files", minutes: 20, promise: "Get the right information out of a drawing with your AI, without trusting it to count from a picture or measure." }),
-  job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 25, promise: "Use AI to understand a calculation and plan an independent check." }),
+  job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 20, promise: "Question an AI's sum: estimate it first, make it show its units and assumptions, and never let it sign off." }),
   job("numbers", "I work out quantities and costs", { n: 322, title: "Tenders, quantities and cost reports", minutes: 25, promise: "Level quotes fast and know where AI quantities go wrong." }),
-  job("drawings", "I write reports after a site visit", { n: 323, title: "Survey notes and photos to report", minutes: 25, promise: "Turn a site visit into a draft without a word you did not see." }),
-  job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 25, promise: "Finish the paperwork before you leave site." }),
+  job("drawings", "I write reports after a site visit", { n: 323, title: "Survey notes and photos to report", minutes: 20, promise: "Turn site notes and photos into a draft report that says only what was seen, never a cause, inspection or all-clear nobody made." }),
+  job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 20, promise: "Turn rough site notes into the diary, a query and the actions before you leave, and check each one first." }),
   job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 25, promise: "Use AI to find what you missed, never to sign your risk assessment." }),
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, chasers and cash sorted in one afternoon a week.", phoneFirst: true }),
@@ -177,6 +177,18 @@ export const MIN_CHOSEN_PASSED = 4;
 
 /* The final assessment draws its questions from these modules only. */
 export const FINAL_DRAWS_FROM: readonly number[] = CORE_MODULES;
+
+/* Edition 2's completion rule: all five core modules, the finish, and at
+ * least four passed from the skills and jobs. Passed is a module with a
+ * completion date. Every passed skill or job counts, ticked or not. */
+export function editionTwoComplete(passed: Iterable<number>): boolean {
+  const done = new Set(passed);
+  if (!CORE_MODULES.every((n) => done.has(n))) return false;
+  if (!done.has(FINISH_MODULE)) return false;
+  let chosen = 0;
+  for (const n of done) if (isChoosable(n)) chosen++;
+  return chosen >= MIN_CHOSEN_PASSED;
+}
 
 /* The library with each module's `available` worked out: as marked, or
  * every module when the developer preview is on (never in production; the

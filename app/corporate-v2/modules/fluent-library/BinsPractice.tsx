@@ -40,8 +40,8 @@ export default function BinsPractice({ practise, manifest, fill, setCoach, onCom
       children: (
         <>
           <blockquote className="fbn-req">{fill(r.text)}</blockquote>
-          <p className="fbn-ask">{picked === undefined ? "The request is in the box, not sent. What kind of request is it?" : "Sorted. The request stays unsent."}</p>
-          <div className="cvp-opts fbn-opts" data-variant="text" role="group" aria-label="What kind of request is it?">
+          <p className="fbn-ask">{picked === undefined ? `The request is in the box, not sent. ${fill(practise.ask ?? "What kind of request is it?")}` : "Sorted. The request stays unsent."}</p>
+          <div className="cvp-opts fbn-opts" data-variant="text" role="group" aria-label={fill(practise.ask ?? "What kind of request is it?")}>
             {practise.bins.map((b) => {
               const state = picked === undefined ? "" : b.id === r.bin ? "right" : b.id === picked ? "wrong" : "";
               return (
@@ -71,7 +71,7 @@ export default function BinsPractice({ practise, manifest, fill, setCoach, onCom
       hint: picked === undefined ? "One pick. You see why straight away." : undefined,
       back: i > 0 ? () => setI(i - 1) : onBack,
       next: {
-        label: binsNextLabel(i, list.length, "Run one of them"),
+        label: binsNextLabel(i, list.length, practise.done ?? "Run one of them"),
         disabled: picked === undefined,
         onClick: () => (last ? onComplete({}) : setI(i + 1)),
       },

@@ -330,3 +330,25 @@
 .lt-foot{align-items:center;padding-bottom:22px}
 /* port: clip the seal's layers to its circle (a square edge showed round the foil) */
 .lt-sheet .lt-seal{overflow:hidden}
+
+/* ── more modules than the paper names (AI Fluent library): the full set
+   beside the sheet, and on its own printed page ── */
+.lt-listed{align-self:stretch;width:100%;box-sizing:border-box;margin-top:22px;padding:18px 20px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:inherit}
+.lt-listed .lab{margin:0;font:700 11px/1.3 var(--font-jet,ui-monospace),monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.lt-listed .sub{margin:4px 0 12px;font-size:13px;opacity:.7}
+.lt-listed ol{margin:0;padding:0 0 0 1.6em;columns:2;column-gap:28px;font-size:14px;line-height:1.5}
+.lt-listed ol[data-cols="3"]{columns:3;font-size:13px}
+.lt-listed li{break-inside:avoid;padding:1px 0}
+@media (max-width:640px){.lt-listed ol,.lt-listed ol[data-cols="3"]{columns:1}}
+@media print{
+  .lt[data-listed]{height:auto;overflow:visible}
+  .lt[data-listed] .lt-sheetwrap{position:relative}
+  .lt[data-listed] .lt-main{display:block;padding:0;margin:0}
+  .lt[data-listed] .lt-col,.lt[data-listed] .lt-chrome,.lt[data-listed] .lt-foot{display:none}
+  .lt .lt-listed,.lt .lt-listed *{visibility:visible}
+  .lt-listed{break-before:page;margin:0;width:297mm;height:210mm;box-sizing:border-box;padding:24mm 28mm;border:0;border-radius:0;background:#fbfaf7!important;color:#1d2230;-webkit-print-color-adjust:exact;print-color-adjust:exact;opacity:1!important;transform:none!important}
+  .lt-listed .lab{color:#4b3fc0;opacity:1}
+  .lt-listed .sub{opacity:1;color:#5b6170}
+  .lt-listed ol{font-size:11pt}
+  .lt-listed ol[data-cols="3"]{font-size:10pt}
+}

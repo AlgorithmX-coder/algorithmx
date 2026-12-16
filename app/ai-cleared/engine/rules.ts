@@ -86,6 +86,26 @@ export function realDataCheck(text: string, pack: DataPack): string | null {
   return null;
 }
 
+/* Practice on the learner's own work (LoopPractise.bracketCheck): real
+ * details belong in [square brackets]. Anything inside brackets is a
+ * placeholder and passes; the same identifiers as above, plus any UK phone
+ * number and longer account numbers, outside them stop the send. */
+const OWN_EXTRA: { re: RegExp; what: string }[] = [
+  { re: /(?:\+44\s?\(?0?\)?\s?|\b0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g, what: "a phone number" },
+  { re: /\b\d{9,}\b/g, what: "an account number" },
+];
+
+export function unbracketedRealData(text: string): string | null {
+  const open = text.replace(/\[[^\]]*\]/g, (m) => " ".repeat(m.length));
+  for (const r of [...REAL, ...OWN_EXTRA]) {
+    r.re.lastIndex = 0;
+    const hit = r.re.test(open);
+    r.re.lastIndex = 0;
+    if (hit) return r.what;
+  }
+  return null;
+}
+
 /* The data rule, by account. In a work account (one the company gave you)
  * work data is fine; RESTRICTED (health, pay, bank details, client
  * secrets) goes in only if the company says so, so it stops. In a personal

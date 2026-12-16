@@ -512,6 +512,11 @@ export interface LoopTurn {
  * reply) or a fresh chat each send when it is false. */
 export interface LoopPractise {
   kind: "loop";
+  /* The learner types their own work here: a real detail outside [square
+   * brackets] (an email address, a phone number, a sort code, an account
+   * number) stops the send, in the browser and on the server
+   * (unbracketedRealData). */
+  bracketCheck?: boolean;
   tool?: Tool;
   task: string;
   /* The brief: what the person needs, in the words they would get it in. */
@@ -574,6 +579,10 @@ export interface BinsPractise {
   task: string;
   bins: { id: string; label: string; hint: string }[];
   requests: BinsRequest[];
+  /* The question under each request, and the button after the last one.
+   * Defaults: "What kind of request is it?" and "Run one of them" (101). */
+  ask?: string;
+  done?: string;
   /* The account the tool shows. Default: the company account. */
   tier?: SimTier;
 }

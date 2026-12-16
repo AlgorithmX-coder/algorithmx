@@ -61,6 +61,9 @@ export interface LightTableProps {
   valid: boolean;
   completed: string;
   chips: string[];
+  /** More modules than the paper names: every one, listed beside it and
+   *  printed on a second page. */
+  listed?: string[];
   /** The line under the heading, and the note under the card. */
   lead: string;
   note: string;
@@ -186,6 +189,7 @@ export default function LightTable(p: LightTableProps) {
       data-valid={p.valid ? "" : undefined}
       data-in={shown ? "" : undefined}
       data-paused={paused ? "" : undefined}
+      data-listed={p.listed?.length ? "" : undefined}
     >
       <div className="lt-key" aria-hidden="true"><i className="breath" /><i className="b" /></div>
       <div className="lt-vignette" aria-hidden="true" />
@@ -288,6 +292,13 @@ export default function LightTable(p: LightTableProps) {
               <div className="sweep" aria-hidden="true" />
             </article>
           </div>
+          {p.listed?.length ? (
+            <section className="lt-listed lt-rise" style={{ "--d": ".6s" } as React.CSSProperties} aria-label="Every module passed">
+              <p className="lab">Every module passed ({p.listed.length})</p>
+              <p className="sub">{p.holder}, {p.name}, certificate {p.serial}</p>
+              <ol data-cols={p.listed.length > 30 ? 3 : 2}>{p.listed.map((t) => <li key={t}>{t}</li>)}</ol>
+            </section>
+          ) : null}
         </div>
       </main>
 

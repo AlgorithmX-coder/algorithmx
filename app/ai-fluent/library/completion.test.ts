@@ -94,8 +94,9 @@ describe("the certificate words", () => {
   it("keeps the paper's summary short enough to print, however many were passed", () => {
     const copy = fluentLibraryCertCopy([...CORE_MODULES, 401, ...CHOOSABLE]);
     expect(copy.summary.length).toBeLessThanOrEqual(LIBRARY_SUMMARY_MAX + 20);
-    expect(copy.summary).toMatch(/and \d+ more\.$/);
-    expect(copy.completed.length).toBeGreaterThan(copy.summary.length);
+    /* past what the paper holds: the count, and every module listed with it */
+    expect(copy.summary).toMatch(/Every module is listed on the next page\.$/);
+    expect(copy.listed).toHaveLength(CORE_MODULES.length + 1 + CHOOSABLE.length);
   });
 
   it("puts the words on the paper, and the length in the facts", () => {

@@ -233,3 +233,28 @@ export function ComposerNote({ text }: { text: string }) {
     </p>
   );
 }
+
+/* Whether the tool's own box is phone-narrow (under `px` wide), measured
+ * on the client: false on the server and the first render. The real apps
+ * hide their side menu at phone widths, and so do these (each tool's rail
+ * starts closed when narrow; opened, it lies over the chat). */
+export function useNarrow(ref: RefObject<HTMLElement | null>, px = 600): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => setNarrow(entries[0].contentRect.width < px));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, px]);
+  return narrow;
+}
+
+/* The rail's open state: the learner's own choice once they make one,
+ * until then open on a wide screen and closed on a narrow one. */
+export function useRail(narrow: boolean): [boolean, (next: boolean | ((open: boolean) => boolean)) => void] {
+  const [pick, setPick] = useState<boolean | null>(null);
+  const open = pick ?? !narrow;
+  const set = (next: boolean | ((open: boolean) => boolean)) => setPick(typeof next === "function" ? next(open) : next);
+  return [open, set];
+}
