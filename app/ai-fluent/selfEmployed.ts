@@ -8,3 +8,7 @@ export const SELF_EMPLOYED_ACCOUNT = {
   tag: "If you work for yourself",
   body: "If you work for yourself, use a business account for customer details. On a personal account, leave out anything that identifies a customer.",
 } as const;
+
+/* The rules panel's lines for a module flagged selfEmployed: the same
+ * wording, one sentence a line, and the one rule that never changes. */
+export const SELF_EMPLOYED_RULE_LINES: readonly string[] = [...SELF_EMPLOYED_ACCOUNT.body.split(/(?<=\.)\s+/), "Passwords never."];

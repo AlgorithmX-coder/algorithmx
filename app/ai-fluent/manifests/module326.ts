@@ -215,6 +215,7 @@ export const FLUENT_MODULE_326: ModuleManifest = {
   /* Working default for people who work for themselves, from the one shared
    * constant: the owner has not yet confirmed the wording. */
   quickRef: SELF_EMPLOYED_ACCOUNT.body,
+  selfEmployed: true,
   learn: [
     {
       kind: "intro",
