@@ -111,3 +111,7 @@ button.gem-loc:hover { background: var(--gem-rail-hover) !important; }
 .gem-apps-row span { display: flex; flex-direction: column; }
 .gem-apps-row small { font-size: 12.5px; color: #5f6368; }
 .gem-fb { height: auto; padding: 8px 12px; resize: vertical; }
+
+/* The Google Account card on a phone (data-narrow): it spans the chat
+ * column, 8px in from each side, instead of running off its left edge. */
+.gem[data-narrow] .gem-ac { left: 8px; right: 8px; width: auto; }

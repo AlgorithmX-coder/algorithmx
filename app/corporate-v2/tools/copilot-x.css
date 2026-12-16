@@ -109,14 +109,14 @@
 .cop-mi-ic svg.d { width: 18px !important; height: 18px !important; stroke-width: 1.5 !important; }
 .cop[data-theme="dark"] .tx-radio-i[aria-checked="true"] i { border-color: #6aa6ff; }
 
-/* Settings on a phone (data-narrow): the sections become a row of tabs
- * over the page, as Copilot's phone app lists them, so the page has the
- * whole width and a row's text is not squeezed to a word a line. */
+/* Settings on a phone (data-narrow): the sections become rows of tabs
+ * over the page (the sections wrap rather than scroll out of sight),
+ * so the page has the whole width and a row's text is not squeezed to a word a line. */
 .cop[data-narrow] .cop-dim { padding: 8px; }
 .cop[data-narrow] .cop-set { height: 100%; }
 .cop[data-narrow] .cop-set-head { padding: 10px 8px 4px 16px; }
 .cop[data-narrow] .cop-set-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.cop[data-narrow] .cop-set-nav { flex-direction: row; gap: 4px; padding: 4px 10px 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--cop-line); }
+.cop[data-narrow] .cop-set-nav { flex-direction: row; flex-wrap: wrap; gap: 2px 4px; padding: 4px 10px 8px; border-bottom: 1px solid var(--cop-line); }
 .cop[data-narrow] .cop-set-tab { flex: none; }
 .cop[data-narrow] .cop-set-pane { padding: 8px 16px 16px; }
 .cop[data-narrow] .cop-set-row { gap: 14px; }

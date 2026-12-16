@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 /* AI Cleared on a phone-width window: Word showed the CV as an A4 page
  * shrunk to about 5px text, the PDF page ran past the viewer's right edge,
  * the tools' Settings squeezed each row to a word a line and the account
- * menu was squeezed into the closed rail. These tests pin the rules. */
+ * menu was squeezed into the closed rail; with four tabs open, a tab
+ * collapsed under its neighbour. These tests pin the rules. */
 const src = (f: string) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 
 describe("Word on a phone", () => {
@@ -43,4 +44,26 @@ describe("the AI tools' Settings and account menu on a phone", () => {
       expect(css).toContain(menu);
     });
   }
+});
+
+describe("Edge's tab strip with several tabs on a phone", () => {
+  it("keeps every tab at least icon-wide, its overflow clipped inside it", () => {
+    const css = src("app/corporate-v2/shell/v2.css");
+    expect(css).toMatch(/\.cv2-bf-tab \{[^}]*min-width: 36px; overflow: hidden;/);
+  });
+});
+
+describe("ChatGPT's top bar on a phone", () => {
+  it("shows Share as its icon and keeps the model menu inside the chat column", () => {
+    const css = src("app/corporate-v2/tools/chatgpt-x.css");
+    expect(css).toContain(".gpt[data-narrow] .gpt-share { gap: 0; padding: 0 9px !important; font-size: 0 !important; }");
+    expect(css).toContain(".gpt[data-narrow] .gpt-menu { width: 248px; }");
+  });
+});
+
+describe("Gemini's account card on a phone", () => {
+  it("spans the chat column instead of running off its left edge", () => {
+    const css = src("app/corporate-v2/tools/gemini-x.css");
+    expect(css).toContain(".gem[data-narrow] .gem-ac { left: 8px; right: 8px; width: auto; }");
+  });
 });

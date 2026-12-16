@@ -133,7 +133,10 @@
 /* ---- browser frame (Microsoft Edge on Windows 11) ---- */
 .cv2-bf { display: grid; grid-template-rows: 40px 40px minmax(0, 1fr); background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #c9ccd3; box-shadow: 0 18px 44px rgba(20, 22, 29, 0.16), 0 2px 6px rgba(20, 22, 29, 0.08); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
 .cv2-bf-tabs { display: flex; align-items: flex-end; background: #e6e9ee; padding: 0 0 0 8px; min-width: 0; }
-.cv2-bf-tab { display: flex; align-items: center; gap: 8px; height: 32px; max-width: 240px; min-width: 0; padding: 0 10px 0 11px; border: none; border-radius: 8px 8px 0 0; background: transparent; font: 400 12px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #3b3d42; cursor: pointer; }
+/* A tab never shrinks past its icon, and what does not fit is clipped
+ * inside it: in a narrow window (a phone) with several tabs open, each
+ * keeps a tappable icon instead of collapsing under its neighbour. */
+.cv2-bf-tab { display: flex; align-items: center; gap: 8px; height: 32px; max-width: 240px; min-width: 36px; overflow: hidden; flex-shrink: 1; padding: 0 10px 0 11px; border: none; border-radius: 8px 8px 0 0; background: transparent; font: 400 12px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #3b3d42; cursor: pointer; }
 .cv2-bf-tab img { width: 16px; height: 16px; object-fit: contain; flex: none; }
 .cv2-bf-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .cv2-bf-tab .x { margin-left: 6px; color: #6b6f76; font-size: 13px; line-height: 1; flex: none; }
