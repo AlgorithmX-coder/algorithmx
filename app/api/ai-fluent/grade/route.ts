@@ -4,11 +4,17 @@ import { auth } from "@/app/lib/auth";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { TRACKS } from "@/app/ai-cleared/engine/types";
 import { gradeFluent } from "@/app/lib/aiFluentGrader";
+import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
 
 /* POST /api/ai-fluent/grade
  * The rubric grader. The grading lives in app/lib/aiFluentGrader so the
  * eval runs the same code. Nothing is stored: this route never touches
- * the database. */
+ * the database.
+ *
+ * Every turn the learner typed runs the practice data check first
+ * (app/lib/practiceDataCheck). The tool's replies are not the learner's
+ * words, so they are not checked. A hit is a 422 before any grading, model
+ * call or allowance. */
 
 export const runtime = "nodejs";
 
@@ -31,6 +37,10 @@ export async function POST(req: NextRequest) {
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
+
+  const { module, track, practise, turns } = parsed.data;
+  const real = practiceDataCheck({ course: "ai-fluent", module, track, practise, texts: turns });
+  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
 
   const out = await gradeFluent(parsed.data);
   if ("error" in out) return Response.json({ error: out.error }, { status: out.status });
