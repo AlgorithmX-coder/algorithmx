@@ -21,12 +21,22 @@ export function revealScrollTop(a: { viewTop: number; viewHeight: number; scroll
   return Math.max(0, Math.round(a.scrollTop + delta));
 }
 
+/** Whether the coach's verdict should be brought into view now: its text
+ *  is new since the last paint (it has just appeared, or its words changed,
+ *  as with a second wrong pick under the same title). `was` is undefined
+ *  before the first paint, which never scrolls. */
+export function shouldReveal(was: string | null | undefined, now: string | null): boolean {
+  return was !== undefined && !!now && now !== was;
+}
+
 /* Smooth, unless the learner has asked for less motion. */
 export const revealBehavior = (reducedMotion: boolean): ScrollBehavior => (reducedMotion ? "auto" : "smooth");
 
 /** Scrolls whichever box holds the coach's verdict so the verdict is in
- *  view. Browser only. */
-export function revealInCoach(el: HTMLElement) {
+ *  view. With pageStays (the screen shows its own copy where the learner
+ *  tapped), only the coach's own scroll box may move, never the page.
+ *  Browser only. */
+export function revealInCoach(el: HTMLElement, opts: { pageStays?: boolean } = {}) {
   const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const behavior = revealBehavior(reduced);
   const box = el.getBoundingClientRect();
@@ -37,6 +47,7 @@ export function revealInCoach(el: HTMLElement) {
     if (top !== null) scroller.scrollTo({ top, behavior });
     return;
   }
+  if (opts.pageStays) return;
   /* The page scrolls (a phone). A Next bar pinned to the foot of the
    * screen takes its height off the view. */
   const nav = el.closest(".cv2-coach")?.querySelector<HTMLElement>(".cv2-nav");
