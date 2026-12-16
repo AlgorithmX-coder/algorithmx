@@ -87,7 +87,8 @@ describe("AI Fluent 325, Risk assessments and toolbox talks", () => {
     expect(card.body).toBe(`HSE's example risk assessments come with this warning: "${HSE.quote}." Page last updated ${HSE.updated}; read ${HSE.read}.`);
     expect(HSE.quote).toBe("Do not just copy an example and put your company name to it as that would not satisfy the law");
     expect(card.sources![0].href).toBe("https://www.hse.gov.uk/simple-health-safety/risk/risk-assessment-template-and-examples.htm");
-    expect(hse.lead).toMatch(/Great Britain/);
+    expect(hse.lead).toMatch(/HSE, Britain's national regulator for workplace health and safety,/);
+    expect(all).not.toMatch(/regulates workplaces/);
     expect(hse.lead).toMatch(/publishes example risk assessments/);
     /* our reading is marked as ours */
     expect(hse.cards![1].title).toBe("An AI draft is no different");

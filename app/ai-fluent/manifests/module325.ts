@@ -13,8 +13,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * The one rule quoted is HSE's, about its own example risk assessments,
  * re-opened on 16 December 2026: "Do not just copy an example and put your
  * company name to it as that would not satisfy the law" (Risk assessment
- * template and examples, page last updated 10 June 2024). HSE regulates
- * workplaces in Great Britain. That an AI draft is no different is our
+ * template and examples, page last updated 10 June 2024). HSE is Britain's
+ * national regulator for workplace health and safety. That an AI draft is no different is our
  * reading, and the module says so.
  *
  * Practise: an AI draft from a generic template. Planted (T8's traps): an
@@ -175,7 +175,7 @@ export const FLUENT_MODULE_325: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · what HSE says",
       heading: "A copied assessment does not count.",
-      lead: "HSE, which regulates workplaces in Great Britain, publishes example risk assessments. On the same page it warns against copying them.",
+      lead: "HSE, Britain's national regulator for workplace health and safety, publishes example risk assessments. On the same page it warns against copying them.",
       cards: [
         {
           title: "About its own examples",
