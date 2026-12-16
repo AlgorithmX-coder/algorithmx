@@ -26,6 +26,7 @@ import { FLUENT_MODULE_323 } from "./module323";
 import { FLUENT_MODULE_324 } from "./module324";
 import { FLUENT_MODULE_325 } from "./module325";
 import { FLUENT_MODULE_326 } from "./module326";
+import { FLUENT_MODULE_327 } from "./module327";
 import { FLUENT_MODULE_328 } from "./module328";
 import { FLUENT_MODULE_329 } from "./module329";
 import { FLUENT_MODULE_330 } from "./module330";
@@ -68,6 +69,7 @@ export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>
   324: FLUENT_MODULE_324,
   325: FLUENT_MODULE_325,
   326: FLUENT_MODULE_326,
+  327: FLUENT_MODULE_327,
   328: FLUENT_MODULE_328,
   329: FLUENT_MODULE_329,
   330: FLUENT_MODULE_330,

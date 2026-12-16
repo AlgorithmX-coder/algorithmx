@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 314, 320, 321, 322, 323, 324, 325, 326, 328, 329, 330, 331, 337, 346, 350, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 314, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 337, 346, 350, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -122,7 +122,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 20, promise: "Turn rough site notes into the diary, a query and the actions before you leave, and check each one first." }),
   job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 20, promise: "Use AI to find what a risk assessment missed, stop for anything unsafe, and leave the writing and signing to the competent person and the crew." }),
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
-  job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, chasers and cash sorted in one afternoon a week.", phoneFirst: true }),
+  job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, payment chasers and a cash forecast with AI, from your phone, each checked against your own prices, bank and balance.", phoneFirst: true }),
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
   job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Use AI to turn shop-floor records into a chart and a clear instruction, with one name per fault, causes the team proves and every number kept." }),
   job("drawings", "I look after repairs and building records", { n: 330, title: "Repairs, contractors and building records", minutes: 20, promise: "Let AI sort repairs and read the registers, and never let it bury a hazard or call a certificate current." }),
