@@ -43,6 +43,7 @@ describe("the catalogue", () => {
     for (const x of [346, 347, 348, 351, 352]) expect(libraryModule(x)?.phoneFirst, String(x)).toBe(true);
     /* the later modules show only once their manifest is built */
     for (const x of n(346, 355)) expect(libraryModule(x)?.available, String(x)).toBe(LIBRARY_MANIFESTS[x] !== undefined);
+    expect(libraryModule(350)?.available).toBe(true);
     expect(libraryModule(401)?.title).toBe("Your own job");
   });
 

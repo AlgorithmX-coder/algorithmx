@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { ADDED, CARD, DROPPED, FLUENT_MODULE_346, HSE_LANGUAGE, HSE_TRAINING, NOTE, PLAIN, READ, REPORT } from "./module346";
+import { ADDED, CARD, DROPPED, FLUENT_MODULE_346, HSE_LANGUAGE, HSE_TRAINING, NOTE, PLAIN, REPORT } from "./module346";
 
 /* Module 346: a changeover card put into plain steps, and a phone note
  * turned into a report. One step dropped, one cause added; danger is never
@@ -99,26 +99,36 @@ describe("AI Fluent 346, Read it, say it, report it", () => {
     expect(P.scene).toMatch(/through your company's account, and your company allows work instructions and problem reports in it/);
   });
 
-  it("quotes HSE word for word, for employers, with date and day read, and keeps our rule apart", () => {
+  it("puts HSE's points in plain words, dates on the source labels, and keeps our rule apart", () => {
     expect(HSE_LANGUAGE.href).toBe("https://www.hse.gov.uk/migrantworkers/employer/help-with-language-issues.htm");
     expect(HSE_TRAINING.href).toBe("https://www.hse.gov.uk/migrantworkers/employer/training-and-supervision.htm");
-    expect(HSE_LANGUAGE.communicated).toBe("work instructions, risks, safety measures and emergency procedures are clearly communicated to all workers");
-    expect(HSE_LANGUAGE.tools).toBe("use professional translation software or free online tools");
-    expect(HSE_TRAINING.understand).toBe("check workers fully understand the information and training they are given");
-    expect(HSE_TRAINING.concerns).toBe("know how to raise health and safety concerns");
-    expect(READ).toBe("16 December 2026");
+    expect(HSE_LANGUAGE.label).toBe("HSE, help with language issues, updated 13 October 2026");
+    expect(HSE_TRAINING.label).toBe("HSE, training and supervision, updated 4 June 2024");
     const hse = M.learn.find((L) => L.kind === "cards" && L.eyebrow.includes("HSE"));
     if (!hse || hse.kind !== "cards") throw new Error("HSE screen");
     expect(hse.lead).toMatch(/HSE, Britain's national regulator for workplace health and safety, writes this guidance for employers/);
     const [a, b, ours] = hse.cards!;
-    expect(a.body).toContain(`"${HSE_LANGUAGE.tools}"`);
-    expect(a.body).toContain(`Updated ${HSE_LANGUAGE.updated}; read ${READ}.`);
-    expect(a.sources![0].href).toBe(HSE_LANGUAGE.href);
-    expect(b.body).toContain(`Updated ${HSE_TRAINING.updated}; read ${READ}.`);
-    expect(b.sources![0].href).toBe(HSE_TRAINING.href);
+    expect(a.title).toBe("Clear to every worker");
+    expect(a.body).toBe("HSE says employers have a duty to give workers information they can understand. Translation software and free online tools are some of the ways it lists.");
+    expect(a.sources).toEqual([{ label: HSE_LANGUAGE.label, href: HSE_LANGUAGE.href }]);
+    expect(b.title).toBe("Fully understood");
+    expect(b.body).toBe("HSE says employers should check that workers fully understand their training, and that they know how to raise a safety concern.");
+    expect(b.sources).toEqual([{ label: HSE_TRAINING.label, href: HSE_TRAINING.href }]);
+    /* plain words on the cards: no quotes, no dates, no day read */
+    for (const c of [a, b]) expect(c.body).not.toMatch(/"|Updated|read \d|20\d\d/);
     expect(ours.tag).toBe("Our rule, not HSE's");
     expect(ours.sources).toBeUndefined();
     expect(ours.body).toMatch(/Never a personal account/);
+  });
+
+  it("teaches saying it, and checks a translation the same way as plain words", () => {
+    expect(M.promise).toMatch(/speak or type a report/);
+    const report = M.learn.find((L) => L.kind === "cards" && L.eyebrow === "Learn · report it");
+    if (!report || report.kind !== "cards") throw new Error("report screen");
+    expect(report.cards!.map((c) => c.title)).toContain("Say it, then read it");
+    expect(card("Say it, then read it").body).toBe("Speak your note if typing is slow. Then read what it wrote: numbers, names and times are easy to mishear.");
+    expect(card("Smooth, not the same").body).toBe("Short, easy sentences, or a translation, can still change what the card says. Check every number and every \"do not\".");
+    expect(card("Check it against the card").body).toMatch(/in plain words or your language\. Check every number and every "do not"\./);
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {

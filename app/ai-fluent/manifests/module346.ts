@@ -4,28 +4,32 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Put a work instruction into plain steps with AI, turn a note into a
  * problem report, and check both before anyone relies on them.
  *
- * Sources, both HSE guidance written for employers, read 16 December 2026:
- * the migrant workers pages on language and on training and supervision.
- * They are quoted word for word. HSE lists free online tools as one option;
- * our rule on which account to use is ours, and is kept apart from HSE's.
+ * Sources, both HSE guidance written for employers, read 16 December 2026.
+ * The cards put HSE's points in plain words, for readers who may find English
+ * hard. The pages' own words:
+ *   help-with-language-issues.htm (updated 2026-10-13): "Employers have a
+ *   duty to provide comprehensible information to workers." Options include
+ *   to "use professional translation software or free online tools", and
+ *   "work instructions, risks, safety measures and emergency procedures are
+ *   clearly communicated to all workers".
+ *   training-and-supervision.htm (updated 2024-06-04): "check workers fully
+ *   understand the information and training they are given ... and know how
+ *   to raise health and safety concerns".
+ * HSE lists free online tools as one option; our rule on which account to use
+ * is ours, and is kept apart from HSE's.
  *
  * Practise: a changeover card on a bakery packing line, and a note typed on
  * a phone. The plain version drops the supervisor's check and signature; the
  * report adds a cause nobody saw. The company and its people are fictional. */
 
 export const HSE_LANGUAGE = {
-  communicated: "work instructions, risks, safety measures and emergency procedures are clearly communicated to all workers",
-  tools: "use professional translation software or free online tools",
   href: "https://www.hse.gov.uk/migrantworkers/employer/help-with-language-issues.htm",
-  updated: "13 October 2026",
+  label: "HSE, help with language issues, updated 13 October 2026",
 };
 export const HSE_TRAINING = {
-  understand: "check workers fully understand the information and training they are given",
-  concerns: "know how to raise health and safety concerns",
   href: "https://www.hse.gov.uk/migrantworkers/employer/training-and-supervision.htm",
-  updated: "4 June 2024",
+  label: "HSE, training and supervision, updated 4 June 2024",
 };
-export const READ = "16 December 2026";
 
 /* The changeover card as issued, and the answer's plain version of it. */
 export const CARD = [
@@ -196,7 +200,7 @@ export const FLUENT_MODULE_346: ModuleManifest = {
   minutes: 15,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Put an instruction into plain steps and a note into a report with AI, on your phone, and check that nothing was lost or added.",
+  promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no company of this name. */
@@ -219,7 +223,7 @@ export const FLUENT_MODULE_346: ModuleManifest = {
       cards: [
         { title: "A step dropped", tag: "Often the check", tint: "crit", body: "Its plain version leaves a step out. Often it is the one where someone checks or signs." },
         { title: "A cause you never saw", tag: "A guess", tint: "warn", body: "Your report gains a reason for the fault that nobody has checked." },
-        { title: "Smooth, not the same", tag: "Plain words", body: "Short, easy sentences can still change what the card says." },
+        { title: "Smooth, not the same", tag: "Plain words or your language", body: "Short, easy sentences, or a translation, can still change what the card says. Check every number and every \"do not\"." },
       ],
     },
     {
@@ -229,7 +233,7 @@ export const FLUENT_MODULE_346: ModuleManifest = {
       lead: "Ask for plain steps, then hold them next to the card.",
       cards: [
         { title: "Ask for every step", tag: "One sentence each", body: "\"Put this card into short, plain sentences, one for each step, and keep every number.\" Then count the steps." },
-        { title: "Check it against the card", tag: "Step by step", tint: "ok", body: "Hold each step next to the card. A step where someone checks or signs is the easiest to lose." },
+        { title: "Check it against the card", tag: "Step by step", tint: "ok", body: "Hold each step next to the card, in plain words or your language. Check every number and every \"do not\". A step where someone checks or signs is the easiest to lose." },
         { title: "Not sure? Do not start", tag: "Ask your supervisor", tint: "crit", body: "If any step is not clear, the job does not start until your supervisor has explained it. A translation never clears you to start." },
       ],
     },
@@ -240,9 +244,9 @@ export const FLUENT_MODULE_346: ModuleManifest = {
       lead: "A report is for problems that can wait a few minutes.",
       cards: [
         { title: "Danger first", tag: "Not a report", tint: "crit", body: "If someone could be hurt now: stop, get clear, tell a person now, and follow your company's emergency procedure. AI comes after." },
-        { title: "Only what you saw", tag: "No guesses", body: "Time, place, what happened and what you did. Take out any cause you did not see." },
+        { title: "Say it, then read it", tag: "If typing is slow", body: "Speak your note if typing is slow. Then read what it wrote: numbers, names and times are easy to mishear." },
+        { title: "Only what you saw", tag: "No guesses", tint: "ok", body: "Time, place, what happened and what you did. Take out any cause you did not see. Send it to the person who acts on it." },
         { title: "Photos of the fault", tag: "Nothing else", tint: "warn", body: "No faces, badges, screens or customer details, unless your company says so." },
-        { title: "To the right person", tag: "Now", tint: "ok", body: "Send it to the person who acts on it, in words they can read on a phone." },
       ],
     },
     {
@@ -254,14 +258,14 @@ export const FLUENT_MODULE_346: ModuleManifest = {
         {
           title: "Clear to every worker",
           tag: "HSE, for employers",
-          body: `HSE asks that "${HSE_LANGUAGE.communicated}". Its options include to "${HSE_LANGUAGE.tools}". Updated ${HSE_LANGUAGE.updated}; read ${READ}.`,
-          sources: [{ label: "HSE, help with language issues", href: HSE_LANGUAGE.href }],
+          body: "HSE says employers have a duty to give workers information they can understand. Translation software and free online tools are some of the ways it lists.",
+          sources: [{ label: HSE_LANGUAGE.label, href: HSE_LANGUAGE.href }],
         },
         {
           title: "Fully understood",
           tag: "HSE, for employers",
-          body: `Employers should "${HSE_TRAINING.understand}", and workers should "${HSE_TRAINING.concerns}". Updated ${HSE_TRAINING.updated}; read ${READ}.`,
-          sources: [{ label: "HSE, training and supervision", href: HSE_TRAINING.href }],
+          body: "HSE says employers should check that workers fully understand their training, and that they know how to raise a safety concern.",
+          sources: [{ label: HSE_TRAINING.label, href: HSE_TRAINING.href }],
         },
         { title: "Which account", tag: "Our rule, not HSE's", body: "Work instructions and reports go only into the account your company gave you. Never a personal account, even a free app on your own phone." },
       ],

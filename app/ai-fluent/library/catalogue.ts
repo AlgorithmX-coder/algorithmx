@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 329, 330, 346, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 329, 330, 331, 346, 350, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -126,7 +126,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
   job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Use AI to turn shop-floor records into a chart and a clear instruction, with one name per fault, causes the team proves and every number kept." }),
   job("drawings", "I look after repairs and building records", { n: 330, title: "Repairs, contractors and building records", minutes: 20, promise: "Let AI sort repairs and read the registers, and never let it bury a hazard or call a certificate current." }),
-  job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Work faster and keep every result traceable." }),
+  job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Use AI to summarise results, papers and SOP changes faster, with every blank left blank, every reference read and the raw file untouched." }),
   job("customers", "I prepare for sales meetings", { n: 332, title: "Win the meeting", minutes: 25, promise: "Walk in prepared, and leave with a follow-up you can stand behind." }),
   job("customers", "I write posts and adverts", { n: 333, title: "Publish without regret", minutes: 25, promise: "Turn one story into a week of posts that pass the advertising rules." }),
   job("customers", "I make designs, pictures or music", { n: 334, title: "Create with AI, keep it yours", minutes: 25, promise: "Use AI for rough ideas without losing your rights, style or trust." }),
@@ -142,7 +142,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("research", "I write briefings and letters for the public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters that survive a challenge." }),
   job("customers", "I write bids and fundraising appeals", { n: 345, title: "Raise it right", minutes: 25, promise: "Bids and appeals that are true, warm and allowed." }),
   /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
-  job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and a note into a report with AI, on your phone, and check that nothing was lost or added.", phoneFirst: true }),
+  job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.", phoneFirst: true }),
   job("shifts", "I prep food and write menus", { n: 347, title: "Kitchen and counter", minutes: 15, promise: "Prep lists, orders and menu wording, with every allergy answer from the label.", phoneFirst: true }),
   job("shifts", "I write incident reports", { n: 348, title: "The incident report", minutes: 15, promise: "Write down what happened, in order, without adding a thing you did not see.", phoneFirst: true }),
   job("care", "I answer patients' letters and questions", { n: 349, title: "Between patients", minutes: 25, promise: "Plain letters, leaflets and notes to check, and no clinical answers from a chat window." }),
