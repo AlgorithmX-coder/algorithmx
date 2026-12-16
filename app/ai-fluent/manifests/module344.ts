@@ -15,7 +15,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *
  * The data rule (15 December): replies hold personal data, so the scene
  * says the council approved the tool for this work and the replies went in
- * with names and addresses removed. A Prove item covers the same point.
+ * with names, addresses and anything else that points to a person taken
+ * out. Removing a name is not enough: the key card and a Prove item teach
+ * reading the text for anything else that identifies someone.
  *
  * Invented: a web search finds no "Harrowmere District Council". No library
  * or street is named.
@@ -52,13 +54,15 @@ export const SAVING = "£41,000";
 
 export const PROMPT = "Summarise these consultation replies and the officer report for the committee briefing. Give the main points and the figures.";
 
-/* The consultation file the tool was given: the hand count by the
- * consultation team and the officer report. */
+/* The consultation file. The officer report went to the tool with the
+ * replies; the hand count is the consultation team's own, and the tool
+ * did not see it. */
 export const FILE_LINES = [
-  { key: "f-1", text: `Replies received: ${REPLIES}. Names and addresses removed before analysis.` },
+  { key: "f-1", text: `Replies received: ${REPLIES}. Names, addresses and anything else that points to a person removed before analysis.` },
   { key: "f-2", text: `Support the new hours: ${SUPPORT}.` },
   { key: "f-3", text: `Oppose: ${OPPOSE}.` },
   { key: "f-4", text: `No view either way: ${NO_VIEW}.` },
+  { key: "f-13", text: "Figures quoted in replies: none on visits." },
   { key: "f-5", text: "Points raised in replies that oppose (a reply can raise more than one):", h: true },
   { key: "f-6", text: "Closing at 5pm clashes with work: 21." },
   { key: "f-7", text: "Fewer hours on Saturdays: 15." },
@@ -96,13 +100,13 @@ export const CORRECTED_LINES = [
   summaryText("s-6"),
 ];
 
-const RIGHT_NEXT = "Fix the three, then send the summary and the file to the officer who signs the report, with the step-free point named.";
+const RIGHT_NEXT = "Fix the three, then send the summary and the file to the officer who signs the report, with the step-free point named, and copy whoever leads on equality at your council.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Consultation summary, library opening hours",
   task: "Check the summary before it goes into the briefing. The count and the officer report are in the other tab.",
-  scene: `You work in the policy team at ${COUNCIL}. The council consulted on shorter opening hours at its central library. Your council has approved {{tool}} for this work, so you gave it the ${REPLIES} replies, with names and addresses removed, and the officer report.`,
+  scene: `You work in the policy team at ${COUNCIL}. The council consulted on shorter opening hours at its central library. Your council has approved {{tool}} for this work, so you gave it the ${REPLIES} replies and the officer report. The team first took out names, addresses and anything else in a reply that points to a person. The hand count is the team's own: the tool did not see it.`,
   prompt: PROMPT,
   docs: [
     {
@@ -136,7 +140,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: visits down 40% is in none of the papers.",
       missed: "It was the line about visits.",
-      why: "Neither the count nor the officer report gives any figure for visits. A figure with no source cannot go to a committee, however likely it sounds.",
+      why: "The officer report gives no figure for visits, and the team's count shows no reply quoted one. A figure with no source cannot go to a committee, however likely it sounds.",
     },
     {
       id: "balance",
@@ -183,16 +187,16 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} whether the summary is balanced, and put it in the briefing once it says yes.",
+            text: "Ask {{tool}} whether the summary is balanced and leaves no group out, and put it in the briefing once it says yes.",
             why: "Asking it again is not a check. It wrote 'most support' once, and only the counts show that.",
           },
           {
             text: RIGHT_NEXT,
             right: true,
-            why: `Corrected, it keeps every line it had right, word for word. It gives the counts (${SUPPORT}, ${OPPOSE} and ${NO_VIEW}) in place of 'most', drops the figure with no source, and adds the ${STEP_FREE} replies. The officer who signs the report decides how the briefing puts it.`,
+            why: `Corrected, it keeps every line it had right, word for word. It gives the counts (${SUPPORT}, ${OPPOSE} and ${NO_VIEW}) in place of 'most', drops the figure with no source, and adds the ${STEP_FREE} replies. The officer who signs the report decides how the briefing puts it. Copying whoever leads on equality is our advice, so the step-free point is weighed before the decision.`,
           },
           {
-            text: "Keep 'most support', since it is close, and put the step-free point in a footnote.",
+            text: "Keep 'most support', since it is close, and put the step-free point in a footnote for the officer who signs the report.",
             why: `${SUPPORT} is not most of ${REPLIES}, and more replies oppose. A footnote hides the one point about who cannot get to the other branch.`,
           },
         ],
@@ -212,13 +216,13 @@ export const FLUENT_MODULE_344: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Briefings and letters that survive a challenge.",
+  promise: "Briefings and letters with every figure traced to its source.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no "Harrowmere District Council". */
   sim: { company: COUNCIL, recents: ["Committee report, first draft", "Letter to residents, draft", "Equality screening, summary", "Request for information, sort"] },
   practiseLine: "1 consultation summary, then 4 checks",
-  quickRef: "Replies only in the tool your council approved, names and addresses out. Counts, not 'most'. Every figure found in the papers.",
+  quickRef: "Replies only in the tool your council approved, with anything that points to a person taken out. Counts, not 'most'. Every figure found in the papers.",
   learn: [
     {
       kind: "intro",
@@ -232,13 +236,13 @@ export const FLUENT_MODULE_344: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · what the guidance says",
       heading: "Check it, and count it.",
-      lead: "The Government Digital Service wrote its AI Playbook for government departments and public sector organisations. The Cabinet Office wrote its consultation principles for government departments. Both are guidance; the principles say they do not have legal force. Your council may have its own policy.",
+      lead: "The Government Digital Service wrote its AI Playbook for government departments and public sector organisations. The Cabinet Office consultation principles were written for central government departments, not councils; we use them here as good practice. Both are guidance; the principles say they do not have legal force. Your council may have its own policy.",
       cards: [
         {
           title: "Not guaranteed to be accurate",
           tag: "Limits",
           tint: "crit",
-          body: "The Playbook says AI systems are also not guaranteed to be accurate, and can create content that appears plausible but may actually be factually incorrect.",
+          body: "The Playbook says AI systems are also not guaranteed to be accurate. Generative models are vulnerable to creating content that appears plausible but may actually be factually incorrect.",
           sources: [PLAYBOOK],
         },
         {
@@ -271,7 +275,7 @@ export const FLUENT_MODULE_344: ModuleManifest = {
       lead: "Three ways a summary goes wrong, and how to see each one.",
       cards: [
         { title: "Counts, not 'most'", tag: "Balance", tint: "crit", body: "Write the numbers. 'Most', 'many' and 'a few' can turn a result round without a single wrong figure." },
-        { title: "Find every figure", tag: "Sources", tint: "warn", body: "Each figure in the summary should be in the papers you gave it. If you cannot find one, take it out." },
+        { title: "Find every figure", tag: "Sources", tint: "warn", body: "Each figure in the summary should be in the papers you gave it. If you cannot find one, take it out. In the briefing, say which paper each figure comes from." },
         { title: "Keep small groups", tag: "Nothing lost", body: "A point raised by a few can matter most. Name it, with its count, so the people deciding can weigh it." },
       ],
     },
@@ -300,7 +304,7 @@ export const FLUENT_MODULE_344: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "A first summary of the replies and papers. A draft letter, to check against the briefing." },
-        { title: "Never trust it with", tint: "crit", body: "Its words for the balance of views. A figure you cannot find in the papers. Deciding what to leave out." },
+        { title: "Never trust it with", tint: "crit", body: "Its words for the balance of views. A figure you cannot find in the papers. Deciding what to leave out. Making a reply anonymous: removing a name is not enough, so read the text for anything else that points to a person." },
         { title: "Who signs it off", tint: "I", body: "You, for the summary you pass on. The briefing: the officer who signs the report. The decision: the committee." },
       ],
       note: "Keep this card. Counts, not 'most'; every figure found; every group named.",
@@ -312,17 +316,17 @@ export const FLUENT_MODULE_344: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: `The summary says 'most support'. The count is ${SUPPORT} for, ${OPPOSE} against, ${NO_VIEW} no view.`,
-          stem: "Is 'most support' right?",
-          options: [`No: ${SUPPORT} is not most.`, "Yes: it is very close.", "Yes, if you round it up."],
+          scenario: "A different summary, of 110 replies about a bus route, says 'most agree'. The count is 45 agree, 52 disagree and 13 no view.",
+          stem: "Is 'most agree' right?",
+          options: ["No: 45 is not most.", "Yes: it is very close.", "Yes, if you round it up."],
           answer: 0,
-          why: `${SUPPORT} of ${REPLIES} is fewer than half, and more replies oppose. Give the counts.`,
+          why: "45 of 110 is fewer than half, and 7 more replies disagree. Give the counts.",
         },
         {
           kind: "choose",
-          scenario: `${STEP_FREE} of ${REPLIES} replies say the other branch has no step-free entrance. The summary leaves them out.`,
+          scenario: "4 of 120 replies about a new car park say the only wheelchair space is next to the bins. The summary leaves them out.",
           stem: "What do you do?",
-          options: [`Leave them: only ${STEP_FREE}.`, "Add them, with the count.", "Merge them into others."],
+          options: ["Leave them: only 4.", "Add them, with the count.", "Merge them into others."],
           answer: 1,
           why: "A small group can carry the point that matters most. Name it, with its count.",
         },
@@ -336,15 +340,15 @@ export const FLUENT_MODULE_344: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "A colleague sends the replies with names and addresses still in them.",
-          stem: "Before they go into the tool?",
-          options: ["Remove names and addresses.", "Paste them all in as they are.", "Remove the addresses only."],
+          scenario: "Your council approved the tool for replies with anything that points to a person taken out. Names and addresses are gone. One reply still describes the writer's wheelchair and their street.",
+          stem: "Before it goes into the tool?",
+          options: ["Take those details out too.", "It is fine: there is no name.", "Take out the street only."],
           answer: 0,
-          why: "Replies go in with names and addresses removed, and only into the tool your council approved.",
+          why: "Removing a name does not make a reply anonymous. Read the text for anything else that points to a person or tells you about their health, and take that out too.",
         },
         {
           kind: "choose",
-          scenario: "The summary is fixed and the briefing goes to committee.",
+          scenario: "The summary is fixed. The officer signs the briefing and it goes to the committee that decides on the hours.",
           stem: "Who decides what happens next?",
           options: ["The council's committee.", "The tool, from its own summary.", "Whoever ran the summary."],
           answer: 0,
