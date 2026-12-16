@@ -573,6 +573,83 @@ export interface BinsPractise {
   tier?: SimTier;
 }
 
+/* AI Fluent library: the check-it practice (fluent-checkrun, modules 104
+ * and 320). The AI has already answered and the answer looks finished.
+ * The learner runs one check at a time against the files: find something
+ * in a file (a pick), or choose what to do or say. */
+export interface CheckRunLine {
+  text: string;
+  /* What a pick names this line; default its place ("l0", "t2"). */
+  key?: string;
+  /* A heading line. */
+  h?: boolean;
+  /* Small print, such as a footer. */
+  quiet?: boolean;
+}
+/* A plain floor plan for a drawing (module 320): rooms, door tags and
+ * figured dimensions, in the plan's own units. The text alternative is
+ * read instead of the picture. */
+export interface CheckRunPlan {
+  w: number;
+  h: number;
+  rooms: { x: number; y: number; w: number; h: number; label?: string }[];
+  doors: { x: number; y: number; tag: string }[];
+  dims: { x1: number; y1: number; x2: number; y2: number; text: string }[];
+  alt: string;
+}
+export interface CheckRunDoc {
+  id: string;
+  /* The file tab's label: "Complaints log.xlsx". */
+  tab: string;
+  /* "reply" is the AI's answer, drawn under the learner's question. */
+  kind: "reply" | "doc" | "sheet" | "drawing" | "folder";
+  title: string;
+  meta?: string;
+  lines?: CheckRunLine[];
+  /* Rows pick as "r0", "r1"... unless keyed. */
+  table?: { columns: string[]; rows: { key?: string; cells: string[] }[] };
+  /* Lines after the table. */
+  tail?: CheckRunLine[];
+  /* Small labels to pick, such as the door tags on a sheet. */
+  chips?: { label: string; items: { key: string; text: string }[] };
+  plan?: CheckRunPlan;
+}
+export interface CheckRunChoice {
+  text: string;
+  right?: boolean;
+  why: string;
+}
+export interface CheckRunStep {
+  id: string;
+  /* The check's short name: "Count it". */
+  label: string;
+  title: string;
+  task: string;
+  /* The file the check opens on. */
+  view: string;
+  /* Find it in a file: every line of that file can be picked. */
+  pick?: { doc: string; right: string[]; hint: string; tries?: number; wrong?: Record<string, string> };
+  /* Or choose what to do or say. */
+  choose?: { stem: string; options: CheckRunChoice[] };
+  /* For a pick: the feedback when found, when missed, and why. */
+  found?: string;
+  missed?: string;
+  why?: string;
+  /* A message the check sends, and the reply, added to the answer. */
+  follow?: { you: string; reply: string[] };
+}
+export interface CheckRunPractise {
+  kind: "checkRun";
+  /* The job, on the tool's title bar: "November complaints summary". */
+  title: string;
+  task: string;
+  scene: string;
+  /* What the learner asked; the answer is the "reply" file. */
+  prompt: string;
+  docs: CheckRunDoc[];
+  steps: CheckRunStep[];
+}
+
 /* ---- Cyber Awareness practices ---- */
 
 /* A working morning, one moment after another (an email, a call, a
@@ -931,7 +1008,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
