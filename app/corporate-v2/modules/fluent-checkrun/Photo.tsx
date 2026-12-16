@@ -5,7 +5,8 @@
  * little tilted on a dark wall, with a metal frame, a glare at the top and
  * shade at the bottom, the way a phone photo of a board looks. Each line is
  * written in a handwriting face (Caveat, self-hosted under the Open Font
- * Licence in public/fonts/caveat) in a marker colour.
+ * Licence in public/fonts/caveat, one weight cut down to Basic Latin) in a
+ * marker colour.
  *
  * Two marks in a line's text draw what handwriting does to a reader: "{7}"
  * is a seven whose top stroke is short and faint, so at a glance it passes

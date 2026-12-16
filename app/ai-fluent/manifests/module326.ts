@@ -9,7 +9,7 @@ import { SELF_EMPLOYED_ACCOUNT } from "@/app/ai-fluent/selfEmployed";
  * it". Not for AI: customers' addresses, keys or alarm details.
  *
  * Practise (T9): the learner runs a one-person decorating business and,
- * in the van, asked the AI on their phone for a quote from their notes.
+ * parked up in the van with the engine off, asked the AI on their phone for a quote from their notes.
  * Planted (note 07's three traps, and note 09's "keys"): the key safe code
  * went in with the notes; a line and a price the learner never gave; the
  * wrong paint for the area; the exclusions left out. The business, the
@@ -60,7 +60,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Quote for Joanne",
   task: "Run the checks on the quote before it goes to Joanne. Your notes are in the tab beside it.",
-  scene: `For this practice you run Lewin Ashby Decorating on your own. You have just measured up ${CUSTOMER}'s front room. Sitting in the van, you pasted your notes into {{tool}} on your phone and asked for a quote. It looks ready to send.`,
+  scene: `For this practice you run Lewin Ashby Decorating on your own. You have just measured up ${CUSTOMER}'s front room. Parked up in the van, engine off, you pasted your notes into {{tool}} on your phone and asked for a quote. It looks ready to send.`,
   prompt: "Write a quote for Joanne for her front room from my notes. Friendly, itemised, with VAT, ready to send.",
   docs: [
     {
@@ -227,7 +227,7 @@ export const FLUENT_MODULE_326: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · what it can do",
-      heading: "Three jobs it can do from the van.",
+      heading: "Three jobs it can do from the parked van.",
       lead: "Give it your notes and your prices, and say what you want back.",
       cards: [
         { title: "A quote from your notes", tag: "Itemised", body: "Paste or dictate the room, the measurements and your prices. Ask for an itemised quote with VAT shown. It sets it out; the prices stay yours." },
