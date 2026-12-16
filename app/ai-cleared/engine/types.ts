@@ -944,6 +944,11 @@ export interface ModuleManifest {
    * screen without leaving it (UAT 12-14). Absent = no key card. */
   keyCards?: number[];
   tracks: Partial<Record<Track, TrackBlock>>;
+  /* Raised whenever Learn screens are added or removed, so a saved place
+   * from before points at a different screen. A returning learner whose
+   * place was saved under another version starts their phase again
+   * (player/resume.ts isStalePlace). Absent = places are always exact. */
+  placesVersion?: number;
   /* Correct prove items needed, out of the items shown. */
   passMark: number;
   /* The final assessment: draw `draw` items, `fromTrack` of them from the
