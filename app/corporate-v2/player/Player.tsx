@@ -274,7 +274,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const back = useCallback(() => go(cur - 1), [go, cur]);
 
   const retryProve = () => {
-    const fresh = drawProveRefs(manifest, block.prove);
+    /* never a replay of the attempt just failed (resume.ts drawProveRefs) */
+    const fresh = drawProveRefs(manifest, block.prove, proveRefs);
     setProveSet(fresh.items);
     setProveRefs(fresh.refs);
     setProveAnswers(fresh.items.map(() => null));

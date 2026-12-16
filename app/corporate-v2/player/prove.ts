@@ -15,15 +15,24 @@ export function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/* Items not in `avoid` first, each part keeping its shuffled order: a
+ * retake draws the questions it has not just seen while there are any. */
+function freshFirst(items: ProveItem[], avoid?: ReadonlySet<ProveItem>): ProveItem[] {
+  if (!avoid?.size) return items;
+  return [...items.filter((q) => !avoid.has(q)), ...items.filter((q) => avoid.has(q))];
+}
+
 /* Copied from ClearedPlayer.tsx line 248 (drawFinal). The final assessment
  * draw: `fromTrack` from the track's own bank, the rest from the shared
- * bank spread across the modules it is tagged with. */
-export function drawFinal(manifest: ModuleManifest, trackProve: ProveItem[]): ProveItem[] {
+ * bank spread across the modules it is tagged with. `avoid` (an addition:
+ * the last attempt's items) puts the questions not just seen first, so a
+ * retake uses the spare ones; the spread across modules is unchanged. */
+export function drawFinal(manifest: ModuleManifest, trackProve: ProveItem[], avoid?: ReadonlySet<ProveItem>): ProveItem[] {
   const f = manifest.final;
   if (!f) return trackProve;
-  const fromTrack = shuffle(trackProve).slice(0, f.fromTrack);
+  const fromTrack = freshFirst(shuffle(trackProve), avoid).slice(0, f.fromTrack);
   const groups = new Map<number, ProveItem[]>();
-  for (const item of shuffle(f.bank)) {
+  for (const item of freshFirst(shuffle(f.bank), avoid)) {
     const k = item.from ?? 0;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(item);
