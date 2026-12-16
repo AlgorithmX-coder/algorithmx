@@ -125,9 +125,10 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
   const over = cut || modules.length > CERT_INLINE_MAX;
   const counted = `the ${core.length === 5 ? "five" : core.length} core modules, ${finIn}and ${chosen.length} chosen for their work`;
   const summary = over ? `${counted.charAt(0).toUpperCase()}${counted.slice(1)}, with the final assessment. Every module is listed on the next page.` : `${lead}${list}.`;
-  /* "1 SKILL", "2 SKILLS"; CORE is the same either way */
+  /* "1 SKILL", "2 SKILLS"; CORE is the same either way. The finish is
+     its own chip, with no count: "5 CORE · 3 SKILLS · 1 JOB · FINISH". */
   const groups = [
-    { one: "CORE", many: "CORE", count: core.length + (fin ? 1 : 0) },
+    { one: "CORE", many: "CORE", count: core.length },
     { one: "SKILL", many: "SKILLS", count: chosen.filter((m) => m.n < 300).length },
     { one: "JOB", many: "JOBS", count: chosen.filter((m) => m.n >= 300).length },
   ].filter((g) => g.count > 0);
@@ -138,8 +139,8 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
     ...(over ? { listed: modules.map((m) => m.title) } : {}),
     summary,
     length: studyTime(minutes),
-    chips: groups.map((g) => `${g.count} ${g.count === 1 ? g.one : g.many}`),
-    chipColours: groups.map(() => "#4b3fc0"),
+    chips: [...groups.map((g) => `${g.count} ${g.count === 1 ? g.one : g.many}`), ...(fin ? ["FINISH"] : [])],
+    chipColours: [...groups.map(() => "#4b3fc0"), ...(fin ? ["#4b3fc0"] : [])],
   };
 }
 

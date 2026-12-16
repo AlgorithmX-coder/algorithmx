@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { libraryModuleLabel } from "./moduleLabel";
 import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
-import { libraryCompletion } from "./completion";
+import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
@@ -597,8 +597,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const lastInCourse = courseMap.length > 0 && courseMap[courseMap.length - 1].n === manifest.n;
     const outro = passed ? manifest.outro : undefined;
     /* The live player stamps "Course complete" on the final module even when
-     * other modules are still open; here it says so only when it is true. */
-    const stamp = passed ? (isFinal && courseDone ? "Course complete" : addon ? "Add-on done" : `Module ${doneWord}`) : addon ? "Not yet" : `Not yet ${doneWord}`;
+     * other modules are still open; here it says so only when it is true. In
+     * the library it is the pass that completes the course, whichever module
+     * that is; a replay after it says the module is done. */
+    const stamp = resultStamp({ passed, library, completedNow, isFinal, courseDone, addon, doneWord });
     const lead = passed
       ? addon
         ? `You answered ${correct} of ${proveSet.length} correctly. Add-ons are optional, and they do not count towards your certificate.`
@@ -606,14 +608,14 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         ? courseDone
           ? library
             ? completedNow
-              ? `You passed the final assessment with ${correct} of ${proveSet.length}. That completes the course, and it is on your record. Any module you have not done stays open to you.`
+              ? `You passed the final assessment with ${correct} of ${proveSet.length}. ${COMPLETES_LINE} Any module you have not done stays open to you.`
               : `You passed the final assessment with ${correct} of ${proveSet.length}. This module is on your record.`
             : `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
           : library
             ? `You passed the final assessment with ${correct} of ${proveSet.length}. Pass the rest of the core and four of your own modules, and the course is complete.`
             : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
         : fluent
-          ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. ${completedNow ? "That completes the course. It is on your record." : "This module is on your record."}`
+          ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. ${completedNow ? COMPLETES_LINE : "This module is on your record."}`
           : sandbox
             ? clean
               ? `You classified ${correct} snippets correctly and sent a cleared prompt in the sandbox. This module's score is on your record.`
@@ -629,9 +631,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         ? "Thank you. The habits are the point, and they are yours to keep."
         : courseDone
           ? library
-            ? completedNow
-              ? "That completes the course. Any module you have not done stays open to you."
-              : "Any module you have not done stays open to you."
+            ? "Any module you have not done stays open to you."
             : "That is every module. Thank you: the habits are yours to keep."
           : left2.length && lastInCourse
             ? "The modules you have left are waiting on the course page."
@@ -665,7 +665,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             <>
               <div className="cvp-label cvp-meter-label">{`Progress through ${courseDef.name}`}</div>
               <div className="cvp-meter"><i style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
-              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
+              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" || library ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
             </>
           )}
         </div>
