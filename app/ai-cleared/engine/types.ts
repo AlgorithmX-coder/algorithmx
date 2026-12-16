@@ -715,7 +715,7 @@ export interface HelperPractise {
   questions: HelperQuestion[];
   /* The made-up answer: which question, what to tell it, and its answer
    * once told. */
-  invented: { id: string; fix: TaskRunChoice[]; after: string };
+  invented: { id: string; fix: TaskRunChoice[]; after: string; /* The instruction as it reads in the helper once added. */ line: string };
   /* Who can use it, and how. */
   share: TaskRunChoice[];
   /* A colleague's question once it is shared: what the private file gives
