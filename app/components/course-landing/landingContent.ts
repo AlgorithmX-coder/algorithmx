@@ -14,8 +14,13 @@
  * (app/ai-cleared/engine/courses.ts), the sign-in doors or the /corporate
  * page. "{price}" is replaced with the catalogue price on the page.
  *
- * Client-safe: plain data, no imports beyond types.
+ * AI Cleared's module count and length come from app/ai-cleared/salesFacts.ts,
+ * the one place they are set for every sales page.
+ *
+ * Client-safe: plain data, no imports beyond types and that plain constant.
  */
+
+import { ClearedCountWord, ClearedLength, clearedCountWord, clearedLength, clearedModuleRange } from "@/app/ai-cleared/salesFacts";
 
 export type LandingSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 
@@ -103,14 +108,14 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     word: ["AI", "Cleared"],
     meta: {
       title: "AI Cleared | AlgorithmX",
-      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste and into which account, how to get the answer when the data cannot go in, and how to check what comes back, practised in a live AI sandbox on invented data.",
+      description: `Use AI tools at work safely and with confidence. ${ClearedCountWord} short modules on what is safe to paste and into which account, how to get the answer when the data cannot go in, and how to check what comes back, practised in a live AI sandbox on invented data.`,
     },
     photo: { jpg: "/corporate/desk-row.jpg", webp: "/corporate/desk-row.webp", position: "70% center" },
     hero: {
       eyebrow: "// AI at work · What is safe to paste",
       h1: ["Use AI at work with ", "confidence."],
-      lead: "teaches you what is safe to type into an AI tool and into which account, how to get the result you need when the data cannot go in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
-      trust: ["Five modules, about 90 minutes", "A live AI sandbox"],
+      lead: `teaches you what is safe to type into an AI tool and into which account, how to get the result you need when the data cannot go in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in ${clearedCountWord} short modules.`,
+      trust: [`${ClearedCountWord} modules, ${clearedLength}`, "A live AI sandbox"],
       caption: "The course you learn on. It runs in your browser.",
       shots: [
         {
@@ -170,16 +175,16 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     learn: {
-      h2: ["Five modules, ", "everything you need to use AI safely."],
-      lede: "In the order you need them, each about twenty minutes. Every module ends with five questions, and four right completes it.",
+      h2: [`${ClearedCountWord} modules, `, "everything you need to use AI safely."],
+      lede: `In the order you need them, ${clearedModuleRange} minutes each. Every module but the last ends with five questions, and four right completes it. The last ends with ten, and eight right completes the course.`,
       finale: {
         tag: "The final check",
         title: "Ten questions to finish",
-        text: "Module 5 closes the course with ten questions drawn from all five modules, four of them from the desk closest to your job.",
+        text: `The last module closes the course with ten questions drawn from all ${clearedCountWord} modules, four of them from the desk closest to your job.`,
       },
     },
     how: {
-      h2: ["Twenty minutes at a time, ", "in a real AI tool."],
+      h2: [`${clearedModuleRange} minutes at a time, `, "in a real AI tool."],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {
@@ -212,12 +217,12 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
           text: "Your course home shows every module you have finished and takes you straight to the next one.",
           cap: "Your course home, saved as you go",
           file: "how-home",
-          alt: "The AI Cleared course home: a progress ring, the five modules with the finished ones ticked, and a button to carry on.",
+          alt: `The AI Cleared course home: a progress ring, the ${clearedCountWord} modules with the finished ones ticked, and a button to carry on.`,
         },
       ],
     },
     included: [
-      ["All five modules and the final check", "From what happens to what you type, through getting the answer without the data, to what to do on the day something has already gone in."],
+      [`All ${clearedCountWord} modules and the final check`, "From what happens to what you type, through getting the answer without the data, to what to do on the day something has already gone in."],
       ["A live AI sandbox", "Practise in a copy of Copilot, ChatGPT, Gemini or Claude, on invented data."],
       ["Checked as you go", "Every prompt marked the moment you send it, with the reason in plain words."],
       ["Your progress saved", "Every module you finish is kept on your course home."],
@@ -239,14 +244,14 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
       {
         q: "How long does it take?",
-        a: "About 90 minutes in all, in five modules of around twenty minutes. Each module saves as you go, so you can take it in sittings.",
+        a: `${ClearedLength} in all, in ${clearedCountWord} modules of ${clearedModuleRange} minutes each. Each module saves as you go, so you can take it in sittings.`,
       },
       FAQ_FIRM,
       FAQ_PRICE,
     ],
     close: {
       h2: ["Ready to use AI ", "with confidence?"],
-      text: "Five short modules, a live sandbox and a clear rule for every AI account.",
+      text: `${ClearedCountWord} short modules, a live sandbox and a clear rule for every AI account.`,
     },
   },
 

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { moduleListFor } from "@/app/lib/courseModules";
+import { aboutLength, totalMinutes } from "../../engine/courseLength";
 import CampusShell, { BackLink } from "@/app/components/campus-console/CampusShell";
 import CorporateBrand from "@/app/corporate/CorporateBrand";
 import DeadEnd from "@/app/components/dead-end/DeadEnd";
@@ -79,7 +80,6 @@ export function DeadLink({ eyebrow, head, body, actions }: { eyebrow: string; he
  * simulator window they will practise in, signed in to the practice company. */
 export function Aside({ course, firmName, learnerName }: { course: CourseSlug; firmName: string; learnerName?: string }) {
   const list = moduleListFor(course);
-  const total = list.reduce((a, m) => a + m.minutes, 0);
   return (
     <aside className="r6-aside" aria-label="Your company and the course" {...rise(4)}>
       <div className="r6-card r6-firmcard">
@@ -90,11 +90,11 @@ export function Aside({ course, firmName, learnerName }: { course: CourseSlug; f
         </span>
       </div>
       <div className="r6-card">
-        <div className="r6-cardlabel">{WORDS[list.length] ?? list.length} modules · about {total} minutes</div>
+        <div className="r6-cardlabel">{WORDS[list.length] ?? list.length} modules · {aboutLength(totalMinutes(list))}</div>
         <ol className="r6-modules">
-          {list.map((m) => (
+          {list.map((m, i) => (
             <li key={m.n}>
-              <span className="r6-modn">{m.n}</span>
+              <span className="r6-modn">{i + 1}</span>
               <span className="r6-modt">{m.title}</span>
               <span className="r6-modm">{m.minutes} min</span>
             </li>

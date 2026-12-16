@@ -94,8 +94,13 @@ export default function Frame({
       </footer>
       <style>{`
         .cf-page { position: relative; min-height: 100svh; display: flex; flex-direction: column; background: ${K.ground}; color: ${K.body}; font-family: ${K.sans}; overflow: hidden; }
-        .cf-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px; border-bottom: 1px solid ${K.glassEdge}; background: ${K.headerBg}; backdrop-filter: blur(14px); }
+        /* The header wraps rather than overlap: the logo side never shrinks,
+           and when the learner's name, desk and links do not fit beside it
+           they drop to a line of their own and wrap there (a phone). */
+        .cf-top { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 14px 28px; border-bottom: 1px solid ${K.glassEdge}; background: ${K.headerBg}; backdrop-filter: blur(14px); }
         .cf-top-left, .cf-top-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .cf-top-left { flex-shrink: 0; max-width: 100%; }
+        .cf-top-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; margin-left: auto; }
         .cf-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
         .cf-spark { width: 14px; height: 14px; border-radius: 4px; background: ${K.grad}; box-shadow: 0 0 0 4px rgba(87,68,201,0.12); transform: rotate(45deg); animation: cf-pulse 3.2s ease-in-out infinite; }
         .cf-word { font-family: ${K.mono}; font-size: 11.5px; font-weight: 700; letter-spacing: 0.22em; color: ${K.accentInk}; white-space: nowrap; }

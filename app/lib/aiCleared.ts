@@ -15,6 +15,7 @@ import { INDIVIDUAL_LEARNERS_ORG_SLUG, SECURED_TRACK_SLUGS, type SecuredTrackSlu
 import { moduleListFor } from "@/app/lib/courseModules";
 import { editionOf, editionTwoComplete, finalModuleFor } from "@/app/ai-fluent/library/editions";
 import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
+import { courseDone } from "@/app/ai-cleared/engine/completion";
 
 /* Server-side helpers for the corporate courses, AI Cleared and AI Fluent.
  * Both share firms, seats, logins and this file; a course slug picks the
@@ -231,11 +232,11 @@ export async function saveScreen(args: {
 }
 
 /* The course is complete when every available module has a completion
- * date; AI Fluent's edition 2 (the module library) has its own rule,
- * editionTwoComplete. finalScore is the final assessment score as a
- * percentage. The stamp is made once: a course already complete keeps
- * its date and score when a module is redone or a new module is added
- * and taken. */
+ * date (courseDone, app/ai-cleared/engine/completion.ts); AI Fluent's
+ * edition 2 (the module library) has its own rule, editionTwoComplete.
+ * finalScore is the final assessment score as a percentage. The stamp is
+ * made once: a course already complete keeps its date and score when a
+ * module is redone or a new module is added and taken. */
 export async function completeIfFinished(enrolmentId: string) {
   const enrolment = await prisma.enrolment.findUnique({ where: { id: enrolmentId }, select: { completedAt: true, edition: true, product: { select: { slug: true } } } });
   if (!enrolment) return false;
@@ -248,12 +249,7 @@ export async function completeIfFinished(enrolmentId: string) {
   if (edition === 2) {
     allDone = editionTwoComplete(rows.filter((r) => r.completedAt).map((r) => r.module));
   } else {
-    const list = moduleListFor(slug);
-    const available = list.filter((m) => m.available);
-    /* A course still releasing modules (Cyber Awareness ships one at a
-     * time) is never complete: finishing Module 1 of 8 must not stamp the
-     * enrolment done. AI Cleared and AI Fluent have every module out. */
-    allDone = available.length > 0 && available.length === list.length && available.every((m) => byModule.get(m.n)?.completedAt);
+    allDone = courseDone(moduleListFor(slug), new Set(rows.filter((r) => r.completedAt).map((r) => r.module)));
   }
   if (!allDone) return false;
   const finalRow = byModule.get(edition === 2 ? finalModuleFor(2) : COURSES[slug].finalModule);

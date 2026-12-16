@@ -92,12 +92,12 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
         </section>
 
         <section className="odk-card" data-rise aria-labelledby="lab-firm">
-          <div className="odk-label" id="lab-firm"><span className="n">02</span>Your firm</div>
+          <div className="odk-label" id="lab-firm"><span className="n">02</span>Your company</div>
           <div className="odk-row">
-            <div className="odk-field"><label htmlFor="bf-firm">Firm name</label><input id="bf-firm" value={f.firmName} onChange={(e) => set("firmName", e.target.value)} placeholder="Kestrel Mutual" autoComplete="organization" /></div>
-            <div className="odk-field"><label htmlFor="bf-admin">Admin email, where the invite goes</label><input id="bf-admin" type="email" value={f.adminEmail} onChange={(e) => set("adminEmail", e.target.value)} placeholder="you@yourfirm.co.uk" autoComplete="email" /></div>
+            <div className="odk-field"><label htmlFor="bf-firm">Company name</label><input id="bf-firm" value={f.firmName} onChange={(e) => set("firmName", e.target.value)} placeholder="Kestrel Mutual" autoComplete="organization" /></div>
+            <div className="odk-field"><label htmlFor="bf-admin">Admin email, where the invite goes</label><input id="bf-admin" type="email" value={f.adminEmail} onChange={(e) => set("adminEmail", e.target.value)} placeholder="you@yourcompany.co.uk" autoComplete="email" /></div>
           </div>
-          <p className="odk-note">The admin runs Cyber Secured for the firm: invites staff and sees how far everyone has got. It can be you. Already run a firm with us? Use the same admin email and the seats are added to that firm.</p>
+          <p className="odk-note">The admin runs Cyber Secured for the company: invites staff and sees how far everyone has got. It can be you. Already run a company with us? Use the same admin email and the seats are added to that company.</p>
         </section>
 
         <section className="odk-section" data-rise aria-labelledby="lab-after">
@@ -137,8 +137,8 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
           {vatMode === "none" ? <p className="odk-note">No VAT is charged, so the totals ex and inc VAT are the same.</p> : null}
           <button type="button" id="bf-pay" className="odk-pay" onClick={pay} disabled={disabled}>{busy ? "Opening secure checkout…" : <>{payLabel}<ArrowIcon /></>}</button>
           {err ? <div className="odk-err" role="alert">{err}</div> : null}
-          {disabled && !busy ? <p className="odk-needs">{!valid ? `Choose between ${SECURED_SEAT_MIN} and ${SECURED_SEAT_MAX} seats to continue.` : "Add your firm name and the admin email, then pay."}</p> : null}
-          <p className="odk-secure"><LockIcon /><span>Payment is taken by Stripe on a secure page. You receive {vatMode === "none" ? "an invoice" : "a VAT invoice"} by email; enter your firm&rsquo;s VAT number at checkout and it appears on the invoice.</span></p>
+          {disabled && !busy ? <p className="odk-needs">{!valid ? `Choose between ${SECURED_SEAT_MIN} and ${SECURED_SEAT_MAX} seats to continue.` : "Add your company name and the admin email, then pay."}</p> : null}
+          <p className="odk-secure"><LockIcon /><span>Payment is taken by Stripe on a secure page. You receive {vatMode === "none" ? "an invoice" : "a VAT invoice"} by email; enter your company&rsquo;s VAT number at checkout and it appears on the invoice.</span></p>
         </section>
 
         <CorpPriceCard tier={q.tier} vatLine={vatLine} delay=".32s" />

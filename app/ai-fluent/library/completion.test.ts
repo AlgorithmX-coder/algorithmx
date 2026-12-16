@@ -76,7 +76,8 @@ describe("the certificate words", () => {
   it("edition 1 keeps AI Fluent's words exactly", () => {
     expect(certCopyFor("ai-fluent", { edition: 1, modules: passedRows([1, 2, 3, 4, 5, 6, 7, 8, 9]) })).toBe(CERT_COPY["ai-fluent"]);
     expect(certCopyFor("ai-fluent", { modules: [] })).toBe(CERT_COPY["ai-fluent"]);
-    expect(certCopyFor("ai-cleared", { edition: 2, modules: [] })).toBe(CERT_COPY["ai-cleared"]);
+    /* edition 2 is AI Fluent's alone: AI Cleared keeps its own rule (certificateNoMix.test.ts) */
+    expect(certCopyFor("ai-cleared", { edition: 2, completedAt: at, modules: passedRows([1, 2, 3, 4, 5, 6, 7]) })).toBe(CERT_COPY["ai-cleared"]);
   });
 
   it("edition 2 lists the modules passed and the study time", () => {

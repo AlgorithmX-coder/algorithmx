@@ -21,8 +21,11 @@ export type PracticeCoach = {
    * a hint (AI Fluent). Absent: the plain sentence, as before. */
   guide?: TaskGuide | null;
   children?: ReactNode;
-  /* The marker's verdict. Shown in the coach and nowhere else. */
-  verdict?: { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode } | null;
+  /* The marker's verdict, shown in the coach. onScreen: the practice also
+   * shows its own copy on the screen where the learner tapped, so the coach
+   * never moves the page to its copy (shell/reveal.ts). Set it on every
+   * practice that does; leave it off everywhere else. */
+  verdict?: { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode; onScreen?: boolean } | null;
   hint?: string;
   back?: () => void;
   next?: { label: string; onClick: () => void; disabled?: boolean };

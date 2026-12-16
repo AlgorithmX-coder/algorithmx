@@ -6,7 +6,7 @@ import { K } from "@/app/ai-cleared/engine/tokens";
  * same ground as the courses themselves. Never indexed. */
 export const metadata: Metadata = {
   title: "Cyber Secured",
-  description: "Your firm's Cyber Secured courses from AlgorithmX, every one on a single seat.",
+  description: "Your company's Cyber Secured courses from AlgorithmX, every one on a single seat.",
   robots: { index: false, follow: false },
   icons: { icon: "/cyber-secured/icon.svg" },
 };

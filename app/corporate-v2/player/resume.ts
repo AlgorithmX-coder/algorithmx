@@ -21,7 +21,9 @@ import type { V2Screen } from "./screens";
  * item so an edited manifest never restores the wrong question. */
 export type ProveRef = { s: "t" | "b"; i: number; o?: number[]; h: string };
 export type ProveSnap = { refs: ProveRef[]; answers: (string | null)[] };
-export type CorpSnapshot = { v: 1; at: number; phase: Phase; legacy: number; prove?: ProveSnap };
+/* pv: the module's placesVersion when the snapshot was saved (absent on a
+ * module that has none, and on every save from before it existed). */
+export type CorpSnapshot = { v: 1; at: number; phase: Phase; legacy: number; prove?: ProveSnap; pv?: number };
 
 /* What the live route reads back for a module that is not complete. */
 export type ResumeFrom = { phase: Phase; legacy?: number; snap?: CorpSnapshot | null };
@@ -41,16 +43,43 @@ function withOrder(q: ProveItem, o: number[] | undefined): ProveItem {
   return { ...q, options: o.map((i) => q.options[i]), answer: o.indexOf(q.answer) };
 }
 
+/* A permutation that is not `prev`: `perm` itself, or, when it came out
+ * the same, `perm` turned by one place (never the same for two or more). */
+export function unlike(perm: number[], prev: readonly number[] | undefined): number[] {
+  if (!prev || perm.length < 2 || prev.length !== perm.length || perm.some((v, k) => v !== prev[k])) return perm;
+  return [...perm.slice(1), perm[0]];
+}
+
 /* The same draw as prove.ts drawProve (drawFinal, then the option shuffle
- * when the manifest asks for it), kept as references so it can be saved. */
-export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[]): { refs: ProveRef[]; items: ProveItem[] } {
+ * when the manifest asks for it), kept as references so it can be saved.
+ *
+ * `previous` is the attempt just failed, given on a retry (Player's Try
+ * again). Then the retry is never a replay of it:
+ *  - a module's own five come in a different order;
+ *  - the final assessment draws the questions not just seen first, from its
+ *    spare ones, and comes in a different order;
+ *  - an item asked again has its options in a different order.
+ * The first attempt is drawn as before. How a pass is marked and stored is
+ * not touched. */
+export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[], previous?: readonly ProveRef[] | null): { refs: ProveRef[]; items: ProveItem[] } {
   const bank = manifest.final?.bank ?? [];
-  const drawn = drawFinal(manifest, trackProve);
+  const source = (r: ProveRef) => (r.s === "t" ? trackProve : bank)[r.i];
+  const last = (previous ?? []).filter((r) => source(r) && itemPrint(source(r)) === r.h);
+  const lastOrder = new Map(last.map((r) => [source(r), r.o]));
+  let drawn = drawFinal(manifest, trackProve, last.length ? new Set(last.map(source)) : undefined);
+  if (last.length) {
+    const prevSeq = last.map(source);
+    const order = unlike(
+      shuffle(drawn.map((_, k) => k)),
+      drawn.length === prevSeq.length && drawn.every((q) => prevSeq.includes(q)) ? prevSeq.map((q) => drawn.indexOf(q)) : undefined,
+    );
+    drawn = order.map((k) => drawn[k]);
+  }
   const refs = drawn.map<ProveRef>((q) => {
     const t = trackProve.indexOf(q);
     const s = t >= 0 ? "t" : "b";
     const i = t >= 0 ? t : bank.indexOf(q);
-    const o = manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? shuffle(q.options.map((_, k) => k)) : undefined;
+    const o = manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? unlike(shuffle(q.options.map((_, k) => k)), lastOrder.get(q)) : undefined;
     return o ? { s, i, o, h: itemPrint(q) } : { s, i, h: itemPrint(q) };
   });
   return { refs, items: refs.map((r, k) => withOrder(drawn[k], r.o)) };
@@ -117,7 +146,23 @@ export function parseSnapshot(raw: unknown): CorpSnapshot | null {
   if (s.v !== 1 || !Number.isInteger(s.at) || !Number.isInteger(s.legacy)) return null;
   if (s.phase !== "learn" && s.phase !== "practise" && s.phase !== "prove" && s.phase !== "done") return null;
   const prove = s.prove && typeof s.prove === "object" && Array.isArray(s.prove.refs) && Array.isArray(s.prove.answers) ? s.prove : undefined;
-  return { v: 1, at: s.at as number, phase: s.phase, legacy: s.legacy as number, prove };
+  const pv = Number.isInteger(s.pv) ? (s.pv as number) : undefined;
+  return { v: 1, at: s.at as number, phase: s.phase, legacy: s.legacy as number, prove, ...(pv !== undefined ? { pv } : {}) };
+}
+
+/* A saved place from before the module's screens last moved. A module
+ * that sets placesVersion (screens added or removed in Learn, so the saved
+ * numbers now point at different screens) trusts a place only when the
+ * snapshot was saved under that version and agrees with the row. Any other
+ * place is stale: the learner goes back to the start of the phase they
+ * were in, so nobody lands part way into a screen they have not seen, and
+ * a phase already passed stays passed. A module without placesVersion
+ * keeps the exact place, as before. */
+export function isStalePlace(from: ResumeFrom | undefined, placesVersion: number | undefined): boolean {
+  if (!from || placesVersion === undefined) return false;
+  const snap = from.snap;
+  if (!snap || snap.pv !== placesVersion) return true;
+  return snap.phase !== from.phase || (from.legacy !== undefined && snap.legacy !== from.legacy);
 }
 
 /* The screen a saved (phase, legacy screen) points at. The exact screen
@@ -149,9 +194,18 @@ export function screenFor(screens: V2Screen[], phase: Phase, legacy?: number): n
  *    without it: the first Prove item, with a fresh draw;
  *  - a finished attempt that did not pass (phase "done", not complete): the
  *    result with its Try again when the attempt is restored, else the first
- *    Prove item. */
-export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, answers: (string | null)[] | null): number {
+ *    Prove item;
+ *  - a stale place (isStalePlace): the start of its phase, and in Prove
+ *    the first unanswered item of a restored attempt. */
+export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, answers: (string | null)[] | null, placesVersion?: number): number {
   if (!from) return 0;
+  if (isStalePlace(from, placesVersion) && from.phase !== "done") {
+    const start = screens.findIndex((s) => s.phase === from.phase);
+    if (start < 0) return 0;
+    if (from.phase !== "prove" || !answers) return start;
+    const open = answers.indexOf(null);
+    return start + (open < 0 ? answers.length - 1 : open);
+  }
   const proveStart = screens.findIndex((s) => s.phase === "prove");
   if (from.phase === "done") {
     const result = screens.findIndex((s) => s.kind === "result");

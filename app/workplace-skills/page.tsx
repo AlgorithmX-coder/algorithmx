@@ -15,7 +15,7 @@ import WorkplaceDeck from "./WorkplaceDeck";
 export const metadata: Metadata = {
   title: "Workplace Skills. Email, Spreadsheets, AI and Cyber for Work | AlgorithmX",
   description:
-    "Four hands-on workplace courses: everyday computer skills for individuals, plus AI and cyber training for firms. Practised in a pretend office, not watched in videos.",
+    "Four hands-on workplace courses: everyday computer skills for individuals, plus AI and cyber training for companies. Practised in a pretend office, not watched in videos.",
   alternates: { canonical: "https://algorithmx.io/workplace-skills" },
   openGraph: {
     title: "Workplace Skills | AlgorithmX",

@@ -12,7 +12,7 @@
  * summary are the live player's (ClearedPlayer.tsx, the "calls" screen). */
 
 import "./calls.css";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { IPhone, IncomingCall as PhoneIncoming, InCall, LockScreen, type Caption } from "@/app/corporate-v2/surfaces/phone";
@@ -22,8 +22,11 @@ import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/w
 import { ToastStack } from "@/app/corporate-v2/surfaces/windows/Toast";
 import {
   bestOn,
+  callDate,
   clockOf,
   coachOptionsAt,
+  datedClock,
+  framing,
   headline,
   holdFor,
   phoneDisplay,
@@ -40,6 +43,12 @@ import { drawnPictures, pictureKey, videoPeople, type CallerPictures } from "./p
 const KIND = { voice: "Voice call", video: "Video call" } as const;
 const TONE = { best: "ok", ok: "warn", wrong: "crit" } as const;
 const LOCK_DATE: Record<string, string> = { Mon: "Monday 30 November", Tue: "Tuesday 1 December", Wed: "Wednesday 2 December", Thu: "Thursday 3 December", Fri: "Friday 4 December" };
+
+/* Today, on the client only (the server renders no date), for a week dated
+ * from today. A date string, so the snapshot is stable within a day. */
+const noSubscribe = () => () => {};
+const todayOnClient = () => new Date().toDateString();
+const noDateOnServer = () => null;
 
 type Props = PracticeProps<CallsPractise> & {
   /* What each person's camera shows on a video call, by pictureKey. Leave
@@ -113,10 +122,11 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
   const endedCount = walks.filter((w) => w.ended).length;
   const rightCount = walks.filter((w) => rightOn(w)).length;
   const genuineCount = calls.filter((c) => c.genuine).length;
+  const words = framing(total);
 
   useEffect(() => {
     const week = (
-      <ol className="cm7-week" aria-label="Calls this week">
+      <ol className="cm7-week" aria-label={words.stripLabel}>
         {calls.map((c, i) => {
           const state = !summary && i === at ? "current" : !walks[i].ended ? "upcoming" : rightOn(walks[i]) ? "right" : "wrong";
           return (
@@ -129,7 +139,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
         })}
         <li>
           <button type="button" data-state={summary ? "current" : "end"} disabled={summary || endedCount < total} onClick={() => go(total)}>
-            Week done
+            {words.endLabel}
           </button>
         </li>
       </ol>
@@ -137,17 +147,23 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
 
     if (summary) {
       setCoach({
-        eyebrow: "Practise · a week of incoming calls",
-        title: "That was your week.",
+        eyebrow: words.eyebrow,
+        title: words.summaryTitle,
         children: (
           <>
             {week}
-            <p className="cv2-p">
-              <b>
-                {rightCount} of {total}
-              </b>{" "}
-              handled safely. {genuineCount} of the {total} callers were genuine, and each was happy to be checked. The habit under every call: an unusual request gets a check the caller cannot control, before anything is done.
-            </p>
+            {total === 1 ? (
+              <p className="cv2-p">
+                <b>{rightCount ? "Handled safely." : "Not handled safely."}</b> The habit: an unusual request gets a check the caller cannot control, before anything is done.
+              </p>
+            ) : (
+              <p className="cv2-p">
+                <b>
+                  {rightCount} of {total}
+                </b>{" "}
+                handled safely. {genuineCount} of the {total} callers were genuine, and each was happy to be checked. The habit under every call: an unusual request gets a check the caller cannot control, before anything is done.
+              </p>
+            )}
             <ol className="cm7-log">
               {calls.map((c, i) => {
                 const ok = rightOn(walks[i]);
@@ -269,7 +285,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     }
 
     setCoach({
-      eyebrow: "Practise · a week of incoming calls",
+      eyebrow: words.eyebrow,
       title: `${t(call.caller)}, ${t(call.role)}`,
       task,
       children: (
@@ -280,14 +296,17 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
       ),
       hint: `Call ${at + 1} of ${total}`,
       back: at > 0 ? () => go(at - 1) : onBack,
-      next: { label: at === total - 1 ? "See your week" : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
+      next: { label: at === total - 1 ? words.toSummary : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, t, setCoach, onComplete, onBack]);
 
   /* ---------- the screen ---------- */
 
-  const clock = clockOf(summary ? calls[total - 1].time : call.time);
+  const today = useSyncExternalStore(noSubscribe, todayOnClient, noDateOnServer);
+  const clockTime = summary ? calls[total - 1].time : call.time;
+  const dated = practise.after ? (today ? datedClock(clockTime, callDate(clockTime, practise.after, new Date(today))) : { time: clockOf(clockTime).time, date: "", lock: "" }) : null;
+  const clock = dated ?? clockOf(clockTime);
   const ringing = !summary && !pickedUp;
   const video = !summary && call.kind === "video";
   const inMeeting = video && pickedUp && !isClosed;
@@ -353,7 +372,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
       screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} />;
     } else {
       statusLeft = "EE";
-      screen = <LockScreen date={LOCK_DATE[day] ?? LOCK_DATE.Fri} time={clock.time} notifications={[]} />;
+      screen = <LockScreen date={dated ? dated.lock : (LOCK_DATE[day] ?? LOCK_DATE.Fri)} time={clock.time} notifications={[]} />;
     }
     phone = (
       <div className="cm7-phone">

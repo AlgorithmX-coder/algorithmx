@@ -26,8 +26,8 @@ export default async function TeamPage() {
     return (
       <Frame brand={BRAND} meta={<span className="cf-meta">{session.user.email}</span>}>
         <span className="cf-eyebrow">Your team</span>
-        <h1 className="cf-h1">This page is for your firm&rsquo;s <span className="cf-grad">admins</span>.</h1>
-        <p className="cf-lead">If you run Cyber Secured for your firm, ask admissions@algorithmx.co.uk to make you an admin, or claim an admin invite link.</p>
+        <h1 className="cf-h1">This page is for your company&rsquo;s <span className="cf-grad">admins</span>.</h1>
+        <p className="cf-lead">If you run Cyber Secured for your company, ask admissions@algorithmx.co.uk to make you an admin, or claim an admin invite link.</p>
         <Link href="/cyber-secured" className="cf-btn cf-btn-pri">Back to your courses</Link>
       </Frame>
     );

@@ -210,6 +210,9 @@ export type LearnScreen =
       reveal?: boolean;
       columns?: 1 | 2;
       note?: string;
+      /* The pages the note quotes, linked under it. A rule card that is
+       * ours carries no outside link; the note that quotes a body does. */
+      noteSources?: { label: string; href: string }[];
     }
   | {
       /* Switches the learner flips to see the consequence. Gates on every
@@ -440,6 +443,49 @@ export interface TriagePractise {
  * summary follows an instruction that arrived from inside the document),
  * find the planted line, then ask for sources and mark the invented one.
  * Replies are scripted, never live: the injection must land every time. */
+/* AI Cleared Module 6: an AI tool runs a job for the learner on the
+ * company's account, step by step. Some steps it takes alone (it reads
+ * what it was pointed at); before others it stops and shows an approval
+ * card. The learner reads each card (the action, who and where, what goes
+ * with it, who asked for it) and picks: allow once, always allow, deny,
+ * or stop the run. Each pick is graded (best, ok, wrong) and explains
+ * itself; a wrong pick can be made again. Scripted, never live. */
+export type ApprovalChoiceId = "once" | "always" | "deny" | "stop";
+export interface ApprovalChoice {
+  id: ApprovalChoiceId;
+  grade: "best" | "ok" | "wrong";
+  why: string;
+}
+export interface ApprovalCard {
+  /* What the tool wants to do, as the card's title: "Send an email". */
+  action: string;
+  /* The card's details, label and value: To, Attach, Folder. */
+  rows: { label: string; value: string }[];
+  /* Who asked for it, as the card says: "Your request", or a file. */
+  source: string;
+  /* One per choice id, in the order the card shows them. */
+  choices: ApprovalChoice[];
+}
+export interface AgentStep {
+  /* The tool's line in the run log: "Opened the Quotes folder". */
+  log: string;
+  /* Absent: the tool took the step alone. */
+  card?: ApprovalCard;
+  /* What the tool says once the learner has chosen, by choice. */
+  after?: Partial<Record<ApprovalChoiceId, string>>;
+}
+export interface ApprovalsPractise {
+  kind: "approvals";
+  task: string;
+  /* One line under the task that sets the scene. */
+  scene?: string;
+  /* The job the learner gave the tool, as typed. */
+  ask: string;
+  steps: AgentStep[];
+  /* Shown once the run is over. */
+  ending: string;
+}
+
 export interface InspectPractise {
   kind: "inspect";
   task: string;
@@ -547,6 +593,11 @@ export interface SpotPractise {
   errorIndex: number;
   why: string;
   material?: AttachedDocument;
+  /* The time on the laptop's taskbar, "HH:MM", so it agrees with the story
+   * (the same field and shape as a check run's phone clock). With it, the
+   * taskbar shows this time on the material's own day: the meeting's day
+   * for a meeting recap. Default: the real time and date. */
+  clock?: string;
 }
 
 /* A reply that cites sources; the learner marks the invented one. */
@@ -1429,6 +1480,12 @@ export interface CallsPractise {
   /* One line under the task that sets the week up. */
   scene?: string;
   calls: IncomingCall[];
+  /* When the week falls. Absent: the week ending Friday 4 December 2026,
+   * the showpieces' week (Cyber Awareness Module 7). A short weekday
+   * ("Thu"): each call falls on the first such day after the last one of
+   * these on or before today, so the call follows a meeting the module has
+   * dated that day (AI Cleared Module 7). */
+  after?: "Mon" | "Tue" | "Wed" | "Thu" | "Fri";
 }
 
 /* A day of things going wrong, and the report the learner writes for each:
@@ -1488,7 +1545,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | BrowsePractise | InstructPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | ApprovalsPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | BrowsePractise | InstructPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
@@ -1518,7 +1575,20 @@ export function practisesOf(block: TrackBlock): Practise[] {
 }
 
 export interface ModuleManifest {
+  /* The module's id. Saved progress, resume points, certificates and the
+   * company register are keyed by it, so it never changes. */
   n: number;
+  /* Where the module runs in its course, counted from 1, when that is not
+   * its id (AI Cleared runs 1, 2, 3, 4, 6, 7, 5 so the final assessment
+   * comes last). Set from the course's module list (manifests/index.ts),
+   * never by hand; what the learner reads as "Module n". Absent = n. */
+  place?: number;
+  /* An optional add-on (AI Cleared, December 2026): about 7 minutes, picked
+   * by the task it covers ("I handle legal papers"), never part of the
+   * running order, and it never counts towards completion or the
+   * certificate. Its id is outside the course's module list. It has no
+   * practice: the account rule and the traps, then the questions. */
+  addon?: { task: string };
   slug: string;
   title: string;
   minutes: number;
@@ -1567,11 +1637,18 @@ export interface ModuleManifest {
    * screen without leaving it (UAT 12-14). Absent = no key card. */
   keyCards?: number[];
   tracks: Partial<Record<Track, TrackBlock>>;
+  /* Raised whenever Learn screens are added or removed, so a saved place
+   * from before points at a different screen. A returning learner whose
+   * place was saved under another version starts their phase again
+   * (player/resume.ts isStalePlace). Absent = places are always exact. */
+  placesVersion?: number;
   /* Correct prove items needed, out of the items shown. */
   passMark: number;
   /* The final assessment: draw `draw` items, `fromTrack` of them from the
-   * track's own prove bank, the rest from `bank`, spread across modules. */
-  final?: { draw: number; fromTrack: number; bank: ProveItem[] };
+   * track's own prove bank, the rest from `bank`, spread across modules.
+   * `always`: the modules (by `from`) every draw includes at least one
+   * item from. */
+  final?: { draw: number; fromTrack: number; bank: ProveItem[]; always?: number[] };
 }
 
 /* ---- what the player knows about the firm (client-safe view) ---- */

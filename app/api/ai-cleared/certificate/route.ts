@@ -3,7 +3,7 @@ import { opsAlert } from "@/app/lib/opsAlert";
 import { auth } from "@/app/lib/auth";
 import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
 import { editionOf } from "@/app/ai-fluent/library/editions";
-import { certCopyFor, emailCertificate, enrolmentCertificateSheet, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { emailCertificate, enrolmentCertificateSheet, issueCertificate } from "@/app/lib/aiClearedCertificate";
 import { renderCertificatePdf } from "@/app/lib/certificateSheet";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
@@ -92,7 +92,9 @@ export async function GET(req: NextRequest) {
       issuedAt: issued.issuedAt,
       expiresAt: issued.expiresAt,
       serial: issued.serial,
-      copy: certCopyFor(course, enrolment),
+      /* the words: each course's own rule (certCopyFor) */
+      edition: enrolment.edition,
+      modules: enrolment.modules,
     }),
   );
 
