@@ -163,7 +163,8 @@ test.describe("Cyber Secured buy page", () => {
     const res = await page.goto("/corporate/buy?course=both&seats=49");
     expect(res?.status()).toBeLessThan(500);
     const text = await page.locator("body").innerText();
-    expect(text).toContain("Cyber Secured for your firm");
+    expect(text).toContain("Cyber Secured for your company");
+    expect(text).not.toMatch(/your firm/i);
     expect(text).toMatch(/Team, 10 to 49 seats\s*£99/);
     expect(text).toMatch(/Firm, 50 seats or more\s*£85/);
     expect(text).not.toMatch(/Both courses|Buy both/);
