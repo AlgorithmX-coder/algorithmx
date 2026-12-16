@@ -21,8 +21,8 @@ export const SEARCH_WORDS: Record<number, string> = {
   205: "teams zoom google meet minutes actions notes recording transcript",
   206: "research sources citations web search references evidence",
   207: "memory instructions preferences style tone custom instructions",
-  208: "helper assistant ai agent agents agent builder copilot studio gpt gpts custom gpt gem gems project projects knowledge faq policy questions",
-  209: "weekly monday schedule scheduled task tasks repeat routine automate automation automations ai agent agents cowork",
+  208: "helper assistant ai agent agents agent builder copilot studio gpt gpts custom gpt gem gems project projects knowledge faq policy questions files documents answers",
+  209: "weekly monday schedule scheduled task tasks repeat routine automate automation automations ai agent agents cowork switch off stop pause",
   210: "ai agent agents agent mode browser computer use cowork clicking forms websites booking portal automation",
   211: "photo photos camera picture whiteboard handwriting handwritten scan label",
   212: "phone mobile voice voice note app text message whatsapp on the go",
@@ -87,7 +87,9 @@ export const SEARCH_WORDS: Record<number, string> = {
  * list does not show. A search that finds one says so, so nobody hunts the
  * list for a module they already have. */
 export const CORE_SEARCH_WORDS: Record<number, string> = {
-  105: "ai agent agents agent mode cowork copilot studio delegate hand over whole job plan approve steps",
+  101: "today version versions",
+  104: "count open trace",
+  105: "ai agent agents agent mode cowork copilot studio delegate hand over whole job plan approve steps brief read check comes back",
 };
 
 /* Names that are also the start of everyday words, matched only when typed
