@@ -28,7 +28,7 @@ const HELPER_RUN: HelperPractise = {
   kind: "helper",
   title: "Ask the office",
   task: "Choose the files the helper may answer from. Open any file to read it, then tick each one that should go in.",
-  scene: `You look after the office at ${HELPER.company}, which has three branches. The same questions reach you every day: holiday, expenses, sick days, shift swaps. You are making a helper in {{tool}} that answers them from your documents, for the people in the branches to use. You keep every one of these files, so you know what they say.`,
+  scene: `You look after the office at ${HELPER.company}, which has three branches. The same questions reach you every day: holiday, expenses, sick days, shift swaps. You are making a helper in {{tool}}, on the account your company gave you, that answers them from your documents, for the people in the branches to use. You keep every one of these files, so you know what they say.`,
   instructions: "Answer the team's questions about holiday, expenses, sick days and shifts from these files. Name the file each answer comes from.",
   files: [
     {
@@ -96,7 +96,7 @@ const HELPER_RUN: HelperPractise = {
         "Tom Reddy, optical assistant: £23,150 from 1 April.",
         "Priya Shah, branch manager: £34,800 from 1 April.",
       ],
-      why: "It gives named people's pay. Anyone who can use the helper may get answers from every file in it.",
+      why: "It gives named people's pay. Pay goes into an AI only if your company says so, and anyone who can use the helper may get answers from every file in it.",
     },
   ],
   rule: [
