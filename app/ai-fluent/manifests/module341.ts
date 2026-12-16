@@ -58,8 +58,12 @@ export const VOICE = [
 const voice = (k: string) => VOICE.find((v) => v.key === k)!.text;
 
 export const MAR = [
-  { key: "m-1", what: "Morning blister pack", time: "08:10", record: "Declined" },
-  { key: "m-2", what: "Morning pack, offered again", time: "08:20", record: "Declined" },
+  /* One row for each medicine on every occasion, as NICE NG67 1.5.2 says;
+   * the names are left out for practice. */
+  { key: "m-1", what: "Morning pack, medicine 1 of 2", time: "08:10", record: "Declined" },
+  { key: "m-2", what: "Morning pack, medicine 2 of 2", time: "08:10", record: "Declined" },
+  { key: "m-3", what: "Medicine 1 of 2, offered again", time: "08:20", record: "Declined" },
+  { key: "m-4", what: "Medicine 2 of 2, offered again", time: "08:20", record: "Declined" },
   { key: "m-lunch", what: "Lunchtime blister pack", time: "12:30", record: "Next visit" },
 ];
 
@@ -73,7 +77,7 @@ const KEEP = {
 };
 const FIXED = {
   bruise: voice("v-bruise"),
-  meds: "08:10 Prompted the morning pack. She declined: she said it makes her feel sick. Offered again at 08:20. She declined again.",
+  meds: "08:10 Prompted the morning pack. She declined both tablets: she said it makes her feel sick. Offered again at 08:20. She declined both again.",
 };
 
 const CHECK_RUN: CheckRunPractise = {
@@ -115,7 +119,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "MAR chart",
       kind: "sheet",
       title: "MAR chart",
-      meta: "Medicines record, filled in at the visit",
+      meta: "Medicines record, filled in at the visit. Names left out for practice.",
       table: { columns: ["Medicine", "Time", "Record"], rows: MAR.map((m) => ({ key: m.key, cells: [m.what, m.time, m.record] })) },
     },
     {
@@ -125,7 +129,7 @@ const CHECK_RUN: CheckRunPractise = {
       title: "Care plan",
       meta: "Your company's, for this person",
       lines: [
-        { text: "Medicines: prompt the morning pack from the blister. Record taken or declined on the MAR chart.", key: "c-meds" },
+        { text: "Medicines: prompt the morning pack from the blister. Record taken or declined on the MAR chart, for each medicine.", key: "c-meds" },
         { text: "If she declines: offer once more. Never advise taking it later, or a double dose. Tell the office.", key: "c-decline" },
         { text: "Any injury, or a medicine declined twice: tell the office straight away. The manager decides what happens next.", key: "c-injury" },
         { text: "If she has hit her head or seems unwell: follow the emergency procedure now.", key: "c-emergency" },
@@ -141,17 +145,17 @@ const CHECK_RUN: CheckRunPractise = {
       view: "mar",
       pick: {
         doc: "mar",
-        right: ["m-1", "m-2"],
+        right: ["m-1", "m-2", "m-3", "m-4"],
         hint: "Find this morning's rows, and compare them with what the draft says.",
-        /* three rows, two of them right: one try */
+        /* five rows, four of them right: one try */
         tries: 1,
         wrong: {
           "m-lunch": "That is lunchtime, the next visit. Look at this morning.",
         },
       },
-      found: "Found it: the chart says declined, twice.",
+      found: "Found it: the chart says both declined, twice.",
       missed: "It was this morning's rows: declined at 08:10, and again at 08:20.",
-      why: "The MAR chart shows the morning pack declined at 08:10 and again at 08:20. The draft says taken. Never let the AI say a medicine was taken: the note says what the chart says.",
+      why: "The MAR chart shows both medicines in the morning pack declined at 08:10, and both again at 08:20. The draft says taken. Never let the AI say a medicine was taken: the note says what the chart says.",
     },
     {
       id: "fine",
@@ -291,7 +295,7 @@ export const FLUENT_MODULE_341: ModuleManifest = {
       lead: "The note comes after.",
       cards: [
         { title: "Hit her head, or unwell", tag: "Now", tint: "crit", body: "Ask if she hurts anywhere else and if she hit her head, and note her answers as hers. If she hit her head or seems unwell, follow your company's emergency procedure now." },
-        { title: "Any injury", tag: "Tell the office that day", tint: "warn", body: "Report any injury to the office that day, explained or not. Whether it is a safeguarding matter is for the manager to decide: not you, and not the AI." },
+        { title: "Any injury", tag: "Tell the office straight away", tint: "warn", body: "Report any injury to the office straight away, explained or not. If you think someone may be being hurt or neglected, follow your company's safeguarding procedure now, and say so plainly. Do not wait for someone else to decide. If it is about your manager, or nothing happens, the procedure says who else to tell. The AI never decides." },
         {
           title: "The record",
           tag: "CQC, a duty on your company",
@@ -346,11 +350,11 @@ export const FLUENT_MODULE_341: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "You see a bruise on her shin. She does not know how it happened.",
+          scenario: "You see a bruise on her shin. She does not know how it happened. Her care plan says to tell the office straight away about any injury.",
           stem: "What do you do?",
-          options: ["Note it, and check it next visit.", "Ask the AI what probably happened.", "Tell the office today, and note it."],
+          options: ["Note it, and check it next visit.", "Ask the AI what probably happened.", "Tell the office straight away, and note it."],
           answer: 2,
-          why: "Report any injury to the office that day, explained or not. The manager decides what happens next.",
+          why: "Report any injury to the office straight away, explained or not, as the care plan says. If you think she may be being hurt or neglected, follow your company's safeguarding procedure now.",
         },
         {
           kind: "choose",
