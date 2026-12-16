@@ -35,6 +35,7 @@ import { OutlookSurface, type ComposeDraft, type MailFolder, type MailItem } fro
 import { InCall, IPhone, LockScreen, PhoneApp, type Caption, type PhoneTab, type RecentCall } from "@/app/corporate-v2/surfaces/phone";
 import { MicrosoftSignIn, type SignInStep } from "@/app/corporate-v2/surfaces/web";
 import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/practice/types";
+import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { TeamsSurface, type TeamsMessage } from "@/app/corporate-v2/surfaces/teams";
 import {
   CHIP_STATE,
@@ -608,6 +609,12 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
     );
   }
 
+  /* A narrow screen shows the computer or the iPhone, one at a time
+   * (inbox/deskSide.tsx); the incident decides which, then the
+   * report's channel (a call on the iPhone, an email or a Teams message on
+   * the computer), and a ringing call puts a dot on the iPhone. */
+  const onPhone = ui.phone.k === "call" || channel === "call" || (!channel && inc.art === "phone");
+  const sides = useDeskSwitch(onPhone ? "phone" : "computer", `${ii}:${channel ?? ""}:${ui.phone.k}`, { phone: ui.phone.k === "call" && !ui.phone.connected }, inc.art === "laptop" ? { computer: "Photo" } : undefined);
   const apps: TaskbarApp[] = [
     { id: "explorer", label: "File Explorer", icon: TB_ICON.explorer },
     { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge, running: hasEdge, active: ui.desk === "edge" && hasEdge, onClick: hasEdge ? () => setUi(ii, (u) => ({ ...u, desk: "edge" })) : undefined },
@@ -629,7 +636,8 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
   }
 
   return (
-    <div className="ibx-screen cm8" data-incident={inc.art} data-stage={stage}>
+    <div className="ibx-screen cm8" data-incident={inc.art} data-stage={stage} data-side={sides.side}>
+      {sides.sw}
       {inc.art === "laptop" ? (
         <div className="cm8-scene">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import type { MomentsPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
+import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { OutlookSurface, Av, bodyText, type MailFolder, type MailItem, type Person, type ReportHow } from "@/app/corporate-v2/surfaces/outlook";
 import { IPhone, LockScreen, IncomingCall, InCall, AppIcon as PhoneAppIcon, type Caption } from "@/app/corporate-v2/surfaces/phone";
 import { WinDesk, TB_ICON, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
@@ -83,8 +84,8 @@ const HOW_OPEN: Record<App, ReactNode> = {
 };
 
 const HOW_LOOK: Record<App, ReactNode> = {
-  outlook: <>Look behind it first: hover over the sender&rsquo;s name, and over any link or button.</>,
-  teams: <>Look behind it first: hover over the name.</>,
+  outlook: <>Look behind it first: tap or hover over the sender&rsquo;s name, and hover over any link or button (on a phone, press and hold it).</>,
+  teams: <>Look behind it first: tap or hover over the name.</>,
   phone: null,
 };
 
@@ -427,6 +428,10 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
   const badges = { outlook: unreadIn("inbox"), teams: chats.filter((c) => c.unread).length };
   const clock = at >= 0 ? items[at].time : items[0]?.time ?? "08:52";
 
+  /* A narrow screen shows the computer or the iPhone, one at a time
+   * (inbox/deskSide.tsx); the moment in front decides which,
+   * and a ringing call or a new toast puts a dot on its side. */
+  const sides = useDeskSwitch(focus !== null && items[focus].app === "phone" ? "phone" : "computer", focus ?? -1, { phone: call?.state === "ringing", computer: toast !== null });
   const apps: TaskbarApp[] = [
     { id: "explorer", label: "File Explorer", icon: TB_ICON.explorer },
     { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge },
@@ -496,7 +501,8 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
   }
 
   return (
-    <div className="ibx-screen cm1">
+    <div className="ibx-screen cm1" data-side={sides.side}>
+      {sides.sw}
       <div className="ibx-monitor">
         <WinDesk apps={apps} time={clock} date={day?.numeric ?? ""} overlay={overlay}>
           {desk === "outlook" ? (
