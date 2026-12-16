@@ -3,6 +3,8 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
+import { TOOLS } from "@/app/ai-cleared/engine/types";
+import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { FLUENT_MODULE_312, LESSON, QUIZ, TRANSCRIPT } from "./module312";
 
 /* Module 312: a lesson and a quiz from an expert's transcript, checked
@@ -44,7 +46,7 @@ describe("AI Fluent 312, From expert to lesson", () => {
 
   it("teaches every word of the promise and the title", () => {
     const learn = strings(M.learn).join(" ").toLowerCase();
-    for (const w of ["expert", "knows", "lesson", "quiz", "steps", "her order", "standards", "check", "trained", "training is right"]) expect(learn, w).toContain(w);
+    for (const w of ["expert", "knows", "lesson", "quiz", "steps", "their order", "standards", "check", "trained", "training is right"]) expect(learn, w).toContain(w);
   });
 
   it("says she agreed to be recorded and knows what for, and the transcript names no guests or rooms", () => {
@@ -52,7 +54,7 @@ describe("AI Fluent 312, From expert to lesson", () => {
     expect(P.scene).toContain("The transcript names no guests and no room numbers.");
     expect(doc("transcript").meta).toMatch(/with her agreement, for a training lesson\. No guests or room numbers\./);
     expect(heard).not.toMatch(/\broom \d|\d{3}\b|\b(Mr|Mrs|Ms|Miss)\b|guest's name/i);
-    expect(card("Her agreement").body).toMatch(/Record only if she agrees\./);
+    expect(card("Their agreement").body).toMatch(/Record only if they agree\. Use it for nothing else, and delete it when your company's rules say\./);
   });
 
   it("swaps two steps whose order matters, and the transcript says why", () => {
@@ -104,9 +106,32 @@ describe("AI Fluent 312, From expert to lesson", () => {
   });
 
   it("teaches the limit: experts skip what they do without thinking, and only she answers", () => {
-    expect(card("Ask her").body).toMatch(/The AI can write the questions\. Only she can answer them\./);
-    expect(card("Ask her").tag).toBe('"What did I leave out?"');
+    expect(card("Ask the expert").body).toMatch(/The AI can write the questions\. Only the expert can answer them\./);
+    expect(card("Ask the expert").tag).toBe('"What did I leave out?"');
     expect(card("Never the AI's guess").body).toMatch(/never into the lesson as the AI's guess/);
+  });
+
+  it('says the expert and they outside the practice, where the expert could be anyone', () => {
+    const general = [M.promise, ...strings(M.learn), ...block.prove.filter((q) => !/chef/.test(q.kind === "choose" ? q.scenario ?? "" : "")).flatMap((q) => strings(q))].join(" ");
+    expect(general).not.toMatch(/\b(she|her|hers)\b/i);
+    expect(M.promise).toContain("the expert's steps, in their order, with their standards, checked by the expert");
+  });
+
+  it("asks the manager when a step clashes with the company's rules, and proves it", () => {
+    expect(card("A habit, or the rule?").body).toBe("One person's habit is not your company's rule. If a step clashes with your company's own rules, above all a safety rule, ask your manager before it goes in.");
+    const q = block.prove.find((p) => p.kind === "choose" && /safety rules/.test(p.scenario ?? ""));
+    if (!q || q.kind !== "choose") throw new Error("clash question");
+    expect(q.options[q.answer]).toBe("Ask your manager before it goes in.");
+    expect(q.why).toMatch(/above all a safety rule, ask your manager before it goes in\./);
+    /* the question that repeated the leave-out card has gone */
+    expect(all).not.toMatch(/fill in the steps the expert left out/);
+  });
+
+  it("shows reading files in your tool, before the key card", () => {
+    const tf = M.learn.find((L) => L.kind === "toolFacts");
+    expect(tf && tf.kind === "toolFacts" && tf.topics).toEqual(["files"]);
+    expect(M.learn.indexOf(tf!)).toBe(M.learn.length - 2);
+    for (const t of TOOLS) expect(factsFor(t, ["files"]).length, t).toBeGreaterThan(0);
   });
 
   it("ends on her reading it and watching one person try it, and never says it is ready", () => {
