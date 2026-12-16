@@ -133,6 +133,14 @@ describe("the final assessment", () => {
     }
   });
 
+  it("a retake draws a different set of questions", () => {
+    const key = () => drawFinal(M, block.prove).map((i) => i.stem + (i.scenario ?? "")).sort().join("|");
+    let same = 0;
+    for (let k = 0; k < 20; k++) if (key() === key()) same++;
+    expect(FINAL_BANK.length).toBeGreaterThanOrEqual(20);
+    expect(same).toBeLessThanOrEqual(1);
+  });
+
   it("its own five items have one right answer each, options of similar length, the right one not always longest", () => {
     expect(block.prove).toHaveLength(5);
     let longest = 0;

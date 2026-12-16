@@ -545,7 +545,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const lead = passed
       ? isFinal
         ? courseDone
-          ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
+          ? library
+            ? `You passed the final assessment with ${correct} of ${proveSet.length}. That completes the course, and it is on your record. Any module you have not done stays open to you.`
+            : `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
           : library
             ? `You passed the final assessment with ${correct} of ${proveSet.length}. Pass the rest of the core and four of your own modules, and the course is complete.`
             : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
