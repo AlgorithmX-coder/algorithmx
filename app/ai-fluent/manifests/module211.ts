@@ -190,7 +190,7 @@ export const FLUENT_MODULE_211: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · before and after the photo",
       heading: "Two checks before, two after.",
-      lead: "A few seconds with the crop tool saves the worst slip.",
+      lead: "A few seconds with the crop tool can stop the worst slip.",
       cards: [
         { title: "Crop to the job", tag: "Before", tint: "warn", body: "Cut out codes, passwords, bank details, faces and other people's letters. Codes never go in, even in your company's account. Photos inside someone's home go in only if your company says so." },
         { title: "Close, straight and bright", tag: "Before", body: "Fill the frame with the writing, hold the phone square to it, and avoid shadows and glare." },
