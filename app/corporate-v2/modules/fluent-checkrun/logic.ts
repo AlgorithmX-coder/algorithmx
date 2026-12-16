@@ -100,6 +100,10 @@ export function summaryOf(p: CheckRunPractise, s: CheckState): CheckSummary[] {
 /* ---------- the phone ---------- */
 
 /* The phone's status bar time: the practice's own, or the default. */
+/* The line above every check practice's brief. It says what the screen is
+ * for, and claims nothing about the answer. */
+export const BRIEF_EYEBROW = "Practise · Before you start";
+
 export const PHONE_CLOCK = "17:42";
 export const phoneClock = (p: Pick<CheckRunPractise, "clock">) => (p.clock && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.clock) ? p.clock : PHONE_CLOCK);
 

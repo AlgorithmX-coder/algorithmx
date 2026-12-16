@@ -22,7 +22,7 @@ import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/pra
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { Photo } from "./Photo";
 import { DIM, dimLabelAt, doorPaths, TAG, tagAt, wallOf, wallPieces, windowRect } from "./plan";
-import { current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
+import { BRIEF_EYEBROW, current, followsOf, lineKey, pickState, reduceCheck, START_CHECK, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
 export default function CheckRunPractice({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, learnerName, tool }: PracticeProps<CheckRunPractise>) {
   const reducer = useMemo(() => (s: CheckState, a: CheckAction) => reduceCheck(p, s, a), [p]);
@@ -45,7 +45,7 @@ export default function CheckRunPractice({ practise: p, index, manifest, track, 
   let coach: PracticeCoach;
   if (s.at < 0) {
     coach = {
-      eyebrow: "Practise · it says it is finished",
+      eyebrow: BRIEF_EYEBROW,
       title: fill(p.title),
       task: fill(p.task),
       children: (

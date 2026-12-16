@@ -4,7 +4,7 @@
 
 import type { CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeCoach } from "@/app/corporate-v2/player/practice/types";
-import { current, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
+import { BRIEF_EYEBROW, current, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
 export function checkCoach({
   p,
@@ -30,7 +30,7 @@ export function checkCoach({
   const st = current(p, s);
   if (s.at < 0) {
     return {
-      eyebrow: "Practise · it says it is finished",
+      eyebrow: BRIEF_EYEBROW,
       title: fill(p.title),
       task: fill(p.task),
       children: (
