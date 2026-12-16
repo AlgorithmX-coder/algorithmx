@@ -160,3 +160,30 @@ export function framing(total: number): { eyebrow: string; summaryTitle: string;
     ? { eyebrow: "Practise · one incoming call", summaryTitle: "That was the call.", stripLabel: "The call", endLabel: "Done", toSummary: "See how it went" }
     : { eyebrow: "Practise · a week of incoming calls", summaryTitle: "That was your week.", stripLabel: "Calls this week", endLabel: "Week done", toSummary: "See your week" };
 }
+
+/* ---------- a week dated from today ---------- */
+
+const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const LONG_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/* The date a call at "Fri 11:20" falls on when its practice says
+ * after: "Thu": the first Friday after the last Thursday on or before
+ * today. The meeting the module showed is dated that Thursday (AI Fluent's
+ * meetingDate), so the call is always after it. */
+export function callDate(time: string, after: string, today: Date): Date {
+  const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  d.setDate(d.getDate() - ((d.getDay() - SHORT_DAYS.indexOf(after) + 7) % 7));
+  const want = SHORT_DAYS.indexOf(time.split(" ")[0]);
+  if (want < 0) return d;
+  do d.setDate(d.getDate() + 1);
+  while (d.getDay() !== want);
+  return d;
+}
+
+/* That date as the taskbar clock and the lock screen show it. */
+export function datedClock(time: string, d: Date): { time: string; date: string; lock: string } {
+  const hm = time.split(" ")[1] ?? time;
+  const date = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+  return { time: hm, date, lock: `${LONG_DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}` };
+}

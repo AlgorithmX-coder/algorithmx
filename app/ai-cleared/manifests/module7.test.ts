@@ -68,3 +68,34 @@ describe("AI Cleared Module 7, Meetings, voices and fakes", () => {
     expect(text).not.toMatch(/required by law|the law says|illegal/i);
   });
 });
+
+describe("Module 7 review fixes", () => {
+  it("asks everyone before the transcript starts, and the minutes say so", () => {
+    const lines = OPS_MEETING.transcript!.map((l) => l.line);
+    const asked = lines.findIndex((l) => /is everyone fine with me turning on the transcript/i.test(l));
+    const started = lines.findIndex((l) => /It is on now/.test(l));
+    expect(asked).toBe(0);
+    expect(started).toBeGreaterThan(asked);
+    expect(lines.slice(0, started).join(" ")).not.toMatch(/I have started/);
+    expect(MINUTES.sentences[0]).toMatch(/asked first/);
+  });
+
+  it("teaches looking the number up and dialling it, never a number on the screen or from the caller", () => {
+    expect(text).not.toMatch(/number you (already )?hold/);
+    expect(text).toMatch(/faked call can show the real number/);
+    expect(text).toMatch(/Never use a number they give you/);
+  });
+
+  it("says of Arup only what the source says, and makes no absolute promise", () => {
+    expect(text).toMatch(/confirmed it was the victim of a fraud, reported at about £20m/);
+    expect(text).not.toMatch(/lost about £20m/);
+    expect(text).not.toMatch(/cannot be\./);
+    expect(text).not.toMatch(/happy to be checked/);
+    expect(text).toMatch(/should be fine with being checked/);
+  });
+
+  it("dates the call from the meeting, the day after it", () => {
+    expect(CALL.after).toBe("Thu");
+    expect(CALL.calls[0].time.startsWith("Fri ")).toBe(true);
+  });
+});

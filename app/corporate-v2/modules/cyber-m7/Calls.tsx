@@ -12,7 +12,7 @@
  * summary are the live player's (ClearedPlayer.tsx, the "calls" screen). */
 
 import "./calls.css";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { IPhone, IncomingCall as PhoneIncoming, InCall, LockScreen, type Caption } from "@/app/corporate-v2/surfaces/phone";
@@ -22,8 +22,10 @@ import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/w
 import { ToastStack } from "@/app/corporate-v2/surfaces/windows/Toast";
 import {
   bestOn,
+  callDate,
   clockOf,
   coachOptionsAt,
+  datedClock,
   framing,
   headline,
   holdFor,
@@ -41,6 +43,12 @@ import { drawnPictures, pictureKey, videoPeople, type CallerPictures } from "./p
 const KIND = { voice: "Voice call", video: "Video call" } as const;
 const TONE = { best: "ok", ok: "warn", wrong: "crit" } as const;
 const LOCK_DATE: Record<string, string> = { Mon: "Monday 30 November", Tue: "Tuesday 1 December", Wed: "Wednesday 2 December", Thu: "Thursday 3 December", Fri: "Friday 4 December" };
+
+/* Today, on the client only (the server renders no date), for a week dated
+ * from today. A date string, so the snapshot is stable within a day. */
+const noSubscribe = () => () => {};
+const todayOnClient = () => new Date().toDateString();
+const noDateOnServer = () => null;
 
 type Props = PracticeProps<CallsPractise> & {
   /* What each person's camera shows on a video call, by pictureKey. Leave
@@ -295,7 +303,10 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
 
   /* ---------- the screen ---------- */
 
-  const clock = clockOf(summary ? calls[total - 1].time : call.time);
+  const today = useSyncExternalStore(noSubscribe, todayOnClient, noDateOnServer);
+  const clockTime = summary ? calls[total - 1].time : call.time;
+  const dated = practise.after ? (today ? datedClock(clockTime, callDate(clockTime, practise.after, new Date(today))) : { time: clockOf(clockTime).time, date: "", lock: "" }) : null;
+  const clock = dated ?? clockOf(clockTime);
   const ringing = !summary && !pickedUp;
   const video = !summary && call.kind === "video";
   const inMeeting = video && pickedUp && !isClosed;
@@ -361,7 +372,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
       screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} />;
     } else {
       statusLeft = "EE";
-      screen = <LockScreen date={LOCK_DATE[day] ?? LOCK_DATE.Fri} time={clock.time} notifications={[]} />;
+      screen = <LockScreen date={dated ? dated.lock : (LOCK_DATE[day] ?? LOCK_DATE.Fri)} time={clock.time} notifications={[]} />;
     }
     phone = (
       <div className="cm7-phone">

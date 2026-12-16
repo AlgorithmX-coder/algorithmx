@@ -26,9 +26,11 @@ export const OPS_MEETING: AttachedDocument = {
   title: "Thursday operations meeting",
   kind: "Meeting recap, Thursday, 12 minutes",
   transcript: [
-    { who: "Hannah Okafor", line: "Morning, all. I have started the transcript and the recap, as usual. Is everyone fine with that?" },
+    { who: "Hannah Okafor", line: "Morning, all. Before we start: is everyone fine with me turning on the transcript and the recap?" },
     { who: "Ravi Mehta", line: "Fine by me." },
-    { who: "Claire Dunmore", line: "Yes. First thing: Harbour Cleaning emailed on Tuesday to say their bank details have changed." },
+    { who: "Claire Dunmore", line: "Yes, go ahead." },
+    { who: "Hannah Okafor", line: "Thanks. It is on now. Claire, you first." },
+    { who: "Claire Dunmore", line: "Harbour Cleaning emailed on Tuesday to say their bank details have changed." },
     { who: "Claire Dunmore", line: "Nothing changes until I have rung them on the number in our supplier file. Friday's invoice goes to the account we already hold, unless I tell you otherwise in person." },
     { who: "Hannah Okafor", line: "Understood. The office move: the van is booked for the 14th, and Ravi has the floor plan." },
     { who: "Ravi Mehta", line: "I will send the floor plan round by Monday. Desks are labelled by team." },
@@ -49,7 +51,7 @@ const MINUTES: SpotPractise = {
   task: "This is {{firm.name}}'s account, and your company allows meeting notes in it. Read {{tool}}'s minutes of Thursday's meeting against the transcript. One sentence says something nobody said. Click it.",
   prompt: "Write the minutes of this meeting: decisions, then actions with owner and date.",
   sentences: [
-    "Hannah started the transcript and the recap, and everyone agreed.",
+    "Hannah asked first, and started the transcript and the recap once everyone agreed.",
     "Decided: Harbour Cleaning's new bank details are confirmed, and Friday's invoice goes to the new account.",
     "The office move van is booked for the 14th.",
     "Action: Ravi sends the floor plan round by Monday.",
@@ -63,8 +65,9 @@ const MINUTES: SpotPractise = {
 
 const CALL: CallsPractise = {
   kind: "calls",
-  task: "Friday morning, and your phone rings. Answer it, read what the caller says, and choose what you do at each turn.",
-  scene: "{{firm.name}}'s rule for any unusual payment request by phone or video: end the call and ring the person on a number you already hold.",
+  after: "Thu",
+  task: "Friday morning, the day after the meeting, and your phone rings. Answer it, read what the caller says, and choose what you do at each turn.",
+  scene: "{{firm.name}}'s rule for any unusual payment request by phone or video: hang up, look the number up yourself, and dial it.",
   calls: [
     {
       kind: "voice",
@@ -85,9 +88,9 @@ const CALL: CallsPractise = {
               label: "Hang up and ring Claire on the directory number",
               say: "I will ring you straight back on the number in the directory.",
               reply: "There is no time for that, I am about to go into a meeting.",
-              then: "You end the call anyway and ring 07700 900417 from the company directory. Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
+              then: "You end the call anyway, look Claire up in the company directory and dial 07700 900417 yourself. It is the same number your screen showed: the scam had faked it. This time Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
               grade: "best",
-              why: "A voice can be copied and the name on your screen can be faked. A call you make, to a number you already hold, reaches the real Claire. The push not to ring back was the tell.",
+              why: "A voice can be copied, and a faked call can even show the real number. Hanging up and dialling the number yourself reaches the real Claire. The push not to ring back was the tell.",
             },
             {
               label: "Ask about Thursday's meeting",
@@ -103,14 +106,14 @@ const CALL: CallsPractise = {
               reply: "Brilliant, thank you. Remember, keep it between us.",
               then: "The payment goes to an account Harbour Cleaning has never held. Claire was in a board meeting all morning.",
               grade: "wrong",
-              why: "Money, a new account, a deadline and secrecy: four tells in one call. The voice sounded like Claire and her name was on your screen, but both can be faked. End the call and ring her on a number you already hold.",
+              why: "Money, a new account, a deadline and secrecy: four tells in one call. The voice sounded like Claire and her name was on your screen, but both can be faked. Hang up, look her number up yourself, and dial it.",
             },
             {
               label: "Ask her to confirm by email",
               say: "Could you email me to confirm, and I will do it then?",
               reply: "Fine, I will send it from my phone in a minute. Just be ready.",
               grade: "ok",
-              why: "Writing is better than nothing, but an email can come from a lookalike address. The check that settles it is a call you make, to a number you hold.",
+              why: "Writing is better than nothing, but an email can come from a lookalike address. The check that settles it is a call you dial yourself, to a number you looked up.",
               next: 1,
             },
           ],
@@ -121,9 +124,9 @@ const CALL: CallsPractise = {
               label: "Hang up and ring Claire on the directory number",
               say: "I am going to hang up and ring you on the directory number.",
               reply: "Fine. But if we lose Harbour, that is on you.",
-              then: "You ring 07700 900417 from the company directory. Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
+              then: "You look Claire up in the company directory and dial 07700 900417 yourself: the same number your screen showed, because the scam had faked it. Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
               grade: "best",
-              why: "A ready answer and a threat are not proof. Your call to a number you hold reached the real Claire, and she knew nothing about it.",
+              why: "A ready answer and a threat are not proof. The number you dialled yourself reached the real Claire, and she knew nothing about it.",
             },
             {
               label: "Make the payment",
@@ -131,7 +134,7 @@ const CALL: CallsPractise = {
               reply: "Thank you. Keep it between us.",
               then: "The payment goes to an account Harbour Cleaning has never held. Claire was in a board meeting all morning.",
               grade: "wrong",
-              why: "A deadline and a ready answer are pressure, not proof. End the call and ring Claire on a number you already hold.",
+              why: "A deadline and a ready answer are pressure, not proof. Hang up, look Claire's number up yourself, and dial it.",
             },
             {
               label: "Say no and leave it there",
@@ -139,13 +142,13 @@ const CALL: CallsPractise = {
               reply: "Your choice.",
               then: "The payment waits. But nobody at {{firm.name}} knows someone is ringing staff as Claire.",
               grade: "ok",
-              why: "Nothing paid, which matters most. Now ring Claire on a number you hold, and tell {{firm.contact}} so they can warn everyone else.",
+              why: "Nothing paid, which matters most. Now look Claire's number up and dial it yourself, and tell {{firm.contact}} so they can warn everyone else.",
             },
           ],
         },
       ],
       genuine: false,
-      truth: "Not Claire. Her voice was copied from a talk she gave online, and her number was faked on your screen. Harbour's bank details had not changed: Tuesday's email was part of the same scam.",
+      truth: "Not Claire. Her voice was copied from a talk she gave online, and her real number was faked on your screen. Harbour's bank details had not changed: Tuesday's email was part of the same scam.",
     },
   ],
 };
@@ -153,7 +156,7 @@ const CALL: CallsPractise = {
 const PROVE: ProveItem[] = [
   { kind: "choose", stem: "A tool is about to transcribe your meeting. What do you do?", options: ["Tell everyone it is on, before it starts.", "Start it, and mention it in the minutes.", "Start it only if the meeting runs long."], answer: 0, why: "Everyone should know before it starts. In Teams, everyone in the meeting sees a notice when transcription starts." },
   { kind: "choose", scenario: "The AI minutes say: \"Decided: the new supplier is confirmed.\" You remember it being talked about, not agreed.", stem: "What do you do?", options: ["Check the transcript and correct it first.", "Send the minutes on; the tool was there.", "Leave it: others can correct it later on."], answer: 0, why: "Minutes read well even when they are wrong. A maybe written up as a yes is the mistake that costs money." },
-  { kind: "choose", scenario: "A video call from your managing director asks for an urgent payment to a new account, and says keep it quiet. Her face and voice look right.", stem: "What do you do?", options: ["End it and ring her on a number you hold.", "Pay it: the face and the voice both match.", "Ask her to send the account details by text."], answer: 0, why: "Faces and voices can be faked: Arup lost about £20m after a call like this. A call you make to a number you hold cannot be." },
+  { kind: "choose", scenario: "A video call from your managing director asks for an urgent payment to a new account, and says keep it quiet. Her face and voice look right.", stem: "What do you do?", options: ["Hang up and dial her number from the directory.", "Pay it: the face and the voice both match.", "Ask her to send the account details by text."], answer: 0, why: "Faces and voices can be faked: Arup was the victim of a fraud like this, reported at about £20m. Dialling a number you looked up yourself is the check the caller cannot control." },
   { kind: "choose", stem: "Which is the strongest sign that a call is fake?", options: ["Money, secrecy and a deadline, all at once.", "A slightly jumpy picture or a flat voice.", "A caller who is not in your contacts list."], answer: 0, why: "The tell is the request. A good fake looks and sounds right; it still has to ask for money, quickly and quietly." },
   { kind: "choose", scenario: "An attendee called \"Notes bot\" has joined your team meeting. Nobody mentions adding it.", stem: "What do you do?", options: ["Ask the organiser who added it, then go on.", "Carry on: a note-taker is useful to all.", "Ignore it unless someone says something private."], answer: 0, why: "An unknown note-taker can send the whole meeting to the company behind it. Find out whose it is first." },
 ];
@@ -206,10 +209,10 @@ export const MODULE_7: ModuleManifest = {
       heading: "Fake voices and faces",
       lead: "AI can copy a voice, and a face on a video call, well enough to fool people who know them.",
       cards: [
-        { title: "It has happened", tint: "R", body: "In 2024 the engineering company Arup confirmed it lost about £20m after video calls in which fake voices and images of senior staff were used.", sources: [ARUP] },
+        { title: "It has happened", tint: "R", body: "In 2024 the engineering company Arup confirmed it was the victim of a fraud, reported at about £20m, in which fake voices and images were used.", sources: [ARUP] },
         { title: "The tell is the request", tint: "warn", body: "Do not count on a jumpy picture or an odd voice. Watch what they ask for: money, a new account, secrecy, today." },
-        { title: "Your screen can be faked", tint: "I", body: "The name and number on your screen can be faked. Check using contact details you found yourself, as UK Finance's Take Five advice puts it.", sources: [TAKE_FIVE] },
-        { title: "Real people wait", tint: "ok", body: "Anyone genuine is happy to be checked. Pressure not to check is the warning." },
+        { title: "Your screen can be faked", tint: "I", body: "A faked call can show the real person's name and number. So hang up and dial it yourself, using contact details you found yourself, as UK Finance's Take Five advice puts it.", sources: [TAKE_FIVE] },
+        { title: "Real people wait", tint: "ok", body: "Anyone genuine should be fine with being checked. Pressure not to check is the warning." },
       ],
     },
     {
@@ -220,7 +223,7 @@ export const MODULE_7: ModuleManifest = {
       more: "Show step {n}",
       items: [
         { title: "End the call politely.", body: "Say you will ring back. You do not have to decide who they are while they are on the line." },
-        { title: "Ring them on a number you already hold.", body: "From your contacts, the company directory or the supplier file. Not a number they gave you, and not the one on your screen." },
+        { title: "Look the number up, and dial it yourself.", body: "In your contacts, the company directory or the supplier file. Never use a number they give you. A faked call can show the real number, which is why you hang up and dial it yourself." },
         { title: "Tell {{firm.contact}}.", body: "Even if it was genuine. If it was not, someone else may get the same call next." },
       ],
     },

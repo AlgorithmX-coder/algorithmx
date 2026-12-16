@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_7 } from "@/app/cyber-awareness/manifests/module7";
-import { clockOf, coachOptionsAt, displayName, framing, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
+import { callDate, clockOf, coachOptionsAt, datedClock, displayName, framing, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
 
 const CALLS = (Object.values(AWARENESS_MODULE_7.tracks)[0]!.practise as CallsPractise).calls;
 const byCaller = (name: string, genuine?: boolean) => CALLS.findIndex((c) => c.caller === name && (genuine === undefined || c.genuine === genuine));
@@ -134,5 +134,26 @@ describe("framing", () => {
   it("words a single call as one call and five as a week", () => {
     expect(framing(1)).toMatchObject({ eyebrow: "Practise · one incoming call", summaryTitle: "That was the call.", toSummary: "See how it went" });
     expect(framing(5)).toMatchObject({ eyebrow: "Practise · a week of incoming calls", summaryTitle: "That was your week.", toSummary: "See your week" });
+  });
+});
+
+describe("a week dated from today", () => {
+  it("puts a Friday call on the day after the last Thursday on or before today, every day of the week", () => {
+    for (let k = 0; k < 14; k++) {
+      const today = new Date(2026, 11, 7 + k, 9, 30);
+      const meeting = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      meeting.setDate(meeting.getDate() - ((meeting.getDay() - 4 + 7) % 7));
+      const call = callDate("Fri 11:20", "Thu", today);
+      expect(call.getDay()).toBe(5);
+      expect((call.getTime() - meeting.getTime()) / 86400000).toBe(1);
+    }
+  });
+
+  it("shows the date as the taskbar and lock screen do", () => {
+    expect(datedClock("Fri 11:20", new Date(2026, 11, 11))).toEqual({ time: "11:20", date: "11/12/2026", lock: "Friday 11 December" });
+  });
+
+  it("leaves Cyber Awareness on its fixed week", () => {
+    expect((Object.values(AWARENESS_MODULE_7.tracks)[0]!.practise as CallsPractise).after).toBeUndefined();
   });
 });
