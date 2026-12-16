@@ -19,6 +19,7 @@ import ClearedM3Reframe from "@/app/corporate-v2/modules/cleared-m3/ReframeEntry
 import FluentSpot from "@/app/corporate-v2/modules/fluent-check/SpotEntry";
 import FluentSources from "@/app/corporate-v2/modules/fluent-check/SourcesEntry";
 import FluentLoop from "@/app/corporate-v2/modules/fluent-loop/LoopEntry";
+import FluentBins from "@/app/corporate-v2/modules/fluent-library/BinsEntry";
 
 /* Every practice kind the manifests use, mapped to its v2 component. A
  * kind still on the placeholder shows a clearly labelled stand-in. To add
@@ -58,6 +59,7 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   loop: { component: FluentLoop as PracticeComponent, built: () => true },
   spot: { component: FluentSpot as PracticeComponent, built: () => true },
   sources: { component: FluentSources as PracticeComponent, built: () => true },
+  bins: { component: FluentBins as PracticeComponent, built: () => true },
 };
 
 export function practiceEntry(pr: Practise): PracticeEntry {
