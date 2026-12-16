@@ -46,4 +46,11 @@ describe("AiRulesBlock", () => {
       for (const name of ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"]) expect(out).toContain(`>${name}<`);
     }
   });
+
+  it("adds a module's own line under the rules, and nothing when it has none", () => {
+    const with1 = renderToStaticMarkup(<AiRulesBlock panel={aiRulesPanelFor(null, null)} names={CLASS_DEFAULT_NAME} extra="If you work for yourself, use a business account." />);
+    expect(with1).toContain("cvp-airules-extra");
+    expect(with1).toContain("If you work for yourself, use a business account.");
+    expect(html(null, null)).not.toContain("cvp-airules-extra");
+  });
 });
