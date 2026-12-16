@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
+import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { COP_PREFS, CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
 import "./copilot.css";
@@ -51,7 +51,9 @@ export default function Copilot(props: ToolProps) {
   const sim = useSim();
   const [prefs, setPref] = usePrefs(COP_PREFS);
   const [mode, setMode] = useState(0);
-  const [rail, setRail] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(rootRef);
+  const [rail, setRail] = useRail(narrow);
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -137,7 +139,7 @@ export default function Copilot(props: ToolProps) {
   );
 
   return (
-    <div className="cop" data-theme={shownTheme} data-rail={rail ? "open" : "closed"}>
+    <div className="cop" data-theme={shownTheme} ref={rootRef} data-narrow={narrow ? "true" : undefined} data-rail={rail ? "open" : "closed"}>
       <aside className="cop-rail">
         <div className="cop-rail-head">
           {rail && <span className="cop-word">Copilot</span>}
