@@ -210,6 +210,13 @@ describe("AI Cleared add-ons", () => {
     expect(JSON.stringify(getModule(24))).toMatch(/If there is historical bias in the data a tool learned from/);
   });
 
+  it("children: KCSIE links the part one page its words come from, and pupils' work keeps the copyright exception", () => {
+    const children = JSON.stringify(getModule(25));
+    expect(children).toMatch(/keeping-children-safe-in-education--2\/part-one-overview-for-all-staff/);
+    expect(children).not.toMatch(/keeping-children-safe-in-education--2"/);
+    expect(children).toMatch(/an exception to copyright applies/);
+  });
+
   it("health: says only what the NHS page says, a consideration and not a requirement", () => {
     const health = JSON.stringify(getModule(22));
     expect(health).not.toMatch(/says the same/);
