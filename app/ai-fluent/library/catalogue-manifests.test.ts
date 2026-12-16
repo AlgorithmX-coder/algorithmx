@@ -48,6 +48,7 @@ const OLD_PROMISES: Record<number, string> = {
   320: "Get the right information out of a drawing without trusting it to measure.",
   323: "Turn a site visit into a draft without a word you did not see.",
   324: "Finish the paperwork before you leave site.",
+  325: "Use AI to find what you missed, never to sign your risk assessment.",
   326: "Turn a photo and a voice note into a quote you would send.",
 };
 const STOP = new Set(["and", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
