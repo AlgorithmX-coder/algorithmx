@@ -1450,7 +1450,7 @@ export const TOOL_FACTS: ToolFact[] = [
     tool: "copilot",
     topic: "docs",
     feature: "Word edits the document itself",
-    detail: "Copilot in Word opens with editing on and changes the document directly. Its edits can be undone, and Chat only stops it changing anything.",
+    detail: "Copilot in Word opens with editing on and changes the document directly. Its edits can be undone. The \"Chat only\" setting stops it changing anything.",
     uk: "not-stated",
     plan: "M365 Copilot; Basic may be limited",
     source: "https://support.microsoft.com/en-us/word/welcome-to-copilot-in-word",

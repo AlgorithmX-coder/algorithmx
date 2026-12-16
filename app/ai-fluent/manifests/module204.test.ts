@@ -151,6 +151,20 @@ describe("AI Fluent 204, Documents and slides you can send", () => {
     for (const f of factsFor("chatgpt", ["docs"])) if (/Word/.test(f.feature)) expect(f.detail).toContain("save a copy first");
   });
 
+  it("says the tool can slip, not that it always does", () => {
+    expect(all).toContain("It can also write numbers that look right without working them out, make promises sound stronger than you can keep, and add offers nobody agreed.");
+    expect(all).toContain("it can add them to sound persuasive");
+    expect(all).not.toMatch(/It also writes|it adds them|A deck makes claims|A deck fills gaps|\" becomes \"/);
+  });
+
+  it("keeps its plan note in line with its own tool screen", () => {
+    const note = LIBRARY.find((m) => m.n === 204)!.needs!;
+    expect(note).toBe("In ChatGPT, slides made inside the chat need a paid plan. The Word and PowerPoint add-ins are on every plan, with limits on free ones.");
+    for (const f of factsFor("chatgpt", ["docs"])) expect(f.plan).toMatch(/^Every plan/);
+    const word = factsFor("copilot", ["docs"]).find((f) => /Word/.test(f.feature))!;
+    expect(word.detail).toContain("Its edits can be undone. The \"Chat only\" setting stops it changing anything.");
+  });
+
   it("builds on the player: Learn, one practice, five Prove items", () => {
     const screens = buildScreens(M, practisesOf(block), 5, DEFAULT_FIRM);
     expect(screens.filter((s) => s.kind === "practise")).toHaveLength(1);

@@ -104,7 +104,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "notes", right: ["n-nuts"], hint: "Look for allergens." },
       found: "Found it: you cannot promise nut-free.",
       missed: "It was the allergen line: the kitchen handles nuts.",
-      why: "Your notes say the kitchen handles nuts, so you cannot promise nut-free food. Someone with a nut allergy could rely on that slide. A deck makes claims sound stronger than your notes: check every promise against what you know.",
+      why: "Your notes say the kitchen handles nuts, so you cannot promise nut-free food. Someone with a nut allergy could rely on that slide. A deck can make claims sound stronger than your notes: check every promise against what you know.",
     },
     {
       id: "agreed",
@@ -115,7 +115,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "reply", right: ["d-discount"], hint: "Look for a price or a term your notes do not give." },
       found: "Found it: 10 per cent off for 12 months.",
       missed: "It was the 12-month discount.",
-      why: "Your notes say a discount is not agreed, and Dee decides. Once a client has seen 10 per cent off, it is hard to take back, and keeping it comes out of your margin. A deck fills gaps with selling lines: take out anything nobody agreed.",
+      why: "Your notes say a discount is not agreed, and Dee decides. Once a client has seen 10 per cent off, it is hard to take back, and keeping it comes out of your margin. A deck can fill gaps with selling lines: take out anything nobody agreed.",
     },
     {
       id: "fix",
@@ -178,7 +178,7 @@ export const FLUENT_MODULE_204: ModuleManifest = {
       kind: "intro",
       eyebrow: "About 20 minutes",
       heading: "Documents and slides you can send.",
-      lead: "Your AI can turn your notes into a finished letter, report or deck, laid out and ready to send. That is the slow part done for you. It also writes numbers that look right without working them out, makes promises sound stronger than you can keep, and adds offers nobody agreed. Your name goes on it, so you check it first.",
+      lead: "Your AI can turn your notes into a finished letter, report or deck, laid out and ready to send. That is the slow part done for you. It can also write numbers that look right without working them out, make promises sound stronger than you can keep, and add offers nobody agreed. Your name goes on it, so you check it first.",
       note: "By the end you will have checked a deck in {{tool}} and caught three things before a client saw them.",
       cta: "See what it does well",
     },
@@ -201,8 +201,8 @@ export const FLUENT_MODULE_204: ModuleManifest = {
       lead: "Each one reads well. Each one goes out in your name.",
       cards: [
         { title: "A number that does not add up", tag: "Price, total, date", tint: "crit", body: "It can write a total that looks right without working it out. A wrong price in a proposal is a price you may have to honour." },
-        { title: "A promise you cannot keep", tag: "Stronger than your notes", tint: "crit", body: "\"Labelled for allergens\" becomes \"allergen-free\". Someone may rely on the stronger version." },
-        { title: "Something nobody agreed", tag: "Selling lines", tint: "crit", body: "A discount, a guarantee, a delivery date: it adds them to sound persuasive. Once the client has read it, it is hard to take back." },
+        { title: "A promise you cannot keep", tag: "Stronger than your notes", tint: "crit", body: "\"Labelled for allergens\" can become \"allergen-free\". Someone may rely on the stronger version." },
+        { title: "Something nobody agreed", tag: "Selling lines", tint: "crit", body: "A discount, a guarantee, a delivery date: it can add them to sound persuasive. Once the client has read it, it is hard to take back." },
       ],
     },
     {
