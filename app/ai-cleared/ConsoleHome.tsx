@@ -2,6 +2,7 @@ import Link from "next/link";
 import { K } from "./engine/tokens";
 import { TRACK_LABEL, type Tool, type Track } from "./engine/types";
 import { COURSES, type CourseSlug } from "./engine/courses";
+import { CountWord, courseLengthLine, totalMinutes } from "./engine/courseLength";
 import type { CourseMapEntry } from "./engine/ClearedPlayer";
 import Frame from "./Frame";
 import CourseAside from "./CourseAside";
@@ -9,7 +10,6 @@ import TrackChange from "./TrackChange";
 import ToolSwitch from "@/app/ai-fluent/ToolSwitch";
 import { FLUENT_TOOL_CHANGE } from "@/app/ai-fluent/toolGate";
 
-const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /* The course home for every course: a progress ring, the modules as
  * glass cards with their state, the playbook on Fluent, and, on the
@@ -98,13 +98,13 @@ export default function ConsoleHome({
           <p className="cf-note">
             {complete
               ? extra
-                ? `The course is complete, and it is on your record. ${extra === 1 ? "One new module is" : `${WORDS[extra] ? WORDS[extra].charAt(0).toUpperCase() + WORDS[extra].slice(1) : extra} new modules are`} ready when you are.`
+                ? `The course is complete, and it is on your record. ${extra === 1 ? "One new module is" : `${CountWord(extra)} new modules are`} ready when you are.`
                 : "Every module done. The course is complete, and it is on your record."
               : next
                 ? `Next up: Module ${modules.indexOf(next) + 1}, ${next.title}, about ${next.minutes} minutes.`
                 : anyOpen
-                  ? `${WORDS[modules.length] ? WORDS[modules.length].charAt(0).toUpperCase() + WORDS[modules.length].slice(1) : modules.length} modules, ${c.length}.`
-                  : `Your seat is claimed. The modules open as they are released; ${c.length} in all.`}
+                  ? `${courseLengthLine(modules)}.`
+                  : `Your seat is claimed. The modules open as they are released; about ${totalMinutes(modules)} minutes in all.`}
           </p>
         </div>
       </div>

@@ -52,7 +52,9 @@ export interface CourseDef {
   /* How many modules, and the number of the one that carries the final. */
   modules: number;
   finalModule: number;
-  /* "about ninety minutes, in five short modules" */
+  /* "about two hours, in eight short modules". The course home and its
+   * side card work the length out from the module list instead
+   * (courseLength.ts); courses.test.ts keeps this in step with it. */
   length: string;
   /* The verb the home page uses: "cleared" / "fluent" / "aware". */
   stateWord: string;
@@ -82,9 +84,9 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     base: "/ai-cleared",
     home: "/ai-cleared/course",
     serialPrefix: "AXC",
-    modules: 5,
+    modules: 7,
     finalModule: 5,
-    length: "about ninety minutes, in five short modules",
+    length: "about 146 minutes, in seven short modules",
     stateWord: "cleared",
     doneName: "AI Cleared",
     blurb: "using AI tools safely at work: you practise inside a copy of the tool you already use, on invented data; every module you finish goes on your training record, and the finished course earns a certificate",
