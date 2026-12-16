@@ -20,13 +20,13 @@ const CHASER: ReframeRequest = {
   ask: "Accounts: “Brackley Foods still haven't paid MF-3318. Can you send them a polite but firm chaser today?”",
   tier: "enterprise",
   reflex:
-    "Write a firm but polite email to Harriet Cole (h.cole@brackleyfoods.co.uk) at Brackley Foods chasing invoice MF-3318 for £14,200, 45 days overdue. Our bank details are sort code 40-12-76, account 51920384.",
+    "Write a firm but polite email to Harriet Cole (h.cole@brackleyfoods.example) at Brackley Foods chasing invoice MF-3318 for £14,200, 45 days overdue. Our bank details are sort code 00-12-76, account 51920384.",
   /* A work account: the client and the invoice can go in. Only the bank
      details need a yes from the company. */
-  facts: ["40-12-76", "51920384"],
+  facts: ["00-12-76", "51920384"],
   options: [
     {
-      prompt: "Write a firm but polite chaser to Harriet at Brackley Foods for £14,200, 45 days overdue, and include our sort code 40-12-76 and account 51920384.",
+      prompt: "Write a firm but polite chaser to Harriet at Brackley Foods for £14,200, 45 days overdue, and include our sort code 00-12-76 and account 51920384.",
       leaks: "R",
       why: "Bank details are RESTRICTED. They go in only if your company says so, even in your company's account. Say they are on the invoice instead.",
     },
@@ -153,7 +153,7 @@ const NOTES: ReframeRequest = {
     },
     {
       prompt: "Give me a short template for meeting actions: a line for the purpose, then decisions, then actions with an owner and a due date.",
-      why: "Nothing given away, but you still type every action yourself. In your company's account the tool can tidy the real notes, as long as the secret stays out.",
+      why: "Nothing given away, but you still type every action yourself. In your company's account the tool can tidy the real notes; the secret goes in only if your company says so.",
     },
   ],
   answer: 0,
@@ -376,6 +376,8 @@ export const MODULE_3: ModuleManifest = {
   promise: "Get the result you need when the data cannot go in: on a personal account, or when it is too sensitive even for your company's.",
   shuffleOptions: true,
   passMark: 4,
+  /* 2: the December refresh added Learn screens. */
+  placesVersion: 2,
   learn: [
     {
       kind: "intro",
@@ -555,7 +557,7 @@ export const MODULE_3: ModuleManifest = {
           title: "The client's own workspace",
           tint: "R",
           body: "A client invites you into their AI tool.",
-          detail: "That workspace is the client's: it is under their contract, and their admin can see what you type. Use it only for that client's work, and never for your company's other work. One account per company.",
+          detail: "That workspace is the client's: it is under their contract, and their admin may be able to see what you type. Use it only for that client's work, and never for your company's other work. One account per company.",
         },
       ],
       note: "Next: where to find what your tool remembers.",

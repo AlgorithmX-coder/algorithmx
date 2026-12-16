@@ -22,6 +22,18 @@ describe("Module 1 refresh", () => {
     expect(cardTitles(heading(MODULE_1, "Three more ways your words leave the chat"))).toEqual(["Memory", "Shared links", "The thumbs buttons"]);
   });
 
+  it("keeps the thumbs card short, with the per-maker detail in its sources", () => {
+    const L = heading(MODULE_1, "Three more ways your words leave the chat");
+    const card = L && L.kind === "cards" ? L.cards?.find((c) => c.title === "The thumbs buttons") : undefined;
+    expect(card?.detail?.length ?? 0).toBeLessThan(200);
+    expect(card?.sources?.map((s) => new URL(s.href).hostname)).toEqual(["help.openai.com", "privacy.claude.com", "support.google.com"]);
+  });
+
+  it("says a client's admin may be able to see what you type, never that they can", () => {
+    const text = JSON.stringify([MODULE_1, MODULE_2, MODULE_3, MODULE_5]);
+    expect(text).not.toMatch(/admin can see what you type/);
+  });
+
   it("keeps the format: the sort practice and five Prove items, pass at four", () => {
     const block = resolveTrack(MODULE_1, "general").block;
     expect(block.practise?.kind).toBe("sort");

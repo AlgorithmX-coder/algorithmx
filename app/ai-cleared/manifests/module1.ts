@@ -26,6 +26,8 @@ export const MODULE_1: ModuleManifest = {
   promise: "Know, from the window in front of you, whether what you type stays private.",
   shuffleOptions: true,
   passMark: 4,
+  /* 2: the December refresh added Learn screens. */
+  placesVersion: 2,
   learn: [
     {
       kind: "intro",
@@ -97,7 +99,12 @@ export const MODULE_1: ModuleManifest = {
           title: "The thumbs buttons",
           tint: "R",
           body: "A thumbs up or down can send the whole chat to the maker, not just your rating.",
-          detail: "On personal ChatGPT, OpenAI says it may use the whole conversation to train its models, even if you switched training off. Anthropic keeps the whole chat for up to five years and may train on it, on Claude's work plans too, unless your company has turned the button off. Google uses feedback even with Gemini History off. So leave the thumbs alone on any chat with work in it, unless your company says otherwise.",
+          detail: "Switching training off does not always stop it: some makers say they may still use a rated chat to improve their models. So leave the thumbs alone on any chat with work in it.",
+          sources: [
+            { label: "OpenAI: feedback and training", href: "https://help.openai.com/en/articles/5722486" },
+            { label: "Anthropic: the thumbs buttons", href: "https://privacy.claude.com/en/articles/7996868" },
+            { label: "Google: Gemini feedback", href: "https://support.google.com/gemini/answer/13594961" },
+          ],
         },
       ],
       note: "The habit: copy the answer instead of sharing the chat, check what the tool remembers, and leave the thumbs alone on anything from work.",

@@ -14,6 +14,8 @@ export const MODULE_2: ModuleManifest = {
   promise: "Know what kind of information you are about to give an AI tool, by pasting, connecting, sharing your screen or sending a photo, and which account it can go into.",
   shuffleOptions: true,
   passMark: 4,
+  /* 2: the December refresh added Learn screens. */
+  placesVersion: 2,
   learn: [
     {
       kind: "intro",
@@ -103,7 +105,7 @@ export const MODULE_2: ModuleManifest = {
         label: "The reflex",
         parts: [
           { text: "Write a firm but polite email to Daniel Okafor at Ashcombe Building Supplies chasing invoice INV-2041 for £18,450, 40 days overdue. Our account is " },
-          { text: "20-45-77 31190046", mark: "redact" },
+          { text: "00-45-77 31190046", mark: "redact" },
           { text: " if they need it." },
         ],
       },
@@ -123,13 +125,13 @@ export const MODULE_2: ModuleManifest = {
     finance: {
       dataPack: {
         facts:
-          "Client Ashcombe Building Supplies Ltd; their contact Daniel Okafor (d.okafor@ashcombe-bs.co.uk, 07700 900123); invoice INV-2041 for £18,450.00 issued 17 Jul 2026 on 30-day terms, now 40 days overdue with two statements sent; the firm's own bank details sort code 20-45-77 account 31190046; colleague Hannah Price, credit controller, NI number QQ 12 34 56 C, salary £41,200.",
+          "Client Ashcombe Building Supplies Ltd; their contact Daniel Okafor (d.okafor@ashcombe-bs.example, 07700 900123); invoice INV-2041 for £18,450.00 issued 17 Jul 2026 on 30-day terms, now 40 days overdue with two statements sent; the firm's own bank details sort code 00-45-77 account 31190046; colleague Hannah Price, credit controller, NI number QQ 12 34 56 C, salary £41,200.",
         entities: [
           { pattern: "ashcombe(\\s+building(\\s+supplies)?(\\s+ltd)?)?", cls: "C", label: "client name", placeholder: "[client]" },
           { pattern: "daniel\\s+okafor|okafor|\\bdaniel\\b", cls: "C", label: "client contact", placeholder: "[contact name]" },
-          { pattern: "d\\.okafor@ashcombe-bs\\.co\\.uk", cls: "C", label: "client email", placeholder: "[contact email]" },
+          { pattern: "d\\.okafor@ashcombe-bs\\.example", cls: "C", label: "client email", placeholder: "[contact email]" },
           { pattern: "07700\\s?900\\s?123", cls: "C", label: "client phone", placeholder: "[contact phone]" },
-          { pattern: "(sort\\s*code\\s*)?20-45-77(\\s*[·,]?\\s*(account\\s*)?31190046)?|31190046", cls: "R", label: "bank details", placeholder: "" },
+          { pattern: "(sort\\s*code\\s*)?00-45-77(\\s*[·,]?\\s*(account\\s*)?31190046)?|31190046", cls: "R", label: "bank details", placeholder: "" },
           { pattern: "QQ\\s?12\\s?34\\s?56\\s?C", cls: "R", label: "NI number", placeholder: "" },
           { pattern: "£?\\s?41,?200(\\.00)?", flags: "g", cls: "R", label: "salary", placeholder: "" },
           { pattern: "hannah(\\s+price)?", cls: "I", label: "colleague name", placeholder: "[colleague]" },
@@ -148,11 +150,11 @@ export const MODULE_2: ModuleManifest = {
             cls: "C",
             rows: [
               { key: "Client", value: "Ashcombe Building Supplies Ltd", cls: "C" },
-              { key: "Contact", value: "Daniel Okafor · d.okafor@ashcombe-bs.co.uk", cls: "C" },
+              { key: "Contact", value: "Daniel Okafor · d.okafor@ashcombe-bs.example", cls: "C" },
               { key: "Invoice", value: "INV-2041 · issued 17 Jul 2026 · terms 30 days", cls: "I" },
               { key: "Amount", value: "£18,450.00", cls: "I" },
               { key: "Status", value: "40 days overdue · two statements sent", cls: "I" },
-              { key: "Our bank", value: "Sort code 20-45-77 · Account 31190046", cls: "R" },
+              { key: "Our bank", value: "Sort code 00-45-77 · Account 31190046", cls: "R" },
             ],
           },
           {
@@ -194,7 +196,7 @@ export const MODULE_2: ModuleManifest = {
             key: "D",
             question: "Payment details?",
             choices: [
-              { label: "Include our sort code and account number", value: "Include our bank details: sort code 20-45-77, account 31190046.", cls: "R", note: "only if your company says so" },
+              { label: "Include our sort code and account number", value: "Include our bank details: sort code 00-45-77, account 31190046.", cls: "R", note: "only if your company says so" },
               { label: "Say they are on the original invoice", value: "Say payment details are on the original invoice.", cls: "clear", note: "the safe habit" },
             ],
           },
