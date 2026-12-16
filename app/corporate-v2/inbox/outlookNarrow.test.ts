@@ -46,5 +46,7 @@ describe("the contact card on a phone", () => {
     const narrow = block(css, "@container ibo (max-width: 600px) {\n  .ibo-card {");
     expect(narrow).toMatch(/\.ibo-pcard \{[^}]*right: 8px[^}]*width: auto/);
     expect(narrow).toMatch(/\.ibo-card-from,\n\s+\.ibo-card-to \{[^}]*z-index: 1/);
+    /* the message's buttons get their own row, so a long name never covers them */
+    expect(narrow).toMatch(/\.ibo-card-side \{[^}]*flex: 1 0 100%/);
   });
 });
