@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { ANSWER_LINES, CONTRACT, CONTRACT_MONTHS, direction, FLUENT_MODULE_304, gbp, LINES, NO_NOTE, NOTES, SALES_LEDGER, THIS_MONTH, TO_DEFER, varianceOf } from "./module304";
+import { ANSWER_LINES, BOTTLER_RISE_PCT, CONTRACT, SHOWS_TRAVEL, VACANT_POST, CONTRACT_MONTHS, direction, FLUENT_MODULE_304, gbp, LINES, NO_NOTE, NOTES, SALES_LEDGER, THIS_MONTH, TO_DEFER, varianceOf } from "./module304";
 
 /* Module 304: what the record says (ICAEW, PCRT), how commentary goes
  * wrong, a source for every reason, the per-tool finance and spreadsheet
@@ -118,6 +118,21 @@ describe("AI Fluent 304, Month end: the why behind the number", () => {
     expect(step("direction").pick!.right).toEqual(["travel"]);
     expect(step("source").pick!.right).toEqual(["mkt"]);
     expect(step("trace").pick!.right).toEqual(["tb-contract"]);
+  });
+
+  it("explains the size of every variance it marks as right, not only its direction", () => {
+    const L = (id: string) => LINES.find((l) => l.id === id)!;
+    /* the bottler makes and packs everything, so its rise is on all of cost of sales */
+    expect(Math.round((L("cos").budget * BOTTLER_RISE_PCT) / 100)).toBe(varianceOf(L("cos")));
+    expect(NOTES.find((n) => n.about === "cos")!.text).toMatch(/makes and packs everything/);
+    /* one post empty for the whole month */
+    expect(-varianceOf(L("staff"))).toBe(VACANT_POST);
+    expect(NOTES.find((n) => n.about === "staff")!.text).toContain(gbp(VACANT_POST));
+    /* the cancelled shows account for the whole travel saving */
+    expect(-varianceOf(L("travel"))).toBe(SHOWS_TRAVEL);
+    expect(NOTES.find((n) => n.about === "travel")!.text).toContain(gbp(SHOWS_TRAVEL));
+    /* and the contract accounts for the whole of sales ahead */
+    expect(varianceOf(L("sales"))).toBe(CONTRACT.amount);
   });
 
   it("rewrites with a source for every reason, and the reply's figures are right", () => {

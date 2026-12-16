@@ -19,7 +19,7 @@ type Line = { id: string; name: string; kind: "income" | "cost"; budget: number;
 
 export const LINES: Line[] = [
   { id: "sales", name: "Sales", kind: "income", budget: 186000, actual: 210000 },
-  { id: "cos", name: "Cost of sales", kind: "cost", budget: 74400, actual: 78900 },
+  { id: "cos", name: "Cost of sales", kind: "cost", budget: 74400, actual: 78864 },
   { id: "staff", name: "Staff costs", kind: "cost", budget: 52000, actual: 49600 },
   { id: "mkt", name: "Marketing", kind: "cost", budget: 9000, actual: 12750 },
   { id: "travel", name: "Travel", kind: "cost", budget: 3200, actual: 2050 },
@@ -38,6 +38,12 @@ export const THIS_MONTH = CONTRACT.amount / CONTRACT_MONTHS;
 export const TO_DEFER = CONTRACT.amount - THIS_MONTH;
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
+
+/* A reason marked right must explain the size of the variance, not only
+ * its direction: each note below accounts for the whole figure. */
+export const BOTTLER_RISE_PCT = 6; // on every drink the bottler makes and packs, so on all of cost of sales
+export const VACANT_POST = 2400; // the warehouse supervisor's pay for a month
+export const SHOWS_TRAVEL = 1150; // travel and hotels budgeted for the two cancelled shows
 export const line = (id: string) => LINES.find((l) => l.id === id)!;
 export const varianceOf = (l: Line) => l.actual - l.budget;
 /* Plain words: income is ahead or behind; a cost is over or under. */
@@ -47,9 +53,9 @@ const said = (l: Line, v = varianceOf(l)) => `${l.name} ${gbp(Math.abs(v))} ${di
 /* The notes that came in, by budget holder. Marketing sent none. */
 export const NOTES: { key: string; from: string; text: string; about: string }[] = [
   { key: "n-sales", from: "Sales lead", about: "sales", text: `Brinscombe Leisure signed a ${CONTRACT_MONTHS}-month contract from 1 November. We invoiced the full year, ${gbp(CONTRACT.amount)}, up front.` },
-  { key: "n-cos", from: "Operations lead", about: "cos", text: "Our packaging supplier raised its prices by 6% from 1 November." },
-  { key: "n-staff", from: "HR", about: "staff", text: "The warehouse vacancy was not filled until 24 November." },
-  { key: "n-travel", from: "Sales lead", about: "travel", text: "Fewer client visits in November, and two trade shows were cancelled." },
+  { key: "n-cos", from: "Operations lead", about: "cos", text: `Our contract bottler, who makes and packs everything we sell, raised its prices by ${BOTTLER_RISE_PCT}% from 1 November.` },
+  { key: "n-staff", from: "HR", about: "staff", text: `The warehouse supervisor post, ${gbp(VACANT_POST)} a month, was empty all November. The new starter joins on 1 December.` },
+  { key: "n-travel", from: "Sales lead", about: "travel", text: `Two trade shows were cancelled, so the ${gbp(SHOWS_TRAVEL)} of travel and hotels budgeted for them was not spent.` },
 ];
 export const NO_NOTE = LINES.filter((l) => !NOTES.some((n) => n.about === l.id)).map((l) => l.id);
 
@@ -57,10 +63,10 @@ export const NO_NOTE = LINES.filter((l) => !NOTES.some((n) => n.about === l.id))
 const flipped = line("travel");
 const ANSWER: { key: string; text: string }[] = [
   { key: "sales", text: `${said(line("sales"))}, from strong subscription sales.` },
-  { key: "cos", text: `${said(line("cos"))}: packaging prices rose 6% from 1 November (operations note).` },
-  { key: "staff", text: `${said(line("staff"))}: the warehouse vacancy was filled late (HR note).` },
+  { key: "cos", text: `${said(line("cos"))}: the contract bottler raised its prices ${BOTTLER_RISE_PCT}% from 1 November (operations note).` },
+  { key: "staff", text: `${said(line("staff"))}: the warehouse supervisor post was empty all month (HR note).` },
   { key: "mkt", text: `${said(line("mkt"))}: the spring campaign was brought forward to November.` },
-  { key: "travel", text: `${said(flipped, -varianceOf(flipped))}: fewer client visits, and two trade shows cancelled.` },
+  { key: "travel", text: `${said(flipped, -varianceOf(flipped))}: two trade shows were cancelled.` },
 ];
 export const ANSWER_LINES = ANSWER;
 
@@ -132,7 +138,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "reply", right: ["travel"], hint: "For each cost, is the actual above the budget (over) or below it (under)?" },
       found: "Found it: travel is under budget, not over.",
       missed: "It was the travel line.",
-      why: `Travel was ${gbp(flipped.actual)} against a budget of ${gbp(flipped.budget)}: ${gbp(Math.abs(varianceOf(flipped)))} under, not over. Its own reason, fewer visits, fits under. Over and under are easy to swap, and the sentence still reads well.`,
+      why: `Travel was ${gbp(flipped.actual)} against a budget of ${gbp(flipped.budget)}: ${gbp(Math.abs(varianceOf(flipped)))} under, not over. Its own reason, two cancelled trade shows, fits under. Over and under are easy to swap, and the sentence still reads well.`,
     },
     {
       id: "source",
@@ -174,10 +180,10 @@ const CHECK_RUN: CheckRunPractise = {
         you: ASK,
         reply: [
           `Sales: ${gbp(varianceOf(line("sales")))} ahead as posted. ${gbp(CONTRACT.amount)} is Brinscombe Leisure's annual contract, invoiced in November. If ${gbp(TO_DEFER)} is deferred, sales are ${gbp(varianceOf(line("sales")) - TO_DEFER)} ahead. Source: trial balance and the sales lead's note.`,
-          `${said(line("cos"))}. Source: operations note, 6% packaging price rise.`,
-          `${said(line("staff"))}. Source: HR note, vacancy filled on 24 November.`,
+          `${said(line("cos"))}. Source: operations note, the bottler's ${BOTTLER_RISE_PCT}% price rise on everything it makes.`,
+          `${said(line("staff"))}. Source: HR note, supervisor post empty all November.`,
           `${said(line("mkt"))}. No source: no note came from marketing.`,
-          `${said(flipped)}. Source: sales lead's note, fewer visits and two trade shows cancelled.`,
+          `${said(flipped)}. Source: sales lead's note, travel for two cancelled trade shows not spent.`,
         ],
       },
     },
@@ -293,7 +299,7 @@ export const FLUENT_MODULE_304: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Sales jump £36,000 in one month. A customer's three-year licence was invoiced up front.",
+          scenario: "Sales are £36,000 ahead in one month. A customer's three-year licence, £36,000, was invoiced up front.",
           stem: "What is the likely cause?",
           options: ["A posting: most of it belongs later.", "Strong demand that will carry on.", "A rounding error in the export."],
           answer: 0,
