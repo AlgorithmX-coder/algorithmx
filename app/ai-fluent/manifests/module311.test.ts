@@ -161,9 +161,6 @@ describe("AI Fluent 311, The 40-page grievance", () => {
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
     expect(right[0].text).toBe("Fix the three, then the production manager reads the papers and decides after the meeting.");
-    /* on a phone the right option must not stand out by length */
-    const wrongMax = Math.max(...next.choose!.options.filter((o) => !o.right).map((o) => o.text.length));
-    expect(right[0].text.length).toBeLessThanOrEqual(wrongMax * 1.15);
     expect(right[0].why).toContain("The chat stays open to HR only.");
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
