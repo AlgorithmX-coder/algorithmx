@@ -67,6 +67,29 @@ describe("AI Fluent 324, Site diary, queries and actions", () => {
     expect(d.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })).toBe(DIARY_DAY.weekday);
   });
 
+  it("keeps everything that was right in the first diary, and every diary fact in the notes", () => {
+    const rw = step("fix").follow!.reply.join("\n");
+    /* the notes that belong in the diary (the MH3 note goes to the query) */
+    const KEEP: Record<string, string[]> = {
+      "n-weather": ["dry and cold", "6°C"],
+      "n-laid": ["laid the foul drain from MH2 to MH3", "3pm"],
+      "n-test": ["drain test MH2 to MH3", "booked for Friday morning", "Not done yet"],
+      "n-skip": ["Skip delivered", "11am", "footpath"],
+    };
+    const diaryNotes = doc("notes").lines!.map((l) => l.key!).filter((k) => k !== "n-mh3");
+    expect(diaryNotes.sort()).toEqual(Object.keys(KEEP).sort());
+    for (const [k, words] of Object.entries(KEEP)) for (const w of words) expect(rw, `${k}: ${w}`).toContain(w);
+    /* every first-diary line except the wrong one survives */
+    expect(rw).toContain(line("reply", "weather"));
+    expect(rw).toContain("Groundworkers laid the foul drain from MH2 to MH3");
+    expect(rw).toMatch(/Skip delivered.*placed on the footpath/);
+  });
+
+  it("says which account it is, and that the dropped action goes back before sharing", () => {
+    expect(P.scene).toContain("{{tool}} is on your company's account, and your company allows site paperwork in it.");
+    expect(step("sign").choose!.options.find((o) => o.right)!.why).toContain("Bryn's action goes back on the list before it is shared");
+  });
+
   it("rewrites from the notes alone, and the learner signs the diary", () => {
     const rw = step("fix").follow!.reply.join("\n");
     expect(rw).toMatch(/Planned: drain test MH2 to MH3, booked for Friday morning\. Not done yet\./);

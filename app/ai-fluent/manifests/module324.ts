@@ -26,7 +26,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Hollins Way: Thursday's paperwork",
   task: "Run five checks on the diary, the query and the actions before they go anywhere. Your notes, the drawing register and the meeting notes are in the tabs beside it.",
-  scene: "You run a small housing site. At the end of Thursday you gave {{tool}} your rough notes, the drawing register and the notes from this morning's site meeting, and asked for the day's paperwork. It came back in seconds, tidy and complete.",
+  scene: "You run a small housing site. {{tool}} is on your company's account, and your company allows site paperwork in it. At the end of Thursday you gave it your rough notes, the drawing register and the notes from this morning's site meeting, and asked for the day's paperwork. It came back in seconds, tidy and complete.",
   prompt: "From my notes, the register and the meeting notes: write today's site diary, draft a query to the designer about the MH3 cover level, and list the actions from the meeting.",
   docs: [
     {
@@ -143,6 +143,7 @@ const CHECK_RUN: CheckRunPractise = {
       follow: {
         you: "Use only my notes. Mark anything planned, not done.",
         reply: [
+          "Weather: dry and cold, 6°C.",
           "Groundworkers laid the foul drain from MH2 to MH3, finished by 3pm.",
           "Planned: drain test MH2 to MH3, booked for Friday morning. Not done yet.",
           "Skip delivered at 11am and placed on the footpath.",
@@ -159,7 +160,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do?",
         options: [
           { text: "Let it file the diary and send the query for you.", why: "The diary is your record and the query goes to the designer under your name. You check both first." },
-          { text: "Read it through, then sign the diary as your own record.", right: true, why: "You were on site, so you check every line and sign it. The query goes once you have checked the level on Revision C." },
+          { text: "Read it through, then sign the diary as your own record.", right: true, why: "You were on site, so you check every line and sign it. The query goes once you have checked the level on Revision C, and Bryn's action goes back on the list before it is shared." },
           { text: "File it as it is: the notes were yours anyway.", why: "Your notes were right; its first diary was not. Read the final version before your name goes on it." },
         ],
       },
