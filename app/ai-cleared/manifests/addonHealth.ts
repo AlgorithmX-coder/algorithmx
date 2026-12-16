@@ -72,7 +72,7 @@ const PROVE: ProveItem[] = [
     stem: "What comes first?",
     options: ["Check your setting allows it, then ask the person.", "Try it on one visit, and keep the notes if they read well.", "Use it, and tell the person afterwards what it was for."],
     answer: 0,
-    why: "A tool your setting has not agreed to is outside its policy, and the person should agree before anything listens. NHS England's guidance, for settings in England, notes that some staff use products outside their setting's supervision, getting round its policies and approvals.",
+    why: "A tool your setting has not agreed to is outside its policy, and the person should agree before anything listens. NHS England's guidance, for settings in England, notes that some staff may use products outside their setting's supervision, getting round its policies and approvals.",
   },
 ];
 

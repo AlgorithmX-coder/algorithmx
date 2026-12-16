@@ -242,6 +242,6 @@ describe("AI Cleared add-ons", () => {
     const health = JSON.stringify(getModule(22));
     expect(health).not.toMatch(/says the same/);
     expect(health).toMatch(/may need to consider/);
-    expect(health).toMatch(/outside their setting's supervision/);
+    expect(health).toMatch(/some staff may use products outside their setting's supervision/);
   });
 });
