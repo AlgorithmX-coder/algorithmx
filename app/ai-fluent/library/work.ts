@@ -46,7 +46,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   318: "client work references sources fact check consultancy",
   319: "customer letters decisions complaints plain english",
   320: "drawing drawings cad dwg dxf autocad revit bim plans pdf drawings schedules",
-  321: "calculations calcs engineering design checks loads",
+  321: "calculations calcs engineering design checks loads understand independent estimate units sum volume concrete",
   322: "quantities take off bill of quantities cost report estimate estimating",
   323: "survey site visit inspection photos report notes",
   324: "site diary rfi queries actions daily report",
