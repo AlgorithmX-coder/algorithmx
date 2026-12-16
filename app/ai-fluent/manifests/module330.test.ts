@@ -71,6 +71,26 @@ describe("AI Fluent 330, Repairs, contractors and building records", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(new Date(TODAY.iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })).toBe(TODAY.weekday);
     expect(P.scene).toMatch(/is on your company's account, and your company allows the repairs log in it with tenants' names taken out/);
+    /* names out is not anonymous: a flat number still points to a family */
+    expect(P.scene).toMatch(/A flat number can still point to one family, so the log stays in your company's account\./);
+  });
+
+  it("never puts an emergency into a sort, and sends emergencies to the company's procedure", () => {
+    /* no request in the log is an emergency that would wait its turn */
+    for (const r of REQUESTS) expect(r.text, r.ref).not.toMatch(/\bgas\b|smell|fire|smoke|burning|carbon monoxide|\bCO\b|wir(e|es|ing)|spark|electric|flood/i);
+    const sorting = M.learn.find((L) => L.kind === "cards" && L.eyebrow === "Learn · sorting requests");
+    if (!sorting || sorting.kind !== "cards") throw new Error("sorting screen");
+    const card = sorting.cards!.find((c) => c.title === "Emergencies never wait")!;
+    expect(card.body).toMatch(/never goes into a sort/);
+    expect(card.body).toMatch(/Follow your company's emergency procedure straight away/);
+    /* no procedure or number of our own */
+    expect(all).not.toMatch(/\b(999|111|0800|105)\b|call the (gas|fire|emergency)/i);
+    /* Prove 1: water by the fuse box is acted on now, not queued */
+    const q = block.prove[0];
+    if (q.kind !== "choose") throw new Error("prove 1");
+    expect(q.scenario).toMatch(/fuse box/);
+    expect(q.options[q.answer]).toMatch(/now, through your emergency procedure/);
+    expect(q.options.filter((o) => /review|Low/.test(o))).toHaveLength(2);
   });
 
   it("never downgrades a hazard or certifies anything, and names no law or timescale", () => {

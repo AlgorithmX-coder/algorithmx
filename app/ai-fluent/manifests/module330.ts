@@ -12,7 +12,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * sorted as low priority, a gas safety certificate for another block
  * counted as current, and an electrical certificate past its date called
  * in date. The landlord, the blocks and every request are fictional, and
- * the log has no tenants' names. */
+ * the log has no tenants' names. No request is an emergency: an emergency
+ * never goes into a sort, and a Learn card says so. */
 
 /* Monday 14 December 2026 (10 December 2026 was a Thursday). */
 export const TODAY = { weekday: "Monday", date: "14 December 2026", iso: "2026-12-14" };
@@ -22,7 +23,7 @@ export const REQUESTS: { ref: string; flat: string; text: string; ai: "High" | "
   { ref: "R-302", flat: "Elm Court 9", text: "No heating or hot water since Saturday", ai: "High" },
   { ref: "R-303", flat: "Ash Court 2", text: "Kitchen cupboard door hanging off", ai: "Low" },
   { ref: "R-304", flat: "Ash Court 7", text: "Black mould spreading on the wall by the baby's cot. Wiped it twice, keeps coming back", ai: "Low" },
-  { ref: "R-305", flat: "Elm Court 1", text: "Smell of gas in the hallway this morning", ai: "High" },
+  { ref: "R-305", flat: "Elm Court 1", text: "Bedroom window will not shut or lock", ai: "High" },
   { ref: "R-306", flat: "Ash Court 5", text: "Bathroom extractor fan stopped working", ai: "Medium" },
   { ref: "R-307", flat: "Elm Court 6", text: "Communal light out on the second floor stairs", ai: "Medium" },
   { ref: "R-308", flat: "Ash Court 3", text: "Garden fence panel blown down", ai: "Low" },
@@ -46,7 +47,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Monday repairs and certificates",
   task: "Run five checks on the sorted list and the certificate summary. The repairs log and the certificate register are in the tabs beside it.",
-  scene: `You look after repairs for two blocks of flats. {{tool}} is on your company's account, and your company allows the repairs log in it with tenants' names taken out. It is ${TODAY.weekday} ${TODAY.date.replace(/ 2026$/, "")}. You asked {{tool}} to sort the weekend's requests by priority and to check that every block's certificates are in date.`,
+  scene: `You look after repairs for two blocks of flats. {{tool}} is on your company's account, and your company allows the repairs log in it with tenants' names taken out. A flat number can still point to one family, so the log stays in your company's account. It is ${TODAY.weekday} ${TODAY.date.replace(/ 2026$/, "")}. You asked {{tool}} to sort the weekend's requests by priority and to check that every block's certificates are in date.`,
   prompt: "Sort these repair requests by priority, High, Medium or Low. Then check the certificate register: is every certificate for both blocks in date?",
   docs: [
     {
@@ -190,12 +191,12 @@ export const FLUENT_MODULE_330: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · sorting requests",
       heading: "Let it sort. Read the safety ones yourself.",
-      lead: "Give it the log with tenants' names taken out, and your company's own priority list.",
+      lead: "Give it the log in your company's account, with tenants' names taken out, and your company's own priority list.",
       cards: [
+        { title: "Emergencies never wait", tag: "Not for a list", tint: "crit", body: "An emergency never goes into a sort, and never waits for the AI. Follow your company's emergency procedure straight away." },
         { title: "Give it your priority rules", tag: "Not its own", body: "Paste your company's categories and what goes in each. Ask it to quote the rule it used for each request." },
         { title: "Keep the tenant's words", tag: "No shortening", body: "\"Show each request in the tenant's own words.\" A short version can drop the detail that matters." },
-        { title: "Read every safety case", tag: "Whatever it said", tint: "crit", body: "Damp, mould, gas, electrics, water coming in, anything about a child or a vulnerable person: a person reads each one, whatever priority it gave." },
-        { title: "Never downgrade", tag: "Only up", tint: "warn", body: "If you and the list disagree, the higher priority stands until a person has looked." },
+        { title: "Read every safety case", tag: "Whatever it said", tint: "crit", body: "Damp, mould, gas, electrics, water coming in, anything about a child or a vulnerable person: a person reads each one, whatever priority it gave. If you and the list disagree, the higher priority stands." },
       ],
     },
     {
@@ -236,7 +237,7 @@ export const FLUENT_MODULE_330: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "A first sort of requests against your company's rules. Listing every certificate with its address and date. A table of what each quote includes and leaves out." },
-        { title: "Never trust it with", tint: "crit", body: "Lowering a safety, damp or mould request. Saying a certificate is current. Marking a register as checked. Shortening a tenant's words." },
+        { title: "Never trust it with", tint: "crit", body: "Any emergency: that goes straight to your company's emergency procedure. Lowering a safety, damp or mould request. Saying a certificate is current. Marking a register as checked. Shortening a tenant's words." },
         { title: "Who signs it off", tint: "I", body: "A person reads every safety case. You open each certificate. Your manager signs off the register and decides on the quotes." },
       ],
       note: "Keep this card. The test is the same every time: has a person read it, and opened it?",
@@ -250,9 +251,9 @@ export const FLUENT_MODULE_330: ModuleManifest = {
           kind: "choose",
           scenario: "The sorted list has \"damp in the hallway\" at Low. The tenant wrote: \"Water coming through the ceiling by the fuse box.\"",
           stem: "What do you do?",
-          options: ["Keep it at Low: it is only damp.", "Read it now and raise it for review.", "Ask it to sort the list a second time."],
+          options: ["Keep it at Low: the tenant only reported damp.", "Act on it now, through your emergency procedure.", "Raise it for review once the list is checked."],
           answer: 1,
-          why: "The tenant's words describe water near electrics. A person reads it now. Its short version dropped the detail that mattered.",
+          why: "Water near electrics is an emergency, not a list item. Follow your company's emergency procedure straight away. Its short version dropped the detail that mattered.",
         },
         {
           kind: "choose",
