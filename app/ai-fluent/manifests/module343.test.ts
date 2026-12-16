@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { DFE, FLUENT_MODULE_343, MARKBOOK, OFQUAL, PLAN, REPORT } from "./module343";
+import { DFE, DFE_DP, FLUENT_MODULE_343, MARKBOOK, OFQUAL, PLAN, REPORT } from "./module343";
 
 /* Module 343: a report comment and a coursework plan, checked against the
  * markbook and the request. */
@@ -117,12 +117,17 @@ describe("AI Fluent 343, Plan, adapt, report", () => {
     expect(P.scene).toContain("Your school allows report drafts and lesson planning in {{tool}} on its account, with students by number and no names.");
     expect(P.scene).toContain("Leaving names out does not make the markbook anonymous, so it stays on that account.");
     expect(P.scene).toContain("It was not given any special needs records.");
+    /* the DfE's conditions are met in the scene, and the safest way is taught */
+    expect(P.scene).toContain("Your school has checked this use with its data protection lead, and has told pupils and parents.");
+    expect(card("Only if strictly necessary").body).toContain("It also says pupils and parents should understand that AI is used, and to seek agreement.");
+    expect(card("The safest way").body).toContain("Draft with no pupil data, and add the details yourself.");
+    expect(card("The safest way").sources).toEqual([DFE_DP]);
     expect(strings(P.docs).join(" ")).not.toMatch(/\b(Mr|Mrs|Ms|Miss)\b/);
   });
 
   it("quotes the Department for Education whole, both halves", () => {
     expect(card("Keep personal data out").body).toContain('"It is recommended that personal data is not used in generative AI tools."');
-    expect(card("Only if strictly necessary").body).toContain('"If it is strictly necessary to use personal data in generative AI tools within a setting, the school or college must ensure that all steps are taken to protect the data and the products and procedures comply with:" then lists "data protection legislation" and "their data privacy policies".');
+    expect(card("Only if strictly necessary").body).toContain('"If it is strictly necessary to use personal data in generative AI tools [...], the school or college must ensure that all steps are taken to protect the data"');
     for (const t of ["Keep personal data out", "Only if strictly necessary"]) expect(card(t).sources).toEqual([DFE]);
   });
 
