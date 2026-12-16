@@ -8,6 +8,7 @@ import { libraryFor } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
 import Frame from "@/app/ai-cleared/Frame";
+import { LIBRARY_COURSE_NOTE } from "@/app/ai-cleared/engine/courseNote";
 import LibraryPicker from "./LibraryPicker";
 
 /* /ai-fluent/start: the AI Fluent picker (edition 2, the module library).
@@ -39,7 +40,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   const modules = libraryFor(libraryPreview()).filter((m) => m.available);
 
   return (
-    <Frame course="ai-fluent">
+    <Frame course="ai-fluent" courseNote={LIBRARY_COURSE_NOTE}>
       <LibraryPicker
         modules={modules}
         saved={{

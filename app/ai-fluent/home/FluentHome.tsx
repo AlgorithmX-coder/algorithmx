@@ -4,6 +4,7 @@ import { K } from "@/app/ai-cleared/engine/tokens";
 import { TRACK_LABEL, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { COURSES } from "@/app/ai-cleared/engine/courses";
 import Frame from "@/app/ai-cleared/Frame";
+import { courseNoteFor } from "@/app/ai-cleared/engine/courseNote";
 import TrackChange from "@/app/ai-cleared/TrackChange";
 import ToolSwitch from "../ToolSwitch";
 import FluentToolCard from "./FluentToolCard";
@@ -89,7 +90,7 @@ export default function FluentHome({
   );
 
   return (
-    <Frame course="ai-fluent" meta={meta}>
+    <Frame course="ai-fluent" meta={meta} courseNote={courseNoteFor(!!library)}>
       <div className="fh" style={vars} data-mood={mood}>
         <div className="fh-main">
           <div className="fh-hello">

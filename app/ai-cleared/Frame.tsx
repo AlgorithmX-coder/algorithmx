@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { K } from "./engine/tokens";
 import { COURSES, type CourseSlug } from "./engine/courses";
+import { COURSE_NOTE } from "./engine/courseNote";
 import Aurora from "./Aurora";
 import CircuitField from "./CircuitField";
 import ClearedLockup from "./ClearedLockup";
@@ -38,9 +39,11 @@ export default function Frame({
   courseLink?: boolean;
   course?: CourseSlug;
   brand?: { word: string; href: string };
-  /* The footer's line about practice data. Off on pages that are not the
-   * course, such as the corporate buy and thanks pages. */
-  courseNote?: boolean;
+  /* The footer's line about practice data (engine/courseNote.ts): true for
+   * the usual line, a string for a course's own (the AI Fluent library).
+   * Off on pages that are not the course, such as the corporate buy and
+   * thanks pages. */
+  courseNote?: boolean | string;
 }) {
   const c = COURSES[course];
   const home = brand ?? { word: c.brand, href: c.home };
@@ -88,7 +91,7 @@ export default function Frame({
         {aside && <aside className="cf-aside">{aside}</aside>}
       </div>
       <footer className="cf-foot">
-        {courseNote && <span>Nothing in the course is real data, and practice chats are never stored.</span>}
+        {courseNote && <span>{typeof courseNote === "string" ? courseNote : COURSE_NOTE}</span>}
         <span>Questions about your seat: <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a></span>
         <span><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
       </footer>

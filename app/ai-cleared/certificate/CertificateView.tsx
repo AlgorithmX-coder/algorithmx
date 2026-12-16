@@ -5,6 +5,7 @@ import { certCopyFor, fmtDate, issueCertificate } from "@/app/lib/aiClearedCerti
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
+import { courseNoteFor } from "../engine/courseNote";
 import { editionOf } from "@/app/ai-fluent/library/editions";
 import { TRACK_LABEL } from "../engine/types";
 import LightTable, { type LightTableLook } from "./LightTable";
@@ -77,7 +78,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       download={`/api/ai-cleared/certificate?course=${course}`}
       emailPost={{ url: "/api/ai-cleared/certificate", body: { course } }}
       accreditation={accreditationsFor(course).map(accreditationLine)}
-      foot={["Nothing in the course is real data, and practice chats are never stored."]}
+      foot={[courseNoteFor(library)]}
       ask={{ label: "Questions about your seat:", address: "admissions@algorithmx.co.uk" }}
       fine={[copy.fine, "AlgorithmX · algorithmx.io · admissions@algorithmx.co.uk"]}
     />

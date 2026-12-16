@@ -999,3 +999,21 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   }
 }
+
+/* A phone: the centred search would sit over the app name. It joins the
+   row after the icon instead, on one line, and the name gives way. It
+   stays a box, since the People search takes typing. */
+@container ibo (max-width: 560px) {
+  .ibo-tb-left > span {
+    display: none;
+  }
+  .ibo-search {
+    position: static;
+    transform: none;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 6px 0 10px;
+    white-space: nowrap;
+  }
+}

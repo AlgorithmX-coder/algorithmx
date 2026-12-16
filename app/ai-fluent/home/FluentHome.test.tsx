@@ -59,3 +59,18 @@ describe("the course home's progress line", () => {
     expect(sum(working)).toMatch(/^2 of 9 done · about .+ left$/);
   });
 });
+
+describe("the course home's footer line on practice data", () => {
+  const foot = (html: string) => html.match(/<footer class="cf-foot"><span>(.*?)<\/span>/)?.[1];
+
+  it("the library says the practices are invented and the last module uses placeholders", () => {
+    const { html } = libraryHome([101], false);
+    expect(foot(html)).toBe("Every company, person and message in the practices is invented. In the last module you work on a job of your own, with [client name] in place of real details.");
+    expect(html).not.toContain("Nothing in the course is real data");
+  });
+
+  it("edition 1 keeps its line: module 9 works on the invented desk files", () => {
+    const html = render(fluentHome(FLUENT_MODULE_LIST, [], false), false);
+    expect(foot(html)).toBe("Nothing in the course is real data, and practice chats are never stored.");
+  });
+});
