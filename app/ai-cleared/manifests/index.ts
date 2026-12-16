@@ -8,6 +8,8 @@ import { MODULE_6 } from "./module6";
 import { MODULE_7 } from "./module7";
 import { ADDON_LEGAL } from "./addonLegal";
 import { ADDON_HEALTH } from "./addonHealth";
+import { ADDON_MONEY } from "./addonMoney";
+import { ADDON_HIRING } from "./addonHiring";
 
 /* The course map the rail shows. Modules without a manifest yet are listed
  * so the learner sees the whole journey; they open when their phase ships.
@@ -54,7 +56,7 @@ export interface AddonSummary {
   minutes: number;
 }
 
-export const ADDON_LIST: AddonSummary[] = [ADDON_LEGAL, ADDON_HEALTH].map((m) => ({ n: m.n, task: m.addon?.task ?? m.title, title: m.title, minutes: m.minutes }));
+export const ADDON_LIST: AddonSummary[] = [ADDON_LEGAL, ADDON_HEALTH, ADDON_MONEY, ADDON_HIRING].map((m) => ({ n: m.n, task: m.addon?.task ?? m.title, title: m.title, minutes: m.minutes }));
 
 export function isAddon(n: number): boolean {
   return ADDON_LIST.some((a) => a.n === n);
@@ -70,6 +72,8 @@ const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
   7: MODULE_7,
   21: ADDON_LEGAL,
   22: ADDON_HEALTH,
+  23: ADDON_MONEY,
+  24: ADDON_HIRING,
 };
 
 /* A manifest as the learner meets it: its place from the list, and the

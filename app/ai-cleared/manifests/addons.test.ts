@@ -117,6 +117,20 @@ describe("AI Cleared add-ons", () => {
     }
   });
 
+  it("say where the Equality Act applies, and keep practice bank details invented", () => {
+    for (const m of addons) {
+      for (const L of m.learn) {
+        if (L.kind !== "cards") continue;
+        for (const c of L.cards ?? []) {
+          if ((c.sources ?? []).some((s) => s.href.includes("legislation.gov.uk/ukpga/2010/15"))) expect(c.body).toMatch(/England, Wales and Scotland/);
+        }
+      }
+      const text = JSON.stringify(m);
+      for (const code of text.match(/[0-9]{2}-[0-9]{2}-[0-9]{2}/g) ?? []) expect(code.startsWith("00")).toBe(true);
+      expect(text).not.toMatch(/@(?![a-z0-9.-]*\.example)[a-z0-9-]+\.[a-z]/i);
+    }
+  });
+
   it("never count towards completion or the register", () => {
     const core = new Set(MODULE_LIST.map((m) => m.n));
     const withAddons = new Set([...core, ...ADDON_LIST.map((a) => a.n)]);
