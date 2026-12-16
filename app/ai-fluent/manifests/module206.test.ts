@@ -4,7 +4,7 @@ import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { ANSWER_LINES, APPRENTICE_SHORT, COMPANY, CORRECTED_LINES, FIX_ASK, FLUENT_MODULE_206, PROMPT, RATE_2025, RATE_2026, RATE_2027, SATURDAY_SHORT, SOURCE_LINES, SUPPLIER, TODAY } from "./module206";
+import { NMW_URL, OVERTIME_URL, RATES_NOTE, ANSWER_LINES, APPRENTICE_SHORT, COMPANY, CORRECTED_LINES, FIX_ASK, FLUENT_MODULE_206, PROMPT, RATE_2025, RATE_2026, RATE_2027, SATURDAY_SHORT, SOURCE_LINES, SUPPLIER, TODAY } from "./module206";
 
 /* Module 206: what it does well, four faults behind a link, four questions
  * for every source that matters, how to ask, the per-tool block on
@@ -126,7 +126,8 @@ describe("AI Fluent 206, Research with real sources", () => {
   it("asks for each fault where it can be seen, spread across both tabs, and explains its size", () => {
     for (const st of P.steps) if (st.pick) for (const k of st.pick.right) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
     for (const st of P.steps) if (st.pick) expect(st.view, st.id).toBe(st.pick.doc);
-    expect(step("seller").pick!.right).toEqual(["s1-d"]);
+    /* either GOV.UK line settles it: who gets the apprentice rate, and who gets the rate for their age */
+    expect(step("seller").pick!.right).toEqual(["s1-d", "s1-e"]);
     expect(step("date").pick!.right).toEqual(["a-3"]);
     expect(step("where").pick!.right).toEqual(["s3-a", "s3-b"]);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(2);
@@ -143,6 +144,13 @@ describe("AI Fluent 206, Research with real sources", () => {
     expect(right[0].text).toBe("Fix the three, check the new answer against the two GOV.UK pages, then send it to the owner with those links.");
     expect(next.choose!.options.find((o) => /check its own sources again/.test(o.text))!.why).toMatch(/Asking it again is not a check/);
     expect(P.scene).toContain("The owner decides pay.");
+    /* learners after 1 April 2027: the last reason dates the rates and gives both GOV.UK links */
+    expect(RATES_NOTE).toBe(`These were the rates on 16 December 2026. For today's, open GOV.UK: ${NMW_URL} and, for overtime, ${OVERTIME_URL}.`);
+    expect(right[0].why.endsWith(RATES_NOTE)).toBe(true);
+    expect(NMW_URL).toBe("https://www.gov.uk/national-minimum-wage-rates");
+    expect(OVERTIME_URL).toBe("https://www.gov.uk/overtime-your-rights");
+    expect(step("where").why).toContain("a cost GOV.UK says employers do not have to pay");
+    expect(all).not.toMatch(/Much of the web/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });

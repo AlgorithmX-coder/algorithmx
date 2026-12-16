@@ -48,6 +48,10 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * dated that day; recheck the page each April. */
 
 export const COMPANY = "Fernlow Garden Centre";
+export const NMW_URL = "https://www.gov.uk/national-minimum-wage-rates";
+export const OVERTIME_URL = "https://www.gov.uk/overtime-your-rights";
+/* Said in the last reason, so a learner after 1 April 2027 opens today's rates. */
+export const RATES_NOTE = `These were the rates on 16 December 2026. For today's, open GOV.UK: ${NMW_URL} and, for overtime, ${OVERTIME_URL}.`;
 export const SUPPLIER = "Tallyfold";
 export const TODAY = "Wednesday 16 December 2026";
 
@@ -144,7 +148,7 @@ const CHECK_RUN: CheckRunPractise = {
       view: "sources",
       pick: {
         doc: "sources",
-        right: ["s1-d"],
+        right: ["s1-d", "s1-e"],
         hint: "The answer used [2]. Find what GOV.UK says.",
         wrong: { "s2-b": "That is the payroll company's blog, the page the answer used. Find what GOV.UK says." },
       },
@@ -182,7 +186,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: [3] is about US federal law.",
       missed: "It was [3], the U.S. Department of Labor.",
-      why: "Source 3 is about the Fair Labor Standards Act, a US law. GOV.UK says employers do not have to pay workers for overtime, as long as average pay for all the hours worked does not fall below the National Minimum Wage. The answer turned a US law into a cost no UK law requires.",
+      why: "Source 3 is about the Fair Labor Standards Act, a US law. GOV.UK says employers do not have to pay workers for overtime, as long as average pay for all the hours worked does not fall below the National Minimum Wage. The answer turned a US law into a cost GOV.UK says employers do not have to pay.",
     },
     {
       id: "next",
@@ -200,7 +204,7 @@ const CHECK_RUN: CheckRunPractise = {
           {
             text: RIGHT_NEXT,
             right: true,
-            why: `Corrected, it keeps every line it had right, word for word. It gives the 18 to 20 rate, ${RATE_2026.age18to20}, for the apprentice, ${RATE_2026.over21} for Saturday staff, and what GOV.UK says about overtime. The owner decides pay, with the official links in front of them.`,
+            why: `Corrected, it keeps every line it had right, word for word. It gives the 18 to 20 rate, ${RATE_2026.age18to20}, for the apprentice, ${RATE_2026.over21} for Saturday staff, and what GOV.UK says about overtime. The owner decides pay, with the official links in front of them. ${RATES_NOTE}`,
           },
           {
             text: "Keep the payroll blog as a source, since it explains things plainly, and add the GOV.UK link beside it.",
@@ -256,7 +260,7 @@ export const FLUENT_MODULE_206: ModuleManifest = {
       cards: [
         { title: "The page says something else", tag: "Open it", tint: "crit", body: "The link is real, but the page is stricter, narrower or about something else. The page wins." },
         { title: "Out of date", tag: "Last year's figure", tint: "crit", body: "Pages keep old figures, and so does the tool. A rate from last year reads just like this year's." },
-        { title: "The wrong country", tag: "Much of the web is American", tint: "crit", body: "A US law can arrive in a UK answer with no warning. Scotland, Wales and Northern Ireland can differ from England too." },
+        { title: "The wrong country", tag: "US pages turn up often", tint: "crit", body: "A US law can arrive in a UK answer with no warning. Scotland, Wales and Northern Ireland can differ from England too." },
         { title: "Someone selling something", tag: "Blogs and adverts", tint: "crit", body: "A supplier's blog or a sponsored article is written to sell. It can be plain, friendly and wrong." },
       ],
     },
