@@ -67,6 +67,7 @@ const OLD_PROMISES: Record<number, string> = {
   339: "Rotas, reviews and team messages from your phone.",
   340: "Letters, minutes and papers for health teams, inside the rules.",
   341: "Say it, check it, then record it.",
+  342: "Use AI for write-ups without handing over your judgement.",
   346: "Understand an instruction, report a problem and message the team, from your phone.",
   347: "Prep lists, orders and menu wording, with every allergy answer from the label.",
   348: "Write down what happened, in order, without adding a thing you did not see.",
