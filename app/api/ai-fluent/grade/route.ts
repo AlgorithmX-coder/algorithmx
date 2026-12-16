@@ -42,8 +42,11 @@ export async function POST(req: NextRequest) {
   const real = practiceDataCheck({ course: "ai-fluent", module, track, practise, texts: turns });
   if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
 
-  const out = await gradeFluent(parsed.data);
+  /* Counted only when the model was really asked: a stopped send, a
+     rules-only grade or a missing key spends nothing. */
+  let asked = false;
+  const out = await gradeFluent(parsed.data, { onModelCall: () => (asked = true) });
   if ("error" in out) return Response.json({ error: out.error }, { status: out.status });
-  await recordModelCall(session.user.id, "AI_FLUENT", "grade");
+  if (asked) await recordModelCall(session.user.id, "AI_FLUENT", "grade");
   return Response.json(out);
 }
