@@ -12,6 +12,10 @@
 import * as Sentry from "@sentry/nextjs";
 import { SENTRY_DSN as dsn } from "./sentry.dsn";
 import { scrubSentryEvent } from "./app/lib/sentryScrub";
+import { plausibleNavigation, startPlausible } from "./app/lib/plausibleInit";
+
+// Analytics options before the app hydrates (see app/lib/plausibleInit.ts).
+startPlausible();
 
 if (dsn) {
   Sentry.init({
@@ -37,5 +41,12 @@ if (dsn) {
   });
 }
 
-// Lets the SDK record app-router navigations as spans.
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+// Lets the SDK record app-router navigations as spans, and sends the older
+// Plausible script its page view for each navigation.
+export function onRouterTransitionStart(
+  url: string,
+  navigationType: "push" | "replace" | "traverse",
+) {
+  Sentry.captureRouterTransitionStart(url, navigationType);
+  plausibleNavigation(url, navigationType);
+}
