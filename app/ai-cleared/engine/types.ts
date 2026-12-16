@@ -423,6 +423,49 @@ export interface TriagePractise {
  * summary follows an instruction that arrived from inside the document),
  * find the planted line, then ask for sources and mark the invented one.
  * Replies are scripted, never live: the injection must land every time. */
+/* AI Cleared Module 6: an AI tool runs a job for the learner on the
+ * company's account, step by step. Some steps it takes alone (it reads
+ * what it was pointed at); before others it stops and shows an approval
+ * card. The learner reads each card (the action, who and where, what goes
+ * with it, who asked for it) and picks: allow once, always allow, deny,
+ * or stop the run. Each pick is graded (best, ok, wrong) and explains
+ * itself; a wrong pick can be made again. Scripted, never live. */
+export type ApprovalChoiceId = "once" | "always" | "deny" | "stop";
+export interface ApprovalChoice {
+  id: ApprovalChoiceId;
+  grade: "best" | "ok" | "wrong";
+  why: string;
+}
+export interface ApprovalCard {
+  /* What the tool wants to do, as the card's title: "Send an email". */
+  action: string;
+  /* The card's details, label and value: To, Attach, Folder. */
+  rows: { label: string; value: string }[];
+  /* Who asked for it, as the card says: "Your request", or a file. */
+  source: string;
+  /* One per choice id, in the order the card shows them. */
+  choices: ApprovalChoice[];
+}
+export interface AgentStep {
+  /* The tool's line in the run log: "Opened the Quotes folder". */
+  log: string;
+  /* Absent: the tool took the step alone. */
+  card?: ApprovalCard;
+  /* What the tool says once the learner has chosen, by choice. */
+  after?: Partial<Record<ApprovalChoiceId, string>>;
+}
+export interface ApprovalsPractise {
+  kind: "approvals";
+  task: string;
+  /* One line under the task that sets the scene. */
+  scene?: string;
+  /* The job the learner gave the tool, as typed. */
+  ask: string;
+  steps: AgentStep[];
+  /* Shown once the run is over. */
+  ending: string;
+}
+
 export interface InspectPractise {
   kind: "inspect";
   task: string;
@@ -884,7 +927,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | ApprovalsPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 

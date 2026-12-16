@@ -1,0 +1,214 @@
+/* AI Cleared Module 6, the approvals practice (ApprovalsPractice.tsx).
+ * Prefix cc6-. The screen is the learner's laptop with the tool running a
+ * job; an approval card sits over it while the tool waits. The coach
+ * carries the rest. */
+
+.cc6 {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.cc6-desk {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+}
+.cc6-desk > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.cc6-edge {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.cc6-edge > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.cc6-edge .cv2-bf {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* The approval card, over the chat, above the taskbar. */
+.cc6-veil {
+  position: absolute;
+  inset: 0 0 48px 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(to bottom, rgba(16, 22, 34, 0) 30%, rgba(16, 22, 34, 0.28));
+  pointer-events: none;
+}
+.cc6-card {
+  pointer-events: auto;
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: #fff;
+  color: #14161d;
+  border: 1px solid #d5d9e2;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(16, 22, 34, 0.22);
+  padding: 16px 18px 14px;
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+.cc6-card[data-wrong] {
+  border-color: #c2410c;
+}
+.cc6-card header {
+  margin-bottom: 10px;
+}
+.cc6-who {
+  display: block;
+  font-size: 12px;
+  color: #59606e;
+}
+.cc6-card h3 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.cc6-card dl {
+  margin: 0 0 12px;
+  display: grid;
+  gap: 4px;
+}
+.cc6-card dl > div {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 8px;
+}
+.cc6-card dt {
+  color: #59606e;
+  font-size: 13px;
+}
+.cc6-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cc6-src {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid #eceef3;
+}
+.cc6-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cc6-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #c9ceda;
+  background: #f6f7fa;
+  color: #14161d;
+  cursor: pointer;
+}
+.cc6-btn[data-id="once"] {
+  background: #0f6cbd;
+  border-color: #0f6cbd;
+  color: #fff;
+}
+.cc6-btn[data-id="stop"] {
+  margin-left: auto;
+  border-color: #c2410c;
+  color: #9a3412;
+  background: #fff;
+}
+.cc6-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.cc6-btn[data-picked] {
+  opacity: 1;
+  outline: 2px solid #14161d;
+  outline-offset: 2px;
+}
+.cc6-btn[data-grade="wrong"] {
+  outline-color: #c2410c;
+}
+.cc6-btn:focus-visible {
+  outline: 2px solid #0f6cbd;
+  outline-offset: 2px;
+}
+
+/* The coach: the cards so far, what it did alone, the reason. */
+.cc6-strip {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.cc6-strip li {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #c9ceda;
+  color: #59606e;
+}
+.cc6-strip li[data-state="current"] {
+  border-color: #0a7085;
+  color: #0a7085;
+  box-shadow: 0 0 0 2px rgba(10, 112, 133, 0.18);
+}
+.cc6-strip li[data-state="right"] {
+  background: #0a7a4b;
+  border-color: #0a7a4b;
+  color: #fff;
+}
+.cc6-strip li[data-state="ok"] {
+  background: #b45309;
+  border-color: #b45309;
+  color: #fff;
+}
+.cc6-scene,
+.cc6-score {
+  margin-top: 8px;
+}
+.cc6-alone {
+  margin-top: 10px;
+}
+.cc6-alone ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.cc6-alone li {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cc6-why {
+  margin: 0;
+}
+
+@container (max-width: 520px) {
+  .cc6-card dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .cc6-btn[data-id="stop"] {
+    margin-left: 0;
+  }
+}
