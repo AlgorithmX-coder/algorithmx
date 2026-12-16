@@ -7,8 +7,9 @@ import { AI_FLUENT_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } fro
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "../manifests";
 import FluentHome from "../home/FluentHome";
-import { fluentHome, isBegun, libraryStages } from "../home/model";
-import { courseList, editionOf } from "../library/editions";
+import { fluentHome, libraryStages } from "../home/model";
+import { editionOf } from "../library/editions";
+import { learnerMap } from "../library/learnerMap";
 import { CORE_MODULES, FINISH_MODULE } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
@@ -75,8 +76,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
     const preview = libraryPreview();
     /* a module only opened (a Learn row at screen 0) is not progress, so it
        does not join the route unless it was ticked */
-    const begun = saved.filter(isBegun).map((m) => m.module);
-    const list = courseList(2, enrolment.picks, begun, preview);
+    const list = learnerMap(enrolment.picks, saved, preview);
     model = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), !!enrolment.completedAt, libraryStages(list, CORE_MODULES, FINISH_MODULE));
   } else {
     model = fluentHome(FLUENT_MODULE_LIST, saved, !!enrolment.completedAt);

@@ -29,6 +29,7 @@ import ProveCard, { proveOptions, proveVerdict } from "./ProveCard";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
 import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
+import { pageToTop } from "./pageTop";
 import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
@@ -107,9 +108,20 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const course = manifest.course ?? "ai-cleared";
   const courseDef = COURSES[course];
   const isFinal = !!manifest.final;
+  /* The number the learner reads: the module's place in the running order,
+   * which is not always its id (AI Cleared runs 1, 2, 3, 4, 6, 7, 5). Every
+   * save still uses manifest.n. */
+  const shownN = manifest.place ?? manifest.n;
+  /* An optional add-on has no number: it is not part of the course's
+   * running order and does not count towards the certificate. */
+  const addon = !!manifest.addon;
+  const unit = addon ? "Add-on" : `Module ${shownN}`;
   const doneWord = course === "ai-cleared" ? "cleared" : "done";
   const exit = exitHref ?? courseDef.home;
-  const modLabel = moduleLabel !== undefined ? moduleLabel : libraryModuleLabel(manifest.n, courseMap);
+  /* The label before a screen's name. AI Cleared and edition 1 modules say
+   * their place in the running order ("Module 6"), or "Add-on"; a library
+   * module (101 and up) says its place in the learner's own map, or nothing. */
+  const modLabel = moduleLabel !== undefined ? moduleLabel : manifest.n < 100 ? unit : libraryModuleLabel(manifest.n, courseMap);
   /* A library module (101 and up) written for one part of the UK, or teaching
    * a feature not on every plan, says so on its first Learn screen. */
   const libNote = course === "ai-fluent" && manifest.n > 100 ? moduleNotes(libraryModule(manifest.n)).join(" ") : "";
@@ -145,7 +157,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const { correct, passed } = scoreProve(proveSet, proveAnswers, manifest.passMark);
 
   const screens = useMemo<V2Screen[]>(() => buildScreens(manifest, practises, proveSet.length, firm), [manifest, practises, proveSet.length, firm]);
-  const [cur, setCur] = useState(() => resumeIndex(buildScreens(manifest, practises, proveSet.length, firm), from, restored?.answers ?? null));
+  const [cur, setCur] = useState(() => resumeIndex(buildScreens(manifest, practises, proveSet.length, firm), from, restored?.answers ?? null, manifest.placesVersion));
   const screen = screens[Math.min(cur, screens.length - 1)];
 
   const [learnState, setLearnState] = useState<Record<number, LearnState>>({});
@@ -252,6 +264,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* a new screen starts the coach and the page at the top */
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
     document.querySelector(".cvp-page")?.scrollTo({ top: 0 });
+    pageToTop(course);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur]);
 
@@ -261,11 +274,11 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const q = queues;
     if (!q || !drawn) return;
     const s = screens[Math.min(cur, screens.length - 1)];
-    const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}) };
+    const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}), ...(manifest.placesVersion !== undefined ? { pv: manifest.placesVersion } : {}) };
     const label = s.kind === "prove" ? `${modLabel ?? manifest.title}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `${modLabel ?? manifest.title}, result` : `${modLabel ?? manifest.title}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
     snapAt.current = Math.max(Date.now(), snapAt.current + 1);
     q.snap.push({ state, label, at: snapAt.current });
-  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, modLabel, manifest.title, isFinal, proveSet.length]);
+  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, modLabel, manifest.title, manifest.placesVersion, isFinal, proveSet.length]);
 
   const go = useCallback(
     (i: number) => {
@@ -279,7 +292,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const back = useCallback(() => go(cur - 1), [go, cur]);
 
   const retryProve = () => {
-    const fresh = drawProveRefs(manifest, block.prove);
+    /* never a replay of the attempt just failed (resume.ts drawProveRefs) */
+    const fresh = drawProveRefs(manifest, block.prove, proveRefs);
     setProveSet(fresh.items);
     setProveRefs(fresh.refs);
     setProveAnswers(fresh.items.map(() => null));
@@ -290,10 +304,12 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const onComplete = useCallback(
     (r: PracticeResult) => {
       if (r.bestVerdict) setBestVerdict((v) => bestOfVerdict(v, r.bestVerdict));
-      if (r.bestFluent) setBestFluent((v) => bestOfFluent(v, r.bestFluent));
+      /* A Fluent grade belongs to AI Fluent: AI Cleared Module 7 reuses the
+       * spot practice, and its check is not a graded send. */
+      if (r.bestFluent && course === "ai-fluent") setBestFluent((v) => bestOfFluent(v, r.bestFluent));
       go(cur + 1);
     },
-    [go, cur],
+    [go, cur, course],
   );
   const recordAttempt = useCallback<PracticeProps["recordAttempt"]>((b) => queues?.attempt.push([{ type: "attempt", course, module: manifest.n, ...b }]), [queues, course, manifest.n]);
 
@@ -314,19 +330,23 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     { key: "learn", label: "Learn", sub: "the idea" },
     { key: "practise", label: "Practise", sub: manifest.practiseLine ?? practises.map(practiseSub).join(", then ") },
     { key: "prove", label: isFinal ? "Final assessment" : "Prove", sub: `${proveSet.length} items, pass at ${manifest.passMark}` },
-  ];
+    /* An add-on has no practice: the rule and the traps, then the questions. */
+  ].filter((p) => p.key !== "practise" || practises.length > 0);
   const phaseList = (
     <div className="cvp-phases">
-      <span className="cv2-label">This module</span>
+      <span className="cv2-label">{addon ? "This add-on" : "This module"}</span>
       <ul className="cv2-list">
-        {phases.map((p, i) => (
-          <li key={p.key} className={i < phaseIdx ? "done" : i === phaseIdx ? "now" : ""}>
-            <span>
-              {p.label}
-              <small>{p.sub}</small>
-            </span>
-          </li>
-        ))}
+        {phases.map((p) => {
+          const i = PHASE_ORDER.indexOf(p.key as Phase);
+          return (
+            <li key={p.key} className={i < phaseIdx ? "done" : i === phaseIdx ? "now" : ""}>
+              <span>
+                {p.label}
+                <small>{p.sub}</small>
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -410,6 +430,16 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
             {L.kind === "intro" && libNote && <p className="cvp-coach-quiet">{libNote}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
+            {v.coachNote && v.coachNoteSources && (
+              <div className="cvp-srcs">
+                <span className="cvp-srcs-h">Sources</span>
+                {v.coachNoteSources.map((s) => (
+                  <a key={s.href} className="cvp-link" href={s.href} target="_blank" rel="noopener noreferrer">
+                    {s.label} <span aria-hidden>↗</span>
+                  </a>
+                ))}
+              </div>
+            )}
             {phaseList}
           </>
         )}
@@ -482,10 +512,20 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     where = `${modPre}${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
     if (sim) {
       const tl = TOOLS[sim.tool];
+      /* On a phone the coach, with the question, sits under the window, so
+       * the question is shown above the window as well (AI Cleared and AI
+       * Fluent, player.css).
+       * That copy is hidden from screen readers: the coach reads it out once. */
       left = (
-        <BrowserFrame tabs={[{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }]} active="tool" initials={learnerName.slice(0, 1).toUpperCase()}>
-          <ToolApp tool={sim.tool} tier={sim.tier} firmName={firm.name} learnerName={learnerName} messages={[]} draft="" onDraftChange={() => {}} onSend={() => {}} canSend={false} />
-        </BrowserFrame>
+        <div className="cvp-sim">
+          <div className="cvp-sim-ask" aria-hidden="true">
+            {q.kind === "choose" && q.scenario && <p className="cvp-sim-scenario">{t(q.scenario)}</p>}
+            <p className="cvp-sim-stem">{t(q.stem)}</p>
+          </div>
+          <BrowserFrame tabs={[{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }]} active="tool" initials={learnerName.slice(0, 1).toUpperCase()}>
+            <ToolApp tool={sim.tool} tier={sim.tier} firmName={firm.name} learnerName={learnerName} messages={[]} draft="" onDraftChange={() => {}} onSend={() => {}} canSend={false} />
+          </BrowserFrame>
+        </div>
       );
     } else {
       /* Layout B (UAT 12-14): the answers sit under the question in the
@@ -541,13 +581,16 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const courseDone = passed && (library ? editionTwoComplete([...courseMap.filter((m) => m.done).map((m) => m.n), manifest.n]) : courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n));
     const nextOpen = !courseMap.some((m) => !m.available) || courseMap.some((m) => m.available && !m.done && m.n !== manifest.n);
     const left2 = courseMap.filter((m) => m.available && !m.done && m.n !== manifest.n);
-    const lastInCourse = courseMap.every((m) => m.n <= manifest.n);
+    /* Last in the running order, not the highest id. */
+    const lastInCourse = courseMap.length > 0 && courseMap[courseMap.length - 1].n === manifest.n;
     const outro = passed ? manifest.outro : undefined;
     /* The live player stamps "Course complete" on the final module even when
      * other modules are still open; here it says so only when it is true. */
-    const stamp = passed ? (isFinal && courseDone ? "Course complete" : `Module ${doneWord}`) : `Not yet ${doneWord}`;
+    const stamp = passed ? (isFinal && courseDone ? "Course complete" : addon ? "Add-on done" : `Module ${doneWord}`) : addon ? "Not yet" : `Not yet ${doneWord}`;
     const lead = passed
-      ? isFinal
+      ? addon
+        ? `You answered ${correct} of ${proveSet.length} correctly. Add-ons are optional, and they do not count towards your certificate.`
+        : isFinal
         ? courseDone
           ? library
             ? `You passed the final assessment with ${correct} of ${proveSet.length}. That completes the course, and it is on your record. Any module you have not done stays open to you.`
@@ -566,7 +609,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               : `You answered ${correct} of ${proveSet.length} correctly. This module's score is on your record.`
       : `Pass mark is ${manifest.passMark} of ${proveSet.length}. ${isFinal ? "A retake draws a different set of questions." : "Go back over the Learn screens and try again."} Nothing is recorded until you pass.`;
     const hint = passed
-      ? isFinal
+      ? addon
+        ? "Any other add-on that fits your work is on your course page."
+        : isFinal
         ? "Thank you. The habits are the point, and they are yours to keep."
         : courseDone
           ? library
@@ -584,7 +629,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         <div className="cvp-page-in">
           <span className="cvp-stamp" data-pass={passed ? "true" : "false"}>{stamp}</span>
           <div className="cvp-eyebrow">{modPre}{manifest.title}</div>
-          <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
+          <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal && !addon ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
           {outro && (
             <section className="cvp-outro" aria-label={t(courseDone ? outro.done : outro.pending)}>
@@ -600,9 +645,13 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               </ol>
             </section>
           )}
-          <div className="cvp-label cvp-meter-label">{`Progress through ${courseDef.name}`}</div>
-          <div className="cvp-meter"><i style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
-          <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
+          {!addon && (
+            <>
+              <div className="cvp-label cvp-meter-label">{`Progress through ${courseDef.name}`}</div>
+              <div className="cvp-meter"><i style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
+              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
+            </>
+          )}
         </div>
       </article>
     );

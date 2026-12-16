@@ -178,8 +178,13 @@ describe("picks", () => {
 
 describe("the server's module check", () => {
   it("AI Cleared and Cyber Awareness take their own module numbers only", () => {
-    expect(n(1, 5).every((x) => moduleAllowed("ai-cleared", 1, x, false))).toBe(true);
-    expect(moduleAllowed("ai-cleared", 1, 6, false)).toBe(false);
+    /* AI Cleared: its seven modules and its add-ons (21 to 28), nothing else */
+    expect(n(1, 7).every((x) => moduleAllowed("ai-cleared", 1, x, false))).toBe(true);
+    expect(n(21, 28).every((x) => moduleAllowed("ai-cleared", 1, x, false))).toBe(true);
+    expect(moduleAllowed("ai-cleared", 1, 8, false)).toBe(false);
+    expect(moduleAllowed("ai-cleared", 1, 29, false)).toBe(false);
+    expect(moduleAllowed("cyber-awareness", 1, 21, false)).toBe(false);
+    expect(moduleAllowed("ai-fluent", 1, 21, true)).toBe(false);
     expect(moduleAllowed("ai-cleared", 2, 101, true)).toBe(false);
     expect(n(1, 8).every((x) => moduleAllowed("cyber-awareness", 1, x, false))).toBe(true);
     expect(moduleAllowed("cyber-awareness", 1, 9, false)).toBe(false);

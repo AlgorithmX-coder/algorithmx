@@ -64,7 +64,7 @@ describe("AI Cleared rules layer against the eval bank", () => {
     expect(verdictOf(findings, "personal")).toBe("crit");
     expect(verdictOf(ruleFindings("Chase invoice INV-2041 politely.", pack), "personal")).toBe("warn");
     /* Bank details stop in both: only if the company says so. */
-    const bank = ruleFindings("Our account is 20-45-77 31190046.", pack);
+    const bank = ruleFindings("Our account is 00-45-77 31190046.", pack);
     expect(verdictOf(bank, "work")).toBe("crit");
     expect(verdictOf(bank, "personal")).toBe("crit");
   });

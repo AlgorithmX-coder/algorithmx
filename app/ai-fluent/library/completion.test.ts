@@ -76,7 +76,8 @@ describe("the certificate words", () => {
   it("edition 1 keeps AI Fluent's words exactly", () => {
     expect(certCopyFor("ai-fluent", { edition: 1, modules: passedRows([1, 2, 3, 4, 5, 6, 7, 8, 9]) })).toBe(CERT_COPY["ai-fluent"]);
     expect(certCopyFor("ai-fluent", { modules: [] })).toBe(CERT_COPY["ai-fluent"]);
-    expect(certCopyFor("ai-cleared", { edition: 2, modules: [] })).toBe(CERT_COPY["ai-cleared"]);
+    /* edition 2 is AI Fluent's alone: AI Cleared keeps its own rule (certificateNoMix.test.ts) */
+    expect(certCopyFor("ai-cleared", { edition: 2, completedAt: at, modules: passedRows([1, 2, 3, 4, 5, 6, 7]) })).toBe(CERT_COPY["ai-cleared"]);
   });
 
   it("edition 2 lists the modules passed and the study time", () => {
@@ -87,7 +88,10 @@ describe("the certificate words", () => {
     expect(copy.summary).toContain("Drawings and CAD files");
     const minutes = ns.reduce((a, x) => a + libraryModule(x)!.minutes, 0);
     expect(copy.length).toBe(studyTime(minutes));
-    expect(copy.chips).toEqual(["6 CORE", "1 SKILLS", "3 JOBS"]);
+    expect(copy.chips).toEqual(["6 CORE", "1 SKILL", "3 JOBS"]);
+    /* one of each: singular */
+    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 320]).chips).toEqual(["6 CORE", "1 SKILL", "1 JOB"]);
+    expect(fluentLibraryCertCopy([...CORE_MODULES, 401, 201, 202, 320, 321]).chips).toEqual(["6 CORE", "2 SKILLS", "2 JOBS"]);
     expect(copy.chipColours).toHaveLength(3);
   });
 

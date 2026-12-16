@@ -171,3 +171,13 @@ button.fck-chip:hover:not(:disabled) { border-color: #1d1d1f; }
   .fck-sheet td:first-child::before { content: none; }
   .fck-sheet td:last-child { padding-bottom: 7px; }
 }
+
+/* "See the new reply" in the verdict, on a phone only (SeeNewReply.tsx),
+ * and the reply it moves the focus to */
+.fck-seenew { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 12px; border: 1.5px solid currentColor; border-radius: 8px; background: #fff; color: inherit; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.fck-seenew[hidden] { display: none; }
+.fck-seenew:focus-visible { outline: 2px solid #5744c9; outline-offset: 2px; }
+.fck-follow:focus, .fph-follow:focus { outline: 2px solid #5744c9; outline-offset: 4px; border-radius: 10px; }
+@media (min-width: 1081px) {
+  .fck-seenew { display: none; }
+}

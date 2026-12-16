@@ -13,7 +13,8 @@ import { parseSnapshot, resumeUnit, type CorpSnapshot, type ResumeFrom } from "@
 import { prisma } from "@/app/lib/prisma";
 import { unwrapState } from "@/app/lib/resumePoint";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
-import { courseList, editionOf, isModuleInEdition } from "@/app/ai-fluent/library/editions";
+import { editionOf, isModuleInEdition } from "@/app/ai-fluent/library/editions";
+import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 
 /* The player's own snapshot for this module (exact screen, Prove attempt
@@ -68,7 +69,9 @@ export async function liveModulePage({
     const edition = editionOf(enrolment.edition);
     const preview = libraryPreview();
     if (!isModuleInEdition(edition, n, preview)) redirect(home);
-    if (edition === 2) list = courseList(edition, enrolment.picks, [...enrolment.modules.map((m) => m.module), n], preview);
+    /* the same map as the course home (begun modules only), plus the one
+     * being opened */
+    if (edition === 2) list = learnerMap(enrolment.picks, enrolment.modules, preview, n);
   }
 
   const firm = firmViewOf(enrolment);

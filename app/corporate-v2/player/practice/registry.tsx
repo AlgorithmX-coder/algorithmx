@@ -16,6 +16,7 @@ import ClearedM2Paste from "@/app/corporate-v2/modules/cleared-m2/PasteEntry";
 import ClearedM4Inspect from "@/app/corporate-v2/modules/cleared-m4/InspectEntry";
 import ClearedM5Triage from "@/app/corporate-v2/modules/cleared-m5/TriagePractice";
 import ClearedM3Reframe from "@/app/corporate-v2/modules/cleared-m3/ReframeEntry";
+import ClearedM6Approvals from "@/app/corporate-v2/modules/cleared-m6/ApprovalsPractice";
 import FluentSpot from "@/app/corporate-v2/modules/fluent-check/SpotEntry";
 import FluentSources from "@/app/corporate-v2/modules/fluent-check/SourcesEntry";
 import FluentLoop from "@/app/corporate-v2/modules/fluent-loop/LoopEntry";
@@ -63,6 +64,7 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   reframe: { component: ClearedM3Reframe as PracticeComponent, built: () => true },
   triage: { component: ClearedM5Triage as PracticeComponent, built: () => true },
   inspect: { component: ClearedM4Inspect as PracticeComponent, built: () => true },
+  approvals: { component: ClearedM6Approvals as PracticeComponent, built: () => true },
   /* AI Fluent */
   loop: { component: FluentLoop as PracticeComponent, built: () => true },
   spot: { component: FluentSpot as PracticeComponent, built: () => true },

@@ -11,7 +11,7 @@ export function CorpIntro() {
   return (
     <>
       <span className="odk-eyebrow" data-rise><i />Buy {CYBER_SECURED_NAME}</span>
-      <h1 className="odk-h1" data-rise>{CYBER_SECURED_NAME} for your firm, <span className="acc">live the moment payment clears</span>.</h1>
+      <h1 className="odk-h1" data-rise>{CYBER_SECURED_NAME} for your company, <span className="acc">live the moment payment clears</span>.</h1>
       <p className="odk-lead" data-rise>One seat per person, per year, and every seat opens <b>{liveTrackNames()}</b>. Your admin invite is emailed as soon as the card payment goes through; from that link you invite your staff.</p>
     </>
   );

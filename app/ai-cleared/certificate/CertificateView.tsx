@@ -36,8 +36,10 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   if (!issued.ok) redirect(c.home);
 
   const valid = issued.expiresAt > new Date();
-  /* AI Fluent's edition 2 names the modules passed; everything else, the course's own words. */
-  const copy = certCopyFor(course, enrolment);
+  /* Each course's own rule (certCopyFor): AI Fluent's edition 2 names the
+   * modules passed, AI Cleared says five or seven by what was done by the
+   * completion date, everything else the course's own words. */
+  const copy = certCopyFor(course, { edition: enrolment.edition, completedAt: enrolment.completedAt, issuedAt: issued.issuedAt, modules: enrolment.modules });
   const library = course === "ai-fluent" && editionOf(enrolment.edition) === 2;
   const firm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
   const facts = [

@@ -64,5 +64,6 @@ function countOf(pr: Practise): string {
     case "schedule": return `${pr.setup.length} settings, ${pr.runs.length} runs`;
     case "browse": return `${pr.steps.length} steps on ${pr.site.name}`;
     case "instruct": return `${pr.chats.length} past chats, ${pr.candidates.length} lines to choose from`;
+    case "approvals": return `${pr.steps.length} steps`;
   }
 }

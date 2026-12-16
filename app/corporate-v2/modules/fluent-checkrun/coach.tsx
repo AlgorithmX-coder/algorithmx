@@ -4,6 +4,8 @@
 
 import type { CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeCoach } from "@/app/corporate-v2/player/practice/types";
+import { SeeNewReply } from "./SeeNewReply";
+import { NEW_REPLY } from "./seeNew";
 import { BRIEF_EYEBROW, current, stepDone, stepVerdict, summaryOf, type CheckAction, type CheckState, type Verdict } from "./logic";
 
 export function checkCoach({
@@ -26,7 +28,20 @@ export function checkCoach({
   /* where the learner taps, for the hint: "Tap it in" or "Click it in" */
   where: string;
 }): PracticeCoach {
-  const v = (x: Verdict | null) => (x ? { tone: x.tone, title: fill(x.title), body: <p className="cvp-fb-p">{fill(x.body)}</p> } : null);
+  /* after a follow-up, the verdict offers the way up to the new reply on a phone (SeeNewReply.tsx) */
+  const v = (x: Verdict | null, newReply = false) =>
+    x
+      ? {
+          tone: x.tone,
+          title: fill(x.title),
+          body: (
+            <>
+              <p className="cvp-fb-p">{fill(x.body)}</p>
+              {newReply && <SeeNewReply selector={NEW_REPLY.phone} />}
+            </>
+          ),
+        }
+      : null;
   const st = current(p, s);
   if (s.at < 0) {
     return {
@@ -67,7 +82,7 @@ export function checkCoach({
           ))}
         </div>
       ) : null,
-      verdict: v(stepVerdict(st, s)),
+      verdict: v(stepVerdict(st, s), !!st.follow && done),
       hint: done || !st.pick ? undefined : `${where} ${fill(p.docs.find((d) => d.id === st.pick!.doc)?.tab ?? "the file")}.`,
       back: onBack,
       next: { label: s.at === p.steps.length - 1 ? "See how you did" : "Continue", disabled: !done, onClick: () => dispatch({ t: "next" }) },

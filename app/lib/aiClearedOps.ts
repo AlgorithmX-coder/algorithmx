@@ -5,7 +5,8 @@ import { opsAlert } from "@/app/lib/opsAlert";
 import { AI_CLEARED_SLUG, AI_FLUENT_SLUG, FIRM_ORG } from "@/app/lib/aiCleared";
 import { FIRM_THRESHOLD, newInviteToken, seatsLeft, sendAdminWelcome } from "@/app/lib/aiClearedAdmin";
 import { checkFirmSeats } from "@/app/lib/firmSeats";
-import { moduleListFor } from "@/app/lib/courseModules";
+import { modulesProgress } from "@/app/lib/courseProgress";
+import { CLEARED_FIVE_MODULES, clearedEdition } from "@/app/lib/aiClearedCertificate";
 import { COURSES, courseByKey, corporateCourse, courseOfSerial, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
 import { emailEquals, normaliseEmail } from "@/app/lib/emailIdentity";
@@ -249,10 +250,14 @@ export async function lookup(q: string): Promise<LookupHit[]> {
   const s = q.trim();
   if (!s) return [];
   if (/^AX[CF]-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(s)) {
-    const c = await prisma.certificate.findUnique({ where: { serial: s.toUpperCase() }, include: { org: true, enrolment: { include: { user: true, product: { select: { slug: true } } } } } });
+    const c = await prisma.certificate.findUnique({ where: { serial: s.toUpperCase() }, include: { org: true, enrolment: { include: { user: true, modules: true, product: { select: { slug: true } } } } } });
     if (!c) return [];
     const course = courseOfSerial(c.serial)?.slug ?? (c.enrolment.product.slug === "ai-fluent" ? "ai-fluent" : "ai-cleared");
-    const total = moduleListFor(course).filter((m) => m.available).length;
+    /* An AI Cleared certificate earned on the five modules says five (clearedEdition). */
+    const total =
+      course === "ai-cleared" && clearedEdition({ completedAt: c.enrolment.completedAt, issuedAt: c.issuedAt, modules: c.enrolment.modules }) === "five"
+        ? CLEARED_FIVE_MODULES
+        : modulesProgress(course, c.enrolment.edition, c.enrolment.modules).total;
     return [{ kind: "certificate", course, name: c.enrolment.user.name, email: c.enrolment.user.email, firm: c.org.name, firmSlug: c.org.slug, serial: c.serial, score: c.score, issuedAt: c.issuedAt.toISOString(), expiresAt: c.expiresAt.toISOString(), status: "cleared", modulesDone: total }];
   }
   const email = normaliseEmail(s);
@@ -274,7 +279,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
       issuedAt: e?.certificate?.issuedAt.toISOString() ?? null,
       expiresAt: e?.certificate?.expiresAt.toISOString() ?? null,
       status: e?.completedAt ? "cleared" : seat.claimedAt ? "started" : "invited",
-      modulesDone: e ? e.modules.filter((m) => m.completedAt).length : 0,
+      modulesDone: e ? modulesProgress(course, e.edition, e.modules).done : 0,
     };
   });
   /* An enrolment whose seat was issued to a different address (the person
@@ -295,7 +300,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
       issuedAt: e.certificate?.issuedAt.toISOString() ?? null,
       expiresAt: e.certificate?.expiresAt.toISOString() ?? null,
       status: e.completedAt ? "cleared" : "started",
-      modulesDone: e.modules.filter((m) => m.completedAt).length,
+      modulesDone: modulesProgress(course, e.edition, e.modules).done,
     });
   }
   return hits;

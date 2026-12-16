@@ -4,7 +4,8 @@ import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { FIRM_ORG, deskOf, enrolOnEveryTrack, firstNameOf } from "@/app/lib/aiCleared";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
-import { moduleListFor } from "@/app/lib/courseModules";
+import { securedTrackView } from "@/app/lib/securedHome";
+import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { CYBER_SECURED_BRAND, CYBER_SECURED_NAME, SECURED_TRACKS } from "@/app/lib/cyberSecured";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import Frame from "@/app/ai-cleared/Frame";
@@ -35,10 +36,10 @@ export default async function CyberSecuredHome() {
     return (
       <Frame brand={BRAND} meta={<span className="cf-meta">{session.user.email}</span>}>
         <span className="cf-eyebrow">No seat yet</span>
-        <h1 className="cf-h1">Your firm reserves your seat. Then you are <span className="cf-grad">in</span>.</h1>
-        <p className="cf-lead">{CYBER_SECURED_NAME} is licensed by firms, one seat per person. Your admin sends an invite link that claims your seat; open that link while signed in as {session.user.email}.</p>
+        <h1 className="cf-h1">Your company reserves your seat. Then you are <span className="cf-grad">in</span>.</h1>
+        <p className="cf-lead">{CYBER_SECURED_NAME} is licensed by companies, one seat per person. Your admin sends an invite link that claims your seat; open that link while signed in as {session.user.email}.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/corporate" className="cf-btn cf-btn-pri">About {CYBER_SECURED_NAME} for firms</Link>
+          <Link href="/corporate" className="cf-btn cf-btn-pri">About {CYBER_SECURED_NAME} for companies</Link>
           <a href="mailto:admissions@algorithmx.co.uk" className="cf-btn">Email admissions</a>
         </div>
       </Frame>
@@ -72,19 +73,16 @@ export default async function CyberSecuredHome() {
 
   const enrolments = await prisma.enrolment.findMany({
     where: { userId, orgId: member.orgId },
-    select: { completedAt: true, startedAt: true, product: { select: { slug: true } }, modules: { select: { module: true, completedAt: true, updatedAt: true } } },
+    select: { completedAt: true, startedAt: true, edition: true, tool: true, toolPlan: true, picks: true, product: { select: { slug: true } }, modules: { select: { module: true, phase: true, screen: true, completedAt: true, updatedAt: true } } },
   });
 
+  /* each course by its own rule: AI Fluent edition 2 counts and resumes as
+   * its own course home does (securedHome.ts) */
+  const preview = libraryPreview();
   const tracks = SECURED_TRACKS.filter((t) => t.live).flatMap((t) => {
     const e = enrolments.find((x) => x.product.slug === t.slug);
     if (!e) return [];
-    const list = moduleListFor(t.slug).filter((m) => m.available);
-    const doneSet = new Set(e.modules.filter((m) => m.completedAt).map((m) => m.module));
-    const touched = new Set(e.modules.map((m) => m.module));
-    const done = list.filter((m) => doneSet.has(m.n)).length;
-    const next = list.find((m) => !doneSet.has(m.n) && touched.has(m.n)) ?? list.find((m) => !doneSet.has(m.n)) ?? null;
-    const last = Math.max(0, ...e.modules.map((m) => m.updatedAt.getTime()));
-    return [{ ...t, total: list.length, done, complete: !!e.completedAt || (list.length > 0 && done === list.length), next, last }];
+    return [{ ...t, ...securedTrackView(t, e, preview) }];
   });
 
   /* The one to pick up: the course touched most recently and not finished. */
@@ -112,7 +110,7 @@ export default async function CyberSecuredHome() {
             <span className="cf-avatar" aria-hidden>{org.name.charAt(0).toUpperCase()}</span>
             <div>
               <b>{org.name}</b>
-              <small>Your firm&rsquo;s {CYBER_SECURED_NAME} seat</small>
+              <small>Your company&rsquo;s {CYBER_SECURED_NAME} seat</small>
             </div>
           </div>
           {isAdmin && (
@@ -132,9 +130,9 @@ export default async function CyberSecuredHome() {
       <p className="cf-lead">Your seat at {org.name} opens every course below. Take them in any order, and stop and resume whenever suits.</p>
 
       {resume?.next && (
-        <Link href={`${resume.base}/m/${resume.next.n}`} className="cf-card cs-resume">
+        <Link href={resume.next.href} className="cf-card cs-resume">
           <span className="cf-label" style={{ margin: 0 }}>Continue {resume.name}</span>
-          <b>Module {resume.next.n}: {resume.next.title}</b>
+          <b>{resume.next.label}</b>
           <span className="cf-btn cf-btn-pri">Continue</span>
         </Link>
       )}

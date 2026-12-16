@@ -1,5 +1,6 @@
 import type { CourseSlug } from "@/app/ai-cleared/engine/courses";
 import { moduleListFor } from "@/app/lib/courseModules";
+import { isAddon } from "@/app/ai-cleared/manifests";
 import { editionOf, isModuleInEdition } from "@/app/ai-fluent/library/editions";
 import { FLUENT_LIBRARY_FOR_NEW_ENROLMENTS } from "@/app/ai-fluent/library/switch";
 
@@ -22,10 +23,12 @@ export function newEnrolmentEdition(slug: string, on: boolean = FLUENT_LIBRARY_F
 }
 
 /* Whether a module number a request carries is one this learner's course
- * has: the course's own list, and on AI Fluent the list for the
- * enrolment's edition. The browser never decides this. */
+ * has: the course's own list, AI Cleared's optional add-ons, and on AI
+ * Fluent the list for the enrolment's edition. The browser never decides
+ * this. */
 export function moduleAllowed(course: CourseSlug, edition: number | null | undefined, n: number, preview: boolean = libraryPreview()): boolean {
   if (!Number.isInteger(n)) return false;
   if (course === "ai-fluent") return isModuleInEdition(editionOf(edition), n, preview);
+  if (course === "ai-cleared" && isAddon(n)) return true;
   return moduleListFor(course).some((m) => m.n === n);
 }

@@ -13,6 +13,7 @@ import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 const Course = z.enum(["ai-cleared", "ai-fluent", "cyber-awareness"]).optional();
 
+/* Up to 30: AI Cleared's optional add-ons have ids from 21. */
 const Screen = z.object({
   type: z.literal("screen"),
   course: Course,

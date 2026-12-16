@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import CoachGrip, { useCoachWidth } from "./CoachGrip";
 import { DoThis, type TaskGuide } from "./DoThis";
+import { revealInCoach, shouldReveal } from "./reveal";
 import "./v2.css";
 
 /* Corporate v2 shell. One rule holds the whole design together: the screen
@@ -100,8 +101,11 @@ export function Workstation({
 }
 
 /* quiet: the same verdict is read out elsewhere on the screen (a Prove
- * item's reason under its answers), so this copy is not a live region. */
-export type Verdict = { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode; quiet?: boolean };
+ * item's reason under its answers), so this copy is not a live region.
+ * onScreen: the practice shows its own copy of the verdict on the screen,
+ * where the learner tapped (Module 6's approvals, under the card's
+ * buttons), so the coach never moves the page to its copy (reveal.ts). */
+export type Verdict = { tone: "ok" | "warn" | "crit"; title: string; body?: ReactNode; quiet?: boolean; onScreen?: boolean };
 
 export function Coach({
   eyebrow,
@@ -131,6 +135,24 @@ export function Coach({
   back?: () => void;
   next?: { label: string; onClick: () => void; disabled?: boolean };
 }) {
+  /* A verdict that has just appeared, or whose words have changed (a second
+   * wrong pick with the same title), is brought into view by itself, with
+   * Next right below it (reveal.ts). Not on the first paint (a resumed
+   * screen stays where it opens) and not for a quiet verdict, which is read
+   * out elsewhere on the screen. With onScreen the page stays put. Runs
+   * after every render: it compares the verdict's own text, which is all
+   * that decides it. */
+  const fbRef = useRef<HTMLDivElement>(null);
+  const live = !!verdict && !verdict.quiet;
+  const pageStays = !!verdict?.onScreen;
+  const lastShown = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const el = fbRef.current;
+    const text = live && el ? el.textContent ?? "" : null;
+    const was = lastShown.current;
+    lastShown.current = text;
+    if (el && shouldReveal(was, text)) revealInCoach(el, { pageStays });
+  });
   return (
     <aside className="cv2-coach" aria-label="Your coach">
       <div className="cv2-coach-scroll">
@@ -148,7 +170,7 @@ export function Coach({
         )}
         {children}
         {verdict && (
-          <div className={`cv2-fb ${verdict.tone}`} role={verdict.quiet ? undefined : "status"} aria-live={verdict.quiet ? undefined : "polite"}>
+          <div ref={fbRef} className={`cv2-fb ${verdict.tone}`} role={verdict.quiet ? undefined : "status"} aria-live={verdict.quiet ? undefined : "polite"}>
             <b className="h">{verdict.title}</b>
             {verdict.body}
           </div>

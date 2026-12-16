@@ -5,7 +5,7 @@ import { prisma } from "@/app/lib/prisma";
 import { hasEntitlement } from "@/app/lib/entitlements";
 import { AI_CLEARED_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } from "@/app/lib/aiCleared";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
-import { MODULE_LIST, getModule } from "../manifests";
+import { ADDON_LIST, MODULE_LIST, getModule } from "../manifests";
 import ConsoleHome from "../ConsoleHome";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
@@ -55,6 +55,7 @@ export default async function AiClearedCourse() {
     const phaseLabel = p && !p.completedAt ? (p.phase === "LEARN" ? "in Learn" : p.phase === "PRACTISE" ? "in Practise" : p.phase === "PROVE" || p.phase === "DONE" ? "in Prove" : undefined) : undefined;
     return { ...m, done: !!p?.completedAt, phaseLabel, promise: plainPromise(getModule(m.n)?.promise, enrolment.org.name) };
   });
+  const addons = ADDON_LIST.map((a) => ({ ...a, done: !!progress.get(a.n)?.completedAt }));
   const resume = modules.find((m) => m.available && !m.done && progress.has(m.n)) ?? modules.find((m) => m.available && !m.done) ?? null;
 
   return (
@@ -69,6 +70,7 @@ export default async function AiClearedCourse() {
       isAdmin={!!adminRow}
       isStaff={staff}
       tool={tool}
+      addons={addons}
     />
   );
 }

@@ -16,6 +16,7 @@ import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { DocBody } from "./CheckRunPractice";
 import { checkCoach } from "./coach";
+import { revealStepHead } from "./stepHead";
 import { current, followScrollTop, followsOf, phoneClock, pickState, scrollBehaviorFor, reduceCheck, START_CHECK, stepDone, type CheckAction, type CheckState } from "./logic";
 
 export default function PhoneRun({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, tool }: PracticeProps<CheckRunPractise>) {
@@ -30,8 +31,23 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
   const [tabPick, setTabPick] = useState<{ at: number; id: string } | null>(null);
   const tab = tabPick && (tabPick.at === s.at || !st) ? tabPick.id : (st?.view ?? tabPick?.id ?? p.docs[0]?.id ?? "");
   const setTab = (id: string) => setTabPick({ at: s.at, id });
+  /* each check opens with the coach at its top; on a phone, the page brings
+   * the next check's heading and task into view (stepHead.ts). Not on the
+   * practice's first paint, which the player opens at the top. The coach's
+   * new words land a frame later, so it waits for them. */
+  const shownAt = useRef(s.at);
   useEffect(() => {
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
+    if (shownAt.current === s.at) return;
+    shownAt.current = s.at;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => revealStepHead());
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
   }, [s.at]);
 
   const coach = checkCoach({ p, s, dispatch, fill, onBack, onDone: () => onComplete({}), last, where: "Tap it in" });
@@ -121,7 +137,7 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
                   <DocBody d={doc} fill={fill} live={doc.id === target} marks={marks} onPick={pick} />
                 </div>
                 {follows.map((f) => (
-                  <div key={f.id} className="fph-follow">
+                  <div key={f.id} className="fph-follow" tabIndex={-1}>
                     <p className="fph-you">{fill(f.you)}</p>
                     <div className="fph-ai">
                       <div className="fck-body">
