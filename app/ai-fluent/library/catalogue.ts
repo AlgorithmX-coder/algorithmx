@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 329, 330, 331, 337, 350, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 314, 320, 321, 322, 323, 324, 325, 326, 328, 329, 330, 331, 337, 346, 350, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -142,7 +142,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("research", "I write briefings and letters for the public", { n: 344, title: "Serve the public, show your sources", minutes: 25, promise: "Briefings and letters that survive a challenge." }),
   job("customers", "I write bids and fundraising appeals", { n: 345, title: "Raise it right", minutes: 25, promise: "Bids and appeals that are true, warm and allowed." }),
   /* Added 15 December 2026 so every job has one (BUILD-SPEC section 8). Minutes are placeholders. */
-  job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Understand an instruction, report a problem and message the team, from your phone.", phoneFirst: true }),
+  job("fix", "I follow instructions and report problems", { n: 346, title: "Read it, say it, report it", minutes: 15, promise: "Put an instruction into plain steps and speak or type a report with AI, on your phone, then check that nothing was lost or added.", phoneFirst: true }),
   job("shifts", "I prep food and write menus", { n: 347, title: "Kitchen and counter", minutes: 15, promise: "Prep lists, orders and menu wording, with every allergy answer from the label.", phoneFirst: true }),
   job("shifts", "I write incident reports", { n: 348, title: "The incident report", minutes: 15, promise: "Write down what happened, in order, without adding a thing you did not see.", phoneFirst: true }),
   job("care", "I answer patients' letters and questions", { n: 349, title: "Between patients", minutes: 25, promise: "Plain letters, leaflets and notes to check, and no clinical answers from a chat window." }),

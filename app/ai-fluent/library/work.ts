@@ -71,7 +71,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   343: "lessons lesson plans school reports marking pupils",
   344: "briefing letters public council government foi",
   345: "fundraising bids grants appeals charity donors",
-  346: "instructions report a problem team message shop floor factory line",
+  346: "instructions instruction understand report reports a problem problems team message phone shop floor factory line packing translate translation language plain steps photo speak say voice",
   347: "kitchen food prep menu menus orders allergens recipes",
   348: "incident report security what happened statement",
   349: "patients letters leaflets clinical notes health",
