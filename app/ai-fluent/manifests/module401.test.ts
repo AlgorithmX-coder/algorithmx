@@ -12,6 +12,7 @@ import { FINAL_BANK, FLUENT_MODULE_401, OWN_FLAT, OWN_LISTED, OWN_SHAPED } from 
 
 const M = FLUENT_MODULE_401;
 const block = M.tracks.general!;
+const itemKey = (i: (typeof block.prove)[number]) => i.stem + ("scenario" in i && i.scenario ? i.scenario : "");
 const practises = practisesOf(block);
 const bins = practises[0] as BinsPractise;
 const own = practises[1] as LoopPractise;
@@ -126,7 +127,7 @@ describe("the final assessment", () => {
     for (let k = 0; k < 50; k++) {
       const set = drawFinal(M, block.prove);
       expect(set).toHaveLength(10);
-      expect(new Set(set.map((i) => i.stem + (i.scenario ?? ""))).size).toBe(10);
+      expect(new Set(set.map((i) => itemKey(i))).size).toBe(10);
       expect(set.filter((i) => i.from === undefined)).toHaveLength(2);
       const from = new Set(set.map((i) => i.from).filter((x) => x !== undefined));
       expect(from.size).toBeGreaterThanOrEqual(4);
@@ -134,7 +135,7 @@ describe("the final assessment", () => {
   });
 
   it("a retake draws a different set of questions", () => {
-    const key = () => drawFinal(M, block.prove).map((i) => i.stem + (i.scenario ?? "")).sort().join("|");
+    const key = () => drawFinal(M, block.prove).map((i) => itemKey(i)).sort().join("|");
     let same = 0;
     for (let k = 0; k < 20; k++) if (key() === key()) same++;
     expect(FINAL_BANK.length).toBeGreaterThanOrEqual(20);
