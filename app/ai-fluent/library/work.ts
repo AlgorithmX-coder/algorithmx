@@ -76,7 +76,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   348: "incident incidents report reports write down what happened in order without adding a thing you did not see security officer guard door steward notes cctv camera statement",
   349: "patients letters leaflets clinical notes health",
   350: "mortgage pensions insurance loans savings financial advice",
-  351: "farm garden gardening plants crops animals livestock land",
+  351: "plans plan records record paperwork for outdoor work with labels label and rules checked farm farming spray spraying pesticide pesticides sprayer medicine medicines sheep livestock animals withdrawal period crops land plants grower gardener groundsman",
   352: "bookings appointments reviews salon clients diary",
   353: "new job first job training learning apprenticeship",
   354: "script scripts code coding python powershell javascript sql vba macros macro test testing write small rename files automate before anyone relies",

@@ -16,7 +16,7 @@ import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { DocBody } from "./CheckRunPractice";
 import { checkCoach } from "./coach";
-import { current, followsOf, pickState, reduceCheck, START_CHECK, stepDone, type CheckAction, type CheckState } from "./logic";
+import { current, followsOf, phoneClock, pickState, reduceCheck, START_CHECK, stepDone, type CheckAction, type CheckState } from "./logic";
 
 export default function PhoneRun({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, tool }: PracticeProps<CheckRunPractise>) {
   const reducer = useMemo(() => (s: CheckState, a: CheckAction) => reduceCheck(p, s, a), [p]);
@@ -62,7 +62,7 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
       <div className="fph-phone" role="region" aria-label={`${meta.name} on a phone, practice copy`}>
         <div className="fph-screen">
           <div className="fph-status" aria-hidden="true">
-            <span>17:42</span>
+            <span>{phoneClock(p)}</span>
             <span className="fph-sig">
               <i />
               <i />
