@@ -27,6 +27,7 @@ import { OutlookSurface, type MailFolder, type OutlookModule, type ReportHow } f
 import { FinanceApp, PdfViewer, type FinRun, type FinView } from "@/app/corporate-v2/surfaces/web";
 import { formatDialled, HomeScreen, InCall, IPhone, Messages, PhoneApp, sameNumber, type PhoneAppId } from "@/app/corporate-v2/surfaces/phone";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
+import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { buildWorld, TODAY } from "./data";
 import {
   callTarget,
@@ -214,6 +215,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   }, [callKey]);
 
   const dialFromDesk = (number: string) => {
+    sides.bring("phone");
     phoneN.current += 1;
     setPh({ app: "phone", digits: digits(number), n: phoneN.current });
   };
@@ -284,6 +286,11 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
 
   const unreadIn = (f: MailFolder) => w.mail.filter((m) => folderOfMail(m.id) === f && m.unread && !read[m.id]).length;
   const unread = unreadIn("inbox");
+  /* A narrow screen shows the computer or the iPhone, one at a time
+   * (inbox/deskSide.tsx); each request starts on the computer,
+   * a number tapped on the desk brings the iPhone with it dialled, and the
+   * unread text or unread mail puts a dot on its side. */
+  const sides = useDeskSwitch("computer", focus ?? -1, { phone: !ev.sms, computer: unread > 0 });
   const apps: TaskbarApp[] = [
     { id: "explorer", label: "File Explorer", icon: TB_ICON.explorer },
     { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge, running: true, active: desk === "edge", onClick: () => setDesk("edge") },
@@ -596,7 +603,8 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   }
 
   return (
-    <div className="ibx-screen pm6">
+    <div className="ibx-screen pm6" data-side={sides.side}>
+      {sides.sw}
       <div className="ibx-monitor">
         <WinDesk apps={apps} time={TODAY.time} date={TODAY.date}>
           {window_}
