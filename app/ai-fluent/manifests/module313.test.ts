@@ -50,6 +50,8 @@ describe("AI Fluent 313, The honest status report", () => {
   it("teaches the title and the promise: an honest report that shows trouble early", () => {
     expect(all).toContain("An honest status report shows trouble early, while there is still time to choose.");
     expect(all).toContain("sent a report that shows trouble early");
+    expect(M.promise).toBe("Draft a status report with AI, then check its colour, dates, costs and decisions against your plan and updates.");
+    expect(all).toContain("checked a draft status report's colour, dates, costs and decisions against the plan and the updates");
     const checks = M.learn[3];
     if (checks.kind !== "cards") throw new Error("cards");
     expect(checks.cards!.map((c) => c.title)).toEqual(["Does the colour have proof?", "Do the dates line up?", "Is every cost in?", "What do you need, and by when?"]);
@@ -86,6 +88,8 @@ describe("AI Fluent 313, The honest status report", () => {
     expect(strings(P).join("\n")).not.toMatch(/@|salary|sick|medical|illness|sort code/i);
     const acc = block.prove.find((q) => q.kind === "choose" && /sick leave/.test(q.scenario ?? ""));
     expect(acc && acc.kind === "choose" && acc.options[acc.answer]).toBe("Both, with the sick leave taken out.");
+    expect(acc && acc.kind === "choose" && acc.scenario).toContain("each supplier's total");
+    expect(strings(block.prove).join("\n")).not.toMatch(/day rate|salary|\bpay\b/i);
     expect(COMPANY).toBe("Penmoyle Mutual");
   });
 
@@ -142,8 +146,11 @@ describe("AI Fluent 313, The honest status report", () => {
     expect(step("money").pick!.right).toEqual(["u-3"]);
     expect(step("asks").pick!.right).toEqual(["s-7"]);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(3);
-    for (const id of ["dates", "money"]) expect(step(id).title, id).not.toMatch(/cabling|change order|6,400|6 Jan/i);
-    expect(step("dates").why).toContain("two days late and the day before the IT move weekend");
+    for (const id of ["dates", "money"]) expect(step(id).title, id).not.toMatch(/cabling|change order|6,400|6 Jan|within budget/i);
+    expect(step("dates").why).toContain("two days after the IT lead needs it, and the day before the IT move weekend");
+    expect(step("dates").why).not.toContain("no time to test");
+    expect(Object.values(step("dates").pick!.wrong ?? {}).join(" ")).not.toMatch(/cabling/i);
+    expect(step("money").title).toBe("Add up the forecast yourself.");
     expect(step("money").why).toContain(`${pounds(OVER)} over the ${pounds(BUDGET)} budget, about 4%`);
     expect(step("asks").why).toContain("or work stops");
   });
@@ -161,6 +168,11 @@ describe("AI Fluent 313, The honest status report", () => {
   it("keeps everything the report had right when it gives the corrected one", () => {
     for (const k of ["s-2", "s-3", "s-4", "s-6"]) expect(CORRECTED_LINES, k).toContain(report(k));
     for (const k of ["s-1", "s-5", "s-7"]) expect(CORRECTED_LINES, k).not.toContain(report(k));
+    /* decisions straight after the overall line, for the board; the right lines keep their order */
+    expect(CORRECTED_LINES[1]).toMatch(/^Overall: red\./);
+    expect(CORRECTED_LINES[2]).toMatch(/^Decisions needed for the board: /);
+    expect(CORRECTED_LINES.slice(3).filter((l) => REPORT_LINES.some((r) => r.text === l))).toEqual(["s-2", "s-3", "s-4", "s-6"].map(report));
+    expect(FIX_ASK).toContain("Put the decisions needed straight after the overall line, for the board");
     const text = CORRECTED_LINES.join("\n");
     expect(text).not.toMatch(/green|within budget|none this week|80,700/);
     expect(text).toContain("Overall: red.");

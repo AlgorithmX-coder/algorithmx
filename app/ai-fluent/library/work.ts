@@ -38,7 +38,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   310: "hiring recruitment cv cvs interview job advert shortlist candidates",
   311: "grievance complaint hr investigation disciplinary",
   312: "training course e-learning lesson induction slides expert knows what know-how transcript recording interview quiz steps standards trainer",
-  313: "project status report rag risks progress update programme",
+  313: "project status report rag risks progress update programme write shows trouble early",
   314: "quotes tender tenders procurement buying suppliers bids compare",
   315: "minutes board committee governors trustees agenda",
   316: "leadership decisions strategy board papers team",

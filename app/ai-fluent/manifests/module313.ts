@@ -80,17 +80,17 @@ export const REPORT_LINES = [
 
 /* The fix, and the corrected report. It keeps every line that was right,
  * word for word, and changes only the three faults (a test checks this). */
-export const FIX_ASK = `Three fixes, and change nothing else. Overall is red: cabling finishes on 8 January, after the 6 January the IT move needs, so the move-in on 11 January will be missed unless the board decides. Budget: add the ${pounds(CHANGE_ORDER)} change order, so the forecast is ${pounds(FORECAST_RIGHT)} against ${pounds(BUDGET)}, ${pounds(OVER)} over. Decisions needed: the change order by Monday 21 December, and how to protect the move-in date.`;
+export const FIX_ASK = `Three fixes, and change nothing else. Overall is red: cabling finishes on 8 January, after the 6 January the IT move needs, so the move-in on 11 January will be missed unless the board decides. Put the decisions needed straight after the overall line, for the board: the change order by Monday 21 December, and how to protect the move-in date. Budget: add the ${pounds(CHANGE_ORDER)} change order, so the forecast is ${pounds(FORECAST_RIGHT)} against ${pounds(BUDGET)}, ${pounds(OVER)} over.`;
 const report = (key: string) => REPORT_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_LINES = [
   REPORT_HEAD,
   "Overall: red. Cabling finishes two days after the IT move needs it, so the move-in on Monday 11 January will be missed unless the board decides how to protect it.",
+  `Decisions needed for the board: approve or refuse the ${pounds(CHANGE_ORDER)} cabling change order by Monday 21 December, or work stops; and decide how to protect the move-in date of Monday 11 January.`,
   report("s-2"),
   report("s-3"),
   report("s-4"),
   `Budget: forecast ${pounds(FORECAST_RIGHT)} against ${pounds(BUDGET)}, ${pounds(OVER)} over, including the ${pounds(CHANGE_ORDER)} cabling change order awaiting approval.`,
   report("s-6"),
-  `Decisions needed: approve or refuse the ${pounds(CHANGE_ORDER)} cabling change order by Monday 21 December, or work stops; and decide how to protect the move-in date of Monday 11 January.`,
 ];
 
 const RIGHT_NEXT = "Fix the three, set the colour yourself from the key, and check the lines with their owners before it goes.";
@@ -140,17 +140,17 @@ const CHECK_RUN: CheckRunPractise = {
         wrong: {
           "pl-1": "That one held: the furniture came on Monday 14 December, as planned.",
           "pl-3": "That one depends on the date you are looking for. Find what the IT move weekend needs first.",
-          "pl-4": "That is the date at risk. Find the row the cabling misses first.",
+          "pl-4": "That is the date at risk. Find the row whose date is missed first.",
         },
       },
       found: "Found it: the plan needs cabling tested by 6 January.",
       missed: "It was the cabling row.",
-      why: "The plan needs the cabling finished and tested by Wednesday 6 January. It now finishes on Friday 8 January, two days late and the day before the IT move weekend, with no time to test. The IT move cannot go ahead as planned, and nor can the move-in on the 11th. Under the status key, a date that will be missed unless someone decides something is red, not green.",
+      why: "The plan needs the cabling finished and tested by Wednesday 6 January. It now finishes on Friday 8 January: two days after the IT lead needs it, and the day before the IT move weekend. The IT move cannot go ahead as planned, and nor can the move-in on the 11th. Under the status key, a date that will be missed unless someone decides something is red, not green.",
     },
     {
       id: "money",
       label: "Is every cost in?",
-      title: "The report says the move is within budget.",
+      title: "Add up the forecast yourself.",
       task: "Compare the report's forecast with this week's updates. Click the update with a cost the forecast leaves out.",
       view: "updates",
       pick: {
@@ -222,7 +222,7 @@ export const FLUENT_MODULE_313: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Write a report that shows trouble early.",
+  promise: "Draft a status report with AI, then check its colour, dates, costs and decisions against your plan and updates.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no "Penmoyle Mutual". */
@@ -235,7 +235,7 @@ export const FLUENT_MODULE_313: ModuleManifest = {
       eyebrow: "About 25 minutes",
       heading: "It drafts the report. The evidence sets the colour.",
       lead: "{{tool}} can read the plan, the budget and a week of updates and draft the status report. It tends to sound settled: a tidy page that says green. It can miss a clash between two files, add up the money without the newest cost, and leave out the decision someone has to make. An honest status report shows trouble early, while there is still time to choose.",
-      note: "By the end you will have checked a status report against the plan and the updates, found three faults, and sent a report that shows trouble early.",
+      note: "By the end you will have checked a draft status report's colour, dates, costs and decisions against the plan and the updates, found three faults, and sent a report that shows trouble early.",
       cta: "See what it does well",
     },
     {
@@ -324,11 +324,11 @@ export const FLUENT_MODULE_313: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Your company gave you the account. The budget sheet shows each contractor's day rate, and the risk log names a staff member's sick leave as a risk.",
+          scenario: "Your company gave you the account. The budget sheet shows each supplier's total, and the risk log names a staff member's sick leave as a risk.",
           stem: "What do you give the tool?",
           options: ["Both files, exactly as they are.", "Both, with the sick leave taken out.", "Neither: budgets never go into AI."],
           answer: 1,
-          why: "Work data can go into the company account. Health details go in only if your company says so, so take the sick leave out first.",
+          why: "Supplier totals are work data, so they can go into the company account. Health details go in only if your company says so, so take the sick leave out first.",
         },
         {
           kind: "choose",
