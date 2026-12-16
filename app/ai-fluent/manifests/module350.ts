@@ -32,9 +32,19 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * practice "Staff reviewed all the changes before approving the final
  * wording."; area for improvement "Assuming AI outputs are clear without
  * testing them."; "Assuming an LLM can reliably identify vulnerability
- * without sufficient testing or safeguards."; and, in section 2.2 Consumer
- * understanding, Areas for improvement, companies "unclear about whether AI
- * or a person performed a particular function". */
+ * without sufficient testing or safeguards." (an area for improvement; the
+ * same page praises AI that spots "potential vulnerability indicators", so
+ * the copy keeps the condition); and good practice "Maintaining auditable
+ * records. Firms kept records of consumer prompts, outputs, model versions,
+ * applied filters and escalation decisions."
+ * FG22/5, Finalised Guidance on the Consumer Duty, July 2022, para 8.42:
+ * "The rules under this outcome require firms to test communications where
+ * appropriate." So testing is a requirement where appropriate, and doing it
+ * proportionately is the good practice.
+ * Dates: the letter is dated Wednesday 16 December 2026 and pays within 10
+ * working days, by Monday 4 January 2027 at the latest (25 and 28 December
+ * and 1 January are bank holidays). The inspection is Friday 18 December
+ * 2026, before the payment is due. */
 
 export const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
@@ -49,7 +59,8 @@ export const EXCESS = 250;
 export const COVERED_TOTAL = COVERED.reduce((t, c) => t + c.amount, 0);
 export const PAY = COVERED_TOTAL - EXCESS;
 export const FLOOR = COVERED.find((c) => c.name === "kitchen floor")!.amount;
-export const INSPECTION = "8 January 2027";
+export const LETTER_DATE = "Wednesday 16 December 2026";
+export const INSPECTION = "Friday 18 December 2026";
 export const PHONE = "0117 496 0123";
 
 export const PROMPT = "Rewrite this claim decision letter for Ms Firth in plain English. Keep every amount, date and condition.";
@@ -110,7 +121,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Decision letter.docx",
       kind: "doc",
       title: "Decision letter.docx",
-      meta: "Ms D Firth, 4 Linnet Close. Escape of water, kitchen",
+      meta: `Ms D Firth, 4 Linnet Close. Escape of water, kitchen. ${LETTER_DATE}`,
       lines: [{ text: "Claim decision", h: true }, ...DECISION_LINES],
     },
   ],
@@ -188,6 +199,7 @@ const CHECK_RUN: CheckRunPractise = {
 };
 
 const CU = { label: "FCA, Consumer understanding: good practice and areas for improvement, 13 March 2026", href: "https://www.fca.org.uk/publications/good-and-poor-practice/consumer-understanding-good-practice-areas-improvement" };
+const FG22_5 = { label: "FCA, FG22/5 Consumer Duty guidance, July 2022", href: "https://www.fca.org.uk/publication/finalised-guidance/fg22-5.pdf" };
 const AI = { label: "FCA, AI in financial services: good practice and areas for improvement, October 2026", href: "https://www.fca.org.uk/publications/good-and-poor-practice/ai-financial-services-good-practice-and-areas-improvement" };
 
 export const FLUENT_MODULE_350: ModuleManifest = {
@@ -234,7 +246,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
         },
         {
           title: "People spot vulnerability",
-          tag: "AI good practice",
+          tag: "Area to improve",
           tint: "crit",
           body: "The FCA lists assuming an AI model can reliably identify vulnerability, without enough testing or safeguards, as an area to improve. If a customer tells you about their circumstances, your company's process applies, whatever the tool says.",
           sources: [AI],
@@ -252,8 +264,8 @@ export const FLUENT_MODULE_350: ModuleManifest = {
         { title: "Nothing nobody decided", tag: "No new advice", tint: "crit", body: "Asked for plainer words, a tool may add a recommendation, an offer or a reassurance. Take it out. Advice and offers come from the right person, through your company's process." },
         {
           title: "Say who did what",
-          tag: "AI or a person",
-          body: "The FCA found some companies unclear about whether AI or a person did a particular job. Keep a note of what the tool drafted and what you changed and approved.",
+          tag: "Auditable records",
+          body: "In the FCA's good practice, companies kept auditable records of prompts, outputs, model versions and escalation decisions. Keep a note of what the tool drafted and what you changed and approved.",
           sources: [AI],
         },
       ],
@@ -266,7 +278,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
       cards: [
         { title: "Explain how it works", tag: "Plain words", tint: "ok", body: "What the product does, what it costs, what it leaves out, and what happens if things change. The tool can help you say that clearly." },
         { title: "The advice is a person's", tag: "Your process", tint: "crit", body: "Whether a product suits this customer is a judgement for the right person, through your company's process. A tool rewriting a letter cannot make it." },
-        { title: "Test it on real readers", tag: "Before a template", body: "The FCA's good practice includes testing communications in a proportionate way. A plain template that nobody outside your team has read is not yet known to be clear.", sources: [CU] },
+        { title: "Test it on real readers", tag: "Before a template", body: "Under the Consumer Duty, the FCA's guidance says companies must test communications where appropriate, and its good practice is to do it in a proportionate way. A plain template nobody outside your team has read is not yet known to be clear.", sources: [FG22_5, CU] },
       ],
     },
     {
@@ -295,11 +307,11 @@ export const FLUENT_MODULE_350: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "Covered items come to £4,440, and the policy excess is £250.",
+          scenario: "Covered items come to £3,860, and the policy excess is £340.",
           stem: "What does the letter say you pay?",
-          options: ["£4,440: the covered total.", "£4,190: the excess comes off.", "£4,690: the excess is added."],
+          options: ["£3,860: the covered total.", "£3,520: the excess comes off.", "£4,200: the excess is added."],
           answer: 1,
-          why: "£4,440 less the £250 excess is £4,190. A letter saying £4,440 promises £250 the customer will not get.",
+          why: "£3,860 less the £340 excess is £3,520. A letter saying £3,860 promises £340 the customer will not get.",
         },
         {
           kind: "choose",
@@ -315,7 +327,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
           stem: "What do you do?",
           options: ["Trust the summary: it read it.", "Ask the tool if she is vulnerable.", "Follow your process for it."],
           answer: 2,
-          why: "The FCA lists relying on an AI model to spot vulnerability as an area to improve. You read it, so your company's process applies.",
+          why: "The FCA lists assuming an AI model can reliably spot vulnerability, without enough testing or safeguards, as an area to improve. You read it, so your company's process applies.",
         },
         {
           kind: "choose",
@@ -323,7 +335,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
           stem: "Is it clear to customers?",
           options: ["Yes: the tool wrote it plainly.", "Not known until it is tested.", "Yes, if it is shorter."],
           answer: 1,
-          why: "The FCA's good practice includes testing communications in a proportionate way, and it lists assuming AI outputs are clear without testing them as an area to improve.",
+          why: "Under the Consumer Duty, the FCA says companies must test communications where appropriate, in a proportionate way. It lists assuming AI outputs are clear without testing them as an area to improve.",
         },
         {
           kind: "choose",
@@ -331,7 +343,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
           stem: "What do you keep a note of?",
           options: ["What it drafted and what you changed.", "Nothing: you approved it yourself.", "Only the final letter that you sent out."],
           answer: 0,
-          why: "Be clear whether AI or a person did each part. A note of what the tool drafted and what you changed shows who did what.",
+          why: "The FCA's good practice includes keeping auditable records of prompts and outputs. A note of what the tool drafted and what you changed shows who did what.",
         },
       ],
     },
