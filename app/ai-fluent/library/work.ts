@@ -52,7 +52,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   324: "site diary rfi queries actions daily report paperwork finish leave notes revision meeting",
   325: "risk assessment rams method statement toolbox talk safety missed never sign use hazards site visit competent hse",
   326: "quote quotes estimate job price customer message photo voice note",
-  327: "self employed sole trader invoices chasing payments cash small business",
+  327: "self employed sole trader invoices invoice chasing chasers payments cash forecast small business quotes quote price list bank balance sorted afternoon week",
   328: "manual manuals fault faults error code repair diagnose machine equipment dishwasher engineer know stop page faster",
   329: "downtime defects breakdowns work instructions production line maintenance pareto scrap 8d root cause messy shop floor records action",
   330: "repairs contractors building records facilities compliance certificates stay top slip hazard damp mould gas register quotes letting lettings",
