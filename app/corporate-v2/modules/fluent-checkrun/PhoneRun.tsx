@@ -16,7 +16,7 @@ import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { DocBody } from "./CheckRunPractice";
 import { checkCoach } from "./coach";
-import { current, followsOf, phoneClock, pickState, reduceCheck, START_CHECK, stepDone, type CheckAction, type CheckState } from "./logic";
+import { current, followScrollTop, followsOf, phoneClock, pickState, scrollBehaviorFor, reduceCheck, START_CHECK, stepDone, type CheckAction, type CheckState } from "./logic";
 
 export default function PhoneRun({ practise: p, index, manifest, track, fill, setCoach, onComplete, onBack, tool }: PracticeProps<CheckRunPractise>) {
   const reducer = useMemo(() => (s: CheckState, a: CheckAction) => reduceCheck(p, s, a), [p]);
@@ -32,7 +32,6 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
   const setTab = (id: string) => setTabPick({ at: s.at, id });
   useEffect(() => {
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
-    document.querySelector(".fph-panel")?.scrollTo({ top: 0 });
   }, [s.at]);
 
   const coach = checkCoach({ p, s, dispatch, fill, onBack, onDone: () => onComplete({}), last, where: "Tap it in" });
@@ -56,6 +55,25 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
   }
   const pick = (k: string) => dispatch({ t: "pick", key: k });
   const follows = followsOf(p, s);
+
+  /* The thread scrolls inside the phone only, never the page: to the top
+   * for each new check or file, or, on the answer once a follow-up has been
+   * sent, to that follow-up and its new reply, so the corrected answer is
+   * in sight the moment it arrives. Smooth unless reduced motion is on. */
+  const panelRef = useRef<HTMLDivElement>(null);
+  const followCount = follows.length;
+  const showsThread = doc.kind === "reply";
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const last = followCount && showsThread ? panel.querySelector<HTMLElement>(".fph-follow:last-child") : null;
+    if (!last) {
+      panel.scrollTo({ top: 0 });
+      return;
+    }
+    const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollTo({ top: followScrollTop(panel.getBoundingClientRect().top, panel.scrollTop, last.getBoundingClientRect().top), behavior: scrollBehaviorFor(reduced) });
+  }, [s.at, followCount, showsThread, doc.id]);
 
   return (
     <div className="fph" data-at={s.at} data-done={st && stepDone(st, s) ? "1" : "0"}>
@@ -95,7 +113,7 @@ export default function PhoneRun({ practise: p, index, manifest, track, fill, se
               </button>
             ))}
           </div>
-          <div className="fph-panel" id="fph-panel" role="tabpanel" aria-labelledby={`fph-tab-${doc.id}`}>
+          <div ref={panelRef} className="fph-panel" id="fph-panel" role="tabpanel" aria-labelledby={`fph-tab-${doc.id}`}>
             {doc.kind === "reply" ? (
               <div className="fph-chat">
                 <p className="fph-you">{fill(p.prompt)}</p>
