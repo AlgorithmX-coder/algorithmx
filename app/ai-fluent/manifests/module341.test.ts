@@ -3,6 +3,8 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
+import { factsFor } from "@/app/ai-fluent/toolFacts";
+import { TOOLS } from "@/app/ai-cleared/engine/types";
 import { CQC_ABOUT, CQC_REG17, FLUENT_MODULE_341, MAR, NICE_NG67, VOICE } from "./module341";
 
 /* Module 341: a care note drafted from a voice note, held against the
@@ -32,6 +34,13 @@ describe("AI Fluent 341, Care notes that are true", () => {
     const key = M.learn[M.learn.length - 1];
     if (key.kind !== "cards") throw new Error("key card");
     expect(key.cards!.map((c) => c.title)).toEqual(["Trust it with", "Never trust it with", "Who signs it off"]);
+  });
+
+  it("shows your tool on your phone, before the key card", () => {
+    const tf = M.learn.find((L) => L.kind === "toolFacts");
+    expect(tf && tf.kind === "toolFacts" && tf.topics).toEqual(["phone"]);
+    expect(M.learn.indexOf(tf!)).toBe(M.learn.length - 2);
+    for (const t of TOOLS) expect(factsFor(t, ["phone"]).length, t).toBeGreaterThan(0);
   });
 
   it("keeps every card to about 60 words, and never repeats its own heading", () => {
