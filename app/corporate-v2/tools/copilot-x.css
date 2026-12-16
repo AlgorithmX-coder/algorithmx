@@ -108,3 +108,21 @@
 .cop-mi-ic { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
 .cop-mi-ic svg.d { width: 18px !important; height: 18px !important; stroke-width: 1.5 !important; }
 .cop[data-theme="dark"] .tx-radio-i[aria-checked="true"] i { border-color: #6aa6ff; }
+
+/* Settings on a phone (data-narrow): the sections become a row of tabs
+ * over the page, as Copilot's phone app lists them, so the page has the
+ * whole width and a row's text is not squeezed to a word a line. */
+.cop[data-narrow] .cop-dim { padding: 8px; }
+.cop[data-narrow] .cop-set { height: 100%; }
+.cop[data-narrow] .cop-set-head { padding: 10px 8px 4px 16px; }
+.cop[data-narrow] .cop-set-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.cop[data-narrow] .cop-set-nav { flex-direction: row; gap: 4px; padding: 4px 10px 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--cop-line); }
+.cop[data-narrow] .cop-set-tab { flex: none; }
+.cop[data-narrow] .cop-set-pane { padding: 8px 16px 16px; }
+.cop[data-narrow] .cop-set-row { gap: 14px; }
+
+/* The account menu with the rail closed (as it starts on a phone): it
+ * opens at the rail's open width beside the narrow rail, rather than
+ * squeezed into it. */
+.cop[data-rail="closed"] .cop-rail:has(.cop-am) { overflow: visible; }
+.cop[data-rail="closed"] .cop-am { right: auto; width: 256px; box-sizing: border-box; }

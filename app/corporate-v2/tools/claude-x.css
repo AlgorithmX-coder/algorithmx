@@ -102,3 +102,20 @@ button.cld-h:hover { color: var(--cld-ink); }
 .cld-setp-btn.red { color: #b3261e !important; }
 .cld-setp-pane h2.gap { margin-top: 26px; }
 .cld-setp-in-f { width: 240px; flex: none; }
+
+/* Settings on a phone (data-narrow): the sections become a row of tabs
+ * over the page, as Claude's phone app lists them, so the page has the
+ * whole width and a row's text is not squeezed to a word a line. */
+.cld[data-narrow] .cld-setp-in { padding: 18px 16px 28px; }
+.cld[data-narrow] .cld-setp-top { margin-bottom: 14px; }
+.cld[data-narrow] .cld-setp-top h1 { font-size: 24px; line-height: 30px; }
+.cld[data-narrow] .cld-setp-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cld[data-narrow] .cld-setp-nav { flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; border-bottom: 1px solid var(--cld-line); }
+.cld[data-narrow] .cld-setp-tab { flex: none; }
+.cld[data-narrow] .cld-setp-row { gap: 14px; }
+
+/* The account menu with the rail closed (as it starts on a phone): it
+ * opens at the rail's open width beside the narrow rail, rather than
+ * squeezed into it. */
+.cld[data-rail="closed"] .cld-rail:has(.cld-am) { overflow: visible; }
+.cld[data-rail="closed"] .cld-am { right: auto; width: 272px; box-sizing: border-box; }

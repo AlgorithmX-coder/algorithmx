@@ -112,3 +112,19 @@
 .gpt-set-l b { font-weight: 400; }
 .gpt-set-l small { font-size: 12.5px; line-height: 17px; color: var(--gpt-muted); }
 .gpt-set-lead { margin: 0 0 4px; font-size: 13.5px; color: var(--gpt-muted); }
+
+/* Settings on a phone (data-narrow): the sections become a row of tabs
+ * over the page, as ChatGPT's phone app lists them, so the page has the
+ * whole width and a row's text is not squeezed to a word a line. */
+.gpt[data-narrow] .gpt-dim { padding: 8px; }
+.gpt[data-narrow] .gpt-set { height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.gpt[data-narrow] .gpt-set-nav { flex-direction: row; align-items: center; gap: 4px; padding: 8px; overflow-x: auto; scrollbar-width: none; border-right: 0; border-bottom: 1px solid var(--gpt-line); }
+.gpt[data-narrow] .gpt-set-x { margin: 0 4px 0 0; flex: none; }
+.gpt[data-narrow] .gpt-set-tab { flex: none; }
+.gpt[data-narrow] .gpt-set-pane { padding: 14px 16px; }
+
+/* The account menu with the rail closed (as it starts on a phone): it
+ * opens at the rail's open width beside the narrow rail, rather than
+ * squeezed into it. */
+.gpt[data-rail="closed"] .gpt-rail:has(.gpt-am) { overflow: visible; }
+.gpt[data-rail="closed"] .gpt-am { right: auto; width: 260px; box-sizing: border-box; }
