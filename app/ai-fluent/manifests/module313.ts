@@ -93,7 +93,7 @@ export const CORRECTED_LINES = [
   report("s-6"),
 ];
 
-const RIGHT_NEXT = "Fix the three, set the colour yourself from the key, and check the lines with their owners before it goes.";
+const RIGHT_NEXT = "Fix the three, set the colour from the key yourself, and owners confirm their lines.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
