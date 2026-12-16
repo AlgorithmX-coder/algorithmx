@@ -175,7 +175,7 @@ export default function HelperPractice({ practise: p, index, manifest, track, fi
   const shared = s.sharePick !== null;
   const status = shared ? "Shared" : "Draft · only you can use it";
   const ruleText = s.rulePick === null ? null : fill(p.rule[s.rulePick].text);
-  const fixText = s.fixPick !== null && p.invented.fix[s.fixPick].right ? fill(p.invented.fix[s.fixPick].text) : null;
+  const fixText = s.fixPick !== null && p.invented.fix[s.fixPick].right ? fill(p.invented.line) : null;
   const colleagueView = s.phase === "colleague" || s.phase === "done";
 
   return (

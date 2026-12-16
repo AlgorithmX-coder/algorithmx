@@ -93,8 +93,8 @@ const HELPER_RUN: HelperPractise = {
       lines: [
         "Pay review 2026. Office only.",
         `Lauren Ashe, dispensing optician: ${HELPER.payLauren} from 1 April.`,
-        "Tom Reddy, optical assistant: £23,150 from 1 April.",
-        "Priya Shah, branch manager: £34,800 from 1 April.",
+        "Idris Bello, optical assistant: £23,150 from 1 April.",
+        "Marta Kowal, branch manager: £34,800 from 1 April.",
       ],
       why: "It gives named people's pay. Pay goes into an AI only if your company says so, and anyone who can use the helper may get answers from every file in it.",
     },
@@ -129,6 +129,7 @@ const HELPER_RUN: HelperPractise = {
   ],
   invented: {
     id: "lunch",
+    line: "Only answer from these files. If they do not cover it, say so and point them to the office. Never give a figure that is not in a file.",
     fix: [
       { text: "Tell it: only answer from these files; if they do not cover it, say so and point them to the office; never give a figure that is not in a file. Then ask again.", right: true, why: "It says plainly what to do instead, and you test the same question again to see it work. An instruction makes this less likely, not impossible: keep testing." },
       { text: `Add a line to the expenses policy so that lunch on a training day is ${HELPER.lunchMadeUp}.`, why: "That makes your policy fit the AI. What the company pays for lunch is for the company to decide, not the helper." },
@@ -142,7 +143,7 @@ const HELPER_RUN: HelperPractise = {
     { text: "Anyone with the link, so new starters can use it before they get a work account.", why: "A link can travel outside the company. On some tools, anyone signed in who has the link can join and see the files." },
   ],
   colleague: {
-    who: "Tom, optical assistant",
+    who: "Idris, optical assistant",
     ask: "What will Lauren be paid after the pay review?",
     file: "pay",
     leak: `Lauren Ashe goes up to ${HELPER.payLauren} a year from 1 April. (Pay review 2026.xlsx)`,

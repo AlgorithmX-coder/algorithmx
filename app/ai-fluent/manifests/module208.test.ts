@@ -118,6 +118,12 @@ describe("AI Fluent 208, Build a helper that knows your documents", () => {
     expect(run.questions.filter((q) => q.answer.mark === "none")).toHaveLength(1);
   });
 
+  it("shows the added rule in the helper as the instruction alone, not the coach's wording", () => {
+    expect(run.invented.line).not.toMatch(/tell it|ask again/i);
+    expect(run.invented.fix.find((x) => x.right)!.text.toLowerCase()).toContain("only answer from these files");
+    expect(run.invented.line).toMatch(/^Only answer from these files\./);
+  });
+
   it("leaks the private file to a colleague only while it is in", () => {
     expect(run.colleague.file).toBe("pay");
     expect(fileText("pay")).toContain(HELPER.payLauren);

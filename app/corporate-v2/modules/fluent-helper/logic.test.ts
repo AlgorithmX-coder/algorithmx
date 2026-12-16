@@ -24,7 +24,7 @@ const P: HelperPractise = {
     { id: "rate", ask: "Rate?", answer: { text: "5", cites: "a", mark: "right", why: "From A." }, ifIn: { file: "old", answer: { text: "4", cites: "old", mark: "wrong", why: "Old." } } },
     { id: "made", ask: "Lunch?", answer: { text: "12", mark: "none", why: "Nowhere." } },
   ],
-  invented: { id: "made", fix: [{ text: "Tell it.", right: true, why: "Good." }, { text: "Add it.", why: "No." }, { text: "Leave it.", why: "No." }], after: "Not in our files." },
+  invented: { id: "made", fix: [{ text: "Tell it.", right: true, why: "Good." }, { text: "Add it.", why: "No." }, { text: "Leave it.", why: "No." }], after: "Not in our files.", line: "Only answer from these files." },
   share: [
     { text: "Use only.", right: true, why: "Good." },
     { text: "Edit.", why: "No." },
