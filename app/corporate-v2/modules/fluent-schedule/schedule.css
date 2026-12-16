@@ -1,0 +1,93 @@
+/* AI Fluent library, the schedule practice (SchedulePractice.tsx). Prefix
+ * fsc-. A plain scheduled-task page inside the learner's tool tab: the
+ * set-up form first, then the schedule and its folder on the left and the
+ * runs on the right. The header, buttons and coach summary reuse the task
+ * run's ftr- styles (../fluent-taskrun/taskrun.css). */
+
+.fsc { display: flex; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.fsc > .cv2-bf { flex: 1; min-width: 0; min-height: 0; }
+
+/* ---------- coach ---------- */
+.fsc-count { margin: 0; font-size: 13px; font-weight: 600; color: var(--cv2-ink); }
+
+/* ---------- the page ---------- */
+.fsc-app .ftr-top-t [data-status="Active"] { color: #2f7d4f; font-weight: 600; }
+.fsc-app .ftr-top-t [data-status="Paused"] { color: #9a5b00; font-weight: 600; }
+.fsc-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px; }
+.fsc-sec { padding: 10px 12px 12px; border: 1px solid #e3e3e6; border-radius: 10px; background: #fff; }
+.fsc-body h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6b6b72; }
+.fsc-prompt { margin: 0; padding: 7px 10px; border-radius: 8px; background: #f4f4f6; font-size: 13px; line-height: 1.45; }
+.fsc-new { margin-top: 6px; background: #eaf3ee; box-shadow: inset 3px 0 0 #2f7d4f; }
+
+/* the set-up form */
+.fsc-form { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+.fsc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fsc-chip { padding: 7px 12px; border: 1px solid #c9c9ce; border-radius: 999px; background: #fff; font: 600 13px var(--cv2-sans); color: #1d1d1f; text-align: left; cursor: pointer; }
+.fsc-chip:hover:not(:disabled) { border-color: #1d1d1f; }
+.fsc-chip[aria-pressed="true"] { background: #dfe7fb; border-color: #5b7bd6; }
+.fsc-chip:disabled { cursor: default; opacity: 0.55; }
+.fsc-chip[data-state="right"] { opacity: 1; border-color: rgba(14, 122, 69, 0.5); background: var(--cv2-ok-soft); color: var(--cv2-ok); }
+.fsc-chip[data-state="wrong"] { opacity: 1; border-color: rgba(166, 58, 8, 0.45); background: var(--cv2-crit-soft); color: var(--cv2-crit); }
+.fsc-chip:focus-visible, .fsc-run:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+.fsc-save { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: #6b6b72; }
+.fsc-save .ftr-cbtn:disabled { opacity: 0.5; cursor: default; }
+
+/* the schedule, its folder and its runs */
+.fsc-cols { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 14px; }
+.fsc-side, .fsc-runs { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.fsc-card[data-paused="1"] { border-color: #d99a2b; background: #fffaf0; }
+.fsc-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fsc-card-h b { font-size: 14px; }
+.fsc-pill { padding: 2px 9px; border-radius: 999px; background: #eaf3ee; color: #2f7d4f; font-size: 11.5px; font-weight: 700; }
+.fsc-pill[data-paused="1"] { background: #fff0d6; color: #9a5b00; }
+.fsc-dl { margin: 0 0 8px; display: grid; gap: 4px; }
+.fsc-dl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.fsc-dl dt { color: #6b6b72; }
+.fsc-dl dd { margin: 0; }
+.fsc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fsc-acts .ftr-cbtn { min-height: 32px; padding: 4px 12px; font-size: 12.5px; }
+.fsc-acts .ftr-cbtn:disabled { opacity: 0.45; cursor: default; }
+.fsc[data-phase="pause"] .fsc-pause:not(:disabled) { opacity: 1; }
+.fsc-pause[aria-pressed="true"] { opacity: 1 !important; background: #fff0d6; border-color: #d99a2b; color: #7a4800; }
+
+.fsc-folder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fsc-folder li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px solid #f0f0f2; font-size: 13px; }
+.fsc-folder li:last-child { border-bottom: 0; }
+.fsc-folder b { font-weight: 600; overflow-wrap: anywhere; }
+.fsc-folder small { font-size: 12px; color: #6b6b72; white-space: nowrap; }
+.fsc-ic { width: 16px; height: 19px; border-radius: 2px; background: #2f7d4f; }
+
+.fsc-runs { padding: 10px 12px 12px; border: 1px solid #e3e3e6; border-radius: 10px; background: #fff; }
+.fsc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fsc-list > li { border: 1px solid #e3e3e6; border-radius: 8px; background: #fff; }
+.fsc-list > li[data-flag="right"] { border-color: rgba(166, 58, 8, 0.45); background: #fdf0ea; }
+.fsc-list > li[data-flag="wrong"] { border-color: #d99a2b; }
+.fsc-run { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when status" "to to"; gap: 2px 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.fsc-when { grid-area: when; font-size: 13.5px; font-weight: 600; }
+.fsc-status { grid-area: status; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #2f7d4f; }
+.fsc-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2f7d4f; }
+.fsc-to { grid-area: to; font-size: 12px; color: #6b6b72; }
+.fsc-to[data-sent="1"] { color: #a33a08; font-weight: 600; }
+.fsc-detail { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 10px; }
+.fsc-log { list-style: none; margin: 0; padding: 8px 10px; border-radius: 8px; background: #f4f4f6; font: 12.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #3a3a40; }
+.fsc-report { padding: 8px 10px; border: 1px solid #ececef; border-radius: 8px; font-size: 13px; }
+.fsc-report > b { display: block; margin-bottom: 6px; font-size: 13.5px; }
+.fsc-report table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.fsc-report th, .fsc-report td { padding: 4px 6px; border-bottom: 1px solid #f0f0f2; text-align: left; font-size: 13px; }
+.fsc-report thead th { font-size: 11.5px; font-weight: 600; color: #6b6b72; text-transform: uppercase; letter-spacing: 0.04em; }
+.fsc-report tbody th { font-weight: 500; }
+.fsc-report td { text-align: right; }
+.fsc-report thead th:last-child { text-align: right; }
+.fsc-report tbody tr:last-child th, .fsc-report tbody tr:last-child td { font-weight: 700; border-bottom: 0; }
+.fsc-report p { margin: 6px 0 0; font-size: 12.5px; color: #3a3a40; }
+.fsc-flag { align-self: flex-start; min-height: 32px; padding: 4px 12px; font-size: 12.5px; }
+.fsc-flag:disabled { opacity: 0.55; cursor: default; }
+.fsc-flagged { margin: 0; font-size: 12.5px; font-weight: 600; color: #a33a08; }
+
+.fsc-note { margin: 0; padding: 6px 16px 10px; font-size: 12px; color: #6b6b72; }
+
+@media (max-width: 760px) {
+  .fsc-body { padding: 12px; }
+  .fsc-cols { grid-template-columns: minmax(0, 1fr); }
+  .fsc-dl > div { grid-template-columns: 96px minmax(0, 1fr); }
+}

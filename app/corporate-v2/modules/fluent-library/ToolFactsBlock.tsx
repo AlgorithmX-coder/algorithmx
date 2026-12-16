@@ -22,6 +22,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   can: "What it can do",
   handover: "Handing over a job",
   helper: "A helper on your documents",
+  schedule: "A job on a schedule",
 };
 
 const CAN_ORDER: CanKind[] = ["read", "lookup", "file", "apps", "remember", "job"];

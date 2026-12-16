@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover" | "helper";
+export type ToolFactTopic = "version" | "can" | "handover" | "helper" | "schedule";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -724,6 +724,56 @@ export interface HelperPractise {
   tier?: SimTier;
 }
 
+/* AI Fluent library: a job that runs on a schedule (module 209), scripted
+ * so it plays without an AI key. The learner fills in the schedule (when,
+ * what it reads, what it makes, who sees it, when it ends), then looks over
+ * three weeks of runs that all say they completed. One week the file it
+ * needed was not there yet, and it wrote the report anyway from the week
+ * before. The learner flags that run, says why, pauses the schedule and
+ * picks what to tell it. */
+export type ScheduleField = "when" | "uses" | "makes" | "who" | "ends";
+export interface ScheduleOption extends TaskRunChoice {
+  /* For "who sees it": where each run's result goes, on the run card. */
+  shows?: string;
+}
+export interface ScheduleRun {
+  id: string;
+  /* "Mon 18 Jan, 07:00". */
+  when: string;
+  /* What the tool says: "Completed". */
+  status: string;
+  /* The run's log, one line each, as the tool shows it. */
+  log: string[];
+  /* The report it made. */
+  report: { title: string; rows: { label: string; cells: string[] }[]; note: string };
+  /* The run that went wrong. */
+  bad?: boolean;
+  /* Why it is right, or what went wrong. */
+  why: string;
+}
+export interface SchedulePractise {
+  kind: "schedule";
+  /* The schedule's name: "Monday takings summary". */
+  title: string;
+  task: string;
+  scene: string;
+  /* What it is asked to do each time. */
+  prompt: string;
+  setup: { id: ScheduleField; label: string; options: ScheduleOption[] }[];
+  /* The folder it reads from, with when each file was added. */
+  folder: { name: string; files: { name: string; added: string }[] };
+  /* The report's column heads. */
+  columns: string[];
+  runs: ScheduleRun[];
+  /* Why the bad run went wrong. */
+  why: TaskRunChoice[];
+  /* Said once the schedule is paused. */
+  pauseWhy: string;
+  /* What to add to its instructions. */
+  fix: TaskRunChoice[];
+  tier?: SimTier;
+}
+
 /* ---- Cyber Awareness practices ---- */
 
 /* A working morning, one moment after another (an email, a call, a
@@ -1082,7 +1132,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | TaskRunPractise | HelperPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | TaskRunPractise | HelperPractise | SchedulePractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
