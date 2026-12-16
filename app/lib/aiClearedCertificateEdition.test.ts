@@ -54,7 +54,7 @@ import { aboutLength, totalMinutes } from "@/app/ai-cleared/engine/courseLength"
  * before Modules 6 and 7. */
 const FIVE_PDF_BODY = "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and passed the final assessment.";
 const FIVE_SUMMARY = "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and the final assessment passed.";
-const SEVEN_TOPICS = ["what happens to what you type", "the paste test", "getting the answer without the data", "trust but verify", "AI that acts for you", "fake voices and faces in meetings", "shadow AI"];
+const SEVEN_TOPICS = ["what happens to what you type", "the paste test", "getting the answer without the data", "trust but verify", "AI that acts for you", "AI in meetings and fake voices and faces", "shadow AI"];
 
 const FIVE_IDS = [1, 2, 3, 4, 5];
 const ISSUED = new Date("2026-11-21T12:00:00Z");

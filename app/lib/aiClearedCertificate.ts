@@ -44,8 +44,8 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
     tagline: "Safe and effective AI use for staff",
     /* No count of modules: the same line is true for five and for seven. */
     completed: "has completed AI Cleared, the modules on safe and effective AI use, and passed the final assessment.",
-    pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, AI that acts for you, fake voices and faces in meetings, and shadow AI, and passed the final assessment.",
-    summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, AI that acts for you, fake voices and faces in meetings, and shadow AI, and the final assessment passed.",
+    pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, AI that acts for you, AI in meetings and fake voices and faces, and shadow AI, and passed the final assessment.",
+    summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, AI that acts for you, AI in meetings and fake voices and faces, and shadow AI, and the final assessment passed.",
     length: "2 hours",
     fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"],
