@@ -65,6 +65,7 @@ const OLD_PROMISES: Record<number, string> = {
   347: "Prep lists, orders and menu wording, with every allergy answer from the label.",
   348: "Write down what happened, in order, without adding a thing you did not see.",
   351: "Plans, records and paperwork for outdoor work, with labels and rules checked.",
+  353: "Learn faster with AI, and still be able to do it yourself.",
   354: "Write small scripts and code with AI, and test them before anyone relies on them.",
   355: "Turn a question into a query, and prove the answer before you share it.",
 };

@@ -78,7 +78,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   350: "mortgage pensions insurance loans savings financial advice",
   351: "plans plan records record paperwork for outdoor work with labels label and rules checked farm farming spray spraying pesticide pesticides sprayer medicine medicines sheep livestock animals withdrawal period crops land plants grower gardener groundsman",
   352: "bookings appointments reviews salon clients diary",
-  353: "new job first job training learning apprenticeship",
+  353: "new job first job training learning apprenticeship starter new starter induction cheat sheet quiz process doc learn faster still able yourself shadowing",
   354: "script scripts code coding python powershell javascript sql vba macros macro test testing write small rename files automate before anyone relies",
   355: "data query queries sql database dashboard report analysis power bi turn question prove answer share total totals join filter formula spreadsheet",
 };

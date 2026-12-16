@@ -38,6 +38,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   research: "Research with sources",
   photos: "Photos and handwriting",
   phone: "On your phone",
+  study: "Study help and quizzes",
 };
 
 /* Topics short enough to show open, one line under another. */
