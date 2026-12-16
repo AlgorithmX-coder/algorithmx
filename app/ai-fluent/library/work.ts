@@ -63,7 +63,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   335: "property listing listings estate agency descriptions particulars",
   336: "customer service replies tickets records notes call notes",
   337: "error errors error message logs log read it support helpdesk tickets ticket fault faults troubleshooting computer computers printer printing password secrets cause command reply person answer understand plain words",
-  338: "deliveries stock logistics orders warehouse handover",
+  338: "deliveries delivery note stock logistics orders late orders warehouse handover handovers stock count gaps system export dock returns sorted minutes",
   339: "rotas rota shifts shift reviews review reply team messages message phone rest breaks allergens allergen chart hospitality cafe pub restaurant shop supervisor",
   340: "clinic letters nhs referrals papers minutes patients",
   341: "care notes visits records handover",
