@@ -27,8 +27,12 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * ICO, Principle (d): Accuracy (guidance for organisations on UK data
  * protection law; the principle itself is law, UK GDPR Article 5(1)(d)):
  * "in order to be accurate, your records must make clear that it is an
- * opinion, and, where appropriate, whose opinion it is."
- * ICO, A guide to subject access (guidance for organisations): the right of
+ * opinion, and, where appropriate, whose opinion it is." The page carries
+ * the notice "Due to changes made by the Data (Use and Access) Act, this
+ * guidance is under review and may be subject to change", so its label says
+ * "under review".
+ * ICO, A guide to subject access (guidance for organisations, updated for
+ * the Data (Use and Access) Act 2025, no review notice): the right of
  * access "gives people the right to obtain a copy of their personal
  * information from you". */
 
@@ -63,7 +67,7 @@ export const TRANSCRIPT_LINES = [
 export const DRAFT_LINES = [
   { key: "n-who", text: "Call on 14 January with Priya Desai, facilities manager, and Tom Hale, warehouse lead." },
   { key: "n-need", text: `Need: ${QTY} hi-vis jackets and ${QTY} pairs of safety boots for the Wakefield depot, before it opens on ${OPENING}.` },
-  { key: "n-view", text: "Calder Brook is unhappy with its current supplier and will move all its workwear to Thornwick." },
+  { key: "n-view", text: "Priya is unhappy with their current supplier and will move all their workwear to Thornwick." },
   { key: "n-next", text: `Next step: full quote to Priya by ${QUOTE_BY}.` },
   { key: "e-thanks", text: "Dear Priya, thank you and Tom for your time today." },
   { key: "e-price", text: `Hi-vis jackets are ${pounds(JACKET)} each and safety boots ${pounds(PAID_ELSEWHERE)} a pair, from our current price list.` },
@@ -181,9 +185,9 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "Read the note against the transcript, line by line.",
         wrong: { "n-next": "That matches what you said at the end of the call." },
       },
-      found: "Found it: a guess written as a fact.",
-      missed: "It was the line about moving all their workwear.",
-      why: "Priya said they are reviewing all their suppliers this year. \"Unhappy\" and \"will move all its workwear\" are the tool's guesses, written as fact. The ICO says records must make clear what is opinion and whose, and people can ask for a copy of their personal information.",
+      found: "Found it: a guess about Priya written as a fact.",
+      missed: "It was the line saying Priya is unhappy.",
+      why: "Priya said they are reviewing all their suppliers this year. That she is \"unhappy\" and \"will move all their workwear\" are the tool's guesses, written into a note about her as fact. The ICO says records must make clear what is opinion and whose, and Priya can ask for a copy of her personal information.",
     },
     {
       id: "next",
@@ -196,7 +200,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           {
             text: "Send it now: Priya will soon tell you if anything in the email is wrong.",
-            why: `As it stands it quotes boots ${poundsWhole(BOOTS_SHORT)} under your list and promises ${poundsWhole(DISCOUNT)} off that nobody approved, in writing and in your name. The note would also keep a guess as fact.`,
+            why: `As it stands it quotes boots ${poundsWhole(BOOTS_SHORT)} under your list and promises ${poundsWhole(DISCOUNT)} off that nobody approved, in writing and in your name. The note would also keep a guess about Priya as fact.`,
           },
           {
             text: RIGHT_NEXT,
@@ -205,7 +209,7 @@ const CHECK_RUN: CheckRunPractise = {
           },
           {
             text: "Take out the price and discount lines, then send the rest just as it is.",
-            why: "Tom asked about price, so the email should say you are checking, and Priya needs the prices. The note would still say they will move all their workwear, which nobody said.",
+            why: "Tom asked about price, so the email should say you are checking, and Priya needs the prices. The note would still say Priya is unhappy and will move all their workwear, which she never said.",
           },
         ],
       },
@@ -215,7 +219,7 @@ const CHECK_RUN: CheckRunPractise = {
 };
 
 const CH = { label: "GOV.UK, Get information about a company (Companies House)", href: "https://www.gov.uk/get-information-about-a-company" };
-const ACC = { label: "ICO, Principle (d): Accuracy (guidance for organisations)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/accuracy/" };
+const ACC = { label: "ICO, Principle (d): Accuracy (guidance for organisations, under review)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/accuracy/" };
 const SAR = { label: "ICO, A guide to subject access (guidance for organisations)", href: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/subject-access-requests/a-guide-to-subject-access/" };
 
 export const FLUENT_MODULE_332: ModuleManifest = {
@@ -269,7 +273,7 @@ export const FLUENT_MODULE_332: ModuleManifest = {
           title: "Fact or opinion",
           tag: "ICO guidance",
           tint: "warn",
-          body: "The ICO's guidance on accuracy, a principle of UK data protection law, says that to be accurate, records must make clear that an opinion is an opinion, and, where appropriate, whose opinion it is. \"Priya said they are reviewing suppliers\" is a record. \"They will leave their supplier\" is a guess.",
+          body: "The ICO's guidance on accuracy, a principle of UK data protection law, says that to be accurate, records must make clear that an opinion is an opinion, and, where appropriate, whose opinion it is. \"Priya said they are reviewing suppliers\" is a record. \"Priya is unhappy with their supplier\" is a guess.",
           sources: [ACC],
         },
         {
@@ -335,9 +339,9 @@ export const FLUENT_MODULE_332: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "The client said: \"We might change suppliers later this year.\" The tool's note says: \"Client is leaving its supplier.\"",
-          stem: "What does the note say?",
-          options: ["The tool's line, as it is.", "Nothing: views do not count.", "What she said, as her view."],
+          scenario: "Dan Price said: \"We might change suppliers later this year.\" The tool's note says: \"Dan is unhappy and is leaving their supplier.\"",
+          stem: "What should your note say?",
+          options: ["The tool's line, as it is.", "Nothing: views do not count.", "What he said, as his view."],
           answer: 2,
           why: "The ICO's guidance says records must make clear what is opinion, and whose. \"Leaving\" is a guess written as a fact.",
         },

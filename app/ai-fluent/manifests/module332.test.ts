@@ -81,6 +81,9 @@ describe("AI Fluent 332, Win the meeting", () => {
     expect(card("Check the company").sources!.map((s) => s.href)).toEqual([CH]);
     expect(card("Check the company").body).toMatch(/current and resigned officers/);
     expect(card("Fact or opinion").sources!.map((s) => s.href)).toEqual([ACC]);
+    /* the accuracy page says it is under review (Data (Use and Access) Act) */
+    expect(card("Fact or opinion").sources![0].label).toMatch(/under review/);
+    expect(card("They can ask to see it").sources![0].label).not.toMatch(/under review/);
     expect(card("Fact or opinion").body).toMatch(/records must make clear that an opinion is an opinion, and, where appropriate, whose opinion it is/);
     expect(card("They can ask to see it").sources!.map((s) => s.href)).toEqual([SAR]);
     expect(card("They can ask to see it").body).toMatch(/the right to obtain a copy of their personal information from you/);
@@ -145,9 +148,35 @@ describe("AI Fluent 332, Win the meeting", () => {
     expect(said("t-look")).toMatch(/look into it\. I can't promise/);
     expect(draft("e-disc")).toMatch(/As agreed/);
     expect(transcript).not.toMatch(/agreed|unhappy|move all/i);
-    expect(draft("n-view")).toMatch(/unhappy|will move all/);
+    expect(draft("n-view")).toMatch(/^Priya is unhappy/);
+    expect(draft("n-view")).toMatch(/will move all their workwear/);
+    /* the guess is about a person, so the personal data reasons apply */
+    expect(step("record").why).toMatch(/note about her/);
+    expect(step("record").why).toMatch(/Priya can ask for a copy of her personal information/);
+    expect(step("record").missed).toMatch(/Priya/);
     expect(said("t-review")).toMatch(/reviewing all our suppliers this year/);
     expect(doc("prices").tail!.map((l) => l.text).join(" ")).toMatch(/Discounts only with the sales manager's approval/);
+  });
+
+  it("keeps every fact that is not a planted fault findable in a tab", () => {
+    const call = doc("call");
+    const prices = doc("prices");
+    const tabs = [call.meta ?? "", ...(call.lines ?? []).map((l) => l.text), prices.meta ?? "", ...prices.table!.rows.flatMap((r) => r.cells), ...(prices.tail ?? []).map((l) => l.text)].join("\n");
+    const facts = (s: string) => [
+      ...(s.match(/£[\d,]+\.\d\d/g) ?? []),
+      ...(s.match(/\b\d{1,2} (January|February|March)\b/g) ?? []),
+      ...(s.match(/\b(Monday|Tuesday|Wednesday|Thursday|Friday) \d{1,2} \w+/g) ?? []),
+      ...(s.match(/\b(Priya Desai|Tom Hale|Calder Brook|Wakefield|Thornwick)\b/g) ?? []),
+      ...(s.match(/\b\d+ (hi-vis jackets|pairs of safety boots)\b/g) ?? []),
+      ...(s.match(/\b(three weeks|early February|facilities manager|warehouse lead)\b/g) ?? []),
+    ];
+    const planted = new Set([pounds(PAID_ELSEWHERE)]);
+    const lines = [...DRAFT_LINES.map((l) => l.text), ...CORRECTED_LINES];
+    let n = 0;
+    for (const line of lines) for (const f of facts(line)) if (!planted.has(f)) { n++; expect(tabs, `${f} in "${line}"`).toContain(f); }
+    expect(n).toBeGreaterThan(20);
+    /* the call date in the note comes from the transcript's details line */
+    expect(call.meta).toContain("14 January");
   });
 
   it("asks for each fault where it can be seen", () => {
