@@ -24,6 +24,12 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   consumers."): "Foods that are sold Prepacked for direct sale (PPDS)
  *   must be fully labelled with any of the 14 allergens emphasised on the
  *   list of ingredients."
+ * - Food Standards Agency, "Allergen guidance for food businesses", 5.2
+ *   "Avoiding allergen cross-contamination": "It is important for food
+ *   businesses to take steps to avoid cross-contamination in food
+ *   preparation to protect customers with a food allergy." Its list names
+ *   cleaning utensils, washing hands, storing separately, and "the same
+ *   cooking oil".
  *
  * Practise: one answer with a prep list, an order and the specials board.
  * The prep list copies last week's count instead of tomorrow's orders; the
@@ -44,6 +50,11 @@ export const PPDS_FSS = {
   href: "https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/packaging-and-labelling/allergen-labelling",
 };
 
+export const ALLERGEN_XC = {
+  label: "Food Standards Agency, allergen guidance, avoiding cross-contamination, read 16 December 2026",
+  href: "https://www.gov.uk/government/publications/allergen-guidance-for-food-businesses/allergen-guidance-for-food-businesses#avoiding-allergen-cross-contamination",
+};
+
 /* Tomorrow's orders, and last week's prep the answer copied. */
 export const ORDERS = [
   { key: "o-harbour", who: "Office lunch, Harbour Lane", item: "Coronation chicken", n: 30 },
@@ -57,7 +68,7 @@ export const CHEESE = ORDERS.filter((o) => o.item === "Cheese salad").reduce((n,
 
 /* The shelf: what is in, and what you keep. */
 export const STOCK = [
-  { key: "s-chicken", item: "Chicken breast, 5 kg bag", unit: "bags", have: 1, keep: 3 },
+  { key: "s-chicken", item: "Cooked chicken breast, 5 kg bag", unit: "bags", have: 1, keep: 3 },
   { key: "s-mayo", item: "Mayonnaise, 2.5 litre tub", unit: "tubs", have: 3, keep: 5 },
   { key: "s-bread", item: "Wholemeal loaf", unit: "loaves", have: 0, keep: 8 },
 ];
@@ -65,7 +76,7 @@ export const toOrder = (s: (typeof STOCK)[number]) => s.keep - s.have;
 export const AI_MAYO = STOCK[1].keep;
 
 const ORDER_LINES = {
-  chicken: `Chicken breast, 5 kg bags: ${toOrder(STOCK[0])}.`,
+  chicken: `Cooked chicken breast, 5 kg bags: ${toOrder(STOCK[0])}.`,
   bread: `Wholemeal loaves: ${toOrder(STOCK[2])}.`,
 };
 const BOARD = {
@@ -79,7 +90,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Prep list, order and specials board",
   task: "Run five checks on the answer before you prep, order or write the board. Tomorrow's orders, the stock, today's labels and your notes are in the tabs.",
-  scene: `You run the kitchen at a small deli, and it is ${TODAY}, after close. {{tool}} is on your phone, on the account your company gave you. You gave it tomorrow's orders, your stock count and your notes, and asked for Thursday's prep list, the supplier order and the words for the specials board.`,
+  scene: `You run the kitchen at a small deli, and it is ${TODAY}, after close. {{tool}} is on your phone, on the account your company gave you. You gave it tomorrow's orders, your stock count and your notes, and asked for Thursday's prep list, the supplier order and the words for the specials board. You did not give it today's labels.`,
   prompt: "Write Thursday's prep list from the orders, the supplier order from my stock count, and the specials board for the coronation chicken.",
   docs: [
     {
@@ -122,9 +133,9 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Labels",
       kind: "doc",
       title: "Today's labels",
-      meta: "Photos of the labels on what is in the kitchen today",
+      meta: "Photos of today's labels, for the coronation chicken",
       lines: [
-        { text: "Mayonnaise, new supplier from 15 December. Ingredients: rapeseed oil, water, EGG yolk, spirit vinegar, MUSTARD seed, sugar, salt.", key: "l-mayo" },
+        { text: "Mayonnaise, new supplier from 15 December. All 3 tubs in stock are the new supplier's. Ingredients: rapeseed oil, water, EGG yolk, spirit vinegar, MUSTARD seed, sugar, salt.", key: "l-mayo" },
         { text: "Wholemeal loaf. Ingredients: wholemeal WHEAT flour, water, yeast, salt, rapeseed oil.", key: "l-bread" },
         { text: "Mild curry powder. Ingredients: coriander, turmeric, cumin, fenugreek, chilli, black pepper.", key: "l-curry" },
         { text: "Cooked chicken breast. Ingredients: chicken, salt.", key: "l-chicken" },
@@ -140,6 +151,7 @@ const CHECK_RUN: CheckRunPractise = {
         { text: `Last Thursday's prep: coronation chicken ${LAST_WEEK}, cheese salad 20.`, key: "n-lastprep" },
         { text: `Last week's board: ${BOARD.name}. ${BOARD.desc} ${OLD_ALLERGENS}`, key: "n-lastboard" },
         { text: "Coronation chicken: chicken, mayonnaise, mild curry powder, on wholemeal bread.", key: "n-recipe" },
+        { text: "Supplier: order by 20:00 for delivery at 07:00 next day.", key: "n-delivery" },
       ],
     },
   ],
@@ -237,7 +249,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "Who writes it?",
         options: [
           { text: "The AI, now that it knows about the mustard.", why: "It got it wrong once from old information. The allergen line is yours, from today's labels." },
-          { text: "You, from today's label on each ingredient.", right: true, why: "Read the label on every ingredient in the dish today. If a label is missing or unclear, ask before the dish goes on the board." },
+          { text: "You, from today's label on each ingredient.", right: true, why: "Read the label on every ingredient in the dish today, and any \"may contain\" line. Think about shared boards, knives and fryer oil too. If a label is missing or unclear, ask before the dish goes on the board." },
           { text: "You, copied from last week's checked board.", why: "Last week's board was right for last week's mayonnaise. The supplier changed." },
         ],
       },
@@ -296,12 +308,18 @@ export const FLUENT_MODULE_347: ModuleManifest = {
       lead: "A board or a label tells a customer what they are about to eat.",
       cards: [
         { title: "Menu wording", tag: "It can draft", tint: "ok", body: "It can describe a dish well. Check that every ingredient it names is really in the dish." },
-        { title: "Allergens from today's label", tag: "You write them", tint: "crit", body: "Read the label on every ingredient, every delivery. A changed supplier or ingredient means a new check. Never let the AI write the final allergen list." },
+        {
+          title: "Allergens from today's label",
+          tag: "You write them",
+          tint: "crit",
+          body: "Read the label on every ingredient, every delivery, and any \"may contain\" line. A changed supplier or ingredient means a new check. Your kitchen can add an allergen too: shared boards, knives, fryer oil. Never let the AI write the final allergen list.",
+          sources: [ALLERGEN_XC],
+        },
         {
           title: "Labels on packed food",
           tag: "FSA and Food Standards Scotland",
           tint: "warn",
-          body: "Food prepacked for direct sale, such as sandwiches, salads and pies: the FSA says the label needs to show the name of the food, an ingredients list, and any of the 14 allergens emphasised in it. Food Standards Scotland says the same for Scotland.",
+          body: "Food prepacked for direct sale, such as sandwiches, salads and pies: the FSA says the label needs to show the name of the food, an ingredients list, and any of the 14 allergens emphasised in it. Food Standards Scotland says it \"must be fully labelled with any of the 14 allergens emphasised on the list of ingredients\".",
           sources: [PPDS_FSA, PPDS_FSS],
         },
       ],
@@ -324,9 +342,9 @@ export const FLUENT_MODULE_347: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "The AI's prep list says 36. Tomorrow's orders add up to 48.",
-          stem: "How many do you prep?",
-          options: ["36, as the list says.", "48, from the orders.", "42, to be on the safe side."],
+          scenario: "Tomorrow's ham salad orders: 14 for one office, 9 for another, 15 for the counter. The AI's prep list says 30.",
+          stem: "How many ham salad do you prep?",
+          options: ["30, as the list says.", "38, from the orders.", "45, to be on the safe side."],
           answer: 1,
           why: "The prep list comes from tomorrow's orders, not from last week.",
         },

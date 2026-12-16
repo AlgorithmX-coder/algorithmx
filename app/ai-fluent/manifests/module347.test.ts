@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { FLUENT_MODULE_347, PPDS_FSA, PPDS_FSS } from "./module347";
+import { ALLERGEN_XC, FLUENT_MODULE_347, PPDS_FSA, PPDS_FSS } from "./module347";
 
 /* Module 347: a prep list, an order and a specials board, each figure
  * worked out again from what the learner sees. */
@@ -93,10 +93,34 @@ describe("AI Fluent 347, Kitchen and counter", () => {
     expect(step("label").pick!.right).toEqual(["l-mayo"]);
   });
 
+  it("tells the learner what the AI was not given, and what the tabs cover", () => {
+    expect(P.scene).toContain("You did not give it today's labels.");
+    expect(doc("labels").meta).toBe("Photos of today's labels, for the coronation chicken");
+    const mayo = stock().find((x) => x.key === "s-mayo")!;
+    expect(line("labels", "l-mayo")).toContain(`All ${mayo.have} tubs in stock are the new supplier's.`);
+    expect(line("notes", "n-delivery")).toBe("Supplier: order by 20:00 for delivery at 07:00 next day.");
+  });
+
+  it("uses one name for the chicken in the stock, the order and the label", () => {
+    expect(stock().find((x) => x.key === "s-chicken")!.item).toMatch(/^Cooked chicken breast/);
+    expect(line("reply", "q-chicken")).toMatch(/^Cooked chicken breast/);
+    expect(line("labels", "l-chicken")).toMatch(/^Cooked chicken breast/);
+    expect(all).not.toMatch(/(^|[^d] )Chicken breast/);
+  });
+
+  it("proves with new figures, not the practice's own", () => {
+    const q = block.prove[0];
+    if (q.kind !== "choose") throw new Error("choose");
+    const nums = ((q.scenario ?? "").match(/\d+/g) ?? []).map(Number);
+    expect(nums).not.toContain(36);
+    expect(nums).not.toContain(48);
+    expect(q.options[q.answer]).toContain(String(14 + 9 + 15));
+  });
+
   it("takes every fact that is not a planted fault from a file on screen", () => {
     expect(fileText()).toContain(line("reply", "b-name"));
     expect(line("notes", "n-lastboard")).toContain(line("reply", "b-desc"));
-    expect(fileText()).toContain("Chicken breast, 5 kg bag");
+    expect(fileText()).toContain("Cooked chicken breast, 5 kg bag");
     expect(fileText()).toContain("Mayonnaise, 2.5 litre tub");
     expect(fileText()).toContain("Wholemeal loaf");
     expect(fileText()).toContain("Cheese salad");
@@ -127,13 +151,21 @@ describe("AI Fluent 347, Kitchen and counter", () => {
     expect(last.choose!.options.find((o) => o.right)!.text).toBe("You, from today's label on each ingredient.");
     expect(`${last.title} ${last.task}`).not.toMatch(/ready|look right|checked|matches/i);
     const key = cards().find((c) => c.title === "Allergens from today's label")!;
-    expect(key.body).toMatch(/A changed supplier or ingredient means a new check\. Never let the AI write the final allergen list\./);
+    expect(key.body).toMatch(/A changed supplier or ingredient means a new check\./);
+    expect(key.body).toMatch(/Never let the AI write the final allergen list\./);
+    /* the labels are not the whole answer: may contain, and your own kitchen */
+    expect(key.body).toMatch(/"may contain"/);
+    expect(key.body).toMatch(/shared boards, knives, fryer oil/);
+    expect(key.sources).toEqual([ALLERGEN_XC]);
+    expect(ALLERGEN_XC.href).toMatch(/#avoiding-allergen-cross-contamination$/);
+    expect(last.choose!.options.find((o) => o.right)!.why).toMatch(/"may contain".*shared boards, knives and fryer oil/);
   });
 
   it("quotes the labelling rule at its strength, links both sources and carries a nation note", () => {
     const c = cards().find((x) => x.title === "Labels on packed food")!;
     expect(c.body).toMatch(/needs to show the name of the food, an ingredients list, and any of the 14 allergens emphasised in it/);
-    expect(c.body).toMatch(/Food Standards Scotland says the same for Scotland\./);
+    expect(c.body).toMatch(/Food Standards Scotland says it "must be fully labelled with any of the 14 allergens emphasised on the list of ingredients"\./);
+    expect(c.body).not.toMatch(/says the same/);
     expect(c.sources).toEqual([PPDS_FSA, PPDS_FSS]);
     expect(PPDS_FSA.href).toMatch(/^https:\/\/www\.gov\.uk\//);
     expect(PPDS_FSS.href).toMatch(/^https:\/\/www\.foodstandards\.gov\.scot\//);
