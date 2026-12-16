@@ -99,6 +99,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const course = manifest.course ?? "ai-cleared";
   const courseDef = COURSES[course];
   const isFinal = !!manifest.final;
+  /* The number the learner reads: the module's place in the running order,
+   * which is not always its id (AI Cleared runs 1, 2, 3, 4, 6, 7, 5). Every
+   * save still uses manifest.n. */
+  const shownN = manifest.place ?? manifest.n;
   const doneWord = course === "ai-cleared" ? "cleared" : "done";
   const exit = exitHref ?? courseDef.home;
 
@@ -249,10 +253,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     if (!q || !drawn) return;
     const s = screens[Math.min(cur, screens.length - 1)];
     const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}), ...(manifest.placesVersion !== undefined ? { pv: manifest.placesVersion } : {}) };
-    const label = s.kind === "prove" ? `Module ${manifest.n}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `Module ${manifest.n}, result` : `Module ${manifest.n}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
+    const label = s.kind === "prove" ? `Module ${shownN}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `Module ${shownN}, result` : `Module ${shownN}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
     snapAt.current = Math.max(Date.now(), snapAt.current + 1);
     q.snap.push({ state, label, at: snapAt.current });
-  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, manifest.n, manifest.placesVersion, isFinal, proveSet.length]);
+  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, manifest.n, manifest.placesVersion, shownN, isFinal, proveSet.length]);
 
   const go = useCallback(
     (i: number) => {
@@ -373,7 +377,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
   let coach: ReactNode = null;
-  let where = `Module ${manifest.n}`;
+  let where = `Module ${shownN}`;
 
   if (screen.kind === "learn") {
     const L = manifest.learn[screen.i];
@@ -382,11 +386,11 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach });
     /* AI Fluent: a key-card Learn screen can be kept as a note */
     const saveCard = keyCards.length > 0 && manifest.keyCards?.includes(screen.i) ? saveCardButton(L, manifest.n, manifest.title) : null;
-    where = `Module ${manifest.n} · Learn ${learnAt} of ${learnScreens.length}`;
+    where = `Module ${shownN} · Learn ${learnAt} of ${learnScreens.length}`;
     left = v.page;
     coach = (
       <Coach
-        eyebrow={`Module ${manifest.n} · Learn`}
+        eyebrow={`Module ${shownN} · Learn`}
         title={v.coachTitle ?? manifest.title}
         verdict={v.verdict}
         rules={rules}
@@ -432,7 +436,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           {saveNote}
         </>
       );
-    where = `Module ${manifest.n} · Practise`;
+    where = `Module ${shownN} · Practise`;
     left = <Comp key={cur} {...props} />;
     const c = practiceCoach;
     coach = (
@@ -452,7 +456,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
   } else if (screen.kind === "prove" && (!drawn || !proveSet[screen.i])) {
     /* the draw lands straight after mount */
-    where = `Module ${manifest.n} · ${isFinal ? "Final assessment" : "Prove"}`;
+    where = `Module ${shownN} · ${isFinal ? "Final assessment" : "Prove"}`;
     left = <article className="cvp-page" aria-busy="true" />;
     coach = <Coach eyebrow={isFinal ? "Final assessment" : "Prove"} title={manifest.title} rules={rules} />;
   } else if (screen.kind === "prove") {
@@ -466,7 +470,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* The coach carries where you are (its title says the item number); the
      * question page shows only the question. */
     const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · pass at ${manifest.passMark}`;
-    where = `Module ${manifest.n} · ${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
+    where = `Module ${shownN} · ${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
     if (sim) {
       const tl = TOOLS[sim.tool];
       left = (
@@ -524,7 +528,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const courseDone = passed && courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n);
     const nextOpen = !courseMap.some((m) => !m.available) || courseMap.some((m) => m.available && !m.done && m.n !== manifest.n);
     const left2 = courseMap.filter((m) => m.available && !m.done && m.n !== manifest.n);
-    const lastInCourse = courseMap.every((m) => m.n <= manifest.n);
+    /* Last in the running order, not the highest id. */
+    const lastInCourse = courseMap.length > 0 && courseMap[courseMap.length - 1].n === manifest.n;
     const outro = passed ? manifest.outro : undefined;
     /* The live player stamps "Course complete" on the final module even when
      * other modules are still open; here it says so only when it is true. */
@@ -555,12 +560,12 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               ? "The next module is waiting on the course page."
               : "The next module opens on your course page when it is released."
       : undefined;
-    where = `Module ${manifest.n} · Result`;
+    where = `Module ${shownN} · Result`;
     left = (
       <article className="cvp-page" data-result={passed ? "pass" : "fail"}>
         <div className="cvp-page-in">
           <span className="cvp-stamp" data-pass={passed ? "true" : "false"}>{stamp}</span>
-          <div className="cvp-eyebrow">Module {manifest.n} · {manifest.title}</div>
+          <div className="cvp-eyebrow">Module {shownN} · {manifest.title}</div>
           <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
           {outro && (
@@ -585,7 +590,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
     coach = (
       <Coach
-        eyebrow={`Module ${manifest.n} · Result`}
+        eyebrow={`Module ${shownN} · Result`}
         title={stamp}
         rules={rules}
         hint={hint}

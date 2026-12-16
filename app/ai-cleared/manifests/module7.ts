@@ -172,7 +172,8 @@ export const MODULE_7: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 7 of 7 · about 20 minutes",
+      /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
+      eyebrow: "About 20 minutes",
       heading: "What was said, and who really said it.",
       lead: "AI now sits in meetings: it transcribes, takes notes and writes the minutes. AI can also copy a voice, or a face on a video call, well enough to fool a colleague. This module is how to use the first with care, and how to catch the second.",
       note: "Which note-takers you can use, and whether transcripts are kept, depends on the tool, your plan and how your company has set it up.",

@@ -8,19 +8,19 @@ const [MINUTES, CALL] = practisesOf(MODULE_7.tracks.general!) as [SpotPractise, 
 const text = JSON.stringify(MODULE_7);
 
 describe("AI Cleared Module 7, Meetings, voices and fakes", () => {
-  it("is the seventh module in the list, with the same length and pass mark as the others", () => {
-    expect(MODULE_LIST.map((m) => m.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(getModule(7)).toBe(MODULE_7);
+  it("is in the list, sixth in the running order, with the same length and pass mark as the others", () => {
+    expect(MODULE_LIST.map((m) => m.n)).toEqual([1, 2, 3, 4, 6, 7, 5]);
+    expect(getModule(7)).toMatchObject({ n: 7, place: 6, title: MODULE_7.title });
     expect(MODULE_LIST.find((m) => m.n === 7)).toMatchObject({ title: MODULE_7.title, minutes: MODULE_7.minutes, available: true });
     expect(MODULE_7.passMark).toBe(4);
     expect(MODULE_7.tracks.general!.prove).toHaveLength(5);
   });
 
   it("numbers every module out of the full list on its first screen", () => {
-    for (const m of MODULE_LIST) {
+    MODULE_LIST.forEach((m, i) => {
       const intro = getModule(m.n)!.learn[0];
-      expect(intro.kind === "intro" && intro.eyebrow.startsWith(`Module ${m.n} of ${MODULE_LIST.length} ·`)).toBe(true);
-    }
+      expect(intro.kind === "intro" && intro.eyebrow.startsWith(`Module ${i + 1} of ${MODULE_LIST.length} ·`)).toBe(true);
+    });
   });
 
   it("runs the minutes check first, then one call asking for an urgent payment", () => {

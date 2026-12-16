@@ -30,7 +30,7 @@ describe("AI Cleared completion with the new modules", () => {
 
   it("lists more than the original five modules, all released", () => {
     expect(ALL.length).toBeGreaterThan(5);
-    expect(ALL.slice(0, 5)).toEqual(FIVE);
+    expect([...ALL].sort((a, b) => a - b).slice(0, 5)).toEqual(FIVE);
     expect(MODULE_LIST.every((m) => m.available)).toBe(true);
   });
 

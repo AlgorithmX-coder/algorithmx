@@ -92,9 +92,9 @@ export function Aside({ course, firmName, learnerName }: { course: CourseSlug; f
       <div className="r6-card">
         <div className="r6-cardlabel">{WORDS[list.length] ?? list.length} modules · about {total} minutes</div>
         <ol className="r6-modules">
-          {list.map((m) => (
+          {list.map((m, i) => (
             <li key={m.n}>
-              <span className="r6-modn">{m.n}</span>
+              <span className="r6-modn">{i + 1}</span>
               <span className="r6-modt">{m.title}</span>
               <span className="r6-modm">{m.minutes} min</span>
             </li>

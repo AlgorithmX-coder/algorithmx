@@ -28,7 +28,11 @@ export function drawFinal(manifest: ModuleManifest, trackProve: ProveItem[]): Pr
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(item);
   }
-  const keys = shuffle([...groups.keys()]);
+  /* The modules every draw must include (final.always) go first, so the
+   * first round takes one item from each of them (an addition to the
+   * original, for AI Cleared Modules 6 and 7). */
+  const must = (f.always ?? []).filter((k) => groups.has(k));
+  const keys = [...shuffle(must), ...shuffle([...groups.keys()].filter((k) => !must.includes(k)))];
   const shared: ProveItem[] = [];
   const need = f.draw - fromTrack.length;
   let round = 0;
