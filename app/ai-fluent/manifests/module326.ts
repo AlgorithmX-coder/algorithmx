@@ -212,6 +212,9 @@ export const FLUENT_MODULE_326: ModuleManifest = {
    * finds no UK business of this name. */
   sim: { company: "Lewin Ashby Decorating", recents: ["Materials for the Hughes job", "Reply to a review", "Invoice reminder, friendly", "Hallway quote"] },
   practiseLine: "1 quote on your phone, then 5 checks",
+  /* Working default for people who work for themselves, from the one shared
+   * constant: the owner has not yet confirmed the wording. */
+  quickRef: SELF_EMPLOYED_ACCOUNT.body,
   learn: [
     {
       kind: "intro",
