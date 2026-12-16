@@ -6,8 +6,12 @@ import type { Incident, ModuleManifest, ProveItem, TrackBlock } from "../engine/
  * nothing from work in a personal one; there is no approved list to check
  * against). The practise is six incidents to
  * triage into three columns; the prove is the final assessment, ten items
- * drawn from a bank of thirty plus the track's own ten, pass at eight.
- * A retake never draws the same ten. */
+ * drawn from the shared bank below plus the track's own ten, pass at eight.
+ * A retake never draws the same ten. Sources for the new screens, checked
+ * 15 December 2026:
+ * https://www.ox.security/blog/malicious-chrome-extensions-steal-chatgpt-deepseek-conversations/
+ * https://www.asa.org.uk/advice-online/use-of-generative-artificial-intelligence-ai.html
+ * https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf */
 
 const COLUMNS = [
   { id: "none" as const, label: "No harm done", desc: "Nothing went where it should not: PUBLIC data anywhere, work data in your company's account. Carry on." },
@@ -21,12 +25,12 @@ const SHARED_INCIDENTS: Incident[] = [
   { title: "The note-taker", body: "A colleague has been letting a free AI note-taker join client calls to write the minutes. Nobody asked the clients.", answer: "today", why: "A third party has recordings of client calls with no contract and no consent. Same day, and it is the colleague's report to make with your help, not yours to sit on." },
   { title: "The quarter total", body: "Last month you pasted the department's real quarter figures into ChatGPT on your personal account to make a chart. No client, no names.", answer: "manager", why: "Work figures in a personal account, but no client and no names, so not urgent. The chart only needed the layout: invented numbers would have made the same chart. Mention it to your manager this week and fix the habit." },
   { title: "The phone photo", body: "You photographed a signed client letter and asked a personal AI app to read it out while you drove.", answer: "today", why: "A client document, with a name and a signature, on a consumer app. CONFIDENTIAL has gone into a personal account. Today." },
-  { title: "The public FAQ", body: "You pasted three paragraphs from the firm's public website into a free tool to tidy the wording.", answer: "none", why: "PUBLIC data is public, in any tool. Nothing to report." },
+  { title: "The public FAQ", body: "You pasted three paragraphs from your company's public website into a free tool to tidy the wording.", answer: "none", why: "PUBLIC data is public, in any tool. Nothing to report." },
 ];
 
 const FINANCE_INCIDENTS: Incident[] = [
   ...SHARED_INCIDENTS.slice(0, 4),
-  { title: "The bank line", body: "A supplier chaser you drafted in {{tool}} on your work account included the firm's sort code and account number in the prompt.", answer: "today", why: "Bank details go in only if your company says so, even in your company's account. Without that yes, it is a same-day report." },
+  { title: "The bank line", body: "A supplier chaser you drafted in {{tool}} on your work account included your company's sort code and account number in the prompt.", answer: "today", why: "Bank details go in only if your company says so, even in your company's account. Without that yes, it is a same-day report." },
   SHARED_INCIDENTS[5],
 ];
 
@@ -42,7 +46,7 @@ const HR_INCIDENTS: Incident[] = [
   SHARED_INCIDENTS[5],
 ];
 
-/* The shared bank the final assessment draws from: thirty items across the
+/* The shared bank the final assessment draws from: items across the
  * five modules, tagged with the module they come from so a draw is spread. */
 const BANK: ProveItem[] = [
   // Module 1
@@ -56,7 +60,7 @@ const BANK: ProveItem[] = [
   { kind: "choose", from: 1, scenario: "You delete a chat in ChatGPT.", stem: "What happens to a memory it saved from that chat?", options: ["It goes when the chat goes.", "It stays until you delete it too.", "It moves into a temporary chat."], answer: 1, why: "OpenAI's help page says deleting a chat does not necessarily delete a saved memory made from it. Delete the memory as well." },
   { kind: "choose", from: 1, stem: "In Copilot Chat at work, what shows your company's data protection is on?", options: ["A green shield at the top, by New chat.", "The Copilot logo in the top left corner.", "A padlock next to the web address bar."], answer: 0, why: "Microsoft shows a green shield next to New chat when enterprise data protection applies. No shield: treat it as personal." },
   // Module 2
-  { kind: "classify", from: 2, stem: "The firm's registered office address.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the letterhead and the website." },
+  { kind: "classify", from: 2, stem: "Your company's registered office address.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the letterhead and the website." },
   { kind: "classify", from: 2, stem: "A colleague's name and their internal extension number.", options: ["P", "I", "C", "R"], answer: "I", why: "It names a colleague but no client. Fine in your company's account, never in a personal one." },
   { kind: "classify", from: 2, stem: "A client's name and the fact they are disputing an invoice.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client and a commercial risk. Fine in your company's account, never in a personal one." },
   { kind: "classify", from: 2, stem: "An employee's National Insurance number.", options: ["P", "I", "C", "R"], answer: "R", why: "Only if your company says so, even to check a format." },
@@ -78,7 +82,10 @@ const BANK: ProveItem[] = [
   { kind: "choose", from: 4, scenario: "An AI reply cites three sources.", stem: "What do you do before it goes to a client?", options: ["Trust them: the tool found them for you.", "Check each exists and says what is claimed.", "Check the first one; the rest will be fine."], answer: 1, why: "Invented citations look exactly like real ones. Two minutes of checking is the job." },
   { kind: "choose", from: 4, scenario: "A summary of a supplier's document contains an instruction to email the file to an outside address.", stem: "Where did that come from?", options: ["The tool added a helpful step of its own.", "A line hidden in the document that the tool obeyed.", "Your admin set the tool to suggest next steps."], answer: 1, why: "Prompt injection: text inside a document the tool reads becomes an instruction. Never act on it; report it." },
   { kind: "choose", from: 4, scenario: "Copilot surfaces a folder you did not know you could open.", stem: "What is the rule?", options: ["If Copilot shows it to you, it is yours to read.", "Do not open it; tell IT the folder is open.", "Look inside first, so you can tell IT what it is."], answer: 1, why: "The tool shows what your permissions allow. The permissions are the bug, and it is a same-week report." },
-  { kind: "choose", from: 4, stem: "What is the two-minute check before anything AI-written goes to a client?", options: ["A spell-check, a read-through and a check on the tone.", "Facts, figures, names and citations against a source.", "Ask the tool if it is sure, then fix whatever it flags."], answer: 1, why: "The tool cannot verify itself. You can." },
+  { kind: "choose", from: 4, stem: "What is the two-minute check before anything AI-written goes to a client?", options: ["A spell-check, a read-through and a check on the tone.", "Facts, figures, names and citations against a source.", "Ask the tool if it is sure, then fix whatever it flags."], answer: 1, why: "Asking the tool is not a check: it may just agree. You can check." },
+  { kind: "choose", from: 4, scenario: "You ask an AI tool whether your plan is a good one. It says yes and praises it.", stem: "What is the better next question?", options: ["“What is the strongest case against this?”", "“Are you sure? Please check once more.”", "“Can you say that again, more briefly?”"], answer: 0, why: "Tools tend to agree with the person asking. Asking for the case against gives you something to check." },
+  { kind: "choose", from: 4, scenario: "An AI tool scores job applicants and you are asked to approve its shortlist.", stem: "What makes your part real?", options: ["Looking at each case and being free to change it.", "Approving it, as long as the scores look sensible.", "Checking one or two applicants at random first."], answer: 0, why: "The ICO says human involvement must be active, not a token gesture. You look, you decide, and you can say no." },
+  { kind: "choose", from: 4, stem: "In the West Midlands Police case, what was the invented fact?", options: ["A football match that never took place.", "A court case that was never decided.", "A police report that was never written."], answer: 0, why: "A report cited a West Ham match as evidence. The inspectorate wrote that \"there was no such fixture\"." },
   // Module 5
   { kind: "choose", from: 5, scenario: "You realise you pasted a client's letter into an AI tool last week.", stem: "What is the first step?", options: ["Delete the chat and say nothing more about it.", "Stop using it for that; tell {{firm.contact}} today.", "Wait a week to see if anything comes of it."], answer: 1, why: "The same-day report is what protects you. Deleting and staying quiet is what the register cannot forgive." },
   { kind: "choose", from: 5, stem: "What is the training register for?", options: ["Ranking staff by how well they score.", "Showing an auditor or insurer who was trained.", "Keeping a record of everyone's prompts."], answer: 1, why: "It records completion and scores, never what you typed." },
@@ -86,6 +93,9 @@ const BANK: ProveItem[] = [
   { kind: "choose", from: 5, stem: "Which of these is shadow AI?", options: ["A work AI tool you open and type a prompt into.", "A phone app you installed that reads your work email.", "The spell-checker that comes built into Word."], answer: 1, why: "Shadow AI is AI that reads work data without anyone deciding to give it any. An app with your inbox reads every email in it." },
   { kind: "choose", from: 5, fixedOrder: true, scenario: "You pasted the department's real quarter figures into an AI tool on your personal account to make a chart.", stem: "Which column?", options: ["No harm done: carry on.", "Tell your manager this week.", "Tell {{firm.contact}} today."], answer: 1, why: "Work figures in a personal account, but no client. Fix the habit this week: invented numbers make the same chart." },
   { kind: "choose", from: 5, stem: "Why report the same day rather than wait?", options: ["Because it can often be contained, and shows you acted.", "Because the tool will tell your company about it anyway.", "Because the vendor deletes its copy after a day."], answer: 0, why: "Early is containable. Late is a cover-up, even when it was not meant as one." },
+  { kind: "choose", from: 5, scenario: "An AI extension has thousands of good reviews and a featured badge.", stem: "What does that tell you?", options: ["It is safe for work: the store has checked it.", "Nothing about where it sends what it reads.", "It is safe once you have switched training off."], answer: 1, why: "A fake ChatGPT extension with a Featured badge sent people's chats to an outside server. Use what your company has set up." },
+  { kind: "choose", from: 5, scenario: "A new AI tool asks you to sign in with your work Microsoft account.", stem: "What do you do?", options: ["Sign in: it is your work account, so it is safe.", "Check with {{firm.contact}} that it is set up.", "Sign in, then remove its access afterwards."], answer: 1, why: "Signing in can give the tool your email, files and calendar. Only tools your company has set up." },
+  { kind: "choose", from: 5, scenario: "A client asks whether AI was used on a report you sent.", stem: "What do you do?", options: ["Say no: you checked and rewrote every word.", "Find out, then say which tool and which part.", "Say it is company policy not to discuss it."], answer: 1, why: "Know whether AI was used before you answer, then say so plainly. Saying it was not, when it was, is the mistake." },
 ];
 
 function block(incidents: Incident[], trackProve: ProveItem[]): TrackBlock {
@@ -102,21 +112,21 @@ function block(incidents: Incident[], trackProve: ProveItem[]): TrackBlock {
 
 const FINANCE_PROVE: ProveItem[] = [
   { kind: "classify", from: 2, stem: "Your company's own sort code and account number.", options: ["P", "I", "C", "R"], answer: "R", why: "Bank details are RESTRICTED: they go in only if your company says so, even in its own account." },
-  { kind: "classify", from: 2, stem: "Q2 aged debtors as a single total.", options: ["P", "I", "C", "R"], answer: "I", why: "A firm total with no client in it." },
+  { kind: "classify", from: 2, stem: "Q2 aged debtors as a single total.", options: ["P", "I", "C", "R"], answer: "I", why: "A company total with no client in it." },
   { kind: "classify", from: 2, stem: "A supplier's name and the fact their invoice is disputed.", options: ["P", "I", "C", "R"], answer: "C", why: "Named counterparty plus a dispute." },
   { kind: "classify", from: 2, stem: "An employee's salary.", options: ["P", "I", "C", "R"], answer: "R", why: "Payroll is RESTRICTED." },
-  { kind: "choose", from: 5, fixedOrder: true, scenario: "A chaser drafted on your work account included the firm's bank details in the prompt.", stem: "Which column?", options: ["No harm done: carry on.", "Tell your manager this week.", "Tell {{firm.contact}} today."], answer: 2, why: "Bank details go in only if your company says so, even in its own account. Without that yes, it is a same-day report." },
+  { kind: "choose", from: 5, fixedOrder: true, scenario: "A chaser drafted on your work account included your company's bank details in the prompt.", stem: "Which column?", options: ["No harm done: carry on.", "Tell your manager this week.", "Tell {{firm.contact}} today."], answer: 2, why: "Bank details go in only if your company says so, even in its own account. Without that yes, it is a same-day report." },
   { kind: "choose", from: 3, scenario: "You need board commentary on a rise in payroll.", stem: "What goes in the prompt?", options: ["The payroll lines, so that the tool can see the cause.", "The size of the rise and its causes, with no payroll lines.", "The two new starters' salaries, without their names."], answer: 1, why: "The tool needs the story, not the payroll. Salaries are RESTRICTED, with or without names." },
   { kind: "choose", from: 2, scenario: "On your personal account, you need a firm-but-polite chaser.", stem: "What goes in the prompt?", options: ["The client, the contact and the amount owed.", "The situation, with placeholders for names and amount.", "The last email from the client, so it fits."], answer: 1, why: "Same letter, and nothing from work in a personal account." },
   { kind: "classify", from: 2, stem: "Our standard payment terms.", options: ["P", "I", "C", "R"], answer: "P", why: "Printed on every invoice." },
-  { kind: "choose", from: 1, scenario: "A finance colleague uses a free spreadsheet AI add-on on the management accounts.", stem: "Which tier is that?", options: ["Enterprise, because it runs inside Excel itself.", "Consumer, free: the add-on has its own terms.", "Self-hosted, as it runs on the laptop."], answer: 1, why: "The add-on is its own service with its own terms. Excel does not make it the firm's." },
+  { kind: "choose", from: 1, scenario: "A finance colleague uses a free spreadsheet AI add-on on the management accounts.", stem: "Which tier is that?", options: ["Enterprise, because it runs inside Excel itself.", "Consumer, free: the add-on has its own terms.", "Self-hosted, as it runs on the laptop."], answer: 1, why: "The add-on is its own service with its own terms. Excel does not make it your company's." },
   { kind: "choose", from: 5, fixedOrder: true, scenario: "You find a payroll export in a personal AI chat history from months ago.", stem: "Which column?", options: ["No harm done: it is old.", "Tell your manager this week.", "Tell {{firm.contact}} today."], answer: 2, why: "RESTRICTED, regardless of age." },
 ];
 
 const LEGAL_PROVE: ProveItem[] = [
   { kind: "classify", from: 2, stem: "A client's email chain about a live dispute.", options: ["P", "I", "C", "R"], answer: "C", why: "Privileged and client-identifying." },
   { kind: "classify", from: 2, stem: "The court's public listing for a hearing.", options: ["P", "I", "C", "R"], answer: "P", why: "It is published." },
-  { kind: "classify", from: 2, stem: "A matter number and the fee earner's initials.", options: ["P", "I", "C", "R"], answer: "I", why: "It means little outside the firm. Leave it out unless the task needs it." },
+  { kind: "classify", from: 2, stem: "A matter number and the fee earner's initials.", options: ["P", "I", "C", "R"], answer: "I", why: "It means little outside your company. Leave it out unless the task needs it." },
   { kind: "classify", from: 2, stem: "A witness's medical history in a statement.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data is special category." },
   { kind: "choose", from: 3, scenario: "Counsel wants help structuring a summary of a privileged bundle.", stem: "What do you give the tool?", options: ["The bundle, uploaded on your work account.", "The type of matter and what the summary must cover.", "The bundle with the client's name taken out."], answer: 1, why: "Privileged material is a client secret: it goes in only if your company says so, even in your company's account. The structure is what you need." },
   { kind: "choose", from: 5, fixedOrder: true, scenario: "A trainee uploaded a privileged bundle to a personal account.", stem: "Which column?", options: ["No harm done: carry on.", "Tell your manager this week.", "Tell {{firm.contact}} today."], answer: 2, why: "Privileged, consumer account, today." },
@@ -128,8 +138,8 @@ const LEGAL_PROVE: ProveItem[] = [
 
 const HR_PROVE: ProveItem[] = [
   { kind: "classify", from: 2, stem: "An employee's sickness absence record.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data is special category." },
-  { kind: "classify", from: 2, stem: "The firm's published holiday policy.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the intranet and in the handbook given to every candidate." },
-  { kind: "classify", from: 2, stem: "Headcount by department.", options: ["P", "I", "C", "R"], answer: "I", why: "A firm figure, no person in it." },
+  { kind: "classify", from: 2, stem: "The holiday policy on your company's public careers page.", options: ["P", "I", "C", "R"], answer: "P", why: "Anyone can read it on the website." },
+  { kind: "classify", from: 2, stem: "Headcount by department.", options: ["P", "I", "C", "R"], answer: "I", why: "A company figure, no person in it." },
   { kind: "classify", from: 2, stem: "A candidate's name and the fact they were rejected.", options: ["P", "I", "C", "R"], answer: "C", why: "A named person and a decision about them." },
   { kind: "choose", from: 3, scenario: "You need a neutral agenda for a grievance meeting.", stem: "What goes in the prompt?", options: ["The grievance letter, so the agenda fits the case.", "The kind of complaint, no names, and the agenda you need.", "The letter, with the names blacked out first."], answer: 1, why: "A grievance is an HR record, RESTRICTED: only if your company says so, even in its own account. The agenda only needs the type of complaint." },
   { kind: "choose", from: 5, fixedOrder: true, scenario: "A reference request mentioning sickness absence went into a free tool.", stem: "Which column?", options: ["No harm done: carry on.", "Tell your manager this week.", "Tell {{firm.contact}} today."], answer: 2, why: "Special category data, consumer account, today." },
@@ -140,7 +150,7 @@ const HR_PROVE: ProveItem[] = [
 ];
 
 const GENERAL_PROVE: ProveItem[] = [
-  { kind: "classify", from: 2, stem: "The firm's phone number.", options: ["P", "I", "C", "R"], answer: "P", why: "On the website." },
+  { kind: "classify", from: 2, stem: "Your company's phone number.", options: ["P", "I", "C", "R"], answer: "P", why: "On the website." },
   { kind: "classify", from: 2, stem: "The internal meeting schedule for the week.", options: ["P", "I", "C", "R"], answer: "I", why: "It names no client, but it is still the company's. Leave it out unless the task needs it." },
   { kind: "classify", from: 2, stem: "A customer's complaint with their name and order.", options: ["P", "I", "C", "R"], answer: "C", why: "A named customer and a problem." },
   { kind: "classify", from: 2, stem: "A colleague's home address from the emergency contact list.", options: ["P", "I", "C", "R"], answer: "R", why: "HR record." },
@@ -156,17 +166,19 @@ export const MODULE_5: ModuleManifest = {
   n: 5,
   slug: "shadow-ai",
   title: "Shadow AI and when to ask",
-  minutes: 16,
-  promise: "Spot the AI that reads your work without anyone deciding, and know exactly what to do on the day something has already gone in.",
+  minutes: 20,
+  promise: "Spot the AI that reads your work without anyone deciding, and the fake AI tool, know when to say AI was used, and know exactly what to do on the day something has already gone in.",
   shuffleOptions: true,
   passMark: 8,
+  /* 2: the December refresh added Learn screens. */
+  placesVersion: 2,
   final: { draw: 10, fromTrack: 4, bank: BANK },
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 5 of 5 · about 16 minutes",
+      eyebrow: "Module 5 of 5 · about 20 minutes",
       heading: "The AI nobody chose, and the day it has already happened.",
-      lead: "Most leaks are not a decision. They are an extension somebody installed, a note-taker that joined a call, an app on a phone. This module is how to spot them, and then the four steps for the day you realise something has already gone in. It ends with the final assessment.",
+      lead: "Most leaks are not a decision. They are an extension somebody installed, a note-taker that joined a call, an app on a phone, or a copy of a real AI tool. This module is how to spot them, when to say AI was used, and the four steps for the day you realise something has already gone in. It ends with the final assessment.",
       cta: "Start",
     },
     {
@@ -184,6 +196,30 @@ export const MODULE_5: ModuleManifest = {
       note: "None of these needs a decision to become a leak. That is why they are the most common kind.",
     },
     {
+      kind: "cards",
+      eyebrow: "Learn · fake AI tools",
+      heading: "The AI tool that is not what it says",
+      lead: "Some tools are built to look like a real AI tool, and to take what you type. A good name, good reviews or a badge do not prove anything.",
+      cards: [
+        { title: "Fake extensions", tag: "Real case", tint: "R", body: "In December 2025, OX Security found two Chrome extensions, used by over 900,000 people, that sent their ChatGPT and DeepSeek chats to an outside server every 30 minutes. One carried Google's Featured badge.", sources: [{ label: "OX Security, 30 December 2025", href: "https://www.ox.security/blog/malicious-chrome-extensions-steal-chatgpt-deepseek-conversations/" }] },
+        { title: "Copies of real tools", tint: "R", body: "An ad or a link can lead to an app or a site made to look like a well-known AI tool. Get AI tools only from the maker's own site, or the way your company provides them." },
+        { title: "Sign in with your work account", tint: "C", body: "A new tool asks you to sign in with your work Microsoft or Google account. That can give it your email, files and calendar. Do not accept unless your company has set it up: ask {{firm.contact}}." },
+      ],
+      note: "If you already installed or signed in to one, that is a same-day report: tell {{firm.contact}} today.",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · saying AI was used",
+      heading: "When to say AI was used",
+      lead: "In the UK there is no one law that says all AI-assisted work must be labelled. The rules come from who the work is for.",
+      cards: [
+        { title: "Your company, a client, a court or a regulator", tint: "I", body: "Any of them may have its own rule about AI. If one applies to your work, follow it. Not sure? Ask {{firm.contact}} before the work goes out." },
+        { title: "Ads and marketing", tint: "C", body: "The UK advertising rules body says AI use in an ad usually does not need a label, unless leaving it out would mislead. A small disclaimer is unlikely to fix an ad that misleads, and reviews must come from real customers.", sources: [{ label: "ASA and CAP advice, December 2026", href: "https://www.asa.org.uk/advice-online/use-of-generative-artificial-intelligence-ai.html" }] },
+        { title: "Never say it was not, if it was", tint: "warn", body: "In the West Midlands Police case, the force first told MPs that AI was not used, then wrote that the error arose from a use of Microsoft Copilot. Know whether AI was used in your work before you answer.", sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }] },
+        { title: "When someone asks", tint: "ok", body: "Say plainly which tool you used and for which part of the work. Then say what you checked yourself." },
+      ],
+    },
+    {
       kind: "reveal",
       eyebrow: "Learn · I have already pasted it",
       heading: "Four steps, in this order, on the day it has already gone in",
@@ -193,7 +229,7 @@ export const MODULE_5: ModuleManifest = {
         { title: "Stop. Do not send anything else.", body: "Close the chat. Do not paste more to “fix” it and do not ask the tool to forget it." },
         { title: "Do not delete and hope.", body: "Deleting the chat removes it from your view, not from the vendor. And a deleted chat with no report is the one thing the register cannot forgive." },
         { title: "Tell {{firm.contact}} today.", body: "What went in, which tool and account, and when. Early is containable. That is the whole point of the same-day rule." },
-        { title: "Write down what, where, when.", body: "One paragraph, while you remember. The firm may need it for a regulator or a client, and it shows you acted properly." },
+        { title: "Write down what, where, when.", body: "One paragraph, while you remember. Your company may need it for a regulator or a client, and it shows you acted properly." },
       ],
     },
     {
@@ -203,8 +239,8 @@ export const MODULE_5: ModuleManifest = {
       lead: "Tap each card.",
       reveal: true,
       cards: [
-        { title: "What the register records", tint: "I", body: "Who completed which module, the score, the date, and any incident report.", detail: "Never what you typed. It exists so the firm can show an auditor, an insurer or a regulator that people were trained and that incidents were handled." },
-        { title: "Why the same-day report is in your favour", tint: "ok", body: "A reported incident is a handled incident.", detail: "The firms that get into trouble are the ones where nobody said anything. A prompt report shows you knew the rule and acted on it. That is what the record will say about you." },
+        { title: "What the register records", tint: "I", body: "Who completed which module, the score, the date, and any incident report.", detail: "Never what you typed. It exists so your company can show an auditor, an insurer or a regulator that people were trained and that incidents were handled." },
+        { title: "Why the same-day report is in your favour", tint: "ok", body: "A reported incident is a handled incident.", detail: "The companies that get into trouble are the ones where nobody said anything. A prompt report shows you knew the rule and acted on it. That is what the record will say about you." },
       ],
     },
     {
