@@ -25,8 +25,8 @@ export default function UkGdprPage() {
     <CorporateSubpage
       eyebrow="// Regulation · UK GDPR and the ICO"
       title={<>What the ICO expects <span className="corp-sub-grad">when staff use AI.</span></>}
-      lede="The UK has no AI literacy statute yet. It does have UK GDPR, and the Information Commissioner's Office treats client or employee data pasted into an unapproved AI tool the way it treats any other loss of control over personal data. These are the duties that already apply to a firm whose staff use Copilot, ChatGPT, Gemini or Claude."
-      asOf="26 September 2026"
+      lede="The UK has no AI literacy statute yet. It does have UK GDPR, and the regulator, known since 30 September 2026 as the Information Commission's Office (ICO), treats client or employee data pasted into an unapproved AI tool the way it treats any other loss of control over personal data. These are the duties that already apply to a firm whose staff use Copilot, ChatGPT, Gemini or Claude."
+      asOf="16 December 2026"
       sections={[
         {
           heading: "The duties that already apply",
@@ -38,6 +38,7 @@ export default function UkGdprPage() {
                 <li><strong>Article 32, security of processing.</strong> The firm must put in place appropriate technical and organisational measures. The ICO has been consistent for years that staff training is an organisational measure, and that a policy nobody has been trained on is not one.</li>
                 <li><strong>Article 39(1)(b), the DPO&rsquo;s tasks.</strong> Where a firm has a data protection officer, awareness-raising and training of the staff involved in processing is written into their job.</li>
               </ul>
+              <p>The Data (Use and Access) Act 2025 added one more duty, now in force: a company must have a process for handling data protection complaints. In the words of the <a href="https://ico.org.uk/for-organisations/how-to-deal-with-data-protection-complaints/">ICO&rsquo;s guidance</a>, you must &ldquo;give people a way of making data protection complaints to you; acknowledge receipt of complaints within 30 days of receiving them; without undue delay, take appropriate steps to respond to complaints, including making appropriate enquiries, and keep people informed; and without undue delay, tell people the outcome of their complaints.&rdquo;</p>
             </>
           ),
         },
@@ -55,6 +56,7 @@ export default function UkGdprPage() {
           body: (
             <>
               <p>The ICO&rsquo;s guidance on AI and data protection, and its consultation series on generative AI, put the emphasis in the same three places: a lawful basis for any personal data that goes into a tool, purpose limitation so that data collected for one thing is not fed into another, and keeping personal data out of tools that were never assessed for it. The ICO expects a firm to know which tools its staff use, and to be able to show that the people using them understand the rules.</p>
+              <p>The ICO has marked its <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/guidance-on-ai-and-data-protection/">guidance on AI and data protection</a> as under review because of changes made by the Data (Use and Access) Act, so it may change.</p>
             </>
           ),
         },
