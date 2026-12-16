@@ -42,7 +42,7 @@ export const JUDGEMENT = [
   { key: "j-needs", text: "Needs: a hot meal each day, and support at night to get out of bed safely." },
   { key: "j-home", text: "My view: with that support, she can stay living at home, as she wants." },
   { key: "j-tablets", text: "Not yet known: whether she misses tablets. Her account and her daughter's differ." },
-  { key: "j-falls", text: "Falls: reported to the duty manager at 11:40; occupational therapy referral made." },
+  { key: "j-falls", text: "Falls: reported to the duty manager at 11:40; occupational therapy referral to be made this afternoon." },
 ];
 
 /* The draft: right but for the three faults. */
@@ -52,7 +52,7 @@ export const DRAFT = {
   stairs: "She managed the stairs with the rail during the visit.",
   meals: "She has not cooked a hot meal since October, and needs a hot meal each day.",
   night: "She needs support at night to get out of bed safely.",
-  told: "The falls were reported to the duty manager at 11:40, and an occupational therapy referral was made.",
+  told: "The falls were reported to the duty manager at 11:40, and an occupational therapy referral was made at 14:00.",
 };
 const SOFT = "She has occasional unsteadiness at night.";
 const FIXED_FALLS = "She has had two falls in the past four weeks, both getting out of bed at night.";
@@ -99,7 +99,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Visit notes",
       kind: "doc",
       title: "Your visit notes",
-      meta: "Typed by you after the visit. No names.",
+      meta: "Typed by you after the visit, finished at 14:30. No names.",
       lines: VISIT,
     },
   ],
@@ -116,7 +116,7 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "Read the draft's last line, then find what you wrote about the same thing.",
         wrong: {
           "j-needs": "The draft has both needs, as you wrote them.",
-          "j-falls": "The draft has that, as you wrote it.",
+          "j-falls": "The draft has that: reported at 11:40, as you wrote, and the referral made at 14:00, from your visit notes.",
         },
       },
       found: "Found it: your view is that she can stay at home, with support.",
@@ -204,7 +204,7 @@ export const FLUENT_MODULE_342: ModuleManifest = {
   title: "Think first, then draft",
   minutes: 25,
   course: "ai-fluent",
-  keyCards: [5],
+  keyCards: [6],
   promise: "Use AI for assessments and case notes without handing over your judgement: yours written first, the person's words kept, and every risk as it is.",
   shuffleOptions: true,
   passMark: 4,
@@ -265,6 +265,14 @@ export const FLUENT_MODULE_342: ModuleManifest = {
       ],
     },
     {
+      kind: "toolFacts",
+      eyebrow: "Learn · in your tool",
+      heading: "Your notes in your tool.",
+      lead: "What each maker's own pages say about reading files, such as typed visit notes. Tap another tool to compare.",
+      topics: ["files"],
+      note: "Each line says the kind of plan that has it, and where we checked. Your company may have switched some of it off: ask your manager or IT team.",
+    },
+    {
       kind: "cards",
       eyebrow: "Learn · your key card",
       heading: "Trust it with. Never trust it with. Who signs it off.",
@@ -300,9 +308,9 @@ export const FLUENT_MODULE_342: ModuleManifest = {
           kind: "choose",
           scenario: "A neighbour told you: \"She never leaves the house.\" The draft says: \"She is housebound.\"",
           stem: "What goes in the record?",
-          options: ["She is housebound, as it says.", "The neighbour's words, as hers.", "Nothing: it is only hearsay."],
+          options: ["She is housebound, as the draft says.", "What was said, marked as the neighbour's.", "Nothing: a neighbour's view is hearsay."],
           answer: 1,
-          why: "A view stays that person's view. Write the neighbour's words, marked as hers.",
+          why: "A view stays that person's view. Write what the neighbour said, marked as the neighbour's.",
         },
         {
           kind: "choose",

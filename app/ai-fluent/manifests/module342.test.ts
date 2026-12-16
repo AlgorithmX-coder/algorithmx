@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
+import { DEFAULT_FIRM, TOOLS, practisesOf, type CheckRunPractise } from "@/app/ai-cleared/engine/types";
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
+import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { DRAFT, FLUENT_MODULE_342, JUDGEMENT, SWE, VISIT } from "./module342";
 
 /* Module 342: the social worker's judgement is written first; the draft is
@@ -70,6 +71,32 @@ describe("AI Fluent 342, Think first, then draft", () => {
     expect(visit("v-told")).toBe("11:40 Rang the duty manager about the two falls, before leaving. Occupational therapy referral made at 14:00.");
     expect(judged("j-falls")).toMatch(/reported to the duty manager at 11:40/);
     expect(step("visit").pick!.right).toEqual(["v-falls"]);
+  });
+
+  it("keeps its times in order: nothing in the judgement is later than 12:15, and the draft gives both times", () => {
+    const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+    for (const j of JUDGEMENT) for (const t of j.text.match(/\b\d{2}:\d{2}\b/g) ?? []) expect(mins(t), j.key).toBeLessThanOrEqual(mins("12:15"));
+    expect(judged("j-falls")).toBe("Falls: reported to the duty manager at 11:40; occupational therapy referral to be made this afternoon.");
+    expect(judged("j-falls")).not.toMatch(/referral made/);
+    expect(doc("visit").meta).toBe("Typed by you after the visit, finished at 14:30. No names.");
+    expect(DRAFT.told).toBe("The falls were reported to the duty manager at 11:40, and an occupational therapy referral was made at 14:00.");
+    expect(step("redo").follow!.reply).toContain(DRAFT.told);
+    expect(step("judgement").pick!.wrong!["j-falls"]).toBe("The draft has that: reported at 11:40, as you wrote, and the referral made at 14:00, from your visit notes.");
+  });
+
+  it("shows reading files in your tool, before the key card", () => {
+    const tf = M.learn.find((L) => L.kind === "toolFacts");
+    expect(tf && tf.kind === "toolFacts" && tf.topics).toEqual(["files"]);
+    expect(M.learn.indexOf(tf!)).toBe(M.learn.length - 2);
+    for (const t of TOOLS) expect(factsFor(t, ["files"]).length, t).toBeGreaterThan(0);
+  });
+
+  it("marks the neighbour's view as the neighbour's", () => {
+    const q = block.prove.find((p) => p.kind === "choose" && /never leaves the house/.test(p.scenario ?? ""))!;
+    if (q.kind !== "choose") throw new Error("choose");
+    expect(q.options[q.answer]).toBe("What was said, marked as the neighbour's.");
+    expect(q.why).toMatch(/marked as the neighbour's\./);
+    expect(strings(q).join(" ")).not.toMatch(/as hers/);
   });
 
   it("states the daughter's view as a fact, when the two accounts differ", () => {
