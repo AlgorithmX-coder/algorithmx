@@ -18,6 +18,7 @@ import { Outlook, type Folder, type OutlookView } from "./Outlook";
 import { Phone, type PhoneView } from "./Phone";
 import { Teams, type TeamsView } from "./Teams";
 import { DECOR_SELECTOR, isCurrent, noteFor } from "./simNotes";
+import { useDeskSwitch } from "./deskSide";
 
 type Report = "phishing" | "junk" | "teams" | "sms";
 
@@ -320,6 +321,11 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
     </>
   );
 
+  /* A narrow screen shows the computer or the iPhone, one at a time
+   * (inbox/deskSide.tsx); the message open decides which, and
+   * unread messages put a dot on their side. */
+  const sides = useDeskSwitch(focus !== null && MSGS[focus].app === "phone" ? "phone" : "computer", focus ?? -1, { phone: byApp("phone").some((x) => !read[x.i]), computer: badges.outlook + badges.teams > 0 });
+
   return (
     <Workstation
       course="CYBER AWARENESS"
@@ -342,7 +348,8 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
         </Coach>
       }
     >
-      <div className="ibx-screen" onClick={onScreenClick}>
+      <div className="ibx-screen" data-side={sides.side} onClick={onScreenClick}>
+        {sides.sw}
         {note && <div key={note.id} className="ibx-note" role="status" style={{ left: note.x, top: note.y }}>{note.text}</div>}
         <div className="ibx-monitor" ref={monitor}>
           <Desktop app={desk} onApp={setDesk} badges={badges}>
