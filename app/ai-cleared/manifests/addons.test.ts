@@ -118,6 +118,20 @@ describe("AI Cleared add-ons", () => {
     }
   });
 
+  it("say where the Equality Act applies, and keep practice bank details invented", () => {
+    for (const m of addons) {
+      for (const L of m.learn) {
+        if (L.kind !== "cards") continue;
+        for (const c of L.cards ?? []) {
+          if ((c.sources ?? []).some((s) => s.href.includes("legislation.gov.uk/ukpga/2010/15"))) expect(c.body).toMatch(/England, Wales and Scotland/);
+        }
+      }
+      const text = JSON.stringify(m);
+      for (const code of text.match(/[0-9]{2}-[0-9]{2}-[0-9]{2}/g) ?? []) expect(code.startsWith("00")).toBe(true);
+      expect(text).not.toMatch(/@(?![a-z0-9.-]*\.example)[a-z0-9-]+\.[a-z]/i);
+    }
+  });
+
   it("spread the planted sentence: no position used by more than two add-ons", () => {
     const uses = new Map<number, number>();
     for (const m of addons) {
@@ -161,6 +175,17 @@ describe("AI Cleared add-ons", () => {
     expect(legal).toMatch(/Risk Outlook report/);
     expect(legal).toMatch(/will need to make sure/);
     expect(legal).not.toMatch(/(SRA|Solicitors Regulation Authority)'s guidance/);
+  });
+
+  it("money: the fraud figure says what it covers, and the NCSC is quoted as a possibility", () => {
+    const money = JSON.stringify(getModule(23));
+    expect(money).toMatch(/invoice and mandate scams, where a payment is redirected/);
+    expect(money).toMatch(/can already be used to write convincing messages/);
+    expect(money).not.toMatch(/lures come without/);
+  });
+
+  it("hiring: the bias warning keeps its condition", () => {
+    expect(JSON.stringify(getModule(24))).toMatch(/If there is historical bias in the data a tool learned from/);
   });
 
   it("health: says only what the NHS page says, a consideration and not a requirement", () => {
