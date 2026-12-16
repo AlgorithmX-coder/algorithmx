@@ -377,7 +377,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     included: [
       [`All ${fluentModuleCount} modules and the final task`, `The ${fluentCoreWord} core modules, at least ${fluentPickWord} you pick by the work you do, and a real piece of your own work.`],
       ["Practice on real-looking work", "Copilot, ChatGPT, Gemini and Claude, with Word, Excel, Outlook and Teams."],
-      ["Scored as you go", "Every send marked on the rubric, with what to change."],
+      ["Checked as you go", "Each practice marks what you got right and what you missed."],
       ["Your prompt playbook", "The prompts that worked, saved and private to you."],
       ["Nothing to install", "Any laptop or desktop with a web browser."],
     ],

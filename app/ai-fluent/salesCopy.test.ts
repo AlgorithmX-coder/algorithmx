@@ -70,6 +70,11 @@ describe("AI Fluent sales copy", () => {
     expect(faq.a).not.toMatch(/entirely on invented/);
   });
 
+  it("what is included: checked as you go, as every practice kind does", () => {
+    expect(LANDING["ai-fluent"].included).toContainEqual(["Checked as you go", "Each practice marks what you got right and what you missed."]);
+    expect(strings(LANDING["ai-fluent"].included).join("\n")).not.toMatch(/Scored as you go|on the rubric/);
+  });
+
   it("the corporate line, the emails, the sign-in door and the homepage card", () => {
     expect(COURSE_BLURB["ai-fluent"]).toContain(fluentLeastLength.replace(/^a/, "A"));
     expect(SECURED_TRACKS.find((t) => t.slug === "ai-fluent")!.line).toBe(`getting real work out of them, ${fluentLeastLength}`);
