@@ -23,11 +23,11 @@ const LEASE_CHECK: SpotPractise = {
   sentences: [
     "The lease is of Unit 4, Wexcombe Yard, for five years from 1 March 2026.",
     "The rent is £18,400 a year, paid quarterly in advance.",
-    "The tenant may end the lease early on 1 March 2029.",
-    "To use that break, the tenant must give at least three months' written notice.",
-    "The tenant keeps the inside of the unit in repair; the landlord keeps the roof and structure.",
+    "The tenant may end the lease early on 1 March 2029 by giving at least three months' written notice.",
+    "The tenant keeps the inside of the unit in repair.",
+    "The landlord keeps the roof and the structure in repair.",
   ],
-  errorIndex: 3,
+  errorIndex: 2,
   why: "The lease says six months, not three. A client who trusts three would send notice in December 2028, after the last day to give it. The break is lost, and they owe the last two years of rent: two times £18,400, £36,800.",
   material: {
     title: "Lease, Unit 4 Wexcombe Yard",
