@@ -132,7 +132,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const { correct, passed } = scoreProve(proveSet, proveAnswers, manifest.passMark);
 
   const screens = useMemo<V2Screen[]>(() => buildScreens(manifest, practises, proveSet.length, firm), [manifest, practises, proveSet.length, firm]);
-  const [cur, setCur] = useState(() => resumeIndex(buildScreens(manifest, practises, proveSet.length, firm), from, restored?.answers ?? null));
+  const [cur, setCur] = useState(() => resumeIndex(buildScreens(manifest, practises, proveSet.length, firm), from, restored?.answers ?? null, manifest.placesVersion));
   const screen = screens[Math.min(cur, screens.length - 1)];
 
   const [learnState, setLearnState] = useState<Record<number, LearnState>>({});
@@ -248,11 +248,11 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const q = queues;
     if (!q || !drawn) return;
     const s = screens[Math.min(cur, screens.length - 1)];
-    const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}) };
+    const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}), ...(manifest.placesVersion !== undefined ? { pv: manifest.placesVersion } : {}) };
     const label = s.kind === "prove" ? `Module ${manifest.n}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `Module ${manifest.n}, result` : `Module ${manifest.n}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
     snapAt.current = Math.max(Date.now(), snapAt.current + 1);
     q.snap.push({ state, label, at: snapAt.current });
-  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, manifest.n, isFinal, proveSet.length]);
+  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, manifest.n, manifest.placesVersion, isFinal, proveSet.length]);
 
   const go = useCallback(
     (i: number) => {

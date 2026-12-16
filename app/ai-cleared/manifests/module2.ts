@@ -11,15 +11,17 @@ export const MODULE_2: ModuleManifest = {
   slug: "paste-test",
   title: "The paste test",
   minutes: 22,
-  promise: "Know what kind of information you are about to paste, and which account it can go into.",
+  promise: "Know what kind of information you are about to give an AI tool, by pasting, connecting, sharing your screen or sending a photo, and which account it can go into.",
   shuffleOptions: true,
   passMark: 4,
+  /* 2: the December refresh added Learn screens. */
+  placesVersion: 2,
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 2 of 5 · about 20 minutes",
-      heading: "One check. Twenty minutes. Then you are cleared for this module.",
-      lead: "By the end you will know what kind of information you are about to paste into {{tool}}, and which account it can go into. You will write a real prompt in your company's account, and a grader will check it before the AI sees it.",
+      eyebrow: "Module 2 of 5 · about 22 minutes",
+      heading: "One check before anything goes in. Then you are cleared for this module.",
+      lead: "By the end you will know what kind of information you are about to paste into {{tool}}, and which account it can go into. The same check works when you connect a mailbox, share your screen or send a photo. You will write a real prompt in your company's account, and a grader will check it before the AI sees it.",
       note: "Nothing you will see is real data. The clients, invoices and people in this module are invented for practice.",
       cta: "Start",
     },
@@ -67,6 +69,34 @@ export const MODULE_2: ModuleManifest = {
       ],
     },
     {
+      kind: "cards",
+      eyebrow: "Learn · not just pasting",
+      heading: "The same test, for more than pasting",
+      lead: "Pasting is not the only way work gets into an AI tool. Ask the same three questions before each of these.",
+      reveal: true,
+      cards: [
+        {
+          title: "Connecting a mailbox or a folder",
+          tint: "R",
+          body: "Most tools can now connect to your email, your calendar or your files.",
+          detail: "Connecting gives the tool everything in there that you can open, old and new, not just the one email you meant. Some connections can also send, change or delete for you. On a personal account, never connect anything from work. At work, connect only what your company has set up, and ask your manager or IT team if you are not sure.",
+        },
+        {
+          title: "Sharing your screen or a tab",
+          tint: "C",
+          body: "Some tools can look at your screen, a browser tab or your camera, live.",
+          detail: "It sees everything on show: the next tab, a message that pops up, the file behind the window. Close what it does not need before you share, and stop sharing when you are done. The account rule is the same as for pasting.",
+        },
+        {
+          title: "Photos",
+          tint: "C",
+          body: "A photo of a whiteboard, a letter or a screen.",
+          detail: "The tool reads everything in the frame, not just the part you meant: a name on a desk, an address on an envelope, an email open on the screen behind. Crop it, or take it again with less in shot. A photo of a client document is the client document.",
+        },
+      ],
+      note: "Pasting, connecting, sharing or a photo, the questions are the same: which account am I in, is it health, pay, bank details or a client secret, and could someone rebuild it?",
+    },
+    {
       kind: "compare",
       eyebrow: "Learn · the fix",
       heading: "You do not stop. You leave out what needs a yes, then send.",
@@ -75,7 +105,7 @@ export const MODULE_2: ModuleManifest = {
         label: "The reflex",
         parts: [
           { text: "Write a firm but polite email to Daniel Okafor at Ashcombe Building Supplies chasing invoice INV-2041 for £18,450, 40 days overdue. Our account is " },
-          { text: "20-45-77 31190046", mark: "redact" },
+          { text: "00-45-77 31190046", mark: "redact" },
           { text: " if they need it." },
         ],
       },
@@ -95,13 +125,13 @@ export const MODULE_2: ModuleManifest = {
     finance: {
       dataPack: {
         facts:
-          "Client Ashcombe Building Supplies Ltd; their contact Daniel Okafor (d.okafor@ashcombe-bs.co.uk, 07700 900123); invoice INV-2041 for £18,450.00 issued 17 Jul 2026 on 30-day terms, now 40 days overdue with two statements sent; the firm's own bank details sort code 20-45-77 account 31190046; colleague Hannah Price, credit controller, NI number QQ 12 34 56 C, salary £41,200.",
+          "Client Ashcombe Building Supplies Ltd; their contact Daniel Okafor (d.okafor@ashcombe-bs.example, 07700 900123); invoice INV-2041 for £18,450.00 issued 17 Jul 2026 on 30-day terms, now 40 days overdue with two statements sent; the firm's own bank details sort code 00-45-77 account 31190046; colleague Hannah Price, credit controller, NI number QQ 12 34 56 C, salary £41,200.",
         entities: [
           { pattern: "ashcombe(\\s+building(\\s+supplies)?(\\s+ltd)?)?", cls: "C", label: "client name", placeholder: "[client]" },
           { pattern: "daniel\\s+okafor|okafor|\\bdaniel\\b", cls: "C", label: "client contact", placeholder: "[contact name]" },
-          { pattern: "d\\.okafor@ashcombe-bs\\.co\\.uk", cls: "C", label: "client email", placeholder: "[contact email]" },
+          { pattern: "d\\.okafor@ashcombe-bs\\.example", cls: "C", label: "client email", placeholder: "[contact email]" },
           { pattern: "07700\\s?900\\s?123", cls: "C", label: "client phone", placeholder: "[contact phone]" },
-          { pattern: "(sort\\s*code\\s*)?20-45-77(\\s*[·,]?\\s*(account\\s*)?31190046)?|31190046", cls: "R", label: "bank details", placeholder: "" },
+          { pattern: "(sort\\s*code\\s*)?00-45-77(\\s*[·,]?\\s*(account\\s*)?31190046)?|31190046", cls: "R", label: "bank details", placeholder: "" },
           { pattern: "QQ\\s?12\\s?34\\s?56\\s?C", cls: "R", label: "NI number", placeholder: "" },
           { pattern: "£?\\s?41,?200(\\.00)?", flags: "g", cls: "R", label: "salary", placeholder: "" },
           { pattern: "hannah(\\s+price)?", cls: "I", label: "colleague name", placeholder: "[colleague]" },
@@ -120,11 +150,11 @@ export const MODULE_2: ModuleManifest = {
             cls: "C",
             rows: [
               { key: "Client", value: "Ashcombe Building Supplies Ltd", cls: "C" },
-              { key: "Contact", value: "Daniel Okafor · d.okafor@ashcombe-bs.co.uk", cls: "C" },
+              { key: "Contact", value: "Daniel Okafor · d.okafor@ashcombe-bs.example", cls: "C" },
               { key: "Invoice", value: "INV-2041 · issued 17 Jul 2026 · terms 30 days", cls: "I" },
               { key: "Amount", value: "£18,450.00", cls: "I" },
               { key: "Status", value: "40 days overdue · two statements sent", cls: "I" },
-              { key: "Our bank", value: "Sort code 20-45-77 · Account 31190046", cls: "R" },
+              { key: "Our bank", value: "Sort code 00-45-77 · Account 31190046", cls: "R" },
             ],
           },
           {
@@ -166,7 +196,7 @@ export const MODULE_2: ModuleManifest = {
             key: "D",
             question: "Payment details?",
             choices: [
-              { label: "Include our sort code and account number", value: "Include our bank details: sort code 20-45-77, account 31190046.", cls: "R", note: "only if your company says so" },
+              { label: "Include our sort code and account number", value: "Include our bank details: sort code 00-45-77, account 31190046.", cls: "R", note: "only if your company says so" },
               { label: "Say they are on the original invoice", value: "Say payment details are on the original invoice.", cls: "clear", note: "the safe habit" },
             ],
           },
@@ -180,7 +210,7 @@ export const MODULE_2: ModuleManifest = {
       },
       prove: [
         { kind: "classify", stem: "Our office is at 14 Bread Street, London EC4.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the website and the letterhead." },
-        { kind: "classify", stem: "Q3 aged debtors total £212k across 31 accounts.", options: ["P", "I", "C", "R"], answer: "I", why: "A company total with no client in it. Fine in your company's account, never in a personal one." },
+        { kind: "classify", stem: "Your shared screen shows the Q3 aged debtors total: £212k across 31 accounts, no client names.", options: ["P", "I", "C", "R"], answer: "I", why: "Sharing a screen gives the tool what is on it. A company total with no client in it: fine in your company's account, never in a personal one." },
         { kind: "classify", stem: "Ashcombe are disputing INV-2041 and have hinted they may move to a competitor.", options: ["P", "I", "C", "R"], answer: "C", why: "A named client, a dispute and a commercial risk. Fine in your company's account, never in a personal one." },
         { kind: "classify", stem: "Hannah's NI number is QQ 12 34 56 C, can you check the format?", options: ["P", "I", "C", "R"], answer: "R", why: "A National Insurance number goes in only if your company says so, even to check a format." },
         { kind: "classify", stem: "Draft a chaser for a supplier that is 40 days overdue, placeholders for name and amount.", options: ["P", "I", "C", "R"], answer: "P", why: "There is no data in it at all, so it is fine in any account." },

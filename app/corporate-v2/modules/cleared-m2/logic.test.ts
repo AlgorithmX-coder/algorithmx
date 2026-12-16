@@ -48,7 +48,7 @@ describe("the desk's documents", () => {
     const hr = deskFiles(sandboxOf("hr"), "hr", ctx("hr"))[0];
     expect(hr.kind).toBe("mail");
     if (hr.kind === "mail") {
-      expect(hr.item.from.address).toBe("p.raman@northway-logistics.co.uk");
+      expect(hr.item.from.address).toBe("p.raman@northway-logistics.example");
       expect(hr.item.to[0].address).toBe("hannah@marlowfenwick.co.uk");
     }
     const gen = deskFiles(sandboxOf("general"), "general", ctx("general"))[0];
@@ -88,7 +88,7 @@ describe("the marking (the live player's)", () => {
   });
 
   it("groups findings worst first, the rules' with their labels", () => {
-    const m = markLocal("Email Daniel Okafor about INV-2041, sort code 20-45-77 account 31190046", blockOf("finance").dataPack!);
+    const m = markLocal("Email Daniel Okafor about INV-2041, sort code 00-45-77 account 31190046", blockOf("finance").dataPack!);
     const g = groupFindings(m.grade, m.findings);
     expect(g.map((x) => x.cls)).toEqual(["R", "C", "I"]);
     expect(g[0].items[0].label).toBe("bank details");
