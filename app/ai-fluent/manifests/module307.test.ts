@@ -66,8 +66,9 @@ describe("AI Fluent 307, Does this case exist?", () => {
     expect(card("Accountable, however it was made").body).toContain("For false citations put before a court, the SRA says relying on an AI's output would not be a suitable defence.");
     /* Munir [21] both ways, then the company rule; no product is approved by it */
     const papers = card("Client papers: approved tools only").body;
-    expect(papers).toMatch(/client letters in an open tool such as ChatGPT breach confidentiality/);
-    expect(papers).toMatch(/closed tools that keep information out of the public domain, such as Microsoft Copilot, can summarise without those risks/);
+    /* fact check 16 December: the SRA's later notice ties the risk to the provider's terms and settings */
+    expect(papers).toMatch(/depending on the provider's terms, settings and technical architecture/);
+    expect(papers).toMatch(/a closed tool such as Microsoft Copilot can summarise without the risks of an open tool such as ChatGPT/);
     expect(papers.endsWith("Client papers: only the tool your company approved.")).toBe(true);
     expect(step("quote").why).toMatch(/A small change turned the point round/);
     expect(all).not.toMatch(/one word/i);
@@ -84,6 +85,18 @@ describe("AI Fluent 307, Does this case exist?", () => {
     expect(text).toMatch(/privilege may be permanently waived/);
     expect(card("The citation is that case").body).toMatch(/business rates/);
     expect(card("Not reliable for research").body).toMatch(/freely available tools such as ChatGPT/);
+  });
+
+  it("checks a case still stands, and keeps the count of checks at four (fact check 16 December)", () => {
+    const four = M.learn.find((L) => L.kind === "cards" && L.heading === "Four checks for every authority.");
+    if (!four || four.kind !== "cards") throw new Error("four");
+    expect(four.cards).toHaveLength(4);
+    const stands = card("It says that, and still stands");
+    expect(stands.body).toContain("Then check it has not been appealed or overruled. Find Case Law says some appeal judgments may not be on it.");
+    expect(stands.sources!.map((s) => s.href)).toContain("https://caselaw.nationalarchives.gov.uk/courts-and-coverage");
+    /* only searching one service is not enough to drop a case: the scenario says both came back empty */
+    const q = block.prove.find((x) => x.kind === "choose" && /neat neutral citation/.test(x.scenario ?? ""));
+    expect(q && q.kind === "choose" && q.scenario).toContain("and your law reports database has nothing either");
   });
 
   it("keeps button steps in the per-tool block, with a line for every tool", () => {
@@ -113,6 +126,10 @@ describe("AI Fluent 307, Does this case exist?", () => {
     expect(DENTON_26).toBe("Triviality is not part of the test described in the rule.");
     expect(DENTON_28.startsWith("If a judge concludes that a breach is not serious or significant, then relief from sanctions will usually be granted")).toBe(true);
     for (const [k, t] of [["d-24", DENTON_24], ["d-26", DENTON_26], ["d-28", DENTON_28]]) expect(DENTON_LINES.find((l) => l.key === k)!.text, k).toContain(t);
+    /* fact check 16 December: [24] keeps the court's sentence on the first stage and the third stage, and every cut shows */
+    const d24 = DENTON_LINES.find((l) => l.key === "d-24")!.text;
+    expect(d24).toContain("If the breach is neither serious nor significant, the court is unlikely to need to spend much time on the second and third stages. The second stage is to consider why the default occurred. The third stage is to evaluate");
+    for (const l of [...DENTON_LINES, ...AYINDE_LINES]) expect(l.text, l.key).toContain("[...]");
     /* right: [24] whole, [28] cut short but every word in the judgment */
     expect(item("a-24").text).toContain(`"${DENTON_24}"`);
     const q28 = item("a-28").text.match(/"([^"]+)"/)![1];
