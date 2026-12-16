@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import type { PaymentsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_6 } from "@/app/cyber-awareness/manifests/module6";
 import { buildWorld, domainOf } from "./data";
-import { bankParts, callTarget, checkTaken, digits, headline, isCyberM6Payments, NO_EVIDENCE, nextUndecided, NUM, paragraphs, summaryLine, tally, type Evidence } from "./logic";
+import { arrivesOnPhone, bankParts, callTarget, checkTaken, digits, headline, isCyberM6Payments, NO_EVIDENCE, nextUndecided, NUM, paragraphs, summaryLine, tally, type Evidence } from "./logic";
 
 const block = AWARENESS_MODULE_6.tracks.general!.practise;
 const pq = (Array.isArray(block) ? block[0] : block) as PaymentsPractise;
@@ -92,5 +93,26 @@ describe("the screens' data comes from the manifest", () => {
   });
   it("lists the mail newest first", () => {
     expect(w.mail.map((m) => m.id)).toEqual(["r4", "r3", "h3", "r2", "h2", "r1", "r0", "h1"]);
+  });
+});
+
+/* On a phone the text request (Laura's gift cards) stayed on the
+ * computer side. The side follows the request's own channel. */
+describe("cyber m6 payments: the side a request arrives on", () => {
+  it("is the iPhone for a text and the computer for anything else", () => {
+    expect(arrivesOnPhone({ channel: "Text message" })).toBe(true);
+    expect(arrivesOnPhone({ channel: " SMS " })).toBe(true);
+    expect(arrivesOnPhone({ channel: "Email" })).toBe(false);
+    expect(arrivesOnPhone({ channel: "Invoice by email" })).toBe(false);
+    expect(arrivesOnPhone({ channel: "Textile invoice" })).toBe(false);
+  });
+  it("puts only Module 6's text on the iPhone", () => {
+    expect(pq.requests.map((r, i) => (arrivesOnPhone(r) ? i : -1)).filter((i) => i >= 0)).toEqual([5]);
+  });
+  it("is how the practice picks its side, with no request number written in", () => {
+    const s = readFileSync("app/corporate-v2/modules/cyber-m6/Payments.tsx", "utf8");
+    expect(s).toContain("const smsAt = R.findIndex(arrivesOnPhone);");
+    expect(s).toMatch(/useDeskSwitch\(focus !== null && R\[focus\] && arrivesOnPhone\(R\[focus\]\) \? "phone" : "computer"/);
+    expect(s).not.toMatch(/setFocus\(5\)|i === 5\b/);
   });
 });
