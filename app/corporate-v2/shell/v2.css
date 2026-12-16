@@ -52,6 +52,8 @@
 .cv2-steps i.done { background: var(--cv2-accent); }
 .cv2-steps i.now { background: var(--cv2-grad); width: 34px; }
 .cv2-chip { font: 600 10px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cv2-ok); background: var(--cv2-ok-soft); border: 1px solid rgba(14, 122, 69, 0.25); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+/* the quiet line under a practice brief saying where its text goes */
+.cv2-modelnote { margin: -6px 0 0; font-size: 12px; line-height: 1.45; color: var(--cv2-muted); }
 .cv2-toolchip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px 0 8px; border: 1px solid var(--cv2-line); border-radius: 999px; background: #fff; font: 500 12.5px var(--cv2-sans); color: var(--cv2-ink); cursor: pointer; white-space: nowrap; }
 .cv2-toolchip img { width: 16px; height: 16px; object-fit: contain; display: block; }
 .cv2-toolchip small { color: var(--cv2-muted); font-size: 11.5px; }
