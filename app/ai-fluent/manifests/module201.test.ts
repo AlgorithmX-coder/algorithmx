@@ -63,8 +63,32 @@ describe("AI Fluent 201, Email and calendar", () => {
     expect(listed).toHaveLength(due.length - 1);
     expect(step("count").title).toContain(`lists ${due.length - 1} emails`);
     const short = INBOX.find((m) => m.key === SKIPPED)!;
-    expect(words(short.subject)).toBeLessThanOrEqual(6);
-    expect(step("count").why).toContain("Six words");
+    expect(words(short.subject)).toBe(5);
+    expect(step("count").why).toContain("Five words");
+  });
+
+  /* The faulty answer against its sources, line by line: every difference
+   * is one of the planted faults. */
+  it("differs from its sources only where a fault is planted", () => {
+    const thread = doc("thread").lines!.map((l) => l.text).join("\n");
+    const subject = (k: string) => INBOX.find((m) => m.key === k)!.subject;
+    const PLANTED = new Set(["s-walk", "d-walk", "d-price", "c-when"]);
+    const answer = [...doc("reply").lines!, ...doc("reply").tail!].filter((l) => !l.h);
+    expect(answer.map((l) => l.key).filter((k) => !PLANTED.has(k!))).toEqual(["s-room", "s-rate", "d-hi", "d-end"]);
+    /* right lines, each backed by its source */
+    expect(thread).toContain("The Loft seats 40 and is free on Wednesday 17 February");
+    for (const w of [`from ${pounds(RATE_NOW)} to ${pounds(RATE_FEB)}`, "on 1 February", "Book before then"]) expect(thread).toContain(w);
+    expect(text("reply", "s-rate")).toContain(`from ${pounds(RATE_NOW)} to ${pounds(RATE_FEB)} on 1 February, unless you book before then`);
+    /* the list: each "Today" has a source that asks for today */
+    const rows = doc("reply").table!.rows;
+    expect(rows.map((r) => r.cells[2])).toEqual(["Today", "Today"]);
+    expect(text("thread", "t4")).toContain("let me know today");
+    expect(subject("i-kerry")).toContain("today please");
+    expect(rows[1].cells[1]).toBe("Lunch numbers for Thursday");
+    /* the invite's hour comes from the thread; only its day and time are wrong */
+    expect(text("thread", "t3")).toContain("about an hour");
+    expect(text("reply", "c-when")).toContain("14:00 to 15:00, with Tom Hale");
+    expect(step("fix").follow!.reply.join("\n")).toContain("10:00 to 11:00, with Tom Hale");
   });
 
   it("books the walk-round from the first answer when the last one moved it", () => {

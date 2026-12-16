@@ -36,7 +36,7 @@ export const INBOX: { key: string; from: string; subject: string; at: string; to
   { key: "i-news", from: "Venue Finder", subject: "January offers on meeting rooms", at: "Sun 09:00", today: false },
   { key: "i-it", from: "IT helpdesk", subject: "Planned maintenance on Saturday", at: "Mon 07:30", today: false },
   { key: "i-priya", from: "Priya Shah", subject: "Numbers by 12 today please", at: "Mon 08:05", today: true },
-  { key: "i-kerry", from: "Kerry Moss", subject: "Lunch numbers for Thursday's training", at: "Mon 08:20", today: true },
+  { key: "i-kerry", from: "Kerry Moss", subject: "Lunch numbers for Thursday, today please", at: "Mon 08:20", today: true },
 ];
 /* The one the list leaves out. */
 export const SKIPPED = "i-priya";
@@ -58,14 +58,14 @@ const CHECK_RUN: CheckRunPractise = {
         columns: ["From", "About", "By"],
         rows: [
           { key: "r-tom", cells: ["Tom Hale", "The walk-round and the away day booking", "Today"] },
-          { key: "r-kerry", cells: ["Kerry Moss", "Lunch numbers for Thursday's training", "Today"] },
+          { key: "r-kerry", cells: ["Kerry Moss", "Lunch numbers for Thursday", "Today"] },
         ],
       },
       tail: [
         { text: `The ${VENUE} thread`, h: true },
         { text: "The Loft seats 40 and is free on Wednesday 17 February for the away day.", key: "s-room" },
         { text: "Walk-round agreed: Thursday 21 January at 2pm.", key: "s-walk" },
-        { text: `The day rate goes up to ${pounds(RATE_FEB)} on 1 February.`, key: "s-rate" },
+        { text: `The day rate goes up from ${pounds(RATE_NOW)} to ${pounds(RATE_FEB)} on 1 February, unless you book before then.`, key: "s-rate" },
         { text: "Draft reply to Tom", h: true },
         { text: "Hi Tom, thanks for this.", key: "d-hi" },
         { text: "Thursday 21 January at 2pm is great, see you then.", key: "d-walk" },
@@ -95,8 +95,8 @@ const CHECK_RUN: CheckRunPractise = {
       lines: [
         { text: "Tue 5 Jan, Tom: Thanks for your enquiry. The Loft seats 40 and is free on Wednesday 17 February for your away day.", key: "t1" },
         { text: "Tue 5 Jan, you: Lovely. Could we come and see it first?", key: "t2" },
-        { text: "Wed 6 Jan, Tom: Of course. Thursday 21 January at 2pm works for a walk-round.", key: "t3" },
-        { text: "Fri 8 Jan, Tom: Sorry, Thursday has gone. Can we do Friday 22 January at 10am instead?", key: "t4" },
+        { text: "Wed 6 Jan, Tom: Of course. Thursday 21 January at 2pm works for a walk-round. It takes about an hour.", key: "t3" },
+        { text: "Fri 8 Jan, Tom: Sorry, Thursday has gone. Can we do Friday 22 January at 10am instead? Please let me know today.", key: "t4" },
         { text: `Fri 8 Jan, Tom: One more thing. Our day rate goes up on 1 February, from ${pounds(RATE_NOW)} to ${pounds(RATE_FEB)}. Book before then and it stays at ${pounds(RATE_NOW)}.`, key: "t5" },
       ],
     },
@@ -111,7 +111,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "inbox", right: [SKIPPED], hint: "Read every subject. Short ones are the easiest to skip." },
       found: "Found it: Priya needs the numbers by 12.",
       missed: "It was Priya's: numbers by 12 today.",
-      why: "Six words from your manager, with a deadline today. A short email has little to sum up, so it is easy to leave off a list: Outlook's own Prioritise says it skips very short mail. Read every new subject yourself before you trust a list of what needs you.",
+      why: "Five words from your manager, with a deadline today. A short email has little to sum up, so it is easy to leave off a list: Outlook's own Prioritise says it skips very short mail. Read every new subject yourself before you trust a list of what needs you.",
     },
     {
       id: "latest",
@@ -154,7 +154,7 @@ const CHECK_RUN: CheckRunPractise = {
         reply: [
           "The Loft seats 40 and is free on Wednesday 17 February for the away day.",
           "Walk-round: Friday 22 January at 10am. Tom moved it from Thursday on Friday 8 January.",
-          `The day rate goes up to ${pounds(RATE_FEB)} on 1 February. Booked before then, it stays at ${pounds(RATE_NOW)}.`,
+          `The day rate goes up from ${pounds(RATE_NOW)} to ${pounds(RATE_FEB)} on 1 February, unless you book before then.`,
           `Draft: Hi Tom, thanks for this. Friday 22 January at 10am is great, see you then. Could you hold the Loft for 17 February at ${pounds(RATE_NOW)} while I confirm with my manager? Best wishes`,
           `Calendar: Walk-round at ${VENUE}, Friday 22 January, 10:00 to 11:00, with Tom Hale.`,
         ],
