@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 320, 326]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 320, 326, 328]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -123,7 +123,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 25, promise: "Use AI to find what you missed, never to sign your risk assessment." }),
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, chasers and cash sorted in one afternoon a week.", phoneFirst: true }),
-  job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Get to the right page faster, and know when to stop." }),
+  job("fix", "I find faults using manuals", { n: 328, title: "Manuals and fault finding, safely", minutes: 20, promise: "Use AI to get to the right page of the right manual faster, and stop where the manual says stop." }),
   job("fix", "I track breakdowns and defects", { n: 329, title: "Downtime, defects and work instructions", minutes: 25, promise: "Turn messy shop-floor records into action." }),
   job("drawings", "I look after repairs and building records", { n: 330, title: "Repairs, contractors and building records", minutes: 25, promise: "Stay on top of repairs without letting a hazard slip." }),
   job("fix", "I keep lab records and write papers", { n: 331, title: "Lab records and papers", minutes: 25, promise: "Work faster and keep every result traceable." }),

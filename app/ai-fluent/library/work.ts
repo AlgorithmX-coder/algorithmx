@@ -53,7 +53,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   325: "risk assessment rams method statement toolbox talk safety",
   326: "quote quotes estimate job price customer message photo voice note",
   327: "self employed sole trader invoices chasing payments cash small business",
-  328: "manual manuals fault faults repair diagnose wiring boiler machine",
+  328: "manual manuals fault faults error code repair diagnose machine equipment dishwasher engineer know stop page faster",
   329: "downtime defects breakdowns work instructions production line maintenance",
   330: "repairs contractors building records facilities compliance certificates",
   331: "lab laboratory results experiments papers research data",
