@@ -10,7 +10,8 @@ import { AI_C, FLUENT_MODULE_322, GAP, KERB_AI, KERB_MEASURED, KERB_RATE, KERB_R
  * per-tool block on spreadsheets, the record, and the key card; one tender
  * levelling with three planted faults (a total missing a section, an
  * exclusion read as complete, a kerb run counted twice). The right next
- * step records material impact and a named surveyor's reliability decision. */
+ * step records material impact and a written reliability decision. The
+ * sponsored Property Journal article is never a source. */
 
 const M = FLUENT_MODULE_322;
 const block = M.tracks.general!;
@@ -23,7 +24,8 @@ const step = (id: string) => P.steps.find((s) => s.id === id)!;
 const line = (id: string, key: string) => [...(doc(id).lines ?? []), ...(doc(id).tail ?? [])].find((l) => l.key === key)!;
 const row = (key: string) => LEVELLING.rows.find((r) => r.key === key)!;
 const CJ = "https://ww3.rics.org/uk/en/journals/construction-journal/ai-responsible-use-standard.html";
-const PJ = "https://ww3.rics.org/uk/en/journals/property-journal/ai-surveying-practice-responsible-use.html";
+const CMS = "https://cms.law/en/gbr/legal-updates/rics-introduces-mandatory-ai-standard-for-surveyors-what-insurers-and-their-clients-need-to-know";
+const BRODIES = "https://brodies.com/insights/professional-discipline-and-regulation/rics-publishes-global-standard-for-use-of-ai-in-surveyors-professional-practice/";
 
 describe("AI Fluent 322, Tenders, quantities and cost reports", () => {
   it("has 4 to 6 Learn screens after the intro, each one screen, ending on the key card", () => {
@@ -54,12 +56,15 @@ describe("AI Fluent 322, Tenders, quantities and cost reports", () => {
     expect(text).toMatch(/AI outputs that have a material impact on the service/);
     expect(text).toMatch(/summarising documents relied on to write a report/);
     expect(text).toMatch(/must record the decision and the reasoning/);
-    expect(text).toMatch(/assumptions, any concerns, and whether it can be used for its purpose/);
-    expect(text).toMatch(/appropriately qualified, named surveyor/);
-    expect(text).toMatch(/told in writing and in advance when and for what purpose it is used/);
-    expect(text).toMatch(/whether the client can opt out/);
-    expect(text).toMatch(/unless there is express written consent/);
-    expect(rules.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CJ], [PJ], [PJ], [CJ]]);
+    expect(text).toMatch(/Both briefings say a decision on the reliability of the output must be documented in writing/);
+    expect(text).toMatch(/Good practice: record what you assumed/);
+    expect(text).toMatch(/Both briefings say clients must be told in writing where AI will be used, and whether they can opt out/);
+    expect(text).toMatch(/unless there is express written consent from affected stakeholders, and the company has taken reasonable steps to satisfy itself that the upload does not pose an unacceptable risk/);
+    expect(rules.lead).toMatch(/RICS's Construction Journal and two law firms' briefings on the standard/);
+    expect(rules.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CJ], [CMS, BRODIES], [CMS, BRODIES], [CJ]]);
+    /* the named surveyor is our good practice, never put to the standard */
+    expect(text).not.toMatch(/named surveyor|appropriately qualified/);
+    expect(JSON.stringify(M)).not.toMatch(/property-journal|Property Journal|Surventrix/);
   });
 
   it("keeps button steps in the per-tool block, with a line for every tool", () => {
@@ -78,10 +83,11 @@ describe("AI Fluent 322, Tenders, quantities and cost reports", () => {
     }
   });
 
-  it("follows the account rule and the standard on confidential data: written consent, approved tool", () => {
+  it("follows the account rule and the standard on confidential data: written consent from everyone affected, approved tool", () => {
     expect(P.scene).toMatch(/council agreed in writing, before tenders went out, that the returns would go into \{\{tool\}\}/);
-    expect(P.scene).toMatch(/your company has approved it for tender documents/);
-    expect(M.quickRef).toMatch(/client agreed in writing and your company approved the tool/);
+    expect(P.scene).toMatch(/The tender documents told the three contractors the same, and each agreed in writing/);
+    expect(P.scene).toMatch(/Your company has approved \{\{tool\}\} for tender documents/);
+    expect(M.quickRef).toMatch(/the client and each contractor agreed in writing, and your company approved the tool/);
     expect(strings(P).join("\n")).not.toMatch(/sort code|account number/i);
   });
 
@@ -127,7 +133,7 @@ describe("AI Fluent 322, Tenders, quantities and cost reports", () => {
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
     expect(right[0].text).toMatch(/record that it has a material impact and why/);
-    expect(right[0].text).toMatch(/named surveyor write the reliability decision/);
+    expect(right[0].text).toMatch(/write the reliability decision with a surveyor's name on it/);
     expect(right[0].why).toContain(pounds(GAP));
     expect(next.follow).toBeUndefined();
   });

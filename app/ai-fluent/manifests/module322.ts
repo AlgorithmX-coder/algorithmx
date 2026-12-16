@@ -12,11 +12,12 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * that excludes scaffolding read as complete, and a kerb run counted twice.
  * The last check is what the RICS standard asks before the levelling goes
  * into the tender report: a record of material impact and a written
- * reliability decision by a named surveyor.
+ * reliability decision, with a surveyor's name on it as our good practice.
  *
- * The data rule (15 December), and the RICS standard on confidential data: the
- * scene says the client agreed in writing, and the company approved the
- * tool for tender documents. The consultant, the client and the three
+ * The data rule (15 December), and the RICS standard on confidential data
+ * (written consent from affected stakeholders): the scene says the client
+ * and each contractor agreed in writing, and the company approved the tool
+ * for tender documents. The consultant, the client and the three
  * contractors are fictional, and so are their prices. */
 
 export type Section = { name: string; amount: number | null };
@@ -96,13 +97,13 @@ export const LEVELLING = {
   rank: `Lowest: Stanwold Contracts, ${pounds(ret("b").total - AI_C)} below Pellbeck Builders.`,
 };
 
-const RIGHT_NEXT = "Correct the sheet, record that it has a material impact and why, and have a named surveyor write the reliability decision.";
+const RIGHT_NEXT = "Correct the sheet, record that it has a material impact and why, and write the reliability decision with a surveyor's name on it.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Community hall, tender levelling",
   task: "Check the levelling before it goes into the tender report. The returns and your kerb measure are in the other tabs.",
-  scene: "You are a quantity surveyor at Hatherdene Cost Consultants, running the tender for Pellingham Parish Council's new community hall. The council agreed in writing, before tenders went out, that the returns would go into {{tool}}, and your company has approved it for tender documents.",
+  scene: "You are a quantity surveyor at Hatherdene Cost Consultants, running the tender for Pellingham Parish Council's new community hall. The council agreed in writing, before tenders went out, that the returns would go into {{tool}}. The tender documents told the three contractors the same, and each agreed in writing. Your company has approved {{tool}} for tender documents.",
   prompt: PROMPT,
   docs: [
     {
@@ -193,16 +194,16 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           {
             text: "Put it in the tender report as it is now: you found and fixed the faults, so it is reliable.",
-            why: "Fixing the faults is part of the check, not the record. The RICS standard asks for a written reliability decision by a named surveyor: the assumptions, the concerns, and whether it is fit for its purpose.",
+            why: "Fixing the faults is part of the check, not the record. Under the RICS standard, a decision on the output's reliability is documented in writing: what you assumed, what concerned you, and whether it is fit for its purpose.",
           },
           {
             text: RIGHT_NEXT,
             right: true,
-            why: `A levelling relied on in a tender report can influence the service, so decide whether it has a material impact and record why. Then a named, qualified surveyor writes the reliability decision. Corrected, Pellbeck is ${pounds(GAP)} below Stanwold before its scaffolding allowance.`,
+            why: `A levelling relied on in a tender report can influence the service, so decide whether it has a material impact and record why. Then write the reliability decision, and put a qualified surveyor's name to it. Corrected, Pellbeck is ${pounds(GAP)} below Stanwold before its scaffolding allowance.`,
           },
           {
             text: "Leave AI out of the report and the file: after your corrections, the work is your own.",
-            why: "The RICS standard asks the member or company to record whether AI had a material impact, and the reasoning. The council was told in advance, so the file should show how the tool was used.",
+            why: "The RICS standard asks the member or company to record whether AI had a material impact, and the reasoning. The council and the contractors agreed in advance, so the file should show how the tool was used.",
           },
         ],
       },
@@ -212,26 +213,34 @@ const CHECK_RUN: CheckRunPractise = {
 
 /* The RICS professional standard (mandatory for RICS members and
  * RICS-regulated companies) could not be opened: rics.org refused automated
- * reading. Every statement is taken from RICS's own journals, read 16
- * December 2026, and should be checked against the standard itself.
- * Construction Journal, Brian Ward, 4 March 2026: in effect 9 March 2026;
- * "applies to the outputs of AI systems that have a material impact on the
- * delivery of the surveying service"; examples include "summarising
- * documents that are relied on to write a report"; the member or regulated
- * company determines material impact and "must make a record of that
- * determination and the reasoning behind it"; "refraining from uploading
- * private and confidential data to AI systems unless there is express
- * written consent".
- * Property Journal, Ian Hughes and Ryan Oakes, 20 November 2026: "the
- * reliability decision must be prepared by, or under the supervision of, an
- * appropriately qualified and named surveyor", "who accepts responsibility
- * for its use", recording "the assumptions relied on, any concerns about the
- * output" and "whether it can be used for its intended purpose"; clients
- * "must be told in writing and in advance when and for what purpose it is
- * used"; terms of engagement "must set out when AI is used, where in the
- * process and whether the client can opt out". */
+ * reading. Every statement rests on sources that describe it, read 16
+ * December 2026, and should be checked against the standard itself. A
+ * sponsored journal article written by a supplier's staff is not used.
+ * Construction Journal (RICS, by its editor Brian Ward), 4 March 2026: in
+ * effect 9 March 2026; "applies to the outputs of AI systems that have a
+ * material impact on the delivery of the surveying service"; examples
+ * include "summarising documents that are relied on to write a report"; the
+ * member or regulated company "must make a record of that determination and
+ * the reasoning behind it"; "refraining from uploading private and
+ * confidential data to AI systems unless there is express written consent"
+ * "from affected stakeholders" and "the firm has taken reasonable steps to
+ * satisfy itself that uploading data to the AI system does not pose an
+ * unacceptable risk".
+ * Two law firms' briefings on the standard, which agree on these points:
+ * CMS, 10 March 2026: the written reliability decision is prepared by "an
+ * appropriately qualified and named surveyor who accepts responsibility for
+ * its use"; "Members must make clear to clients, in writing and in advance,
+ * when and for what purpose AI is to be used"; terms of engagement cover
+ * "how a client can opt out of the use of AI, if at all".
+ * Brodies, 11 September 2025: "a decision about the reliability of the
+ * output which must be documented in writing"; "Notify clients in writing
+ * where AI will be involved in service delivery", including "whether there
+ * is an option for a client to opt-out".
+ * Only CMS names the surveyor, so the copy does not attribute that to the
+ * standard: putting a name to the decision is our own good practice. */
 const CJ = { label: "RICS Construction Journal, Responsible use of AI standard, 4 March 2026", href: "https://ww3.rics.org/uk/en/journals/construction-journal/ai-responsible-use-standard.html" };
-const PJ = { label: "RICS Property Journal, AI in surveying practice, 20 November 2026", href: "https://ww3.rics.org/uk/en/journals/property-journal/ai-surveying-practice-responsible-use.html" };
+const CMS = { label: "CMS, RICS introduces mandatory AI standard for surveyors, 10 March 2026", href: "https://cms.law/en/gbr/legal-updates/rics-introduces-mandatory-ai-standard-for-surveyors-what-insurers-and-their-clients-need-to-know" };
+const BRODIES = { label: "Brodies, RICS publishes global standard for use of AI, 11 September 2025", href: "https://brodies.com/insights/professional-discipline-and-regulation/rics-publishes-global-standard-for-use-of-ai-in-surveyors-professional-practice/" };
 
 export const FLUENT_MODULE_322: ModuleManifest = {
   n: 322,
@@ -246,7 +255,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
   /* Invented: a web search finds no UK company of this name. */
   sim: { company: "Hatherdene Cost Consultants", recents: ["Cost plan, stage 3", "Valuation 6 queries", "Bill of quantities, external works", "Tender list, agreed"] },
   practiseLine: "1 tender levelling, then 4 checks",
-  quickRef: "Client and tender papers: only where the client agreed in writing and your company approved the tool.",
+  quickRef: "Client and tender papers: only where the client and each contractor agreed in writing, and your company approved the tool.",
   learn: [
     {
       kind: "intro",
@@ -260,7 +269,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · the standard",
       heading: "RICS has a standard for it.",
-      lead: "Responsible use of artificial intelligence in surveying practice is a professional standard for RICS members and the companies RICS regulates, in effect since 9 March 2026. These cards follow how RICS's own journals describe it. If you are an RICS member, read the standard itself.",
+      lead: "Responsible use of artificial intelligence in surveying practice is a professional standard for RICS members and the companies RICS regulates, in effect since 9 March 2026. These cards follow RICS's Construction Journal and two law firms' briefings on the standard. If you are an RICS member, read the standard itself.",
       cards: [
         {
           title: "Material impact",
@@ -271,22 +280,22 @@ export const FLUENT_MODULE_322: ModuleManifest = {
         },
         {
           title: "A written reliability decision",
-          tag: "A named surveyor",
+          tag: "In writing",
           tint: "crit",
-          body: "Where an output materially affects the service, a written reliability decision is needed: the assumptions, any concerns, and whether it can be used for its purpose. An appropriately qualified, named surveyor prepares or supervises it and accepts responsibility.",
-          sources: [PJ],
+          body: "Both briefings say a decision on the reliability of the output must be documented in writing. Good practice: record what you assumed, what concerned you and whether it is fit for its purpose, and put a qualified surveyor's name to it.",
+          sources: [CMS, BRODIES],
         },
         {
           title: "The client is told first",
           tag: "In writing",
-          body: "Where AI has a material impact, clients must be told in writing and in advance when and for what purpose it is used. The terms of engagement set out where in the process, and whether the client can opt out.",
-          sources: [PJ],
+          body: "Both briefings say clients must be told in writing where AI will be used, and whether they can opt out. CMS adds that this is done in advance, saying for what purpose.",
+          sources: [CMS, BRODIES],
         },
         {
           title: "Confidential data",
           tag: "Express consent",
           tint: "crit",
-          body: "The standard asks members not to upload private and confidential data to AI systems unless there is express written consent, and to store it securely.",
+          body: "The standard asks members not to upload private and confidential data to AI systems unless there is express written consent from affected stakeholders, and the company has taken reasonable steps to satisfy itself that the upload does not pose an unacceptable risk.",
           sources: [CJ],
         },
       ],
@@ -318,8 +327,8 @@ export const FLUENT_MODULE_322: ModuleManifest = {
       lead: "If the output is relied on, the file shows how.",
       cards: [
         { title: "The impact decision", tag: "Material or not", body: "Whether the output had a material impact on the service, and why you decided so. Write it when you decide, not at the end." },
-        { title: "The reliability decision", tag: "Signed by name", tint: "warn", body: "What you assumed, what concerned you, what you checked and changed, and whether it is fit for its purpose. A named surveyor takes responsibility." },
-        { title: "What the client was told", tag: "Before you start", body: "The letter or terms that told the client, in advance, where AI would be used. If they were not told, tell your manager before you use it." },
+        { title: "The reliability decision", tag: "Signed by name", tint: "warn", body: "What you assumed, what concerned you, what you checked and changed, and whether it is fit for its purpose. A qualified surveyor puts their name to it." },
+        { title: "What people agreed to", tag: "Before you start", body: "The letter or terms that told the client, in advance, where AI would be used, and the written agreement of anyone else whose papers go in, such as each contractor. If it is missing, tell your manager before you use it." },
       ],
     },
     {
@@ -328,7 +337,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
       heading: "Trust it with. Never trust it with. Who signs it off.",
       cards: [
         { title: "Trust it with", tint: "ok", body: "Laying returns side by side. A first list of exclusions and qualifications. A first quantity to check against your own measure." },
-        { title: "Never trust it with", tint: "crit", body: "A total you have not re-added. A \"no exclusions\". A quantity you have not measured. Rates, allowances and adjustments. Client papers the client has not agreed to." },
+        { title: "Never trust it with", tint: "crit", body: "A total you have not re-added. A \"no exclusions\". A quantity you have not measured. Rates, allowances and adjustments. Papers whose owners have not agreed in writing." },
         { title: "Who signs it off", tint: "I", body: "The reliability decision: a named, qualified surveyor. Every adjustment: the surveyor. The tender recommendation: your company, then the client decides." },
       ],
       note: "Keep this card. The test is the same every time: re-add it, read it, remeasure it.",
@@ -365,10 +374,10 @@ export const FLUENT_MODULE_322: ModuleManifest = {
         {
           kind: "choose",
           scenario: "An AI output had a material impact on your tender report.",
-          stem: "Who writes the reliability decision?",
-          options: ["The tool, as part of its answer.", "A named, qualified surveyor.", "The client, once they read it."],
+          stem: "What does the standard need before you rely on it?",
+          options: ["The tool's own score for how sure it is.", "A reliability decision, in writing.", "Nothing more: you checked the sums."],
           answer: 1,
-          why: "The reliability decision is prepared by, or under the supervision of, an appropriately qualified and named surveyor, who accepts responsibility for it.",
+          why: "Both briefings on the standard say a decision on the output's reliability must be documented in writing. Checking the sums is part of it, and a qualified surveyor puts their name to it.",
         },
         {
           kind: "choose",
@@ -376,7 +385,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
           stem: "When is the client told?",
           options: ["In writing, before you use it.", "In the report, after you use it.", "Only if they ask you about AI."],
           answer: 0,
-          why: "Where AI has a material impact, clients must be told in writing and in advance when and for what purpose it is used.",
+          why: "Both briefings on the standard say clients must be told in writing where AI will be used. CMS adds that this is done in advance, saying for what purpose.",
         },
       ],
     },
