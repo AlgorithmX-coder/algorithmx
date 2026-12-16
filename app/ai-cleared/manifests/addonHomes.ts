@@ -1,9 +1,9 @@
 import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
 
 /* Add-on · I work in people's homes. Optional, and it does not count
- * towards the certificate: the account rule for homes (photos of the inside
- * of a home, access codes, key safe codes and alarm codes never go in, like
- * passwords), two real traps, one short practice (a visit note tidied so
+ * towards the certificate: the account rule for homes (access codes, key
+ * safe codes and alarm codes never go in, like passwords; photos of the
+ * inside of a home only if the company says so), two real traps, one short practice (a visit note tidied so
  * that danger sounds minor), then three questions. Danger or someone at risk
  * is acted on now, through the company's emergency or safeguarding
  * procedure, with no procedure or number of our own. The rule is ours;
@@ -57,7 +57,7 @@ const PROVE: ProveItem[] = [
     stem: "What do you do?",
     options: ["Leave the photo out, and type the model name.", "Use the company account, as it is for work.", "Crop the photo so only the panel shows."],
     answer: 0,
-    why: "Photos of the inside of a home and anything near an alarm code never go into an AI tool, in any account. Typing the model name gives the tool what it needs.",
+    why: "An alarm panel can show a code or whether the alarm is set, and codes never go into an AI tool, in any account. The model name is all it needs. The company account does not make a code safe, and a crop still shows the panel.",
   },
   {
     kind: "choose",
@@ -82,7 +82,7 @@ export const ADDON_HOMES: ModuleManifest = {
   slug: "peoples-homes",
   title: "Working in people's homes",
   minutes: 7,
-  promise: "Keep photos of a home and every access code out of AI tools, act on danger or someone at risk now, and write up a visit as it happened.",
+  promise: "Keep access codes out of AI tools, check what a photo of a home shows before it goes in, act on danger or someone at risk now, and write up a visit as it happened.",
   addon: { task: "I work in people's homes" },
   shuffleOptions: true,
   passMark: 2,
@@ -102,8 +102,8 @@ export const ADDON_HOMES: ModuleManifest = {
       lead: "The same rule as the course, with people's homes in it, and one thing more.",
       cards: [
         { title: "Your personal account", tint: "R", body: "Nothing from work, ever: not a job note, an address or a customer's name." },
-        { title: "The account your company gave you", tint: "warn", body: "Job notes can go in. Health details about the person only if your company says so." },
-        { title: "Never, in any account", tint: "R", body: "Photos of the inside of someone's home, access codes, key safe codes and alarm codes. Treat them like passwords." },
+        { title: "The account your company gave you", tint: "warn", body: "Job notes can go in. Photos of the inside of a home, and health details about the person, only if your company says so." },
+        { title: "Never, in any account", tint: "R", body: "Access codes, key safe codes and alarm codes. Treat them like passwords, and that includes a code that shows in a photo." },
         { title: "Not sure which?", tint: "warn", body: "Treat it as personal, and ask {{firm.contact}}." },
       ],
     },
@@ -115,7 +115,7 @@ export const ADDON_HOMES: ModuleManifest = {
       cards: [
         { title: "What is in the picture", tint: "warn", body: "The post on the side, a family photo, a calendar, the alarm panel or the key safe by the door." },
         { title: "What the tool can read", tint: "I", body: "OpenAI's help says ChatGPT can “understand and interpret images” you add to a chat. Whatever is in the picture goes in with the job.", sources: [OPENAI_IMG] },
-        { title: "The habit", tint: "ok", body: "Never put a photo of the inside of someone's home into an AI tool. Describe the job in words, with no address or code." },
+        { title: "The habit", tint: "ok", body: "Before a photo goes in, check your company allows it, and look at everything in the frame. Show only the job: no post, family photos, screens, alarm panel or key safe. If words will do, describe it instead." },
       ],
     },
     {
