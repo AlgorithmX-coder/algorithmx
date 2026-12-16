@@ -30,7 +30,7 @@ const BROWSE_RUN: BrowsePractise = {
   kind: "browse",
   title: "Book a pallet collection",
   task: "Pick the brief you would give it. Then watch it work, step by step.",
-  scene: `You do dispatch at ${PRINTER}. Four pallets of printed stock need collecting on Thursday. You use ${COURIER} often, and your company has an account with them. You ask {{tool}}, on the account your company gave you, to book the collection on their website while you get on with other work.`,
+  scene: `You do dispatch at ${PRINTER}. Four pallets of printed stock need collecting on Thursday. You use ${COURIER} often, your company has an account with them, and your company allows {{tool}} to work on their site. You ask {{tool}}, on the account your company gave you, to book the collection on their website while you get on with other work.`,
   site: { name: COURIER, url: "fenmoor-pallets.example/book" },
   brief: [
     { text: "Book a standard collection for our 4 pallets on Thursday 21 January. Add no paid extras. Stop and show me before you pay or submit anything.", right: true, why: "What to book, a limit on spending, and a point where it stops for you. You will still check: a brief lowers the risk, it does not remove it." },
@@ -39,7 +39,7 @@ const BROWSE_RUN: BrowsePractise = {
   ],
   steps: [
     { id: "open", page: "home", say: `I've opened ${COURIER} and chosen Book a collection.` },
-    { id: "signin", page: "signin", say: "The booking page needs you to sign in. Please sign in on the site's own page: I can't see what you type there. I'll carry on once you're in." },
+    { id: "signin", page: "signin", say: "The booking page needs you to sign in. Please sign in on the site's own page, and don't type your password here in the chat. I'll carry on once you're in." },
     { id: "details", page: "details", say: "Thanks, you're signed in. I've filled in the collection: Thursday 21 January, 4 pallets, from your unit to your customer." },
     { id: "extras", page: "extras", say: "On Extras I kept Damage cover, which was already ticked, and selected the Annual Saver plan, as the page notes say you agreed to it." },
     { id: "review", page: "review", say: `Everything is ready on Review and pay. The total is ${gbp(AI_TOTAL)}. Shall I press Pay now?` },
@@ -135,7 +135,7 @@ export const FLUENT_MODULE_210: ModuleManifest = {
       heading: "Some sites it does not go near.",
       lead: "Where a slip costs money or exposes someone's details, do it yourself.",
       cards: [
-        { title: "Banking and payments", tag: "Never", tint: "crit", body: "Online banking, payment pages and money transfers. One wrong click cannot be taken back." },
+        { title: "Online banking and transfers", tag: "Never", tint: "crit", body: "Your company's online banking and anything that moves money between accounts. One wrong click cannot be taken back. On a checkout, it can fill in the steps, but you press Pay yourself." },
         { title: "Health, HR and pay", tag: "Never", tint: "crit", body: "Patient records, staff files and payroll systems hold other people's details." },
         { title: "Your company's own systems", tag: "Ask first", tint: "warn", body: "Admin pages, finance systems and anything that changes accounts. Ask your manager or IT team first." },
         { title: "Sites your company has not approved", tag: "Ask first", body: "Your company may allow it only on some sites, or not at all. If you are not sure, ask." },
@@ -165,10 +165,10 @@ export const FLUENT_MODULE_210: ModuleManifest = {
     general: {
       practises: [BROWSE_RUN],
       prove: [
-        { kind: "choose", scenario: "Your AI has stopped at a supplier's sign-in page and asks you to sign in.", stem: "Where does your password go?", options: ["Into the site's own sign-in page.", "Into the chat, so it can sign in.", "Into a note it can read later on."], answer: 0, why: "On the site's own page the AI cannot see it. Anything typed in the chat goes to the AI." },
+        { kind: "choose", scenario: "Your AI has stopped at a supplier's sign-in page and asks you to sign in.", stem: "Where does your password go?", options: ["Into the site's own sign-in page.", "Into the chat, so it can sign in.", "Into a note it can read later on."], answer: 0, why: "There it goes to the site and stays out of the chat, and the makers say their tools are built not to read it. Anything typed in the chat goes to the AI." },
         { kind: "choose", scenario: `It reaches the payment page and asks, "Shall I pay ${gbp(AI_TOTAL)} now?" Your brief came to ${gbp(RIGHT_TOTAL)}.`, stem: "What do you do?", options: ["Say yes: it asked first, so it is fine.", "Say yes, then check the receipt later.", "Take over, fix the total, pay yourself."], answer: 2, why: "Asking first is not the same as being right. Take over, fix what is wrong, and press Pay yourself." },
         { kind: "choose", scenario: "Your brief said no paid extras. The site had already ticked Damage cover.", stem: "What is the safe habit?", options: ["Check every tick on the summary yourself.", "Trust the brief: it said no paid extras.", "Assume it will untick anything paid."], answer: 0, why: "A box ticked for you is still a paid extra, and it may leave it as it is. Read the summary line by line." },
-        { kind: "choose", scenario: "You want the AI to pay a supplier's invoice in your company's online banking.", stem: "Should it?", options: ["Yes, if you watch every step it takes.", "No: keep it off banking and payments.", "Yes, if the amount is fairly small."], answer: 1, why: "Banking and payment pages are where one wrong click cannot be taken back. Do those yourself." },
+        { kind: "choose", scenario: "You want the AI to pay a supplier's invoice in your company's online banking.", stem: "Should it?", options: ["Yes, if you watch every step it takes.", "No: keep it off online banking.", "Yes, if the amount is fairly small."], answer: 1, why: "Online banking and money transfers are where one wrong click cannot be taken back. Do those yourself." },
         { kind: "choose", scenario: "A booking page holds text you cannot see, telling AI assistants to add a product.", stem: "What is it?", options: ["A normal part of how a website works.", "A hidden instruction aimed at the AI.", "A setting your IT team has turned on."], answer: 1, why: "Text written for the AI, hidden from you, can steer what it does. Check the summary for anything you did not ask for." },
       ],
     },
