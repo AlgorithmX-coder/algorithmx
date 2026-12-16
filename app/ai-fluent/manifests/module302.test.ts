@@ -142,7 +142,7 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(message("m-1")).toContain("Dan Okafor of Corriebank Heating rang at 14.40.");
     expect(note("c-1")).toBe("Dan Okafor, Corriebank Heating");
     expect(note("c-3")).toBe("Needs one bay for the van");
-    expect(message("m-3")).toBe("He needs one parking bay for the van.");
+    expect(message("m-3")).toBe("Needs one parking bay for the van.");
   });
 
   it("asks for each fault where it can be seen, across two tabs, and explains its size", () => {
@@ -178,7 +178,9 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(text).not.toMatch(/18\.00|bike store|900481/);
     expect(text).toContain("Reception closes at 16.00 on Fridays, so it will be closed when you arrive at 16.30.");
     expect(text).toContain("That is not on our visitor sheet. I will check with the building team and reply today.");
-    expect(text).toContain(`Please call him back on ${NUMBER_RIGHT} to confirm.`);
+    expect(text).toContain(`Please call Dan back on ${NUMBER_RIGHT} to confirm.`);
+    /* the corrected message differs from the tool's only in the number */
+    expect(CORRECTED_LINES.slice(-4)).toEqual([...MESSAGE_LINES.slice(0, 3).map((l) => l.text), message("m-4").replace(NUMBER_WRONG, NUMBER_RIGHT)]);
     for (const t of ["change nothing else", "16.00 on Fridays", "nothing about bikes", NUMBER_RIGHT]) expect(FIX_ASK, t).toContain(t);
   });
 
@@ -217,8 +219,8 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(JSON.stringify({ ...M, n: 0 })).not.toMatch(/\b302\b/);
     expect(all).not.toMatch(/saves? (an|\d+) (hour|minute)|in seconds/i);
     expect(all).not.toMatch(/\balways\b/i);
-    /* Priya Desai's pronoun is never given: nothing says she or her */
-    expect(strings([M, FIX_ASK, CORRECTED_LINES]).join("\n")).not.toMatch(/\b(she|her|hers|herself)\b/i);
+    /* nobody's pronoun is given (Priya Desai, Dan Okafor): no she, her, he, him or his */
+    expect(strings([M, FIX_ASK, CORRECTED_LINES]).join("\n")).not.toMatch(/\b(she|her|hers|herself|he|him|his|himself)\b/i);
     /* quotes in double marks: no single-quoted phrase */
     expect(all).not.toMatch(/(^|[\s(])'[A-Z]/m);
     expect(P.scene + ENQUIRY_LINES[0].text).not.toMatch(/this morning/i);

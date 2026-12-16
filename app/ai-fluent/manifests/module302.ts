@@ -82,8 +82,8 @@ export const ANSWER_LINES = [
 export const MESSAGE_LINES = [
   { key: "m-1", text: `Dan Okafor of ${CONTRACTOR} rang at 14.40.` },
   { key: "m-2", text: "Boiler service on Tuesday 22 December at 9.00, with two engineers." },
-  { key: "m-3", text: "He needs one parking bay for the van." },
-  { key: "m-4", text: `Please call him back on ${NUMBER_WRONG} to confirm.` },
+  { key: "m-3", text: "Needs one parking bay for the van." },
+  { key: "m-4", text: `Please call Dan back on ${NUMBER_WRONG} to confirm.` },
 ];
 
 /* The fix, and the corrected answers. They keep every line that was right,
@@ -103,7 +103,7 @@ export const CORRECTED_LINES = [
   message("m-1"),
   message("m-2"),
   message("m-3"),
-  `Please call him back on ${NUMBER_RIGHT} to confirm.`,
+  `Please call Dan back on ${NUMBER_RIGHT} to confirm.`,
 ];
 
 const RIGHT_NEXT = "Fix the three, tell the cyclist you will check, and send each answer yourself today: the first visitor comes tomorrow.";
@@ -197,7 +197,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: `Found it: ${NUMBER_WRONG} in the message, ${NUMBER_RIGHT} in your notes.`,
       missed: "It was the call-back number.",
-      why: "The last two digits are swapped, and the number still looks like any mobile number, so nobody would notice. The building team would ring a stranger, and Dan would not get his bay confirmed for Tuesday. Check every name and number against your own notes. On the call itself, read them back before you hang up.",
+      why: "The last two digits are swapped, and the number still looks like any mobile number, so nobody would notice. The building team would ring a stranger, and Dan would not hear that the bay for Tuesday is booked. Check every name and number against your own notes. On the call itself, read them back before you hang up.",
     },
     {
       id: "next",
