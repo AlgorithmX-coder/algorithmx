@@ -73,7 +73,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   345: "fundraising bids grants appeals charity donors",
   346: "instructions instruction understand report reports a problem problems team message phone shop floor factory line packing translate translation language plain steps photo speak say voice",
   347: "kitchen food prep prep list menu menus menu wording orders order allergens allergen allergy answer label labels recipes supplier deli cafe chef cook",
-  348: "incident report security what happened statement",
+  348: "incident incidents report reports write down what happened in order without adding a thing you did not see security officer guard door steward notes cctv camera statement",
   349: "patients letters leaflets clinical notes health",
   350: "mortgage pensions insurance loans savings financial advice",
   351: "plans plan records record paperwork for outdoor work with labels label and rules checked farm farming spray spraying pesticide pesticides sprayer medicine medicines sheep livestock animals withdrawal period crops land plants grower gardener groundsman",
