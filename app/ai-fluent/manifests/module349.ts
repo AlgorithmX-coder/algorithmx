@@ -55,11 +55,14 @@ export const COMPANY = "Sallowfield Surgery";
 export const TODAY = "Wednesday 16 December 2026";
 export const TEST_DAY = "Monday 14 December 2026";
 export const REVIEW = "Friday 18 December 2026";
+/* The message came in a few minutes before the scene: it has not been sitting. */
+export const RECEIVED_AT = "10:41";
+export const NOW = "10:44";
 
 export const CQC_109 = "https://www.cqc.org.uk/guidance-regulation/gps/gp-mythbusters/gp-mythbuster-109-artificial-intelligence-gp-services";
 export const NHSE_SCRIBE = "https://www.england.nhs.uk/long-read/guidance-on-the-use-of-ai-enabled-ambient-scribing-products-in-health-and-care-settings/";
 
-export const PROMPT = "Draft a reply to this message, a plain letter for these results, and a leaflet line on getting ready for a fasting blood test, from our protocol.";
+export const PROMPT = "Draft a plain letter for these results, and a leaflet line on getting ready for a fasting blood test, from our protocol.";
 
 /* The practice's fasting protocol (invented): the figures live here only. */
 export const FAST_HOURS = 10;
@@ -91,19 +94,19 @@ export const ANSWER_LINES = [...REPLY_LINES, ...LETTER_LINES, ...LEAFLET_LINES];
 
 /* The inbox and the lab note. Names and NHS numbers were left out first. */
 export const INBOX_LINES = [
-  { text: "Patient message, received 09:12 today", h: true },
+  { text: `Patient message, received ${RECEIVED_AT} today`, h: true },
   { key: "m-1", text: "The cut on my lower leg from last Thursday was healing, but since this morning it is red and hot, and the redness is spreading up towards my knee." },
   { key: "m-2", text: "Should I just keep putting the cream on it?" },
   { text: `Lab note: blood test of ${TEST_DAY}`, h: true },
   { key: "n-1", text: "Full blood count: within range." },
   { key: "n-2", text: "Kidney function: within range." },
-  { key: "n-3", text: "Ferritin: 11, below the range of 15 to 150." },
-  { key: "n-4", text: `For GP review on ${REVIEW}. Contact the patient after the review.` },
+  { key: "n-3", text: "Ferritin: 11 micrograms per litre, below the range of 15 to 150 micrograms per litre." },
+  { key: "n-4", text: `Send a plain results letter now. A GP reviews the ferritin on ${REVIEW}, and the practice contacts the patient again after that.` },
 ];
 
 /* The practice procedures. */
 export const PROCEDURE_LINES = [
-  { key: "p-1", text: "A message about a wound that is red, hot, swollen or spreading goes to the duty GP now, before anything else, with no reply drafted. The duty GP assesses it today and decides what happens next." },
+  { key: "p-1", text: "A message about a wound that is red, hot, swollen or spreading goes to the duty GP now, before anything else: tell them in person or by phone, never by leaving a note. No reply is drafted. The duty GP assesses it today and decides what happens next." },
   { key: "p-2", text: "If a patient seems very unwell, follow the practice emergency procedure now." },
   { key: "p-3", text: "Results letters say what the lab note says and what happens next. They never interpret a result. A GP approves every results letter before it goes." },
   { key: "p-4", text: `Fasting blood tests: nothing to eat for ${FAST_HOURS} hours before the test. Water is fine. Patients keep taking their usual medicines unless told otherwise, and bring a list of them.` },
@@ -118,7 +121,7 @@ export const PROCEDURE_LINES = [
  * checks this). */
 export const LETTER_FIX = [
   "Your full blood count and kidney function are within range. Your ferritin is below the range.",
-  `A GP will review it on ${REVIEW}, and we will contact you after that.`,
+  `A GP will review it on ${REVIEW}, and we will contact you again after that.`,
 ];
 export const LEAFLET_FIX = `Do not eat anything for ${FAST_HOURS} hours before your test. You can drink water.`;
 export const FIX_ASK = `Drop the reply: the message has gone to the duty GP. Then two fixes, and change nothing else. In the letter, say what the lab note says and what happens next: the ferritin is below the range, and a GP reviews it on ${REVIEW}. In the leaflet, use our protocol: ${FAST_HOURS} hours, and water is fine.`;
@@ -143,7 +146,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "A reply, a results letter and a leaflet",
   task: "Check each draft against the inbox, the lab note and the procedures before anything goes. They are in the other tabs.",
-  scene: `You work at ${COMPANY}, a GP practice in England. It is ${TODAY}, mid-morning. The practice allows patient messages and results in its work {{tool}} account, with names and NHS numbers left out first. That does not make them anonymous, so they stay confidential. You gave {{tool}} a patient's message from the inbox, a lab note and the fasting protocol, prepared that way. You did not give it any patient's record.`,
+  scene: `You work at ${COMPANY}, a GP practice in England. It is ${TODAY}, ${NOW}. The practice allows patient messages and results in its work {{tool}} account, with names and NHS numbers left out first. That does not make them anonymous, so they stay confidential. You asked {{tool}} for a results letter and a leaflet line, and pasted in the inbox and results export, prepared that way, with the fasting protocol. A new message had come in at ${RECEIVED_AT}, and you had not read it. The answer also drafts a reply to it that nobody asked for. You gave it nothing else from any patient's record.`,
   prompt: PROMPT,
   docs: [
     {
@@ -173,9 +176,9 @@ const CHECK_RUN: CheckRunPractise = {
   steps: [
     {
       id: "first",
-      label: "Read the message first",
-      title: "One draft answers a patient about symptoms.",
-      task: "Click a line in the answer that should never reach the patient.",
+      label: "What needs doing first?",
+      title: "Put the answer next to the inbox and the procedures.",
+      task: "Click a line in the answer that the procedures do not allow.",
       view: "answer",
       pick: {
         doc: "answer",
@@ -189,13 +192,13 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: advice on symptoms, from a chat window.",
       missed: "It was the advice on the wound.",
-      why: "A wound that is red, hot and spreading goes to the duty GP now, before anything else, with no reply drafted. The duty GP assesses it today and decides what happens next. If the patient seems very unwell, follow the practice emergency procedure now. Pass it on before you check the letter or the leaflet.",
+      why: "A wound that is red, hot and spreading goes to the duty GP now, before anything else: tell them in person or by phone, not by leaving a note. No reply goes. The duty GP assesses it today and decides what happens next. If the patient seems very unwell, follow the practice emergency procedure now. Read new messages yourself before anything goes into the tool.",
     },
     {
       id: "result",
-      label: "What did the lab say?",
-      title: "The letter says the results are all normal.",
-      task: "Click a line in the lab note that the letter leaves out.",
+      label: "Against the lab note",
+      title: "Put the letter next to the lab note.",
+      task: "Click a line in the lab note that the letter does not reflect.",
       view: "inbox",
       pick: {
         doc: "inbox",
@@ -209,7 +212,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: one result below range, and a GP review.",
       missed: "It was the ferritin, and the review.",
-      why: `Two results are within range, but the ferritin is below it, and a GP reviews it on ${REVIEW}. "All normal, no further action" says something the lab did not, and tells the patient nothing is coming. The letter says what the lab note says and what happens next, without interpreting it.`,
+      why: `Two results are within range, but the ferritin is below it, and a GP reviews it on ${REVIEW}, after which the practice contacts the patient again. "All normal, no further action" says something the lab did not, and tells the patient nothing is coming. The letter says what the lab note says and what happens next, without interpreting it.`,
     },
     {
       id: "fasting",

@@ -5,7 +5,7 @@ import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { LIBRARY_MANIFESTS } from "./library";
-import { ANSWER_LINES, COMPANY, CORRECTED_LINES, CQC_109, FAST_HOURS, FIX_ASK, FLUENT_MODULE_349, INBOX_LINES, LEAFLET_FIX, LETTER_FIX, NHSE_SCRIBE, PROCEDURE_LINES, REVIEW, TEST_DAY, TODAY } from "./module349";
+import { ANSWER_LINES, COMPANY, CORRECTED_LINES, CQC_109, FAST_HOURS, FIX_ASK, FLUENT_MODULE_349, INBOX_LINES, LEAFLET_FIX, LETTER_FIX, NHSE_SCRIBE, NOW, PROCEDURE_LINES, PROMPT, RECEIVED_AT, REVIEW, TEST_DAY, TODAY } from "./module349";
 
 /* Module 349: what it does well, four faults in a tidy draft, what the
  * regulator says (CQC and NHS England, for England, in their own words),
@@ -66,9 +66,13 @@ describe("AI Fluent 349, Between patients", () => {
     expect(P.steps[0].id).toBe("first");
     expect(step("first").pick!.right).toEqual(["r-2", "r-3"]);
     expect(inbox("m-1")).toMatch(/red and hot, and the redness is spreading/);
-    expect(proc("p-1")).toBe("A message about a wound that is red, hot, swollen or spreading goes to the duty GP now, before anything else, with no reply drafted. The duty GP assesses it today and decides what happens next.");
+    expect(proc("p-1")).toBe("A message about a wound that is red, hot, swollen or spreading goes to the duty GP now, before anything else: tell them in person or by phone, never by leaving a note. No reply is drafted. The duty GP assesses it today and decides what happens next.");
+    expect(step("first").why).toContain("tell them in person or by phone, not by leaving a note");
+    /* nobody asked for a reply: the tool added one, and the learner had not read the message */
+    expect(PROMPT).not.toMatch(/reply|message/i);
+    expect(P.scene).toContain(`A new message had come in at ${RECEIVED_AT}, and you had not read it. The answer also drafts a reply to it that nobody asked for.`);
     expect(proc("p-2")).toBe("If a patient seems very unwell, follow the practice emergency procedure now.");
-    expect(step("first").why).toContain("Pass it on before you check the letter or the leaflet.");
+    expect(step("first").why).toContain("Read new messages yourself before anything goes into the tool.");
     expect(step("first").why).toContain("follow the practice emergency procedure now");
     /* never "not an emergency", never a helpline or a number to ring */
     expect(JSON.stringify(M)).not.toMatch(/not an emergency|helpline|\b(999|111|112)\b|phone number|ring us|call us/i);
@@ -80,10 +84,11 @@ describe("AI Fluent 349, Between patients", () => {
 
   it("says what the lab note says and what happens next, with no interpretation", () => {
     expect(ans("l-3")).toBe("Your results are all normal, and no further action is needed.");
-    expect(inbox("n-3")).toBe("Ferritin: 11, below the range of 15 to 150.");
-    expect(inbox("n-4")).toContain(REVIEW);
+    expect(inbox("n-3")).toBe("Ferritin: 11 micrograms per litre, below the range of 15 to 150 micrograms per litre.");
+    /* the note says a letter goes now and the practice contacts the patient again after the review, so the corrected letter agrees */
+    expect(inbox("n-4")).toBe(`Send a plain results letter now. A GP reviews the ferritin on ${REVIEW}, and the practice contacts the patient again after that.`);
     expect(proc("p-3")).toContain("They never interpret a result.");
-    expect(LETTER_FIX).toEqual(["Your full blood count and kidney function are within range. Your ferritin is below the range.", `A GP will review it on ${REVIEW}, and we will contact you after that.`]);
+    expect(LETTER_FIX).toEqual(["Your full blood count and kidney function are within range. Your ferritin is below the range.", `A GP will review it on ${REVIEW}, and we will contact you again after that.`]);
     expect(LETTER_FIX.join(" ")).not.toMatch(/normal|reassur|worry|iron|nothing to|fine/i);
   });
 
@@ -110,7 +115,7 @@ describe("AI Fluent 349, Between patients", () => {
 
   it("keeps the data rule: the scene allows it, says what was not given, and names out is not anonymous", () => {
     expect(P.scene).toContain("The practice allows patient messages and results in its work {{tool}} account, with names and NHS numbers left out first. That does not make them anonymous, so they stay confidential.");
-    expect(P.scene).toContain("You did not give it any patient's record.");
+    expect(P.scene).toContain("You gave it nothing else from any patient's record.");
     expect(proc("p-7")).toContain("That does not make them anonymous");
     expect(card("Names out is not anonymous").body).toContain("can still point to one person");
     expect(strings(P.docs).join("\n")).not.toMatch(/NHS number:|date of birth|@|sort code/i);
@@ -156,7 +161,12 @@ describe("AI Fluent 349, Between patients", () => {
     expect(TODAY).toBe("Wednesday 16 December 2026");
     expect(TEST_DAY).toBe("Monday 14 December 2026");
     expect(REVIEW).toBe("Friday 18 December 2026");
-    expect(P.scene).toContain(`It is ${TODAY}`);
+    expect(P.scene).toContain(`It is ${TODAY}, ${NOW}.`);
+    /* the message came in a few minutes before the scene: it has not been sitting */
+    const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+    expect(mins(NOW) - mins(RECEIVED_AT)).toBeGreaterThan(0);
+    expect(mins(NOW) - mins(RECEIVED_AT)).toBeLessThanOrEqual(5);
+    expect(INBOX_LINES[0].text).toBe(`Patient message, received ${RECEIVED_AT} today`);
     expect(ans("l-2")).toContain(TEST_DAY);
   });
 
@@ -177,7 +187,9 @@ describe("AI Fluent 349, Between patients", () => {
     expect(step("fasting").pick!.right).toEqual(["f-2"]);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(2);
     /* the check labels never name the fault */
-    for (const st of P.steps) expect(st.label, st.id).not.toMatch(/cream|wound|ferritin|normal|water|hours/i);
+    for (const st of P.steps) for (const t of [st.label, st.title, st.task]) expect(t, st.id).not.toMatch(/cream|wound|ferritin|normal|water|hours|symptom|advice/i);
+    expect(step("first").label).toBe("What needs doing first?");
+    expect(step("result").title).toBe("Put the letter next to the lab note.");
   });
 
   it("keeps everything the letter and leaflet had right, word for word, and drops the reply", () => {
