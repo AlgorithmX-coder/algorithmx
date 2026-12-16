@@ -1,6 +1,6 @@
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { FLUENT_MODULE_LIST } from "../manifests";
-import { CORE_MODULES, FINISH_MODULE, LIBRARY, MIN_CHOSEN_PASSED, isChoosable, libraryFor, libraryModule, type LibraryModule } from "./catalogue";
+import { FINISH_MODULE, LIBRARY, editionTwoComplete, isChoosable, libraryFor, libraryModule, type LibraryModule } from "./catalogue";
 
 /* AI Fluent's two editions. Edition 1 is the nine-module course, exactly
  * as it was: every enrolment made before the library is on it, and stays
@@ -65,17 +65,9 @@ export function courseList(edition: Edition, picks: readonly number[], started: 
     .map(summary);
 }
 
-/* Edition 2's completion rule: all five core modules, the finish, and at
- * least four passed from the skills and jobs. Passed is a module with a
- * completion date. Every passed skill or job counts, ticked or not. */
-export function editionTwoComplete(passed: Iterable<number>): boolean {
-  const done = new Set(passed);
-  if (!CORE_MODULES.every((n) => done.has(n))) return false;
-  if (!done.has(FINISH_MODULE)) return false;
-  let chosen = 0;
-  for (const n of done) if (isChoosable(n)) chosen++;
-  return chosen >= MIN_CHOSEN_PASSED;
-}
+/* Edition 2's completion rule lives with the catalogue (client-safe, so
+ * the player can say "Course complete" by the same rule). */
+export { editionTwoComplete };
 
 /* What an edition 2 certificate lists: every library module passed, in
  * catalogue order, and their minutes together. */
