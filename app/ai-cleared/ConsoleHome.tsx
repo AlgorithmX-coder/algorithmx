@@ -50,7 +50,12 @@ export default function ConsoleHome({
   const c = COURSES[course];
   const fluent = course === "ai-fluent";
   const done = modules.filter((m) => m.done).length;
-  const pct = Math.round((done / modules.length) * 100);
+  /* A course completed before new modules were added stays complete (see
+   * app/ai-cleared/engine/completion.ts): the ring shows it full, and the
+   * new modules are offered, never owed. */
+  const extra = complete ? modules.filter((m) => m.available && !m.done).length : 0;
+  const ringDone = complete ? modules.length : done;
+  const pct = Math.round((ringDone / modules.length) * 100);
   const r = 34;
   const circ = 2 * Math.PI * r;
   const next = modules.find((m) => m.n === resumeN);
@@ -79,7 +84,7 @@ export default function ConsoleHome({
             </linearGradient>
           </defs>
           <circle className="ch-ring-track" cx="44" cy="44" r={r} fill="none" stroke={K.edge} strokeWidth="7" />
-          <circle cx="44" cy="44" r={r} fill="none" stroke="url(#ring)" strokeWidth="7" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - done / modules.length)} transform="rotate(-90 44 44)" style={{ transition: "stroke-dashoffset 600ms ease" }} />
+          <circle cx="44" cy="44" r={r} fill="none" stroke="url(#ring)" strokeWidth="7" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - ringDone / modules.length)} transform="rotate(-90 44 44)" style={{ transition: "stroke-dashoffset 600ms ease" }} />
           <text x="44" y="49" textAnchor="middle" fontFamily="var(--font-geist-mono), monospace" fontSize="15" fontWeight="700" fill={K.ink}>{pct}%</text>
         </svg>
         <div>
@@ -88,7 +93,9 @@ export default function ConsoleHome({
           </h1>
           <p className="cf-note">
             {complete
-              ? "Every module done. The course is complete, and it is on your record."
+              ? extra
+                ? `The course is complete, and it is on your record. ${extra === 1 ? "One new module is" : `${WORDS[extra] ? WORDS[extra].charAt(0).toUpperCase() + WORDS[extra].slice(1) : extra} new modules are`} ready when you are.`
+                : "Every module done. The course is complete, and it is on your record."
               : next
                 ? `Next up: Module ${next.n}, ${next.title}, about ${next.minutes} minutes.`
                 : anyOpen

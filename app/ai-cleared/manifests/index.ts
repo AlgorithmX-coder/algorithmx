@@ -4,6 +4,7 @@ import { MODULE_2 } from "./module2";
 import { MODULE_3 } from "./module3";
 import { MODULE_4 } from "./module4";
 import { MODULE_5 } from "./module5";
+import { MODULE_6 } from "./module6";
 
 /* The course map the rail shows. Modules without a manifest yet are listed
  * so the learner sees the whole journey; they open when their phase ships. */
@@ -20,6 +21,7 @@ export const MODULE_LIST: ModuleSummary[] = [
   { n: 3, title: "Get the answer without the data", minutes: 20, available: true },
   { n: 4, title: "Trust but verify", minutes: 24, available: true },
   { n: 5, title: "Shadow AI and when to ask", minutes: 20, available: true },
+  { n: 6, title: "When AI acts for you", minutes: 20, available: true },
 ];
 
 const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
@@ -28,6 +30,7 @@ const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
   3: MODULE_3,
   4: MODULE_4,
   5: MODULE_5,
+  6: MODULE_6,
 };
 
 export function getModule(n: number): ModuleManifest | null {
