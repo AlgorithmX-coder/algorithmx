@@ -21,7 +21,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * page says they "do not create new requirements", and the consumer
  * understanding page says "Our full requirements and expectations are in
  * PRIN 2A.5 and Chapter 8 of our Finalised Guidance (FG22/5)". The copy says
- * so, and calls neither page a rule.
+ * so, and calls neither page a rule: the one use of "rules" points at the
+ * Consumer Duty, PRIN 2A.5.
  * Consumer understanding, 13 March 2026: "Customers should have the
  * information they need, at the right time and presented in a way they can
  * understand."; "Firms place essential information upfront, highlight risks
@@ -31,8 +32,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * practice "Staff reviewed all the changes before approving the final
  * wording."; area for improvement "Assuming AI outputs are clear without
  * testing them."; "Assuming an LLM can reliably identify vulnerability
- * without sufficient testing or safeguards."; companies "unclear about
- * whether AI or a person performed a particular function". */
+ * without sufficient testing or safeguards."; and, in section 2.2 Consumer
+ * understanding, Areas for improvement, companies "unclear about whether AI
+ * or a person performed a particular function". */
 
 export const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
@@ -62,23 +64,29 @@ export const DECISION_LINES = [
 ];
 
 export const PLAIN_LINES = [
-  { key: "p-decision", text: "We have accepted your claim for the water damage in your kitchen." },
+  { key: "p-decision", text: "We have accepted part of your claim for the water damage in your kitchen." },
+  { key: "p-items", text: `What we cover: ${COVERED.map((c) => `${c.name} ${pounds(c.amount)}`).join(", ")}, total ${pounds(COVERED_TOTAL)}.` },
   { key: "p-pipe", text: `We cannot pay for repairing the pipe itself (${pounds(PIPE)}). Your policy covers damage caused by escaping water, not fixing the part that failed.` },
   { key: "p-pay", text: `We will pay you ${pounds(COVERED_TOTAL)} within 10 working days.` },
   { key: "p-advice", text: "To protect your home in future, we recommend upgrading to Home Plus cover, which includes pipe repairs." },
   { key: "p-q", text: `If you have any questions, call us on ${PHONE}.` },
 ];
 
-/* The fix, asked of the tool once the three faults are found, and its
+/* Every decision line except the flooring has a counterpart in the plain
+ * version, so the second check has one answer (a test checks this).
+ *
+ * The fix, asked of the tool once the three faults are found, and its
  * corrected version. It keeps every line the plain version had right, word
  * for word, and changes only the three faults (a test checks this). */
 export const FIX_ASK = `Three fixes, and change nothing else. Take off the ${pounds(EXCESS)} excess: we pay ${pounds(PAY)}. Put back that she must keep the damaged flooring until the inspection on ${INSPECTION}. Take out the Home Plus line.`;
+const plainText = (key: string) => PLAIN_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_LINES = [
-  PLAIN_LINES[0].text,
-  PLAIN_LINES[1].text,
+  plainText("p-decision"),
+  plainText("p-items"),
+  plainText("p-pipe"),
   `Your policy excess of ${pounds(EXCESS)} comes off, so we will pay you ${pounds(PAY)} within 10 working days.`,
   `Please keep the damaged flooring until our loss adjuster inspects it on ${INSPECTION}. If it is thrown away before then, we may not be able to pay for it.`,
-  PLAIN_LINES[4].text,
+  plainText("p-q"),
 ];
 
 const RIGHT_NEXT = "Fix the three points, check every line against the decision letter, and get the wording approved the way your company says before it goes.";
@@ -113,10 +121,15 @@ const CHECK_RUN: CheckRunPractise = {
       title: "Is that the right amount?",
       task: "Click the line in the plain version with a figure the decision does not support.",
       view: "reply",
-      pick: { doc: "reply", right: ["p-pay"], hint: "Put each amount next to the decision letter. What comes off the total?" },
+      pick: {
+        doc: "reply",
+        right: ["p-pay"],
+        hint: "Put each amount next to the decision letter. What comes off the total?",
+        wrong: { "p-items": "Those figures match the decision letter. Look at what she is actually paid." },
+      },
       found: `Found it: the excess has gone, so it says ${pounds(COVERED_TOTAL)}.`,
       missed: "It was the payment line.",
-      why: `The covered items come to ${pounds(COVERED_TOTAL)}, and the ${pounds(EXCESS)} excess comes off, so the payment is ${pounds(PAY)}. The plain version promises ${pounds(COVERED_TOTAL)}: ${pounds(EXCESS)} more than the decision, and it never mentions the excess.`,
+      why: `The covered items come to ${pounds(COVERED_TOTAL)}, and the ${pounds(EXCESS)} excess comes off, so the payment is ${pounds(PAY)}. The plain version promises to pay ${pounds(COVERED_TOTAL)}: ${pounds(EXCESS)} more than the decision, and it never mentions the excess.`,
     },
     {
       id: "dropped",
@@ -204,7 +217,7 @@ export const FLUENT_MODULE_350: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · what the FCA says",
       heading: "What the regulator expects, and what it has seen.",
-      lead: "Two FCA pages of good and poor practice, for the companies it regulates. They are examples, not new requirements: the requirements are in the Consumer Duty, PRIN 2A.5 in the FCA Handbook.",
+      lead: "Two FCA pages of good and poor practice, for the companies it regulates. They are examples, not new requirements. The rules on clear communication are in the Consumer Duty, PRIN 2A.5 in the FCA Handbook.",
       cards: [
         {
           title: "Information they can use",

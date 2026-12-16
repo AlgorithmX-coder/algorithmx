@@ -50,8 +50,10 @@ describe("AI Fluent 350, Advice on money, in plain words", () => {
     expect(fca.eyebrow).toBe("Learn · what the FCA says");
     expect(fca.lead).toMatch(/for the companies it regulates/);
     expect(fca.lead).toMatch(/They are examples, not new requirements/);
-    expect(fca.lead).toMatch(/PRIN 2A\.5/);
-    expect(all).not.toMatch(/\brules?\b/i);
+    const RULES = "The rules on clear communication are in the Consumer Duty, PRIN 2A.5 in the FCA Handbook.";
+    expect(fca.lead).toContain(`They are examples, not new requirements. ${RULES}`);
+    /* "rules" only for the Consumer Duty itself, never for the FCA pages */
+    expect(all.split(RULES).join("")).not.toMatch(/\brules?\b/i);
     const text = strings(fca).join("\n");
     expect(text).toMatch(/information they need, at the right time and presented in a way they can understand/);
     expect(text).toMatch(/essential information up front and highlight risks and exclusions early/);
@@ -105,6 +107,33 @@ describe("AI Fluent 350, Advice on money, in plain words", () => {
     expect(PROMPT).toMatch(/Keep every amount, date and condition/);
   });
 
+  it("says the claim is accepted in part, in the decision, the plain version and the corrected letter", () => {
+    expect(decision("o-decision").text).toMatch(/accept it in part/);
+    expect(plain("p-decision").text).toMatch(/accepted part of your claim/);
+    expect(CORRECTED_LINES[0]).toMatch(/accepted part of your claim/);
+    expect([...strings(PLAIN_LINES), ...CORRECTED_LINES].join("\n")).not.toMatch(/accepted your claim/);
+  });
+
+  it("gives the second check one answer: every decision line but the flooring has a plain counterpart", () => {
+    const counterpart: Record<string, { plain: string; same: string[] }> = {
+      "o-decision": { plain: "p-decision", same: ["part"] },
+      "o-items": { plain: "p-items", same: [...COVERED.flatMap((c) => [c.name, pounds(c.amount)]), pounds(COVERED_TOTAL)] },
+      "o-pipe": { plain: "p-pipe", same: [pounds(PIPE)] },
+      "o-excess": { plain: "p-pay", same: ["within 10 working days"] },
+      "o-q": { plain: "p-q", same: [PHONE] },
+    };
+    expect(Object.keys(counterpart).sort()).toEqual(DECISION_LINES.map((l) => l.key).filter((k) => k !== "o-floor").sort());
+    for (const [o, { plain: p, same }] of Object.entries(counterpart)) {
+      for (const t of same) {
+        expect(decision(o).text, `${o} ${t}`).toContain(t);
+        expect(plain(p).text, `${p} ${t}`).toContain(t);
+      }
+    }
+    /* the breakdown in the plain version agrees with the decision, so it is not a fault */
+    expect(step("pay").pick!.right).not.toContain("p-items");
+    expect(step("pay").pick!.wrong?.["p-items"]).toMatch(/match the decision letter/);
+  });
+
   it("asks for each fault where it can be seen, and explains its size", () => {
     for (const st of P.steps) if (st.pick) for (const k of st.pick.right) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
     for (const st of P.steps) if (st.pick) expect(st.view, st.id).toBe(st.pick.doc);
@@ -129,7 +158,7 @@ describe("AI Fluent 350, Advice on money, in plain words", () => {
 
   it("keeps everything the plain version had right when it gives the corrected letter", () => {
     /* the lines that were right stay word for word */
-    for (const k of ["p-decision", "p-pipe", "p-q"]) expect(CORRECTED_LINES, k).toContain(plain(k).text);
+    for (const k of ["p-decision", "p-items", "p-pipe", "p-q"]) expect(CORRECTED_LINES, k).toContain(plain(k).text);
     expect(CORRECTED_LINES.join("\n")).toContain(pounds(PIPE));
     expect(CORRECTED_LINES.join("\n")).toContain(PHONE);
     /* the three faults are fixed, and the payment keeps its 10 working days */
@@ -137,14 +166,20 @@ describe("AI Fluent 350, Advice on money, in plain words", () => {
     expect(pay).toContain(pounds(PAY));
     expect(pay).toContain(pounds(EXCESS));
     expect(pay).toContain("within 10 working days");
-    expect(CORRECTED_LINES.join("\n")).not.toContain(pounds(COVERED_TOTAL));
+    /* £4,440 stays only as the covered total in the breakdown, never as the payment */
+    expect(CORRECTED_LINES.filter((l) => l.includes(pounds(COVERED_TOTAL)))).toEqual([plain("p-items").text]);
+    expect(pay).not.toContain(pounds(COVERED_TOTAL));
     expect(CORRECTED_LINES).toContain(decision("o-floor").text);
     expect(CORRECTED_LINES.join("\n")).not.toMatch(/recommend|Home Plus/);
     expect(CORRECTED_LINES).not.toContain(plain("p-pay").text);
     /* order follows the plain version, with the floor after the payment */
-    expect(CORRECTED_LINES).toHaveLength(5);
+    expect(CORRECTED_LINES).toHaveLength(6);
     expect(CORRECTED_LINES[0]).toBe(plain("p-decision").text);
-    expect(CORRECTED_LINES[4]).toBe(plain("p-q").text);
+    expect(CORRECTED_LINES[1]).toBe(plain("p-items").text);
+    expect(CORRECTED_LINES[2]).toBe(plain("p-pipe").text);
+    expect(CORRECTED_LINES[3]).toBe(pay);
+    expect(CORRECTED_LINES[4]).toBe(decision("o-floor").text);
+    expect(CORRECTED_LINES[5]).toBe(plain("p-q").text);
     /* the ask names each fix and says to change nothing else */
     for (const t of [pounds(EXCESS), pounds(PAY), INSPECTION, "Home Plus", "change nothing else"]) expect(FIX_ASK, t).toContain(t);
   });
