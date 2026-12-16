@@ -27,11 +27,11 @@ const INVOICE_CHECK: SpotPractise = {
   sentences: [
     "The invoice is from Brackwell Office Supplies Ltd, number INV-2291.",
     "It is for 40 boxes of paper and 12 toner cartridges.",
+    "The amount to pay is £2,504.40, including VAT.",
     "Before VAT it comes to £1,712.00, and VAT at 20% adds £342.40.",
-    "The amount to pay is £2,504.40.",
     "Payment is due by 15 January 2027.",
   ],
-  errorIndex: 3,
+  errorIndex: 2,
   why: "£1,712.00 plus £342.40 is £2,054.40. The summary swapped two digits, so paid as written your company would send £450 too much. A total that reads well is still a number to check.",
   material: {
     title: "Invoice INV-2291, Brackwell Office Supplies",
