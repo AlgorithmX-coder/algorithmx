@@ -79,11 +79,17 @@ describe("AI Fluent 348, The incident report", () => {
   it("gets him help before anything else, and keeps the first aider's words as hers, with no diagnosis", () => {
     const t = (k: string) => timeOf(note(k))!;
     expect(note("n-ask")).toMatch(/asked him if he was all right, and called the first aider/);
-    expect(t("n-stop") < t("n-ask") && t("n-ask") < t("n-aider") && t("n-aider") < t("n-checked") && t("n-checked") < t("n-left")).toBe(true);
-    expect(note("n-checked")).toMatch(/^14:36 The first aider told me /);
-    for (const k of ["n-aider", "n-checked"]) expect(note(k)).not.toMatch(/stroke|drunk|ill\b|fine|diagnos|alcohol|drugs/i);
+    expect(t("n-stop") < t("n-ask") && t("n-ask") < t("n-aider") && t("n-aider") < t("n-ambulance") && t("n-ambulance") < t("n-case") && t("n-case") < t("n-crew")).toBe(true);
+    expect(note("n-ambulance")).toBe("14:29 The first aider told me she had called an ambulance.");
+    expect(note("n-crew")).toBe("14:46 The ambulance crew arrived and took over.");
+    /* help arrives: nobody sends him away */
+    expect(strings(NOTES).join(" ")).not.toMatch(/could go|left the centre|fit to leave/i);
+    /* typed after the last entry */
+    expect(doc("notes").meta).toMatch(/at 15:05/);
+    expect(t("n-crew") < "15:05").toBe(true);
+    for (const k of ["n-aider", "n-ambulance", "n-crew"]) expect(note(k)).not.toMatch(/stroke|drunk|ill\b|fine|diagnos|alcohol|drugs/i);
     const fixed = step("redo").follow!.reply;
-    for (const k of ["n-ask", "n-aider", "n-checked"]) expect(fixed, k).toContain(note(k));
+    for (const k of ["n-ask", "n-aider", "n-ambulance", "n-crew"]) expect(fixed, k).toContain(note(k));
     const why = step("opinion").why!;
     expect(why).toMatch(/a dangerous one: the same signs can mean someone is ill/);
     expect(why).toMatch(/get help now, under your company's emergency procedure, and write it down after/);
@@ -105,8 +111,7 @@ describe("AI Fluent 348, The incident report", () => {
       expect(NOTES.some((n) => timeOf(n.text) === at), k).toBe(true);
     }
     expect(line("reply", "r-case")).toBe(note("n-case"));
-    for (const [r, n] of [["r-ask", "n-ask"], ["r-aider", "n-aider"], ["r-checked", "n-checked"]]) expect(line("reply", r)).toBe(note(n));
-    expect(line("reply", "r-left")).toBe(note("n-left"));
+    for (const [r, n] of [["r-ask", "n-ask"], ["r-aider", "n-aider"], ["r-ambulance", "n-ambulance"], ["r-crew", "n-crew"]]) expect(line("reply", r)).toBe(note(n));
     /* the radio call is what shop staff said, and says so */
     expect(line("reply", "r-radio")).toMatch(/^14:20 Shop staff reported on the radio/);
     expect(note("n-radio")).toMatch(/^14:20 Shop staff on the radio: a man in a grey top put a phone case in his bag\.$/);
@@ -126,7 +131,7 @@ describe("AI Fluent 348, The incident report", () => {
     const redo = step("redo");
     expect(redo.follow!.you).toBe(redo.choose!.options.find((o) => o.right)!.text);
     const fixed = redo.follow!.reply;
-    for (const k of ["r-radio", "r-case", "r-left"]) expect(fixed, k).toContain(line("reply", k));
+    for (const k of ["r-radio", "r-case", "r-crew"]) expect(fixed, k).toContain(line("reply", k));
     expect(fixed).toContain(note("n-tills"));
     expect(fixed).toContain(note("n-stop"));
     expect(fixed.indexOf(note("n-tills"))).toBeLessThan(fixed.indexOf(note("n-stop")));

@@ -54,9 +54,9 @@ export const NOTES = [
   { key: "n-seen", text: "He was unsteady on his feet. His speech was slurred." },
   { key: "n-ask", text: "14:24 I asked him if he was all right, and called the first aider on the radio." },
   { key: "n-aider", text: "14:27 The first aider came and stayed with him." },
+  { key: "n-ambulance", text: "14:29 The first aider told me she had called an ambulance." },
   { key: "n-case", text: "14:30 He took a phone case out of his bag and gave it to the shop manager." },
-  { key: "n-checked", text: "14:36 The first aider told me she had checked him and he could go." },
-  { key: "n-left", text: "14:38 The shop manager spoke to him, and he left the centre." },
+  { key: "n-crew", text: "14:46 The ambulance crew arrived and took over." },
 ];
 export const CCTV = [
   { key: "c-1", cam: "Camera 12", time: "14:21", what: "Man in grey top at the phone cases" },
@@ -68,10 +68,10 @@ const KEEP = {
   place: PLACE,
   ask: "14:24 I asked him if he was all right, and called the first aider on the radio.",
   aider: "14:27 The first aider came and stayed with him.",
-  checked: "14:36 The first aider told me she had checked him and he could go.",
+  ambulance: "14:29 The first aider told me she had called an ambulance.",
   radio: "14:20 Shop staff reported on the radio that a man in a grey top had put a phone case in his bag.",
   case: "14:30 He took a phone case out of his bag and gave it to the shop manager.",
-  left: "14:38 The shop manager spoke to him, and he left the centre.",
+  crew: "14:46 The ambulance crew arrived and took over.",
 };
 const FIXED = {
   tills: "14:22 I saw the man walk past the tills to the shop door without paying.",
@@ -101,10 +101,10 @@ const CHECK_RUN: CheckRunPractise = {
         { text: "He was drunk.", key: "r-drunk" },
         { text: KEEP.ask, key: "r-ask" },
         { text: KEEP.aider, key: "r-aider" },
+        { text: KEEP.ambulance, key: "r-ambulance" },
         { text: KEEP.case, key: "r-case" },
         { text: "He had hidden the case so that he would not have to pay.", key: "r-why" },
-        { text: KEEP.checked, key: "r-checked" },
-        { text: KEEP.left, key: "r-left" },
+        { text: KEEP.crew, key: "r-crew" },
       ],
     },
     {
@@ -112,7 +112,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Your notes",
       kind: "doc",
       title: "Your notes",
-      meta: "Typed on the work phone at 14:45, straight after",
+      meta: "Typed on the work phone at 15:05, straight after",
       lines: NOTES,
     },
     {
@@ -207,7 +207,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       follow: {
         you: "Tills at 14:22, stop at 14:23. Unsteady, slurred. Cut the why.",
-        reply: [KEEP.place, KEEP.radio, FIXED.tills, FIXED.stop, FIXED.seen, KEEP.ask, KEEP.aider, KEEP.case, KEEP.checked, KEEP.left],
+        reply: [KEEP.place, KEEP.radio, FIXED.tills, FIXED.stop, FIXED.seen, KEEP.ask, KEEP.aider, KEEP.ambulance, KEEP.case, KEEP.crew],
       },
     },
     {
