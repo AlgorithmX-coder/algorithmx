@@ -62,10 +62,26 @@ describe("AI Fluent 315, Minutes a board can sign", () => {
   });
 
   it("turns a minuted 4 to 1 vote into unanimous, found in the draft", () => {
-    expect(note("n-price")).toMatch(/approved, 4 for, 1 against\. The non-executive director who voted against asked for that to be minuted\./);
+    expect(note("n-price")).toMatch(/approved, 4 for, 1 against\. The senior independent director voted against and asked for that to be minuted\./);
     expect(line("reply", "r-price")).toBe("3. 2027 price rise of 4%: approved unanimously.");
     expect(step("draft").pick!.right).toEqual(["r-price"]);
     expect(step("draft").pick!.wrong!["r-lease"]).toMatch(/already|found in your notes/);
+  });
+
+  it("names which director voted against, by a role only one person present holds", () => {
+    expect(note("n-when")).toContain("the senior independent director, and the non-executive director who chairs the audit committee.");
+    expect(note("n-when")).not.toMatch(/two non-executive/);
+    expect(DRAFT.present).toBe(note("n-when"));
+    expect(step("redo").follow!.reply.join(" ")).toContain("The senior independent director voted against and asked for that to be minuted.");
+    expect(step("draft").why).toContain("the senior independent director, who voted against, asked for that to be minuted.");
+    expect(all).not.toMatch(/The non-executive director who voted against/);
+  });
+
+  it("answers wrong picks in check 1 without giving later checks away", () => {
+    const wrong = step("notes").pick!.wrong!;
+    expect(wrong["n-price"]).toBe("That line carries no condition.");
+    expect(wrong["n-safety"]).toBe("That line carries no condition.");
+    for (const v of Object.values(wrong)) expect(v).not.toMatch(/later|next check|comes up/i);
   });
 
   it("keeps every other draft line findable in the notes, and uses no pronoun the tool was not given", () => {
@@ -91,7 +107,7 @@ describe("AI Fluent 315, Minutes a board can sign", () => {
     for (const t of Object.values(DRAFT)) expect(fixed, t).toContain(t);
     const text = fixed.join(" ");
     expect(text).toContain("approved, subject to the surveyor's report. The finance director to sign once the report is in.");
-    expect(text).toContain("approved, 4 for, 1 against. The non-executive director who voted against asked for that to be minuted.");
+    expect(text).toContain("approved, 4 for, 1 against. The senior independent director voted against and asked for that to be minuted.");
     expect(text).toMatch(/4\. Health and safety: two near misses at the loading bay in November\. The operations director to report back/);
     expect(text).not.toMatch(/unanimously|sign the lease/);
   });

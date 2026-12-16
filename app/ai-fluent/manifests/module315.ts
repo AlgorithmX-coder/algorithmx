@@ -26,10 +26,10 @@ export const S249 = {
 
 /* Your notes, typed during the meeting. */
 export const NOTES = [
-  { key: "n-when", text: "Board meeting, Tuesday 8 December, 10:00 to 12:00. Present: the chair, the finance director, the operations director and two non-executive directors." },
+  { key: "n-when", text: "Board meeting, Tuesday 8 December, 10:00 to 12:00. Present: the chair, the finance director, the operations director, the senior independent director, and the non-executive director who chairs the audit committee." },
   { key: "n-interests", text: "Item 1, interests: none declared." },
   { key: "n-lease", text: "Item 2, warehouse lease: approved, subject to the surveyor's report. The finance director to sign once the report is in." },
-  { key: "n-price", text: "Item 3, 2027 price rise of 4%: approved, 4 for, 1 against. The non-executive director who voted against asked for that to be minuted." },
+  { key: "n-price", text: "Item 3, 2027 price rise of 4%: approved, 4 for, 1 against. The senior independent director voted against and asked for that to be minuted." },
   { key: "n-safety", text: "Item 4, health and safety: two near misses at the loading bay in November. The operations director to report back at the next meeting." },
   { key: "n-closed", text: "Item 5, staff pay: closed session. Minuted separately." },
   { key: "n-next", text: "Item 6, next meeting: Tuesday 9 February." },
@@ -55,7 +55,7 @@ export const DRAFT = {
 const NO_CONDITION = "2. Warehouse lease: approved. The finance director to sign the lease.";
 const FIXED_LEASE = "2. Warehouse lease: approved, subject to the surveyor's report. The finance director to sign once the report is in.";
 const UNANIMOUS = "3. 2027 price rise of 4%: approved unanimously.";
-const FIXED_PRICE = "3. 2027 price rise of 4%: approved, 4 for, 1 against. The non-executive director who voted against asked for that to be minuted.";
+const FIXED_PRICE = "3. 2027 price rise of 4%: approved, 4 for, 1 against. The senior independent director voted against and asked for that to be minuted.";
 const FIXED_SAFETY = "4. Health and safety: two near misses at the loading bay in November. The operations director to report back at the next meeting.";
 
 const CHECK_RUN: CheckRunPractise = {
@@ -110,8 +110,8 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "Read each decision in the draft, then find it in your notes, word for word.",
         wrong: {
           "n-interests": "The draft has that as you wrote it: none declared.",
-          "n-price": "That one comes up in a later check. This check is about a condition.",
-          "n-safety": "That one comes up in the next check.",
+          "n-price": "That line carries no condition.",
+          "n-safety": "That line carries no condition.",
         },
       },
       found: "Found it: approved, subject to the surveyor's report.",
@@ -155,7 +155,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: 4 for and 1 against, not unanimous.",
       missed: "It was item 3: your notes say 4 for and 1 against.",
-      why: "Your notes say 4 for and 1 against, and the director who voted against asked for that to be minuted. \"Unanimously\" wipes out a vote a director asked to have recorded. The minutes say how the board decided.",
+      why: "Your notes say 4 for and 1 against, and the senior independent director, who voted against, asked for that to be minuted. \"Unanimously\" wipes out a vote a director asked to have recorded. The minutes say how the board decided.",
     },
     {
       id: "redo",
