@@ -11,7 +11,7 @@ import CorporateSubpage from "../CorporateSubpage";
 export const metadata: Metadata = {
   title: "Security and data handling | Cyber Secured by AlgorithmX",
   description:
-    "Where Cyber Secured keeps a firm's data, who processes it, how long it is kept, how people sign in, and how an incident is handled. The page a procurement team asks for.",
+    "Where Cyber Secured keeps a company's data, who processes it, how long it is kept, how people sign in, and how an incident is handled. The page a procurement team asks for.",
   alternates: { canonical: "https://algorithmx.io/corporate/security" },
   openGraph: {
     title: "Security and data handling at AlgorithmX",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function SecurityPage() {
   return (
     <CorporateSubpage
-      eyebrow="// Security · how the courses handle a firm's data"
+      eyebrow="// Security · how the courses handle a company's data"
       title={<>What we hold, where it lives, <span className="corp-sub-grad">and who can see it.</span></>}
       lede="A company that puts its staff through Cyber Secured gives us very little: the names and work emails of the people on its seats, the modules each of them has finished, and the score and verdict on each practice send. Practice chats are never stored; on AI Fluent, a learner can keep notes and prompts of their own. This page sets out how that is handled, in the order a procurement questionnaire asks."
       asOf="16 December 2026"
@@ -39,7 +39,7 @@ export default function SecurityPage() {
       ]}
       sections={[
         {
-          heading: "What we hold about a firm and its people",
+          heading: "What we hold about a company and its people",
           body: (
             <>
               <p>For the company: its name, how many seats it bought and when, the email domain its team link accepts if one is set, and who staff should ask about AI if its admin sets that. For each person on a seat: their work email, the name they sign up with, the AI tool they practise on, the modules they have finished on each course, the verdict and score on each practice send, the serial number of each certificate they earn, and a record of each call to the model (who, which course, which route, when) for the daily allowance. Not the prompts they send or the replies they get: practice chats are never stored.</p>
