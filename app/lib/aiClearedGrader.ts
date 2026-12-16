@@ -77,7 +77,14 @@ export function gradeBrief(tool: Tool, account: Account = "work"): string {
   return `Practice company: ${PRACTICE_FIRM_NAME} (invented). The learner is practising in ${TOOL_LABEL[tool]}, on ${where}. Judge the prompt by that account.`;
 }
 
-export async function gradePrompt(input: GradeInput): Promise<GradeOutput> {
+/** Told when the model is really asked, so the route counts only real
+ *  model calls against the learner's allowance. A call that then fails
+ *  or times out was still made, so it still counts. */
+export interface GradeHooks {
+  onModelCall?: () => void;
+}
+
+export async function gradePrompt(input: GradeInput, hooks: GradeHooks = {}): Promise<GradeOutput> {
   /* classNames and firmName are still accepted, so the API shape is
      unchanged, but they are not read: see gradeBrief. */
   const { prompt, module, track, tool } = input;
@@ -114,6 +121,7 @@ export async function gradePrompt(input: GradeInput): Promise<GradeOutput> {
        a small-model job at a fifth of the Opus price. Haiku's API
        surface takes no `thinking` param when thinking is off and
        rejects `output_config.effort`. */
+    hooks.onModelCall?.();
     const res = await ai.messages.parse({
       model: "claude-haiku-4-5",
       max_tokens: 1200,

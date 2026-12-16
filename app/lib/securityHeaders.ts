@@ -89,7 +89,9 @@ export function securityHeaders(opts: CspOptions = {}): { key: string; value: st
   return [
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     { key: "X-Content-Type-Options", value: "nosniff" },
-    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    // Origin only, also between our own pages: a page address never travels
+    // on as a referrer (analytics and error reports group addresses by route).
+    { key: "Referrer-Policy", value: "strict-origin" },
     { key: "X-Frame-Options", value: "SAMEORIGIN" },
     { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
     { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy(opts) },

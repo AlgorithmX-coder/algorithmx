@@ -1,5 +1,7 @@
 "use client";
 
+import { analyticsUrl } from "./analyticsPath";
+
 /**
  * Plausible analytics event emitter.
  *
@@ -27,7 +29,7 @@ type EventName =
   | "exercise_quit";
 
 interface PlausibleFn {
-  (name: string, options?: { props?: Record<string, string | number | boolean> }): void;
+  (name: string, options?: { props?: Record<string, string | number | boolean>; url?: string }): void;
 }
 
 declare global {
@@ -51,7 +53,8 @@ export function emitEvent(
   const fn = window.plausible;
   if (typeof fn !== "function") return;
   try {
-    fn(name, { props });
+    /* The page address goes grouped by route (see analyticsPath.ts). */
+    fn(name, { props, url: analyticsUrl(window.location.href) });
   } catch {
     /* never let an analytics failure affect gameplay */
   }
