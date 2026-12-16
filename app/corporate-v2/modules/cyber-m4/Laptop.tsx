@@ -213,7 +213,7 @@ export default function Laptop({ firmName, learnerName, chat, show, onThing }: L
     ) : null;
 
   return (
-    <div className="cm4-laptop">
+    <div className="cm4-laptop" data-aside={show && show.thing !== "chat" && show.thing !== "restart" ? "" : undefined}>
       <WinDesk
         apps={apps}
         time={CLOCK}
