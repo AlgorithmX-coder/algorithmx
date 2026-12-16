@@ -100,7 +100,8 @@ describe("house rules for the refreshed modules", () => {
   it("says your company, never your firm, in anything a learner reads", () => {
     /* "firm but polite" is the adjective; the grader's facts line is never shown */
     const shown = JSON.stringify([MODULE_1, MODULE_2, MODULE_3], (k, v) => (k === "facts" && typeof v === "string" ? undefined : v));
-    const nouns = shown.replace(/\b(a firm but|polite but firm|but firm|be firm)\b/gi, "");
+    /* placeholders such as {{firm.name}} are filled before anyone reads them */
+    const nouns = shown.replace(/\{\{[^}]+\}\}/g, "").replace(/\b(a firm but|polite but firm|but firm|be firm)\b/gi, "");
     expect(nouns).not.toMatch(/\bfirm('s)?\b/i);
   });
 

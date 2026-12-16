@@ -20,7 +20,7 @@ const OPENAI_PI = { label: "OpenAI: prompt injections", href: "https://openai.co
 const RUN: ApprovalsPractise = {
   kind: "approvals",
   task: "You asked {{tool}} to compare three supplier quotes and draft a reply. It stops at each card. Read the card, then choose on it.",
-  scene: "This is {{firm.name}}'s account, and your company allows supplier quotes in it.",
+  scene: "In this practice you work at {{firm.name}}, so this is your company's account, and your company allows supplier quotes in it.",
   ask: "Compare the three cleaning quotes in my Quotes folder in a table, and draft a reply to the cheapest supplier for me to check.",
   steps: [
     { log: "Opened the Quotes folder you named and read the three quotes." },

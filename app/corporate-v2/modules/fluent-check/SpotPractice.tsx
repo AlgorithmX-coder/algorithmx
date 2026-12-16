@@ -57,7 +57,7 @@ import {
   spotHint,
   spotState,
   spotSteps,
-  ukDate,
+  spotTaskbar,
   VERDICT_TONE,
   wordBlocksOf,
 } from "./logic";
@@ -87,6 +87,8 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []);
   const today = now ?? new Date(2026, 11, 4, 10, 12);
+  /* The taskbar: the story's clock when the practice sets one (logic.ts). */
+  const bar = spotTaskbar(practise, now);
 
   const pick = (i: number) => {
     const next = addPick(picked, i, err);
@@ -300,7 +302,7 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
 
   return (
     <div className="flc" data-practice="spot" data-app={app ?? "none"} data-where={inPane ? "pane" : "edge"} data-front={showing}>
-      <WinDesk apps={apps} time={now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : ""} date={now ? ukDate(now) : ""}>
+      <WinDesk apps={apps} time={bar.time} date={bar.date}>
         {edgeWindow && (
           <div className="flc-win" data-win="edge" hidden={showing !== "edge"}>
             {edgeWindow}

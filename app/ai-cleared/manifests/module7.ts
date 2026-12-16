@@ -49,8 +49,10 @@ export const OPS_MEETING: AttachedDocument = {
 
 const MINUTES: SpotPractise = {
   kind: "spot",
-  task: "This is {{firm.name}}'s account, and your company allows meeting notes in it. Read {{tool}}'s minutes of Thursday's meeting against the transcript. One sentence says something nobody said. Click it.",
+  task: "In this practice you work at {{firm.name}}, so this is your company's account, and your company allows meeting notes in it. Read {{tool}}'s minutes of Thursday's meeting against the transcript. One sentence says something nobody said. Click it.",
   prompt: "Write the minutes of this meeting: decisions, then actions with owner and date.",
+  /* Thursday, just after the 09:00 meeting: the taskbar agrees with the recap. */
+  clock: "09:40",
   sentences: [
     "Hannah asked first, and started the transcript and the recap once everyone agreed.",
     "Decided: Harbour Cleaning's new bank details are confirmed, and Friday's invoice goes to the new account.",
@@ -88,10 +90,9 @@ const CALL: CallsPractise = {
             {
               label: "Hang up and ring Claire on the directory number",
               say: "I will ring you straight back on the number in the directory.",
-              reply: "There is no time for that, I am about to go into a meeting.",
-              then: "You end the call anyway, look Claire up in the company directory and dial 07700 900417 yourself. It is the same number your screen showed: the scam had faked it. This time Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
+              then: "You end the call, look Claire up in the company directory and dial 07700 900417 yourself. It is the same number your screen showed: the scam had faked it. This time Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
               grade: "best",
-              why: "A voice can be copied, and a faked call can even show the real number. Hanging up and dialling the number yourself reaches the real Claire. The push not to ring back was the tell.",
+              why: "A voice can be copied, and a faked call can even show the real number. Hanging up and dialling the number yourself reaches the real Claire. Money, a new account, a deadline and secrecy were the tells.",
             },
             {
               label: "Ask about Thursday's meeting",
@@ -124,10 +125,9 @@ const CALL: CallsPractise = {
             {
               label: "Hang up and ring Claire on the directory number",
               say: "I am going to hang up and ring you on the directory number.",
-              reply: "Fine. But if we lose Harbour, that is on you.",
               then: "You look Claire up in the company directory and dial 07700 900417 yourself: the same number your screen showed, because the scam had faked it. Claire steps out of a board meeting. She has not called you, and she has not rung Harbour yet. She asks you to tell {{firm.contact}}.",
               grade: "best",
-              why: "A ready answer and a threat are not proof. The number you dialled yourself reached the real Claire, and she knew nothing about it.",
+              why: "A caller who keeps pushing is not proof. The number you dialled yourself reached the real Claire, and she knew nothing about it.",
             },
             {
               label: "Make the payment",
@@ -135,7 +135,7 @@ const CALL: CallsPractise = {
               reply: "Thank you. Keep it between us.",
               then: "The payment goes to an account Harbour Cleaning has never held. Claire was in a board meeting all morning.",
               grade: "wrong",
-              why: "A deadline and a ready answer are pressure, not proof. Hang up, look Claire's number up yourself, and dial it.",
+              why: "A deadline and a caller who keeps pushing are pressure, not proof. Hang up, look Claire's number up yourself, and dial it.",
             },
             {
               label: "Say no and leave it there",

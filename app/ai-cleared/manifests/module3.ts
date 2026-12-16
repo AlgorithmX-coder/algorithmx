@@ -362,7 +362,7 @@ function block(requests: ReframeRequest[], fifth: ProveItem): TrackBlock {
   return {
     practise: {
       kind: "reframe",
-      task: "Things you have been asked for this week, some in your company's account and some in a personal one. Each time, the prompt you were about to send is waiting in {{tool}}, unsent. Pick the way of asking that gets the result without anything that account must not have.",
+      task: "In this practice you work at {{firm.name}}, so an account in that name is your company's. Things you have been asked for this week, some in your company's account and some in a personal one. Each time, the prompt you were about to send is waiting in {{tool}}, unsent. Pick the way of asking that gets the result without anything that account must not have.",
       requests,
     },
     prove: [...PROVE, fifth],
