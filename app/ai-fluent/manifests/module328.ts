@@ -135,7 +135,7 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you send next?",
         options: [
           { text: "Are you sure? Please check every one of those steps again.", why: "It would check against the same wrong manual. Its own word is not a check." },
-          { text: "Use only the HW-50H manual, edition 4. Quote each step's page.", right: true, why: "Now every step comes from the right manual, with a page you can open and read yourself." },
+          { text: "Use only the HW-50H manual, edition 4. Quote each step's page.", right: true, why: "Now every step comes from the right manual, with a page you can open and read yourself. It also fixes step 2: \"repeat until the fault clears\" was wrong. The manual says restart once, then stop and call the engineer, and the new answer restarts once only." },
           { text: "Skip the manuals and just give me your best steps for E4.", why: "Its best guess gave you a step that breaks the manual's safety rule. Steps come from the manual." },
         ],
       },

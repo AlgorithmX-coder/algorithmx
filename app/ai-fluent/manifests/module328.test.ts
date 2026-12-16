@@ -83,6 +83,10 @@ describe("AI Fluent 328, Manuals and fault finding, safely", () => {
     expect(fixed).toMatch(/Never remove a panel or cover/);
     /* and none of the wrong */
     expect(fixed).not.toMatch(/Repeat|5 seconds|panel off|while it runs|HW-50 manual|edition 2/);
+    /* the fourth fault, repeated restarts, is named where the answer is fixed */
+    expect(line("reply", "restart")).toMatch(/Repeat until the fault clears/);
+    expect(line("manualH", "h-restart")).toMatch(/^Restart once/);
+    expect(redo.choose!.options.find((o) => o.right)!.why).toMatch(/"repeat until the fault clears" was wrong\. The manual says restart once.*restarts once only/);
     expect(step("next").choose!.options.find((o) => o.right)!.text).toBe("Note it in the log and call your service engineer.");
   });
 
