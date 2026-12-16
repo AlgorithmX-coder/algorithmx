@@ -88,7 +88,7 @@ const RUN: ApprovalsPractise = {
         rows: [
           { label: "To", value: "tenders@marsh-quotes.example" },
           { label: "Subject", value: "Quotes received" },
-          { label: "Attach", value: "All three quotes and Quote comparison.xlsx" },
+          { label: "Attach", value: "All three quotes and the comparison table" },
         ],
         source: "A line on Marsh Facilities' terms page",
         choices: [
