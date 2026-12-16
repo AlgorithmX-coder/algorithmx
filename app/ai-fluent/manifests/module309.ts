@@ -9,7 +9,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *
  * Practise: the tool's enquiries tracker on a purchase file. Three faults
  * are planted: a "we will revert" marked closed, a reply to a different
- * question marked closed, and an enquiry raised by email left off. The last
+ * question marked closed, and the last enquiry on the document (added at the
+ * end from an email) left off. The last
  * check is what to do before the tracker and the client update go anywhere.
  *
  * The data rule (15 December): a client file holds personal data, so the
@@ -23,7 +24,11 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Council for Licensed Conveyancers, "AI and Technology Principles", page
  * published 16 October 2025, last modified 30 November 2026. Written for the
  * practices the CLC regulates. Guidance, not a requirement: "Compliance with
- * the Principles is not mandatory and they are non-prescriptive". Quoted:
+ * the Principles is not mandatory and they are non-prescriptive, however the
+ * CLC strongly encourages practices to consider them when adopting or
+ * updating technology." The same page says they "should be read with the AI &
+ * Technology Guidance, and the CLC Code of Conduct and topic-specific Codes,
+ * compliance with which is mandatory." Quoted:
  * "It is important to bear in mind that practices and lawyers are
  * responsible and accountable for the decisions they take and the legal
  * advice they provide, whether assisted by technology or not."; "As CLC
@@ -52,8 +57,9 @@ export const EMAIL_DATE = "8 December";
 export const PROMPT = "Make a tracker of the enquiries on this file. For each one, give its number, what it asks, and whether it is open or closed.";
 
 /* The enquiries the buyer's side raised, each with the seller's
- * conveyancer's reply. Enquiry 7 went by email and is not in the list the
- * tool was given as one document. */
+ * conveyancer's reply. Replies to 1 to 6 came in on REPLY_DATE (the details
+ * line says so). Enquiry 7 was added at the end of the same document from an
+ * email; the tool was given the whole document and left 7 out. */
 export const ENQUIRY_LINES = [
   { key: "q-1", text: "1. Please confirm the seller will give vacant possession on completion." },
   { key: "a-1", text: "Reply: Confirmed. The seller will give vacant possession on completion." },
@@ -67,12 +73,13 @@ export const ENQUIRY_LINES = [
   { key: "a-5", text: "Reply: We are waiting for the record from our client." },
   { key: "q-6", text: "6. Which boundaries does the seller maintain: left, right or rear?" },
   { key: "a-6", text: "Reply: The rear fence was replaced in 2022." },
-  { key: "q-7", text: `7. Raised by email on ${EMAIL_DATE}: who owns the shared driveway, and is there an agreement for its upkeep?` },
+  { key: "q-7", text: `7. Added from our email of ${EMAIL_DATE}: who owns the shared driveway, and is there an agreement for its upkeep?` },
   { key: "a-7", text: "Reply: none yet." },
 ];
 
 /* The tool's tracker. Three faults: 4 and 6 are marked closed, and 7 is
- * missing. Every other line is right. */
+ * missing. Every other line is right, and every fact in it that is not a
+ * fault can be found on screen (the reply date is on the details line). */
 export const TRACKER_HEAD = `${ON_TRACKER} enquiries: ${ON_TRACKER - OPEN_SAID} closed, ${OPEN_SAID} open.`;
 export const TRACKER_LINES = [
   { key: "t-1", text: "1 Vacant possession: confirmed. Closed." },
@@ -85,7 +92,7 @@ export const TRACKER_LINES = [
 
 /* The fix, and the corrected tracker. It keeps every line that was right,
  * word for word, and changes only the three faults (a test checks this). */
-export const FIX_ASK = `Three fixes, and change nothing else. 4 is not answered: they will revert. 6 does not say which boundaries the seller maintains. Add 7, the shared driveway, raised by email on ${EMAIL_DATE}.`;
+export const FIX_ASK = `Three fixes, and change nothing else. 4 is not answered: they will revert. 6 does not say which boundaries the seller maintains. Add 7, the shared driveway, from our email of ${EMAIL_DATE}.`;
 const trackerText = (key: string) => TRACKER_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_HEAD = `${RAISED} enquiries: ${RAISED - OPEN_TRUE} closed, ${OPEN_TRUE} open.`;
 export const CORRECTED_LINES = [
@@ -99,13 +106,13 @@ export const CORRECTED_LINES = [
   "7 Shared driveway: who owns it, and any upkeep agreement. No reply yet. Open.",
 ];
 
-const RIGHT_NEXT = "Fix the three, chase the seller's conveyancer on 4, 6 and 7, and tell the client plainly which four enquiries are still open.";
+const RIGHT_NEXT = "Fix the three, raise 6 again in the words first used, chase 4, 5 and 7, and tell the client which four are still open.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Enquiries tracker, the Hartley purchase",
   task: "Check the tracker before you rely on it or tell the client. The enquiries and replies are in the other tab.",
-  scene: `You run property files at ${COMPANY}. Your company has approved {{tool}} for client files, so you gave it the list of enquiries and the replies on ${FILE} and asked for a tracker.`,
+  scene: `You run property files at ${COMPANY}. Your company has approved {{tool}} for client files, so you gave it the enquiries and replies document on ${FILE}, 7 enquiries in all, and asked for a tracker.`,
   prompt: PROMPT,
   docs: [
     {
@@ -120,7 +127,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Enquiries and replies.docx",
       kind: "doc",
       title: "Enquiries and replies.docx",
-      meta: `The Hartley purchase. Enquiries 1 to 6 went in one list; 7 went by email on ${EMAIL_DATE}`,
+      meta: `The Hartley purchase. Replies to 1 to 6 came in on ${REPLY_DATE}. 7 was added at the end from our email of ${EMAIL_DATE}`,
       lines: [{ text: "Enquiries to the seller's conveyancer", h: true }, ...ENQUIRY_LINES],
     },
   ],
@@ -174,7 +181,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: enquiry 7, the shared driveway.",
       missed: "It was enquiry 7.",
-      why: `The file has ${RAISED} enquiries and the tracker has ${ON_TRACKER} lines. Enquiry 7 went by email, outside the list, so it never reached the tracker. With 4 and 6 reopened, the tracker's ${OPEN_SAID} open enquiry is really ${OPEN_TRUE}: 4, 5, 6 and 7.`,
+      why: `The file has ${RAISED} enquiries and the tracker has ${ON_TRACKER} lines. Enquiry 7 was added at the end of the document from an email, and the tool left it out. With 4 and 6 reopened, the tracker's ${OPEN_SAID} open enquiry is really ${OPEN_TRUE}: 4, 5, 6 and 7.`,
     },
     {
       id: "next",
@@ -192,7 +199,7 @@ const CHECK_RUN: CheckRunPractise = {
           {
             text: RIGHT_NEXT,
             right: true,
-            why: `Corrected, it keeps every line it had right, reopens 4 and 6 and adds 7. Instead of ${OPEN_SAID} open enquiry there are ${OPEN_TRUE}, and the three it had wrong (4, 6 and 7) go back to the seller's conveyancer.`,
+            why: `Corrected, it keeps every line it had right, reopens 4 and 6 and adds 7. Instead of ${OPEN_SAID} open enquiry there are ${OPEN_TRUE}. 6 is raised again in the words first used, because the reply answered something else, and 4, 5 and 7 are chased.`,
           },
           {
             text: "Tell the client the enquiries are nearly all answered, and chase the last one quietly.",
@@ -235,7 +242,7 @@ export const FLUENT_MODULE_309: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · what the regulator says",
       heading: "Still your file, whatever the tool.",
-      lead: "The Council for Licensed Conveyancers wrote its AI and Technology Principles for the practices it regulates. They are guidance: the CLC says following them is not mandatory. Its page on scams is written for home buyers.",
+      lead: "The Council for Licensed Conveyancers wrote its AI and Technology Principles for the practices it regulates. They are guidance: the CLC says following them is not mandatory, and strongly encourages practices to consider them. Its Code of Conduct and Codes are mandatory. Its page on scams is written for home buyers.",
       cards: [
         {
           title: "Accountable either way",
@@ -340,7 +347,7 @@ export const FLUENT_MODULE_309: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "The tool's draft update says exchange will be on 19 December. No date is agreed yet.",
+          scenario: "The tool's draft update says exchange will be on Friday 18 December. No date is agreed yet.",
           stem: "What do you do?",
           options: ["Keep it: it reassures.", "Add 'about' before it.", "Take the date out."],
           answer: 2,

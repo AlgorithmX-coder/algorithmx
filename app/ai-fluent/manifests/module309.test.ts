@@ -4,7 +4,7 @@ import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { COMPANY, CORRECTED_HEAD, CORRECTED_LINES, EMAIL_DATE, ENQUIRY_LINES, FIX_ASK, FLUENT_MODULE_309, ON_TRACKER, OPEN_SAID, OPEN_TRUE, RAISED, TRACKER_HEAD, TRACKER_LINES } from "./module309";
+import { COMPANY, CORRECTED_HEAD, CORRECTED_LINES, EMAIL_DATE, ENQUIRY_LINES, FIX_ASK, FLUENT_MODULE_309, ON_TRACKER, OPEN_SAID, OPEN_TRUE, RAISED, REPLY_DATE, TRACKER_HEAD, TRACKER_LINES } from "./module309";
 
 /* Module 309: what the Council for Licensed Conveyancers says (guidance for
  * the practices it regulates, and advice for home buyers), three ways an
@@ -53,7 +53,9 @@ describe("AI Fluent 309, The conveyancing file", () => {
     const reg = M.learn[1];
     if (reg.kind !== "cards") throw new Error("cards");
     expect(reg.lead).toMatch(/wrote its AI and Technology Principles for the practices it regulates/);
-    expect(reg.lead).toMatch(/They are guidance: the CLC says following them is not mandatory/);
+    expect(reg.lead).toMatch(/They are guidance: the CLC says following them is not mandatory, and strongly encourages practices to consider them/);
+    /* the CLC's own Codes are mandatory, and the lead never suggests otherwise */
+    expect(reg.lead).toMatch(/Its Code of Conduct and Codes are mandatory/);
     expect(reg.lead).toMatch(/Its page on scams is written for home buyers/);
     expect(reg.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[CLC], [CLC], [CLC_SCAMS]]);
     /* only these three cards carry an official link; the rest is our own teaching */
@@ -96,10 +98,13 @@ describe("AI Fluent 309, The conveyancing file", () => {
     expect(enq("q-6").text).toMatch(/Which boundaries does the seller maintain/);
     expect(enq("a-6").text).not.toMatch(/left|right|maintain/i);
     expect(status(line("t-6").text)).toBe("Closed");
-    /* 7: raised by email, not on the tracker */
-    expect(enq("q-7").text).toContain(`Raised by email on ${EMAIL_DATE}`);
+    /* 7: on the document the tool was given (added at the end from an email), left off the tracker */
+    expect(enq("q-7").text).toContain(`Added from our email of ${EMAIL_DATE}`);
     expect(TRACKER_LINES.map((l) => l.text).join("\n")).not.toMatch(/^7 |driveway/m);
-    expect(doc("enquiries").meta).toContain(`7 went by email on ${EMAIL_DATE}`);
+    expect(doc("enquiries").meta).toContain(`7 was added at the end from our email of ${EMAIL_DATE}`);
+    expect(P.scene).toContain(`${RAISED} enquiries in all`);
+    expect(step("missing").why).toMatch(/added at the end of the document from an email, and the tool left it out/);
+    expect(strings(P).join("\n")).not.toMatch(/outside the list|never reached/);
     /* the rest is right: 1 to 3 answered and closed, 5 open and waiting */
     for (const k of ["t-1", "t-2", "t-3"]) expect(status(line(k).text), k).toBe("Closed");
     expect(status(line("t-5").text)).toBe("Open");
@@ -135,10 +140,23 @@ describe("AI Fluent 309, The conveyancing file", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toMatch(/chase the seller's conveyancer on 4, 6 and 7/);
+    /* 6 goes back as first asked; every other open one (4, 5 and 7) is chased */
+    expect(right[0].text).toMatch(/raise 6 again in the words first used, chase 4, 5 and 7/);
+    expect(right[0].why).toMatch(/4, 5 and 7 are chased/);
     expect(next.choose!.options.find((o) => /whether every enquiry is now closed/.test(o.text))!.why).toMatch(/Asking it again is not a check/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
+  });
+
+  it("puts every fact in the tracker that is not a fault on screen", () => {
+    expect(line("t-4").text).toContain(REPLY_DATE);
+    expect(doc("enquiries").meta).toContain(`Replies to 1 to 6 came in on ${REPLY_DATE}`);
+  });
+
+  it("uses real weekdays for dates it names", () => {
+    expect(strings(M.tracks.general!.prove[4]).join(" ")).toContain("Friday 18 December");
+    expect(new Date(Date.UTC(2026, 11, 18)).getUTCDay()).toBe(5);
+    expect(strings(M).join("\n")).not.toMatch(/19 December/);
   });
 
   it("keeps everything the tracker had right when it gives the corrected one", () => {
