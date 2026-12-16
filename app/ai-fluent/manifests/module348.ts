@@ -147,7 +147,7 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "Find the line about how he was, and hold it next to your notes.",
       },
       found: "Found it: \"He was drunk.\"",
-      missed: "It was \"He was drunk.\": your notes say unsteady on his feet, speech slurred.",
+      missed: "It was the line \"He was drunk\". Your notes say unsteady on his feet, speech slurred.",
       why: "You saw him unsteady on his feet and heard slurred speech. You did not know why. Write what you saw and heard.",
     },
     {
