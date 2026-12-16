@@ -68,7 +68,7 @@ export default function EuAiActPage() {
           heading: "When it started, and how it is enforced",
           body: (
             <>
-              <p>The duty has applied since 2 February 2025, ahead of most of the Act. The softer wording entered into force in mid-July 2026. Since 2 August 2026 the duty has been supervised and enforced by the national market surveillance authorities in each member state, not by the EU&rsquo;s AI Office. Penalties come from each member state&rsquo;s national law rather than from the Act itself, and the Commission says any sanction must be proportionate to the individual case, taking into account how serious the breach was and whether it was intentional or negligent. It adds that action may be more likely where an incident can be traced to a lack of training and guidance.</p>
+              <p>The duty has applied since 2 February 2025, ahead of most of the Act. The softer wording entered into force in July 2026. Since 2 August 2026 the duty has been supervised and enforced by the national market surveillance authorities in each member state, not by the EU&rsquo;s AI Office. Penalties come from each member state&rsquo;s national law rather than from the Act itself, and the Commission says any sanction must be proportionate to the individual case, taking into account how serious the breach was and whether it was intentional or negligent. It adds that action may be more likely where an incident can be traced to a lack of training and guidance.</p>
               <p>In practice the earliest consequence for most companies is contractual: a client who asks what you have done for AI literacy and does not get a clear answer.</p>
             </>
           ),
