@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { accountLine, playbookLead } from "./logic";
 import { practisesOf, resolveTrack, TRACKS, type LoopPractise, type Track } from "@/app/ai-cleared/engine/types";
 import { getFluentModule } from "@/app/ai-fluent/manifests";
 import { AGED_DEBTORS, MONTH_END_STANDUP, SUPPLIER_QUERY, SUPPLIER_STATEMENT } from "@/app/ai-fluent/desks/finance";
@@ -176,5 +177,30 @@ describe("the loop's turns", () => {
   it("turns a reply into an email draft and Outlook's refine choices into words", () => {
     expect(draftParagraphs("**Position**: fine.\n\n- One\n- Two")).toEqual(["Position: fine.", "- One", "- Two"]);
     expect([adjustText({ kind: "shorter" }), adjustText({ kind: "tone", tone: "formal" }), adjustText({ kind: "custom", text: "Firmer" })]).toEqual(["Make it shorter", "Formal", "Firmer"]);
+  });
+});
+
+describe("the playbook page lead", () => {
+  it("a library module says the company's admin does not see it, as the library playbook page does", () => {
+    for (const n of [102, 401]) {
+      expect(playbookLead(n)).toContain("It is yours: your company's admin does not see it.");
+      expect(playbookLead(n)).not.toContain("sees only that it exists");
+    }
+  });
+
+  it("Edition 1 keeps its line", () => {
+    expect(playbookLead(4)).toBe("Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your admin sees only that it exists.");
+  });
+});
+
+describe("the account line under the brief", () => {
+  it("a practice on the module's material keeps the line about the company account", () => {
+    expect(accountLine("Copilot", undefined)).toBe("You are in Copilot on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.");
+  });
+
+  it("the learner's own work (bracket check) asks for brackets, never says work details can go in", () => {
+    const line = accountLine("Copilot", true);
+    expect(line).toContain("square brackets");
+    expect(line).not.toContain("work details can go in");
   });
 });

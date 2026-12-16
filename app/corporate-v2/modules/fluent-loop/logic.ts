@@ -9,6 +9,7 @@
 
 import { RUBRIC_LABEL, type AttachedDocument, type LoopPractise, type LoopTurn, type OfficeApp, type RubricElement, type Tool } from "@/app/ai-cleared/engine/types";
 import type { FluentGrade } from "@/app/ai-fluent/engine/grading";
+import { libraryModule } from "@/app/ai-fluent/library/catalogue";
 
 /* ---------- where it runs ---------- */
 
@@ -322,4 +323,21 @@ export function nearestScrollTop(p: { scrollTop: number; height: number; top: nu
   if (from >= p.scrollTop && to <= p.scrollTop + p.height) return p.scrollTop;
   if (from < p.scrollTop || p.size + 2 * pad > p.height) return Math.max(0, from);
   return to - p.height;
+}
+
+/** The lead on a practice's playbook page. A library module says what the
+ * library's playbook page says: the company's admin does not see it.
+ * Edition 1 keeps its own line. */
+export function playbookLead(module: number): string {
+  const whose = libraryModule(module) ? "It is yours: your company's admin does not see it." : "It is yours: your admin sees only that it exists.";
+  return `Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. ${whose}`;
+}
+
+/** The account line under a practice's brief. A practice with the bracket
+ * check is the learner's own work, typed into this practice rather than
+ * their company's account, so it asks for brackets instead of saying work
+ * details can go in. */
+export function accountLine(toolName: string, bracketCheck: boolean | undefined): string {
+  if (bracketCheck) return "This practice is not your company's account, so keep real names, figures and clients in square brackets. On the day, you fill them in on the account your company gave you.";
+  return `You are in ${toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.`;
 }

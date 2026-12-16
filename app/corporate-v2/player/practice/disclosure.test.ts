@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Practise } from "@/app/ai-cleared/engine/types";
-import { MADE_UP_CHIP, NOTHING_SENT_CHIP, PRACTICE_SENDS, chipFor, modelNoteFor } from "./disclosure";
+import { MADE_UP_CHIP, NOTHING_SENT_CHIP, OWN_WORK_CHIP, PRACTICE_SENDS, chipFor, modelNoteFor } from "./disclosure";
+import { getFluentModule } from "@/app/ai-fluent/manifests";
+import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
+import { TRACKS, practisesOf, resolveTrack } from "@/app/ai-cleared/engine/types";
 
 /* The chip says what each practice does. A practice whose code calls a
  * model route must not show "nothing is sent". */
@@ -88,5 +91,41 @@ describe("practice chip", () => {
   it("lets a practice set its own chip", () => {
     const own = { model: "answers-and-marks" as const, chip: () => "Practice copy · real details in [brackets]" };
     expect(chipFor(sample("loop"), own)).toBe("Practice copy · real details in [brackets]");
+  });
+});
+
+describe("the AI Fluent library's practices", () => {
+  const practicesOf = (n: number) => practisesOf(resolveTrack(getFluentModule(n)!, "general").block);
+
+  it("the practice on the learner's own work says real details go in brackets, keyed on bracketCheck", () => {
+    expect(chipFor(sample("loop", { bracketCheck: true }))).toBe(OWN_WORK_CHIP);
+    expect(chipFor(sample("loop"))).toBe(MADE_UP_CHIP);
+    const own = practicesOf(401).find((p) => p.kind === "loop")!;
+    expect(chipFor(own)).toBe("Practice copy · real details in [brackets]");
+    for (const n of [101, 102]) for (const p of practicesOf(n).filter((x) => x.kind === "loop")) expect(chipFor(p)).toBe(MADE_UP_CHIP);
+  });
+
+  it("only the loops in 101, 102 and 401 say anything is sent, on every module and track", () => {
+    const sending: string[] = [];
+    for (const m of LIBRARY) {
+      const manifest = getFluentModule(m.n);
+      if (!manifest) continue;
+      for (const track of TRACKS) {
+        practisesOf(resolveTrack(manifest, track).block).forEach((p) => {
+          if (chipFor(p) !== NOTHING_SENT_CHIP || modelNoteFor(p)) sending.push(`${m.n} ${p.kind}`);
+        });
+      }
+    }
+    expect([...new Set(sending)].sort()).toEqual(["101 loop", "102 loop", "401 loop"]);
+  });
+
+  it("the coach line on 101, 102 and 401 is true of each practice as a whole: answered, and marked on at least one turn", () => {
+    for (const n of [101, 102, 401]) {
+      for (const p of practicesOf(n)) {
+        if (p.kind !== "loop") continue;
+        expect(p.turns.some((t) => !t.asSent), `${n}: a turn is marked`).toBe(true);
+        expect(modelNoteFor(p)).toBe(p.playbook ? "What you type here goes to an AI model to be answered and marked. We do not store it unless you save it to your playbook." : "What you type here goes to an AI model to be answered and marked. We do not store it.");
+      }
+    }
   });
 });

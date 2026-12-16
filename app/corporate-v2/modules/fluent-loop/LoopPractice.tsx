@@ -24,6 +24,7 @@ import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { docPdf, downloadsUrl } from "@/app/corporate-v2/modules/cleared-m4/doc";
 import { ExcelMark } from "@/app/desk-ready/v2/win11/excel/xlIcons";
 import {
+  accountLine,
   addressOf,
   adjustText,
   bestIndex,
@@ -41,6 +42,7 @@ import {
   nextLabel,
   notesOf,
   placeOf,
+  playbookLead,
   scoredOn,
   sendTurnOf,
   sheetOf,
@@ -249,7 +251,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             </p>
           )}
           <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp, manifest.n >= 100)}</p>
-          <p className="fll-p fll-muted">You are in {toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.</p>
+          <p className="fll-p fll-muted">{accountLine(toolName, loop.bracketCheck)}</p>
         </>
       ),
       back: onBack,
@@ -360,7 +362,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
         <div className="cvp-page-in">
           <div className="cvp-eyebrow">Practise · your playbook</div>
           <h1 className="cvp-h1">Keep the prompt that worked.</h1>
-          <p className="cvp-lead">Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your admin sees only that it exists.</p>
+          <p className="cvp-lead">{playbookLead(manifest.n)}</p>
           <div className="fll-pbform">
             <label>
               <span className="cv2-label">The prompt</span>
