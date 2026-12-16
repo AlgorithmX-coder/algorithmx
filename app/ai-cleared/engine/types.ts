@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule";
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule" | "clicks";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -1002,6 +1002,52 @@ export interface SchedulePractise {
   tier?: SimTier;
 }
 
+/* AI Fluent library: an AI that works a website for you (module 210),
+ * scripted so it plays without an AI key. The learner gives it a brief,
+ * watches it book a supplier collection step by step, signs in on the
+ * site's own page when it stops (never in the chat), then checks the
+ * summary before paying: a paid extra the site had ticked, and one it
+ * added because a line hidden on the page told it to. The learner says
+ * why, and makes the final step their own. */
+export type BrowsePage = "home" | "signin" | "details" | "extras" | "review";
+export interface BrowseExtra {
+  id: string;
+  label: string;
+  /* In pounds, and what the price is for: "a year". */
+  price: number;
+  per?: string;
+  /* Ticked by the site before anyone arrives. */
+  preTicked?: boolean;
+  /* Ticked by the AI because of the hidden line. */
+  hiddenAdd?: boolean;
+  why: string;
+}
+export interface BrowsePractise {
+  kind: "browse";
+  /* The task, as the side panel names it: "Book a pallet collection". */
+  title: string;
+  task: string;
+  scene: string;
+  site: { name: string; url: string };
+  /* What the learner tells it. */
+  brief: TaskRunChoice[];
+  /* Each step the AI takes, the page it is on, and what it says. */
+  steps: { id: string; page: BrowsePage; say: string }[];
+  /* The account name on the sign-in page, and a practice password. */
+  signIn: { account: string; practice: string };
+  /* The booking details it fills in. */
+  fields: { label: string; value: string }[];
+  service: { label: string; price: number };
+  extras: BrowseExtra[];
+  /* The line hidden on the extras page. */
+  hidden: string;
+  /* Why the hidden-line extra was added. */
+  why: TaskRunChoice[];
+  /* The last step, at Review and pay. */
+  final: TaskRunChoice[];
+  tier?: SimTier;
+}
+
 /* ---- Cyber Awareness practices ---- */
 
 /* A working morning, one moment after another (an email, a call, a
@@ -1360,7 +1406,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | BrowsePractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
