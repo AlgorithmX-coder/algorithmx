@@ -260,7 +260,7 @@ export const FLUENT_MODULE_303: ModuleManifest = {
   minutes: 25,
   course: "ai-fluent",
   keyCards: [6],
-  promise: "Clear invoices faster without paying a fraudster.",
+  promise: "Match and query invoices with AI, and check any change of bank details before anything is paid.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no UK company of this name. */

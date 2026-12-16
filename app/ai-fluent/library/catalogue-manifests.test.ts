@@ -46,6 +46,7 @@ const OLD_PROMISES: Record<number, string> = {
   209: "Set up a weekly job, check it, and switch it off.",
   301: "Turn a messy inbox and diary into a clear plan.",
   302: "Give visitors and callers the right answer, fast.",
+  303: "Clear invoices faster without paying a fraudster.",
   304: "Write commentary where every reason has a source.",
   305: "Code transactions and spot pay changes before payday, with AI as a second pair of eyes.",
   312: "Turn what an expert knows into training that is right.",
@@ -53,15 +54,16 @@ const OLD_PROMISES: Record<number, string> = {
   316: "Challenge papers better and choose where AI belongs in your team.",
   315: "Go from notes to minutes a board will approve.",
   320: "Get the right information out of a drawing without trusting it to measure.",
+  322: "Level quotes fast and know where AI quantities go wrong.",
   323: "Turn a site visit into a draft without a word you did not see.",
   324: "Finish the paperwork before you leave site.",
   325: "Use AI to find what you missed, never to sign your risk assessment.",
   326: "Turn a photo and a voice note into a quote you would send.",
   327: "Quotes, chasers and cash sorted in one afternoon a week.",
-  328: "Get to the right page faster, and know when to stop.",
+  328: "Get to the right page faster, and know when to stop. Use AI to get to the right page of the right manual faster, and stop where the manual says stop.",
   329: "Turn messy shop-floor records into action.",
   330: "Stay on top of repairs without letting a hazard slip.",
-  331: "Work faster and keep every result traceable.",
+  331: "Work faster and keep every result traceable. Use AI to summarise results, papers and SOP changes faster.",
   336: "Faster notes and replies that are still true.",
   337: "Read an error or a log with AI, and give the person an answer they understand.",
   338: "Handovers, late orders and stock gaps sorted in minutes.",
@@ -98,6 +100,27 @@ describe("AI Fluent library: core modules found by their old promise words", () 
     for (const q of ["today", "version"]) expect(finds(q), q).toContain(101);
     for (const q of ["count", "open", "trace"]) expect(finds(q), q).toContain(104);
     for (const q of ["brief", "plan", "approve", "steps"]) expect(finds(q), q).toContain(105);
+  });
+});
+
+/* A promise says what the learner can do, never how much time it saves
+ * or an outcome nobody can promise. How fast a tool runs may be described
+ * in a lesson; a promise or a heading does not sell speed. */
+describe("AI Fluent library: no promise or heading sells speed", () => {
+  const SPEED = /\bfaster\b|\bquicker\b|\bfast\b|in minutes|saves? (you )?time/i;
+  it("no available module's promise", () => {
+    for (const m of LIBRARY.filter((x) => x.available)) expect(m.promise, String(m.n)).not.toMatch(SPEED);
+  });
+  /* Those whose wording sold speed until December 2026. Others may say how
+   * fast the tool runs (308, 330), or that a good question makes checking
+   * quicker (104). */
+  it("no Learn heading, lead or card title in the modules that were reworded", () => {
+    for (const [n, m] of Object.entries(LIBRARY_MANIFESTS).filter(([k]) => [208, 301, 303, 318, 322, 328, 331, 332].includes(Number(k)))) {
+      for (const L of m!.learn) {
+        const own = [L.heading, "lead" in L ? L.lead : "", ...("cards" in L && L.cards ? L.cards.map((c) => c.title) : [])].join(" ");
+        expect(own, n).not.toMatch(SPEED);
+      }
+    }
   });
 });
 

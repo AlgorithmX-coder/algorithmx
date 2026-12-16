@@ -38,7 +38,7 @@ describe("AI Fluent 303, Match it, query it, do not pay it yet", () => {
 
   it("is picked by task: the title names no job, and the promise is the spec's", () => {
     expect(M.title).toBe("Match it, query it, do not pay it yet");
-    expect(M.promise).toBe("Clear invoices faster without paying a fraudster.");
+    expect(M.promise).toBe("Match and query invoices with AI, and check any change of bank details before anything is paid.");
     expect(M.minutes).toBe(25);
     expect(M.title).not.toMatch(/accounts payable|clerk|bookkeeper|accountant|assistant/i);
   });
