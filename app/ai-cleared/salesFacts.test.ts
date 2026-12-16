@@ -2,7 +2,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { describe, expect, it } from "vitest";
 import { MODULE_LIST } from "./manifests";
-import { CLEARED_SALES, ClearedCountWord, clearedCountWord, clearedLength, clearedModuleCount, clearedModuleRange } from "./salesFacts";
+import { CLEARED_SALES, ClearedCountWord, clearedCountWord, clearedLength, clearedModuleCount, clearedModuleRange, clearedSalesModules } from "./salesFacts";
 import { getModule } from "./manifests";
 import { SECURED_TRACKS } from "@/app/lib/cyberSecured";
 import { LANDING } from "@/app/components/course-landing/landingContent";
@@ -87,9 +87,19 @@ describe("AI Cleared sales facts", () => {
     expect(SECURED_SIDE.tracks.find((t) => t.key === "cleared")?.count).toBe(`${clearedModuleCount} modules`);
   });
 
-  it("set the AI Cleared tag on the homepage", () => {
+  it("set the AI Cleared tag and module list on the homepage", () => {
     const card = AX.streams.workplace.firm.find((t) => t.label === "Cleared");
     expect(card?.ages).toBe(`FIRMS · ${clearedModuleCount} MODULES`);
+    /* every module, in the order and with the place the course gives it, so no "plus many more" */
+    expect(card?.items).toEqual(CLEARED_SALES.shown.map((n, i) => [`MODULE ${i + 1}`, MODULE_LIST.find((m) => m.n === n)?.title]));
+    expect(card?.items).toHaveLength(clearedModuleCount);
+    expect(card && "all" in card && card.all).toBe(true);
+  });
+
+  it("name the listed modules by their place and the course's own title", () => {
+    expect(clearedSalesModules.map((m) => m.place)).toEqual(CLEARED_SALES.shown.map((_, i) => i + 1));
+    for (const [i, n] of CLEARED_SALES.shown.entries()) expect(clearedSalesModules[i].title).toBe(MODULE_LIST.find((m) => m.n === n)?.title);
+    expect(clearedSalesModules.every((m) => m.title.length > 0)).toBe(true);
   });
 
   it("say what the questions are: five a module, four to pass; the final ten, eight to pass", () => {
