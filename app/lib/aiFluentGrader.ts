@@ -99,7 +99,14 @@ export function fluentModelAvailable(): boolean {
   return apiKeyStatus() === "ok";
 }
 
-export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeOutput> {
+/** Told when the model is really asked, so the route counts only real
+ *  model calls against the learner's allowance. A call that then fails
+ *  or times out was still made, so it still counts. */
+export interface FluentGradeHooks {
+  onModelCall?: () => void;
+}
+
+export async function gradeFluent(input: FluentGradeInput, hooks: FluentGradeHooks = {}): Promise<FluentGradeOutput> {
   const manifest = manifestFor("ai-fluent", input.module);
   if (!manifest) return { error: "No such module.", status: 404 };
   const { block } = resolveTrack(manifest, input.track);
@@ -157,6 +164,7 @@ export async function gradeFluent(input: FluentGradeInput): Promise<FluentGradeO
        falls back to the rules grade instead of throwing. The exact
        feedback (a quote, a line and a suggestion per part) needs room:
        eight parts at about 150 tokens each, plus the turns. */
+    hooks.onModelCall?.();
     const res = await ai.messages.create({
       model: "claude-haiku-4-5",
       max_tokens: 3500,

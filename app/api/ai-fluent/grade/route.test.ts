@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   create: vi.fn(),
   recordModelCall: vi.fn(async () => {}),
   noPack: false,
+  noKey: false,
 }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "u1" } })) }));
 vi.mock("@/app/lib/modelAllowance", () => ({
@@ -15,8 +16,8 @@ vi.mock("@/app/lib/modelAllowance", () => ({
   recordModelCall: m.recordModelCall,
 }));
 vi.mock("@/app/lib/anthropicClient", () => ({
-  anthropicClient: () => ({ messages: { create: m.create } }),
-  apiKeyStatus: () => "ok",
+  anthropicClient: () => (m.noKey ? null : { messages: { create: m.create } }),
+  apiKeyStatus: () => (m.noKey ? "missing" : "ok"),
   safeErrorMessage: () => "error",
 }));
 vi.mock("@/app/lib/courseModules", async (importOriginal) => {
@@ -44,6 +45,7 @@ const req = (b: unknown) => new Request("http://x/api/ai-fluent/grade", { method
 beforeEach(() => {
   vi.clearAllMocks();
   m.noPack = false;
+  m.noKey = false;
   /* Not a usable grade, so the rules grade is served: enough to show the
      model was called. */
   m.create.mockResolvedValue({ stop_reason: "end_turn", content: [{ type: "text", text: "{}" }] });
@@ -82,5 +84,38 @@ describe("POST /api/ai-fluent/grade: practice data check", () => {
     expect(res.status).toBe(200);
     expect(m.create).toHaveBeenCalledTimes(1);
     expect(m.recordModelCall).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("POST /api/ai-fluent/grade: what counts against the allowance", () => {
+  it("a send the leak rules stop is not counted", async () => {
+    const res = await POST(req(body(["Draft the offer letter with the salary of £31,000 in it."])));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { leak?: unknown }).leak).toBeTruthy();
+    expect(m.create).not.toHaveBeenCalled();
+    expect(m.recordModelCall).not.toHaveBeenCalled();
+  });
+
+  it("a rules-only grade with no model key is not counted", async () => {
+    m.noKey = true;
+    const res = await POST(req(body([CLEAN])));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { source: string }).source).toBe("rules");
+    expect(m.recordModelCall).not.toHaveBeenCalled();
+  });
+
+  it("a practice that is not graded on the rubric is not counted", async () => {
+    const res = await POST(req(body([CLEAN], { practise: 4 })));
+    expect(res.status).toBe(404);
+    expect(m.recordModelCall).not.toHaveBeenCalled();
+  });
+
+  it("a model call that fails is still counted, and the rules grade is served", async () => {
+    m.create.mockRejectedValue(new Error("timeout"));
+    const res = await POST(req(body([CLEAN])));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { source: string }).source).toBe("rules");
+    expect(m.recordModelCall).toHaveBeenCalledTimes(1);
+    expect(m.recordModelCall).toHaveBeenCalledWith("u1", "AI_FLUENT", "grade");
   });
 });
