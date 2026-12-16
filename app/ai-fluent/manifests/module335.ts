@@ -24,8 +24,13 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * of them. Dates are in February 2027 (22 February 2027 is a Monday).
  *
  * Sources, read 16 December 2026 with plain fetches:
- * Digital Markets, Competition and Consumers Act 2024 (law, in force from
- * 6 April 2025), section 226: a commercial practice involves a misleading
+ * Digital Markets, Competition and Consumers Act 2024 (law; section 338:
+ * "this Act extends to England and Wales, Scotland and Northern Ireland").
+ * Section 248: "product" means goods, a service or digital content; section
+ * 249: "goods" includes "(a) immoveable property, and (b) rights and
+ * obligations", so a home is a product. (Both list the same two changes not
+ * yet applied, inserting paragraphs into Schedule 22.) Section 226 (in force
+ * from 6 April 2025): a commercial practice involves a misleading
  * action if it involves "the provision of false or misleading information
  * relating to a product, a trader or any other matter relevant to a
  * transactional decision"; (2) "the reference to misleading information
@@ -61,6 +66,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * capabilities or performance." "If an ad is likely to materially mislead
  * consumers, a disclaimer that states that the ad is AI-generated ... is
  * unlikely to be sufficient to undo the overall impression of the ad."
+ * mygov.scot, Selling a home: first steps (updated 29 November 2021): "If
+ * you decide to sell, the first thing you need to do is get a Home Report."
+ * Hence the nations note: written for homes in England and Wales.
  * Not used: the National Trading Standards material information page we
  * read links the government's June 2026 home buying reform roadmap, and its
  * sales guidance PDF did not load for us, so nothing here rests on it. */
@@ -150,7 +158,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Floor plan and EPC.xlsx",
       kind: "sheet",
       title: "Floor plan and EPC.xlsx",
-      meta: "Measured by Brackwater Homes, Wednesday 24 February 2027",
+      meta: "Sizes measured by Brackwater Homes; EPC and council tax band looked up, Wednesday 24 February 2027",
       table: { columns: ["Item", "Detail"], rows: PLAN_ROWS },
     },
     {
@@ -242,6 +250,7 @@ const CHECK_RUN: CheckRunPractise = {
 
 const DMCC226 = { label: "Digital Markets, Competition and Consumers Act 2024, section 226: misleading actions (law)", href: "https://www.legislation.gov.uk/ukpga/2024/13/section/226" };
 const DMCC227 = { label: "Digital Markets, Competition and Consumers Act 2024, section 227: misleading omissions (law)", href: "https://www.legislation.gov.uk/ukpga/2024/13/section/227" };
+const DMCC249 = { label: "Digital Markets, Competition and Consumers Act 2024, section 249: goods include immoveable property (law)", href: "https://www.legislation.gov.uk/ukpga/2024/13/section/249" };
 const CMA_GUIDE = { label: "CMA, What businesses need to know about unfair commercial practices (guidance on the 2024 Act)", href: "https://www.gov.uk/government/publications/what-businesses-need-to-know-about-unfair-commercial-practices/what-businesses-need-to-know-about-unfair-commercial-practices" };
 const CAP_NEWS = { label: "CAP News, 14 September 2023: Keeping your house in order (CAP's advice for estate agents)", href: "https://www.asa.org.uk/news/keeping-your-house-in-order-ensuring-your-marketing-complies-with-the-cap-code.html" };
 const CAP3 = { label: "CAP Code, section 3: Misleading advertising (a code for marketers, not law)", href: "https://www.asa.org.uk/type/non_broadcast/code_section/03.html" };
@@ -266,7 +275,7 @@ export const FLUENT_MODULE_335: ModuleManifest = {
       kind: "intro",
       eyebrow: "About 25 minutes",
       heading: "Honest listings: copy that sells, with every claim checked against the file.",
-      lead: "AI can turn a seller's form and a floor plan into a listing that sells in a minute. It can also turn a shared car park into a private space, a long walk into a short one, and the length of a lease into the years left on it.",
+      lead: "AI can turn a seller's form and a floor plan into a draft listing in a minute. It can also turn a shared car park into a private space, a long walk into a short one, and the length of a lease into the years left on it.",
       note: "By the end you will have checked a listing in {{tool}} against the seller's form, the floor plan and your title notes, and found three faults.",
       cta: "Start with the facts",
     },
@@ -292,8 +301,8 @@ export const FLUENT_MODULE_335: ModuleManifest = {
           title: "False or misleading",
           tag: "The law",
           tint: "crit",
-          body: "The Digital Markets, Competition and Consumers Act 2024 says giving false or misleading information about a product is a misleading action. The CMA's guide puts it plainly: providing false information, or presenting information in a deceiving way.",
-          sources: [DMCC226, CMA_GUIDE],
+          body: "The Digital Markets, Competition and Consumers Act 2024 says giving false or misleading information about a product is a misleading action, and its products include immoveable property, such as a home. The CMA's guide puts it plainly: providing false information, or presenting information in a deceiving way.",
+          sources: [DMCC226, DMCC249, CMA_GUIDE],
         },
         {
           title: "Leaving out what matters",
@@ -366,15 +375,15 @@ export const FLUENT_MODULE_335: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "Your map notes: the station is 1.4 miles away, about 28 minutes on foot. The draft says \"a five-minute walk\".",
+          scenario: "A different home, a cottage. Your map notes: the bus stop is 0.9 miles away, about 18 minutes on foot. The draft says \"a two-minute walk to the bus\".",
           stem: "How far out is the draft?",
-          options: ["More than five times too short.", "About right for a fit walker.", "Out by two or three minutes."],
+          options: ["About nine times too short.", "About right for a fit walker.", "Out by two or three minutes."],
           answer: 0,
-          why: "28 minutes is more than five times 5. A buyer who walks to work will plan on the listing, and find out on the first morning.",
+          why: "18 minutes is nine times 2. A buyer without a car will plan on the listing, and find out on the first morning.",
         },
         {
           kind: "choose",
-          scenario: "The draft is good, but it leaves out that the lease has about 67 years left.",
+          scenario: "A different flat. The draft is good, but it leaves out that the lease has about 58 years left.",
           stem: "What can leaving it out be, under the law?",
           options: ["Fine, if nobody asks.", "A misleading omission.", "A matter for the seller."],
           answer: 1,

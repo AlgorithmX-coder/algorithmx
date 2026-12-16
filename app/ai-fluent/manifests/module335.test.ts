@@ -43,6 +43,7 @@ const draft = (key: string) => DRAFT_LINES.find((l) => l.key === key)!.text;
 const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
 const card = (t: string) => cards.find((c) => c.title === t)!;
 const S226 = "https://www.legislation.gov.uk/ukpga/2024/13/section/226";
+const S249 = "https://www.legislation.gov.uk/ukpga/2024/13/section/249";
 const S227 = "https://www.legislation.gov.uk/ukpga/2024/13/section/227";
 const CMA = "https://www.gov.uk/government/publications/what-businesses-need-to-know-about-unfair-commercial-practices/what-businesses-need-to-know-about-unfair-commercial-practices";
 const CAP_NEWS = "https://www.asa.org.uk/news/keeping-your-house-in-order-ensuring-your-marketing-complies-with-the-cap-code.html";
@@ -56,6 +57,7 @@ describe("AI Fluent 335, Honest listings", () => {
     const row = LIBRARY.find((r) => r.n === 335)!;
     expect({ title: M.title, minutes: M.minutes, promise: M.promise }).toEqual({ title: row.title, minutes: row.minutes, promise: row.promise });
     expect(row.available).toBe(true);
+    expect(row.nations).toBe("Written for homes in England and Wales. The 2024 Act covers the whole UK, but selling a home in Scotland works differently: there the seller first gets a Home Report.");
     expect(M.title).not.toMatch(/estate agent|negotiator|lettings/i);
   });
 
@@ -63,6 +65,9 @@ describe("AI Fluent 335, Honest listings", () => {
     const learn = strings(M.learn).join("\n");
     expect(learn).toMatch(/Honest listings/);
     expect(learn).toMatch(/copy that sells/i);
+    /* the draft is quick, not the sale */
+    expect(learn).toMatch(/into a draft listing in a minute/);
+    expect(learn).not.toMatch(/sells in a minute/);
     expect(learn).toMatch(/Every claim, checked against the file/);
     expect(M.promise).toBe("Property copy that sells, with every claim checked against the file.");
     expect(all).not.toMatch(/stands? up to challenge/i);
@@ -80,7 +85,7 @@ describe("AI Fluent 335, Honest listings", () => {
   });
 
   it("says what each source is: law, the CMA's guidance, a code, or CAP's dated advice", () => {
-    expect(card("False or misleading").sources!.map((s) => s.href)).toEqual([S226, CMA]);
+    expect(card("False or misleading").sources!.map((s) => s.href)).toEqual([S226, S249, CMA]);
     expect(card("Leaving out what matters").sources!.map((s) => s.href)).toEqual([S227, CMA]);
     expect(card("Prove it first").sources!.map((s) => s.href)).toEqual([CAP3]);
     expect(card("Do not stretch features").sources!.map((s) => s.href)).toEqual([CAP_NEWS]);
@@ -88,6 +93,7 @@ describe("AI Fluent 335, Honest listings", () => {
     const label = (href: string) => cards.flatMap((c) => c.sources ?? []).find((s) => s.href === href)!.label;
     expect(label(S226)).toMatch(/\(law\)/);
     expect(label(S227)).toMatch(/\(law\)/);
+    expect(label(S249)).toMatch(/goods include immoveable property \(law\)/);
     expect(label(CMA)).toMatch(/^CMA, .*guidance on the 2024 Act/);
     expect(label(CAP_NEWS)).toMatch(/14 September 2023/);
     expect(label(CAP_NEWS)).toMatch(/advice/);
@@ -101,6 +107,8 @@ describe("AI Fluent 335, Honest listings", () => {
 
   it("keeps each source's own strength", () => {
     expect(card("False or misleading").body).toMatch(/giving false or misleading information about a product is a misleading action/);
+    /* the Act's products include homes (sections 248 and 249) */
+    expect(card("False or misleading").body).toMatch(/its products include immoveable property, such as a home/);
     expect(card("False or misleading").body).toMatch(/providing false information, or presenting information in a deceiving way/);
     expect(card("Leaving out what matters").body).toMatch(/which the average consumer needs to take an informed decision, is a misleading omission/);
     expect(card("Leaving out what matters").body).toMatch(/not telling consumers something they need to know, or hiding it/);
@@ -152,7 +160,12 @@ describe("AI Fluent 335, Honest listings", () => {
     expect([day(1, 22), day(1, 24), day(1, 25)]).toEqual([1, 3, 4]);
     const q = block.prove[0];
     if (q.kind !== "choose") throw new Error("choose");
-    expect(q.options[q.answer]).toMatch(/More than five times too short/);
+    expect(q.options[q.answer]).toMatch(/About nine times too short/);
+    expect(q.scenario).toMatch(/0\.9 miles away, about 18 minutes on foot/);
+    /* Prove uses new homes and new figures, not the practice's */
+    const proveText = strings(block.prove).join("\n");
+    expect(proveText).not.toMatch(/1\.4 miles|28 minutes|67 years|Mere Court/);
+    expect(doc("plan").meta).toBe("Sizes measured by Brackwater Homes; EPC and council tax band looked up, Wednesday 24 February 2027");
   });
 
   it("plants exactly three faults, each in a different place; every other line is in the file", () => {
