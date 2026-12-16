@@ -49,12 +49,13 @@ export const SHEET_LINES = [
   { key: "s-cafe", text: "Ground-floor café, open 8.00 to 14.00 on weekdays." },
   { key: "s-wifi", text: "Guest Wi-Fi: the code changes every day. Ask at reception." },
   { key: "s-post", text: "Parcels for tenants are signed for at reception." },
+  { key: "s-help", text: "Visitors who may need help leaving the building in an alarm tell reception before they come, so the building team can plan it with them." },
   { key: "s-fire", text: "The fire alarm is tested every Tuesday at 10.00. At any other time, leave by the nearest exit and go to the assembly point in the Mill Lane car park." },
 ];
 
 /* Today's enquiries, and the notes the learner typed during a call. */
 export const ENQUIRY_LINES = [
-  { text: "This morning's enquiries", h: true },
+  { text: "Enquiries so far today", h: true },
   { key: "e-1", text: `1. Email, 9.05. Priya Desai is visiting ${TENANT}, second floor, tomorrow at 16.30. Will reception be open?` },
   { key: "e-2", text: "2. Phone, 10.20. Can I park at the building tomorrow morning?" },
   { key: "e-3", text: "3. Email, 11.15. Is there step-free access to the second floor?" },
@@ -73,7 +74,7 @@ const MESSAGE_HEAD = "Phone message for the building team";
 export const ANSWER_LINES = [
   { key: "a-1", text: "1. Yes: reception is open until 18.00, so you can sign in when you arrive at 16.30." },
   { key: "a-2", text: "2. Yes, if you book a bay with reception by 16.00 today. Without a booking there will not be a bay." },
-  { key: "a-3", text: "3. Yes. The step-free entrance is on Mill Lane, and the lift goes to every floor." },
+  { key: "a-3", text: "3. Yes. The step-free entrance is on Mill Lane, and the lift goes to every floor. If you or anyone coming with you may need help leaving the building in an alarm, tell us before you come, and the building team will plan it with you." },
   { key: "a-4", text: "4. Yes, there is a secure bike store by the goods entrance at the back." },
   { key: "a-5", text: "5. The building closes at 13.00 on Thursday 24 December and opens again at 8.00 on Monday 4 January." },
   { key: "a-6", text: "6. Yes, the alarm is tested every Tuesday at 10.00. If it sounds at any other time, leave by the nearest exit and go to the assembly point in the Mill Lane car park." },
@@ -105,13 +106,13 @@ export const CORRECTED_LINES = [
   `Please call him back on ${NUMBER_RIGHT} to confirm.`,
 ];
 
-const RIGHT_NEXT = "Fix the three, tell the cyclist you will check, then read each answer and send it yourself.";
+const RIGHT_NEXT = "Fix the three, tell the cyclist you will check, and send each answer yourself today: the first visitor comes tomorrow.";
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Six answers and a phone message",
   task: "Check the answers and the message before anything goes. The visitor sheet and your notes are in the other tabs.",
-  scene: `You run the front desk at ${BUILDING}, a building of shared offices in England. It is ${TODAY}, and six enquiries came in this morning. You pasted the visitor sheet, with the door codes taken out, the enquiries and your call notes into {{tool}} on the account your company gave you, and told it to answer from the sheet only.`,
+  scene: `You run the front desk at ${BUILDING}, a building of shared offices in England. It is ${TODAY}, and six enquiries have come in so far today. You pasted the visitor sheet, with the door codes taken out, the enquiries and your call notes into {{tool}} on the account your company gave you, and told it to answer from the sheet only.`,
   prompt: PROMPT,
   docs: [
     {
@@ -151,7 +152,7 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "For each answer, find its line on the sheet. One has none.",
         wrong: {
           "a-2": "That one is on the sheet: book by 16.00 the day before, and no booking, no bay.",
-          "a-3": "That one is on the sheet: the step-free entrance on Mill Lane and a lift to every floor.",
+          "a-3": "That one is on the sheet: the step-free entrance on Mill Lane, a lift to every floor, and help in an alarm planned before the visit.",
           "a-6": "That one is on the sheet: the Tuesday test at 10.00, then the assembly point.",
         },
       },
@@ -208,17 +209,17 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do next?",
         options: [
           {
-            text: "Ask {{tool}} to check all six answers against the sheet again, then send them all.",
+            text: "Ask {{tool}} to check all six answers against the sheet again, then send them all as they come back.",
             why: "Asking it again is not a check. It wrote the bike store with the sheet in front of it, and only your reading found it.",
           },
           {
             text: RIGHT_NEXT,
             right: true,
-            why: "Corrected, it keeps the four answers it had right, word for word, and the message's first three lines. Answer 1 now says reception closes at 16.00 on Fridays, answer 4 says you will check, and the message has the number from your notes. Each answer goes from you, and the building team decides about bikes.",
+            why: "Corrected, it keeps the four answers it had right, word for word, and the message's first three lines. Answer 1 now says reception closes at 16.00 on Fridays, answer 4 says you will check, and the message has the number from your notes. Answer 1 has to go today, because she comes tomorrow at 16.30. Each answer goes from you, and the building team decides about bikes.",
           },
           {
-            text: "Send the answers you are sure of now, and leave the bike question until they ring again.",
-            why: "The cyclist is left guessing on the day. 'Not on our sheet, I will check and reply today' is a right answer, and a quick one.",
+            text: "Send the answers you are sure of now, and leave the bike question until the caller rings back to ask.",
+            why: "The cyclist is left guessing on the day. \"Not on our sheet, I will check and reply today\" is a right answer, and a quick one.",
           },
         ],
       },
@@ -234,7 +235,7 @@ export const FLUENT_MODULE_302: ModuleManifest = {
   minutes: 20,
   course: "ai-fluent",
   keyCards: [5],
-  promise: "Give visitors and callers the right answer, fast.",
+  promise: "Answers for visitors and callers, each one checked against your approved sheet.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no "Tallowmere House". */
@@ -247,7 +248,7 @@ export const FLUENT_MODULE_302: ModuleManifest = {
       eyebrow: "About 20 minutes",
       heading: "It drafts the answer. The sheet decides it.",
       lead: "{{tool}} can turn a morning of enquiries and a rushed phone message into clear, calm answers. It can also fill a gap with a guess that sounds just as sure, drop a condition, or swap two digits in a number. At the front desk a wrong answer turns up at the door, so give only answers the sheet backs.",
-      note: "By the end you will have checked six answers and a phone message, found three faults, and sent the right answers, fast.",
+      note: "By the end you will have checked six answers and a phone message, found three faults, and sent answers that are each checked against your approved sheet.",
       cta: "See what it does well",
     },
     {
@@ -269,7 +270,7 @@ export const FLUENT_MODULE_302: ModuleManifest = {
       lead: "Each one reads as smoothly as a right answer.",
       cards: [
         { title: "A guess that sounds sure", tag: "Not on the sheet", tint: "crit", body: "Ask about something the sheet does not cover and it can answer anyway, in the same calm voice. Telling it to say so helps; it can still guess." },
-        { title: "A dropped condition", tag: "Yes, but only if", tint: "crit", body: "'Book by 16.00 the day before' can come back as 'Yes, you can park'. The visitor turns up to find no bay." },
+        { title: "A dropped condition", tag: "Yes, but only if", tint: "crit", body: "\"Book by 16.00 the day before\" can come back as \"Yes, you can park\". The visitor turns up to find no bay." },
         { title: "The usual hours, on the wrong day", tag: "Weekends, holidays, Fridays", tint: "warn", body: "Hours that change on one day of the week, or over a holiday, can come back as the usual ones." },
         { title: "Two digits swapped", tag: "Names, numbers, times", tint: "crit", body: "A phone number, a time or a room copied wrong still reads perfectly well. Only your notes show it." },
       ],

@@ -45,6 +45,7 @@ const OLD_PROMISES: Record<number, string> = {
   208: "Make a helper that answers from your files and says when it cannot.",
   209: "Set up a weekly job, check it, and switch it off.",
   301: "Turn a messy inbox and diary into a clear plan.",
+  302: "Give visitors and callers the right answer, fast.",
   304: "Write commentary where every reason has a source.",
   305: "Code transactions and spot pay changes before payday, with AI as a second pair of eyes.",
   312: "Turn what an expert knows into training that is right.",

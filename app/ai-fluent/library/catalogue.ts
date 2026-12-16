@@ -97,7 +97,7 @@ export const LIBRARY: readonly LibraryModule[] = [
 
   /* Jobs. */
   job("meetings", "I juggle a week that keeps changing", { n: 301, title: "Sort out a messy week", minutes: 20, promise: "Turn a messy inbox and diary into a clear plan, and catch what the AI missed before anything goes out." }),
-  job("write", "I answer visitors and callers", { n: 302, title: "Front desk, calm and correct", minutes: 20, promise: "Give visitors and callers the right answer, fast." }),
+  job("write", "I answer visitors and callers", { n: 302, title: "Front desk, calm and correct", minutes: 20, promise: "Answers for visitors and callers, each one checked against your approved sheet." }),
   job("numbers", "I check and pay invoices", { n: 303, title: "Match it, query it, do not pay it yet", minutes: 25, promise: "Clear invoices faster without paying a fraudster." }),
   job("numbers", "I explain the numbers at month end", { n: 304, title: "Month end: the why behind the number", minutes: 25, promise: "Draft commentary where every reason has a source." }),
   job("numbers", "I do the books or run payroll", { n: 305, title: "Bookkeeping and payroll checks", minutes: 25, promise: "Spot pay and coding mistakes before anything is paid or filed." }),

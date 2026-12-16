@@ -53,7 +53,9 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
   it("teaches the title and the promise: calm, correct, the right answer, fast", () => {
     expect(all).toContain("clear, calm answers");
     expect(all).toContain("give only answers the sheet backs");
-    expect(all).toContain("sent the right answers, fast");
+    expect(all).toContain("sent answers that are each checked against your approved sheet");
+    expect(M.promise).toBe("Answers for visitors and callers, each one checked against your approved sheet.");
+    expect(all).not.toMatch(/right answers?, fast/);
     const checks = M.learn[3];
     if (checks.kind !== "cards") throw new Error("cards");
     expect(checks.cards!.map((c) => c.title)).toEqual(["Is it on the sheet?", "Same day, same conditions?", "Read it back", "Codes stay out"]);
@@ -97,7 +99,7 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
   });
 
   it("dates the scene on real weekdays: today a Thursday, tomorrow a Friday, the service a Tuesday", () => {
-    expect(P.scene).toContain(`It is ${TODAY}, and six enquiries came in this morning.`);
+    expect(P.scene).toContain(`It is ${TODAY}, and six enquiries have come in so far today.`);
     expect(new Date(Date.UTC(2026, 11, 17)).getUTCDay()).toBe(4);
     expect(new Date(Date.UTC(2026, 11, 18)).getUTCDay()).toBe(5);
     expect(new Date(Date.UTC(2026, 11, 22)).getUTCDay()).toBe(2);
@@ -131,6 +133,10 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(answer("a-2")).toContain("book a bay with reception by 16.00 today. Without a booking there will not be a bay.");
     expect(sheet("s-access")).toBe("Step-free entrance on Mill Lane, with a lift to every floor.");
     expect(answer("a-3")).toContain("step-free entrance is on Mill Lane, and the lift goes to every floor");
+    /* help in an alarm: on the sheet, and offered to anyone in answer 3, never asked about */
+    expect(sheet("s-help")).toBe("Visitors who may need help leaving the building in an alarm tell reception before they come, so the building team can plan it with them.");
+    expect(answer("a-3")).toContain("If you or anyone coming with you may need help leaving the building in an alarm, tell us before you come, and the building team will plan it with you.");
+    expect(answer("a-3")).not.toContain("?");
     expect(answer("a-5")).toBe(`5. ${sheet("s-xmas").replace(/^Over Christmas the building/, "The building")}`);
     expect(answer("a-6")).toContain("tested every Tuesday at 10.00. If it sounds at any other time, leave by the nearest exit and go to the assembly point in the Mill Lane car park.");
     expect(message("m-1")).toContain("Dan Okafor of Corriebank Heating rang at 14.40.");
@@ -156,7 +162,8 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, tell the cyclist you will check, then read each answer and send it yourself.");
+    expect(right[0].text).toBe("Fix the three, tell the cyclist you will check, and send each answer yourself today: the first visitor comes tomorrow.");
+    expect(right[0].why).toContain("Answer 1 has to go today, because she comes tomorrow at 16.30.");
     expect(next.choose!.options.find((o) => /against the sheet again/.test(o.text))!.why).toMatch(/Asking it again is not a check/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
@@ -210,6 +217,10 @@ describe("AI Fluent 302, Front desk, calm and correct", () => {
     expect(JSON.stringify({ ...M, n: 0 })).not.toMatch(/\b302\b/);
     expect(all).not.toMatch(/saves? (an|\d+) (hour|minute)|in seconds/i);
     expect(all).not.toMatch(/\balways\b/i);
+    /* quotes in double marks: no single-quoted phrase */
+    expect(all).not.toMatch(/(^|[\s(])'[A-Z]/m);
+    expect(P.scene + ENQUIRY_LINES[0].text).not.toMatch(/this morning/i);
+    expect(ENQUIRY_LINES[0].text).toBe("Enquiries so far today");
     expect(M.sim?.company).toBe(BUILDING);
   });
 });
