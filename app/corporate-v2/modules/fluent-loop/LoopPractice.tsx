@@ -178,7 +178,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const toPlaybook = () => {
     if (!loop.playbook) return;
     if (!pb) {
-      const b = bestIndex(st.grades);
+      const b = bestIndex(st.grades.map((g, i) => (loop.turns[i]?.asSent ? { score: -1 } : g)));
       setPb({ prompt: st.turns[b] ?? st.turns[st.turns.length - 1] ?? "", whenToUse: fill(loop.playbook.whenToUse), check: fill(loop.playbook.check) });
     }
     setStep(N);
@@ -246,7 +246,12 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
       guide: turnGuide(t, { id: `${manifest.n}:${index}:${step}`, turn: step, followUp: loop.followUp, hasNewChat, tool, inApp: place.inApp, fill }),
       children: (
         <>
-          {t.rubric && <p className="fll-scored">{scoredOn(t.rubric.requires)}</p>}
+          {t.rubric && !t.asSent && <p className="fll-scored">{scoredOn(t.rubric.requires)}</p>}
+          {t.asSent && sentHere && !st.busy && !leak && (
+            <p className="fll-p fll-assent">
+              <b>Sent as asked.</b> {fill(t.asSent)}
+            </p>
+          )}
           {!sentHere && t.placeholder && <p className="fll-eg">{fill(t.placeholder)}</p>}
           {stopped && <p className="fll-stop">{stopped}</p>}
           {st.allowance && <p className="fll-stop">{st.allowance}</p>}
@@ -268,10 +273,10 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               />
             ),
           }
-        : sentHere && g
+        : sentHere && g && !t.asSent
           ? { tone: g.verdict === "fluent" ? "ok" : g.verdict === "nearly" ? "warn" : "crit", title: verdictTitle(g), body: <GradeBody grade={g} send={step + 1} /> }
           : null,
-      hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? newChatLine(tool, place.inApp) : "Press send in the composer.",
+      hint: st.busy ? st.status : sentHere ? (t.asSent ? "Not scored: this send was meant to be thin." : g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? newChatLine(tool, place.inApp) : "Press send in the composer.",
       back: step === 0 ? () => setStep(-1) : () => setStep(step - 1),
       next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook, more), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
     };

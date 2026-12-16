@@ -103,10 +103,14 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       const local = rulesGrade({ turns, rubric: loop.turns[turnIndex]?.rubric, followUp: loop.followUp });
       const history = loop.followUp ? cur.messages.map((m) => ({ role: m.role, text: m.text })) : [];
       const userMsg: ChatMsg = { id: nextId(), role: "user", text: prompt, attached };
-      setSt((s) => ({ ...s, busy: true, leak: null, status: "Scoring your prompt…", turns, messages: [...(loop.followUp ? s.messages : []), userMsg] }));
-      note(local.verdict);
+      /* a turn sent as it stands is not scored (LoopTurn.asSent) */
+      const unscored = !!loop.turns[turnIndex]?.asSent;
+      setSt((s) => ({ ...s, busy: true, leak: null, status: unscored ? "Sending…" : "Scoring your prompt…", turns, messages: [...(loop.followUp ? s.messages : []), userMsg] }));
+      if (!unscored) note(local.verdict);
       let graded: FluentGrade = local;
-      if (live) {
+      if (live && unscored) {
+        recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: false });
+      } else if (live) {
         try {
           const r = await postJson("/api/ai-fluent/grade", { module, track, tool, account: "work", practise: index, turns, replies: cur.replies, firmName });
           const j = (await r.json()) as Partial<FluentGrade> & { error?: string };

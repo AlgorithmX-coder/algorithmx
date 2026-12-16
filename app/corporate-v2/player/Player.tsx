@@ -386,7 +386,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const L = manifest.learn[screen.i];
     const st = learnState[screen.i] ?? {};
     const setSt = (patch: LearnState) => setLearnState((all) => ({ ...all, [screen.i]: { ...(all[screen.i] ?? {}), ...patch } }));
-    const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach });
+    const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach, sim: manifest.sim });
     /* AI Fluent: a key-card Learn screen can be kept as a note */
     const saveCard = keyCards.length > 0 && manifest.keyCards?.includes(screen.i) ? saveCardButton(L, manifest.n, manifest.title) : null;
     where = `${modPre}Learn ${learnAt} of ${learnScreens.length}`;

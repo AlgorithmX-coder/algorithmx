@@ -52,6 +52,8 @@ type Ctx = {
   tool: Tool;
   coach: LearnCoach | null;
   setCoach: (coach: LearnCoach | null) => void;
+  /* A library module's own workplace, for the software screens. */
+  sim?: { company: string; recents?: string[] };
 };
 
 /* The module's emblem on its intro screen: a chip cut like the AI Cleared
@@ -137,7 +139,7 @@ export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string;
   );
 }
 
-export function learnView({ L, part, parts, firm, names, t, st, setSt, next, learnerName, tool, coach, setCoach }: Ctx): LearnView {
+export function learnView({ L, part, parts, firm, names, t, st, setSt, next, learnerName, tool, coach, setCoach, sim }: Ctx): LearnView {
   const lastPart = part === parts - 1;
   const eyebrow = t(L.eyebrow) + (parts > 1 ? ` · ${part + 1} of ${parts}` : "");
   const sw = softwareKind(L);
@@ -149,7 +151,7 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
      * setCoach (learn/types.ts). Keyed on the tool: the stored pick lands
      * after mount, and a screen starts again in the tool it now shows. */
     return {
-      page: <SoftwareLearnPlaceholder key={tool} kind={sw} screen={L} t={t} learnerName={learnerName} firm={firm} tool={tool} setCoach={setCoach} />,
+      page: <SoftwareLearnPlaceholder key={tool} kind={sw} screen={L} t={t} learnerName={learnerName} firm={firm} tool={tool} setCoach={setCoach} sim={sim} />,
       coachTitle: t(L.heading),
       coachBody: (
         <>
