@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { AI_COUNT, AI_TOTAL, BIGGEST, CONTACTS, COUNT, DOUBLED, FLUENT_MODULE_355, LAST_DAY, ORDERS, TOTAL, WEEKS } from "./module355";
+import { AI_COUNT, AI_TOTAL, BIGGEST, CONTACTS, COUNT, DOUBLED, FLUENT_MODULE_355, LAST_DAY, LAST_WEEK, ORDERS, TOTAL, WEEKS } from "./module355";
 
 /* Module 355: March orders worked out again from the rows the learner
  * sees, both the answer's way (a join that double-counts, a filter that
@@ -100,14 +100,30 @@ describe("AI Fluent 355, Ask your data a question", () => {
     expect(fixed).not.toMatch(/grew every week/);
   });
 
-  it("paraphrases the AQuA Book as guidance for government, marked as our reading", () => {
+  it("explains query, join and filter in plain words, and says the last week is short", () => {
+    const working = M.learn.find((L) => L.kind === "cards" && L.heading === "Ask for the working, not just the number.");
+    if (!working || working.kind !== "cards") throw new Error("working screen");
+    expect(working.lead).toBe("A query is the instruction that picks rows and adds them up. A join matches two lists. A filter keeps only some rows. Ask to see all three.");
+    /* the fifth week has three days, worked out from the rows */
+    const days = shownOrders().filter((o) => / Mar$/.test(o.day)).map((o) => parseInt(o.day)).filter((d) => d >= 29);
+    expect(Math.max(...days)).toBe(31);
+    expect(31 - 29 + 1).toBe(3);
+    expect(step("trend").why).toContain(LAST_WEEK);
+    expect(step("redo").follow!.reply.join(" ")).toMatch(/The last one is only three days, 29 to 31 March\./);
+    const proveIt = M.learn.find((L) => L.kind === "cards" && L.eyebrow === "Learn · prove it");
+    if (!proveIt || proveIt.kind !== "cards") throw new Error("prove it screen");
+    expect(proveIt.lead).toBe("They take minutes, and they catch slips like these.");
+  });
+
+  it("paraphrases the AQuA Book in its own terms, marked apart from our reading", () => {
     const cards = M.learn.flatMap((L) => (L.kind === "cards" ? L.cards ?? [] : []));
     const aqua = cards.find((c) => c.sources?.some((s) => /aqua-book/.test(s.href)))!;
-    expect(aqua.tag).toBe("For government analysis");
+    expect(aqua.tag).toBe("Government guidance");
     const ours = cards.find((c) => c.title === "A number for a meeting")!;
     expect(ours.tag).toBe("Our reading");
     expect(ours.sources).toBeUndefined();
-    expect(aqua.body).toMatch(/written for analysis in government/);
+    expect(aqua.body).toBe("The AQuA Book is government guidance on quality analysis, for all analysts, analytical managers and commissioners. It says checks should fit the risk of how the analysis will be used, and the person approving it scrutinises the work.");
+    expect(all).not.toMatch(/written for analysis in government|For government analysis/);
     expect(aqua.sources).toEqual([{ label: "The AQuA Book, published 30 July 2025", href: "https://www.gov.uk/guidance/the-aqua-book" }]);
     /* paraphrased, never quoted */
     expect(aqua.body).not.toMatch(/"/);

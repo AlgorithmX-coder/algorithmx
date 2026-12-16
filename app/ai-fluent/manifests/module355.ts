@@ -7,7 +7,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * the question.
  *
  * The one source is the AQuA Book (Government Analysis Function and
- * partners, 30 July 2025), guidance written for analysis in government.
+ * partners, 30 July 2025), which calls itself government guidance and says
+ * it is for all analysts, analytical managers and commissioners.
  * It is paraphrased, not quoted, and using it outside government is our
  * reading, and the module says so.
  *
@@ -58,7 +59,9 @@ export const MARCH = ORDERS.filter((o) => o.date.startsWith("2026-03"));
 export const COUNT = MARCH.length;
 export const TOTAL = MARCH.reduce((n, o) => n + o.value, 0);
 export const BIGGEST = [...MARCH].sort((a, b) => b.value - a.value)[0];
-/* Weekly totals from 1 March: days 1-7, 8-14, 15-21, 22-28, 29-31. */
+/* Weekly totals from 1 March: days 1-7, 8-14, 15-21, 22-28, 29-31. The
+ * last "week" is three days, and the module says so wherever it shows them. */
+export const LAST_WEEK = "the last one is only three days, 29 to 31 March";
 export const WEEKS = [0, 1, 2, 3, 4].map((w) => MARCH.filter((o) => Math.floor((Number(o.date.slice(8)) - 1) / 7) === w).reduce((n, o) => n + o.value, 0));
 export const DOUBLED = "C-07";
 export const LAST_DAY = "O-112";
@@ -137,7 +140,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: orders did not grow every week.",
       missed: "It was the weekly growth line.",
-      why: `Week by week, March was ${WEEKS.map(fmt).join(", ")}. Two weeks fell. A trend needs the weekly numbers in front of you, not a sentence.`,
+      why: `Week by week, March was ${WEEKS.map(fmt).join(", ")}, and ${LAST_WEEK}. Two full weeks fell. A trend needs the weekly numbers in front of you, not a sentence.`,
     },
     {
       id: "redo",
@@ -159,7 +162,7 @@ const CHECK_RUN: CheckRunPractise = {
           `Rows used: ${MARCH.map((o) => o.id).join(", ")}.`,
           `March: ${COUNT} orders, worth ${fmt(TOTAL)}.`,
           `Biggest order: ${BIGGEST.id}, ${fmt(BIGGEST.value)}, from ${BIGGEST.customer}.`,
-          `Weekly totals from 1 March: ${WEEKS.map(fmt).join(", ")}. No steady rise.`,
+          `Weekly totals from 1 March: ${WEEKS.map(fmt).join(", ")}. The last one is only three days, 29 to 31 March. No steady rise.`,
         ],
       },
     },
@@ -218,7 +221,7 @@ export const FLUENT_MODULE_355: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · ask so you can check",
       heading: "Ask for the working, not just the number.",
-      lead: "Three things to ask for every time.",
+      lead: "A query is the instruction that picks rows and adds them up. A join matches two lists. A filter keeps only some rows. Ask to see all three.",
       cards: [
         { title: "How it worked it out", tag: "In plain words", body: "\"Say how you worked it out, in plain words.\" A join or a filter you can read is one you can check." },
         { title: "The rows it used", tag: "To tick off", body: "\"List the rows you used.\" Then tick them against the source." },
@@ -229,7 +232,7 @@ export const FLUENT_MODULE_355: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · prove it",
       heading: "Three checks before anyone relies on it.",
-      lead: "They take minutes, and they catch the slips that matter.",
+      lead: "They take minutes, and they catch slips like these.",
       cards: [
         { title: "Tie it to the source", tag: "The total", tint: "ok", body: "Add up the rows in the source yourself. Its total and yours must match." },
         { title: "Work one figure by hand", tag: "Any one", tint: "ok", body: "Pick one figure, such as one week or one customer, and work it out yourself." },
@@ -240,12 +243,12 @@ export const FLUENT_MODULE_355: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · how much checking",
       heading: "Check more where more rides on it.",
-      lead: "One view from guidance written for government analysis, and how we apply it.",
+      lead: "One view from government guidance on analysis, and how we apply it.",
       cards: [
         {
           title: "How much checking",
-          tag: "For government analysis",
-          body: "The AQuA Book is the government's guide to quality analysis, written for analysis in government. It says checks should match how much rides on the work, and the person who approves the work looks closely at it.",
+          tag: "Government guidance",
+          body: "The AQuA Book is government guidance on quality analysis, for all analysts, analytical managers and commissioners. It says checks should fit the risk of how the analysis will be used, and the person approving it scrutinises the work.",
           sources: [{ label: "The AQuA Book, published 30 July 2025", href: "https://www.gov.uk/guidance/the-aqua-book" }],
         },
         { title: "A number for a meeting", tag: "Our reading", body: "We apply the same idea here. A total that people will act on gets tied to the source before anyone sees it." },
