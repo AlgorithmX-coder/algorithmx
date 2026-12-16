@@ -73,8 +73,12 @@ describe("AI Fluent 341, Care notes that are true", () => {
   it("says the tablets were taken when the MAR chart shows them declined twice", () => {
     expect(line("reply", "d-meds")).toMatch(/taken/);
     const morning = MAR.filter((m) => m.time < "12:00");
-    expect(morning.map((m) => m.record)).toEqual(["Declined", "Declined"]);
-    expect(morning.map((m) => m.time)).toEqual(["08:10", "08:20"]);
+    /* one row for each medicine on every occasion, as the NICE line quoted says */
+    expect(morning.map((m) => m.record)).toEqual(["Declined", "Declined", "Declined", "Declined"]);
+    expect(morning.map((m) => m.time)).toEqual(["08:10", "08:10", "08:20", "08:20"]);
+    expect(morning.map((m) => m.what)).toEqual(["Morning pack, medicine 1 of 2", "Morning pack, medicine 2 of 2", "Medicine 1 of 2, offered again", "Medicine 2 of 2, offered again"]);
+    expect(doc("mar").meta).toContain("Names left out for practice.");
+    expect(JSON.stringify(MAR)).not.toMatch(/blister pack", time: "08/);
     expect(voice("v-meds")).toMatch(/08:10.*Offered again at 08:20/);
     expect(step("meds").pick!.right).toEqual(morning.map((m) => m.key));
     expect(step("meds").pick!.tries).toBe(1);
@@ -104,9 +108,13 @@ describe("AI Fluent 341, Care notes that are true", () => {
     const head = card("Hit her head, or unwell");
     expect(head.body).toMatch(/If she hit her head or seems unwell, follow your company's emergency procedure now\./);
     const injury = card("Any injury");
-    expect(injury.body).toMatch(/Report any injury to the office that day, explained or not\./);
+    expect(injury.body).toMatch(/Report any injury to the office straight away, explained or not\./);
+    /* straight away everywhere, as the care plan says */
+    expect(all).not.toMatch(/that day|office today/);
     expect(all).not.toMatch(/unexplained/);
-    expect(injury.body).toMatch(/Whether it is a safeguarding matter is for the manager to decide: not you, and not the AI\./);
+    /* safeguarding: the worker acts and says so; nobody waits for someone else to decide */
+    expect(injury.body).toMatch(/If you think someone may be being hurt or neglected, follow your company's safeguarding procedure now, and say so plainly\. Do not wait for someone else to decide\. If it is about your manager, or nothing happens, the procedure says who else to tell\. The AI never decides\./);
+    expect(all).not.toMatch(/for the manager to decide|not you, and not the AI/);
     expect(all).not.toMatch(/\b999\b|\b111\b|\b112\b/);
   });
 
@@ -119,7 +127,7 @@ describe("AI Fluent 341, Care notes that are true", () => {
     const fixed = redo.follow!.reply;
     for (const l of keep) expect(fixed, l.key).toContain(l.text);
     expect(fixed).toContain(voice("v-bruise"));
-    expect(fixed.join(" ")).toMatch(/She declined.*She declined again\./);
+    expect(fixed.join(" ")).toMatch(/She declined both tablets.*She declined both again\./);
     expect(fixed.join(" ")).not.toMatch(/taken|No concerns|fine\b|fall|refused|non-compliant/i);
     const times = fixed.map(timeOf).filter(Boolean) as string[];
     expect([...times].sort()).toEqual(times);

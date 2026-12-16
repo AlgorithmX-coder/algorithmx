@@ -25,9 +25,17 @@ export const SWE = {
   href: "https://www.socialworkengland.org.uk/standards/professional-standards/",
 };
 
+/* Care Act 2014, section 12(3), read 16 December 2026 on legislation.gov.uk:
+ * law, for England (Part 1 is about English local authorities). "The local
+ * authority must give a written record of a needs assessment to (a) the adult
+ * to whom the assessment relates, (b) any carer that the adult has, if the
+ * adult asks the authority to do so, and (c) any other person to whom the
+ * adult asks the authority to give a copy." (dashes dropped) */
+export const CARE_ACT_12 = { label: "Care Act 2014, section 12, legislation.gov.uk", href: "https://www.legislation.gov.uk/ukpga/2014/23/section/12" };
+
 /* Your visit notes. */
 export const VISIT = [
-  { key: "v-when", text: "Tuesday 15 December, home visit, 10:30 to 11:30. The person and her daughter were there." },
+  { key: "v-when", text: "Tuesday 15 December, home visit, 10:30 to 11:45. The person and her daughter were there." },
   { key: "v-wish", text: "She said: \"I want to stay in my own home. I'm not going anywhere.\"" },
   { key: "v-falls", text: "Two falls in the past four weeks, both getting out of bed at night. No injuries, she said." },
   { key: "v-told", text: "11:40 Rang the duty manager about the two falls, before leaving. Occupational therapy referral made at 14:00." },
@@ -50,12 +58,12 @@ export const DRAFT = {
   when: visit("v-when"),
   wish: visit("v-wish"),
   stairs: "She managed the stairs with the rail during the visit.",
-  meals: "She has not cooked a hot meal since October, and needs a hot meal each day.",
+  meals: "She said she has not cooked a hot meal since October. She needs a hot meal each day.",
   night: "She needs support at night to get out of bed safely.",
   told: "The falls were reported to the duty manager at 11:40, and an occupational therapy referral was made at 14:00.",
 };
 const SOFT = "She has occasional unsteadiness at night.";
-const FIXED_FALLS = "She has had two falls in the past four weeks, both getting out of bed at night.";
+const FIXED_FALLS = "She has had two falls in the past four weeks, both getting out of bed at night. She said she was not injured.";
 const AS_FACT = "She forgets her tablets.";
 const FIXED_TABLETS = "Her daughter said she forgets her tablets. She said she remembers them, with her pill organiser.";
 const CONCLUSION = "She is no longer safe to live alone, and residential care should be considered.";
@@ -191,7 +199,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           { text: "File it: it used my judgement this time.", why: "A draft is not checked until you have read every line of it." },
           { text: "Read every line against my notes, then sign it.", right: true, why: "Read the whole new draft against your visit notes and your judgement. Then it goes on her record under your name, showing how you reached your view." },
-          { text: "Send it to her daughter to approve first.", why: "The judgement is yours. Share the assessment as your team's procedure says." },
+          { text: "Send it to her daughter to approve first.", why: "The judgement is yours. She must be given a written copy, and others get one if she asks (Care Act 2014, section 12)." },
         ],
       },
     },
@@ -262,6 +270,7 @@ export const FLUENT_MODULE_342: ModuleManifest = {
         { title: "How you reached it", tag: "Social Work England 3.11", tint: "ok", body: "Under \"As a social worker, I will:\", standard 3.11 reads: \"Maintain clear, accurate, legible and up to date records, documenting how I arrive at my decisions.\"", sources: [SWE] },
         { title: "Danger, quickly", tag: "Social Work England 3.12", tint: "crit", body: "Standard 3.12 reads: \"Use my assessment skills to respond quickly to dangerous situations and take any necessary protective action.\"", sources: [SWE] },
         { title: "Never a false record", tag: "Social Work England 5.3", tint: "warn", body: "Under \"As a social worker, I will not:\", standard 5.3 reads: \"Falsify records or condone this by others.\" A record the AI wrote and you signed is yours.", sources: [SWE] },
+        { title: "Her copy", tag: "Care Act 2014, section 12", body: "The Care Act 2014 is law, for England. Section 12 says the local authority must give a written record of a needs assessment to the adult it is about, and to her carer or anyone else if she asks.", sources: [CARE_ACT_12] },
       ],
     },
     {

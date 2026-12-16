@@ -90,7 +90,11 @@ describe("AI Fluent 345, Raise it right", () => {
     expect(card("Not misleading").sources!.map((s) => s.href)).toEqual([S1]);
     expect(card("Evidence first").sources!.map((s) => s.href)).toEqual([S1]);
     expect(card("Case studies").sources!.map((s) => s.href)).toEqual([S8]);
-    expect(card("How strong the Code is").sources!.map((s) => s.href)).toEqual([USING, ABOUT]);
+    expect(card("How strong the Code is").sources!.map((s) => s.href)).toEqual([USING, ABOUT, "https://www.legislation.gov.uk/ukpga/2011/25/section/39"]);
+    /* section 39: a registered charity over £10,000 says so in an appeal; the letter does, draft and corrected */
+    expect(card("How strong the Code is").body).toContain("A registered charity in England and Wales with income over £10,000 must say it is registered in an appeal.");
+    expect(draft("l-11")).toBe("Larkhollow Food Share is a registered charity.");
+    expect(CORRECTED_LINES).toContain(draft("l-11"));
     expect(card("What a funder says").sources!.map((s) => s.href)).toEqual([NLCF]);
     expect(card("After the grant").sources!.map((s) => s.href)).toEqual([S12]);
     for (const t of ["Pictures made with AI", "Keep a record"]) expect(card(t).sources!.map((s) => s.href), t).toEqual([AI]);
@@ -191,6 +195,7 @@ describe("AI Fluent 345, Raise it right", () => {
       "l-6": [TARGET.toLowerCase(), "second freezer", "say yes to fresh food"],
       "l-8": ["if we raise more: the rest goes to our winter food fund", "we buy a smaller freezer, and tell donors which"],
       "l-10": ["larkhollow.example/give"],
+      "l-11": ["we are a registered charity, with income over £10,000 a year, so every appeal says so"],
     };
     for (const [k, ts] of Object.entries(tie)) for (const t of ts) expect(f, `${k}: ${t}`).toContain(t);
     expect(Object.keys(tie).sort()).toEqual(DRAFT_LINES.map((l) => l.key).filter((k) => !PLANTED.includes(k)).sort());

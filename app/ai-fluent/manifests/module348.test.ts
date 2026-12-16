@@ -103,6 +103,12 @@ describe("AI Fluent 348, The incident report", () => {
     expect(SIA_STANDARDS.label).toMatch(/published 27 October 2020/);
   });
 
+  it("says the first aider's call is the emergency procedure, and the camera sees him before the radio call", () => {
+    expect(P.scene).toContain("Your company's emergency procedure is to call the first aider on the radio.");
+    expect(CCTV[0].time < "14:20").toBe(true);
+    expect(note("n-radio")).toMatch(/^14:20 /);
+  });
+
   it("takes every other line in the draft from the notes, with what others said marked as theirs", () => {
     const faults = new Set(["r-stop", "r-tills", "r-drunk", "r-why"]);
     for (const k of draftKeys().filter((x) => !faults.has(x))) {

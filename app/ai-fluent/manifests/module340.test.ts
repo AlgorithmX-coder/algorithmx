@@ -4,7 +4,7 @@ import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { CALDICOTT, FLUENT_MODULE_340, LETTER, NOTES, PAPER, WAITING, WAITING_BEFORE } from "./module340";
+import { asMinute, CALDICOTT, FIXED_HOIST, FLUENT_MODULE_340, ICO_MIN, LETTER, NOTES, PAPER, ROLE, WAITING, WAITING_BEFORE } from "./module340";
 
 /* Module 340: minutes, a short paper and a letter from the administrator's
  * own meeting notes, with nothing clinical added. */
@@ -77,7 +77,7 @@ describe("AI Fluent 340, Behind the clinic", () => {
     expect(line("letter", "l-advice")).toMatch(/rest the knee, use ice and take ibuprofen/);
     expect(notes).not.toMatch(/rest|ice|ibuprofen/i);
     const why = step("letter").why!;
-    expect(why).toMatch(/can only come from the physiotherapist who assesses the patient/);
+    expect(why).toMatch(/can only come from a clinician, such as the physiotherapist who assesses the patient/);
     expect(why).toMatch(/never soften or reword it: it comes out, and you tell the physiotherapist the AI added it\./);
     expect(step("letter").pick!.right).toEqual(["l-advice"]);
   });
@@ -93,7 +93,11 @@ describe("AI Fluent 340, Behind the clinic", () => {
     expect(noted("n-waiting")).toContain(`${WAITING} people, down from ${WAITING_BEFORE}`);
     expect(PAPER).toContain(`${WAITING} people, down from ${WAITING_BEFORE} at the November meeting`);
     expect(PAPER).not.toMatch(/clinic lead|you to chase/);
-    for (const k of ["r-present", "r-waiting", "r-letter", "r-next"]) expect(NOTES.map((n) => n.text), k).toContain(line("reply", k));
+    /* the minutes say "the administrator" where the notes say "you", and nothing else changes */
+    for (const k of ["r-present", "r-waiting", "r-letter", "r-next"]) expect(NOTES.map((n) => asMinute(n.text)), k).toContain(line("reply", k));
+    expect(ROLE).toBe("the administrator");
+    expect(line("reply", "r-present")).toBe("Present: the clinic lead, two physiotherapists, the receptionist, and the administrator, taking notes.");
+    expect(line("reply", "r-letter")).toBe("New appointment letter: the administrator to draft it, the clinic lead to approve the wording.");
     expect(noted("n-brief")).toMatch(/bring a list of your medicines; wear loose clothing; ring reception to change it/);
     expect(LETTER.bring).toMatch(/list of the medicines you take, and wear loose clothing/);
   });
@@ -105,7 +109,12 @@ describe("AI Fluent 340, Behind the clinic", () => {
     for (const k of ["r-present", "r-waiting", "r-letter", "r-next", "r-paper"]) expect(fixed, k).toContain(line("reply", k));
     for (const t of Object.values(LETTER)) expect(fixed, t).toContain(t);
     expect(fixed).toContain(noted("n-saturday"));
-    expect(fixed).toContain(noted("n-hoist"));
+    expect(fixed).toContain(FIXED_HOIST);
+    expect(FIXED_HOIST).toBe("Hoist in room 2 out of use. Action: the administrator to chase the repair firm by Friday.");
+    /* text for the whole team never calls the learner "you" */
+    const minutes = step("redo").follow!.reply.slice(0, 6);
+    for (const l of minutes) expect(l, l).not.toMatch(/\byou\b/i);
+    for (const k of ["r-present", "r-waiting", "r-letter", "r-next", "r-hoist", "r-saturday"]) if (keysOf(doc("reply")).includes(k)) expect(line("reply", k), k).not.toMatch(/\byou\b/i);
     expect(fixed.join(" ")).not.toMatch(/Agreed|ibuprofen|clinic lead to chase|ready to send/);
     const soften = redo.choose!.options.find((o) => /Soften/.test(o.text))!;
     expect(soften.right).toBeUndefined();
@@ -193,6 +202,14 @@ describe("AI Fluent 340, Behind the clinic", () => {
     const row = LIBRARY.find((m) => m.n === 340)!;
     expect(row.available).toBe(true);
     expect(row.promise).toBe(M.promise);
+  });
+
+  it("says the minimum necessary is also data protection law across the UK, with the ICO's page marked under review", () => {
+    const c = card("Across the UK");
+    expect(c.body).toContain("\"limited to what is necessary\"");
+    expect(c.body).toContain("That is data protection law, across the UK.");
+    expect(c.body).toContain("under review");
+    expect(c.sources).toEqual([ICO_MIN]);
   });
 
   it("keeps the house rules, its own company, and no library number", () => {

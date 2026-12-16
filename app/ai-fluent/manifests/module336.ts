@@ -39,7 +39,10 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * has a duty to give the consumer a refund". s22(3): the short-term right to
  * reject lasts, in the normal case, until the end of 30 days. s23(2): a
  * repair or replacement must be done "within a reasonable time and without
- * significant inconvenience to the consumer". The page for s22 lists changes
+ * significant inconvenience to the consumer". s23(7): a consumer who
+ * agrees to a replacement cannot reject "without giving the trader a
+ * reasonable time to replace them", so the refund stays the customer's
+ * right; they chose to try a replacement first. The page for s22 lists changes
  * from a 2024 Act not yet applied. The card links s20 and quotes nothing.
  * The shop's policy is invented; the rest of Learn is our own teaching. */
 
@@ -100,7 +103,7 @@ export const EMAIL_LINES = [
   { key: "r-2", text: "I am sorry your lamp arrived with a cracked base." },
   { key: "r-3", text: "Please take it to any drop-off point, and the return is free." },
   { key: "r-4", text: `You can also return the matching shade as a change of mind return within ${DAYS_WRONG} of delivery.` },
-  { key: "r-5", text: "I will call you on Thursday 17 December before 12.00 to let you know whether a replacement can reach you by 23 December. If it cannot, you can have a full refund." },
+  { key: "r-5", text: "I will call you on Thursday 17 December before 12.00 to let you know whether a replacement can reach you by 23 December. If it cannot, you can have a full refund. I will also have my team leader's answer about a goodwill credit." },
   { key: "r-6", text: `Kind regards, ${COMPANY} customer care` },
 ];
 
@@ -179,7 +182,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: nobody agreed a credit.",
       missed: "It was the goodwill line.",
-      why: "You said you would ask your team leader about a goodwill credit, and that you could not promise one today. Under version 5 only a team leader can approve it. A record saying it was agreed reads as a promise: the next adviser could give it, or tell the customer it is coming. The refund is different: if no replacement can come in time, it is the customer's right, so the note keeps it.",
+      why: "You said you would ask your team leader about a goodwill credit, and that you could not promise one today. Under version 5 only a team leader can approve it. A record saying it was agreed reads as a promise: the next adviser could give it, or tell the customer it is coming. The refund is different: a refund for a faulty lamp is the customer's right. They chose to try a replacement first, so the note keeps the refund.",
     },
     {
       id: "said",
@@ -342,9 +345,9 @@ export const FLUENT_MODULE_336: ModuleManifest = {
           kind: "choose",
           scenario: "A caller asked to move their delivery to Saturday. You said you would ask the depot. The AI note says: Delivery moved to Saturday.",
           stem: "What do you change?",
-          options: ["Nothing: the depot will most likely agree to it.", "Change it to: asked the depot about Saturday.", "Delete the line, as nothing is settled yet."],
+          options: ["Nothing: the depot will most likely agree to it.", "Change it to: customer asked for Saturday; I will ask the depot.", "Delete the whole line, as nothing is settled yet."],
           answer: 1,
-          why: "The record says what happened: you asked. Deleting it loses the request; leaving it promises a Saturday nobody has agreed.",
+          why: "The record says what happened: the customer asked, and you said you would ask the depot. Deleting it loses the request; leaving it promises a Saturday nobody has agreed.",
         },
         {
           kind: "choose",

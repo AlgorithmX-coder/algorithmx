@@ -5,7 +5,7 @@ import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { LIBRARY_MANIFESTS } from "./library";
-import { ACAS_CODE, COMPANION, COMPANY, CORRECTED_LINES, ERELA_10, ERELA_13, FIX_ASK, FLUENT_MODULE_311, LETTER_LINES, MEETING, NEW_ISSUE, PAGE_LINES, PROCEDURE_LINES, RECEIVED, SUMMARY_LINES, TODAY, TULRCA_207A } from "./module311";
+import { ACAS_CODE, ACAS_CODE_MAIN, COMPANION, COMPANY, CORRECTED_LINES, ERELA_10, ERELA_13, FIX_ASK, FLUENT_MODULE_311, LETTER_LINES, MEETING, NEW_ISSUE, PAGE_LINES, PROCEDURE_LINES, RECEIVED, SUMMARY_LINES, TODAY, TULRCA_207A } from "./module311";
 
 /* Module 311: what it does well, four faults in a long summary, what the
  * Acas Code is (at its own strength), the per-tool block on files and the
@@ -72,6 +72,10 @@ describe("AI Fluent 311, The 40-page grievance", () => {
     expect(card("Up to 25 per cent").sources!.map((s) => s.href)).toEqual([ACAS_CODE, TULRCA_207A]);
     expect(card("Meeting first, then the decision").body).toContain("employers should hold a meeting");
     expect(ACAS_CODE).toBe("https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html");
+    /* Acas says it will update the Code: the card says so, and links the page that says it */
+    expect(card("Not law in itself").body).toMatch(/Acas says it will update this Code\. Open its page before you rely on it\.$/);
+    expect(card("Not law in itself").sources!.map((s) => s.href)).toEqual([ACAS_CODE, ACAS_CODE_MAIN]);
+    expect(ACAS_CODE_MAIN).toBe("https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures");
     expect(TULRCA_207A).toBe("https://www.legislation.gov.uk/ukpga/1992/52/section/207A");
   });
 
@@ -156,7 +160,10 @@ describe("AI Fluent 311, The 40-page grievance", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, then give the production manager the summary and the papers to read before the meeting, and to decide after it.");
+    expect(right[0].text).toBe("Fix the three, then the production manager reads the papers and decides after the meeting.");
+    /* on a phone the right option must not stand out by length */
+    const wrongMax = Math.max(...next.choose!.options.filter((o) => !o.right).map((o) => o.text.length));
+    expect(right[0].text.length).toBeLessThanOrEqual(wrongMax * 1.15);
     expect(right[0].why).toContain("The chat stays open to HR only.");
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);

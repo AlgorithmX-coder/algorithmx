@@ -127,7 +127,9 @@ describe("AI Fluent 317, What changed, and does it touch us?", () => {
     expect(src("s-3").text).toMatch(/\(Scotland\).*Extent: S\./);
     expect(new Date(Date.UTC(2026, 11, 14)).getUTCDay()).toBe(1);
     expect(line("d-3").text).not.toMatch(/Scotland/);
-    expect(P.scene).toContain("works only in England");
+    expect(P.scene).toContain("works and sells only in England");
+    expect(JSON.stringify(FLUENT_MODULE_317)).not.toMatch(/works only in England|work only in England|working only in England/);
+    expect(JSON.stringify(FLUENT_MODULE_317)).not.toMatch(/Act only once/);
     /* 5: in force since 2022; the digest dropped the year */
     expect(src("s-5").text).toContain("In force 1 October 2022");
     expect(line("d-5").text).toMatch(/in force 1 October\. /);

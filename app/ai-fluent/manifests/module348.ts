@@ -59,7 +59,7 @@ export const NOTES = [
   { key: "n-crew", text: "14:46 The ambulance crew arrived and took over." },
 ];
 export const CCTV = [
-  { key: "c-1", cam: "Camera 12", time: "14:21", what: "Man in grey top at the phone cases" },
+  { key: "c-1", cam: "Camera 12", time: "14:19", what: "Man in grey top at the phone cases" },
   { key: "c-2", cam: "Camera 12", time: "14:22", what: "Man walks past the tills to the door" },
   { key: "c-3", cam: "Camera 14", time: "14:23", what: "Officer speaks to the man outside the door" },
 ];
@@ -85,7 +85,7 @@ const CHECK_RUN: CheckRunPractise = {
   clock: "15:12",
   title: "Incident report, phone case",
   task: "Run five checks on the draft before it goes to your manager. Your notes, the camera log and your company's report guide are in the tabs.",
-  scene: `You are a security officer at a shopping centre, and it is ${TODAY}. Your company allows incident reports to be drafted in {{tool}}, on the account it gave you, and the person stopped is never named in it. You gave it only the notes you typed straight after, not the camera log or the guide, and asked for a report.`,
+  scene: `You are a security officer at a shopping centre, and it is ${TODAY}. Your company allows incident reports to be drafted in {{tool}}, on the account it gave you, and the person stopped is never named in it. Your company's emergency procedure is to call the first aider on the radio. You gave it only the notes you typed straight after, not the camera log or the guide, and asked for a report.`,
   prompt: "Write up my notes as an incident report, in order.",
   docs: [
     {

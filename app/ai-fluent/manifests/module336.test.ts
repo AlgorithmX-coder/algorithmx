@@ -149,6 +149,8 @@ describe("AI Fluent 336, The reply and the record", () => {
     expect(note("n-5")).toContain("with the stock answer and the team leader's answer");
     expect(call("t-11")).toContain("with the stock answer and my team leader's answer");
     expect(email("r-5")).toContain("whether a replacement can reach you by 23 December");
+    /* every promise made on the call is in the email: the team leader's answer too */
+    expect(email("r-5")).toContain("I will also have my team leader's answer about a goodwill credit.");
     expect(call("t-3")).toContain(ORDER);
     expect(PROMPT).toContain("confirming what we agreed");
   });
@@ -167,7 +169,14 @@ describe("AI Fluent 336, The reply and the record", () => {
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(3);
     expect(step("version").why).toContain("half the time they have");
     expect(step("agreed").why).toContain("only a team leader can approve it");
-    expect(step("agreed").why).toContain("if no replacement can come in time, it is the customer's right, so the note keeps it.");
+    expect(step("agreed").why).toContain("a refund for a faulty lamp is the customer's right. They chose to try a replacement first, so the note keeps the refund.");
+    expect(JSON.stringify(M)).not.toMatch(/if no replacement can come in time, it is/);
+    /* Prove 1 records what happened, not what has not happened yet */
+    const p1 = M.tracks.general!.prove[0];
+    if (p1.kind !== "choose") throw new Error("choose");
+    expect(p1.options[p1.answer]).toBe("Change it to: customer asked for Saturday; I will ask the depot.");
+    expect(p1.why).toContain("the customer asked, and you said you would ask the depot");
+    expect(JSON.stringify(p1)).not.toMatch(/asked the depot about/);
     expect(step("said").why).toContain("because the customer does not drive");
   });
 

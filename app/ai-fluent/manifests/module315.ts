@@ -242,7 +242,7 @@ export const FLUENT_MODULE_315: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · the law",
       heading: "Minutes of directors' meetings: the law.",
-      lead: "The Companies Act 2006, for meetings of a company's directors. Charities, councils and school governing boards have their own rules.",
+      lead: "The Companies Act 2006, for meetings of a company's directors. Charities and academy trusts set up as companies are covered too, and have extra rules. Other charities, councils and maintained schools have their own.",
       cards: [
         { title: "Recorded and kept", tag: "Section 248", tint: "ok", body: "Section 248, \"Minutes of directors' meetings\", reads: \"(1) Every company must cause minutes of all proceedings at meetings of its directors to be recorded. (2) The records must be kept for at least ten years from the date of the meeting.\"", sources: [S248] },
         { title: "Evidence of the meeting", tag: "Section 249(1)", tint: "warn", body: "It reads: \"(1) Minutes recorded in accordance with section 248, if purporting to be authenticated by the chairman of the meeting or by the chairman of the next directors' meeting, are evidence (in Scotland, sufficient evidence) of the proceedings at the meeting.\"", sources: [S249] },
@@ -314,7 +314,7 @@ export const FLUENT_MODULE_315: ModuleManifest = {
           stem: "What do you do?",
           options: ["Keep it: boards always consider risk.", "Take it out; minute what was said.", "Soften it to \"after some discussion\"."],
           answer: 1,
-          why: "Minutes record what was said and decided, and nothing the AI added.",
+          why: "Minutes record what was decided, and the main points of the discussion, and nothing the AI added.",
         },
         {
           kind: "choose",

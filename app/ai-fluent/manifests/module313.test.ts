@@ -145,6 +145,9 @@ describe("AI Fluent 313, The honest status report", () => {
     expect(step("dates").pick!.right).toEqual(["pl-2"]);
     expect(step("money").pick!.right).toEqual(["u-3"]);
     expect(step("asks").pick!.right).toEqual(["s-7"]);
+    /* the yes is due Monday 21 December, after the Friday report: "by Monday", not "this week" */
+    expect(step("asks").task).toContain("a decision it has to make by Monday");
+    expect(step("asks").task).not.toMatch(/this week/);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(3);
     for (const id of ["dates", "money"]) expect(step(id).title, id).not.toMatch(/cabling|change order|6,400|6 Jan|within budget/i);
     expect(step("dates").why).toContain("two days after the IT lead needs it, and the day before the IT move weekend");
@@ -159,7 +162,10 @@ describe("AI Fluent 313, The honest status report", () => {
     const next = step("next");
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
-    expect(right[0].text).toBe("Fix the three, set the colour yourself from the key, and check the lines with their owners before it goes.");
+    expect(right[0].text).toBe("Fix the three, set the colour from the key yourself, and owners confirm their lines.");
+    /* on a phone the right option must not stand out by length */
+    const wrongMax = Math.max(...next.choose!.options.filter((o) => !o.right).map((o) => o.text.length));
+    expect(right[0].text.length).toBeLessThanOrEqual(wrongMax * 1.15);
     expect(next.choose!.options.find((o) => /whether green is right/.test(o.text))!.why).toContain("The colour is your call");
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
