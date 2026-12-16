@@ -64,6 +64,8 @@ describe("AI Fluent sales copy", () => {
     expect(faq.a).toContain("Module 1");
     expect(faq.a).toContain("Module 2");
     expect(faq.a).toContain("the last module");
+    expect(faq.a).toContain("where you write a request for a piece of your own work, with square brackets in place of real details, like [client name].");
+    expect(faq.a).not.toMatch(/real details in square brackets/);
     expect(faq.a).toContain("looks like it holds a real email address, mobile number, National Insurance number, sort code, account number or card number");
     expect(faq.a).toContain("It cannot spot every kind of personal data");
     expect(faq.a).toContain("We do not store your practice chats");
