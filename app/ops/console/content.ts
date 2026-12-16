@@ -51,7 +51,7 @@ export const AXO = {
     ],
     note: "The top tier of AlgorithmX, after Cyber Heroes and Cyber Explorers.",
     media: {
-      titleBar: { title: "opr@range · the reel", badge: "Film · 0:32" },
+      titleBar: { title: "opr@range · the reel", badge: "Film · 0:35" },
       video: {
         src: "/ops/cyberops-trailer.mp4",
         poster: "/ops/cyberops-poster.jpg",
