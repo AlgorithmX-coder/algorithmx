@@ -137,6 +137,9 @@ describe("AI Fluent 303, Match it, query it, do not pay it yet", () => {
     expect(inv).toContain(NEW_BANK);
     expect(rec).toContain(SUPPLIER.bank);
     expect(NEW_BANK).not.toBe(SUPPLIER.bank);
+    /* sort codes no real bank uses */
+    for (const b of [NEW_BANK, SUPPLIER.bank]) expect(b).toMatch(/^sort code 00-\d\d-\d\d, account \d{8}$/);
+    expect(all).not.toMatch(/sort code (?!00-)\d\d-/);
     /* the email comes from the genuine address on record, with a different phone number */
     expect(doc("email").meta).toContain(SUPPLIER.email);
     expect(doc("supplier").lines!.find((l) => l.key === "sup-email")!.text).toContain(SUPPLIER.email);
@@ -193,6 +196,13 @@ describe("AI Fluent 303, Match it, query it, do not pay it yet", () => {
     const screens = buildScreens(M, practisesOf(block), 5, DEFAULT_FIRM);
     expect(screens.filter((s) => s.kind === "practise")).toHaveLength(1);
     expect(screens.filter((s) => s.kind === "prove")).toHaveLength(5);
+  });
+
+  it("says the company allows bank details before the learner attaches them (the account rule)", () => {
+    expect(P.scene).toContain("Your company has said supplier bank details can go into its {{tool}} account.");
+    const help = M.learn.find((L) => L.kind === "cards" && L.eyebrow.includes("where AI helps"));
+    if (!help || help.kind !== "cards") throw new Error("help");
+    expect(help.note).toMatch(/check your company allows bank details/);
   });
 
   it("keeps the house rules, its own company, and no library number", () => {

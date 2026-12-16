@@ -14,7 +14,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * second-approver limit with no order behind it. Every figure is worked
  * out from the lines below, so the files agree except where the faults are
  * planted. The food producer, its suppliers, people and figures are
- * fictional; the phone numbers are in Ofcom's ranges kept for drama. */
+ * fictional; the phone numbers are in Ofcom's ranges kept for drama, and
+ * the sort codes start 00, which no real bank uses. The scene says the
+ * company allows bank details in its AI account (the 15 December rule). */
 
 type Line = { id: string; item: string; qty: number; pence: number };
 
@@ -47,9 +49,9 @@ export const SUPPLIER = {
   name: "Pellacott Packaging Ltd",
   phone: "01632 960418",
   email: "accounts@pellacott-packaging.example",
-  bank: "sort code 40-52-16, account 21957730",
+  bank: "sort code 00-52-16, account 21957730",
 };
-export const NEW_BANK = "sort code 20-71-94, account 63018842";
+export const NEW_BANK = "sort code 00-71-94, account 63018842";
 export const EMAIL_PHONE = "020 7946 0732";
 
 /* This week's batch, as the answer gives it. */
@@ -83,7 +85,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Friday's payment run",
   task: "Run the checks before anything is paid. The order, the delivery note, the invoice, the supplier record and an email are in the tabs.",
-  scene: "You check and pay supplier invoices for a food producer. Friday's payment run is due. You gave {{tool}} this week's invoices with their orders and delivery notes, and your supplier record, and asked it to match them. Your company's rule: an invoice of £5,000 or more needs a second approver.",
+  scene: "You check and pay supplier invoices for a food producer. Friday's payment run is due. You gave {{tool}} this week's invoices with their orders and delivery notes, and your supplier record, and asked it to match them. Your company's rule: an invoice of £5,000 or more needs a second approver. Your company has said supplier bank details can go into its {{tool}} account.",
   prompt: "Match this week's invoices to their orders and delivery notes, and tell me which can go in Friday's payment run. The files and our supplier record are attached.",
   docs: [
     {
@@ -329,6 +331,7 @@ export const FLUENT_MODULE_303: ModuleManifest = {
         { title: "Red flags", tag: "List", body: "List anything a person must look at: new bank details, an amount near a limit, an invoice with no order behind it." },
         { title: "Approve, pay or change bank details", tag: "Never AI", tint: "crit", body: "These stay with a person, using the checks your company sets. A list of red flags helps you look. It does not clear anything." },
       ],
+      note: "Before you attach a supplier record or an invoice, check your company allows bank details in its AI account. If it does not, take them out first.",
     },
     {
       kind: "cards",
