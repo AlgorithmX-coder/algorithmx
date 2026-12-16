@@ -143,7 +143,7 @@ const CHECK_RUN: CheckRunPractise = {
       id: "assume",
       label: "Find what it added",
       title: "Find the figure nobody gave it.",
-      task: "Compare its first working with the drawing and your request. Click the line that uses a figure from neither.",
+      task: "Compare its first working with the drawing, the supplier's note and your request. Click the line that uses a figure from none of them.",
       view: "reply",
       pick: { doc: "reply", right: ["waste"], hint: "Every figure should come from the drawing, the supplier's note or your request. One does not." },
       found: "Found it: the 10 per cent waste allowance.",

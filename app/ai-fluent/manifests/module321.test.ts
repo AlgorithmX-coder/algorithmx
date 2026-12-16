@@ -86,6 +86,8 @@ describe("AI Fluent 321, Calculations: question, never sign off", () => {
   it("plants a unit slip and an unstated assumption, each found in the answer", () => {
     expect(step("units").pick!.right).toEqual(["units"]);
     expect(step("assume").pick!.right).toEqual(["waste"]);
+    /* the task names every source, since the load size comes from the supplier note */
+    expect(step("assume").task).toMatch(/the drawing, the supplier's note and your request\. Click the line that uses a figure from none of them\./);
     /* the allowance is on neither the drawing, the supplier's note nor the request */
     for (const t of [P.prompt, ...strings(doc("drawing")), ...strings(doc("supplier"))]) expect(t).not.toMatch(/waste|allowance|10%|1\.1/i);
     for (const st of P.steps) if (st.pick) for (const k of st.pick.right) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
