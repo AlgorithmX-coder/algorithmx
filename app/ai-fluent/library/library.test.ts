@@ -161,7 +161,7 @@ describe("picks", () => {
     const open = new Set(LIBRARY.filter((m) => m.available).map((m) => m.n));
     expect(cleanPicks([201, 320, 326], false)).toEqual([201, 320, 326].filter((x) => open.has(x)));
   });
-  it("lays out the course home: core, ticked, begun but unticked, then the finish", () => {
+  it("lays out the course home: core, ticked and begun together by kind of work, then the finish", () => {
     const list = courseList(2, [320, 201], [326, 101], true).map((m) => m.n);
     expect(list).toEqual([...CORE_MODULES, 201, 320, 326, 401]);
   });

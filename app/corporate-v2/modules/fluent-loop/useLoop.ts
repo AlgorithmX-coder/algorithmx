@@ -173,7 +173,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       const scripted = () => fluentTurnReply(loop.turns[turnIndex], prompt, turns.length, loop.material?.title);
       if (live) {
         try {
-          const r = await postJson("/api/ai-fluent/reply", { prompt, history, module, track, tool, practise: index, firmName });
+          const r = await postJson("/api/ai-fluent/reply", { prompt, history, module, track, tool, practise: index, turn: turnIndex, firmName });
           if (r.status === 422) {
             const j = (await r.json().catch(() => ({}))) as { error?: string };
             return run.current === my ? stopOnServer(j.error) : "stopped";

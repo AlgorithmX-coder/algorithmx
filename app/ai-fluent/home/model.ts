@@ -1,5 +1,4 @@
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
-import { libraryModule, WORK_GROUPS } from "@/app/ai-fluent/library/catalogue";
 
 /* The AI Fluent course home, design A "The Route" (owner pick 2026-12-09):
  * everything the page shows, worked out from the learner's saved progress
@@ -138,6 +137,22 @@ export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete
   };
 }
 
+/* The library home's line once the course is complete (the core, four of
+ * their modules and the finish passed): it says so, then what is left of
+ * what they picked, if anything. While they are working the home keeps
+ * their own count ("7 of 12 done"); edition 1 never uses this. */
+export function completeLine(model: Pick<HomeModel, "doneCount" | "total" | "leftMinutes">): string {
+  const left = model.total - model.doneCount;
+  if (left <= 0) return "Course complete.";
+  return `Course complete. ${left} more module${left === 1 ? "" : "s"} you picked, about ${duration(model.leftMinutes)}.`;
+}
+
+/* Each library row's number on the home: its place on the route, in the
+ * order the route shows the rows. */
+export function routePlaces(stages: readonly HomeStage[]): Map<number, number> {
+  return new Map(stages.flatMap((st) => st.rows).map((row, i) => [row.n, i + 1]));
+}
+
 /* The pick-up card's line under the module title. */
 export function resumeLine(minutes: number, steps: [StepState, StepState, StepState], begun: boolean): string {
   const lead = `${minutes} minutes.`;
@@ -148,21 +163,15 @@ export function resumeLine(minutes: number, steps: [StepState, StepState, StepSt
 }
 
 /* The module library's route (AI Fluent edition 2): the core, the modules
- * the learner chose (and any they began without ticking) in the picker's
- * order of kinds of work, then the finish.
+ * the learner chose (and any they began without ticking), then the finish,
+ * each in the list's own order (courseList: the picker's order of kinds of
+ * work), never sorted again here, so a row's place on the home is its
+ * "Module n" everywhere else.
  * Library numbers (101, 320) mean nothing to a learner, so each stage
  * counts its modules instead of naming a range. */
 export function libraryStages(list: ModuleSummary[], coreNs: readonly number[], finishN: number): StageDef[] {
   const core = list.filter((m) => coreNs.includes(m.n)).map((m) => m.n);
-  const kind = (n: number) => {
-    const w = libraryModule(n)?.work;
-    const i = WORK_GROUPS.findIndex((g) => g.id === w);
-    return i < 0 ? WORK_GROUPS.length : i;
-  };
-  const mine = list
-    .filter((m) => !coreNs.includes(m.n) && m.n !== finishN)
-    .map((m) => m.n)
-    .sort((a, b) => kind(a) - kind(b) || a - b);
+  const mine = list.filter((m) => !coreNs.includes(m.n) && m.n !== finishN).map((m) => m.n);
   const count = (k: number) => `${k} module${k === 1 ? "" : "s"}`;
   return [
     { title: "The core", modules: core, range: count(core.length) },
