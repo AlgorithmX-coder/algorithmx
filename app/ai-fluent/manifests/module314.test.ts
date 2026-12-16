@@ -178,7 +178,7 @@ describe("AI Fluent 314, Fair quotes, clean tenders", () => {
   });
 
   it("checks a bid's claim with the client named, never only with the supplier", () => {
-    const item = block.prove.find((p) => p.kind === "choose" && /hospital trust as a past client/.test(p.scenario));
+    const item = block.prove.find((p) => p.kind === "choose" && /hospital trust as a past client/.test(p.scenario ?? ""));
     if (!item || item.kind !== "choose") throw new Error("choose");
     expect(item.options[item.answer]).toBe("Check it with the client named.");
     expect(item.options.join(" ")).not.toMatch(/client or supplier/);
