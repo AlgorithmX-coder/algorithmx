@@ -29,6 +29,7 @@ export const CODE = "4471";
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   device: "phone",
+  clock: "08:12",
   title: "This week's jobs, from the whiteboard",
   task: "Run five checks on the typed list before it goes to the team. The photo of the board is in the tab beside it.",
   scene: `You co-ordinate jobs at ${COMPANY}, a small property care company. Your supervisor, Rob Kemp, wrote this week's jobs on the office whiteboard. You took a photo of it on your phone and asked {{tool}} for a typed list to send the team. {{tool}} is on your company's account, and your company allows job lists and addresses in it.`,

@@ -97,6 +97,12 @@ export function summaryOf(p: CheckRunPractise, s: CheckState): CheckSummary[] {
   });
 }
 
+/* ---------- the phone ---------- */
+
+/* The phone's status bar time: the practice's own, or the default. */
+export const PHONE_CLOCK = "17:42";
+export const phoneClock = (p: Pick<CheckRunPractise, "clock">) => (p.clock && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.clock) ? p.clock : PHONE_CLOCK);
+
 /* ---------- the files ---------- */
 
 /* Every pickable thing in a file has a key: its own, or its place. */

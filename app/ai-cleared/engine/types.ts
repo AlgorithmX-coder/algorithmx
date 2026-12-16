@@ -763,6 +763,9 @@ export interface CheckRunPractise {
   /* "phone": the tool is drawn as a phone app, for work done away from a
    * desk (module 326). Default: the tool in a browser. */
   device?: "phone";
+  /* The time on the phone's status bar, "HH:MM", so it agrees with the
+   * scene (a note spoken at 13:52 shows about 13:54). Default 17:42. */
+  clock?: string;
 }
 /* AI Fluent library: a whole job handed over, scripted so it plays without
  * an AI key. The learner writes the brief in their tool, reads the plan,
