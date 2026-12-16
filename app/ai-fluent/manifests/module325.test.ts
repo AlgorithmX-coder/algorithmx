@@ -85,7 +85,11 @@ describe("AI Fluent 325, Risk assessments and toolbox talks", () => {
     if (!hse || hse.kind !== "cards") throw new Error("missing");
     const card = hse.cards![0];
     expect(card.body).toBe(`HSE's example risk assessments come with this warning: "${HSE.quote}." Page last updated ${HSE.updated}; read ${HSE.read}.`);
-    expect(HSE.quote).toBe("Do not just copy an example and put your company name to it as that would not satisfy the law");
+    /* the whole sentence, and the next: the safety reason is never cut off */
+    expect(HSE.quote).toBe("Do not just copy an example and put your company name to it as that would not satisfy the law and would not protect your employees. You must think about the specific hazards and controls your business needs");
+    expect(JSON.stringify(M)).not.toMatch(/satisfy the law(\.|\\")/);
+    /* HSE regulates in Great Britain: the catalogue row says so, and names HSENI */
+    expect(LIBRARY.find((m) => m.n === 325)!.nations).toBe("HSE regulates health and safety in Great Britain. In Northern Ireland, HSENI does.");
     expect(card.sources![0].href).toBe("https://www.hse.gov.uk/simple-health-safety/risk/risk-assessment-template-and-examples.htm");
     expect(hse.lead).toMatch(/HSE, Britain's national regulator for workplace health and safety,/);
     expect(all).not.toMatch(/regulates workplaces/);

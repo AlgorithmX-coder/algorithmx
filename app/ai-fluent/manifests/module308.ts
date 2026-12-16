@@ -36,6 +36,13 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * injury resulting from negligence." 2(4): "This section does not apply to
  * (a) a term in a consumer contract" (dash dropped), so the module speaks of contracts
  * between businesses.
+ * Schedule 1 (E+W+NI), read 16 December 2026: "Sections 2 and 3 of this Act
+ * do not extend to" contracts of insurance, contracts so far as they relate
+ * to an interest in land or to intellectual property, and others. Section 16
+ * is the Scottish section: a term excluding liability for death or personal
+ * injury "shall be void". Section 26 takes out some international supply
+ * contracts. So the module says a few kinds of contract are left out and
+ * Scotland has its own section.
  * Everything else (the four checks, the playbook cards, "it cannot check
  * itself") is our own teaching and carries no official link. */
 
@@ -209,6 +216,8 @@ const CHECK_RUN: CheckRunPractise = {
 
 const SRA = { label: "SRA, Misuse of AI (warning notice), 17 August 2026", href: "https://www.sra.org.uk/solicitors/guidance/misuse-ai/" };
 const UCTA = { label: "Unfair Contract Terms Act 1977, section 2, legislation.gov.uk", href: "https://www.legislation.gov.uk/ukpga/1977/50/section/2" };
+const UCTA_SCH1 = { label: "Unfair Contract Terms Act 1977, Schedule 1, legislation.gov.uk", href: "https://www.legislation.gov.uk/ukpga/1977/50/schedule/1" };
+const UCTA_S16 = { label: "Unfair Contract Terms Act 1977, section 16 (Scotland), legislation.gov.uk", href: "https://www.legislation.gov.uk/ukpga/1977/50/section/16" };
 
 export const FLUENT_MODULE_308: ModuleManifest = {
   n: 308,
@@ -267,8 +276,8 @@ export const FLUENT_MODULE_308: ModuleManifest = {
           title: "The law sits underneath",
           tag: "England, Wales, NI",
           tint: "crit",
-          body: "Some positions are law, not choice. In a contract between businesses, the Unfair Contract Terms Act 1977 says a term cannot exclude or restrict liability for death or personal injury resulting from negligence.",
-          sources: [UCTA],
+          body: "Some positions are law, not choice. In a contract between businesses, the Unfair Contract Terms Act 1977 says a term cannot exclude or restrict liability for death or personal injury resulting from negligence. A few kinds of contract are left out, such as insurance and land. Scotland has its own section.",
+          sources: [UCTA, UCTA_SCH1, UCTA_S16],
         },
       ],
     },
@@ -342,11 +351,11 @@ export const FLUENT_MODULE_308: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "A contract between two businesses in England. The supplier's clause says it is not liable for injury caused by its staff's negligence.",
+          scenario: "A cleaning services contract between two businesses in England. The supplier's clause says it is not liable for injury caused by its staff's negligence.",
           stem: "What is that clause?",
           options: ["A point to negotiate on price.", "A term the law does not allow.", "Standard: suppliers all do it."],
           answer: 1,
-          why: "Under section 2(1) of the Unfair Contract Terms Act 1977, which covers England, Wales and Northern Ireland, a contract term cannot exclude or restrict liability for death or personal injury resulting from negligence.",
+          why: "Under section 2(1) of the Unfair Contract Terms Act 1977, which covers England, Wales and Northern Ireland, a contract term cannot exclude or restrict liability for death or personal injury resulting from negligence. A services contract is not one of the few kinds of contract left out.",
         },
       ],
     },

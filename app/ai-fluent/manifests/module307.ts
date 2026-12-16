@@ -4,7 +4,8 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * Picked by "I check case law before court". The lasting skill: treat every
  * authority the tool gives as a lead, open it in an authoritative source,
  * and check four things: it exists, the citation is that case, it says what
- * it is cited for, and any quote is word for word.
+ * it is cited for and still stands (not appealed or overruled), and any quote
+ * is word for word.
  *
  * Practise: the tool's list of authorities on relief from sanctions. Three
  * faults are planted: an invented case, a real quote turned round, and a
@@ -24,7 +25,11 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * written for, and whether it is law, a standard or guidance.
  * Denton v TH White Ltd [2014] EWCA Civ 906, Court of Appeal, 4 July 2014.
  * A judgment of the courts of England and Wales on CPR 3.9. Quoted word for
- * word at [24], [26] and [28].
+ * word at [24], [26] and [28], with "[...]" at every cut (fact check, 16
+ * December: [24] now keeps its sentence on the first stage and its third
+ * stage). Find Case Law, "Courts and coverage": "You should check whether a
+ * judgment has been the subject of an appeal before relying on it as an
+ * authority."
  * R (Ayinde) v Haringey LBC [2025] EWHC 1383 (Admin), Divisional Court,
  * 6 June 2025. A judgment, written for lawyers before the courts of England
  * and Wales. [6] "Freely available generative artificial intelligence tools,
@@ -97,14 +102,14 @@ export const LIST_LINES = [
 ];
 
 export const DENTON_LINES = [
-  { key: "d-24", text: `[24] ${DENTON_24} The first stage is to identify and assess the seriousness and significance of the "failure to comply with any rule, practice direction or court order" which engages rule 3.9(1). The second stage is to consider why the default occurred.` },
-  { key: "d-26", text: `[26] ${DENTON_26} It is a useful concept in the context of the first stage because it requires the judge to focus on the question whether a breach is serious or significant.` },
-  { key: "d-28", text: `[28] ${DENTON_28}` },
+  { key: "d-24", text: `[24] [...] ${DENTON_24} The first stage is to identify and assess the seriousness and significance of the "failure to comply with any rule, practice direction or court order" which engages rule 3.9(1). If the breach is neither serious nor significant, the court is unlikely to need to spend much time on the second and third stages. The second stage is to consider why the default occurred. The third stage is to evaluate "all the circumstances of the case, so as to enable [the court] to deal justly with the application including [factors (a) and (b)]". [...]` },
+  { key: "d-26", text: `[26] ${DENTON_26} It is a useful concept in the context of the first stage because it requires the judge to focus on the question whether a breach is serious or significant. [...]` },
+  { key: "d-28", text: `[28] ${DENTON_28} [...]` },
 ];
 
 export const AYINDE_LINES = [
-  { key: "y-2", text: "[2] These two cases have been referred to a Divisional Court and listed together under the court's Hamid jurisdiction. That jurisdiction relates to the court's inherent power to regulate its own procedures and to enforce duties that lawyers owe to the court." },
-  { key: "y-3", text: "[3] The referrals arise out of the actual or suspected use by lawyers of generative artificial intelligence tools to produce written legal arguments or witness statements which are not then checked, so that false information (typically a fake citation or quotation) is put before the court." },
+  { key: "y-2", text: "[2] These two cases have been referred to a Divisional Court and listed together under the court's Hamid jurisdiction. That jurisdiction relates to the court's inherent power to regulate its own procedures and to enforce duties that lawyers owe to the court: [...]" },
+  { key: "y-3", text: "[3] The referrals arise out of the actual or suspected use by lawyers of generative artificial intelligence tools to produce written legal arguments or witness statements which are not then checked, so that false information (typically a fake citation or quotation) is put before the court. [...]" },
 ];
 
 export const CHECK_LINES = [
@@ -247,6 +252,7 @@ const CHECK_RUN: CheckRunPractise = {
 const AY = { label: "R (Ayinde) v Haringey LBC [2025] EWHC 1383 (Admin), High Court, 6 June 2025", href: "https://caselaw.nationalarchives.gov.uk/ewhc/admin/2025/1383" };
 const MU = { label: "UK and R (Munir) v SSHD [2026] UKUT 81 (IAC), Upper Tribunal, 17 November 2025", href: "https://caselaw.nationalarchives.gov.uk/ukut/iac/2026/81" };
 const SRA = { label: "SRA, Misuse of AI: warning notice, 17 August 2026", href: "https://www.sra.org.uk/solicitors/guidance/misuse-ai/" };
+const FCL = { label: "Find Case Law, Courts and coverage", href: "https://caselaw.nationalarchives.gov.uk/courts-and-coverage" };
 
 export const FLUENT_MODULE_307: ModuleManifest = {
   n: 307,
@@ -328,7 +334,7 @@ export const FLUENT_MODULE_307: ModuleManifest = {
           title: "Client papers: approved tools only",
           tag: "Confidentiality",
           tint: "crit",
-          body: "The SRA says free and paid tools may both risk confidentiality, and privilege may be permanently waived. The Upper Tribunal said client letters in an open tool such as ChatGPT breach confidentiality; closed tools that keep information out of the public domain, such as Microsoft Copilot, can summarise without those risks. Client papers: only the tool your company approved.",
+          body: "The SRA says free and paid tools may both risk confidentiality, depending on the provider's terms, settings and technical architecture, and privilege may be permanently waived. The Upper Tribunal said a closed tool such as Microsoft Copilot can summarise without the risks of an open tool such as ChatGPT. Client papers: only the tool your company approved.",
           sources: [SRA, MU],
         },
       ],
@@ -346,7 +352,7 @@ export const FLUENT_MODULE_307: ModuleManifest = {
           body: "In Ayinde a real neutral citation belonged to a different case, about a charity's business rates. Check the citation opens the case named, not just a case.",
           sources: [AY],
         },
-        { title: "It says that", tag: "Right point", tint: "warn", body: "Read the paragraph cited. The question is whether it is relevant and advances your argument, not only whether the case exists.", sources: [SRA] },
+        { title: "It says that, and still stands", tag: "Right point", tint: "warn", body: "Read the paragraph cited: is it relevant, and does it advance your argument? Then check it has not been appealed or overruled. Find Case Law says some appeal judgments may not be on it.", sources: [SRA, FCL] },
         {
           title: "The quote is word for word",
           tag: "Exact words",
@@ -381,7 +387,7 @@ export const FLUENT_MODULE_307: ModuleManifest = {
       prove: [
         {
           kind: "choose",
-          scenario: "The tool cites a case with a neat neutral citation. Find Case Law has nothing under its name or citation.",
+          scenario: "The tool cites a case with a neat neutral citation. Find Case Law has nothing under its name or citation, and your law reports database has nothing either.",
           stem: "What do you do?",
           options: ["Leave it out, find the point elsewhere.", "Keep it: the citation looks genuine enough.", "Ask the tool if the case is real."],
           answer: 0,

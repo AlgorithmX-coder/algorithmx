@@ -57,7 +57,12 @@ describe("AI Fluent 306, Audit: a summary is not evidence", () => {
     expect(text).toMatch(/method itself falls short of the auditing standards/);
     expect(text).toMatch(/prewritten prompt from a library/);
     expect(text).toMatch(/complete and accurate by reading the board minutes/);
-    expect(text).toMatch(/reviewing the minutes of board meetings/);
+    /* fact check 16 December: ISA (UK) 501 para 9 says "shall": a requirement, not one option */
+    expect(text).toMatch(/requires auditors to review the minutes of board meetings, among other procedures/);
+    expect(text).not.toMatch(/as one way to find claims/);
+    /* the FRC says prompts may be central or the audit team's: say it is this company's way */
+    expect(all).not.toMatch(/The method for client files is set centrally\./);
+    expect(all).toMatch(/Your company sets the method for client files centrally, with a prompt library\./);
     expect(rules.cards!.flatMap((c) => (c.sources ?? []).map((s) => s.href))).toEqual([FRC, FRC, ISA501]);
     /* scepticism and automation bias, and the unflagged items, are the FRC's words too */
     const linked = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));

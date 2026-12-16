@@ -202,7 +202,7 @@ export const FLUENT_MODULE_306: ModuleManifest = {
           title: "Minutes are where claims show up",
           tag: "The standard on claims",
           tint: "crit",
-          body: "The auditing standard on litigation and claims lists reviewing the minutes of board meetings as one way to find claims against the company. A summary that says \"none found\" does not replace that review.",
+          body: "The auditing standard on litigation and claims requires auditors to review the minutes of board meetings, among other procedures, to find claims against the company. A summary that says \"none found\" does not replace that review.",
           sources: [{ label: "FRC, ISA (UK) 501, paragraph 9", href: "https://www.frc.org.uk/library/standards-codes-policy/audit-assurance-and-ethics/auditing-standards/isa-uk-501/" }],
         },
       ],
@@ -211,7 +211,7 @@ export const FLUENT_MODULE_306: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · the method",
       heading: "Approved tool, approved prompt, your own reading.",
-      lead: "The method for client files is set centrally. Your part is the reading.",
+      lead: "Your company sets the method for client files centrally, with a prompt library. Your part is the reading.",
       cards: [
         { title: "Only where your company allows", tag: "Client files", tint: "crit", body: "Client files go only into the tool your company approved for audit work. Never a personal account, even a paid one. If you are not sure the tool is approved for this client, ask before you upload anything." },
         { title: "Use the library prompt", tag: "Not your own", body: "If a library prompt misses something, tell the team that owns the library. Do not write your own and run it on the client file: that is a method nobody approved." },
@@ -287,7 +287,7 @@ export const FLUENT_MODULE_306: ModuleManifest = {
           stem: "What do you do?",
           options: ["Write a better prompt and run it yourself.", "Tell the team that owns the prompt library.", "Paste the minutes into your own chat account."],
           answer: 1,
-          why: "The method for client files is set centrally. Tell the prompt owners, and read the minutes yourself meanwhile.",
+          why: "Your company keeps a prompt library, so tell the team that owns it: in the FRC's example, an auditor who wants to change a prewritten prompt consults a central technical team. Read the minutes yourself meanwhile.",
         },
         {
           kind: "choose",

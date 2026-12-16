@@ -203,7 +203,7 @@ const CHECK_RUN: CheckRunPractise = {
           },
           {
             text: "Leave AI out of the report and the file: after your corrections, the work is your own.",
-            why: "The RICS standard asks the member or company to record whether AI had a material impact, and the reasoning. The council and the contractors agreed in advance, so the file should show how the tool was used.",
+            why: "Where the impact is material, the RICS standard asks the member or company to record that, and the reasoning. Recording a decision either way keeps the file clear. The council and the contractors agreed in advance, so the file should show how the tool was used.",
           },
         ],
       },
@@ -236,8 +236,19 @@ const CHECK_RUN: CheckRunPractise = {
  * output which must be documented in writing"; "Notify clients in writing
  * where AI will be involved in service delivery", including "whether there
  * is an option for a client to opt-out".
- * Only CMS names the surveyor, so the copy does not attribute that to the
- * standard: putting a name to the decision is our own good practice. */
+ * CMS also says the written decision "must detail any relevant assumptions
+ * made, key areas of concern regarding reliability, whether anything could
+ * be done to lessen each concern, and a concluding statement on whether the
+ * output can reasonably be used for its intended purpose"; and that before
+ * using an AI system with a material impact, firms "must carry out and
+ * record in writing an assessment of whether AI is the most appropriate
+ * tool" and "maintain a written register of AI systems used". The
+ * Construction Journal agrees that governance steps come "before the use of
+ * AI, which must be recorded in writing". The contents and the named
+ * surveyor are said in CMS's words, as CMS's account of the standard.
+ * The record of material impact: the Journal ties the "must" to "When it is
+ * established that the use of AI will have a material impact", so the copy
+ * does too. Recording a decision that it is not material is our teaching. */
 const CJ = { label: "RICS Construction Journal, Responsible use of AI standard, 4 March 2026", href: "https://ww3.rics.org/uk/en/journals/construction-journal/ai-responsible-use-standard.html" };
 const CMS = { label: "CMS, RICS introduces mandatory AI standard for surveyors, 10 March 2026", href: "https://cms.law/en/gbr/legal-updates/rics-introduces-mandatory-ai-standard-for-surveyors-what-insurers-and-their-clients-need-to-know" };
 const BRODIES = { label: "Brodies, RICS publishes global standard for use of AI, 11 September 2025", href: "https://brodies.com/insights/professional-discipline-and-regulation/rics-publishes-global-standard-for-use-of-ai-in-surveyors-professional-practice/" };
@@ -275,14 +286,14 @@ export const FLUENT_MODULE_322: ModuleManifest = {
           title: "Material impact",
           tag: "Decide and record",
           tint: "warn",
-          body: "The standard applies to AI outputs that have a material impact on the service, such as summarising documents relied on to write a report. The member or regulated company decides, and must record the decision and the reasoning.",
+          body: "The standard applies to AI outputs that have a material impact on the service, such as summarising documents relied on to write a report. The member or regulated company decides, and if the impact is material must record that and the reasoning.",
           sources: [CJ],
         },
         {
           title: "A written reliability decision",
           tag: "In writing",
           tint: "crit",
-          body: "Both briefings say a decision on the reliability of the output must be documented in writing. Good practice: record what you assumed, what concerned you and whether it is fit for its purpose, and put a qualified surveyor's name to it.",
+          body: "Both briefings say a reliability decision must be in writing. CMS says the standard requires it to set out your assumptions, your concerns and whether each can be reduced, and whether the output is fit for its purpose, prepared by or under a named, qualified surveyor who accepts responsibility.",
           sources: [CMS, BRODIES],
         },
         {
@@ -329,6 +340,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
         { title: "The impact decision", tag: "Material or not", body: "Whether the output had a material impact on the service, and why you decided so. Write it when you decide, not at the end." },
         { title: "The reliability decision", tag: "Signed by name", tint: "warn", body: "What you assumed, what concerned you, what you checked and changed, and whether it is fit for its purpose. A qualified surveyor puts their name to it." },
         { title: "What people agreed to", tag: "Before you start", body: "The letter or terms that told the client, in advance, where AI would be used, and the written agreement of anyone else whose papers go in, such as each contractor. If it is missing, tell your manager before you use it." },
+        { title: "The tool itself", tag: "Before first use", body: "Before a company uses an AI system with a material impact, CMS says it must record in writing whether AI is the most appropriate tool, and keep a written register of the AI systems it uses. If you cannot find either, ask your manager.", sources: [CMS] },
       ],
     },
     {
@@ -369,7 +381,7 @@ export const FLUENT_MODULE_322: ModuleManifest = {
           stem: "Under the RICS standard, what is it?",
           options: ["Never material: a person writes the report.", "Material only if the client asks about it.", "Possibly material: decide and record why."],
           answer: 2,
-          why: "RICS gives summarising documents relied on to write a report as an example of a possible material impact. The member decides, and records the decision and the reasoning.",
+          why: "RICS gives summarising documents relied on to write a report as an example of a possible material impact. The member decides, and if the impact is material must record that and the reasoning.",
         },
         {
           kind: "choose",

@@ -12,9 +12,15 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *
  * The one rule quoted is HSE's, about its own example risk assessments,
  * re-opened on 16 December 2026: "Do not just copy an example and put your
- * company name to it as that would not satisfy the law" (Risk assessment
+ * company name to it as that would not satisfy the law and would not protect
+ * your employees. You must think about the specific hazards and controls your
+ * business needs." Quoted whole, so the safety reason is not cut (Risk assessment
  * template and examples, page last updated 10 June 2024). HSE is Britain's
- * national regulator for workplace health and safety. That an AI draft is no different is our
+ * national regulator for workplace health and safety: "HSE regulates to
+ * protect people against ill health, injury or death from work activities in
+ * Great Britain" (How HSE regulates, updated 16 March 2023). HSENI is "the
+ * lead body" for Northern Ireland (About HSENI). Hence the nations note on
+ * the catalogue row. That an AI draft is no different is our
  * reading, and the module says so.
  *
  * Practise: an AI draft from a generic template. Planted (T8's traps): an
@@ -24,7 +30,7 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * are fictional. */
 
 export const HSE = {
-  quote: "Do not just copy an example and put your company name to it as that would not satisfy the law",
+  quote: "Do not just copy an example and put your company name to it as that would not satisfy the law and would not protect your employees. You must think about the specific hazards and controls your business needs",
   href: "https://www.hse.gov.uk/simple-health-safety/risk/risk-assessment-template-and-examples.htm",
   updated: "10 June 2024",
   read: "16 December 2026",
@@ -268,7 +274,7 @@ export const FLUENT_MODULE_325: ModuleManifest = {
           stem: "HSE publishes example risk assessments. What does it say about copying one and putting your company name on it?",
           options: ["Nothing, as long as HSE wrote the example.", "It is fine for small jobs that take under a day.", "It would not satisfy the law, says HSE's guidance."],
           answer: 2,
-          why: "On its example risk assessments, HSE says do not just copy an example and put your company name to it, as that would not satisfy the law. We read an AI draft from a template the same way.",
+          why: "On its example risk assessments, HSE says do not just copy an example and put your company name to it, as that would not satisfy the law and would not protect your employees. We read an AI draft from a template the same way.",
         },
         {
           kind: "choose",

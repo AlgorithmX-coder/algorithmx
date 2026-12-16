@@ -198,6 +198,18 @@ describe("AI Fluent 303, Match it, query it, do not pay it yet", () => {
     expect(screens.filter((s) => s.kind === "prove")).toHaveLength(5);
   });
 
+  it("never sends the email before the invoice it names, and never pays before the invoice is corrected (fact check 16 December)", () => {
+    const dayOf = (meta: string) => Number(/(\d+) November 2026/.exec(meta)![1]);
+    expect(dayOf(doc("email").meta!)).toBeGreaterThanOrEqual(dayOf(P.docs.find((d) => d.tab === "INV-20577.pdf")!.meta!));
+    const prove = block.prove.find((q) => q.kind === "choose" && /45 received/.test(q.scenario ?? ""));
+    if (!prove || prove.kind !== "choose") throw new Error("prove");
+    expect(prove.options[prove.answer]).toBe("Query it, and pay once it is corrected.");
+    expect(prove.why).toContain("Do not pay until the invoice is corrected.");
+    const practise = strings(P.steps).join("\n");
+    expect(practise).not.toMatch(/Pay for what came|pay only for what arrived/i);
+    expect(practise).toContain("Do not pay until the invoice is corrected");
+  });
+
   it("says the company allows bank details before the learner attaches them (the account rule)", () => {
     expect(P.scene).toContain("Your company has said supplier bank details can go into its {{tool}} account.");
     const help = M.learn.find((L) => L.kind === "cards" && L.eyebrow.includes("where AI helps"));
