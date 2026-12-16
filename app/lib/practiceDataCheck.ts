@@ -1,5 +1,6 @@
-import { realDataMatches, realDataStopLine } from "@/app/ai-cleared/engine/rules";
-import { practisesOf, resolveTrack, type DataPack, type Track } from "@/app/ai-cleared/engine/types";
+import { realDataStopLine } from "@/app/ai-cleared/engine/rules";
+import { practisesOf, resolveTrack, type Track } from "@/app/ai-cleared/engine/types";
+import { practiceDataHit } from "@/app/ai-cleared/engine/practiceData";
 import type { CourseSlug } from "@/app/ai-cleared/engine/courses";
 import { manifestFor } from "@/app/lib/courseModules";
 
@@ -21,34 +22,8 @@ import { manifestFor } from "@/app/lib/courseModules";
  *
  * On a hit the caller answers 422 with practiceStopLine() and nothing else:
  * no model call, no allowance spent, and the learner's text is neither
- * logged nor sent back. */
-
-const NO_PACK: DataPack = { facts: "", entities: [] };
-
-const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
-
-/** Every string inside a value, depth first. */
-function strings(value: unknown, out: string[] = []): string[] {
-  if (typeof value === "string") out.push(value);
-  else if (Array.isArray(value)) for (const v of value) strings(v, out);
-  else if (value && typeof value === "object") for (const v of Object.values(value)) strings(v, out);
-  return out;
-}
-
-const supplied = new WeakMap<object, Set<string>>();
-
-/** The identifiers a practice supplies, normalised. */
-function suppliedIdentifiers(practice: object | undefined, pack: DataPack): Set<string> {
-  const key = practice ?? pack;
-  const cached = supplied.get(key);
-  if (cached) return cached;
-  const set = new Set<string>();
-  for (const s of [pack.facts, ...strings(practice)]) {
-    for (const m of realDataMatches(s, NO_PACK)) set.add(normalise(m.text));
-  }
-  supplied.set(key, set);
-  return set;
-}
+ * logged nor sent back. The rule itself is practiceDataHit
+ * (app/ai-cleared/engine/practiceData.ts), shared with the browser. */
 
 /** What the first identifier the practice does not supply looks like
  *  ("an email address"), or null when every text is clear. */
@@ -62,15 +37,8 @@ export function practiceDataCheck(args: {
 }): string | null {
   const manifest = manifestFor(args.course, args.module);
   const block = manifest ? resolveTrack(manifest, args.track).block : undefined;
-  const pack = block?.dataPack ?? NO_PACK;
   const practice = block ? practisesOf(block)[args.practise ?? 0] : undefined;
-  const allowed = suppliedIdentifiers(practice, pack);
-  for (const text of args.texts) {
-    for (const m of realDataMatches(text, pack)) {
-      if (!allowed.has(normalise(m.text))) return m.what;
-    }
-  }
-  return null;
+  return practiceDataHit(practice, block?.dataPack, args.texts);
 }
 
 /** The line the learner sees on a 422, naming only the kind of thing. */

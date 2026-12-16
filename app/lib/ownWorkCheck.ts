@@ -1,19 +1,28 @@
-import { unbracketedRealData } from "@/app/ai-cleared/engine/rules";
-import { practisesOf, resolveTrack, type Track } from "@/app/ai-cleared/engine/types";
+import { ownWorkInsideLine, ownWorkStopLine, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
+import { ownWorkLine } from "@/app/ai-cleared/engine/practiceData";
+import { practisesOf, resolveTrack, type LoopPractise, type TrackBlock, type Track } from "@/app/ai-cleared/engine/types";
 import { manifestFor } from "@/app/lib/courseModules";
+import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
 
 /* AI Fluent practice on the learner's own work (LoopPractise.bracketCheck,
  * the library's last module): real details belong in [square brackets].
- * Run on the server after the practice data check (practiceDataCheck.ts),
- * on every turn the learner typed, by both AI Fluent routes, before any
- * model call. The practice is found from the server's own manifest, never
- * from the request. A practice without bracketCheck is not affected. */
+ * The practice is found from the server's own manifest, never from the
+ * request. A practice without bracketCheck is not affected. */
 
-export function ownWorkCheck(args: { module: number; track: Track; practise?: number; texts: string[] }): string | null {
+type SendArgs = { module: number; track: Track; practise?: number; texts: string[] };
+
+function ownWorkPractice(args: SendArgs): { practice: LoopPractise; block: TrackBlock } | null {
   const manifest = manifestFor("ai-fluent", args.module);
   if (!manifest) return null;
-  const practice = practisesOf(resolveTrack(manifest, args.track).block)[args.practise ?? 0];
-  if (practice?.kind !== "loop" || !practice.bracketCheck) return null;
+  const { block } = resolveTrack(manifest, args.track);
+  const practice = practisesOf(block)[args.practise ?? 0];
+  return practice?.kind === "loop" && practice.bracketCheck ? { practice, block } : null;
+}
+
+/** On an own-work practice, what the first real detail outside [square
+ *  brackets] looks like ("a phone number"); else null. */
+export function ownWorkCheck(args: SendArgs): string | null {
+  if (!ownWorkPractice(args)) return null;
   for (const text of args.texts) {
     const what = unbracketedRealData(text);
     if (what) return what;
@@ -21,7 +30,17 @@ export function ownWorkCheck(args: { module: number; track: Track; practise?: nu
   return null;
 }
 
-/** The line the learner sees on a 422, naming only the kind of thing. */
-export function ownWorkStopLine(what: string): string {
-  return `That looks like ${what}. Put real details in square brackets, like [client email], and send it again.`;
+/** The line a send in an AI Fluent practice is stopped with (422), or null
+ *  to let it through. Both AI Fluent routes run it on every turn the
+ *  learner typed, before any model call. On the learner's own work, the
+ *  browser's own rule and wording (ownWorkLine): brackets first, then
+ *  anything real-looking even inside them. Any other practice: the
+ *  practice data check. */
+export function fluentSendStop(args: SendArgs): string | null {
+  const own = ownWorkPractice(args);
+  if (own) return ownWorkLine(own.practice, own.block.dataPack, args.texts);
+  const real = practiceDataCheck({ course: "ai-fluent", ...args });
+  return real ? practiceStopLine(real) : null;
 }
+
+export { ownWorkInsideLine, ownWorkStopLine };

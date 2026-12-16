@@ -121,18 +121,19 @@ export async function gradeFluent(input: FluentGradeInput, hooks: FluentGradeHoo
   const rubric = loop.turns[turnIndex]?.rubric;
   const pack = block.dataPack;
 
-  /* The practice data check, the same one the route runs first, over
-     every turn the learner typed (never the replies). */
-  const real = practiceDataCheck({ course: "ai-fluent", module: input.module, track: input.track, practise: input.practise, texts: turns });
-  if (real) return { halted: real };
-
-  /* Own work: a real detail outside [square brackets] is never graded. */
+  /* Own work: a real detail outside [square brackets] is never graded.
+     Checked first, as the routes do (app/lib/ownWorkCheck). */
   if (loop.bracketCheck) {
     for (const t of turns) {
       const halted = unbracketedRealData(t);
       if (halted) return { halted };
     }
   }
+
+  /* The practice data check, the same one the route runs, over every turn
+     the learner typed (never the replies). */
+  const real = practiceDataCheck({ course: "ai-fluent", module: input.module, track: input.track, practise: input.practise, texts: turns });
+  if (real) return { halted: real };
 
   /* The leak layer sits under every Fluent send. */
   if (pack) {
