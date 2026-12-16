@@ -19,16 +19,27 @@
  * sideways. */
 
 import "./photo.css";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { CheckRunPhoto, CheckRunPhotoLine } from "@/app/ai-cleared/engine/types";
 import { photoRuns } from "./photoText";
 
 function Seven() {
-  /* a long, nearly upright stem and a short, faint top stroke */
+  /* One pen stroke, the way a seven is written: a top stroke made with the
+   * pen barely touching, fading in from the left, that runs on into a long,
+   * nearly upright stem. Fitted, the faint part is easy to miss and the
+   * figure passes for a one; zoomed in, the top is plain. */
+  const id = useId();
   return (
     <svg className="fck-ph-7" viewBox="0 0 50 100" aria-hidden="true" focusable="false">
-      <path d="M6 17 L34 11" className="fck-ph-7-top" />
-      <path d="M34 11 C 32 40, 29 68, 27 92" className="fck-ph-7-stem" />
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="36" y2="0">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.42" />
+          <stop offset="0.8" stopColor="currentColor" stopOpacity="0.6" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      <path d="M2 15 C 13 13, 25 11, 36 9" className="fck-ph-7-top" stroke={`url(#${id})`} />
+      <path d="M36 9 C 33 38, 30 66, 27 94" className="fck-ph-7-stem" />
     </svg>
   );
 }

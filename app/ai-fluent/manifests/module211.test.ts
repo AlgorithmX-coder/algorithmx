@@ -107,7 +107,7 @@ describe("AI Fluent 211, Photos, pictures and handwriting", () => {
     expect(ph.photo!.lines.map((l) => l.key)).toEqual(["p-mon", "p-tue", "p-wed", "p-thu", "p-fri", "p-code"]);
     /* the 7 that passes for a 1 is drawn only on Tuesday */
     for (const l of ph.photo!.lines) expect(l.text.includes("{7}"), l.key).toBe(l.key === "p-tue");
-    expect(board("p-tue").label).toContain(`Unit ${UNIT}, written with a short, faint top stroke`);
+    expect(board("p-tue").label).toBe(`Tuesday 19, Unit ${UNIT}, the top of the ${UNIT} is faint, Brookside, fire door check, Aisha`);
     expect(board("p-fri").label).toBe("Friday 22, a smudged line, then Kit");
     expect(board("p-code").label).toContain(CODE);
     for (const l of ph.photo!.lines) expect(l.label.length, l.key).toBeGreaterThan(10);

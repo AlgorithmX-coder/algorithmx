@@ -59,10 +59,10 @@ button.fck-ph-l:disabled { cursor: default; }
 .fck-ph-l[data-corner="1"] { font-size: 0.6em; font-weight: 500; opacity: 0.85; }
 
 /* a seven that passes for a one at a glance */
-.fck-ph-7 { display: inline-block; width: 0.42em; height: 0.9em; margin: 0 0.02em; vertical-align: -0.12em; overflow: visible; }
-.fck-ph-7 path { fill: none; stroke: currentColor; stroke-linecap: round; }
-.fck-ph-7-stem { stroke-width: 8; }
-.fck-ph-7-top { stroke-width: 6; opacity: 0.6; }
+.fck-ph-7 { display: inline-block; width: 0.4em; height: 0.66em; margin: 0 0.02em; vertical-align: -0.02em; overflow: visible; }
+.fck-ph-7 path { fill: none; stroke-linecap: round; }
+.fck-ph-7-stem { stroke: currentColor; stroke-width: 10; }
+.fck-ph-7-top { stroke-width: 7; }
 
 /* a rubbed-out patch: a grey wipe over the ghost of a word */
 .fck-ph-smear { position: relative; display: inline-block; width: 4.2em; height: 1em; margin: 0 0.15em; vertical-align: -0.15em; }
