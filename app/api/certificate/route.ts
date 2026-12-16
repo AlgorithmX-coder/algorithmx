@@ -133,9 +133,10 @@ export async function GET(req: NextRequest) {
 
   /* The accreditation slot (app/lib/accreditation.ts), on the week 20
      certificate only: that one is the course completed, the others are
-     milestones on the way. Nothing at all while the switch is off. */
+     milestones on the way. The line, and the YLEA seal on the right above
+     the week count. Nothing at all while the switch is off. */
   if (milestone.week === 20) {
-    drawAccreditation(doc, accreditationsFor("cyber-heroes"), { x: CX, y: 166, colour: "#8a5400", align: "center", size: 10 });
+    drawAccreditation(doc, accreditationsFor("cyber-heroes"), { x: CX, y: 166, colour: "#8a5400", align: "center", size: 10, logosRight: 283, logosTop: 158 });
   }
 
   // PDF metadata

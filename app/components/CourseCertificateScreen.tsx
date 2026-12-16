@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { courseSignInUrl, type ConsumerCourseSlug } from "@/app/lib/courseAccess";
-import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
+import { accreditationShown, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSE_CERTIFICATES, COURSE_CERTIFICATE_COPY, courseCertificateFor, type CourseCertificateKey } from "@/app/lib/courseCertificate";
 import LightTable, { type LightTableLook } from "@/app/ai-cleared/certificate/LightTable";
 
@@ -67,7 +67,7 @@ export default async function CourseCertificateScreen({ course }: { course: Excl
       note="The certificate stays on your account, so you can download it again at any time."
       download={`/api/course-certificate?course=${course}`}
       emailPost={{ url: "/api/course-certificate", body: { course } }}
-      accreditation={accreditationsFor(def.sheet).map(accreditationLine)}
+      accreditation={accreditationsFor(def.sheet).map(accreditationShown)}
       foot={[screen.foot]}
       ask={{ label: "Questions about your certificate:", address: "support@algorithmx.co.uk" }}
       fine={[copy.fine, "AlgorithmX · algorithmx.io"]}

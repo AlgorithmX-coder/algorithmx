@@ -28,6 +28,7 @@ import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
 import { ExplorersMark, OpsMark } from "@/app/components/course-home/marks";
 import { DeskTile } from "@/app/desk-ready/DeskLogo";
+import type { AccreditationShown } from "@/app/lib/accreditation";
 import { useEffect, useState } from "react";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./light-table.css";
@@ -68,8 +69,8 @@ export interface LightTableProps {
   download: string;
   /** The POST that emails the copy. */
   emailPost: { url: string; body: Record<string, unknown> };
-  /** The accreditation lines (empty while the switch is off). */
-  accreditation: string[];
+  /** The accreditation lines and seals (empty while the switch is off). */
+  accreditation: AccreditationShown[];
   /** The footer's words. */
   foot: string[];
   /** "Questions about your seat: " and the address to write to. */
@@ -267,7 +268,7 @@ export default function LightTable(p: LightTableProps) {
                       {p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd className={f.label === "Serial" ? "serial" : undefined}>{f.value}</dd></div>)}
                     </dl>
                     {p.accreditation.length > 0 && (
-                      <div className="accred">{p.accreditation.map((a) => <span key={a}>{a}</span>)}</div>
+                      <div className="accred">{p.accreditation.map((a) => <span key={a.line}>{a.seal && <img className="accred-seal" src={a.seal} alt={a.alt} />}{a.line}</span>)}</div>
                     )}
                   </div>
                   <div className="sign">

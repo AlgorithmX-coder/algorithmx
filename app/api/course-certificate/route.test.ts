@@ -166,10 +166,11 @@ describe("/api/course-certificate", () => {
     expect((await get("course=pro&childProfileId=kid1")).status).toBe(404);
   });
 
-  it("prints no accreditation while the switch is off", async () => {
+  it("prints the course's CPD reference now the switch is on (owner, 2026-12-16)", async () => {
     m.progress.adult = allDone();
     const text = await pdfText(await get("course=pro"));
-    expect(text).not.toMatch(/accredit|CPD|YLEA/i);
+    expect(text).toContain("CPD26-803");
+    expect(text).not.toContain("CPD26-126");
   });
 });
 

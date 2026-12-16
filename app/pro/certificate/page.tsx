@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { courseSignInUrl } from "@/app/lib/courseAccess";
 import { fmtDate } from "@/app/lib/aiClearedCertificate";
-import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
+import { accreditationShown, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSE_CERTIFICATES, PRO_CHIPS, PRO_SUMMARY, courseCertificateFor, hoursLabel } from "@/app/lib/courseCertificate";
 import { PRO_MODULE_COUNT, PRO_TOPIC_MINUTES } from "../learn/proCourse";
 import LightTable from "@/app/ai-cleared/certificate/LightTable";
@@ -52,7 +52,7 @@ export default async function ProCertificatePage() {
       note="Course length is the study time the lessons set out. The certificate stays on your account, so you can download it again at any time."
       download="/api/course-certificate?course=pro"
       emailPost={{ url: "/api/course-certificate", body: { course: "pro" } }}
-      accreditation={accreditationsFor("cyber-pro").map(accreditationLine)}
+      accreditation={accreditationsFor("cyber-pro").map(accreditationShown)}
       foot={["Cyber Pro by AlgorithmX. Every lab runs in your browser on practice data."]}
       ask={{ label: "Questions about your certificate:", address: "support@algorithmx.co.uk" }}
       fine={["Course length is the study time the lessons set out.", "AlgorithmX · algorithmx.io"]}
