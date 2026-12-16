@@ -60,5 +60,6 @@ function countOf(pr: Practise): string {
     case "taskRun": return `${pr.approvals.length} approvals`;
     case "weekRun": return `${pr.mails.length} emails`;
     case "fileDesk": return `${pr.files.length} files`;
+    case "helper": return `${pr.files.length} files, ${pr.questions.length} test questions`;
   }
 }

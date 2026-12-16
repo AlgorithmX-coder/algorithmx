@@ -24,6 +24,7 @@ import FluentCheckRun from "@/app/corporate-v2/modules/fluent-checkrun/CheckRunE
 import FluentTaskRun from "@/app/corporate-v2/modules/fluent-taskrun/TaskRunEntry";
 import FluentWeekRun from "@/app/corporate-v2/modules/fluent-week/WeekRunEntry";
 import FluentFileDesk from "@/app/corporate-v2/modules/fluent-files/FileDeskEntry";
+import FluentHelper from "@/app/corporate-v2/modules/fluent-helper/HelperEntry";
 
 /* Every practice kind the manifests use, mapped to its v2 component. A
  * kind still on the placeholder shows a clearly labelled stand-in. To add
@@ -68,6 +69,7 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   taskRun: { component: FluentTaskRun as PracticeComponent, built: () => true },
   weekRun: { component: FluentWeekRun as PracticeComponent, built: () => true },
   fileDesk: { component: FluentFileDesk as PracticeComponent, built: () => true },
+  helper: { component: FluentHelper as PracticeComponent, built: () => true },
 };
 
 export function practiceEntry(pr: Practise): PracticeEntry {
