@@ -90,7 +90,8 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
           )}
         </>
       ),
-      verdict: !run.over && chosen ? { tone: TONE[chosen.grade], title: verdictTitle(chosen), body: <p className="cc6-why">{t(chosen.why)}</p> } : null,
+      /* said under the card's buttons too (below), so the page stays where the learner tapped */
+      verdict: !run.over && chosen ? { tone: TONE[chosen.grade], title: verdictTitle(chosen), body: <p className="cc6-why">{t(chosen.why)}</p>, onScreen: true } : null,
       hint: run.over ? undefined : chosen && !wrong ? undefined : "The buttons are on the card",
       back: onBack,
       next: run.over

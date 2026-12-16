@@ -254,9 +254,9 @@ export default function PdfViewer({ fileName, pages, onCopy, onSelectionChange, 
           <span className="pdfv-sep" />
           <button type="button" className="pdfv-ib" aria-label="Zoom out" onClick={() => setZoom((v) => Math.max(0, v - 1))}><I d={IC.minus} /></button>
           <button type="button" className="pdfv-ib" aria-label="Zoom in" onClick={() => setZoom((v) => Math.min(ZOOMS.length - 1, v + 1))}><I d={IC.plus} /></button>
-          <span className="pdfv-sep" />
-          <button type="button" className="pdfv-ib" aria-label="Page fit" onClick={() => setZoom(2)}><I d={IC.fit} /></button>
-          <button type="button" className="pdfv-ib" aria-label="Rotate"><I d={IC.rotate} /></button>
+          <span className="pdfv-sep pdx-wide" />
+          <button type="button" className="pdfv-ib pdx-wide" aria-label="Page fit" onClick={() => setZoom(2)}><I d={IC.fit} /></button>
+          <button type="button" className="pdfv-ib pdx-wide" aria-label="Rotate"><I d={IC.rotate} /></button>
         </span>
         <span className="pdfv-c">
           <button type="button" className="pdfv-tool" aria-label="Read aloud"><I d={IC.read} />Read aloud</button>
@@ -267,8 +267,8 @@ export default function PdfViewer({ fileName, pages, onCopy, onSelectionChange, 
         </span>
         <span className="pdfv-r">
           <button type="button" className={`pdfv-ib ${findOpen ? "pdx-on" : ""}`} aria-label="Find" onClick={() => setFindOpen((v) => !v)}><I d={IC.search} /></button>
-          <button type="button" className="pdfv-ib" aria-label="Print"><I d={IC.print} /></button>
-          <button type="button" className="pdfv-ib" aria-label="Save"><I d={IC.save} /></button>
+          <button type="button" className="pdfv-ib pdx-wide" aria-label="Print"><I d={IC.print} /></button>
+          <button type="button" className="pdfv-ib pdx-wide" aria-label="Save"><I d={IC.save} /></button>
           <button type="button" className="pdfv-ib" aria-label="More options"><I d={IC.more} /></button>
         </span>
       </div>
