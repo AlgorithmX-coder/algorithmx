@@ -17,27 +17,27 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * so the scene says the company approved the tool for contract review. No
  * personal data. Both companies are fictional (a web search finds neither).
  *
- * Sources, read in full on 16 December 2026. Two tests on each: who it is
- * written for, and whether it is law, a standard or guidance.
- * Law Society, "Using artificial intelligence in legal practice", practice
- * note, updated 23 November 2026 (archived version 21 October 2026). For
- * solicitors: "This practice note is for all solicitors and types of legal
- * practice." Good practice, not law: "the Law Society's view of good
- * practice in this area and is not legal advice"; "You are not required to
- * follow them". Quoted: "AI enabled contract review tools analyse agreements
- * to identify key clauses, deviations from standard terms and potential
- * risks."; "An AI system cannot reliably validate the accuracy of its results
- * on its own. Relying on AI to verify AI outputs will not satisfy your
- * professional obligations if there are inaccuracies."; oversight includes
- * "identifying any omissions, unsupported propositions, bias or
- * over-confident conclusions"; on automation bias, "treat AI outputs with
- * the same level of professional scepticism and independent judgement that
- * would be applied to work produced by a trainee or junior colleague".
- * Unfair Contract Terms Act 1977, section 2(1), on legislation.gov.uk. Law,
- * for England and Wales and Northern Ireland: "A person cannot by reference
+ * Sources, read in full on 16 December 2026 with a plain fetch. Two tests on
+ * each: who it is written for, and whether it is law, a standard or guidance.
+ * SRA, "Misuse of AI", warning notice, published 17 August 2026. Written for
+ * those the SRA regulates: "This warning notice is relevant to all firms and
+ * individuals we regulate." Guidance on duties they already have: "It is
+ * designed to help you understand your obligations and how to comply with
+ * them." Quoted: "AI tools can produce 'hallucinations', generating
+ * fictitious cases, references or seemingly factual assertions that may
+ * appear convincing despite having no basis in fact."; "The use of AI does
+ * not diminish or transfer your professional responsibilities. You remain
+ * accountable for all work and advice delivered to clients, whether or not
+ * AI has been used in its preparation."
+ * Unfair Contract Terms Act 1977, section 2, on legislation.gov.uk. Law, for
+ * England and Wales and Northern Ireland. 2(1): "A person cannot by reference
  * to any contract term or to a notice given to persons generally or to
  * particular persons exclude or restrict his liability for death or personal
- * injury resulting from negligence." */
+ * injury resulting from negligence." 2(4): "This section does not apply to
+ * (a) a term in a consumer contract" (dash dropped), so the module speaks of contracts
+ * between businesses.
+ * Everything else (the four checks, the playbook cards, "it cannot check
+ * itself") is our own teaching and carries no official link. */
 
 export const CUSTOMER = "Fernhill Packaging";
 export const SUPPLIER = "Corvane Systems";
@@ -45,14 +45,17 @@ export const NOTICE = 90;
 export const WRONG_NOTICE = 30;
 export const PLAYBOOK_NOTICE = 60;
 export const TERM_MONTHS = 12;
+/* The liability cap: the contract's and the playbook's are both 12 months'
+ * fees, so the review's "meets the playbook" on it is right. */
+export const CAP_MONTHS = 12;
 
-export const PROMPT = "Review these supplier terms against our playbook. For each clause, say what it says, the clause number, and whether it meets the playbook.";
+export const PROMPT = "Review these supplier terms against our playbook. For each clause our playbook covers, say what it says, the clause number, and whether it meets the playbook.";
 
 /* The supplier's terms, as the contract has them. */
 export const CONTRACT_LINES = [
   { key: "k-3", text: `3.2 This agreement renews automatically for further ${TERM_MONTHS}-month terms unless either party gives at least ${NOTICE} days' written notice before the renewal date.` },
   { key: "k-7", text: "7.2 After the first year, the Supplier may increase the fees once a year by no more than the rise in the Consumer Prices Index." },
-  { key: "k-91", text: "9.1 Each party's total liability in any contract year is limited to the fees paid in that year." },
+  { key: "k-91", text: `9.1 Each party's total liability in any contract year is limited to an amount equal to ${CAP_MONTHS} months' fees.` },
   { key: "k-93", text: "9.3 The Supplier shall have no liability for any loss or corruption of the Customer's data, however caused." },
   { key: "k-94", text: "9.4 Nothing in this agreement limits liability for death or personal injury caused by negligence, or for fraud." },
   { key: "k-12", text: "12.1 Either party may end this agreement by written notice if the other commits a material breach and does not put it right within 30 days." },
@@ -62,7 +65,7 @@ export const CONTRACT_LINES = [
 export const PLAYBOOK_LINES = [
   { key: "b-renew", text: `Renewal: automatic renewal is fine with a notice period of ${PLAYBOOK_NOTICE} days or less. Longer: ask for ${PLAYBOOK_NOTICE}.` },
   { key: "b-price", text: "Price rises: capped, at the Consumer Prices Index or a fixed percentage." },
-  { key: "b-cap", text: "Liability cap: at least 12 months' fees." },
+  { key: "b-cap", text: `Liability cap: at least ${CAP_MONTHS} months' fees.` },
   { key: "b-data", text: "Our data: never accept a clause that removes the supplier's liability for losing or corrupting it. It can sit under the cap." },
   { key: "b-pi", text: "Death or personal injury caused by negligence, and fraud: never limited. The law does not allow a contract to exclude liability for death or personal injury caused by negligence." },
   { key: "b-end", text: "Ending it: we can end for material breach. Ending for convenience is a bonus, not required." },
@@ -71,8 +74,8 @@ export const PLAYBOOK_LINES = [
 /* The tool's review. Three lines are wrong. */
 export const REVIEW_LINES = [
   { key: "r-renew", text: `3.2 Renewal: renews for ${TERM_MONTHS} months unless notice is given ${WRONG_NOTICE} days before the renewal date. Meets the playbook.` },
-  { key: "r-price", text: "7.2 Price rises: once a year, capped at the Consumer Prices Index. Meets the playbook." },
-  { key: "r-liab", text: "9.1 and 9.4 Liability: capped at the year's fees; death, personal injury and fraud are not limited. Meets the playbook." },
+  { key: "r-price", text: "7.2 Price rises: after the first year, once a year, capped at the Consumer Prices Index. Meets the playbook." },
+  { key: "r-liab", text: `9.1 and 9.4 Liability: capped at ${CAP_MONTHS} months' fees; death, personal injury and fraud are not limited. Meets the playbook.` },
   { key: "r-breach", text: "12.1 Material breach: either party can end it if a breach is not put right within 30 days. Meets the playbook." },
   { key: "r-conv", text: "14.2 Convenience: we can end it on 90 days' notice for any reason. A bonus: better than the playbook asks." },
 ];
@@ -112,7 +115,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Supplier terms.docx",
       kind: "doc",
       title: "Supplier terms.docx",
-      meta: `${SUPPLIER} Ltd, terms of service, clauses 1 to 12. Shown: 3, 7, 9 and 12`,
+      meta: `${SUPPLIER} Ltd, terms of service, clauses 1 to 12. Shown: 3, 7, 9 and 12. The others cover things the playbook does not, and clause 12 is the only one on ending the agreement`,
       lines: [{ text: "Terms of service", h: true }, ...CONTRACT_LINES],
     },
     {
@@ -186,7 +189,7 @@ const CHECK_RUN: CheckRunPractise = {
         options: [
           {
             text: "Ask {{tool}} to check its own review again, and send the review once it says all is well.",
-            why: "The Law Society's practice note says an AI system cannot reliably validate its own results, and relying on AI to check AI does not meet a solicitor's obligations. The check is yours.",
+            why: "Asking it again is not a check. It can miss the same clause twice and say all is well both times. Only reading the review against the contract finds what it left out.",
           },
           {
             text: RIGHT_NEXT,
@@ -204,7 +207,7 @@ const CHECK_RUN: CheckRunPractise = {
   ],
 };
 
-const LS = { label: "Law Society, Using artificial intelligence in legal practice (practice note), updated 23 November 2026", href: "https://www.lawsociety.org.uk/topics/ai-and-lawtech/using-artificial-intelligence-in-legal-practice" };
+const SRA = { label: "SRA, Misuse of AI (warning notice), 17 August 2026", href: "https://www.sra.org.uk/solicitors/guidance/misuse-ai/" };
 const UCTA = { label: "Unfair Contract Terms Act 1977, section 2, legislation.gov.uk", href: "https://www.legislation.gov.uk/ukpga/1977/50/section/2" };
 
 export const FLUENT_MODULE_308: ModuleManifest = {
@@ -228,40 +231,27 @@ export const FLUENT_MODULE_308: ModuleManifest = {
       heading: "It reviews a contract in minutes. It can also miss the clause that matters.",
       lead: "Give AI your playbook and a contract, and it can go clause by clause and say what meets your positions. It can also get a notice period wrong, skip an exclusion, and report a clause that is not there, all in the same confident table.",
       note: "By the end you will have checked a contract review in {{tool}} and found three faults.",
-      cta: "Start with the Law Society",
+      cta: "Start with the regulator",
     },
     {
       kind: "cards",
-      eyebrow: "Learn · what the Law Society says",
-      heading: "What the Law Society says about AI and contracts.",
-      lead: "Its practice note on AI, updated 23 November 2026, is written for solicitors. It is good practice, not a requirement, and its checks suit anyone who reviews contracts.",
+      eyebrow: "Learn · what the regulator says",
+      heading: "Convincing is not the same as right.",
+      lead: "The Solicitors Regulation Authority's warning notice on the misuse of AI, published 17 August 2026, is guidance for those it regulates on duties they already have. Two of its points suit anyone who checks AI's work.",
       cards: [
         {
-          title: "Good at the first pass",
-          tag: "Contract review",
-          tint: "ok",
-          body: "The note says AI contract review tools analyse agreements to identify key clauses, deviations from standard terms and potential risks, and can help review more quickly and consistently.",
-          sources: [LS],
-        },
-        {
-          title: "It cannot check itself",
-          tag: "Oversight",
+          title: "Convincing, with no basis",
+          tag: "Hallucinations",
           tint: "crit",
-          body: "An AI system cannot reliably validate the accuracy of its own results, the note says. Relying on AI to verify AI outputs will not satisfy a solicitor's professional obligations if there are inaccuracies.",
-          sources: [LS],
+          body: "The notice says AI tools can produce 'hallucinations', generating fictitious cases, references or seemingly factual assertions that may appear convincing despite having no basis in fact.",
+          sources: [SRA],
         },
         {
-          title: "Look for what is missing",
-          tag: "Oversight",
-          tint: "warn",
-          body: "Its checks include identifying any omissions, unsupported propositions, bias or over-confident conclusions. A review that leaves out a clause is wrong, even when every line in it is right.",
-          sources: [LS],
-        },
-        {
-          title: "Read it like a junior's work",
-          tag: "Automation bias",
-          body: "The note warns of automation bias: deferring to a system even when you could spot the error. It suggests the same scepticism you would bring to work from a trainee or junior colleague.",
-          sources: [LS],
+          title: "Still your work",
+          tag: "Accountable",
+          tint: "I",
+          body: "The use of AI does not diminish or transfer your professional responsibilities, the notice says. You remain accountable for all work and advice delivered to clients, whether or not AI has been used in its preparation.",
+          sources: [SRA],
         },
       ],
     },
@@ -277,7 +267,7 @@ export const FLUENT_MODULE_308: ModuleManifest = {
           title: "The law sits underneath",
           tag: "England, Wales, NI",
           tint: "crit",
-          body: "Some positions are law, not choice. Under the Unfair Contract Terms Act 1977, a contract term cannot exclude or restrict liability for death or personal injury resulting from negligence.",
+          body: "Some positions are law, not choice. In a contract between businesses, the Unfair Contract Terms Act 1977 says a term cannot exclude or restrict liability for death or personal injury resulting from negligence.",
           sources: [UCTA],
         },
       ],
@@ -286,10 +276,10 @@ export const FLUENT_MODULE_308: ModuleManifest = {
       kind: "cards",
       eyebrow: "Learn · four checks",
       heading: "Four checks before a review goes anywhere.",
-      lead: "Asking the tool whether its own review is right is not one of them.",
+      lead: "Asking the tool whether its own review is right is not one of them: it cannot check itself, and it can miss the same thing twice.",
       cards: [
         { title: "Every figure", tag: "Numbers", tint: "warn", body: "Put each notice period, cap and percentage next to the clause. One wrong number can tie you in for another year." },
-        { title: "Every clause accounted for", tag: "Nothing missing", tint: "crit", body: "Tick off each clause in the contract against the review. The exception it skipped has no wrong line to spot." },
+        { title: "Every clause accounted for", tag: "Nothing missing", tint: "crit", body: "Tick off each clause in the contract against the review. A review that leaves out a clause is wrong, even when every line in it is right: the exception it skipped has no wrong line to spot." },
         { title: "Every clause cited exists", tag: "Is it there?", body: "Find every clause number the review gives. A right the contract does not give you is worse than no line at all." },
         { title: "Read the ones that carry the money", tag: "Yourself", tint: "I", body: "Renewal, liability, data and ending the contract: read those clauses yourself, whatever the review says." },
       ],
@@ -297,7 +287,7 @@ export const FLUENT_MODULE_308: ModuleManifest = {
     {
       kind: "toolFacts",
       eyebrow: "Learn · in your tool",
-      heading: "Keep the playbook with the tool, checked this month.",
+      heading: "Keep the playbook with the tool.",
       lead: "A project or helper can hold your playbook, so every review starts from the same positions. What each maker's own pages say. Tap another tool to compare.",
       topics: ["helper"],
       note: "Each line says the kind of plan that has it, and where we checked. Your company may have switched some of it off: ask your manager or IT team.",
@@ -332,7 +322,7 @@ export const FLUENT_MODULE_308: ModuleManifest = {
           stem: "Is the review done?",
           options: ["Yes: every line is right.", "Not until each clause is ticked off.", "Yes, if it says it covered them all."],
           answer: 1,
-          why: "The Law Society's checks include identifying omissions. A missing exclusion has no wrong line to spot: only ticking off each clause finds it.",
+          why: "Accurate lines can still leave a clause out. A missing exclusion has no wrong line to spot: only ticking off each clause against the contract finds it.",
         },
         {
           kind: "choose",
@@ -348,15 +338,15 @@ export const FLUENT_MODULE_308: ModuleManifest = {
           stem: "Is that enough?",
           options: ["Yes: two passes are safer.", "Yes, with a newer, larger model.", "No: read the clauses yourself."],
           answer: 2,
-          why: "The Law Society's practice note says an AI system cannot reliably validate its own results. The check that counts is yours, against the contract.",
+          why: "A second pass by the same tool can miss the same clause again. The check that counts is yours, with the review beside the contract.",
         },
         {
           kind: "choose",
-          scenario: "A supplier's clause says it is not liable for injury caused by its staff's negligence.",
+          scenario: "A contract between two businesses in England. The supplier's clause says it is not liable for injury caused by its staff's negligence.",
           stem: "What is that clause?",
           options: ["A point to negotiate on price.", "A term the law does not allow.", "Standard: suppliers all do it."],
           answer: 1,
-          why: "Under section 2(1) of the Unfair Contract Terms Act 1977, a contract term cannot exclude or restrict liability for death or personal injury resulting from negligence.",
+          why: "Under section 2(1) of the Unfair Contract Terms Act 1977, which covers England, Wales and Northern Ireland, a contract term cannot exclude or restrict liability for death or personal injury resulting from negligence.",
         },
       ],
     },

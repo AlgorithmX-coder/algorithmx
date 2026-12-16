@@ -3,10 +3,10 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { factsFor } from "@/app/ai-fluent/toolFacts";
-import { CONTRACT_LINES, CORRECTED_LINES, CUSTOMER, FIX_ASK, FLUENT_MODULE_308, NOTICE, PLAYBOOK_LINES, PLAYBOOK_NOTICE, PROMPT, REVIEW_LINES, SUPPLIER, TERM_MONTHS, WRONG_NOTICE } from "./module308";
+import { CAP_MONTHS, CONTRACT_LINES, CORRECTED_LINES, CUSTOMER, FIX_ASK, FLUENT_MODULE_308, NOTICE, PLAYBOOK_LINES, PLAYBOOK_NOTICE, PROMPT, REVIEW_LINES, SUPPLIER, TERM_MONTHS, WRONG_NOTICE } from "./module308";
 
-/* Module 308: what the Law Society's practice note says (good practice, for
- * solicitors), the playbook and the law under it, four checks, the per-tool
+/* Module 308: what the SRA's warning notice says (guidance for those it
+ * regulates), the playbook and the law under it, four checks, the per-tool
  * block on helpers and the key card; one review of a supplier's terms with
  * three planted faults (a notice period wrong, a data exclusion missed, a
  * clause that does not exist). */
@@ -24,7 +24,7 @@ const clause = (key: string) => CONTRACT_LINES.find((l) => l.key === key)!;
 const book = (key: string) => PLAYBOOK_LINES.find((l) => l.key === key)!;
 const cards = M.learn.flatMap((L) => (L.kind === "cards" ? (L.cards ?? []) : []));
 const card = (t: string) => cards.find((c) => c.title === t)!;
-const LS = "https://www.lawsociety.org.uk/topics/ai-and-lawtech/using-artificial-intelligence-in-legal-practice";
+const SRA = "https://www.sra.org.uk/solicitors/guidance/misuse-ai/";
 const UCTA = "https://www.legislation.gov.uk/ukpga/1977/50/section/2";
 const num = (s: string) => s.match(/^\d+\.\d/)?.[0];
 
@@ -46,26 +46,37 @@ describe("AI Fluent 308, Contract review with a playbook", () => {
     expect(M.promise).toBe("Find what matters in a contract against your own rules.");
   });
 
-  it("says who the practice note is for and that it is good practice, and calls no guidance a rule", () => {
-    const ls = M.learn[1];
-    if (ls.kind !== "cards") throw new Error("cards");
-    expect(ls.lead).toMatch(/updated 23 November 2026, is written for solicitors/);
-    expect(ls.lead).toMatch(/It is good practice, not a requirement/);
-    expect(ls.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[LS], [LS], [LS], [LS]]);
+  it("says who the warning notice is for and what kind of document it is, and calls no guidance a rule", () => {
+    const sra = M.learn[1];
+    if (sra.kind !== "cards") throw new Error("cards");
+    expect(sra.lead).toMatch(/warning notice on the misuse of AI, published 17 August 2026, is guidance for those it regulates on duties they already have/);
+    expect(sra.cards!.map((c) => (c.sources ?? []).map((s) => s.href))).toEqual([[SRA], [SRA]]);
+    /* only these two cards and the law card carry an official link; the rest is our own teaching */
+    expect(cards.filter((c) => (c.sources ?? []).length > 0).map((c) => c.title)).toEqual(["Convincing, with no basis", "Still your work", "The law sits underneath"]);
     expect(card("The law sits underneath").sources!.map((s) => s.href)).toEqual([UCTA]);
     /* only the catalogue's promise says "rules", meaning the company's own positions */
     expect(all).not.toMatch(/\brules?\b/i);
   });
 
-  it("puts the Law Society's words and the Act's as they wrote them", () => {
-    const text = cards.map((c) => c.body).join("\n");
-    expect(text).toMatch(/analyse agreements to identify key clauses, deviations from standard terms and potential risks/);
-    expect(text).toMatch(/cannot reliably validate the accuracy of its own results/);
-    expect(text).toMatch(/Relying on AI to verify AI outputs will not satisfy a solicitor's professional obligations if there are inaccuracies/);
-    expect(text).toMatch(/identifying any omissions, unsupported propositions, bias or over-confident conclusions/);
-    expect(text).toMatch(/trainee or junior colleague/);
-    expect(card("The law sits underneath").body).toMatch(/cannot exclude or restrict liability for death or personal injury resulting from negligence/);
-    expect(card("The law sits underneath").tag).toBe("England, Wales, NI");
+  it("puts the SRA's words and the Act's as they wrote them, and keeps the Act to business contracts", () => {
+    expect(card("Convincing, with no basis").body).toContain("AI tools can produce 'hallucinations', generating fictitious cases, references or seemingly factual assertions that may appear convincing despite having no basis in fact.");
+    expect(card("Still your work").body).toContain("The use of AI does not diminish or transfer your professional responsibilities");
+    expect(card("Still your work").body).toContain("You remain accountable for all work and advice delivered to clients, whether or not AI has been used in its preparation.");
+    const law = card("The law sits underneath");
+    expect(law.body).toMatch(/cannot exclude or restrict liability for death or personal injury resulting from negligence/);
+    /* section 2(4): the section does not apply to consumer contracts */
+    expect(law.body).toMatch(/In a contract between businesses/);
+    expect(law.tag).toBe("England, Wales, NI");
+    const p5 = block.prove[4];
+    if (p5.kind !== "choose") throw new Error("choose");
+    expect(p5.scenario).toMatch(/between two businesses in England/);
+    expect(p5.why).toMatch(/England, Wales and Northern Ireland/);
+  });
+
+  it("links only to the two sources read with a plain fetch", () => {
+    const hrefs = new Set(cards.flatMap((c) => (c.sources ?? []).map((s) => s.href)));
+    expect([...hrefs].sort()).toEqual([UCTA, SRA].sort());
+    expect(JSON.stringify(M)).not.toMatch(/practice note/i);
   });
 
   it("keeps button steps in the per-tool block, with a line for every tool", () => {
@@ -106,6 +117,20 @@ describe("AI Fluent 308, Contract review with a playbook", () => {
     expect(doc("contract").meta).toMatch(/clauses 1 to 12/);
     expect(Math.max(...CONTRACT_LINES.map((l) => parseFloat(num(l.text)!)))).toBeLessThan(14);
     expect(PROMPT).toMatch(/the clause number/);
+    expect(PROMPT).toMatch(/For each clause our playbook covers/);
+    /* the learner can see that the clauses not shown are outside the playbook, and none of them ends the agreement */
+    expect(doc("contract").meta).toMatch(/The others cover things the playbook does not, and clause 12 is the only one on ending the agreement/);
+  });
+
+  it("plants nothing else: the lines marked as meeting the playbook really do", () => {
+    /* the cap is a fixed 12 months' fees, not fees paid so far, so it meets "at least 12 months' fees" */
+    expect(clause("k-91").text).toContain(`an amount equal to ${CAP_MONTHS} months' fees`);
+    expect(book("b-cap").text).toContain(`at least ${CAP_MONTHS} months' fees`);
+    expect(review("r-liab").text).toContain(`capped at ${CAP_MONTHS} months' fees`);
+    /* the price line keeps "after the first year", as 7.2 says */
+    expect(clause("k-7").text).toMatch(/^7\.2 After the first year/);
+    expect(review("r-price").text).toMatch(/after the first year, once a year/);
+    expect(CORRECTED_LINES).toContain(review("r-price").text);
   });
 
   it("gives the second check one answer: every clause but 9.3 has a line in the review", () => {
@@ -133,7 +158,7 @@ describe("AI Fluent 308, Contract review with a playbook", () => {
     const right = next.choose!.options.filter((o) => o.right);
     expect(right).toHaveLength(1);
     expect(right[0].text).toMatch(/read the renewal, liability and data clauses yourself/);
-    expect(next.choose!.options.find((o) => /check its own review/.test(o.text))!.why).toMatch(/cannot reliably validate its own results/);
+    expect(next.choose!.options.find((o) => /check its own review/.test(o.text))!.why).toMatch(/Asking it again is not a check/);
     expect(next.follow?.you).toBe(FIX_ASK);
     expect(next.follow?.reply).toEqual(CORRECTED_LINES);
   });
