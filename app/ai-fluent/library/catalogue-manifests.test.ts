@@ -46,6 +46,7 @@ const OLD_PROMISES: Record<number, string> = {
   209: "Set up a weekly job, check it, and switch it off.",
   301: "Turn a messy inbox and diary into a clear plan.",
   320: "Get the right information out of a drawing without trusting it to measure.",
+  324: "Finish the paperwork before you leave site.",
   326: "Turn a photo and a voice note into a quote you would send.",
 };
 const STOP = new Set(["and", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);

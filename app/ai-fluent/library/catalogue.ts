@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 320, 326]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 320, 324, 326]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -119,7 +119,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("drawings", "I check engineering calculations", { n: 321, title: "Calculations: question, never sign off", minutes: 25, promise: "Use AI to understand a calculation and plan an independent check." }),
   job("numbers", "I work out quantities and costs", { n: 322, title: "Tenders, quantities and cost reports", minutes: 25, promise: "Level quotes fast and know where AI quantities go wrong." }),
   job("drawings", "I write reports after a site visit", { n: 323, title: "Survey notes and photos to report", minutes: 25, promise: "Turn a site visit into a draft without a word you did not see." }),
-  job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 25, promise: "Finish the paperwork before you leave site." }),
+  job("drawings", "I keep the site diary and queries", { n: 324, title: "Site diary, queries and actions", minutes: 20, promise: "Turn rough site notes into the diary, a query and the actions before you leave, and check each one first." }),
   job("drawings", "I write risk assessments and toolbox talks", { n: 325, title: "Risk assessments and toolbox talks", minutes: 25, promise: "Use AI to find what you missed, never to sign your risk assessment." }),
   job("shifts", "I send quotes to customers", { n: 326, title: "Quote, message, done", minutes: 15, promise: "Turn your site notes into a quote and a message you would send, from your phone, with every price still yours.", phoneFirst: true }),
   job("shifts", "I run my own small business", { n: 327, title: "The one-person business", minutes: 20, promise: "Quotes, chasers and cash sorted in one afternoon a week.", phoneFirst: true }),
