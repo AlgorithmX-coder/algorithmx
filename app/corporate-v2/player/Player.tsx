@@ -31,6 +31,7 @@ import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import { chipFor, modelNoteFor } from "./practice/disclosure";
+import { moduleChip } from "./moduleChip";
 import type { PracticeCoach, PracticeProps, PracticeResult } from "./practice/types";
 import CircuitField from "@/app/ai-cleared/CircuitField";
 import ClearedLockup from "@/app/ai-cleared/ClearedLockup";
@@ -93,6 +94,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
+  /* Learn, Check and Result say what this module's sending practice says. */
+  const moduleWideChip = useMemo(() => moduleChip(practises), [practises]);
   const tool = useLearnerTool(firmTool, accountTool);
   const ctx = useMemo(() => ({ firm, tool, track }), [firm, tool, track]);
   const t = useCallback((s: string) => fill(s, ctx), [ctx]);
@@ -369,8 +372,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
   };
 
-  /* The top bar chip; a practice that sends text to a model sets its own. */
-  let chip: string | undefined;
+  /* The top bar chip. Off the practice steps: the module's (moduleChip.ts),
+   * so a module that sends to a model never says "nothing is sent" there.
+   * Each practice step sets its own. */
+  let chip: string | undefined = moduleWideChip;
 
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
