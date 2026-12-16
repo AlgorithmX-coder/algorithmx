@@ -27,12 +27,12 @@ const START = "/dev/corporate-v2";
 const HOW: Record<AppId, (m: Msg) => ReactNode> = {
   outlook: () => (
     <>
-      Look behind it first: hover over the sender&rsquo;s name, and over any link or button. If it is phishing, report it the way you would for real: <span className="ibc-ctl">Report</span>, then <span className="ibc-ctl">Report phishing</span>.
+      Look behind it first: tap or hover over the sender&rsquo;s name, and hover over any link or button (on a phone, press and hold it). If it is phishing, report it the way you would for real: <span className="ibc-ctl">Report</span>, then <span className="ibc-ctl">Report phishing</span>.
     </>
   ),
   teams: () => (
     <>
-      Look behind it first: hover over the name, and over any link. If it is phishing, report it the way you would for real: hover over the message, select <span className="ibc-ctl">More options (...)</span>, then <span className="ibc-ctl">Report this message</span>.
+      Look behind it first: tap or hover over the name, and hover over any link (on a phone, press and hold it). If it is phishing, report it the way you would for real: tap or hover over the message, select <span className="ibc-ctl">More options (...)</span>, then <span className="ibc-ctl">Report this message</span>.
     </>
   ),
   phone: (m) =>

@@ -84,8 +84,8 @@ const HOW_OPEN: Record<App, ReactNode> = {
 };
 
 const HOW_LOOK: Record<App, ReactNode> = {
-  outlook: <>Look behind it first: hover over the sender&rsquo;s name, and over any link or button.</>,
-  teams: <>Look behind it first: hover over the name.</>,
+  outlook: <>Look behind it first: tap or hover over the sender&rsquo;s name, and hover over any link or button (on a phone, press and hold it).</>,
+  teams: <>Look behind it first: tap or hover over the name.</>,
   phone: null,
 };
 

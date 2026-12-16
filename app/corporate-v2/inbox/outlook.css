@@ -999,3 +999,90 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   }
 }
+
+/* ---------- a window as narrow as a phone ----------
+   The search box takes its place in the title bar row, and the Home
+   ribbon keeps what can be pressed: New mail, Report (and Copilot where
+   there is one). Its other buttons only show what is coming, and beside
+   them Report ran off the window's edge. */
+@container ibo (max-width: 480px) {
+  .ibo-ribbon:has([data-k="report"]) > .ibo-rb:not([data-k="report"]),
+  .ibo-ribbon:has([data-k="report"]) > .ibo-rb-sep ~ .ibo-rb-sep,
+  .ibo-ribbon:has([data-k="report"]) .ibo-newmail-chev {
+    display: none;
+  }
+  /* the search box sits in the title bar row, not over the app name */
+  .ibo-search {
+    position: static;
+    transform: none;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0 6px 0 10px;
+  }
+}
+/* The inbox's own Outlook (Inbox.tsx) shows one pane at a time, as
+   Outlook's phone app does: the list, or the open message filling the
+   width with a back arrow to the list (data-show). At or under 600px the
+   list would leave the message under 300px. The shared Outlook
+   (surfaces/outlook) has its own rule, by the main area's width. */
+.ibo-back {
+  display: none;
+}
+@container ibo (max-width: 600px) {
+  .ibo:not(.olx) .ibo-panes[data-show="read"] > .ibo-list,
+  .ibo:not(.olx) .ibo-panes[data-show="list"] > .ibo-read {
+    display: none;
+  }
+  .ibo:not(.olx) .ibo-panes[data-show] > .ibo-list {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .ibo:not(.olx) .ibo-panes[data-show="read"] .ibo-back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    padding: 0 10px 0 4px;
+    border-bottom: 1px solid var(--ibo-stroke2);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ibo-text2);
+    white-space: nowrap;
+  }
+}
+/* On a window as narrow as a phone the contact card spans the message's
+   card, under the sender's name, so the address on it is never cut off at
+   the window's edge (both Outlooks). */
+@container ibo (max-width: 600px) {
+  .ibo-card {
+    position: relative;
+  }
+  .ibo-card-who {
+    position: static;
+  }
+  .ibo-card-from,
+  .ibo-card-to {
+    position: relative;
+    z-index: 1;
+  }
+  .ibo-pcard {
+    left: 8px;
+    right: 8px;
+    top: 46px;
+    margin-top: 0;
+    width: auto;
+    max-width: 360px;
+  }
+  .ibo-pcard.olx-pcard-full {
+    width: auto;
+    max-width: 360px;
+  }
+  .ibo-pcard-who > *,
+  .ibo-pcard-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
