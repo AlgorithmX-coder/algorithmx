@@ -24,7 +24,7 @@ describe("the daylight door", () => {
 describe("the Cyber Secured door", () => {
   it("names the three tracks a seat opens, with their module counts", () => {
     expect(SECURED_SIDE.tracks.map((t) => t.name)).toEqual(["AI Cleared", "AI Fluent", "Cyber Awareness"]);
-    expect(SECURED_SIDE.tracks.map((t) => t.count)).toEqual(["5 modules", "9 modules", "8 modules"]);
+    expect(SECURED_SIDE.tracks.map((t) => t.count)).toEqual(["7 modules", "9 modules", "8 modules"]);
   });
 
   it("signs in to the firm portal, with its own reset page", () => {

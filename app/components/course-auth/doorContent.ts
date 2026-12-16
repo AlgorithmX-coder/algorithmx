@@ -9,6 +9,7 @@
  */
 
 import type { CourseAuthKey } from "./content";
+import { clearedModuleCount } from "@/app/ai-cleared/salesFacts";
 
 /** The courses that open on the daylight door instead of the Night Console. */
 export const DOOR_COURSES = ["fluent", "awareness"] as const;
@@ -74,7 +75,7 @@ export const SECURED_SIDE = {
   who: "For firms",
   tag: "One sign-in for your firm. Your seat opens all three courses.",
   tracks: [
-    { key: "cleared", name: "AI Cleared", line: "The rules for AI at work, practised in a sandbox", count: "5 modules", rgb: "10,112,133" },
+    { key: "cleared", name: "AI Cleared", line: "The rules for AI at work, practised in a sandbox", count: `${clearedModuleCount} modules`, rgb: "10,112,133" },
     { key: "fluent", name: "AI Fluent", line: "Real work done with AI, start to finish", count: "9 modules", rgb: "87,68,201" },
     { key: "awareness", name: "Cyber Awareness", line: "Spot the attacks aimed at staff", count: "8 modules", rgb: "165,17,127" },
   ] as const,
