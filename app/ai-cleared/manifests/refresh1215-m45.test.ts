@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MODULE_4 } from "./module4";
 import { MODULE_5 } from "./module5";
-import { MODULE_LIST } from "./index";
+import { MODULE_LIST, getModule } from "./index";
 import { TRACKS, resolveTrack, type LearnScreen, type ModuleManifest } from "../engine/types";
 
 /* The December refresh of Modules 4 and 5 (build spec section 11): what each
@@ -118,7 +118,7 @@ describe("house rules for the refreshed modules", () => {
   it("lists the minutes the modules say", () => {
     for (const m of [MODULE_4, MODULE_5]) {
       expect(MODULE_LIST.find((s) => s.n === m.n)?.minutes).toBe(m.minutes);
-      expect(JSON.stringify(m.learn[0])).toContain(`about ${m.minutes} minutes`);
+      expect(JSON.stringify(getModule(m.n)!.learn[0])).toContain(`about ${m.minutes} minutes`);
     }
   });
 });

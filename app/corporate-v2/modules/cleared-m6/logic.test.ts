@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { practisesOf, resolveTrack, TRACKS, type ApprovalsPractise } from "@/app/ai-cleared/engine/types";
 import { MODULE_6 } from "@/app/ai-cleared/manifests/module6";
+import { getModule } from "@/app/ai-cleared/manifests";
 import { canPass, cardSteps, firstTry, problemsOf, runState, settled, type Picks } from "./logic";
 
 const run = practisesOf(resolveTrack(MODULE_6, "general").block)[0] as ApprovalsPractise;
@@ -59,7 +60,7 @@ describe("Module 6: format", () => {
     expect(text).not.toMatch(/—/);
     expect(text).not.toMatch(/\bfirm\b(?!\.)/i);
     expect(text).not.toMatch(/required by law/i);
-    expect(JSON.stringify(MODULE_6.learn[0])).toContain(`about ${MODULE_6.minutes} minutes`);
+    expect(JSON.stringify(getModule(6)!.learn[0])).toContain(`about ${MODULE_6.minutes} minutes`);
   });
 
   it("every invented address uses .example", () => {

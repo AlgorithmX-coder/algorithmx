@@ -3,7 +3,7 @@ import { MODULE_1 } from "./module1";
 import { MODULE_2 } from "./module2";
 import { MODULE_3 } from "./module3";
 import { MODULE_5 } from "./module5";
-import { MODULE_LIST } from "./index";
+import { MODULE_LIST, getModule } from "./index";
 import { TRACKS, resolveTrack, type LearnScreen, type ModuleManifest } from "../engine/types";
 
 /* The December refresh of Modules 1 to 3 (build spec section 11): what each
@@ -107,7 +107,7 @@ describe("house rules for the refreshed modules", () => {
   it("lists the minutes the modules say", () => {
     for (const m of [MODULE_1, MODULE_2, MODULE_3]) {
       expect(MODULE_LIST.find((s) => s.n === m.n)?.minutes).toBe(m.minutes);
-      expect(JSON.stringify(m.learn[0])).toContain(`about ${m.minutes} minutes`);
+      expect(JSON.stringify(getModule(m.n)!.learn[0])).toContain(`about ${m.minutes} minutes`);
     }
   });
 });

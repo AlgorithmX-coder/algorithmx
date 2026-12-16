@@ -541,11 +541,11 @@ export default function CourseLanding({
                 <FadeUp delay={0.04 * i}>
                   <article className="clp-mod" data-available={m.available ? "true" : "false"}>
                     <span className="clp-mod-ghost" aria-hidden>
-                      {String(m.n).padStart(2, "0")}
+                      {String(i + 1).padStart(2, "0")}
                     </span>
                     <header className="clp-mod-head">
                       <span className="clp-mod-tag">
-                        Module {m.n} · {m.minutes} min
+                        Module {i + 1} · {m.minutes} min
                       </span>
                       <span className="clp-mod-state">{m.available ? "Released" : "Coming next"}</span>
                     </header>

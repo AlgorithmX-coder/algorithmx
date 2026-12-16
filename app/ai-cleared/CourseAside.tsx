@@ -42,11 +42,11 @@ export default function CourseAside({
       <div className="cf-card">
         <div className="cf-label">{WORDS[list.length] ?? list.length} modules · about {total} minutes</div>
         <ol className="cf-modules">
-          {list.map((m) => {
+          {list.map((m, i) => {
             const isDone = done?.includes(m.n);
             return (
               <li key={m.n}>
-                <span className={`cf-mod-n ${isDone ? "done" : ""}`}>{isDone ? "✓" : m.n}</span>
+                <span className={`cf-mod-n ${isDone ? "done" : ""}`}>{isDone ? "✓" : i + 1}</span>
                 <span className="cf-mod-t">{m.title}</span>
                 <span className="cf-mod-m">{m.minutes} min</span>
               </li>

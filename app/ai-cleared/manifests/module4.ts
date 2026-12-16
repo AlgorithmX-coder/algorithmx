@@ -178,7 +178,8 @@ export const MODULE_4: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 4 of 7 · about 24 minutes",
+      /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
+      eyebrow: "About 24 minutes",
       heading: "The tool is confident. That is not the same as right.",
       lead: "Modules 1 to 3 were about what goes in. This one is about what comes out: the citation that does not exist, the answer that only agrees with you, the instruction that arrived inside a document, and the file the tool found because your permissions were wrong. By the end you will have a two-minute check you run before anything AI-written goes to a client.",
       cta: "Start with a real case",

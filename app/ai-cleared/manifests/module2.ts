@@ -19,7 +19,8 @@ export const MODULE_2: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Module 2 of 7 · about 22 minutes",
+      /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
+      eyebrow: "About 22 minutes",
       heading: "One check before anything goes in. Then you are cleared for this module.",
       lead: "By the end you will know what kind of information you are about to paste into {{tool}}, and which account it can go into. The same check works when you connect a mailbox, share your screen or send a photo. You will write a real prompt in your company's account, and a grader will check it before the AI sees it.",
       note: "Nothing you will see is real data. The clients, invoices and people in this module are invented for practice.",

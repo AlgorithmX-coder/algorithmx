@@ -97,7 +97,7 @@ export default function ConsoleHome({
                 ? `The course is complete, and it is on your record. ${extra === 1 ? "One new module is" : `${WORDS[extra] ? WORDS[extra].charAt(0).toUpperCase() + WORDS[extra].slice(1) : extra} new modules are`} ready when you are.`
                 : "Every module done. The course is complete, and it is on your record."
               : next
-                ? `Next up: Module ${next.n}, ${next.title}, about ${next.minutes} minutes.`
+                ? `Next up: Module ${modules.indexOf(next) + 1}, ${next.title}, about ${next.minutes} minutes.`
                 : anyOpen
                   ? `${WORDS[modules.length] ? WORDS[modules.length].charAt(0).toUpperCase() + WORDS[modules.length].slice(1) : modules.length} modules, ${c.length}.`
                   : `Your seat is claimed. The modules open as they are released; ${c.length} in all.`}
@@ -122,11 +122,13 @@ export default function ConsoleHome({
       )}
 
       <ol className="ch-list">
-        {modules.map((m) => {
+        {modules.map((m, i) => {
+          /* The list is the running order: the number shown is the place, the link the id. */
+          const place = i + 1;
           const state = m.done ? "done" : m.available ? (m.n === resumeN ? "next" : "open") : "locked";
           const inner = (
             <>
-              <span className={`ch-n ${state}`}>{m.done ? "✓" : m.n}</span>
+              <span className={`ch-n ${state}`}>{m.done ? "✓" : place}</span>
               <span className="ch-body">
                 <b>{m.title}</b>
                 {m.promise && <span className="ch-promise">{m.promise}</span>}

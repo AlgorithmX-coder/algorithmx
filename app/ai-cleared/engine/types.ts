@@ -963,7 +963,14 @@ export function practisesOf(block: TrackBlock): Practise[] {
 }
 
 export interface ModuleManifest {
+  /* The module's id. Saved progress, resume points, certificates and the
+   * company register are keyed by it, so it never changes. */
   n: number;
+  /* Where the module runs in its course, counted from 1, when that is not
+   * its id (AI Cleared runs 1, 2, 3, 4, 6, 7, 5 so the final assessment
+   * comes last). Set from the course's module list (manifests/index.ts),
+   * never by hand; what the learner reads as "Module n". Absent = n. */
+  place?: number;
   slug: string;
   title: string;
   minutes: number;
@@ -1001,8 +1008,10 @@ export interface ModuleManifest {
   /* Correct prove items needed, out of the items shown. */
   passMark: number;
   /* The final assessment: draw `draw` items, `fromTrack` of them from the
-   * track's own prove bank, the rest from `bank`, spread across modules. */
-  final?: { draw: number; fromTrack: number; bank: ProveItem[] };
+   * track's own prove bank, the rest from `bank`, spread across modules.
+   * `always`: the modules (by `from`) every draw includes at least one
+   * item from. */
+  final?: { draw: number; fromTrack: number; bank: ProveItem[]; always?: number[] };
 }
 
 /* ---- what the player knows about the firm (client-safe view) ---- */
