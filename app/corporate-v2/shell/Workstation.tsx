@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import CoachGrip, { useCoachWidth } from "./CoachGrip";
 import { DoThis, type TaskGuide } from "./DoThis";
+import { revealInCoach } from "./reveal";
 import "./v2.css";
 
 /* Corporate v2 shell. One rule holds the whole design together: the screen
@@ -131,6 +132,19 @@ export function Coach({
   back?: () => void;
   next?: { label: string; onClick: () => void; disabled?: boolean };
 }) {
+  /* A verdict that has just appeared is brought into view by itself, with
+   * Next right below it (reveal.ts). Not on the first paint (a resumed
+   * screen stays where it opens) and not for a quiet verdict, which is read
+   * out elsewhere on the screen. */
+  const fbRef = useRef<HTMLDivElement>(null);
+  const shown = verdict && !verdict.quiet ? `${verdict.tone}:${verdict.title}` : null;
+  const lastShown = useRef(shown);
+  useEffect(() => {
+    const was = lastShown.current;
+    lastShown.current = shown;
+    if (!shown || shown === was || !fbRef.current) return;
+    revealInCoach(fbRef.current);
+  }, [shown]);
   return (
     <aside className="cv2-coach" aria-label="Your coach">
       <div className="cv2-coach-scroll">
@@ -148,7 +162,7 @@ export function Coach({
         )}
         {children}
         {verdict && (
-          <div className={`cv2-fb ${verdict.tone}`} role={verdict.quiet ? undefined : "status"} aria-live={verdict.quiet ? undefined : "polite"}>
+          <div ref={fbRef} className={`cv2-fb ${verdict.tone}`} role={verdict.quiet ? undefined : "status"} aria-live={verdict.quiet ? undefined : "polite"}>
             <b className="h">{verdict.title}</b>
             {verdict.body}
           </div>

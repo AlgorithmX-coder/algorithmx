@@ -456,6 +456,16 @@
   .cv2[data-look="fluent"] .cv2-sep { display: none; }
 }
 
+/* AI Cleared on a phone: the coach sits under the screen and the page
+ * scrolls, so Back and Next stay pinned to the foot of the screen while the
+ * coach is in view. A verdict that appears is scrolled up to sit just above
+ * them (shell/reveal.ts), so the explanation and Next are read together.
+ * The coach clips without becoming a scroll box, or the pin would not hold. */
+@media (max-width: 1080px) {
+  .cv2[data-look="cleared"] .cv2-coach { overflow: clip; }
+  .cv2[data-look="cleared"] .cv2-nav { position: sticky; bottom: 0; z-index: 5; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
 /* ---- a save that has not landed yet (Player.tsx saveNote) ----
  * Outside .cv2 when a practice owns its shell, so every colour carries
  * the shell's value as a fallback. */
