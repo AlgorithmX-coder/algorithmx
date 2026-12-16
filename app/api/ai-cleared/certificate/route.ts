@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
         expiresAt: issued.expiresAt,
         origin: originOf(req),
         course,
+        edition: enrolment.edition,
       });
       emailed = true;
     } catch (err) {

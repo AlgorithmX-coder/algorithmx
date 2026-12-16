@@ -288,38 +288,46 @@ export function fmtDate(d: Date): string {
 }
 
 /* The learner's copy by email: a link to the certificate page and the
- * serial. The PDF itself stays behind sign-in. */
-export async function emailCertificate(args: { to: string; holder: string; firm: string; serial: string; expiresAt: Date; origin: string; course?: CertifiedCourseSlug }) {
-  const course = COURSES[args.course ?? "ai-cleared"];
+ * serial. The PDF itself stays behind sign-in. AI Fluent edition 2 is not
+ * every module of the library: it says what was completed (the core, the
+ * modules they chose, the final assessment). Every other course and
+ * edition says what it always has. */
+export async function emailCertificate(args: { to: string; holder: string; firm: string; serial: string; expiresAt: Date; origin: string; course?: CertifiedCourseSlug; edition?: number | null }) {
+  const slug = args.course ?? "ai-cleared";
+  const course = COURSES[slug];
+  const where = args.firm ? ` at ${args.firm}` : "";
   return sendCertificateEmail({
     to: args.to,
     brand: course.brand,
     courseName: course.name,
     doneName: course.doneName,
     holder: args.holder,
-    where: args.firm ? ` at ${args.firm}` : "",
+    where,
+    completed: slug === "ai-fluent" && editionOf(args.edition) === 2 ? `You completed ${course.name}${where}: the core modules, the modules you chose, and the final assessment` : undefined,
     serial: args.serial,
     validUntil: args.expiresAt,
     page: `${args.origin}${course.base}/certificate`,
   });
 }
 
-/* The same email for any course's certificate. */
-export async function sendCertificateEmail(args: { to: string; brand: string; courseName: string; doneName: string; holder: string; heading?: string; where?: string; serial: string; validUntil?: Date | null; page: string }) {
+/* The same email for any course's certificate. `completed` replaces the
+ * "You completed every module of ..." sentence (no full stop). */
+export async function sendCertificateEmail(args: { to: string; brand: string; courseName: string; doneName: string; holder: string; heading?: string; where?: string; completed?: string; serial: string; validUntil?: Date | null; page: string }) {
   const course = { brand: args.brand, name: args.courseName, doneName: args.doneName };
   const page = args.page;
   const where = args.where ?? "";
   const heading = args.heading ?? `You are ${course.doneName}, ${args.holder}.`;
+  const completed = args.completed ?? `You completed every module of ${course.name}${where}`;
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${course.brand}</p>
       <h1 style="font-size:22px;margin:0 0 12px">${escapeHtml(heading)}</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You completed every module of ${escapeHtml(course.name)}${escapeHtml(where)}. Your certificate is ready to download; its serial is below.</p>
+      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">${escapeHtml(completed)}. Your certificate is ready to download; its serial is below.</p>
       <p style="font-size:15px;line-height:1.55;margin:0 0 4px"><b>Serial:</b> ${escapeHtml(args.serial)}</p>
       ${args.validUntil ? `<p style="font-size:15px;line-height:1.55;margin:0 0 20px"><b>Valid until:</b> ${fmtDate(args.validUntil)}</p>` : '<p style="margin:0 0 16px"></p>'}
       <p style="margin:0 0 10px"><a href="${page}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Download your certificate</a></p>
     </div>`;
-  const text = `${heading}\n\nYou completed every module of ${course.name}${where}.\nSerial: ${args.serial}\n${args.validUntil ? `Valid until: ${fmtDate(args.validUntil)}\n` : ""}\nDownload: ${page}\n`;
+  const text = `${heading}\n\n${completed}.\nSerial: ${args.serial}\n${args.validUntil ? `Valid until: ${fmtDate(args.validUntil)}\n` : ""}\nDownload: ${page}\n`;
   return sendEmail({ to: args.to, subject: `Your ${course.name} certificate`, html, text });
 }
 
