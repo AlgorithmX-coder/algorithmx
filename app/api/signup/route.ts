@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { RULES, clientIp, hit, loginAllowed, loginFailed, rateKey, tooManyResponse } from "@/app/lib/rateLimit";
+import { RULES, clientIp, hit, rateKey, tooManyResponse } from "@/app/lib/rateLimit";
 import bcrypt from "bcryptjs";
-import { emailTaken, findUserByEmail, normaliseEmail } from "@/app/lib/emailIdentity";
+import { emailTaken, normaliseEmail } from "@/app/lib/emailIdentity";
 import { ACCOUNT_EXISTS_CODE } from "@/app/lib/existingAccount";
 import { startSignup } from "@/app/lib/pendingSignup";
 import { CODE_ERRORS } from "@/app/lib/signupCode";
@@ -12,7 +12,12 @@ import { cleanPreferredName, preferredNameProblem } from "@/app/lib/learnerName"
  * The first half of signing up. A new address gets a 6-digit code by email
  * and the answer is `202 { verify: true, id }`; no account exists until
  * that code comes back to /api/signup/verify with the id (owner,
- * 2026-12-14: prove the address is theirs before it becomes an account). */
+ * 2026-12-14: prove the address is theirs before it becomes an account).
+ *
+ * An address that already has an account gets the same answer (owner,
+ * 2026-12-16: never "an account already exists", and a code on every
+ * course): the code then adds the course to that account and sets the new
+ * password (app/lib/pendingSignup.ts). */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -54,31 +59,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: weak }, { status: 400 });
     }
 
-    /* One account owns every course (owner, 2026-12-09): an address that
-       already has an account never gets a second one. With the right
-       password this is the account holder signing up for another course,
-       so say so and let the page sign them in; the course itself opens
-       where it always does (requireCourse, or the buy page), not here.
-       With the wrong password, or none on file, the page offers sign in
-       and reset.
-       The password check makes this a sign-in, so it sits behind the same
-       counters as the sign-in form (app/lib/auth.ts): refused while the
-       address or the IP has too many recent failures, and every miss
-       counts against both. */
-    if (await emailTaken(email)) {
-      const ip = clientIp(request);
-      const allowed = await loginAllowed(email, ip);
-      if (!allowed.ok) return tooManyResponse(allowed);
-
-      const existing = await findUserByEmail(email);
-      if (existing?.hashedPassword && (await bcrypt.compare(password, existing.hashedPassword))) {
-        return NextResponse.json({ existing: true }, { status: 200 });
-      }
-      await loginFailed(email, ip);
-      return NextResponse.json(
-        { error: "account-exists", code: ACCOUNT_EXISTS_CODE },
-        { status: 409 }
-      );
+    /* One account owns every course (owner, 2026-12-09), and every sign-up
+       on every course proves the mailbox with a code (owner, 2026-12-16: "It
+       should be for all of the courses"). So an address that already has an
+       account is answered exactly like a new one, whatever password was
+       typed: a code goes to it, and the right code adds the course to that
+       one account and sets this password (app/lib/pendingSignup.ts). The
+       answer never says whether the address has an account.
+       The one exception is an address that can never receive the code:
+       pupils' made-up addresses and test accounts, both on the reserved
+       .invalid domain. Those keep ACCOUNT_EXISTS and are never mailed. */
+    if (email.endsWith(".invalid") && (await emailTaken(email))) {
+      return NextResponse.json({ error: "account-exists", code: ACCOUNT_EXISTS_CODE }, { status: 409 });
     }
 
     /* Per address, so nobody can fill a stranger's inbox with codes. */

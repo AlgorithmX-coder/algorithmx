@@ -8,9 +8,10 @@ name: Post-deploy smoke test
 #
 # Strategy: POST a SENTINEL email that already exists in prod. The route
 # validates the payload, looks the address up and says it already has an
-# account: 200 {"existing":true} when the password matches, or 409
-# ACCOUNT_EXISTS when it does not (one account, every course, #1363) - so a
-# pass still proves the DB round-trip works, while writing nothing. The previous version sent a unique email
+# account: 409 ACCOUNT_EXISTS, because an address on the reserved .invalid
+# domain can never receive a sign-up code (every real address gets a code,
+# owner 2026-12-16) - so a pass still proves the DB round-trip works, while
+# writing nothing. The previous version sent a unique email
 # per run and relied on a cleanup endpoint that was never built, which
 # left 450 permanent ci-smoke users in production between May and Oct
 # 2026. Never reintroduce a per-run email here.
