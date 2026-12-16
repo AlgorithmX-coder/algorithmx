@@ -3,7 +3,7 @@ import { type CourseSlug } from "./engine/courses";
 import { K } from "./engine/tokens";
 import { GENERIC_CONTACT, PRACTICE_FIRM_NAME } from "./engine/types";
 import { moduleListFor } from "@/app/lib/courseModules";
-import { CountWord, totalMinutes } from "./engine/courseLength";
+import { CountWord, aboutLength, totalMinutes } from "./engine/courseLength";
 import type { Tool } from "./engine/types";
 
 /* The right-hand context on the outer pages: the course's modules with
@@ -39,7 +39,7 @@ export default function CourseAside({
     <>
       {showModules && (
       <div className="cf-card">
-        <div className="cf-label">{CountWord(list.length)} modules · about {total} minutes</div>
+        <div className="cf-label">{CountWord(list.length)} modules · {aboutLength(total)}</div>
         <ol className="cf-modules">
           {list.map((m, i) => {
             const isDone = done?.includes(m.n);

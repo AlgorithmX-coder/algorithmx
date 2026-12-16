@@ -2,7 +2,7 @@ import Link from "next/link";
 import { K } from "./engine/tokens";
 import { TRACK_LABEL, type Tool, type Track } from "./engine/types";
 import { COURSES, type CourseSlug } from "./engine/courses";
-import { CountWord, courseLengthLine, totalMinutes } from "./engine/courseLength";
+import { CountWord, aboutLength, courseLengthLine, totalMinutes } from "./engine/courseLength";
 import type { CourseMapEntry } from "./engine/ClearedPlayer";
 import Frame from "./Frame";
 import CourseAside from "./CourseAside";
@@ -104,7 +104,7 @@ export default function ConsoleHome({
                 ? `Next up: Module ${modules.indexOf(next) + 1}, ${next.title}, about ${next.minutes} minutes.`
                 : anyOpen
                   ? `${courseLengthLine(modules)}.`
-                  : `Your seat is claimed. The modules open as they are released; about ${totalMinutes(modules)} minutes in all.`}
+                  : `Your seat is claimed. The modules open as they are released; ${aboutLength(totalMinutes(modules))} in all.`}
           </p>
         </div>
       </div>

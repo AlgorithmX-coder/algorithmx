@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 import ConsoleHome from "../ConsoleHome";
 import CourseAside from "../CourseAside";
 import { COURSES } from "./courses";
-import { CountWord, countWord, courseLengthLine, totalMinutes } from "./courseLength";
+import { CountWord, aboutLength, countWord, courseLengthLine, totalMinutes } from "./courseLength";
 import { moduleListFor } from "@/app/lib/courseModules";
 
 /* The course home once said "Seven modules, about ninety minutes, in five
@@ -35,6 +35,15 @@ describe("course length", () => {
     expect(countWord(14)).toBe("14");
   });
 
+  it("is said in minutes under two hours, and in hours to the nearest half hour from two", () => {
+    expect(aboutLength(66)).toBe("about 66 minutes");
+    expect(aboutLength(119)).toBe("about 119 minutes");
+    expect(aboutLength(120)).toBe("about two hours");
+    expect(aboutLength(146)).toBe("about two and a half hours");
+    expect(aboutLength(180)).toBe("about three hours");
+    expect(courseLengthLine([{ minutes: 20 }, { minutes: 22 }, { minutes: 20 }, { minutes: 24 }, { minutes: 20 }, { minutes: 20 }, { minutes: 20 }])).toBe("Seven modules, about two and a half hours");
+  });
+
   it.each(LISTS)("%s: the course home says one count and one length, both from its modules", (course) => {
     const list = moduleListFor(course);
     const html = home(course);
@@ -47,7 +56,7 @@ describe("course length", () => {
   it.each(LISTS)("%s: the side card agrees with the home", (course) => {
     const list = moduleListFor(course);
     const html = renderToStaticMarkup(<CourseAside course={course} showModules />);
-    expect(html).toContain(`${CountWord(list.length)} modules · about ${totalMinutes(list)} minutes`);
+    expect(html).toContain(`${CountWord(list.length)} modules · ${aboutLength(totalMinutes(list))}`);
   });
 
   it.each(LISTS)("%s: the course's own facts match its module list", (course) => {
@@ -58,6 +67,7 @@ describe("course length", () => {
   });
 
   it("AI Cleared's own length is the total of its modules", () => {
-    expect(COURSES["ai-cleared"].length).toContain(`about ${totalMinutes(moduleListFor("ai-cleared"))} minutes`);
+    expect(COURSES["ai-cleared"].length).toContain(aboutLength(totalMinutes(moduleListFor("ai-cleared"))));
+    expect(COURSES["ai-cleared"].length).toBe("about two and a half hours, in seven short modules");
   });
 });
