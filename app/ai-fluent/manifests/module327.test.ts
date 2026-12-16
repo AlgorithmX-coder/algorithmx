@@ -143,6 +143,9 @@ describe("AI Fluent 327, The one-person business", () => {
     expect(t).toContain(`£${r.amount}`);
     expect(t).toContain(`dated ${r.issued.replace("Nov", "November")}`);
     expect(t).toMatch(/Thank you/);
+    /* no title or name the files do not hold */
+    expect(t).toContain(`"Hello, a reminder`);
+    expect(t).not.toMatch(/\b(Mr|Mrs|Ms|Miss|Dr)\b/);
     expect(t).not.toMatch(/court|legal|solicitor|fee|interest|final|or else|must/i);
     expect(step("redo").follow!.reply).toContain(t);
   });

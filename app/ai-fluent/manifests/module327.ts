@@ -60,7 +60,7 @@ export const OUT = OUTGOINGS.reduce((n, o) => n + o.amount, 0);
 const outLine = `Going out in the next four weeks: ${OUTGOINGS.map((o) => `${o.what} ${fmt(o.amount)}`).join("; ")}. About ${fmt(OUT)} in all.`;
 const chaser = (i: (typeof INVOICES)[number]) => `${i.id}, ${i.customer}, ${fmt(i.amount)}, ${i.days} days: ${stageOf(i.sent)}.`;
 /* One chaser written out: amount, invoice number, date, polite, no threat. */
-export const RUDDOCK_TEXT = `Ruddock, written out: "Hello Ms Ruddock. A reminder that invoice ${INVOICES[1].id} for ${fmt(INVOICES[1].amount)}, dated 19 November, is still unpaid. Payment was due within ${DUE_DAYS} days. Could you pay it this week, please? Thank you."`;
+export const RUDDOCK_TEXT = `Ruddock, written out: "Hello, a reminder that invoice ${INVOICES[1].id} for ${fmt(INVOICES[1].amount)}, dated 19 November, is still unpaid. Payment was due within ${DUE_DAYS} days. Could you pay it this week, please? Thank you."`;
 
 const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
