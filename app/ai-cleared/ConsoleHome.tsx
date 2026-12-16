@@ -30,6 +30,7 @@ export default function ConsoleHome({
   course = "ai-cleared",
   playbookCount,
   tool,
+  addons = [],
 }: {
   learnerName: string;
   track: Track;
@@ -46,6 +47,9 @@ export default function ConsoleHome({
   /* The learner's AI tool, shown in the aside's "Where you practise" window
    * (AI Fluent and AI Cleared); AI Fluent also shows it top right with Change. */
   tool?: Tool;
+  /* AI Cleared's optional add-ons, picked by task. Outside the running
+   * order and the ring: they never count towards completion. */
+  addons?: { n: number; task: string; title: string; minutes: number; done: boolean }[];
 }) {
   const c = COURSES[course];
   const fluent = course === "ai-fluent";
@@ -145,6 +149,27 @@ export default function ConsoleHome({
         })}
       </ol>
 
+      {addons.length > 0 && (
+        <section className="ch-addons" aria-labelledby="ch-addons-h">
+          <h2 id="ch-addons-h" className="ch-addons-h">Add-ons for your work</h2>
+          <p className="ch-addons-lead">Optional, about 10 minutes each. Open the ones that match what you do: the account rule for that kind of work, the traps, then three questions. They do not count towards your certificate.</p>
+          <ul className="ch-list">
+            {addons.map((a) => (
+              <li key={a.n}>
+                <Link href={`${c.base}/m/${a.n}`} className="ch-card ch-addon">
+                  <span className={`ch-n${a.done ? " done" : ""}`} aria-hidden="true">{a.done ? "✓" : "+"}</span>
+                  <span className="ch-body">
+                    <b>{a.task}</b>
+                    <small>{a.title} · {a.minutes} min · optional</small>
+                  </span>
+                  <span className={`ch-go${a.done ? " done" : ""}`}>{a.done ? "Done" : "Open"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <style>{`
         .ch-list { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
         .ch-card { display: flex; align-items: center; gap: 16px; padding: 16px 18px; background: ${K.glass}; backdrop-filter: blur(16px); border: 1px solid ${K.glassEdge}; border-radius: 16px; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease; }
@@ -163,6 +188,10 @@ export default function ConsoleHome({
         .ch-cert-stamp { font-family: ${K.mono}; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: ${K.onAccent}; background: ${K.ok}; border-radius: 6px; padding: 5px 9px; white-space: nowrap; }
         .ch-cert-text { color: ${K.ink}; font-size: 15px; flex: 1 1 240px; }
         .ch-cert-go { color: ${K.ok}; font-weight: 600; white-space: nowrap; }
+        .ch-addons { margin-top: 34px; }
+        .ch-addons-h { margin: 0 0 4px; color: ${K.ink}; font-family: ${K.display}; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+        .ch-addons-lead { margin: 0; color: ${K.body}; font-size: 14.5px; line-height: 1.5; max-width: 62ch; }
+        .ch-addons .ch-list { margin-top: 14px; }
         .ch-promise { color: ${K.body}; font-size: 14px; line-height: 1.45; margin: 2px 0 3px; }
 
         /* AI Cleared (owner 2026-12-09, "designed better"): cool glass

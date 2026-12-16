@@ -5,7 +5,7 @@ import { opsAlert } from "@/app/lib/opsAlert";
 import { AI_CLEARED_SLUG, AI_FLUENT_SLUG, FIRM_ORG } from "@/app/lib/aiCleared";
 import { FIRM_THRESHOLD, newInviteToken, seatsLeft, sendAdminWelcome } from "@/app/lib/aiClearedAdmin";
 import { checkFirmSeats } from "@/app/lib/firmSeats";
-import { moduleListFor } from "@/app/lib/courseModules";
+import { countsToCourse, moduleListFor } from "@/app/lib/courseModules";
 import { COURSES, courseByKey, corporateCourse, courseOfSerial, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
 import { emailEquals, normaliseEmail } from "@/app/lib/emailIdentity";
@@ -274,7 +274,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
       issuedAt: e?.certificate?.issuedAt.toISOString() ?? null,
       expiresAt: e?.certificate?.expiresAt.toISOString() ?? null,
       status: e?.completedAt ? "cleared" : seat.claimedAt ? "started" : "invited",
-      modulesDone: e ? e.modules.filter((m) => m.completedAt).length : 0,
+      modulesDone: e ? e.modules.filter((m) => m.completedAt && countsToCourse(course, m.module)).length : 0,
     };
   });
   /* An enrolment whose seat was issued to a different address (the person
@@ -295,7 +295,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
       issuedAt: e.certificate?.issuedAt.toISOString() ?? null,
       expiresAt: e.certificate?.expiresAt.toISOString() ?? null,
       status: e.completedAt ? "cleared" : "started",
-      modulesDone: e.modules.filter((m) => m.completedAt).length,
+      modulesDone: e.modules.filter((m) => m.completedAt && countsToCourse(course, m.module)).length,
     });
   }
   return hits;

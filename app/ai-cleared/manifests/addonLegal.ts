@@ -1,0 +1,98 @@
+import type { ModuleManifest, ProveItem } from "../engine/types";
+
+/* Add-on · I handle legal papers. Optional, about 10 minutes, and it does
+ * not count towards the certificate: the account rule for legal papers,
+ * two real traps, then three questions. Sources checked 16 December 2026:
+ * https://caselaw.nationalarchives.gov.uk/ewhc/admin/2025/1383
+ *   (a High Court judgment, Divisional Court, 6 June 2025: the court's own
+ *   words, written for the parties and the legal profession)
+ * https://www.sra.org.uk/sra/research-publications/artificial-intelligence-legal-market/
+ *   (the Solicitors Regulation Authority's Risk Outlook on AI, 20 November
+ *   2023: guidance for solicitors and law firms, not a rule) */
+
+const AYINDE = { label: "High Court judgment: Ayinde and Al-Haroun, 6 June 2025", href: "https://caselaw.nationalarchives.gov.uk/ewhc/admin/2025/1383" };
+const SRA = { label: "Solicitors Regulation Authority: Risk Outlook on AI (guidance for law firms)", href: "https://www.sra.org.uk/sra/research-publications/artificial-intelligence-legal-market/" };
+
+const PROVE: ProveItem[] = [
+  {
+    kind: "choose",
+    scenario: "A client's draft contract needs a summary by noon. Your personal ChatGPT is already open.",
+    stem: "What do you do?",
+    options: ["Use the company account, if your company allows it.", "Use the personal one, and delete the chat after.", "Paste it in with the client's name taken out."],
+    answer: 0,
+    why: "A personal account gets nothing from work, deleted chat or not, and a contract without a name still carries the client's business. The company account, if your company allows papers like this in it.",
+  },
+  {
+    kind: "choose",
+    stem: "An AI tool gives you three cases that back up your letter. What next?",
+    options: ["Find each one in the original source first.", "Keep the ones whose names and dates look real.", "Ask the AI tool to confirm that they exist."],
+    answer: 0,
+    why: "In one case the High Court saw, 18 of the 45 citations did not exist: about two in every five. They looked real, and a tool can confirm its own mistake. Only the original source settles it.",
+  },
+  {
+    kind: "choose",
+    scenario: "The AI summary of a lease says the notice period is one month.",
+    stem: "What do you check it against?",
+    options: ["The notice clause in the lease itself.", "A second summary from another AI tool.", "Nothing: summaries keep the numbers."],
+    answer: 0,
+    why: "Dates, amounts and deadlines are where a summary slips, and one wrong number can cost a client the deadline. Check each one in the paper.",
+  },
+];
+
+export const ADDON_LEGAL: ModuleManifest = {
+  n: 21,
+  slug: "legal-papers",
+  title: "Legal papers",
+  minutes: 10,
+  promise: "Keep a client's papers in the right account, and check every case, date and amount an AI tool gives you against the source.",
+  addon: { task: "I handle legal papers" },
+  shuffleOptions: true,
+  passMark: 2,
+  learn: [
+    {
+      kind: "intro",
+      eyebrow: "Add-on · about 10 minutes · optional",
+      heading: "Contracts, letters, claims and court forms.",
+      lead: "If your work touches legal papers, an AI tool can save you hours of reading. It can also put a case that does not exist in front of a judge. The account rule for legal papers, then two traps.",
+      note: "This add-on is optional, and it does not count towards your certificate.",
+      cta: "Start",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · the account rule",
+      heading: "Which account a legal paper can go in",
+      lead: "The same rule as the course, with legal papers in it.",
+      cards: [
+        { title: "Your personal account", tint: "R", body: "Nothing from work, ever: not a contract, a letter, a claim or a client's name." },
+        { title: "The account your company gave you", tint: "ok", body: "Work papers can go in. A client's confidential or privileged papers only if your company says so.", sources: [SRA] },
+        { title: "Not sure which?", tint: "warn", body: "Treat it as personal, and ask {{firm.contact}}." },
+      ],
+      note: "The Solicitors Regulation Authority's guidance for law firms says their use of AI must protect confidentiality and legal privilege.",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · trap one",
+      heading: "Cases that do not exist",
+      lead: "An AI tool can write a case name, a date and a quote that all look real, for a case that never happened.",
+      cards: [
+        { title: "What happened", tint: "R", body: "In June 2025 the High Court looked at two claims where invented cases reached the court. In one, 18 of the 45 citations put before it did not exist: about two in every five. The solicitor had relied on research the client did, without checking it.", sources: [AYINDE] },
+        { title: "What the court said", tint: "I", body: "Freely available AI tools such as ChatGPT “are not capable of conducting reliable legal research.”", sources: [AYINDE] },
+        { title: "The habit", tint: "ok", body: "Find every case, law and quote in the original source before it goes in any paper. Asking the tool whether it is real does not count." },
+      ],
+    },
+    {
+      kind: "cards",
+      eyebrow: "Learn · trap two",
+      heading: "A summary that drops the clause that matters",
+      lead: "A summary reads well and is mostly right. The slips hide in the small words and the numbers.",
+      cards: [
+        { title: "Where it slips", tint: "warn", body: "Dates, amounts, notice periods, and the words that change a sentence: unless, subject to, not." },
+        { title: "Why it matters", tint: "R", body: "The SRA's guidance calls it hallucination: “highly plausible but incorrect results”. A notice period of one month instead of three can lose a client the deadline.", sources: [SRA] },
+        { title: "The habit", tint: "ok", body: "Use the summary to find your way. Check every date, amount and deadline in the paper itself." },
+      ],
+    },
+  ],
+  tracks: {
+    general: { prove: PROVE },
+  },
+};

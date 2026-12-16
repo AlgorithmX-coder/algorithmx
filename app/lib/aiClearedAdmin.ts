@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { DB_TO_TRACK, FIRM_ORG, TRACK_TO_DB } from "@/app/lib/aiCleared";
-import { moduleListFor } from "@/app/lib/courseModules";
+import { countsToCourse, moduleListFor } from "@/app/lib/courseModules";
 import type { CourseSlug } from "@/app/ai-cleared/engine/courses";
 import { CYBER_SECURED_BRAND, CYBER_SECURED_NAME, SECURED_TRACKS, SECURED_TRACK_SLUGS, liveTrackNames, onePerPerson, type SecuredTrackSlug } from "@/app/lib/cyberSecured";
 import { opsAlert } from "@/app/lib/opsAlert";
@@ -133,7 +133,7 @@ export async function getTeam(orgId: string): Promise<{ tracks: TeamTrack[]; row
     prisma.enrolment.findMany({
       where: { orgId, product: { slug: { in: tracks.map((t) => t.slug) } } },
       orderBy: { startedAt: "asc" },
-      select: { userId: true, track: true, startedAt: true, completedAt: true, product: { select: { slug: true } }, modules: { select: { completedAt: true, updatedAt: true } } },
+      select: { userId: true, track: true, startedAt: true, completedAt: true, product: { select: { slug: true } }, modules: { select: { module: true, completedAt: true, updatedAt: true } } },
     }),
   ]);
   const byUser = new Map<string, typeof enrolments>();
@@ -143,7 +143,7 @@ export async function getTeam(orgId: string): Promise<{ tracks: TeamTrack[]; row
     const progress: PersonRow["progress"] = {};
     for (const t of tracks) {
       const e = mine.find((x) => x.product.slug === t.slug);
-      if (e) progress[t.slug] = { done: e.modules.filter((m) => m.completedAt).length, total: t.total, started: e.modules.length > 0, complete: !!e.completedAt };
+      if (e) progress[t.slug] = { done: e.modules.filter((m) => m.completedAt && countsToCourse(t.slug, m.module)).length, total: t.total, started: e.modules.length > 0, complete: !!e.completedAt };
     }
     const stamps = mine.flatMap((e) => [e.startedAt, ...e.modules.map((m) => m.updatedAt)]).map((d) => d.getTime());
     return {

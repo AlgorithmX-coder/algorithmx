@@ -971,6 +971,12 @@ export interface ModuleManifest {
    * comes last). Set from the course's module list (manifests/index.ts),
    * never by hand; what the learner reads as "Module n". Absent = n. */
   place?: number;
+  /* An optional add-on (AI Cleared, December 2026): about 10 minutes, picked
+   * by the task it covers ("I handle legal papers"), never part of the
+   * running order, and it never counts towards completion or the
+   * certificate. Its id is outside the course's module list. It has no
+   * practice: the account rule and the traps, then the questions. */
+  addon?: { task: string };
   slug: string;
   title: string;
   minutes: number;

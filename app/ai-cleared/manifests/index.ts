@@ -6,6 +6,8 @@ import { MODULE_4 } from "./module4";
 import { MODULE_5 } from "./module5";
 import { MODULE_6 } from "./module6";
 import { MODULE_7 } from "./module7";
+import { ADDON_LEGAL } from "./addonLegal";
+import { ADDON_HEALTH } from "./addonHealth";
 
 /* The course map the rail shows. Modules without a manifest yet are listed
  * so the learner sees the whole journey; they open when their phase ships.
@@ -39,6 +41,25 @@ export function placeOf(n: number, list: ModuleSummary[] = MODULE_LIST): number 
   return i < 0 ? n : i + 1;
 }
 
+/* The optional add-ons (BUILD-SPEC section 11): about 10 minutes each,
+ * picked by the task they cover, not the job. They sit outside the running
+ * order and never count towards completion or the certificate, because
+ * completion reads MODULE_LIST only (engine/completion.ts). Ids from 21 up,
+ * so they can never meet a core module's id. Built two at a time; the rest
+ * of the eight follow. */
+export interface AddonSummary {
+  n: number;
+  task: string;
+  title: string;
+  minutes: number;
+}
+
+export const ADDON_LIST: AddonSummary[] = [ADDON_LEGAL, ADDON_HEALTH].map((m) => ({ n: m.n, task: m.addon?.task ?? m.title, title: m.title, minutes: m.minutes }));
+
+export function isAddon(n: number): boolean {
+  return ADDON_LIST.some((a) => a.n === n);
+}
+
 const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
   1: MODULE_1,
   2: MODULE_2,
@@ -47,6 +68,8 @@ const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
   5: MODULE_5,
   6: MODULE_6,
   7: MODULE_7,
+  21: ADDON_LEGAL,
+  22: ADDON_HEALTH,
 };
 
 /* A manifest as the learner meets it: its place from the list, and the
@@ -68,5 +91,7 @@ function placed(m: ModuleManifest): ModuleManifest {
 
 export function getModule(n: number): ModuleManifest | null {
   const m = MANIFESTS[n];
-  return m ? placed(m) : null;
+  if (!m) return null;
+  /* An add-on keeps its own "Add-on · about 10 minutes" eyebrow. */
+  return m.addon ? m : placed(m);
 }

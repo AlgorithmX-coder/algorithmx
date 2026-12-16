@@ -18,3 +18,10 @@ export function manifestFor(course: CourseSlug, n: number): ModuleManifest | nul
   if (course === "cyber-awareness") return getAwarenessModule(n);
   return getModule(n);
 }
+
+/* Whether a module counts towards a course: it is in the course's list.
+ * AI Cleared's optional add-ons are not, so they never move a register's
+ * "modules done" count past the course's own total. */
+export function countsToCourse(course: CourseSlug, n: number): boolean {
+  return moduleListFor(course).some((m) => m.n === n);
+}
