@@ -173,7 +173,11 @@ export default function PrivacyPage() {
             here:
           </p>
           <ul>
-            <li>Vercel: runs the website, from London, and counts page visits.</li>
+            <li>Vercel: runs the website, from London.</li>
+            <li>Plausible: counts visits to our pages and how lessons are used, such as
+              how many people finish one, from servers in the EU. It uses no cookies
+              and does not keep internet addresses. It is never told anyone&rsquo;s name
+              or email address.</li>
             <li>Neon: holds our database, in London.</li>
             <li>Resend: sends our emails, which go to adults only.</li>
             <li>Sentry: tells us when something breaks, from servers in the EU. It is
