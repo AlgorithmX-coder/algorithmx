@@ -15,10 +15,12 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  *   adult worker you usually have the right to a break of at least 11 hours
  *   between working days." and "A young worker has a right to a break of at
  *   least 12 hours between working days."
- * - Food Standards Agency, "Allergen guidance for food businesses"
+ * - Food Standards Agency, "Allergen guidance for food businesses",
+ *   https://www.gov.uk/government/publications/allergen-guidance-for-food-businesses/allergen-guidance-for-food-businesses
  *   (guidance, last updated 23 November 2026, "Applies to England,
  *   Northern Ireland and Wales"): "If you provide non-prepacked foods, you
- *   must supply allergen information for every item"; "you need to consider
+ *   must supply allergen information for every item that contains any of
+ *   the 14 allergens."; "you need to consider
  *   the impact when recipes change"; "written allergen information,
  *   supported by a conversation, works best for consumers". Its list of the
  *   14 allergens names cashews among the tree nuts.
@@ -40,6 +42,18 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * people are fictional. */
 
 export const TODAY = "Thursday 17 December";
+
+/* The official pages the two source cards name, read 16 December 2026. */
+export const REST_GOVUK = { label: "GOV.UK, rest breaks at work, read 16 December 2026", href: "https://www.gov.uk/rest-breaks-work" };
+export const REST_NIDIRECT = { label: "nidirect, rest breaks, read 16 December 2026", href: "https://www.nidirect.gov.uk/articles/rest-breaks" };
+export const ALLERGEN_FSA = {
+  label: "Food Standards Agency, allergen guidance for food businesses, updated 23 November 2026",
+  href: "https://www.gov.uk/government/publications/allergen-guidance-for-food-businesses/allergen-guidance-for-food-businesses",
+};
+export const ALLERGEN_FSS = {
+  label: "Food Standards Scotland, managing allergens, read 16 December 2026",
+  href: "https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/managing-allergens",
+};
 export const REST_HOURS = 11;
 
 /* The weekend as the answer has it: [start, end] in hours. */
@@ -111,11 +125,13 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "Rota notes",
       kind: "doc",
       title: "Rota notes",
-      meta: "Yours, kept on your phone",
+      meta: "Yours, for this weekend",
       lines: [
         { text: "Open 07:00 to 23:00, Friday to Sunday.", key: "n-hours" },
         { text: "Priya, Jo and Sam, all 18 or over. Each can work any shift this weekend.", key: "n-staff" },
         { text: `Our rule: at least ${REST_HOURS} hours between the end of one shift and the start of the next.`, key: "n-rest" },
+        { text: "Swaps by Friday noon, through me.", key: "n-swaps" },
+        { text: "Card machine 2 is back from repair.", key: "n-card" },
         { text: "Review replies: thank them, say sorry for what went wrong, invite them to speak to the manager. Offers and refunds are the manager's call, never in a public reply.", key: "n-reviews" },
       ],
     },
@@ -233,8 +249,8 @@ const CHECK_RUN: CheckRunPractise = {
         stem: "What do you do?",
         options: [
           { text: "Ask the AI on your phone what is in it.", why: "A chat does not know what your kitchen made today. The chart does." },
-          { text: "Tell her what the team message said.", why: "The message came from the chat, not the kitchen. Go to the chart." },
-          { text: "Show her the chart for that dish today.", right: true, why: "The answer comes from your kitchen's allergen information for that dish on that day. The FSA's guidance says written information, supported by a conversation, works best." },
+          { text: "Tell them what the team message said.", why: "The message came from the chat, not the kitchen. Go to the chart." },
+          { text: "Show them the chart for that dish today.", right: true, why: "The answer comes from your kitchen's allergen information for that dish on that day. If the chart does not answer it, ask the kitchen before you serve. Never guess. The FSA's guidance says written information, supported by a conversation, works best." },
         ],
       },
     },
@@ -271,7 +287,7 @@ export const FLUENT_MODULE_339: ModuleManifest = {
       cards: [
         { title: "A rest gap too short", tag: "Rotas", tint: "warn", body: "A late close and an early open the next day, with too few hours between them." },
         { title: "An offer nobody agreed", tag: "Reviews", tint: "warn", body: "A free meal or a refund, promised in public by a reply that only meant to say sorry." },
-        { title: "An allergy fact from nowhere", tag: "Team messages", tint: "crit", body: "A dish called nut-free from what it guessed, not from what the kitchen made." },
+        { title: "An allergy fact from nowhere", tag: "Team messages", tint: "crit", body: "A dish called nut-free from what it guessed, not from what the kitchen made. If the chart does not answer it, ask the kitchen before you serve." },
       ],
     },
     {
@@ -282,7 +298,13 @@ export const FLUENT_MODULE_339: ModuleManifest = {
       cards: [
         { title: "Give it your rules", tag: "Every time", body: "Paste your opening hours, who can work and your rota rules. Leave out why anyone asked for a swap: that stays with you." },
         { title: "Check every gap", tag: "End to start", tint: "ok", body: "For each person, count from the end of one shift to the start of the next." },
-        { title: "The rest rule", tag: "GOV.UK and nidirect", tint: "warn", body: "Both say adult workers usually have the right to 11 hours' rest between working days. Under-18s get 12. There are exceptions, and your rota manager or HR decides when one applies." },
+        {
+          title: "The rest rule",
+          tag: "GOV.UK and nidirect",
+          tint: "warn",
+          body: "Both say adult workers usually have the right to 11 hours' rest between working days. Under-18s get 12. There are exceptions, and your rota manager or HR decides when one applies.",
+          sources: [REST_GOVUK, REST_NIDIRECT],
+        },
       ],
     },
     {
@@ -292,7 +314,13 @@ export const FLUENT_MODULE_339: ModuleManifest = {
       lead: "A reply is public, and a team message gets acted on.",
       cards: [
         { title: "Thank, sorry, invite", tag: "Review replies", tint: "ok", body: "Thank them, say sorry for what went wrong, and invite them to speak to the manager. Offers and refunds are the manager's call." },
-        { title: "Allergy answers", tag: "FSA and Food Standards Scotland", tint: "crit", body: "Food that is not prepacked needs allergen information for every item, and a recipe change needs checking. Answers come from your kitchen's chart for that dish that day, never a chat. Guidance: the Food Standards Agency in England, Wales and Northern Ireland; Food Standards Scotland in Scotland." },
+        {
+          title: "Allergy answers",
+          tag: "FSA and Food Standards Scotland",
+          tint: "crit",
+          body: "Food that is not prepacked: you must supply allergen information for every item that contains any of the 14 allergens. Answers come from your kitchen's chart for that dish that day, never a chat. Guidance: the Food Standards Agency in England, Wales and Northern Ireland; Food Standards Scotland in Scotland.",
+          sources: [ALLERGEN_FSA, ALLERGEN_FSS],
+        },
         { title: "A reaction is an emergency", tag: "Now", tint: "crit", body: "If someone is having an allergic reaction, follow your company's emergency procedure now." },
       ],
     },
@@ -322,7 +350,7 @@ export const FLUENT_MODULE_339: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "A rota has Sam closing at 23:00 on Friday and opening at 07:00 on Saturday. Sam is 18 or over.",
+          scenario: "Your rule is at least 11 hours between shifts. A rota has Sam closing at 23:00 on Friday and opening at 07:00 on Saturday. Sam is 18 or over.",
           stem: "What do you do?",
           options: ["Keep it: it is only one weekend.", "Start Sam at 10:00 or later Saturday.", "Ask Sam whether they mind it."],
           answer: 1,

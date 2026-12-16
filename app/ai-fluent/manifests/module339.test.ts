@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { FLUENT_MODULE_339, REST_HOURS } from "./module339";
+import { ALLERGEN_FSA, ALLERGEN_FSS, FLUENT_MODULE_339, REST_GOVUK, REST_HOURS, REST_NIDIRECT } from "./module339";
 
 /* Module 339: a rota, a review reply and a team message, each worked out
  * again from what the learner sees. */
@@ -32,6 +32,9 @@ const restGaps = (days: string[]) =>
     parse(d).map((s) => ({ who: s.who, hours: 24 - parse(days[i]).find((p) => p.who === s.who)!.to + s.from })),
   );
 const aiDays = () => ["r-fri", "r-sat", "r-sun"].map((k) => line("reply", k));
+/* Every text a learner can read beside the answer, and what they asked. */
+const fileText = () =>
+  [P.prompt, ...P.docs.filter((d) => d.kind !== "reply").flatMap((d) => [d.title, d.meta ?? "", ...(d.lines ?? []).map((l) => l.text), ...(d.table?.rows ?? []).flatMap((r) => r.cells)])].join("\n");
 const ruleHours = () => Number(line("notes", "n-rest").match(/at least (\d+) hours/)![1]);
 
 describe("AI Fluent 339, Run the shift", () => {
@@ -105,6 +108,33 @@ describe("AI Fluent 339, Run the shift", () => {
     expect(line("reply", "v-thanks")).toMatch(/Sunday/);
   });
 
+  it("takes every fact that is not a planted fault from a file on screen", () => {
+    const facts: Record<string, string[]> = {
+      "m-rota": ["Swaps by Friday noon", "through me"],
+      "m-card": ["Card machine 2 is back from repair."],
+      "v-thanks": ["40 minutes", "Sunday"],
+      "v-invite": ["speak to the manager"],
+    };
+    for (const [k, parts] of Object.entries(facts)) for (const p of parts) expect(fileText(), `${k}: ${p}`).toContain(p);
+    expect(line("reply", "m-card")).toBe(line("notes", "n-card"));
+    expect(fileText()).toContain("pesto pasta is back on");
+    /* the rota uses only the three people and the hours in the notes */
+    for (const k of ["r-fri", "r-sat", "r-sun"]) for (const s of parse(line("reply", k))) expect(line("notes", "n-staff"), k).toContain(s.who);
+    expect(doc("notes").meta).toBe("Yours, for this weekend");
+  });
+
+  it("links every official body it names, and carries a nation note", () => {
+    const rest = cards().find((c) => c.title === "The rest rule")!;
+    expect(rest.sources).toEqual([REST_GOVUK, REST_NIDIRECT]);
+    const allergy = cards().find((c) => c.title === "Allergy answers")!;
+    expect(allergy.sources).toEqual([ALLERGEN_FSA, ALLERGEN_FSS]);
+    expect(ALLERGEN_FSA.href).toBe("https://www.gov.uk/government/publications/allergen-guidance-for-food-businesses/allergen-guidance-for-food-businesses");
+    for (const src of [REST_GOVUK, REST_NIDIRECT, ALLERGEN_FSA, ALLERGEN_FSS]) expect(src.href).toMatch(/^https:\/\/www\.(gov\.uk|nidirect\.gov\.uk|foodstandards\.gov\.scot)\//);
+    /* the whole FSA sentence, not a cut one */
+    expect(allergy.body).toContain("you must supply allergen information for every item that contains any of the 14 allergens.");
+    expect(LIBRARY.find((m) => m.n === 339)!.nations).toBe("Allergen guidance: one set for England, Wales and Northern Ireland, another for Scotland.");
+  });
+
   it("has every pick key in its file, one right choice per choose, and the faults in different places", () => {
     for (const st of P.steps) if (st.pick) for (const k of [...st.pick.right, ...Object.keys(st.pick.wrong ?? {})]) expect(keysOf(doc(st.pick.doc)), st.id).toContain(k);
     for (const st of P.steps) if (st.choose) expect(st.choose.options.filter((o) => o.right), st.id).toHaveLength(1);
@@ -126,6 +156,9 @@ describe("AI Fluent 339, Run the shift", () => {
     const last = step("counter");
     expect(P.steps[P.steps.length - 1].id).toBe("counter");
     expect(last.choose!.options.find((o) => o.right)!.text).toMatch(/chart for that dish today/);
+    expect(last.choose!.options.find((o) => o.right)!.why).toMatch(/If the chart does not answer it, ask the kitchen before you serve\. Never guess\./);
+    expect(strings(last).join(" ")).not.toMatch(/\b(her|him|she|he)\b/i);
+    expect(cards().find((c) => c.title === "An allergy fact from nowhere")!.body).toMatch(/ask the kitchen before you serve/);
     expect(`${last.title} ${last.task}`).not.toMatch(/ready|look right|checked|matches/i);
     const reaction = cards().find((c) => c.title === "A reaction is an emergency")!;
     expect(reaction.tint).toBe("crit");
@@ -148,6 +181,13 @@ describe("AI Fluent 339, Run the shift", () => {
     const swap = block.prove.find((x) => x.kind === "choose" && /swap/.test(x.scenario ?? ""))!;
     if (swap.kind !== "choose") throw new Error("swap item");
     expect(swap.options[swap.answer]).toBe("The swap, without the reason.");
+  });
+
+  it("states the rule in any Prove item whose answer relies on it", () => {
+    const q = block.prove.find((x) => x.kind === "choose" && /Sam closing/.test(x.scenario ?? ""))!;
+    if (q.kind !== "choose") throw new Error("rest item");
+    expect(q.scenario).toMatch(/Your rule is at least 11 hours between shifts\./);
+    expect(q.scenario).toMatch(/18 or over/);
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
