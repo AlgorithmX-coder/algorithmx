@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { CANNOT_SPLIT, CLASH, FILES, FLUENT_MODULE_354, FOLDER, NCSC, PLACEHOLDER, SCRIPT, newName } from "./module354";
+import { CANNOT_SPLIT, CLASH, FILES, FLUENT_MODULE_354, FOLDER, INDENT, NCSC, PLACEHOLDER, SCRIPT, newName } from "./module354";
 
 /* Module 354: a rename script for a month of invoices. A password
  * placeholder written into it, two files that clash on one new name, one
@@ -50,6 +50,10 @@ describe("AI Fluent 354, Write a script and check it", () => {
     expect(doc("folder").title).toBe(FOLDER);
     /* paths are joined, never written with a backslash */
     expect(SCRIPT.map((s) => s.code).join("\n")).toContain("os.path.join");
+    /* the loop body keeps its indent on the page: non-breaking spaces, which HTML does not collapse */
+    expect(INDENT).toBe(String.fromCharCode(160).repeat(4));
+    expect(SCRIPT.map((s) => s.code.startsWith(INDENT))).toEqual([false, false, false, false, true, true, true]);
+    expect(SCRIPT.some((s) => s.code.startsWith(" "))).toBe(false);
   });
 
   it("plants an obvious placeholder, never a real-looking password", () => {

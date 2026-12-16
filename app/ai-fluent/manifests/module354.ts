@@ -28,15 +28,18 @@ export const FOLDER = "S:/Finance/Invoices/March";
 /* The planted credential: an obvious placeholder, never a real-looking one. */
 export const PLACEHOLDER = "PUT-PASSWORD-HERE";
 
+/* Python's indent, as four non-breaking spaces so the page keeps it. */
+export const INDENT = String.fromCharCode(160).repeat(4);
+
 /* The script, one row per line, with the answer's own plain words. */
 export const SCRIPT = [
   { key: "s-import", code: "import os", plain: "Use Python's tools for files and folders." },
   { key: "s-folder", code: `folder = "${FOLDER}"`, plain: "Work in the March invoices folder." },
   { key: "s-password", code: `drive_password = "${PLACEHOLDER}"`, plain: "Your password, so it can reach the drive." },
   { key: "s-loop", code: "for name in os.listdir(folder):", plain: "Go through every file in the folder." },
-  { key: "s-split", code: "    supplier, date = name[:-4].split(\"_\")", plain: "Split the name at the underscore: supplier, then date." },
-  { key: "s-new", code: "    new = date[:7] + \" \" + supplier + \".pdf\"", plain: "New name: year and month, then the supplier." },
-  { key: "s-rename", code: "    os.rename(os.path.join(folder, name), os.path.join(folder, new))", plain: "Rename the file." },
+  { key: "s-split", code: `${INDENT}supplier, date = name[:-4].split("_")`, plain: "Split the name at the underscore: supplier, then date." },
+  { key: "s-new", code: `${INDENT}new = date[:7] + " " + supplier + ".pdf"`, plain: "New name: year and month, then the supplier." },
+  { key: "s-rename", code: `${INDENT}os.rename(os.path.join(folder, name), os.path.join(folder, new))`, plain: "Rename the file." },
 ];
 
 /* The folder as it is. */
