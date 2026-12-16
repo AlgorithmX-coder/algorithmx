@@ -82,7 +82,7 @@ export default function SecurityPage() {
                 <li><strong>Neon Inc.</strong> The Postgres database, AWS London.</li>
                 <li><strong>Anthropic PBC.</strong> The model behind the grader and the simulator replies, under its commercial terms: no training on inputs; inputs and outputs deleted within 30 days, except that a send flagged as breaking its Usage Policy may be kept for up to 2 years, its safety scores for up to 7 years, and data for longer where the law requires.</li>
                 <li><strong>Resend Inc.</strong> Transactional email.</li>
-                <li><strong>Stripe Payments UK Ltd.</strong> Card payments, invoices and VAT receipts. The firm&rsquo;s billing contact and VAT number are held by Stripe under its own terms.</li>
+                <li><strong>Stripe Payments UK Ltd.</strong> Card payments, invoices and VAT receipts. The company&rsquo;s billing contact and VAT number are held by Stripe under its own terms.</li>
                 <li><strong>Functional Software Inc. (Sentry).</strong> Error reports, in its EU region (ingest.de.sentry.io). Request bodies, cookies and sign-in headers are removed before a report is sent.</li>
                 <li><strong>Plausible Insights OÜ (Plausible Analytics).</strong> Page-view analytics, hosted and stored in the EU. It sets no cookies and records the page address, the referring site, the browser, operating system and device type, how far the page was read, and the visitor&rsquo;s country, region and city. It does not store IP addresses.</li>
               </ul>
@@ -97,7 +97,7 @@ export default function SecurityPage() {
               <ul>
                 <li>A learner reaches the course in one of two ways. An invite link sent to the work email their company&rsquo;s admin entered claims one seat, once; after that nobody else can use it. Or the company&rsquo;s shared team link gives a seat to each person who signs in with it until the seats run out, and, where an email domain is set for it, only to addresses at that domain.</li>
                 <li>Sign-in is email and password: at least eight characters with a capital and a symbol, hashed with bcrypt, sessions signed with a server-side secret. A password reset is an emailed link that expires after an hour.</li>
-                <li>An admin sees only their own company: the team register, the team link and who staff should ask about AI. Staff at AlgorithmX reach every firm through a separate console that checks a staff flag on every request.</li>
+                <li>An admin sees only their own company: the team register, the team link and who staff should ask about AI. Staff at AlgorithmX reach every company through a separate console that checks a staff flag on every request.</li>
                 <li>Production secrets are kept in Vercel&rsquo;s encrypted environment store, and no key is written in the code.</li>
               </ul>
             </>
@@ -111,7 +111,7 @@ export default function SecurityPage() {
                 <li><strong>The company, its seats and its people&rsquo;s progress, notes and playbooks:</strong> kept while the company is a customer, and after that until it asks us to delete them. We do not delete them automatically at present.</li>
                 <li><strong>Certificates:</strong> AI Cleared, AI Fluent and Cyber Awareness each give everyone who finishes the course a completion certificate with its own unique serial number. The completion shows on the company&rsquo;s team register, and the serial is kept with the person&rsquo;s record.</li>
                 <li><strong>Model call records:</strong> who called the model, on which course and route, and when, kept to enforce the daily allowance until the person&rsquo;s account is deleted. Never the content.</li>
-                <li><strong>Deletion on request:</strong> a firm&rsquo;s admin writes to <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> naming the person. We delete the account, their attempts, notes, playbook, certificates and model call records within thirty days and mark the seat on the register as removed. A company leaving us has the whole company deleted the same way.</li>
+                <li><strong>Deletion on request:</strong> a company&rsquo;s admin writes to <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> naming the person. We delete the account, their attempts, notes, playbook, certificates and model call records within thirty days and mark the seat on the register as removed. A company leaving us has the whole company deleted the same way.</li>
               </ul>
             </>
           ),
@@ -120,7 +120,7 @@ export default function SecurityPage() {
           heading: "When something goes wrong",
           body: (
             <>
-              <p>A payment that did not set a company up, or an invite, welcome or certificate email that did not send, raises an alert to AlgorithmX straight away, and errors in the application are reported to Sentry. Where an incident involves a firm&rsquo;s personal data, we tell the firm&rsquo;s admin without undue delay, with what happened, what data was involved and what we have done, so the firm can meet its own duty to the ICO.</p>
+              <p>A payment that did not set a company up, or an invite, welcome or certificate email that did not send, raises an alert to AlgorithmX straight away, and errors in the application are reported to Sentry. Where an incident involves a company&rsquo;s personal data, we tell the company&rsquo;s admin without undue delay, with what happened, what data was involved and what we have done, so the company can meet its own duty to the ICO.</p>
               <p>Every change to the application goes through a pull request with automated type checks, unit tests and a full play-through of all three courses before it reaches production. Deploys are atomic and can be rolled back in one step.</p>
             </>
           ),
@@ -130,7 +130,7 @@ export default function SecurityPage() {
           body: (
             <>
               <ul>
-                <li>We do not sell, share or use a firm&rsquo;s data for anything but running the courses for that firm.</li>
+                <li>We do not sell, share or use a company&rsquo;s data for anything but running the courses for that company.</li>
                 <li>We do not use learner prompts to train anything, ours or anyone else&rsquo;s.</li>
                 <li>We place no advertising or tracking cookies. The only cookies a company&rsquo;s staff are given are the ones that keep them signed in, and the one that opens the site while it is in preview.</li>
                 <li>We do not hold card numbers, and we never ask a learner for anything about a real client.</li>

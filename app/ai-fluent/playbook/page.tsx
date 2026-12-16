@@ -39,7 +39,7 @@ export default async function PlaybookPage() {
       <span className="cf-eyebrow">Your playbook</span>
       <h1 className="cf-h1">The prompts you wrote that <span className="cf-grad">worked</span>.</h1>
       <p className="cf-lead">
-        At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours: your admin sees only that it exists. Print it from the browser and keep it by your desk.
+        At the end of each workflow practice, Modules 4 to 9, you can save your best-scoring prompt here, with one line on when to use it and the check that goes with it. It is yours, and private to you. Print it from the browser and keep it by your desk.
       </p>
       {rows.length === 0 ? (
         <div className="cf-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
