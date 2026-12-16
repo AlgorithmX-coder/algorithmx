@@ -1,0 +1,27 @@
+import type { ModuleManifest } from "@/app/ai-cleared/engine/types";
+import { FLUENT_MODULE_101 } from "./module101";
+import { FLUENT_MODULE_102 } from "./module102";
+import { FLUENT_MODULE_103 } from "./module103";
+import { FLUENT_MODULE_104 } from "./module104";
+import { FLUENT_MODULE_105 } from "./module105";
+import { FLUENT_MODULE_203 } from "./module203";
+import { FLUENT_MODULE_301 } from "./module301";
+import { FLUENT_MODULE_303 } from "./module303";
+import { FLUENT_MODULE_320 } from "./module320";
+import { FLUENT_MODULE_326 } from "./module326";
+
+/* AI Fluent edition 2: every library module that has a manifest, by its
+ * number. A module goes in here in the same change that marks it available
+ * in the catalogue (library/catalogue.ts); a test keeps the two in step. */
+export const LIBRARY_MANIFESTS: Readonly<Partial<Record<number, ModuleManifest>>> = {
+  101: FLUENT_MODULE_101,
+  102: FLUENT_MODULE_102,
+  103: FLUENT_MODULE_103,
+  104: FLUENT_MODULE_104,
+  105: FLUENT_MODULE_105,
+  203: FLUENT_MODULE_203,
+  301: FLUENT_MODULE_301,
+  303: FLUENT_MODULE_303,
+  320: FLUENT_MODULE_320,
+  326: FLUENT_MODULE_326,
+};

@@ -33,6 +33,7 @@ vi.mock("./LibraryPicker", () => ({
 import StartPage from "./page";
 import { POST } from "@/app/api/ai-fluent/plan/route";
 import { FLUENT_LIBRARY_FOR_NEW_ENROLMENTS } from "@/app/ai-fluent/library/switch";
+import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 
 const open = (search: Record<string, string> = {}) => StartPage({ searchParams: Promise.resolve(search) });
 const render = async (search: Record<string, string> = {}) => {
@@ -72,12 +73,14 @@ describe("the picker while the library switch is off", () => {
     await expect(open()).rejects.toThrow("REDIRECT /ai-fluent/login");
   });
 
-  it("offers no module in production, even with the preview flag set", async () => {
+  it("offers only the built modules in production, even with the preview flag set", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("FLUENT_LIBRARY_PREVIEW", "1");
     state.enrolment = { id: "e2", edition: 2, tool: null, toolPlan: null, picks: [] };
     await render();
-    expect(state.pickerProps?.modules).toEqual([]);
+    const shown = (state.pickerProps?.modules ?? []) as { n: number }[];
+    expect(shown.map((m) => m.n)).toEqual(LIBRARY.filter((m) => m.available).map((m) => m.n));
+    expect(shown.length).toBeLessThan(LIBRARY.length);
   });
 
   it("refuses to save a plan for an edition 1 learner, and changes nothing", async () => {

@@ -54,18 +54,22 @@ export interface LibraryModule {
   needs?: string;
   /* The edition 1 modules whose ground it covers. */
   replaces?: number[];
-  /* Shown to learners. False until its manifest exists. */
+  /* Shown to learners: true once its manifest exists (AVAILABLE). */
   available: boolean;
 }
 
 const CHECKED = "December 2026";
 
+/* The modules whose manifest exists (manifests/library.ts): shown to
+ * learners. Add a number here in the same change as its manifest. */
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 203, 301, 303, 320, 326]);
+
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
-const core = (r: Row): LibraryModule => ({ phoneFirst: false, ...r, group: "core", lastChecked: CHECKED, available: false });
-const skill = (work: WorkGroup, does: string, r: Row): LibraryModule => ({ phoneFirst: false, ...r, work, does, group: "skill", lastChecked: CHECKED, available: false });
-const job = (work: WorkGroup, does: string, r: Row): LibraryModule => ({ phoneFirst: false, ...r, work, does, group: "job", lastChecked: CHECKED, available: false });
-const finish = (r: Row): LibraryModule => ({ phoneFirst: false, ...r, group: "finish", lastChecked: CHECKED, available: false });
+const core = (r: Row): LibraryModule => ({ phoneFirst: false, ...r, group: "core", lastChecked: CHECKED, available: AVAILABLE.has(r.n) });
+const skill = (work: WorkGroup, does: string, r: Row): LibraryModule => ({ phoneFirst: false, ...r, work, does, group: "skill", lastChecked: CHECKED, available: AVAILABLE.has(r.n) });
+const job = (work: WorkGroup, does: string, r: Row): LibraryModule => ({ phoneFirst: false, ...r, work, does, group: "job", lastChecked: CHECKED, available: AVAILABLE.has(r.n) });
+const finish = (r: Row): LibraryModule => ({ phoneFirst: false, ...r, group: "finish", lastChecked: CHECKED, available: AVAILABLE.has(r.n) });
 
 const GB_EMPLOYMENT = "Employment law here is for Great Britain. Northern Ireland has its own.";
 

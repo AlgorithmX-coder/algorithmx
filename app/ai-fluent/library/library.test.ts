@@ -69,6 +69,20 @@ describe("the catalogue", () => {
     }
   });
 
+  it("marks a module available exactly when its manifest exists, under its own number and title", () => {
+    for (const m of LIBRARY) {
+      const man = getFluentModule(m.n);
+      expect(!!man, String(m.n)).toBe(m.available);
+      if (man) {
+        expect(man.n).toBe(m.n);
+        expect(man.title, String(m.n)).toBe(m.title);
+        expect(man.course).toBe("ai-fluent");
+      }
+    }
+    /* the nine of edition 1 are still found under their own numbers */
+    for (const x of FLUENT_MODULE_LIST) expect(getFluentModule(x.n)?.n).toBe(x.n);
+  });
+
   it("shows only what is available, and every module only in the developer preview", () => {
     expect(libraryFor(true).every((m) => m.available)).toBe(true);
     expect(libraryFor(false).map((m) => m.available)).toEqual(LIBRARY.map((m) => m.available));

@@ -95,11 +95,16 @@ describe("POST /api/ai-fluent/plan", () => {
     expect(db.enrolment.update).not.toHaveBeenCalled();
   });
 
-  it("accepts only available modules: with none built, nothing can be saved", async () => {
+  it("accepts only available modules: picks not built yet are dropped, and too few left is refused", async () => {
     vi.unstubAllEnvs();
-    expect(LIBRARY.some((m) => m.available)).toBe(false);
+    const open = new Set(LIBRARY.filter((m) => m.available).map((m) => m.n));
+    expect(good.picks.filter((x) => open.has(x)).length).toBeLessThan(4);
     expect((await POST(req(good))).status).toBe(400);
     expect(db.enrolment.update).not.toHaveBeenCalled();
+    const built = LIBRARY.filter((m) => m.available && (m.group === "skill" || m.group === "job")).map((m) => m.n).slice(0, 4);
+    expect(built).toHaveLength(4);
+    expect((await POST(req({ ...good, picks: [...built, 202] }))).status).toBe(200);
+    expect(db.enrolment.update.mock.calls[0][0].data.picks).toEqual(built);
   });
 
   it("collects no job and nothing about how they work", async () => {
