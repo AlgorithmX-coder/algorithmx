@@ -12,13 +12,13 @@ import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
  * https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education
  *   (Department for Education, Generative AI in education, updated
  *   12 August 2025: guidance for schools and colleges in England, not law)
- * https://www.gov.uk/government/publications/keeping-children-safe-in-education--2
- *   (Department for Education, Keeping children safe in education 2026, in
- *   force 1 September 2026: statutory guidance for schools and colleges in
- *   England; paragraph 58 and Annex A) */
+ * https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff
+ *   (Department for Education, Keeping children safe in education 2026,
+ *   part one, overview for all staff, in force 1 September 2026: statutory
+ *   guidance for schools and colleges in England) */
 
 const DFE_AI = { label: "Department for Education: generative AI in education (guidance for England)", href: "https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education" };
-const KCSIE = { label: "Department for Education: Keeping children safe in education 2026 (statutory guidance for schools and colleges in England)", href: "https://www.gov.uk/government/publications/keeping-children-safe-in-education--2" };
+const KCSIE = { label: "Department for Education: Keeping children safe in education 2026, part one for all staff (statutory guidance for schools and colleges in England)", href: "https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff" };
 
 const NEWSLETTER_CHECK: SpotPractise = {
   kind: "spot",
@@ -114,7 +114,7 @@ export const ADDON_CHILDREN: ModuleManifest = {
       lead: "An AI tool writes a newsletter or a report from your notes. It uses everything you gave it, including what was only for the staff.",
       cards: [
         { title: "What can slip through", tint: "R", body: "A child's name with a health need, a family matter, a special educational need, a photo. In a letter to every family, one line is enough." },
-        { title: "Pupils' own work", tint: "I", body: "The same guidance, for England, says schools and colleges must not let pupils' original work be used to train AI models without the right permission.", sources: [DFE_AI] },
+        { title: "Pupils' own work", tint: "I", body: "The same guidance, for England, says schools and colleges must not let pupils' original work be used to train AI models unless they have permission or an exception to copyright applies.", sources: [DFE_AI] },
         { title: "The habit", tint: "ok", body: "Read anything an AI tool writes about pupils before it goes out, and take out what is not for everyone." },
       ],
     },
@@ -124,8 +124,8 @@ export const ADDON_CHILDREN: ModuleManifest = {
       heading: "A worry about a child",
       lead: "Sometimes a child says or shows something that worries you. That is never an item to sort, summarise or check later.",
       cards: [
-        { title: "Act on it now", tint: "R", body: "Keeping children safe in education, the Department for Education's statutory guidance for schools and colleges in England, says staff should act on any concern about a child's welfare immediately.", sources: [KCSIE] },
-        { title: "Who to tell", tint: "warn", body: "The same guidance, for England, says to follow your own child protection policy and speak to the designated safeguarding lead or a deputy.", sources: [KCSIE] },
+        { title: "Act on it now", tint: "R", body: "Keeping children safe in education, the Department for Education's statutory guidance for schools and colleges in England, tells all staff to act immediately on any concern about a child, and not to delay.", sources: [KCSIE] },
+        { title: "Who to tell", tint: "warn", body: "The same guidance, for England, says to follow your school or college's child protection policy and report concerns to the designated safeguarding lead or their deputy without delay.", sources: [KCSIE] },
         { title: "Not a job for AI", tint: "ok", body: "Do not type it into an AI tool to write it up, or to work out what it means, first. Your setting's safeguarding lead decides what happens next." },
       ],
       note: "Wherever you work in the UK, follow your own setting's safeguarding lead and policy.",

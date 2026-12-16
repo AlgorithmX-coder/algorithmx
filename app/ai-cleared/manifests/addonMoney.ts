@@ -108,8 +108,8 @@ export const ADDON_MONEY: ModuleManifest = {
       heading: "Bank details that change by email",
       lead: "A supplier's email says their bank details have changed. The email is from a criminal who has broken into, or copied, the supplier's email.",
       cards: [
-        { title: "What it costs", tint: "R", body: "In 2025 these scams cost UK bank customers £41.3 million. £28 million of it, about two thirds, went from business accounts.", sources: [UKF] },
-        { title: "Why it is harder to spot", tint: "warn", body: "AI writes the email for them. The NCSC's assessment says AI lures come without the spelling and grammar mistakes that often gave phishing away.", sources: [NCSC] },
+        { title: "What it costs", tint: "R", body: "In 2025, invoice and mandate scams, where a payment is redirected to a criminal's account, cost UK bank customers £41.3 million. £28 million of it, about two thirds, went from business accounts.", sources: [UKF] },
+        { title: "Why it is harder to spot", tint: "warn", body: "AI can write the email for them. The NCSC's 2024 assessment says it can already be used to write convincing messages without the spelling and grammar mistakes that often give phishing away.", sources: [NCSC] },
         { title: "The habit", tint: "ok", body: "Never change bank details from an email or a message. Ring the supplier on the number you already hold, not one in the email." },
       ],
     },
