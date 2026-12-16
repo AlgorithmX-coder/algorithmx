@@ -103,6 +103,14 @@ export function summaryOf(p: CheckRunPractise, s: CheckState): CheckSummary[] {
 export const PHONE_CLOCK = "17:42";
 export const phoneClock = (p: Pick<CheckRunPractise, "clock">) => (p.clock && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.clock) ? p.clock : PHONE_CLOCK);
 
+/* Where the phone's thread scrolls to so the newest follow-up sits at the
+ * top of the panel, a little below its edge: from the panel's own scroll
+ * position and the two boxes' tops on screen. Never below zero. */
+export const followScrollTop = (panelTop: number, panelScroll: number, followTop: number, pad = 8) => Math.max(0, panelScroll + followTop - panelTop - pad);
+
+/* Smooth, unless the learner has asked for less motion. */
+export const scrollBehaviorFor = (reducedMotion: boolean): ScrollBehavior => (reducedMotion ? "auto" : "smooth");
+
 /* ---------- the files ---------- */
 
 /* Every pickable thing in a file has a key: its own, or its place. */
