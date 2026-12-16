@@ -47,7 +47,11 @@ describe("AI Fluent 304, Month end: the why behind the number", () => {
     if (rec.kind !== "cards") throw new Error("record");
     const text = strings(rec).join("\n");
     expect(text).toMatch(/income received in advance had been entered as accrued income/);
-    expect(text).toMatch(/external accountants check the fix the next day/);
+    /* fact check 16 December: the fix went in that night; the accountants checked it the next day */
+    expect(text).toMatch(/The owner imported the fix that night; his external accountants checked it the next day and confirmed it was right\./);
+    expect(text).not.toMatch(/before relying on it/);
+    /* the PCRT guidance is for tax work */
+    expect(text).toMatch(/Guidance from the professional bodies on tax work, January 2026/);
     expect(text).toMatch(/less experienced junior colleague/);
     expect(text).toMatch(/You remain accountable/);
     const hrefs = rec.cards!.flatMap((c) => (c.sources ?? []).map((s) => s.href));
@@ -146,6 +150,14 @@ describe("AI Fluent 304, Month end: the why behind the number", () => {
     expect(reply.find((r) => r.startsWith("Travel"))).toContain("under budget");
     expect(reply[0]).toContain(gbp(TO_DEFER));
     expect(reply[0]).toContain(`${gbp(THIS_MONTH)} ahead`);
+  });
+
+  it("defers a support contract, never a licence, which FRS 102 can treat as earned at once (fact check 16 December)", () => {
+    const q = block.prove.find((x) => x.kind === "choose" && /invoiced up front/.test(x.scenario ?? ""));
+    if (!q || q.kind !== "choose") throw new Error("deferred");
+    expect(q.scenario).toContain("three-year support contract, £36,000");
+    expect(strings(block.prove).join("\n")).not.toMatch(/licence/i);
+    expect(q.why).toContain("Support for three years, booked in one month.");
   });
 
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
