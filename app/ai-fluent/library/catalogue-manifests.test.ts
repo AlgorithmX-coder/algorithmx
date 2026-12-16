@@ -61,6 +61,7 @@ const OLD_PROMISES: Record<number, string> = {
   329: "Turn messy shop-floor records into action.",
   330: "Stay on top of repairs without letting a hazard slip.",
   331: "Work faster and keep every result traceable.",
+  336: "Faster notes and replies that are still true.",
   337: "Read an error or a log with AI, and give the person an answer they understand.",
   338: "Handovers, late orders and stock gaps sorted in minutes.",
   339: "Rotas, reviews and team messages from your phone.",
@@ -73,7 +74,7 @@ const OLD_PROMISES: Record<number, string> = {
   354: "Write small scripts and code with AI, and test them before anyone relies on them.",
   355: "Turn a question into a query, and prove the answer before you share it.",
 };
-const STOP = new Set(["and", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
+const STOP = new Set(["and", "are", "the", "you", "your", "that", "from", "into", "when", "with", "without", "would", "says", "set", "get", "make", "turn", "cannot", "off", "out", "its", "check", "job", "right"]);
 
 describe("AI Fluent library: old promise words still find their module", () => {
   for (const [n, old] of Object.entries(OLD_PROMISES)) {
