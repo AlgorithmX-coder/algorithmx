@@ -27,7 +27,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   211: "photo photos camera picture whiteboard handwriting handwritten scan label",
   212: "phone mobile voice voice note app text message whatsapp on the go",
   301: "diary inbox priorities plan week schedule organise",
-  302: "reception visitors phone calls enquiries front desk signing in",
+  302: "reception visitors phone calls enquiries front desk signing in give answer callers fast",
   303: "invoice invoices purchase order po supplier payments accounts payable fraud bank details",
   304: "month end variance commentary management accounts forecast budget write",
   305: "bookkeeping invoice invoices payroll pay vat expenses xero sage quickbooks transactions code coding changes payday second pair eyes",
