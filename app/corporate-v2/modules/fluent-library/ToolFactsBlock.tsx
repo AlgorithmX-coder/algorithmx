@@ -22,6 +22,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   can: "What it can do",
   handover: "Handing over a job",
   drawings: "Drawings and CAD files",
+  sheets: "Spreadsheets",
 };
 
 /* Topics short enough to show open, one line under another. */

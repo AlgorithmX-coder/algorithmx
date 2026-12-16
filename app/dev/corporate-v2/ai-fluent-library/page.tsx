@@ -8,6 +8,7 @@ import { FLUENT_MODULE_105 } from "@/app/ai-fluent/manifests/module105";
 import { FLUENT_MODULE_301 } from "@/app/ai-fluent/manifests/module301";
 import { FLUENT_MODULE_320 } from "@/app/ai-fluent/manifests/module320";
 import { FLUENT_MODULE_326 } from "@/app/ai-fluent/manifests/module326";
+import { FLUENT_MODULE_203 } from "@/app/ai-fluent/manifests/module203";
 
 /* Dev-only preview of the new AI Fluent library modules on the v2 player,
  * before the catalogue and the picker reach them: no database and no model,
@@ -26,6 +27,7 @@ const LIBRARY: Record<number, ModuleManifest> = {
   301: FLUENT_MODULE_301,
   320: FLUENT_MODULE_320,
   326: FLUENT_MODULE_326,
+  203: FLUENT_MODULE_203,
 };
 const LIST: ModuleSummary[] = Object.values(LIBRARY).map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: true }));
 const getModule = (n: number) => LIBRARY[n] ?? null;

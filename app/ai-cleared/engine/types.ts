@@ -300,7 +300,7 @@ export type LearnScreen =
     };
 
 /* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
-export type ToolFactTopic = "version" | "can" | "handover" | "drawings";
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
