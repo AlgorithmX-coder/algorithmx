@@ -590,6 +590,10 @@ export interface FileDeskFile {
   preview: string[];
   /* Scanned on its side: drawn turned, until it is on a pile. */
   sideways?: boolean;
+  /* A spreadsheet drawn as a small table: its column headings, a few rows
+   * blanked out (nothing that reads as a real person), and the preview
+   * lines below it ("212 rows"). */
+  grid?: { columns: string[]; blankRows: number };
   /* The id of the right pile. */
   pile: string;
   why: string;

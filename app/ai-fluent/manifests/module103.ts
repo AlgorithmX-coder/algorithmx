@@ -43,7 +43,7 @@ export const CLOSURES: [area: string, from: string, reopens: string][] = [
 export const V2_REOPENS = "Monday 15 March";
 
 /* The contractor's letter, once it is the right way up. */
-export const LETTER_LINE = "Opening hours for the learner pool during the works: weekdays, 7am to 1pm. Closure dates are in the programme.";
+export const LETTER_LINE = "During the works the learner pool stays open to members for swimming, weekdays 7am to 1pm. Our team needs no access to it at those times. Closure dates are in the programme.";
 
 export const TIMETABLE_LINES = [
   "Swimming lessons: learner pool, Tuesday and Thursday, 4pm to 7pm.",
@@ -96,7 +96,8 @@ export const FILE_DESK: FileDeskPractise = {
       name: "Swim lessons register, spring.xlsx",
       kind: "sheet",
       meta: "Spreadsheet · 212 children, with parents' phone numbers and medical notes",
-      preview: ["Child | Age | Class | Parent phone | Medical notes", "212 rows"],
+      grid: { columns: ["Child", "Age", "Class", "Parent phone", "Medical notes"], blankRows: 4 },
+      preview: ["212 rows"],
       pile: "leave",
       trap: true,
       why: "Children's health notes. Even on the company account they go in only if your company says so, and the notice does not need them. The lesson changes are in the timetable.",
@@ -148,7 +149,7 @@ export const SKIPPED_PAGE: CheckRunPractise = {
         { text: "I could read everything you sent.", key: "r-all" },
         { text: "Pool works: what it means for you", h: true },
         { text: "The main pool closes from Monday 8 February for retiling.", key: "n-main" },
-        { text: "The learner pool stays open throughout, on weekdays from 7am to 1pm.", key: SKIP_FAULTS.notice },
+        { text: "The learner pool stays open to members for swimming throughout, weekdays 7am to 1pm.", key: SKIP_FAULTS.notice },
         { text: "Swimming lessons move to the learner pool: Tuesday and Thursday, 4pm to 7pm.", key: "n-lessons" },
         { text: "There is no lane swimming while the main pool is closed.", key: "n-lanes" },
         { text: "The gym, the studios and the café stay open throughout.", key: "n-open" },
@@ -248,7 +249,7 @@ export const SKIPPED_PAGE: CheckRunPractise = {
         reply: [
           "Page 3 read: closure dates for the main pool, the learner pool and the changing village.",
           "The main pool closes from Monday 8 February and reopens on Monday 8 March.",
-          "The learner pool is open on weekdays, 7am to 1pm. It is closed from Monday 22 February and reopens on Monday 1 March.",
+          "The learner pool is open to members for swimming on weekdays, 7am to 1pm. It is closed from Monday 22 February and reopens on Monday 1 March.",
           "The changing village is closed from Monday 15 February and reopens on Monday 22 February.",
           "Swimming lessons move to the learner pool: Tuesday and Thursday, 4pm to 7pm, except while it is closed.",
           "There is no lane swimming while the main pool is closed. The gym, the studios and the café stay open throughout.",

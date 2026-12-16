@@ -171,6 +171,28 @@ function Preview({ f, upright, fill }: { f: FileDeskFile; upright: boolean; fill
         {f.sideways && <small>{turned ? "Scanned on its side" : "Turned the right way up"}</small>}
       </p>
       <div className="fds-paper" data-kind={f.kind} data-turned={turned ? "1" : undefined}>
+        {f.grid && (
+          <table className="fds-grid">
+            <thead>
+              <tr>
+                {f.grid.columns.map((c) => (
+                  <th key={c}>{fill(c)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody aria-label="Rows hidden">
+              {Array.from({ length: f.grid.blankRows }, (_, r) => (
+                <tr key={r}>
+                  {f.grid!.columns.map((c, k) => (
+                    <td key={c}>
+                      <i style={{ width: `${42 + ((r * 7 + k * 13) % 5) * 11}%` }} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         {f.preview.map((line, k) => (
           <p key={k}>{fill(line)}</p>
         ))}

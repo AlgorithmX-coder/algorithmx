@@ -110,7 +110,9 @@ describe("practice 1: the desk", () => {
     expect(file("letter").meta).toMatch(/1 page/);
     expect(file("timetable").meta).toMatch(/2 pages/);
     expect(file("register").meta).toMatch(/212 children/);
-    expect(file("register").preview).toContain("212 rows");
+    expect(file("register").preview).toEqual(["212 rows"]);
+    /* drawn as a table: headings and blanked rows, no names */
+    expect(file("register").grid).toEqual({ columns: ["Child", "Age", "Class", "Parent phone", "Medical notes"], blankRows: 4 });
     expect(file("letter").preview).toContain(LETTER_LINE);
     expect(file("timetable").preview).toEqual(TIMETABLE_LINES);
   });
@@ -149,6 +151,22 @@ describe("practice 2: the skipped page, one fault per check", () => {
     expect(doc("v3").table!.rows.map((r) => r.cells)).toEqual(CLOSURES);
     for (const d of run.docs.filter((x) => x.id !== "v3" && x.id !== "reply")) for (const [area] of CLOSURES) expect(strings(d).join(" ")).not.toContain(`${area}:`);
     expect(LETTER_LINE).toMatch(/Closure dates are in the programme/);
+  });
+
+  it("gives the learner pool's members' hours the same way everywhere, clear of the lessons", () => {
+    const hours = /open to members for swimming[^.]*7am to 1pm/;
+    expect(LETTER_LINE).toMatch(hours);
+    expect(line("reply", SKIP_FAULTS.notice)).toMatch(hours);
+    const fixed = run.steps.find((s) => s.follow)!.follow!.reply;
+    expect(fixed.filter((l) => hours.test(l))).toHaveLength(1);
+    /* a contractor writes it because its team needs no access then */
+    expect(LETTER_LINE).toMatch(/needs no access to it at those times/);
+    /* the lessons, 4pm to 7pm, fall after the members' hours end at 1pm */
+    expect(TIMETABLE_LINES[0]).toMatch(/4pm to 7pm/);
+    /* every mention of those hours says they are members' swimming hours */
+    const said = [...strings(run), ...strings(desk), ...strings(FLUENT_MODULE_103.learn)].flatMap((s) => s.split(/(?<=\.)\s/)).filter((s) => /7am to 1pm/.test(s));
+    expect(said.length).toBeGreaterThan(2);
+    for (const s of said) expect(s, s).toMatch(/members for swimming/);
   });
 
   it("has exactly one notice line the table contradicts outright", () => {
