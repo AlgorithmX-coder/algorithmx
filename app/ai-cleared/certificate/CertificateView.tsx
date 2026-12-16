@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
-import { CERT_COPY, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { certCopyFor, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
@@ -35,7 +35,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   if (!issued.ok) redirect(c.home);
 
   const valid = issued.expiresAt > new Date();
-  const copy = CERT_COPY[course];
+  const copy = certCopyFor(course, { completedAt: enrolment.completedAt, issuedAt: issued.issuedAt, modules: enrolment.modules });
   const firm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
   const facts = [
     ...(c.deskPractice ? [{ label: "Track", value: TRACK_LABEL[DB_TO_TRACK[enrolment.track]] }] : []),

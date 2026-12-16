@@ -90,6 +90,7 @@ export async function GET(req: NextRequest) {
       issuedAt: issued.issuedAt,
       expiresAt: issued.expiresAt,
       serial: issued.serial,
+      modules: enrolment.modules,
     }),
   );
 

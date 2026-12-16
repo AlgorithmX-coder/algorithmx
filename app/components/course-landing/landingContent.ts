@@ -20,7 +20,7 @@
  * Client-safe: plain data, no imports beyond types and that plain constant.
  */
 
-import { ClearedCountWord, ClearedLength, clearedCountWord, clearedLength, clearedModuleMinutesWord } from "@/app/ai-cleared/salesFacts";
+import { ClearedCountWord, ClearedLength, clearedCountWord, clearedLength, clearedModuleRange } from "@/app/ai-cleared/salesFacts";
 
 export type LandingSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 
@@ -176,7 +176,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     },
     learn: {
       h2: [`${ClearedCountWord} modules, `, "everything you need to use AI safely."],
-      lede: `In the order you need them, each about ${clearedModuleMinutesWord} minutes. Every module ends with five questions, and four right completes it.`,
+      lede: `In the order you need them, ${clearedModuleRange} minutes each. Every module but the last ends with five questions, and four right completes it. The last ends with ten, and eight right completes the course.`,
       finale: {
         tag: "The final check",
         title: "Ten questions to finish",
@@ -184,7 +184,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
     },
     how: {
-      h2: ["Twenty minutes at a time, ", "in a real AI tool."],
+      h2: [`${clearedModuleRange} minutes at a time, `, "in a real AI tool."],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {
@@ -244,7 +244,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
       {
         q: "How long does it take?",
-        a: `${ClearedLength} in all, in ${clearedCountWord} modules of around ${clearedModuleMinutesWord} minutes. Each module saves as you go, so you can take it in sittings.`,
+        a: `${ClearedLength} in all, in ${clearedCountWord} modules of ${clearedModuleRange} minutes each. Each module saves as you go, so you can take it in sittings.`,
       },
       FAQ_FIRM,
       FAQ_PRICE,

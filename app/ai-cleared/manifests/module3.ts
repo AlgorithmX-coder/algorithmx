@@ -1,4 +1,5 @@
 import type { ModuleManifest, ProveItem, ReframeRequest, TrackBlock } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 3 · Get the answer without the data. The account decides what
  * goes in: work data is fine in the account the company gave you, and
@@ -372,7 +373,7 @@ export const MODULE_3: ModuleManifest = {
   n: 3,
   slug: "without-the-data",
   title: "Get the answer without the data",
-  minutes: 20,
+  minutes: CLEARED_MODULE_MINUTES[3],
   promise: "Get the result you need when the data cannot go in: on a personal account, or when it is too sensitive even for your company's.",
   shuffleOptions: true,
   passMark: 4,
@@ -382,7 +383,7 @@ export const MODULE_3: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 20 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[3]} minutes`,
       heading: "When the data cannot go in, you can still get the answer.",
       lead: "Your company's account is there for work data. But sometimes you only have a personal account, where nothing from work goes in, or the detail is too sensitive even for the work one: health, pay, bank details, client secrets. This module shows you five ways to get the result anyway, each with a before and an after, then gives you everyday requests to try them on.",
       note: "The practice company is Marlow Fenwick LLP. Every client, colleague and figure in this module is invented.",

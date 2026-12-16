@@ -1,4 +1,5 @@
 import type { ModuleManifest } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 1 · What happens to what you type. About the tools, not the firm,
  * so there is one General track and no data pack. The vendor facts on the
@@ -22,7 +23,7 @@ export const MODULE_1: ModuleManifest = {
   n: 1,
   slug: "what-you-type",
   title: "What happens to what you type",
-  minutes: 20,
+  minutes: CLEARED_MODULE_MINUTES[1],
   promise: "Know, from the window in front of you, whether what you type stays private.",
   shuffleOptions: true,
   passMark: 4,
@@ -32,7 +33,7 @@ export const MODULE_1: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 20 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[1]} minutes`,
       heading: "Same question, four different answers. The window tells you which.",
       lead: "Every AI assistant looks like a chat box. Underneath, what happens to your words depends on the account you are signed into. By the end of this module you will read that from the screen in a second, in your own tool, and you will know the three habits that stop words leaving by the side door: memory, shared links and the thumbs buttons.",
       note: "No company data in this module. It is about the tools.",

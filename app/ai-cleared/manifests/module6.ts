@@ -1,4 +1,5 @@
 import type { ApprovalsPractise, ModuleManifest, ProveItem } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 6 · When AI acts for you. Some AI tools now take steps for you:
  * open files, save them, send an email. This module is how to keep that
@@ -115,7 +116,7 @@ export const MODULE_6: ModuleManifest = {
   n: 6,
   slug: "when-ai-acts",
   title: "When AI acts for you",
-  minutes: 20,
+  minutes: CLEARED_MODULE_MINUTES[6],
   promise: "Know what an AI tool may do alone and what it must ask you about, read an approval card before you answer it, and stop a run that has gone off course.",
   shuffleOptions: true,
   passMark: 4,
@@ -123,7 +124,7 @@ export const MODULE_6: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 20 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[6]} minutes`,
       heading: "When the tool does things, not just says things.",
       lead: "Some AI tools can now take steps for you: open files, save them, send an email. That is useful, and it means the tool can also do the wrong thing for you. This module is how to keep it safe: what it may do alone, what it must ask you about, how to read the card it shows you, and how to stop it.",
       note: "Which tools can act, and what they ask before they do, depends on the tool, your plan and how your company has set it up.",

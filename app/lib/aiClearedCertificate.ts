@@ -3,6 +3,7 @@ import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { CertificateSheet } from "@/app/lib/certificateSheet";
+import { MODULE_LIST } from "@/app/ai-cleared/manifests";
 
 /* Certificates for the firm courses: one per enrolment once the course is
  * complete, valid for 12 months (owner decision 2026-09-28), each with a
@@ -41,12 +42,11 @@ export interface CertCopy {
 export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   "ai-cleared": {
     tagline: "Safe and effective AI use for staff",
-    /* No count of modules: the course grew from five to seven (December
-     * 2026), and a certificate earned on the five stays true. */
+    /* No count of modules: the same line is true for five and for seven. */
     completed: "has completed AI Cleared, the modules on safe and effective AI use, and passed the final assessment.",
-    pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and passed the final assessment.",
-    summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and the final assessment passed.",
-    length: "1.5 hours",
+    pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, AI that acts for you, AI in meetings and fake voices and faces, and shadow AI, and passed the final assessment.",
+    summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, AI that acts for you, AI in meetings and fake voices and faces, and shadow AI, and the final assessment passed.",
+    length: "2 hours",
     fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"],
     chipColours: ["#4f8fa6", "#0a7085", "#8a5400", "#a63a08"],
@@ -73,6 +73,51 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   },
 };
 
+/* AI Cleared grew from five modules to seven in December 2026. A certificate
+ * says what was done by the day it records, the completion date printed on
+ * it: the seven topics and "2 hours" when every module of today's list had
+ * been finished by then, otherwise the five-module wording it has always
+ * had, word for word, with "1.5 hours". So a learner who finished the five
+ * keeps exactly what their certificate said, even after taking Modules 6
+ * and 7, and their date, serial and score never change (the Certificate row
+ * is made once). The screen, the PDF and the staff lookup all decide it
+ * here, in clearedEdition.
+ *
+ * The module dates and the completion stamp are separate clock readings.
+ * The stamp is written after the module rows it reads (saveScreen, then
+ * completeIfFinished, app/lib/aiCleared.ts), but two requests on two
+ * servers may read slightly different clocks, so a module finished up to
+ * EDITION_GRACE_MS after the stamp still counts. Nobody can finish Modules 6
+ * and 7 within minutes of a completion stamped before they existed. */
+export const CLEARED_FIVE: CertCopy = {
+  ...CERT_COPY["ai-cleared"],
+  pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and passed the final assessment.",
+  summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and the final assessment passed.",
+  length: "1.5 hours",
+};
+
+/* How many modules the five-module wording covers. */
+export const CLEARED_FIVE_MODULES = 5;
+
+export const EDITION_GRACE_MS = 10 * 60 * 1000;
+
+export type ClearedEdition = "five" | "seven";
+
+/** Which wording an AI Cleared certificate carries: "seven" when every
+ *  module in today's list was finished by the completion date (or, on a
+ *  certificate made before that date was recorded, its issue date). */
+export function clearedEdition(args: { completedAt: Date | null; issuedAt: Date; modules: readonly { module: number; completedAt: Date | null }[] }): ClearedEdition {
+  const limit = (args.completedAt ?? args.issuedAt).getTime() + EDITION_GRACE_MS;
+  const doneAt = new Map(args.modules.filter((m) => m.completedAt).map((m) => [m.module, (m.completedAt as Date).getTime()]));
+  return MODULE_LIST.every((m) => (doneAt.get(m.n) ?? Infinity) <= limit) ? "seven" : "five";
+}
+
+/** The words for this holder's certificate. Only AI Cleared has editions. */
+export function certCopyFor(course: CertifiedCourseSlug, args: { completedAt: Date | null; issuedAt: Date; modules: readonly { module: number; completedAt: Date | null }[] }): CertCopy {
+  if (course !== "ai-cleared") return CERT_COPY[course];
+  return clearedEdition(args) === "seven" ? CERT_COPY["ai-cleared"] : CLEARED_FIVE;
+}
+
 /** The paper for a firm-course certificate (certificateSheet.ts). The date
  *  is the day the course was completed; a certificate made before that was
  *  recorded falls back to its issue date. */
@@ -85,9 +130,11 @@ export function enrolmentCertificateSheet(args: {
   issuedAt: Date;
   expiresAt: Date;
   serial: string;
+  /* The holder's module rows, for AI Cleared's edition (clearedEdition). */
+  modules: readonly { module: number; completedAt: Date | null }[];
 }): CertificateSheet {
   const c = COURSES[args.course];
-  const copy = CERT_COPY[args.course];
+  const copy = certCopyFor(args.course, args);
   const facts = [
     ...(args.track ? [{ label: "Track", value: args.track }] : []),
     { label: "Completed", value: fmtDate(args.completedAt ?? args.issuedAt) },

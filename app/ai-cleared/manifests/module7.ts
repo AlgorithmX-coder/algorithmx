@@ -1,4 +1,5 @@
 import type { AttachedDocument, CallsPractise, ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 7 · Meetings, voices and fakes. AI now sits in meetings: it
  * transcribes, takes notes and writes the minutes. And AI can copy a voice
@@ -165,7 +166,7 @@ export const MODULE_7: ModuleManifest = {
   n: 7,
   slug: "meetings-voices-fakes",
   title: "Meetings, voices and fakes",
-  minutes: 20,
+  minutes: CLEARED_MODULE_MINUTES[7],
   promise: "Use AI note-takers with everyone's knowledge, check AI minutes against what was said, and handle a call that asks for money with the call-back rule.",
   shuffleOptions: true,
   passMark: 4,
@@ -173,7 +174,7 @@ export const MODULE_7: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 20 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[7]} minutes`,
       heading: "What was said, and who really said it.",
       lead: "AI now sits in meetings: it transcribes, takes notes and writes the minutes. AI can also copy a voice, or a face on a video call, well enough to fool a colleague. This module is how to use the first with care, and how to catch the second.",
       note: "Which note-takers you can use, and whether transcripts are kept, depends on the tool, your plan and how your company has set it up.",

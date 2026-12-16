@@ -42,6 +42,7 @@ describe("course length", () => {
     expect(aboutLength(146)).toBe("about two and a half hours");
     expect(aboutLength(180)).toBe("about three hours");
     expect(courseLengthLine([{ minutes: 20 }, { minutes: 22 }, { minutes: 20 }, { minutes: 24 }, { minutes: 20 }, { minutes: 20 }, { minutes: 20 }])).toBe("Seven modules, about two and a half hours");
+    expect(courseLengthLine([{ minutes: 15 }, { minutes: 15 }, { minutes: 30 }, { minutes: 20 }, { minutes: 10 }, { minutes: 15 }, { minutes: 15 }])).toBe("Seven modules, about two hours");
   });
 
   it.each(LISTS)("%s: the course home says one count and one length, both from its modules", (course) => {
@@ -68,6 +69,6 @@ describe("course length", () => {
 
   it("AI Cleared's own length is the total of its modules", () => {
     expect(COURSES["ai-cleared"].length).toContain(aboutLength(totalMinutes(moduleListFor("ai-cleared"))));
-    expect(COURSES["ai-cleared"].length).toBe("about two and a half hours, in seven short modules");
+    expect(COURSES["ai-cleared"].length).toBe("about two hours, in seven short modules");
   });
 });

@@ -1,4 +1,5 @@
 import type { ModuleManifest } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 import { MODULE_1 } from "./module1";
 import { MODULE_2 } from "./module2";
 import { MODULE_3 } from "./module3";
@@ -31,13 +32,13 @@ export interface ModuleSummary {
 }
 
 export const MODULE_LIST: ModuleSummary[] = [
-  { n: 1, title: "What happens to what you type", minutes: 20, available: true },
-  { n: 2, title: "The paste test", minutes: 22, available: true },
-  { n: 3, title: "Get the answer without the data", minutes: 20, available: true },
-  { n: 4, title: "Trust but verify", minutes: 24, available: true },
-  { n: 6, title: "When AI acts for you", minutes: 20, available: true },
-  { n: 7, title: "Meetings, voices and fakes", minutes: 20, available: true },
-  { n: 5, title: "Shadow AI and when to ask", minutes: 20, available: true },
+  { n: 1, title: "What happens to what you type", minutes: CLEARED_MODULE_MINUTES[1], available: true },
+  { n: 2, title: "The paste test", minutes: CLEARED_MODULE_MINUTES[2], available: true },
+  { n: 3, title: "Get the answer without the data", minutes: CLEARED_MODULE_MINUTES[3], available: true },
+  { n: 4, title: "Trust but verify", minutes: CLEARED_MODULE_MINUTES[4], available: true },
+  { n: 6, title: "When AI acts for you", minutes: CLEARED_MODULE_MINUTES[6], available: true },
+  { n: 7, title: "Meetings, voices and fakes", minutes: CLEARED_MODULE_MINUTES[7], available: true },
+  { n: 5, title: "Shadow AI and when to ask", minutes: CLEARED_MODULE_MINUTES[5], available: true },
 ];
 
 /* Where module `n` runs in a course's list, counted from 1; its id when it

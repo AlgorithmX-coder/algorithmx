@@ -1,4 +1,5 @@
 import type { Incident, ModuleManifest, ProveItem, TrackBlock } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 5 · Shadow AI and when to ask: the AI that reads work data
  * without anyone deciding, and what to do once something has gone in
@@ -178,7 +179,7 @@ export const MODULE_5: ModuleManifest = {
   n: 5,
   slug: "shadow-ai",
   title: "Shadow AI and when to ask",
-  minutes: 20,
+  minutes: CLEARED_MODULE_MINUTES[5],
   promise: "Spot the AI that reads your work without anyone deciding, and the fake AI tool, know when to say AI was used, and know exactly what to do on the day something has already gone in.",
   shuffleOptions: true,
   passMark: 8,
@@ -189,7 +190,7 @@ export const MODULE_5: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 20 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[5]} minutes`,
       heading: "The AI nobody chose, and the day it has already happened.",
       lead: "Most leaks are not a decision. They are an extension somebody installed, a note-taker that joined a call, an app on a phone, or a copy of a real AI tool. This module is how to spot them, when to say AI was used, and the four steps for the day you realise something has already gone in. It ends with the final assessment.",
       cta: "Start",
