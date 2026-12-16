@@ -68,7 +68,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   340: "clinic letters nhs referrals papers minutes patients health teams inside rules admin administrator physiotherapy caldicott appointment",
   341: "say it check it then record it care notes note carer care worker home care visit medicines medicine mar chart declined bruise safeguarding records true",
   342: "assessment case notes reports social work therapy write-ups writeups write ups handing over judgement social worker needs assessment records",
-  343: "lessons lesson plans school reports marking pupils",
+  343: "lessons lesson plans planning school reports report comments marking markbook pupils pupil students teacher teaching resources adapt adapting coursework better every child details kept safe worksheets",
   344: "briefing letters public council government foi",
   345: "fundraising bids grants appeals charity donors",
   346: "instructions instruction understand report reports a problem problems team message phone shop floor factory line packing translate translation language plain steps photo speak say voice",
