@@ -2,8 +2,9 @@ import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { practisesOf } from "@/app/ai-cleared/engine/types";
 import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { courseList, editionOf } from "@/app/ai-fluent/library/editions";
-import { isBegun, type SavedModule } from "@/app/ai-fluent/home/model";
+import { editionOf } from "@/app/ai-fluent/library/editions";
+import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
+import type { SavedModule } from "@/app/ai-fluent/home/model";
 import { libraryModuleLabel } from "@/app/corporate-v2/player/moduleLabel";
 
 /* What /ai-fluent/playbook says about the course around the learner's
@@ -52,7 +53,7 @@ export function playbookView(e: { edition?: number | null; picks?: readonly numb
       footer: EDITION_ONE_FOOTER,
     };
   }
-  const list = courseList(2, e.picks ?? [], e.modules.filter(isBegun).map((m) => m.module), preview);
+  const list = learnerMap(e.picks ?? [], e.modules, preview);
   const moduleTitles: Record<number, string> = Object.fromEntries(LIBRARY.map((m) => [m.n, m.title]));
   /* a prompt saved in a module that is not on their map (opened, never
    * begun) goes under its title alone */
