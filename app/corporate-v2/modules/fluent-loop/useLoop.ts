@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOOL_LABEL, type DataPack, type LoopPractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
-import { classCounts, localRewrite, realDataCheck, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
+import { classCounts, localRewrite, realDataCheck, realDataStopLine, ruleFindings, unbracketedRealData, verdictOf } from "@/app/ai-cleared/engine/rules";
 import { COACH, WHY, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { rulesGrade } from "@/app/ai-fluent/engine/rubric";
 import { fluentTurnReply } from "@/app/ai-fluent/engine/scripted";
@@ -40,6 +40,22 @@ export type LoopState = {
 };
 
 const EMPTY: LoopState = { messages: [], turns: [], replies: [], grades: [], busy: false, status: "", leak: null, allowance: null };
+
+/** The state after the server stopped a send (422): the chat, turns,
+ *  replies and grades as they were before it, and the server's line as
+ *  the stop line. The line names only the kind of thing, never the text. */
+export function stoppedOnServer(now: LoopState, before: LoopState, line: string | undefined): LoopState {
+  return {
+    ...now,
+    busy: false,
+    leak: null,
+    turns: before.turns,
+    replies: before.replies,
+    grades: before.grades,
+    messages: before.messages,
+    status: `Stopped. ${line || "That looks like real data. Swap it for a made-up one and send it again."}`,
+  };
+}
 
 let seq = 0;
 const nextId = () => `l${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -93,7 +109,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       if (pack) {
         const real = realDataCheck(prompt, pack);
         if (real) {
-          setSt((s) => ({ ...s, leak: null, status: `Stopped: that looks like ${real} that is not in the practice material. Nothing was sent.` }));
+          setSt((s) => ({ ...s, leak: null, status: `Stopped. ${realDataStopLine(real)} Nothing was sent.` }));
           recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
           return "stopped";
         }
@@ -115,14 +131,24 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       /* a turn sent as it stands is not scored (LoopTurn.asSent) */
       const unscored = !!loop.turns[turnIndex]?.asSent;
       setSt((s) => ({ ...s, busy: true, leak: null, status: unscored ? "Sending…" : "Scoring your prompt…", turns, messages: [...(loop.followUp ? s.messages : []), userMsg] }));
-      if (!unscored) note(local.verdict);
+      /* Live, the rules verdict counts once the server has let the send
+         through (below); a send it stops never counts. */
+      if (!live && !unscored) note(local.verdict);
+      /* The server ran its practice data check and stopped the send (422):
+         the turn is taken back off the screen, the learner keeps their text
+         in the composer (LoopPractice keeps the draft on "stopped") and can
+         edit it and send again. */
+      const stopOnServer = (line: string | undefined) => {
+        setSt((s) => stoppedOnServer(s, cur, line));
+        recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: true });
+        return "stopped" as const;
+      };
       let graded: FluentGrade = local;
-      if (live && unscored) {
-        recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: false });
-      } else if (live) {
+      if (live && !unscored) {
         try {
           const r = await postJson("/api/ai-fluent/grade", { module, track, tool, account: "work", practise: index, turns, replies: cur.replies, firmName });
           const j = (await r.json()) as Partial<FluentGrade> & { error?: string };
+          if (r.status === 422) return run.current === my ? stopOnServer(j.error) : "stopped";
           if (r.status === 429) setSt((s) => ({ ...s, allowance: j.error ?? null }));
           if (r.ok && j.verdict && Array.isArray(j.elements)) {
             graded = j as FluentGrade;
@@ -131,6 +157,7 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
         } catch {
           /* the rules grade stands */
         }
+        note(local.verdict);
         recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: false, fluent: graded.verdict, rubricScore: graded.score });
       }
       if (run.current !== my) return "sent";
@@ -147,6 +174,12 @@ export function useLoop({ loop, index, module, track, tool, firmName, live, pack
       if (live) {
         try {
           const r = await postJson("/api/ai-fluent/reply", { prompt, history, module, track, tool, practise: index, firmName });
+          if (r.status === 422) {
+            const j = (await r.json().catch(() => ({}))) as { error?: string };
+            return run.current === my ? stopOnServer(j.error) : "stopped";
+          }
+          /* an unscored turn counts once the server has let it through */
+          if (unscored) recordAttempt({ tool, verdict: "ok", counts: { P: 0, I: 0, C: 0, R: 0 }, halted: false });
           if (!r.ok || !r.body) throw new Error("reply failed");
           const reader = r.body.getReader();
           const dec = new TextDecoder();

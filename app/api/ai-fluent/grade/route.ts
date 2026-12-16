@@ -6,11 +6,18 @@ import { TRACKS } from "@/app/ai-cleared/engine/types";
 import { gradeFluent } from "@/app/lib/aiFluentGrader";
 import { fluentEdition } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
+import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
+import { ownWorkCheck, ownWorkStopLine } from "@/app/lib/ownWorkCheck";
 
 /* POST /api/ai-fluent/grade
  * The rubric grader. The grading lives in app/lib/aiFluentGrader so the
  * eval runs the same code. Nothing is stored: this route never touches
- * the database. */
+ * the database.
+ *
+ * Every turn the learner typed runs the practice data check first
+ * (app/lib/practiceDataCheck). The tool's replies are not the learner's
+ * words, so they are not checked. A hit is a 422 before any grading, model
+ * call or allowance. */
 
 export const runtime = "nodejs";
 
@@ -35,11 +42,21 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
-  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
-  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, parsed.data.module)) return Response.json({ error: "No such module." }, { status: 404 });
+  const { module, track, practise, turns } = parsed.data;
+  const real = practiceDataCheck({ course: "ai-fluent", module, track, practise, texts: turns });
+  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
+  /* own work (the library's last module): real details in [square brackets] */
+  const own = ownWorkCheck({ module, track, practise, texts: turns });
+  if (own) return Response.json({ error: ownWorkStopLine(own), halted: true }, { status: 422 });
 
-  const out = await gradeFluent(parsed.data);
+  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
+  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });
+
+  /* Counted only when the model was really asked: a stopped send, a
+     rules-only grade or a missing key spends nothing. */
+  let asked = false;
+  const out = await gradeFluent(parsed.data, { onModelCall: () => (asked = true) });
   if ("error" in out) return Response.json({ error: out.error }, { status: out.status });
-  await recordModelCall(session.user.id, "AI_FLUENT", "grade");
+  if (asked) await recordModelCall(session.user.id, "AI_FLUENT", "grade");
   return Response.json(out);
 }
