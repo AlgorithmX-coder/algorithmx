@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { CCTV, FLUENT_MODULE_348, NOTES, SIA_ABOUT, SIA_STANDARDS } from "./module348";
+import { CCTV, FLUENT_MODULE_348, NHS_STROKE, NOTES, PLACE, SIA_ABOUT, SIA_STANDARDS } from "./module348";
 
 /* Module 348: an incident report drafted from a security officer's own
  * notes, with every line held against those notes and the camera log. */
@@ -76,6 +76,27 @@ describe("AI Fluent 348, The incident report", () => {
     expect(step("why").pick!.right).toEqual(["r-why"]);
   });
 
+  it("gets him help before anything else, and keeps the first aider's words as hers, with no diagnosis", () => {
+    const t = (k: string) => timeOf(note(k))!;
+    expect(note("n-ask")).toMatch(/asked him if he was all right, and called the first aider/);
+    expect(t("n-stop") < t("n-ask") && t("n-ask") < t("n-aider") && t("n-aider") < t("n-checked") && t("n-checked") < t("n-left")).toBe(true);
+    expect(note("n-checked")).toMatch(/^14:36 The first aider told me /);
+    for (const k of ["n-aider", "n-checked"]) expect(note(k)).not.toMatch(/stroke|drunk|ill\b|fine|diagnos|alcohol|drugs/i);
+    const fixed = step("redo").follow!.reply;
+    for (const k of ["n-ask", "n-aider", "n-checked"]) expect(fixed, k).toContain(note(k));
+    const why = step("opinion").why!;
+    expect(why).toMatch(/a dangerous one: the same signs can mean someone is ill/);
+    expect(why).toMatch(/get help now, under your company's emergency procedure, and write it down after/);
+  });
+
+  it("dates and places the report from the notes, and says what the AI was given", () => {
+    expect(line("reply", "r-place")).toBe(PLACE);
+    expect(note("n-place")).toBe(PLACE);
+    expect(step("redo").follow!.reply[0]).toBe(PLACE);
+    expect(P.scene).toContain("You gave it only the notes you typed straight after, not the camera log or the guide");
+    expect(SIA_STANDARDS.label).toMatch(/published 27 October 2020/);
+  });
+
   it("takes every other line in the draft from the notes, with what others said marked as theirs", () => {
     const faults = new Set(["r-stop", "r-tills", "r-drunk", "r-why"]);
     for (const k of draftKeys().filter((x) => !faults.has(x))) {
@@ -84,6 +105,7 @@ describe("AI Fluent 348, The incident report", () => {
       expect(NOTES.some((n) => timeOf(n.text) === at), k).toBe(true);
     }
     expect(line("reply", "r-case")).toBe(note("n-case"));
+    for (const [r, n] of [["r-ask", "n-ask"], ["r-aider", "n-aider"], ["r-checked", "n-checked"]]) expect(line("reply", r)).toBe(note(n));
     expect(line("reply", "r-left")).toBe(note("n-left"));
     /* the radio call is what shop staff said, and says so */
     expect(line("reply", "r-radio")).toMatch(/^14:20 Shop staff reported on the radio/);
@@ -129,7 +151,12 @@ describe("AI Fluent 348, The incident report", () => {
   });
 
   it("puts people in danger first, with no number to ring, and never as an item for later", () => {
-    expect(card("Danger first").body).toBe("If anyone is hurt or in danger, follow your company's emergency procedure now. The report comes after.");
+    const danger = card("Danger first");
+    expect(danger.body).toMatch(/^Someone unsteady, slurring or confused may be ill/);
+    expect(danger.body).toMatch(/Help comes first: follow your company's emergency procedure now\. The report comes after\.$/);
+    expect(danger.sources).toEqual([NHS_STROKE]);
+    expect(NHS_STROKE.label).toMatch(/information for the public/);
+    expect(NHS_STROKE.href).toMatch(/^https:\/\/www\.nhs\.uk\//);
     expect(all).not.toMatch(/\b999\b|\b111\b|\b112\b|\b101\b/);
     const q = block.prove.find((x) => x.kind === "choose" && /hits his head/.test(x.scenario ?? ""))!;
     if (q.kind !== "choose") throw new Error("choose");

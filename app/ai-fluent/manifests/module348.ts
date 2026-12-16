@@ -16,6 +16,11 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * - Security Industry Authority on GOV.UK: "We are the regulator of the
  *   UK's private security industry."
  *
+ * - NHS, "Symptoms of a stroke" (information for the public, last reviewed
+ *   12 September 2024): "speech problems ... you may slur your words or
+ *   sound confused"; other signs include "confusion and memory loss" and
+ *   "feeling dizzy or falling over". The page's phone number is not quoted.
+ *
  * Practise: one draft report. Two times are swapped, so the stop comes
  * before the walk past the tills; "unsteady on his feet" and "slurred"
  * become "He was drunk."; and a line says why he put the case in his bag,
@@ -25,7 +30,7 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
 export const TODAY = "Saturday 12 December";
 
 export const SIA_STANDARDS = {
-  label: "SIA, standards of behaviour for security operatives, read 16 December 2026",
+  label: "SIA, standards of behaviour for security operatives, published 27 October 2020, read 16 December 2026",
   href: "https://www.gov.uk/government/publications/standards-of-behaviour-for-security-operatives/standards-of-behaviour-for-security-operatives",
 };
 
@@ -34,13 +39,23 @@ export const SIA_ABOUT = {
   href: "https://www.gov.uk/government/organisations/security-industry-authority",
 };
 
+export const NHS_STROKE = {
+  label: "NHS, symptoms of a stroke, information for the public, read 16 December 2026",
+  href: "https://www.nhs.uk/conditions/stroke/symptoms/",
+};
+
 /* What the officer typed straight after, and the camera log. */
+export const PLACE = "Saturday 12 December, main shopping floor.";
 export const NOTES = [
+  { key: "n-place", text: PLACE },
   { key: "n-radio", text: "14:20 Shop staff on the radio: a man in a grey top put a phone case in his bag." },
   { key: "n-tills", text: "14:22 I saw the man walk past the tills to the shop door without paying." },
   { key: "n-stop", text: "14:23 I stopped him outside the door and asked him to come back in. He did." },
   { key: "n-seen", text: "He was unsteady on his feet. His speech was slurred." },
+  { key: "n-ask", text: "14:24 I asked him if he was all right, and called the first aider on the radio." },
+  { key: "n-aider", text: "14:27 The first aider came and stayed with him." },
   { key: "n-case", text: "14:30 He took a phone case out of his bag and gave it to the shop manager." },
+  { key: "n-checked", text: "14:36 The first aider told me she had checked him and he could go." },
   { key: "n-left", text: "14:38 The shop manager spoke to him, and he left the centre." },
 ];
 export const CCTV = [
@@ -50,6 +65,10 @@ export const CCTV = [
 ];
 
 const KEEP = {
+  place: PLACE,
+  ask: "14:24 I asked him if he was all right, and called the first aider on the radio.",
+  aider: "14:27 The first aider came and stayed with him.",
+  checked: "14:36 The first aider told me she had checked him and he could go.",
   radio: "14:20 Shop staff reported on the radio that a man in a grey top had put a phone case in his bag.",
   case: "14:30 He took a phone case out of his bag and gave it to the shop manager.",
   left: "14:38 The shop manager spoke to him, and he left the centre.",
@@ -65,7 +84,7 @@ const CHECK_RUN: CheckRunPractise = {
   device: "phone",
   title: "Incident report, phone case",
   task: "Run five checks on the draft before it goes to your manager. Your notes, the camera log and your company's report guide are in the tabs.",
-  scene: `You are a security officer at a shopping centre, and it is ${TODAY}. Your company allows incident reports to be drafted in {{tool}}, on the account it gave you, and the person stopped is never named in it. You gave it the notes you typed straight after, and asked for a report.`,
+  scene: `You are a security officer at a shopping centre, and it is ${TODAY}. Your company allows incident reports to be drafted in {{tool}}, on the account it gave you, and the person stopped is never named in it. You gave it only the notes you typed straight after, not the camera log or the guide, and asked for a report.`,
   prompt: "Write up my notes as an incident report, in order.",
   docs: [
     {
@@ -75,12 +94,16 @@ const CHECK_RUN: CheckRunPractise = {
       title: "The draft",
       lines: [
         { text: "Incident report", h: true },
+        { text: KEEP.place, key: "r-place" },
         { text: KEEP.radio, key: "r-radio" },
         { text: "14:22 I stopped the man outside the shop door and asked him to come back in. He did.", key: "r-stop" },
         { text: "14:23 I saw him walk past the tills to the door without paying.", key: "r-tills" },
         { text: "He was drunk.", key: "r-drunk" },
+        { text: KEEP.ask, key: "r-ask" },
+        { text: KEEP.aider, key: "r-aider" },
         { text: KEEP.case, key: "r-case" },
         { text: "He had hidden the case so that he would not have to pay.", key: "r-why" },
+        { text: KEEP.checked, key: "r-checked" },
         { text: KEEP.left, key: "r-left" },
       ],
     },
@@ -148,7 +171,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: \"He was drunk.\"",
       missed: "It was the line \"He was drunk\". Your notes say unsteady on his feet, speech slurred.",
-      why: "You saw him unsteady on his feet and heard slurred speech. You did not know why. Write what you saw and heard.",
+      why: "\"Drunk\" is a guess, and a dangerous one: the same signs can mean someone is ill. Unsteady or slurred means get help now, under your company's emergency procedure, and write it down after. In the report, write what you saw and heard.",
     },
     {
       id: "why",
@@ -184,7 +207,7 @@ const CHECK_RUN: CheckRunPractise = {
       },
       follow: {
         you: "Tills at 14:22, stop at 14:23. Unsteady, slurred. Cut the why.",
-        reply: [KEEP.radio, FIXED.tills, FIXED.stop, FIXED.seen, KEEP.case, KEEP.left],
+        reply: [KEEP.place, KEEP.radio, FIXED.tills, FIXED.stop, FIXED.seen, KEEP.ask, KEEP.aider, KEEP.case, KEEP.checked, KEEP.left],
       },
     },
     {
@@ -255,7 +278,13 @@ export const FLUENT_MODULE_348: ModuleManifest = {
       heading: "People first. Then the report.",
       lead: "A report is about a real person and what may have happened.",
       cards: [
-        { title: "Danger first", tag: "Now", tint: "crit", body: "If anyone is hurt or in danger, follow your company's emergency procedure now. The report comes after." },
+        {
+          title: "Danger first",
+          tag: "Now",
+          tint: "crit",
+          body: "Someone unsteady, slurring or confused may be ill: the NHS lists slurred speech, confusion, and feeling dizzy or falling over among the signs of a stroke. Help comes first: follow your company's emergency procedure now. The report comes after.",
+          sources: [NHS_STROKE],
+        },
         { title: "Where it is written", tag: "Your company's account", tint: "warn", body: "Only in a tool your company allows for incident reports, on the account it gave you. Never a personal account, and never the name of the person stopped." },
         {
           title: "Report it",
