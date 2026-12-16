@@ -4,7 +4,10 @@
  * cybersecurity courses hold the Youth Learning Excellence Accreditation
  * (YLEA); Cyber Pro and the workplace courses are CPD accredited.
  *
- * The seals are the body's own artwork: never recolour or redraw them. */
+ * The seals are the body's own artwork: never recolour or redraw them.
+ * 2026-12-16: the official files CPD International Group sent, with the
+ * course numbers CPD26-803 (CPD) and CPD26-126 (YLEA). New file names so
+ * no cached copy of the old seals is ever served. */
 
 export type AccreditedCourse =
   | "cyber-heroes"
@@ -31,16 +34,16 @@ const CPD: CourseAccreditation = {
   scheme: "cpd",
   label: "CPD accredited course",
   line: "Accredited for continuing professional development by CPD International Group.",
-  seal: "/logos/cpd-accredited-course.webp",
-  alt: "CPD Accredited Course",
+  seal: "/logos/cpd-accredited-course-cpd26-803.webp",
+  alt: "CPD Accredited Course, CPD26-803, CPD International Group",
 };
 
 const YLEA: CourseAccreditation = {
   scheme: "ylea",
   label: "YLEA accredited course",
   line: "Holds the Youth Learning Excellence Accreditation from CPD International Group.",
-  seal: "/logos/ylea-accredited-course.webp",
-  alt: "YLEA Accredited Course, Youth Learning Excellence Accreditation, CPD International Group",
+  seal: "/logos/ylea-accredited-course-cpd26-126.webp",
+  alt: "YLEA Accredited Course, Youth Learning Excellence Accreditation, CPD26-126, CPD International Group",
 };
 
 export const COURSE_ACCREDITATION: Record<AccreditedCourse, CourseAccreditation> = {
