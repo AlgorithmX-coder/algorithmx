@@ -9,11 +9,11 @@ import CorporateSubpage from "../CorporateSubpage";
 export const metadata: Metadata = {
   title: "EU AI Act Article 4: the AI literacy duty for firms | Cyber Secured by AlgorithmX",
   description:
-    "Since February 2025, firms that deploy AI have had a duty to ensure their staff are AI literate. What Article 4 asks, whether it reaches a UK firm, what counts as evidence, and where Cyber Secured fits.",
+    "Article 4 of the EU AI Act asks companies that deploy AI to take measures to support their staff's AI literacy. It was softened in July 2026 and no longer sets a level. What it asks, whether it reaches a UK company, what a good record looks like, and where Cyber Secured fits.",
   alternates: { canonical: "https://algorithmx.io/corporate/eu-ai-act" },
   openGraph: {
     title: "EU AI Act Article 4: the AI literacy duty, in plain English",
-    description: "What the duty asks of a firm that uses Copilot, ChatGPT, Gemini or Claude, and what evidence looks like.",
+    description: "What the duty asks of a company that uses Copilot, ChatGPT, Gemini or Claude since it was softened in July 2026, and what a good record looks like.",
     url: "https://algorithmx.io/corporate/eu-ai-act",
     siteName: "AlgorithmX",
     type: "article",
@@ -26,15 +26,17 @@ export default function EuAiActPage() {
     <CorporateSubpage
       eyebrow="// Regulation · EU AI Act, Article 4"
       title={<>The AI literacy duty, <span className="corp-sub-grad">in plain English.</span></>}
-      lede="Since 2 February 2025, firms that deploy AI systems have had a duty under Article 4 of the EU AI Act to make sure their staff have a sufficient level of AI literacy. Here is what that asks of a UK firm that uses Copilot, ChatGPT, Gemini or Claude, and what evidence of meeting it looks like."
-      asOf="26 September 2026"
+      lede="Since 2 February 2025, companies that deploy AI systems have had a duty under Article 4 of the EU AI Act to take measures for their staff's AI literacy. In July 2026 the EU softened it: the duty now is to support the development of that literacy, and no particular level is required. Here is what that asks of a UK company that uses Copilot, ChatGPT, Gemini or Claude, and what a good record of it looks like."
+      asOf="16 December 2026"
       sections={[
         {
           heading: "What Article 4 says",
           body: (
             <>
-              <p>The Article is one sentence long. Providers and deployers of AI systems must take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf. It asks them to take into account those people&rsquo;s technical knowledge, experience, education and training, the context the AI systems are used in, and the people the systems are used on.</p>
-              <p>Three words carry the weight. <strong>Deployer</strong> means any organisation using an AI system under its own authority, which includes a firm whose staff use a general purpose assistant for work. <strong>Sufficient</strong> is relative to the role and the risk, so a partner drafting advice and a receptionist summarising a call are not held to the same bar. <strong>Measures</strong> means something you did, on purpose, that you can show.</p>
+              <p>Article 4 was amended in July 2026 by the Digital Omnibus on AI, and the change softened the duty. Providers and deployers of AI systems &ldquo;shall take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf&rdquo;. They do so taking into account those people&rsquo;s technical knowledge, experience, education and training, the context the AI systems are used in, and the people the systems are used on. The amended text then says: &ldquo;This obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual.&rdquo;</p>
+              <p>Before July 2026 the Article asked for measures to ensure, to their best extent, a sufficient level of AI literacy. The word &ldquo;sufficient&rdquo; has gone, and with it any level that a person must reach. The duty to take measures remains. The amended Article also asks the European Commission and the member states to support companies in meeting it, in particular smaller ones, including by publishing practical examples of how to comply.</p>
+              <p>Two words carry the weight. <strong>Deployer</strong> means any organisation using an AI system under its own authority, which includes a company whose staff use a general purpose assistant for work. The Commission&rsquo;s own example is a company whose staff use ChatGPT to write advertising text or to translate: it is covered, and its staff should be told about specific risks such as hallucination. <strong>Measures</strong> means something you did, on purpose, that you can show.</p>
+              <p>The amended text is on the Commission&rsquo;s <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4">AI Act Service Desk</a>, and the Commission&rsquo;s <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers">questions and answers on AI literacy</a> explain what changed.</p>
             </>
           ),
         },
@@ -48,10 +50,11 @@ export default function EuAiActPage() {
           ),
         },
         {
-          heading: "What sufficient looks like",
+          heading: "What good measures look like",
           body: (
             <>
-              <p>The Act does not prescribe a course, an hour count or a certificate. The European Commission&rsquo;s guidance describes a proportionate approach: a general understanding for everyone who uses AI at work, more for people whose role or sector carries more risk, adjusted for the tools actually in use, and a record kept of what was done.</p>
+              <p>The Act does not prescribe a course, an hour count or a certificate, and since July 2026 it sets no level that anyone must reach. The Commission&rsquo;s questions and answers describe a proportionate approach: a general understanding of AI for everyone who uses it at work, more for people whose role or tools carry more risk, and content shaped by what staff already know and where the tools are used. Different levels of training for different people can be appropriate, so a partner drafting advice and a receptionist summarising a call need not get the same. The Commission also warns that simply asking staff to read a tool&rsquo;s instructions for use may be ineffective.</p>
+              <p>In practice, that comes down to four things.</p>
               <ul>
                 <li>A baseline for all staff: what the tools do with what they are given, what may and may not go in, and how to check what comes out.</li>
                 <li>Role-specific depth where the risk is higher: finance, HR, legal, anyone handling personal or client data.</li>
@@ -62,10 +65,11 @@ export default function EuAiActPage() {
           ),
         },
         {
-          heading: "When it started, and when it is enforced",
+          heading: "When it started, and how it is enforced",
           body: (
             <>
-              <p>The duty has applied since 2 February 2025, ahead of most of the Act. Supervision of it by national market surveillance authorities begins on 2 August 2026, and penalties for breaches of Article 4 are set by each member state rather than by the Act itself. In practice the earliest consequence for most firms is contractual: a client who asks for evidence and does not get it.</p>
+              <p>The duty has applied since 2 February 2025, ahead of most of the Act. The softer wording entered into force in mid-July 2026. Since 2 August 2026 the duty has been supervised and enforced by the national market surveillance authorities in each member state, not by the EU&rsquo;s AI Office. Penalties come from each member state&rsquo;s national law rather than from the Act itself, and the Commission says any sanction must be proportionate to the individual case, taking into account how serious the breach was and whether it was intentional or negligent. It adds that action may be more likely where an incident can be traced to a lack of training and guidance.</p>
+              <p>In practice the earliest consequence for most companies is contractual: a client who asks what you have done for AI literacy and does not get a clear answer.</p>
             </>
           ),
         },
@@ -73,7 +77,7 @@ export default function EuAiActPage() {
           heading: "What counts as evidence",
           body: (
             <>
-              <p>An auditor, a client&rsquo;s procurement team or a regulator will ask for the same four things.</p>
+              <p>The Commission says there is no need for a certificate, and that a company can keep an internal record of its training and other initiatives. When an auditor, a client&rsquo;s procurement team or a regulator asks what you have done, four things make the answer clear.</p>
               <ul>
                 <li>A written AI use policy that names the approved tools and the rules for data.</li>
                 <li>A training register: each person, the content they completed, the date and the result.</li>
