@@ -155,4 +155,18 @@ describe("AI Cleared add-ons", () => {
     expect(legal).toMatch(/two in every five/);
     expect(legal).toMatch(/two times £18,400, £36,800/);
   });
+
+  it("legal: the SRA's Risk Outlook is called a report, never guidance", () => {
+    const legal = JSON.stringify(getModule(21));
+    expect(legal).toMatch(/Risk Outlook report/);
+    expect(legal).toMatch(/will need to make sure/);
+    expect(legal).not.toMatch(/(SRA|Solicitors Regulation Authority)'s guidance/);
+  });
+
+  it("health: says only what the NHS page says, a consideration and not a requirement", () => {
+    const health = JSON.stringify(getModule(22));
+    expect(health).not.toMatch(/says the same/);
+    expect(health).toMatch(/may need to consider/);
+    expect(health).toMatch(/outside their setting's supervision/);
+  });
 });

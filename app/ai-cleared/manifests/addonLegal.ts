@@ -11,10 +11,10 @@ import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
  *   words, written for the parties and the legal profession)
  * https://www.sra.org.uk/sra/research-publications/artificial-intelligence-legal-market/
  *   (the Solicitors Regulation Authority's Risk Outlook on AI, 20 November
- *   2023: guidance for solicitors and law firms, not a rule) */
+ *   2023: a report for solicitors and law firms, not guidance or a rule) */
 
 const AYINDE = { label: "High Court judgment: Ayinde and Al-Haroun, 6 June 2025", href: "https://caselaw.nationalarchives.gov.uk/ewhc/admin/2025/1383" };
-const SRA = { label: "Solicitors Regulation Authority: Risk Outlook on AI (guidance for law firms)", href: "https://www.sra.org.uk/sra/research-publications/artificial-intelligence-legal-market/" };
+const SRA = { label: "Solicitors Regulation Authority: Risk Outlook report on AI (a report for law firms)", href: "https://www.sra.org.uk/sra/research-publications/artificial-intelligence-legal-market/" };
 
 const LEASE_CHECK: SpotPractise = {
   kind: "spot",
@@ -96,7 +96,7 @@ export const ADDON_LEGAL: ModuleManifest = {
         { title: "The account your company gave you", tint: "ok", body: "Work papers can go in. A client's confidential or privileged papers only if your company says so." },
         { title: "Not sure which?", tint: "warn", body: "Treat it as personal, and ask {{firm.contact}}." },
       ],
-      note: "Law firms are held to the same care: the Solicitors Regulation Authority's guidance says their use of AI must protect confidentiality and legal privilege.",
+      note: "Law firms are held to the same care: the Solicitors Regulation Authority's report says firms will need to make sure their use of AI protects confidentiality and legal privilege.",
       noteSources: [SRA],
     },
     {
@@ -120,7 +120,7 @@ export const ADDON_LEGAL: ModuleManifest = {
         { title: "Why it matters", tint: "R", body: "A notice period of three months instead of six can lose a client the deadline, and years of rent with it." },
         { title: "The habit", tint: "ok", body: "Use the summary to find your way. Check every date, amount and deadline in the paper itself." },
       ],
-      note: "The SRA's guidance calls this hallucination: “highly plausible but incorrect results”.",
+      note: "The SRA's report calls this hallucination: “highly plausible but incorrect results”.",
       noteSources: [SRA],
     },
   ],
