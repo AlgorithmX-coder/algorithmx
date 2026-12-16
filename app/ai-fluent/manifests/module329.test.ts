@@ -3,7 +3,7 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
-import { CAUSES, DROPPED, FLUENT_MODULE_329, MERGED, NEW_STEPS, OLD_STEPS, SAME_FAULT, TOTAL } from "./module329";
+import { CAUSES, DROPPED, FLUENT_MODULE_329, LANES, MERGED, NEW_STEPS, OLD_STEPS, POINTS, READINGS, SAME_FAULT, TOTAL } from "./module329";
 
 /* Module 329: a downtime chart and a rewritten seal check, checked against
  * the log and the issued instruction. Three planted faults, each worked out
@@ -73,6 +73,23 @@ describe("AI Fluent 329, Downtime, defects and work instructions", () => {
     expect(fixed).toContain(`Total: ${TOTAL} minutes`);
   });
 
+  it("shows the shifts in the log, so a pattern is visible and is still not a cause", () => {
+    const rows = doc("log").table!.rows;
+    expect(doc("log").table!.columns).toEqual(["Cause as written", "Day stops", "Night stops", "Stops", "Minutes"]);
+    for (const r of rows) expect(Number(r.cells[1]) + Number(r.cells[2]), r.key).toBe(Number(r.cells[3]));
+    const infeed = rows.filter((r) => SAME_FAULT.includes(r.key));
+    for (const r of infeed) expect(Number(r.cells[2]), r.key).toBeGreaterThan(Number(r.cells[1]));
+    const nights = infeed.reduce((n, r) => n + Number(r.cells[2]), 0);
+    const stops = infeed.reduce((n, r) => n + Number(r.cells[3]), 0);
+    expect(nights * 2).toBeGreaterThan(stops);
+    expect(CAUSES.every((c) => c.day + c.night === c.stops)).toBe(true);
+    expect(step("codes").why).toMatch(/check with the people on the line that both names mean the same stop/);
+    const q = block.prove[0];
+    if (q.kind !== "choose") throw new Error("prove 1");
+    expect(q.options[q.answer]).toMatch(/Check they are one stop/);
+    expect(q.why).toMatch(/Check with the people on the line that both names mean the same stop/);
+  });
+
   it("names no cause and blames no one: the team tests it", () => {
     expect(tail("cause")).toMatch(/operator error/);
     expect(step("cause").choose!.options.find((o) => o.right)!.text).toBe("Treat it as a question for the team to test.");
@@ -82,6 +99,12 @@ describe("AI Fluent 329, Downtime, defects and work instructions", () => {
 
   it("drops the limit from the rewritten check, and keeps every other number", () => {
     expect(OLD_STEPS.find((s) => s.key === "o-gauge")!.text).toMatch(/4 points.*5 mm or more/);
+    /* readings = lanes x points, worked out from the issued steps */
+    const lanes = Number(OLD_STEPS[0].text.match(/each of the (\d+) lanes/)![1]);
+    const points = Number(OLD_STEPS[1].text.match(/at (\d+) points/)![1]);
+    expect([lanes, points, lanes * points]).toEqual([LANES, POINTS, READINGS]);
+    for (const k of ["o-record", "w-record"]) expect([...OLD_STEPS, ...NEW_STEPS].find((s) => s.key === k)!.text, k).toContain(`Record all ${lanes * points} readings, ${points} for each tray`);
+    expect(strings([P.steps]).join(" ")).not.toMatch(/all 4 readings/);
     expect(OLD_STEPS.find((s) => s.key === "o-fail")!.text).toMatch(/under 5 mm/);
     for (const k of DROPPED) expect(NEW_STEPS.find((s) => s.key === k)!.text, k).not.toMatch(/5 mm|4 points/);
     expect(step("number").pick!.right).toEqual(DROPPED);

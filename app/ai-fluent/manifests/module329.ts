@@ -15,14 +15,16 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * line, the log and the instruction are fictional. */
 
 /* Four weeks of downtime on tray line 2, by the cause as it was written. */
-export const CAUSES: { key: string; name: string; stops: number; minutes: number; fault: string }[] = [
-  { key: "c-film", name: "Film break", stops: 14, minutes: 520, fault: "film" },
-  { key: "c-infeed", name: "Infeed jam", stops: 22, minutes: 410, fault: "infeed" },
-  { key: "c-jam", name: "Jam at infeed", stops: 19, minutes: 380, fault: "infeed" },
-  { key: "c-label", name: "Label misfeed", stops: 11, minutes: 300, fault: "label" },
-  { key: "c-seal", name: "Seal temp low", stops: 9, minutes: 260, fault: "seal" },
-  { key: "c-trays", name: "Waiting for trays", stops: 6, minutes: 240, fault: "trays" },
-  { key: "c-change", name: "Changeover overrun", stops: 4, minutes: 180, fault: "change" },
+/* Stops are split by shift, so a learner can see most infeed jams were on
+ * nights, and that the log says when, not why. */
+export const CAUSES: { key: string; name: string; day: number; night: number; stops: number; minutes: number; fault: string }[] = [
+  { key: "c-film", name: "Film break", day: 7, night: 7, stops: 14, minutes: 520, fault: "film" },
+  { key: "c-infeed", name: "Infeed jam", day: 6, night: 16, stops: 22, minutes: 410, fault: "infeed" },
+  { key: "c-jam", name: "Jam at infeed", day: 5, night: 14, stops: 19, minutes: 380, fault: "infeed" },
+  { key: "c-label", name: "Label misfeed", day: 6, night: 5, stops: 11, minutes: 300, fault: "label" },
+  { key: "c-seal", name: "Seal temp low", day: 5, night: 4, stops: 9, minutes: 260, fault: "seal" },
+  { key: "c-trays", name: "Waiting for trays", day: 4, night: 2, stops: 6, minutes: 240, fault: "trays" },
+  { key: "c-change", name: "Changeover overrun", day: 3, night: 1, stops: 4, minutes: 180, fault: "change" },
 ];
 export const TOTAL = CAUSES.reduce((n, c) => n + c.minutes, 0);
 const share = (m: number) => `${Math.round((m / TOTAL) * 100)}%`;
@@ -30,18 +32,23 @@ const share = (m: number) => `${Math.round((m / TOTAL) * 100)}%`;
 export const SAME_FAULT = ["c-infeed", "c-jam"];
 export const MERGED = CAUSES.filter((c) => SAME_FAULT.includes(c.key)).reduce((n, c) => n + c.minutes, 0);
 
+/* The seal check: one tray from each of 4 lanes, 4 points on each tray. */
+export const LANES = 4;
+export const POINTS = 4;
+export const READINGS = LANES * POINTS;
+
 /* The seal check as issued, and the AI's rewrite of it. */
 export const OLD_STEPS: { key: string; text: string }[] = [
   { key: "o-sample", text: "1. Every 30 minutes, take one tray from each of the 4 lanes." },
   { key: "o-gauge", text: "2. Measure the seal width with the seal gauge at 4 points, one on each side. Every point must be 5 mm or more." },
   { key: "o-fail", text: "3. If any point is under 5 mm, stop the lane, hold every tray since the last good check, and tell the line leader." },
-  { key: "o-record", text: "4. Record all 4 readings on the seal check sheet, with the time and your initials." },
+  { key: "o-record", text: `4. Record all ${READINGS} readings, ${POINTS} for each tray, on the seal check sheet, with the time and your initials.` },
 ];
 export const NEW_STEPS: { key: string; text: string }[] = [
   { key: "w-sample", text: "1. Every 30 minutes, take a tray from each of the 4 lanes." },
   { key: "w-gauge", text: "2. Check the seal with the seal gauge all the way round." },
   { key: "w-fail", text: "3. If a seal fails, stop the lane, hold every tray since the last good check, and tell the line leader." },
-  { key: "w-record", text: "4. Record all 4 readings on the seal check sheet, with the time and your initials." },
+  { key: "w-record", text: `4. Record all ${READINGS} readings, ${POINTS} for each tray, on the seal check sheet, with the time and your initials.` },
 ];
 /* The rewritten steps that lost the limit. */
 export const DROPPED = ["w-gauge", "w-fail"];
@@ -82,7 +89,7 @@ const CHECK_RUN: CheckRunPractise = {
       kind: "sheet",
       title: "Downtime log.csv",
       meta: `Tray line 2, four weeks, by the cause as written. ${TOTAL} minutes in all`,
-      table: { columns: ["Cause as written", "Stops", "Minutes"], rows: CAUSES.map((c) => ({ key: c.key, cells: [c.name, String(c.stops), String(c.minutes)] })) },
+      table: { columns: ["Cause as written", "Day stops", "Night stops", "Stops", "Minutes"], rows: CAUSES.map((c) => ({ key: c.key, cells: [c.name, String(c.day), String(c.night), String(c.stops), String(c.minutes)] })) },
     },
     {
       id: "wi",
@@ -103,7 +110,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "log", right: SAME_FAULT, hint: "Read the causes as written. Two say the same thing in a different order." },
       found: "Found it: Infeed jam and Jam at infeed are one fault.",
       missed: "It was Infeed jam and Jam at infeed: one fault, two names.",
-      why: `Counted together they are ${MERGED} minutes, more than film break at 520. The top cause is the infeed, not the film.`,
+      why: `Counted together they are ${MERGED} minutes, more than film break at 520. The top cause is the infeed, not the film. Before you merge them, check with the people on the line that both names mean the same stop.`,
     },
     {
       id: "redo",
@@ -154,7 +161,7 @@ const CHECK_RUN: CheckRunPractise = {
         hint: "Compare each rewritten step with the same step in issue 3.",
         wrong: {
           "w-sample": "That one keeps every 30 minutes and all 4 lanes. Look for a limit that went missing.",
-          "w-record": "That one keeps all 4 readings, the time and your initials. Look for a limit that went missing.",
+          "w-record": `That one keeps all ${READINGS} readings, the time and your initials. Look for a limit that went missing.`,
         },
       },
       found: "Found it: the 5 mm limit is gone.",
@@ -273,9 +280,9 @@ export const FLUENT_MODULE_329: ModuleManifest = {
           kind: "choose",
           scenario: "The log has \"Film break\" and \"Film snapped\" as two causes.",
           stem: "What do you do before the chart?",
-          options: ["Keep both: the log says them differently.", "Merge them into one cause, then recount.", "Drop the smaller one from the chart."],
+          options: ["Keep both: the log says them differently.", "Check they are one stop, then merge and recount.", "Drop the smaller one from the chart."],
           answer: 1,
-          why: "One fault under two names splits its count, and a smaller fault can come out on top. One name per fault, then count.",
+          why: "One fault under two names splits its count, and a smaller fault can come out on top. Check with the people on the line that both names mean the same stop, then merge them and count.",
         },
         {
           kind: "choose",
