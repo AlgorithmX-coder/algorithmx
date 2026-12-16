@@ -6,4 +6,4 @@
  * an enrolment keeps the edition it was made with.
  *
  * Client-safe: a plain constant, no imports. */
-export const FLUENT_LIBRARY_FOR_NEW_ENROLMENTS: boolean = false;
+export const FLUENT_LIBRARY_FOR_NEW_ENROLMENTS: boolean = true;

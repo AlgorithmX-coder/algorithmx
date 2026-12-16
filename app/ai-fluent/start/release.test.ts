@@ -55,8 +55,8 @@ describe("the picker while the library switch is off", () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it("ships with the switch off", () => {
-    expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(false);
+  it("ships with the switch on (new enrolments only; an edition 1 learner still never sees the picker)", () => {
+    expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(true);
   });
 
   it("sends an edition 1 learner straight to their course, picker unseen", async () => {
