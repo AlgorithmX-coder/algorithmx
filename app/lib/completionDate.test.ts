@@ -42,6 +42,18 @@ describe("the completion date is kept", () => {
     });
   }
 
+  /* The AI Fluent library (edition 2) has its own completion rule; a
+   * finished learner still keeps the date and the score. */
+  it("ai-fluent edition 2: a completed learner who retakes the final with a lower score keeps both", async () => {
+    db.enrolment.findUnique.mockResolvedValue({ completedAt: FIRST, edition: 2, finalScore: 100, product: { slug: "ai-fluent" } });
+    await saveScreen({ enrolmentId: "e2", module: 401, phase: "done", screen: 0, proveScore: 3, proveTotal: 10, completed: true });
+    expect(db.moduleProgress.upsert).toHaveBeenCalledTimes(1);
+    expect(db.enrolment.update).not.toHaveBeenCalled();
+    expect(await completeIfFinished("e2")).toBe(true);
+    expect(db.moduleProgress.findMany).not.toHaveBeenCalled();
+    expect(db.enrolment.update).not.toHaveBeenCalled();
+  });
+
   it("still stamps a course finished for the first time", async () => {
     db.enrolment.findUnique.mockResolvedValue({ completedAt: null, product: { slug: "ai-cleared" } });
     const n = COURSES["ai-cleared"].finalModule;
