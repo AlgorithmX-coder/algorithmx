@@ -47,7 +47,31 @@ describe("Module 4 refresh", () => {
   });
 });
 
+describe("Module 4: every desk keeps a hidden-instruction question", () => {
+  for (const t of TRACKS) {
+    it(`on the ${t} desk`, () => {
+      const prove = resolveTrack(MODULE_4, t).block.prove;
+      const hidden = prove.filter((p) => /hidden|prompt injection|a line (in|inside) the/i.test(`${"scenario" in p ? p.scenario : ""} ${p.stem} ${p.options.join(" ")} ${p.why}`));
+      expect(hidden.length).toBeGreaterThanOrEqual(1);
+    });
+  }
+});
+
+describe("places saved before the refresh", () => {
+  it("Modules 4 and 5 carry a places version", () => {
+    expect(MODULE_4.placesVersion).toBe(2);
+    expect(MODULE_5.placesVersion).toBe(2);
+  });
+});
+
 describe("Module 5 refresh", () => {
+  it("tags only what is really public as PUBLIC", () => {
+    const items = TRACKS.flatMap((t) => resolveTrack(MODULE_5, t).block.prove).concat(MODULE_5.final?.bank ?? []);
+    const pub = items.filter((p) => p.kind === "classify" && p.answer === "P");
+    expect(pub.length).toBeGreaterThan(0);
+    for (const p of pub) expect(`${p.stem} ${p.why}`).not.toMatch(/intranet/i);
+  });
+
   it("teaches fake AI tools and when to say AI was used", () => {
     expect(cardTitles(heading(MODULE_5, "The AI tool that is not what it says"))).toEqual(["Fake extensions", "Copies of real tools", "Sign in with your work account"]);
     expect(cardTitles(heading(MODULE_5, "When to say AI was used"))).toContain("Never say it was not, if it was");

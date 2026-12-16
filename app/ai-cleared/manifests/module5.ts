@@ -138,7 +138,7 @@ const LEGAL_PROVE: ProveItem[] = [
 
 const HR_PROVE: ProveItem[] = [
   { kind: "classify", from: 2, stem: "An employee's sickness absence record.", options: ["P", "I", "C", "R"], answer: "R", why: "Health data is special category." },
-  { kind: "classify", from: 2, stem: "Your company's published holiday policy.", options: ["P", "I", "C", "R"], answer: "P", why: "It is on the intranet and in the handbook given to every candidate." },
+  { kind: "classify", from: 2, stem: "The holiday policy on your company's public careers page.", options: ["P", "I", "C", "R"], answer: "P", why: "Anyone can read it on the website." },
   { kind: "classify", from: 2, stem: "Headcount by department.", options: ["P", "I", "C", "R"], answer: "I", why: "A company figure, no person in it." },
   { kind: "classify", from: 2, stem: "A candidate's name and the fact they were rejected.", options: ["P", "I", "C", "R"], answer: "C", why: "A named person and a decision about them." },
   { kind: "choose", from: 3, scenario: "You need a neutral agenda for a grievance meeting.", stem: "What goes in the prompt?", options: ["The grievance letter, so the agenda fits the case.", "The kind of complaint, no names, and the agenda you need.", "The letter, with the names blacked out first."], answer: 1, why: "A grievance is an HR record, RESTRICTED: only if your company says so, even in its own account. The agenda only needs the type of complaint." },
@@ -170,6 +170,8 @@ export const MODULE_5: ModuleManifest = {
   promise: "Spot the AI that reads your work without anyone deciding, and the fake AI tool, know when to say AI was used, and know exactly what to do on the day something has already gone in.",
   shuffleOptions: true,
   passMark: 8,
+  /* 2: the December refresh added Learn screens. */
+  placesVersion: 2,
   final: { draw: 10, fromTrack: 4, bank: BANK },
   learn: [
     {
