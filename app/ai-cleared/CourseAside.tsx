@@ -3,9 +3,8 @@ import { type CourseSlug } from "./engine/courses";
 import { K } from "./engine/tokens";
 import { GENERIC_CONTACT, PRACTICE_FIRM_NAME } from "./engine/types";
 import { moduleListFor } from "@/app/lib/courseModules";
+import { CountWord, aboutLength, totalMinutes } from "./engine/courseLength";
 import type { Tool } from "./engine/types";
-
-const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /* The right-hand context on the outer pages: the course's modules with
  * their minutes, a look at the simulator they will practise in, or (Cyber
@@ -35,12 +34,12 @@ export default function CourseAside({
   tool?: Tool;
 }) {
   const list = moduleListFor(course);
-  const total = list.reduce((a, m) => a + m.minutes, 0);
+  const total = totalMinutes(list);
   return (
     <>
       {showModules && (
       <div className="cf-card">
-        <div className="cf-label">{WORDS[list.length] ?? list.length} modules · about {total} minutes</div>
+        <div className="cf-label">{CountWord(list.length)} modules · {aboutLength(total)}</div>
         <ol className="cf-modules">
           {list.map((m, i) => {
             const isDone = done?.includes(m.n);
