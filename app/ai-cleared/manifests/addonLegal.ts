@@ -1,8 +1,11 @@
-import type { ModuleManifest, ProveItem } from "../engine/types";
+import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
 
-/* Add-on · I handle legal papers. Optional, about 10 minutes, and it does
- * not count towards the certificate: the account rule for legal papers,
- * two real traps, then three questions. Sources checked 16 December 2026:
+/* Add-on · I handle legal papers. Optional, and it does not count towards
+ * the certificate: the account rule for legal papers, two real traps, one
+ * short practice (a lease summary with one line that does not match the
+ * lease), then three questions. The rule is ours; outside bodies are linked
+ * only where they are quoted. Every company, person and address is
+ * invented. Sources checked 16 December 2026:
  * https://caselaw.nationalarchives.gov.uk/ewhc/admin/2025/1383
  *   (a High Court judgment, Divisional Court, 6 June 2025: the court's own
  *   words, written for the parties and the legal profession)
@@ -12,6 +15,32 @@ import type { ModuleManifest, ProveItem } from "../engine/types";
 
 const AYINDE = { label: "High Court judgment: Ayinde and Al-Haroun, 6 June 2025", href: "https://caselaw.nationalarchives.gov.uk/ewhc/admin/2025/1383" };
 const SRA = { label: "Solicitors Regulation Authority: Risk Outlook on AI (guidance for law firms)", href: "https://www.sra.org.uk/sra/research-publications/artificial-intelligence-legal-market/" };
+
+const LEASE_CHECK: SpotPractise = {
+  kind: "spot",
+  task: "This is {{firm.name}}'s account, and your company allows client leases in it. You asked {{tool}} to summarise a lease for the client. One sentence in the summary does not match the lease. Click it.",
+  prompt: "Summarise this lease for the client: the term, the rent, the break clause and its notice, and repairs.",
+  sentences: [
+    "The lease is of Unit 4, Wexcombe Yard, for five years from 1 March 2026.",
+    "The rent is £18,400 a year, paid quarterly in advance.",
+    "The tenant may end the lease early on 1 March 2029.",
+    "To use that break, the tenant must give at least three months' written notice.",
+    "The tenant keeps the inside of the unit in repair; the landlord keeps the roof and structure.",
+  ],
+  errorIndex: 3,
+  why: "The lease says six months, not three. A client who trusts three would send notice in December 2028, after the last day to give it. The break is lost, and they owe the last two years of rent: two times £18,400, £36,800.",
+  material: {
+    title: "Lease, Unit 4 Wexcombe Yard",
+    kind: "Lease",
+    sections: [
+      { heading: "1. Parties", paragraphs: [{ text: "Landlord: Corran Vale Properties Ltd. Tenant: Pelham and Rook Design Ltd." }] },
+      { heading: "2. Term", paragraphs: [{ text: "Five years from and including 1 March 2026." }] },
+      { heading: "3. Rent", paragraphs: [{ text: "£18,400 a year, paid by equal quarterly payments in advance." }] },
+      { heading: "4. Break clause", paragraphs: [{ text: "The Tenant may end this lease on 1 March 2029 by giving the Landlord not less than six months' written notice." }] },
+      { heading: "5. Repairs", paragraphs: [{ text: "The Tenant keeps the inside of the unit in good repair. The Landlord keeps the roof and the structure in good repair." }] },
+    ],
+  },
+};
 
 const PROVE: ProveItem[] = [
   {
@@ -43,7 +72,7 @@ export const ADDON_LEGAL: ModuleManifest = {
   n: 21,
   slug: "legal-papers",
   title: "Legal papers",
-  minutes: 10,
+  minutes: 7,
   promise: "Keep a client's papers in the right account, and check every case, date and amount an AI tool gives you against the source.",
   addon: { task: "I handle legal papers" },
   shuffleOptions: true,
@@ -51,9 +80,9 @@ export const ADDON_LEGAL: ModuleManifest = {
   learn: [
     {
       kind: "intro",
-      eyebrow: "Add-on · about 10 minutes · optional",
+      eyebrow: "Add-on · about 7 minutes · optional",
       heading: "Contracts, letters, claims and court forms.",
-      lead: "If your work touches legal papers, an AI tool can save you hours of reading. It can also put a case that does not exist in front of a judge. The account rule for legal papers, then two traps.",
+      lead: "If your work touches legal papers, an AI tool can help with the reading. It can also put a case that does not exist in front of a judge. The account rule for legal papers, two traps, then a lease summary to check.",
       note: "This add-on is optional, and it does not count towards your certificate.",
       cta: "Start",
     },
@@ -64,10 +93,11 @@ export const ADDON_LEGAL: ModuleManifest = {
       lead: "The same rule as the course, with legal papers in it.",
       cards: [
         { title: "Your personal account", tint: "R", body: "Nothing from work, ever: not a contract, a letter, a claim or a client's name." },
-        { title: "The account your company gave you", tint: "ok", body: "Work papers can go in. A client's confidential or privileged papers only if your company says so.", sources: [SRA] },
+        { title: "The account your company gave you", tint: "ok", body: "Work papers can go in. A client's confidential or privileged papers only if your company says so." },
         { title: "Not sure which?", tint: "warn", body: "Treat it as personal, and ask {{firm.contact}}." },
       ],
-      note: "The Solicitors Regulation Authority's guidance for law firms says their use of AI must protect confidentiality and legal privilege.",
+      note: "Law firms are held to the same care: the Solicitors Regulation Authority's guidance says their use of AI must protect confidentiality and legal privilege.",
+      noteSources: [SRA],
     },
     {
       kind: "cards",
@@ -87,12 +117,14 @@ export const ADDON_LEGAL: ModuleManifest = {
       lead: "A summary reads well and is mostly right. The slips hide in the small words and the numbers.",
       cards: [
         { title: "Where it slips", tint: "warn", body: "Dates, amounts, notice periods, and the words that change a sentence: unless, subject to, not." },
-        { title: "Why it matters", tint: "R", body: "The SRA's guidance calls it hallucination: “highly plausible but incorrect results”. A notice period of one month instead of three can lose a client the deadline.", sources: [SRA] },
+        { title: "Why it matters", tint: "R", body: "A notice period of three months instead of six can lose a client the deadline, and years of rent with it." },
         { title: "The habit", tint: "ok", body: "Use the summary to find your way. Check every date, amount and deadline in the paper itself." },
       ],
+      note: "The SRA's guidance calls this hallucination: “highly plausible but incorrect results”.",
+      noteSources: [SRA],
     },
   ],
   tracks: {
-    general: { prove: PROVE },
+    general: { practise: LEASE_CHECK, prove: PROVE },
   },
 };

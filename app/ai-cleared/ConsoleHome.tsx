@@ -152,7 +152,7 @@ export default function ConsoleHome({
       {addons.length > 0 && (
         <section className="ch-addons" aria-labelledby="ch-addons-h">
           <h2 id="ch-addons-h" className="ch-addons-h">Add-ons for your work</h2>
-          <p className="ch-addons-lead">Optional, about 10 minutes each. Open the ones that match what you do: the account rule for that kind of work, the traps, then three questions. They do not count towards your certificate.</p>
+          <p className="ch-addons-lead">Optional, about 7 minutes each. Open the ones that match what you do: the account rule for that kind of work, the traps, one short practice, then three questions. They do not count towards your certificate.</p>
           <ul className="ch-list">
             {addons.map((a) => (
               <li key={a.n}>

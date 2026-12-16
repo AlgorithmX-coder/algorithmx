@@ -410,6 +410,16 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           <>
             {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
+            {v.coachNote && v.coachNoteSources && (
+              <div className="cvp-srcs">
+                <span className="cvp-srcs-h">Sources</span>
+                {v.coachNoteSources.map((s) => (
+                  <a key={s.href} className="cvp-link" href={s.href} target="_blank" rel="noopener noreferrer">
+                    {s.label} <span aria-hidden>↗</span>
+                  </a>
+                ))}
+              </div>
+            )}
             {phaseList}
           </>
         )}

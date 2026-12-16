@@ -32,6 +32,8 @@ export type LearnView = {
   verdict?: LearnVerdict | null;
   /* A manifest note shown in the coach above the module outline. */
   coachNote?: string;
+  /* The pages the coach note quotes, linked under it. */
+  coachNoteSources?: { label: string; href: string }[];
   next: { label: string; disabled?: boolean; onClick?: () => void };
   hint?: string;
 };
@@ -191,6 +193,7 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
           </Page>
         ),
         coachNote: lastPart && L.note ? t(L.note) : undefined,
+        coachNoteSources: lastPart && L.note ? L.noteSources : undefined,
         next: { label: "Continue" },
       };
     }

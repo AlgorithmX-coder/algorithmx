@@ -41,7 +41,7 @@ export function placeOf(n: number, list: ModuleSummary[] = MODULE_LIST): number 
   return i < 0 ? n : i + 1;
 }
 
-/* The optional add-ons (BUILD-SPEC section 11): about 10 minutes each,
+/* The optional add-ons (BUILD-SPEC section 11): about 7 minutes each,
  * picked by the task they cover, not the job. They sit outside the running
  * order and never count towards completion or the certificate, because
  * completion reads MODULE_LIST only (engine/completion.ts). Ids from 21 up,
@@ -92,6 +92,6 @@ function placed(m: ModuleManifest): ModuleManifest {
 export function getModule(n: number): ModuleManifest | null {
   const m = MANIFESTS[n];
   if (!m) return null;
-  /* An add-on keeps its own "Add-on · about 10 minutes" eyebrow. */
+  /* An add-on keeps its own "Add-on · about 7 minutes" eyebrow. */
   return m.addon ? m : placed(m);
 }
