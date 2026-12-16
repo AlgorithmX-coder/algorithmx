@@ -75,30 +75,62 @@ export function fitHeight(content: number, cap: number, overflowBy: number, floo
   return { height, scroll: content > height + 1 };
 }
 
+/* The height the box should reach before the empty chat gives anything
+ * up: four lines, or the whole text if shorter, never over the cap. */
+export function wantHeight(content: number, cap: number, lineHeight: number): number {
+  return Math.min(cap, content, Math.round(lineHeight * 4));
+}
+
+/* How far the empty chat gives way so the box reaches wantHeight: 0
+ * nothing, 1 the suggestion buttons, 2 the greeting too. `fitAt(level)`
+ * lays the page out at that level and returns the height the box gets. */
+export function squeezeLevel(want: number, fitAt: (level: number) => number): number {
+  for (let level = 0; level < 2; level++) if (fitAt(level) >= want - 1) return level;
+  fitAt(2);
+  return 2;
+}
+
 /* The composer grows with its text up to a cap, then scrolls inside. It
  * re-measures when the text changes, when the layout key changes (a switch
  * to the tall layout) and whenever the box changes width (a ResizeObserver),
  * and skips while hidden so it never measures 0. Inside a hero marked
  * data-grow-room it also stops growing where the hero runs out of height,
- * so the box and its buttons never spill out of the page. */
-export function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: string, max: number, layout?: string | number | boolean) {
+ * so the box and its buttons never spill out of the page. When that
+ * leaves the box short of four lines (or its whole text), the hero gives
+ * way: the suggestion buttons first, then the greeting (squeezeLevel).
+ * `stop` is the stop note's count: a new stop line re-measures. */
+export function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: string, max: number, layout?: string | number | boolean, stop?: number) {
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el || el.clientWidth === 0) return;
+    const room = el.closest<HTMLElement>("[data-grow-room]");
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
+    /* measuring resets the scroll: keep the cursor in view when it is at
+       the end of the text (typing, or the box focused after a stop) */
+    const prev = el.scrollTop;
+    const atEnd = typeof document !== "undefined" && document.activeElement === el && el.selectionEnd === el.value.length;
     el.style.height = "auto";
     const content = el.scrollHeight;
-    el.style.height = `${Math.min(max, content)}px`;
-    const room = el.closest<HTMLElement>("[data-grow-room]");
-    const overflowBy = room ? room.scrollHeight - room.clientHeight : 0;
-    const lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
-    const fit = fitHeight(content, max, overflowBy, Math.round(lh * 2));
-    el.style.height = `${fit.height}px`;
-    el.style.overflowY = fit.scroll ? "auto" : "hidden";
+    const fitAt = (level: number) => {
+      if (room) {
+        if (level) room.dataset.squeeze = String(level);
+        else delete room.dataset.squeeze;
+      }
+      el.style.height = `${Math.min(max, content)}px`;
+      const overflowBy = room ? room.scrollHeight - room.clientHeight : 0;
+      const fit = fitHeight(content, max, overflowBy, Math.round(lh * 2));
+      el.style.height = `${fit.height}px`;
+      el.style.overflowY = fit.scroll ? "auto" : "hidden";
+      return fit.height;
+    };
+    if (room) squeezeLevel(wantHeight(content, max, lh), fitAt);
+    else fitAt(0);
+    el.scrollTop = atEnd ? el.scrollHeight : prev;
   }, [ref, max]);
 
   useLayoutEffect(() => {
     measure();
-  }, [measure, value, layout]);
+  }, [measure, value, layout, stop]);
 
   /* The text box being watched. A tool draws its composer in the empty
      chat and again under a thread, so the box is a new element when the
@@ -262,15 +294,22 @@ export function ComposerNote({ text }: { text: string }) {
  * width. Announced as an alert, and the text box gets the focus back, on
  * every stop: `n` counts them, so the same line said twice is announced
  * twice. Only drawn when a practice passes one. */
+/* Focus the box with the cursor at the end of its text, in view inside
+ * the box. */
+function cursorToEnd(el: HTMLTextAreaElement) {
+  el.focus({ preventScroll: true });
+  const end = el.value.length;
+  el.setSelectionRange(end, end);
+  el.scrollTop = el.scrollHeight;
+}
+
 export function ComposerStop({ note, focus }: { note?: StopNote; focus?: RefObject<HTMLTextAreaElement | null> }) {
   const n = note?.n;
   useEffect(() => {
     if (n === undefined) return;
     const el = focus?.current;
     if (!el) return;
-    el.focus({ preventScroll: true });
-    const end = el.value.length;
-    el.setSelectionRange(end, end);
+    cursorToEnd(el);
   }, [n, focus]);
   if (!note) return null;
   return (

@@ -42,7 +42,7 @@ export default function ChatGPT(props: ToolProps) {
   const log = useRef<HTMLDivElement>(null);
   const multi = useMultiline(ta, draft, 26);
   const tall = multi || !!attachment || !!webSearch;
-  useAutoGrow(ta, draft, 208, tall);
+  useAutoGrow(ta, draft, 208, tall, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -191,7 +191,7 @@ export default function ChatGPT(props: ToolProps) {
 
         {empty ? (
           <div className="gpt-hero" data-grow-room>
-            {x.temporary ? <GptTemporaryHero /> : <h1>Where should we begin?</h1>}
+            <div className="tool-give" data-grow-give="2">{x.temporary ? <GptTemporaryHero /> : <h1>Where should we begin?</h1>}</div>
             {stopEl}
             {composer}
           </div>
