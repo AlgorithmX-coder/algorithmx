@@ -299,6 +299,23 @@ export function meetingOf(kind: string): { day: string | null; minutes: number }
   return { day, minutes: m ? Number(m[1]) : 15 };
 }
 
+/* "HH:MM", as a practice's clock is written. */
+export const CLOCK_SHAPE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** What the spot practice's taskbar shows. With a story clock, that time
+ *  on the material's own day (a meeting recap's weekday, dated as the
+ *  recap dates it), so the taskbar agrees with the meeting; without one,
+ *  the real time and date. Empty until the page has mounted (no date on
+ *  the server). */
+export function spotTaskbar(p: { clock?: string; material?: { kind: string } }, now: Date | null): { time: string; date: string } {
+  const hm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  if (p.clock && CLOCK_SHAPE.test(p.clock)) {
+    const day = p.material ? meetingOf(p.material.kind).day : null;
+    return { time: p.clock, date: now ? meetingDate(day, now) : "" };
+  }
+  return { time: now ? hm(now) : "", date: now ? ukDate(now) : "" };
+}
+
 /** The meeting's date: the last such weekday on or before today (GUESS,
  * the course gives only the weekday; the M8 loop dates it the same way). */
 export function meetingDate(day: string | null, today: Date): string {

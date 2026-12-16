@@ -560,6 +560,11 @@ export interface SpotPractise {
   errorIndex: number;
   why: string;
   material?: AttachedDocument;
+  /* The time on the laptop's taskbar, "HH:MM", so it agrees with the story
+   * (the same field and shape as a check run's phone clock). With it, the
+   * taskbar shows this time on the material's own day: the meeting's day
+   * for a meeting recap. Default: the real time and date. */
+  clock?: string;
 }
 
 /* A reply that cites sources; the learner marks the invented one. */

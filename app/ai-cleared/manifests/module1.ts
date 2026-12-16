@@ -135,7 +135,7 @@ export const MODULE_1: ModuleManifest = {
     general: {
       practise: {
         kind: "sort",
-        task: "Six windows, one at a time. Say which tier each one is from what is on the screen.",
+        task: "In this practice you work at {{firm.name}}, so that name on an account means your work account. Six windows, one at a time. Say which tier each one is from what is on the screen.",
         bins: [
           { id: "consumer-free", label: "Consumer, free", desc: "A personal account, no subscription." },
           { id: "consumer-paid", label: "Consumer, paid", desc: "A personal account with a subscription." },
