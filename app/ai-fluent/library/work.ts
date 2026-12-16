@@ -41,7 +41,7 @@ export const SEARCH_WORDS: Record<number, string> = {
   313: "project status report rag risks progress update programme",
   314: "quotes tender tenders procurement buying suppliers bids compare",
   315: "minutes board committee governors trustees agenda",
-  316: "leadership decisions strategy board papers team",
+  316: "leadership leader manager director decisions decide strategy board papers paper team challenge better choose belongs proposal questions where ai use pilot",
   317: "regulation regulations compliance new rules law changes guidance",
   318: "client work references sources fact check consultancy",
   319: "customer letters decisions complaints plain english",
