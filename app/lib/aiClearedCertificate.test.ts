@@ -71,14 +71,19 @@ describe("AI Fluent library certificate with many modules", () => {
     expect(c.listed).toBeUndefined();
     expect(c.completed).toContain("passed 10 modules:");
     expect(c.completed).toContain("Your own job");
+    /* inside a sentence the finish's title is lower case: the PDF, the certificate page and the email use this copy */
+    expect(c.summary).toMatch(/^The five core modules, your own job, the final assessment, and 4 chosen for their work: /);
+    expect(c.summary).not.toContain("Your own job");
   });
 
   it("past what fits, gives the count and lists the full set beside it and on the PDF's second page", () => {
     for (const n of [20, 40]) {
       const c = fluentLibraryCertCopy(passed(n - 6));
       expect(c.listed).toHaveLength(n);
-      expect(c.completed).toBe(`has completed AI Fluent and passed ${n} modules: the five core modules, Your own job, and ${n - 6} chosen for their work. Every module is listed with this certificate.`);
+      expect(c.completed).toBe(`has completed AI Fluent and passed ${n} modules: the five core modules, your own job, and ${n - 6} chosen for their work. Every module is listed with this certificate.`);
       expect(c.summary).toContain("listed on the next page");
+      expect(c.summary).toBe(`The five core modules, your own job, and ${n - 6} chosen for their work, with the final assessment. Every module is listed on the next page.`);
+      expect(c.pdfBody).toContain("the five core modules, your own job, and");
       const sheet = enrolmentCertificateSheet({ course: "ai-fluent", holder: "Sam Rowe", firm: null, track: null, completedAt: new Date("2026-12-16T09:00:00Z"), issuedAt: new Date("2026-12-16T09:00:00Z"), expiresAt: new Date("2027-12-16T09:00:00Z"), serial: "AXF-TEST-0001", copy: c });
       expect(sheet.listed?.items).toHaveLength(n);
       const pdf = renderCertificatePdf(sheet);

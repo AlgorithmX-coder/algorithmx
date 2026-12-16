@@ -105,8 +105,10 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
   const chosen = modules.filter((m) => isChoosable(m.n));
   const core = modules.filter((m) => !isChoosable(m.n) && m.n !== FINISH_MODULE);
   const fin = modules.find((m) => m.n === FINISH_MODULE);
+  /* the finish's title inside a sentence: "your own job" */
+  const finIn = fin ? `${fin.title.charAt(0).toLowerCase()}${fin.title.slice(1)}, ` : "";
   const every = modules.map((m) => m.title).join("; ");
-  const lead = `The ${core.length === 5 ? "five" : core.length} core modules, ${fin ? `${fin.title}, ` : ""}the final assessment, and ${chosen.length} chosen for their work: `;
+  const lead = `The ${core.length === 5 ? "five" : core.length} core modules, ${finIn}the final assessment, and ${chosen.length} chosen for their work: `;
   let list = "";
   let cut = false;
   for (let i = 0; i < chosen.length; i++) {
@@ -121,7 +123,7 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
     list = next;
   }
   const over = cut || modules.length > CERT_INLINE_MAX;
-  const counted = `the ${core.length === 5 ? "five" : core.length} core modules, ${fin ? `${fin.title}, ` : ""}and ${chosen.length} chosen for their work`;
+  const counted = `the ${core.length === 5 ? "five" : core.length} core modules, ${finIn}and ${chosen.length} chosen for their work`;
   const summary = over ? `${counted.charAt(0).toUpperCase()}${counted.slice(1)}, with the final assessment. Every module is listed on the next page.` : `${lead}${list}.`;
   /* "1 SKILL", "2 SKILLS"; CORE is the same either way */
   const groups = [
