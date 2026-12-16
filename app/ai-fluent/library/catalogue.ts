@@ -62,7 +62,7 @@ const CHECKED = "December 2026";
 
 /* The modules whose manifest exists (manifests/library.ts): shown to
  * learners. Add a number here in the same change as its manifest. */
-export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 314, 317, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 337, 346, 350, 354, 355, 401]);
+export const AVAILABLE: ReadonlySet<number> = new Set([101, 102, 103, 104, 105, 201, 202, 203, 204, 207, 208, 209, 210, 301, 303, 304, 305, 306, 307, 308, 309, 314, 317, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 337, 338, 346, 350, 354, 355, 401]);
 
 type Row = Omit<LibraryModule, "group" | "lastChecked" | "available" | "phoneFirst"> & { phoneFirst?: boolean };
 
@@ -85,12 +85,12 @@ export const LIBRARY: readonly LibraryModule[] = [
   skill("write", "I deal with a busy inbox and diary", { n: 201, title: "Email and calendar", minutes: 20, promise: "Clear the inbox and plan the week with AI doing the sorting.", needs: "Gemini in Gmail needs smart features switched on, and in the UK they start off." }),
   skill("write", "I read long documents and reports", { n: 202, title: "Long documents and several files", minutes: 20, promise: "Get one answer from several documents and show where it came from.", replaces: [4] }),
   skill("numbers", "I work with spreadsheets and figures", { n: 203, title: "Spreadsheets you can trust", minutes: 20, promise: "Let AI do the sums and still know they are right.", replaces: [6] }),
-  skill("write", "I write documents and slides to send", { n: 204, title: "Documents and slides you can send", minutes: 20, promise: "Get a finished document or deck you would put your name to.", replaces: [5], needs: "On ChatGPT, a finished file needs a paid plan." }),
+  skill("write", "I write documents and slides to send", { n: 204, title: "Documents and slides you can send", minutes: 20, promise: "Get a finished document or deck you would put your name to.", replaces: [5], needs: "In ChatGPT, slides made inside the chat need a paid plan. The Word and PowerPoint add-ins are on every plan, with limits on free ones." }),
   skill("meetings", "I run meetings and write up the notes", { n: 205, title: "Meetings", minutes: 20, promise: "Decide when to record, and fix the notes before anyone relies on them.", needs: "A Teams meeting recap needs Teams Premium or a Microsoft 365 Copilot licence." }),
   skill("research", "I look things up and need real sources", { n: 206, title: "Research with real sources", minutes: 20, promise: "Research a question and open every source that matters.", replaces: [7] }),
   skill("more", "I repeat the same instructions to my AI", { n: 207, title: "Save your way of working", minutes: 20, promise: "Teach your AI how you like things once, test it, and keep what it remembers up to date." }),
   skill("more", "I answer the same questions from our documents", { n: 208, title: "Build a helper that knows your documents", minutes: 20, promise: "Give your AI the right documents so it answers your team's questions, and know what it may give away." }),
-  skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set your AI to do a weekly job for you, and know how to check it, keep a person in charge, and pause it.", replaces: [8], needs: "Scheduled tasks are not on every plan. Do not count on them on a free plan." }),
+  skill("more", "I do the same task every week", { n: 209, title: "Work that runs on Mondays", minutes: 20, promise: "Set your AI to do a weekly job for you, and know how to check it, keep a person in charge, and pause it.", replaces: [8], needs: "Scheduled tasks depend on your plan: Copilot needs a paid licence and Claude a paid plan. OpenAI's pages disagree about ChatGPT's free plan, so check yours." }),
   skill("more", "I click through websites and fill in forms", { n: 210, title: "AI that clicks for you", minutes: 20, promise: "Let your AI fill in a website for you, and stay the one who signs in, checks the total and presses the last button.", needs: "Mostly on paid plans, and your company can switch it off." }),
   skill("more", "I work from photos and handwritten notes", { n: 211, title: "Photos, pictures and handwriting", minutes: 15, promise: "Turn a photo, a whiteboard or a handwritten note into something you can use.", phoneFirst: true }),
   skill("more", "I work mostly from my phone", { n: 212, title: "On your phone", minutes: 15, promise: "Speak it, snap it, check names, numbers and promises, then send.", phoneFirst: true }),
@@ -133,7 +133,7 @@ export const LIBRARY: readonly LibraryModule[] = [
   job("customers", "I write property listings", { n: 335, title: "Honest listings", minutes: 25, promise: "Property copy that sells and stands up to challenge." }),
   job("write", "I reply to customers and keep records", { n: 336, title: "The reply and the record", minutes: 25, promise: "Faster notes and replies that are still true." }),
   job("computers", "I sort out computer problems for people", { n: 337, title: "Find the fault and explain it", minutes: 25, promise: "Read an error or a log with AI, back every cause with the log, run nothing you cannot explain, and give the person an answer they understand." }),
-  job("shifts", "I keep deliveries and stock moving", { n: 338, title: "Keep it moving", minutes: 25, promise: "Handovers, late orders and stock gaps sorted in minutes." }),
+  job("shifts", "I keep deliveries and stock moving", { n: 338, title: "Keep it moving", minutes: 25, promise: "Handover actions, late orders and stock gaps with AI, each checked against the handover, the delivery note and the count." }),
   job("shifts", "I run shifts and write rotas", { n: 339, title: "Run the shift", minutes: 15, promise: "Rotas, reviews and team messages from your phone.", phoneFirst: true }),
   job("care", "I do letters and papers for a clinic", { n: 340, title: "Behind the clinic", minutes: 25, promise: "Letters, minutes and papers for health teams, inside the rules.", nations: "Written from NHS England guidance. The other nations have their own." }),
   job("care", "I write care notes after visits", { n: 341, title: "Care notes that are true", minutes: 15, promise: "Say it, check it, then record it.", phoneFirst: true, nations: "Written from guidance for England. The other nations have their own." }),
@@ -160,6 +160,13 @@ export const LIBRARY: readonly LibraryModule[] = [
 ];
 
 const BY_N = new Map(LIBRARY.map((m) => [m.n, m]));
+
+/* What a learner is told about one module: where it was written for, then
+ * any plan note. Shown as one quiet line on its picker card and on its first
+ * Learn screen; the wording lives only in the rows above. */
+export function moduleNotes(m: Pick<LibraryModule, "nations" | "needs"> | null | undefined): string[] {
+  return m ? [m.nations, m.needs].filter((s): s is string => !!s) : [];
+}
 
 export function libraryModule(n: number): LibraryModule | null {
   return BY_N.get(n) ?? null;

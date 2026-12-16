@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { libraryModuleLabel } from "./moduleLabel";
-import { editionTwoComplete } from "@/app/ai-fluent/library/catalogue";
+import { editionTwoComplete, libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
 import { useRouter } from "next/navigation";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
@@ -110,6 +110,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const doneWord = course === "ai-cleared" ? "cleared" : "done";
   const exit = exitHref ?? courseDef.home;
   const modLabel = moduleLabel !== undefined ? moduleLabel : libraryModuleLabel(manifest.n, courseMap);
+  /* A library module (101 and up) written for one part of the UK, or teaching
+   * a feature not on every plan, says so on its first Learn screen. */
+  const libNote = course === "ai-fluent" && manifest.n > 100 ? moduleNotes(libraryModule(manifest.n)).join(" ") : "";
   const modPre = modLabel ? `${modLabel} · ` : "";
 
   /* Where the learner starts: the live route's resume point, or a dev
@@ -405,6 +408,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         {v.coachBody ?? (
           <>
             {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
+            {L.kind === "intro" && libNote && <p className="cvp-coach-quiet">{libNote}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
             {phaseList}
           </>
