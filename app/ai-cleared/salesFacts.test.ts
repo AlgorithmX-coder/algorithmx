@@ -10,6 +10,7 @@ import { aboutLength } from "./engine/courseLength";
 import { landingModules } from "@/app/components/course-landing/landingModules";
 import { COURSE_BLURB } from "@/app/lib/corporateProducts";
 import { SECURED_SIDE } from "@/app/components/course-auth/doorContent";
+import { AX } from "@/app/components/home-holo/content";
 
 /* BUILD-SPEC section 11: course length and module counts on sales pages
  * change only at go-live, and are set in one place. These keep every sales
@@ -34,6 +35,7 @@ const SALES_SOURCES = [
   "app/corporate/eu-ai-act/page.tsx",
   "app/corporate/uk-gdpr/page.tsx",
   "app/components/course-auth/doorContent.ts",
+  "app/components/home-holo/content.ts",
 ];
 
 describe("AI Cleared sales facts", () => {
@@ -83,6 +85,11 @@ describe("AI Cleared sales facts", () => {
     expect(COURSE_BLURB["ai-cleared"]).toContain(`${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}, in sittings of ${clearedModuleRange} minutes`);
     expect(SECURED_TRACKS.find((t) => t.slug === "ai-cleared")?.line).toBe(`using AI tools safely at work, ${clearedLength}`);
     expect(SECURED_SIDE.tracks.find((t) => t.key === "cleared")?.count).toBe(`${clearedModuleCount} modules`);
+  });
+
+  it("set the AI Cleared tag on the homepage", () => {
+    const card = AX.streams.workplace.firm.find((t) => t.label === "Cleared");
+    expect(card?.ages).toBe(`FIRMS · ${clearedModuleCount} MODULES`);
   });
 
   it("say what the questions are: five a module, four to pass; the final ten, eight to pass", () => {

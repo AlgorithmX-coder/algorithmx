@@ -1,5 +1,8 @@
 /* Homepage copy and structure. Ported verbatim from the live page (2026-11-21) via the
  * landing-lab content file; every word here is the approved copy. Do not add copy. */
+import { clearedModuleCount } from "@/app/ai-cleared/salesFacts";
+
+/* AI Cleared's module count comes from salesFacts.ts, like every other sales page. */
 export const AX = {
   "nav": {
     "brand": "ALGORITHMX",
@@ -395,7 +398,7 @@ export const AX = {
           "label": "Cleared",
           "accent": "#2bbdd0",
           "verb": "USE AI SAFELY",
-          "ages": "FIRMS · 5 MODULES",
+          "ages": `FIRMS · ${clearedModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-cleared",
           "items": [
