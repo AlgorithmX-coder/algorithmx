@@ -101,7 +101,7 @@ export const ADDON_HEALTH: ModuleManifest = {
       lead: "Health details are one of the kinds the course rule singles out: they need your company's yes even in the company account.",
       cards: [
         { title: "Your personal account", tint: "R", body: "Nothing from work, ever: not a care plan, a visit note or a sick note." },
-        { title: "The account your company gave you", tint: "warn", body: "Health and care details only if your company says so. Everything else from work can go in." },
+        { title: "The account your company gave you", tint: "warn", body: "Health and care details only if your company says so." },
         { title: "Not sure which?", tint: "warn", body: "Treat it as personal, and ask {{firm.contact}}." },
       ],
       note: "Why the extra care: the UK GDPR, the law, treats data concerning health as special category data. The ICO's guidance says it “needs more protection because it's likely to be more sensitive.”",

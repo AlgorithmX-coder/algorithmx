@@ -29,10 +29,10 @@ const SHORTLIST_CHECK: SpotPractise = {
     "Dana has four years of monthly payroll, for up to 300 staff.",
     "In her current job she handles starters, leavers and pay queries.",
     "She knows Sage Payroll and Excel, and has done year-end returns.",
-    "She graduated in 1996, so she may find new systems harder to pick up.",
     "Her experience matches the main tasks of the job.",
+    "She graduated in 1996, so she may find new systems harder to pick up.",
   ],
-  errorIndex: 3,
+  errorIndex: 4,
   why: "A graduation year is not a skill. Reading it as her age, and her age as how well she learns, judges her on age, which is a protected characteristic. Nothing in the CV says she finds new systems hard. Take the sentence out.",
   material: {
     title: "CV, Dana Whitlock",
@@ -60,7 +60,7 @@ const PROVE: ProveItem[] = [
     stem: "Which of these belongs in an AI shortlist note?",
     options: ["Four years of monthly payroll for 280 staff.", "Graduated in 1996, so likely nearer retirement.", "A career gap, which may mean young children."],
     answer: 0,
-    why: "Only the first is about the job. The other two are guesses about age and about children, and both lead to judging a person on a protected characteristic.",
+    why: "Only the first is about the job. The second judges a person on age, a protected characteristic, and the third is a guess about their family life. Neither belongs in the note.",
   },
   {
     kind: "choose",
