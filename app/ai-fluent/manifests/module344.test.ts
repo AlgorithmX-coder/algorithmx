@@ -102,6 +102,8 @@ describe("AI Fluent 344, Serve the public, show your sources", () => {
     const data = block.prove.find((q) => q.kind === "choose" && /Names and addresses are gone/.test(q.scenario ?? ""));
     expect(data && data.kind === "choose" && data.scenario).toContain("Your council approved the tool for replies with anything that points to a person taken out");
     expect(data && data.kind === "choose" && data.options[data.answer]).toBe("Take those details out too.");
+    /* the access point stays: only the person comes out */
+    expect(data && data.kind === "choose" && data.why).toMatch(/Keep the point the reply makes: only the person comes out\.$/);
     expect(M.quickRef).toContain("only in the tool your council approved, with anything that points to a person taken out");
     expect(COUNCIL).toBe("Harrowmere District Council");
   });

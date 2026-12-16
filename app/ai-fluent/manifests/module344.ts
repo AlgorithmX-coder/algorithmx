@@ -344,7 +344,7 @@ export const FLUENT_MODULE_344: ModuleManifest = {
           stem: "Before it goes into the tool?",
           options: ["Take those details out too.", "It is fine: there is no name.", "Take out the street only."],
           answer: 0,
-          why: "Removing a name does not make a reply anonymous. Read the text for anything else that points to a person or tells you about their health, and take that out too.",
+          why: "Removing a name does not make a reply anonymous. Read the text for anything else that points to a person or tells you about their health, and take that out too. Keep the point the reply makes: only the person comes out.",
         },
         {
           kind: "choose",
