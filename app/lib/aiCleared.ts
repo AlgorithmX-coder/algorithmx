@@ -233,10 +233,13 @@ export async function saveScreen(args: {
 /* The course is complete when every available module has a completion
  * date; AI Fluent's edition 2 (the module library) has its own rule,
  * editionTwoComplete. finalScore is the final assessment score as a
- * percentage. */
+ * percentage. The stamp is made once: a course already complete keeps
+ * its date and score when a module is redone or a new module is added
+ * and taken. */
 export async function completeIfFinished(enrolmentId: string) {
-  const enrolment = await prisma.enrolment.findUnique({ where: { id: enrolmentId }, select: { edition: true, product: { select: { slug: true } } } });
+  const enrolment = await prisma.enrolment.findUnique({ where: { id: enrolmentId }, select: { completedAt: true, edition: true, product: { select: { slug: true } } } });
   if (!enrolment) return false;
+  if (enrolment.completedAt) return true;
   const slug: CourseSlug = isCourseSlug(enrolment.product.slug) ? enrolment.product.slug : "ai-cleared";
   const rows = await prisma.moduleProgress.findMany({ where: { enrolmentId } });
   const byModule = new Map(rows.map((r) => [r.module, r]));
