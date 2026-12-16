@@ -101,7 +101,7 @@ describe("AI Fluent 345, Raise it right", () => {
     expect(label(AI)).toMatch(/guidance on the Code, updated 8 December 2025/);
     expect(label(NLCF)).toMatch(/a funder's advice to its applicants/);
     /* guidance is never called a rule, and the Code is never called law */
-    expect(card("How strong the Code is").body).toMatch(/not legally binding/);
+    expect(card("How strong the Code is").body).toMatch(/not legally binding, but fundraising must still meet the law, and the Code should not be your only source/);
     expect(all).not.toMatch(/the law says|required by law|is illegal|\bregulations? say/i);
     /* our own rules carry no official link */
     for (const t of ["Which account", "A person's story", "Only from your records", "Make it warm"]) expect(card(t).sources, t).toBeUndefined();
@@ -165,7 +165,8 @@ describe("AI Fluent 345, Raise it right", () => {
     const parcels = Number(PARCELS.replace(/,/g, ""));
     expect(Math.round(parcels / HOUSEHOLDS)).toBe(3);
     expect(step("count").why).toMatch(/about three times as many as you helped/);
-    expect(step("count").why).toMatch(/about three parcels/);
+    expect(step("count").why).toMatch(/about three parcels each on average/);
+    expect(step("count").why).not.toMatch(/most households/);
     const q = block.prove[0];
     if (q.kind !== "choose") throw new Error("choose");
     expect(q.options[q.answer]).toMatch(/About four times too many people/);
@@ -186,7 +187,7 @@ describe("AI Fluent 345, Raise it right", () => {
     const tie: Record<string, string[]> = {
       "l-1": [String(VOLUNTEERS), "volunteers on saturdays"],
       "l-3": ["nobody made me explain myself. they just helped."],
-      "l-5": ["fresh food offered by supermarkets that we could not keep cold", "most weeks"],
+      "l-5": ["fresh food offered by supermarkets that our one freezer could not hold", "most weeks"],
       "l-6": [TARGET.toLowerCase(), "second freezer", "say yes to fresh food"],
       "l-8": ["if we raise more: the rest goes to our winter food fund", "we buy a smaller freezer, and tell donors which"],
       "l-10": ["larkhollow.example/give"],
@@ -217,6 +218,21 @@ describe("AI Fluent 345, Raise it right", () => {
     let n = 0;
     for (const line of CORRECTED_LINES) for (const x of line.match(/£[\d,]+|\b\d[\d,]*\b/g) ?? []) { n++; expect(f, `${x} in "${line}"`).toContain(x); }
     expect(n).toBeGreaterThanOrEqual(4);
+  });
+
+  it("keeps the freezer story true: a second freezer, because the one they have is full", () => {
+    expect(RECORD_ROWS.find((r) => r.key === "r-freezer")!.cells).toEqual(["Freezers we have", "1"]);
+    expect(CORRECTED_LINES.join("\n")).toMatch(/more than our one freezer can hold/);
+    expect(CORRECTED_LINES.join("\n")).toMatch(/A second freezer/);
+    expect(strings(P).join("\n")).not.toMatch(/nowhere to keep/);
+  });
+
+  it("says the address was never given to the tool, and keeps titles and labels neutral", () => {
+    expect(file()).not.toMatch(/behind our hall/);
+    expect(step("story").why).toMatch(/the tool was never given it/);
+    expect(step("story").why).toMatch(/even a wrong address about a real person can do harm/);
+    const titles = P.steps.flatMap((st) => [st.title, st.label]).join("\n");
+    expect(titles).not.toMatch(/famil|parcel|picture|caption|urgent|where she lives|address|deadline|hungry/i);
   });
 
   it("asks for each fault where it can be seen", () => {

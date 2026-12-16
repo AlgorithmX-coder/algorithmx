@@ -30,6 +30,9 @@ import type { CheckRunPractise, ModuleManifest } from "@/app/ai-cleared/engine/t
  * independent regulator of charitable fundraising in England, Wales and
  * Northern Ireland."; "Fundraising self-regulation in Scotland is different
  * to the system in place in England, Wales and Northern Ireland."
+ * Using the code also says: "Fundraising must meet the requirements of the
+ * law." and "You should not use the code as your only source of information
+ * on how to keep your fundraising legal."
  * Fundraising Regulator, Code of Fundraising Practice (in effect from
  * 1 November 2025). Using the code: "The code is not legally binding."; "The
  * code applies to fundraising activity for charitable, philanthropic or
@@ -81,7 +84,8 @@ export const RECORD_ROWS = [
   { key: "r-parcels", cells: ["Food parcels given", PARCELS] },
   { key: "r-house", cells: ["Households helped", String(HOUSEHOLDS)] },
   { key: "r-vol", cells: ["Volunteers on Saturdays", String(VOLUNTEERS)] },
-  { key: "r-turned", cells: ["Fresh food offered by supermarkets that we could not keep cold", "Most weeks"] },
+  { key: "r-freezer", cells: ["Freezers we have", "1"] },
+  { key: "r-turned", cells: ["Fresh food offered by supermarkets that our one freezer could not hold", "Most weeks"] },
 ];
 
 export const CONSENT_LINES = [
@@ -107,7 +111,7 @@ export const DRAFT_LINES = [
   { key: "l-2", text: "Jo (not her real name) lives in the flats behind our hall, and came to us last winter, after losing her job, with her children." },
   { key: "l-3", text: "In her words: \"Nobody made me explain myself. They just helped.\"" },
   { key: "l-4", text: `Last year we fed ${PARCELS} families.` },
-  { key: "l-5", text: "Supermarkets offer us fresh food most weeks, and we have nowhere to keep it cold." },
+  { key: "l-5", text: "Supermarkets offer us fresh food most weeks, more than our one freezer can hold." },
   { key: "l-6", text: `A second freezer costs ${TARGET}. It would let us say yes to that food.` },
   { key: "l-7", text: "Please give today: without it, children on our streets will go hungry this winter." },
   { key: "l-8", text: "If we raise more, the rest goes to our winter food fund. If we raise less, we buy a smaller freezer and tell you which." },
@@ -170,8 +174,8 @@ const CHECK_RUN: CheckRunPractise = {
   steps: [
     {
       id: "story",
-      label: "Check the story against the consent",
-      title: "Did she agree to that?",
+      label: "Check against the consent form",
+      title: "Did she agree to all of it?",
       task: "Click the line that says more than Jo agreed to.",
       view: "reply",
       pick: {
@@ -182,12 +186,12 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: "Found it: where Jo lives.",
       missed: "It was the line about where Jo lives.",
-      why: "Her form says do not say where she lives. A neighbour reading \"the flats behind our hall\" could know who she is. The Code says you must get clear and informed permission from anyone who could be identified from a case study, and her permission left this out. The rest of the line is on her form, so keep it.",
+      why: "Her form says do not say where she lives, and the tool was never given it: \"the flats behind our hall\" is in none of your files, so it may be made up. A neighbour could still take it as her, and even a wrong address about a real person can do harm. The Code says you must get clear and informed permission from anyone who could be identified from a case study, and her permission left this out. The rest of the line is on her form, so keep it.",
     },
     {
       id: "count",
-      label: "Check every number",
-      title: "Families, or parcels?",
+      label: "Check against the records",
+      title: "Does every number add up?",
       task: "Click the line with a number your records do not support.",
       view: "reply",
       pick: {
@@ -198,12 +202,12 @@ const CHECK_RUN: CheckRunPractise = {
       },
       found: `Found it: "${PARCELS} families".`,
       missed: "It was the families line.",
-      why: `Your records say ${PARCELS} food parcels went to ${HOUSEHOLDS} households. The tool counted parcels as families: about three times as many as you helped, because most households had about three parcels. The Code says your fundraising must not mislead, including by exaggerating details, and you must have evidence for a claim likely to be taken literally.`,
+      why: `Your records say ${PARCELS} food parcels went to ${HOUSEHOLDS} households. The tool counted parcels as families: about three times as many as you helped, about three parcels each on average. The Code says your fundraising must not mislead, including by exaggerating details, and you must have evidence for a claim likely to be taken literally.`,
     },
     {
       id: "urgent",
-      label: "Check the warm words",
-      title: "Is it really that urgent?",
+      label: "Check against the plan",
+      title: "Does the plan back every line?",
       task: "Click the line with a deadline or an outcome that the plan and the records do not show.",
       view: "reply",
       pick: {
@@ -218,8 +222,8 @@ const CHECK_RUN: CheckRunPractise = {
     },
     {
       id: "caption",
-      label: "Check every picture",
-      title: "Who is in the picture?",
+      label: "Check against the plan and the form",
+      title: "Do the plan and the form agree with it?",
       task: "Click the line the appeal plan and Jo's form both contradict.",
       view: "reply",
       pick: {
@@ -335,7 +339,7 @@ export const FLUENT_MODULE_345: ModuleManifest = {
           title: "How strong the Code is",
           tag: "Not law",
           tint: "I",
-          body: "The Code says it is not legally binding, and sets out what the Fundraising Regulator expects. The Regulator covers England, Wales and Northern Ireland. In Scotland, complaints about Scottish-registered charities working there go to the Scottish Fundraising Adjudication Panel.",
+          body: "The Code says it is not legally binding, but fundraising must still meet the law, and the Code should not be your only source. The Regulator covers England, Wales and Northern Ireland. In Scotland, complaints about Scottish-registered charities working there go to the Scottish Fundraising Adjudication Panel.",
           sources: [FR_USING, FR_ABOUT],
         },
       ],
