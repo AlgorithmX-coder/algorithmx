@@ -145,6 +145,9 @@ describe("AI Fluent 313, The honest status report", () => {
     expect(step("dates").pick!.right).toEqual(["pl-2"]);
     expect(step("money").pick!.right).toEqual(["u-3"]);
     expect(step("asks").pick!.right).toEqual(["s-7"]);
+    /* the yes is due Monday 21 December, after the Friday report: "by Monday", not "this week" */
+    expect(step("asks").task).toContain("a decision it has to make by Monday");
+    expect(step("asks").task).not.toMatch(/this week/);
     expect(new Set(P.steps.filter((s) => s.pick).map((s) => s.view)).size).toBe(3);
     for (const id of ["dates", "money"]) expect(step(id).title, id).not.toMatch(/cabling|change order|6,400|6 Jan|within budget/i);
     expect(step("dates").why).toContain("two days after the IT lead needs it, and the day before the IT move weekend");

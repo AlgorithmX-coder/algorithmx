@@ -170,7 +170,7 @@ const CHECK_RUN: CheckRunPractise = {
       id: "asks",
       label: "What does the board need to decide?",
       title: "A report that shows trouble early asks for what it needs.",
-      task: "Click the line in the report that leaves the board without a decision it has to make this week.",
+      task: "Click the line in the report that leaves the board without a decision it has to make by Monday.",
       view: "report",
       pick: {
         doc: "report",
