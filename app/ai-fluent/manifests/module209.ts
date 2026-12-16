@@ -70,7 +70,7 @@ const RUNS: ScheduleRun[] = [
     status: "Completed",
     log: [`Read ${fileName("4 Jan")}`, `Compared with ${fileName("28 Dec")}`, "Wrote the summary"],
     report: report("4 Jan", "4 Jan", "28 Dec"),
-    why: `It read the right week's file, the shops add up to ${pounds(totalOf("4 Jan"))}, and the week before was the Christmas week, so a fall is no surprise.`,
+    why: `It read the right week's file, the shops add up to ${pounds(totalOf("4 Jan"))}, and the week before was New Year week, so a fall is no surprise.`,
   },
   {
     id: "r2",
