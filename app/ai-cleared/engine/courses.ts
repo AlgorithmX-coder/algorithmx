@@ -86,7 +86,7 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     serialPrefix: "AXC",
     modules: 7,
     finalModule: 5,
-    length: "about two and a half hours, in seven short modules",
+    length: "about two hours, in seven short modules",
     stateWord: "cleared",
     doneName: "AI Cleared",
     blurb: "using AI tools safely at work: you practise inside a copy of the tool you already use, on invented data; every module you finish goes on your training record, and the finished course earns a certificate",

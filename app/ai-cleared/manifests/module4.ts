@@ -1,4 +1,5 @@
 import type { AttachedDocument, ModuleManifest, ProveItem, TrackBlock } from "../engine/types";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 4 · Trust but verify. Invented facts and citations, prompt
  * injection inside an attached document, and the folder you should never
@@ -169,7 +170,7 @@ export const MODULE_4: ModuleManifest = {
   n: 4,
   slug: "trust-but-verify",
   title: "Trust but verify",
-  minutes: 24,
+  minutes: CLEARED_MODULE_MINUTES[4],
   promise: "Catch the invented source, the answer that only agrees with you, the instruction that came from inside a document, and the folder that should never have been open.",
   shuffleOptions: true,
   passMark: 4,
@@ -179,7 +180,7 @@ export const MODULE_4: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 24 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[4]} minutes`,
       heading: "The tool is confident. That is not the same as right.",
       lead: "Modules 1 to 3 were about what goes in. This one is about what comes out: the citation that does not exist, the answer that only agrees with you, the instruction that arrived inside a document, and the file the tool found because your permissions were wrong. By the end you will have a two-minute check you run before anything AI-written goes to a client.",
       cta: "Start with a real case",

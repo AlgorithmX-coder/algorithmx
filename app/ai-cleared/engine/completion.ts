@@ -18,8 +18,10 @@ import type { ModuleSummary } from "../manifests";
  *     about the certificate they hold.
  *  4. A learner part way keeps every module they finished; they now finish
  *     when all seven are done.
- *  5. The certificate's wording names no count of modules, so it is true
- *     for five and for seven (CERT_COPY in app/lib/aiClearedCertificate.ts).
+ *  5. The certificate says what was done by its completion date: the seven
+ *     topics for a learner who finished all seven by then, the five-module
+ *     wording it always had for one who finished the five (clearedEdition
+ *     in app/lib/aiClearedCertificate.ts).
  *
  * Tested in completion.test.ts. */
 

@@ -1,5 +1,6 @@
 import type { ModuleManifest } from "../engine/types";
 import { GENERAL_TRACK, HR_TRACK, LEGAL_TRACK } from "./module2Tracks";
+import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
 
 /* Module 2 · The paste test. Rebuilt from the approved demo in the engine's
  * manifest shape. The Learn screens are shared; the Finance track supplies
@@ -10,7 +11,7 @@ export const MODULE_2: ModuleManifest = {
   n: 2,
   slug: "paste-test",
   title: "The paste test",
-  minutes: 22,
+  minutes: CLEARED_MODULE_MINUTES[2],
   promise: "Know what kind of information you are about to give an AI tool, by pasting, connecting, sharing your screen or sending a photo, and which account it can go into.",
   shuffleOptions: true,
   passMark: 4,
@@ -20,7 +21,7 @@ export const MODULE_2: ModuleManifest = {
     {
       kind: "intro",
       /* "Module n of 7 · " is added from the running order (manifests/index.ts). */
-      eyebrow: "About 22 minutes",
+      eyebrow: `About ${CLEARED_MODULE_MINUTES[2]} minutes`,
       heading: "One check before anything goes in. Then you are cleared for this module.",
       lead: "By the end you will know what kind of information you are about to paste into {{tool}}, and which account it can go into. The same check works when you connect a mailbox, share your screen or send a photo. You will write a real prompt in your company's account, and a grader will check it before the AI sees it.",
       note: "Nothing you will see is real data. The clients, invoices and people in this module are invented for practice.",

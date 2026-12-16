@@ -2,7 +2,9 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { describe, expect, it } from "vitest";
 import { MODULE_LIST } from "./manifests";
-import { CLEARED_SALES, ClearedCountWord, clearedCountWord, clearedLength, clearedModuleCount, clearedModuleMinutesWord } from "./salesFacts";
+import { CLEARED_SALES, ClearedCountWord, clearedCountWord, clearedLength, clearedModuleCount, clearedModuleRange } from "./salesFacts";
+import { getModule } from "./manifests";
+import { SECURED_TRACKS } from "@/app/lib/cyberSecured";
 import { LANDING } from "@/app/components/course-landing/landingContent";
 import { aboutLength } from "./engine/courseLength";
 import { landingModules } from "@/app/components/course-landing/landingModules";
@@ -45,6 +47,10 @@ describe("AI Cleared sales facts", () => {
     if (CLEARED_SALES.shown.length !== MODULE_LIST.length) return;
     expect([...CLEARED_SALES.shown]).toEqual(MODULE_LIST.map((m) => m.n));
     expect(CLEARED_SALES.minutes).toBe(MODULE_LIST.reduce((a, m) => a + m.minutes, 0));
+    expect(CLEARED_SALES.shortest).toBe(Math.min(...MODULE_LIST.map((m) => m.minutes)));
+    expect(CLEARED_SALES.longest).toBe(Math.max(...MODULE_LIST.map((m) => m.minutes)));
+    expect(clearedLength).toBe("about two hours");
+    expect(clearedModuleRange).toBe("10 to 30");
   });
 
   it("put the landing's module list in the order given", () => {
@@ -56,7 +62,7 @@ describe("AI Cleared sales facts", () => {
     expect(clearedCountWord).toMatch(/^[a-z]+$/);
     expect(ClearedCountWord.toLowerCase()).toBe(clearedCountWord);
     expect(clearedLength).toBe(aboutLength(CLEARED_SALES.minutes));
-    expect(clearedModuleMinutesWord).toMatch(/^[a-z-]+$/);
+    expect(clearedModuleRange).toMatch(/^\d+( to \d+)?$/);
   });
 
   it("are the only count and length on the AI Cleared landing", () => {
@@ -64,14 +70,36 @@ describe("AI Cleared sales facts", () => {
     const counts = [...text.matchAll(new RegExp(`\\b(${COUNT_WORDS})( short)? modules\\b`, "gi"))].map((m) => m[1].toLowerCase());
     expect(counts.length).toBeGreaterThan(0);
     for (const c of counts) expect([clearedCountWord, String(clearedModuleCount)]).toContain(c);
-    for (const m of text.matchAll(/\b(\d+) minutes\b/g)) expect(Number(m[1])).toBe(CLEARED_SALES.minutes);
+    const allowed = [CLEARED_SALES.minutes, CLEARED_SALES.shortest, CLEARED_SALES.longest];
+    for (const m of text.matchAll(/\b(\d+) minutes\b/g)) expect(allowed).toContain(Number(m[1]));
+    for (const m of text.matchAll(/\b(\d+) to (\d+) minutes\b/g)) expect(`${m[1]} to ${m[2]}`).toBe(clearedModuleRange);
+    /* The module length is never said as one number of minutes a module. */
+    expect(text).not.toMatch(/\b(twenty|fifteen|thirty)[ -]minute|\b(about|around) (twenty|fifteen|thirty) minutes/i);
     /* Module ids never change, so the landing may name a module, but only one on sale. */
     for (const m of text.matchAll(/\bModule (\d+)/g)) expect(CLEARED_SALES.shown).toContain(Number(m[1]));
   });
 
   it("set the corporate line and the sign-in panel", () => {
-    expect(COURSE_BLURB["ai-cleared"]).toContain(`${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}, in ${CLEARED_SALES.moduleMinutes} minute sittings`);
+    expect(COURSE_BLURB["ai-cleared"]).toContain(`${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}, in sittings of ${clearedModuleRange} minutes`);
+    expect(SECURED_TRACKS.find((t) => t.slug === "ai-cleared")?.line).toBe(`using AI tools safely at work, ${clearedLength}`);
     expect(SECURED_SIDE.tracks.find((t) => t.key === "cleared")?.count).toBe(`${clearedModuleCount} modules`);
+  });
+
+  it("say what the questions are: five a module, four to pass; the final ten, eight to pass", () => {
+    const lede = LANDING["ai-cleared"].learn.lede;
+    expect(lede).toContain("Every module but the last ends with five questions, and four right completes it. The last ends with ten, and eight right completes the course.");
+    const last = MODULE_LIST[MODULE_LIST.length - 1];
+    for (const m of MODULE_LIST) {
+      const man = getModule(m.n)!;
+      if (m.n === last.n) {
+        expect(man.final?.draw).toBe(10);
+        expect(man.passMark).toBe(8);
+      } else {
+        expect(man.final).toBeUndefined();
+        expect(man.passMark).toBe(4);
+        for (const block of Object.values(man.tracks)) expect(block!.prove.length).toBe(5);
+      }
+    }
   });
 
   it.each(SALES_SOURCES)("%s quotes no AI Cleared count or length of its own", (file) => {
