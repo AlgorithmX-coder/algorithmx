@@ -500,6 +500,11 @@ export interface LoopTurn {
    * (else the engine's generic flat reply) for one without. Absent: the
    * engine's generic scripted reply, as before. */
   scripted?: { flat?: string; shaped: string };
+  /* A turn the learner is told to send exactly as it stands (thin on
+   * purpose, to see what comes back). It is not scored: no verdict, no
+   * grade call, and it never counts as their best. This line shows after
+   * "Sent as asked." instead. Absent: the turn is scored, as before. */
+  asSent?: string;
 }
 
 /* Fluent's main practice: one or more sends, scored on the rubric, with

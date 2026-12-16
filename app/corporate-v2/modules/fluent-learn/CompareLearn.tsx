@@ -20,7 +20,7 @@ import "./fln.css";
  * sending it gets the manifest's scripted reply (chat.fixReply) in the same
  * chat, streamed as the tool would. Authored, never live: no API call. */
 
-export default function CompareLearn({ screen, t, learnerName, firm, tool, setCoach }: SoftwareLearnProps<"compare">) {
+export default function CompareLearn({ screen, t, learnerName, firm, tool, setCoach, sim }: SoftwareLearnProps<"compare">) {
   const sides = useMemo(() => compareSides(screen), [screen]);
   const [side, setSide] = useState<Side>("before");
   const [shown, setShown] = useState(false);
@@ -92,7 +92,8 @@ export default function CompareLearn({ screen, t, learnerName, firm, tool, setCo
         key={side}
         tool={tool}
         tier="enterprise"
-        firmName={firm.name}
+        firmName={sim?.company ?? firm.name}
+        recents={sim?.recents}
         learnerName={learnerName}
         messages={messages}
         draft={sendable ? chat.draft : t(cur.composer)}

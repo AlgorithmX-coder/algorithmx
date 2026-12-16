@@ -20,7 +20,7 @@ import "./fln.css";
 
 type SrcTab = BrowserTab & { c: ToolCitation };
 
-export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCoach }: SoftwareLearnProps<"sources">) {
+export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCoach, sim }: SoftwareLearnProps<"sources">) {
   const cites = useMemo(() => sourceCitations(screen.sources), [screen.sources]);
   const messages = useMemo<ToolMessage[]>(
     () => [
@@ -84,7 +84,8 @@ export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCo
       <ToolInEdge
         tool={tool}
         tier={screen.sim.tier}
-        firmName={firm.name}
+        firmName={sim?.company ?? firm.name}
+        recents={sim?.recents}
         learnerName={learnerName}
         messages={messages}
         draft=""
