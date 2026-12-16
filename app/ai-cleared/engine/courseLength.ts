@@ -1,6 +1,8 @@
 /* How long a course is, worked out from its own module list, so the course
- * home and its side card say the same thing and cannot fall behind when a
- * module is added. Client-safe: no imports. */
+ * home, its side card and the course's own facts say the same thing and
+ * cannot fall behind when a module is added. Under two hours it is said in
+ * minutes ("about 66 minutes"); from two hours, in hours to the nearest
+ * half hour ("about two and a half hours"). Client-safe: no imports. */
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
@@ -20,7 +22,15 @@ export function totalMinutes(list: readonly { minutes: number }[]): number {
   return list.reduce((a, m) => a + m.minutes, 0);
 }
 
-/** "Seven modules, about 146 minutes" */
+/** "about 66 minutes", "about two hours", "about two and a half hours". */
+export function aboutLength(minutes: number): string {
+  if (minutes < 120) return `about ${minutes} minutes`;
+  const halves = Math.round(minutes / 30);
+  const hours = Math.floor(halves / 2);
+  return `about ${countWord(hours)}${halves % 2 ? " and a half" : ""} hours`;
+}
+
+/** "Seven modules, about two and a half hours" */
 export function courseLengthLine(list: readonly { minutes: number }[]): string {
-  return `${CountWord(list.length)} modules, about ${totalMinutes(list)} minutes`;
+  return `${CountWord(list.length)} modules, ${aboutLength(totalMinutes(list))}`;
 }
