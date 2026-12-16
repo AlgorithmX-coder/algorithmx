@@ -87,7 +87,7 @@ export default function Gemini(props: ToolProps) {
         ref={ta}
         rows={1}
         value={draft}
-        placeholder={empty ? "Type @ for connectors, skills and more" : "Ask Gemini"}
+        placeholder={empty && !narrow ? "Type @ for connectors, skills and more" : "Ask Gemini"}
         aria-label="Enter a prompt for Gemini"
         onChange={(e) => onDraftChange(e.target.value)}
         onKeyDown={sendKeys(canSend, onSend)}
