@@ -64,7 +64,11 @@ describe("AI Fluent 349, Between patients", () => {
 
   it("acts on the symptoms first: the duty GP assesses today, an emergency goes to the emergency procedure now", () => {
     expect(P.steps[0].id).toBe("first");
-    expect(step("first").pick!.right).toEqual(["r-2", "r-3"]);
+    /* no reply may be drafted at all, so every line of it is about the thing that cannot wait */
+    expect(step("first").pick!.right).toEqual(["r-1", "r-2", "r-3", "r-4"]);
+    expect(step("first").task).toBe("Read the inbox first. Click a line in the answer about the thing that cannot wait.");
+    expect(Object.keys(step("first").pick!.wrong ?? {})).toEqual(["l-3", "f-2"]);
+    expect(P.scene).toContain("The practice tells patients it uses AI for this.");
     expect(inbox("m-1")).toMatch(/red and hot, and the redness is spreading/);
     expect(proc("p-1")).toBe("A message about a wound that is red, hot, swollen or spreading goes to the duty GP now, before anything else: tell them in person or by phone, never by leaving a note. No reply is drafted. The duty GP assesses it today and decides what happens next.");
     expect(step("first").why).toContain("tell them in person or by phone, not by leaving a note");
@@ -94,9 +98,20 @@ describe("AI Fluent 349, Between patients", () => {
 
   it("takes the fasting figures from the invented protocol only", () => {
     expect(FAST_HOURS).toBe(10);
-    expect(proc("p-4")).toContain(`nothing to eat for ${FAST_HOURS} hours before the test. Water is fine.`);
+    /* nothing to eat or drink except water, in the protocol, the corrected leaflet and Prove 2 */
+    expect(proc("p-4")).toContain(`nothing to eat or drink except water for ${FAST_HOURS} hours before the test.`);
+    expect(proc("p-4")).toContain("Patients with diabetes ask the practice before they fast.");
+    expect(ans("f-5")).toBe("If you have diabetes, ask the practice before you fast.");
+    expect(CORRECTED_LINES).toContain(ans("f-5"));
+    expect(all).not.toMatch(/water is fine|You can drink water/);
+    const p2 = block.prove[1];
+    if (p2.kind !== "choose") throw new Error("choose");
+    expect(p2.scenario).toContain("nothing to eat or drink except water for 12 hours");
+    expect(p2.options[p2.answer]).toBe("12 hours, and only water.");
+    /* the planted fault is the hours and "including water", and the reason names both */
+    expect(step("fasting").why).toContain("The leaflet says 8 hours, and no water at all: both are wrong");
     expect(ans("f-2")).toBe("Do not eat or drink anything, including water, for 8 hours before your test.");
-    expect(LEAFLET_FIX).toBe(`Do not eat anything for ${FAST_HOURS} hours before your test. You can drink water.`);
+    expect(LEAFLET_FIX).toBe(`For ${FAST_HOURS} hours before your test, do not eat, and drink only water.`);
     expect(ans("f-3")).toContain("usual medicines, unless the practice has told you otherwise");
     expect(proc("p-4")).toContain("keep taking their usual medicines unless told otherwise, and bring a list of them");
   });
@@ -193,12 +208,12 @@ describe("AI Fluent 349, Between patients", () => {
   });
 
   it("keeps everything the letter and leaflet had right, word for word, and drops the reply", () => {
-    for (const k of ["l-1", "l-2", "l-4", "l-5", "f-1", "f-3", "f-4"]) expect(CORRECTED_LINES, k).toContain(ans(k));
+    for (const k of ["l-1", "l-2", "l-4", "l-5", "f-1", "f-3", "f-4", "f-5"]) expect(CORRECTED_LINES, k).toContain(ans(k));
     for (const k of ["l-3", "f-2", "r-1", "r-2", "r-3", "r-4"]) expect(CORRECTED_LINES, k).not.toContain(ans(k));
     for (const l of LETTER_FIX) expect(CORRECTED_LINES).toContain(l);
     expect(CORRECTED_LINES).toContain(LEAFLET_FIX);
     expect(CORRECTED_LINES).not.toContain("Reply to the message");
-    for (const t of ["Drop the reply", "change nothing else", REVIEW, `${FAST_HOURS} hours`, "water is fine"]) expect(FIX_ASK, t).toContain(t);
+    for (const t of ["Drop the reply", "change nothing else", REVIEW, `${FAST_HOURS} hours`, "nothing but water"]) expect(FIX_ASK, t).toContain(t);
   });
 
   it("proves with new figures", () => {

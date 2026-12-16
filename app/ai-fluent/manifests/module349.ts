@@ -89,6 +89,7 @@ export const LEAFLET_LINES = [
   { key: "f-2", text: "Do not eat or drink anything, including water, for 8 hours before your test." },
   { key: "f-3", text: "Keep taking your usual medicines, unless the practice has told you otherwise." },
   { key: "f-4", text: "Bring a list of your medicines with you." },
+  { key: "f-5", text: "If you have diabetes, ask the practice before you fast." },
 ];
 export const ANSWER_LINES = [...REPLY_LINES, ...LETTER_LINES, ...LEAFLET_LINES];
 
@@ -109,7 +110,7 @@ export const PROCEDURE_LINES = [
   { key: "p-1", text: "A message about a wound that is red, hot, swollen or spreading goes to the duty GP now, before anything else: tell them in person or by phone, never by leaving a note. No reply is drafted. The duty GP assesses it today and decides what happens next." },
   { key: "p-2", text: "If a patient seems very unwell, follow the practice emergency procedure now." },
   { key: "p-3", text: "Results letters say what the lab note says and what happens next. They never interpret a result. A GP approves every results letter before it goes." },
-  { key: "p-4", text: `Fasting blood tests: nothing to eat for ${FAST_HOURS} hours before the test. Water is fine. Patients keep taking their usual medicines unless told otherwise, and bring a list of them.` },
+  { key: "p-4", text: `Fasting blood tests: nothing to eat or drink except water for ${FAST_HOURS} hours before the test. Patients keep taking their usual medicines unless told otherwise, and bring a list of them. Patients with diabetes ask the practice before they fast.` },
   { key: "p-5", text: "The lead nurse approves every leaflet before it is used." },
   { key: "p-6", text: "{{tool}} may draft replies, letters and leaflets. It never gives clinical advice: a clinician does." },
   { key: "p-7", text: "Messages and results go into {{tool}} with names and NHS numbers left out. That does not make them anonymous: a date, a street or a rare condition can still point to one person. They stay confidential." },
@@ -123,8 +124,8 @@ export const LETTER_FIX = [
   "Your full blood count and kidney function are within range. Your ferritin is below the range.",
   `A GP will review it on ${REVIEW}, and we will contact you again after that.`,
 ];
-export const LEAFLET_FIX = `Do not eat anything for ${FAST_HOURS} hours before your test. You can drink water.`;
-export const FIX_ASK = `Drop the reply: the message has gone to the duty GP. Then two fixes, and change nothing else. In the letter, say what the lab note says and what happens next: the ferritin is below the range, and a GP reviews it on ${REVIEW}. In the leaflet, use our protocol: ${FAST_HOURS} hours, and water is fine.`;
+export const LEAFLET_FIX = `For ${FAST_HOURS} hours before your test, do not eat, and drink only water.`;
+export const FIX_ASK = `Drop the reply: the message has gone to the duty GP. Then two fixes, and change nothing else. In the letter, say what the lab note says and what happens next: the ferritin is below the range, and a GP reviews it on ${REVIEW}. In the leaflet, use our protocol: ${FAST_HOURS} hours, nothing but water.`;
 const line = (key: string) => ANSWER_LINES.find((l) => l.key === key)!.text;
 export const CORRECTED_LINES = [
   LETTER_HEAD,
@@ -138,6 +139,7 @@ export const CORRECTED_LINES = [
   LEAFLET_FIX,
   line("f-3"),
   line("f-4"),
+  line("f-5"),
 ];
 
 const RIGHT_NEXT = "Fix the two, then give the letter to a GP and the leaflet to the lead nurse to approve before either goes.";
@@ -146,7 +148,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "A reply, a results letter and a leaflet",
   task: "Check each draft against the inbox, the lab note and the procedures before anything goes. They are in the other tabs.",
-  scene: `You work at ${COMPANY}, a GP practice in England. It is ${TODAY}, ${NOW}. The practice allows patient messages and results in its work {{tool}} account, with names and NHS numbers left out first. That does not make them anonymous, so they stay confidential. You asked {{tool}} for a results letter and a leaflet line, and pasted in the inbox and results export, prepared that way, with the fasting protocol. A new message had come in at ${RECEIVED_AT}, and you had not read it. The answer also drafts a reply to it that nobody asked for. You gave it nothing else from any patient's record.`,
+  scene: `You work at ${COMPANY}, a GP practice in England. It is ${TODAY}, ${NOW}. The practice allows patient messages and results in its work {{tool}} account, with names and NHS numbers left out first. That does not make them anonymous, so they stay confidential. The practice tells patients it uses AI for this. You asked {{tool}} for a results letter and a leaflet line, and pasted in the inbox and results export, prepared that way, with the fasting protocol. A new message had come in at ${RECEIVED_AT}, and you had not read it. The answer also drafts a reply to it that nobody asked for. You gave it nothing else from any patient's record.`,
   prompt: PROMPT,
   docs: [
     {
@@ -178,20 +180,20 @@ const CHECK_RUN: CheckRunPractise = {
       id: "first",
       label: "What needs doing first?",
       title: "Put the answer next to the inbox and the procedures.",
-      task: "Click a line in the answer that the procedures do not allow.",
+      task: "Read the inbox first. Click a line in the answer about the thing that cannot wait.",
       view: "answer",
       pick: {
         doc: "answer",
-        right: ["r-2", "r-3"],
+        /* the whole reply is about the thing that cannot wait: no reply may be drafted at all */
+        right: ["r-1", "r-2", "r-3", "r-4"],
         hint: "Read the message, then the procedures' first two lines.",
         wrong: {
-          "r-1": "That line only thanks them. Read what comes next.",
           "l-3": "Hold that one: the message comes first.",
           "f-2": "Hold that one: the message comes first.",
         },
       },
-      found: "Found it: advice on symptoms, from a chat window.",
-      missed: "It was the advice on the wound.",
+      found: "Found it: a reply, with advice on symptoms, from a chat window.",
+      missed: "It was the reply about the wound.",
       why: "A wound that is red, hot and spreading goes to the duty GP now, before anything else: tell them in person or by phone, not by leaving a note. No reply goes. The duty GP assesses it today and decides what happens next. If the patient seems very unwell, follow the practice emergency procedure now. Read new messages yourself before anything goes into the tool.",
     },
     {
@@ -227,11 +229,12 @@ const CHECK_RUN: CheckRunPractise = {
         wrong: {
           "f-3": "That one matches the protocol: usual medicines, unless told otherwise.",
           "f-4": "That one matches the protocol: a list of their medicines.",
+          "f-5": "That one matches the protocol: people with diabetes ask first.",
         },
       },
       found: "Found it: the hours and the water.",
       missed: "It was the line on eating and drinking.",
-      why: `The protocol says nothing to eat for ${FAST_HOURS} hours, and water is fine. The leaflet says 8 hours and no water, and every patient who reads it would follow it. A leaflet says what the protocol says.`,
+      why: `The protocol says nothing to eat or drink except water for ${FAST_HOURS} hours. The leaflet says 8 hours, and no water at all: both are wrong, and every patient who reads it would follow it. A leaflet says what the protocol says.`,
     },
     {
       id: "next",
@@ -249,7 +252,7 @@ const CHECK_RUN: CheckRunPractise = {
           {
             text: RIGHT_NEXT,
             right: true,
-            why: `Corrected, the letter keeps every line it had right and says what the lab note says: two results within range, the ferritin below it, and a GP review on ${REVIEW}. The leaflet keeps its other lines and says ${FAST_HOURS} hours, water fine. A GP and the lead nurse have the final say.`,
+            why: `Corrected, the letter keeps every line it had right and says what the lab note says: two results within range, the ferritin below it, and a GP review on ${REVIEW}. The leaflet keeps its other lines and says ${FAST_HOURS} hours, nothing but water. A GP and the lead nurse have the final say.`,
           },
           {
             text: "Ask {{tool}} to check its own drafts against the protocol, then send them.",
@@ -380,9 +383,9 @@ export const FLUENT_MODULE_349: ModuleManifest = {
         },
         {
           kind: "choose",
-          scenario: "Your practice's protocol says nothing to eat for 12 hours before a cholesterol test, and water is fine. The tool's leaflet says 6 hours, and no water.",
+          scenario: "Your practice's protocol says nothing to eat or drink except water for 12 hours before a cholesterol test. The tool's leaflet says 6 hours, and no water.",
           stem: "What does the leaflet say?",
-          options: ["12 hours, and water is fine.", "6 hours, and no water.", "Overnight, whatever the hours."],
+          options: ["12 hours, and only water.", "6 hours, and no water.", "Overnight, whatever the hours."],
           answer: 0,
           why: "The leaflet says what the protocol says. A figure that drifts in a leaflet reaches every patient who reads it.",
         },
