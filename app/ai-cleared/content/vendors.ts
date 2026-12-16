@@ -10,7 +10,7 @@ import type { Tool } from "../engine/types";
  * Wording rule: state what the vendor's page says, in plain words, with no
  * numbers we did not see on that page. Where a fact is unconfirmed, say so
  * on screen rather than guess. All entries below were checked against the
- * vendor pages on 2026-12-15 (scripts/vendor-check.ts holds each page to
+ * vendor pages on 2026-12-16 (scripts/vendor-check.ts holds each page to
  * its quoted sentence every quarter). */
 
 export interface VendorFact {
@@ -33,7 +33,7 @@ export interface VendorFact {
   verifiedOn: string;
 }
 
-const CHECKED = "2026-12-15";
+const CHECKED = "2026-12-16";
 
 export const VENDORS: VendorFact[] = [
   /* ---- ChatGPT (OpenAI) ---- */
@@ -41,9 +41,9 @@ export const VENDORS: VendorFact[] = [
     tool: "chatgpt",
     tier: "consumer-free",
     label: "ChatGPT Free (also Go, Plus and Pro)",
-    tell: "Personal, with Free, Plus or Pro after it, at the bottom of the rail. No company name anywhere.",
+    tell: "Personal, with Free, Go, Plus or Pro after it, at the bottom of the rail. No company name anywhere.",
     trains: "Yes, by default. OpenAI's page says content from its services for individuals may be used to train its models. Switch it off under Settings, Data controls, “Improve the model for everyone”, or use the Privacy Portal. Giving a thumbs up or down can send that whole conversation for training even if you opted out.",
-    retention: "Saved chats stay until you delete them. A deleted chat is scheduled for permanent deletion within 30 days unless it was already de-identified or must be kept for security or legal reasons. A Temporary chat stays out of your history, is not used to improve models while it stays temporary, and may be kept for up to 30 days for safety. It can still use your memories unless you choose Unpersonalized, and if you save it, it becomes a normal chat under your normal settings.",
+    retention: "Saved chats stay until you delete them. A deleted chat is scheduled for permanent deletion within 30 days unless it was already de-identified or must be kept for security or legal reasons. A Temporary chat stays out of your history, is not used to improve models while it stays temporary, and may be kept for up to 30 days for safety. It can use your memories if you leave it personalised; you can turn personalisation off when you start it. If you save it, it becomes a normal chat under your normal settings.",
     adminSees: "Nobody at your company. It is your account.",
     humanReview: "Not stated on the consumer pages we checked; the policy allows retention for fraud, abuse and safety reasons.",
     terms: { title: "Data controls in ChatGPT (OpenAI Help)", url: "https://help.openai.com/en/articles/7730893", find: "Improve the model for everyone" },
@@ -52,9 +52,9 @@ export const VENDORS: VendorFact[] = [
   {
     tool: "chatgpt",
     tier: "consumer-paid",
-    label: "ChatGPT Plus and Pro",
-    tell: "Personal, with Plus or Pro, at the bottom of the rail. Paying changes the model, not the account.",
-    trains: "Same as Free. OpenAI groups Free, Plus and Pro together as services for individuals, with the same default and the same opt-out. Paying does not turn training off.",
+    label: "ChatGPT Go, Plus and Pro",
+    tell: "Personal, with Go, Plus or Pro, at the bottom of the rail. Paying changes the model, not the account.",
+    trains: "Same as Free. OpenAI groups Free, Plus and Pro together as services for individuals, with the same default and the same opt-out. Its training page does not name Go, so treat it the same and check the switch. Paying does not turn training off.",
     retention: "Same as Free.",
     adminSees: "Nobody at your company. It is your account.",
     humanReview: "Same as Free.",
@@ -67,9 +67,9 @@ export const VENDORS: VendorFact[] = [
     label: "ChatGPT Business and Enterprise",
     tell: "Your company's name and a Business or Enterprise workspace at the bottom of the rail. OpenAI now calls the old Team tier Business.",
     trains: "No, not by default. OpenAI's enterprise page says business data is used for training only if your company has opted in to share it. Its help page says a thumbs up or down on these plans does not open that chat to training.",
-    retention: "Workspace admins control how long data is kept. Deleted conversations are removed from OpenAI's systems within 30 days unless the law requires longer.",
+    retention: "Workspace admins control how long data is kept. Deleted conversations are removed from OpenAI's systems within 30 days unless the law requires longer; on Business, also where needed to protect OpenAI's services or others from harm.",
     adminSees: "Yes. Business workspace admins can view, access, export and delete members' conversations. Enterprise admins get an audit log of conversations through the Compliance API.",
-    humanReview: "Business: limited to authorised staff, and contractors bound by confidentiality, for engineering support, abuse investigation and legal compliance. Enterprise: authorised staff only, to resolve incidents, recover a conversation with your permission, or where the law requires.",
+    humanReview: "Business: authorised staff for engineering support, abuse investigation and legal compliance, plus contractors bound by confidentiality who review only for abuse and misuse. Enterprise: authorised staff only, to resolve incidents, recover a conversation with your permission, or where the law requires.",
     terms: { title: "Enterprise privacy at OpenAI", url: "https://openai.com/enterprise-privacy/", find: "we do not use your business data for training our models" },
     verifiedOn: CHECKED,
   },
@@ -90,8 +90,8 @@ export const VENDORS: VendorFact[] = [
   {
     tool: "gemini",
     tier: "consumer-paid",
-    label: "Google AI Pro and Ultra",
-    tell: "Pro under your name at the foot of the nav, but still no Workspace domain.",
+    label: "Google AI Plus, Pro and Ultra",
+    tell: "Plus, Pro or Ultra under your name at the foot of the nav, but still no Workspace domain.",
     trains: "The same consumer Privacy Hub applies; no vendor page we checked gives a paid personal plan different data handling. Treat it as the free tier.",
     retention: "Same as the free Gemini app.",
     adminSees: "Nobody at your company. It is your account.",
@@ -106,7 +106,7 @@ export const VENDORS: VendorFact[] = [
     tell: "Workspace and your company's domain at the bottom of the rail.",
     trains: "No. Google's Workspace page says your content is not human reviewed or used to train generative AI models outside your domain without permission. Prompts are customer data under the Workspace data processing terms.",
     retention: "Admins choose whether conversation history is kept and for how long: 3, 18 or 36 months, with 18 as the default. With history off, new chats are kept for up to 72 hours. Feedback may be kept for up to 18 months.",
-    adminSees: "Yes. Admins get audit logs of Gemini activity and manage how long Workspace data is kept, with Vault.",
+    adminSees: "Yes. Admins get audit logs of Gemini activity, and can manage how long Workspace data is kept with Vault. Google says Vault does not cover team plan chats in Gemini for business.",
     humanReview: "No. Google's Workspace page says your content is not human reviewed or used for model training outside your domain without permission.",
     terms: { title: "Generative AI in Google Workspace Privacy Hub", url: "https://knowledge.workspace.google.com/admin/generative-ai/generative-ai-in-google-workspace-privacy-hub", find: "not human reviewed or otherwise used for Generative AI model training" },
     verifiedOn: CHECKED,
@@ -121,7 +121,7 @@ export const VENDORS: VendorFact[] = [
     trains: "If you allow it. Anthropic's privacy page says chats are used to improve Claude when the Model Improvement setting under Privacy is on, and flagged chats may be used for safety work. Its price page lists training as opt-out on Free, Pro, Max and Ultra, so check the switch in Settings, Privacy. Incognito chats are not used even when the setting is on.",
     retention: "If you allow training, chats are kept in de-identified form for up to 5 years. A deleted chat leaves your history at once and Anthropic's storage within 30 days. Chats flagged for a policy breach can be kept for up to 2 years, and safety scores for up to 7 years. A chat you rate with a thumbs up or down is kept for 5 years.",
     adminSees: "Nobody at your company. It is your account.",
-    humanReview: "Limited to a small number of staff involved in model training, with data de-linked from your account; flagged conversations may be used for safety work.",
+    humanReview: "Not by default. Anthropic says its staff can see a chat only if you send it as feedback, or if designated Trust and Safety staff need to check it for a policy breach.",
     terms: { title: "Is my data used for model training? (Claude Privacy Center)", url: "https://privacy.claude.com/en/articles/10023580", find: "use your chats and coding sessions to improve Claude" },
     verifiedOn: CHECKED,
   },
@@ -145,7 +145,7 @@ export const VENDORS: VendorFact[] = [
     trains: "No, not by default. Anthropic's page says inputs and outputs from its commercial products, Claude for Work included, are not used to train its models. They can be if someone sends feedback with the thumbs up or down button, which an owner can switch off for the whole organisation, or if the organisation chooses to allow it.",
     retention: "Team: kept to run the product; a deleted chat leaves Anthropic's storage within 30 days. Enterprise: kept indefinitely by default unless an owner sets a retention period, minimum 30 days.",
     adminSees: "Partly on Team: an owner can request a data export that may contain conversations. On Enterprise: audit logs and, if an owner turns it on, a Compliance API that includes chat data.",
-    humanReview: "Only for conversations flagged for a policy breach.",
+    humanReview: "Not stated on the commercial pages we checked. Anthropic says that for some models it requires limited data retention and review as part of its safety work.",
     terms: { title: "Is my data used for model training? Commercial products (Claude Privacy Center)", url: "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training", find: "we will not use your inputs or outputs from our commercial products" },
     verifiedOn: CHECKED,
   },
@@ -166,7 +166,7 @@ export const VENDORS: VendorFact[] = [
   {
     tool: "copilot",
     tier: "consumer-paid",
-    label: "Copilot with a Microsoft 365 home plan (Personal, Family or Premium)",
+    label: "Copilot with a Microsoft 365 home plan (Personal, Family, Premium or Pro)",
     tell: "Your home plan on a personal Microsoft account; no company name.",
     trains: "No. Inside Word, Excel and the other Microsoft 365 apps on a home plan, Microsoft says prompts, responses and file contents are not used to train foundation models. Chat in the Copilot app follows the same pages as the free personal account.",
     retention: "Not stated on the home apps page. You can export your activity from the Microsoft privacy dashboard.",
@@ -184,7 +184,7 @@ export const VENDORS: VendorFact[] = [
     retention: "Prompts and responses are stored with your company's other Microsoft 365 content and kept for as long as its retention policy says. You can delete your Copilot activity history in the My Account portal.",
     adminSees: "Yes. Microsoft's own staff-facing page says your prompts and responses are logged and your IT admin can use Microsoft's search and audit tools to view them.",
     humanReview: "No. Microsoft says its Copilot services have opted out of the abuse monitoring that includes human review.",
-    terms: { title: "Data protection when using Microsoft Copilot Chat for work or school (Microsoft Support)", url: "https://support.microsoft.com/en-us/privacy/data-protection-when-using-microsoft-365-copilot-chat-for-work-or-school", find: "aren't used to train foundation models" },
+    terms: { title: "Data, Privacy, and Security for Microsoft Copilot (Microsoft Learn)", url: "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy", find: "aren't used to train foundation LLMs" },
     verifiedOn: CHECKED,
   },
 ];

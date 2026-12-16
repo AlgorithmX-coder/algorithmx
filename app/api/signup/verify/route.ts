@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         console.error("Signup free-grant failed:", r.course, grantError);
       }
     }
-    return NextResponse.json({ message: "Account created", userId: r.userId }, { status: 201 });
+    return NextResponse.json({ message: r.existing ? "Course added" : "Account created", userId: r.userId }, { status: 201 });
   } catch (error) {
     console.error("Signup verify error:", error);
     return NextResponse.json({ error: "Something went wrong creating your account. Please try again." }, { status: 500 });
