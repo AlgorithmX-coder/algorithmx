@@ -147,6 +147,28 @@ describe("AI Fluent 205, Meetings", () => {
     expect(perm.cards!.map((c) => c.title)).toEqual(["Only the one your company approved", "Say so before it starts", "Some meetings stay off", "Stop it when you finish"]);
   });
 
+  it("says the transcript still holds the private remark, without promising any tool can trim it", () => {
+    for (const s of [step("after").why, all]) {
+      expect(s).toMatch(/saved transcript (still )?has it/);
+      expect(s).toMatch(/have that part removed, or ask whoever runs the tool at your company, and tell (Jo|the person)\./);
+    }
+    expect(all).not.toMatch(/(Copilot|ChatGPT|Claude|Gemini|it) (can|will) (trim|edit|delete) (the|a) transcript/i);
+  });
+
+  it("writes the corrected notes for the whole team: the chair, never you", () => {
+    expect(P.scene).toContain("chair the weekly team meeting");
+    for (const l of step("fix").follow!.reply) expect(l, l).not.toMatch(/\byou\b/i);
+    expect(step("fix").follow!.reply.join("\n")).toContain("Not decided: the chair will ask the owner, and it comes back next week.");
+  });
+
+  it("keeps sensitive meetings off as advice, and leaves a needed note for the company to arrange", () => {
+    const perm = M.learn.find((L) => L.kind === "cards" && /before it starts/.test(L.heading));
+    if (!perm || perm.kind !== "cards") throw new Error("permission screen");
+    const off = perm.cards!.find((c) => c.title === "Some meetings stay off")!;
+    expect(off.tag).toBe("Unless your company says otherwise");
+    expect(off.body).toContain("If someone needs a note made, such as for a disability, your company arranges how.");
+  });
+
   it("proves with five items, options of similar length, the right one not always the longest or first", () => {
     expect(block.prove).toHaveLength(5);
     let longest = 0;

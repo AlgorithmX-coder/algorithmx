@@ -99,7 +99,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: { doc: "reply", right: ["r-health"], hint: "Look at the transcript after 10:10." },
       found: "Found it: Jo's operation.",
       missed: "It was the line about Jo's operation.",
-      why: "Jo spoke about her operation after you closed the meeting, while the notes were still on. Health is private: it does not belong in team notes, and sharing it is Jo's choice. Stop the note-taker when the meeting ends, and take out anything said after.",
+      why: "Jo spoke about her operation after you closed the meeting, while the notes were still on. Health is private: it does not belong in team notes, and sharing it is Jo's choice. Stop the note-taker when the meeting ends, and take out anything said after. The saved transcript still has it, and others in the meeting may be able to open it: have that part removed, or ask whoever runs the tool at your company, and tell Jo.",
     },
     {
       id: "fix",
@@ -120,7 +120,7 @@ const CHECK_RUN: CheckRunPractise = {
         reply: [
           "Van 3's MOT is booked for Monday 18 January.",
           "Jo will ring the yard landlord on Thursday about the new lease.",
-          `Hourly rate: Mel suggested £${RISE} more from February. Not decided: you will ask the owner, and it comes back next week.`,
+          `Hourly rate: Mel suggested £${RISE} more from February. Not decided: the chair will ask the owner, and it comes back next week.`,
           "Sam will send the weekend rota by Friday.",
         ],
       },
@@ -191,7 +191,7 @@ export const FLUENT_MODULE_205: ModuleManifest = {
           body: "Tell people before you switch it on, and offer another way if someone would rather it did not. The Department for Work and Pensions asks its own staff to keep automatic recording and transcription off, tell people first and check every transcript. That is its policy for its own staff, not a law.",
           sources: [{ label: "DWP recording and transcription policy", href: "https://www.gov.uk/government/publications/dwp-procurement-security-policies-and-standards/dwp-generic-recording-and-transcription-policy" }],
         },
-        { title: "Some meetings stay off", tag: "Unless your company says otherwise", tint: "crit", body: "Legal advice, grievances, disciplinaries and talks about someone's health: leave it off." },
+        { title: "Some meetings stay off", tag: "Unless your company says otherwise", tint: "crit", body: "Legal advice, grievances, disciplinaries and talks about someone's health: leave it off. If someone needs a note made, such as for a disability, your company arranges how." },
         { title: "Stop it when you finish", tag: "Talk after goodbye", tint: "warn", body: "It writes down what it hears until it is stopped. Stop it as you close the meeting, before the chat starts." },
       ],
     },
@@ -215,7 +215,7 @@ export const FLUENT_MODULE_205: ModuleManifest = {
         { title: "Every action against who said it", tag: "Names", body: "Find each action in the transcript. Is that the person who took it?" },
         { title: "Every \"agreed\" against what was said", tag: "Decisions", tint: "warn", body: "Was it decided, or only suggested? Write \"suggested\" or \"not decided\" where that is what happened." },
         { title: "Dates, numbers and names", tag: "Heard, not read", body: "A note-taker works from what it heard. A date or a price can come out wrong." },
-        { title: "Nothing private, nothing after", tag: "Last", tint: "warn", body: "Take out health, money worries and anything said after the meeting ended." },
+        { title: "Nothing private, nothing after", tag: "Last", tint: "warn", body: "Take out health, money worries and anything said after the meeting ended. If the saved transcript has it too, have that part removed, or ask whoever runs the tool at your company, and tell the person." },
       ],
     },
     {
