@@ -1536,6 +1536,12 @@ export interface ModuleManifest {
    * for a module where the usual rule needs a word more (326: working for
    * yourself). */
   quickRef?: string;
+  /* A module for people who work for themselves (326, 327, 352). The rules
+   * panel shows the self-employed account rule in place of the company
+   * rule, which speaks of "the account your company gave you" and would
+   * disagree with it. When the learner's company named its own contact, the
+   * company rule still shows first, with quickRef under it. */
+  selfEmployed?: boolean;
   /* Which course the module belongs to; AI Cleared when absent. */
   course?: "ai-cleared" | "ai-fluent" | "cyber-awareness";
   /* Shuffle each choose item's options once per attempt (held in state,

@@ -343,7 +343,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           ))}
         </p>
       ))}
-      <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} />
+      <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} selfEmployed={manifest.selfEmployed} />
     </>
   );
 
