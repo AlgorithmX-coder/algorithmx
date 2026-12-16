@@ -44,7 +44,11 @@ describe("AI Fluent 346, Read it, say it, report it", () => {
   it("drops exactly one step of the card, the supervisor's check and signature", () => {
     expect(CARD).toHaveLength(5);
     expect(PLAIN).toHaveLength(4);
-    expect(CARD.find((c) => c.key === DROPPED)!.text).toMatch(/supervisor checks the clean and signs/);
+    expect(CARD.find((c) => c.key === DROPPED)!.text).toBe("4. The supervisor checks the clean, signs the changeover sheet and unlocks the line.");
+    /* switched off and locked off before the clear and the wash, in the card and, word for word, in the plain version */
+    const LOCK = "The supervisor switches it off and locks it off.";
+    expect(CARD[0].text.endsWith(LOCK)).toBe(true);
+    expect(PLAIN[0].text.endsWith(LOCK)).toBe(true);
     expect(PLAIN.map((p) => p.text).join(" ")).not.toMatch(/sign/);
     /* the plain version starts the new loaf straight after washing */
     expect(PLAIN[3].text).toMatch(/start the new loaf/);
@@ -78,7 +82,9 @@ describe("AI Fluent 346, Read it, say it, report it", () => {
     const fixed = redo.follow!.reply.join("\n");
     for (const p of PLAIN.slice(0, 3)) expect(fixed).toContain(p.text);
     for (const r of REPORT.filter((r) => r.key !== ADDED)) expect(fixed).toContain(r.text);
-    expect(fixed).toMatch(/supervisor checks the clean and signs the sheet/);
+    expect(fixed).toMatch(/The supervisor switches it off and locks it off\./);
+    expect(fixed).toContain("4. The supervisor checks the clean, signs the sheet and unlocks the line.");
+    expect(step("dropped").why).toContain("the line stays locked off until the supervisor has checked");
     expect(fixed).toMatch(/only when the sheet is signed/);
     expect(fixed).not.toMatch(/Cause|cold/);
     expect(redo.follow!.reply.filter((l) => /^\d+\./.test(l))).toHaveLength(CARD.length);
