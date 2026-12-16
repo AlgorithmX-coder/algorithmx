@@ -30,6 +30,7 @@ const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   clicks: "AI that clicks for you",
   instruct: "Saved instructions and memory",
   finance: "Finance",
+  mail: "Email and calendar",
 };
 
 /* Topics short enough to show open, one line under another. */

@@ -1365,6 +1365,82 @@ export const TOOL_FACTS: ToolFact[] = [
     source: "https://gemini.google/gb/overview/personal-intelligence/?hl=en-GB",
     checked: C,
   },
+  /* ---------------- Email and calendar (module 201) ----------------
+   * Outlook: note 03 section 5, confirmed in note 12 (rows 1, 2, 20 and the
+   * paid column). ChatGPT: note 13 marks email "partly", so its line says
+   * only what the release note states and that it depends on plan and
+   * region. Claude: note 13 items 4 and 11. Gmail: note 13, G1 and item 2. */
+  {
+    tool: "copilot",
+    topic: "mail",
+    feature: "Your whole inbox, no paid licence",
+    detail: "On a work account, Copilot Chat in Outlook answers questions about your inbox, calendar and meetings. It can draft, summarise, flag and set automatic replies.",
+    uk: "not-stated",
+    plan: "Work accounts",
+    source: "https://support.microsoft.com/en-us/outlook/copilot-outlook/chat-with-copilot-in-outlook",
+    checked: C,
+  },
+  {
+    tool: "copilot",
+    topic: "mail",
+    feature: "Prioritise my inbox",
+    detail: "Sorts new mail in your Inbox folder only. It skips encrypted, very short, meeting and out of office emails, so read those yourself.",
+    uk: "not-stated",
+    plan: "Work accounts, rolling out",
+    source: "https://support.microsoft.com/en-us/outlook/copilot-outlook/prioritize-my-inbox",
+    checked: C,
+  },
+  {
+    tool: "copilot",
+    topic: "mail",
+    feature: "Schedule from an email",
+    detail: "Turns an email thread into a meeting invite. A thread that says little gives a title but no agenda, so check the time and the people.",
+    uk: "not-stated",
+    plan: "Paid work licence",
+    source: "https://support.microsoft.com/en-us/outlook/copilot-outlook/create-a-meeting-agenda-with-copilot-in-outlook",
+    checked: C,
+  },
+  {
+    tool: "chatgpt",
+    topic: "mail",
+    feature: "Email drafts you send",
+    detail: "It can draft an email for you to send through Gmail or Outlook. Whether you have it depends on your app, plan and region, and your company can switch it off.",
+    uk: "not-stated",
+    plan: "Plus, Pro, Business and Enterprise",
+    source: "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "mail",
+    feature: "Claude for Outlook",
+    detail: "Sorts your inbox, sums up threads and drafts replies. The add-in never sends: drafts wait for you.",
+    uk: "not-stated",
+    plan: "Paid plans",
+    source: "https://claude.com/docs/office-agents/outlook",
+    checked: C,
+  },
+  {
+    tool: "claude",
+    topic: "mail",
+    feature: "Mail and calendar connectors",
+    detail: "A connector can send email and change your calendar. One set to Always allow may send without asking. Work accounts need your admin to set it up.",
+    uk: "not-stated",
+    plan: "Every plan; Free can connect one tool",
+    source: "https://support.claude.com/en/articles/15183774",
+    checked: C,
+  },
+  {
+    tool: "gemini",
+    topic: "mail",
+    feature: "Gemini in Gmail",
+    detail: "Sums up long threads and helps you write replies. Over 18s only, and only with smart features switched on, by you or your admin.",
+    uk: "yes",
+    ukTag: "Off by default in the UK",
+    plan: "Personal and Workspace accounts",
+    source: "https://support.google.com/mail/answer/15604322?hl=en-GB",
+    checked: C,
+  },
 ];
 
 /* The lines for one tool on one or more topics, in file order. */
