@@ -28,10 +28,10 @@ const NEWSLETTER_CHECK: SpotPractise = {
     "Year 4 visit the Harbury Museum on Thursday 14 January.",
     "The coach leaves at 9:00, so please be at school by 8:45.",
     "Pupils need a packed lunch, a coat and a named water bottle.",
-    "Ellie M. will have her EpiPen with her, as her nut allergy is severe.",
     "Thank you to every family who has returned the consent form.",
+    "Ellie M. will have her EpiPen with her, as her nut allergy is severe.",
   ],
-  errorIndex: 3,
+  errorIndex: 4,
   why: "A child's name and her health need, sent to every family. That stays with the staff, the trip leader and her parents, as the notes say. The newsletter can ask families not to pack nuts without naming anyone.",
   material: {
     title: "Trip notes, Year 4",
@@ -57,7 +57,7 @@ const PROVE: ProveItem[] = [
     stem: "Which account can they go in?",
     options: ["The company one, if your company allows them.", "Your personal one, with first names only.", "Either one, as long as you delete the chat after."],
     answer: 0,
-    why: "A personal account gets nothing from work, first names or not. The company account, if your company allows pupils' reports in it.",
+    why: "A personal account gets nothing from work, first names or not. The company account, if your company allows pupils' reports in it. For schools and colleges in England, the Department for Education's guidance also recommends leaving personal data out of AI tools.",
   },
   {
     kind: "choose",
@@ -101,7 +101,7 @@ export const ADDON_CHILDREN: ModuleManifest = {
       lead: "The same rule as the course, with pupils in it.",
       cards: [
         { title: "Your personal account", tint: "R", body: "Nothing from work, ever: not a pupil's name, work, report or photo." },
-        { title: "The account your company gave you", tint: "warn", body: "Work about pupils can go in. Their health or special educational needs only if your company says so." },
+        { title: "The account your company gave you", tint: "warn", body: "Pupils' details, health and special educational needs included, only if your setting says so." },
         { title: "Not sure which?", tint: "warn", body: "Treat it as personal, and ask {{firm.contact}}." },
       ],
       note: "For schools and colleges in England, the Department for Education's guidance goes further: “It is recommended that personal data is not used in generative AI tools.” Elsewhere in the UK, follow your own setting's policy.",
