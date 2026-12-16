@@ -3,6 +3,8 @@ import { DEFAULT_FIRM, practisesOf, type CheckRunPractise } from "@/app/ai-clear
 import { buildScreens, partsOf } from "@/app/corporate-v2/player/screens";
 import { keysOf } from "@/app/corporate-v2/modules/fluent-checkrun/logic";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
+import { factsFor } from "@/app/ai-fluent/toolFacts";
+import { TOOLS } from "@/app/ai-cleared/engine/types";
 import { DOC, FLUENT_MODULE_353, LIMIT, NOTES, QUIZ, SHEET, WRONG_LIMIT } from "./module353";
 
 /* Module 353: a cheat sheet and a quiz from the company's process doc,
@@ -42,7 +44,9 @@ describe("AI Fluent 353, New to the job", () => {
 
   it("teaches every word of the promise and the title", () => {
     const learn = strings(M.learn).join(" ").toLowerCase();
-    for (const w of ["new to the job", "learn", "faster", "cheat sheet", "quiz", "process doc", "check", "do it yourself", "still"]) expect(learn, w).toContain(w);
+    for (const w of ["new to the job", "learn", "cheat sheet", "quiz", "process doc", "check", "do it yourself"]) expect(learn, w).toContain(w);
+    /* it says what it makes, and promises no outcome */
+    expect(`${M.promise} ${strings(M.learn[0]).join(" ")} ${P.scene}`).not.toMatch(/faster|quicker/i);
   });
 
   it("keeps the doc to change-of-mind returns, and sends faulty items to the supervisor", () => {
@@ -120,8 +124,22 @@ describe("AI Fluent 353, New to the job", () => {
     expect(`${last.title} ${last.task}`).not.toMatch(/ready|look right|checked|matches/i);
   });
 
+  it("shows study help in your tool, from each maker's own pages, at most two lines a tool", () => {
+    const tf = M.learn.find((L) => L.kind === "toolFacts");
+    expect(tf && tf.kind === "toolFacts" && tf.topics).toEqual(["study"]);
+    expect(M.learn.indexOf(tf!)).toBe(M.learn.length - 2);
+    for (const t of TOOLS) {
+      const lines = factsFor(t, ["study"]);
+      expect(lines.length, t).toBeGreaterThanOrEqual(1);
+      expect(lines.length, t).toBeLessThanOrEqual(2);
+      for (const f of lines) expect(f.plan, f.feature).toMatch(/plan|account|Not stated|not stated/i);
+    }
+    /* where a tool has nothing, the line says so */
+    expect(factsFor("copilot", ["study"])[0].feature).toBe("No study mode found at work");
+  });
+
   it("names each check without giving its answer away", () => {
-    for (const st of P.steps) expect(`${st.label} ${st.title} ${st.task}`, st.id).not.toMatch(/£|limit|kettle|faulty|till|order/i);
+    for (const st of P.steps) expect(`${st.label} ${st.title} ${st.task} ${st.pick?.hint ?? ""}`, st.id).not.toMatch(/£|limit|kettle|faulty|till|order|number/i);
   });
 
   it("has every pick key in its file, one right choice per choose, options of similar length, faults in three places", () => {

@@ -69,7 +69,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Returns cheat sheet and quiz",
   task: "Run five checks on the cheat sheet and the quiz before you learn from them. The process doc and your notes are in the tabs.",
-  scene: "It is your first week on the service desk. {{tool}} is on your company's account, and your company allows its process docs in it. Your shadowing notes have no customer names or card details. You asked for a cheat sheet and a quiz, to learn the returns process faster.",
+  scene: "It is your first week on the service desk. {{tool}} is on your company's account, and your company allows its process docs in it. Your shadowing notes have no customer names or card details. You asked for a cheat sheet and a quiz, to help you learn the returns process.",
   prompt: "Make me a one-page cheat sheet and a five-question quiz with answers, from the returns process doc and my shadowing notes.",
   docs: [
     {
@@ -123,13 +123,13 @@ const CHECK_RUN: CheckRunPractise = {
     {
       id: "sheet",
       label: "The cheat sheet",
-      title: "Every number, from the doc.",
+      title: "Every line, from the doc.",
       task: "Open the process doc. Then click the cheat sheet line that does not match it.",
       view: "reply",
       pick: {
         doc: "reply",
         right: ["r-limit"],
-        hint: "Hold each line next to the doc. Numbers first.",
+        hint: "Hold each line next to the doc.",
         wrong: {
           "r-card": "That one matches step 3 of the doc.",
           "r-scope": "That one matches the top of the doc.",
@@ -167,7 +167,7 @@ const CHECK_RUN: CheckRunPractise = {
       pick: {
         doc: "notes",
         right: ["n-order"],
-        hint: "Go through your notes in order, and find each one on the cheat sheet.",
+        hint: "Go through your notes one by one, and find each one on the cheat sheet.",
         wrong: {
           "n-tags": "That one is on the cheat sheet: unused, with its tags or packaging.",
           "n-card": "That one is on the cheat sheet: refund to the card they paid with.",
@@ -220,8 +220,8 @@ export const FLUENT_MODULE_353: ModuleManifest = {
   title: "New to the job",
   minutes: 20,
   course: "ai-fluent",
-  keyCards: [5],
-  promise: "Learn a new job faster with AI: a cheat sheet and a quiz from your company's own process doc, checked against it, until you can do it yourself.",
+  keyCards: [6],
+  promise: "Learn a new job with AI: a cheat sheet and a quiz from your company's own process doc, checked against it, until you can do it yourself.",
   shuffleOptions: true,
   passMark: 4,
   /* Invented: a web search finds no business of this name. */
@@ -232,7 +232,7 @@ export const FLUENT_MODULE_353: ModuleManifest = {
       kind: "intro",
       eyebrow: "About 20 minutes",
       heading: "New to the job.",
-      lead: "Your AI can help you learn faster: a cheat sheet and a quiz from your company's process doc, in seconds. It can also change a number, get an answer wrong in the key, and leave a step out. Check both against the doc, then learn the job until you can do it yourself.",
+      lead: "Your AI can make study aids from your company's process doc: a cheat sheet and a quiz, in seconds. It can also change a number, get an answer wrong in the key, and leave a step out. Check both against the doc, then learn the job until you can do it yourself.",
       note: "By the end you will have checked a cheat sheet and a quiz from {{tool}}, and found what you would have learnt wrong.",
       cta: "See where it slips",
     },
@@ -261,7 +261,7 @@ export const FLUENT_MODULE_353: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · learn it, then do it",
-      heading: "Learn faster. Still do it yourself.",
+      heading: "Learn with it. Then do it yourself.",
       lead: "The aim is a job you can do without the sheet.",
       cards: [
         { title: "Quiz yourself", tag: "Check the key first", tint: "ok", body: "A quiz is quick practice. Check every answer in the key against the doc before you learn it." },
@@ -279,6 +279,14 @@ export const FLUENT_MODULE_353: ModuleManifest = {
         { title: "Your notes, no customers", tag: "Steps, not people", tint: "crit", body: "Shadowing notes carry no customer names or card details. Write down the steps, not the people." },
         { title: "Logins never", tag: "Till or system", tint: "crit", body: "A till login, a code or a password never goes in the tool." },
       ],
+    },
+    {
+      kind: "toolFacts",
+      eyebrow: "Learn · in your tool",
+      heading: "Study help in your tool.",
+      lead: "What each maker's own pages say about study modes and quizzes. Tap another tool to compare.",
+      topics: ["study"],
+      note: "Each line says the kind of plan that has it, and where we checked. Whatever the tool makes, check it against the doc. Your company may have switched some of it off: ask your manager or IT team.",
     },
     {
       kind: "cards",
