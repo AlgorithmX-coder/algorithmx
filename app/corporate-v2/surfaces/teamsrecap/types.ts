@@ -1,7 +1,7 @@
 /* Props for the Teams meeting recap (M1). Everything shown comes in
  * through these: the surface holds no course content and decides nothing. */
 
-import type { ToolMessage } from "@/app/corporate-v2/tools/types";
+import type { StopNote, ToolMessage } from "@/app/corporate-v2/tools/types";
 
 export type RecapPerson = { name: string; address?: string };
 
@@ -50,4 +50,7 @@ export type RecapCopilotState = {
   onFeedback?: (messageId: string, up: boolean) => void;
   /** "View prompts" under the thread. */
   onViewPrompts?: () => void;
+  /** Why the last send was stopped, right above the composer (a course
+   * line; ComposerStop in tools/shared.tsx). */
+  stop?: StopNote;
 };

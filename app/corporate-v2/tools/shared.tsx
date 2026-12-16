@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import type { ToolMessage } from "./types";
+import type { StopNote, ToolMessage } from "./types";
 import "./composer-note.css";
 
 /* Behaviour every tool shares. Looks live in each tool's own CSS file. */
@@ -100,31 +100,54 @@ export function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: s
     measure();
   }, [measure, value, layout]);
 
-  useEffect(() => {
+  /* The text box being watched. A tool draws its composer in the empty
+     chat and again under a thread, so the box is a new element when the
+     chat empties or fills (a send the server stopped puts the chat back as
+     it was): after every render, a new box is measured and watched too,
+     never left at one line. */
+  const seen = useRef<HTMLTextAreaElement | null>(null);
+  const unwatch = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const room = el.closest<HTMLElement>("[data-grow-room]");
-    let w = el.clientWidth;
-    let rh = room?.clientHeight ?? 0;
-    let raf = 0;
-    const ro = new ResizeObserver(() => {
-      /* Only a change of width (or of the hero's height) re-measures: the
-         height this hook sets must not set it off again. */
-      const nw = el.clientWidth;
-      const nrh = room?.clientHeight ?? 0;
-      if (nw === w && nrh === rh) return;
-      w = nw;
-      rh = nrh;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(measure);
-    });
-    ro.observe(el);
-    if (room) ro.observe(room);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-    };
-  }, [ref, measure]);
+    if (el === seen.current) return;
+    seen.current = el;
+    unwatch.current?.();
+    unwatch.current = el ? watchWidth(el, measure) : null;
+    measure();
+  });
+  useEffect(
+    () => () => {
+      unwatch.current?.();
+      unwatch.current = null;
+      seen.current = null;
+    },
+    [],
+  );
+}
+
+/* Re-measure when the box changes width (or the hero it sits in changes
+ * height), never for the height the measure itself sets. */
+function watchWidth(el: HTMLTextAreaElement, measure: () => void): (() => void) | null {
+  if (typeof ResizeObserver === "undefined") return null;
+  const room = el.closest<HTMLElement>("[data-grow-room]");
+  let w = el.clientWidth;
+  let rh = room?.clientHeight ?? 0;
+  let raf = 0;
+  const ro = new ResizeObserver(() => {
+    const nw = el.clientWidth;
+    const nrh = room?.clientHeight ?? 0;
+    if (nw === w && nrh === rh) return;
+    w = nw;
+    rh = nrh;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(measure);
+  });
+  ro.observe(el);
+  if (room) ro.observe(room);
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+  };
 }
 
 /* Enter sends, Shift+Enter makes a new line. */
@@ -230,6 +253,30 @@ export function ComposerNote({ text }: { text: string }) {
     <p className="tool-cnote" role="status">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 7.2v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><circle cx="8" cy="4.9" r="0.9" fill="currentColor" /></svg>
       <span>{text}</span>
+    </p>
+  );
+}
+
+/* Why a send was stopped, drawn right above the composer the learner
+ * pressed send in (AI Fluent: "Stopped. That looks like..."), at every
+ * width. Announced as an alert, and the text box gets the focus back, on
+ * every stop: `n` counts them, so the same line said twice is announced
+ * twice. Only drawn when a practice passes one. */
+export function ComposerStop({ note, focus }: { note?: StopNote; focus?: RefObject<HTMLTextAreaElement | null> }) {
+  const n = note?.n;
+  useEffect(() => {
+    if (n === undefined) return;
+    const el = focus?.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const end = el.value.length;
+    el.setSelectionRange(end, end);
+  }, [n, focus]);
+  if (!note) return null;
+  return (
+    <p key={note.n} className="tool-cnote" data-tone="stop" role="alert">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 4.4v4.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><circle cx="8" cy="11.2" r="0.9" fill="currentColor" /></svg>
+      <span>{note.text}</span>
     </p>
   );
 }

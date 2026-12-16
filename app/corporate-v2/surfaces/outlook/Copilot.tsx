@@ -19,7 +19,7 @@
  * word of content comes from the caller; every choice goes back to it. */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Md, sendKeys, useAutoGrow, useFollow } from "@/app/corporate-v2/tools/shared";
+import { ComposerStop, Md, sendKeys, useAutoGrow, useFollow } from "@/app/corporate-v2/tools/shared";
 import { Sentences, useDismiss } from "@/app/corporate-v2/tools/extras";
 import { Fx } from "./icons";
 import type { CopilotDraft, CopilotDraftHandlers, CopilotLength, CopilotPaneState, CopilotSummary, CopilotTone } from "./types";
@@ -126,6 +126,7 @@ function PromptBox({ d, h }: { d: Extract<CopilotDraft, { stage: "prompt" | "gen
   const length = d.stage === "prompt" ? d.length : undefined;
   return (
     <div className="olc-box" role="dialog" aria-label="Draft with Copilot">
+      <ComposerStop note={d.stop} focus={ta} />
       <div className="olc-box-in" data-busy={generating}>
         <CopilotMark s={20} />
         <textarea
@@ -226,6 +227,7 @@ function RefineBox({ d, h }: { d: Extract<CopilotDraft, { stage: "draft" }>; h: 
   }, []);
   return (
     <div ref={box} className="olc-box olc-refine" role="dialog" aria-label="Draft with Copilot">
+      <ComposerStop note={d.stop} focus={ta} />
       <div className="olc-box-in">
         <CopilotMark s={20} />
         <textarea
@@ -456,6 +458,7 @@ export function CopilotPane({ p, onClose }: { p: CopilotPaneState; onClose?: () 
   const [ctx, setCtx] = useState(true);
   useAutoGrow(ta, p.draft, 140);
   useFollow(log, p.messages);
+  const stopEl = <ComposerStop note={p.stop} focus={ta} />;
   const empty = p.messages.length === 0;
   const busy = p.messages.some((m) => m.pending);
   const suggestions = p.suggestions ?? [];
@@ -548,6 +551,7 @@ export function CopilotPane({ p, onClose }: { p: CopilotPaneState; onClose?: () 
       {empty ? (
         <div className="olc-pane-empty">
           <h2>What can I help with?</h2>
+          {stopEl}
           {composer}
           <div className="olc-starters">
             {suggestions.map((s) => (
@@ -601,6 +605,7 @@ export function CopilotPane({ p, onClose }: { p: CopilotPaneState; onClose?: () 
             </div>
           )}
           <div className="olc-pane-compose">
+            {stopEl}
             {composer}
             <div className="olc-pane-foot">AI-generated content may be incorrect</div>
           </div>

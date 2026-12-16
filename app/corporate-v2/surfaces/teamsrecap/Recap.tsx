@@ -33,7 +33,7 @@ import { AppIcon, Fl } from "@/app/corporate-v2/inbox/icons";
 import { avatarColour } from "@/app/corporate-v2/inbox/Outlook";
 import { initials } from "@/app/corporate-v2/inbox/data";
 import type { ToolId } from "@/app/corporate-v2/shell/Workstation";
-import { Md, sendKeys, useAutoGrow, useFollow } from "@/app/corporate-v2/tools/shared";
+import { ComposerStop, Md, sendKeys, useAutoGrow, useFollow } from "@/app/corporate-v2/tools/shared";
 import { Sentences, useMaybe } from "@/app/corporate-v2/tools/extras";
 import { FLT } from "./fluent";
 import type { RecapChatRow, RecapCopilotState, RecapFile, RecapLine, RecapMention, RecapPerson, RecapSection, RecapTab, RecapTask } from "./types";
@@ -834,6 +834,7 @@ function CopilotPane({ p, onClose }: { p: RecapCopilotState; onClose?: () => voi
           View prompts
         </button>
       </div>
+      <ComposerStop note={p.stop} focus={ta} />
       <div className="tmr-cp-box" data-filled={!!p.draft}>
         <textarea
           ref={ta}

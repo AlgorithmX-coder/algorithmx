@@ -1,7 +1,7 @@
 /* Props for the Outlook surfaces. Everything shown comes in through these:
  * the surfaces hold no course content and decide nothing. */
 
-import type { ToolMessage } from "@/app/corporate-v2/tools/types";
+import type { StopNote, ToolMessage } from "@/app/corporate-v2/tools/types";
 
 /** Someone in the address book, the directory or a message header. */
 export type Person = {
@@ -120,7 +120,7 @@ export type CopilotTone = "direct" | "neutral" | "casual" | "formal" | "poem";
 export type CopilotLength = "short" | "medium" | "long";
 
 /** Draft with Copilot inside a compose form (a new message or a reply). */
-export type CopilotDraft =
+export type CopilotDraft = (
   /** The prompt box: what to draft, the suggested prompts while it is
    * empty, and the tone and length options. */
   | { stage: "prompt"; prompt: string; tone?: CopilotTone; length?: CopilotLength; suggestions?: string[] }
@@ -129,7 +129,12 @@ export type CopilotDraft =
   /** What Copilot wrote, in the body (selected, as Outlook shows it), with
    * the prompt it came from and the box to keep, discard or refine it.
    * `refine` is the text typed into that box. */
-  | { stage: "draft"; prompt: string; body: string[]; refine?: string };
+  | { stage: "draft"; prompt: string; body: string[]; refine?: string }
+) & {
+  /** Why the last send was stopped, in the box the learner sent from (a
+   * course line, not Outlook's; ComposerStop in tools/shared.tsx). */
+  stop?: StopNote;
+};
 
 /** A refine choice under a generated draft. */
 export type CopilotAdjust = { kind: "shorter" } | { kind: "longer" } | { kind: "tone"; tone: CopilotTone } | { kind: "custom"; text: string };
@@ -183,6 +188,9 @@ export type CopilotPaneState = {
   /** A reply drawn as sentences (ToolMessage.sentences) can be picked. */
   onPickSentence?: (messageId: string, index: number) => void;
   onFeedback?: (messageId: string, up: boolean) => void;
+  /** Why the last send was stopped, right above the composer (a course
+   * line; ComposerStop in tools/shared.tsx). */
+  stop?: StopNote;
 };
 
 export type OutlookCopilot = {
