@@ -160,7 +160,7 @@ const CHECK_RUN: CheckRunPractise = {
   kind: "checkRun",
   title: "Three applications and a form",
   task: "Check the answer against the applications and the hiring procedure before anyone is shortlisted. They are in the other tabs.",
-  scene: `You help choose who ${COMPANY} hires. It moves goods by road from a warehouse in England. Applications for a ${ROLE} closed on ${CLOSED}, and it is ${TODAY}. HR took names, addresses and dates of birth out of the three applications. You gave {{tool}} those three, the application form and the hiring procedure, on the account your company gave you, which your company allows for anonymised applications. You did not give it the equality monitoring forms, any references or interview notes.`,
+  scene: `You help choose who ${COMPANY} hires. It moves goods by road from a warehouse in England. Applications for a ${ROLE} closed on ${CLOSED}, and it is ${TODAY}. HR took names and contact details out of the three applications. You gave {{tool}} those three, the application form and the hiring procedure, on the account your company gave you, which your company allows for anonymised applications. You did not give it the equality monitoring forms, any references or interview notes.`,
   prompt: PROMPT,
   docs: [
     {
@@ -175,7 +175,7 @@ const CHECK_RUN: CheckRunPractise = {
       tab: "The applications",
       kind: "doc",
       title: `Three applications: ${ROLE}`,
-      meta: "Anonymised by HR: names, addresses and dates of birth taken out.",
+      meta: "Anonymised by HR: names and contact details taken out.",
       lines: APPLICATION_LINES,
     },
     {

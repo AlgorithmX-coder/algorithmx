@@ -212,6 +212,12 @@ describe("AI Fluent 310, Hire fairly with AI", () => {
     expect(screens.filter((s) => s.kind === "prove")).toHaveLength(5);
   });
 
+  it("never suggests the form asked for a date of birth", () => {
+    expect(P.scene).toContain("HR took names and contact details out of the three applications.");
+    expect(doc("apps").meta).toBe("Anonymised by HR: names and contact details taken out.");
+    expect(JSON.stringify(M)).not.toMatch(/dates? of birth/i);
+  });
+
   it("keeps the house rules, its own company, and no library number", () => {
     expect(all.includes(String.fromCharCode(0x2014)), "no em-dash").toBe(false);
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
