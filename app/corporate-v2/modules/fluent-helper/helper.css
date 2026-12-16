@@ -1,0 +1,66 @@
+/* AI Fluent library, the helper practice (HelperPractice.tsx). Prefix fhb-.
+ * A plain builder inside the learner's tool tab: set-up on the left, a test
+ * chat on the right. The header, buttons and coach summary reuse the task
+ * run's ftr- styles (../fluent-taskrun/taskrun.css). */
+
+.fhb { display: flex; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.fhb > .cv2-bf { flex: 1; min-width: 0; min-height: 0; }
+
+/* ---------- coach ---------- */
+.fhb-count { margin: 0; font-size: 13px; font-weight: 600; color: var(--cv2-ink); }
+
+/* ---------- the builder ---------- */
+.fhb-app .ftr-top-t [data-shared="1"] { color: #2f7d4f; font-weight: 600; }
+.fhb-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; padding: 14px 16px; overflow: auto; }
+.fhb-build, .fhb-test { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.fhb-sec { padding: 10px 12px 12px; border: 1px solid #e3e3e6; border-radius: 10px; background: #fff; }
+.fhb-build h3, .fhb-test h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6b6b72; }
+.fhb-ins { margin: 0 0 6px; padding: 7px 10px; border-radius: 8px; background: #f4f4f6; font-size: 13px; line-height: 1.45; }
+.fhb-ins:last-child { margin-bottom: 0; }
+.fhb-new { background: #eaf3ee; box-shadow: inset 3px 0 0 #2f7d4f; }
+.fhb-empty { color: #8a8a92; font-style: italic; }
+p.fhb-empty { margin: 0; font-size: 13px; }
+
+.fhb-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fhb-files > li { border: 1px solid #e3e3e6; border-radius: 8px; background: #fff; }
+.fhb-files > li[data-kind="old"] { border-color: #d99a2b; background: #fff8ea; }
+.fhb-files > li[data-kind="private"] { border-color: rgba(166, 58, 8, 0.45); background: #fdf0ea; }
+.fhb-file { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
+.fhb-file input { width: 17px; height: 17px; flex: none; margin: 0; accent-color: #1d1d1f; }
+.fhb-ic { flex: none; width: 22px; height: 26px; border-radius: 3px; background: #4a72c4; position: relative; }
+.fhb-ic[data-ext="xlsx"] { background: #2f7d4f; }
+.fhb-ic[data-ext="pdf"] { background: #b8432f; }
+.fhb-ic::after { content: ""; position: absolute; left: 5px; right: 5px; top: 8px; height: 10px; border-top: 2px solid rgba(255, 255, 255, 0.85); border-bottom: 2px solid rgba(255, 255, 255, 0.85); }
+.fhb-fn { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+.fhb-fn b { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.fhb-fn small { font-size: 12px; color: #6b6b72; }
+.fhb-open { flex: none; min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+.fhb-lines { margin: 0; padding: 8px 12px 10px 34px; border-top: 1px solid #ececef; font: 13px/1.45 "Calibri", "Segoe UI", var(--cv2-sans); color: #1d1d1f; display: flex; flex-direction: column; gap: 3px; }
+.fhb-removed { margin: 8px 0 0; font-size: 12.5px; color: #6b6b72; }
+
+/* ---------- the test chat ---------- */
+.fhb-test { padding: 10px 12px 12px; border: 1px solid #e3e3e6; border-radius: 10px; background: #fff; }
+.fhb-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.fhb-pair { display: flex; flex-direction: column; gap: 6px; }
+.fhb-q { align-self: flex-end; max-width: 88%; margin: 0; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: #e4e4ea; font-size: 13.5px; }
+.fhb-a { align-self: flex-start; max-width: 94%; padding: 8px 12px; border: 1px solid #ececef; border-radius: 14px 14px 14px 4px; background: #f7f7f8; font-size: 13.5px; }
+.fhb-a p { margin: 0; }
+li.fhb-q, li.fhb-a { list-style: none; }
+.fhb-cite { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 999px; background: #e9eefb; font-size: 11.5px; font-weight: 600; color: #3a55a3; }
+.fhb-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.fhb-marks .ftr-cbtn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+.fhb-marks .ftr-cbtn:disabled { cursor: default; opacity: 0.55; }
+.fhb-marks .ftr-cbtn[data-state="right"] { opacity: 1; border-color: rgba(14, 122, 69, 0.5); background: var(--cv2-ok-soft); color: var(--cv2-ok); }
+.fhb-marks .ftr-cbtn[data-state="wrong"] { opacity: 1; border-color: rgba(166, 58, 8, 0.45); background: var(--cv2-crit-soft); color: var(--cv2-crit); }
+.fhb-you { margin: 0; font-size: 12px; color: #6b6b72; }
+.fhb-asks { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed #d5d5da; }
+.fhb-ask { padding: 8px 12px; border: 1px solid #c9c9ce; border-radius: 999px; background: #fff; font: 600 13px var(--cv2-sans); color: #1d1d1f; text-align: left; cursor: pointer; }
+.fhb-ask:hover:not(:disabled) { border-color: #1d1d1f; }
+.fhb-ask:disabled { opacity: 0.5; cursor: default; }
+.fhb-ask:focus-visible, .fhb-file input:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+
+.fhb-note { margin: 0; padding: 6px 16px 10px; font-size: 12px; color: #6b6b72; }
+
+@media (max-width: 760px) {
+  .fhb-cols { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+}

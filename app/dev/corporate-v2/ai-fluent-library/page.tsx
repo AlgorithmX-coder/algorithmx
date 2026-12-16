@@ -4,6 +4,7 @@ import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 import { FLUENT_MODULE_101 } from "@/app/ai-fluent/manifests/module101";
 import { FLUENT_MODULE_105 } from "@/app/ai-fluent/manifests/module105";
+import { FLUENT_MODULE_208 } from "@/app/ai-fluent/manifests/module208";
 
 /* Dev-only preview of the new AI Fluent library modules on the v2 player,
  * before the catalogue and the picker reach them: no database and no model,
@@ -18,6 +19,7 @@ export const metadata = { title: "AI Fluent library · preview" };
 const LIBRARY: Record<number, ModuleManifest> = {
   101: FLUENT_MODULE_101,
   105: FLUENT_MODULE_105,
+  208: FLUENT_MODULE_208,
 };
 const LIST: ModuleSummary[] = Object.values(LIBRARY).map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: true }));
 const getModule = (n: number) => LIBRARY[n] ?? null;
