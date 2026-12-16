@@ -35,7 +35,6 @@ export const MARKBOOK = [
   { key: "m-spelling", text: "Your note: spelling slips in longer answers." },
   { key: "m-time", text: "Your note: hands work in on time; quiet in discussion." },
 ];
-const mark = (k: string) => MARKBOOK.find((m) => m.key === k)!.text;
 
 /* The report comment: right but for two faults. */
 export const REPORT = {
