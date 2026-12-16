@@ -162,7 +162,7 @@ describe("AI Fluent 204, Documents and slides you can send", () => {
     expect(note).toBe("In ChatGPT, slides made inside the chat need a paid plan. The Word and PowerPoint add-ins are on every plan, with limits on free ones.");
     for (const f of factsFor("chatgpt", ["docs"])) expect(f.plan).toMatch(/^Every plan/);
     const word = factsFor("copilot", ["docs"]).find((f) => /Word/.test(f.feature))!;
-    expect(word.detail).toContain("Its edits can be undone. The \"Chat only\" setting stops it changing anything.");
+    expect(word.detail).toContain("In a shared document it shows a preview and adds nothing until you approve it. \"Chat only\" stops it changing your document.");
   });
 
   it("builds on the player: Learn, one practice, five Prove items", () => {

@@ -17,7 +17,7 @@ import "./tfx.css";
 import { useState, type ReactNode } from "react";
 import { TOOL_LABEL, TOOLS as TOOL_IDS, type Tool, type ToolFactTopic } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
-import { CAN_LABEL, CAN_SUMMARY, FACTS_CHECKED, factsFor, UK_FOOTER, ukTag, type CanKind, type ToolFact } from "@/app/ai-fluent/toolFacts";
+import { CAN_LABEL, CAN_SUMMARY, checkedOn, factsFor, UK_FOOTER, ukTag, type CanKind, type ToolFact } from "@/app/ai-fluent/toolFacts";
 
 const TOPIC_HEAD: Record<ToolFactTopic, string> = {
   version: "Which version is this?",
@@ -146,7 +146,7 @@ export default function ToolFactsBlock({ topics, tool }: { topics: ToolFactTopic
           );
         })}
         <p className="tfx-foot">
-          Checked {FACTS_CHECKED} on each maker&apos;s own pages. {UK_FOOTER} The names on your screen may differ.
+          Checked {checkedOn(factsFor(shown, topics))} on each maker&apos;s own pages. {UK_FOOTER} The names on your screen may differ.
         </p>
       </div>
     </div>
