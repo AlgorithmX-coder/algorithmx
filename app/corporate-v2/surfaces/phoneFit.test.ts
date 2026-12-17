@@ -74,6 +74,7 @@ describe("Gemini's model menu and Settings & help on a phone", () => {
     expect(css).toContain(".gem[data-narrow] .gem-right .gem-pick { position: static; }");
     expect(css).toContain(".gem[data-narrow] .gem-right .gem-menu { left: 0; right: 0; bottom: 54px; width: auto; }");
     expect(src("app/corporate-v2/tools/gemini.css")).toMatch(/\.gem-comp \{ position: relative;/);
+    expect(css).toContain(".gem[data-narrow] .gem-main > :has(.gem-right .gem-menu) { z-index: 3; }");
   });
   it("lets Settings & help open over the chat when the rail is closed", () => {
     expect(src("app/corporate-v2/tools/gemini-x.css")).toContain('.gem[data-rail="closed"] .gem-rail:has(.gem-sm) { overflow: visible; }');
