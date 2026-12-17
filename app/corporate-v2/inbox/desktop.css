@@ -247,6 +247,14 @@
     gap: 2px;
   }
 }
+/* At a 360 phone's width six apps beside the VPN icon and the clock ran
+   the last app (Company Portal, in Module 4) under the VPN icon: the
+   buttons narrow a little, as Windows' own small taskbar buttons do. */
+@container ibscreen (max-width: 380px) {
+  .ibw-tbb {
+    width: 36px;
+  }
+}
 
 /* ---------- a maximised window's caption buttons ---------- */
 .ibw-caps {

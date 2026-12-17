@@ -139,3 +139,20 @@
 .odf-r span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .odf-r.sel { background: #ebf3fc; }
 .odf-n { display: flex; align-items: center; gap: 12px; color: #242424; font-size: 14px; }
+
+/* A window as narrow as a phone: the dialog keeps a slimmer margin and
+ * padding, and a row in the access list puts its permission under the
+ * name rather than squeeze the person's name to nothing beside the
+ * External badge. A dialog taller than the window scrolls inside it, so its
+ * header and Copy link are never cut off. */
+.shr { container: shr / inline-size; }
+@container shr (max-width: 560px) {
+  .shr-dlg { max-width: calc(100% - 16px); max-height: calc(100% - 16px); overflow-y: auto; padding: 14px 14px 16px; }
+  .shr-addbox { padding-left: 12px; }
+  .shr-row { flex-wrap: wrap; height: auto; min-height: 40px; padding: 6px 8px 6px 10px; row-gap: 2px; }
+  .shr-name { flex: 1 1 auto; min-width: 5em; }
+  /* the permission always drops under the name, at the row's left, and its
+     menu opens from there, inside the dialog */
+  .shr-row > .shr-rel { flex: 0 0 100%; }
+  .shr-row .shr-rolemenu.right { left: 0; right: auto; }
+}

@@ -25,10 +25,10 @@ export function isShowpieceInbox(pr: Practise): boolean {
   return pr === M2_PRACTISE || JSON.stringify(pr.messages) === JSON.stringify(M2_PRACTISE.messages);
 }
 
-export default function InboxAdapter({ onComplete, exitHref }: PracticeProps<InboxPractise>) {
+export default function InboxAdapter({ onComplete, exitHref, learnerName }: PracticeProps<InboxPractise>) {
   return (
     <div className="cvp-contents">
-      <Inbox onDone={() => onComplete({})} exitHref={exitHref} />
+      <Inbox onDone={() => onComplete({})} exitHref={exitHref} learnerName={learnerName} />
     </div>
   );
 }
