@@ -68,6 +68,26 @@ describe("Gemini's account card on a phone", () => {
   });
 });
 
+describe("Gemini's model menu and Settings & help on a phone", () => {
+  it("hangs the model menu from the message box, at its width", () => {
+    const css = src("app/corporate-v2/tools/gemini-x.css");
+    expect(css).toContain(".gem[data-narrow] .gem-right .gem-pick { position: static; }");
+    expect(css).toContain(".gem[data-narrow] .gem-right .gem-menu { left: 0; right: 0; bottom: 54px; width: auto; }");
+    expect(src("app/corporate-v2/tools/gemini.css")).toMatch(/\.gem-comp \{ position: relative;/);
+    expect(css).toContain(".gem[data-narrow] .gem-main > :has(.gem-right .gem-menu) { z-index: 3; }");
+  });
+  it("lets Settings & help open over the chat when the rail is closed", () => {
+    expect(src("app/corporate-v2/tools/gemini-x.css")).toContain('.gem[data-rail="closed"] .gem-rail:has(.gem-sm) { overflow: visible; }');
+  });
+});
+
+describe("two class tiles on a phone", () => {
+  it("stack in a row under 392px and stay two equal columns above it", () => {
+    const css = src("app/corporate-v2/player/player.css");
+    expect(css).toContain('.cvp-tiles[data-count="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }');
+  });
+});
+
 describe("the Teams recap bar on a phone", () => {
   it("keeps Copilot's icon inside the meeting and lets the date give way", () => {
     const css = src("app/corporate-v2/surfaces/teamsrecap/recap.css");
