@@ -64,3 +64,14 @@
   .pdx-find { left: 8px; right: 8px; }
   .pdx-find input { flex: 1; width: auto; min-width: 0; }
 }
+
+/* As narrow as a phone the page reflows to the viewer's width, as a phone's
+ * reader does, so no line runs past the edge and nothing needs a sideways
+ * scroll to read; zoom still sizes the text. */
+@container (max-width: 560px) {
+  .pdx .pdfv-scroll { padding: 12px 8px 20px; }
+  .pdx-doc { width: auto; align-items: stretch; }
+  .pdx-sheet { width: auto; min-width: 0; min-height: 0; margin-inline: 0; padding: 22px 18px 18px; font-size: calc(13px * var(--pdx-z)); overflow-wrap: break-word; }
+  .pdx-sheet.serif { font-size: calc(14px * var(--pdx-z)); }
+  .pdx-tbl th, .pdx-tbl td { padding: 0.5em 0.35em; }
+}

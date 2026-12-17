@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLabel, fitZoom, paginate, plain, splitSentences, wordCount } from "./doc";
+import { countLabel, fitZoom, paginate, plain, reflows, REFLOW_BELOW, splitSentences, wordCount } from "./doc";
 
 describe("splitSentences", () => {
   it("splits on full stops followed by a capital", () => {
@@ -74,5 +74,24 @@ describe("fitZoom", () => {
     expect(fitZoom(2000, 794)).toBe(1);
     expect(fitZoom(600, 794)).toBe(0.69);
     expect(fitZoom(0, 794)).toBe(1);
+  });
+});
+
+describe("reflows (Mobile View on a phone)", () => {
+  it("reflows a fitted document in a canvas as narrow as a phone", () => {
+    expect(reflows(340, "fit")).toBe(true);
+    expect(reflows(340, undefined)).toBe(true);
+    expect(reflows(REFLOW_BELOW - 1, "fit")).toBe(true);
+  });
+
+  it("keeps pages on anything wider, at a fixed zoom, and before the canvas is measured", () => {
+    expect(reflows(REFLOW_BELOW, "fit")).toBe(false);
+    expect(reflows(900, "fit")).toBe(false);
+    expect(reflows(340, 0.5)).toBe(false);
+    expect(reflows(0, "fit")).toBe(false);
+  });
+
+  it("is used because a fitted page there would put 12 pt text at 11px or less", () => {
+    expect(16 * fitZoom(REFLOW_BELOW - 1, 794)).toBeLessThan(11.1);
   });
 });

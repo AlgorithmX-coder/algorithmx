@@ -80,7 +80,7 @@
 .ct-hint { margin: 2px 0 0; font-size: 12px; color: var(--cv2-faint); }
 
 /* ---- Modules 7 and 8: the reading page ---- */
-.ct-flips { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ct-flips { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; container: ct-flips / inline-size; }
 .ct-flip {
   display: grid;
   grid-template-columns: auto minmax(180px, 0.8fr) minmax(0, 1.6fr);
@@ -110,3 +110,10 @@
 .ct-flip[data-on="1"] .ct-flip-says { color: var(--cv2-ink); }
 .ct-flip-tag { font-weight: 600; color: var(--cv2-warn); }
 .ct-flip[data-on="1"] .ct-flip-tag { color: var(--cv2-ok); }
+
+/* A phone, or any card too narrow for three columns: the explanation goes
+ * under its label, beside the switch, rather than squeeze into a sliver. */
+@container ct-flips (max-width: 560px) {
+  .ct-flip { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; padding: 13px 14px; }
+  .ct-flip-says { grid-column: 2; overflow-wrap: anywhere; }
+}
