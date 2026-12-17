@@ -352,3 +352,10 @@
   .lt-listed ol{font-size:11pt}
   .lt-listed ol[data-cols="3"]{font-size:10pt}
 }
+/* the holder's name stops short of the seal beside it (the seal is 12cqw
+   wide, 1.2cqw in from the right): a long name steps down a size
+   (holderSize.ts) and the longest wrap, inside that box, never under it */
+.lt-sheet .holder{max-width:calc(100% - 15cqw);overflow-wrap:anywhere;text-wrap:balance}
+.lt-sheet .holder[data-size="m"]{font-size:4.6cqw}
+.lt-sheet .holder[data-size="l"]{font-size:3.7cqw;line-height:1.08}
+.lt-sheet .holder[data-size="xl"]{font-size:3.1cqw;line-height:1.1}

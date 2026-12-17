@@ -684,6 +684,31 @@
   border-bottom: 1px solid #b4b4b4;
 }
 
+/* Mobile View, as Word shows a document on a phone (a canvas under 600px,
+   doc.ts reflows): each page's text reflowed to the width at full size,
+   with narrow margins, in place of an A4 page shrunk past reading. */
+.wdx[data-reflow] .wdx-pages {
+  width: auto;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 8px 16px;
+}
+.wdx[data-reflow] .wdx-page {
+  width: auto;
+  height: auto;
+  padding: 20px 18px 22px;
+  overflow: visible;
+}
+.wdx[data-reflow] .wdx-pagebox:has(.wdx-draft) .wdx-page {
+  min-height: 420px;
+}
+.wdx[data-reflow] .wdx-crop {
+  display: none;
+}
+.wdx[data-reflow] .wdx-p[data-s="title"] {
+  font-size: 30px;
+}
+
 /* the document's text: Word's Normal template, Office 2023+ theme */
 .wdx-text {
   font-family: var(--wdx-body);

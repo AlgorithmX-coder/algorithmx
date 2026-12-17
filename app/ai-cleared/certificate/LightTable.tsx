@@ -31,6 +31,7 @@ import { DeskTile } from "@/app/desk-ready/DeskLogo";
 import { useEffect, useState } from "react";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./light-table.css";
+import { holderSize } from "./holderSize";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--lt-fraunces", display: "swap", axes: ["opsz"] });
 const inter = Inter({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-inter", display: "swap" });
@@ -261,7 +262,7 @@ export default function LightTable(p: LightTableProps) {
                 </div>
                 <div className="title">Certificate of completion</div>
                 <div className="certifies">This certifies that</div>
-                <div className="holder">{p.holder}</div>
+                <div className="holder" data-size={holderSize(p.holder)}>{p.holder}</div>
                 {p.firm && <div className="of">of {p.firm}</div>}
                 <p className="body">{p.completed}</p>
                 <div className="chips">{p.chips.map((c) => <span key={c} className="chip" data-c={chipCode(c)}>{c}</span>)}</div>
