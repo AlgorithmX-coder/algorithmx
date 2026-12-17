@@ -117,3 +117,11 @@ describe("Module 4's laptop on a phone", () => {
     expect(narrow).toMatch(/\.cm4-laptop \.cm4-edge \.fup-veil \{\s*padding-right: 20px;\s*grid-template-columns: minmax\(0, 1fr\);/);
   });
 });
+
+describe("the taskbar on a 360 phone", () => {
+  it("narrows the app buttons so the last app clears the VPN icon and the clock", () => {
+    const css = src("app/corporate-v2/inbox/desktop.css");
+    expect(block(css, "@container ibscreen (max-width: 380px)")).toMatch(/\.ibw-tbb \{\s*width: 36px;/);
+    expect(block(css, ".ibw-tbb {")).toContain("width: 40px;");
+  });
+});
