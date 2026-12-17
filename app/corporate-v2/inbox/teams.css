@@ -991,7 +991,7 @@
  * the Teams phone app, so a typed message is never squeezed to a sliver
  * beside four icons. */
 @container ibt (max-width: 500px) {
-  .ibt[data-show] .ibt-compose {
+  .ibt-compose {
     padding: 0 10px 10px;
   }
   .ibt-box {
