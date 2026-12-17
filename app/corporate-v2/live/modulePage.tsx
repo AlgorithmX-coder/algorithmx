@@ -16,6 +16,7 @@ import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
 import { editionOf, isModuleInEdition } from "@/app/ai-fluent/library/editions";
 import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
+import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
 
 /* The player's own snapshot for this module (exact screen, Prove attempt
  * part way), or null. A failed read only loses the refinement: the
@@ -67,6 +68,9 @@ export async function liveModulePage({
   let list = givenList;
   if (course === "ai-fluent") {
     const edition = editionOf(enrolment.edition);
+    /* an edition 1 row never begun moves to the library before a module of
+       the nine can open (and save progress), and they go to the picker */
+    if (edition === 1 && (await upgradeUntouchedFluent(enrolment.id, enrolment))) redirect("/ai-fluent/start");
     const preview = libraryPreview();
     if (!isModuleInEdition(edition, n, preview)) redirect(home);
     /* the same map as the course home (begun modules only), plus the one

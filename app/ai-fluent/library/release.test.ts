@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-/* Releasing the library engine changes nothing for anyone while the switch
- * is off: the migration only adds columns, existing enrolments read as
- * edition 1, new ones are made without an edition, and the developer
- * preview never turns on in a production build. */
+/* The library release: the migration only adds columns, so existing
+ * enrolments read as edition 1. With the switch on, a NEW AI Fluent
+ * enrolment is edition 2; one a learner already holds is never touched,
+ * and no other course gets an edition. The developer preview never turns
+ * on in a production build. */
 
 const db = vi.hoisted(() => ({
   product: { findMany: vi.fn(), findUnique: vi.fn() },
@@ -49,18 +50,19 @@ describe("the migration", () => {
   });
 });
 
-describe("with the switch off", () => {
+describe("with the switch on", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 
-  it("is off, and every new enrolment is edition 1", () => {
-    expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(false);
-    for (const slug of ["ai-fluent", "ai-cleared", "cyber-awareness"]) expect(newEnrolmentEdition(slug)).toBe(1);
+  it("is on: a new AI Fluent enrolment is edition 2, every other course 1", () => {
+    expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(true);
+    expect(newEnrolmentEdition("ai-fluent")).toBe(2);
+    for (const slug of ["ai-cleared", "cyber-awareness"]) expect(newEnrolmentEdition(slug)).toBe(1);
   });
 
-  it("makes Cyber Secured enrolments without an edition, so the column default applies", async () => {
+  it("makes a new AI Fluent enrolment edition 2, and AI Cleared without an edition", async () => {
     db.product.findMany.mockResolvedValue([
       { id: "p-fluent", slug: "ai-fluent" },
       { id: "p-cleared", slug: "ai-cleared" },
@@ -71,7 +73,22 @@ describe("with the switch off", () => {
     await enrolOnEveryTrack({ userId: "u1", orgId: "o1", track: "finance" });
     const rows = db.enrolment.createMany.mock.calls[0][0].data as Record<string, unknown>[];
     expect(rows).toHaveLength(2);
-    for (const r of rows) expect(r).not.toHaveProperty("edition");
+    expect(rows.find((r) => r.productId === "p-fluent")).toMatchObject({ edition: 2 });
+    expect(rows.find((r) => r.productId === "p-cleared")).not.toHaveProperty("edition");
+  });
+
+  it("leaves an AI Fluent enrolment the learner already holds alone: no new row, no edition change", async () => {
+    db.product.findMany.mockResolvedValue([
+      { id: "p-fluent", slug: "ai-fluent" },
+      { id: "p-cleared", slug: "ai-cleared" },
+    ]);
+    db.enrolment.findMany.mockResolvedValue([{ productId: "p-fluent" }]);
+    db.product.findUnique.mockImplementation(async ({ where }: { where: { slug: string } }) => ({ id: `p-${where.slug}` }));
+    db.entitlement.upsert.mockResolvedValue({});
+    await enrolOnEveryTrack({ userId: "u1", orgId: "o1", track: "finance" });
+    const rows = db.enrolment.createMany.mock.calls[0][0].data as Record<string, unknown>[];
+    expect(rows.map((r) => r.productId)).toEqual(["p-cleared"]);
+    expect(Object.keys(db.enrolment)).not.toContain("update");
   });
 
   it("never turns the developer preview on in a production build, whatever the environment says", () => {

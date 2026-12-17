@@ -12,6 +12,7 @@ import { editionOf } from "../library/editions";
 import { learnerMap } from "../library/learnerMap";
 import { CORE_MODULES, FINISH_MODULE } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
+import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
@@ -61,6 +62,10 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   /* Edition 2, the module library: the picker comes first (tool, whose
      account and version, then what they do at work), and the home shows
      the core, their modules and the finish. Edition 1 is exactly as before. */
+  /* An edition 1 row the learner never began moves to the library the
+     first time they open the course (app/lib/fluentUpgrade.ts), and they
+     go to the picker. A learner who has begun stays on the nine modules. */
+  if (editionOf(enrolment.edition) === 1 && (await upgradeUntouchedFluent(enrolment.id, enrolment))) redirect("/ai-fluent/start");
   const library = editionOf(enrolment.edition) === 2;
   if (library && (!isTool(enrolment.tool) || !enrolment.toolPlan)) redirect("/ai-fluent/start");
 

@@ -25,13 +25,17 @@ export type HomeEnrolment = {
   toolPlan?: string | null;
   picks?: readonly number[];
   modules: readonly (SavedModule & { updatedAt: Date })[];
+  /* AI Fluent: an edition 1 row never begun, which moves to the library
+   * when they open the course (app/lib/fluentUpgrade.ts). Shown as the
+   * library already, so the card never reads "0 of 9" first. */
+  untouched?: boolean;
 };
 
 export type TrackView = { total: number; done: number; complete: boolean; next: { href: string; label: string } | null; last: number };
 
 export function securedTrackView(t: { slug: CourseSlug; base: string; home: string }, e: HomeEnrolment, preview: boolean): TrackView {
   const last = Math.max(0, ...e.modules.map((m) => m.updatedAt.getTime()));
-  if (t.slug === "ai-fluent" && editionOf(e.edition) === 2) {
+  if (t.slug === "ai-fluent" && (editionOf(e.edition) === 2 || e.untouched)) {
     const { done, total } = modulesProgress("ai-fluent", 2, e.modules);
     const complete = !!e.completedAt;
     if (!isTool(e.tool) || !e.toolPlan) return { total, done, complete, next: complete ? null : { href: t.home, label: "Choose your modules" }, last };

@@ -6,6 +6,7 @@ import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { editionOf } from "../library/editions";
 import { libraryFor } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
+import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
 import Frame from "@/app/ai-cleared/Frame";
 import { LIBRARY_COURSE_NOTE } from "@/app/ai-cleared/engine/courseNote";
 import LibraryPicker from "./LibraryPicker";
@@ -27,7 +28,9 @@ export const metadata: Metadata = {
 export default async function StartPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/ai-fluent/login?callbackUrl=%2Fai-fluent%2Fstart");
-  const enrolment = await getEnrolment(session.user.id, "ai-fluent");
+  let enrolment = await getEnrolment(session.user.id, "ai-fluent");
+  /* an edition 1 row never begun moves to the library here too (app/lib/fluentUpgrade.ts) */
+  if (enrolment && editionOf(enrolment.edition) === 1 && (await upgradeUntouchedFluent(enrolment.id, enrolment))) enrolment = { ...enrolment, edition: 2 };
   if (!enrolment || editionOf(enrolment.edition) !== 2) redirect("/ai-fluent/course");
 
   const step = (await searchParams).step;

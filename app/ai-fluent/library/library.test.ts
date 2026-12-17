@@ -211,9 +211,12 @@ describe("the server's module check", () => {
 });
 
 describe("new enrolments", () => {
-  it("are edition 1 while the switch is off, which is how it ships", () => {
-    expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(false);
-    expect(newEnrolmentEdition("ai-fluent")).toBe(1);
+  it("are edition 2 on AI Fluent now the switch is on", () => {
+    expect(FLUENT_LIBRARY_FOR_NEW_ENROLMENTS).toBe(true);
+    expect(newEnrolmentEdition("ai-fluent")).toBe(2);
+  });
+  it("would be edition 1 with the switch off", () => {
+    expect(newEnrolmentEdition("ai-fluent", false)).toBe(1);
   });
   it("are edition 2 on AI Fluent only once it is on", () => {
     expect(newEnrolmentEdition("ai-fluent", true)).toBe(2);

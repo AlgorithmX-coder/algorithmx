@@ -1,10 +1,14 @@
 /* Homepage copy and structure. Ported verbatim from the live page (2026-11-21) via the
  * landing-lab content file; every word here is the approved copy. Do not add copy. */
 import { clearedModuleCount, clearedSalesModules } from "@/app/ai-cleared/salesFacts";
+import { fluentCoreModules, fluentModuleCount } from "@/app/ai-fluent/salesFacts";
 
 /* AI Cleared's module count and titles come from salesFacts.ts, like every
  * other sales page. */
 const CLEARED_ITEMS = clearedSalesModules.map((m) => [`MODULE ${m.place}`, m.title] as const);
+
+/* AI Fluent's count and core module titles come from its salesFacts.ts. */
+const FLUENT_ITEMS = fluentCoreModules.slice(1, 5).map((m) => [`MODULE ${m.place}`, m.title] as const);
 
 export const AX = {
   "nav": {
@@ -374,27 +378,10 @@ export const AX = {
           "label": "Fluent",
           "accent": "#8b7bff",
           "verb": "GET WORK DONE",
-          "ages": "FIRMS · 9 MODULES",
+          "ages": `FIRMS · ${fluentModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-fluent",
-          "items": [
-            [
-              "MODULE 2",
-              "Say what you want"
-            ],
-            [
-              "MODULE 5",
-              "Draft"
-            ],
-            [
-              "MODULE 7",
-              "Research"
-            ],
-            [
-              "MODULE 8",
-              "Verify and automate"
-            ]
-          ]
+          "items": FLUENT_ITEMS
         },
         {
           "family": "AI",

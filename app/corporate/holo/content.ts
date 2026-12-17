@@ -6,6 +6,7 @@
  * Cleared's module count and length come from app/ai-cleared/salesFacts.ts. */
 
 import { clearedLength, clearedModuleCount } from "@/app/ai-cleared/salesFacts";
+import { FLUENT_SALES, FluentCoreWord, fluentLeastLength, fluentModuleCount, fluentPickWord } from "@/app/ai-fluent/salesFacts";
 
 export const AXC = {
   nav: {
@@ -274,17 +275,17 @@ export const AXC = {
         name: "AI Fluent",
         tag: "Get real work out of AI",
         who: "Everyone who uses AI at work",
-        time: "9 modules, about 3 hours",
+        time: `${fluentModuleCount} short modules, ${fluentLeastLength}`,
         accent: "#5744c9",
-        intro: "The course that turns a member of staff into the person the team asks. Prompting that works, the tools used properly, and a track built around their own job across eight role desks, practised on invented data with the same grader running underneath.",
+        intro: `${FluentCoreWord} core modules everyone takes, on asking, giving the tool the right material, checking and handing over a whole job. Then each person picks at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work they do, and finishes on a real piece of their own work. Everything before the finish is practised on invented data.`,
         modules: [
-          "Prompting that works: role, task, format, constraints, and iterating instead of starting again",
+          "The core: what your AI can do now, ask, look and fix, and give it the right material",
           "Your tools, properly: Copilot in Word, Excel, Outlook and Teams; ChatGPT, Gemini and Claude",
-          "The five workflows: summarise, draft, analyse, research, automate",
-          "Verification as a two-minute habit before anything reaches a client",
-          "A role track that ends in a real task: finance, legal, HR, sales, support, operations, IT or leadership"
+          "Checking as a habit, and handing over a whole job",
+          `At least ${fluentPickWord} more from ${FLUENT_SALES.choosable}, picked by the work they do, such as Write, read and reply or Numbers, money and buying`,
+          "A finish on a real piece of their own work, then the final assessment"
         ],
-        outcome: "A personal prompt playbook to keep, and work done faster on the tools you already pay for."
+        outcome: "A personal prompt playbook to keep, for the tools your company already uses."
       },
       {
         id: "awareness",
@@ -415,7 +416,7 @@ export const AXC = {
         n: "03",
         colour: "#0e7a45",
         title: "Staff learn in sittings",
-        text: "Short modules that save on every screen, on any of the three courses, in any order. A job title picker gives each person scenarios from their own desk."
+        text: "Short modules that save on every screen, on any of the three courses, in any order. On AI Cleared, a job title picker gives each person scenarios from their own desk. On AI Fluent, each person picks modules by the work they do. Cyber Awareness is the same for everyone."
       },
       {
         n: "04",

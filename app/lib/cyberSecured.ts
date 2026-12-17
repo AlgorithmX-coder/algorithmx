@@ -1,4 +1,5 @@
 import { clearedLength } from "@/app/ai-cleared/salesFacts";
+import { fluentLeastLength } from "@/app/ai-fluent/salesFacts";
 /* Cyber Secured: the one thing a firm buys. A seat is one person, and that
  * person may take every track below, in any order, whenever suits. There
  * is no certificate and no track waits on another (owner, 2026-11-09).
@@ -29,7 +30,7 @@ export interface SecuredTrack {
 
 export const SECURED_TRACKS: readonly SecuredTrack[] = [
   { slug: "ai-cleared", name: "AI Cleared", base: "/ai-cleared", home: "/ai-cleared/course", line: `using AI tools safely at work, ${clearedLength}`, live: true },
-  { slug: "ai-fluent", name: "AI Fluent", base: "/ai-fluent", home: "/ai-fluent/course", line: "getting real work out of them, about three hours", live: true },
+  { slug: "ai-fluent", name: "AI Fluent", base: "/ai-fluent", home: "/ai-fluent/course", line: `getting real work out of them, ${fluentLeastLength}`, live: true },
   { slug: "cyber-awareness", name: "Cyber Awareness", base: "/cyber-awareness", home: "/cyber-awareness/course", line: "spotting the attacks aimed at staff, about two hours", live: true },
 ];
 
