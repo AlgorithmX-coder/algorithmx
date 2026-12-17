@@ -87,6 +87,21 @@
 .kv1 .hbg .corp-hero-pause:hover{border-color:var(--teal)}
 .kv1 .hbg .corp-hero-pause-ico{font-size:9px}
 .kv1 .hgrid{position:relative;z-index:1}
+/* The 4:59 pm film (owner 2026-12-17): words on the left, the film in the
+   middle (her inbox) and upper right (the clock, her face), its edges
+   dissolving into the page, and the portal, smaller, at the lower right.
+   On a phone it is a faint full-bleed ground under a heavy wash. */
+.kv1 .hbg.film459{background:#f6f8fc}
+@keyframes kv-fadeIn{from{opacity:0}to{opacity:1}}
+.kv1 .hbg.film459 .corp-hero-video{animation:kv-fadeIn 1.6s .1s var(--ease) forwards}
+@media (min-width:981px){
+.kv1 .hgrid.hg459{align-items:end;min-height:min(820px,100svh)}
+.kv1 .hgrid.hg459 .copy{align-self:center}
+.kv1 .hgrid.hg459 .stage{width:min(560px,100%);margin-left:auto;margin-bottom:-24px}
+.kv1 .hbg.film459 .corp-hero-video{inset:auto;left:calc(50% - 235px);top:42%;width:1060px;height:auto;aspect-ratio:16/9;transform:translateY(-50%);-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,transparent 100%)}
+.kv1 .hbg.film459::after{background:linear-gradient(90deg,rgba(246,248,252,.86) 0%,rgba(246,248,252,.7) 30%,rgba(246,248,252,.25) 44%,rgba(246,248,252,0) 52%),linear-gradient(180deg,rgba(246,248,252,.85) 0%,rgba(246,248,252,0) 16%)}
+}
+@media (max-width:980px){.kv1 .hbg.film459 .corp-hero-video{object-position:62% 30%}.kv1 .hbg.film459::after{background:rgba(246,248,252,.84)}}
 /* The proof band follows the hero closely, so it is on screen at load rather than a blank band under the fold line. */
 .kv1 #accreditations{padding-top:28px}
 /* the portal: the course's real v2 workstation on a glass pane, tilting a little to the pointer */
