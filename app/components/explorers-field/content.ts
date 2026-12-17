@@ -42,7 +42,7 @@ export const CX = {
     lead: "Cyber Explorers teaches 10 to 13s to outsmart scams, deepfakes and hackers.",
     primary: `Enrol now · ${PRICE}`,
     secondary: { label: "Meet the six hackers", href: "#crew" },
-    screen: { title: "arc@secure · the film", duration: "1:16", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
+    screen: { title: "arc@secure · the film", duration: "0:38", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
     video: {
       src: "/explorers/trailer-cyberexplorers.mp4",
       poster: "/explorers/trailer-poster.jpg",
