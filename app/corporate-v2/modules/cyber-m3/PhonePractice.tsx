@@ -458,7 +458,7 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
         <div className="cm3-dim" />
       </div>
       {showWam && (
-        <div className="cm3-peek" aria-hidden="true">
+        <div className="cm3-peek">
           Number on your laptop <b>{number}</b>
         </div>
       )}
