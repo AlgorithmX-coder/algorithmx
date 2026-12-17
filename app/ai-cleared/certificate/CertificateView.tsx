@@ -5,6 +5,8 @@ import { certCopyFor, fmtDate, issueCertificate } from "@/app/lib/aiClearedCerti
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
+import { courseNoteFor } from "../engine/courseNote";
+import { editionOf } from "@/app/ai-fluent/library/editions";
 import { TRACK_LABEL } from "../engine/types";
 import LightTable, { type LightTableLook } from "./LightTable";
 
@@ -35,10 +37,16 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   if (!issued.ok) redirect(c.home);
 
   const valid = issued.expiresAt > new Date();
-  const copy = certCopyFor(course, { completedAt: enrolment.completedAt, issuedAt: issued.issuedAt, modules: enrolment.modules });
+  /* Each course's own rule (certCopyFor): AI Fluent's edition 2 names the
+   * modules passed, AI Cleared says five or seven by what was done by the
+   * completion date, everything else the course's own words. */
+  const copy = certCopyFor(course, { edition: enrolment.edition, completedAt: enrolment.completedAt, issuedAt: issued.issuedAt, modules: enrolment.modules });
+  const library = course === "ai-fluent" && editionOf(enrolment.edition) === 2;
   const firm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
   const facts = [
-    ...(c.deskPractice ? [{ label: "Track", value: TRACK_LABEL[DB_TO_TRACK[enrolment.track]] }] : []),
+    /* the library (AI Fluent edition 2) has no desks; it gives the study time instead */
+    ...(c.deskPractice && !library ? [{ label: "Track", value: TRACK_LABEL[DB_TO_TRACK[enrolment.track]] }] : []),
+    ...(library ? [{ label: "Study time", value: copy.length }] : []),
     { label: "Completed", value: fmtDate(enrolment.completedAt ?? issued.issuedAt) },
     { label: "Valid until", value: fmtDate(issued.expiresAt) },
     { label: "Serial", value: issued.serial },
@@ -58,7 +66,10 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       valid={valid}
       completed={copy.completed}
       chips={copy.chips}
-      lead={c.certificate
+      listed={copy.listed}
+      lead={library
+        ? "The core, your chosen modules and the final assessment, all passed. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
+        : c.certificate
         ? "Every module done. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
         : "Every module done and the final assessment passed. The certificate was issued to you and is yours to download; it carries its own serial."}
       note={c.certificate
@@ -67,7 +78,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       download={`/api/ai-cleared/certificate?course=${course}`}
       emailPost={{ url: "/api/ai-cleared/certificate", body: { course } }}
       accreditation={accreditationsFor(course).map(accreditationLine)}
-      foot={["Nothing in the course is real data, and practice chats are never stored."]}
+      foot={[courseNoteFor(library)]}
       ask={{ label: "Questions about your seat:", address: "admissions@algorithmx.co.uk" }}
       fine={[copy.fine, "AlgorithmX · algorithmx.io · admissions@algorithmx.co.uk"]}
     />

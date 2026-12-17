@@ -13,6 +13,8 @@ import {
 import { COURSES, isCourseSlug, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import { INDIVIDUAL_LEARNERS_ORG_SLUG, SECURED_TRACK_SLUGS, type SecuredTrackSlug } from "@/app/lib/cyberSecured";
 import { moduleListFor } from "@/app/lib/courseModules";
+import { editionOf, editionTwoComplete, finalModuleFor } from "@/app/ai-fluent/library/editions";
+import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 import { courseDone } from "@/app/ai-cleared/engine/completion";
 
 /* Server-side helpers for the corporate courses, AI Cleared and AI Fluent.
@@ -82,6 +84,13 @@ export async function getEnrolment(userId: string, course: CourseSlug = "ai-clea
 }
 export type EnrolmentWithOrg = NonNullable<Awaited<ReturnType<typeof getEnrolment>>>;
 
+/* The edition of the learner's AI Fluent enrolment, and its id; edition 1
+ * with no id when they have none. */
+export async function fluentEdition(userId: string): Promise<{ id: string | null; edition: number }> {
+  const e = await prisma.enrolment.findFirst({ where: { userId, product: { slug: AI_FLUENT_SLUG } }, select: { id: true, edition: true } });
+  return { id: e?.id ?? null, edition: e?.edition ?? 1 };
+}
+
 /* Both enrolments at once, for the home pages' cross-links. */
 export async function getEnrolments(userId: string) {
   const [cleared, fluent] = await Promise.all([getEnrolment(userId, "ai-cleared"), getEnrolment(userId, "ai-fluent")]);
@@ -133,7 +142,7 @@ export async function enrolOnEveryTrack(args: { userId: string; orgId: string; t
   const missing = products.filter((p) => !held.has(p.id));
   if (missing.length) {
     await prisma.enrolment.createMany({
-      data: missing.map((p) => ({ userId: args.userId, productId: p.id, orgId: args.orgId, track: TRACK_TO_DB[args.track] })),
+      data: missing.map((p) => ({ userId: args.userId, productId: p.id, orgId: args.orgId, track: TRACK_TO_DB[args.track], ...(newEnrolmentEdition(p.slug) === 2 ? { edition: 2 } : {}) })),
       skipDuplicates: true,
     });
   }
@@ -223,20 +232,27 @@ export async function saveScreen(args: {
 }
 
 /* The course is complete when every available module has a completion
- * date. finalScore is the final assessment score as a percentage. The
- * stamp is made once: a course already complete keeps its date and score
- * when a module is redone or a new module is added and taken
- * (app/ai-cleared/engine/completion.ts). */
+ * date (courseDone, app/ai-cleared/engine/completion.ts); AI Fluent's
+ * edition 2 (the module library) has its own rule, editionTwoComplete.
+ * finalScore is the final assessment score as a percentage. The stamp is
+ * made once: a course already complete keeps its date and score when a
+ * module is redone or a new module is added and taken. */
 export async function completeIfFinished(enrolmentId: string) {
-  const enrolment = await prisma.enrolment.findUnique({ where: { id: enrolmentId }, select: { completedAt: true, product: { select: { slug: true } } } });
+  const enrolment = await prisma.enrolment.findUnique({ where: { id: enrolmentId }, select: { completedAt: true, edition: true, product: { select: { slug: true } } } });
   if (!enrolment) return false;
   if (enrolment.completedAt) return true;
   const slug: CourseSlug = isCourseSlug(enrolment.product.slug) ? enrolment.product.slug : "ai-cleared";
-  const list = moduleListFor(slug);
   const rows = await prisma.moduleProgress.findMany({ where: { enrolmentId } });
   const byModule = new Map(rows.map((r) => [r.module, r]));
-  if (!courseDone(list, new Set(rows.filter((r) => r.completedAt).map((r) => r.module)))) return false;
-  const finalRow = byModule.get(COURSES[slug].finalModule);
+  const edition = slug === "ai-fluent" ? editionOf(enrolment.edition) : 1;
+  let allDone: boolean;
+  if (edition === 2) {
+    allDone = editionTwoComplete(rows.filter((r) => r.completedAt).map((r) => r.module));
+  } else {
+    allDone = courseDone(moduleListFor(slug), new Set(rows.filter((r) => r.completedAt).map((r) => r.module)));
+  }
+  if (!allDone) return false;
+  const finalRow = byModule.get(edition === 2 ? finalModuleFor(2) : COURSES[slug].finalModule);
   const finalScore = finalRow?.proveScore != null && finalRow.proveTotal ? Math.round((finalRow.proveScore / finalRow.proveTotal) * 100) : null;
   await prisma.enrolment.update({ where: { id: enrolmentId }, data: { completedAt: new Date(), finalScore } });
   return true;

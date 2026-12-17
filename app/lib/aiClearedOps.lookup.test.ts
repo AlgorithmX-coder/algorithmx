@@ -120,7 +120,8 @@ describe("staff lookup by certificate serial", () => {
       issuedAt: day,
       expiresAt: later,
       org: ORG,
-      enrolment: { user: { name: "Sam Taylor", email: EMAIL }, product: { slug: "cyber-awareness" } },
+      /* the library's lookup reads the modules (modulesProgress) */
+      enrolment: { user: { name: "Sam Taylor", email: EMAIL }, product: { slug: "cyber-awareness" }, modules: [] },
     };
     const [hit] = await lookup("axw-cccc-dddd");
     expect(hit).toMatchObject({ kind: "certificate", course: "cyber-awareness", serial: "AXW-CCCC-DDDD", status: "cleared" });

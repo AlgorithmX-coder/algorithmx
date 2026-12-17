@@ -6,6 +6,7 @@ import { VENDOR_TERMS_INTRO } from "@/app/ai-cleared/content/vendors";
 import { cardsFor, sameTint, sliceFor, softwareKind, withoutTapLine } from "../screens";
 import { SoftwareLearnPlaceholder } from "./Placeholders";
 import FlipList from "@/app/corporate-v2/modules/cyber-toggles/FlipList";
+import ToolFactsBlock from "@/app/corporate-v2/modules/fluent-library/ToolFactsBlock";
 import type { LearnCoach, LearnVerdict } from "./types";
 
 export type { LearnCoach, SoftwareLearnProps } from "./types";
@@ -53,6 +54,8 @@ type Ctx = {
   tool: Tool;
   coach: LearnCoach | null;
   setCoach: (coach: LearnCoach | null) => void;
+  /* A library module's own workplace, for the software screens. */
+  sim?: { company: string; recents?: string[] };
 };
 
 /* The module's emblem on its intro screen: a chip cut like the AI Cleared
@@ -138,7 +141,7 @@ export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string;
   );
 }
 
-export function learnView({ L, part, parts, firm, names, t, st, setSt, next, learnerName, tool, coach, setCoach }: Ctx): LearnView {
+export function learnView({ L, part, parts, firm, names, t, st, setSt, next, learnerName, tool, coach, setCoach, sim }: Ctx): LearnView {
   const lastPart = part === parts - 1;
   const eyebrow = t(L.eyebrow) + (parts > 1 ? ` · ${part + 1} of ${parts}` : "");
   const sw = softwareKind(L);
@@ -150,7 +153,7 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
      * setCoach (learn/types.ts). Keyed on the tool: the stored pick lands
      * after mount, and a screen starts again in the tool it now shows. */
     return {
-      page: <SoftwareLearnPlaceholder key={tool} kind={sw} screen={L} t={t} learnerName={learnerName} firm={firm} tool={tool} setCoach={setCoach} />,
+      page: <SoftwareLearnPlaceholder key={tool} kind={sw} screen={L} t={t} learnerName={learnerName} firm={firm} tool={tool} setCoach={setCoach} sim={sim} />,
       coachTitle: t(L.heading),
       coachBody: (
         <>
@@ -312,6 +315,19 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
         next: shown ? { label: "Continue" } : { label: L.revealLabel, onClick: () => setSt({ shown: true }) },
       };
     }
+
+    case "toolFacts":
+      /* AI Fluent library: the per-tool block, read from toolFacts.ts at
+       * render time. Keyed on the tool: the stored pick lands after mount. */
+      return {
+        page: (
+          <Page eyebrow={eyebrow} heading={t(L.heading)} lead={L.lead ? t(L.lead) : undefined} wide>
+            <ToolFactsBlock key={tool} topics={L.topics} tool={tool} />
+          </Page>
+        ),
+        coachNote: L.note ? t(L.note) : undefined,
+        next: { label: "Continue" },
+      };
 
     case "contact":
       return {

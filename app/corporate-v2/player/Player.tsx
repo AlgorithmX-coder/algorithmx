@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { libraryModuleLabel } from "./moduleLabel";
+import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
+import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
@@ -87,11 +90,17 @@ export type V2PlayerProps = {
   /* AI Fluent: this module's key card, then the earlier modules' cards
    * (keycard/keyCards.ts). Empty or absent = no Key card button. */
   keyCards?: KeyCardSet[];
+  /* What the learner sees in place of the module number. Absent: edition 1
+   * (modules 1 to 9) says "Module n"; a library module (101 and up) never
+   * shows its number but its place in the learner's own course map
+   * ("Module 3"), or only its title when the map does not hold it. The
+   * library's course route can pass its own label here. */
+  moduleLabel?: string | null;
 };
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2", keyCards = [] }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2", keyCards = [], moduleLabel }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
@@ -114,6 +123,14 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const unit = addon ? "Add-on" : `Module ${shownN}`;
   const doneWord = course === "ai-cleared" ? "cleared" : "done";
   const exit = exitHref ?? courseDef.home;
+  /* The label before a screen's name. AI Cleared and edition 1 modules say
+   * their place in the running order ("Module 6"), or "Add-on"; a library
+   * module (101 and up) says its place in the learner's own map, or nothing. */
+  const modLabel = moduleLabel !== undefined ? moduleLabel : manifest.n < 100 ? unit : libraryModuleLabel(manifest.n, courseMap);
+  /* A library module (101 and up) written for one part of the UK, or teaching
+   * a feature not on every plan, says so on its first Learn screen. */
+  const libNote = course === "ai-fluent" && manifest.n > 100 ? moduleNotes(libraryModule(manifest.n)).join(" ") : "";
+  const modPre = modLabel ? `${modLabel} · ` : "";
 
   /* Where the learner starts: the live route's resume point, or a dev
    * preview's phase. */
@@ -263,10 +280,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     if (!q || !drawn) return;
     const s = screens[Math.min(cur, screens.length - 1)];
     const state: CorpSnapshot = { v: 1, at: cur, phase: s.phase, legacy: s.legacy, ...(proveRefs ? { prove: { refs: proveRefs, answers: proveAnswers } } : {}), ...(manifest.placesVersion !== undefined ? { pv: manifest.placesVersion } : {}) };
-    const label = s.kind === "prove" ? `${unit}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `${unit}, result` : `${unit}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
+    const label = s.kind === "prove" ? `${modLabel ?? manifest.title}, ${isFinal ? "Final assessment" : "Prove"} ${s.i + 1} of ${proveSet.length}` : s.kind === "result" ? `${modLabel ?? manifest.title}, result` : `${modLabel ?? manifest.title}, ${s.phase === "learn" ? "Learn" : "Practise"}`;
     snapAt.current = Math.max(Date.now(), snapAt.current + 1);
     q.snap.push({ state, label, at: snapAt.current });
-  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, manifest.n, manifest.placesVersion, unit, isFinal, proveSet.length]);
+  }, [queues, cur, drawn, proveRefs, proveAnswers, screens, modLabel, manifest.title, manifest.placesVersion, isFinal, proveSet.length]);
 
   const go = useCallback(
     (i: number) => {
@@ -316,7 +333,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const learnAt = screens.indexOf(screen) + 1;
   const phases = [
     { key: "learn", label: "Learn", sub: "the idea" },
-    { key: "practise", label: "Practise", sub: practises.map(practiseSub).join(", then ") },
+    { key: "practise", label: "Practise", sub: manifest.practiseLine ?? practises.map(practiseSub).join(", then ") },
     { key: "prove", label: isFinal ? "Final assessment" : "Prove", sub: `${proveSet.length} items, pass at ${manifest.passMark}` },
     /* An add-on has no practice: the rule and the traps, then the questions. */
   ].filter((p) => p.key !== "practise" || practises.length > 0);
@@ -351,7 +368,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           ))}
         </p>
       ))}
-      <AiRulesBlock panel={aiRules} names={names} />
+      <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} selfEmployed={manifest.selfEmployed} />
     </>
   );
 
@@ -397,20 +414,20 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   /* ---- the screen and the coach ---- */
   let left: ReactNode = null;
   let coach: ReactNode = null;
-  let where = unit;
+  let where = modLabel ?? manifest.title;
 
   if (screen.kind === "learn") {
     const L = manifest.learn[screen.i];
     const st = learnState[screen.i] ?? {};
     const setSt = (patch: LearnState) => setLearnState((all) => ({ ...all, [screen.i]: { ...(all[screen.i] ?? {}), ...patch } }));
-    const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach });
+    const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach, sim: manifest.sim });
     /* AI Fluent: a key-card Learn screen can be kept as a note */
     const saveCard = keyCards.length > 0 && manifest.keyCards?.includes(screen.i) ? saveCardButton(L, manifest.n, manifest.title) : null;
-    where = `${unit} · Learn ${learnAt} of ${learnScreens.length}`;
+    where = `${modPre}Learn ${learnAt} of ${learnScreens.length}`;
     left = v.page;
     coach = (
       <Coach
-        eyebrow={`${unit} · Learn`}
+        eyebrow={`${modPre}Learn`}
         title={v.coachTitle ?? manifest.title}
         verdict={v.verdict}
         rules={rules}
@@ -421,6 +438,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         {v.coachBody ?? (
           <>
             {L.kind === "intro" && <p className="cv2-p">{t(manifest.promise)}</p>}
+            {L.kind === "intro" && libNote && <p className="cvp-coach-quiet">{libNote}</p>}
             {v.coachNote && <p className="cvp-coach-point">{v.coachNote}</p>}
             {v.coachNote && v.coachNoteSources && (
               <div className="cvp-srcs">
@@ -448,7 +466,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       manifest,
       track: usedTrack,
       firm,
-      firmName: firm.name,
+      /* a library module is set in its own fictional workplace (manifest.sim) */
+      firmName: manifest.sim?.company ?? firm.name,
       learnerName,
       tool,
       fill: t,
@@ -466,7 +485,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           {saveNote}
         </>
       );
-    where = `${unit} · Practise`;
+    where = `${modPre}Practise`;
     left = <Comp key={cur} {...props} />;
     chip = chipFor(pr);
     /* Only live sends reach a model; a dev preview sends nothing. */
@@ -490,7 +509,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
   } else if (screen.kind === "prove" && (!drawn || !proveSet[screen.i])) {
     /* the draw lands straight after mount */
-    where = `${unit} · ${isFinal ? "Final assessment" : "Prove"}`;
+    where = `${modPre}${isFinal ? "Final assessment" : "Prove"}`;
     left = <article className="cvp-page" aria-busy="true" />;
     coach = <Coach eyebrow={isFinal ? "Final assessment" : "Prove"} title={manifest.title} rules={rules} />;
   } else if (screen.kind === "prove") {
@@ -504,11 +523,12 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* The coach carries where you are (its title says the item number); the
      * question page shows only the question. */
     const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · pass at ${manifest.passMark}`;
-    where = `${unit} · ${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
+    where = `${modPre}${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
     if (sim) {
       const tl = TOOLS[sim.tool];
       /* On a phone the coach, with the question, sits under the window, so
-       * the question is shown above the window as well (AI Cleared, player.css).
+       * the question is shown above the window as well (AI Cleared and AI
+       * Fluent, player.css).
        * That copy is hidden from screen readers: the coach reads it out once. */
       left = (
         <div className="cvp-sim">
@@ -568,24 +588,39 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const clean = bestVerdict === "ok";
     const doneCount = courseMap.filter((m) => m.done || (m.n === manifest.n && passed)).length;
     const total = courseMap.length;
-    const courseDone = passed && courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n);
+    /* AI Fluent's library (edition 2, modules 101 and up) is complete by its
+     * own rule: the core, the finish and four chosen. A ticked module left
+     * open does not hold it back. Every other course: every module done. */
+    const library = course === "ai-fluent" && manifest.n >= 100;
+    const libraryDone = libraryCompletion(courseMap.filter((m) => m.done).map((m) => m.n), manifest.n, passed);
+    const courseDone = library ? libraryDone.courseDone : passed && courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n);
+    /* this pass is what completed the library course (not a replay after it) */
+    const completedNow = library && libraryDone.completedNow;
     const nextOpen = !courseMap.some((m) => !m.available) || courseMap.some((m) => m.available && !m.done && m.n !== manifest.n);
     const left2 = courseMap.filter((m) => m.available && !m.done && m.n !== manifest.n);
     /* Last in the running order, not the highest id. */
     const lastInCourse = courseMap.length > 0 && courseMap[courseMap.length - 1].n === manifest.n;
     const outro = passed ? manifest.outro : undefined;
     /* The live player stamps "Course complete" on the final module even when
-     * other modules are still open; here it says so only when it is true. */
-    const stamp = passed ? (isFinal && courseDone ? "Course complete" : addon ? "Add-on done" : `Module ${doneWord}`) : addon ? "Not yet" : `Not yet ${doneWord}`;
+     * other modules are still open; here it says so only when it is true. In
+     * the library it is the pass that completes the course, whichever module
+     * that is; a replay after it says the module is done. */
+    const stamp = resultStamp({ passed, library, completedNow, isFinal, courseDone, addon, doneWord });
     const lead = passed
       ? addon
         ? `You answered ${correct} of ${proveSet.length} correctly. Add-ons are optional, and they do not count towards your certificate.`
         : isFinal
         ? courseDone
-          ? `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
-          : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
+          ? library
+            ? completedNow
+              ? `You passed the final assessment with ${correct} of ${proveSet.length}. ${COMPLETES_LINE} Any module you have not done stays open to you.`
+              : `You passed the final assessment with ${correct} of ${proveSet.length}. This module is on your record.`
+            : `You passed the final assessment with ${correct} of ${proveSet.length}. Every module is done and the course is complete. It is on your record.`
+          : library
+            ? `You passed the final assessment with ${correct} of ${proveSet.length}. Pass the rest of the core and four of your own modules, and the course is complete.`
+            : `You passed the final assessment with ${correct} of ${proveSet.length}. Finish the remaining modules and the course is complete.`
         : fluent
-          ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. This module is on your record.`
+          ? `You answered ${correct} of ${proveSet.length} correctly${bestFluent ? `, and your best practice send scored ${FLUENT_LABEL[bestFluent]}` : ""}. ${completedNow ? COMPLETES_LINE : "This module is on your record."}`
           : sandbox
             ? clean
               ? `You classified ${correct} snippets correctly and sent a cleared prompt in the sandbox. This module's score is on your record.`
@@ -600,19 +635,21 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         : isFinal
         ? "Thank you. The habits are the point, and they are yours to keep."
         : courseDone
-          ? "That is every module. Thank you: the habits are yours to keep."
+          ? library
+            ? "Any module you have not done stays open to you."
+            : "That is every module. Thank you: the habits are yours to keep."
           : left2.length && lastInCourse
             ? "The modules you have left are waiting on the course page."
             : nextOpen
               ? "The next module is waiting on the course page."
               : "The next module opens on your course page when it is released."
       : undefined;
-    where = `${unit} · Result`;
+    where = `${modPre}Result`;
     left = (
       <article className="cvp-page" data-result={passed ? "pass" : "fail"}>
         <div className="cvp-page-in">
           <span className="cvp-stamp" data-pass={passed ? "true" : "false"}>{stamp}</span>
-          <div className="cvp-eyebrow">{unit} · {manifest.title}</div>
+          <div className="cvp-eyebrow">{modPre}{manifest.title}</div>
           <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal && !addon ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
           {outro && (
@@ -633,7 +670,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             <>
               <div className="cvp-label cvp-meter-label">{`Progress through ${courseDef.name}`}</div>
               <div className="cvp-meter"><i style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
-              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
+              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" || library ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
             </>
           )}
         </div>
@@ -641,7 +678,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
     coach = (
       <Coach
-        eyebrow={`${unit} · Result`}
+        eyebrow={`${modPre}Result`}
         title={stamp}
         rules={rules}
         hint={hint}

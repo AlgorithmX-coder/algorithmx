@@ -142,7 +142,10 @@ describe("the player's top bar", () => {
     expect(html).not.toContain("Save to my notes");
   });
 
-  it("Save to my notes is on the key-card Learn screens only", () => {
+  /* Renders the whole player once for every Learn screen of every module:
+   * about 1.5 seconds alone, past the 5 second default when the full suite
+   * runs in parallel on a busy machine. */
+  it("Save to my notes is on the key-card Learn screens only", { timeout: 30_000 }, () => {
     for (const m of FLUENT_MODULE_LIST) {
       const man = fluent(m.n);
       man.learn.forEach((_, i) => {

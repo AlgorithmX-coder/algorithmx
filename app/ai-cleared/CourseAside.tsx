@@ -3,6 +3,7 @@ import { type CourseSlug } from "./engine/courses";
 import { K } from "./engine/tokens";
 import { GENERIC_CONTACT, PRACTICE_FIRM_NAME } from "./engine/types";
 import { moduleListFor } from "@/app/lib/courseModules";
+import type { ModuleSummary } from "./manifests";
 import { CountWord, aboutLength, totalMinutes } from "./engine/courseLength";
 import type { Tool } from "./engine/types";
 
@@ -19,6 +20,7 @@ export default function CourseAside({
   showReport,
   course = "ai-cleared",
   tool,
+  modules,
 }: {
   learnerName?: string;
   /* Module numbers already cleared. */
@@ -32,8 +34,11 @@ export default function CourseAside({
   course?: CourseSlug;
   /* The tool the window shows (AI Fluent: the learner's pick). Copilot when unset. */
   tool?: Tool;
+  /* The learner's own module list where the course's is not theirs (AI
+   * Fluent edition 2: the core, their picks and the finish). */
+  modules?: ModuleSummary[];
 }) {
-  const list = moduleListFor(course);
+  const list = modules ?? moduleListFor(course);
   const total = totalMinutes(list);
   return (
     <>

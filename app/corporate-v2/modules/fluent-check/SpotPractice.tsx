@@ -280,6 +280,7 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
         tier="enterprise"
         firmName={firmName}
         learnerName={learnerName}
+        recents={manifest.sim?.recents}
         messages={toolMessages}
         draft={draft}
         onDraftChange={setDraft}

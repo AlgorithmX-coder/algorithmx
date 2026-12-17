@@ -5,7 +5,7 @@ import { opsAlert } from "@/app/lib/opsAlert";
 import { AI_CLEARED_SLUG, AI_FLUENT_SLUG, FIRM_ORG } from "@/app/lib/aiCleared";
 import { FIRM_THRESHOLD, newInviteToken, seatsLeft, sendAdminWelcome } from "@/app/lib/aiClearedAdmin";
 import { checkFirmSeats } from "@/app/lib/firmSeats";
-import { countsToCourse, moduleListFor } from "@/app/lib/courseModules";
+import { modulesProgress } from "@/app/lib/courseProgress";
 import { CLEARED_FIVE_MODULES, clearedEdition } from "@/app/lib/aiClearedCertificate";
 import { COURSES, courseByKey, corporateCourse, courseOfSerial, isCourseSlug, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
@@ -258,7 +258,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
     const total =
       course === "ai-cleared" && clearedEdition({ completedAt: c.enrolment.completedAt, issuedAt: c.issuedAt, modules: c.enrolment.modules }) === "five"
         ? CLEARED_FIVE_MODULES
-        : moduleListFor(course).filter((m) => m.available).length;
+        : modulesProgress(course, c.enrolment.edition, c.enrolment.modules).total;
     return [{ kind: "certificate", course, name: c.enrolment.user.name, email: c.enrolment.user.email, firm: c.org.name, firmSlug: c.org.slug, serial: c.serial, score: c.score, issuedAt: c.issuedAt.toISOString(), expiresAt: c.expiresAt.toISOString(), status: "cleared", modulesDone: total }];
   }
   const email = normaliseEmail(s);
@@ -280,7 +280,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
       issuedAt: e?.certificate?.issuedAt.toISOString() ?? null,
       expiresAt: e?.certificate?.expiresAt.toISOString() ?? null,
       status: e?.completedAt ? "cleared" : seat.claimedAt ? "started" : "invited",
-      modulesDone: e ? e.modules.filter((m) => m.completedAt && countsToCourse(course, m.module)).length : 0,
+      modulesDone: e ? modulesProgress(course, e.edition, e.modules).done : 0,
     };
   });
   /* An enrolment whose seat was issued to a different address (the person
@@ -303,7 +303,7 @@ export async function lookup(q: string): Promise<LookupHit[]> {
       issuedAt: e.certificate?.issuedAt.toISOString() ?? null,
       expiresAt: e.certificate?.expiresAt.toISOString() ?? null,
       status: e.completedAt ? "cleared" : "started",
-      modulesDone: e.modules.filter((m) => m.completedAt && countsToCourse(course, m.module)).length,
+      modulesDone: modulesProgress(course, e.edition, e.modules).done,
     });
   }
   return hits;

@@ -20,6 +20,15 @@ import ClearedM6Approvals from "@/app/corporate-v2/modules/cleared-m6/ApprovalsP
 import FluentSpot from "@/app/corporate-v2/modules/fluent-check/SpotEntry";
 import FluentSources from "@/app/corporate-v2/modules/fluent-check/SourcesEntry";
 import FluentLoop from "@/app/corporate-v2/modules/fluent-loop/LoopEntry";
+import FluentBins from "@/app/corporate-v2/modules/fluent-library/BinsEntry";
+import FluentCheckRun from "@/app/corporate-v2/modules/fluent-checkrun/CheckRunEntry";
+import FluentTaskRun from "@/app/corporate-v2/modules/fluent-taskrun/TaskRunEntry";
+import FluentWeekRun from "@/app/corporate-v2/modules/fluent-week/WeekRunEntry";
+import FluentFileDesk from "@/app/corporate-v2/modules/fluent-files/FileDeskEntry";
+import FluentHelper from "@/app/corporate-v2/modules/fluent-helper/HelperEntry";
+import FluentSchedule from "@/app/corporate-v2/modules/fluent-schedule/ScheduleEntry";
+import FluentBrowse from "@/app/corporate-v2/modules/fluent-browse/BrowseEntry";
+import FluentInstruct from "@/app/corporate-v2/modules/fluent-instruct/InstructEntry";
 
 /* Every practice kind the manifests use, mapped to its v2 component. A
  * kind still on the placeholder shows a clearly labelled stand-in. To add
@@ -60,6 +69,15 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   loop: { component: FluentLoop as PracticeComponent, built: () => true },
   spot: { component: FluentSpot as PracticeComponent, built: () => true },
   sources: { component: FluentSources as PracticeComponent, built: () => true },
+  bins: { component: FluentBins as PracticeComponent, built: () => true },
+  checkRun: { component: FluentCheckRun as PracticeComponent, built: () => true },
+  taskRun: { component: FluentTaskRun as PracticeComponent, built: () => true },
+  weekRun: { component: FluentWeekRun as PracticeComponent, built: () => true },
+  fileDesk: { component: FluentFileDesk as PracticeComponent, built: () => true },
+  helper: { component: FluentHelper as PracticeComponent, built: () => true },
+  schedule: { component: FluentSchedule as PracticeComponent, built: () => true },
+  browse: { component: FluentBrowse as PracticeComponent, built: () => true },
+  instruct: { component: FluentInstruct as PracticeComponent, built: () => true },
 };
 
 export function practiceEntry(pr: Practise): PracticeEntry {

@@ -267,19 +267,19 @@
     padding: 0 4px;
   }
 }
+/* A sliver of a screen (a laptop beside a phone on a phone): the app
+ * icons are buttons a practice may need, so the clock gives way. */
+@container ibscreen (max-width: 300px) {
+  .ibw-clock {
+    display: none;
+  }
+}
 /* At a 360 phone's width six apps beside the VPN icon and the clock ran
    the last app (Company Portal, in Module 4) under the VPN icon: the
    buttons narrow a little, as Windows' own small taskbar buttons do. */
 @container ibscreen (max-width: 380px) {
   .ibw-tbb {
     width: 36px;
-  }
-}
-/* A sliver of a screen (a laptop beside a phone on a phone): the app
- * icons are buttons a practice may need, so the clock gives way. */
-@container ibscreen (max-width: 300px) {
-  .ibw-clock {
-    display: none;
   }
 }
 

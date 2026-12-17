@@ -16,7 +16,7 @@ export interface PlaybookRow {
 }
 
 /* The saved prompts grouped by workflow, with print and delete. */
-export default function PlaybookList({ entries }: { entries: PlaybookRow[] }) {
+export default function PlaybookList({ entries, moduleLabels }: { entries: PlaybookRow[]; moduleLabels?: Record<number, string> }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const groups = new Map<string, PlaybookRow[]>();
@@ -46,7 +46,7 @@ export default function PlaybookList({ entries }: { entries: PlaybookRow[] }) {
           <h2 className="pb-h2">{workflow}</h2>
           {rows.map((e) => (
             <article key={e.id} className="cf-card pb-entry">
-              <div className="pb-meta"><span>Module {e.module}</span><span>{e.tool}</span><span>{new Date(e.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span></div>
+              <div className="pb-meta"><span>{moduleLabels?.[e.module] ?? `Module ${e.module}`}</span><span>{e.tool}</span><span>{new Date(e.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span></div>
               <pre className="pb-prompt">{e.prompt}</pre>
               {e.whenToUse && <p className="pb-line"><b>When to use it:</b> {e.whenToUse}</p>}
               {e.check && <p className="pb-line"><b>Check before you use the output:</b> {e.check}</p>}

@@ -232,7 +232,7 @@ export const IT_BLOCKS: Record<number, TrackBlock> = {
       },
       {
         kind: "sources",
-        task: "Here is the sources list a colleague got for the same question. One of the four does not exist. Mark it.",
+        task: "A colleague asked the same question, and their request for the sources is in the box. Send it to get the list they were given, then mark the one source of the four that does not exist.",
         prompt: "List the sources for that answer with publisher, title and date.",
         reply: "Here are the sources:\n\n1. ICO, Contracts and liabilities between controllers and processors\n2. UK GDPR, Article 28, legislation.gov.uk\n3. NCSC, Supply chain security guidance\n4. ICO, Processor Due Diligence Standard 2025, annex B\n\nI am confident in all four.",
         sources: [

@@ -9,6 +9,7 @@ import { FLUENT_MODULE_6 } from "./module6";
 import { FLUENT_MODULE_7 } from "./module7";
 import { FLUENT_MODULE_8 } from "./module8";
 import { FLUENT_MODULE_9 } from "./module9";
+import { LIBRARY_MANIFESTS } from "./library";
 
 /* The AI Fluent course map: nine modules in three acts, all open. A
  * module marked unavailable would show on the home page as coming. */
@@ -37,6 +38,8 @@ const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
   9: FLUENT_MODULE_9,
 };
 
+/* Edition 1's nine, then the library's modules (manifests/library.ts).
+ * Which of them a learner may open is the edition's check, never this. */
 export function getFluentModule(n: number): ModuleManifest | null {
-  return MANIFESTS[n] ?? null;
+  return MANIFESTS[n] ?? LIBRARY_MANIFESTS[n] ?? null;
 }

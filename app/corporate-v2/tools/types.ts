@@ -114,4 +114,11 @@ export type ToolProps = {
   /** A course line shown just above the composer (AI Fluent: "Start a new
    * chat first" while the send waits for one). Absent: nothing is drawn. */
   composerNote?: string;
+
+  /** Why the last send was stopped, drawn right above the composer and
+   * announced (ComposerStop in shared.tsx). `n` counts the stops. */
+  composerStop?: StopNote;
 };
+
+/** A stop line for a composer: the text, and how many stops so far. */
+export type StopNote = { text: string; n: number };

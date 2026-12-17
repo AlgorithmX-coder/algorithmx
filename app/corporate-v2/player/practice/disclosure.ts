@@ -22,6 +22,9 @@ export type PracticeSends = {
 
 export const NOTHING_SENT_CHIP = "Practice copy · nothing is sent";
 export const MADE_UP_CHIP = "Practice copy · use made-up details";
+/* A practice on the learner's own work (LoopPractise.bracketCheck): a
+   placeholder in [square brackets] goes in place of each real detail. */
+export const OWN_WORK_CHIP = "Practice copy · [brackets], not real details";
 
 const NONE: PracticeSends = { model: "none" };
 
@@ -43,14 +46,29 @@ export const PRACTICE_SENDS: Record<Practise["kind"], PracticeSends> = {
   reframe: NONE,
   triage: NONE,
   inspect: NONE,
-  /* Module 6: sorted and marked in the browser. */
+  /* Module 6's approvals desk: decided in the browser. */
   approvals: NONE,
   /* AI Fluent. The AI Fluent grade route marks each send and the reply
      route answers it; a prompt is kept only if the learner saves it to
      their playbook. */
-  loop: { model: "answers-and-marks", keeps: (pr) => (pr.kind === "loop" && pr.playbook ? "your playbook" : null) },
+  loop: {
+    model: "answers-and-marks",
+    chip: (pr) => (pr.kind === "loop" && pr.bracketCheck ? OWN_WORK_CHIP : null),
+    keeps: (pr) => (pr.kind === "loop" && pr.playbook ? "your playbook" : null),
+  },
   spot: NONE,
   sources: NONE,
+  /* The AI Fluent library's other practices: each is scripted and marked
+     in the browser; none calls a model route or sends what is typed. */
+  bins: NONE,
+  checkRun: NONE,
+  taskRun: NONE,
+  weekRun: NONE,
+  fileDesk: NONE,
+  helper: NONE,
+  schedule: NONE,
+  browse: NONE,
+  instruct: NONE,
 };
 
 export function chipFor(practise: Practise, sends: PracticeSends = PRACTICE_SENDS[practise.kind] ?? NONE): string {

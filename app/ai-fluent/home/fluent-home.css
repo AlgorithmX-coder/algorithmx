@@ -109,3 +109,9 @@ a.fh-row:hover { transform: translateY(-1px); border-color: rgba(87, 68, 201, 0.
   .fh-route li { gap: 12px; }
   .fh-row { padding: 12px 14px; }
 }
+
+/* AI Fluent edition 2, the module library: "Change your modules" in the
+ * header and by "Your modules", and the finishing rule under progress. */
+.cf-page:has(.fh) .fh-change, .fh .fh-change { margin-left: 6px; font-size: 13px; font-weight: 600; color: #5744c9; text-decoration: underline; text-underline-offset: 3px; }
+.fh .fh-stage-h .fh-change { margin-left: auto; }
+.fh-finish-rule { margin: 12px 0 0; font-size: 13px; color: var(--fh-muted); }

@@ -111,9 +111,9 @@ describe("Module 3's laptop and iPhone", () => {
     expect(b).toMatch(/\.cm3\[data-side="phone"\] \.cm3-peek \{[^}]*display: flex;/);
     expect(css.replace(b, "")).not.toMatch(/\[data-side/);
   });
-  /* On the iPhone side the laptop is hidden, so the strip is the only place
-   * a screen reader can find the number: it is not aria-hidden. */
-  it("repeats the laptop's number on the iPhone side, read out, and hidden on a wide screen", () => {
+  it("repeats the laptop's number on the iPhone side, hidden on a wide screen", () => {
+    /* read aloud too: on the Phone side the laptop is hidden, so this strip
+     * is the only place a screen reader can find the number */
     expect(tsx).toMatch(/className="cm3-peek">[\s\S]{0,80}\{number\}/);
     expect(tsx).not.toMatch(/className="cm3-peek"[^>]*aria-hidden/);
     expect(block(css, ".cm3-peek {")).toContain("display: none;");

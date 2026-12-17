@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { getEnrolment, recordAttempt, saveScreen } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 /* POST /api/ai-cleared/progress
  * Two writes, both scores-only, for either course: the learner's place in
@@ -16,7 +17,8 @@ const Course = z.enum(["ai-cleared", "ai-fluent", "cyber-awareness"]).optional()
 const Screen = z.object({
   type: z.literal("screen"),
   course: Course,
-  module: z.number().int().min(1).max(30),
+  /* Any whole number here; whether this learner's course has it is checked below. */
+  module: z.number().int().min(1).max(999),
   phase: z.enum(["learn", "practise", "prove", "done"]),
   screen: z.number().int().min(0).max(200),
   proveScore: z.number().int().min(0).max(50).optional(),
@@ -29,7 +31,8 @@ const Screen = z.object({
 const Attempt = z.object({
   type: z.literal("attempt"),
   course: Course,
-  module: z.number().int().min(1).max(9),
+  /* Any whole number here; whether this learner's course has it is checked below. */
+  module: z.number().int().min(1).max(999),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   verdict: z.enum(["ok", "warn", "crit"]),
   counts: z.object({ P: z.number().int().min(0), I: z.number().int().min(0), C: z.number().int().min(0), R: z.number().int().min(0) }),
@@ -50,6 +53,8 @@ export async function POST(req: NextRequest) {
   const b = parsed.data;
   const enrolment = await getEnrolment(session.user.id, b.course ?? "ai-cleared");
   if (!enrolment) return Response.json({ error: "No enrolment." }, { status: 403 });
+  /* Only a module this learner's course has, on AI Fluent for their edition. */
+  if (!moduleAllowed(b.course ?? "ai-cleared", enrolment.edition, b.module)) return Response.json({ error: "No such module." }, { status: 404 });
 
   if (b.type === "screen") {
     const { type: _t, course: _c, ...rest } = b;

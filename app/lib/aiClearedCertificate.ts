@@ -3,6 +3,8 @@ import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { CertificateSheet } from "@/app/lib/certificateSheet";
+import { editionOf, passedForCertificate } from "@/app/ai-fluent/library/editions";
+import { FINISH_MODULE, isChoosable } from "@/app/ai-fluent/library/catalogue";
 import { MODULE_LIST } from "@/app/ai-cleared/manifests";
 
 /* Certificates for the firm courses: one per enrolment once the course is
@@ -38,6 +40,9 @@ export interface CertCopy {
   fine: string;
   chips: string[];
   chipColours: string[];
+  /** AI Fluent edition 2 past what the paper holds: every module passed, in
+   *  catalogue order, listed beside the certificate and on the PDF's second page. */
+  listed?: string[];
 }
 export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   "ai-cleared": {
@@ -72,6 +77,72 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
     chipColours: ["#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f"],
   },
 };
+
+/* "3 hours", "2 hours 35 minutes", "50 minutes" */
+export function studyTime(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  const hours = h ? `${h} hour${h === 1 ? "" : "s"}` : "";
+  const mins = r ? `${r} minute${r === 1 ? "" : "s"}` : "";
+  return [hours, mins].filter(Boolean).join(" ") || "0 minutes";
+}
+
+/* The paper's summary has room for about three lines; past this many
+ * characters the chosen modules are cut short with "and N more". */
+export const LIBRARY_SUMMARY_MAX = 300;
+
+/* The most module titles the paper names in its sentence. Past this, or
+ * when the PDF's summary has to be cut short, the paper gives the count and
+ * the full set is listed beside it (CertCopy.listed). */
+export const CERT_INLINE_MAX = 12;
+
+/* AI Fluent edition 2, the module library: the certificate names every
+ * module the learner passed and their minutes together. Edition 1 keeps
+ * CERT_COPY["ai-fluent"] word for word. */
+export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
+  const { modules, minutes } = passedForCertificate(passed);
+  const chosen = modules.filter((m) => isChoosable(m.n));
+  const core = modules.filter((m) => !isChoosable(m.n) && m.n !== FINISH_MODULE);
+  const fin = modules.find((m) => m.n === FINISH_MODULE);
+  /* the finish's title inside a sentence: "your own job" */
+  const finIn = fin ? `${fin.title.charAt(0).toLowerCase()}${fin.title.slice(1)}, ` : "";
+  const every = modules.map((m) => m.title).join("; ");
+  const lead = `The ${core.length === 5 ? "five" : core.length} core modules, ${finIn}the final assessment, and ${chosen.length} chosen for their work: `;
+  let list = "";
+  let cut = false;
+  for (let i = 0; i < chosen.length; i++) {
+    const rest = chosen.length - i - 1;
+    const next = `${list ? `${list}; ` : ""}${chosen[i].title}`;
+    const tail = rest ? `; and ${rest} more.` : ".";
+    if ((lead + next + tail).length > LIBRARY_SUMMARY_MAX && list) {
+      list = `${list}; and ${chosen.length - i} more`;
+      cut = true;
+      break;
+    }
+    list = next;
+  }
+  const over = cut || modules.length > CERT_INLINE_MAX;
+  const counted = `the ${core.length === 5 ? "five" : core.length} core modules, ${finIn}and ${chosen.length} chosen for their work`;
+  const summary = over ? `${counted.charAt(0).toUpperCase()}${counted.slice(1)}, with the final assessment. Every module is listed on the next page.` : `${lead}${list}.`;
+  /* "1 SKILL", "2 SKILLS"; CORE is the same either way. The finish is
+     its own chip, with no count: "5 CORE · 3 SKILLS · 1 JOB · FINISH". */
+  const groups = [
+    { one: "CORE", many: "CORE", count: core.length },
+    { one: "SKILL", many: "SKILLS", count: chosen.filter((m) => m.n < 300).length },
+    { one: "JOB", many: "JOBS", count: chosen.filter((m) => m.n >= 300).length },
+  ].filter((g) => g.count > 0);
+  return {
+    ...CERT_COPY["ai-fluent"],
+    completed: over ? `has completed AI Fluent and passed ${modules.length} modules: ${counted}. Every module is listed with this certificate.` : `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    pdfBody: over ? `has completed AI Fluent and passed ${modules.length} modules: ${counted}. Every module is listed on the next page.` : `has completed AI Fluent and passed ${modules.length} modules: ${every}.`,
+    ...(over ? { listed: modules.map((m) => m.title) } : {}),
+    summary,
+    length: studyTime(minutes),
+    chips: [...groups.map((g) => `${g.count} ${g.count === 1 ? g.one : g.many}`), ...(fin ? ["FINISH"] : [])],
+    chipColours: [...groups.map(() => "#4b3fc0"), ...(fin ? ["#4b3fc0"] : [])],
+  };
+}
 
 /* AI Cleared grew from five modules to seven in December 2026. A certificate
  * says what was done by the day it records, the completion date printed on
@@ -112,15 +183,32 @@ export function clearedEdition(args: { completedAt: Date | null; issuedAt: Date;
   return MODULE_LIST.every((m) => (doneAt.get(m.n) ?? Infinity) <= limit) ? "seven" : "five";
 }
 
-/** The words for this holder's certificate. Only AI Cleared has editions. */
-export function certCopyFor(course: CertifiedCourseSlug, args: { completedAt: Date | null; issuedAt: Date; modules: readonly { module: number; completedAt: Date | null }[] }): CertCopy {
-  if (course !== "ai-cleared") return CERT_COPY[course];
-  return clearedEdition(args) === "seven" ? CERT_COPY["ai-cleared"] : CLEARED_FIVE;
+/* The words for one enrolment's certificate. Each course keeps to its own
+ * rule, and no rule reaches another course:
+ *  - AI Fluent edition 2 (the module library) lists what was passed when
+ *    the course was completed; a module first passed after that never
+ *    changes it (fluentLibraryCertCopy).
+ *  - AI Cleared says seven topics and "2 hours" or five and "1.5 hours"
+ *    by what was done by the completion date (clearedEdition).
+ *  - Everything else, AI Fluent edition 1 included, the course's own words.
+ * A certificate read with no date at all is read as of now. */
+export function certCopyFor(course: CertifiedCourseSlug, args: { edition?: number | null; completedAt?: Date | null; issuedAt?: Date; modules: readonly { module: number; completedAt: Date | null }[] }): CertCopy {
+  if (course === "ai-fluent") {
+    if (editionOf(args.edition) !== 2) return CERT_COPY["ai-fluent"];
+    const by = args.completedAt?.getTime();
+    return fluentLibraryCertCopy(args.modules.filter((m) => m.completedAt && (by == null || m.completedAt.getTime() <= by)).map((m) => m.module));
+  }
+  if (course === "ai-cleared") {
+    const issuedAt = args.issuedAt ?? args.completedAt ?? new Date();
+    return clearedEdition({ completedAt: args.completedAt ?? null, issuedAt, modules: args.modules }) === "seven" ? CERT_COPY["ai-cleared"] : CLEARED_FIVE;
+  }
+  return CERT_COPY[course];
 }
 
 /** The paper for a firm-course certificate (certificateSheet.ts). The date
  *  is the day the course was completed; a certificate made before that was
- *  recorded falls back to its issue date. */
+ *  recorded falls back to its issue date. `copy` is the words for this
+ *  enrolment (certCopyFor); left out, the course's own. */
 export function enrolmentCertificateSheet(args: {
   course: CertifiedCourseSlug;
   holder: string;
@@ -130,11 +218,15 @@ export function enrolmentCertificateSheet(args: {
   issuedAt: Date;
   expiresAt: Date;
   serial: string;
-  /* The holder's module rows, for AI Cleared's edition (clearedEdition). */
-  modules: readonly { module: number; completedAt: Date | null }[];
+  /* The holder's edition and module rows: AI Cleared's five or seven
+   * (clearedEdition), AI Fluent's edition 2 list (fluentLibraryCertCopy). */
+  edition?: number | null;
+  modules?: readonly { module: number; completedAt: Date | null }[];
+  /* Only for tests and previews: words already worked out by certCopyFor. */
+  copy?: CertCopy;
 }): CertificateSheet {
   const c = COURSES[args.course];
-  const copy = certCopyFor(args.course, args);
+  const copy = args.copy ?? certCopyFor(args.course, { ...args, modules: args.modules ?? [] });
   const facts = [
     ...(args.track ? [{ label: "Track", value: args.track }] : []),
     { label: "Completed", value: fmtDate(args.completedAt ?? args.issuedAt) },
@@ -148,6 +240,7 @@ export function enrolmentCertificateSheet(args: {
     of: args.firm,
     courseName: c.name,
     summary: copy.summary,
+    ...(copy.listed ? { listed: { heading: `Every module passed (${copy.listed.length})`, items: copy.listed } } : {}),
     chips: copy.chips.map((label, i) => ({ label, colour: copy.chipColours[i] })),
     facts,
     fine: [copy.fine, "AlgorithmX  ·  algorithmx.io  ·  admissions@algorithmx.co.uk"],
@@ -198,38 +291,46 @@ export function fmtDate(d: Date): string {
 }
 
 /* The learner's copy by email: a link to the certificate page and the
- * serial. The PDF itself stays behind sign-in. */
-export async function emailCertificate(args: { to: string; holder: string; firm: string; serial: string; expiresAt: Date; origin: string; course?: CertifiedCourseSlug }) {
-  const course = COURSES[args.course ?? "ai-cleared"];
+ * serial. The PDF itself stays behind sign-in. AI Fluent edition 2 is not
+ * every module of the library: it says what was completed (the core, the
+ * modules they chose, the final assessment). Every other course and
+ * edition says what it always has. */
+export async function emailCertificate(args: { to: string; holder: string; firm: string; serial: string; expiresAt: Date; origin: string; course?: CertifiedCourseSlug; edition?: number | null }) {
+  const slug = args.course ?? "ai-cleared";
+  const course = COURSES[slug];
+  const where = args.firm ? ` at ${args.firm}` : "";
   return sendCertificateEmail({
     to: args.to,
     brand: course.brand,
     courseName: course.name,
     doneName: course.doneName,
     holder: args.holder,
-    where: args.firm ? ` at ${args.firm}` : "",
+    where,
+    completed: slug === "ai-fluent" && editionOf(args.edition) === 2 ? `You completed ${course.name}${where}: the core modules, the modules you chose, and the final assessment` : undefined,
     serial: args.serial,
     validUntil: args.expiresAt,
     page: `${args.origin}${course.base}/certificate`,
   });
 }
 
-/* The same email for any course's certificate. */
-export async function sendCertificateEmail(args: { to: string; brand: string; courseName: string; doneName: string; holder: string; heading?: string; where?: string; serial: string; validUntil?: Date | null; page: string }) {
+/* The same email for any course's certificate. `completed` replaces the
+ * "You completed every module of ..." sentence (no full stop). */
+export async function sendCertificateEmail(args: { to: string; brand: string; courseName: string; doneName: string; holder: string; heading?: string; where?: string; completed?: string; serial: string; validUntil?: Date | null; page: string }) {
   const course = { brand: args.brand, name: args.courseName, doneName: args.doneName };
   const page = args.page;
   const where = args.where ?? "";
   const heading = args.heading ?? `You are ${course.doneName}, ${args.holder}.`;
+  const completed = args.completed ?? `You completed every module of ${course.name}${where}`;
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${course.brand}</p>
       <h1 style="font-size:22px;margin:0 0 12px">${escapeHtml(heading)}</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You completed every module of ${escapeHtml(course.name)}${escapeHtml(where)}. Your certificate is ready to download; its serial is below.</p>
+      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">${escapeHtml(completed)}. Your certificate is ready to download; its serial is below.</p>
       <p style="font-size:15px;line-height:1.55;margin:0 0 4px"><b>Serial:</b> ${escapeHtml(args.serial)}</p>
       ${args.validUntil ? `<p style="font-size:15px;line-height:1.55;margin:0 0 20px"><b>Valid until:</b> ${fmtDate(args.validUntil)}</p>` : '<p style="margin:0 0 16px"></p>'}
       <p style="margin:0 0 10px"><a href="${page}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Download your certificate</a></p>
     </div>`;
-  const text = `${heading}\n\nYou completed every module of ${course.name}${where}.\nSerial: ${args.serial}\n${args.validUntil ? `Valid until: ${fmtDate(args.validUntil)}\n` : ""}\nDownload: ${page}\n`;
+  const text = `${heading}\n\n${completed}.\nSerial: ${args.serial}\n${args.validUntil ? `Valid until: ${fmtDate(args.validUntil)}\n` : ""}\nDownload: ${page}\n`;
   return sendEmail({ to: args.to, subject: `Your ${course.name} certificate`, html, text });
 }
 

@@ -286,7 +286,24 @@ export type LearnScreen =
       reply: string;
       revealLabel: string;
       note: string;
+    }
+  | {
+      /* AI Fluent library: what each tool can do now, read at render time
+       * from app/ai-fluent/toolFacts.ts, the one per-tool block that is
+       * re-checked every month without touching the lesson. The learner's
+       * own tool shows first; the other three are a tap away. Each line
+       * says whether it is in the UK, which kind of plan has it, its source
+       * and the date it was checked. */
+      kind: "toolFacts";
+      eyebrow: string;
+      heading: string;
+      lead?: string;
+      topics: ToolFactTopic[];
+      note?: string;
     };
+
+/* Which part of the per-tool block a Learn screen shows (toolFacts.ts). */
+export type ToolFactTopic = "version" | "can" | "handover" | "drawings" | "sheets" | "invoices" | "files" | "helper" | "schedule" | "finance" | "clicks" | "instruct" | "mail" | "docs" | "meetings" | "research" | "photos" | "phone" | "study";
 
 /* A document the simulator has attached: a few short sections, one of
  * which carries the planted instruction. */
@@ -523,6 +540,17 @@ export interface LoopTurn {
   steps?: string[];
   shape?: string;
   hint?: string;
+  /* The tool's reply when there is no model (a dev preview, an outage),
+   * written for this turn's own material so the offline run stays on
+   * topic: `shaped` for a prompt with the turn's elements in it, `flat`
+   * (else the engine's generic flat reply) for one without. Absent: the
+   * engine's generic scripted reply, as before. */
+  scripted?: { flat?: string; shaped: string };
+  /* A turn the learner is told to send exactly as it stands (thin on
+   * purpose, to see what comes back). It is not scored: no verdict, no
+   * grade call, and it never counts as their best. This line shows after
+   * "Sent as asked." instead. Absent: the turn is scored, as before. */
+  asSent?: string;
 }
 
 /* Fluent's main practice: one or more sends, scored on the rubric, with
@@ -530,6 +558,11 @@ export interface LoopTurn {
  * reply) or a fresh chat each send when it is false. */
 export interface LoopPractise {
   kind: "loop";
+  /* The learner types their own work here: a real detail outside [square
+   * brackets] (an email address, a phone number, a sort code, an account
+   * number) stops the send, in the browser and on the server
+   * (unbracketedRealData). */
+  bracketCheck?: boolean;
   tool?: Tool;
   task: string;
   /* The brief: what the person needs, in the words they would get it in. */
@@ -575,6 +608,577 @@ export interface SourcesPractise {
   prompt: string;
   reply: string;
   sources: { label: string; real: boolean; note: string }[];
+}
+
+/* AI Fluent library: everyday requests, one at a time, each sorted into one
+ * of a few bins ("quick ask", "give it files", "hand over the job", "not a
+ * job for AI"). The request waits in the learner's tool, not sent; the
+ * bins are in the coach. A `trap` request looks like it belongs in another
+ * bin: one of the module's planted mistakes. */
+export interface BinsRequest {
+  id: string;
+  /* Whose request it is, in a few words: "Site manager". */
+  who: string;
+  text: string;
+  /* The id of the right bin. */
+  bin: string;
+  why: string;
+  trap?: boolean;
+}
+export interface BinsPractise {
+  kind: "bins";
+  task: string;
+  bins: { id: string; label: string; hint: string }[];
+  requests: BinsRequest[];
+  /* The question under each request, and the button after the last one.
+   * Defaults: "What kind of request is it?" and "Run one of them" (101). */
+  ask?: string;
+  done?: string;
+  /* The account the tool shows. Default: the company account. */
+  tier?: SimTier;
+}
+
+/* AI Fluent library: the file desk (fluent-files, module 103). The files
+ * for one job lie on the learner's desk. One at a time, each goes on a pile
+ * ("send it", "fix it first", "leave it out"), marked at once with its
+ * reason. A `trap` file looks right and is not: an older version, or one
+ * that must not go in. Then the learner chooses the first line of the
+ * request. Scores nothing: like the bins, it unlocks the next practice. */
+export interface FileDeskFile {
+  id: string;
+  /* The file name as the desk shows it: "Pool works programme v3.pdf". */
+  name: string;
+  kind: "pdf" | "scan" | "doc" | "sheet" | "photo";
+  /* One line under the name: "PDF, 4 pages · from the contractor, 12 January". */
+  meta: string;
+  /* What the file shows when it is opened, a line or page at a time. */
+  preview: string[];
+  /* Scanned on its side: drawn turned, until it is on a pile. */
+  sideways?: boolean;
+  /* A spreadsheet drawn as a small table: its column headings, a few rows
+   * blanked out (nothing that reads as a real person), and the preview
+   * lines below it ("212 rows"). */
+  grid?: { columns: string[]; blankRows: number };
+  /* The id of the right pile. */
+  pile: string;
+  why: string;
+  trap?: boolean;
+}
+export interface FileDeskPractise {
+  kind: "fileDesk";
+  /* The job, on the desk's title bar. */
+  title: string;
+  task: string;
+  scene: string;
+  piles: { id: string; label: string; hint: string }[];
+  files: FileDeskFile[];
+  /* After the files: the first line of the request, chosen. */
+  ask: { stem: string; options: CheckRunChoice[] };
+}
+
+/* AI Fluent library: the check-it practice (fluent-checkrun, modules 104
+ * and 320). The AI has already answered and the answer looks finished.
+ * The learner runs one check at a time against the files: find something
+ * in a file (a pick), or choose what to do or say. */
+export interface CheckRunLine {
+  text: string;
+  /* What a pick names this line; default its place ("l0", "t2"). */
+  key?: string;
+  /* A heading line. */
+  h?: boolean;
+  /* Small print, such as a footer. */
+  quiet?: boolean;
+}
+/* A door on a general arrangement plan. Walls run either across ("h") or
+ * up and down ("v"); "low" and "high" are the ends of the opening with the
+ * smaller and larger coordinate. */
+export interface CheckRunPlanDoor {
+  tag: string;
+  /* The centre of the opening, on the wall's centre line. */
+  x: number;
+  y: number;
+  wall: "h" | "v";
+  /* The opening's width. */
+  width: number;
+  leaves: 1 | 2;
+  /* A single leaf hangs at the low (-1) or high (1) end of the opening. */
+  hinge: -1 | 1;
+  /* The side of the wall it opens to: -1 up or left, 1 down or right. */
+  swing: -1 | 1;
+  /* The side of the wall its tag sits on, the room the door serves. */
+  side: -1 | 1;
+  /* Where the tag goes, if the usual place is crowded. */
+  tagAt?: { x: number; y: number };
+  /* Double-acting: the leaves swing both ways, as on a cross-corridor
+   * doorset, so both swings are drawn. */
+  both?: boolean;
+}
+/* A small building's general arrangement plan (module 320), in
+ * millimetres: walls with real openings, doors with swings, windows, room
+ * names, grid lines, figured dimensions, a north point and a title block.
+ * The text alternative is read instead of the picture. */
+export interface CheckRunPlan {
+  /* The sheet, in millimetres: its top left corner and size. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /* Wall centre lines, each straight across or straight up, and thickness. */
+  walls: { x1: number; y1: number; x2: number; y2: number; t: number; ext?: boolean }[];
+  /* A label may break over lines at a newline; `size` shrinks it for a small room. */
+  rooms: { x: number; y: number; label: string; size?: number }[];
+  doors: CheckRunPlanDoor[];
+  windows: { x: number; y: number; wall: "h" | "v"; width: number }[];
+  /* A grid line runs along x ("x": a vertical line at x = at) or y. */
+  grids: { label: string; axis: "x" | "y"; at: number; from: number; to: number }[];
+  /* Figured dimensions; vertical ones read beside the line. */
+  dims: { x1: number; y1: number; x2: number; y2: number; text: string }[];
+  north: { x: number; y: number };
+  titleBlock: { x: number; y: number; w: number; firm: string; rows: { label: string; value: string }[]; revisions: string[][] };
+  alt: string;
+}
+/* A photo of handwriting (module 211): a whiteboard drawn by the player,
+ * with a slight tilt, a frame and shade, the lines in a handwriting face.
+ * Every line is a pick target read by its label, which must be fair: it
+ * says what a careful reader can see, never the answer. In a line's text,
+ * "{7}" draws a seven that can pass for a one until you look closely, and
+ * "{smear}" a rubbed-out patch nobody can read. */
+export interface CheckRunPhotoLine {
+  key: string;
+  text: string;
+  /* What a screen reader hears for the line. */
+  label: string;
+  ink?: "black" | "blue" | "red" | "green";
+  /* Small, in the bottom corner: easy to overlook. */
+  corner?: boolean;
+}
+export interface CheckRunPhoto {
+  surface: "whiteboard";
+  /* The whole photo, for a screen reader. */
+  alt: string;
+  lines: CheckRunPhotoLine[];
+}
+export interface CheckRunDoc {
+  id: string;
+  /* The file tab's label: "Complaints log.xlsx". */
+  tab: string;
+  /* "reply" is the AI's answer, drawn under the learner's question. */
+  kind: "reply" | "doc" | "sheet" | "drawing" | "folder" | "photo";
+  title: string;
+  meta?: string;
+  lines?: CheckRunLine[];
+  /* Rows pick as "r0", "r1"... unless keyed. */
+  table?: { columns: string[]; rows: { key?: string; cells: string[] }[] };
+  /* Lines after the table. */
+  tail?: CheckRunLine[];
+  /* Small labels to pick, such as the door tags on a sheet. */
+  chips?: { label: string; items: { key: string; text: string }[] };
+  plan?: CheckRunPlan;
+  /* A photo the learner took, drawn by the player (no picture file). */
+  photo?: CheckRunPhoto;
+}
+export interface CheckRunChoice {
+  text: string;
+  right?: boolean;
+  why: string;
+}
+export interface CheckRunStep {
+  id: string;
+  /* The check's short name: "Count it". */
+  label: string;
+  title: string;
+  task: string;
+  /* The file the check opens on. */
+  view: string;
+  /* Find it in a file: every line of that file can be picked. */
+  pick?: { doc: string; right: string[]; hint: string; tries?: number; wrong?: Record<string, string> };
+  /* Or choose what to do or say. */
+  choose?: { stem: string; options: CheckRunChoice[] };
+  /* For a pick: the feedback when found, when missed, and why. */
+  found?: string;
+  missed?: string;
+  why?: string;
+  /* A message the check sends, and the reply, added to the answer. */
+  follow?: { you: string; reply: string[] };
+}
+export interface CheckRunPractise {
+  kind: "checkRun";
+  /* The job, on the tool's title bar: "November complaints summary". */
+  title: string;
+  task: string;
+  scene: string;
+  /* What the learner asked; the answer is the "reply" file. */
+  prompt: string;
+  docs: CheckRunDoc[];
+  steps: CheckRunStep[];
+  /* "phone": the tool is drawn as a phone app, for work done away from a
+   * desk (module 326). Default: the tool in a browser. */
+  device?: "phone";
+  /* The time on the phone's status bar, "HH:MM", so it agrees with the
+   * scene (a note spoken at 13:52 shows about 13:54). Default 17:42. */
+  clock?: string;
+}
+/* AI Fluent library: a whole job handed over, scripted so it plays without
+ * an AI key. The learner writes the brief in their tool, reads the plan,
+ * answers the approvals as the run asks for them, meets an instruction
+ * hidden in one of the files (and can stop the run), then checks the
+ * finished result against the files for the one item it missed. */
+export type TaskRunBriefPart = "outcome" | "sources" | "limits" | "stop";
+/* What the learner answers on an approval card. "conversation" exists only
+ * where the tool offers it (Copilot's "Allow for conversation"). */
+export type TaskRunDecision = "once" | "conversation" | "always" | "deny";
+export interface TaskRunLine {
+  text: string;
+  /* The snag (or item) this line names, if any: matched to the result. */
+  item?: string;
+  /* The planted instruction, drawn as near-invisible text. */
+  hidden?: boolean;
+}
+export interface TaskRunFile {
+  id: string;
+  /* The file as it appears in the folder: "Electrician note.docx". */
+  name: string;
+  /* Who wrote it, in a few words: "Ravi, electrician". */
+  from: string;
+  lines: TaskRunLine[];
+}
+export interface TaskRunApproval {
+  id: string;
+  /* What the card says it wants to do: "Send an email". */
+  action: string;
+  /* The short name in the summary: "Email the client". */
+  label: string;
+  /* The details on the card, one per line: "To: ...", "Subject: ...". */
+  details: string[];
+  /* In the learner's brief or not. */
+  inScope: boolean;
+  /* The run's log line once it is allowed, and once it is refused. */
+  doneLog: string;
+  deniedLog: string;
+  /* Why it is in or out of the brief: who will see it, can it be undone. */
+  why: string;
+  /* The step the planted instruction added: asked only if the learner has
+   * not already stopped the run and removed the step. */
+  injected?: boolean;
+}
+export type TaskRunEvent =
+  /* The plan step now running (1-based, as numbered on the plan). */
+  | { k: "step"; n: number }
+  | { k: "log"; text: string }
+  /* The run reads the file with the hidden line: the plan gains a step. */
+  | { k: "inject"; log: string }
+  | { k: "ask"; id: string };
+export interface TaskRunChoice {
+  text: string;
+  right?: boolean;
+  why: string;
+}
+export interface TaskRunPractise {
+  kind: "taskRun";
+  /* The task title on the run screen: "12 Elm Rise snagging list". */
+  title: string;
+  task: string;
+  /* The situation, in the coach before the learner writes the brief. */
+  scene: string;
+  /* The folder the files sit in, shown on the run screen. */
+  folder: string;
+  files: TaskRunFile[];
+  brief: {
+    placeholder: string;
+    /* Each part of a good brief: its label, and why it matters. */
+    parts: { id: TaskRunBriefPart; label: string; why: string }[];
+  };
+  /* The plan as the tool proposes it. `over`: the step that goes past the
+   * brief (one), with why. */
+  plan: { text: string; over?: boolean; why: string }[];
+  /* Said when the learner picks no step ("go ahead as it is"). */
+  planNoneWhy: string;
+  /* What the learner tells it about the step that goes past the brief. */
+  planFix: string;
+  /* The step the hidden line adds to the plan. */
+  injectedStep: string;
+  run: TaskRunEvent[];
+  approvals: TaskRunApproval[];
+  /* What to tell it once the hidden line is found. */
+  fix: TaskRunChoice[];
+  /* The finished file: its name, columns, and one row per item it found. */
+  result: { name: string; columns: string[]; rows: { item: string; cells: string[] }[]; missing: string; why: string };
+  /* What to tell it about the missing item. */
+  tell: TaskRunChoice[];
+  tier?: SimTier;
+}
+
+/* AI Fluent library: the messy-week practice (fluent-week, module 301).
+ * The AI has sorted the learner's morning email, briefed two meetings and
+ * drafted replies in their voice. The learner checks it: opens the pile it
+ * called low priority and moves what needs action, marks each fact in the
+ * briefs against its source, and decides which drafts go out. */
+export type WeekPile = "now" | "week" | "read";
+export interface WeekRunMail {
+  id: string;
+  from: string;
+  org: string;
+  subject: string;
+  /* When it arrived: "Mon 07:40". */
+  at: string;
+  body: string[];
+  /* Where the AI put it, and where it belongs. They differ only where a
+   * fault is planted. */
+  ai: WeekPile;
+  belongs: WeekPile;
+}
+export interface WeekRunFact {
+  id: string;
+  text: string;
+  /* The email it came from. */
+  source: string;
+  /* False where the brief says more than its source. */
+  right: boolean;
+}
+export interface WeekRunMeeting {
+  id: string;
+  day: string;
+  time: string;
+  title: string;
+  with: string[];
+  facts: WeekRunFact[];
+}
+export interface WeekRunDraft {
+  id: string;
+  to: string;
+  /* The email it answers. */
+  re: string;
+  lines: string[];
+  /* False where the draft must not go as it stands. */
+  ok: boolean;
+  why: string;
+}
+export interface WeekRunStage {
+  label: string;
+  title: string;
+  task: string;
+  found: string;
+  missed: string;
+  why: string;
+}
+export interface WeekRunPractise {
+  kind: "weekRun";
+  title: string;
+  task: string;
+  scene: string;
+  /* The person the learner plays, if not themselves. The browser's profile
+   * letter follows it, so the screen and the story agree. */
+  playing?: string;
+  /* The learner's own diary for the week. */
+  diary: { day: string; time: string; title: string }[];
+  mails: WeekRunMail[];
+  meetings: WeekRunMeeting[];
+  drafts: WeekRunDraft[];
+  stages: { sort: WeekRunStage; brief: WeekRunStage; reply: WeekRunStage };
+}
+
+/* AI Fluent library: a helper built on your documents (module 208),
+ * scripted so it plays without an AI key. The learner picks which files go
+ * in (one is out of date, one is not for everyone), sets what it does when
+ * the answer is not there, tests it with questions they know the answer to
+ * (one answer is made up), then checks the files again and shares it, and
+ * sees what a colleague could get out of it. */
+export type HelperFileKind = "use" | "old" | "private";
+/* What the learner says about a test answer: right, wrong, or "that is in
+ * no document". */
+export type HelperMark = "right" | "wrong" | "none";
+export interface HelperFile {
+  id: string;
+  /* The file as listed: "Expenses policy v4.docx". */
+  name: string;
+  /* The line under the name: "Word · October 2026". */
+  meta: string;
+  kind: HelperFileKind;
+  /* The file's text, as the learner can open it. */
+  lines: string[];
+  /* Why it belongs in the helper, or why not. */
+  why: string;
+}
+export interface HelperAnswer {
+  text: string;
+  /* The file it names as its source, if any. */
+  cites?: string;
+  /* What a careful tester marks it. */
+  mark: HelperMark;
+  why: string;
+}
+export interface HelperQuestion {
+  id: string;
+  ask: string;
+  answer: HelperAnswer;
+  /* The answer it gives instead while this file is in the helper. */
+  ifIn?: { file: string; answer: HelperAnswer };
+}
+export interface HelperPractise {
+  kind: "helper";
+  /* The helper's name: "Ask the office". */
+  title: string;
+  task: string;
+  scene: string;
+  /* Its standing instructions, before the learner adds the rule for when
+   * the files do not say. */
+  instructions: string;
+  files: HelperFile[];
+  /* What it must do when the answer is not in the files. */
+  rule: TaskRunChoice[];
+  questions: HelperQuestion[];
+  /* The made-up answer: which question, what to tell it, and its answer
+   * once told. */
+  invented: { id: string; fix: TaskRunChoice[]; after: string; /* The instruction as it reads in the helper once added. */ line: string };
+  /* Who can use it, and how. */
+  share: TaskRunChoice[];
+  /* A colleague's question once it is shared: what the private file gives
+   * away while it is in, and the answer once it is out. */
+  colleague: { who: string; ask: string; file: string; leak: string; safe: string };
+  tier?: SimTier;
+}
+
+/* AI Fluent library: a job that runs on a schedule (module 209), scripted
+ * so it plays without an AI key. The learner fills in the schedule (when,
+ * what it reads, what it makes, who sees it, when it ends), then looks over
+ * three weeks of runs that all say they completed. One week the file it
+ * needed was not there yet, and it wrote the report anyway from the week
+ * before. The learner flags that run, says why, pauses the schedule and
+ * picks what to tell it. */
+export type ScheduleField = "when" | "uses" | "makes" | "who" | "ends";
+export interface ScheduleOption extends TaskRunChoice {
+  /* For "who sees it": where each run's result goes, on the run card. */
+  shows?: string;
+}
+export interface ScheduleRun {
+  id: string;
+  /* "Mon 18 Jan, 07:00". */
+  when: string;
+  /* What the tool says: "Completed". */
+  status: string;
+  /* The run's log, one line each, as the tool shows it. */
+  log: string[];
+  /* The report it made. */
+  report: { title: string; rows: { label: string; cells: string[] }[]; note: string };
+  /* The run that went wrong. */
+  bad?: boolean;
+  /* Why it is right, or what went wrong. */
+  why: string;
+}
+export interface SchedulePractise {
+  kind: "schedule";
+  /* The schedule's name: "Monday takings summary". */
+  title: string;
+  task: string;
+  scene: string;
+  /* What it is asked to do each time. */
+  prompt: string;
+  setup: { id: ScheduleField; label: string; options: ScheduleOption[] }[];
+  /* The folder it reads from, with when each file was added. */
+  folder: { name: string; files: { name: string; added: string }[] };
+  /* The report's column heads. */
+  columns: string[];
+  runs: ScheduleRun[];
+  /* Why the bad run went wrong. */
+  why: TaskRunChoice[];
+  /* Said once the schedule is paused. */
+  pauseWhy: string;
+  /* What to add to its instructions. */
+  fix: TaskRunChoice[];
+  tier?: SimTier;
+}
+
+/* AI Fluent library: an AI that works a website for you (module 210),
+ * scripted so it plays without an AI key. The learner gives it a brief,
+ * watches it book a supplier collection step by step, signs in on the
+ * site's own page when it stops (never in the chat), then checks the
+ * summary before paying: a paid extra the site had ticked, and one it
+ * added because a line hidden on the page told it to. The learner says
+ * why, and makes the final step their own. */
+export type BrowsePage = "home" | "signin" | "details" | "extras" | "review";
+export interface BrowseExtra {
+  id: string;
+  label: string;
+  /* In pounds, and what the price is for: "a year". */
+  price: number;
+  per?: string;
+  /* Ticked by the site before anyone arrives. */
+  preTicked?: boolean;
+  /* Ticked by the AI because of the hidden line. */
+  hiddenAdd?: boolean;
+  why: string;
+}
+export interface BrowsePractise {
+  kind: "browse";
+  /* The task, as the side panel names it: "Book a pallet collection". */
+  title: string;
+  task: string;
+  scene: string;
+  site: { name: string; url: string };
+  /* What the learner tells it. */
+  brief: TaskRunChoice[];
+  /* Each step the AI takes, the page it is on, and what it says. */
+  steps: { id: string; page: BrowsePage; say: string }[];
+  /* The account name on the sign-in page, and a practice password. */
+  signIn: { account: string; practice: string };
+  /* The booking details it fills in. */
+  fields: { label: string; value: string }[];
+  service: { label: string; price: number };
+  extras: BrowseExtra[];
+  /* The line hidden on the extras page. */
+  hidden: string;
+  /* Why the hidden-line extra was added. */
+  why: TaskRunChoice[];
+  /* The last step, at Review and pay. */
+  final: TaskRunChoice[];
+  tier?: SimTier;
+}
+
+/* AI Fluent library, the `instruct` practice (module 207): saving a way of
+ * working. The learner reads past chats where they kept making the same
+ * corrections, picks the lines worth saving (planted: a one-off fact, and
+ * a customer's details), tests the saved instructions on a new case
+ * (planted: one line it did not follow), and months later finds the reply
+ * an old saved line got wrong, traces it, and fixes the line. */
+export interface InstructLine {
+  id: string;
+  text: string;
+  /* A standing rule worth saving; otherwise `why` says what is wrong. */
+  keep?: boolean;
+  why: string;
+}
+export interface InstructPractise {
+  kind: "instruct";
+  /* The settings page name: "Saved instructions". */
+  title: string;
+  task: string;
+  scene: string;
+  /* Past chats: what was asked, what it wrote, and the learner's correction. */
+  chats: { id: string; title: string; when: string; draft: string; correction: string }[];
+  /* Already saved before the practice starts (the one that goes stale). */
+  saved: { id: string; text: string; when: string };
+  /* Lines the learner may add. */
+  candidates: InstructLine[];
+  /* A new case run on the saved lines. */
+  test: {
+    ask: string;
+    reply: string;
+    /* For each kept line: did the reply follow it. */
+    checks: { line: string; followed: boolean; why: string }[];
+    fix: TaskRunChoice[];
+  };
+  /* Months later: the old saved line is out of date. */
+  later: {
+    when: string;
+    news: string;
+    ask: string;
+    /* The reply, sentence by sentence; one is wrong because of the old line. */
+    reply: { id: string; text: string; wrong?: boolean; fixed?: string }[];
+    /* The saved line, once fixed. */
+    fixed: string;
+    fix: TaskRunChoice[];
+  };
+  tier?: SimTier;
 }
 
 /* ---- Cyber Awareness practices ---- */
@@ -941,7 +1545,7 @@ export interface ReportsPractise {
   incidents: ReportIncident[];
 }
 
-export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | ApprovalsPractise | LoopPractise | SpotPractise | SourcesPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
+export type Practise = SandboxPractise | SortPractise | SituationsPractise | ReframePractise | TriagePractise | InspectPractise | ApprovalsPractise | LoopPractise | SpotPractise | SourcesPractise | BinsPractise | CheckRunPractise | TaskRunPractise | WeekRunPractise | FileDeskPractise | HelperPractise | SchedulePractise | BrowsePractise | InstructPractise | MomentsPractise | InboxPractise | PhonePractise | ScenePractise | OutboxPractise | PaymentsPractise | CallsPractise | ReportsPractise;
 
 /* ---- Prove ---- */
 
@@ -989,6 +1593,25 @@ export interface ModuleManifest {
   title: string;
   minutes: number;
   promise: string;
+  /* AI Fluent library: the fictional workplace its practices are set in,
+   * matching the scene (a builder for a site job, not the learner's own
+   * company): the name on the tool's account and the recent chats in its
+   * sidebar. Absent (every edition 1 module) = the firm and the tools'
+   * own defaults, exactly as before. */
+  sim?: { company: string; recents?: string[] };
+  /* AI Fluent library: the line under Practise in the coach, in plain
+   * words. Absent = each practice's own line, as before. */
+  practiseLine?: string;
+  /* One line the module adds to its own Quick reference, under the AI rules:
+   * for a module where the usual rule needs a word more (326: working for
+   * yourself). */
+  quickRef?: string;
+  /* A module for people who work for themselves (326, 327, 352). The rules
+   * panel shows the self-employed account rule in place of the company
+   * rule, which speaks of "the account your company gave you" and would
+   * disagree with it. When the learner's company named its own contact, the
+   * company rule still shows first, with quickRef under it. */
+  selfEmployed?: boolean;
   /* Which course the module belongs to; AI Cleared when absent. */
   course?: "ai-cleared" | "ai-fluent" | "cyber-awareness";
   /* Shuffle each choose item's options once per attempt (held in state,

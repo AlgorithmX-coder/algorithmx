@@ -1,3 +1,4 @@
+import type { StopNote } from "@/app/corporate-v2/tools/types";
 /* The Word surface's props. Everything on screen comes in through these;
  * the surface draws what Word draws and calls back. No course wording. */
 
@@ -57,6 +58,9 @@ export type WordCopilotProps = {
   actionButton?: boolean;
   /** The licence line at the foot of an empty pane, e.g. "M365 Copilot". */
   plan?: string;
+  /** Why the last send was stopped, right above the composer (a course
+   * line, not Word's; ComposerStop in tools/shared.tsx). */
+  stop?: StopNote;
 };
 
 /** "Draft with Copilot" at the top of a blank page. */

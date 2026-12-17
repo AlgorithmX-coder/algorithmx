@@ -103,7 +103,7 @@ export const FLUENT_MODULE_7: ModuleManifest = {
         },
         {
           kind: "sources",
-          task: "Here is the sources list a colleague got for the same question. One of the four does not exist. Mark it.",
+          task: "A colleague asked the same question, and their request for the sources is in the box. Send it to get the list they were given, then mark the one source of the four that does not exist.",
           prompt: "List the sources for that answer with publisher, title and date.",
           reply: "Here are the sources:\n\n1. Late Payment of Commercial Debts (Interest) Act 1998, legislation.gov.uk\n2. GOV.UK, Late commercial payments: charging interest and debt recovery\n3. Bank of England, Bank Rate, bankofengland.co.uk\n4. Federation of Small Businesses, Late Payment Interest Calculator Handbook 2026, page 14\n\nI am confident in all four.",
           sources: SOURCES,

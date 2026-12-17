@@ -32,4 +32,8 @@ export type SoftwareLearnProps<K extends LearnScreen["kind"]> = {
   /* Sets the coach. Call it from an effect keyed on the screen's own state,
    * not on every render. The player clears it when the screen changes. */
   setCoach: (coach: LearnCoach | null) => void;
+  /* A library module's own fictional workplace (manifest.sim): the
+   * software shows its company and its recent chats, never the default
+   * practice company's. Absent on edition 1 and the other courses. */
+  sim?: { company: string; recents?: string[] };
 };
