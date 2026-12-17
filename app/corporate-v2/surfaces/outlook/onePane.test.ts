@@ -65,7 +65,10 @@ describe("the narrow rule in the CSS", () => {
 
   it("leaves the shared inbox Outlook's stylesheet alone", () => {
     const shared = readFileSync("app/corporate-v2/inbox/outlook.css", "utf8");
-    expect(shared).not.toMatch(/olxmain|data-show|olx-back/);
+    expect(shared).not.toMatch(/olxmain|olx-back/);
+    /* The inbox's own Outlook has its own one-pane rule there, kept off this surface. */
+    const lines = shared.split(/\r?\n/).filter((l) => l.includes("[data-show"));
+    for (const l of lines) expect(l).toMatch(/^\s*\.ibo:not\(\.olx\) /);
   });
 });
 

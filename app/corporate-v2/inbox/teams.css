@@ -893,3 +893,91 @@
   text-overflow: ellipsis;
   pointer-events: none;
 }
+
+/* A window as narrow as a phone shows one pane at a time, as the Teams
+ * phone app does: the chat filling the width with a back arrow to the
+ * chat list, or the list (data-show, from the surface). At or under 700px
+ * the 236px list would leave the chat under 400px. The back arrow shows
+ * only then. */
+.ibt-back {
+  display: none;
+}
+@container ibt (max-width: 700px) {
+  .ibt[data-show="chat"] .ibt-list,
+  .ibt[data-show="list"] .ibt-conv {
+    display: none;
+  }
+  .ibt[data-show="list"] .ibt-list {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    border-right: 0;
+  }
+  .ibt[data-show="chat"] .ibt-back {
+    display: grid;
+    margin-left: -8px;
+  }
+  .ibt[data-show] .ibt-conv-head {
+    gap: 8px;
+    padding-left: 12px;
+  }
+  .ibt[data-show] .ibt-name-head {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ibt[data-show] .ibt-conv-acts .ibt-pillbtn {
+    display: none;
+  }
+  /* the profile card spans the chat, under the header, so the address on
+   * it is never cut off at the window's edge */
+  .ibt[data-show] .ibt-name-wrap {
+    position: static;
+  }
+  .ibt[data-show] .ibt-pcard {
+    left: 8px;
+    right: 8px;
+    top: 60px;
+    width: auto;
+    max-width: 360px;
+  }
+  .ibt[data-show] .ibt-pcard-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The title bar. Search is centred on the window, so the company name by
+ * the avatar would run under it on a window up to about 900px wide. Up
+ * to 960px the name gives way (it already did at 820px); wider, a long
+ * name stops short of the search with an ellipsis. On a window as narrow as a
+ * phone the search box sits in the row instead of over it, so it never
+ * covers the avatar. */
+.ibt-me-org {
+  max-width: calc(50cqw - min(20cqw, 240px) - 177px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container ibt (max-width: 960px) {
+  .ibt-me-org {
+    display: none;
+  }
+}
+@container ibt (max-width: 500px) {
+  .ibt-search {
+    position: static;
+    transform: none;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0 6px;
+  }
+  .ibt-tb-right {
+    margin-left: 0;
+  }
+  .ibt-tb-right .ibt-tbi {
+    display: none;
+  }
+}
