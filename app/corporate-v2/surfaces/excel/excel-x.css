@@ -135,6 +135,10 @@
 }
 .w11 .xl-stab {
   user-select: none;
+  /* a press and hold opens the sheet-tab menu (Excel.tsx), not the
+   * browser's own callout */
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* ---------- the grid ---------- */
@@ -343,6 +347,8 @@
   top: 22%;
   transform: translateX(-50%);
   width: 434px;
+  /* inside a window as narrow as a phone */
+  max-width: calc(100% - 16px);
   background: #fff;
   border: 1px solid #a8a8a8;
   border-radius: 8px;
@@ -425,4 +431,61 @@
 .xlx .xlx-dbtn[data-default="true"] {
   border: 2px solid #0078d7;
   background: #e5f1fb;
+}
+
+/* Narrow windows (a phone). The search box keeps to one line and, below
+   640px, folds to its icon. The ribbon tabs drop
+   whole from the end rather than show half a word: the tab list wraps,
+   and only its first line is shown. */
+.xlx-search-ph {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w11.xlx .xl-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 32px;
+}
+@container xlx (max-width: 640px) {
+  .w11.xlx .xl-tb-search {
+    flex: none;
+    min-width: 0;
+    margin-left: auto;
+    padding: 0 6px;
+  }
+  .w11.xlx .xl-search {
+    width: auto;
+    padding: 0 7px;
+  }
+  .xlx-search-ph {
+    display: none;
+  }
+}
+@container xlx (max-width: 640px) {
+  .w11.xlx .xl-tb-user {
+    display: none;
+  }
+}
+
+/* As narrow as a phone the title bar keeps to the window: the window
+   buttons and the file name (already squeezed to nothing) go, and so does
+   the Quick Access chevron. If it is still too tight, the Quick Access
+   group gives way first, so the profile picture is never cut. */
+@container xlx (max-width: 640px) {
+  .w11.xlx .xlx-caps,
+  .w11.xlx .xl-tb-name,
+  .w11.xlx .xl-qat-chev {
+    display: none;
+  }
+  .w11.xlx .xl-tb-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .w11.xlx .xl-tb-right {
+    flex: none;
+  }
 }

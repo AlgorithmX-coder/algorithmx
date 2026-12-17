@@ -48,7 +48,7 @@ const LOOK_HOW: Record<Look, string> = {
   pill: "Click the name in the To line.",
   more: "Click the + count in the To line.",
   open: "Click the attachment.",
-  unhide: "Open the attachment, then right-click a sheet tab.",
+  unhide: "Open the attachment, then right-click a sheet tab, or press and hold it.",
   select: "Open the attachment, then select the words across a black box.",
   audience: "Click who the link works for, under File link settings.",
 };

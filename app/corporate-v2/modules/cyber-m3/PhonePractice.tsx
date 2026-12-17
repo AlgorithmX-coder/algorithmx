@@ -22,6 +22,7 @@
  * in the coach. Every word of course content and every verdict comes from
  * the manifest and the live player (ClearedPlayer.tsx, "phone" screen). */
 
+import "@/app/corporate-v2/inbox/inbox.css";
 import "./cyber-m3.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PhoneAction, PhoneEvent, PhonePractise } from "@/app/ai-cleared/engine/types";
@@ -43,6 +44,7 @@ import { TB_ICON, WinDesk } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { ToastStack, WinToast } from "@/app/corporate-v2/surfaces/windows/Toast";
 import { AppIcon as WinAppIcon } from "@/app/corporate-v2/inbox/icons";
 import { TeamsAvatar, TeamsSurface } from "@/app/corporate-v2/surfaces/teams";
+import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { SignInRequest } from "./SignInRequest";
 import {
   arrivalGap,
@@ -298,6 +300,12 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
     setToastShut(true);
   };
   const showWam = desk && isOwnSignIn(ev) && !pick && !wamShut && !!number;
+  /* A narrow screen shows the laptop or the iPhone, one at a time
+   * (inbox/deskSide.tsx): a moment at the desk starts on the laptop, any
+   * other on the iPhone. While your own sign-in waits, the prompt puts a
+   * dot on the iPhone, and the iPhone side repeats the number the laptop
+   * shows, so it can be read while you type it. */
+  const sides = useDeskSwitch(desk ? "computer" : "phone", `${at}:${summary}`, { phone: desk && isOwnSignIn(ev) && !pick, computer: desk && !pick });
   const overlay = (
     <>
       {showWam && (
@@ -424,7 +432,8 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
   }, [summary, at, pick, picks, ev, kind, pp, total, eyebrow, manifest.title, fill, label, choose, goTo, onBack, onComplete, setCoach]);
 
   return (
-    <div className="cm3" data-desk={desk} data-summary={summary}>
+    <div className="cm3" data-desk={desk} data-summary={summary} data-side={sides.side} data-peek={showWam || undefined}>
+      {sides.sw}
       <div className="cm3-monitor">
         <WinDesk
           apps={[
@@ -448,6 +457,11 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
         </WinDesk>
         <div className="cm3-dim" />
       </div>
+      {showWam && (
+        <div className="cm3-peek" aria-hidden="true">
+          Number on your laptop <b>{number}</b>
+        </div>
+      )}
       <div className="cm3-phone">
         <IPhone time={time} tone={tone} statusLeft={statusLeft} buzz={buzz} label="Your phone">
           <div className="cm3-scr">
