@@ -51,6 +51,10 @@ function listInfo(blocks: WordBlock[]) {
 
 type DocProps = Pick<WordSurfaceProps, "blocks" | "pick" | "picked" | "onPick" | "onSelectText" | "onBlockClick" | "highlight"> & {
   zoom: number;
+  /** Mobile View: each page's text reflowed to the width at full size
+   * (word.css, data-reflow). Pages are still dealt as A4, so "Page 2 of 3"
+   * means the same. */
+  reflow?: boolean;
   canvasRef: RefObject<HTMLDivElement | null>;
   /** A paragraph to bring into view and show selected (a citation). */
   cited: string | null;
@@ -207,8 +211,8 @@ export function WordDocument(p: DocProps) {
       </div>
       <div className="wdx-pages" data-pick={p.pick || undefined} onMouseUp={selectionUp}>
         {pages.map((pg, i) => (
-          <div key={i} className="wdx-pagebox" style={{ width: PAGE_W * zoom, height: PAGE_H * zoom }}>
-            <div className="wdx-page" style={{ zoom }}>
+          <div key={i} className="wdx-pagebox" style={p.reflow ? undefined : { width: PAGE_W * zoom, height: PAGE_H * zoom }}>
+            <div className="wdx-page" style={p.reflow ? undefined : { zoom }}>
               <i className="wdx-crop" data-c="tl" />
               <i className="wdx-crop" data-c="tr" />
               <div className="wdx-text">{pg.map((b) => block(b, true))}</div>

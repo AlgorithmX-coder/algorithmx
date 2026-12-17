@@ -2,7 +2,10 @@
  * verbatim from the page this one replaces (CorporateLanding.tsx and the
  * components it imports), in page order. Generated from the landing lab's
  * corporate-content.js on 2026-11-21; nothing here is invented. Conditions
- * (checkoutLive variants) are applied by the component, not here. */
+ * (checkoutLive variants) are applied by the component, not here. AI
+ * Cleared's module count and length come from app/ai-cleared/salesFacts.ts. */
+
+import { clearedLength, clearedModuleCount } from "@/app/ai-cleared/salesFacts";
 
 export const AXC = {
   nav: {
@@ -254,7 +257,7 @@ export const AXC = {
         name: "AI Cleared",
         tag: "Use AI safely",
         who: "Every member of staff",
-        time: "5 modules, about 90 minutes",
+        time: `${clearedModuleCount} modules, ${clearedLength}`,
         accent: "#0a7085",
         intro: "Teaches your whole company to use Copilot, ChatGPT, Gemini and Claude with work data in the right account, and to get the answer when the data cannot go in. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
         modules: [

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { K } from "./engine/tokens";
 import { TRACK_LABEL, type Tool, type Track } from "./engine/types";
 import { COURSES, type CourseSlug } from "./engine/courses";
+import { CountWord, aboutLength, courseLengthLine, totalMinutes } from "./engine/courseLength";
 import type { CourseMapEntry } from "./engine/ClearedPlayer";
 import Frame from "./Frame";
 import CourseAside from "./CourseAside";
@@ -9,7 +10,6 @@ import TrackChange from "./TrackChange";
 import ToolSwitch from "@/app/ai-fluent/ToolSwitch";
 import { FLUENT_TOOL_CHANGE } from "@/app/ai-fluent/toolGate";
 
-const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /* The course home for every course: a progress ring, the modules as
  * glass cards with their state, the playbook on Fluent, and, on the
@@ -30,6 +30,7 @@ export default function ConsoleHome({
   course = "ai-cleared",
   playbookCount,
   tool,
+  addons = [],
 }: {
   learnerName: string;
   track: Track;
@@ -46,11 +47,19 @@ export default function ConsoleHome({
   /* The learner's AI tool, shown in the aside's "Where you practise" window
    * (AI Fluent and AI Cleared); AI Fluent also shows it top right with Change. */
   tool?: Tool;
+  /* AI Cleared's optional add-ons, picked by task. Outside the running
+   * order and the ring: they never count towards completion. */
+  addons?: { n: number; task: string; title: string; minutes: number; done: boolean }[];
 }) {
   const c = COURSES[course];
   const fluent = course === "ai-fluent";
   const done = modules.filter((m) => m.done).length;
-  const pct = Math.round((done / modules.length) * 100);
+  /* A course completed before new modules were added stays complete (see
+   * app/ai-cleared/engine/completion.ts): the ring shows it full, and the
+   * new modules are offered, never owed. */
+  const extra = complete ? modules.filter((m) => m.available && !m.done).length : 0;
+  const ringDone = complete ? modules.length : done;
+  const pct = Math.round((ringDone / modules.length) * 100);
   const r = 34;
   const circ = 2 * Math.PI * r;
   const next = modules.find((m) => m.n === resumeN);
@@ -79,7 +88,7 @@ export default function ConsoleHome({
             </linearGradient>
           </defs>
           <circle className="ch-ring-track" cx="44" cy="44" r={r} fill="none" stroke={K.edge} strokeWidth="7" />
-          <circle cx="44" cy="44" r={r} fill="none" stroke="url(#ring)" strokeWidth="7" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - done / modules.length)} transform="rotate(-90 44 44)" style={{ transition: "stroke-dashoffset 600ms ease" }} />
+          <circle cx="44" cy="44" r={r} fill="none" stroke="url(#ring)" strokeWidth="7" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - ringDone / modules.length)} transform="rotate(-90 44 44)" style={{ transition: "stroke-dashoffset 600ms ease" }} />
           <text x="44" y="49" textAnchor="middle" fontFamily="var(--font-geist-mono), monospace" fontSize="15" fontWeight="700" fill={K.ink}>{pct}%</text>
         </svg>
         <div>
@@ -88,12 +97,14 @@ export default function ConsoleHome({
           </h1>
           <p className="cf-note">
             {complete
-              ? "Every module done. The course is complete, and it is on your record."
+              ? extra
+                ? `The course is complete, and it is on your record. ${extra === 1 ? "One new module is" : `${CountWord(extra)} new modules are`} ready when you are.`
+                : "Every module done. The course is complete, and it is on your record."
               : next
-                ? `Next up: Module ${next.n}, ${next.title}, about ${next.minutes} minutes.`
+                ? `Next up: Module ${modules.indexOf(next) + 1}, ${next.title}, about ${next.minutes} minutes.`
                 : anyOpen
-                  ? `${WORDS[modules.length] ? WORDS[modules.length].charAt(0).toUpperCase() + WORDS[modules.length].slice(1) : modules.length} modules, ${c.length}.`
-                  : `Your seat is claimed. The modules open as they are released; ${c.length} in all.`}
+                  ? `${courseLengthLine(modules)}.`
+                  : `Your seat is claimed. The modules open as they are released; ${aboutLength(totalMinutes(modules))} in all.`}
           </p>
         </div>
       </div>
@@ -115,11 +126,13 @@ export default function ConsoleHome({
       )}
 
       <ol className="ch-list">
-        {modules.map((m) => {
+        {modules.map((m, i) => {
+          /* The list is the running order: the number shown is the place, the link the id. */
+          const place = i + 1;
           const state = m.done ? "done" : m.available ? (m.n === resumeN ? "next" : "open") : "locked";
           const inner = (
             <>
-              <span className={`ch-n ${state}`}>{m.done ? "✓" : m.n}</span>
+              <span className={`ch-n ${state}`}>{m.done ? "✓" : place}</span>
               <span className="ch-body">
                 <b>{m.title}</b>
                 {m.promise && <span className="ch-promise">{m.promise}</span>}
@@ -135,6 +148,27 @@ export default function ConsoleHome({
           );
         })}
       </ol>
+
+      {addons.length > 0 && (
+        <section className="ch-addons" aria-labelledby="ch-addons-h">
+          <h2 id="ch-addons-h" className="ch-addons-h">Add-ons for your work</h2>
+          <p className="ch-addons-lead">Optional, about 7 minutes each. Open the ones that match what you do: the account rule for that kind of work, the traps, one short practice, then three questions. They do not count towards your certificate.</p>
+          <ul className="ch-list">
+            {addons.map((a) => (
+              <li key={a.n}>
+                <Link href={`${c.base}/m/${a.n}`} className="ch-card ch-addon">
+                  <span className={`ch-n${a.done ? " done" : ""}`} aria-hidden="true">{a.done ? "✓" : "+"}</span>
+                  <span className="ch-body">
+                    <b>{a.task}</b>
+                    <small>{a.title} · {a.minutes} min · optional</small>
+                  </span>
+                  <span className={`ch-go${a.done ? " done" : ""}`}>{a.done ? "Done" : "Open"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <style>{`
         .ch-list { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -154,6 +188,10 @@ export default function ConsoleHome({
         .ch-cert-stamp { font-family: ${K.mono}; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: ${K.onAccent}; background: ${K.ok}; border-radius: 6px; padding: 5px 9px; white-space: nowrap; }
         .ch-cert-text { color: ${K.ink}; font-size: 15px; flex: 1 1 240px; }
         .ch-cert-go { color: ${K.ok}; font-weight: 600; white-space: nowrap; }
+        .ch-addons { margin-top: 34px; }
+        .ch-addons-h { margin: 0 0 4px; color: ${K.ink}; font-family: ${K.display}; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+        .ch-addons-lead { margin: 0; color: ${K.body}; font-size: 14.5px; line-height: 1.5; max-width: 62ch; }
+        .ch-addons .ch-list { margin-top: 14px; }
         .ch-promise { color: ${K.body}; font-size: 14px; line-height: 1.45; margin: 2px 0 3px; }
 
         /* AI Cleared (owner 2026-12-09, "designed better"): cool glass

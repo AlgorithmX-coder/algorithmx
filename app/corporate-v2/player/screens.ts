@@ -138,6 +138,7 @@ export function legacyPractiseScreens(pr: Practise): number {
     case "reframe": return pr.requests.length;
     case "triage": return pr.incidents.length;
     case "inspect": return 3;
+    case "approvals": return 1;
     case "loop": return 1 + pr.turns.length + (pr.playbook ? 1 : 0);
     default: return 1;
   }
@@ -177,5 +178,5 @@ export function withoutTapLine(heading: string): string {
 /* The line under Practise in the live player's rail. Copied from
  * ClearedPlayer.tsx line 921 (practiseSub), wording unchanged. */
 export function practiseSub(pr: Practise): string {
-  return pr.kind === "sandbox" ? "in the simulator" : pr.kind === "sort" ? "which tier is this" : pr.kind === "situations" ? "ten situations" : pr.kind === "reframe" ? `${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][pr.requests.length] ?? pr.requests.length} everyday requests` : pr.kind === "inspect" ? "a document to check" : pr.kind === "triage" ? "six incidents" : pr.kind === "loop" ? `${pr.turns.length} send${pr.turns.length === 1 ? "" : "s"}, scored on the rubric` : pr.kind === "spot" ? "find the planted mistake" : pr.kind === "moments" ? "spot the moment" : pr.kind === "inbox" ? "triage the inbox" : pr.kind === "phone" ? "a day of sign-in prompts" : pr.kind === "scene" ? "spot the risk" : pr.kind === "outbox" ? "check the outbox" : pr.kind === "payments" ? "a week of payment requests" : pr.kind === "calls" ? "a week of incoming calls" : pr.kind === "reports" ? "a day of reports to write" : "check the sources";
+  return pr.kind === "sandbox" ? "in the simulator" : pr.kind === "sort" ? "which tier is this" : pr.kind === "situations" ? "ten situations" : pr.kind === "reframe" ? `${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][pr.requests.length] ?? pr.requests.length} everyday requests` : pr.kind === "inspect" ? "a document to check" : pr.kind === "approvals" ? "a job to keep safe" : pr.kind === "triage" ? "six incidents" : pr.kind === "loop" ? `${pr.turns.length} send${pr.turns.length === 1 ? "" : "s"}, scored on the rubric` : pr.kind === "spot" ? "find the planted mistake" : pr.kind === "moments" ? "spot the moment" : pr.kind === "inbox" ? "triage the inbox" : pr.kind === "phone" ? "a day of sign-in prompts" : pr.kind === "scene" ? "spot the risk" : pr.kind === "outbox" ? "check the outbox" : pr.kind === "payments" ? "a week of payment requests" : pr.kind === "calls" ? (pr.calls.length === 1 ? "one incoming call" : "a week of incoming calls") : pr.kind === "reports" ? "a day of reports to write" : "check the sources";
 }

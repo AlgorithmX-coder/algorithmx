@@ -172,10 +172,10 @@ export const SECURED_AUTH: CourseAuthCopy = {
   home: "/cyber-secured",
   courseName: "Cyber Secured",
   copy: {
-    loginTitle: "Sign in to your firm",
-    loginSub: "Use the work email your firm invited.",
+    loginTitle: "Sign in to your company",
+    loginSub: "Use the work email your company invited.",
     signupTitle: "Create your account",
-    signupSub: "Use the work email your firm invited.",
+    signupSub: "Use the work email your company invited.",
     registeredNotice: "Account created. Sign in to open your courses.",
     submitLogin: "Sign in",
     submitSignup: "Create account",

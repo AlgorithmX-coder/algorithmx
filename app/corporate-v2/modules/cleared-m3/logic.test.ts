@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chooseForTool, fill, practisesOf, resolveTrack, DEFAULT_FIRM, TRACKS, type ReframePractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
-import { MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
+import { ADDON_LIST, MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 import { MODULE_3 } from "@/app/ai-cleared/manifests/module3";
 import { accountLine, accountOf, factsIn, nextLabel, optionState, pickLine, reframeTitle, reframeTone } from "./logic";
 
@@ -84,7 +84,8 @@ describe("Module 3, Get the answer without the data", () => {
 });
 
 describe("AI Cleared wording", () => {
-  const modules = MODULE_LIST.map((m) => getModule(m.n)!);
+  /* The optional add-ons are held to the same wording. */
+  const modules = [...MODULE_LIST, ...ADDON_LIST].map((m) => getModule(m.n)!);
   const all = JSON.stringify(modules);
 
   it("never frames a tool as approved or not, or reads a firm's own list", () => {

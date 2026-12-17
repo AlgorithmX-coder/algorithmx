@@ -44,14 +44,14 @@ describe("cleared M5 triage: the screens read Module 2's desks", () => {
       const c = deskContent(d);
       expect(c.clearPrompt, d).toMatch(/placeholder/);
       expect(c.clearPrompt, d).not.toMatch(/\{[A-Z]\}/);
-      expect(c.clearPrompt, d).not.toMatch(/20-45-77|sickness|£85,000|heart surgery/);
+      expect(c.clearPrompt, d).not.toMatch(/00-45-77|sickness|£85,000|heart surgery/);
     }
   });
   it("finance: the draft has Module 2's scripted reply; the bank line carries the bank details", () => {
     const c = deskContent("finance");
     expect(c.clearReply).toMatch(/\[contact name\]/);
-    expect(c.bankPrompt).toMatch(/sort code 20-45-77, account 31190046/);
-    expect(c.bankReply).toMatch(/20-45-77/);
+    expect(c.bankPrompt).toMatch(/sort code 00-45-77, account 31190046/);
+    expect(c.bankReply).toMatch(/00-45-77/);
     expect(deskContent("legal").clearReply).toBeNull();
   });
   it("HR: the reference names the people and the sickness absence", () => {

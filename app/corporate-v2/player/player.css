@@ -96,7 +96,10 @@
 /* ---- tiles: the four classes ---- */
 .cvp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
 .cvp-tiles[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cvp-tiles[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Two tiles sit side by side while the row is at least 392px wide (two
+ * 190px tiles and the gap), the same two equal columns as before; in a
+ * narrower row (a phone) they stack, rather than squeeze to about 109px. */
+.cvp-tiles[data-count="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
 .cvp-tile { border: 1px solid color-mix(in srgb, var(--cls) 18%, var(--cv2-line)); border-top: 3px solid var(--cls); border-radius: 10px; background: color-mix(in srgb, var(--cls) 7%, #fff); padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .cvp-tile b { font: 600 15px var(--cv2-display); color: var(--cv2-ink); }
 .cvp-tile p { margin: 0; font-size: 13.5px; color: var(--cv2-body); }
@@ -231,6 +234,17 @@
 .cvp-dots i[data-on] { background: var(--cv2-accent); }
 /* a sim item: its question framed in the coach */
 .cvp-coach-stem:not(.cvp-scenario) { padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--cv2-accent); background: var(--cv2-accent-soft); }
+/* a sim item: the window, with a copy of its question above it on a phone
+ * only (AI Cleared), so the learner knows what to look for before the coach */
+.cvp-sim { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.cvp-sim > :last-child { flex: 1; min-width: 0; min-height: 0; }
+.cvp-sim-ask { display: none; }
+@media (max-width: 1080px) {
+  .cv2[data-look="cleared"] .cvp-sim-ask { display: block; flex: none; padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--cv2-accent); background: var(--cv2-accent-soft); }
+  .cv2[data-look="cleared"] .cvp-sim-ask p { margin: 0; font-size: 14px; color: var(--cv2-ink); }
+  .cv2[data-look="cleared"] .cvp-sim-ask .cvp-sim-scenario { margin-bottom: 6px; }
+  .cv2[data-look="cleared"] .cvp-sim-ask .cvp-sim-stem { font-weight: 700; color: var(--cv2-accent-dark); }
+}
 @media (max-width: 1080px) {
   .cvp-qcard { padding: 22px 20px; border-left-width: 5px; border-radius: 14px; }
   .cvp-opts[data-place="main"] { margin-top: 18px; }
@@ -454,6 +468,16 @@
   .cv2[data-look="fluent"] { grid-template-rows: auto minmax(0, 1fr); }
   .cv2[data-look="fluent"] .cv2-top { flex-wrap: wrap; padding: 10px 14px; row-gap: 8px; }
   .cv2[data-look="fluent"] .cv2-sep { display: none; }
+}
+
+/* AI Cleared on a phone: the coach sits under the screen and the page
+ * scrolls, so Back and Next stay pinned to the foot of the screen while the
+ * coach is in view. A verdict that appears is scrolled up to sit just above
+ * them (shell/reveal.ts), so the explanation and Next are read together.
+ * The coach clips without becoming a scroll box, or the pin would not hold. */
+@media (max-width: 1080px) {
+  .cv2[data-look="cleared"] .cv2-coach { overflow: clip; }
+  .cv2[data-look="cleared"] .cv2-nav { position: sticky; bottom: 0; z-index: 5; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 
 /* ---- a save that has not landed yet (Player.tsx saveNote) ----

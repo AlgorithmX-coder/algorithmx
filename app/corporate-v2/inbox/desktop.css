@@ -247,12 +247,39 @@
     gap: 2px;
   }
 }
+/* Phone width: the centred icons ran under the tray and the clock. Keep
+ * the clock and the app icons, drop the weather and the tray icons, and
+ * line the icons up from the left so the two never meet. */
+@container ibscreen (max-width: 560px) {
+  .ibw-tb-left,
+  .ibw-tb-right > .ibw-tray:not(.ibw-clock) {
+    display: none;
+  }
+  .ibw-tb-centre {
+    left: 4px;
+    transform: none;
+    gap: 0;
+  }
+  .ibw-tbb {
+    width: 36px;
+  }
+  .ibw-clock {
+    padding: 0 4px;
+  }
+}
 /* At a 360 phone's width six apps beside the VPN icon and the clock ran
    the last app (Company Portal, in Module 4) under the VPN icon: the
    buttons narrow a little, as Windows' own small taskbar buttons do. */
 @container ibscreen (max-width: 380px) {
   .ibw-tbb {
     width: 36px;
+  }
+}
+/* A sliver of a screen (a laptop beside a phone on a phone): the app
+ * icons are buttons a practice may need, so the clock gives way. */
+@container ibscreen (max-width: 300px) {
+  .ibw-clock {
+    display: none;
   }
 }
 

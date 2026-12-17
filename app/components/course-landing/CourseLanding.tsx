@@ -18,6 +18,7 @@ import { consumerCourse, enrolHref, formatPence, purchasePath } from "@/app/lib/
 import { CONSUMER_CHECKOUT_OPEN, TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
 import { FIRM_LICENCE_LINE, FIRMS_LINE, LANDING, REAL_SCREENS_LINE, withPrice, type LandingShot, type LandingSlug } from "./landingContent";
 import type { LandingModule } from "./landingModules";
+import { clearedLength } from "@/app/ai-cleared/salesFacts";
 import "./course-landing.css";
 
 /**
@@ -299,11 +300,13 @@ function HowItWorks({ slug }: { slug: LandingSlug }) {
 
 /* The module grid: each module a dark panel, as Desk Ready's parts. Its
  * width in a 12-column row, so the rows end level: five modules run three
- * then two, eight run four and four, nine run three by three. */
+ * then two, seven run four then three, eight run four and four, nine run
+ * three by three. */
 function spanFor(i: number, count: number): number {
   if (count % 3 === 0) return 4;
   if (count % 4 === 0) return 3;
   if (count === 5) return i < 3 ? 4 : 6;
+  if (count === 7) return i < 4 ? 3 : 4;
   return 4;
 }
 
@@ -531,7 +534,7 @@ export default function CourseLanding({
             <p style={lede}>{copy.learn.lede}</p>
             <p className="clp-learn-meta">
               <span>{modules.length} modules</span>
-              <span>{totalMinutes < 110 ? `About ${Math.round(totalMinutes / 5) * 5} minutes` : `About ${Math.round(totalMinutes / 60)} hours`} in all</span>
+              <span>{slug === "ai-cleared" ? `${clearedLength.charAt(0).toUpperCase()}${clearedLength.slice(1)}` : totalMinutes < 110 ? `About ${Math.round(totalMinutes / 5) * 5} minutes` : `About ${Math.round(totalMinutes / 60)} hours`} in all</span>
               <span>{released === modules.length ? "Every module released" : `${released} of ${modules.length} released`}</span>
             </p>
           </FadeUp>
@@ -541,11 +544,11 @@ export default function CourseLanding({
                 <FadeUp delay={0.04 * i}>
                   <article className="clp-mod" data-available={m.available ? "true" : "false"}>
                     <span className="clp-mod-ghost" aria-hidden>
-                      {String(m.n).padStart(2, "0")}
+                      {String(i + 1).padStart(2, "0")}
                     </span>
                     <header className="clp-mod-head">
                       <span className="clp-mod-tag">
-                        Module {m.n} · {m.minutes} min
+                        Module {i + 1} · {m.minutes} min
                       </span>
                       <span className="clp-mod-state">{m.available ? "Released" : "Coming next"}</span>
                     </header>

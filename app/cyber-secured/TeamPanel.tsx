@@ -149,7 +149,7 @@ export default function TeamPanel({
       if (n("recent")) parts.push(`${n("recent")} already had one today.`);
       if (n("joined")) parts.push(`${n("joined")} joined in the meantime.`);
       if (n("removed")) parts.push(`${n("removed")} you removed were left out.`);
-      if (n("overLimit")) parts.push(`${n("overLimit")} were not sent: that is the most we send for one firm in a day. Try again tomorrow.`);
+      if (n("overLimit")) parts.push(`${n("overLimit")} were not sent: that is the most we send for one company in a day. Try again tomorrow.`);
       if (n("failed")) parts.push(`${n("failed")} could not be sent. Copy the link and send it yourself.`);
       return parts.join(" ");
     });
@@ -217,7 +217,7 @@ export default function TeamPanel({
                 ? <>Only <b>@{link.domain}</b> addresses can use the link.</>
                 : link.lockable
                   ? <>Anyone with the link can join. Tick to allow only <b>@{link.lockable}</b> addresses.</>
-                  : <>Anyone with the link can join. Your lead&rsquo;s address is on a free email provider, so there is no firm domain to lock it to.</>}
+                  : <>Anyone with the link can join. Your lead&rsquo;s address is on a free email provider, so there is no company domain to lock it to.</>}
               {" "}If the link ends up somewhere it should not, make a new one and the old one stops working at once.
             </span>
           </label>
@@ -345,7 +345,7 @@ export default function TeamPanel({
             <label>Desk <select value={track} onChange={(e) => setTrack(e.target.value as Track | "")}><option value="">Let them choose</option>{TRACKS.map((t) => <option key={t} value={t}>{TRACK_LABEL[t]}</option>)}</select></label>
             <label>Role <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "LEARNER" | "MANAGER" | "ADMIN")}><option value="LEARNER">Learner</option><option value="MANAGER">Manager (sees this page)</option>{role === "ADMIN" && <option value="ADMIN">Admin</option>}</select></label>
           </div>
-          <p className="cf-note">For anyone you would rather invite by name, or someone outside your firm&rsquo;s domain. Each address takes one seat ({left} left) and gets its own link by email, under your name, with replies coming to you. Most firms simply share the team link above.</p>
+          <p className="cf-note">For anyone you would rather invite by name, or someone outside your company&rsquo;s domain. Each address takes one seat ({left} left) and gets its own link by email, under your name, with replies coming to you. Most companies simply share the team link above.</p>
           <button type="button" className="cf-btn cf-btn-pri" onClick={invite} disabled={busy === "invite" || !emails.trim()}>{busy === "invite" ? "Sending…" : "Send invites"}</button>
         </div>
       )}
