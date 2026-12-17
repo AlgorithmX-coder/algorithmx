@@ -10,7 +10,7 @@
 
 import "./teams.css";
 import { useEffect, useRef, useState } from "react";
-import { FIRM, LEARNER, byApp, hostOf, initials, type Msg } from "./data";
+import { FIRM, LEARNER, byApp, hostOf, initials, type Learner, type Msg } from "./data";
 import { WinCaps } from "./Desktop";
 import { AppIcon, Emoji, Fl, WordFile } from "./icons";
 import { avatarColour } from "./Outlook";
@@ -34,6 +34,7 @@ export function Teams({
   onOpen,
   onReport,
   onLink,
+  me = LEARNER,
 }: {
   view: TeamsView;
   setView: (v: TeamsView) => void;
@@ -42,6 +43,8 @@ export function Teams({
   onOpen: (i: number) => void;
   onReport: (i: number) => void;
   onLink: (i: number, href: string) => void;
+  /** The learner signed in (inbox/data.ts learnerOf). */
+  me?: Learner;
 }) {
   const chats = byApp("teams").sort((a, b) => b.time.localeCompare(a.time));
   const open = chats.find((m) => m.i === view.open) ?? null;
@@ -66,7 +69,7 @@ export function Teams({
           <span className="ibt-me" data-sim-label="Your profile">
             <span className="ibt-me-org">{FIRM.name}</span>
             <span className="ibt-av" style={{ width: 28, height: 28, background: "#5b5fc7", fontSize: 11 }}>
-              {initials(LEARNER.name)}
+              {initials(me.name)}
               <i className="ibt-presence" />
             </span>
           </span>

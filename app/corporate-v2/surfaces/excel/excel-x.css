@@ -135,6 +135,10 @@
 }
 .w11 .xl-stab {
   user-select: none;
+  /* a press and hold opens the sheet-tab menu (Excel.tsx), not the
+   * browser's own callout */
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* ---------- the grid ---------- */
@@ -343,6 +347,8 @@
   top: 22%;
   transform: translateX(-50%);
   width: 434px;
+  /* inside a window as narrow as a phone */
+  max-width: calc(100% - 16px);
   background: #fff;
   border: 1px solid #a8a8a8;
   border-radius: 8px;

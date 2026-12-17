@@ -1028,7 +1028,11 @@
   .ibo-ribbon:has([data-k="report"]) .ibo-newmail-chev {
     display: none;
   }
-  /* the search box sits in the title bar row, not over the app name */
+  /* the search box sits in the title bar row, not over the app name,
+     and the app name keeps its own width so it never runs under it */
+  .ibo-tb-left {
+    flex: none;
+  }
   .ibo-search {
     position: static;
     transform: none;

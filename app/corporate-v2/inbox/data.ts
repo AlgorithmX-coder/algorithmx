@@ -16,6 +16,17 @@ export const FIRM = {
 };
 export const LEARNER = { name: "Hannah", address: `hannah@${FIRM.domain}` };
 
+export type Learner = { name: string; address: string };
+
+/* The learner as the inbox draws them: their own name (the player's
+ * learnerName), and an address made from it the way Module 1 makes one,
+ * falling back to "me" when the name has no letters. Without a name (the
+ * standalone showpiece) it is the showpiece's own LEARNER. */
+export function learnerOf(name?: string): Learner {
+  if (name === undefined) return LEARNER;
+  return { name, address: `${name.toLowerCase().replace(/[^a-z]/g, "") || "me"}@${FIRM.domain}` };
+}
+
 export type AppId = "outlook" | "teams" | "phone";
 export const APP_OF: Record<InboxMessage["channel"], AppId> = { email: "outlook", teams: "teams", sms: "phone" };
 export const APP_NAME: Record<AppId, string> = { outlook: "Outlook", teams: "Teams", phone: "Phone" };

@@ -796,6 +796,10 @@
   inset: 0;
   z-index: 40;
   display: grid;
+  /* one track as wide as the window, never wider: an auto track grows to
+   * the dialog's 480px, so its max-width could not hold it inside a
+   * window as narrow as a phone */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   background: rgba(0, 0, 0, 0.32);
 }
@@ -1001,5 +1005,28 @@
     padding: 0;
     margin-left: 8px;
     font-size: 0;
+  }
+}
+
+/* The compose box in a window as narrow as a phone: the message takes the
+ * box's full width and the tools sit on a row under it, at the right, as in
+ * the Teams phone app, so a typed message is never squeezed to a sliver
+ * beside four icons. */
+@container ibt (max-width: 500px) {
+  .ibt-compose {
+    padding: 0 10px 10px;
+  }
+  .ibt-box {
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 0;
+  }
+  .ibt-box-input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .ibt-box .ibt-box-tools {
+    height: 36px;
+    margin-left: auto;
   }
 }
