@@ -79,3 +79,10 @@
 .edx-xp-h { font-weight: 650; margin-bottom: 4px; }
 .edx-xp-out ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .edx-xp-acts { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+/* A window as narrow as a phone: a flyout spans the window, 8px in from
+ * each side, instead of hanging off its left edge from the toolbar button. */
+.edx { container: edx / inline-size; }
+@container edx (max-width: 560px) {
+  .edx-fly { left: 8px; right: 8px !important; width: auto; }
+}

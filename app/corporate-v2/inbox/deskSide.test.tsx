@@ -92,3 +92,30 @@ describe("every practice with the desk and the iPhone", () => {
     }
   });
 });
+
+/* Module 3 draws its own screen (.cm3): at 09:03 the iPhone covered the
+ * laptop's sign-in number. It now has the same switch, and the iPhone
+ * side repeats the number while the sign-in waits. */
+describe("Module 3's laptop and iPhone", () => {
+  const tsx = src("app/corporate-v2/modules/cyber-m3/PhonePractice.tsx");
+  const css = src("app/corporate-v2/modules/cyber-m3/cyber-m3.css");
+  it("puts the switch on its screen and says which side is in front", () => {
+    expect(tsx).toMatch(/className="cm3"[^>]*data-side=\{sides\.side\}/);
+    expect(tsx).toContain("{sides.sw}");
+    expect(tsx).toContain("useDeskSwitch(desk ? \"computer\" : \"phone\"");
+    expect(css).toMatch(/\.cm3 \{[^}]*container: ibx \/ size;/);
+  });
+  it("shows one side at a time at the same width as the other practices", () => {
+    const b = block(css, `@container ibx (max-width: ${DESK_SIDE_MAX}px)`);
+    expect(b).toMatch(/\.cm3\[data-side="computer"\] \.cm3-phone \{\s*display: none;/);
+    expect(b).toMatch(/\.cm3\[data-side="phone"\] \.cm3-peek \{[^}]*display: flex;/);
+    expect(css.replace(b, "")).not.toMatch(/\[data-side/);
+  });
+  it("repeats the laptop's number on the iPhone side, hidden on a wide screen", () => {
+    /* read aloud too: on the Phone side the laptop is hidden, so this strip
+     * is the only place a screen reader can find the number */
+    expect(tsx).toMatch(/className="cm3-peek">[\s\S]{0,80}\{number\}/);
+    expect(tsx).not.toMatch(/className="cm3-peek"[^>]*aria-hidden/);
+    expect(block(css, ".cm3-peek {")).toContain("display: none;");
+  });
+});

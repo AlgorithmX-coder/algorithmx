@@ -7,7 +7,7 @@
   position: relative;
   height: 100%;
   overflow: hidden;
-  container-type: size;
+  container: ibx / size;
 }
 .cm3-monitor {
   position: absolute;
@@ -350,4 +350,90 @@
   font-weight: 400;
   font-size: 12px;
   color: var(--cv2-body);
+}
+
+/* ---------- a narrow screen: the laptop or the iPhone ----------
+   Too narrow for the phone beside the laptop (inbox/deskSide.tsx
+   DESK_SIDE_MAX, the same rule and the same switch as the other
+   practices), the screen shows one at a time under the switch: the
+   laptop at full size, or the iPhone centred in front of the dimmed
+   laptop. While your own sign-in waits, the iPhone side repeats the
+   number the laptop shows in a strip above the phone. A wider screen is
+   as before. */
+.cm3-peek {
+  display: none;
+}
+@container ibx (max-width: 600px) {
+  .cm3[data-side] .cm3-monitor {
+    top: 48px;
+  }
+  .cm3[data-side="computer"] .cm3-phone {
+    display: none;
+  }
+  .cm3[data-side="computer"] .cm3-teams {
+    padding: 8px;
+  }
+  /* the sign-in window fits above the taskbar, its card scrolling if the
+   * screen is short */
+  .cm3[data-side="computer"] .cm3-wam-at {
+    inset: 8px 8px 56px;
+    transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cm3[data-side="computer"] .cm3-wam {
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .cm3[data-side="computer"] .cm3-wam-card {
+    min-height: 0;
+    overflow: auto;
+  }
+  .cm3[data-side="phone"] .cm3-dim {
+    opacity: 1;
+  }
+  .cm3[data-side="phone"] .cm3-phone,
+  .cm3[data-side="phone"][data-desk="true"] .cm3-phone {
+    top: calc(50% - 3.5px);
+    left: 50%;
+    width: min(420px, calc((100cqh - 48px - 14px - 48px - 32px) * 0.4615));
+    transform: translate(-50%, -50%);
+  }
+  .cm3[data-side="phone"][data-peek] .cm3-phone {
+    top: calc(50% + 24.5px);
+    width: min(420px, calc((100cqh - 48px - 14px - 48px - 32px - 44px) * 0.4615));
+  }
+  .cm3[data-side="phone"] .cm3-peek {
+    position: absolute;
+    z-index: 3;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 6px 0 14px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    font: 500 13px/1 "Segoe UI", system-ui, sans-serif;
+    color: #242424;
+    white-space: nowrap;
+  }
+  .cm3-peek b {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 14px;
+    background: #0f6cbd;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MSGS, byApp, isDone, outcome, score, summaryLine, type Picks } from "./data";
+import { FIRM, LEARNER, MSGS, byApp, isDone, learnerOf, outcome, score, summaryLine, type Picks } from "./data";
 
 describe("corporate v2 inbox data", () => {
   it("routes the eight messages to their real apps: Outlook 4, Teams 2, Phone 2", () => {
@@ -57,5 +57,18 @@ describe("corporate v2 inbox data", () => {
     expect(s.flaggedGenuine).toBe(1);
     expect(s.rightCalls).toBe(6);
     expect(summaryLine(s)).toBe("All 8 sorted. You caught 4 of 5 phishes and flagged 1 genuine message, which is fine.");
+  });
+});
+
+/* Module 2 addressed every email to Hannah. The inbox now draws the
+ * learner the player names, as Module 1 does. */
+describe("the learner the inbox draws", () => {
+  it("is the player's learner, with an address made from the name", () => {
+    expect(learnerOf("Sam")).toEqual({ name: "Sam", address: `sam@${FIRM.domain}` });
+    expect(learnerOf("Mary-Jane").address).toBe(`maryjane@${FIRM.domain}`);
+  });
+  it("falls back to me@ when the name has no letters, and to the showpiece learner without a name", () => {
+    expect(learnerOf("7").address).toBe(`me@${FIRM.domain}`);
+    expect(learnerOf()).toBe(LEARNER);
   });
 });

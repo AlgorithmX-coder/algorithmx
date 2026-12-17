@@ -30,6 +30,7 @@ import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { buildWorld, TODAY } from "./data";
 import {
+  arrivesOnPhone,
   callTarget,
   checkTaken,
   COACH_CHECKS,
@@ -65,6 +66,8 @@ type PhoneScreen =
 export default function Payments({ practise, firm, firmName, learnerName, fill, setCoach, onComplete }: PracticeProps) {
   const pq = practise as PaymentsPractise;
   const R = pq.requests;
+  /* The request that arrives as a text on the iPhone. */
+  const smsAt = R.findIndex(arrivesOnPhone);
   const w = useMemo(
     () => buildWorld(pq, { firmName, learnerName, contactName: contactPersonName(firm.contactName), contactRole: firm.contactRole }),
     [pq, firmName, learnerName, firm.contactName, firm.contactRole],
@@ -134,16 +137,16 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const openSms = useCallback(() => {
     setPh({ app: "messages", open: w.sms.id });
     setEv((e) => (e.sms ? e : { ...e, sms: true }));
-    setFocus(5);
+    setFocus(smsAt);
     setSummary(false);
-  }, [w.sms.id]);
+  }, [w.sms.id, smsAt]);
 
   /* Show a request in its own app, as the coach list does. */
   const show = useCallback(
     (i: number) => {
       setFocus(i);
       setSummary(false);
-      if (i === 5) openSms();
+      if (i === smsAt) openSms();
       else {
         setDesk("outlook");
         setOlModule("mail");
@@ -151,7 +154,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
         openMail(`r${i}`);
       }
     },
-    [openMail, openSms, folderOfMail],
+    [openMail, openSms, folderOfMail, smsAt],
   );
 
   /* ---------- deciding ---------- */
@@ -287,10 +290,11 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const unreadIn = (f: MailFolder) => w.mail.filter((m) => folderOfMail(m.id) === f && m.unread && !read[m.id]).length;
   const unread = unreadIn("inbox");
   /* A narrow screen shows the computer or the iPhone, one at a time
-   * (inbox/deskSide.tsx); each request starts on the computer,
+   * (inbox/deskSide.tsx); each request starts on the side it arrives on
+   * (a text on the iPhone, anything else on the computer, by its channel),
    * a number tapped on the desk brings the iPhone with it dialled, and the
    * unread text or unread mail puts a dot on its side. */
-  const sides = useDeskSwitch("computer", focus ?? -1, { phone: !ev.sms, computer: unread > 0 });
+  const sides = useDeskSwitch(focus !== null && R[focus] && arrivesOnPhone(R[focus]) ? "phone" : "computer", focus ?? -1, { phone: !ev.sms, computer: unread > 0 });
   const apps: TaskbarApp[] = [
     { id: "explorer", label: "File Explorer", icon: TB_ICON.explorer },
     { id: "edge", label: "Microsoft Edge", icon: TB_ICON.edge, running: true, active: desk === "edge", onClick: () => setDesk("edge") },
