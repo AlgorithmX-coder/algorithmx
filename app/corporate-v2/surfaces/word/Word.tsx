@@ -22,7 +22,7 @@ import { WinCaps } from "@/app/corporate-v2/inbox/Desktop";
 import { CopilotActionButton, CopilotPane } from "./CopilotPane";
 import { DraftBox } from "./DraftBox";
 import { PAGE_W, WordDocument } from "./Document";
-import { countLabel, fitZoom, wordCount } from "./doc";
+import { countLabel, fitZoom, reflows, wordCount } from "./doc";
 import { WordMark, Wx } from "./icons";
 import { WordRibbon } from "./Ribbon";
 import type { WordRef, WordSurfaceProps } from "./types";
@@ -55,7 +55,10 @@ export function WordSurface(p: WordSurfaceProps) {
     setCanvasW(el.clientWidth);
     return () => ro.disconnect();
   }, []);
-  const zoom = p.zoom === undefined || p.zoom === "fit" ? fitZoom(canvasW, PAGE_W) : p.zoom;
+  /* As narrow as a phone, Mobile View: the text reflowed at full size
+     rather than an A4 page shrunk past reading (doc.ts, reflows). */
+  const reflow = reflows(canvasW, p.zoom);
+  const zoom = reflow ? 1 : p.zoom === undefined || p.zoom === "fit" ? fitZoom(canvasW, PAGE_W) : p.zoom;
 
   const [pages, setPages] = useState(1);
   const [inView, setInView] = useState(0);
@@ -73,7 +76,7 @@ export function WordSurface(p: WordSurfaceProps) {
   const autoSave = p.autoSave ?? true;
 
   return (
-    <div className="wdx" data-theme={p.theme ?? "light"} data-pane={paneOpen || undefined}>
+    <div className="wdx" data-theme={p.theme ?? "light"} data-pane={paneOpen || undefined} data-reflow={reflow || undefined}>
       <div className="wdx-win">
         <div className="wdx-titlebar">
           <div className="wdx-tb-left">
@@ -167,6 +170,7 @@ export function WordSurface(p: WordSurfaceProps) {
             <WordDocument
               blocks={p.blocks}
               zoom={zoom}
+              reflow={reflow}
               canvasRef={canvas}
               pick={p.pick}
               picked={p.picked}

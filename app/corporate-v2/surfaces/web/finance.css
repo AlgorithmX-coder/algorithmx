@@ -122,3 +122,39 @@
   .fin-sub { display: block; font-size: 12px; color: #616e7c; }
   .fin-search { width: 240px; }
 }
+
+/* A window as narrow as a phone: the page reads as a phone web app does.
+ * The top bar keeps the search and gives up the company switcher and the
+ * help and alert icons; nothing on the page is squeezed below its own
+ * height; toolbars wrap; a record's labels sit above their values; and
+ * each table row becomes a short stacked line (its cells wrapping in
+ * order, the amount at the right), so a row never runs off the window's
+ * right edge and every link, checkbox and button in it is on screen. */
+@container fin (max-width: 560px) {
+  .fin-main > * { flex-shrink: 0; }
+  .fin-main { padding: 12px 12px 20px; }
+  .fin-toolbar { flex-wrap: wrap; row-gap: 8px; }
+  .fin-search { width: auto; flex: 1 1 180px; min-width: 0; }
+  .fin-dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .fin-dl dt { font-size: 12px; }
+  .fin-dl dd { margin-bottom: 8px; }
+  .fin-table, .fin-table tbody, .fin-table tfoot { display: block; }
+  .fin-table thead { display: none; }
+  .fin-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid #eef0f2; }
+  .fin-table tbody tr:last-child, .fin-table tr.has-note { border-bottom: none; }
+  .fin-card:not(.fin-tablecard) .fin-table tr { padding-left: 0; padding-right: 0; }
+  .fin .fin-table td { display: block; height: auto; padding: 0; border: none; }
+  .fin .fin-table .wide { display: none; }
+  .fin-table td.cb { width: auto; }
+  .fin-table td.num { margin-left: auto; }
+  .fin-table td.clip { max-width: 100%; }
+  .fin-table tr.click:hover, .fin-table tr.on { background: #f5f8fc; }
+  .fin-noterow { padding-top: 0; }
+  .fin-table tfoot tr.tot { border-top: 1px solid #e1e4e8; }
+}
+.fin { container: finapp / inline-size; }
+@container finapp (max-width: 560px) {
+  .fin-top { gap: 8px; }
+  .fin-top .fin-entity, .fin-top .fin-tic { display: none; }
+  .fin-gsearch { flex: 1 1 auto; width: auto; max-width: none; min-width: 0; margin-left: 4px; }
+}

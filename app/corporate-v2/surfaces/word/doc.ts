@@ -63,6 +63,18 @@ export function paginate(spans: { top: number; bottom: number }[], usable: numbe
   return pages;
 }
 
+/** Under this canvas width a fitted A4 page would put 12 pt body text at
+ * 11px or less (about 7px on a phone). Word on a phone shows Mobile View there instead: the text reflowed
+ * to the width, at full size. */
+export const REFLOW_BELOW = 600;
+
+/** Whether the document shows reflowed (Mobile View) rather than as pages:
+ * only when it is fitted to the window, and only once the canvas has been
+ * measured. A fixed zoom always shows pages. */
+export function reflows(canvasW: number, zoom: number | "fit" | undefined): boolean {
+  return (zoom === undefined || zoom === "fit") && canvasW > 0 && canvasW < REFLOW_BELOW;
+}
+
 /** The zoom that fits a page `pageW` wide, with `gutter` either side, in a
  * canvas `canvasW` wide: whole per cent, 10% to 100%. */
 export function fitZoom(canvasW: number, pageW: number, gutter = 24): number {
