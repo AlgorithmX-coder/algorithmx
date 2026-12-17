@@ -892,6 +892,26 @@ button.tmr-barbtn {
     padding-left: 12px;
   }
 }
+/* The bar under the tabs on a phone: a long date and time ("10/12/2026
+ * 09:00 - 09:12") left no room for Copilot's label, so the button keeps
+ * its icon (and its name for a screen reader), and the date gives way
+ * before anything runs past the meeting's edge. */
+@container tmrmeet (max-width: 460px) {
+  .tmr-bar {
+    gap: 2px;
+    padding: 0 8px;
+  }
+  .tmr-date {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tmr-bar button.tmr-barbtn {
+    flex: none;
+    gap: 0;
+    padding: 0 7px;
+    font-size: 0;
+  }
+}
 .tmr-cp-head {
   height: 52px;
   flex: none;
