@@ -115,3 +115,18 @@ button.gem-loc:hover { background: var(--gem-rail-hover) !important; }
 /* The Google Account card on a phone (data-narrow): it spans the chat
  * column, 8px in from each side, instead of running off its left edge. */
 .gem[data-narrow] .gem-ac { left: 8px; right: 8px; width: auto; }
+
+/* The model menu on a phone (data-narrow): 300px wide from the "Auto"
+ * chip's right edge ran past the left of the chat. It hangs from the
+ * message box instead, the box's own width, so it stays inside the chat
+ * however narrow the window. */
+.gem[data-narrow] .gem-right .gem-pick { position: static; }
+.gem[data-narrow] .gem-right .gem-menu { left: 0; right: 0; bottom: 54px; width: auto; }
+/* While it is open, the part of the chat holding it rises over the top bar,
+ * which the menu reaches in a phone-height window. */
+.gem[data-narrow] .gem-main > :has(.gem-right .gem-menu) { z-index: 3; }
+
+/* Settings & help with the rail closed (always so on a phone): the rail's
+ * overflow: hidden cut the menu at 72px. It opens over the chat, as the
+ * account menus do in the other tools. */
+.gem[data-rail="closed"] .gem-rail:has(.gem-sm) { overflow: visible; }
