@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Space_Grotesk, DM_Sans } from "next/font/google";
 import BackStep from "./components/back-step/BackStep";
+import OpenAtTop from "./components/OpenAtTop";
 import DevFpsCounter from "./components/DevFpsCounter";
 import PlausibleScript from "./components/PlausibleScript";
 import "./globals.css";
@@ -85,6 +86,8 @@ export default function RootLayout({
         <StyledJsxRegistry>{children}</StyledJsxRegistry>
         {/* "Back to home" on the public pages only; the list is in back-step/backStepRules.ts. */}
         <BackStep />
+        {/* Every page opens at its top, not where the last one was scrolled to. */}
+        <OpenAtTop />
         <PlausibleScript />
         <DevFpsCounter />
       </body>
