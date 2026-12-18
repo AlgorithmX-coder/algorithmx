@@ -243,6 +243,8 @@ export const AXC = {
     },
     liveBadge: "Live now",
     footPrice: "Included in every seat",
+    /* Each card links to that course's own landing page (owner 2026-12-18). */
+    visitLabel: "Visit landing page",
     footCta: {
       label: "Get in touch",
       href: "#enquiry",
@@ -257,6 +259,7 @@ export const AXC = {
         id: "cleared",
         name: "AI Cleared",
         tag: "Use AI safely",
+        landing: "/ai-cleared",
         who: "Every member of staff",
         time: `${clearedModuleCount} modules, ${clearedLength}`,
         accent: "#0a7085",
@@ -274,6 +277,7 @@ export const AXC = {
         id: "fluent",
         name: "AI Fluent",
         tag: "Get real work out of AI",
+        landing: "/ai-fluent",
         who: "Everyone who uses AI at work",
         time: `${fluentModuleCount} short modules, ${fluentLeastLength}`,
         accent: "#5744c9",
@@ -291,6 +295,7 @@ export const AXC = {
         id: "awareness",
         name: "Cyber Awareness",
         tag: "Spot the attack",
+        landing: "/cyber-awareness",
         who: "Every member of staff",
         time: "8 modules, about 2 hours",
         accent: "#0e7a45",
