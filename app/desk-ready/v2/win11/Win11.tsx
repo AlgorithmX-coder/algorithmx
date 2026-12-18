@@ -678,6 +678,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         applyOpen(fresh.open);
       },
       restore: (needs: Needs) => {
+        // A draft Send kept back is this step's wrong go: it goes too.
+        ctl.mail.dropHeld();
         // A workbook whose file is being put back is closed first, unsaved:
         // its window would otherwise keep showing the old copy.
         const back = new Set((needs.files ?? []).map((f) => f.path));

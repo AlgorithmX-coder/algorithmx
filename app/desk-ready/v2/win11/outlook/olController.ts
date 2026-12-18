@@ -140,6 +140,8 @@ export function createMailController(b: MailBase) {
   const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Set by a lesson step (SimHandle.holdSend): asked before an email goes. */
   let sendCheck: SendCheck | null = null;
+  /** Drafts kept back at Send in this session: the step's own wrong email. */
+  const heldIds = new Set<string>();
   function holdSend(check: SendCheck | null) {
     sendCheck = check;
   }
@@ -934,9 +936,11 @@ export function createMailController(b: MailBase) {
     // the draft stays open, just as it was, and the step says what to change.
     const held = sendCheck?.(preview);
     if (held) {
+      heldIds.add(c.id);
       emit({ type: "sendHeld", draftId: c.id, reason: held });
       return;
     }
+    heldIds.delete(c.id);
     const t = saveTimers.get(c.id);
     if (t) clearTimeout(t);
     saveTimers.delete(c.id);
@@ -1008,6 +1012,20 @@ export function createMailController(b: MailBase) {
         { id: "cancel", label: "Cancel" },
       ],
     });
+  }
+
+  /** "Put this step back" (and "Do it for me", which puts a wrong go back
+   *  first): a draft that Send kept back goes, from its window and from
+   *  Drafts, so no stray copy of the wrong email is left behind. */
+  function dropHeld() {
+    for (const id of heldIds) {
+      for (const w of get().wm.wins) if (olOf(w.id)?.compose?.id === id) discard(w.id, false);
+      const t = saveTimers.get(id);
+      if (t) clearTimeout(t);
+      saveTimers.delete(id);
+      if (get().mail.messages.some((x) => x.id === id && x.folder === F.drafts)) mailDo({ type: "discardDraft", id });
+    }
+    heldIds.clear();
   }
 
   /** Open the message being written in its own window. */
@@ -1291,6 +1309,7 @@ export function createMailController(b: MailBase) {
     attachmentSaved,
     send,
     holdSend,
+    dropHeld,
     discard,
     popOut,
     closingComposeWindow,
