@@ -71,10 +71,10 @@ export const AXC = {
   },
   hero: {
     eyebrow: "// Cyber Secured · One seat, three courses",
-    headline: "Attacks change daily. We have your firm covered.",
+    headline: "Attacks change daily. Train your staff to stop them.",
     headlineParts: {
       plain: "Attacks change daily. ",
-      gradient: "We have your firm covered."
+      gradient: "Train your staff to stop them."
     },
     lede: "Cyber Secured is one seat per person that opens three courses from day one: AI Cleared to use AI tools safely, AI Fluent to get real work out of them, and Cyber Awareness to spot the attacks aimed at staff. Built on real, reported incidents, with every completion on your team register.",
     ledeBold: [
