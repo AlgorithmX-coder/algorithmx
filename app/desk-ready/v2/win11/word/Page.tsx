@@ -236,8 +236,13 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
     const { h, m } = box;
     const top = (i: number) => i * (h + PAGE_GAP) + m.t;
     const bottom = (i: number) => i * (h + PAGE_GAP) + h - m.b;
+    // y is the foot of the last block's text. The space between paragraphs
+    // is CSS margin (it collapses, so it is not in offsetHeight): count it,
+    // or the text runs on into the bottom margin of the page.
+    const px = (v: string) => parseFloat(v) || 0;
     let page = 0;
     let y = top(0);
+    let prevMb = 0;
     const next: Record<string, number> = {};
     let forceNew = false;
     for (const el of Array.from(flow.children) as HTMLElement[]) {
@@ -248,13 +253,19 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
         continue;
       }
       const hgt = el.offsetHeight;
-      if (forceNew || (y + hgt > bottom(page) && y > top(page) + 1)) {
+      const first = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null;
+      const last = el.lastElementChild ? getComputedStyle(el.lastElementChild) : null;
+      const mt = first ? px(first.marginTop) : 0;
+      const mb = Math.max(px(getComputedStyle(el).marginBottom), last ? px(last.marginBottom) : 0);
+      const at = y + Math.max(prevMb, mt);
+      if (forceNew || (at + hgt > bottom(page) && y > top(page) + 1)) {
         page++;
         next[bid] = top(page) - y;
         y = top(page);
         forceNew = false;
-      }
+      } else y = at;
       y += hgt;
+      prevMb = mb;
     }
     const n = page + 1;
     setPages((p) => (p === n ? p : n));

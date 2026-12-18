@@ -190,7 +190,7 @@ export const CV_DO: DoIt = {
       say: "Two last things. Fix the spelling slips Word has underlined (Home, then Editor). Then delete the long run of empty lines above Education, so the CV fits on one or two pages. Then press Check my answer.",
       hints: ["One spelling slip can put a CV on the no pile. The empty lines push Education on to a page of its own.", "Home, then Editor: change calender, seperate and deliverys. Then select the empty lines above Education and press Delete."],
       didIt: "I fixed calender, seperate and deliverys with the Editor, and deleted the empty lines above Education.",
-      done: "No slips, and it fits on one page.",
+      done: "No slips, and it fits on two pages.",
       showMe: "word.rb.editor",
       perform: [
         { action: "fixSpelling", arg: { all: true } },
@@ -470,12 +470,12 @@ const LOG_FILE = { path: D.LOG_PATH, content: D.LOG_CONTENT(), modified: NOW - 1
 const inviteSeed: SimSeed = { open: ["outlook"], clock: "09:10", closeExcel: true, closeWord: true, closeEdge: true, needs: { events: [D.INTERVIEW], messages: [D.INVITE_MSG], contacts: D.CONTACTS } };
 const joinSeed: SimSeed = {
   open: [`excel:${D.LOG_PATH}`, "outlook"],
-  clock: "13:54",
+  clock: "16:24",
   closeWord: true,
   closeEdge: true,
   needs: { folders: ["Documents/My work"], files: [LOG_FILE], events: [accepted(D.INTERVIEW)], remind: [D.INTERVIEW.id], contacts: D.CONTACTS, teams: { meeting: meeting("none") } },
 };
-const afterSeed: SimSeed = { open: ["outlook"], clock: "14:35", closeExcel: true, closeWord: true, closeEdge: true, needs: { events: [accepted(D.INTERVIEW)], contacts: D.CONTACTS, teams: { meeting: meeting("left") } } };
+const afterSeed: SimSeed = { open: ["outlook"], clock: "17:05", closeExcel: true, closeWord: true, closeEdge: true, needs: { events: [accepted(D.INTERVIEW)], contacts: D.CONTACTS, teams: { meeting: meeting("left") } } };
 
 const THANKS_BODY = "Dear Neil,\n\nThank you for interviewing me this afternoon for the Office Administrator job. I enjoyed hearing about how your office looks after tenants, and I'd be glad to bring my experience with customers and Excel to the team.\n\nKind regards,\nJordan Miles";
 
@@ -499,9 +499,9 @@ export const INTERVIEW_DO: DoIt = {
     {
       kind: "sim",
       id: "m13-int-accept",
-      say: "Neil's invitation is in your Inbox: an interview at 14:00 today. Open it and press Accept, so it goes in your calendar with its Join button.",
+      say: "Neil's invitation is in your Inbox: an interview at 16:30 today. Open it and press Accept, so it goes in your calendar with its Join button.",
       hints: ["Accepting puts it in your calendar, and the calendar reminds you before it starts.", "Open Neil Barton's email in the Inbox and press Accept."],
-      didIt: "I opened Neil's invitation and pressed Accept. It's in my calendar at 14:00.",
+      didIt: "I opened Neil's invitation and pressed Accept. It's in my calendar at 16:30.",
       done: "In the calendar, with a reminder and a Join button.",
       seed: inviteSeed,
       showMe: `outlook.msg.${D.INVITE_MSG.id}`,
@@ -512,7 +512,7 @@ export const INTERVIEW_DO: DoIt = {
     {
       kind: "sim",
       id: "m13-int-join",
-      say: "It's 13:54: six minutes to go. Your delivery log is open in Excel, ready to show. Join now, from the reminder at the bottom right (or open the meeting in your calendar and press Join).",
+      say: "It's 16:24: six minutes to go. Your delivery log is open in Excel, ready to show. Join now, from the reminder at the bottom right (or open the meeting in your calendar and press Join).",
       hints: ["Join five minutes early: it gives you time to check your camera and sound before Neil arrives.", "Press Join on the reminder at the bottom right."],
       didIt: "I pressed Join on the reminder, six minutes early.",
       done: "On the screen before the meeting. Nobody can see or hear you yet.",
@@ -563,7 +563,7 @@ export const INTERVIEW_DO: DoIt = {
     {
       kind: "sim",
       id: "m13-int-leave",
-      say: "Last question: why you want this job. Choose the stronger answer. When Neil says goodbye, press Leave at the top right.",
+      say: "Last question: why you want this job. Choose the strongest answer. When Neil says goodbye, press Leave at the top right.",
       hints: ["Say what suits you about the work, not just that you need a job. Leave once he's finished, not before.", "Unmute, choose the answer about the placement and the advert, press Say this. When Neil says goodbye, press Leave."],
       didIt: "I gave the answer about the placement and the advert, waited for Neil's goodbye, and pressed Leave.",
       done: "A good finish, and left properly.",

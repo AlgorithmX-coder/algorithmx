@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { currentAsk, fullTranscript, leavingEarly, lineMs, newRun, react, startPart, tick, NUDGE_AFTER, type MeetingRun } from "./tmMeeting";
-import { HARLOW_SCRIPT, SCRIPTS } from "./scripts";
+import { HARLOW_SCRIPT, INTERVIEW_QS, INTERVIEW_SCRIPT, SCRIPTS } from "./scripts";
 import { MAIL_PEOPLE as P } from "../seed";
 
 const T0 = 1_000_000;
@@ -90,5 +90,22 @@ describe("the Harlow meeting script", () => {
     expect(lines).toMatch(/bay C/);
     expect(lines).toMatch(/payment system by \w+day \d+ \w+/);
     expect(lines).toMatch(/delivery rota/);
+  });
+});
+
+describe("the interview's last question (UAT 18 Dec)", () => {
+  it("each extra answer gets Neil's own reply and he waits; the strongest answer moves on", () => {
+    const cue = SCRIPTS[INTERVIEW_SCRIPT].parts.interview.findIndex((c) => c.ask?.id === "q-why");
+    const at: MeetingRun = { ...newRun("m13-ev-interview", "Interview", INTERVIEW_SCRIPT), stage: "in", camera: true, mic: true, joinedAt: T0, part: "interview", cue, cueAt: T0, entered: true };
+    expect(currentAsk(at, SCRIPTS)?.id).toBe("q-why");
+    const q = INTERVIEW_QS[2];
+    for (const m of q.more) {
+      const r = react(at, { kind: "speak", muted: false, line: m.line }, T0 + 1000, SCRIPTS);
+      expect(r.said.slice(-2).map((x) => x.text)).toEqual([m.line, m.reply]);
+      expect(currentAsk(tick(r, T0 + 5000, SCRIPTS), SCRIPTS)?.id).toBe("q-why");
+    }
+    const ok = react(at, { kind: "speak", muted: false, line: q.strong }, T0 + 1000, SCRIPTS);
+    expect(ok.said[ok.said.length - 1].text).toBe(q.strong);
+    expect(untilAsk(ok, T0 + 1000).run.said.some((x) => /let you know by Friday/.test(x.text))).toBe(true);
   });
 });

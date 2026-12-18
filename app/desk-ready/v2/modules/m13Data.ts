@@ -191,8 +191,11 @@ export const NEIL_P = { name: "Neil Barton", address: NEIL };
 export const INTERVIEW: CalEvent = {
   id: "m13-ev-interview",
   title: "Interview: Office Administrator, Marlowe Property Services",
-  start: t(14),
-  end: t(14, 30),
+  /* 16:30, clear of Module 3's afternoon on the same practice day (the
+   * Harlow visit at 14:00, the 15:00 planning call, the 16:00 walk-round
+   * Sarah is offered), and of their reminders */
+  start: t(16, 30),
+  end: t(17),
   organiser: NEIL_P,
   required: [ME],
   location: "Microsoft Teams Meeting",

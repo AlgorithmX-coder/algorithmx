@@ -109,7 +109,7 @@ const CV_PARTS: FigPart[] = [
 ];
 export function CvFigure({ focus }: { focus?: string[] }) {
   return (
-    <Figure caption="A one-page UK CV for an office job, the way Jordan's ends up: name, contact details, profile, skills, experience newest first, education. One or two pages, saved with your name, sent as a PDF." width={CW} height={CH} parts={CV_PARTS} focus={focus} label="A UK CV, part by part" route="elbow">
+    <Figure caption="A UK CV for an office job, the way Jordan's ends up: name, contact details, profile, skills, experience newest first, education. One or two pages, saved with your name, sent as a PDF." width={CW} height={CH} parts={CV_PARTS} focus={focus} label="A UK CV, part by part" route="elbow">
       <CvPicture />
     </Figure>
   );
@@ -242,7 +242,7 @@ function InterviewPicture() {
       {sw(414, 136, true)}
       {t(450, 136, 160, "Microphone on", { fontSize: 10.5 })}
       <span style={abs(414, 200, 212, 32, { background: C.teams, borderRadius: 6, color: "#fff", fontFamily: UI, fontSize: 12, fontWeight: 700, textAlign: "center", paddingTop: 7 })}>Join now</span>
-      {t(400, 260, 240, "13:55. The interview starts at 14:00.", { fontSize: 10.5, color: C.text2 })}
+      {t(400, 260, 240, "16:25. The interview starts at 16:30.", { fontSize: 10.5, color: C.text2 })}
     </>
   );
 }

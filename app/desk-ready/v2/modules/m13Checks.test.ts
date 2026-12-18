@@ -15,6 +15,7 @@ import * as C from "./m13Checks";
 import * as D from "./m13Data";
 import { M13_DO, M13_SIM_STEPS } from "./m13Steps";
 import { NOW, kit, type Kit } from "./xlTestKit";
+import { EV as M3_EV } from "./m3Steps";
 
 /* Module 13's strict checks: the right work passes, and every careless
  * attempt the brief names is refused by name, with how to put it right.
@@ -346,5 +347,29 @@ describe("carrying on in Edge after a pick step", () => {
     expect(k.ctl.edge.urlOf(e.tabs[e.active])).toMatch(/bing/);
     k.ctl.edge.keep(FR_TESTS);
     expect(k.ctl.edge.edOf(id)!.tabs.length).toBe(before + 1);
+  });
+});
+
+describe("UAT 18 Dec: the interview", () => {
+  const why = INTERVIEW_QS[2];
+  const answer = C.answerStep(2);
+  it("the last question offers four different answers, and only the strongest passes", () => {
+    expect(why.more.length).toBe(2);
+    expect(new Set([why.strong, why.weak, ...why.more.map((m) => m.line)]).size).toBe(4);
+    expectPass(answer(evCtx([spoke(why.strong)])));
+    expectFail(answer(evCtx([spoke(why.weak)])), /why you need a job/);
+    for (const m of why.more) expectFail(answer(evCtx([spoke(m.line)])), /Choose the answer that says so/);
+    expectPass(answer(evCtx([spoke(why.more[1].line), spoke(why.strong)])));
+    expectFail(answer(evCtx([spoke(why.strong), spoke(why.more[0].line)])), /any job/);
+    expectFail(answer(evCtx([spoke(why.strong, true)])), /muted/);
+    expectPass(run("m13-int-leave", [spoke(why.more[0].line), spoke(why.strong), ev("meetingLeft", { eventId: D.INTERVIEW.id, early: false, how: "leave" })]));
+    expectFail(run("m13-int-leave", [spoke(why.more[1].line), ev("meetingLeft", { eventId: D.INTERVIEW.id, early: false, how: "leave" })]), /nothing to show it/);
+  });
+  it("the interview is clear of Module 3's meetings on the same practice day, reminder included", () => {
+    const I = D.INTERVIEW;
+    expect(new Date(I.start).toDateString()).toBe(new Date(M3_EV.harlow.start).toDateString());
+    const busy = [...Object.values(M3_EV).filter((e) => !e.cancelled), { title: "Harlow deliveries planning", start: M3_EV.harlow.start + 3_600_000, end: M3_EV.harlow.start + 5_400_000 }];
+    for (const e of busy) expect(I.start >= e.end || I.end <= e.start, `${e.title} clashes`).toBe(true);
+    expect(I.start - 15 * 60_000).toBeGreaterThanOrEqual(M3_EV.harlow.end);
   });
 });
