@@ -597,6 +597,7 @@ export const SEND_DO: DoIt = {
           { re: /\bfriday\b/i, need: "name the best day, Friday" },
         ],
         wrong: [{ re: OLD_TOTAL, say: "That still has the old total, £1,820.75. With order 4511 at £521.00 the week is £1,829.75: change the number in your line." }],
+        near: { word: /\bfriday\b/, value: BEST_DAY_FIXED, others: [WEEK_TOTAL_FIXED], say: `Check the figure next to Friday: with order 4511 at £521.00, Friday took £${BEST_DAY_FIXED.toFixed(2)}, as K3 now shows. Use that figure, or leave it out.` },
         example: NEW_ANSWER,
       }),
     },
