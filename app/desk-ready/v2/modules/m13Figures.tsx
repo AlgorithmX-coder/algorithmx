@@ -154,7 +154,7 @@ function JobsPicture() {
 }
 const JOB_PARTS: FigPart[] = [
   { k: "search", n: 1, name: "What and Where", what: "The kind of job, and the town. Short words find more: admin finds administrator and assistant.", at: [330, 0], side: "top", box: [146, 4, 430, 28] },
-  { k: "filters", n: 2, name: "Filters", what: "Take away what you can't do: part-time, or too far to get to.", at: [0, 140], side: "left", box: [8, 46, 150, 180] },
+  { k: "filters", n: 2, name: "Filters", what: "Take away what you can't do: part-time, or too far to get to.", at: [16, 140], side: "left", box: [12, 46, 146, 180] },
   { k: "scam", n: 3, name: "Warning signs", what: "Asks you to pay, moves you to WhatsApp, pays far too much: a fake. Don't apply; report it.", at: [172, 85], side: "left", box: [168, 50, 284, 70], via: [[150, 44], [150, 85]] },
   { k: "result", n: 4, name: "A real advert", what: "Employer, place, pay. Open it and read the whole advert before you apply.", at: [172, 159], side: "bottom", box: [168, 124, 284, 70], via: [[150, 159]] },
   { k: "asks", n: 5, name: "What they ask for", what: "Your message answers each of these, one by one.", at: [660, 120], side: "right", box: [466, 52, 180, 160] },
