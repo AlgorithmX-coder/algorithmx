@@ -8,6 +8,8 @@ import { northfieldFs, northfieldMail } from "../win11/seed";
 import { applyMail, folderId, type MailState } from "../win11/outlook/mail";
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { findByPath } from "../win11/fs";
+import { createController, freshState } from "../win11/controller";
+import type { EventInput, SendPreview, SimState } from "../win11/types";
 
 /* Module 1's strict checks, with the careless tester's attempts: each must
  * be refused with a reason that names what went wrong and how to fix it. */
@@ -353,6 +355,95 @@ describe("lesson 5: folders, flags and search", () => {
     const r = run("m1-order-report", [ev("linkHovered", { id: "m-docshare", linkId: "sign", href: "https://northfield-supplies.docshare-login.example/sign-in" }), ev("mailReported", { id: "m-docshare", as: "phishing" })]);
     expectPass(r);
     expect(reasonOf(r)).toMatch(/docshare-login\.example/);
+  });
+});
+
+/* ── UAT 18 Dec: a wrong email on the To/Cc/Bcc steps is kept back ── */
+
+describe("lesson 2: Send keeps a wrong email back, draft open", () => {
+  const recount = { subject: "Recount bay C", own: "Hi Sarah, could you recount the pallets in bay C today?" };
+  const preview = (raw: SimEvent): SendPreview => {
+    const { type: _t, t: _n, ...rest } = raw;
+    return rest as unknown as SendPreview;
+  };
+  const hold = (id: string, raw: SimEvent[], draft: SimEvent) => step(id).holdSend!(ctx(raw), preview(draft));
+
+  it("every To/Cc/Bcc step holds a wrong email back", () => {
+    for (const s of ADDRESS_DO.steps) expect((s as SimStep).holdSend, s.id).toBeTypeOf("function");
+  });
+  it("the tester's case: Daniel typed into Cc by hand is kept back, saying to pick him from the list", () => {
+    const raw = [...picked("d1", "to", ADDR.sarah), typed("d1", "cc", ADDR.daniel, ADDR.daniel)];
+    const why = hold("m1-addr-cc", raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }));
+    expect(why).toMatch(/^Not sent yet\./);
+    expect(why).toMatch(/take Daniel off/);
+    /* the step then says the same, and nothing was sent */
+    expectFail(run("m1-addr-cc", [...raw, ev("sendHeld", { draftId: "d1", reason: why })]), /Not sent yet/, /choose Daniel from the list/);
+  });
+  it("the tester's case: Daniel taken off and picked from the list then goes, and passes", () => {
+    const raw = [...picked("d1", "to", ADDR.sarah), typed("d1", "cc", ADDR.daniel, ADDR.daniel), ev("sendHeld", { draftId: "d1", reason: "Not sent yet." }), ev("recipientRemoved", { field: "cc", address: ADDR.daniel, draftId: "d1" }), ...picked("d1", "cc", ADDR.daniel)];
+    expect(hold("m1-addr-cc", raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }))).toBeNull();
+    expectPass(run("m1-addr-cc", [...raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount })]));
+  });
+  it("the right email from the start is never held", () => {
+    const raw = [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.daniel)];
+    expect(hold("m1-addr-cc", raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }))).toBeNull();
+  });
+  it("other wrong emails are held too: Daniel in To, the other Daniel, no subject", () => {
+    expect(hold("m1-addr-cc", picked("d1", "to", ADDR.sarah, ADDR.daniel), sent({ to: [ADDR.sarah, ADDR.daniel], ...recount }))).toMatch(/Daniel is in To/);
+    expect(hold("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.danielPrice)], sent({ to: [ADDR.sarah], cc: [ADDR.danielPrice], ...recount }))).toMatch(/Daniel Price/);
+    expect(hold("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.daniel)], sent({ to: [ADDR.sarah], cc: [ADDR.daniel], subject: "", own: recount.own }))).toMatch(/no subject/);
+  });
+  it("a Reply in place of New mail is held, and told to discard it", () => {
+    expect(hold("m1-addr-cc", picked("d1", "to", ADDR.sarah), sent({ mode: "reply", inReplyTo: "m1-daniel-recount", to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }))).toMatch(/New mail.*Press Discard on this one first/);
+  });
+});
+
+describe("lesson 2 in the practice Outlook: one reply from Sarah, only once it is right", () => {
+  it("a hand-typed Daniel is not sent (draft stays open, no reply); picked from the list it goes, and Sarah answers once", () => {
+    const s0 = step("m1-addr-cc");
+    let st: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
+    const pc = ensure({ fs: st.fs, mail: st.mail }, s0.seed!.needs!, NOW);
+    st = { ...st, fs: pc.fs, mail: pc.mail };
+    const log: SimEvent[] = [];
+    let clock = NOW;
+    const ctl = createController(
+      () => st,
+      (fn) => {
+        st = fn(st);
+      },
+      (e: EventInput) => log.push({ t: log.length + 1, ...(e as object) } as SimEvent),
+      () => clock,
+    );
+    ctl.mail.holdSend((d) => s0.holdSend!(ctx(log, st.mail), d));
+    const w = ctl.mail.open();
+    const pick = (field: "to" | "cc", text: string, address: string) => {
+      ctl.mail.setInput(w, field, text);
+      const p = st.mail.contacts.find((c) => c.address === address)!;
+      ctl.mail.addRecipient(w, field, p, "suggestion");
+    };
+    ctl.mail.compose(w, "new");
+    pick("to", "sar", ADDR.sarah);
+    ctl.mail.setInput(w, "cc", ADDR.daniel);
+    ctl.mail.commitTyped(w, "cc");
+    ctl.mail.updateCompose(w, { subject: "Recount bay C" });
+    ctl.mail.typeBody(w, "Hi Sarah, could you recount the pallets in bay C today?");
+    const olOf = () => st.apps[w] as { compose: { id: string; cc: { address: string }[] } | null };
+
+    ctl.mail.send(w);
+    expect(log.some((e) => e.type === "mailSent")).toBe(false);
+    expect(log.find((e) => e.type === "sendHeld")?.reason).toMatch(/take Daniel off/);
+    expect(olOf().compose?.cc.map((r) => r.address)).toEqual([ADDR.daniel]); // the draft is still open, as it was
+    expect(st.mail.pending).toHaveLength(0);
+
+    ctl.mail.removeRecipient(w, "cc", ADDR.daniel);
+    pick("cc", "dan", ADDR.daniel);
+    ctl.mail.send(w);
+    expect(log.filter((e) => e.type === "mailSent")).toHaveLength(1);
+    expect(olOf().compose).toBeNull();
+    expectPass(s0.check(ctx(log, st.mail)));
+    clock += 60_000;
+    ctl.mail.tick();
+    expect(st.mail.messages.filter((m) => m.from.address === ADDR.sarah && /bay C/.test(m.subject) && m.folder === "inbox")).toHaveLength(1);
   });
 });
 

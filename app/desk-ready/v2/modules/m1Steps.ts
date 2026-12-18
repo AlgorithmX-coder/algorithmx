@@ -17,6 +17,7 @@ import { MAIL_PEOPLE, northfieldMail } from "../win11/seed";
 import { msg, type Contact, type Message, type ReplyRule } from "../win11/outlook/mail";
 import {
   ADDR,
+  composeHold,
   composeStep,
   flagStep,
   folderStep,
@@ -327,6 +328,7 @@ export const ADDRESS_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(PAY),
+      holdSend: composeHold(PAY),
     },
     {
       kind: "sim",
@@ -347,6 +349,7 @@ export const ADDRESS_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(RECOUNT),
+      holdSend: composeHold(RECOUNT),
     },
     {
       kind: "sim",
@@ -368,6 +371,7 @@ export const ADDRESS_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(HOURS),
+      holdSend: composeHold(HOURS),
       keyNote: "Bcc stands for blind carbon copy: everyone in it gets the email, but nobody sees who else did.",
     },
     {
@@ -389,6 +393,7 @@ export const ADDRESS_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(ALARM),
+      holdSend: composeHold(ALARM),
     },
   ],
 };

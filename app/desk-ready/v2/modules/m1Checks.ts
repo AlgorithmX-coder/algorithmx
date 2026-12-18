@@ -17,7 +17,7 @@
  *     any form is accepted, and the learner is told so. */
 
 import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
-import type { Win11Event } from "../win11/types";
+import type { SendPreview, Win11Event } from "../win11/types";
 import type { MailState } from "../win11/outlook/mail";
 
 /* ── reading the events ────────────────────────────────────────────── */
@@ -160,7 +160,9 @@ export function recipientsReason(sent: { to: string[]; cc: string[]; bcc: string
 /** For a step about suggestions: a name typed in full by hand is refused,
  *  and a wrongly typed one says exactly what is wrong with it. */
 export function typedReason(ctx: StepCtx, draftId: string, addresses: string[]): string | null {
-  const adds = of(ctx, "recipientAdded").filter((e) => e.draftId === draftId && addresses.some((a) => sameAddr(a, e.address)));
+  const all = of(ctx, "recipientAdded").filter((e) => e.draftId === draftId && addresses.some((a) => sameAddr(a, e.address)));
+  /* only how each name was LAST put on: typed, taken off, then chosen from the list is right */
+  const adds = all.filter((e, i) => !all.slice(i + 1).some((x) => sameAddr(x.address, e.address)));
   /* typed by hand, or typed out in full and then matched by Outlook */
   const typed = adds.filter((e) => e.via === "typed" || (e.via === "suggestion" && (e.typed ?? "").includes("@")));
   for (const e of typed) {
@@ -278,6 +280,9 @@ export function composeStep(spec: ComposeSpec, extra?: (ctx: StepCtx, sent: Sent
     const sends = of(ctx, "mailSent");
     const last = sends[sends.length - 1];
     if (!last) {
+      /* Send was pressed and the step kept it back (composeHold): say why */
+      const held = of(ctx, "sendHeld");
+      if (held.length) return fail(held[held.length - 1].reason);
       const started = of(ctx, "composeStarted");
       const s = started[started.length - 1];
       if (s && spec.source) {
@@ -291,6 +296,20 @@ export function composeStep(spec: ComposeSpec, extra?: (ctx: StepCtx, sent: Sent
     }
     const r = sentReason(ctx, last, spec) ?? extra?.(ctx, last) ?? null;
     return r ? fail(r) : pass();
+  };
+}
+
+/** For a step's holdSend: an email that would fail the step is kept back
+ *  when Send is pressed, with the draft still open, so the learner changes
+ *  what the reason says without starting again. Nothing wrong ever goes,
+ *  so nobody writes back to a wrong one. */
+export function composeHold(spec: ComposeSpec) {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const r = sentReason(ctx, { ...draft, type: "mailSent", t: 0 } as Sent, spec);
+    if (!r) return null;
+    /* the wrong kind of email (a Reply for a New mail): this draft cannot become the right one */
+    const wants = Array.isArray(spec.mode) ? spec.mode : [spec.mode];
+    return wants.includes(draft.mode) ? `Not sent yet. ${r}` : `Not sent yet. ${r} Press Discard on this one first.`;
   };
 }
 

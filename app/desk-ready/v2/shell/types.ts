@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CheckResult, SimSeed, StepCtx } from "./sim";
+import type { SendPreview } from "../win11/types";
 
 /* The content contract for a Desk Ready v2 module (docs/desk-ready/v2-module-spec.md).
  * A module is data; the shell (Shell.tsx) is the structure, written once for
@@ -68,6 +69,10 @@ export interface SimStep extends StepBase {
    *  is not yet a mistake). */
   commit: "auto" | "button";
   check: (ctx: StepCtx) => CheckResult;
+  /** Asked when Send is pressed in Outlook: a reason keeps the email back
+   *  with the draft still open, so the learner can put it right without
+   *  starting again; null lets it go. */
+  holdSend?: (ctx: StepCtx, draft: SendPreview) => string | null;
   /** A note shown beside the simulator for keys the browser may steal. */
   keyNote?: string;
   /** Paperwork on the desk beside the computer (a delivery note), shown in

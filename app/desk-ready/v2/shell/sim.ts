@@ -17,6 +17,7 @@ import type { WebState } from "../win11/web/webState";
 import type { CopilotState } from "../win11/copilot/cpState";
 import type { ScreenWin } from "../win11/screen";
 import type { DocView } from "../win11/word/state";
+import type { SendCheck } from "../win11/types";
 
 /* The simulator's agreed interface, copied here so this file compiles
  * before the simulator exists. */
@@ -48,6 +49,9 @@ export interface SimHandle {
   reset(): void;
   /** Put back what a step needs (Put this step back to the start). */
   restore(needs: Needs): void;
+  /** While set, Outlook asks before an email goes: a reason keeps it back
+   *  with the draft still open. Null clears it. */
+  holdSend?(check: SendCheck | null): void;
 }
 /** The simulator seed: its file system, what is open at the start
  *  ("notepad", "notepad:Documents/Note.txt", "explorer:Documents"), and any
