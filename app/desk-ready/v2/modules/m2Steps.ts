@@ -32,6 +32,10 @@ const SEEDED = northfieldMail(NOW);
 /** Imran's email about a call: lunchtime on the practice day, so the call he
  *  is offered (3pm) is always later the same afternoon (the step's clock is 13:05). */
 const IMRAN_CALL_AT = at(practiceDay(NOW), 12, 19);
+/** Sarah asks for cover at 2pm: mid-morning on the practice day, and the
+ *  step's clock is 11:45, so 2pm is always still to come (and before the
+ *  13:05 of the lesson's last step). */
+const SARAH_COVER_AT = at(practiceDay(NOW), 11, 32);
 const seeded = (id: string): Message => {
   const x = SEEDED.messages.find((m) => m.id === id);
   if (!x) throw new Error(`No seeded email ${id}`);
@@ -145,7 +149,7 @@ export const M2_MAIL = {
     id: "m2-sarah-cover",
     from: P.sarah,
     subject: "Goods-in desk at 2pm",
-    time: min(42),
+    time: SARAH_COVER_AT,
     body: `Hi Jordan,\n\nCould you cover the goods-in desk for half an hour at 2pm today, while I'm in a meeting?\n\nSarah\n\n${SIG.sarah}`,
   }),
   danielPhone: msg({
@@ -818,7 +822,7 @@ export const SIGN_DO: DoIt = {
       hints: ["A sign-off is a short polite word or two, a comma, then your first name on the next line. Your signature is added under it by Outlook.", "Open Sarah's email and press Reply. Type Hi Sarah, then yes, I can cover the desk at 2pm. Then Thanks, and Jordan on the next line. Send."],
       didIt: "I opened Sarah's email, pressed Reply, said yes, I can cover the desk at 2pm, signed off with Thanks and Jordan, and pressed Send.",
       done: "A sign-off and your name. Your signature went under it by itself.",
-      seed: outlook({ messages: [M2_MAIL.sarahCover], rules: [M2_RULES.sarahCover] }),
+      seed: { ...outlook({ messages: [M2_MAIL.sarahCover], rules: [M2_RULES.sarahCover] }), clock: "11:45" },
       showMe: "outlook.read.reply",
       perform: [
         { action: "openMail", arg: "m2-sarah-cover" },

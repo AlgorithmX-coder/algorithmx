@@ -482,3 +482,16 @@ describe("the old phone number is the one IT set up", () => {
     expect(SIGNATURE).toContain(OLD_PHONE);
   });
 });
+
+/* UAT 18 Dec follow-up: Lesson 4 step 1 has its own story time */
+describe("lesson 4: the cover at 2pm is always still to come", () => {
+  const hm = (t: number) => new Date(t).toTimeString().slice(0, 5);
+  it("the step runs at 11:45, after Sarah's email (11:32) and before the lesson's last step (13:05)", () => {
+    const first = step("m2-sig-signoff");
+    const last = step("m2-sig-customer");
+    expect(first.seed?.clock).toBe("11:45");
+    expect(hm(M2_MAIL.sarahCover.time)).toBe("11:32");
+    expect(first.seed!.clock! < last.seed!.clock!).toBe(true);
+    expect(M2_MAIL.sarahCover.body).toMatch(/at 2pm today/);
+  });
+});
