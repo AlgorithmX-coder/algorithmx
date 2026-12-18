@@ -185,13 +185,45 @@ export interface SentenceWant {
   wrong?: { re: RegExp; say: string }[];
   /** Cells an earlier step may already have changed. */
   allow?: string[];
+  /** A figure given next to WORD must be VALUE (a figure that is another right answer, in `others`, is let be). */
+  near?: { word: RegExp; value: number; others?: number[]; say: string };
   example: string;
 }
+
+const MONTHS = /^\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
+/** The money figures in a piece of text: dates, day numbers ("27th", "27 November"), counts ("2 orders") and limits ("over £250") are not. */
+function figures(seg: string): number[] {
+  const out: number[] = [];
+  for (const m of seg.matchAll(/£?\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/g)) {
+    const end = m.index + m[0].length;
+    const next = seg.slice(end);
+    const prev = seg.slice(0, m.index);
+    if (/^(st|nd|rd|th)\b/i.test(next) || /^\s*[/-]\s*\d/.test(next) || /\d\s*[/-]\s*$/.test(prev) || /\b(over|under|above|below|than)\s*$/i.test(prev) || MONTHS.test(next) || /^\s*(orders?|deliveries|customers|days?)\b/i.test(next)) continue;
+    out.push(Number(m[1].replace(/,/g, "") + (m[2] ?? "")));
+  }
+  return out;
+}
+
+/** The figures said next to WORD: after it, up to the end of that part of
+ *  the sentence ("Friday was the best day with £723.68"), or straight before
+ *  it ("£723.68 on Friday"). */
+export function figuresNear(text: string, word: RegExp): number[] {
+  const out: number[] = [];
+  for (const m of text.matchAll(new RegExp(word.source, "gi"))) {
+    const after = text.slice(m.index + m[0].length).split(/[;!?]|\.(?!\d)|\s(?:and|but)\s/i)[0].slice(0, 60);
+    const before = /(£?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(?:on|for|,|\(|-|:)?\s*$/i.exec(text.slice(Math.max(0, m.index - 24), m.index));
+    out.push(...figures(after), ...(before ? figures(before[1]) : []));
+  }
+  return out;
+}
+
+const near2 = (a: number, b: number) => Math.abs(a - b) < 0.005;
 
 /** Why a typed answer does not say what it must, or null. */
 export function sentenceReason(text: string, w: SentenceWant): string | null {
   const t = text.replace(/\s+/g, " ").trim();
   for (const x of w.wrong ?? []) if (x.re.test(t)) return x.say;
+  if (w.near && figuresNear(t, w.near.word).some((v) => !near2(v, w.near!.value) && !(w.near!.others ?? []).some((o) => near2(v, o)))) return w.near.say;
   const missing = w.must.filter((m) => !m.re.test(t));
   if (!missing.length) return null;
   return `Your answer does not ${andList(missing.map((m) => m.need))}. For example: ${w.example}`;

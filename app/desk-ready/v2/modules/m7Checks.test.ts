@@ -186,6 +186,18 @@ describe("lesson 4: answering the question", () => {
     expectFail(judge("m7-answer-line", base().type("J7", "We took £1,820.75 and Thursday was the best day.")), /Check the day/);
     expectPass(judge("m7-answer-line", base().type("J7", "Last week we took £1,820.75, and Friday was the best day with £723.68.")));
   });
+  it("a figure next to Friday must be Friday's: the tester's 1820.75 Friday 0 is refused", () => {
+    const base = () => start("m7-answer-total").type("K2", "=E15").type("K3", "=MAX(H2:H6)").type("K4", '=COUNTIF(E2:E13,">250")');
+    const friday = /Check the figure next to Friday: Friday took £723\.68/;
+    expectFail(judge("m7-answer-line", base().type("J7", "1820.75 Friday 0")), friday);
+    expectFail(judge("m7-answer-line", base().type("J7", "We took £1,820.75 and Friday was the best day with £512.")), friday);
+    expectFail(judge("m7-answer-line", base().type("J7", "We took £1,820.75; £612.35 on Friday was the best.")), friday);
+    // right, said other ways, and with no figure for Friday at all
+    expectPass(judge("m7-answer-line", base().type("J7", "1820.75 Friday 723.68")));
+    expectPass(judge("m7-answer-line", base().type("J7", "Last week we took £1,820.75; Friday was the best day.")));
+    expectPass(judge("m7-answer-line", base().type("J7", "We took £1,820.75, with £723.68 on Friday, the best day.")));
+    expectPass(judge("m7-answer-line", base().type("J7", "Friday 27 November was the best day at £723.68, and we took £1,820.75 (2 orders over £250).")));
+  });
 });
 
 describe("lesson 5: sending the answer", () => {

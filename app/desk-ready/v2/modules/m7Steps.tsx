@@ -189,7 +189,7 @@ export const WRONG_DO: DoIt = {
     {
       kind: "sim",
       id: "m7-wrong-zero",
-      say: "One order is ten times bigger than any other. Find it, check it against its order form on your desk, and put the right value in.",
+      say: "One order looks too high. Find it, check it against its order form on your desk, and put the right value in.",
       hints: ["Every other order is under £600. Look down column E for the one far bigger than the rest.", "E3, order 4502, says £1,080.00; its order form says £108.00. Click E3, type 108 and press Enter."],
       didIt: "I clicked E3 and typed 108, from order form 4502.",
       done: "£108.00, as the order form says. An extra 0 made it look like Bright Cafe's biggest week ever.",
@@ -452,6 +452,7 @@ const ANSWER_WANT = {
     { re: /1,?729\.6/, say: `£1,729.60 is the week before (the ${WEEK_BEFORE} tab). Daniel asked about last week: £1,820.75.` },
     { re: /\b(monday|tuesday|wednesday|thursday)\b[^.]*\bbest\b|\bbest\b[^.]*\b(monday|tuesday|wednesday|thursday)\b/i, say: "Check the day: Friday took the most, £723.68 (the tallest bar)." },
   ],
+  near: { word: /\bfriday\b/, value: BEST_DAY, others: [WEEK_TOTAL], say: "Check the figure next to Friday: Friday took £723.68, as K3 shows. Use that figure, or leave it out." },
   example: ANSWER,
 };
 
