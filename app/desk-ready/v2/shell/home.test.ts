@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryOn, finishedCount, lessonsDone, nextUp, whereIn, whereInFirst, withDone } from "./home";
+import { carryOn, finishedCount, lessonsDone, lockedBy, nextUp, whereIn, whereInFirst, withDone, type Status } from "./home";
 import { ALL_MODULES } from "../../syllabus";
 
 const m0 = { id: "m0", lessons: Array.from({ length: 6 }, (_, i) => ({ title: `L${i + 1}` })) };
@@ -78,5 +78,48 @@ describe("finished anywhere counts as finished", () => {
   });
   it("the place to reopen is kept", () => {
     expect(withDone({ beat: 3, reached: 5 }, true, count)).toEqual({ beat: 3, reached: count - 1 });
+  });
+});
+
+/* Modules open in order (UAT 18 Dec): the one before must be finished,
+ * unless the learner has already started or finished this one. */
+describe("modules open in order", () => {
+  const order = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13"];
+  const learner = (st: Record<string, Status>) => (id: string): Status => st[id] ?? "new";
+
+  it("a fresh learner: only Module 0 is open", () => {
+    const st = learner({});
+    expect(lockedBy(order, "m0", st)).toBeNull();
+    expect(lockedBy(order, "m1", st)).toBe("m0");
+    expect(lockedBy(order, "m13", st)).toBe("m12");
+  });
+
+  it("a learner part way: finished modules, the one in progress and the next after a finished one are open", () => {
+    const st = learner({ m0: "done", m1: "done", m2: "started" });
+    expect(order.filter((id) => !lockedBy(order, id, st))).toEqual(["m0", "m1", "m2"]);
+    expect(lockedBy(order, "m3", st)).toBe("m2");
+    const next = learner({ m0: "done", m1: "done", m2: "done" });
+    expect(lockedBy(order, "m3", next)).toBeNull();
+    expect(lockedBy(order, "m4", next)).toBe("m3");
+  });
+
+  it("a learner who went out of order keeps every module they started or finished", () => {
+    const st = learner({ m0: "done", m1: "started", m5: "started", m13: "done" });
+    expect(lockedBy(order, "m5", st)).toBeNull();
+    expect(lockedBy(order, "m13", st)).toBeNull();
+    expect(lockedBy(order, "m1", st)).toBeNull();
+    expect(lockedBy(order, "m2", st)).toBe("m1");
+    expect(lockedBy(order, "m6", st)).toBe("m5");
+    expect(lockedBy(order, "m12", st)).toBe("m11");
+  });
+
+  it("Carry on never opens a locked module", () => {
+    const m2 = { id: "m2", lessons: m1.lessons };
+    /* last looked at m2 (before this rule) without starting it, Module 0 not finished */
+    expect(carryOn([m0, m1, m2], { m0: { beat: 3, reached: 3 } }, "m2")).toBe("m0");
+    /* Module 0 finished: Module 1 is next, not the locked Module 2 */
+    expect(carryOn([m0, m1, m2], { m0: { beat: 0, reached: 20 } }, "m2")).toBe("m1");
+    /* a module started out of order is still where Carry on goes */
+    expect(carryOn([m0, m1, m2], { m2: { beat: 4, reached: 4 } }, "m2")).toBe("m2");
   });
 });

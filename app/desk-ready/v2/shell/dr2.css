@@ -1866,6 +1866,40 @@
   background: rgba(194, 54, 47, 0.1);
 }
 
+/* ── a module still locked: finish the one before first ──────────── */
+
+.dr2-locked {
+  max-width: 640px;
+  margin: 40px auto 0;
+  padding: 34px 36px 36px;
+  border-radius: 20px;
+  background: var(--dr2-card);
+  border: 1px solid var(--dr2-line);
+  box-shadow: 0 1px 2px rgba(20, 20, 40, 0.05), 0 8px 24px -12px rgba(20, 20, 40, 0.12);
+}
+.dr2-locked-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--dr2-tint);
+  color: var(--dr2-deep);
+  margin-bottom: 16px;
+}
+.dr2 .dr2-locked p {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--dr2-body);
+}
+.dr2-locked-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
 /* ── wrap up ─────────────────────────────────────────────────────── */
 
 .dr2-wrap {
@@ -3369,6 +3403,35 @@
 .dr2h-mod[data-st="done"] .dr2h-num {
   background: #12824f;
   color: #fff;
+}
+/* a module that opens once the one before is finished */
+.dr2h-mod[data-st="locked"] {
+  background: rgba(255, 255, 255, 0.55);
+  border-style: dashed;
+}
+.dr2h-mod[data-st="locked"]:hover {
+  transform: none;
+  box-shadow: none;
+}
+.dr2h-mod[data-st="locked"] .dr2h-num {
+  color: var(--h-ink3);
+  background: rgba(30, 50, 110, 0.07);
+}
+.dr2h-foot .dr2h-lock-note {
+  font-weight: 700;
+  color: var(--h-ink2);
+}
+.dr2h-foot .dr2h-lock-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(30, 50, 110, 0.28);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--h-ink3);
 }
 .dr2h-lab {
   font: 700 10.5px/1 var(--h-mono);
