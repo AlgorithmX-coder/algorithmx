@@ -86,6 +86,20 @@ describe("lesson 1: one row for one thing", () => {
     const k = row(start("m5-rows-first"), 2, KENT.slice(0, 3));
     expect(judge("m5-rows-first", k).status).toBe("pending");
   });
+  it("the tester's path: Excel closed says open it first; once it is open again that message goes", () => {
+    const k = start("m5-rows-first");
+    k.ctl.closeWin(k.xl());
+    expect(judge("m5-rows-first", k)).toEqual({ status: "pending", nudge: expect.stringMatching(/^Open Deliveries 30-11-2026 first/) });
+    k.openFile(TODAY_PATH);
+    expect(judge("m5-rows-first", k)).toEqual({ status: "pending", clear: true });
+    row(k, 2, KENT.slice(0, 3));
+    expect(judge("m5-rows-first", k)).toEqual({ status: "pending", clear: true });
+    row(k, 2, KENT);
+    expectPass(judge("m5-rows-first", k));
+    // still strict: a wrong row is refused
+    const bad = row(start("m5-rows-first"), 2, [...KENT.slice(0, 4), "40", "Sarah"]);
+    expectFail(judge("m5-rows-first", bad), /F2 \(Number received\)/);
+  });
   it("the American date, words in a number, details shifted a column, and two in one row are refused", () => {
     expectFail(judge("m5-rows-first", row(start("m5-rows-first"), 2, ["11/30/2026", ...KENT.slice(1)])), /no month 30/, /American/);
     expectFail(judge("m5-rows-first", row(start("m5-rows-first"), 2, [...KENT.slice(0, 4), "40 bags", "40"])), /words in it/);

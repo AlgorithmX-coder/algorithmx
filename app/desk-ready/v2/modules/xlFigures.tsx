@@ -539,6 +539,8 @@ export function SheetFigure({ s, parts, focus, caption, label }: { s: SheetSetup
 
 export type SpotProps = { pick: (id: string) => void; marks: Record<string, "right" | "wrong"> };
 
+const area = (b: readonly number[]) => b[2] * b[3];
+
 /** The sheet picture with clickable spots over chosen parts. */
 export function SheetSpot({ s, spots, pick, marks }: SpotProps & { s: SheetSetup; spots: SheetPartKey[] }) {
   const k = 0.82;
@@ -550,6 +552,9 @@ export function SheetSpot({ s, spots, pick, marks }: SpotProps & { s: SheetSetup
           <SheetPicture s={s} />
           {spots.map((id) => {
             const b = partGeometry(s, id).box;
+            /* A small spot inside a big one (a cell in the heading row) sits
+             * on top, so it can be clicked; the big one is clicked round it. */
+            const z = spots.filter((o) => o !== id && area(partGeometry(s, o).box) > area(b)).length + 1;
             return (
               <button
                 key={id}
@@ -558,7 +563,7 @@ export function SheetSpot({ s, spots, pick, marks }: SpotProps & { s: SheetSetup
                 className="dr2-spotbtn"
                 data-mark={marks[id]}
                 onClick={() => pick(id)}
-                style={{ position: "absolute", left: b[0] - 3, top: b[1] - 3, width: b[2] + 6, height: b[3] + 6, background: "rgba(255,255,255,0.01)", border: "2px dashed rgba(16,124,65,.55)", borderRadius: 6, padding: 0 }}
+                style={{ position: "absolute", zIndex: z, left: b[0] - 3, top: b[1] - 3, width: b[2] + 6, height: b[3] + 6, background: "rgba(255,255,255,0.01)", border: "2px dashed rgba(16,124,65,.55)", borderRadius: 6, padding: 0 }}
               />
             );
           })}

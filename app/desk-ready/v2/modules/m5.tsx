@@ -477,7 +477,8 @@ const m5: ModuleDefV2 = {
           kind: "order",
           q: "Put these in order to send your manager a checked sheet.",
           items: ["Check each row against its delivery note", "Count the rows against the notes", "Save the sheet (Ctrl+S)", "Attach it to an email and send it"],
-          why: "Check, count, save, then send: the email takes the saved copy.",
+          free: [[0, 1]],
+          why: "Check the rows and count them, either way round. Then save, then send: the email takes the saved copy.",
         },
         {
           kind: "choice",

@@ -159,6 +159,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       } else if (busyRef.current) return; // let "Do it for me" finish before judging
       else if (r.status === "fail") setMsg({ tone: "fail", text: r.reason });
       else if (r.nudge) setMsg({ tone: "nudge", text: r.nudge });
+      else if (r.clear && from === "event") setMsg((m) => (m?.tone === "nudge" ? null : m));
       else if (from === "button") setMsg({ tone: "nudge", text: "Not yet. Read the What to do line again, then have another go." });
     },
     [at, step, markPassed],

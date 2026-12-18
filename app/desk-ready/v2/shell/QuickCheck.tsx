@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Lesson, QuickQuestion } from "./types";
 import { Arrow, Btn, Cross, Tick, useShuffled } from "./ui";
 import { OrderBoard } from "./OrderBoard";
+import { orderMistake } from "./orderAnswer";
 
 /* Quick check (spec section 7): three questions. Options are shuffled once
  * per mount; a wrong pick shows its reason and allows another try; the
@@ -130,7 +131,7 @@ function OrderQ({ q, onSolved }: { q: Extract<QuickQuestion, { kind: "order" }>;
         items={q.items}
         locked={state === "right"}
         onCheck={(got) => {
-          const bad = got.findIndex((g, i) => g !== q.items[i]);
+          const bad = orderMistake(q.items, got, q.free);
           if (bad < 0) {
             setState("right");
             onSolved();
