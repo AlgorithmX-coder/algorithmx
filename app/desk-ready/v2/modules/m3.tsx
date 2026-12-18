@@ -169,9 +169,9 @@ const m3: ModuleDefV2 = {
           kind: "choice",
           q: "An invitation is for 14:00. Your calendar is clear then, and it's your job to be there. What do you press?",
           options: [
-            { text: "Accept", correct: true, why: "You're free and you're needed. Accept puts it in your calendar and tells the organiser you're coming." },
             { text: "Tentative", why: "Tentative means maybe. You're free and it's your job, so there's nothing to be unsure about." },
             { text: "Propose new time", why: "There's no clash at 14:00, so there's no reason to ask for a different time." },
+            { text: "Accept", correct: true, why: "You're free and you're needed. Accept puts it in your calendar and tells the organiser you're coming." },
           ],
         },
         {
@@ -235,8 +235,8 @@ const m3: ModuleDefV2 = {
           kind: "choice",
           q: "Daniel's invitation says \"please join on mute\". When do you switch your microphone off?",
           options: [
-            { text: "Before you press Join now", correct: true, why: "The screen before the call is where you set it, so you go in muted from the first second." },
             { text: "Once everyone has said hello", why: "By then the noise around you has already interrupted the start." },
+            { text: "Before you press Join now", correct: true, why: "The screen before the call is where you set it, so you go in muted from the first second." },
             { text: "Only if someone asks you to", why: "Daniel already asked, in the invitation. Do it before you join." },
           ],
         },
@@ -244,8 +244,8 @@ const m3: ModuleDefV2 = {
           kind: "choice",
           q: "A reminder says your meeting starts in 14 minutes. What do you do?",
           options: [
-            { text: "Dismiss it and join an hour later", why: "You'd miss most of the meeting." },
             { text: "Get ready and press Join a minute or two before it starts", correct: true, why: "Early enough to sort out your sound, and in when it begins." },
+            { text: "Dismiss it and join an hour later", why: "You'd miss most of the meeting." },
             { text: "Join straight away and wait 14 minutes in the call", why: "Not wrong, but you'd sit in an empty call. A minute or two early is enough." },
           ],
         },
@@ -254,8 +254,8 @@ const m3: ModuleDefV2 = {
           q: "You join a supplier's Zoom call. A box asks how you'll hear the meeting. What do you choose?",
           options: [
             { text: "Close the box and carry on", why: "Without audio you can't hear them, and they can't hear you." },
-            { text: "Join with your computer's audio", correct: true, why: "That connects your computer's sound or headset, so you can hear and be heard." },
             { text: "Leave and join again later", why: "There's nothing wrong: answer the box and you're in." },
+            { text: "Join with your computer's audio", correct: true, why: "That connects your computer's sound or headset, so you can hear and be heard." },
           ],
         },
       ],
@@ -322,8 +322,8 @@ const m3: ModuleDefV2 = {
           kind: "choice",
           q: "Daniel wants to see the rota. Your email is open in Outlook too. What do you share?",
           options: [
-            { text: "Just the Excel window with the rota", correct: true, why: "Only the rota shows. Your email stays private." },
             { text: "Your whole screen, so he sees it all", why: "Your whole screen shows every window, your email included." },
+            { text: "Just the Excel window with the rota", correct: true, why: "Only the rota shows. Your email stays private." },
             { text: "The Outlook window, to be safe", why: "That's the one window he must not see." },
           ],
         },
@@ -381,8 +381,8 @@ const m3: ModuleDefV2 = {
           q: "You need to tell Emma you're 5 minutes late for your 11:30 with her. How?",
           options: [
             { text: "An email to Emma", why: "She may not open an email before 11:30, and nobody needs a record of it." },
-            { text: "A Teams chat to Emma", correct: true, why: "Quick, and it pops up for her straight away." },
             { text: "A post in the General channel", why: "The whole company would read it. It's just for Emma." },
+            { text: "A Teams chat to Emma", correct: true, why: "Quick, and it pops up for her straight away." },
           ],
         },
         {
