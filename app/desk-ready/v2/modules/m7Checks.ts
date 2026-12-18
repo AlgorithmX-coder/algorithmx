@@ -186,7 +186,7 @@ export interface SentenceWant {
   /** Cells an earlier step may already have changed. */
   allow?: string[];
   /** A figure given next to WORD must be VALUE (a figure that is another right answer, in `others`, is let be). */
-  near?: { word: RegExp; value: number; others?: number[]; say: string };
+  near?: NearWant;
   example: string;
 }
 
@@ -219,11 +219,15 @@ export function figuresNear(text: string, word: RegExp): number[] {
 
 const near2 = (a: number, b: number) => Math.abs(a - b) < 0.005;
 
+export type NearWant = { word: RegExp; value: number; others?: number[]; say: string };
+/** True when a figure said next to the word is neither the right one nor another right answer. */
+const wrongNear = (text: string, n: NearWant) => figuresNear(text, n.word).some((v) => !near2(v, n.value) && !(n.others ?? []).some((o) => near2(v, o)));
+
 /** Why a typed answer does not say what it must, or null. */
 export function sentenceReason(text: string, w: SentenceWant): string | null {
   const t = text.replace(/\s+/g, " ").trim();
   for (const x of w.wrong ?? []) if (x.re.test(t)) return x.say;
-  if (w.near && figuresNear(t, w.near.word).some((v) => !near2(v, w.near!.value) && !(w.near!.others ?? []).some((o) => near2(v, o)))) return w.near.say;
+  if (w.near && wrongNear(t, w.near)) return w.near.say;
   const missing = w.must.filter((m) => !m.re.test(t));
   if (!missing.length) return null;
   return `Your answer does not ${andList(missing.map((m) => m.need))}. For example: ${w.example}`;
@@ -262,6 +266,8 @@ export interface AnswerMail {
   figureSay: string;
   /** An old figure, with why it is wrong. */
   stale?: { re: RegExp; say: string };
+  /** A figure given next to a word in the email (Friday's takings) must be the right one. Each line is read on its own. */
+  near?: NearWant;
 }
 
 const GREETING = /^(hi|hello|dear|morning|good (morning|afternoon)|hey)\b/i;
@@ -286,6 +292,7 @@ export function answerMailStep(a: AnswerMail) {
     if (!last) return pending();
     const own = last.ownBody ?? "";
     if (a.stale && a.stale.re.test(own) && !a.figure.test(own)) return fail(a.stale.say);
+    if (a.near && own.split(/\r?\n/).some((l) => wrongNear(l.replace(/\s+/g, " ").trim(), a.near!))) return fail(a.near.say);
     const r = sentReason(ctx, last, a.spec);
     if (r) return fail(r);
     const fl = firstLineReason(own, a);

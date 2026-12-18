@@ -638,6 +638,8 @@ export const SEND_DO: DoIt = {
         figure: NEW_TOTAL,
         figureSay: "the total, £1,829.75,",
         stale: { re: OLD_TOTAL, say: "That gives £1,820.75, last week's total before Kent Bakery's correction. With order 4511 at £521.00 it is £1,829.75: send the new figure." },
+        /* the week's total, the corrected order and its number may sit on Friday's line too */
+        near: { word: /\bfriday\b/, value: BEST_DAY_FIXED, others: [WEEK_TOTAL_FIXED, LATE_FIX, 4511], say: `Check the figure next to Friday: with order 4511 at £521.00, Friday took £${BEST_DAY_FIXED.toFixed(2)}, as K3 now shows. Use that figure in your reply, or leave it out.` },
       }),
     },
   ],

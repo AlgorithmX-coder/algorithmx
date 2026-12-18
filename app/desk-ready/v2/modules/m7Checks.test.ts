@@ -244,6 +244,25 @@ describe("lesson 5: sending the answer", () => {
     reply(k, "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.\nThe sheet is attached.\nThanks,\nJordan");
     expectPass(judge("m7-send-reply", k));
   });
+  it("the reply: a figure next to Friday must be Friday's new one, like the line in J7", () => {
+    const friday = /Check the figure next to Friday: with order 4511 at £521\.00, Friday took £732\.68/;
+    const sent = (body: string) => {
+      const k = fixed();
+      k.save();
+      return judge("m7-send-reply", reply(k, body));
+    };
+    // the tester's case: the total right, Friday's figure the old one
+    expectFail(sent("Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day with £723.68.\nThe sheet is attached.\nThanks,\nJordan"), friday);
+    // an obviously wrong figure, said before the word, on its own line
+    expectFail(sent("Hi Daniel,\nLast week we took £1,829.75.\n£512 on Friday was the best day.\nThanks,\nJordan"), friday);
+    // right, with Friday's figure, and with none at all
+    expectPass(sent("Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day with £732.68.\nThe updated sheet is attached, with order 4511 corrected.\nThanks,\nJordan"));
+    expectPass(sent("Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.\nThanks,\nJordan"));
+    // the total, the corrected order and its number on Friday's line are not Friday's figure
+    expectPass(sent("Hi Daniel,\nLast week we took £1,829.75. Friday was the best day at £732.68, with order 4511 now £521.00\nThe sheet is attached\nJordan"));
+    // the old total is still refused first
+    expectFail(sent("Hi Daniel,\nLast week we took £1,820.75, and Friday was the best day with £723.68."), /before Kent Bakery's correction/);
+  });
   it("the right answer with a stale attachment, unsaved, or attached before the save, is refused", () => {
     const k = fixed();
     reply(k, "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.");
