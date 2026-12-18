@@ -244,9 +244,9 @@ const m3: ModuleDefV2 = {
           kind: "choice",
           q: "A reminder says your meeting starts in 14 minutes. What do you do?",
           options: [
-            { text: "Get ready and press Join a minute or two before it starts", correct: true, why: "Early enough to sort out your sound, and in when it begins." },
+            { text: "Press Join to open the setup screen and get ready, then press Join now a minute or two before it starts", correct: true, why: "Join opens the setup screen, where you sort out your camera and sound. Join now takes you into the call, just as it begins." },
             { text: "Dismiss it and join an hour later", why: "You'd miss most of the meeting." },
-            { text: "Join straight away and wait 14 minutes in the call", why: "Not wrong, but you'd sit in an empty call. A minute or two early is enough." },
+            { text: "Go into the call now and wait 14 minutes there", why: "You'd sit in an empty call for 14 minutes. Press Join to get ready on the setup screen, then press Join now a minute or two before it starts." },
           ],
         },
         {

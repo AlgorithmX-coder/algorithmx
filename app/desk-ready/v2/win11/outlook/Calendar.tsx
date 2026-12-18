@@ -253,6 +253,14 @@ function EventCard({ id, eventId }: { id: string; eventId: string }) {
           {TI.close(14)}
         </button>
       </div>
+      {/* Join sits at the top, as in Outlook: always in view, however long the invitation */}
+      {ev.teams && !ev.cancelled && ev.end > clock && (
+        <div className="olc-card-join">
+          <button className="olk-btn" data-primary="true" data-sim="outlook.cal.card.join" onClick={() => c.join(ev.id, "outlook calendar")}>
+            {TI.video(16)} Join
+          </button>
+        </div>
+      )}
       <div className="olc-card-row">
         {TI.clock(15)} {dayLong(ev.start)}, {span(ev.start, ev.end)}
       </div>
@@ -274,11 +282,6 @@ function EventCard({ id, eventId }: { id: string; eventId: string }) {
       {clash.length > 0 && !ev.cancelled && <div className="olc-clash">Conflicts with {clash.map((x) => x.title).join(" and ")}</div>}
       {ev.body && <p className="olc-card-body">{ev.body}</p>}
       <div className="olc-card-foot">
-        {ev.teams && !ev.cancelled && ev.end > clock && (
-          <button className="olk-btn" data-primary="true" data-sim="outlook.cal.card.join" onClick={() => c.join(ev.id, "outlook calendar")}>
-            {TI.video(16)} Join
-          </button>
-        )}
         {ev.cancelled ? (
           <button className="olk-btn" data-primary="true" data-sim="outlook.cal.card.remove" onClick={() => c.removeFromCalendar(ev.id)}>
             Remove from calendar
