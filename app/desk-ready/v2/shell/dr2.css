@@ -1584,12 +1584,10 @@
   border-color: var(--dr2-a);
   background: var(--dr2-tint);
 }
+/* put right (or done for you), in a quick check or a Do it, the order turns
+ * wholly green, as a right pick does */
 .dr2-order-item[data-locked] {
   cursor: default;
-  border-color: color-mix(in srgb, var(--dr2-good) 45%, #fff);
-}
-/* a quick check put right turns wholly green, as a right pick does */
-.dr2-q .dr2-order-item[data-locked] {
   border-color: var(--dr2-good);
   background: var(--dr2-good-t);
 }
@@ -1692,8 +1690,15 @@
 .dr2-pick-opt[data-locked] {
   cursor: default;
 }
+/* the right answer, once it is right (or done for you): wholly green, as in
+ * a quick check */
 .dr2-pick-opt[data-locked][data-on] {
-  border-color: color-mix(in srgb, var(--dr2-good) 45%, #fff);
+  border-color: var(--dr2-good);
+  background: var(--dr2-good-t);
+}
+.dr2-pick-opt[data-locked][data-on] .dr2-pick-mark {
+  border-color: var(--dr2-good);
+  color: var(--dr2-good);
 }
 .dr2-pick-mark {
   flex-shrink: 0;
