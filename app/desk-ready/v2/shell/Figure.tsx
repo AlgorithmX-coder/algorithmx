@@ -68,6 +68,58 @@ export function leaderPoints(p: Placed, route: "straight" | "elbow", pic: { x0: 
   return pts.filter((q, i) => i === 0 || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1]);
 }
 
+/** How far short of its part an arrow's tip stops, in picture pixels. */
+export const TIP_GAP = 7;
+
+/**
+ * Pull the arrow's tip back so it stops TIP_GAP short of what it points to:
+ * the edge of the part's box where the last stretch of line enters it, or
+ * the point itself when the line never reaches the box. Points in a
+ * straight line are merged first, so a short last stretch can still pull
+ * back; the last stretch always keeps a few pixels for the arrowhead.
+ */
+export function withTipGap(pts: [number, number][], box: [number, number, number, number], gap = TIP_GAP): [number, number][] {
+  const q: [number, number][] = [];
+  for (const p of pts) {
+    if (q.length >= 2) {
+      const [a, b] = [q[q.length - 2], q[q.length - 1]];
+      const cross = (b[0] - a[0]) * (p[1] - b[1]) - (b[1] - a[1]) * (p[0] - b[0]);
+      const ahead = (b[0] - a[0]) * (p[0] - b[0]) + (b[1] - a[1]) * (p[1] - b[1]) >= 0;
+      if (Math.abs(cross) < 1e-6 && ahead) q.pop();
+    }
+    q.push(p);
+  }
+  if (q.length < 2) return q;
+  const [ax, ay] = q[q.length - 2];
+  const [bx, by] = q[q.length - 1];
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = Math.hypot(dx, dy);
+  if (!len) return q;
+  /* where the stretch enters the box (Liang-Barsky clipping) */
+  const [x, y, w, h] = box;
+  let t0 = 0;
+  let t1 = 1;
+  let meets = true;
+  for (const [p, d] of [
+    [-dx, ax - x],
+    [dx, x + w - ax],
+    [-dy, ay - y],
+    [dy, y + h - ay],
+  ] as [number, number][]) {
+    if (p === 0) {
+      if (d < 0) meets = false;
+    } else if (p < 0) t0 = Math.max(t0, d / p);
+    else t1 = Math.min(t1, d / p);
+  }
+  if (t0 > t1) meets = false;
+  /* starts inside the box, or never reaches it: measure to the point */
+  const reach = meets && t0 > 0 ? t0 * len : len;
+  const stop = Math.max(reach - gap, Math.min(reach, 4));
+  q[q.length - 1] = [ax + (dx / len) * stop, ay + (dy / len) * stop];
+  return q;
+}
+
 /** Spread labels along one side so none overlap, as close to their part as possible. */
 export function spread(wants: number[], min: number, lo: number, hi: number): number[] {
   const order = wants.map((w, i) => ({ w, i })).sort((a, b) => a.w - b.w);
@@ -156,7 +208,9 @@ export function Figure({
     return out;
   }, [parts, padL, padT, width, height, tight, route]);
 
-  const lit = new Set<string>([...(focus ?? []), ...(tapped ? [tapped] : [])]);
+  /* a tapped row lights just its own part, even in a picture that already
+   * lights a few (or tapping one of those would change nothing) */
+  const lit = new Set<string>(tapped ? [tapped] : (focus ?? []));
   const whole = !focus || focus.length === 0;
   const legend = (whole ? parts : parts.filter((p) => focus!.includes(p.k))).slice().sort((a, b) => a.n - b.n);
   const litBoxes = parts.filter((p) => lit.has(p.k));
@@ -188,15 +242,16 @@ export function Figure({
             ))}
             {placed.map((p) => {
               const dim = lit.size > 0 && !lit.has(p.k);
-              /* the line leaves the label on the side facing the picture */
-              const pts = leaderPoints(p, route, { x0: padL, y0: padT, x1: padL + width, y1: padT + height })
+              /* the line leaves the label on the side facing the picture,
+               * and its tip stops a little short of the part */
+              const box: [number, number, number, number] = [p.box[0] + padL, p.box[1] + padT, p.box[2], p.box[3]];
+              const pts = withTipGap(leaderPoints(p, route, { x0: padL, y0: padT, x1: padL + width, y1: padT + height }), box)
                 .map(([x, y]) => `${x},${y}`)
                 .join(" ");
               return (
                 <g key={p.k} opacity={dim ? 0.28 : 1}>
                   <polyline points={pts} fill="none" stroke="#fff" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
                   <polyline points={pts} fill="none" stroke="var(--dr2-a)" strokeWidth={1.8} strokeLinejoin="round" markerEnd={`url(#${maskId}-arr)`} />
-                  <circle cx={p.ax} cy={p.ay} r={2.2} fill="var(--dr2-a)" />
                 </g>
               );
             })}

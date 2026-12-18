@@ -149,8 +149,8 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "You point at a link in an email from your bank. The address that shows is not your bank's. What do you do?",
           options: [
-            { text: "Do not click; report it as phishing", correct: true, why: "The link goes somewhere else, so the email is not from your bank." },
             { text: "Click it, but do not type anything", why: "Even opening a scam page can be risky. Report it instead." },
+            { text: "Do not click; report it as phishing", correct: true, why: "The link goes somewhere else, so the email is not from your bank." },
             { text: "Reply and ask if it is real", why: "A reply goes to the scammer, who will say yes." },
           ],
         },
@@ -209,8 +209,8 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "tom.hale@harlowpackaging.example is Harlow's real address. Which of these is a lookalike?",
           options: [
-            { text: "tom.hale@harlow-packaging.example", correct: true, why: "One hyphen: a different address altogether." },
             { text: "tom.hale@harlowpackaging.example", why: "That is exactly the real one." },
+            { text: "tom.hale@harlow-packaging.example", correct: true, why: "One hyphen: a different address altogether." },
           ],
         },
         {
@@ -259,8 +259,8 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "Which is the strongest password?",
           options: [
-            { text: "Lantern Pebble Orchard", correct: true, why: "Three random words: long and hard to guess." },
             { text: "Summer2026!", why: "A season and a year: one of the first patterns tried." },
+            { text: "Lantern Pebble Orchard", correct: true, why: "Three random words: long and hard to guess." },
             { text: "Jordan123", why: "Your name and a short number." },
           ],
         },
@@ -268,9 +268,9 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "You are making a coffee and your phone asks: Are you trying to sign in? What do you do?",
           options: [
-            { text: "No, it's not me, then tell IT", correct: true, why: "You did not start it, so someone else has your password." },
             { text: "Yes, it is probably IT", why: "That lets whoever has your password in." },
             { text: "Ignore it", why: "Say No, so it stops, and tell IT so they can act." },
+            { text: "No, it's not me, then tell IT", correct: true, why: "You did not start it, so someone else has your password." },
           ],
         },
         {
@@ -323,17 +323,17 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "You are emailing five customers about a price change. Where do their addresses go?",
           options: [
-            { text: "Bcc", correct: true, why: "Each one sees only their own address." },
             { text: "To", why: "Everyone sees everyone else's address." },
             { text: "Cc", why: "Everyone sees everyone else's address there too." },
+            { text: "Bcc", correct: true, why: "Each one sees only their own address." },
           ],
         },
         {
           kind: "choice",
           q: "Emma emails all staff asking each person for their lunch choice. How do you answer?",
           options: [
-            { text: "Reply", correct: true, why: "Only Emma needs your choice." },
             { text: "Reply all", why: "That sends your choice to the whole company." },
+            { text: "Reply", correct: true, why: "Only Emma needs your choice." },
             { text: "Forward", why: "Forward passes the email on to someone new." },
           ],
         },
@@ -341,9 +341,9 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "You sent a customer's statement to the wrong customer yesterday. What do you do first?",
           options: [
-            { text: "Tell your manager now: what, to whom and when", correct: true, why: "They decide what happens next, and fast is what counts." },
             { text: "Delete it from Sent Items", why: "That does not take it back, and loses the record." },
             { text: "Say nothing and hope they do not open it", why: "The sooner it is reported, the more can be done." },
+            { text: "Tell your manager now: what, to whom and when", correct: true, why: "They decide what happens next, and fast is what counts." },
           ],
         },
       ],
@@ -396,8 +396,8 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "A driver needs a list for his rounds. What do you give him?",
           options: [
-            { text: "A copy with names, addresses and delivery times only", correct: true, why: "Only what he needs for the job." },
             { text: "The full customer list", why: "Phone numbers, birthdays and notes are not his to see." },
+            { text: "A copy with names, addresses and delivery times only", correct: true, why: "Only what he needs for the job." },
             { text: "A link that works for anyone", why: "It can be forwarded anywhere." },
           ],
         },
@@ -405,9 +405,9 @@ const m11: ModuleDefV2 = {
           kind: "choice",
           q: "A customer asks for a copy of all the information we hold about them. What do you do?",
           options: [
-            { text: "Pass it to your manager the same day", correct: true, why: "The company must answer, and it cannot wait." },
             { text: "Answer it yourself", why: "It goes to your manager, who makes sure it is answered properly." },
             { text: "Leave it until it is quieter", why: "It cannot wait, so it goes on today." },
+            { text: "Pass it to your manager the same day", correct: true, why: "The company must answer, and it cannot wait." },
           ],
         },
       ],

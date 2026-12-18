@@ -159,8 +159,8 @@ const m2: ModuleDefV2 = {
           kind: "choice",
           q: "You are replying to an email called \"Rota for next week\". What should the subject be?",
           options: [
-            { text: "Leave it as RE: Rota for next week", correct: true, why: "Keeping the subject keeps the whole conversation together." },
             { text: "Change it to Here is my answer", why: "A new subject splits the conversation, so people lose track." },
+            { text: "Leave it as RE: Rota for next week", correct: true, why: "Keeping the subject keeps the whole conversation together." },
             { text: "Delete it, so the box is empty", why: "An empty subject is easy to miss and hard to find later." },
           ],
         },
@@ -169,8 +169,8 @@ const m2: ModuleDefV2 = {
           q: "What is a good length for a subject line?",
           options: [
             { text: "One word, to keep it short", why: "One word rarely says enough, like Question or Help." },
-            { text: "About 3 to 8 words", correct: true, why: "Long enough to say what it is, short enough to read at a glance." },
             { text: "A full sentence or two", why: "Long subjects get cut off, especially on phones." },
+            { text: "About 3 to 8 words", correct: true, why: "Long enough to say what it is, short enough to read at a glance." },
           ],
         },
       ],
@@ -224,9 +224,9 @@ const m2: ModuleDefV2 = {
           kind: "choice",
           q: "You are emailing your whole team about the rota. Which greeting fits?",
           options: [
+            { text: "Hi everyone,", correct: true, why: "Friendly, and it includes everyone the email goes to." },
             { text: "Dear Sir or Madam,", why: "Far too formal for your own team, and you know their names." },
             { text: "Yo team!!", why: "Too casual, and the exclamation marks read as shouting." },
-            { text: "Hi everyone,", correct: true, why: "Friendly, and it includes everyone the email goes to." },
           ],
         },
         {
@@ -280,17 +280,17 @@ const m2: ModuleDefV2 = {
           q: "Where should you say what you need?",
           options: [
             { text: "Right at the end, after the full story", why: "Readers may never get that far, or miss the ask." },
-            { text: "Straight after the greeting", correct: true, why: "Busy people read the first line first. Put your point there." },
             { text: "In the subject line only", why: "The subject helps, but the email has to say it clearly too." },
+            { text: "Straight after the greeting", correct: true, why: "Busy people read the first line first. Put your point there." },
           ],
         },
         {
           kind: "choice",
           q: "Which request is best?",
           options: [
+            { text: "Could you send me the rota by Friday?", correct: true, why: "Polite, clear, and it says when you need it." },
             { text: "Send me the rota.", why: "Clear, but it sounds like an order." },
             { text: "Maybe the rota sometime, if that's OK?", why: "Polite, but it does not say what you want or when." },
-            { text: "Could you send me the rota by Friday?", correct: true, why: "Polite, clear, and it says when you need it." },
           ],
         },
         {
@@ -356,8 +356,8 @@ const m2: ModuleDefV2 = {
           kind: "choice",
           q: "Which sign-off is safe for any work email?",
           options: [
-            { text: "Kind regards,", correct: true, why: "It works for anyone, from a colleague to a new customer." },
             { text: "Love,", why: "Too personal for work." },
+            { text: "Kind regards,", correct: true, why: "It works for anyone, from a colleague to a new customer." },
             { text: "Cheers mate!", why: "Too casual for most work emails, and never to a customer." },
           ],
         },
@@ -410,17 +410,17 @@ const m2: ModuleDefV2 = {
           kind: "choice",
           q: "Imran has not replied for a week. Which chaser is best?",
           options: [
-            { text: "Following up on invoice 4420. Could you reply by Friday?", correct: true, why: "Polite, says which invoice, and says when you need an answer." },
             { text: "Why have you STILL not answered me about 4420?!", why: "Blame and capitals make people defensive." },
             { text: "Hello? Is anyone there? I need this sorted today.", why: "Sarcastic, and it does not say what you need." },
+            { text: "Following up on invoice 4420. Could you reply by Friday?", correct: true, why: "Polite, says which invoice, and says when you need an answer." },
           ],
         },
         {
           kind: "choice",
           q: "You sent the wrong file. What is the best email to send next?",
           options: [
-            { text: "Nothing: hope nobody notices the wrong file", why: "They may use the wrong file, and the problem grows." },
             { text: "Sorry, I sent the wrong file. The right one is attached.", correct: true, why: "Sorry once, what went wrong, and the fix." },
+            { text: "Nothing: hope nobody notices the wrong file", why: "They may use the wrong file, and the problem grows." },
             { text: "Sorry sorry!! I'm useless, I always do this. So sorry!", why: "Too many sorries, and putting yourself down helps nobody." },
           ],
         },
@@ -428,9 +428,9 @@ const m2: ModuleDefV2 = {
           kind: "choice",
           q: "What is the best way to chase an email you sent?",
           options: [
+            { text: "Reply to your own email, in Sent Items", correct: true, why: "Your first email sits underneath, so they have everything." },
             { text: "Start a brand new email with a new subject", why: "They lose what you asked before." },
             { text: "Send the same email again, unchanged", why: "It can read as rude, or as a mistake." },
-            { text: "Reply to your own email, in Sent Items", correct: true, why: "Your first email sits underneath, so they have everything." },
           ],
         },
       ],

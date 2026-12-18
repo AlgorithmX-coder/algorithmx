@@ -367,8 +367,8 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "What does I2:I13 mean in a formula?",
           options: [
-            { text: "Every cell from I2 down to I13", correct: true, why: "The colon means down to: the whole range." },
             { text: "Just I2 and I13", why: "That would be I2,I13, with a comma." },
+            { text: "Every cell from I2 down to I13", correct: true, why: "The colon means down to: the whole range." },
             { text: "I2 divided by I13", why: "Divide is a slash, /." },
           ],
         },
@@ -386,9 +386,9 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "Daniel asks for the average delivery. Which formula?",
           options: [
-            { text: "=AVERAGE(I2:I13)", correct: true, why: "AVERAGE adds and divides for you, over just the deliveries." },
             { text: "=SUM(I2:I13)", why: "That is the total, not the average." },
             { text: "=AVERAGE(I2:I14)", why: "I14 is the total: it would be averaged in as if it were a delivery." },
+            { text: "=AVERAGE(I2:I13)", correct: true, why: "AVERAGE adds and divides for you, over just the deliveries." },
           ],
         },
       ],
@@ -429,9 +429,9 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "The net price is £100. What is the total with VAT?",
           options: [
-            { text: "£120", correct: true, why: "VAT is £20, so £100 plus £20." },
             { text: "£100.20", why: "VAT is 20%, not 20p." },
             { text: "£80", why: "VAT is added, not taken off." },
+            { text: "£120", correct: true, why: "VAT is £20, so £100 plus £20." },
           ],
         },
         {
@@ -447,8 +447,8 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "12 rolls were ordered and 10 arrived. Which formula gives the share that arrived?",
           options: [
-            { text: "=F3/E3, received divided by expected", correct: true, why: "The part divided by the whole: 83%." },
             { text: "=E3/F3, expected divided by received", why: "Upside down: that gives 120%." },
+            { text: "=F3/E3, received divided by expected", correct: true, why: "The part divided by the whole: 83%." },
             { text: "=E3-F3", why: "That is how many are missing, 2, not a share." },
           ],
         },
@@ -489,8 +489,8 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "What does =COUNTIF(H2:H13,\"Late\") work out?",
           options: [
-            { text: "How many cells in H2 to H13 say Late", correct: true, why: "It counts the matches." },
             { text: "The value of the late deliveries", why: "That would need SUMIF. COUNTIF counts." },
+            { text: "How many cells in H2 to H13 say Late", correct: true, why: "It counts the matches." },
             { text: "Which row is late first", why: "COUNTIF counts; it does not find rows." },
           ],
         },
@@ -498,9 +498,9 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "How do you count deliveries worth more than £500?",
           options: [
-            { text: "=COUNTIF(I2:I13,\">500\")", correct: true, why: "The comparison goes in quote marks." },
             { text: "=COUNT(I2:I13)>500", why: "That does not count anything over 500." },
             { text: "=SUM(I2:I13,500)", why: "That adds 500 to the total." },
+            { text: "=COUNTIF(I2:I13,\">500\")", correct: true, why: "The comparison goes in quote marks." },
           ],
         },
         {
@@ -565,9 +565,9 @@ const m6: ModuleDefV2 = {
           kind: "choice",
           q: "Every row's VAT uses the rate in L1. How should L1 be written in the formula?",
           options: [
-            { text: "$L$1", correct: true, why: "The $ signs keep it on L1 when the formula is copied down." },
             { text: "L1", why: "Copied down, it moves to L2, L3: the answers drift." },
             { text: "20%", why: "Then changing the rate means changing every formula." },
+            { text: "$L$1", correct: true, why: "The $ signs keep it on L1 when the formula is copied down." },
           ],
         },
       ],

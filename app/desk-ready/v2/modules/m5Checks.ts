@@ -4,7 +4,7 @@
  * Unit-tested in m5Checks.test.ts against the real practice Excel, with the
  * careless tester's attempts each refused for a named reason. */
 
-import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
+import { type CheckResult, type StepCtx, fail, pass, pending, quiet } from "../shell/sim";
 import type { SheetOut, WorkbookOut } from "../win11/excel/workbook";
 import { composeStep, type ComposeSpec, type Sent } from "./m1Checks";
 import { baseName, cellAt, changedCells, diskBook, evs, nice, of, openBook, saveReason, sheetOf, strayReason, wantReason, type Want } from "./xlChecks";
@@ -98,9 +98,10 @@ export function rowsStep(spec: RowsSpec) {
     const r = rowsReason(book, spec, (row) => edited.has(row));
     const stray = changedCells(book, spec.start, allowed);
     if (r.reason === null && r.final) return stray.length ? fail(strayReason(book, spec.start, stray)) : pass();
-    if (!r.reason) return pending();
+    // The workbook is open: an earlier "Open it first" no longer applies, so it goes.
+    if (!r.reason) return quiet();
     if (r.final && edited.size) return fail(r.reason);
-    return r.final ? pending() : pending(r.reason);
+    return r.final ? quiet() : pending(r.reason);
   };
 }
 
@@ -125,7 +126,7 @@ export function typedRowsStep(spec: RowsSpec) {
     const m = /^(DN-\d+): /.exec(r.reason);
     if (m) {
       const row = rows.find((x) => (cellAt(sh, `${spec.cols[spec.key].col}${x}`)?.raw ?? "").trim() === m[1]);
-      if (row && !rowFull(sh, row, spec.cols) && lastRow === row) return pending();
+      if (row && !rowFull(sh, row, spec.cols) && lastRow === row) return quiet();
     }
     return r;
   };

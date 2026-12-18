@@ -832,6 +832,13 @@ export function createExcelController(b: ExcelBase) {
     emit({ type: "pasted", target: "excel", text: c.text, to: rangeText(area), mode: clip.cut ? "cut" : "copy" });
   }
 
+  /** Ctrl+V of text copied outside the practice computer: it becomes what is
+   *  on the clipboard, as on a real computer, and goes in as if typed. */
+  function pasteText(id: string, text: string) {
+    set((s) => ({ ...s, clip: { kind: "text", text } }));
+    paste(id);
+  }
+
   /* ----- formatting ----- */
 
   function fmtEvent(id: string, what: string, value: unknown) {
@@ -2084,6 +2091,7 @@ export function createExcelController(b: ExcelBase) {
     redo,
     copy,
     paste,
+    pasteText,
     // format
     style,
     toggle,

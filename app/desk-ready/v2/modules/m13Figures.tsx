@@ -48,8 +48,8 @@ function LinesPicture() {
 const LINE_PARTS: FigPart[] = [
   { k: "note", n: 1, name: "Your rough notes", what: "What you did, in your own words. Everything a recruiter needs is in there: it just isn't in order yet.", at: [0, 75], side: "left", box: [0, 0, 300, 150] },
   { k: "doing", n: 2, name: "A doing word first", what: "Counted, Planned, Trained, Served, Handled: what you did. Never \"responsible for\".", at: [470, 0], side: "top", box: [372, 32, 120, 18] },
-  { k: "figure", n: 3, name: "A figure", what: "How many, how often, how much: 400 lines, 12 staff, three months. A number makes it real.", at: [660, 60], side: "right", box: [520, 32, 130, 36] },
-  { k: "result", n: 4, name: "How it turned out", what: "No errors at audit. All of them stayed. The result says you did it well.", at: [660, 110], side: "right", box: [400, 50, 200, 18] },
+  { k: "figure", n: 3, name: "A figure", what: "How many, how often, how much: 400 lines, 12 staff, three months. A number makes it real.", at: [660, 42], side: "right", box: [520, 32, 130, 36] },
+  { k: "result", n: 4, name: "How it turned out", what: "No errors at audit. All of them stayed. The result says you did it well.", at: [640, 57], side: "right", box: [400, 50, 200, 18] },
   { k: "skills", n: 5, name: "Skills, by name", what: "Name each skill the way an advert does, so a recruiter searching for it finds you.", at: [330, 300], side: "bottom", box: [0, 172, 660, 128] },
 ];
 export function LinesFigure({ focus }: { focus?: string[] }) {
@@ -104,7 +104,7 @@ const CV_PARTS: FigPart[] = [
   { k: "profile", n: 3, name: "Profile, three lines", what: "Who you are, what you've done (with a number), and the job you want.", at: [460, 118], side: "right", box: [24, 76, 410, 70] },
   { k: "skills", n: 4, name: "Skills, by name", what: "The ones an advert asks for, named the way it names them.", at: [0, 180], side: "left", box: [24, 150, 410, 54] },
   { k: "exp", n: 5, name: "Experience, newest first", what: "Your latest job at the top. Each with its dates, and lines with a doing word and a figure.", at: [460, 270], side: "right", box: [24, 210, 410, 124] },
-  { k: "dates", n: 6, name: "Dates under each job", what: "Month and year, start to finish. A gap explained (like caring) is fine.", at: [0, 252], side: "left", box: [24, 242, 200, 16] },
+  { k: "dates", n: 6, name: "Dates under each job", what: "Month and year, start to finish. A gap explained (like caring) is fine.", at: [0, 252], side: "left", box: [24, 249, 176, 10] },
   { k: "heads", n: 7, name: "Matching headings", what: "Every section a Heading 1, from Styles. They look the same, and CV software can find them.", at: [230, 400], side: "bottom", box: [24, 336, 410, 22] },
 ];
 export function CvFigure({ focus }: { focus?: string[] }) {
