@@ -510,7 +510,9 @@ export type MailAction =
   | { type: "emptyFolder"; id: string }
   | { type: "saveDraft"; draft: Message }
   | { type: "discardDraft"; id: string }
-  | { type: "send"; message: Message; now: number }
+  /** `only`: the ids of the rules that may answer this one (a lesson step's
+   *  own colleagues); left out, any rule may. */
+  | { type: "send"; message: Message; now: number; only?: string[] }
   | { type: "receive"; message: Message }
   | { type: "tick"; now: number }
   | { type: "clickLink"; id: string; linkId: string }
@@ -647,6 +649,7 @@ export function applyMail(m: MailState, a: MailAction): MailResult {
       let nextId = m.nextId;
       const pending = [...m.pending];
       for (const r of m.rules) {
+        if (a.only && !a.only.includes(r.id)) continue;
         if (!ruleMatches(r, sent)) continue;
         rules = rules.map((x) => (x.id === r.id ? { ...x, fired: a.now } : x));
         const id = r.reply.id ? `${r.reply.id}${r.once === false ? `-${nextId}` : ""}` : `m${nextId}`;

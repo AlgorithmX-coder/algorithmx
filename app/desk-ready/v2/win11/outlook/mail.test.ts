@@ -225,6 +225,13 @@ describe("sending and the seeded replies", () => {
     expect(applyMail(box(), { type: "send", message: toPriya(false), now: NOW }).mail.pending).toHaveLength(0);
     expect(applyMail(box(), { type: "send", message: toPriya(true), now: NOW }).mail.pending).toHaveLength(1);
   });
+  it("only the rules a step names may answer: a matching rule left out stays quiet", () => {
+    expect(applyMail(box(), { type: "send", message: reply(), now: NOW, only: [] }).mail.pending).toHaveLength(0);
+    expect(applyMail(box(), { type: "send", message: reply(), now: NOW, only: ["r-priya-timesheet"] }).mail.pending).toHaveLength(0);
+    const m = applyMail(box(), { type: "send", message: reply(), now: NOW, only: ["r-sarah-4417"] }).mail;
+    expect(m.pending.map((p) => p.ruleId)).toEqual(["r-sarah-4417"]);
+    expect(m.rules.find((r) => r.id === "r-priya-timesheet")?.fired).toBeUndefined();
+  });
   it("drafts save in place and discard removes them", () => {
     let m = applyMail(box(), { type: "saveDraft", draft: reply() }).mail;
     m = applyMail(m, { type: "saveDraft", draft: reply({ subject: "Changed" }) }).mail;

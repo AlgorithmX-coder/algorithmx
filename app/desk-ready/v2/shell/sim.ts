@@ -49,6 +49,9 @@ export interface SimHandle {
   reset(): void;
   /** Put back what a step needs (Put this step back to the start). */
   restore(needs: Needs): void;
+  /** While set, only the reply rules it names may answer an email sent
+   *  in Outlook. Null: any rule may. */
+  answerOnly?(only: (() => string[]) | null): void;
   /** While set, Outlook asks before an email goes: a reason keeps it back
    *  with the draft still open. Null clears it. */
   holdSend?(check: SendCheck | null): void;
