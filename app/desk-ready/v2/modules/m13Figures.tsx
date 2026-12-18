@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Figure, type FigPart } from "../shell/Figure";
 import { GOOD_PROFILE } from "./m13Data";
 
@@ -48,7 +48,7 @@ function LinesPicture() {
 const LINE_PARTS: FigPart[] = [
   { k: "note", n: 1, name: "Your rough notes", what: "What you did, in your own words. Everything a recruiter needs is in there: it just isn't in order yet.", at: [0, 75], side: "left", box: [0, 0, 300, 150] },
   { k: "doing", n: 2, name: "A doing word first", what: "Counted, Planned, Trained, Served, Handled: what you did. Never \"responsible for\".", at: [470, 0], side: "top", box: [372, 32, 120, 18] },
-  { k: "figure", n: 3, name: "A figure", what: "How many, how often, how much: 400 lines, 12 staff, three months. A number makes it real.", at: [660, 42], side: "right", box: [520, 32, 130, 36] },
+  { k: "figure", n: 3, name: "A figure", what: "How many, how often, how much: 400 lines, 12 staff, three months. A number makes it real.", at: [660, 42], side: "right", box: [539, 34, 99, 15] },
   { k: "result", n: 4, name: "How it turned out", what: "No errors at audit. All of them stayed. The result says you did it well.", at: [640, 57], side: "right", box: [400, 50, 200, 18] },
   { k: "skills", n: 5, name: "Skills, by name", what: "Name each skill the way an advert does, so a recruiter searching for it finds you.", at: [330, 300], side: "bottom", box: [0, 172, 660, 128] },
 ];
@@ -138,15 +138,15 @@ function JobsPicture() {
       <span style={abs(326, 7, 170, 22, { background: "#fff", borderRadius: 4, fontFamily: UI, fontSize: 10.5, padding: "3px 8px" })}>Leicester</span>
       <span style={abs(502, 7, 70, 22, { background: "#f5b942", borderRadius: 4, fontFamily: UI, fontSize: 10.5, fontWeight: 700, textAlign: "center", paddingTop: 3 })}>Search</span>
       {t(14, 52, 140, <b>Job type</b>, { fontSize: 10.5 })}
-      {["Any", "Full-time", "Part-time"].map((s, i) => t(14, 70 + i * 18, 140, `${i === 1 ? "◉" : "○"} ${s}`, { fontSize: 10.5 }))}
+      {["Any", "Full-time", "Part-time"].map((s, i) => <Fragment key={s}>{t(14, 70 + i * 18, 140, `${i === 1 ? "◉" : "○"} ${s}`, { fontSize: 10.5 })}</Fragment>)}
       {t(14, 132, 140, <b>Distance</b>, { fontSize: 10.5 })}
-      {["Within 5 miles", "Within 10 miles", "Within 25 miles"].map((s, i) => t(14, 150 + i * 18, 140, `${i === 1 ? "◉" : "○"} ${s}`, { fontSize: 10.5 }))}
+      {["Within 5 miles", "Within 10 miles", "Within 25 miles"].map((s, i) => <Fragment key={s}>{t(14, 150 + i * 18, 140, `${i === 1 ? "◉" : "○"} ${s}`, { fontSize: 10.5 })}</Fragment>)}
       {card(52, "Office Assistant, Work from Home", "QuickStart Admin", "£42,000 for 25 hours. Pay £49.99 for your DBS check.", true)}
       {card(126, "Office Administrator", "Marlowe Property Services", "Leicester LE1, 1.5 miles. £24,500 a year.")}
       {card(200, "Administrator", "Belgrave Wholesale", "Leicester LE4, 3 miles. £23,800 a year.")}
       <div style={abs(466, 52, 180, 214, { border: `1px solid ${C.line}`, borderRadius: 8, background: C.rail })} />
       {t(478, 60, 160, <b>What we&apos;re looking for</b>, { fontSize: 10.5 })}
-      {["Helping customers", "Outlook, Word and Excel", "Records and files", "Appointments, a calendar", "Start in January"].map((s, i) => t(478, 80 + i * 18, 160, `• ${s}`, { fontSize: 10.5 }))}
+      {["Helping customers", "Outlook, Word and Excel", "Records and files", "Appointments, a calendar", "Start in January"].map((s, i) => <Fragment key={s}>{t(478, 80 + i * 18, 160, `• ${s}`, { fontSize: 10.5 })}</Fragment>)}
       <span style={abs(478, 222, 156, 28, { background: C.slate, color: "#fff", borderRadius: 6, fontFamily: UI, fontSize: 11, fontWeight: 700, textAlign: "center", paddingTop: 6 })}>Apply now</span>
       {t(170, 282, 300, "Sites like Indeed and LinkedIn work the same way.", { fontSize: 10, color: C.text3 })}
     </>
@@ -155,8 +155,8 @@ function JobsPicture() {
 const JOB_PARTS: FigPart[] = [
   { k: "search", n: 1, name: "What and Where", what: "The kind of job, and the town. Short words find more: admin finds administrator and assistant.", at: [330, 0], side: "top", box: [146, 4, 430, 28] },
   { k: "filters", n: 2, name: "Filters", what: "Take away what you can't do: part-time, or too far to get to.", at: [0, 140], side: "left", box: [8, 46, 150, 180] },
-  { k: "scam", n: 3, name: "Warning signs", what: "Asks you to pay, moves you to WhatsApp, pays far too much: a fake. Don't apply; report it.", at: [0, 84], side: "left", box: [168, 50, 284, 70] },
-  { k: "result", n: 4, name: "A real advert", what: "Employer, place, pay. Open it and read the whole advert before you apply.", at: [170, 320], side: "bottom", box: [168, 124, 284, 70] },
+  { k: "scam", n: 3, name: "Warning signs", what: "Asks you to pay, moves you to WhatsApp, pays far too much: a fake. Don't apply; report it.", at: [172, 85], side: "left", box: [168, 50, 284, 70], via: [[150, 44], [150, 85]] },
+  { k: "result", n: 4, name: "A real advert", what: "Employer, place, pay. Open it and read the whole advert before you apply.", at: [172, 159], side: "bottom", box: [168, 124, 284, 70], via: [[150, 159]] },
   { k: "asks", n: 5, name: "What they ask for", what: "Your message answers each of these, one by one.", at: [660, 120], side: "right", box: [466, 52, 180, 160] },
   { k: "apply", n: 6, name: "Apply now", what: "Attach your CV as a PDF, and write a message for this job.", at: [660, 236], side: "right", box: [474, 218, 164, 36] },
 ];
@@ -190,10 +190,10 @@ function TestsPicture() {
       {box(340, 0, 320, TH)}
       {t(354, 10, 200, <b>Excel test</b>, { fontSize: 12, color: C.slate })}
       <span style={abs(570, 8, 76, 24, { background: C.amber, borderRadius: 12, fontFamily: MONO, fontSize: 12, fontWeight: 700, textAlign: "center", paddingTop: 3 })}>7:42</span>
-      {["Total the Amount column", "Sort by Customer, A to Z", "Count North with COUNTIF", "Format as currency", "Filter Region to North", "Save as the name asked"].map((s, i) => t(354, 44 + i * 22, 290, `${i + 1}.  ${s}`, { fontSize: 10.5 }))}
+      {["Total the Amount column", "Sort by Customer, A to Z", "Count North with COUNTIF", "Format as currency", "Filter Region to North", "Save as the name asked"].map((s, i) => <Fragment key={s}>{t(354, 44 + i * 22, 290, `${i + 1}.  ${s}`, { fontSize: 10.5 })}</Fragment>)}
       <div style={abs(354, 186, 292, 70, { border: `1px solid ${C.line}`, borderRadius: 4, background: "#fff" })} />
-      {["Customer", "Region", "Amount"].map((s, i) => t(360 + i * 96, 190, 90, <b>{s}</b>, { fontSize: 9.5 }))}
-      {[["Ashby Deli", "East", "£64.20"], ["Bright Bakes", "North", "£210.75"]].map((r, j) => r.map((s, i) => t(360 + i * 96, 208 + j * 16, 90, s, { fontSize: 9.5 })))}
+      {["Customer", "Region", "Amount"].map((s, i) => <Fragment key={s}>{t(360 + i * 96, 190, 90, <b>{s}</b>, { fontSize: 9.5 })}</Fragment>)}
+      {[["Ashby Deli", "East", "£64.20"], ["Bright Bakes", "North", "£210.75"]].map((r, j) => r.map((s, i) => <Fragment key={`${j}-${i}`}>{t(360 + i * 96, 208 + j * 16, 90, s, { fontSize: 9.5 })}</Fragment>))}
       {t(360, 240, 90, <b>Total</b>, { fontSize: 9.5 })}
       {t(552, 240, 90, <b>£1,386.15</b>, { fontSize: 9.5 })}
     </>
