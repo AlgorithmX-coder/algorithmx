@@ -708,6 +708,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         setTick((n) => n + 1);
         persist();
       },
+      holdSend: (check) => ctl.mail.holdSend(check),
     }),
     [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist, ctl],
   );

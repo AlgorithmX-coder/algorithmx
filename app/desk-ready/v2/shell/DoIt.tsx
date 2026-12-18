@@ -5,6 +5,7 @@ import type { DoStep, Lesson, SimStep } from "./types";
 import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type SimSeed, type StepCtx, type StepEvent } from "./sim";
 import { KEY, PC, readList, writeList } from "./store";
 import { mergeNeeds } from "../win11/ensure";
+import type { SendPreview } from "../win11/types";
 import { resumeWeb } from "../win11/web/webState";
 import { resumeCopilot } from "../win11/copilot/cpState";
 import { SimSlot } from "./SimSlot";
@@ -172,6 +173,25 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
   /** What a check reads: the events since the step began, and the
    *  remembered computer's mailbox and files as they are now. */
   const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), web: handle.current?.web?.(), copilot: handle.current?.copilot?.(), screen: handle.current?.screen?.(), now: handle.current?.now?.() }), []);
+
+  /** Asked by Outlook when Send is pressed: a step with holdSend keeps a
+   *  wrong email back, draft open, so it can be put right where it is. */
+  const sendCheck = useCallback(
+    (draft: SendPreview): string | null => {
+      const i = atRef.current;
+      const s = steps[i];
+      if (busyRef.current || passedRef.current[i] || s?.kind !== "sim" || !s.holdSend) return null;
+      return s.holdSend(ctxNow(), draft);
+    },
+    [steps, ctxNow],
+  );
+  const takeHandle = useCallback(
+    (h: SimHandle | null) => {
+      handle.current = h;
+      h?.holdSend?.(sendCheck);
+    },
+    [sendCheck],
+  );
 
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {
@@ -351,9 +371,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
                 handle.current = h;
                 onEvent(e);
               }}
-              handleRef={(h: SimHandle | null) => {
-                handle.current = h;
-              }}
+              handleRef={takeHandle}
               onReady={setSimOk}
             />
           ) : step.kind === "pick" ? (

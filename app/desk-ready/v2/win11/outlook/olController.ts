@@ -6,7 +6,7 @@
 import { findByPath, getNode, isInBin, knownFolderId, pathOf, type SimFs } from "../fs";
 import { applyShare, linkRoleOf, placeOf, scopeOf, sharingOf } from "../cloud";
 import type { WmAction } from "../wm";
-import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookSettings, OutlookState, Recipient, RecipientField, SettingsSection, SimState, Toast } from "../types";
+import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookSettings, OutlookState, Recipient, RecipientField, SendCheck, SendPreview, SettingsSection, SimState, Toast } from "../types";
 import {
   F,
   ME,
@@ -138,6 +138,11 @@ export type MailController = ReturnType<typeof createMailController>;
 export function createMailController(b: MailBase) {
   const { get, set, emit, now } = b;
   const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Set by a lesson step (SimHandle.holdSend): asked before an email goes. */
+  let sendCheck: SendCheck | null = null;
+  function holdSend(check: SendCheck | null) {
+    sendCheck = check;
+  }
 
   /* ----- state helpers ----- */
 
@@ -910,10 +915,31 @@ export function createMailController(b: MailBase) {
       });
       return;
     }
+    const m = draftMessage(c);
+    const preview: SendPreview = {
+      id: m.id,
+      mode: c.mode,
+      to: m.to.map((p) => p.address),
+      cc: m.cc.map((p) => p.address),
+      bcc: m.bcc.map((p) => p.address),
+      subject: m.subject,
+      body: m.body,
+      ownBody: m.ownBody ?? "",
+      attachments: m.attachments.map((a) => a.name),
+      files: m.attachments.map((a) => ({ name: a.name, path: a.path ?? "", kind: a.cloud ? "link" : "copy", ...(a.cloud ? { access: a.cloud.access } : {}) })),
+      ...(m.inReplyTo ? { inReplyTo: m.inReplyTo } : {}),
+      ...(m.forwardOf ? { forwardOf: m.forwardOf } : {}),
+    };
+    // A step that teaches putting it right before it goes keeps it back:
+    // the draft stays open, just as it was, and the step says what to change.
+    const held = sendCheck?.(preview);
+    if (held) {
+      emit({ type: "sendHeld", draftId: c.id, reason: held });
+      return;
+    }
     const t = saveTimers.get(c.id);
     if (t) clearTimeout(t);
     saveTimers.delete(c.id);
-    const m = draftMessage(c);
     // A link attached from OneDrive or the library: sending it shares the file
     // with the recipients, or makes the company-wide link, as the chip said.
     const links = m.attachments.filter((a) => a.cloud && a.path);
@@ -947,21 +973,7 @@ export function createMailController(b: MailBase) {
       }
     }
     mailDo({ type: "send", message: m, now: now() });
-    emit({
-      type: "mailSent",
-      id: m.id,
-      mode: c.mode,
-      to: m.to.map((p) => p.address),
-      cc: m.cc.map((p) => p.address),
-      bcc: m.bcc.map((p) => p.address),
-      subject: m.subject,
-      body: m.body,
-      ownBody: m.ownBody ?? "",
-      attachments: m.attachments.map((a) => a.name),
-      files: m.attachments.map((a) => ({ name: a.name, path: a.path ?? "", kind: a.cloud ? "link" : "copy", ...(a.cloud ? { access: a.cloud.access } : {}) })),
-      ...(m.inReplyTo ? { inReplyTo: m.inReplyTo } : {}),
-      ...(m.forwardOf ? { forwardOf: m.forwardOf } : {}),
-    });
+    emit({ type: "mailSent", ...preview });
     finishCompose(winId);
   }
 
@@ -1278,6 +1290,7 @@ export function createMailController(b: MailBase) {
     attachmentFile,
     attachmentSaved,
     send,
+    holdSend,
     discard,
     popOut,
     closingComposeWindow,

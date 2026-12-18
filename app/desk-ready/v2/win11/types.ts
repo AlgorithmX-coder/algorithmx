@@ -91,6 +91,9 @@ export type Win11Event = Base &
         inReplyTo?: string;
         forwardOf?: string;
       }
+    /** Send was pressed but the step kept the email back (SimHandle.holdSend):
+     *  the draft is still open, and `reason` says what to change. */
+    | { type: "sendHeld"; draftId: string; reason: string }
     | { type: "draftSaved"; id: string; subject: string }
     | { type: "draftDiscarded"; id: string }
     | { type: "mailDeleted"; id: string; from: string; permanent: boolean }
@@ -196,6 +199,12 @@ export type SimEvent = { t: number; type: string; [k: string]: unknown };
 
 type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
 export type EventInput = DistributiveOmit<Win11Event, "t" | "auto">;
+
+/** An email as it would go if Send went ahead: the same fields as mailSent. */
+export type SendPreview = Omit<Extract<EventInput, { type: "mailSent" }>, "type">;
+/** Asked when Send is pressed: a reason keeps the email back, with the
+ *  draft still open; null lets it go. */
+export type SendCheck = (draft: SendPreview) => string | null;
 
 /* ---------- runtime state ---------- */
 
@@ -570,6 +579,10 @@ export interface SimHandle {
   /** "Put this step back to the start": put back what a step needs on the
    * remembered computer (see ensure.ts restore), leaving the rest alone. */
   restore(needs: Needs): void;
+  /** While set, every Send in Outlook is asked first: a reason keeps the
+   * email back with the draft still open (a step that teaches putting it
+   * right before it goes). Null clears it. */
+  holdSend(check: SendCheck | null): void;
 }
 
 export interface Win11Seed {
