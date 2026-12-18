@@ -233,7 +233,7 @@ export const JOIN_DO: DoIt = {
     {
       kind: "sim",
       id: "m3-join-open",
-      say: "It's 13:46. A reminder pops up at the bottom right: Harlow Packaging visit, in 14 minutes. Press Join on the reminder. (Dismissed it? Open the meeting in your calendar and press Join there.)",
+      say: "It's 13:46. A reminder pops up at the bottom right: Harlow Packaging visit, in 14 minutes. Press Join on the reminder. Join opens the setup screen, not the call, so you can get ready in good time. (Dismissed it? Open the meeting in your calendar and press Join there.)",
       hints: ["Reminders appear above the clock, 15 minutes before a meeting. A Teams meeting's reminder has a Join button.", "Press Join on the reminder at the bottom right of the screen."],
       didIt: "I pressed Join on the reminder, which opened the screen before the meeting in Teams.",
       done: "This is the screen before you go in. Nobody can see or hear you yet.",
@@ -246,7 +246,7 @@ export const JOIN_DO: DoIt = {
     {
       kind: "sim",
       id: "m3-join-set",
-      say: "Daniel's invite says: camera on, microphone muted. On this screen switch the camera on and the microphone off, keep Computer audio chosen, then press Join now.",
+      say: "Daniel's invite says: camera on, microphone muted. On this screen switch the camera on and the microphone off, and keep Computer audio chosen. At work you would wait here and press Join now a minute or two before it starts. Here the call is ready for you, so press Join now when you are set.",
       hints: ["The camera switch is under your picture. The microphone switch is under Computer audio, on the right. Teams starts with the microphone on.", "Click the camera switch so it turns purple, click the microphone switch so it turns grey, then press Join now."],
       didIt: "I switched the camera on and the microphone off, kept Computer audio, and pressed Join now.",
       done: "In the call, muted, with your camera on, as Daniel asked.",
@@ -330,8 +330,8 @@ export const CALL_DO: DoIt = {
     {
       kind: "sim",
       id: "m3-call-leave",
-      say: "Daniel says go ahead: press Talk to ask Tom your question (unmute first if you need to). When Daniel thanks everyone, press Leave at the top right.",
-      hints: ["Talk only works with your microphone on. Leave is the red button at the far right of the top bar.", "Unmute if needed, press Talk, wait for Tom's answer and Daniel's thanks, then press Leave."],
+      say: "Wait for Daniel to say go ahead, then press Talk to ask Tom your question (unmute first if you need to). When Daniel thanks everyone, press Leave at the top right.",
+      hints: ["Talk only works with your microphone on. Leave is the red button at the far right of the top bar.", "Wait for Daniel to say go ahead. Unmute if needed, press Talk, wait for Tom's answer and Daniel's thanks, then press Leave."],
       didIt: "I pressed Talk to ask Tom about Thursday mornings, waited for Daniel to finish, then pressed Leave.",
       done: "You asked your question and left at the end, properly.",
       showMe: "meeting.talk",
