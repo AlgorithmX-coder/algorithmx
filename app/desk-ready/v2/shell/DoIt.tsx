@@ -13,6 +13,7 @@ import { PickBoard } from "./PickBoard";
 import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
 import { difmEnd, showNext } from "./difm";
+import { asksForSave, isSaveKey, KEEP_TO_SELF } from "./saveKey";
 
 /* Do it (spec section 6): the hands-on frame around the Windows 11
  * simulator, laid out so the simulated screen gets as much room as the
@@ -134,6 +135,27 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     t = setTimeout(put, 60);
     return () => clearTimeout(t);
   }, [at, step.kind]);
+
+  /* A step that says "press Ctrl+S": the key is the practice computer's
+   * from the moment the step opens, wherever the keyboard happens to be
+   * (still on Next step, on the page, in Excel's Name Box). */
+  const wantsSave = asksForSave(step);
+  useEffect(() => {
+    if (!wantsSave) return;
+    const key = (e: KeyboardEvent) => {
+      if (!isSaveKey(e)) return;
+      e.preventDefault();
+      const fit = stage.current?.querySelector<HTMLElement>(".w11-fit");
+      if (!fit) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t && fit.contains(t) && !t.closest(KEEP_TO_SELF)) return;
+      e.stopPropagation();
+      fit.focus({ preventScroll: true });
+      fit.dispatchEvent(new KeyboardEvent("keydown", { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, bubbles: true, cancelable: true }));
+    };
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
+  }, [wantsSave, at]);
 
   const markPassed = useCallback(
     (i: number) => {

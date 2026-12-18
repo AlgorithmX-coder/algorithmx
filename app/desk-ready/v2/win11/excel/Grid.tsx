@@ -11,7 +11,7 @@ import { useSim } from "../ctx";
 import type { MenuItem } from "../types";
 import { MAX_COLS, MAX_ROWS, addr, colName, inRange, isSingle, norm, rangeText, type Pos, type Range } from "./addr";
 import { FUNCTIONS, argumentAt, formulaRefs, tokenize, textToNumber } from "./formula";
-import { hit, layout, rectOf, sheetOffset, toScreen, type Layout } from "./geometry";
+import { hit, layout, rectOf, rowToShow, sheetOffset, toScreen, type Layout } from "./geometry";
 import { ChartView } from "./ChartView";
 import { XI } from "./xlIcons";
 import { generalNumber, isErr, type Scalar } from "./values";
@@ -662,7 +662,15 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
       },
       () => {
         setChartDrag((d) => {
-          if (d && moved) setTimeout(() => xl.updateChart(id, chartId, mode === "move" ? { x: Math.round(d.x), y: Math.round(d.y) } : { x: Math.round(d.x), y: Math.round(d.y), w: Math.round(d.w), h: Math.round(d.h) }, mode === "move" ? "moved" : "resized"), 0);
+          if (d && moved)
+            setTimeout(() => {
+              xl.updateChart(id, chartId, mode === "move" ? { x: Math.round(d.x), y: Math.round(d.y) } : { x: Math.round(d.x), y: Math.round(d.y), w: Math.round(d.w), h: Math.round(d.h) }, mode === "move" ? "moved" : "resized");
+              /* A chart moved down past the bottom of the window: scroll so all of it shows. */
+              if (mode !== "move") return;
+              const cur = (ctl.get().apps[id] as ExcelState | undefined)?.scroll[sh.id] ?? { top: fr, left: fc };
+              const t = rowToShow(sh, cur.top, areaH, x.zoom, Math.round(d.y), d.h);
+              if (t > cur.top) xl.setScroll(id, t, cur.left);
+            }, 0);
           return null;
         });
         if (!moved && onTitle && "title" in ch) setTitleEdit({ id: chartId, value: ch.title || "Chart Title" });
