@@ -148,13 +148,29 @@ export const INTERVIEW_QS = [
     weak: "I need a job, and your office is near my house.",
     reply: "That's honest! But what is it about this job, and this kind of work, that suits you?",
     weakFirst: true,
+    /** Why the step does not accept `weak` (the general reason otherwise). */
+    weakWhy: "That's honest, but it says why you need a job, not why this one suits you. Neil wants to hear what you did on your placement and how it fits the advert. Choose the answer that says so.",
+    /** More answers to choose from, each weaker than `strong`, with Neil's
+     *  reply and why the step does not accept it. */
+    more: [
+      {
+        line: "It looks like a nice, steady job, and I'm keen to get back into work.",
+        reply: "I'm glad you're keen! But what is it about this job in particular that suits you?",
+        why: "That could be said about any job. Neil wants to hear why this one suits you: what you did on your placement, and what the advert asks for. Choose the answer that says so.",
+      },
+      {
+        line: "I'm a hard worker and I always give 110 per cent.",
+        reply: "Lots of people say that, Jordan. What is it about this job, and this kind of work, that suits you?",
+        why: "That only says you're good, with nothing to show it. Neil wants to hear why this job suits you, from what you've done. Choose the answer that says so.",
+      },
+    ],
   },
 ] as const;
 
 export function interviewScript(): MeetingScript {
   const ask = (x: (typeof INTERVIEW_QS)[number]) => ({
     id: x.id,
-    want: { kind: "speak" as const, line: x.strong, weaker: { line: x.weak, reply: x.reply, first: x.weakFirst } },
+    want: { kind: "speak" as const, line: x.strong, weaker: { line: x.weak, reply: x.reply, first: x.weakFirst, ...("more" in x ? { more: x.more.map(({ line, reply }) => ({ line, reply })) } : {}) } },
     nudge: "Take your time, Jordan. Unmute if you need to, then choose your answer.",
     nudgeAfter: 40_000,
   });

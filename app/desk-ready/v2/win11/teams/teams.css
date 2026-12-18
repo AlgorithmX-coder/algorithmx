@@ -1625,6 +1625,8 @@
   justify-content: center;
   flex: 1;
   min-height: 0;
+  /* the backgrounds under the preview can run past a small window: scroll to them */
+  overflow-y: auto;
 }
 .w11 .tm-pre-video {
   width: 520px;
@@ -2841,6 +2843,14 @@
   padding: 6px 10px 5px;
   grid-template-columns: 1fr;
   gap: 3px;
+}
+/* Four answers (the last interview question): taller still, and it scrolls if need be. */
+.w11 .tm-bottom:has(.tm-talk-opt:nth-child(5)) {
+  height: 218px;
+}
+.w11 .tm-talk2:has(.tm-talk-opt:nth-child(5)) {
+  max-height: 218px;
+  overflow-y: auto;
 }
 .w11 .tm-talk-opt {
   display: grid;
