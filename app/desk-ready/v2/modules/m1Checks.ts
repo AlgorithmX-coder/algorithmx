@@ -313,15 +313,30 @@ export function composeStep(spec: ComposeSpec, extra?: (ctx: StepCtx, sent: Sent
  *  so nobody writes back to a wrong one. */
 export function composeHold(spec: ComposeSpec) {
   return (ctx: StepCtx, draft: SendPreview): string | null => {
-    const r = sentReason(ctx, { ...draft, type: "mailSent", t: 0 } as Sent, spec, true);
-    if (!r) return null;
-    /* the wrong kind of email (a Reply for a New mail), or an answer to the
-     * wrong email: this draft cannot become the right one */
-    const wants = Array.isArray(spec.mode) ? spec.mode : [spec.mode];
-    const src = spec.source;
-    const otherEmail = !!src && draft.mode !== "new" && (draft.mode === "forward" ? draft.forwardOf : draft.inReplyTo) !== src.id;
-    return wants.includes(draft.mode) && !otherEmail ? `Not sent yet. ${r}` : `Not sent yet. ${r} Press Discard on this one first.`;
+    const r = sentReason(ctx, asSent(draft), spec, true);
+    return r ? heldSay(spec, draft, r) : null;
   };
+}
+
+/** The email as it would go, in the shape the checks read. */
+export const asSent = (draft: SendPreview): Sent => ({ ...draft, type: "mailSent", t: 0 }) as Sent;
+
+/** How a held email is reported: "Not sent yet." and the reason, and
+ *  "Press Discard on this one first." when this draft cannot become the
+ *  right one (the wrong kind of email, or an answer to the wrong email). */
+export function heldSay(spec: ComposeSpec, draft: SendPreview, r: string): string {
+  const wants = Array.isArray(spec.mode) ? spec.mode : [spec.mode];
+  const src = spec.source;
+  const otherEmail = !!src && draft.mode !== "new" && (draft.mode === "forward" ? draft.forwardOf : draft.inReplyTo) !== src.id;
+  return wants.includes(draft.mode) && !otherEmail ? `Not sent yet. ${r}` : `Not sent yet. ${r} Press Discard on this one first.`;
+}
+
+/** The reason Send was last kept back, when that came after the last
+ *  email that went (so the step is still waiting on a held draft). */
+export function lastHeld(ctx: StepCtx): string | null {
+  const xs = evs(ctx).filter((e) => e.type === "mailSent" || e.type === "sendHeld");
+  const e = xs[xs.length - 1];
+  return e?.type === "sendHeld" ? e.reason : null;
 }
 
 /* ── where an email is, when it is not where the step expects ─────── */

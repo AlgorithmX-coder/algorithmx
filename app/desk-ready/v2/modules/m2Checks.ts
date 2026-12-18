@@ -17,7 +17,8 @@
 
 import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
 import { sigsOf, type MailState } from "../win11/outlook/mail";
-import { ADDR, andList, modeReason, of, sentReason, WHO, type ComposeSpec, type Mode, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { ADDR, andList, asSent, heldSay, lastHeld, modeReason, of, sentReason, WHO, type ComposeSpec, type Mode, type Sent } from "./m1Checks";
 
 /* ── reading a message ─────────────────────────────────────────────── */
 
@@ -329,12 +330,12 @@ export interface WriteSpec extends ComposeSpec {
 const SUBJ_GREET = /^\s*(hi|hello|hey|dear|good\s+(morning|afternoon))\b/i;
 
 /** Why the subject does not do its job, or null. */
-export function subjectReason(subject: string, w: WriteSpec): string | null {
+export function subjectReason(subject: string, w: WriteSpec, held = false): string | null {
   const subj = subject.trim();
   if (w.keepSubject) {
     const keep = w.keepSubject.toLowerCase();
-    if (!subj) return `The subject is empty. When you reply, leave the subject as it was, RE: ${w.keepSubject}, so the conversation stays together.`;
-    if (!subj.toLowerCase().includes(keep)) return `You changed the subject to "${subj}". When you reply, leave it as RE: ${w.keepSubject}, so everything about it stays together in one conversation. Start the reply again and leave the subject alone.`;
+    if (!subj) return held ? `The subject is empty. Put it back as it was, RE: ${w.keepSubject}, so the conversation stays together.` : `The subject is empty. When you reply, leave the subject as it was, RE: ${w.keepSubject}, so the conversation stays together.`;
+    if (!subj.toLowerCase().includes(keep)) return `You changed the subject to "${subj}". When you reply, leave it as RE: ${w.keepSubject}, so everything about it stays together in one conversation. ${held ? `Change it back to RE: ${w.keepSubject}.` : "Start the reply again and leave the subject alone."}`;
     return null;
   }
   if (!w.subjectNeeds) return null;
@@ -395,14 +396,15 @@ export function middleOf(own: string): string {
   return body.join(" ").trim();
 }
 
-/** The verdict on one email as writing: null when it does its job. */
-export function writeReason(ctx: StepCtx, sent: Sent, w: WriteSpec): string | null {
-  const base = sentReason(ctx, sent, { ...w, subject: undefined, body: undefined });
+/** The verdict on one email as writing: null when it does its job.
+ *  `held`: Send is keeping it back, so nothing has gone yet. */
+export function writeReason(ctx: StepCtx, sent: Sent, w: WriteSpec, held = false): string | null {
+  const base = sentReason(ctx, sent, { ...w, subject: undefined, body: undefined }, held);
   if (base) return base;
-  const s = subjectReason(sent.subject, w);
+  const s = subjectReason(sent.subject, w, held);
   if (s) return s;
   const own = norm(sent.ownBody ?? "").trim();
-  if (!own) return `Your message is empty: only your signature went. Write it above the signature, for example: ${w.example}`;
+  if (!own) return `Your message is empty: only your signature ${held ? "would go" : "went"}. Write it above the signature, for example: ${w.example}`;
   if (w.copied && mostlyCopied(own, w.copied)) return `Most of your message is copied word for word from the job you were given. Write it in your own words, to ${w.reader}, for example: ${w.example}`;
 
   const g = greetingOf(own);
@@ -440,11 +442,14 @@ export function writeReason(ctx: StepCtx, sent: Sent, w: WriteSpec): string | nu
 
 /** A step that ends with one email sent, judged as writing. Before anything
  *  is sent, a wrong button is pointed out at once. */
-export function writeStep(w: WriteSpec, extra?: (ctx: StepCtx, sent: Sent) => string | null) {
+export function writeStep(w: WriteSpec, extra?: Extra) {
   return (ctx: StepCtx): CheckResult => {
     const sends = of(ctx, "mailSent");
     const last = sends[sends.length - 1];
     if (!last) {
+      /* Send was pressed and the step kept it back (writeHold): say why */
+      const held = lastHeld(ctx);
+      if (held) return fail(held);
       const started = of(ctx, "composeStarted");
       const s = started[started.length - 1];
       if (s && w.source) {
@@ -460,6 +465,22 @@ export function writeStep(w: WriteSpec, extra?: (ctx: StepCtx, sent: Sent) => st
      * rule (the signature that went out); then the writing itself */
     const r = sentReason(ctx, last, { ...w, subject: undefined, body: undefined }) ?? extra?.(ctx, last) ?? writeReason(ctx, last, w);
     return r ? fail(r) : pass();
+  };
+}
+
+/** A step's own extra rule (the signature that went out). `held`: Send
+ *  is keeping the email back, so word it for a draft still open. */
+type Extra = (ctx: StepCtx, sent: Sent, held?: boolean) => string | null;
+
+/** For a write step's holdSend: an email that would fail the step is kept
+ *  back when Send is pressed, draft open, with what to change (as
+ *  composeHold does in Module 1). Nothing wrong goes, so the colleague
+ *  answers once, after the email that passes. */
+export function writeHold(w: WriteSpec, extra?: Extra) {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = sentReason(ctx, s, { ...w, subject: undefined, body: undefined }, true) ?? extra?.(ctx, s, true) ?? writeReason(ctx, s, w, true);
+    return r ? heldSay(w, draft, r) : null;
   };
 }
 
@@ -483,7 +504,8 @@ export interface Part {
 export function twoEmailsStep(a: Part, b: Part) {
   return (ctx: StepCtx): CheckResult => {
     const sends = of(ctx, "mailSent");
-    if (!sends.length) return pending();
+    const held = lastHeld(ctx);
+    if (!sends.length) return held ? fail(held) : pending();
     let done = { a: false, b: false };
     let r: CheckResult = pending();
     for (const sent of sends) {
@@ -514,7 +536,31 @@ export function twoEmailsStep(a: Part, b: Part) {
       r = done.a && done.b ? pass() : pending(`The email to ${part.name} is done. Now the one to ${other.name}.`);
     }
     if (done.a && done.b) return pass();
-    return r;
+    return held ? fail(held) : r;
+  };
+}
+
+/** For the two-emails step's holdSend: each email is judged on its own as
+ *  Send is pressed; a wrong one is kept back, draft open, saying what to
+ *  change. */
+export function twoEmailsHold(a: Part, b: Part) {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const sent = asSent(draft);
+    const all = [...sent.to, ...sent.cc, ...sent.bcc].map((x) => x.toLowerCase());
+    const hasA = all.includes(a.to);
+    const hasB = all.includes(b.to);
+    let r: string | null;
+    let spec = a.spec;
+    if (hasA && hasB) r = `This one email would go to ${a.name} and ${b.name}, and asks them for two different things. Each would have to read half an email that is not for them. Make it two emails: take ${b.name} off this one, so it is just for ${a.name}, then write ${b.name} a new one.`;
+    else if (!hasA && !hasB) r = writeReason(ctx, sent, a.spec, true) ?? `This would go to ${andList(all.map((x) => WHO[x]?.name ?? x))}. This job is one email to ${a.name} and one to ${b.name}.`;
+    else {
+      const part = hasA ? a : b;
+      const other = part === a ? b : a;
+      spec = part.spec;
+      const own = sent.ownBody ?? "";
+      r = other.own.test(own) || other.own.test(sent.subject) ? `Your email to ${part.name} also talks about ${other.topic}. That is for ${other.name}, in an email of its own. Make this one about just ${part.topic}.` : writeReason(ctx, sent, part.spec, true);
+    }
+    return r ? heldSay(spec, draft, r) : null;
   };
 }
 
@@ -581,13 +627,13 @@ export function sigEditStep(w: SigWant) {
 
 /** For a step after the signature changed: the email must have gone with
  *  the new signature under it, not typed by hand and not the old one. */
-export function sentSigReason(sent: Sent, w: SigWant, reader: string): string | null {
+export function sentSigReason(sent: Sent, w: SigWant, reader: string, held = false): string | null {
   const own = sent.ownBody ?? "";
   const rest = (sent.body ?? "").replace(own, "");
   const digits = (x: string) => x.replace(/\D/g, "");
   if (digits(own).includes(digits(w.phone)) || digits(own).includes(digits(w.oldPhone)) || /office administrator/i.test(own)) return "You typed your signature into the message yourself. Outlook adds it for you, under your sign-off: take your copy out, so it is not there twice.";
-  if (digits(rest).includes(digits(w.oldPhone))) return `That went with your old signature, ${w.oldPhone}. An email started before you saved the new one keeps the old one. Start a new one now, and it will have ${w.phone}.`;
-  if (!digits(rest).includes(digits(w.phone))) return `That went with no signature under it, so ${reader} cannot see your new number. On the Message tab, choose Signature, then your signature, before you press Send.`;
+  if (digits(rest).includes(digits(w.oldPhone))) return held ? `This one has your old signature, ${w.oldPhone}. An email started before you saved the new one keeps the old one. Press Discard on this one, then start the reply again: it will have ${w.phone}.` : `That went with your old signature, ${w.oldPhone}. An email started before you saved the new one keeps the old one. Start a new one now, and it will have ${w.phone}.`;
+  if (!digits(rest).includes(digits(w.phone))) return held ? `This one has no signature under it, so ${reader} would not see your new number. On the Message tab, choose Signature, then your signature, then press Send.` : `That went with no signature under it, so ${reader} cannot see your new number. On the Message tab, choose Signature, then your signature, before you press Send.`;
   return null;
 }
 

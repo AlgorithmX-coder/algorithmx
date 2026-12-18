@@ -600,6 +600,7 @@ export function createMailController(b: MailBase) {
       dirty: false,
       input: { to: "", cc: "", bcc: "" },
       suggest: null,
+      ...(d.draft?.held ? { held: true } : {}),
     };
     patch(winId, (x) => ({ ...x, compose: c, ribbon: "message" }));
     emit({ type: "composeStarted", mode: c.mode, sourceId: c.sourceId, draftId: c.id });
@@ -629,7 +630,7 @@ export function createMailController(b: MailBase) {
       forwardOf: c.mode === "forward" ? src?.id ?? c.sourceId : undefined,
       external: false,
       focused: true,
-      draft: { mode: c.mode, sourceId: c.sourceId, savedAt: now() },
+      draft: { mode: c.mode, sourceId: c.sourceId, savedAt: now(), ...(c.held ? { held: true } : {}) },
     };
   }
 
@@ -944,6 +945,9 @@ export function createMailController(b: MailBase) {
     const held = sendCheck?.(preview);
     if (held) {
       heldIds.add(c.id);
+      // Marked on the draft as well, so it is still known after a reload.
+      patchCompose(winId, (x) => (x.id === c.id ? { ...x, held: true } : x));
+      if (hasContent(c)) mailDo({ type: "saveDraft", draft: draftMessage({ ...c, held: true }) });
       emit({ type: "sendHeld", draftId: c.id, reason: held });
       return;
     }
@@ -1025,6 +1029,12 @@ export function createMailController(b: MailBase) {
    *  first): a draft that Send kept back goes, from its window and from
    *  Drafts, so no stray copy of the wrong email is left behind. */
   function dropHeld() {
+    // Ones held before a reload carry the mark on the window or the draft.
+    for (const w of get().wm.wins) {
+      const c = olOf(w.id)?.compose;
+      if (c?.held) heldIds.add(c.id);
+    }
+    for (const x of get().mail.messages) if (x.folder === F.drafts && x.draft?.held) heldIds.add(x.id);
     for (const id of heldIds) {
       for (const w of get().wm.wins) if (olOf(w.id)?.compose?.id === id) discard(w.id, false);
       const t = saveTimers.get(id);

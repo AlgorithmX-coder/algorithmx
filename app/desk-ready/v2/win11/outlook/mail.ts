@@ -142,7 +142,7 @@ export interface Message {
   /** Folder it was in before Delete / Report / Archive moved it. */
   movedFrom?: string;
   /** For drafts: what kind of message it is and what it answers. */
-  draft?: { mode: ComposeMode; sourceId?: string; savedAt: number };
+  draft?: { mode: ComposeMode; sourceId?: string; savedAt: number; held?: boolean };
   /** A meeting invitation, or an answer to one (see cal.ts). */
   invite?: { eventId: string; kind: import("./cal").InviteKind };
 }
