@@ -6,6 +6,7 @@ import { DEFAULT_SIGS, SIGNATURE, applyMail, saveSignature, type MailState } fro
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { ADDR, apologyReason, blameReason, editDistance, greetingOf, greetReason, middleOf, mostlyCopied, shoutReason, signOffOf, signOffReason, sigReason } from "./m2Checks";
 import { M2_DO, M2_MAIL, M2_SIM_STEPS, NEW_PHONE, OLD_PHONE, SIG_WANT } from "./m2Steps";
+import { M1_SIM_STEPS } from "./m1Steps";
 
 /* Module 2's checks: every careless attempt refused with a reason that
  * names what is missing and where; every decent email, in several natural
@@ -383,14 +384,24 @@ describe("lesson 4: signing off, and your signature", () => {
   const imran = (own: string, sig = NEW_SIG_TEXT) => replyTo("m2-imran-call", [ADDR.imran], own, "RE: Thursday's delivery time", { sig });
   const NEWMAIL = withNewSig(MAIL);
   it("to a customer: a polite ending, with the new signature under it", () => {
-    for (const t of ["Hello Imran,\nI'll ring you at 11am today about Thursday's delivery.\nKind regards,\nJordan", "Dear Mr Ahmed,\nI will call you at 11:00 this morning.\nBest regards,\nJordan Miles", "Hi Imran, I'll give you a ring at 11am.\nMany thanks,\nJordan"]) pass_(run("m2-sig-customer", [imran(t)], NEWMAIL));
+    for (const t of ["Hello Imran,\nI'll ring you at 3pm this afternoon about Thursday's delivery.\nKind regards,\nJordan", "Dear Mr Ahmed,\nI will call you at 15:00 this afternoon.\nBest regards,\nJordan Miles", "Hi Imran, I'll give you a ring at 3 pm.\nMany thanks,\nJordan"]) pass_(run("m2-sig-customer", [imran(t)], NEWMAIL));
+  });
+  it("to a customer (UAT 18 Dec): the call is later the same afternoon, never a time already gone", () => {
+    const s = M2_SIM_STEPS.find((x) => x.id === "m2-sig-customer")!;
+    expect(s.seed?.clock).toBe("13:05");
+    const email = M2_MAIL.imranCall;
+    expect(new Date(email.time).getHours() * 60 + new Date(email.time).getMinutes()).toBeLessThan(13 * 60 + 5);
+    expect(s.say).toMatch(/3pm this afternoon/);
+    expect(s.say).not.toMatch(/11am/);
+    /* the tester's answer, 11am, is now refused, saying the time to give */
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am today about Thursday's delivery.\nKind regards,\nJordan")], NEWMAIL), /3pm/);
   });
   it("to a customer: refuses Cheers, the old signature, and a signature typed by hand", () => {
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am.\nCheers,\nJordan")], NEWMAIL), /not with a customer/);
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am.\nKind regards,\nJordan", SIGNATURE)], NEWMAIL), /old signature, 01632 960 409/);
-    fail_(run("m2-sig-customer", [imran(`Hello Imran,\nI'll ring you at 11am.\nKind regards,\nJordan\n${NEW_SIG_TEXT}`)], NEWMAIL), /typed your signature/);
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am.\nKind regards,\nJordan", "")], NEWMAIL), /no signature under it/);
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you this afternoon.\nKind regards,\nJordan")], NEWMAIL), /11am/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 3pm.\nCheers,\nJordan")], NEWMAIL), /not with a customer/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 3pm.\nKind regards,\nJordan", SIGNATURE)], NEWMAIL), /old signature, 01632 960 409/);
+    fail_(run("m2-sig-customer", [imran(`Hello Imran,\nI'll ring you at 3pm.\nKind regards,\nJordan\n${NEW_SIG_TEXT}`)], NEWMAIL), /typed your signature/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 3pm.\nKind regards,\nJordan", "")], NEWMAIL), /no signature under it/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you this afternoon.\nKind regards,\nJordan")], NEWMAIL), /3pm/);
   });
 });
 
@@ -416,14 +427,24 @@ describe("lesson 5: polite but direct", () => {
     fail_(run("m2-chase-own", [chase("Hello Imran,\nCould you let me know when invoice 4420 will be paid?\nKind regards,\nJordan")]), /by when: Friday/);
   });
 
-  const SORRY_SUBJ = "RE: RE: Timesheet 23-11-2026";
-  const sorry = (own: string, attachments = ["Timesheet 23-11-2026.xlsx"]) => replyTo("m2-priya-wrongweek", [ADDR.priya], own, SORRY_SUBJ, { attachments });
+  const SORRY_SUBJ = "RE: RE: Timesheet 16-11-2026";
+  const sorry = (own: string, attachments = ["Timesheet 16-11-2026.xlsx"]) => replyTo("m2-priya-wrongweek", [ADDR.priya], own, SORRY_SUBJ, { attachments });
   it("sorry for a mistake: once, with the fix attached", () => {
-    for (const t of ["Hi Priya,\nSorry, I sent the wrong week. The right one is attached.\nThanks,\nJordan", "Hi Priya, apologies for that. Here is the correct one, for the week of 23 November.\nThanks, Jordan", "Hi Priya,\nSorry about that! The right timesheet is attached now.\nMany thanks,\nJordan"]) pass_(run("m2-sorry-file", [sorry(t)]));
+    for (const t of ["Hi Priya,\nSorry, I sent the wrong week. The right one is attached.\nThanks,\nJordan", "Hi Priya, apologies for that. Here is the correct one, for the week of 16 November.\nThanks, Jordan", "Hi Priya,\nSorry about that! The right timesheet is attached now.\nMany thanks,\nJordan"]) pass_(run("m2-sorry-file", [sorry(t)]));
   });
   it("sorry for a mistake: refuses no file, the same wrong file, too many sorries and no sorry", () => {
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", [])]), /Nothing was attached/);
-    fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", ["Timesheet 16-11-2026.xlsx"])]), /same wrong one again/);
+    fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", ["Timesheet 14-11-2026.txt"])]), /same wrong one again/);
+    fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", ["Timesheet 23-11-2026.xlsx"])]), /week of 23 November/);
+  });
+  it("sorry for a mistake (UAT 18 Dec): a week of its own, so Module 1's timesheet thread never mixes in", () => {
+    const m1 = M1_SIM_STEPS.find((s) => s.id === "m1-files-timesheet")!;
+    const m1Subject = m1.perform.find((p) => p.action === "typeSubject")!.arg as string;
+    expect(m1Subject).toBe("Timesheet 23-11-2026");
+    const step = M2_SIM_STEPS.find((s) => s.id === "m2-sorry-file")!;
+    for (const text of [M2_MAIL.sentWrongWeek.subject, M2_MAIL.priyaWrongWeek.subject, step.say, ...step.hints]) expect(text).not.toContain(m1Subject);
+    expect(M2_MAIL.priyaWrongWeek.subject).toBe("RE: Timesheet 16-11-2026");
+    expect(step.say).toMatch(/RE: Timesheet 16-11-2026.*Timesheet 16-11-2026, from Documents > Timesheets/);
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry sorry sorry!! I'm so useless. Here it is.\nThanks,\nJordan")]), /useless|shouting|sorry 3 times/);
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, so sorry, really sorry. The right one is attached.\nThanks,\nJordan")]), /sorry 3 times/);
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nThe right one is attached.\nThanks,\nJordan")]), /does not say sorry/);
