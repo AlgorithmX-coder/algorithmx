@@ -351,6 +351,15 @@ describe("lesson 5: keep it safe", () => {
     expectPass(judge("m4-save-close", k));
     expect(k.ctl.excel.workbook(STOCK_PATH)!.sheets[2].cells.B5.value).toBe(33);
   });
+  it("the last step reopens Stock November with the 44 from step 1 still saved", () => {
+    const k = start("m4-save-close");
+    const wb = k.ctl.excel.workbook(STOCK_PATH)!;
+    expect(wb.sheets[2].name).toBe("Aisle C");
+    expect(wb.sheets[2].cells.B4.value).toBe(44);
+    expect(wb.sheets[2].cells.B5.value).toBe(35);
+    expect(wb.sheets[0].cells.B4.value).toBe(start("m4-save-ctrl-s").ctl.excel.workbook(STOCK_PATH)!.sheets[0].cells.B4.value);
+    expect(start("m4-save-ctrl-s").ctl.excel.workbook(STOCK_PATH)!.sheets[2].cells.B4.value).toBe(40);
+  });
   it("the lessons' workbooks are laid out fresh", () => {
     const k = start("m4-fix-retype");
     expect(k.ctl.excel.workbook(RECOUNT_PATH)!.sheets[0].cells.B3.value).toBe(1888);
