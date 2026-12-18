@@ -5,8 +5,25 @@
  * (checkoutLive variants) are applied by the component, not here. AI
  * Cleared's module count and length come from app/ai-cleared/salesFacts.ts. */
 
-import { clearedLength, clearedModuleCount } from "@/app/ai-cleared/salesFacts";
+import { clearedLength, clearedModuleCount, clearedSalesModules } from "@/app/ai-cleared/salesFacts";
 import { FLUENT_SALES, FluentCoreWord, fluentLeastLength, fluentModuleCount, fluentPickWord } from "@/app/ai-fluent/salesFacts";
+import { FINISH_MODULE, LIBRARY, WORK_GROUPS } from "@/app/ai-fluent/library/catalogue";
+
+/* What each AI Cleared module covers, keyed by the course's own title. The
+ * card lists the modules the sales pages list (salesFacts), in their order,
+ * so a module added to the course appears here by name even before its line
+ * is written (owner 2026-12-18: the cards fell behind the revised modules). */
+const CLEARED_CARD_LINE: Record<string, string> = {
+  "What happens to what you type": "the four tiers of any AI tool, what each does with your data, and how to tell a work account from a personal one",
+  "The paste test": "four data classes, three questions before every send, and which account each can go into",
+  "Get the answer without the data": "five ways to get the result on a personal account, or when the detail is too sensitive for any",
+  "Trust but verify": "invented facts, figures and citations, instructions hidden in a document, and Copilot surfacing the wrong files",
+  "When AI acts for you": "what a tool may do on its own, what it must ask you first, how to read an approval card, and how to stop it",
+  "Meetings, voices and fakes": "AI note-takers and permission, checking AI minutes against what was said, fake calls and the call-back rule",
+  "Shadow AI and when to ask": "the AI that reads work data without anyone deciding, and what to do the moment something goes wrong",
+};
+const clearedCardModules = clearedSalesModules.map(({ title }) => (CLEARED_CARD_LINE[title] ? `${title}: ${CLEARED_CARD_LINE[title]}` : title));
+const fluentFinishName = LIBRARY.find((m) => m.n === FINISH_MODULE)?.title ?? "Your own job";
 
 export const AXC = {
   nav: {
@@ -261,13 +278,7 @@ export const AXC = {
         time: `${clearedModuleCount} modules, ${clearedLength}`,
         accent: "#0a7085",
         intro: "Teaches your whole company to use Copilot, ChatGPT, Gemini and Claude with work data in the right account, and to get the answer when the data cannot go in. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
-        modules: [
-          "What happens to what you type: the four tiers of any AI tool and what each does with your data",
-          "The paste test: four data classes, three questions before every send, and which account each can go into",
-          "Get the answer without the data: five ways to get the result on a personal account, or when the detail is too sensitive for any",
-          "Trust but verify: AI hallucination (invented facts, figures and citations), hidden instructions, Copilot surfacing the wrong files",
-          "Shadow AI, and what to do the moment something goes wrong"
-        ],
+        modules: clearedCardModules,
         outcome: "Staff who check before they paste, and know who to tell the moment something goes wrong."
       },
       {
@@ -279,11 +290,11 @@ export const AXC = {
         accent: "#5744c9",
         intro: `${FluentCoreWord} core modules everyone takes, on asking, giving the tool the right material, checking and handing over a whole job. Then each person picks at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work they do, and finishes on a real piece of their own work. Everything before the finish is practised on invented data.`,
         modules: [
-          "The core: what your AI can do now, ask, look and fix, and give it the right material",
-          "Your tools, properly: Copilot in Word, Excel, Outlook and Teams; ChatGPT, Gemini and Claude",
-          "Checking as a habit, and handing over a whole job",
-          `At least ${fluentPickWord} more from ${FLUENT_SALES.choosable}, picked by the work they do, such as Write, read and reply or Numbers, money and buying`,
-          "A finish on a real piece of their own work, then the final assessment"
+          "The core: what your AI can do now; ask, look, fix; and give it the right material",
+          "The rest of the core: check it, then hand over a whole job",
+          `At least ${fluentPickWord} more from ${FLUENT_SALES.choosable}, picked by the task in hand from ${WORK_GROUPS.length} groups, such as Write, read and reply or Numbers, money and buying`,
+          "Practised in the AI tool your company uses: Copilot, ChatGPT, Gemini or Claude",
+          `${fluentFinishName}: a finish on a real piece of their own work, then the final assessment`
         ],
         outcome: "A personal prompt playbook to keep, for the tools your company already uses."
       },
