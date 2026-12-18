@@ -27,3 +27,25 @@ export function storyTimes(mail: MailState, now: number): MailState {
   const when = (t: number) => Math.round((start + (t - lo) * k) / 1000) * 1000;
   return { ...mail, messages: mail.messages.map((m) => (m.time > now ? { ...m, time: when(m.time) } : m)) };
 }
+
+/* A colleague's answer still on its way when the learner moves on belongs
+ * to the step that set it off. Left waiting, it came in on another step
+ * (a note popping up over a different job) or, when the new step's clock
+ * is earlier than the one it was sent on (13:05, then a step at 11:45), it
+ * waited hours past "now" and came in dated after it. So when a step
+ * starts, every answer that is not this step's own, and any sent after
+ * this step's now, is put straight in the Inbox, quietly, as if it came in
+ * between the steps; storyTimes then dates it before now. An answer to
+ * this step's own email (the page reloaded mid-step) keeps coming as it
+ * would. `own`: the ids of the reply rules this step brings. */
+export function settlePending(mail: MailState, now: number, own: readonly string[]): MailState {
+  if (!mail.pending.length) return mail;
+  const sentAt = (p: MailState["pending"][number]) => p.dueAt - (mail.rules.find((r) => r.id === p.ruleId)?.delayMs ?? 0);
+  const keep = mail.pending.filter((p) => own.includes(p.ruleId) && sentAt(p) <= now);
+  if (keep.length === mail.pending.length) return mail;
+  const arrived = mail.pending
+    .filter((p) => !keep.includes(p))
+    .map((p) => ({ ...p.message, time: p.dueAt }))
+    .filter((x) => !mail.messages.some((y) => y.id === x.id));
+  return { ...mail, pending: keep, messages: [...arrived, ...mail.messages] };
+}

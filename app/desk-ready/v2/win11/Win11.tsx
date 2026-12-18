@@ -8,7 +8,7 @@ import "./win11.css";
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
 import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
-import { storyTimes } from "./outlook/storyTimes";
+import { settlePending, storyTimes } from "./outlook/storyTimes";
 import { readWeb } from "./web/webState";
 import { readCopilot } from "./copilot/cpState";
 import { CopilotApp } from "./copilot/CopilotApp";
@@ -197,7 +197,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             const web0 = data.web ? readWeb(data.web) : state.current.web;
             const cp0 = data.copilot ? readCopilot(data.copilot) : state.current.copilot;
             const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 };
-            const mailNow = needs ? storyTimes(pc.mail, Date.now() + state.current.clockOffset) : pc.mail;
+            // Answers still on their way from another step come in now, quietly,
+            // and every email is dated before this step's clock (see storyTimes).
+            const now = Date.now() + state.current.clockOffset;
+            const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id)), now) : pc.mail;
             set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: pc.teams ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
