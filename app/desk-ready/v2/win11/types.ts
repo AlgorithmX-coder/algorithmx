@@ -286,6 +286,9 @@ export interface ComposeState {
   input: Record<RecipientField, string>;
   /** The suggestion list under a recipient box. */
   suggest: { field: RecipientField; index: number } | null;
+  /** Send kept this one back (a step said what to change). Kept on the
+   *  saved draft too, so "Put back" still clears it after a reload. */
+  held?: boolean;
 }
 
 export interface OutlookPrompt {

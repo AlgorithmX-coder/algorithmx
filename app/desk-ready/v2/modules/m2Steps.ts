@@ -16,7 +16,7 @@ import type { Needs } from "../win11/ensure";
 import { MAIL_PEOPLE, northfieldMail } from "../win11/seed";
 import { DEFAULT_SIGS, F, ME, SIGNATURE, msg, type Contact, type Message, type ReplyRule } from "../win11/outlook/mail";
 import { at, practiceDay } from "../win11/outlook/cal";
-import { ADDR, sentSigReason, settingsPageStep, sigEditStep, twoEmailsStep, writeStep, type Fact, type SigWant, type WriteSpec } from "./m2Checks";
+import { ADDR, sentSigReason, settingsPageStep, sigEditStep, twoEmailsHold, twoEmailsStep, writeHold, writeStep, type Fact, type Part, type Sent, type SigWant, type WriteSpec } from "./m2Checks";
 
 /* ── the people and emails Module 2 adds to Jordan's mailbox ────────── */
 
@@ -366,6 +366,8 @@ export const SUBJECT_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(DAMAGED),
+
+      holdSend: writeHold(DAMAGED),
     },
     {
       kind: "sim",
@@ -385,6 +387,8 @@ export const SUBJECT_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(HOLIDAY),
+
+      holdSend: writeHold(HOLIDAY),
     },
     {
       kind: "sim",
@@ -403,6 +407,8 @@ export const SUBJECT_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(KEEP),
+
+      holdSend: writeHold(KEEP),
     },
     {
       kind: "sim",
@@ -422,6 +428,8 @@ export const SUBJECT_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(NEWTOPIC),
+
+      holdSend: writeHold(NEWTOPIC),
     },
   ],
 };
@@ -523,6 +531,8 @@ export const GREET_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(COLLEAGUE),
+
+      holdSend: writeHold(COLLEAGUE),
     },
     {
       kind: "sim",
@@ -542,6 +552,8 @@ export const GREET_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(FORMAL),
+
+      holdSend: writeHold(FORMAL),
     },
     {
       kind: "sim",
@@ -561,6 +573,8 @@ export const GREET_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(GROUP_SPEC),
+
+      holdSend: writeHold(GROUP_SPEC),
     },
     {
       kind: "sim",
@@ -580,6 +594,8 @@ export const GREET_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(NONAME),
+
+      holdSend: writeHold(NONAME),
     },
   ],
 };
@@ -678,6 +694,8 @@ const TWO_FAC: WriteSpec = {
   reader: "Facilities",
   example: "Hi Facilities team, the fire door in bay 3 won't close again. Could you fix it today, please?",
 };
+const TWO_A: Part = { to: ADDR.priya, name: "Priya", topic: "invoice HP-2291", own: /hp-?\s?2291|invoice/i, spec: TWO_PRIYA };
+const TWO_B: Part = { to: P.facilities.address, name: "the Facilities Team", topic: "the fire door in bay 3", own: /\bdoor\b|\bbay\s*(3|three)\b/i, spec: TWO_FAC };
 
 export const ASK_DO: DoIt = {
   format: "Say it once, clearly",
@@ -701,6 +719,8 @@ export const ASK_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(TONER),
+
+      holdSend: writeHold(TONER),
     },
     {
       kind: "sim",
@@ -720,6 +740,8 @@ export const ASK_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(FACTS),
+
+      holdSend: writeHold(FACTS),
     },
     {
       kind: "sim",
@@ -739,6 +761,8 @@ export const ASK_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(CREDIT),
+
+      holdSend: writeHold(CREDIT),
     },
     {
       kind: "sim",
@@ -762,15 +786,16 @@ export const ASK_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: twoEmailsStep(
-        { to: ADDR.priya, name: "Priya", topic: "invoice HP-2291", own: /hp-?\s?2291|invoice/i, spec: TWO_PRIYA },
-        { to: P.facilities.address, name: "the Facilities Team", topic: "the fire door in bay 3", own: /\bdoor\b|\bbay\s*(3|three)\b/i, spec: TWO_FAC },
-      ),
+      check: twoEmailsStep(TWO_A, TWO_B),
+      holdSend: twoEmailsHold(TWO_A, TWO_B),
     },
   ],
 };
 
 /* ── 4. Signing off and your signature ─────────────────────────────── */
+
+/** The step's own rule for the customer email: the new signature went with it. */
+const customerSig = (_ctx: unknown, sent: Sent, held?: boolean) => sentSigReason(sent, SIG_WANT, "Imran", held);
 
 export const SIG_WANT: SigWant = {
   keep: [
@@ -832,6 +857,8 @@ export const SIGN_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(SIGNOFF),
+
+      holdSend: writeHold(SIGNOFF),
     },
     {
       kind: "sim",
@@ -877,7 +904,8 @@ export const SIGN_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: writeStep(CUSTOMER, (_ctx, sent) => sentSigReason(sent, SIG_WANT, "Imran")),
+      check: writeStep(CUSTOMER, customerSig),
+      holdSend: writeHold(CUSTOMER, customerSig),
     },
   ],
 };
@@ -982,6 +1010,8 @@ export const CHASE_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(CHASE),
+
+      holdSend: writeHold(CHASE),
     },
     {
       kind: "sim",
@@ -1001,6 +1031,8 @@ export const CHASE_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(SORRY_FILE),
+
+      holdSend: writeHold(SORRY_FILE),
     },
     {
       kind: "sim",
@@ -1019,6 +1051,8 @@ export const CHASE_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(SORRY_LATE),
+
+      holdSend: writeHold(SORRY_LATE),
     },
     {
       kind: "sim",
@@ -1038,6 +1072,8 @@ export const CHASE_DO: DoIt = {
       ],
       commit: "auto",
       check: writeStep(CHASE_PRIYA),
+
+      holdSend: writeHold(CHASE_PRIYA),
     },
   ],
 };
