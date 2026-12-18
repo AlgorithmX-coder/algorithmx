@@ -15,6 +15,7 @@ import type { SimSeed } from "../shell/sim";
 import type { Needs } from "../win11/ensure";
 import { MAIL_PEOPLE, northfieldMail } from "../win11/seed";
 import { DEFAULT_SIGS, F, ME, SIGNATURE, msg, type Contact, type Message, type ReplyRule } from "../win11/outlook/mail";
+import { at, practiceDay } from "../win11/outlook/cal";
 import { ADDR, sentSigReason, settingsPageStep, sigEditStep, twoEmailsStep, writeStep, type Fact, type SigWant, type WriteSpec } from "./m2Checks";
 
 /* ── the people and emails Module 2 adds to Jordan's mailbox ────────── */
@@ -28,6 +29,9 @@ const daysAgo = (d: number, h: number, m = 0) => {
 };
 
 const SEEDED = northfieldMail(NOW);
+/** Imran's email about a call: lunchtime on the practice day, so the call he
+ *  is offered (3pm) is always later the same afternoon (the step's clock is 13:05). */
+const IMRAN_CALL_AT = at(practiceDay(NOW), 12, 19);
 const seeded = (id: string): Message => {
   const x = SEEDED.messages.find((m) => m.id === id);
   if (!x) throw new Error(`No seeded email ${id}`);
@@ -155,7 +159,7 @@ export const M2_MAIL = {
     id: "m2-imran-call",
     from: P.imran,
     subject: "Thursday's delivery time",
-    time: min(48),
+    time: IMRAN_CALL_AT,
     body: "Hello Jordan,\n\nCould someone ring me today about Thursday's delivery? I'd like to change the time.\n\nImran Ahmed\nOwner, Kent Bakery",
   }),
   sent4420: msg({
@@ -175,21 +179,21 @@ export const M2_MAIL = {
     folder: F.sent,
     from: ME,
     to: [P.priya],
-    subject: "Timesheet 23-11-2026",
+    subject: "Timesheet 16-11-2026",
     time: min(95),
     unread: false,
     external: false,
-    body: `Hi Priya,\n\nLast week's timesheet is attached.\n\nThanks,\nJordan\n\n${SIGNATURE}`,
-    ownBody: "Hi Priya,\n\nLast week's timesheet is attached.\n\nThanks,\nJordan",
-    attachments: [{ id: "a-m2-ts16", name: "Timesheet 16-11-2026.xlsx", bytes: 15_872 }],
+    body: `Hi Priya,\n\nMy timesheet for the week of 16 November is attached.\n\nThanks,\nJordan\n\n${SIGNATURE}`,
+    ownBody: "Hi Priya,\n\nMy timesheet for the week of 16 November is attached.\n\nThanks,\nJordan",
+    attachments: [{ id: "a-m2-ts14", name: "Timesheet 14-11-2026.txt", bytes: 98 }],
   }),
   priyaWrongWeek: msg({
     id: "m2-priya-wrongweek",
     from: P.priya,
-    subject: "RE: Timesheet 23-11-2026",
+    subject: "RE: Timesheet 16-11-2026",
     time: min(70),
     inReplyTo: "m2-sent-ts-wrong",
-    body: `Hi Jordan,\n\nThe timesheet you sent is for the week of 16 November, not 23 November. Could you send me the right one?\n\nThanks,\nPriya\n\n${SIG.priya}`,
+    body: `Hi Jordan,\n\nThe timesheet you sent is for the week ending 14 November, not the week of 16 November. Could you send me the right one?\n\nThanks,\nPriya\n\n${SIG.priya}`,
   }),
   danielLate: msg({
     id: "m2-daniel-late",
@@ -248,9 +252,9 @@ export const M2_RULES = {
   priyaApproved: answer("r-m2-priya-approved", P.priya, `Thanks Jordan, I'll pay it today.\n\nPriya\n\n${SIG.priya}`, { to: ADDR.priya, subjectIncludes: "2291", forward: false }),
   facilitiesDoor: answer("r-m2-fac-door", P.facilities, "Thanks Jordan, someone will look at the bay 3 fire door this afternoon.\n\nFacilities Team", { to: P.facilities.address, bodyIncludes: "door" }),
   sarahCover: answer("r-m2-sarah-cover", P.sarah, `Thank you, see you at 2.\n\nSarah\n\n${SIG.sarah}`, { to: ADDR.sarah, inReplyTo: "m2-sarah-cover" }),
-  imranCall: answer("r-m2-imran-call", P.imran, "Thank you, Jordan. I'll be by the phone at 11.\n\nImran", { to: ADDR.imran, inReplyTo: "m2-imran-call" }),
+  imranCall: answer("r-m2-imran-call", P.imran, "Thank you, Jordan. I'll be by the phone at 3.\n\nImran", { to: ADDR.imran, inReplyTo: "m2-imran-call" }),
   imran4420: answer("r-m2-imran-4420", P.imran, "Hello Jordan,\n\nSorry, this slipped through. We'll pay invoice 4420 on Friday.\n\nImran Ahmed\nOwner, Kent Bakery", { to: ADDR.imran, inReplyTo: "m2-sent-4420" }),
-  priyaRightWeek: answer("r-m2-priya-rightweek", P.priya, `That's the one, thanks Jordan.\n\nPriya\n\n${SIG.priya}`, { to: ADDR.priya, inReplyTo: "m2-priya-wrongweek", attachment: "Timesheet 23-11-2026" }),
+  priyaRightWeek: answer("r-m2-priya-rightweek", P.priya, `That's the one, thanks Jordan.\n\nPriya\n\n${SIG.priya}`, { to: ADDR.priya, inReplyTo: "m2-priya-wrongweek", attachment: "Timesheet 16-11-2026" }),
   imranLate: answer("r-m2-imran-late", P.imran, "Thank you, Jordan. That's good to hear. We'll look out for the van by 8am.\n\nImran", { to: ADDR.imran, inReplyTo: "m-imran-late" }),
   priyaChase: answer("r-m2-priya-chase", P.priya, `Thanks Jordan. I've found it: it went out yesterday. I'll let Tom know.\n\nPriya\n\n${SIG.priya}`, { to: ADDR.priya, inReplyTo: "m2-tom-payment", forward: true }),
 };
@@ -791,16 +795,16 @@ const SIGNOFF: WriteSpec = {
 
 const SAY_FIND = `Daniel says your direct line is now ${NEW_PHONE}, so your signature needs the new number. First, find your signature: click Settings (the cog at the top right of Outlook), then Accounts, then Signatures.`;
 const SAY_EDIT = `Now change it. Click the pencil (Edit signature) beside Jordan Miles, change the last line from ${OLD_PHONE} to ${NEW_PHONE}, keep both boxes at the bottom ticked, and press Save.`;
-const SAY_CUSTOMER = "Imran at Kent Bakery asks someone to ring him today about Thursday's delivery. Close Settings if it is open. Open his email, press Reply, say you will ring him at 11am today, and end with Kind regards and your name. Your new signature goes under it by itself. Then Send.";
+const SAY_CUSTOMER = "Imran at Kent Bakery asks someone to ring him today about Thursday's delivery. Close Settings if it is open. Open his email, press Reply, say you will ring him at 3pm this afternoon, and end with Kind regards and your name. Your new signature goes under it by itself. Then Send.";
 const CUSTOMER: WriteSpec = {
   mode: "reply",
   source: { id: "m2-imran-call", desc: "Imran's email, Thursday's delivery time", sender: ADDR.imran },
   want: { to: [ADDR.imran] },
   greet: { kind: "name", first: "Imran", last: "Ahmed", pron: "his", example: "Hello Imran,", who: "Imran" },
-  facts: [{ re: T.am11, need: "say when you will ring, 11am" }],
+  facts: [{ re: T.pm3, need: "say when you will ring, 3pm" }],
   signoff: "formal",
   reader: "Imran",
-  example: "Hello Imran, I'll ring you at 11am today about Thursday's delivery.\nKind regards,\nJordan",
+  example: "Hello Imran, I'll ring you at 3pm this afternoon about Thursday's delivery.\nKind regards,\nJordan",
 };
 
 export const SIGN_DO: DoIt = {
@@ -857,15 +861,15 @@ export const SIGN_DO: DoIt = {
       kind: "sim",
       id: "m2-sig-customer",
       say: SAY_CUSTOMER,
-      hints: ["To a customer, end with Kind regards, then your name. Do not type your signature: Outlook adds it, with your new number.", "Open Imran's email, press Reply. Hello Imran, then I'll ring you at 11am today. Then Kind regards, and Jordan on the next line. Send."],
-      didIt: "I opened Imran's email, pressed Reply, said I'll ring him at 11am today, signed off with Kind regards and Jordan, and pressed Send. The new signature, with 01632 960 431, went under it.",
+      hints: ["To a customer, end with Kind regards, then your name. Do not type your signature: Outlook adds it, with your new number.", "Open Imran's email, press Reply. Hello Imran, then I'll ring you at 3pm this afternoon. Then Kind regards, and Jordan on the next line. Send."],
+      didIt: "I opened Imran's email, pressed Reply, said I'll ring him at 3pm this afternoon, signed off with Kind regards and Jordan, and pressed Send. The new signature, with 01632 960 431, went under it.",
       done: "A polite ending, and your new number under it for Imran.",
-      seed: outlook({ messages: [M2_MAIL.imranCall], rules: [M2_RULES.imranCall] }),
+      seed: { ...outlook({ messages: [M2_MAIL.imranCall], rules: [M2_RULES.imranCall] }), clock: "13:05" },
       showMe: "outlook.read.reply",
       perform: [
         { action: "openMail", arg: "m2-imran-call" },
         { action: "reply", arg: "m2-imran-call" },
-        { action: "typeBody", arg: "Hello Imran,\nI'll ring you at 11am today about Thursday's delivery.\nKind regards,\nJordan" },
+        { action: "typeBody", arg: "Hello Imran,\nI'll ring you at 3pm this afternoon about Thursday's delivery.\nKind regards,\nJordan" },
         { action: "sendMail" },
       ],
       commit: "auto",
@@ -894,26 +898,26 @@ const CHASE: WriteSpec = {
   example: "Hello Imran, just following up on my email below about invoice 4420. Could you let me know by Friday when it will be paid?\nKind regards,\nJordan",
 };
 
-const SAY_SORRY_FILE = "Earlier you sent Priya the wrong week's timesheet, and she has written back. Open her email, RE: Timesheet 23-11-2026, press Reply, say sorry once, and attach the right one: Timesheet 23-11-2026, from Documents > Timesheets. Say it is attached, sign off, then Send.";
+const SAY_SORRY_FILE = "Earlier you sent Priya the wrong week's timesheet, and she has written back. Open her email, RE: Timesheet 16-11-2026, press Reply, say sorry once, and attach the right one: Timesheet 16-11-2026, from Documents > Timesheets. Say it is attached, sign off, then Send.";
 const SORRY_FILE: WriteSpec = {
   mode: "reply",
-  source: { id: "m2-priya-wrongweek", desc: "Priya's email, RE: Timesheet 23-11-2026", sender: ADDR.priya },
+  source: { id: "m2-priya-wrongweek", desc: "Priya's email, RE: Timesheet 16-11-2026", sender: ADDR.priya },
   want: { to: [ADDR.priya] },
   attach: {
-    base: "Timesheet 23-11-2026",
+    base: "Timesheet 16-11-2026",
     where: "Documents > Timesheets",
     wrong: {
-      "Timesheet 16-11-2026": "That is the same wrong one again: the week of 16 November.",
+      "Timesheet 14-11-2026": "That is the same wrong one again: the week ending 14 November.",
       "Overtime November": "That is the overtime sheet, not the timesheet.",
-      "Timesheet 14-11-2026": "That is the timesheet for 14 November, from weeks ago.",
+      "Timesheet 23-11-2026": "That is the week of 23 November. Priya asked for the week of 16 November.",
     },
   },
   greet: { kind: "name", first: "Priya", last: "Shah", pron: "her", example: "Hi Priya,", who: "Priya" },
-  facts: [{ re: /attach|here\s+(it\s+)?is|here'?s|enclosed|right\s+one|correct\s+one|23/i, need: "say the right one is attached" }],
+  facts: [{ re: /attach|here\s+(it\s+)?is|here'?s|enclosed|right\s+one|correct\s+one|16/i, need: "say the right one is attached" }],
   apology: { what: "I sent the wrong week" },
   signoff: "any",
   reader: "Priya",
-  example: "Hi Priya, sorry, I sent the wrong week. The right one, Timesheet 23-11-2026, is attached.\nThanks,\nJordan",
+  example: "Hi Priya, sorry, I sent the wrong week. The right one, Timesheet 16-11-2026, is attached.\nThanks,\nJordan",
 };
 
 const SAY_SORRY_LATE = "Daniel asks you to say sorry to Imran for Friday's late delivery. Open Imran's email, Late delivery on Friday, and press Reply. Say sorry once, say what went wrong (the van had a flat tyre), and what happens now (Kent Bakery is our first delivery of the day, so they will have it by 8am). Sign off, then Send.";
@@ -979,16 +983,16 @@ export const CHASE_DO: DoIt = {
       kind: "sim",
       id: "m2-sorry-file",
       say: SAY_SORRY_FILE,
-      hints: ["A good sorry is short: sorry once, what went wrong, and the fix. Here the fix is the right file, attached.", "Open Priya's email, Reply. Hi Priya, sorry, I sent the wrong week. The right one is attached. Then Attach file, Browse this computer, Documents, Timesheets, Timesheet 23-11-2026, Open. Thanks, Jordan. Send."],
-      didIt: "I opened Priya's email, pressed Reply, said sorry once, attached Timesheet 23-11-2026 from Documents > Timesheets, said it is attached, signed off and pressed Send.",
+      hints: ["A good sorry is short: sorry once, what went wrong, and the fix. Here the fix is the right file, attached.", "Open Priya's email, Reply. Hi Priya, sorry, I sent the wrong week. The right one is attached. Then Attach file, Browse this computer, Documents, Timesheets, Timesheet 16-11-2026, Open. Thanks, Jordan. Send."],
+      didIt: "I opened Priya's email, pressed Reply, said sorry once, attached Timesheet 16-11-2026 from Documents > Timesheets, said it is attached, signed off and pressed Send.",
       done: "Sorry once, and the right file. That is all a mistake needs.",
-      seed: outlook({ messages: [M2_MAIL.sentWrongWeek, M2_MAIL.priyaWrongWeek], files: [{ path: "Documents/Timesheets/Timesheet 23-11-2026.xlsx", bytes: 15_360 }], rules: [M2_RULES.priyaRightWeek] }),
+      seed: outlook({ messages: [M2_MAIL.sentWrongWeek, M2_MAIL.priyaWrongWeek], files: [{ path: "Documents/Timesheets/Timesheet 16-11-2026.xlsx", bytes: 15_872 }], rules: [M2_RULES.priyaRightWeek] }),
       showMe: "outlook.msg.m2-priya-wrongweek",
       perform: [
         { action: "openMail", arg: "m2-priya-wrongweek" },
         { action: "reply", arg: "m2-priya-wrongweek" },
-        { action: "typeBody", arg: "Hi Priya,\nSorry, I sent the wrong week. The right one, Timesheet 23-11-2026, is attached.\nThanks,\nJordan" },
-        { action: "attachFile", arg: "Documents/Timesheets/Timesheet 23-11-2026.xlsx" },
+        { action: "typeBody", arg: "Hi Priya,\nSorry, I sent the wrong week. The right one, Timesheet 16-11-2026, is attached.\nThanks,\nJordan" },
+        { action: "attachFile", arg: "Documents/Timesheets/Timesheet 16-11-2026.xlsx" },
         { action: "sendMail" },
       ],
       commit: "auto",
