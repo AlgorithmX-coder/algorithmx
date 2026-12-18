@@ -104,7 +104,7 @@ const CV_PARTS: FigPart[] = [
   { k: "profile", n: 3, name: "Profile, three lines", what: "Who you are, what you've done (with a number), and the job you want.", at: [460, 118], side: "right", box: [24, 76, 410, 70] },
   { k: "skills", n: 4, name: "Skills, by name", what: "The ones an advert asks for, named the way it names them.", at: [0, 180], side: "left", box: [24, 150, 410, 54] },
   { k: "exp", n: 5, name: "Experience, newest first", what: "Your latest job at the top. Each with its dates, and lines with a doing word and a figure.", at: [460, 270], side: "right", box: [24, 210, 410, 124] },
-  { k: "dates", n: 6, name: "Dates under each job", what: "Month and year, start to finish. A gap explained (like caring) is fine.", at: [0, 252], side: "left", box: [24, 245, 176, 13] },
+  { k: "dates", n: 6, name: "Dates under each job", what: "Month and year, start to finish. A gap explained (like caring) is fine.", at: [0, 252], side: "left", box: [24, 249, 176, 10] },
   { k: "heads", n: 7, name: "Matching headings", what: "Every section a Heading 1, from Styles. They look the same, and CV software can find them.", at: [230, 400], side: "bottom", box: [24, 336, 410, 22] },
 ];
 export function CvFigure({ focus }: { focus?: string[] }) {
