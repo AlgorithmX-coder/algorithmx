@@ -223,6 +223,21 @@ describe("lesson 5: sending the answer", () => {
     expectFail(judge("m7-send-line", k.type("J7", "Last week we took £1,820.75, and Friday was the best day.")), /still has the old total/);
     expectPass(judge("m7-send-line", k.type("J7", "Last week we took £1,829.75, and Friday was the best day with £732.68.")));
   });
+  it("a figure next to Friday must be Friday's new one: the old £723.68 or a made-up figure is refused", () => {
+    const k = () => start("m7-send-read").type("E12", "521");
+    const friday = /Check the figure next to Friday: with order 4511 at £521\.00, Friday took £732\.68/;
+    // the tester's case: the total brought up to date, Friday's figure left as it was
+    expectFail(judge("m7-send-line", k().type("J7", "Last week we took £1,829.75, and Friday was the best day with £723.68.")), friday);
+    expectFail(judge("m7-send-line", k().type("J7", "1829.75 Friday 0")), friday);
+    expectFail(judge("m7-send-line", k().type("J7", "We took £1,829.75; £512 on Friday was the best.")), friday);
+    // still refused for the old total first
+    expectFail(judge("m7-send-line", k().type("J7", "We took £1,820.75, and Friday was the best day with £732.68.")), /still has the old total/);
+    // right, said other ways, and with no figure for Friday at all
+    expectPass(judge("m7-send-line", k().type("J7", "1829.75 Friday 732.68")));
+    expectPass(judge("m7-send-line", k().type("J7", "Last week we took £1,829.75; Friday was the best day.")));
+    expectPass(judge("m7-send-line", k().type("J7", "We took £1,829.75, with £732.68 on Friday, the best day.")));
+    expectPass(judge("m7-send-line", k().type("J7", "Friday 27 November was the best day at £732.68, and we took £1,829.75.")));
+  });
   it("the reply: saved and answered first passes", () => {
     const k = fixed();
     k.save();
