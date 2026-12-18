@@ -109,7 +109,7 @@ const CV_PARTS: FigPart[] = [
 ];
 export function CvFigure({ focus }: { focus?: string[] }) {
   return (
-    <Figure caption="A one-page UK CV for an office job, the way Jordan's ends up: name, contact details, profile, skills, experience newest first, education. One or two pages, saved with your name, sent as a PDF." width={CW} height={CH} parts={CV_PARTS} focus={focus} label="A UK CV, part by part" route="elbow">
+    <Figure caption="A UK CV for an office job, the way Jordan's ends up: name, contact details, profile, skills, experience newest first, education. One or two pages, saved with your name, sent as a PDF." width={CW} height={CH} parts={CV_PARTS} focus={focus} label="A UK CV, part by part" route="elbow">
       <CvPicture />
     </Figure>
   );
