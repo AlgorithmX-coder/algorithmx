@@ -980,6 +980,11 @@
 
 /* ---------- dialogs ---------- */
 
+/* The box sits beside its shade, not inside it (Excel nests them): it must
+ * stack above the shade, or the shade takes every click meant for OK. */
+.w11 .wd-dlg {
+  z-index: 61;
+}
 .w11 .wd-dlg .xl-dlg-body {
   display: flex;
   flex-direction: column;
