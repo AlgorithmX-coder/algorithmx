@@ -205,10 +205,12 @@ export interface StepCtx {
 /** pass: the step is done. pending: not yet, optionally with a gentle
  *  nudge. fail: the learner did something that does not count, and
  *  `reason` says exactly why. */
-export type CheckResult = { status: "pass"; note?: string } | { status: "pending"; nudge?: string } | { status: "fail"; reason: string };
+export type CheckResult = { status: "pass"; note?: string } | { status: "pending"; nudge?: string; clear?: boolean } | { status: "fail"; reason: string };
 
 export const pass = (note?: string): CheckResult => ({ status: "pass", note });
 export const pending = (nudge?: string): CheckResult => ({ status: "pending", nudge });
+/** Not yet, and nothing to say: a nudge still on screen from before is out of date. */
+export const quiet = (): CheckResult => ({ status: "pending", clear: true });
 export const fail = (reason: string): CheckResult => ({ status: "fail", reason });
 
 /** The text in an app's box after the last change, from the events. */
