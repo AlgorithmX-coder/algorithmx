@@ -325,8 +325,8 @@ const m7: ModuleDefV2 = {
           kind: "choice",
           q: "Every order is under £600, but one says £1,080. What do you do?",
           options: [
-            { text: "Check its order form, then fix the value", correct: true, why: "Check the source first; it is probably £108." },
             { text: "Change it to £108, it is obviously wrong", why: "Probably, but check the order form first: it might really be £1,080." },
+            { text: "Check its order form, then fix the value", correct: true, why: "Check the source first; it is probably £108." },
             { text: "Type the right total over the total", why: "That hides the mistake, and the total stops working." },
           ],
         },
@@ -386,8 +386,8 @@ const m7: ModuleDefV2 = {
           kind: "choice",
           q: "Why use a colour rule rather than colouring cells by hand?",
           options: [
-            { text: "It keeps up when the numbers change", correct: true, why: "Change a value and the colour follows." },
             { text: "It looks nicer", why: "Looks are not the point: keeping right is." },
+            { text: "It keeps up when the numbers change", correct: true, why: "Change a value and the colour follows." },
             { text: "You cannot colour by hand", why: "You can; it just goes out of date." },
           ],
         },
@@ -405,9 +405,9 @@ const m7: ModuleDefV2 = {
           kind: "choice",
           q: "Late deliveries are red. How should you show deliveries over £500?",
           options: [
-            { text: "In a different colour, with a key", correct: true, why: "One colour, one meaning, written down." },
             { text: "Red as well", why: "Then nobody can tell late from big." },
             { text: "In five shades of red", why: "Nobody will remember what each shade means." },
+            { text: "In a different colour, with a key", correct: true, why: "One colour, one meaning, written down." },
           ],
         },
       ],
@@ -456,9 +456,9 @@ const m7: ModuleDefV2 = {
           kind: "choice",
           q: "Which is the best chart title?",
           options: [
-            { text: "Sales by day, week of 23 November 2026", correct: true, why: "What, and when." },
             { text: "Chart Title", why: "It says nothing." },
             { text: "Sales", why: "Which sales? Which week?" },
+            { text: "Sales by day, week of 23 November 2026", correct: true, why: "What, and when." },
           ],
         },
         {
@@ -563,8 +563,8 @@ const m7: ModuleDefV2 = {
           kind: "choice",
           q: "Where does the answer go in your reply?",
           options: [
-            { text: "In the first line, after the greeting", correct: true, why: "That is the line they are sure to read." },
             { text: "At the end, after the working", why: "They might never get that far." },
+            { text: "In the first line, after the greeting", correct: true, why: "That is the line they are sure to read." },
             { text: "Only in the attached sheet", why: "Then they have to dig for it." },
           ],
         },
@@ -578,8 +578,8 @@ const m7: ModuleDefV2 = {
           kind: "choice",
           q: "You attached the sheet, then noticed a mistake, fixed it and saved. What now?",
           options: [
-            { text: "Remove the attachment and attach it again", correct: true, why: "The attachment is the copy from before your fix." },
             { text: "Send it: the fix is saved", why: "The file on the email was taken before you saved." },
+            { text: "Remove the attachment and attach it again", correct: true, why: "The attachment is the copy from before your fix." },
             { text: "Say nothing", why: "Daniel would have the old numbers." },
           ],
         },

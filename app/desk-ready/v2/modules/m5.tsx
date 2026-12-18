@@ -218,8 +218,8 @@ const m5: ModuleDefV2 = {
           kind: "choice",
           q: "Two deliveries arrive from different suppliers. How many rows do they take?",
           options: [
-            { text: "Two rows, one for each", correct: true, why: "One thing on each row, so each delivery has its own." },
             { text: "One row, with both in it", why: "Then the sheet cannot sort or count them." },
+            { text: "Two rows, one for each", correct: true, why: "One thing on each row, so each delivery has its own." },
             { text: "None: put them in a note", why: "A note cannot be sorted, filtered or added up." },
           ],
         },
@@ -296,8 +296,8 @@ const m5: ModuleDefV2 = {
           kind: "choice",
           q: "Someone keeps typing words into a number column. What is the best fix?",
           options: [
-            { text: "Make the heading say it is a number", correct: true, why: "Clear headings stop the mistake happening at all." },
             { text: "Tell them off", why: "If a heading can be misread, someone else will misread it too." },
+            { text: "Make the heading say it is a number", correct: true, why: "Clear headings stop the mistake happening at all." },
             { text: "Hide the column", why: "Then nobody can fill it in." },
           ],
         },
@@ -343,17 +343,17 @@ const m5: ModuleDefV2 = {
           kind: "choice",
           q: "How should 5 November 2026 be typed in a UK sheet?",
           options: [
-            { text: "05/11/2026", correct: true, why: "Day, month, year, the same way on every row." },
             { text: "11/05/2026", why: "That is the American order, and it reads as 11 May here." },
             { text: "5th of Nov", why: "Words make it text, so it will not sort with the other dates." },
+            { text: "05/11/2026", correct: true, why: "Day, month, year, the same way on every row." },
           ],
         },
         {
           kind: "choice",
           q: "A column shows ##### where the dates should be. What do you do?",
           options: [
-            { text: "Make the column wider", correct: true, why: "The dates are there; the column is just too narrow to show them." },
             { text: "Type the dates again", why: "Nothing is wrong with them. Retyping risks new mistakes." },
+            { text: "Make the column wider", correct: true, why: "The dates are there; the column is just too narrow to show them." },
             { text: "Delete the column", why: "That throws the dates away." },
           ],
         },
@@ -403,9 +403,9 @@ const m5: ModuleDefV2 = {
           kind: "choice",
           q: "You sort a delivery list by Supplier. What happens to each row?",
           options: [
-            { text: "The whole row moves together", correct: true, why: "Every detail stays with its delivery." },
             { text: "Only the supplier names move", why: "Then every supplier would sit beside the wrong order. Excel moves whole rows." },
             { text: "The rows are deleted and typed again", why: "Nothing is deleted. The rows are just put in order." },
+            { text: "The whole row moves together", correct: true, why: "Every detail stays with its delivery." },
           ],
         },
         {
@@ -468,8 +468,8 @@ const m5: ModuleDefV2 = {
           kind: "choice",
           q: "There are 4 delivery notes but 5 rows in the sheet. What is most likely?",
           options: [
-            { text: "One delivery was typed in twice", correct: true, why: "An extra row usually means a duplicate." },
             { text: "The paperwork is wrong", why: "Possible, but check the sheet first: duplicates are far more common." },
+            { text: "One delivery was typed in twice", correct: true, why: "An extra row usually means a duplicate." },
             { text: "Excel added a row by itself", why: "Excel does not add rows on its own." },
           ],
         },
@@ -483,9 +483,9 @@ const m5: ModuleDefV2 = {
           kind: "choice",
           q: "You spot a mistake after sending the sheet to your manager. What now?",
           options: [
-            { text: "Fix it and tell him", correct: true, why: "Fixing it and saying so keeps everyone's trust." },
             { text: "Say nothing and hope", why: "He may order from the wrong number." },
             { text: "Delete the sheet", why: "That loses everyone's work and fixes nothing." },
+            { text: "Fix it and tell him", correct: true, why: "Fixing it and saying so keeps everyone's trust." },
           ],
         },
       ],

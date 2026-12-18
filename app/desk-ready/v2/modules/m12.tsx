@@ -134,8 +134,8 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "Copilot gives you a phone number and sounds certain. What do you do?",
           options: [
-            { text: "Check it against your own records before using it", correct: true, why: "Sounding sure is not the same as being right." },
             { text: "Use it: it sounded certain", why: "It sounds just as certain when it is wrong." },
+            { text: "Check it against your own records before using it", correct: true, why: "Sounding sure is not the same as being right." },
             { text: "Ask Copilot if it is sure", why: "It will usually say yes. Check it somewhere you trust." },
           ],
         },
@@ -143,9 +143,9 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "What does the green shield in Copilot tell you?",
           options: [
-            { text: "You are in the work Copilot, signed in with your work account", correct: true, why: "The one your company has chosen for work." },
             { text: "Everything it says has been checked", why: "No: AI-generated content may be incorrect, shield or not." },
             { text: "You can paste in anything at all", why: "Never passwords, or anyone's personal or bank details." },
+            { text: "You are in the work Copilot, signed in with your work account", correct: true, why: "The one your company has chosen for work." },
           ],
         },
       ],
@@ -180,8 +180,8 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "Which prompt will get the most useful draft?",
           options: [
-            { text: "Write a short, polite email to Tom at Harlow asking for a delivery date for order 4436 by Friday", correct: true, why: "Who, what, when, tone and length: all there." },
             { text: "Write an email to a supplier", why: "It does not know who, about what, or by when." },
+            { text: "Write a short, polite email to Tom at Harlow asking for a delivery date for order 4436 by Friday", correct: true, why: "Who, what, when, tone and length: all there." },
             { text: "Email Tom", why: "Nothing for it to work with." },
           ],
         },
@@ -240,17 +240,17 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "You want Copilot to explain the formula in G2. What do you give it?",
           options: [
-            { text: "The formula, copied from the formula bar", correct: true, why: "That is what it needs to explain." },
             { text: "The number G2 shows", why: "The answer alone tells it nothing about the formula." },
             { text: "Nothing: it can see your spreadsheet", why: "It cannot see your screen." },
+            { text: "The formula, copied from the formula bar", correct: true, why: "That is what it needs to explain." },
           ],
         },
         {
           kind: "choice",
           q: "Copilot's COUNTIF shows 0, but you can see three invoices on hold. What now?",
           options: [
-            { text: "Check which column the formula counts, and correct it", correct: true, why: "No error does not mean right. It counted the wrong column." },
             { text: "Trust the formula: Copilot wrote it", why: "The list says three. The formula is wrong." },
+            { text: "Check which column the formula counts, and correct it", correct: true, why: "No error does not mean right. It counted the wrong column." },
             { text: "Type 3 in the cell instead", why: "A typed number will not change when the list does." },
           ],
         },
@@ -293,8 +293,8 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "How do you find what Copilot's summary left out?",
           options: [
-            { text: "Take each line of the source and look for it in the summary", correct: true, why: "Reading the source first shows you what is missing." },
             { text: "Read the summary again, carefully", why: "You cannot see what is not there by reading only the summary." },
+            { text: "Take each line of the source and look for it in the summary", correct: true, why: "Reading the source first shows you what is missing." },
             { text: "Ask Copilot what it left out", why: "It may not know. Check against the source." },
           ],
         },
@@ -302,17 +302,17 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "The summary mentions a 10% voucher. The policy does not. What do you do?",
           options: [
-            { text: "Take it out: Copilot made it up", correct: true, why: "A customer would hold you to a promise nobody made." },
             { text: "Leave it in: it sounds generous", why: "It is not our policy." },
             { text: "Add it to the policy", why: "Only the company decides its policy." },
+            { text: "Take it out: Copilot made it up", correct: true, why: "A customer would hold you to a promise nobody made." },
           ],
         },
         {
           kind: "choice",
           q: "Your manager asks for a summary and Copilot has written one. When is it ready to send?",
           options: [
-            { text: "When you have checked it against the source and fixed it", correct: true, why: "Your name is on it." },
             { text: "As soon as Copilot finishes", why: "It can be wrong, and still read well." },
+            { text: "When you have checked it against the source and fixed it", correct: true, why: "Your name is on it." },
             { text: "When it sounds right", why: "Mistakes in a summary sound right too." },
           ],
         },
@@ -362,9 +362,9 @@ const m12: ModuleDefV2 = {
           kind: "choice",
           q: "You copied an email that has your new password in it. You want Copilot's help with a reply. What do you do?",
           options: [
-            { text: "Type what you need in your own words, without the password", correct: true, why: "A password never goes into an AI tool." },
             { text: "Paste it all in: it is the work Copilot", why: "Not even the work one. Passwords are for you alone." },
             { text: "Paste it, then delete the chat", why: "It has already gone in." },
+            { text: "Type what you need in your own words, without the password", correct: true, why: "A password never goes into an AI tool." },
           ],
         },
         {

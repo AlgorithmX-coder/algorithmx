@@ -161,8 +161,8 @@ const m1: ModuleDefV2 = {
           q: "Where do you usually find someone's job and phone number?",
           options: [
             { text: "In the subject", why: "The subject says what the email is about." },
-            { text: "In their signature", correct: true, why: "The signature at the bottom has their name, job and number." },
             { text: "On the Cc line", why: "Cc shows who was copied in." },
+            { text: "In their signature", correct: true, why: "The signature at the bottom has their name, job and number." },
           ],
         },
       ],
@@ -213,18 +213,18 @@ const m1: ModuleDefV2 = {
           kind: "choice",
           q: "You are emailing our Christmas opening hours to 40 customers. Where do their addresses go?",
           options: [
+            { text: "In Bcc", correct: true, why: "Bcc keeps every customer's address private from the others." },
             { text: "In To", why: "Everyone would see 39 other customers' addresses." },
             { text: "In Cc", why: "Cc shows every address to everyone, just like To." },
-            { text: "In Bcc", correct: true, why: "Bcc keeps every customer's address private from the others." },
           ],
         },
         {
           kind: "choice",
           q: "You type dan in To and two Daniels come up. What do you do?",
           options: [
-            { text: "Read the line under each name, then choose", correct: true, why: "The line says who they are: your manager, or a customer at Bright Cafe." },
             { text: "Take the first one, it is usually right", why: "Usually is not always. The first one is just the one you wrote to last." },
             { text: "Type the whole address by hand instead", why: "One slip and it goes to nobody. The suggestions get it exactly right." },
+            { text: "Read the line under each name, then choose", correct: true, why: "The line says who they are: your manager, or a customer at Bright Cafe." },
           ],
         },
         {
@@ -340,8 +340,8 @@ const m1: ModuleDefV2 = {
           kind: "choice",
           q: "A supplier sends you a credit note. Where should you save it?",
           options: [
-            { text: "Wherever the Save As box first opens", why: "That is usually Downloads, where nobody will think to look." },
             { text: "In the folder the team keeps invoices in", correct: true, why: "Choose the folder first, then Save. Then anyone can find it." },
+            { text: "Wherever the Save As box first opens", why: "That is usually Downloads, where nobody will think to look." },
             { text: "On the desktop, so you can see it", why: "The desktop gets cluttered fast, and only you can see it." },
           ],
         },
@@ -418,18 +418,18 @@ const m1: ModuleDefV2 = {
           kind: "choice",
           q: "What should a flag on an email mean?",
           options: [
+            { text: "You still need to act on it", correct: true, why: "Flags are your to-do list. Clear them when it is done." },
             { text: "You found it interesting", why: "Interesting emails can be filed. Flags are for action." },
             { text: "It came from your manager", why: "Who sent it does not decide whether it needs a flag." },
-            { text: "You still need to act on it", correct: true, why: "Flags are your to-do list. Clear them when it is done." },
           ],
         },
         {
           kind: "choice",
           q: "You cannot remember where you filed an email about order 4417. What is quickest?",
           options: [
-            { text: "Search for 4417", correct: true, why: "Search looks in every folder at once." },
             { text: "Open every folder in turn", why: "That works, but slowly." },
             { text: "Ask the sender to send it again", why: "No need to bother anyone: search finds it." },
+            { text: "Search for 4417", correct: true, why: "Search looks in every folder at once." },
           ],
         },
       ],

@@ -212,9 +212,9 @@ const m4: ModuleDefV2 = {
           kind: "choice",
           q: "Which way does a row go?",
           options: [
-            { text: "Across the screen", correct: true, why: "Rows run across, and are numbered down the left." },
             { text: "Down the screen", why: "That is a column. Columns are lettered along the top." },
             { text: "From the top-left corner", why: "A row is a line across, numbered on the left." },
+            { text: "Across the screen", correct: true, why: "Rows run across, and are numbered down the left." },
           ],
         },
         {
@@ -231,8 +231,8 @@ const m4: ModuleDefV2 = {
           kind: "choice",
           q: "In a stock list, what should one row hold?",
           options: [
-            { text: "Everything about one item", correct: true, why: "One row is one thing: its name, its count and where it is." },
             { text: "One detail about every item", why: "That is a column." },
+            { text: "Everything about one item", correct: true, why: "One row is one thing: its name, its count and where it is." },
             { text: "As many items as fit", why: "Squashed rows cannot be sorted or counted." },
           ],
         },
@@ -339,17 +339,17 @@ const m4: ModuleDefV2 = {
           kind: "choice",
           q: "You click a cell that says 95 and type 120. What happens?",
           options: [
-            { text: "It now says 120", correct: true, why: "Typing replaces what was in the cell." },
             { text: "It says 95120", why: "That only happens if you press F2 first, to edit it." },
             { text: "Nothing, until you delete the 95", why: "No need to delete first: just type." },
+            { text: "It now says 120", correct: true, why: "Typing replaces what was in the cell." },
           ],
         },
         {
           kind: "choice",
           q: "A2 says Labels (1000s). Only the s is wrong. What is the best way to fix it?",
           options: [
-            { text: "Click A2, press F2, delete the s", correct: true, why: "F2 changes just part of the cell, so nothing else can slip." },
             { text: "Delete the row and type it again", why: "That throws away the whole row's details." },
+            { text: "Click A2, press F2, delete the s", correct: true, why: "F2 changes just part of the cell, so nothing else can slip." },
             { text: "Press the space bar over the s", why: "That leaves a space in the cell, which Excel still counts." },
           ],
         },
@@ -415,9 +415,9 @@ const m4: ModuleDefV2 = {
           kind: "choice",
           q: "You changed a number, then noticed you were on the wrong tab. What do you do?",
           options: [
-            { text: "Press Ctrl+Z, then change it on the right tab", correct: true, why: "Undo puts the wrong sheet back. Then make the change where it belongs." },
             { text: "Leave it: the right tab is close enough", why: "That sheet now has a wrong number, and someone will order from it." },
             { text: "Delete the wrong tab", why: "That deletes a whole aisle's counts." },
+            { text: "Press Ctrl+Z, then change it on the right tab", correct: true, why: "Undo puts the wrong sheet back. Then make the change where it belongs." },
           ],
         },
       ],
