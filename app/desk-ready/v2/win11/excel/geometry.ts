@@ -84,3 +84,16 @@ export function toScreen(sh: Sheet, L: Layout, top: number, left: number, x: num
   const scrolledY = sheetOffset(sh, Math.max(top, fr), 0).y - sheetOffset(sh, fr, 0).y;
   return { x: (x - scrolledX) * L.zoom, y: (y - scrolledY) * L.zoom };
 }
+
+/** The scroll row that shows sheet pixels y to y+h (a chart just moved):
+ *  scrolls down only as far as its bottom needs, never past its top, and
+ *  never up. `areaH` is the screen height of the cells. */
+export function rowToShow(sh: Sheet, top: number, areaH: number, zoom: number, y: number, h: number): number {
+  const z = zoom / 100;
+  const fr = sh.freeze?.rows ?? 0;
+  const frozenH = sheetOffset(sh, fr, 0).y * z;
+  const scrolled = (t: number) => sheetOffset(sh, Math.max(t, fr), 0).y - sheetOffset(sh, fr, 0).y;
+  let t = top;
+  while (t < MAX_ROWS - 1 && (y + h - scrolled(t)) * z > areaH && (y - scrolled(t + 1)) * z >= frozenH) t++;
+  return t;
+}

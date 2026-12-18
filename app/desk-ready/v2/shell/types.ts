@@ -120,8 +120,9 @@ export type QuickQuestion =
   | { kind: "choice"; q: string; options: { text: string; correct?: boolean; why: string }[] }
   /** "Which button?" on a picture: the options are spots on the picture. */
   | { kind: "spot"; q: string; picture: (props: { pick: (id: string) => void; marks: Record<string, "right" | "wrong"> }) => ReactNode; spots: { id: string; label: string; correct?: boolean; why: string }[] }
-  /** Put in order: `items` in the right order; shuffled on mount. */
-  | { kind: "order"; q: string; items: string[]; why: string };
+  /** Put in order: `items` in the right order; shuffled on mount. `free`:
+   *  groups of places (0-based) whose items may come in any order among themselves. */
+  | { kind: "order"; q: string; items: string[]; why: string; free?: number[][] };
 
 export interface Lesson {
   id: string;

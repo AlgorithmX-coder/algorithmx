@@ -173,9 +173,12 @@
   opacity: 1;
   transform: scaleY(1.3);
 }
+/* the outline round "you are here" reaches 4px out: the margin keeps it
+ * clear of the segments either side */
 .dr2-seg[data-state="now"] {
   background: var(--dr2-a);
   box-shadow: 0 0 0 2px var(--dr2-card), 0 0 0 4px var(--dr2-a);
+  margin: 0 4px;
 }
 .dr2-seg:disabled {
   cursor: default;
@@ -1585,6 +1588,11 @@
   cursor: default;
   border-color: color-mix(in srgb, var(--dr2-good) 45%, #fff);
 }
+/* a quick check put right turns wholly green, as a right pick does */
+.dr2-q .dr2-order-item[data-locked] {
+  border-color: var(--dr2-good);
+  background: var(--dr2-good-t);
+}
 .dr2-order-n {
   flex-shrink: 0;
   width: 30px;
@@ -2269,14 +2277,30 @@
   }
 }
 
-/* marks on spot pictures stay visible whatever the picture's own styling */
+/* marks on spot pictures stay visible whatever the picture's own styling.
+ * The outline sits a little inside the button, so two marked buttons side by
+ * side never overlap and the picture's edge never cuts one off; the tint
+ * fills the button inside it, as a right answer does in "Pick one". The
+ * outline is the one mark: no coloured border or tint outside it. */
+.dr2 .dr2-spotbtn[data-mark] {
+  border-color: transparent;
+  background-color: transparent;
+}
 .dr2 .dr2-spotbtn[data-mark="right"] {
   outline: 3px solid var(--dr2-good);
-  outline-offset: 2px;
+  outline-offset: -5px;
+  background-image: linear-gradient(rgba(31, 138, 76, 0.12), rgba(31, 138, 76, 0.12)) !important;
+  background-size: calc(100% - 6px) calc(100% - 6px) !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
 .dr2 .dr2-spotbtn[data-mark="wrong"] {
   outline: 3px solid var(--dr2-bad);
-  outline-offset: 2px;
+  outline-offset: -5px;
+  background-image: linear-gradient(rgba(194, 54, 47, 0.1), rgba(194, 54, 47, 0.1)) !important;
+  background-size: calc(100% - 6px) calc(100% - 6px) !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
 
 @media (max-height: 820px) and (min-width: 721px) {
@@ -3179,15 +3203,17 @@
   position: absolute;
   left: calc((100% - 60px) / 14);
   right: calc((100% - 60px) / 14);
-  top: 33px;
+  top: 39px;
   height: 3px;
   border-radius: 3px;
 }
+/* room above and below each dot for the ring round the current Part
+ * (8px at its largest), so it never meets the chosen stop's edge */
 .dr2h-stop {
   position: relative;
   background: none;
   border: 0;
-  padding: 8px 4px 12px;
+  padding: 14px 4px 12px;
   border-radius: 18px;
   display: flex;
   flex-direction: column;
@@ -3212,6 +3238,7 @@
   border: 2px solid rgba(30, 50, 110, 0.16);
   color: var(--h-ink3);
   font: 700 15px var(--h-mono);
+  margin-bottom: 4px;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .dr2h-stop[data-st="done"] .dr2h-dot {
@@ -3510,7 +3537,7 @@
     margin-bottom: 8px;
   }
   .dr2h-stop {
-    padding: 6px 4px 8px;
+    padding: 12px 4px 8px;
     gap: 6px;
   }
   .dr2h-dot {
@@ -3518,7 +3545,7 @@
     height: 46px;
   }
   .dr2h-line {
-    top: 28px;
+    top: 34px;
   }
   .dr2h-panel {
     padding: 20px 24px 22px;
@@ -3560,6 +3587,9 @@
     gap: 14px;
     padding: 10px 12px;
     background: var(--h-glass2);
+  }
+  .dr2h-dot {
+    margin-bottom: 0;
   }
   .dr2h-txt {
     display: flex;

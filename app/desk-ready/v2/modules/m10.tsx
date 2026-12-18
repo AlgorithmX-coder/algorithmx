@@ -149,8 +149,8 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "An invoice says Net 250.00, VAT 50.00, Total 300.00. What goes in the log's Gross column?",
           options: [
-            { text: "300.00", correct: true, why: "Gross is the total with VAT." },
             { text: "250.00", why: "That is the net, before VAT." },
+            { text: "300.00", correct: true, why: "Gross is the total with VAT." },
             { text: "50.00", why: "That is the VAT." },
           ],
         },
@@ -217,8 +217,8 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "An invoice asks you to pay into new bank details. What is the safe check?",
           options: [
-            { text: "Ring the supplier on the number we already have", correct: true, why: "A number from your own records can be trusted. The invoice may be fake." },
             { text: "Ring the number printed on the invoice", why: "If the invoice is fake, so is the number on it." },
+            { text: "Ring the supplier on the number we already have", correct: true, why: "A number from your own records can be trusted. The invoice may be fake." },
             { text: "Update the details, it is on their headed paper", why: "Headed paper is easy to copy. Check by phone first." },
           ],
         },
@@ -281,9 +281,9 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "You start at 08:30, finish at 17:00 and take a 30-minute unpaid break. How many hours did you work?",
           options: [
-            { text: "8", correct: true, why: "8.5 hours from start to finish, less half an hour." },
             { text: "8.5", why: "That leaves the unpaid break in." },
             { text: "8.3", why: "30 minutes is half an hour, 0.5, not 0.3." },
+            { text: "8", correct: true, why: "8.5 hours from start to finish, less half an hour." },
           ],
         },
         {
@@ -299,8 +299,8 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "It is 12 miles each way to a supplier. At 45p a mile, what do you claim?",
           options: [
-            { text: "10.80", correct: true, why: "24 miles there and back, x 0.45." },
             { text: "5.40", why: "That is only one way." },
+            { text: "10.80", correct: true, why: "24 miles there and back, x 0.45." },
             { text: "24.00", why: "That is the miles, not the money." },
           ],
         },
@@ -344,9 +344,9 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "Two boxes, 9 kg each. What goes in Weight of each?",
           options: [
-            { text: "9", correct: true, why: "Each parcel, with 2 in Parcels." },
             { text: "18", why: "That is both together. The courier asks for each one." },
             { text: "2", why: "That is how many parcels." },
+            { text: "9", correct: true, why: "Each parcel, with 2 in Parcels." },
           ],
         },
         {
@@ -362,9 +362,9 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "A customer asks how to follow their parcel. What do you send them?",
           options: [
-            { text: "The tracking number", correct: true, why: "Anyone can follow a parcel with it on the courier's site." },
             { text: "The booking reference", why: "That is for your account on the courier's site." },
             { text: "The price", why: "They want to know where it is, not what it cost." },
+            { text: "The tracking number", correct: true, why: "Anyone can follow a parcel with it on the courier's site." },
           ],
         },
       ],
@@ -414,8 +414,8 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "Which subject line is best for a phone message?",
           options: [
-            { text: "Tom Hale, Harlow: credit note CN-0417, please confirm by Friday", correct: true, why: "Who, what and when, before it is opened." },
             { text: "Phone message", why: "It does not say who or what." },
+            { text: "Tom Hale, Harlow: credit note CN-0417, please confirm by Friday", correct: true, why: "Who, what and when, before it is opened." },
             { text: "URGENT", why: "It says nothing about what it is." },
           ],
         },
@@ -423,9 +423,9 @@ const m10: ModuleDefV2 = {
           kind: "choice",
           q: "A caller asks for Priya, but it rang on your phone. Who gets the email?",
           options: [
-            { text: "Priya", correct: true, why: "The message is hers to act on." },
             { text: "Your manager", why: "Only if Priya is away and it cannot wait." },
             { text: "Nobody: you ring them back yourself", why: "They asked for Priya. Pass it on." },
+            { text: "Priya", correct: true, why: "The message is hers to act on." },
           ],
         },
       ],

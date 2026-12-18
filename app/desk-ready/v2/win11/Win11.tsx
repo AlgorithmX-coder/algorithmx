@@ -44,6 +44,7 @@ import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, SnapAssist, Toasts } f
 import { PhonePanel } from "./PhonePanel";
 import { StartMenu, Taskbar } from "./Shell";
 import { northfieldFs } from "./seed";
+import { pasteFrom } from "./outsideClip";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
 import { SCREEN_H, SCREEN_W } from "./wm";
 import { Frame } from "./Frame";
@@ -289,6 +290,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
 
   /* ----- keyboard ----- */
 
+  /** A Ctrl+V in Excel waiting for the browser's paste event. */
+  const pendingPaste = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  /** When the practice clipboard last changed, and when the learner last left the page or copied outside the practice computer. */
+  const clipAt = useRef(0);
+  const outsideAt = useRef(0);
+
   const runKey = useCallback(
     (e: { key: string; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; metaKey: boolean; target?: EventTarget | null; preventDefault?: () => void }, via: "keyboard" | "keycap") => {
       const st = ctl.get();
@@ -380,6 +387,18 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       {
         const xw = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
         if (xw?.app === "excel" && !st.dialogs.length && !st.fileDialog && !st.start.open && !st.menu) {
+          /* Ctrl+V from the real keyboard: let the browser's paste happen,
+           * so text copied outside the practice computer can come in too
+           * (the paste listener below picks which clipboard is newer). If
+           * no paste arrives, the practice clipboard is pasted as before. */
+          const xs = ctl.excel.xlOf(xw.id);
+          if (via === "keyboard" && e.preventDefault && ctrl && k === "v" && !e.shiftKey && !e.altKey && !inField && xs && !xs.edit && !xs.dialog && !xs.filterMenu && !xs.backstage && !xs.start) {
+            log();
+            if (pendingPaste.current) clearTimeout(pendingPaste.current.timer);
+            const id = xw.id;
+            pendingPaste.current = { id, timer: setTimeout(() => ((pendingPaste.current = null), ctl.excel.paste(id)), 0) };
+            return;
+          }
           if (ctl.excel.onKey(xw.id, e, inField)) {
             prevent();
             log();
@@ -489,7 +508,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     // Excel's shortcuts (Ctrl+N, Ctrl+W, Ctrl+D, F5, F12...) belong to Excel, not the browser.
     // While a cell is being edited, Ctrl+A, Ctrl+C and Ctrl+X work on the
     // text, as in Excel: that is how a formula is copied out of the formula bar.
-    const textKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && ["a", "c", "x"].includes(e.key.toLowerCase()) && !!(e.target as HTMLElement).closest?.(".xl-fbar-input, .xl-editor-input");
+    // Ctrl+V is left to the browser's paste everywhere in Excel, so text copied
+    // outside the practice computer can come in (runKey and onPaste decide).
+    const textKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key.toLowerCase() === "v" || (["a", "c", "x"].includes(e.key.toLowerCase()) && !!(e.target as HTMLElement).closest?.(".xl-fbar-input, .xl-editor-input")));
     if (!textKey && (((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform, .wd-field")) {
       e.preventDefault();
     }
@@ -521,6 +542,42 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       document.removeEventListener("keydown", key);
     };
   }, []);
+  /* Ctrl+V in Excel waits for the browser's paste (runKey): the real
+   * clipboard's text comes in when it is newer than the practice one. */
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => {
+      const p = pendingPaste.current;
+      if (!p) return;
+      clearTimeout(p.timer);
+      pendingPaste.current = null;
+      e.preventDefault();
+      const real = e.clipboardData?.getData("text/plain") ?? "";
+      const c = ctl.get().clip;
+      const from = pasteFrom({ real, practice: c?.kind === "text" ? c.text : null, practiceAt: clipAt.current, outsideAt: outsideAt.current });
+      if (from === "outside") ctl.excel.pasteText(p.id, real);
+      else ctl.excel.paste(p.id);
+    };
+    const left = () => {
+      outsideAt.current = Date.now();
+    };
+    const copied = (e: ClipboardEvent) => {
+      if (!fitRef.current?.contains(e.target as Node)) outsideAt.current = Date.now();
+    };
+    document.addEventListener("paste", paste, true);
+    document.addEventListener("copy", copied, true);
+    document.addEventListener("cut", copied, true);
+    window.addEventListener("blur", left);
+    return () => {
+      document.removeEventListener("paste", paste, true);
+      document.removeEventListener("copy", copied, true);
+      document.removeEventListener("cut", copied, true);
+      window.removeEventListener("blur", left);
+      if (pendingPaste.current) clearTimeout(pendingPaste.current.timer);
+    };
+  }, [ctl]);
+  useEffect(() => {
+    if (s.clip) clipAt.current = Date.now();
+  }, [s.clip]);
   const onKeyUp = (e: RKeyboardEvent) => {
     if ((e.key === "Meta" || e.key === "OS") && meta.current.down) {
       const used = meta.current.used;

@@ -129,8 +129,8 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "Which CV line is in office words?",
           options: [
-            { text: "Handled 10 to 15 customer complaints a week, sorting most on the spot.", correct: true, why: "A doing word, a figure and a result." },
             { text: "Responsible for customer complaints.", why: "What you were meant to do, with no number." },
+            { text: "Handled 10 to 15 customer complaints a week, sorting most on the spot.", correct: true, why: "A doing word, a figure and a result." },
             { text: "Excellent people skills and a hard worker.", why: "Everyone says this. Show it with what you did." },
           ],
         },
@@ -138,9 +138,9 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "You looked after a parent for 18 months. On a CV, it is:",
           options: [
-            { text: "Experience, with dates and what you did: a budget, appointments", correct: true, why: "It explains the gap, and it uses office skills." },
             { text: "Best left off, with a gap in the dates", why: "An unexplained gap raises more questions than a line about caring." },
             { text: "Only worth a mention in an interview", why: "Put it on: it's real experience, with real skills." },
+            { text: "Experience, with dates and what you did: a budget, appointments", correct: true, why: "It explains the gap, and it uses office skills." },
           ],
         },
         {
@@ -186,9 +186,9 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "Which of these belongs at the top of a UK CV?",
           options: [
-            { text: "Your name, town, phone and email", correct: true, why: "Enough to reach you, nothing more." },
             { text: "Your date of birth", why: "Not needed on a UK CV, and it invites guesses about your age." },
             { text: "A photo", why: "UK employers don't want one on a CV." },
+            { text: "Your name, town, phone and email", correct: true, why: "Enough to reach you, nothing more." },
           ],
         },
         {
@@ -204,8 +204,8 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "How do you send your CV?",
           options: [
-            { text: "As a PDF, named with your name", correct: true, why: "It looks the same everywhere, and they know whose it is." },
             { text: "As the Word file, so they can edit it", why: "Send the PDF: a Word file can look different on their computer." },
+            { text: "As a PDF, named with your name", correct: true, why: "It looks the same everywhere, and they know whose it is." },
             { text: "As a photo of the printout", why: "Hard to read, and software can't read it at all." },
           ],
         },
@@ -245,17 +245,17 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "An advert asks you to pay £49.99 for a DBS check before an interview. What do you do?",
           options: [
-            { text: "Don't apply, and report the advert", correct: true, why: "A real employer never charges you to apply." },
             { text: "Pay: DBS checks are real", why: "Checks are real, but employers arrange and pay for them." },
             { text: "Message them on WhatsApp to ask", why: "Moving you off the site is another warning sign." },
+            { text: "Don't apply, and report the advert", correct: true, why: "A real employer never charges you to apply." },
           ],
         },
         {
           kind: "choice",
           q: "Which file do you attach to an application?",
           options: [
-            { text: "Your latest CV, as a PDF", correct: true, why: "The right version, in a form that can't change." },
             { text: "The Word file, so it's easy to edit", why: "Send the PDF." },
+            { text: "Your latest CV, as a PDF", correct: true, why: "The right version, in a form that can't change." },
             { text: "Whichever CV is first in the folder", why: "Check it's the latest: an old CV undersells you." },
           ],
         },
@@ -300,9 +300,9 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "In a typing test, what matters most?",
           options: [
-            { text: "Accuracy, usually 95% or better", correct: true, why: "Speed matters less than getting it right." },
             { text: "Speed, whatever the mistakes", why: "Fast and wrong fails." },
             { text: "Finishing first", why: "There's no prize for that." },
+            { text: "Accuracy, usually 95% or better", correct: true, why: "Speed matters less than getting it right." },
           ],
         },
         {
@@ -356,8 +356,8 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "When should you join a video interview?",
           options: [
-            { text: "About five minutes early", correct: true, why: "Time to check your camera and sound." },
             { text: "Exactly on time", why: "Any hiccup makes you late." },
+            { text: "About five minutes early", correct: true, why: "Time to check your camera and sound." },
             { text: "When they email to remind you", why: "Join from your calendar, early." },
           ],
         },
@@ -365,8 +365,8 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "The interviewer asks to see your delivery log. What do you share?",
           options: [
-            { text: "Just the Excel window with the log", correct: true, why: "Only what they asked to see." },
             { text: "Your whole screen", why: "Your inbox and everything else would be on show." },
+            { text: "Just the Excel window with the log", correct: true, why: "Only what they asked to see." },
             { text: "Nothing: describe it instead", why: "They asked to see it. Share the window." },
           ],
         },
@@ -374,9 +374,9 @@ const m13: ModuleDefV2 = {
           kind: "choice",
           q: "After the interview, you:",
           options: [
-            { text: "Send a short thank-you email the same day", correct: true, why: "Polite, and your name in front of them once more." },
             { text: "Wait for them to contact you", why: "A thank-you first is better." },
             { text: "Ring them to ask how you did", why: "Too soon. Email a thank-you." },
+            { text: "Send a short thank-you email the same day", correct: true, why: "Polite, and your name in front of them once more." },
           ],
         },
       ],
