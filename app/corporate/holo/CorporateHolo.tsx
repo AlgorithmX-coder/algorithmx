@@ -169,6 +169,7 @@ export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?:
                     {"release" in c && c.release ? <p className="rel">{c.release}</p> : null}
                     <p className="out">{c.outcome}</p>
                     <div className="foot"><span className="inc">{CO.footPrice}</span><A href={courseCta.href}>{courseCta.label}<Arrow /></A></div>
+                    <Link className="visit" href={c.landing} aria-label={`Visit the ${c.name} landing page`}>{CO.visitLabel}<Icon name="arrow" size={13} sw={2.2} /></Link>
                   </div>
                 </article>
               ))}
