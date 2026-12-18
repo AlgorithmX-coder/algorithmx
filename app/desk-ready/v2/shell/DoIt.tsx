@@ -9,6 +9,7 @@ import type { SendPreview } from "../win11/types";
 import { resumeWeb } from "../win11/web/webState";
 import { resumeCopilot } from "../win11/copilot/cpState";
 import { SimSlot } from "./SimSlot";
+import { stepAnswers } from "./answers";
 import { OrderBoard } from "./OrderBoard";
 import { PickBoard } from "./PickBoard";
 import { Paper } from "./Paper";
@@ -185,12 +186,16 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     },
     [steps, ctxNow],
   );
+  /** Asked by Outlook as an email goes: only this step's own colleagues
+   *  may write back to it. */
+  const answers = useCallback(() => stepAnswers(steps, atRef.current), [steps]);
   const takeHandle = useCallback(
     (h: SimHandle | null) => {
       handle.current = h;
       h?.holdSend?.(sendCheck);
+      h?.answerOnly?.(answers);
     },
-    [sendCheck],
+    [sendCheck, answers],
   );
 
   const settle = useCallback(

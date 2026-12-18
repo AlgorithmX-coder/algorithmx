@@ -579,6 +579,9 @@ export interface SimHandle {
   /** "Put this step back to the start": put back what a step needs on the
    * remembered computer (see ensure.ts restore), leaving the rest alone. */
   restore(needs: Needs): void;
+  /** While set, only the reply rules it names may answer an email sent in
+   * Outlook (a lesson step's own colleagues). Null: any rule may. */
+  answerOnly(only: (() => string[]) | null): void;
   /** While set, every Send in Outlook is asked first: a reason keeps the
    * email back with the draft still open (a step that teaches putting it
    * right before it goes). Null clears it. */

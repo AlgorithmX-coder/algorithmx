@@ -143,6 +143,13 @@ export function createMailController(b: MailBase) {
   function holdSend(check: SendCheck | null) {
     sendCheck = check;
   }
+  /** Set by a lesson step (SimHandle.answerOnly): the ids of the reply rules
+   *  that may answer an email sent now. A colleague from another step or
+   *  module stays quiet, however closely the email matches their rule. */
+  let answers: (() => string[]) | null = null;
+  function answerOnly(only: (() => string[]) | null) {
+    answers = only;
+  }
 
   /* ----- state helpers ----- */
 
@@ -972,7 +979,7 @@ export function createMailController(b: MailBase) {
         }
       }
     }
-    mailDo({ type: "send", message: m, now: now() });
+    mailDo({ type: "send", message: m, now: now(), ...(answers ? { only: answers() } : {}) });
     emit({ type: "mailSent", ...preview });
     finishCompose(winId);
   }
@@ -1289,6 +1296,7 @@ export function createMailController(b: MailBase) {
     saveAttachment,
     attachmentFile,
     attachmentSaved,
+    answerOnly,
     send,
     holdSend,
     discard,
