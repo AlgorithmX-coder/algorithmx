@@ -5,10 +5,13 @@ import "./final.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SimEvent, SimHandle, StepCtx } from "../shell/sim";
 import { SimSlot } from "../shell/SimSlot";
-import { COURSE_HOME } from "../shell/catalogue";
-import { FINAL_DONE } from "../shell/home";
+import { COURSE_HOME, moduleHref } from "../shell/catalogue";
+import { FINAL_DONE, moduleLink, statusOf, type Status } from "../shell/home";
+import { KEY, readNum } from "../shell/store";
 import { Arrow, Btn, Tick } from "../shell/ui";
-import { markDone, useDone } from "../../learn/progress";
+import { markDone, parseDone, readDoneRaw, useDone, whenSynced } from "../../learn/progress";
+import { moduleDoneId } from "../../deskCourse";
+import { ALL_MODULES } from "../../syllabus";
 import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { JOBS, PASS_MARK, finalSeed, lessonHref, type LessonRef } from "./finalData";
 import { markAll, type JobMark } from "./finalChecks";
@@ -25,6 +28,38 @@ const INK = { ["--dr2-a" as string]: "#1f3a8a", ["--dr2-tint" as string]: "#e8ed
 
 const modNumber = (mod: string) => Number(mod.replace(/^m/, ""));
 const lessonLabel = (l: LessonRef) => `Module ${modNumber(l.mod)}, Lesson ${l.lesson}: ${l.title}`;
+const ORDER = ALL_MODULES.map((m) => m.id);
+
+/** Where each module stands for this learner, worked out as the module
+ *  pages do once the account's progress is merged in, so the scorecard
+ *  knows which modules are still locked. Null until then. */
+function useModuleStatus(): ((id: string) => Status) | null {
+  const done = useDone();
+  const [st, setSt] = useState<Record<string, Status> | null>(null);
+  useEffect(() => {
+    let live = true;
+    void whenSynced().then(() => {
+      if (!live) return;
+      const finished = parseDone(readDoneRaw());
+      const out: Record<string, Status> = {};
+      for (const m of ALL_MODULES) out[m.id] = statusOf(m.topics.length, { beat: readNum(KEY.beat(m.id)), reached: readNum(KEY.reached(m.id)) }, finished.includes(moduleDoneId(m.id)));
+      setSt(out);
+    });
+    return () => {
+      live = false;
+    };
+  }, [done]);
+  return useMemo(() => (st ? (id: string) => st[id] ?? "new" : null), [st]);
+}
+
+function LockIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="dr2-ico">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
 
 export default function FinalTask() {
   const [ready, setReady] = useState(false);
@@ -308,6 +343,7 @@ function Scorecard({ run, best, onAgain }: { run: Run; best: Attempt | null; onA
   const right = marks.filter((m) => m.status === "right").length;
   const passed = right >= PASS_MARK;
   const bestIsThis = !!best && best.at === run.finishedAt;
+  const status = useModuleStatus();
   return (
     <main className="dr2f-score">
       <section className="dr2f-sum" data-pass={passed ? "" : undefined}>
@@ -338,6 +374,8 @@ function Scorecard({ run, best, onAgain }: { run: Run; best: Attempt | null; onA
       <ol className="dr2f-cards">
         {marks.map((m, i) => {
           const job = JOBS.find((j) => j.id === m.id)!;
+          /* a lesson in a module that is not open yet: say so, and offer the module to carry on with */
+          const link = status ? moduleLink(ORDER, m.lesson.mod, status) : null;
           return (
             <li key={m.id} className="dr2f-card" data-status={m.status}>
               <div className="dr2f-card-head">
@@ -349,9 +387,23 @@ function Scorecard({ run, best, onAgain }: { run: Run; best: Attempt | null; onA
                 </span>
               </div>
               <p className="dr2f-card-say">{m.status === "right" ? job.cv + "." : m.say}</p>
-              <a className="dr2f-card-link" href={lessonHref(m.lesson)}>
-                {m.status === "right" ? "Lesson" : "Look again"}: {lessonLabel(m.lesson)}
-              </a>
+              {link && !link.open ? (
+                <p className="dr2f-card-lock">
+                  <span className="dr2f-card-locked">
+                    <LockIcon /> {lessonLabel(m.lesson)}
+                  </span>
+                  <span>
+                    Opens once you have finished Module {modNumber(link.after)}.{" "}
+                    <a className="dr2f-card-link" href={moduleHref(link.goTo)}>
+                      {link.goTo === link.after ? "Go to" : "Carry on with"} Module {modNumber(link.goTo)}
+                    </a>
+                  </span>
+                </p>
+              ) : (
+                <a className="dr2f-card-link" href={lessonHref(m.lesson)}>
+                  {m.status === "right" ? "Lesson" : "Look again"}: {lessonLabel(m.lesson)}
+                </a>
+              )}
             </li>
           );
         })}

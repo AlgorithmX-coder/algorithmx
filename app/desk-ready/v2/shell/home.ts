@@ -79,6 +79,33 @@ export function lockedBy(order: readonly string[], id: string, status: (id: stri
   return status(before) === "done" ? null : before;
 }
 
+/** A module's status from what this browser has saved for it (beat and
+ *  furthest beat reached) and whether the learner's finished list has it:
+ *  the same sum the module page makes before it decides whether it is open. */
+export function statusOf(lessonCount: number, s: Saved, finished: boolean): Status {
+  const m: HomeModule = { id: "", lessons: Array.from({ length: lessonCount }, () => ({ title: "" })) };
+  return whereIn(m, withDone(s, finished, buildBeats(lessonCount).length)).status;
+}
+
+/** Where a link from the final task's scorecard into a module can go. */
+export type ModuleLink = { open: true } | { open: false; after: string; goTo: string };
+
+/**
+ * The final task is always open, but modules open in order (lockedBy), so a
+ * scorecard link can point into a module that is still locked (UAT 18 Dec).
+ * Then the scorecard does not link there (it would only show "Finish Module
+ * N first"): it says which module opens it (after) and links to the module
+ * to carry on with (goTo), the nearest earlier one that is open and not
+ * finished, as the locked screen does.
+ */
+export function moduleLink(order: readonly string[], id: string, status: (id: string) => Status): ModuleLink {
+  const after = lockedBy(order, id, status);
+  if (!after) return { open: true };
+  const earlier = order.slice(0, order.indexOf(id));
+  const goTo = [...earlier].reverse().find((m) => status(m) !== "done" && !lockedBy(order, m, status)) ?? earlier[0];
+  return { open: false, after, goTo };
+}
+
 /** The module "Carry on" opens, or null when every one is finished. It
  *  never opens a module that is still locked (lockedBy). */
 export function carryOn(mods: HomeModule[], saved: Record<string, Saved>, last: string | null): string | null {
