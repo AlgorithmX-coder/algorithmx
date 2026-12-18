@@ -63,14 +63,33 @@ export function withDone(s: Saved, finished: boolean, beatCount: number): Saved 
   return { beat: s.beat, reached: Math.max(s.reached ?? 0, beatCount - 1) };
 }
 
-/** The module "Carry on" opens, or null when every one is finished. */
+/**
+ * Modules open in course order (UAT 18 Dec): Module 0 is always open, and
+ * any other once the module before it is finished. A module the learner
+ * has already started or finished stays open whatever came before it, so
+ * nobody who went out of order loses anything. The final task is not a
+ * module: it is always open. Gives the module to finish first, or null
+ * when this one is open.
+ */
+export function lockedBy(order: readonly string[], id: string, status: (id: string) => Status): string | null {
+  const i = order.indexOf(id);
+  if (i <= 0) return null;
+  if (status(id) !== "new") return null;
+  const before = order[i - 1];
+  return status(before) === "done" ? null : before;
+}
+
+/** The module "Carry on" opens, or null when every one is finished. It
+ *  never opens a module that is still locked (lockedBy). */
 export function carryOn(mods: HomeModule[], saved: Record<string, Saved>, last: string | null): string | null {
   const st = (m: HomeModule) => whereIn(m, saved[m.id] ?? { beat: null, reached: null }).status;
   const open = mods.filter((m) => st(m) !== "done");
   if (!open.length) return null;
+  const order = mods.map((m) => m.id);
+  const byId = (id: string) => st(mods.find((m) => m.id === id)!);
   const at = last ? mods.findIndex((m) => m.id === last) : -1;
   if (at >= 0) {
-    const next = mods.slice(at).find((m) => st(m) !== "done");
+    const next = mods.slice(at).find((m) => st(m) !== "done" && !lockedBy(order, m.id, byId));
     if (next) return next.id;
   }
   return open[0].id;
