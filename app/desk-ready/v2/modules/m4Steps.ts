@@ -340,7 +340,7 @@ export const TABS_DO: DoIt = {
       say: "Someone added an empty Sheet2 and never used it. Delete it: right-click the Sheet2 tab and choose Delete.",
       hints: ["Right-click means press the right-hand mouse button, on the Sheet2 tab at the bottom.", "A menu opens with Insert, Delete, Rename and more. Choose Delete. Make sure it is Sheet2, not an aisle."],
       didIt: "I right-clicked the Sheet2 tab and chose Delete. It has gone.",
-      done: "Only tabs with something on them, each named for what it holds.",
+      done: "Sheet2 has been deleted.",
       showMe: "excel.sheet.Sheet2",
       perform: [{ action: "deleteSheet", arg: "Sheet2" }],
       commit: "auto",
@@ -351,7 +351,10 @@ export const TABS_DO: DoIt = {
 
 /* ── 5. Saving your work: keep it safe ─────────────────────────────── */
 
-const COPY: Workbook = STOCK;
+/** Stock November as step 1 leaves it: 44 boxes of Paper cups 8oz on Aisle C,
+ *  saved. The dated copy and the last step carry on from this, never from 40. */
+export const STOCK_SAVED: Workbook = wbReducer(STOCK, { type: "input", sheet: 2, at: { r: 3, c: 1 }, text: "44", today: STORY_DAY });
+const COPY: Workbook = STOCK_SAVED;
 
 export const SAVE_DO: DoIt = {
   format: "Keep it safe",
@@ -405,11 +408,11 @@ export const SAVE_DO: DoIt = {
     {
       kind: "sim",
       id: "m4-save-close",
-      say: "One last count: aisle C has 33 boxes of Lids 8oz. Change B5 on the Aisle C tab to 33. Then close Excel with the X at its top right, and when Excel asks, choose Save.",
+      say: "Back in the team's Stock November, with your 44 saved. One last count: aisle C has 33 boxes of Lids 8oz. Change B5 on the Aisle C tab to 33. Then close Excel with the X at its top right, and when Excel asks, choose Save.",
       hints: ["Aisle C tab, then B5 (Lids 8oz, Boxes): type 33 and press Enter.", "The X is at the very top right of the Excel window. A box asks whether to save: Save keeps your change, Don't Save throws it away."],
       didIt: "I changed B5 on Aisle C to 33, closed Excel with the X, and chose Save when it asked.",
       done: "Closed, with nothing lost.",
-      seed: inExcel(STOCK_PATH, STOCK),
+      seed: inExcel(STOCK_PATH, STOCK_SAVED),
       showMe: "window.excel.close",
       perform: [
         { action: "typeCell", arg: { cell: "B5", text: "33", sheet: "Aisle C" } },
