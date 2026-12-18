@@ -437,7 +437,12 @@ const FORWARD_PRIYA: ComposeSpec = {
   mode: "forward",
   source: { id: "m-tom-invoice", desc: "Tom's email with invoice HP-2291", sender: ADDR.tom },
   want: { to: [ADDR.priya] },
-  attach: { base: "Invoice HP-2291", where: "Tom's email", missing: "The invoice was taken off before it was sent, so Priya still has not got it. Forward Tom's email again and leave Invoice HP-2291 on it: Forward carries it for you." },
+  attach: {
+    base: "Invoice HP-2291",
+    where: "Tom's email",
+    missing: "The invoice was taken off before it was sent, so Priya still has not got it. Forward Tom's email again and leave Invoice HP-2291 on it: Forward carries it for you.",
+    heldMissing: "The invoice has been taken off this one, so Priya would not get it. Press Discard on this one, then forward Tom's email again and leave Invoice HP-2291 on it: Forward carries it for you.",
+  },
   body: {
     says: [{ re: /\b(invoice|here|attached|tom|hp-?\s?2291|4417)\b/i, need: "say what it is" }],
     example: "Hi Priya, here is Tom's invoice for order 4417.",
@@ -465,6 +470,7 @@ export const REPLY_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(REPLY_SARAH),
+      holdSend: composeHold(REPLY_SARAH),
     },
     {
       kind: "sim",
@@ -483,6 +489,7 @@ export const REPLY_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(REPLY_ALL_KENT),
+      holdSend: composeHold(REPLY_ALL_KENT),
     },
     {
       kind: "sim",
@@ -501,6 +508,7 @@ export const REPLY_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(REPLY_EMMA),
+      holdSend: composeHold(REPLY_EMMA),
     },
     {
       kind: "sim",
@@ -520,6 +528,7 @@ export const REPLY_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(FORWARD_PRIYA),
+      holdSend: composeHold(FORWARD_PRIYA),
     },
   ],
 };
@@ -596,6 +605,7 @@ export const FILES_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(TS_PRIYA),
+      holdSend: composeHold(TS_PRIYA),
     },
     {
       kind: "sim",
@@ -615,6 +625,7 @@ export const FILES_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(TS_DANIEL),
+      holdSend: composeHold(TS_DANIEL),
     },
     {
       kind: "sim",
@@ -652,6 +663,7 @@ export const FILES_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(LETTER),
+      holdSend: composeHold(LETTER),
     },
   ],
 };

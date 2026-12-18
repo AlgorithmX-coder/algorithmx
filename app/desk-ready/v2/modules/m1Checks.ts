@@ -198,15 +198,17 @@ export type Mode = "new" | "reply" | "replyAll" | "forward";
 const BUTTON: Record<Mode, string> = { new: "New mail", reply: "Reply", replyAll: "Reply all", forward: "Forward" };
 
 /** Why the wrong kind of email was sent, and how to put it right. */
-export function modeReason(got: Mode, want: Mode | Mode[], about: { desc: string; sender: string; extra?: string[] }): string | null {
+export function modeReason(got: Mode, want: Mode | Mode[], about: { desc: string; sender: string; extra?: string[] }, held = false): string | null {
   const wants = Array.isArray(want) ? want : [want];
   if (wants.includes(got)) return null;
   const w = wants[0];
   const s = firstOf(about.sender);
-  if (w === "new") return `That was a ${BUTTON[got]} to ${about.desc}, so its subject and message came along too. This one is a brand new email: click New mail at the top left.`;
+  /* held at Send (composeHold): nothing has gone yet */
+  const got_ = held ? "would get" : "got";
+  if (w === "new") return `That ${held ? "is" : "was"} a ${BUTTON[got]} to ${about.desc}, so its subject and message came along too. This one is a brand new email: click New mail at the top left.`;
   if (got === "new") return `That is a brand new email, so it is not joined to ${about.desc}. Open ${about.desc} and press ${BUTTON[w]}, so your answer stays with the email it answers.`;
-  if (w === "reply" && got === "replyAll") return `You pressed Reply all, so ${andList((about.extra ?? []).map(firstOf))} got it too. Only ${s} needs this answer: open ${about.desc} again and press Reply.`;
-  if (w === "replyAll" && got === "reply") return `You pressed Reply, so only ${s} got it. ${andList((about.extra ?? []).map(firstOf))} ${about.extra && about.extra.length > 1 ? "were" : "was"} copied in and need${about.extra && about.extra.length > 1 ? "" : "s"} it too: open ${about.desc} again and press Reply all.`;
+  if (w === "reply" && got === "replyAll") return `You pressed Reply all, so ${andList((about.extra ?? []).map(firstOf))} ${got_} it too. Only ${s} needs this answer: open ${about.desc} again and press Reply.`;
+  if (w === "replyAll" && got === "reply") return `You pressed Reply, so only ${s} ${got_} it. ${andList((about.extra ?? []).map(firstOf))} ${about.extra && about.extra.length > 1 ? "were" : "was"} copied in and need${about.extra && about.extra.length > 1 ? "" : "s"} it too: open ${about.desc} again and press Reply all.`;
   if (w === "forward") return `You pressed ${BUTTON[got]}: that goes back to ${s}, and a reply does not carry the attached file. Open ${about.desc} and press Forward instead.`;
   if (got === "forward") return `You pressed Forward, which passes an email on to someone new. ${s} sent it, so open ${about.desc} and press ${BUTTON[w]}.`;
   return `That should be a ${BUTTON[w]}, not a ${BUTTON[got]}.`;
@@ -229,6 +231,8 @@ export interface ComposeSpec {
     where: string;
     /** What to say when nothing is attached (a forward whose file was taken off). */
     missing?: string;
+    /** The same, when Send is held and the draft is still open. */
+    heldMissing?: string;
     /** Why a likely wrong file is wrong, by its name without ending. */
     wrong?: Record<string, string>;
   };
@@ -236,16 +240,19 @@ export interface ComposeSpec {
 
 const baseName = (n: string) => n.replace(/\.[a-z0-9]{1,5}$/i, "");
 
-/** The verdict on one sent email. */
-export function sentReason(ctx: StepCtx, sent: Sent, spec: ComposeSpec): string | null {
+/** The verdict on one sent email. `held`: Send was pressed but the step
+ *  is keeping it back (composeHold), so the reason says how to put the
+ *  open draft right rather than how to send it again. */
+export function sentReason(ctx: StepCtx, sent: Sent, spec: ComposeSpec, held = false): string | null {
   const src = spec.source;
-  const m = modeReason(sent.mode, spec.mode, src ?? { desc: "the email", sender: "" });
+  const m = modeReason(sent.mode, spec.mode, src ?? { desc: "the email", sender: "" }, held);
   if (m) return m;
   if (src && sent.mode !== "new") {
     const of2 = sent.mode === "forward" ? sent.forwardOf : sent.inReplyTo;
     if (of2 !== src.id) {
       const x = ctx.mail?.messages.find((y) => y.id === of2);
-      return `That ${sent.mode === "forward" ? "forwarded" : "answered"} ${x ? `"${x.subject}"` : "a different email"}. This one is about ${src.desc}: open it, then press ${BUTTON[(Array.isArray(spec.mode) ? spec.mode[0] : spec.mode) as Mode]}.`;
+      const did = sent.mode === "forward" ? (held ? "forwards" : "forwarded") : held ? "answers" : "answered";
+      return `That ${did} ${x ? `"${x.subject}"` : "a different email"}. This one is about ${src.desc}: open it, then press ${BUTTON[(Array.isArray(spec.mode) ? spec.mode[0] : spec.mode) as Mode]}.`;
     }
   }
   const known = ctx.mail?.contacts.map((c) => c.address) ?? [];
@@ -259,9 +266,10 @@ export function sentReason(ctx: StepCtx, sent: Sent, spec: ComposeSpec): string 
     const a = spec.attach;
     const has = sent.attachments.some((n) => baseName(n) === a.base);
     if (!has) {
-      if (!sent.attachments.length && a.missing) return a.missing;
-      if (!sent.attachments.length) return `Nothing was attached, so ${a.base} did not go with it. Start it again and attach ${a.base}, from ${a.where}, before you press Send.`;
+      if (!sent.attachments.length && a.missing) return held ? (a.heldMissing ?? a.missing) : a.missing;
+      if (!sent.attachments.length) return held ? `Nothing is attached yet. Attach ${a.base}, from ${a.where}, then press Send.` : `Nothing was attached, so ${a.base} did not go with it. Start it again and attach ${a.base}, from ${a.where}, before you press Send.`;
       const other = sent.attachments.map(baseName).find((n) => a.wrong?.[n]) ?? sent.attachments.map(baseName)[0];
+      if (held) return `${a.wrong?.[other] ?? `The file attached is ${other}, not ${a.base}.`} Take it off (the small x on it), then attach ${a.base}, from ${a.where}, and press Send.`;
       return `${a.wrong?.[other] ?? `The file attached was ${other}, not ${a.base}.`} Send it again with ${a.base}, from ${a.where}.`;
     }
   }
@@ -305,11 +313,14 @@ export function composeStep(spec: ComposeSpec, extra?: (ctx: StepCtx, sent: Sent
  *  so nobody writes back to a wrong one. */
 export function composeHold(spec: ComposeSpec) {
   return (ctx: StepCtx, draft: SendPreview): string | null => {
-    const r = sentReason(ctx, { ...draft, type: "mailSent", t: 0 } as Sent, spec);
+    const r = sentReason(ctx, { ...draft, type: "mailSent", t: 0 } as Sent, spec, true);
     if (!r) return null;
-    /* the wrong kind of email (a Reply for a New mail): this draft cannot become the right one */
+    /* the wrong kind of email (a Reply for a New mail), or an answer to the
+     * wrong email: this draft cannot become the right one */
     const wants = Array.isArray(spec.mode) ? spec.mode : [spec.mode];
-    return wants.includes(draft.mode) ? `Not sent yet. ${r}` : `Not sent yet. ${r} Press Discard on this one first.`;
+    const src = spec.source;
+    const otherEmail = !!src && draft.mode !== "new" && (draft.mode === "forward" ? draft.forwardOf : draft.inReplyTo) !== src.id;
+    return wants.includes(draft.mode) && !otherEmail ? `Not sent yet. ${r}` : `Not sent yet. ${r} Press Discard on this one first.`;
   };
 }
 
