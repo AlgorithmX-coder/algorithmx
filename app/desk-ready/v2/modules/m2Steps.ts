@@ -233,6 +233,7 @@ export const M2_RULES = {
   sarahBayC: answer("r-m2-sarah-bayc", P.sarah, `Brilliant, thanks.\n\nSarah\n\n${SIG.sarah}`, { to: ADDR.sarah, inReplyTo: "m2-sarah-bayc" }),
   sarahFlourDay: answer("r-m2-sarah-flourday", P.sarah, `Yes, we can take it on Thursday morning. I'll keep the bay by the door clear.\n\nSarah\n\n${SIG.sarah}`, { to: ADDR.sarah, subjectIncludes: "flour", forward: false }, {}, 6000, true),
   priyaFriday: answer("r-m2-priya-friday", P.priya, `Great, thanks Jordan.\n\nPriya\n\n${SIG.priya}`, { to: ADDR.priya, inReplyTo: "m2-priya-friday" }),
+  danielClosing: answer("r-m2-daniel-closing", P.daniel, `Thanks Jordan, that's clear. I'll pin a copy on the staff noticeboard too.\n\nDaniel\n\n${SIG.daniel}`, { to: ADDR.allStaff }),
   sharmaStatement: answer(
     "r-m2-sharma-statement",
     PRIYA_SHARMA,
@@ -562,7 +563,7 @@ export const GREET_DO: DoIt = {
       hints: ["An email to a group greets them all together: Hi everyone, or Hello all,", "New mail, type all in To and choose All Staff. Subject: Office closes at 3pm on 24 December. Start Hi everyone, say when the office closes, and Send."],
       didIt: "I clicked New mail, chose All Staff, typed the subject Office closes at 3pm on 24 December, started with Hi everyone, said when the office closes and pressed Send.",
       done: "One greeting for everyone. Nobody is left out.",
-      seed: outlook({ messages: [M2_MAIL.danielClosing] }),
+      seed: outlook({ messages: [M2_MAIL.danielClosing], rules: [M2_RULES.danielClosing] }),
       showMe: "outlook.newMail",
       perform: [
         { action: "newMail" },
