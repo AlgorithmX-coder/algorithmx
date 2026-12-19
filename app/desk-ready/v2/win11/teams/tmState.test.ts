@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyTeams, chatWith, mentionsIn, myPresence, northfieldTeams, suggestPeople, teamsReducer, type ChatRule } from "./tmState";
+import { applyTeams, chatWith, mentionsIn, myPresence, northfieldTeams, settleTeamsPending, suggestPeople, teamsReducer, type ChatRule, type TeamsState } from "./tmState";
 import { ensureTeams, meetingChatId, restoreTeams } from "./teamsNeeds";
 import { MAIL_PEOPLE as P } from "../seed";
 
@@ -100,5 +100,69 @@ describe("what a step needs in Teams", () => {
     const once = ensureTeams(northfieldTeams(NOW), need, NOW);
     const twice = ensureTeams(once, need, NOW);
     expect(twice.chats.find((c) => c.id === "chat-daniel")!.messages.filter((m) => m.id === "d-new")).toHaveLength(1);
+  });
+});
+
+/* UAT 18 Dec follow-up: Sarah's answer to the printer question popped up
+ * over the next step (Tom's credit-note email), late, because that step's
+ * clock started again at 15:10. */
+describe("Teams answers on their way when a step starts", () => {
+  const at = (h: number, m: number, s = 0) => new Date(2026, 11, 21, h, m, s).getTime();
+  const SARAH: ChatRule = { id: "r-sarah", when: { chat: P.sarah.address }, delayMs: 4000, once: false, reply: { from: P.sarah.address, text: "Yes, it's working again." } };
+  const DEL: ChatRule = { id: "r-del", when: { channel: "ch-deliveries" }, delayMs: 5000, once: false, reply: { from: P.sarah.address, text: "Thanks Jordan." } };
+  const start = (): TeamsState => ({ ...northfieldTeams(at(15, 10)), rules: [SARAH, DEL] });
+  const ask = (t: TeamsState, now: number) => applyTeams(t, { type: "send", chatId: chatWith(t, P.sarah.address)!.id, text: "Is the printer fixed?", now }).teams;
+  const sarah = (t: TeamsState) => t.chats.find((c) => same(c, P.sarah.address))!;
+  const same = (c: TeamsState["chats"][number], a: string) => c.kind === "one" && c.members[0] === a;
+
+  it("the tester's case: asked at 15:10:08, the next step starts at 15:10 with the same rules: it is in the chat at once, unread, with no pop-up later", () => {
+    const sent = ask(start(), at(15, 10, 8));
+    const t = settleTeamsPending(sent, at(15, 10), ["r-sarah", "r-del"]);
+    expect(t.pending).toHaveLength(0);
+    const c = sarah(t);
+    const reply = c.messages.at(-1)!;
+    expect(reply.text).toMatch(/working again/);
+    expect(c.unread).toBe(sarah(sent).unread + 1);
+    expect(reply.time).toBe(c.messages.at(-2)!.time); // with the question, never before it or later
+    expect(applyTeams(t, { type: "tick", now: at(15, 11) }).ids).toEqual([]);
+  });
+  it("another step's answer already due (a later or real clock) is in, at the time it was due", () => {
+    const sent = ask(start(), at(15, 10, 8));
+    const t = settleTeamsPending(sent, at(20, 30), []);
+    expect(t.pending).toHaveLength(0);
+    expect(sarah(t).messages.at(-1)!.time).toBe(at(15, 10, 12));
+  });
+  it("another step's answer sent before now but due after it is dated now, not later", () => {
+    const sent = ask(start(), at(15, 10, 8));
+    const t = settleTeamsPending(sent, at(15, 10, 10), []);
+    expect(t.pending).toHaveLength(0);
+    expect(sarah(t).messages.at(-1)!.time).toBe(at(15, 10, 10));
+  });
+  it("this step's own answer (the page reloaded just after Send) still comes in the usual way, with its pop-up", () => {
+    const sent = ask(start(), at(15, 10, 8));
+    const t = settleTeamsPending(sent, at(15, 10, 9), ["r-sarah"]);
+    expect(t).toBe(sent);
+    const r = applyTeams(t, { type: "tick", now: at(15, 10, 12) });
+    expect(r.ids).toHaveLength(1);
+    expect(sarah(r.teams).messages.at(-1)!.text).toMatch(/working again/);
+  });
+  it("a channel answer goes under the post it answers", () => {
+    let t = start();
+    t = applyTeams(t, { type: "post", channelId: "ch-deliveries", text: "Harlow's van comes on Thursdays by 9am.", now: at(15, 10, 30) }).teams;
+    const post = t.teams.flatMap((x) => x.channels).find((c) => c.id === "ch-deliveries")!.posts.at(-1)!;
+    const s = settleTeamsPending(t, at(15, 10), ["r-sarah"]);
+    expect(s.pending).toHaveLength(0);
+    const after = s.teams.flatMap((x) => x.channels).find((c) => c.id === "ch-deliveries")!.posts.find((p) => p.id === post.id)!;
+    expect(after.replies.at(-1)!.text).toBe("Thanks Jordan.");
+  });
+  it("nothing waiting: Teams is left as it is; an answer never arrives twice", () => {
+    const t0 = start();
+    expect(settleTeamsPending(t0, at(16, 0), [])).toBe(t0);
+    const sent = ask(t0, at(15, 10, 8));
+    const p = sent.pending[0];
+    const twice: TeamsState = { ...sent, chats: sent.chats.map((c) => (c.id === p.chatId ? { ...c, messages: [...c.messages, { ...p.msg, time: p.dueAt }] } : c)) };
+    const t = settleTeamsPending(twice, at(16, 0), []);
+    expect(sarah(t).messages.filter((m) => m.id === p.msg.id)).toHaveLength(1);
+    expect(t.pending).toHaveLength(0);
   });
 });

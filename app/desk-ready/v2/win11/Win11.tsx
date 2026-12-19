@@ -29,7 +29,7 @@ import { performTeams, TEAMS_ACTIONS } from "./teams/perform";
 import { performShare, SHARE_ACTIONS } from "./sharePerform";
 import { Teams, PresenterBar, ScreenShareFrame } from "./teams/TeamsApp";
 import { teamsView } from "./teams/view";
-import type { TeamsState } from "./teams/tmState";
+import { settleTeamsPending, type TeamsState } from "./teams/tmState";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
 import { SimCtx, useSim, type SimCtxValue } from "./ctx";
 import { DragGhost } from "./Dnd";
@@ -201,7 +201,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             // and every email is dated before this step's clock (see storyTimes).
             const now = Date.now() + state.current.clockOffset;
             const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id)), now) : pc.mail;
-            set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: pc.teams ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+            // Teams answers on their way from another step, the same way.
+            const teamsNow = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id)) : pc.teams;
+            set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: teamsNow ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
             // file the step has just put back as it was (its old window
