@@ -612,6 +612,65 @@ describe("Module 2: Send keeps a wrong email back, draft open", () => {
   });
 });
 
+/* ── UAT 18 Dec leftovers: Daniel answers the email to All Staff ── */
+
+describe("lesson 2, All Staff: Daniel answers once, only after the right email", () => {
+  const ALL_STAFF_OK = "Hi everyone,\nThe office closes early, at 3pm, on Thursday 24 December.\nThanks,\nJordan";
+  function write(p: ReturnType<typeof play>, own: string) {
+    p.ctl.mail.compose(p.w, "new");
+    p.to(ADDR.allStaff);
+    p.ctl.mail.updateCompose(p.w, { subject: "Office closes at 3pm on 24 December" });
+    p.ctl.mail.typeBody(p.w, own);
+    p.ctl.mail.send(p.w);
+  }
+  const daniel = (p: ReturnType<typeof play>) => p.st().mail.messages.filter((m) => m.folder === "inbox" && m.id.startsWith("r-m2-daniel-closing-reply"));
+
+  it("the step brings Daniel's answer, and only his", () => {
+    expect(step("m2-greet-group").seed?.needs?.rules?.map((r) => r.id)).toEqual(["r-m2-daniel-closing"]);
+    expect(M2_RULES.danielClosing.reply.body).not.toMatch(/—|\bfirm\b/i);
+  });
+  it("the right email passes at once; a few seconds later Daniel answers Jordan, once", () => {
+    const p = play("m2-greet-group");
+    write(p, ALL_STAFF_OK);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    expect(daniel(p)).toHaveLength(0);
+    p.later();
+    const got = daniel(p);
+    expect(got).toHaveLength(1);
+    expect(got[0].from.address).toBe(ADDR.daniel);
+    expect(got[0].to.map((x) => x.address)).toEqual([ADDR.me]);
+    expect(got[0].subject).toBe("RE: Office closes at 3pm on 24 December");
+    expect(got[0].time).toBeLessThanOrEqual(NOW + 60_000);
+    /* the answer coming in does not change the step's verdict */
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(daniel(p)).toHaveLength(1);
+  });
+  it("a wrong email is held: no answer; put right, it goes and Daniel answers once", () => {
+    const p = play("m2-greet-group");
+    write(p, "Hi everyone,\nThe office closes early on Thursday 24 December.");
+    expect(p.sends()).toBe(0);
+    expect(p.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/^Not sent yet\..*3pm/);
+    p.later();
+    expect(daniel(p)).toHaveLength(0);
+    p.ctl.mail.typeBody(p.w, " It closes at 3pm.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(daniel(p)).toHaveLength(1);
+  });
+  it("an obviously wrong greeting still fails, and is not answered", () => {
+    const p = play("m2-greet-group");
+    write(p, "Hi Daniel,\nThe office closes early, at 3pm, on Thursday 24 December.\nThanks,\nJordan");
+    expect(p.sends()).toBe(0);
+    fail_(p.s0.check(ctx(p.log, p.st().mail)), /^Not sent yet/);
+    p.later();
+    expect(daniel(p)).toHaveLength(0);
+  });
+});
+
 /* ── the same, in the practice Outlook: one reply, only once it is right ── */
 
 const body1 = "Hi Tom,\nOrder 4452 came in this morning with 3 boxes crushed. Could you let me know what you can do?\nThanks,\nJordan";
