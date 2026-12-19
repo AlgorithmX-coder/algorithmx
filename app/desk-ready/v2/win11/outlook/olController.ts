@@ -947,7 +947,9 @@ export function createMailController(b: MailBase) {
       heldIds.add(c.id);
       // Marked on the draft as well, so it is still known after a reload.
       patchCompose(winId, (x) => (x.id === c.id ? { ...x, held: true } : x));
-      if (hasContent(c)) mailDo({ type: "saveDraft", draft: draftMessage({ ...c, held: true }) });
+      // Saved to Drafts the usual way: "Draft saved at" shows, as it does
+      // for any save (no step's check reads draftSaved).
+      saveDraft(winId);
       emit({ type: "sendHeld", draftId: c.id, reason: held });
       return;
     }

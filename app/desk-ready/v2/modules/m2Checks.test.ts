@@ -783,3 +783,55 @@ describe("Module 2 in the practice Outlook: the colleague answers once, after th
     expect(m?.draft).toBeUndefined();
   });
 });
+
+/* ── UAT 18 Dec leftovers: a held email is saved to Drafts the usual way ── */
+
+describe("a wrong email kept back at Send is saved to Drafts like any draft", () => {
+  it("the tester's case: Draft saved shows at once, and the event comes before the step's Not sent yet", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hey Priya, yes he is in.");
+    p.ctl.mail.send(p.w);
+    const types = p.log.map((e) => e.type).filter((t) => t === "draftSaved" || t === "sendHeld");
+    expect(types).toEqual(["draftSaved", "sendHeld"]);
+    const c = (p.st().apps[p.w] as { compose: { id: string; savedAt: number | null; dirty: boolean; held?: boolean } }).compose;
+    expect(c.savedAt).toBe(NOW);
+    expect(c.dirty).toBe(false);
+    expect(c.held).toBe(true);
+    const d = p.st().mail.messages.find((m) => m.id === c.id);
+    expect(d?.folder).toBe("drafts");
+    expect(d?.draft?.held).toBe(true);
+  });
+  it("the saved draft does not pass the step, and nobody answers it", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hi Priya,");
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "draftSaved")).toBe(true);
+    fail_(p.s0.check(ctx(p.log, p.st().mail)), /^Not sent yet/);
+    p.later();
+    expect(p.answers(M2_RULES.priyaFriday)).toBe(0);
+    /* put right, it goes and passes, and Priya answers once */
+    p.ctl.mail.typeBody(p.w, "\nYes, Daniel is in all day on Friday.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.priyaFriday)).toBe(1);
+  });
+  it("no Module 1 or 2 email step passes on a draft that was saved, held or not", () => {
+    const saved = [ev("draftSaved", { id: "d1", subject: "x" }), ev("sendHeld", { draftId: "d1", reason: "Not sent yet. x" }), ev("draftSaved", { id: "d1", subject: "x" })];
+    for (const s of [...M1_SIM_STEPS, ...M2_SIM_STEPS]) {
+      if (!s.holdSend) continue;
+      expect(s.check(ctx(saved)).status, s.id).not.toBe("pass");
+    }
+  });
+  it("a right email first time is not saved on the way out: it simply goes", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hi Priya,\nYes, Daniel is in all day on Friday.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "draftSaved" || e.type === "sendHeld")).toBe(false);
+    expect(p.sends()).toBe(1);
+  });
+});
