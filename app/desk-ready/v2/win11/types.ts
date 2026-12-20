@@ -582,6 +582,10 @@ export interface SimHandle {
   /** "Put this step back to the start": put back what a step needs on the
    * remembered computer (see ensure.ts restore), leaving the rest alone. */
   restore(needs: Needs): void;
+  /** While set, says which lesson step the learner is on: an answer a send
+   * sets off remembers it, so a reload of that step lets the answer come
+   * in as usual, pop-up and all (see stepMark.ts). Null clears it. */
+  stepMark(mark: (() => string) | null): void;
   /** While set, only the reply rules it names may answer an email sent in
    * Outlook (a lesson step's own colleagues). Null: any rule may. */
   answerOnly(only: (() => string[]) | null): void;

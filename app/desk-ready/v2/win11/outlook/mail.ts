@@ -190,6 +190,8 @@ export interface Pending {
   ruleId: string;
   dueAt: number;
   message: Message;
+  /** The lesson step it was sent on (see stepMark.ts). */
+  step?: string;
 }
 
 export interface MailState {

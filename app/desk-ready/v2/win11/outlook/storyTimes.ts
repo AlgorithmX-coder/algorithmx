@@ -1,4 +1,5 @@
 import type { MailState } from "./mail";
+import { splitPending, unchanged } from "../stepMark";
 
 /* The remembered mailbox carries emails stamped by whatever clock was
  * running when they arrived: the real one for most steps, a story clock
@@ -43,14 +44,15 @@ export function storyShift(late: readonly number[], now: number): (t: number) =>
  * this step's now, is put straight in the Inbox, quietly, as if it came in
  * between the steps; storyTimes then dates it before now. An answer to
  * this step's own email (the page reloaded mid-step) keeps coming as it
- * would. `own`: the ids of the reply rules this step brings. */
-export function settlePending(mail: MailState, now: number, own: readonly string[]): MailState {
+ * would, and so does one marked with this step (`step`, see stepMark.ts),
+ * even when the reload started the step's clock again after it was sent.
+ * `own`: the ids of the reply rules this step brings. */
+export function settlePending(mail: MailState, now: number, own: readonly string[], step?: string): MailState {
   if (!mail.pending.length) return mail;
   const sentAt = (p: MailState["pending"][number]) => p.dueAt - (mail.rules.find((r) => r.id === p.ruleId)?.delayMs ?? 0);
-  const keep = mail.pending.filter((p) => own.includes(p.ruleId) && sentAt(p) <= now);
-  if (keep.length === mail.pending.length) return mail;
-  const arrived = mail.pending
-    .filter((p) => !keep.includes(p))
+  const { keep, settle } = splitPending(mail.pending, sentAt, now, own, step);
+  if (unchanged(mail.pending, keep)) return mail;
+  const arrived = settle
     .map((p) => ({ ...p.message, time: p.dueAt }))
     .filter((x) => !mail.messages.some((y) => y.id === x.id));
   return { ...mail, pending: keep, messages: [...arrived, ...mail.messages] };

@@ -43,6 +43,7 @@ import { isPaperContent } from "./edge/paper";
 import { createCloudController } from "./cloudController";
 import { placeOf, webUrlFor } from "./cloud";
 import { northfieldTeams } from "./teams/tmState";
+import { markNew } from "./stepMark";
 import type {
   ContextMenu,
   Dialog,
@@ -271,7 +272,20 @@ const uid = (p: string) => `${p}${++seq}${Math.random().toString(36).slice(2, 6)
 
 export type Controller = ReturnType<typeof createController>;
 
-export function createController(get: Get, set: SetS, emit: Emit, now: () => number = Date.now) {
+/** `step`: the lesson step the learner is on (SimHandle.stepMark), if known. */
+export function createController(get: Get, set: SetS, emit: Emit, now: () => number = Date.now, step: () => string | undefined = () => undefined) {
+  /* Outlook, Teams and the calendar change state through this: an answer a
+   * send sets off remembers the step it was sent on (see stepMark.ts). */
+  const setMarked: SetS = (fn) =>
+    set((s) => {
+      const n = fn(s);
+      const mark = n === s ? undefined : step();
+      if (!mark) return n;
+      const mp = markNew(s.mail.pending, n.mail.pending, mark);
+      const tp = markNew(s.teams.pending, n.teams.pending, mark);
+      if (mp === n.mail.pending && tp === n.teams.pending) return n;
+      return { ...n, mail: mp === n.mail.pending ? n.mail : { ...n.mail, pending: mp }, teams: tp === n.teams.pending ? n.teams : { ...n.teams, pending: tp } };
+    });
   const wm = (a: WmAction) => set((s) => ({ ...s, wm: wmReducer(s.wm, a) }));
   const winOf = (id: string) => get().wm.wins.find((w) => w.id === id);
   const exOf = (id: string) => get().apps[id] as ExplorerState | undefined;
@@ -1563,10 +1577,10 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
       if (f) openItem(f.id);
     },
   });
-  const mail = createMailController({ get, set, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content), openEdgeText, openUrl: (url) => void edge.open(url) });
+  const mail = createMailController({ get, set: setMarked, emit, now, wm, focusWin, closeWin, closeTransient, openNotepadText, openExcelText: (name, content) => excel.openText(name, content), openWordText: (name, content) => word.openText(name, content), openEdgeText, openUrl: (url) => void edge.open(url) });
   const teams = createTeamsController({
     get,
-    set,
+    set: setMarked,
     emit,
     now,
     wm,
@@ -1579,7 +1593,7 @@ export function createController(get: Get, set: SetS, emit: Emit, now: () => num
     },
   });
   const copilot = createCopilotController({ get, set, emit, now, wm, focusWin, closeTransient });
-  const cal = createCalController({ get, set, emit, now, wm, focusWin, openOutlook: () => mail.open(), join: (eventId, from) => teams.prejoin(eventId, from) });
+  const cal = createCalController({ get, set: setMarked, emit, now, wm, focusWin, openOutlook: () => mail.open(), join: (eventId, from) => teams.prejoin(eventId, from) });
 
   return {
     get,

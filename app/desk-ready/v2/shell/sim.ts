@@ -49,6 +49,10 @@ export interface SimHandle {
   reset(): void;
   /** Put back what a step needs (Put this step back to the start). */
   restore(needs: Needs): void;
+  /** While set, says which step the learner is on: a colleague's answer
+   *  remembers the step it was sent on, so it still pops up after a
+   *  reload of that step. Null clears it. */
+  stepMark?(mark: (() => string) | null): void;
   /** While set, only the reply rules it names may answer an email sent
    *  in Outlook. Null: any rule may. */
   answerOnly?(only: (() => string[]) | null): void;
