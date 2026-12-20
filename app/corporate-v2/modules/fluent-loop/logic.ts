@@ -193,13 +193,17 @@ export function scoredOn(requires: RubricElement[]): string {
 }
 
 /** ClearedPlayer.tsx line 1590. */
-export function introLine(sends: number, toolLabel: string, followUp: boolean): string {
+export function introLine(sends: number, toolLabel: string, followUp: boolean, plain = false): string {
+  /* Library modules (101 and up) say it without the word "rubric". */
+  if (plain) return `${sends} send${sends === 1 ? "" : "s"}. You see what worked as soon as you send; ${toolLabel} answers after that. ${followUp ? "The conversation is kept between sends, so reply to what it gave you." : "Each send starts a fresh chat."}`;
   return `${sends} send${sends === 1 ? "" : "s"}. Each one is scored on the rubric the moment you send it; ${toolLabel} answers after the score. ${followUp ? "The conversation is kept between sends, so reply to what it gave you." : "Each send starts a fresh chat."}`;
 }
 
-/** ClearedPlayer.tsx line 1632: what the coach's Next says after a send. */
-export function nextLabel(turn: number, turns: number, playbook: boolean): string {
-  return turn < turns - 1 ? "Next send" : playbook ? "Save to my playbook" : "Continue to Prove";
+/** ClearedPlayer.tsx line 1632: what the coach's Next says after a send.
+ * `more`: another practice follows in the same module, so the last Next
+ * goes there ("Continue"), not to Prove. */
+export function nextLabel(turn: number, turns: number, playbook: boolean, more = false): string {
+  return turn < turns - 1 ? "Next send" : playbook ? "Save to my playbook" : more ? "Continue" : "Continue to Prove";
 }
 
 /** ClearedPlayer.tsx line 1639: the best-scoring send, ties to the first. */
@@ -306,4 +310,33 @@ export function sendTurnOf(step: number, turns: number, sent: number): number {
   if (sent === step) return step;
   if (sent === step + 1 && sent < turns) return sent;
   return -1;
+}
+
+/** Where a scroll area should scroll to so an item inside it is in view,
+ * moving as little as it can (the browser's "nearest"), with a little
+ * room round it. `top` is the item's offset from the top of the scroll
+ * area's content. Unchanged when the item is already in view. */
+export function nearestScrollTop(p: { scrollTop: number; height: number; top: number; size: number }, pad = 12): number {
+  const from = p.top - pad;
+  const to = p.top + p.size + pad;
+  if (from >= p.scrollTop && to <= p.scrollTop + p.height) return p.scrollTop;
+  if (from < p.scrollTop || p.size + 2 * pad > p.height) return Math.max(0, from);
+  return to - p.height;
+}
+
+/** The lead on a practice's playbook page, the same in both editions: no
+ * admin view shows playbook entries. */
+export const PLAYBOOK_LEAD = "Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your company's admin does not see it.";
+
+/** Under the save button on own work: the placeholder goes in place of
+ * the detail, never round it. */
+export const OWN_WORK_SAVE_NOTE = "Leave out real details: write what each one is in square brackets, like [client name], then save.";
+
+/** The account line under a practice's brief. A practice with the bracket
+ * check is the learner's own work, typed into this practice rather than
+ * their company's account, so it asks for a placeholder in place of each
+ * real detail instead of saying work details can go in. */
+export function accountLine(toolName: string, bracketCheck: boolean | undefined): string {
+  if (bracketCheck) return "This practice is not your company's account, so leave out real names, figures and clients. Write what each one is in square brackets, like [client name]. On the day, you fill them in on the account your company gave you.";
+  return `You are in ${toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.`;
 }

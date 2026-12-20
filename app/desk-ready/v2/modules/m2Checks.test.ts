@@ -5,7 +5,10 @@ import { northfieldFs, northfieldMail } from "../win11/seed";
 import { DEFAULT_SIGS, SIGNATURE, applyMail, saveSignature, type MailState } from "../win11/outlook/mail";
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { ADDR, apologyReason, blameReason, editDistance, greetingOf, greetReason, middleOf, mostlyCopied, shoutReason, signOffOf, signOffReason, sigReason } from "./m2Checks";
-import { M2_DO, M2_MAIL, M2_SIM_STEPS, NEW_PHONE, OLD_PHONE, SIG_WANT } from "./m2Steps";
+import { M2_DO, M2_MAIL, M2_RULES, M2_SIM_STEPS, NEW_PHONE, OLD_PHONE, SIG_WANT } from "./m2Steps";
+import { M1_SIM_STEPS } from "./m1Steps";
+import { createController, freshState } from "../win11/controller";
+import type { EventInput, SendPreview, SimState } from "../win11/types";
 
 /* Module 2's checks: every careless attempt refused with a reason that
  * names what is missing and where; every decent email, in several natural
@@ -383,14 +386,24 @@ describe("lesson 4: signing off, and your signature", () => {
   const imran = (own: string, sig = NEW_SIG_TEXT) => replyTo("m2-imran-call", [ADDR.imran], own, "RE: Thursday's delivery time", { sig });
   const NEWMAIL = withNewSig(MAIL);
   it("to a customer: a polite ending, with the new signature under it", () => {
-    for (const t of ["Hello Imran,\nI'll ring you at 11am today about Thursday's delivery.\nKind regards,\nJordan", "Dear Mr Ahmed,\nI will call you at 11:00 this morning.\nBest regards,\nJordan Miles", "Hi Imran, I'll give you a ring at 11am.\nMany thanks,\nJordan"]) pass_(run("m2-sig-customer", [imran(t)], NEWMAIL));
+    for (const t of ["Hello Imran,\nI'll ring you at 3pm this afternoon about Thursday's delivery.\nKind regards,\nJordan", "Dear Mr Ahmed,\nI will call you at 15:00 this afternoon.\nBest regards,\nJordan Miles", "Hi Imran, I'll give you a ring at 3 pm.\nMany thanks,\nJordan"]) pass_(run("m2-sig-customer", [imran(t)], NEWMAIL));
+  });
+  it("to a customer (UAT 18 Dec): the call is later the same afternoon, never a time already gone", () => {
+    const s = M2_SIM_STEPS.find((x) => x.id === "m2-sig-customer")!;
+    expect(s.seed?.clock).toBe("13:05");
+    const email = M2_MAIL.imranCall;
+    expect(new Date(email.time).getHours() * 60 + new Date(email.time).getMinutes()).toBeLessThan(13 * 60 + 5);
+    expect(s.say).toMatch(/3pm this afternoon/);
+    expect(s.say).not.toMatch(/11am/);
+    /* the tester's answer, 11am, is now refused, saying the time to give */
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am today about Thursday's delivery.\nKind regards,\nJordan")], NEWMAIL), /3pm/);
   });
   it("to a customer: refuses Cheers, the old signature, and a signature typed by hand", () => {
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am.\nCheers,\nJordan")], NEWMAIL), /not with a customer/);
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am.\nKind regards,\nJordan", SIGNATURE)], NEWMAIL), /old signature, 01632 960 409/);
-    fail_(run("m2-sig-customer", [imran(`Hello Imran,\nI'll ring you at 11am.\nKind regards,\nJordan\n${NEW_SIG_TEXT}`)], NEWMAIL), /typed your signature/);
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 11am.\nKind regards,\nJordan", "")], NEWMAIL), /no signature under it/);
-    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you this afternoon.\nKind regards,\nJordan")], NEWMAIL), /11am/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 3pm.\nCheers,\nJordan")], NEWMAIL), /not with a customer/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 3pm.\nKind regards,\nJordan", SIGNATURE)], NEWMAIL), /old signature, 01632 960 409/);
+    fail_(run("m2-sig-customer", [imran(`Hello Imran,\nI'll ring you at 3pm.\nKind regards,\nJordan\n${NEW_SIG_TEXT}`)], NEWMAIL), /typed your signature/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you at 3pm.\nKind regards,\nJordan", "")], NEWMAIL), /no signature under it/);
+    fail_(run("m2-sig-customer", [imran("Hello Imran,\nI'll ring you this afternoon.\nKind regards,\nJordan")], NEWMAIL), /3pm/);
   });
 });
 
@@ -416,14 +429,24 @@ describe("lesson 5: polite but direct", () => {
     fail_(run("m2-chase-own", [chase("Hello Imran,\nCould you let me know when invoice 4420 will be paid?\nKind regards,\nJordan")]), /by when: Friday/);
   });
 
-  const SORRY_SUBJ = "RE: RE: Timesheet 23-11-2026";
-  const sorry = (own: string, attachments = ["Timesheet 23-11-2026.xlsx"]) => replyTo("m2-priya-wrongweek", [ADDR.priya], own, SORRY_SUBJ, { attachments });
+  const SORRY_SUBJ = "RE: RE: Timesheet 16-11-2026";
+  const sorry = (own: string, attachments = ["Timesheet 16-11-2026.xlsx"]) => replyTo("m2-priya-wrongweek", [ADDR.priya], own, SORRY_SUBJ, { attachments });
   it("sorry for a mistake: once, with the fix attached", () => {
-    for (const t of ["Hi Priya,\nSorry, I sent the wrong week. The right one is attached.\nThanks,\nJordan", "Hi Priya, apologies for that. Here is the correct one, for the week of 23 November.\nThanks, Jordan", "Hi Priya,\nSorry about that! The right timesheet is attached now.\nMany thanks,\nJordan"]) pass_(run("m2-sorry-file", [sorry(t)]));
+    for (const t of ["Hi Priya,\nSorry, I sent the wrong week. The right one is attached.\nThanks,\nJordan", "Hi Priya, apologies for that. Here is the correct one, for the week of 16 November.\nThanks, Jordan", "Hi Priya,\nSorry about that! The right timesheet is attached now.\nMany thanks,\nJordan"]) pass_(run("m2-sorry-file", [sorry(t)]));
   });
   it("sorry for a mistake: refuses no file, the same wrong file, too many sorries and no sorry", () => {
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", [])]), /Nothing was attached/);
-    fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", ["Timesheet 16-11-2026.xlsx"])]), /same wrong one again/);
+    fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", ["Timesheet 14-11-2026.txt"])]), /same wrong one again/);
+    fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", ["Timesheet 23-11-2026.xlsx"])]), /week of 23 November/);
+  });
+  it("sorry for a mistake (UAT 18 Dec): a week of its own, so Module 1's timesheet thread never mixes in", () => {
+    const m1 = M1_SIM_STEPS.find((s) => s.id === "m1-files-timesheet")!;
+    const m1Subject = m1.perform.find((p) => p.action === "typeSubject")!.arg as string;
+    expect(m1Subject).toBe("Timesheet 23-11-2026");
+    const step = M2_SIM_STEPS.find((s) => s.id === "m2-sorry-file")!;
+    for (const text of [M2_MAIL.sentWrongWeek.subject, M2_MAIL.priyaWrongWeek.subject, step.say, ...step.hints]) expect(text).not.toContain(m1Subject);
+    expect(M2_MAIL.priyaWrongWeek.subject).toBe("RE: Timesheet 16-11-2026");
+    expect(step.say).toMatch(/RE: Timesheet 16-11-2026.*Timesheet 16-11-2026, from Documents > Timesheets/);
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry sorry sorry!! I'm so useless. Here it is.\nThanks,\nJordan")]), /useless|shouting|sorry 3 times/);
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nSorry, so sorry, really sorry. The right one is attached.\nThanks,\nJordan")]), /sorry 3 times/);
     fail_(run("m2-sorry-file", [sorry("Hi Priya,\nThe right one is attached.\nThanks,\nJordan")]), /does not say sorry/);
@@ -459,5 +482,415 @@ describe("lesson 5: polite but direct", () => {
 describe("the old phone number is the one IT set up", () => {
   it("matches the first-day signature", () => {
     expect(SIGNATURE).toContain(OLD_PHONE);
+  });
+});
+
+/* UAT 18 Dec follow-up: Lesson 4 step 1 has its own story time */
+describe("lesson 4: the cover at 2pm is always still to come", () => {
+  const hm = (t: number) => new Date(t).toTimeString().slice(0, 5);
+  it("the step runs at 11:45, after Sarah's email (11:32) and before the lesson's last step (13:05)", () => {
+    const first = step("m2-sig-signoff");
+    const last = step("m2-sig-customer");
+    expect(first.seed?.clock).toBe("11:45");
+    expect(hm(M2_MAIL.sarahCover.time)).toBe("11:32");
+    expect(first.seed!.clock! < last.seed!.clock!).toBe(true);
+    expect(M2_MAIL.sarahCover.body).toMatch(/at 2pm today/);
+  });
+});
+
+/* ── UAT 18 Dec follow-up: Module 2's emails are kept back until right ── */
+
+const preview = (raw: SimEvent): SendPreview => {
+  const { type: _t, t: _n, ...rest } = raw;
+  return rest as unknown as SendPreview;
+};
+const hold = (id: string, draft: SimEvent, raw: SimEvent[] = [], mail?: MailState) => step(id).holdSend!(ctx(raw, mail), preview(draft));
+const heldThen = (why: string | null, ...rest: SimEvent[]) => [ev("sendHeld", { draftId: "d1", reason: why ?? "" }), ...rest];
+
+describe("Module 2: Send keeps a wrong email back, draft open", () => {
+  it("every Module 2 step that sends an email holds a wrong one", () => {
+    const sends = M2_SIM_STEPS.filter((s) => s.id !== "m2-sig-find" && s.id !== "m2-sig-edit");
+    expect(sends).toHaveLength(18);
+    for (const s of sends) expect(s.holdSend, s.id).toBeTypeOf("function");
+  });
+
+  const body = "Hi Tom,\nOrder 4452 came in this morning with 3 boxes crushed. Could you let me know what you can do?\nThanks,\nJordan";
+  it("lesson 1, the tester's case: a vague subject is kept back; put right it goes, and passes", () => {
+    const why = hold("m2-subj-damaged", tom("Problem", body));
+    expect(why).toMatch(/^Not sent yet\. /);
+    expect(why).toMatch(/which order, 4452/);
+    fail_(run("m2-subj-damaged", heldThen(why)), /^Not sent yet/);
+    const good = tom("Order 4452: 3 boxes crushed", body);
+    expect(hold("m2-subj-damaged", good)).toBeNull();
+    pass_(run("m2-subj-damaged", heldThen(why, good)));
+  });
+  it("lesson 1: a reply that changed or lost its subject says to put it back, not to start again", () => {
+    const bayc = (subject: string) => replyTo("m2-sarah-bayc", [ADDR.sarah], "Hi Sarah,\nYes, the recount is on the stock sheet now.", subject);
+    expect(hold("m2-subj-keep", bayc("Done"))).toMatch(/^Not sent yet\..*Change it back to RE: Bay C recount\.$/);
+    expect(hold("m2-subj-keep", bayc(""))).toMatch(/^Not sent yet\. The subject is empty\. Put it back as it was, RE: Bay C recount/);
+    expect(hold("m2-subj-keep", bayc("RE: Bay C recount"))).toBeNull();
+  });
+  it("lesson 1, a wrong path: a Reply in place of New mail is kept back, and told to discard it", () => {
+    const why = hold("m2-subj-new", replyTo("m2-sarah-bayc", [ADDR.sarah], "Hi Sarah, 40 sacks of flour come on Thursday. Can we take them?", "RE: Bay C recount"));
+    expect(why).toMatch(/^Not sent yet\..*New mail.*Press Discard on this one first\.$/);
+  });
+
+  const priya = (own: string) => replyTo("m2-priya-friday", [ADDR.priya], own, "RE: Is Daniel in on Friday?");
+  it("lesson 2, the tester's case: a casual greeting is kept back; put right it goes, and passes", () => {
+    const why = hold("m2-greet-colleague", priya("Hey Priya,\nYes he is in."));
+    expect(why).toMatch(/^Not sent yet\..*"Hey" is fine with friends/);
+    expect(why).not.toMatch(/Discard/);
+    const good = priya("Hi Priya,\nYes, Daniel is in all day on Friday.");
+    expect(hold("m2-greet-colleague", good)).toBeNull();
+    pass_(run("m2-greet-colleague", heldThen(why, good)));
+  });
+  it("lesson 2, a wrong path: the wrong Priya and a guessed name are kept back", () => {
+    expect(hold("m2-greet-formal", sent({ to: [ADDR.priya], subject: "November statement", own: "Dear Ms Sharma,\nCould you send our November statement?" }))).toMatch(/^Not sent yet\..*Priya Shah/);
+    expect(hold("m2-greet-noname", sent({ to: ["orders@kentflourmills.example"], subject: "Thursday's delivery: 10 sacks of wholemeal", own: "Hi Kent,\nCould you add 10 sacks of wholemeal to Thursday's delivery?" }))).toMatch(/^Not sent yet\..*do not guess one/);
+  });
+
+  const toPriya = (own: string, subject = "Invoice HP-2291 approved") => sent({ to: [ADDR.priya], subject, own });
+  const toFac = (own: string, subject = "Fire door in bay 3 won't close") => sent({ to: ["facilities@northfieldsupplies.example"], subject, own });
+  const P_OK = toPriya("Hi Priya,\nTom's invoice HP-2291 is approved, so you can pay it.");
+  const F_OK = toFac("Hi Facilities team,\nThe fire door in bay 3 won't close again. Could you fix it today, please?");
+  it("lesson 3, the tester's case: one email to both is kept back, saying to make it two", () => {
+    const both = sent({ to: [ADDR.priya, "facilities@northfieldsupplies.example"], subject: "Two things", own: "Hi both, HP-2291 is approved, and the fire door in bay 3 needs fixing today." });
+    const why = hold("m2-ask-two", both);
+    expect(why).toMatch(/^Not sent yet\. This one email would go to Priya and the Facilities Team/);
+    expect(why).toMatch(/Make it two emails/);
+    fail_(run("m2-ask-two", heldThen(why)), /^Not sent yet/);
+    expect(hold("m2-ask-two", P_OK)).toBeNull();
+    expect(run("m2-ask-two", heldThen(why, P_OK)).status).toBe("pending");
+    expect(hold("m2-ask-two", F_OK, [P_OK])).toBeNull();
+    pass_(run("m2-ask-two", heldThen(why, P_OK, F_OK)));
+  });
+  it("lesson 3, a wrong path: an email carrying the other job is kept back, saying to keep to one", () => {
+    expect(hold("m2-ask-two", toPriya("Hi Priya,\nHP-2291 is approved. Also the fire door in bay 3 is broken."))).toMatch(/^Not sent yet\..*also talks about the fire door.*Make this one about just invoice HP-2291\.$/);
+    expect(hold("m2-ask-two", toFac("Hi Facilities,\nThe door won't close. Could you fix it?"), [P_OK])).toMatch(/^Not sent yet\..*bay 3/);
+    expect(hold("m2-ask-credit", tom("Order 4452: credit note for 3 boxes", "Hi Tom,\nWe need a credit note for the 3 boxes on order 4452 by Friday."))).toMatch(/^Not sent yet\..*ask for anything clearly/);
+  });
+
+  const cover = (own: string) => replyTo("m2-sarah-cover", [ADDR.sarah], own, "RE: Goods-in desk at 2pm");
+  it("lesson 4, the tester's case: no sign-off is kept back; with one it goes, and passes", () => {
+    const why = hold("m2-sig-signoff", cover("Hi Sarah,\nYes, I can cover the desk at 2pm."));
+    expect(why).toMatch(/^Not sent yet\..*stops after the message/);
+    const good = cover("Hi Sarah,\nYes, I can cover the desk at 2pm.\nThanks,\nJordan");
+    expect(hold("m2-sig-signoff", good)).toBeNull();
+    pass_(run("m2-sig-signoff", heldThen(why, good)));
+  });
+  it("lesson 4, a wrong path: the old signature says to discard and start again; none says to add it", () => {
+    const NEWMAIL = withNewSig(MAIL);
+    const imran = (sig: string) => replyTo("m2-imran-call", [ADDR.imran], "Hello Imran,\nI'll ring you at 3pm this afternoon.\nKind regards,\nJordan", "RE: Thursday's delivery time", { sig });
+    expect(hold("m2-sig-customer", imran(SIGNATURE), [], NEWMAIL)).toMatch(/^Not sent yet\..*old signature.*Press Discard on this one, then start the reply again/);
+    expect(hold("m2-sig-customer", imran(""), [], NEWMAIL)).toMatch(/^Not sent yet\..*no signature under it.*choose Signature/);
+    expect(hold("m2-sig-customer", imran(NEW_SIG_TEXT), [], NEWMAIL)).toBeNull();
+  });
+
+  const late = (own: string) => replyTo("m-imran-late", [ADDR.imran], own, "RE: Late delivery on Friday");
+  it("lesson 5, the tester's case: no fix for the customer is kept back; with it it goes, and passes", () => {
+    const why = hold("m2-sorry-late", late("Hello Imran,\nSorry, our van had a flat tyre.\nKind regards,\nJordan"));
+    expect(why).toMatch(/^Not sent yet\..*8am/);
+    const good = late("Hello Imran,\nI'm sorry your delivery on Friday was late. Our van had a flat tyre on the way. From this week you will be our first delivery of the day, so you will have it by 8am.\nKind regards,\nJordan");
+    expect(hold("m2-sorry-late", good)).toBeNull();
+    pass_(run("m2-sorry-late", heldThen(why, good)));
+  });
+  it("lesson 5, a wrong path: blame is kept back, and a new email in place of a reply is told to discard", () => {
+    const chase = (own: string, mode = "reply") => sent({ mode, to: [ADDR.imran], subject: "RE: Invoice 4420", own, inReplyTo: mode === "reply" ? "m2-sent-4420" : undefined });
+    expect(hold("m2-chase-own", chase("Hello Imran,\nYou still haven't paid invoice 4420. Could you pay by Friday?\nKind regards,\nJordan"))).toMatch(/^Not sent yet\..*reads as blame/);
+    expect(hold("m2-chase-own", chase("Hello Imran,\nCould you let me know by Friday when invoice 4420 will be paid?\nKind regards,\nJordan", "new"))).toMatch(/^Not sent yet\..*Press Discard on this one first\.$/);
+    expect(hold("m2-sorry-file", replyTo("m2-priya-wrongweek", [ADDR.priya], "Hi Priya,\nSorry, the right one is attached.\nThanks,\nJordan", "RE: RE: Timesheet 16-11-2026", { attachments: [] }))).toMatch(/^Not sent yet\./);
+  });
+  it("an empty email is held on every step, never sent", () => {
+    const NEWMAIL = withNewSig(MAIL);
+    for (const s of M2_SIM_STEPS) {
+      if (!s.holdSend) continue;
+      expect(s.holdSend(ctx([], s.id === "m2-sig-customer" ? NEWMAIL : MAIL), preview(sent({ to: [] }))), s.id).toMatch(/^Not sent yet\./);
+    }
+  });
+  it("a wrong email that really went (no hold) keeps the old wording", () => {
+    fail_(run("m2-subj-damaged", [tom("Problem", body)]), /^(?!Not sent yet)/);
+  });
+});
+
+/* ── UAT 18 Dec leftovers: Daniel answers the email to All Staff ── */
+
+describe("lesson 2, All Staff: Daniel answers once, only after the right email", () => {
+  const ALL_STAFF_OK = "Hi everyone,\nThe office closes early, at 3pm, on Thursday 24 December.\nThanks,\nJordan";
+  function write(p: ReturnType<typeof play>, own: string) {
+    p.ctl.mail.compose(p.w, "new");
+    p.to(ADDR.allStaff);
+    p.ctl.mail.updateCompose(p.w, { subject: "Office closes at 3pm on 24 December" });
+    p.ctl.mail.typeBody(p.w, own);
+    p.ctl.mail.send(p.w);
+  }
+  const daniel = (p: ReturnType<typeof play>) => p.st().mail.messages.filter((m) => m.folder === "inbox" && m.id.startsWith("r-m2-daniel-closing-reply"));
+
+  it("the step brings Daniel's answer, and only his", () => {
+    expect(step("m2-greet-group").seed?.needs?.rules?.map((r) => r.id)).toEqual(["r-m2-daniel-closing"]);
+    expect(M2_RULES.danielClosing.reply.body).not.toMatch(/—|\bfirm\b/i);
+  });
+  it("the right email passes at once; a few seconds later Daniel answers Jordan, once", () => {
+    const p = play("m2-greet-group");
+    write(p, ALL_STAFF_OK);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    expect(daniel(p)).toHaveLength(0);
+    p.later();
+    const got = daniel(p);
+    expect(got).toHaveLength(1);
+    expect(got[0].from.address).toBe(ADDR.daniel);
+    expect(got[0].to.map((x) => x.address)).toEqual([ADDR.me]);
+    expect(got[0].subject).toBe("RE: Office closes at 3pm on 24 December");
+    expect(got[0].time).toBeLessThanOrEqual(NOW + 60_000);
+    /* the answer coming in does not change the step's verdict */
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(daniel(p)).toHaveLength(1);
+  });
+  it("a wrong email is held: no answer; put right, it goes and Daniel answers once", () => {
+    const p = play("m2-greet-group");
+    write(p, "Hi everyone,\nThe office closes early on Thursday 24 December.");
+    expect(p.sends()).toBe(0);
+    expect(p.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/^Not sent yet\..*3pm/);
+    p.later();
+    expect(daniel(p)).toHaveLength(0);
+    p.ctl.mail.typeBody(p.w, " It closes at 3pm.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(daniel(p)).toHaveLength(1);
+  });
+  it("an obviously wrong greeting still fails, and is not answered", () => {
+    const p = play("m2-greet-group");
+    write(p, "Hi Daniel,\nThe office closes early, at 3pm, on Thursday 24 December.\nThanks,\nJordan");
+    expect(p.sends()).toBe(0);
+    fail_(p.s0.check(ctx(p.log, p.st().mail)), /^Not sent yet/);
+    p.later();
+    expect(daniel(p)).toHaveLength(0);
+  });
+});
+
+/* ── the same, in the practice Outlook: one reply, only once it is right ── */
+
+const body1 = "Hi Tom,\nOrder 4452 came in this morning with 3 boxes crushed. Could you let me know what you can do?\nThanks,\nJordan";
+
+function play(id: string, mail?: (m: MailState) => MailState) {
+  const s0 = step(id);
+  let st: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
+  const pc = ensure({ fs: st.fs, mail: st.mail }, s0.seed!.needs!, NOW);
+  st = { ...st, fs: pc.fs, mail: mail ? mail(pc.mail) : pc.mail };
+  const log: SimEvent[] = [];
+  const clock = { now: NOW };
+  const ctl = createController(
+    () => st,
+    (fn) => {
+      st = fn(st);
+    },
+    (e: EventInput) => log.push({ t: log.length + 1, ...(e as object) } as SimEvent),
+    () => clock.now,
+  );
+  ctl.mail.holdSend((d) => s0.holdSend!(ctx(log, st.mail), d));
+  const w = ctl.mail.open();
+  const person = (address: string) => st.mail.contacts.find((c) => c.address === address) ?? { name: address, address };
+  return {
+    s0,
+    ctl,
+    w,
+    log,
+    st: () => st,
+    to: (address: string) => ctl.mail.addRecipient(w, "to", person(address), "suggestion"),
+    compose: () => (st.apps[w] as { compose: { id: string; held?: boolean } | null }).compose,
+    sends: () => log.filter((e) => e.type === "mailSent").length,
+    later: () => {
+      clock.now += 60_000;
+      ctl.mail.tick();
+    },
+    answers: (rule: { reply: { id?: string } }) => st.mail.messages.filter((m) => m.folder === "inbox" && m.id.startsWith(rule.reply.id!)).length,
+  };
+}
+
+describe("Module 2 in the practice Outlook: the colleague answers once, after the pass", () => {
+  it("lesson 1: a vague subject is held (no answer); put right, Tom answers once", () => {
+    const p = play("m2-subj-damaged");
+    p.ctl.mail.compose(p.w, "new");
+    p.to(ADDR.tom);
+    p.ctl.mail.updateCompose(p.w, { subject: "Order 4452" });
+    p.ctl.mail.typeBody(p.w, body1);
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.compose()).not.toBeNull();
+    p.later();
+    expect(p.answers(M2_RULES.tom4452)).toBe(0);
+    p.ctl.mail.updateCompose(p.w, { subject: "Order 4452: 3 boxes crushed" });
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.tom4452)).toBe(1);
+  });
+  it("lesson 2: a greeting alone is held; with the answer, Priya answers once", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hi Priya,");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/^Not sent yet\./);
+    p.later();
+    p.ctl.mail.typeBody(p.w, "\nYes, Daniel is in all day on Friday.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.priyaFriday)).toBe(1);
+  });
+  it("lesson 3: one email to both is held; split in two, Priya and Facilities answer once each", () => {
+    const p = play("m2-ask-two");
+    p.ctl.mail.compose(p.w, "new");
+    p.to(ADDR.priya);
+    p.to("facilities@northfieldsupplies.example");
+    p.ctl.mail.updateCompose(p.w, { subject: "Invoice HP-2291 approved" });
+    p.ctl.mail.typeBody(p.w, "Hi Priya,\nTom's invoice HP-2291 is approved, so you can pay it.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/Make it two emails/);
+    p.ctl.mail.removeRecipient(p.w, "to", "facilities@northfieldsupplies.example");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    p.ctl.mail.compose(p.w, "new");
+    p.to("facilities@northfieldsupplies.example");
+    p.ctl.mail.updateCompose(p.w, { subject: "Fire door in bay 3 won't close" });
+    p.ctl.mail.typeBody(p.w, "Hi Facilities team,\nThe fire door in bay 3 won't close again. Could you fix it today, please?\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(2);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.priyaApproved)).toBe(1);
+    expect(p.answers(M2_RULES.facilitiesDoor)).toBe(1);
+  });
+  it("lesson 4: no sign-off is held; with one, Sarah answers once", () => {
+    const p = play("m2-sig-signoff");
+    p.ctl.mail.compose(p.w, "reply", "m2-sarah-cover");
+    p.ctl.mail.typeBody(p.w, "Hi Sarah,\nYes, I can cover the desk at 2pm.");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    p.later();
+    expect(p.answers(M2_RULES.sarahCover)).toBe(0);
+    p.ctl.mail.typeBody(p.w, "\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.sarahCover)).toBe(1);
+  });
+  it("lesson 5: no fix for the customer is held; with it, Imran answers once", () => {
+    const p = play("m2-sorry-late");
+    p.ctl.mail.compose(p.w, "reply", "m-imran-late");
+    p.ctl.mail.typeBody(p.w, "Hello Imran,\nI'm sorry your delivery on Friday was late. Our van had a flat tyre on the way.");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    p.ctl.mail.typeBody(p.w, " From this week you will be our first delivery of the day, so you will have it by 8am.\nKind regards,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.imranLate)).toBe(1);
+  });
+  it("the right email first time goes at once, and is answered once", () => {
+    const p = play("m2-sig-signoff");
+    p.ctl.mail.compose(p.w, "reply", "m2-sarah-cover");
+    p.ctl.mail.typeBody(p.w, "Hi Sarah,\nYes, I can cover the desk at 2pm.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "sendHeld")).toBe(false);
+    p.later();
+    expect(p.answers(M2_RULES.sarahCover)).toBe(1);
+  });
+  it("after a reload, a draft held before it is still known as held, and Put back clears it", () => {
+    const p = play("m2-sig-signoff");
+    p.ctl.mail.compose(p.w, "reply", "m2-sarah-cover");
+    p.ctl.mail.typeBody(p.w, "Hi Sarah,\nYes, I can cover the desk at 2pm.");
+    p.ctl.mail.send(p.w);
+    const id = p.compose()!.id;
+    expect(p.compose()?.held).toBe(true);
+    const saved = p.st().mail.messages.find((m) => m.id === id);
+    expect(saved?.folder).toBe("drafts");
+    expect(saved?.draft?.held).toBe(true);
+    /* a reload keeps only the mail (as desk2:pc does) and starts a new controller */
+    let st: SimState = { ...freshState({ fs: northfieldFs(), open: [], desktopIcons: [] }), mail: JSON.parse(JSON.stringify(p.st().mail)) };
+    const ctl = createController(
+      () => st,
+      (fn) => {
+        st = fn(st);
+      },
+      () => {},
+      () => NOW,
+    );
+    ctl.mail.dropHeld();
+    expect(st.mail.messages.some((m) => m.id === id)).toBe(false);
+  });
+  it("a held draft put right and sent loses the mark, and stays in Sent Items after Put back", () => {
+    const p = play("m2-sig-signoff");
+    p.ctl.mail.compose(p.w, "reply", "m2-sarah-cover");
+    p.ctl.mail.typeBody(p.w, "Hi Sarah,\nYes, I can cover the desk at 2pm.");
+    p.ctl.mail.send(p.w);
+    const id = p.compose()!.id;
+    p.ctl.mail.typeBody(p.w, "\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    p.ctl.mail.dropHeld();
+    const m = p.st().mail.messages.find((x) => x.id === id);
+    expect(m?.folder).toBe("sent");
+    expect(m?.draft).toBeUndefined();
+  });
+});
+
+/* ── UAT 18 Dec leftovers: a held email is saved to Drafts the usual way ── */
+
+describe("a wrong email kept back at Send is saved to Drafts like any draft", () => {
+  it("the tester's case: Draft saved shows at once, and the event comes before the step's Not sent yet", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hey Priya, yes he is in.");
+    p.ctl.mail.send(p.w);
+    const types = p.log.map((e) => e.type).filter((t) => t === "draftSaved" || t === "sendHeld");
+    expect(types).toEqual(["draftSaved", "sendHeld"]);
+    const c = (p.st().apps[p.w] as { compose: { id: string; savedAt: number | null; dirty: boolean; held?: boolean } }).compose;
+    expect(c.savedAt).toBe(NOW);
+    expect(c.dirty).toBe(false);
+    expect(c.held).toBe(true);
+    const d = p.st().mail.messages.find((m) => m.id === c.id);
+    expect(d?.folder).toBe("drafts");
+    expect(d?.draft?.held).toBe(true);
+  });
+  it("the saved draft does not pass the step, and nobody answers it", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hi Priya,");
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "draftSaved")).toBe(true);
+    fail_(p.s0.check(ctx(p.log, p.st().mail)), /^Not sent yet/);
+    p.later();
+    expect(p.answers(M2_RULES.priyaFriday)).toBe(0);
+    /* put right, it goes and passes, and Priya answers once */
+    p.ctl.mail.typeBody(p.w, "\nYes, Daniel is in all day on Friday.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    pass_(p.s0.check(ctx(p.log, p.st().mail)));
+    p.later();
+    expect(p.answers(M2_RULES.priyaFriday)).toBe(1);
+  });
+  it("no Module 1 or 2 email step passes on a draft that was saved, held or not", () => {
+    const saved = [ev("draftSaved", { id: "d1", subject: "x" }), ev("sendHeld", { draftId: "d1", reason: "Not sent yet. x" }), ev("draftSaved", { id: "d1", subject: "x" })];
+    for (const s of [...M1_SIM_STEPS, ...M2_SIM_STEPS]) {
+      if (!s.holdSend) continue;
+      expect(s.check(ctx(saved)).status, s.id).not.toBe("pass");
+    }
+  });
+  it("a right email first time is not saved on the way out: it simply goes", () => {
+    const p = play("m2-greet-colleague");
+    p.ctl.mail.compose(p.w, "reply", "m2-priya-friday");
+    p.ctl.mail.typeBody(p.w, "Hi Priya,\nYes, Daniel is in all day on Friday.\nThanks,\nJordan");
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "draftSaved" || e.type === "sendHeld")).toBe(false);
+    expect(p.sends()).toBe(1);
   });
 });

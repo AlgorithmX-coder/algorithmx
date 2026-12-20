@@ -171,6 +171,8 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
+  /* a grid item: without this, a long reference widens the column past a phone screen */
+  min-width: 0;
 }
 .axcrash-console {
   position: relative;
@@ -504,6 +506,8 @@
   }
   .axcrash-ref code {
     white-space: normal;
+    /* a 32-character event id has no break point of its own */
+    overflow-wrap: anywhere;
   }
   .axcrash-pool[data-pool="cyan"] {
     left: -50vw;

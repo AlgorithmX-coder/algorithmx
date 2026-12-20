@@ -4,7 +4,9 @@ import { auth } from "@/app/lib/auth";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { TRACKS } from "@/app/ai-cleared/engine/types";
 import { gradeFluent } from "@/app/lib/aiFluentGrader";
-import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
+import { fluentEdition } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
+import { fluentSendStop } from "@/app/lib/ownWorkCheck";
 
 /* POST /api/ai-fluent/grade
  * The rubric grader. The grading lives in app/lib/aiFluentGrader so the
@@ -19,7 +21,8 @@ import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck
 export const runtime = "nodejs";
 
 const Body = z.object({
-  module: z.number().int().min(1).max(9),
+  /* Any whole number here; whether this learner's edition has it is checked below. */
+  module: z.number().int().min(1).max(999),
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   /* Which account the practice runs in: the company's (default) or a personal one. */
@@ -39,8 +42,12 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
   const { module, track, practise, turns } = parsed.data;
-  const real = practiceDataCheck({ course: "ai-fluent", module, track, practise, texts: turns });
-  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
+  /* the practice data check, and on the learner's own work the brackets (app/lib/ownWorkCheck) */
+  const stop = fluentSendStop({ module, track, practise, texts: turns });
+  if (stop) return Response.json({ error: stop, halted: true }, { status: 422 });
+
+  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
+  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });
 
   /* Counted only when the model was really asked: a stopped send, a
      rules-only grade or a missing key spends nothing. */

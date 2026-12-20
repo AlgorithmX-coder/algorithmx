@@ -5,16 +5,19 @@ import { auth } from "@/app/lib/auth";
 import { ReplyGate } from "@/app/lib/replyGate";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { manifestFor } from "@/app/lib/courseModules";
-import { practiceDataCheck, practiceStopLine } from "@/app/lib/practiceDataCheck";
+import { fluentSendStop } from "@/app/lib/ownWorkCheck";
 import { TRACKS, practisesOf, resolveTrack, type AttachedDocument } from "@/app/ai-cleared/engine/types";
 import { voiceFor } from "@/app/ai-cleared/engine/voices";
-import { fluentScriptedReply } from "@/app/ai-fluent/engine/scripted";
+import { fluentTurnReply, turnIndexFor } from "@/app/ai-fluent/engine/scripted";
+import { fluentEdition } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 /* POST /api/ai-fluent/reply
  * The assistant answers the latest prompt in the simulator's voice, with
  * the conversation so far and the practice's material in front of it,
  * streamed back as chunked plain text. A refusal or an outage becomes the
- * scripted reply, never a blank bubble. Nothing is stored.
+ * reply written for that turn of the practice (fluentTurnReply), never a
+ * blank bubble. Nothing is stored.
  *
  * Every send runs the practice data check first (app/lib/practiceDataCheck):
  * the new prompt and the learner's earlier turns. The assistant turns in
@@ -30,10 +33,15 @@ export const maxDuration = 60;
 const Body = z.object({
   prompt: z.string().min(1).max(4000),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(6000) })).max(12).optional(),
-  module: z.number().int().min(1).max(9),
+  /* Any whole number here; whether this learner's edition has it is checked below. */
+  module: z.number().int().min(1).max(999),
   track: z.enum(TRACKS),
   tool: z.enum(["copilot", "chatgpt", "gemini", "claude"]),
   practise: z.number().int().min(0).max(4).optional(),
+  /* Which of the practice's turns this send is, counted from 0, as the
+     player counts it (useLoop's turnIndex). Absent: the learner's turns in
+     the history, as before. */
+  turn: z.number().int().min(0).max(19).optional(),
   firmName: z.string().max(120).optional(),
 });
 
@@ -56,24 +64,26 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
   const { prompt, history = [], module, track, tool, firmName } = parsed.data;
 
+  /* Every turn the learner typed runs the practice data check first, before
+     anything else (app/lib/practiceDataCheck, app/lib/ownWorkCheck). */
+  const stop = fluentSendStop({ module, track, practise: parsed.data.practise, texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)] });
+  if (stop) return Response.json({ error: stop, halted: true }, { status: 422 });
+
+  /* Only a module in this learner's edition (edition 1 for someone not enrolled). */
+  if (!moduleAllowed("ai-fluent", (await fluentEdition(session.user.id)).edition, module)) return Response.json({ error: "No such module." }, { status: 404 });
   const manifest = manifestFor("ai-fluent", module);
   if (!manifest) return Response.json({ error: "No such module." }, { status: 404 });
   const { block } = resolveTrack(manifest, track);
   const list = practisesOf(block);
   const practise = list[parsed.data.practise ?? 0];
   const loop = practise?.kind === "loop" ? practise : null;
-  const real = practiceDataCheck({
-    course: "ai-fluent",
-    module,
-    track,
-    practise: parsed.data.practise,
-    texts: [prompt, ...history.filter((h) => h.role === "user").map((h) => h.text)],
-  });
-  if (real) return Response.json({ error: practiceStopLine(real), halted: true }, { status: 422 });
 
   const material = loop?.material ? materialText(loop.material) : undefined;
-  const turn = history.filter((h) => h.role === "user").length + 1;
-  const fallback = fluentScriptedReply(prompt, turn, material);
+  /* The practice's own turn, found on the server: the index the player
+     sent (a practice without follow-ups sends no history, so the history
+     cannot tell the turns apart), kept inside the practice's turns. */
+  const index = turnIndexFor(parsed.data.turn, history, loop?.turns.length ?? 0);
+  const fallback = fluentTurnReply(loop?.turns[index], prompt, index + 1, loop?.material?.title);
   const ai = anthropicClient({ timeout: 20_000 });
   if (!ai) return new Response(fallback, { headers: TEXT_HEADERS });
   await recordModelCall(session.user.id, "AI_FLUENT", "reply");

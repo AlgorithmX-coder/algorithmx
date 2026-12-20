@@ -8,6 +8,7 @@ import "./win11.css";
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type MutableRefObject, type Ref, type RefObject } from "react";
 import { APP_NAMES, PLACEHOLDER_APPS, createController, freshState, locPath, resolveLoc, seedMail, tabItems, type Controller } from "./controller";
 import { ensure, restore as restoreNeeds, type Needs } from "./ensure";
+import { settlePending, storyTimes } from "./outlook/storyTimes";
 import { readWeb } from "./web/webState";
 import { readCopilot } from "./copilot/cpState";
 import { CopilotApp } from "./copilot/CopilotApp";
@@ -28,7 +29,7 @@ import { performTeams, TEAMS_ACTIONS } from "./teams/perform";
 import { performShare, SHARE_ACTIONS } from "./sharePerform";
 import { Teams, PresenterBar, ScreenShareFrame } from "./teams/TeamsApp";
 import { teamsView } from "./teams/view";
-import type { TeamsState } from "./teams/tmState";
+import { settleTeamsPending, type TeamsState } from "./teams/tmState";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
 import { SimCtx, useSim, type SimCtxValue } from "./ctx";
 import { DragGhost } from "./Dnd";
@@ -44,6 +45,7 @@ import { AltTab, Dialogs, Flyouts, MenuLayer, PowerLayer, SnapAssist, Toasts } f
 import { PhonePanel } from "./PhonePanel";
 import { StartMenu, Taskbar } from "./Shell";
 import { northfieldFs } from "./seed";
+import { pasteFrom } from "./outsideClip";
 import type { EventInput, ExplorerState, NotepadState, SimEvent, SimHandle, SimState, Win11Event, Win11Seed } from "./types";
 import { SCREEN_H, SCREEN_W } from "./wm";
 import { Frame } from "./Frame";
@@ -85,7 +87,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   if (!state.current) {
     const st = freshState(seedRef.current);
     const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, seedRef.current.needs, Date.now()) : st;
-    state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(seedRef.current.needs, st.clip) };
+    // A lesson step's emails all come before its clock (see storyTimes).
+    const mail = seedRef.current.needs ? storyTimes(pc.mail, Date.now() + st.clockOffset) : pc.mail;
+    state.current = { ...st, fs: pc.fs, mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(seedRef.current.needs, st.clip) };
   }
   const events = useRef<Win11Event[]>([]);
   const auto = useRef(false);
@@ -193,7 +197,13 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             const web0 = data.web ? readWeb(data.web) : state.current.web;
             const cp0 = data.copilot ? readCopilot(data.copilot) : state.current.copilot;
             const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 };
-            set((s) => ({ ...s, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
+            // Answers still on their way from another step come in now, quietly,
+            // and every email is dated before this step's clock (see storyTimes).
+            const now = Date.now() + state.current.clockOffset;
+            const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id)), now) : pc.mail;
+            // Teams answers on their way from another step, the same way.
+            const teamsNow = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id)) : pc.teams;
+            set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: teamsNow ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
             // file the step has just put back as it was (its old window
@@ -289,6 +299,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
 
   /* ----- keyboard ----- */
 
+  /** A Ctrl+V in Excel waiting for the browser's paste event. */
+  const pendingPaste = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  /** When the practice clipboard last changed, and when the learner last left the page or copied outside the practice computer. */
+  const clipAt = useRef(0);
+  const outsideAt = useRef(0);
+
   const runKey = useCallback(
     (e: { key: string; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; metaKey: boolean; target?: EventTarget | null; preventDefault?: () => void }, via: "keyboard" | "keycap") => {
       const st = ctl.get();
@@ -380,6 +396,18 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       {
         const xw = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
         if (xw?.app === "excel" && !st.dialogs.length && !st.fileDialog && !st.start.open && !st.menu) {
+          /* Ctrl+V from the real keyboard: let the browser's paste happen,
+           * so text copied outside the practice computer can come in too
+           * (the paste listener below picks which clipboard is newer). If
+           * no paste arrives, the practice clipboard is pasted as before. */
+          const xs = ctl.excel.xlOf(xw.id);
+          if (via === "keyboard" && e.preventDefault && ctrl && k === "v" && !e.shiftKey && !e.altKey && !inField && xs && !xs.edit && !xs.dialog && !xs.filterMenu && !xs.backstage && !xs.start) {
+            log();
+            if (pendingPaste.current) clearTimeout(pendingPaste.current.timer);
+            const id = xw.id;
+            pendingPaste.current = { id, timer: setTimeout(() => ((pendingPaste.current = null), ctl.excel.paste(id)), 0) };
+            return;
+          }
           if (ctl.excel.onKey(xw.id, e, inField)) {
             prevent();
             log();
@@ -489,7 +517,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     // Excel's shortcuts (Ctrl+N, Ctrl+W, Ctrl+D, F5, F12...) belong to Excel, not the browser.
     // While a cell is being edited, Ctrl+A, Ctrl+C and Ctrl+X work on the
     // text, as in Excel: that is how a formula is copied out of the formula bar.
-    const textKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && ["a", "c", "x"].includes(e.key.toLowerCase()) && !!(e.target as HTMLElement).closest?.(".xl-fbar-input, .xl-editor-input");
+    // Ctrl+V is left to the browser's paste everywhere in Excel, so text copied
+    // outside the practice computer can come in (runKey and onPaste decide).
+    const textKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key.toLowerCase() === "v" || (["a", "c", "x"].includes(e.key.toLowerCase()) && !!(e.target as HTMLElement).closest?.(".xl-fbar-input, .xl-editor-input")));
     if (!textKey && (((e.ctrlKey || e.metaKey) && e.key.length === 1) || ["F2", "F4", "F5", "F11", "F12", "PageUp", "PageDown"].includes(e.key) || (e.altKey && e.key === "=")) && (e.target as HTMLElement).closest?.(".xl-win") && !(e.target as HTMLElement).closest?.(".xl-search, .xl-namebox, .xl-combo, .xl-dlg, .xl-fmenu, .xl-bs-saveform, .wd-field")) {
       e.preventDefault();
     }
@@ -521,6 +551,42 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       document.removeEventListener("keydown", key);
     };
   }, []);
+  /* Ctrl+V in Excel waits for the browser's paste (runKey): the real
+   * clipboard's text comes in when it is newer than the practice one. */
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => {
+      const p = pendingPaste.current;
+      if (!p) return;
+      clearTimeout(p.timer);
+      pendingPaste.current = null;
+      e.preventDefault();
+      const real = e.clipboardData?.getData("text/plain") ?? "";
+      const c = ctl.get().clip;
+      const from = pasteFrom({ real, practice: c?.kind === "text" ? c.text : null, practiceAt: clipAt.current, outsideAt: outsideAt.current });
+      if (from === "outside") ctl.excel.pasteText(p.id, real);
+      else ctl.excel.paste(p.id);
+    };
+    const left = () => {
+      outsideAt.current = Date.now();
+    };
+    const copied = (e: ClipboardEvent) => {
+      if (!fitRef.current?.contains(e.target as Node)) outsideAt.current = Date.now();
+    };
+    document.addEventListener("paste", paste, true);
+    document.addEventListener("copy", copied, true);
+    document.addEventListener("cut", copied, true);
+    window.addEventListener("blur", left);
+    return () => {
+      document.removeEventListener("paste", paste, true);
+      document.removeEventListener("copy", copied, true);
+      document.removeEventListener("cut", copied, true);
+      window.removeEventListener("blur", left);
+      if (pendingPaste.current) clearTimeout(pendingPaste.current.timer);
+    };
+  }, [ctl]);
+  useEffect(() => {
+    if (s.clip) clipAt.current = Date.now();
+  }, [s.clip]);
   const onKeyUp = (e: RKeyboardEvent) => {
     if ((e.key === "Meta" || e.key === "OS") && meta.current.down) {
       const used = meta.current.used;
@@ -621,6 +687,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         applyOpen(fresh.open);
       },
       restore: (needs: Needs) => {
+        // A draft Send kept back is this step's wrong go: it goes too.
+        ctl.mail.dropHeld();
         // A workbook whose file is being put back is closed first, unsaved:
         // its window would otherwise keep showing the old copy.
         const back = new Set((needs.files ?? []).map((f) => f.path));
@@ -651,6 +719,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         setTick((n) => n + 1);
         persist();
       },
+      answerOnly: (only) => ctl.mail.answerOnly(only),
+      holdSend: (check) => ctl.mail.holdSend(check),
     }),
     [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist, ctl],
   );

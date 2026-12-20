@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EVAL_BANK } from "./evalBank";
-import { isClean, isCleanFor, localRewrite, realDataCheck, ruleFindings, verdictOf } from "./rules";
+import { isClean, isCleanFor, localRewrite, realDataCheck, ruleFindings, unbracketedRealData, verdictOf } from "./rules";
 import { accountOfTier, resolveTrack, type DataClass } from "./types";
 import { getModule } from "../manifests";
 
@@ -64,7 +64,7 @@ describe("AI Cleared rules layer against the eval bank", () => {
     expect(verdictOf(findings, "personal")).toBe("crit");
     expect(verdictOf(ruleFindings("Chase invoice INV-2041 politely.", pack), "personal")).toBe("warn");
     /* Bank details stop in both: only if the company says so. */
-    const bank = ruleFindings("Our account is 20-45-77 31190046.", pack);
+    const bank = ruleFindings("Our account is 00-45-77 31190046.", pack);
     expect(verdictOf(bank, "work")).toBe("crit");
     expect(verdictOf(bank, "personal")).toBe("crit");
   });
@@ -91,5 +91,24 @@ describe("AI Cleared rules layer against the eval bank", () => {
     expect(realDataCheck("call 07123 456789", pack)).toBe("a mobile number");
     expect(realDataCheck("card 4929 1234 5678 9012", pack)).toBe("a card number");
     expect(realDataCheck("nothing here at all", pack)).toBeNull();
+  });
+});
+
+describe("unbracketedRealData: own work, real details in [square brackets]", () => {
+  it("stops real details typed in the open", () => {
+    expect(unbracketedRealData("Email it to jo.bloggs@example.co.uk by Friday")).toBe("an email address");
+    expect(unbracketedRealData("Call the client on 07700 900123")).toBe("a mobile number");
+    expect(unbracketedRealData("Ring the office on 0118 496 0123")).toBe("a phone number");
+    expect(unbracketedRealData("Ring the office on +44 20 7946 0123")).toBe("a phone number");
+    expect(unbracketedRealData("Pay into 00-12-34")).toBe("a sort code");
+    expect(unbracketedRealData("Account 12345678")).toBe("an account number");
+    expect(unbracketedRealData("Policy 1234567890")).toBe("an account number");
+  });
+
+  it("passes the same details inside brackets, and ordinary numbers", () => {
+    expect(unbracketedRealData("Email it to [jo.bloggs@example.co.uk] by Friday")).toBeNull();
+    expect(unbracketedRealData("Call [the client] on [07700 900123], sort code [00-12-34], account [12345678]")).toBeNull();
+    expect(unbracketedRealData("For my manager: summarise the 2026 figures, £12,450 spent of £20,000, in five bullet points under 120 words.")).toBeNull();
+    expect(unbracketedRealData("From [the attached site diary notes], write the Friday progress email as five short bullet points.")).toBeNull();
   });
 });

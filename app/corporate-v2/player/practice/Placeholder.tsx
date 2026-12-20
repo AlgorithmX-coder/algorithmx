@@ -55,5 +55,15 @@ function countOf(pr: Practise): string {
     case "spot": return `${pr.sentences.length} sentences`;
     case "sandbox": return `${pr.builder.length} builder groups`;
     case "inspect": return `${pr.sources.length} sources`;
+    case "bins": return `${pr.requests.length} requests`;
+    case "checkRun": return `${pr.steps.length} checks`;
+    case "taskRun": return `${pr.approvals.length} approvals`;
+    case "weekRun": return `${pr.mails.length} emails`;
+    case "fileDesk": return `${pr.files.length} files`;
+    case "helper": return `${pr.files.length} files, ${pr.questions.length} test questions`;
+    case "schedule": return `${pr.setup.length} settings, ${pr.runs.length} runs`;
+    case "browse": return `${pr.steps.length} steps on ${pr.site.name}`;
+    case "instruct": return `${pr.chats.length} past chats, ${pr.candidates.length} lines to choose from`;
+    case "approvals": return `${pr.steps.length} steps`;
   }
 }

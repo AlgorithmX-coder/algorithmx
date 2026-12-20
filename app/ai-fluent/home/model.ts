@@ -6,7 +6,10 @@ import type { ModuleSummary } from "@/app/ai-cleared/manifests";
  * share them. Nothing here is hard-coded per learner. */
 
 /* The three stages the nine modules sit in. One place to change it. */
-export const FLUENT_STAGES: readonly { title: string; modules: readonly number[] }[] = [
+/* A stage on the route. `range` replaces "Modules 1 to 3" when given. */
+export type StageDef = { title: string; modules: readonly number[]; range?: string };
+
+export const FLUENT_STAGES: readonly StageDef[] = [
   { title: "The foundations", modules: [1, 2, 3] },
   { title: "Everyday workflows", modules: [4, 5, 6, 7, 8] },
   { title: "Your real task", modules: [9] },
@@ -85,7 +88,9 @@ export function rangeOf(ns: readonly number[]): string {
   return `Modules ${ns[0]} to ${ns[ns.length - 1]}`;
 }
 
-export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete: boolean): HomeModel {
+/* `stages` defaults to edition 1's three; the module library (edition 2)
+ * passes its own (libraryStages). */
+export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete: boolean, stageDefs: readonly StageDef[] = FLUENT_STAGES): HomeModel {
   const progress = new Map(saved.map((m) => [m.module, m]));
   const begun = (n: number) => isBegun(progress.get(n));
   /* The rule today's course home uses: the first open module begun and not
@@ -106,9 +111,9 @@ export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete
   });
 
   const byN = new Map(rows.map((r) => [r.n, r]));
-  const stages: HomeStage[] = FLUENT_STAGES.map((s) => {
+  const stages: HomeStage[] = stageDefs.map((s) => {
     const stageRows = s.modules.map((n) => byN.get(n)).filter((r): r is HomeRow => !!r);
-    return { title: s.title, range: rangeOf(s.modules), minutes: stageRows.reduce((a, r) => a + r.minutes, 0), rows: stageRows };
+    return { title: s.title, range: s.range ?? rangeOf(s.modules), minutes: stageRows.reduce((a, r) => a + r.minutes, 0), rows: stageRows };
   });
 
   const doneCount = rows.filter((r) => r.done).length;
@@ -132,6 +137,22 @@ export function fluentHome(list: ModuleSummary[], saved: SavedModule[], complete
   };
 }
 
+/* The library home's line once the course is complete (the core, four of
+ * their modules and the finish passed): it says so, then what is left of
+ * what they picked, if anything. While they are working the home keeps
+ * their own count ("7 of 12 done"); edition 1 never uses this. */
+export function completeLine(model: Pick<HomeModel, "doneCount" | "total" | "leftMinutes">): string {
+  const left = model.total - model.doneCount;
+  if (left <= 0) return "Course complete.";
+  return `Course complete. ${left} more module${left === 1 ? "" : "s"} you picked, about ${duration(model.leftMinutes)}.`;
+}
+
+/* Each library row's number on the home: its place on the route, in the
+ * order the route shows the rows. */
+export function routePlaces(stages: readonly HomeStage[]): Map<number, number> {
+  return new Map(stages.flatMap((st) => st.rows).map((row, i) => [row.n, i + 1]));
+}
+
 /* The pick-up card's line under the module title. */
 export function resumeLine(minutes: number, steps: [StepState, StepState, StepState], begun: boolean): string {
   const lead = `${minutes} minutes.`;
@@ -139,4 +160,22 @@ export function resumeLine(minutes: number, steps: [StepState, StepState, StepSt
   if (steps[2] === "now") return `${lead} You have finished Learn and Practise and are part way through Prove.`;
   if (steps[1] === "now") return `${lead} You have finished Learn and are part way through Practise.`;
   return `${lead} You are part way through Learn.`;
+}
+
+/* The module library's route (AI Fluent edition 2): the core, the modules
+ * the learner chose (and any they began without ticking), then the finish,
+ * each in the list's own order (courseList: the picker's order of kinds of
+ * work), never sorted again here, so a row's place on the home is its
+ * "Module n" everywhere else.
+ * Library numbers (101, 320) mean nothing to a learner, so each stage
+ * counts its modules instead of naming a range. */
+export function libraryStages(list: ModuleSummary[], coreNs: readonly number[], finishN: number): StageDef[] {
+  const core = list.filter((m) => coreNs.includes(m.n)).map((m) => m.n);
+  const mine = list.filter((m) => !coreNs.includes(m.n) && m.n !== finishN).map((m) => m.n);
+  const count = (k: number) => `${k} module${k === 1 ? "" : "s"}`;
+  return [
+    { title: "The core", modules: core, range: count(core.length) },
+    { title: "Your modules", modules: mine, range: count(mine.length) },
+    { title: "Your own job", modules: list.some((m) => m.n === finishN) ? [finishN] : [], range: "The finish" },
+  ].filter((s) => s.modules.length > 0);
 }

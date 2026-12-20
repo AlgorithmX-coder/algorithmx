@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CheckResult, SimSeed, StepCtx } from "./sim";
+import type { SendPreview } from "../win11/types";
 
 /* The content contract for a Desk Ready v2 module (docs/desk-ready/v2-module-spec.md).
  * A module is data; the shell (Shell.tsx) is the structure, written once for
@@ -68,6 +69,10 @@ export interface SimStep extends StepBase {
    *  is not yet a mistake). */
   commit: "auto" | "button";
   check: (ctx: StepCtx) => CheckResult;
+  /** Asked when Send is pressed in Outlook: a reason keeps the email back
+   *  with the draft still open, so the learner can put it right without
+   *  starting again; null lets it go. */
+  holdSend?: (ctx: StepCtx, draft: SendPreview) => string | null;
   /** A note shown beside the simulator for keys the browser may steal. */
   keyNote?: string;
   /** Paperwork on the desk beside the computer (a delivery note), shown in
@@ -120,8 +125,9 @@ export type QuickQuestion =
   | { kind: "choice"; q: string; options: { text: string; correct?: boolean; why: string }[] }
   /** "Which button?" on a picture: the options are spots on the picture. */
   | { kind: "spot"; q: string; picture: (props: { pick: (id: string) => void; marks: Record<string, "right" | "wrong"> }) => ReactNode; spots: { id: string; label: string; correct?: boolean; why: string }[] }
-  /** Put in order: `items` in the right order; shuffled on mount. */
-  | { kind: "order"; q: string; items: string[]; why: string };
+  /** Put in order: `items` in the right order; shuffled on mount. `free`:
+   *  groups of places (0-based) whose items may come in any order among themselves. */
+  | { kind: "order"; q: string; items: string[]; why: string; free?: number[][] };
 
 export interface Lesson {
   id: string;

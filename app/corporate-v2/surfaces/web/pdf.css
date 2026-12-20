@@ -1,7 +1,7 @@
 /* Edge's PDF viewer with a text layer. Prefix pdx-; the toolbar reuses the
  * approved pdfv- classes from cleared-m2/documents.css. */
 
-.pdx { position: relative; }
+.pdx { position: relative; container-type: inline-size; }
 .pdx .pdfv-ib:disabled { opacity: 0.4; cursor: default; background: none; }
 .pdx .pdfv-ib.pdx-on { background: #e5e5e5; }
 .pdx-find { position: absolute; top: 46px; right: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 6px 0 10px; background: #fff; border-radius: 8px; box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.16); }
@@ -10,8 +10,13 @@
 .pdx-count { min-width: 44px; padding: 0 6px; text-align: right; color: #616161; font-size: 12px; font-variant-numeric: tabular-nums; }
 .pdx-fsep { width: 1px; height: 20px; background: #e0e0e0; margin: 0 4px; }
 
-.pdx-doc { --pdx-z: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.pdx-sheet { width: calc(640px * var(--pdx-z)); max-width: none; min-height: calc(905px * var(--pdx-z)); flex: none; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.08); padding: 7% 8% 5%; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; font-size: calc(11.5px * var(--pdx-z)); line-height: 1.55; color: #222; cursor: text; }
+/* The page is centred with auto margins, not by centring the column: a
+ * page wider than the viewer (a phone) then starts at the left edge and
+ * scrolls to its right one, where centring would push its left edge out of
+ * reach. The column is at least as wide as the viewer and as wide as the
+ * page, so the scroll covers all of it. */
+.pdx-doc { --pdx-z: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: max-content; min-width: 100%; }
+.pdx-sheet { width: calc(640px * var(--pdx-z)); max-width: none; min-height: calc(905px * var(--pdx-z)); flex: none; margin-inline: auto; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.08); padding: 7% 8% 5%; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; font-size: calc(11.5px * var(--pdx-z)); line-height: 1.55; color: #222; cursor: text; }
 .pdx-sheet.serif { font-family: "Times New Roman", Times, Georgia, serif; font-size: calc(12.5px * var(--pdx-z)); }
 
 /* Selection as Edge's PDF viewer draws it: a translucent blue over whatever
@@ -49,3 +54,24 @@
 .pdx-sign-name { font-weight: 700; margin-top: 0.2em; }
 .pdx-rule { border: none; border-top: 1px solid #ddd; margin: 1em 0; }
 .pdx-foot { margin-top: auto; padding-top: 1em; border-top: 1px solid #ddd; color: #888; font-size: 0.82em; text-align: center; }
+
+/* A narrow viewer (a phone) keeps the essentials on one row, as Edge does
+ * in a narrow window: page number, zoom, find and more. The drawing tools,
+ * read aloud, fit, rotate, print and save fold away. */
+@container (max-width: 560px) {
+  .pdx .pdfv-c, .pdx .pdx-wide { display: none !important; }
+  .pdx .pdfv-bar { gap: 6px; }
+  .pdx-find { left: 8px; right: 8px; }
+  .pdx-find input { flex: 1; width: auto; min-width: 0; }
+}
+
+/* As narrow as a phone the page reflows to the viewer's width, as a phone's
+ * reader does, so no line runs past the edge and nothing needs a sideways
+ * scroll to read; zoom still sizes the text. */
+@container (max-width: 560px) {
+  .pdx .pdfv-scroll { padding: 12px 8px 20px; }
+  .pdx-doc { width: auto; align-items: stretch; }
+  .pdx-sheet { width: auto; min-width: 0; min-height: 0; margin-inline: 0; padding: 22px 18px 18px; font-size: calc(13px * var(--pdx-z)); overflow-wrap: break-word; }
+  .pdx-sheet.serif { font-size: calc(14px * var(--pdx-z)); }
+  .pdx-tbl th, .pdx-tbl td { padding: 0.5em 0.35em; }
+}

@@ -684,6 +684,31 @@
   border-bottom: 1px solid #b4b4b4;
 }
 
+/* Mobile View, as Word shows a document on a phone (a canvas under 600px,
+   doc.ts reflows): each page's text reflowed to the width at full size,
+   with narrow margins, in place of an A4 page shrunk past reading. */
+.wdx[data-reflow] .wdx-pages {
+  width: auto;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 8px 16px;
+}
+.wdx[data-reflow] .wdx-page {
+  width: auto;
+  height: auto;
+  padding: 20px 18px 22px;
+  overflow: visible;
+}
+.wdx[data-reflow] .wdx-pagebox:has(.wdx-draft) .wdx-page {
+  min-height: 420px;
+}
+.wdx[data-reflow] .wdx-crop {
+  display: none;
+}
+.wdx[data-reflow] .wdx-p[data-s="title"] {
+  font-size: 30px;
+}
+
 /* the document's text: Word's Normal template, Office 2023+ theme */
 .wdx-text {
   font-family: var(--wdx-body);
@@ -1491,4 +1516,51 @@
   font-size: 11.5px;
   color: var(--wdx-ink3);
   margin-left: 4px;
+}
+
+/* Narrow windows (a phone): Search stays on one line and, below 640px,
+   folds to its icon. The tabs drop whole from the end rather than show
+   half a word: the tab list wraps, and only its first line is shown. */
+.wdx-search > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wdx-tabs {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 30px;
+}
+@container wdx (max-width: 640px) {
+  .wdx-tb-search {
+    flex: none;
+    min-width: 0;
+    margin-left: auto;
+    padding: 0 6px;
+  }
+  .wdx-search {
+    width: auto;
+    padding: 0 7px;
+  }
+  .wdx-search > span {
+    display: none;
+  }
+}
+
+/* As narrow as a phone the title bar keeps to the window: the window
+   buttons, the file name (already squeezed to nothing), the spacer and the
+   Quick Access chevrons go. If it is still too tight, the Quick Access
+   group gives way first. */
+@container wdx (max-width: 640px) {
+  .wdx-caps,
+  .wdx-tb-name,
+  .wdx-tb-right,
+  .wdx-qat-chev {
+    display: none;
+  }
+  .wdx-tb-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
 }

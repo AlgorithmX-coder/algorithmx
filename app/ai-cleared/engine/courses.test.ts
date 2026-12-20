@@ -13,7 +13,7 @@ describe("courses", () => {
     expect(COURSES["ai-cleared"].serialPrefix).toBe("AXC");
     expect(COURSES["ai-fluent"].serialPrefix).toBe("AXF");
     expect(COURSES["cyber-awareness"].serialPrefix).toBe("AXW");
-    expect(COURSES["ai-cleared"].modules).toBe(5);
+    expect(COURSES["ai-cleared"].modules).toBe(7);
     expect(COURSES["ai-fluent"].modules).toBe(9);
     expect(COURSES["cyber-awareness"].modules).toBe(8);
   });

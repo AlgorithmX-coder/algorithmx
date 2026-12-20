@@ -1,0 +1,79 @@
+/* AI Fluent library, the file desk (FileDeskPractice.tsx). Prefix fds-.
+ * A plain file window on the left: the files for one job, and the one that
+ * is open. The piles sit in the coach and use its colours. */
+
+.fds { display: flex; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.fds-win { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid #d9d9de; border-radius: 10px; overflow: hidden; background: #f3f3f5; color: #1d1d1f; font: 14px/1.45 var(--cv2-sans); box-shadow: 0 10px 30px -18px rgba(20, 22, 29, 0.35); }
+
+.fds-top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #e3e3e6; background: #fff; }
+.fds-folder { position: relative; flex: none; width: 26px; height: 20px; border-radius: 3px; background: #e8b84a; }
+.fds-folder::before { content: ""; position: absolute; left: 0; top: -4px; width: 11px; height: 6px; border-radius: 3px 3px 0 0; background: #e8b84a; }
+.fds-top-t { display: flex; flex-direction: column; min-width: 0; }
+.fds-top-t b { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fds-top-t small { font-size: 12px; color: #6b6b72; }
+
+.fds-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.4fr); }
+.fds-list { list-style: none; margin: 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: auto; border-right: 1px solid #e3e3e6; background: #fff; }
+.fds-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: center; padding: 9px 10px; border: 1px solid transparent; border-radius: 8px; }
+.fds-list li[data-now="true"] { border-color: var(--cv2-accent); background: var(--cv2-accent-soft); }
+.fds-list li[data-right="0"] .fds-tag { background: var(--cv2-crit-soft, #fde8e8); color: var(--cv2-crit); }
+.fds-name { display: flex; flex-direction: column; min-width: 0; }
+.fds-name b { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.fds-name small { font-size: 12px; color: #6b6b72; line-height: 1.35; }
+.fds-tag { grid-column: 2; justify-self: start; padding: 2px 8px; border-radius: 999px; background: var(--cv2-ok-soft); color: var(--cv2-ok); font-size: 11.5px; font-style: normal; font-weight: 600; }
+
+.fds-ico { display: inline-grid; place-items: center; width: 40px; height: 46px; border-radius: 4px; border: 1px solid #d9d9de; background: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; color: #fff; }
+.fds-ico[data-kind="pdf"] { background: #c4372d; border-color: #c4372d; }
+.fds-ico[data-kind="scan"] { background: #7a6a58; border-color: #7a6a58; }
+.fds-ico[data-kind="doc"] { background: #2b5fb4; border-color: #2b5fb4; }
+.fds-ico[data-kind="sheet"] { background: #1f7a45; border-color: #1f7a45; }
+.fds-ico[data-kind="photo"] { background: #6a4fc9; border-color: #6a4fc9; }
+
+.fds-view { min-width: 0; min-height: 0; overflow: auto; padding: 16px 18px 22px; }
+.fds-paper-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fds-view-h { align-self: stretch; margin: 0; font-size: 13.5px; font-weight: 600; }
+.fds-view-h small { display: block; font-size: 12px; font-weight: 400; color: #6b6b72; }
+.fds-paper { width: min(100%, 460px); min-height: 280px; padding: 26px 28px; background: #fff; border: 1px solid #e3e3e6; box-shadow: 0 6px 18px -10px rgba(20, 22, 29, 0.3); font: 13.5px/1.55 "Calibri", "Segoe UI", var(--cv2-sans); transition: transform 0.35s ease; }
+.fds-paper p { margin: 0 0 10px; }
+.fds-paper[data-kind="scan"] { background: #fbf8f1; filter: contrast(0.92); }
+.fds-paper[data-kind="sheet"] p { font-family: "Consolas", "Cascadia Mono", monospace; font-size: 12.5px; }
+.fds-paper[data-turned="1"] { transform: rotate(-90deg) scale(0.78); margin: 60px 0; }
+/* a spreadsheet: headings, rows blanked out, the row count below */
+.fds-grid { width: 100%; margin: 0 0 12px; border-collapse: collapse; font: 12px/1.3 "Segoe UI", var(--cv2-sans); }
+.fds-grid th { padding: 5px 6px; border: 1px solid #d5d7dc; background: #eef1ee; text-align: left; font-weight: 600; color: #3a3d44; }
+.fds-grid td { height: 22px; padding: 0 6px; border: 1px solid #e3e3e6; }
+.fds-grid td i { display: block; height: 7px; border-radius: 4px; background: #d9dbe0; }
+
+.fds-ready h3 { margin: 0 0 10px; font-size: 15px; }
+.fds-ready ul { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fds-ready li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.fds-ready li small { color: #6b6b72; }
+.fds-ready p { margin: 0; color: #6b6b72; font-size: 13px; }
+
+/* ---------- coach ---------- */
+.fds-scene { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--cv2-body); }
+.fds-ask { margin: 0; padding: 9px 11px; border-left: 3px solid var(--cv2-accent); border-radius: 0 8px 8px 0; background: var(--cv2-accent-soft); font-size: 13.5px; line-height: 1.45; color: var(--cv2-ink); }
+.fds-opts .fds-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 48px; padding: 9px 12px; }
+.fds-opt b { font-size: 14px; font-weight: 600; }
+.fds-opt small { font-size: 12.5px; font-weight: 400; color: var(--cv2-muted); line-height: 1.35; }
+.fds-opt[data-state="right"] small, .fds-opt[data-state="wrong"] small { color: inherit; }
+.fds-strip { position: relative; list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; padding: 0; }
+.fds-strip li { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--cv2-line); background: var(--cv2-panel); }
+.fds-strip li[data-now="true"] { border-color: var(--cv2-accent); box-shadow: 0 0 0 2px var(--cv2-accent-soft); }
+.fds-strip li[data-state="ok"] { background: var(--cv2-ok); border-color: var(--cv2-ok); }
+.fds-strip li[data-state="no"] { background: var(--cv2-crit); border-color: var(--cv2-crit); }
+.fds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fds-sum { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--cv2-ink); }
+
+/* On a phone the file sits above the page it opens to. */
+@media (max-width: 760px) {
+  .fds-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .fds[data-asking="1"] .fds-body { grid-template-rows: minmax(0, 1fr); }
+  .fds[data-asking="1"] .fds-list { display: none; }
+  .fds-list { border-right: none; border-bottom: 1px solid #e3e3e6; max-height: none; }
+  /* one file at a time on a phone: the dots in the coach show the rest */
+  .fds[data-asking="0"] .fds-list li:not([data-now="true"]) { display: none; }
+  .fds-paper { min-height: 200px; padding: 18px 18px; }
+  .fds-paper[data-turned="1"] { width: 250px; transform: rotate(-90deg) scale(0.85); margin: 10px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fds-paper { transition: none; } }

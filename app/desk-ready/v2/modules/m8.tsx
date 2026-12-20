@@ -144,9 +144,9 @@ const m8: ModuleDefV2 = {
           kind: "choice",
           q: "When do you use Numbering rather than Bullets?",
           options: [
-            { text: "For steps that happen in order", correct: true, why: "First this, then that: numbers show the order." },
             { text: "For any list longer than three", why: "Length does not matter; order does." },
             { text: "Never: type the numbers yourself", why: "Typed numbers do not renumber when a step moves." },
+            { text: "For steps that happen in order", correct: true, why: "First this, then that: numbers show the order." },
           ],
         },
         {
@@ -203,17 +203,17 @@ const m8: ModuleDefV2 = {
           kind: "choice",
           q: "Where do you start a letter on the company letterhead?",
           options: [
-            { text: "Double-click the letterhead template", correct: true, why: "A clean new letter, and the template stays as it was." },
             { text: "Open last week's letter and change it", why: "Something from the old letter always slips through." },
             { text: "A blank document, then copy the logo in", why: "The template already has it all, set out properly." },
+            { text: "Double-click the letterhead template", correct: true, why: "A clean new letter, and the template stays as it was." },
           ],
         },
         {
           kind: "choice",
           q: "You click [Date] once. What happens?",
           options: [
-            { text: "The whole placeholder is chosen, ready to type over", correct: true, why: "Just type: your words replace it." },
             { text: "The cursor goes into the middle of it", why: "A placeholder is chosen whole with one click." },
+            { text: "The whole placeholder is chosen, ready to type over", correct: true, why: "Just type: your words replace it." },
             { text: "Today's date appears by itself", why: "You type it, or use Insert, Date & Time." },
           ],
         },
@@ -281,8 +281,8 @@ const m8: ModuleDefV2 = {
           kind: "choice",
           q: "Word does not mark Sarah Patal. Is it right?",
           options: [
-            { text: "Check her own email or the staff list", correct: true, why: "Word cannot check names. The source can: Patel." },
             { text: "Yes: no red line means it is right", why: "Word does not know people's names, so it never marks them." },
+            { text: "Check her own email or the staff list", correct: true, why: "Word cannot check names. The source can: Patel." },
             { text: "Add it to the dictionary", why: "That would teach Word the wrong spelling." },
           ],
         },
@@ -290,9 +290,9 @@ const m8: ModuleDefV2 = {
           kind: "choice",
           q: "Sarah's comment asks you to change her number. How do you answer it?",
           options: [
-            { text: "Reply under her comment", correct: true, why: "The answer stays in the same thread, next to her question." },
             { text: "Start a New Comment", why: "That makes a separate note, away from her question." },
             { text: "Delete her comment once it is done", why: "Then nobody can see what was asked or done." },
+            { text: "Reply under her comment", correct: true, why: "The answer stays in the same thread, next to her question." },
           ],
         },
       ],
@@ -357,8 +357,8 @@ const m8: ModuleDefV2 = {
           kind: "choice",
           q: "Two files in Letters are called Kent Bakery price list 2027. Which goes to Imran?",
           options: [
-            { text: "The one ending .pdf", correct: true, why: "Looks right for him, and cannot be changed by mistake." },
             { text: "The one ending .docx", why: "That is the Word file, for editing here." },
+            { text: "The one ending .pdf", correct: true, why: "Looks right for him, and cannot be changed by mistake." },
             { text: "Both, to be safe", why: "Just the PDF. The Word file is for you." },
           ],
         },
@@ -415,17 +415,17 @@ const m8: ModuleDefV2 = {
           kind: "choice",
           q: "Holiday from Monday 21 to Wednesday 23 December. How many working days off?",
           options: [
-            { text: "3", correct: true, why: "Monday, Tuesday and Wednesday." },
             { text: "2", why: "Count both ends: Monday and Wednesday are days off too." },
             { text: "5", why: "Only the days you would have worked: Monday to Wednesday." },
+            { text: "3", correct: true, why: "Monday, Tuesday and Wednesday." },
           ],
         },
         {
           kind: "choice",
           q: "HR's site asks for your completed form. Which file do you choose?",
           options: [
-            { text: "Holiday request Jordan Miles.pdf", correct: true, why: "The finished form, as a PDF, as Emma asked." },
             { text: "Holiday request form.docx", why: "That is the Word form. The site takes PDFs." },
+            { text: "Holiday request Jordan Miles.pdf", correct: true, why: "The finished form, as a PDF, as Emma asked." },
             { text: "Either: they are the same form", why: "Only the PDF looks the same for everyone and cannot be changed." },
           ],
         },

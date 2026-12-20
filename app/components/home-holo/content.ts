@@ -1,5 +1,15 @@
 /* Homepage copy and structure. Ported verbatim from the live page (2026-11-21) via the
  * landing-lab content file; every word here is the approved copy. Do not add copy. */
+import { clearedModuleCount, clearedSalesModules } from "@/app/ai-cleared/salesFacts";
+import { fluentCoreModules, fluentModuleCount } from "@/app/ai-fluent/salesFacts";
+
+/* AI Cleared's module count and titles come from salesFacts.ts, like every
+ * other sales page. */
+const CLEARED_ITEMS = clearedSalesModules.map((m) => [`MODULE ${m.place}`, m.title] as const);
+
+/* AI Fluent's count and core module titles come from its salesFacts.ts. */
+const FLUENT_ITEMS = fluentCoreModules.slice(1, 5).map((m) => [`MODULE ${m.place}`, m.title] as const);
+
 export const AX = {
   "nav": {
     "brand": "ALGORITHMX",
@@ -368,54 +378,21 @@ export const AX = {
           "label": "Fluent",
           "accent": "#8b7bff",
           "verb": "GET WORK DONE",
-          "ages": "FIRMS · 9 MODULES",
+          "ages": `FIRMS · ${fluentModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-fluent",
-          "items": [
-            [
-              "MODULE 2",
-              "Say what you want"
-            ],
-            [
-              "MODULE 5",
-              "Draft"
-            ],
-            [
-              "MODULE 7",
-              "Research"
-            ],
-            [
-              "MODULE 8",
-              "Verify and automate"
-            ]
-          ]
+          "items": FLUENT_ITEMS
         },
         {
           "family": "AI",
           "label": "Cleared",
           "accent": "#2bbdd0",
           "verb": "USE AI SAFELY",
-          "ages": "FIRMS · 5 MODULES",
+          "ages": `FIRMS · ${clearedModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-cleared",
-          "items": [
-            [
-              "MODULE 2",
-              "The paste test"
-            ],
-            [
-              "MODULE 3",
-              "Get the answer without the data"
-            ],
-            [
-              "MODULE 4",
-              "Trust but verify"
-            ],
-            [
-              "MODULE 5",
-              "Shadow AI and when to ask"
-            ]
-          ]
+          "items": CLEARED_ITEMS,
+          "all": true
         },
         {
           "family": "Cyber",
@@ -536,7 +513,7 @@ export const AX = {
     "items": [
       {
         "q": "Who is AlgorithmX for?",
-        "a": "Anyone who wants to understand the tech shaping their world. We have pathways for ages 6 to 9, 10 to 13, 14 to 17 and 18 plus, with workplace courses for firms and licensing for schools. Each one is pitched at the right level, so a 9-year-old and a career switcher get very different experiences."
+        "a": "Anyone who wants to understand the tech shaping their world. We have pathways for ages 6 to 9, 10 to 13, 14 to 17 and 18 plus, with workplace courses for companies and licensing for schools. Each one is pitched at the right level, so a 9-year-old and a career switcher get very different experiences."
       },
       {
         "q": "How much does it cost?",

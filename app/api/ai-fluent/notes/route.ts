@@ -3,6 +3,8 @@ import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { MAX_NOTES, NOTES_FULL, toNoteRow } from "@/app/ai-fluent/notes/notes";
 import { CreateNote, RemoveNote, UpdateNote } from "@/app/ai-fluent/notes/schemas";
+import { fluentEdition } from "@/app/lib/aiCleared";
+import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
 /* GET    /api/ai-fluent/notes                      the learner's notes, newest first
  * POST   /api/ai-fluent/notes  { body, title?, module?, source? }
@@ -45,9 +47,11 @@ export async function POST(req: NextRequest) {
   if (!userId) return signIn();
   const parsed = CreateNote.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return bad();
-  const enrolmentId = await fluentEnrolmentId(userId);
+  const { id: enrolmentId, edition } = await fluentEdition(userId);
   if (!enrolmentId) return noEnrolment();
   const b = parsed.data;
+  /* A note on a module only for a module in the learner's edition. */
+  if (b.module != null && !moduleAllowed("ai-fluent", edition, b.module)) return bad();
   /* a key card is kept once: saving it again returns the note already there */
   if (b.source === "card" && b.title) {
     const same = await prisma.fluentNote.findFirst({ where: { userId, enrolmentId, source: "card", module: b.module ?? null, title: b.title }, select: COLUMNS });

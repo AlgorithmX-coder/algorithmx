@@ -41,22 +41,22 @@ export function DeliveryNote({ d }: { d: DeliveryNoteData }) {
       </div>
       <table style={{ width: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: "0.95em" }}>
         <colgroup>
-          <col style={{ width: "46%" }} />
-          <col style={{ width: "27%" }} />
-          <col style={{ width: "27%" }} />
+          <col style={{ width: "36%" }} />
+          <col style={{ width: "32%" }} />
+          <col style={{ width: "32%" }} />
         </colgroup>
         <thead>
           <tr style={{ borderBottom: "1px solid #8a8f98", textAlign: "left" }}>
             <th style={{ fontWeight: 700, padding: "2px 0" }}>Item</th>
-            <th style={{ fontWeight: 700, padding: "2px 4px", textAlign: "right" }}>Qty ordered</th>
-            <th style={{ fontWeight: 700, padding: "2px 0", textAlign: "right" }}>Qty delivered</th>
+            <th style={{ fontWeight: 700, padding: "2px 0 2px 8px", textAlign: "right", fontSize: "0.92em" }}>Qty ordered</th>
+            <th style={{ fontWeight: 700, padding: "2px 0 2px 8px", textAlign: "right", fontSize: "0.92em" }}>Qty delivered</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td style={{ padding: "3px 0" }}>{d.item}</td>
-            <td style={{ padding: "3px 4px", textAlign: "right" }}>{d.ordered}</td>
-            <td style={{ padding: "3px 0", textAlign: "right" }}>{d.delivered}</td>
+            <td style={{ padding: "3px 0 3px 8px", textAlign: "right" }}>{d.ordered}</td>
+            <td style={{ padding: "3px 0 3px 8px", textAlign: "right" }}>{d.delivered}</td>
           </tr>
         </tbody>
       </table>

@@ -5,14 +5,17 @@ import type { DoStep, Lesson, SimStep } from "./types";
 import { adaptEvent, type CheckResult, type SimEvent, type SimHandle, type SimSeed, type StepCtx, type StepEvent } from "./sim";
 import { KEY, PC, readList, writeList } from "./store";
 import { mergeNeeds } from "../win11/ensure";
+import type { SendPreview } from "../win11/types";
 import { resumeWeb } from "../win11/web/webState";
 import { resumeCopilot } from "../win11/copilot/cpState";
 import { SimSlot } from "./SimSlot";
+import { stepAnswers } from "./answers";
 import { OrderBoard } from "./OrderBoard";
 import { PickBoard } from "./PickBoard";
 import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
 import { difmEnd, showNext } from "./difm";
+import { asksForSave, isSaveKey, KEEP_TO_SELF } from "./saveKey";
 
 /* Do it (spec section 6): the hands-on frame around the Windows 11
  * simulator, laid out so the simulated screen gets as much room as the
@@ -135,6 +138,27 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
     return () => clearTimeout(t);
   }, [at, step.kind]);
 
+  /* A step that says "press Ctrl+S": the key is the practice computer's
+   * from the moment the step opens, wherever the keyboard happens to be
+   * (still on Next step, on the page, in Excel's Name Box). */
+  const wantsSave = asksForSave(step);
+  useEffect(() => {
+    if (!wantsSave) return;
+    const key = (e: KeyboardEvent) => {
+      if (!isSaveKey(e)) return;
+      e.preventDefault();
+      const fit = stage.current?.querySelector<HTMLElement>(".w11-fit");
+      if (!fit) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t && fit.contains(t) && !t.closest(KEEP_TO_SELF)) return;
+      e.stopPropagation();
+      fit.focus({ preventScroll: true });
+      fit.dispatchEvent(new KeyboardEvent("keydown", { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, bubbles: true, cancelable: true }));
+    };
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
+  }, [wantsSave, at]);
+
   const markPassed = useCallback(
     (i: number) => {
       setPassed((p) => {
@@ -151,6 +175,29 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
    *  remembered computer's mailbox and files as they are now. */
   const ctxNow = useCallback((): StepCtx => ({ events: events.current, raw: raw.current, mail: handle.current?.mail(), fs: handle.current?.fs(), book: (p?: string) => handle.current?.workbook?.(p) ?? null, doc: (p?: string) => handle.current?.document?.(p) ?? null, teams: handle.current?.teams?.(), web: handle.current?.web?.(), copilot: handle.current?.copilot?.(), screen: handle.current?.screen?.(), now: handle.current?.now?.() }), []);
 
+  /** Asked by Outlook when Send is pressed: a step with holdSend keeps a
+   *  wrong email back, draft open, so it can be put right where it is. */
+  const sendCheck = useCallback(
+    (draft: SendPreview): string | null => {
+      const i = atRef.current;
+      const s = steps[i];
+      if (busyRef.current || passedRef.current[i] || s?.kind !== "sim" || !s.holdSend) return null;
+      return s.holdSend(ctxNow(), draft);
+    },
+    [steps, ctxNow],
+  );
+  /** Asked by Outlook as an email goes: only this step's own colleagues
+   *  may write back to it. */
+  const answers = useCallback(() => stepAnswers(steps, atRef.current), [steps]);
+  const takeHandle = useCallback(
+    (h: SimHandle | null) => {
+      handle.current = h;
+      h?.holdSend?.(sendCheck);
+      h?.answerOnly?.(answers);
+    },
+    [sendCheck, answers],
+  );
+
   const settle = useCallback(
     (r: CheckResult, from: "event" | "button") => {
       if (r.status === "pass") {
@@ -159,6 +206,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       } else if (busyRef.current) return; // let "Do it for me" finish before judging
       else if (r.status === "fail") setMsg({ tone: "fail", text: r.reason });
       else if (r.nudge) setMsg({ tone: "nudge", text: r.nudge });
+      else if (r.clear && from === "event") setMsg((m) => (m?.tone === "nudge" ? null : m));
       else if (from === "button") setMsg({ tone: "nudge", text: "Not yet. Read the What to do line again, then have another go." });
     },
     [at, step, markPassed],
@@ -328,9 +376,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
                 handle.current = h;
                 onEvent(e);
               }}
-              handleRef={(h: SimHandle | null) => {
-                handle.current = h;
-              }}
+              handleRef={takeHandle}
               onReady={setSimOk}
             />
           ) : step.kind === "pick" ? (

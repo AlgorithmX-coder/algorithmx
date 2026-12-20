@@ -152,9 +152,9 @@ const m9: ModuleDefV2 = {
           kind: "choice",
           q: "You drag a file onto a folder while holding Ctrl. What happens?",
           options: [
-            { text: "It is copied: there are two now", correct: true, why: "Ctrl while dragging copies. Drag without it to move." },
             { text: "It is moved, as usual", why: "Ctrl makes it a copy." },
             { text: "It is deleted", why: "Dragging never deletes, unless it is onto the Recycle Bin." },
+            { text: "It is copied: there are two now", correct: true, why: "Ctrl while dragging copies. Drag without it to move." },
           ],
         },
         {
@@ -213,9 +213,9 @@ const m9: ModuleDefV2 = {
           kind: "choice",
           q: "An order is dated 4 January 2027. Which name follows the house way?",
           options: [
-            { text: "2027-01-04 Kent Bakery order.xlsx", correct: true, why: "Year, month, day, then what it is." },
             { text: "04-01-2027 Kent Bakery order.xlsx", why: "Day first. It will not sort into date order." },
             { text: "Kent Bakery order 2027-01-04.xlsx", why: "The date goes at the start, so the list sorts by it." },
+            { text: "2027-01-04 Kent Bakery order.xlsx", correct: true, why: "Year, month, day, then what it is." },
           ],
         },
         {
@@ -228,8 +228,8 @@ const m9: ModuleDefV2 = {
           kind: "choice",
           q: "You rename scan002.pdf with F2 and type only the new words. What happens to .pdf?",
           options: [
-            { text: "It stays on the end", correct: true, why: "F2 chooses the name, not the ending." },
             { text: "It is lost, and the file breaks", why: "File Explorer keeps the ending for you." },
+            { text: "It stays on the end", correct: true, why: "F2 chooses the name, not the ending." },
             { text: "It changes to .docx", why: "The ending only changes if you type a new one." },
           ],
         },
@@ -358,8 +358,8 @@ const m9: ModuleDefV2 = {
           kind: "choice",
           q: "Tom Hale at Harlow Packaging, a supplier, wants a file. How does it go?",
           options: [
-            { text: "Attached as a copy", correct: true, why: "He is outside Northfield, so our links will not open for him." },
             { text: "A link, Recipients can view", why: "A link to our files will not open outside Northfield." },
+            { text: "Attached as a copy", correct: true, why: "He is outside Northfield, so our links will not open for him." },
             { text: "A link, Anyone in my organisation", why: "He is not in our organisation, so it will not open." },
           ],
         },
@@ -432,9 +432,9 @@ const m9: ModuleDefV2 = {
           kind: "choice",
           q: "Emma in HR needs to read the rota, not change it. What do you give her?",
           options: [
-            { text: "Share with Emma, Can view", correct: true, why: "Just her, and just what she needs." },
             { text: "Share with Emma, Can edit", why: "She only needs to read it." },
             { text: "Copy a link for Northfield and send it", why: "That lets the whole company in." },
+            { text: "Share with Emma, Can view", correct: true, why: "Just her, and just what she needs." },
           ],
         },
         {
@@ -447,9 +447,9 @@ const m9: ModuleDefV2 = {
           kind: "choice",
           q: "Two Sarahs come up when you type Sarah. How do you pick?",
           options: [
-            { text: "By the job or company under the name", correct: true, why: "Sarah Patel, Warehouse Supervisor, is the one at Northfield." },
             { text: "The first one in the list", why: "The first one may be outside the company." },
             { text: "Add both, to be safe", why: "Then someone outside has our file." },
+            { text: "By the job or company under the name", correct: true, why: "Sarah Patel, Warehouse Supervisor, is the one at Northfield." },
           ],
         },
       ],

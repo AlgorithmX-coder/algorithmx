@@ -172,10 +172,10 @@ export const SECURED_AUTH: CourseAuthCopy = {
   home: "/cyber-secured",
   courseName: "Cyber Secured",
   copy: {
-    loginTitle: "Sign in to your firm",
-    loginSub: "Use the work email your firm invited.",
+    loginTitle: "Sign in to your company",
+    loginSub: "Use the work email your company invited.",
     signupTitle: "Create your account",
-    signupSub: "Use the work email your firm invited.",
+    signupSub: "Use the work email your company invited.",
     registeredNotice: "Account created. Sign in to open your courses.",
     submitLogin: "Sign in",
     submitSignup: "Create account",
@@ -246,7 +246,9 @@ export const FLOW = {
   code: {
     title: "Check your email",
     subBefore: "We sent a 6-digit code to ",
-    subAfter: ". Type it here to finish creating your account.",
+    /* Neutral: the same screen adds a course to an account the address
+       already has (owner, 2026-12-16). */
+    subAfter: ". Type it here to carry on.",
     label: "6-digit code",
     submit: "Confirm email",
     hint: "It works for 15 minutes. Check your junk folder too.",

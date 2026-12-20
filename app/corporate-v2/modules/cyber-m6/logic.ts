@@ -37,6 +37,13 @@ export type Evidence = {
   coach: string[];
 };
 
+/** Does this request arrive on the iPhone (a text message) rather than on
+ * the computer? Decided by the request's own channel, so the side a
+ * narrow screen shows follows the manifest, never a position in the list. */
+export function arrivesOnPhone(rq: { channel: string }): boolean {
+  return /^(text|sms)\b/i.test(rq.channel.trim());
+}
+
 export const NO_EVIDENCE: Evidence = { mail: [], cards: {}, suppliers: [], orders: [], run: false, searches: [], pdfs: [], people: [], phoneContacts: [], calls: [], sms: false, coach: [] };
 
 /** Digits only, with +44 turned back into 0, so any way of writing a

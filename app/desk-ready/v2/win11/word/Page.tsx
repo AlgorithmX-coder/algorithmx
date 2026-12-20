@@ -15,6 +15,7 @@ import { placeCards, type CardIn } from "./commentPlace";
 import { docIssues, type Issue } from "./spell";
 import type { WordState } from "./state";
 import { WI } from "./wdIcons";
+import { opensAbove } from "./pickPlace";
 
 /* ---------- page geometry (96 px to the inch) ---------- */
 
@@ -210,7 +211,7 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
   const [focused, setFocused] = useState(false);
   const [boxes, setBoxes] = useState<{ x: number; y: number; w: number; h: number }[]>([]);
   const [cmTops, setCmTops] = useState<Record<string, number>>({});
-  const [picker, setPicker] = useState<{ cc: string; x: number; y: number } | null>(null);
+  const [picker, setPicker] = useState<{ cc: string; x: number; y: number; top: number } | null>(null);
   const doc = w.doc;
   const box = pageBox(doc);
   const editable = !w.protectedView && !w.start;
@@ -235,8 +236,13 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
     const { h, m } = box;
     const top = (i: number) => i * (h + PAGE_GAP) + m.t;
     const bottom = (i: number) => i * (h + PAGE_GAP) + h - m.b;
+    // y is the foot of the last block's text. The space between paragraphs
+    // is CSS margin (it collapses, so it is not in offsetHeight): count it,
+    // or the text runs on into the bottom margin of the page.
+    const px = (v: string) => parseFloat(v) || 0;
     let page = 0;
     let y = top(0);
+    let prevMb = 0;
     const next: Record<string, number> = {};
     let forceNew = false;
     for (const el of Array.from(flow.children) as HTMLElement[]) {
@@ -247,13 +253,19 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
         continue;
       }
       const hgt = el.offsetHeight;
-      if (forceNew || (y + hgt > bottom(page) && y > top(page) + 1)) {
+      const first = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null;
+      const last = el.lastElementChild ? getComputedStyle(el.lastElementChild) : null;
+      const mt = first ? px(first.marginTop) : 0;
+      const mb = Math.max(px(getComputedStyle(el).marginBottom), last ? px(last.marginBottom) : 0);
+      const at = y + Math.max(prevMb, mt);
+      if (forceNew || (at + hgt > bottom(page) && y > top(page) + 1)) {
         page++;
         next[bid] = top(page) - y;
         y = top(page);
         forceNew = false;
-      }
+      } else y = at;
       y += hgt;
+      prevMb = mb;
     }
     const n = page + 1;
     setPages((p) => (p === n ? p : n));
@@ -490,7 +502,7 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
       const zb = zr.getBoundingClientRect();
       const k = zr.offsetWidth / (zb.width || 1);
       const sb = span.getBoundingClientRect();
-      setPicker({ cc: span.dataset.cc!, x: (sb.left - zb.left) * k, y: (sb.bottom - zb.top) * k + 2 });
+      setPicker({ cc: span.dataset.cc!, x: (sb.left - zb.left) * k, y: (sb.bottom - zb.top) * k + 2, top: (sb.top - zb.top) * k - 2 });
     } else setPicker(null);
   };
   const onContext = (e: React.MouseEvent) => {
@@ -650,7 +662,7 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
               ))}
             </div>
           )}
-          {picker && <ControlPicker id={id} w={w} cc={picker.cc} x={picker.x} y={picker.y} close={() => setPicker(null)} />}
+          {picker && <ControlPicker id={id} w={w} cc={picker.cc} x={picker.x} y={picker.y} top={picker.top} close={() => setPicker(null)} />}
         </div>
       </div>
     </div>
@@ -778,13 +790,29 @@ function CommentCard({ id, w, c, top }: { id: string; w: WordState; c: WDoc["com
 
 /* ---------- drop-down list and date picker on a form ---------- */
 
-function ControlPicker({ id, w, cc, x, y, close }: { id: string; w: WordState; cc: string; x: number; y: number; close: () => void }) {
+function ControlPicker({ id, w, cc, x, y, top, close }: { id: string; w: WordState; cc: string; x: number; y: number; top: number; close: () => void }) {
   const { ctl } = useSim();
   const ctlDef = w.doc.controls[cc];
   const [month, setMonth] = useState(() => {
     const d = new Date(ctl.now());
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
+  /* Under the box, or above it when the bottom of the window would hide
+   * the dates (a box low on a small screen). `at` is the top it opens at. */
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(y);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const view = el?.closest(".wd-canvas");
+    if (!el || !view || !el.offsetHeight) return;
+    const r = el.getBoundingClientRect();
+    const v = view.getBoundingClientRect();
+    const s = r.height / el.offsetHeight;
+    const screen = (zy: number) => r.top + (zy - at) * s;
+    const h = el.offsetHeight;
+    const next = opensAbove({ boxTop: screen(top + 2), boxBottom: screen(y - 2), h: h * s, viewTop: v.top, viewBottom: v.bottom }) ? top - h : y;
+    if (next !== at) setAt(next);
+  }, [month, y, top, at]);
   if (!ctlDef) return null;
   const pick = (v: string) => {
     ctl.word.setControl(id, cc, v);
@@ -794,7 +822,7 @@ function ControlPicker({ id, w, cc, x, y, close }: { id: string; w: WordState; c
     return (
       <>
         <div className="wd-pick-back" onPointerDown={close} />
-        <div className="wd-pick" style={{ left: x, top: y }} data-sim={`word.cc.list.${cc}`}>
+        <div ref={ref} className="wd-pick" style={{ left: x, top: at }} data-sim={`word.cc.list.${cc}`}>
           {(ctlDef.options ?? []).map((o) => (
             <button key={o} data-sim={`word.cc.option.${o}`} onClick={() => pick(o)}>
               {o}
@@ -810,7 +838,7 @@ function ControlPicker({ id, w, cc, x, y, close }: { id: string; w: WordState; c
   return (
     <>
       <div className="wd-pick-back" onPointerDown={close} />
-      <div className="wd-pick wd-cal" style={{ left: x, top: y }} data-sim={`word.cc.calendar.${cc}`}>
+      <div ref={ref} className="wd-pick wd-cal" style={{ left: x, top: at }} data-sim={`word.cc.calendar.${cc}`}>
         <div className="wd-cal-head">
           <button aria-label="Previous month" data-sim="word.cal.prev" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
             &#8249;

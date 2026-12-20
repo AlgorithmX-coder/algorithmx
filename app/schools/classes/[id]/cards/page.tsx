@@ -164,12 +164,14 @@ export default async function LoginCardsPage({
             <div className="sp-tabs" data-noprint="" role="group" aria-label="Which cards">
               <Link
                 href={`/schools/classes/${id}/cards`}
+                scroll={false}
                 aria-current={onlyNew ? undefined : "true"}
               >
                 All {everyone.length}
               </Link>
               <Link
                 href={`/schools/classes/${id}/cards?who=new`}
+                scroll={false}
                 aria-current={onlyNew ? "true" : undefined}
               >
                 Not signed in yet ({waiting})

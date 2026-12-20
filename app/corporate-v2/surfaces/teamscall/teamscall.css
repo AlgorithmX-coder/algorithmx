@@ -691,6 +691,108 @@
   }
 }
 
+/* A meeting window as narrow as a phone, as the Teams phone app lays it
+ * out: the timer and Leave on the first row, the controls in one row of
+ * equal cells under them (the split chevrons and the separator give way),
+ * the stage filling the window with the participant list under it (the
+ * window scrolls to it) rather than beside it, so the people on the call,
+ * the captions and Leave are on screen together. The More menu opens under
+ * the bar at the window's right edge. Decided by the
+ * window's own width, so every course's meetings follow it. */
+@container tmc (max-width: 600px) {
+  /* the title starts at the left, clear of the caption buttons */
+  .tmc-title {
+    left: 12px;
+    transform: none;
+    max-width: calc(100% - 160px);
+  }
+  .tmc-bar {
+    position: relative;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    padding: 2px 6px 4px 10px;
+  }
+  .tmc-bar-left {
+    order: 1;
+    flex: 1 1 auto;
+  }
+  .tmc-bar-right {
+    order: 2;
+    flex: none;
+  }
+  .tmc-bar-mid {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .tmc-bar .tmc-chev,
+  .tmc-bar .tmc-sep {
+    display: none;
+  }
+  .tmc-bar-mid .tmc-split,
+  .tmc-bar-mid .tmc-more-wrap {
+    min-width: 0;
+    display: flex;
+  }
+  .tmc-bar-mid .tmc-ctl {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 1px;
+  }
+  .tmc-bar-mid .tmc-ctl > span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10.5px;
+  }
+  .tmc-bar-right .tmc-ctl {
+    height: 44px;
+  }
+  .tmc-more-wrap {
+    position: static;
+  }
+  .tmc-menu {
+    top: 100%;
+    right: 6px;
+    width: min(370px, calc(100cqw - 12px));
+  }
+  .tmc-body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .tmc-stage {
+    flex: 1 0 100%;
+  }
+  .tmc-gal {
+    min-height: 120px;
+  }
+  .tmc-captions {
+    max-height: 55%;
+    overflow-y: auto;
+    width: calc(100% - 12px);
+    margin: 4px 6px 6px;
+    padding: 8px 10px;
+  }
+  .tmc-cap {
+    font-size: 13.5px;
+    line-height: 19px;
+  }
+  .tmc-self {
+    width: 96px;
+    height: 56px;
+  }
+  .tmc-panel {
+    flex: none;
+    width: auto;
+  }
+}
+
 /* ---------- incoming call notification ---------- */
 .tmi {
   position: relative;

@@ -9,7 +9,7 @@
 
 import "./outlook.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LEARNER, byApp, initials, type Msg } from "./data";
+import { LEARNER, byApp, initials, type Learner, type Msg } from "./data";
 import { WinCaps } from "./Desktop";
 import { AppIcon, Fl, PdfFile } from "./icons";
 
@@ -53,6 +53,7 @@ export function Outlook({
   onOpen,
   onReport,
   onLink,
+  me = LEARNER,
 }: {
   view: OutlookView;
   setView: (v: Partial<OutlookView>) => void;
@@ -62,6 +63,8 @@ export function Outlook({
   onOpen: (i: number) => void;
   onReport: (i: number, how: "phishing" | "junk") => void;
   onLink: (i: number, href: string) => void;
+  /** The learner the mail is addressed to (inbox/data.ts learnerOf). */
+  me?: Learner;
 }) {
   const emails = byApp("outlook");
   const inFolder = emails.filter((m) => folderOf(m.i) === view.folder).sort((a, b) => b.time.localeCompare(a.time));
@@ -208,7 +211,9 @@ export function Outlook({
               <Fl n="more_horizontal_20_regular" s={20} />
             </span>
           </div>
-          <div className="ibo-panes" data-pane={view.pane}>
+          {/* On a window as narrow as a phone, one pane at a time (outlook.css):
+              the open message with a back arrow to the list, or the list. */}
+          <div className="ibo-panes" data-pane={view.pane} data-show={open ? "read" : "list"}>
             {view.pane && (
               <div className="ibo-folders" role="navigation" aria-label="Folders">
                 <div className="ibo-fp-head">
@@ -217,9 +222,9 @@ export function Outlook({
                 </div>
                 <FolderRow f="inbox" name="Inbox" icon="mail_inbox_20_regular" active={false} n={count("inbox")} onClick={() => pick("inbox")} />
                 <FolderRow f="sent" name="Sent Items" icon="send_20_regular" active={false} n={0} />
-                <div className="ibo-fp-head" title={LEARNER.address}>
+                <div className="ibo-fp-head" title={me.address}>
                   <Fl n="chevron_down_12_regular" s={12} />
-                  <span className="ibo-ellipsis">{LEARNER.address}</span>
+                  <span className="ibo-ellipsis">{me.address}</span>
                 </div>
                 {FOLDERS.map((f) => (
                   <FolderRow
@@ -291,9 +296,18 @@ export function Outlook({
               </div>
             </section>
             <section className="ibo-read" aria-label="Reading pane">
+              {open && (
+                <div className="ibo-back">
+                  <button type="button" className="ibo-ibtn" aria-label={`Back to ${folderName}`} title={`Back to ${folderName}`} onClick={() => setView({ open: null })}>
+                    <Fl n="arrow_forward_20_regular" s={20} style={{ transform: "scaleX(-1)" }} />
+                  </button>
+                  <span className="ibo-ellipsis">{folderName}</span>
+                </div>
+              )}
               {open ? (
                 <Reading
                   m={open}
+                  me={me}
                   today={today}
                   asButton={!!AS_BUTTON[open.i]}
                   junk={folderOf(open.i) === "junk"}
@@ -347,6 +361,7 @@ function FolderRow({ f, name, icon, active, n, onClick }: { f: string; name: str
 
 function Reading({
   m,
+  me,
   today,
   asButton,
   junk,
@@ -357,6 +372,7 @@ function Reading({
   onStatus,
 }: {
   m: Msg;
+  me: Learner;
   today: { day: string; date: string };
   asButton: boolean;
   junk: boolean;
@@ -401,6 +417,14 @@ function Reading({
     leaveT.current = setTimeout(() => setCard(false), 400);
   };
   const keepCard = () => leaveT.current && clearTimeout(leaveT.current);
+  /* A tap or click opens the card at once and keeps it: on a touch screen
+   * the pointer leaves before the click, and that pending close must not
+   * land after it. */
+  const openCard = () => {
+    if (hoverT.current) clearTimeout(hoverT.current);
+    if (leaveT.current) clearTimeout(leaveT.current);
+    setCard(true);
+  };
 
   const linkProps = (href: string) => ({
     href,
@@ -478,13 +502,13 @@ function Reading({
           <Av name={m.from} seed={m.address} s={40} />
           <div className="ibo-card-who">
             <div className="ibo-card-from">
-              <button type="button" className="ibo-person" onPointerEnter={enterName} onPointerLeave={leaveName} onClick={() => setCard(true)}>
+              <button type="button" className="ibo-person" onPointerEnter={enterName} onPointerLeave={leaveName} onClick={openCard}>
                 {m.from}
               </button>
               <span className="ibo-addr">&lt;{m.address}&gt;</span>
             </div>
             <div className="ibo-card-to">
-              To: <span className="ibo-to">{LEARNER.name}</span>
+              To: <span className="ibo-to">{me.name}</span>
             </div>
             {card && (
               <div className="ibo-pcard" role="dialog" aria-label={`Contact card for ${m.from}`} onPointerEnter={keepCard} onPointerLeave={leaveName}>

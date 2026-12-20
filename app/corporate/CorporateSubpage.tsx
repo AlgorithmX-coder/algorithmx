@@ -51,7 +51,7 @@ export default function CorporateSubpage({
       asOf={asOf}
       maps={maps}
       mapsHeading={mapsHeading}
-      asofLine={<>This page sets out our reading of the position as of {asOf}. It is general information for firms, and your own legal advice governs.</>}
+      asofLine={<>This page sets out our reading of the position as of {asOf}. It is general information for companies, and your own legal advice governs.</>}
     >
       {sections.map((s) => (
         <DocSection key={s.heading} title={s.heading}>{s.body}</DocSection>

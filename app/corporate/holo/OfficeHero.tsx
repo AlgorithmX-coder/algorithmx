@@ -8,21 +8,22 @@ import { holoAccent, tilt } from "./fx";
 
 /* The Hologram Office hero (owner 2026-12-05: "the background more full").
  *
- * The film fills the whole hero behind everything, as the homepage's office
- * photograph does (owner pick 2026-12-06, "blue hour over the City"): a tall
- * glass atrium at dusk over the City of London, teal light lines in the
- * ceiling, a few people at the far desks, its pale wall under the words on
- * the left. The film is the
- * REAL HeroVideo (poster, muted, loop, Pause video remembered, still under
- * reduced motion); a wash in the page colour keeps the words readable and
- * the bottom fades into the page.
+ * The film (owner 2026-12-17, "4:59 pm", replacing the 12-06 blue hour
+ * film): a finance manager at the end of the day, golden light, a wall clock
+ * at five to five. An urgent "pay this before 5pm" email lands in her inbox
+ * (an Outlook-style screen composited onto the monitor), she rings to check,
+ * and reports it. Eight seconds, seamless loop, no audio. It sits in the
+ * middle of the hero with its edges dissolving into the page: her inbox
+ * between the words and the portal, the clock and her face above the
+ * portal. The film is the REAL HeroVideo (poster, muted, loop, Pause video
+ * remembered, still under reduced motion).
  *
- * Left: eyebrow, the headline whose accent ("We have your firm covered.")
+ * Left: eyebrow, the headline whose accent ("Train your staff to stop them.")
  * is drawn from coloured points that settle into the gradient type (the DOM
  * text stays underneath for assistive tech and search), the lede with its
  * bold spans, the two CTAs and the trust lines.
  *
- * Right: the portal. The course's real v2 workstation (HeroPortal), on a
+ * Right, lower: the portal. The course's real v2 workstation (HeroPortal), on a
  * glass pane that tilts a little to the pointer, with the tool chips under
  * it. */
 
@@ -56,10 +57,10 @@ export default function OfficeHero({ checkoutLive }: { checkoutLive: boolean }) 
 
   return (
     <section className="hero" id="top" ref={heroRef}>
-      <div className="hbg">
-        <HeroVideo src="/corporate/blue-hour.mp4" poster="/corporate/blue-hour.jpg" />
+      <div className="hbg film459">
+        <HeroVideo src="/corporate/four-fifty-nine.mp4" poster="/corporate/four-fifty-nine.jpg" />
       </div>
-      <div className="wrap hgrid">
+      <div className="wrap hgrid hg459">
         <div className="copy">
           <div className="eyebrow">{H.eyebrow}</div>
           <div className="hwrap" ref={hwrapRef}>

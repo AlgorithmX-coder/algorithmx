@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { GPT } from "./gptIcons";
 import { D } from "./drawn";
-import { ComposerNote, Md, Svg, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
+import { ComposerNote, ComposerStop, Md, Svg, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, showShare, usePrefs, useSim, useToolExtras } from "./extras";
 import { GPT_PREFS, GptAccountMenu, GptSettings, GptSources, GptTemporaryHero, gptCite, type GptTab } from "./ChatGPTExtras";
 import "./chatgpt.css";
@@ -26,20 +26,23 @@ const MODELS = [
 ];
 
 export default function ChatGPT(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote, composerStop } = props;
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(GPT_PREFS);
   const [setTab, setSetTab] = useState<GptTab>("data");
   const [mode, setMode] = useState(0);
-  const [rail, setRail] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(rootRef);
+  const [rail, setRail] = useRail(narrow);
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
+  const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
   const multi = useMultiline(ta, draft, 26);
   const tall = multi || !!attachment || !!webSearch;
-  useAutoGrow(ta, draft, 208, tall);
+  useAutoGrow(ta, draft, 208, tall, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -108,7 +111,7 @@ export default function ChatGPT(props: ToolProps) {
   );
 
   return (
-    <div className="gpt" data-rail={rail ? "open" : "closed"}>
+    <div className="gpt" ref={rootRef} data-narrow={narrow ? "true" : undefined} data-rail={rail ? "open" : "closed"}>
       <aside className="gpt-rail">
         <div className="gpt-rail-head">
           {rail ? (
@@ -188,7 +191,8 @@ export default function ChatGPT(props: ToolProps) {
 
         {empty ? (
           <div className="gpt-hero" data-grow-room>
-            {x.temporary ? <GptTemporaryHero /> : <h1>Where should we begin?</h1>}
+            <div className="tool-give" data-grow-give="2">{x.temporary ? <GptTemporaryHero /> : <h1>Where should we begin?</h1>}</div>
+            {stopEl}
             {composer}
           </div>
         ) : (
@@ -233,6 +237,7 @@ export default function ChatGPT(props: ToolProps) {
             </div>
             <div className="gpt-dock">
               {composerNote && <ComposerNote text={composerNote} />}
+              {stopEl}
               {composer}
               <div className="gpt-disc">ChatGPT is AI and can make mistakes. Check important info.</div>
             </div>

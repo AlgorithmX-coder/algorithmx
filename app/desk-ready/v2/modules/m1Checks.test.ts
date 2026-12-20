@@ -8,6 +8,8 @@ import { northfieldFs, northfieldMail } from "../win11/seed";
 import { applyMail, folderId, type MailState } from "../win11/outlook/mail";
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { findByPath } from "../win11/fs";
+import { createController, freshState } from "../win11/controller";
+import type { EventInput, SendPreview, SimState } from "../win11/types";
 
 /* Module 1's strict checks, with the careless tester's attempts: each must
  * be refused with a reason that names what went wrong and how to fix it. */
@@ -353,6 +355,231 @@ describe("lesson 5: folders, flags and search", () => {
     const r = run("m1-order-report", [ev("linkHovered", { id: "m-docshare", linkId: "sign", href: "https://northfield-supplies.docshare-login.example/sign-in" }), ev("mailReported", { id: "m-docshare", as: "phishing" })]);
     expectPass(r);
     expect(reasonOf(r)).toMatch(/docshare-login\.example/);
+  });
+});
+
+/* ── UAT 18 Dec: a wrong email on the To/Cc/Bcc steps is kept back ── */
+
+describe("lesson 2: Send keeps a wrong email back, draft open", () => {
+  const recount = { subject: "Recount bay C", own: "Hi Sarah, could you recount the pallets in bay C today?" };
+  const preview = (raw: SimEvent): SendPreview => {
+    const { type: _t, t: _n, ...rest } = raw;
+    return rest as unknown as SendPreview;
+  };
+  const hold = (id: string, raw: SimEvent[], draft: SimEvent) => step(id).holdSend!(ctx(raw), preview(draft));
+
+  it("every To/Cc/Bcc step holds a wrong email back", () => {
+    for (const s of ADDRESS_DO.steps) expect((s as SimStep).holdSend, s.id).toBeTypeOf("function");
+  });
+  it("the tester's case: Daniel typed into Cc by hand is kept back, saying to pick him from the list", () => {
+    const raw = [...picked("d1", "to", ADDR.sarah), typed("d1", "cc", ADDR.daniel, ADDR.daniel)];
+    const why = hold("m1-addr-cc", raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }));
+    expect(why).toMatch(/^Not sent yet\./);
+    expect(why).toMatch(/take Daniel off/);
+    /* the step then says the same, and nothing was sent */
+    expectFail(run("m1-addr-cc", [...raw, ev("sendHeld", { draftId: "d1", reason: why })]), /Not sent yet/, /choose Daniel from the list/);
+  });
+  it("the tester's case: Daniel taken off and picked from the list then goes, and passes", () => {
+    const raw = [...picked("d1", "to", ADDR.sarah), typed("d1", "cc", ADDR.daniel, ADDR.daniel), ev("sendHeld", { draftId: "d1", reason: "Not sent yet." }), ev("recipientRemoved", { field: "cc", address: ADDR.daniel, draftId: "d1" }), ...picked("d1", "cc", ADDR.daniel)];
+    expect(hold("m1-addr-cc", raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }))).toBeNull();
+    expectPass(run("m1-addr-cc", [...raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount })]));
+  });
+  it("the right email from the start is never held", () => {
+    const raw = [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.daniel)];
+    expect(hold("m1-addr-cc", raw, sent({ to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }))).toBeNull();
+  });
+  it("other wrong emails are held too: Daniel in To, the other Daniel, no subject", () => {
+    expect(hold("m1-addr-cc", picked("d1", "to", ADDR.sarah, ADDR.daniel), sent({ to: [ADDR.sarah, ADDR.daniel], ...recount }))).toMatch(/Daniel is in To/);
+    expect(hold("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.danielPrice)], sent({ to: [ADDR.sarah], cc: [ADDR.danielPrice], ...recount }))).toMatch(/Daniel Price/);
+    expect(hold("m1-addr-cc", [...picked("d1", "to", ADDR.sarah), ...picked("d1", "cc", ADDR.daniel)], sent({ to: [ADDR.sarah], cc: [ADDR.daniel], subject: "", own: recount.own }))).toMatch(/no subject/);
+  });
+  it("a Reply in place of New mail is held, and told to discard it", () => {
+    expect(hold("m1-addr-cc", picked("d1", "to", ADDR.sarah), sent({ mode: "reply", inReplyTo: "m1-daniel-recount", to: [ADDR.sarah], cc: [ADDR.daniel], ...recount }))).toMatch(/New mail.*Press Discard on this one first/);
+  });
+});
+
+describe("lesson 2 in the practice Outlook: one reply from Sarah, only once it is right", () => {
+  it("a hand-typed Daniel is not sent (draft stays open, no reply); picked from the list it goes, and Sarah answers once", () => {
+    const s0 = step("m1-addr-cc");
+    let st: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
+    const pc = ensure({ fs: st.fs, mail: st.mail }, s0.seed!.needs!, NOW);
+    st = { ...st, fs: pc.fs, mail: pc.mail };
+    const log: SimEvent[] = [];
+    let clock = NOW;
+    const ctl = createController(
+      () => st,
+      (fn) => {
+        st = fn(st);
+      },
+      (e: EventInput) => log.push({ t: log.length + 1, ...(e as object) } as SimEvent),
+      () => clock,
+    );
+    ctl.mail.holdSend((d) => s0.holdSend!(ctx(log, st.mail), d));
+    const w = ctl.mail.open();
+    const pick = (field: "to" | "cc", text: string, address: string) => {
+      ctl.mail.setInput(w, field, text);
+      const p = st.mail.contacts.find((c) => c.address === address)!;
+      ctl.mail.addRecipient(w, field, p, "suggestion");
+    };
+    ctl.mail.compose(w, "new");
+    pick("to", "sar", ADDR.sarah);
+    ctl.mail.setInput(w, "cc", ADDR.daniel);
+    ctl.mail.commitTyped(w, "cc");
+    ctl.mail.updateCompose(w, { subject: "Recount bay C" });
+    ctl.mail.typeBody(w, "Hi Sarah, could you recount the pallets in bay C today?");
+    const olOf = () => st.apps[w] as { compose: { id: string; cc: { address: string }[] } | null };
+
+    ctl.mail.send(w);
+    expect(log.some((e) => e.type === "mailSent")).toBe(false);
+    expect(log.find((e) => e.type === "sendHeld")?.reason).toMatch(/take Daniel off/);
+    expect(olOf().compose?.cc.map((r) => r.address)).toEqual([ADDR.daniel]); // the draft is still open, as it was
+    expect(st.mail.pending).toHaveLength(0);
+
+    ctl.mail.removeRecipient(w, "cc", ADDR.daniel);
+    pick("cc", "dan", ADDR.daniel);
+    ctl.mail.send(w);
+    expect(log.filter((e) => e.type === "mailSent")).toHaveLength(1);
+    expect(olOf().compose).toBeNull();
+    expectPass(s0.check(ctx(log, st.mail)));
+    clock += 60_000;
+    ctl.mail.tick();
+    expect(st.mail.messages.filter((m) => m.from.address === ADDR.sarah && /bay C/.test(m.subject) && m.folder === "inbox")).toHaveLength(1);
+  });
+});
+
+/* ── UAT 18 Dec follow-up: every other Module 1 email step holds a wrong one too ── */
+
+describe("lessons 3 and 4: Send keeps a wrong email back, draft open", () => {
+  const preview = (raw: SimEvent): SendPreview => {
+    const { type: _t, t: _n, ...rest } = raw;
+    return rest as unknown as SendPreview;
+  };
+  const hold = (id: string, draft: SimEvent, raw: SimEvent[] = []) => step(id).holdSend!(ctx(raw), preview(draft));
+  const sarah = { mode: "reply", inReplyTo: "m-sarah-4417", to: [ADDR.sarah] };
+  const ts = { to: [ADDR.priya], subject: "Timesheet 23-11-2026", own: "Hi Priya, last week's timesheet is attached." };
+
+  it("every Module 1 step that sends an email holds a wrong one", () => {
+    const sends = [...ADDRESS_DO.steps, ...REPLY_DO.steps, ...FILES_DO.steps].filter((s) => s.id !== "m1-files-save");
+    expect(sends).toHaveLength(11);
+    for (const s of sends) expect((s as SimStep).holdSend, s.id).toBeTypeOf("function");
+  });
+  it("Sarah: a message that leaves out Tom's invoice is kept back, saying what to add; once added it goes and passes", () => {
+    const why = hold("m1-reply-sarah", sent({ ...sarah, own: "Thanks Sarah, I've seen this. I'll check it." }));
+    expect(why).toMatch(/^Not sent yet. Your message does not say it is against Tom's invoice/);
+    expect(why).not.toMatch(/Discard/);
+    expectFail(run("m1-reply-sarah", [ev("sendHeld", { draftId: "d1", reason: why })]), /Not sent yet/);
+    const good = sent({ ...sarah, own: "Thanks Sarah, I've seen this. I'll check it against Tom's invoice." });
+    expect(hold("m1-reply-sarah", good)).toBeNull();
+    expectPass(run("m1-reply-sarah", [ev("sendHeld", { draftId: "d1", reason: why }), good]));
+  });
+  it("the wrong button, or an answer to the wrong email, is kept back with nothing sent, and told to discard it", () => {
+    const own = "Thanks Sarah, I'll check it against Tom's invoice.";
+    const all = hold("m1-reply-sarah", sent({ ...sarah, mode: "replyAll", cc: [ADDR.daniel], own }));
+    expect(all).toMatch(/You pressed Reply all, so Daniel would get it too/);
+    expect(all).toMatch(/Press Discard on this one first.$/);
+    expect(hold("m1-reply-all", sent({ mode: "reply", inReplyTo: "m1-kent-thursday", to: [ADDR.imran], own: "Hello Imran, by 7am on Thursday." }))).toMatch(/only Imran would get it.*Press Discard/);
+    expect(hold("m1-reply-sarah", sent({ ...sarah, inReplyTo: "m-sarah-dn", own }))).toMatch(/That answers "Delivery note DN-77790".*Press Discard on this one first/);
+  });
+  it("timesheet: the wrong week is kept back, saying to take it off and attach the right one", () => {
+    const why = hold("m1-files-timesheet", sent({ ...ts, attachments: ["Timesheet 16-11-2026.xlsx"] }));
+    expect(why).toMatch(/^Not sent yet. That is the timesheet for the week of 16 November/);
+    expect(why).toMatch(/Take it off \(the small x on it\), then attach Timesheet 23-11-2026, from Documents > Timesheets, and press Send\.$/);
+    expect(hold("m1-files-timesheet", sent({ ...ts }))).toBe("Not sent yet. Nothing is attached yet. Attach Timesheet 23-11-2026, from Documents > Timesheets, then press Send.");
+    expect(hold("m1-files-timesheet", sent({ ...ts, attachments: ["Timesheet 23-11-2026.xlsx"] }))).toBeNull();
+  });
+  it("Daniel's timesheet and Imran's letter: the wrong file is kept back; the right one goes", () => {
+    const d = { mode: "reply", inReplyTo: "m1-daniel-ts14", to: [ADDR.daniel], own: "Hi Daniel, here it is, attached." };
+    expect(hold("m1-files-reply-attach", sent({ ...d, attachments: ["Timesheet 23-11-2026.xlsx"] }))).toMatch(/^Not sent yet. That is last week's timesheet.*Take it off/);
+    expect(hold("m1-files-reply-attach", sent({ ...d, attachments: ["Timesheet 14-11-2026.txt"] }))).toBeNull();
+    const letter = { to: [ADDR.imran], subject: "Your letter", own: "Hello Imran, here is a copy of our letter, attached." };
+    expect(hold("m1-files-letter", sent({ ...letter, attachments: ["Letter to Oak Street Deli.pdf"] }))).toMatch(/data breach.*Take it off/);
+    expect(hold("m1-files-letter", sent({ ...letter, attachments: ["Letter to Kent Bakery.pdf"] }))).toBeNull();
+  });
+  it("forward: the invoice taken off is kept back, and told to discard and forward again", () => {
+    const why = hold("m1-forward", sent({ mode: "forward", forwardOf: "m-tom-invoice", to: [ADDR.priya], attachments: [], own: "Hi Priya, here is Tom's invoice." }), picked("d1", "to", ADDR.priya));
+    expect(why).toMatch(/^Not sent yet. The invoice has been taken off this one, so Priya would not get it. Press Discard on this one/);
+  });
+  it("a wrong email that was really sent (no hold) still gets the old wording", () => {
+    expectFail(run("m1-files-timesheet", [sent({ ...ts, attachments: ["Timesheet 16-11-2026.xlsx"] })]), /Send it again with Timesheet 23-11-2026/);
+  });
+});
+
+describe("lesson 4 in the practice Outlook: the wrong file is not sent, the right one gets one answer", () => {
+  function play() {
+    const s0 = step("m1-files-timesheet");
+    let st: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
+    const pc = ensure({ fs: st.fs, mail: st.mail }, s0.seed!.needs!, NOW);
+    st = { ...st, fs: pc.fs, mail: pc.mail };
+    const log: SimEvent[] = [];
+    const clock = { now: NOW };
+    const ctl = createController(
+      () => st,
+      (fn) => {
+        st = fn(st);
+      },
+      (e: EventInput) => log.push({ t: log.length + 1, ...(e as object) } as SimEvent),
+      () => clock.now,
+    );
+    ctl.mail.holdSend((d) => s0.holdSend!(ctx(log, st.mail), d));
+    const w = ctl.mail.open();
+    ctl.mail.compose(w, "new");
+    ctl.mail.addRecipient(w, "to", st.mail.contacts.find((c) => c.address === ADDR.priya)!, "suggestion");
+    ctl.mail.updateCompose(w, { subject: "Timesheet 23-11-2026" });
+    ctl.mail.typeBody(w, "Hi Priya, last week's timesheet is attached.");
+    const file = (name: string) => findByPath(st.fs, `Documents/Timesheets/${name}`)!.id;
+    const compose = () => (st.apps[w] as { compose: { id: string; attachments: { id: string; name: string }[] } | null }).compose;
+    return { s0, ctl, w, log, clock, file, compose, mail: () => st.mail };
+  }
+  const priyaAnswers = (m: MailState) => m.messages.filter((x) => x.folder === "inbox" && x.from.address === ADDR.priya && x.id.startsWith("m-priya-thanks"));
+
+  it("the wrong week is held with the draft open; swapped for the right one it goes, and Priya answers once", () => {
+    const p = play();
+    p.ctl.mail.attachNode(p.w, p.file("Timesheet 16-11-2026.xlsx"));
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "mailSent")).toBe(false);
+    expect(p.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/week of 16 November/);
+    expect(p.compose()?.attachments.map((a) => a.name)).toEqual(["Timesheet 16-11-2026.xlsx"]);
+    expect(p.mail().pending).toHaveLength(0);
+
+    p.ctl.mail.removeAttachment(p.w, p.compose()!.attachments[0].id);
+    p.ctl.mail.attachNode(p.w, p.file("Timesheet 23-11-2026.xlsx"));
+    p.ctl.mail.send(p.w);
+    expect(p.log.filter((e) => e.type === "mailSent")).toHaveLength(1);
+    expect(p.compose()).toBeNull();
+    expectPass(p.s0.check(ctx(p.log, p.mail())));
+    p.clock.now += 60_000;
+    p.ctl.mail.tick();
+    expect(priyaAnswers(p.mail())).toHaveLength(1);
+  });
+  it("a held draft is cleared when the step is put back (and by Do it for me): no stray copy in Drafts", () => {
+    const p = play();
+    p.ctl.mail.attachNode(p.w, p.file("Timesheet 16-11-2026.xlsx"));
+    p.ctl.mail.send(p.w);
+    const id = p.compose()!.id;
+    /* clicking away parks it in Drafts, as Outlook does */
+    p.ctl.mail.compose(p.w, "new");
+    expect(p.mail().messages.some((m) => m.id === id && m.folder === "drafts")).toBe(true);
+    p.ctl.mail.dropHeld();
+    expect(p.mail().messages.some((m) => m.id === id)).toBe(false);
+    /* and a held draft still open in its window goes too */
+    const q = play();
+    q.ctl.mail.attachNode(q.w, q.file("Timesheet 16-11-2026.xlsx"));
+    q.ctl.mail.send(q.w);
+    expect(q.compose()).not.toBeNull();
+    q.ctl.mail.dropHeld();
+    expect(q.compose()).toBeNull();
+    expect(q.mail().messages.filter((m) => m.folder === "drafts")).toHaveLength(0);
+  });
+  it("a draft that was held, put right and sent stays in Sent Items", () => {
+    const p = play();
+    p.ctl.mail.attachNode(p.w, p.file("Timesheet 16-11-2026.xlsx"));
+    p.ctl.mail.send(p.w);
+    p.ctl.mail.removeAttachment(p.w, p.compose()!.attachments[0].id);
+    p.ctl.mail.attachNode(p.w, p.file("Timesheet 23-11-2026.xlsx"));
+    const id = p.compose()!.id;
+    p.ctl.mail.send(p.w);
+    p.ctl.mail.dropHeld();
+    expect(p.mail().messages.find((m) => m.id === id)?.folder).toBe("sent");
   });
 });
 

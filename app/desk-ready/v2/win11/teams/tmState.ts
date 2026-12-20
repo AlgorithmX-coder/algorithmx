@@ -458,19 +458,45 @@ export function applyTeams(t: TeamsState, a: TeamsAction): TeamsResult {
     case "tick": {
       const due = t.pending.filter((p) => p.dueAt <= a.now);
       if (!due.length) return { teams: t, ok: true, ids: [] };
-      let teams: TeamsState = { ...t, pending: t.pending.filter((p) => p.dueAt > a.now) };
-      const ids: string[] = [];
-      for (const p of due) {
-        const msg = { ...p.msg, time: p.dueAt };
-        if (p.chatId) teams = patchChat(teams, p.chatId, (c) => ({ ...c, messages: [...c.messages, msg], unread: c.unread + 1 }));
-        else if (p.channelId && p.postId) teams = patchChannel(teams, p.channelId, (c) => ({ ...c, unread: c.unread + 1, posts: c.posts.map((x) => (x.id === p.postId ? { ...x, replies: [...x.replies, msg] } : x)) }));
-        ids.push(msg.id);
-      }
-      return { teams, ok: true, ids };
+      return { ...deliver({ ...t, pending: t.pending.filter((p) => p.dueAt > a.now) }, due, (p) => p.dueAt), ok: true };
     }
     case "meeting":
       return { teams: { ...t, meeting: a.run }, ok: true, ids: [] };
   }
+}
+
+/** Answers put in their chat (or under their channel post), each unread. */
+function deliver(t: TeamsState, list: TPending[], time: (p: TPending) => number): { teams: TeamsState; ids: string[] } {
+  let teams = t;
+  const ids: string[] = [];
+  for (const p of list) {
+    const msg = { ...p.msg, time: time(p) };
+    if (p.chatId) teams = patchChat(teams, p.chatId, (c) => ({ ...c, messages: [...c.messages, msg], unread: c.unread + 1 }));
+    else if (p.channelId && p.postId) teams = patchChannel(teams, p.channelId, (c) => ({ ...c, unread: c.unread + 1, posts: c.posts.map((x) => (x.id === p.postId ? { ...x, replies: [...x.replies, msg] } : x)) }));
+    ids.push(msg.id);
+  }
+  return { teams, ids };
+}
+
+/* The Teams side of Outlook's settlePending (outlook/storyTimes.ts). A
+ * colleague's answer still on its way when the learner moved on popped up
+ * over the next step (Sarah's printer answer over Tom's credit-note email),
+ * and late: the new step's clock starts again, so it waited as long as the
+ * learner took on the step before. So when a step starts, every answer that
+ * is not this step's own, and any sent after this step's now, is put
+ * straight in its chat, unread but with no pop-up, as if it came in between
+ * the steps. It is dated when it was due, or now if that is later than now,
+ * but never before the message it answers. An answer to this step's own
+ * message (the page reloaded mid-step) keeps coming as it would.
+ * `own`: the ids of the chat rules this step brings. */
+export function settleTeamsPending(t: TeamsState, now: number, own: readonly string[]): TeamsState {
+  if (!t.pending.length) return t;
+  const sentAt = (p: TPending) => p.dueAt - (t.rules.find((r) => r.id === p.ruleId)?.delayMs ?? 0);
+  const keep = t.pending.filter((p) => own.includes(p.ruleId) && sentAt(p) <= now);
+  if (keep.length === t.pending.length) return t;
+  const has = (id: string) => t.chats.some((c) => c.messages.some((m) => m.id === id)) || t.teams.some((tm) => tm.channels.some((c) => c.posts.some((x) => x.replies.some((m) => m.id === id))));
+  const arrived = t.pending.filter((p) => !keep.includes(p) && !has(p.msg.id));
+  return deliver({ ...t, pending: keep }, arrived, (p) => Math.max(sentAt(p), Math.min(p.dueAt, now))).teams;
 }
 
 export function teamsReducer(t: TeamsState, a: TeamsAction): TeamsState {

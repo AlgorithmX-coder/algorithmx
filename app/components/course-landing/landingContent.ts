@@ -14,8 +14,14 @@
  * (app/ai-cleared/engine/courses.ts), the sign-in doors or the /corporate
  * page. "{price}" is replaced with the catalogue price on the page.
  *
- * Client-safe: plain data, no imports beyond types.
+ * AI Cleared's module count and length come from app/ai-cleared/salesFacts.ts,
+ * the one place they are set for every sales page.
+ *
+ * Client-safe: plain data, no imports beyond types and that plain constant.
  */
+
+import { ClearedCountWord, ClearedLength, clearedCountWord, clearedLength, clearedModuleRange } from "@/app/ai-cleared/salesFacts";
+import { FLUENT_SALES, FluentCoreWord, fluentCoreWord, fluentFinishTitle, fluentLeastLength, fluentModuleCount, fluentModuleRange, fluentPickWord, fluentTitle } from "@/app/ai-fluent/salesFacts";
 
 export type LandingSlug = "ai-cleared" | "ai-fluent" | "cyber-awareness";
 
@@ -103,14 +109,14 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     word: ["AI", "Cleared"],
     meta: {
       title: "AI Cleared | AlgorithmX",
-      description: "Use AI tools at work safely and with confidence. Five short modules on what is safe to paste and into which account, how to get the answer when the data cannot go in, and how to check what comes back, practised in a live AI sandbox on invented data.",
+      description: `Use AI tools at work safely and with confidence. ${ClearedCountWord} short modules on what is safe to paste and into which account, how to get the answer when the data cannot go in, and how to check what comes back, practised in a live AI sandbox on invented data.`,
     },
     photo: { jpg: "/corporate/desk-row.jpg", webp: "/corporate/desk-row.webp", position: "70% center" },
     hero: {
       eyebrow: "// AI at work · What is safe to paste",
       h1: ["Use AI at work with ", "confidence."],
-      lead: "teaches you what is safe to type into an AI tool and into which account, how to get the result you need when the data cannot go in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in five short modules.",
-      trust: ["Five modules, about 90 minutes", "A live AI sandbox"],
+      lead: `teaches you what is safe to type into an AI tool and into which account, how to get the result you need when the data cannot go in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in ${clearedCountWord} short modules.`,
+      trust: [`${ClearedCountWord} modules, ${clearedLength}`, "A live AI sandbox"],
       caption: "The course you learn on. It runs in your browser.",
       shots: [
         {
@@ -170,16 +176,16 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     learn: {
-      h2: ["Five modules, ", "everything you need to use AI safely."],
-      lede: "In the order you need them, each about twenty minutes. Every module ends with five questions, and four right completes it.",
+      h2: [`${ClearedCountWord} modules, `, "everything you need to use AI safely."],
+      lede: `In the order you need them, ${clearedModuleRange} minutes each. Every module but the last ends with five questions, and four right completes it. The last ends with ten, and eight right completes the course.`,
       finale: {
         tag: "The final check",
         title: "Ten questions to finish",
-        text: "Module 5 closes the course with ten questions drawn from all five modules, four of them from the desk closest to your job.",
+        text: `The last module closes the course with ten questions drawn from all ${clearedCountWord} modules, four of them from the desk closest to your job.`,
       },
     },
     how: {
-      h2: ["Twenty minutes at a time, ", "in a real AI tool."],
+      h2: [`${clearedModuleRange} minutes at a time, `, "in a real AI tool."],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {
@@ -212,12 +218,12 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
           text: "Your course home shows every module you have finished and takes you straight to the next one.",
           cap: "Your course home, saved as you go",
           file: "how-home",
-          alt: "The AI Cleared course home: a progress ring, the five modules with the finished ones ticked, and a button to carry on.",
+          alt: `The AI Cleared course home: a progress ring, the ${clearedCountWord} modules with the finished ones ticked, and a button to carry on.`,
         },
       ],
     },
     included: [
-      ["All five modules and the final check", "From what happens to what you type, through getting the answer without the data, to what to do on the day something has already gone in."],
+      [`All ${clearedCountWord} modules and the final check`, "From what happens to what you type, through getting the answer without the data, to what to do on the day something has already gone in."],
       ["A live AI sandbox", "Practise in a copy of Copilot, ChatGPT, Gemini or Claude, on invented data."],
       ["Checked as you go", "Every prompt marked the moment you send it, with the reason in plain words."],
       ["Your progress saved", "Every module you finish is kept on your course home."],
@@ -239,14 +245,14 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
       {
         q: "How long does it take?",
-        a: "About 90 minutes in all, in five modules of around twenty minutes. Each module saves as you go, so you can take it in sittings.",
+        a: `${ClearedLength} in all, in ${clearedCountWord} modules of ${clearedModuleRange} minutes each. Each module saves as you go, so you can take it in sittings.`,
       },
       FAQ_FIRM,
       FAQ_PRICE,
     ],
     close: {
       h2: ["Ready to use AI ", "with confidence?"],
-      text: "Five short modules, a live sandbox and a clear rule for every AI account.",
+      text: `${ClearedCountWord} short modules, a live sandbox and a clear rule for every AI account.`,
     },
   },
 
@@ -255,39 +261,39 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     word: ["AI", "Fluent"],
     meta: {
       title: "AI Fluent | AlgorithmX",
-      description: "Get real work done with AI. Nine short modules on prompting that works, the five workflows and checking as a habit, practised on everyday office tasks, with a prompt playbook to keep.",
+      description: `Get real work done with AI. ${fluentModuleCount} short modules in all: everyone takes the ${fluentCoreWord} core ones and the finish, and picks at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work they do. Practised on everyday office tasks, with a prompt playbook to keep.`,
     },
     photo: { jpg: "/corporate/aisle.jpg", webp: "/corporate/aisle.webp", position: "62% center" },
     hero: {
       eyebrow: "// AI at work · Prompting and workflows",
       h1: ["Get real work done ", "with AI."],
-      lead: "teaches prompting that works, the five workflows (summarise, draft, analyse, research and automate) and checking as a habit, all practised on the kind of tasks you already do. You keep a playbook of the prompts that worked.",
-      trust: ["Nine modules, about 3 hours", "A prompt playbook to keep"],
+      lead: `starts with ${fluentCoreWord} core modules on asking, giving the tool the right material, checking and handing over a whole job. Then you pick at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work you do. You keep a playbook of the prompts that worked.`,
+      trust: [`${fluentModuleCount} short modules, ${fluentLeastLength}`, "A prompt playbook to keep"],
       caption: "The course you learn on. It runs in your browser.",
       shots: [
         {
           id: "brief",
           label: "The brief",
           file: "hero-brief",
-          alt: "AI Fluent Module 1 in a copy of Excel: an aged debtors sheet, and the coach setting the task of turning a weak prompt into a fluent one in three sends.",
+          alt: "AI Fluent Module 2 in a copy of Excel: February's supplier invoice sheet, and the brief to fix a saved request so its first answer needs no fixing by hand.",
         },
         {
           id: "prompt",
           label: "Better prompts",
           file: "hero-prompt",
-          alt: "AI Fluent Module 2 in a copy of Copilot: a supplier statement attached, a one-line question and its reply, and the coach showing how one more element changes the answer.",
+          alt: "AI Fluent Module 2 in a copy of Copilot: a request for five short points for two new agency cleaners, the answer, and the coach marking the send Fluent on reader, format, length and material.",
         },
         {
           id: "summarise",
           label: "Summarise",
           file: "hero-summarise",
-          alt: "AI Fluent Module 4 in a copy of Word: the month-end commentary on debtors, with Copilot open beside it and the coach setting the summary task.",
+          alt: "AI Fluent Module 6 in a copy of Copilot: an answer drawn from three expenses files, with the line that cites a page 6 that does not exist found and marked.",
         },
         {
           id: "research",
           label: "Research",
           file: "hero-research",
-          alt: "AI Fluent Module 7: a researched reply in Copilot with its sources, and the coach asking you to check which of them are real.",
+          alt: "AI Fluent Module 9 in a copy of Copilot: an answer on minimum pay with a link for each point, and last year's rate for Saturday staff found and marked.",
         },
       ],
     },
@@ -295,43 +301,43 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       h2: ["For everyone who uses AI at work ", "and wants more from it."],
       lede: "Used like a search box, an AI tool fills every gap with an average. AI Fluent shows you how to brief it like a colleague, so the first reply is close and the next one is right.",
       fact: {
-        big: "8",
-        text: "role desks to practise on, from finance, legal and HR to sales, support, operations, IT and leadership, plus a general desk.",
+        big: String(fluentModuleCount),
+        text: `short modules in all: the ${fluentCoreWord} core ones, the finish, and ${FLUENT_SALES.choosable} to pick from by the work you do.`,
       },
       rows: [
         {
           tag: "Getting average answers",
           situation: "You use AI already, and the replies need a lot of fixing.",
-          outcome: "Write prompts that carry the reader, the format and the constraints, so the first reply is close.",
+          outcome: `You practise it in ${fluentTitle(102)}, a core module.`,
         },
         {
           tag: "Long documents",
           situation: "Reports, threads and spreadsheets land on your desk every week.",
-          outcome: "Turn a long document into the one page a named reader needs.",
+          outcome: `You can pick ${fluentTitle(202)}.`,
         },
         {
           tag: "Writing all day",
           situation: "Emails, letters and updates fill your day.",
-          outcome: "Get a first draft that says the one thing it has to say, then fix it in one turn.",
+          outcome: `You can pick ${fluentTitle(201)}, and ${fluentTitle(204)}.`,
         },
         {
           tag: "Checking the answer",
           situation: "You want to know when to trust what the tool tells you.",
-          outcome: "Make the two-minute check a reflex, and know which sources are real.",
+          outcome: `You practise it in ${fluentTitle(104)}, a core module.`,
         },
       ],
     },
     learn: {
-      h2: ["Nine modules, ", "from first prompt to your own real task."],
-      lede: "Prompting first, then the five workflows, then a real piece of your own work. Each module is about twenty minutes and ends with five questions.",
+      h2: [`${FluentCoreWord} core modules, then your pick, `, "then your own job."],
+      lede: `The ${fluentCoreWord} core modules first, then at least ${fluentPickWord} you pick by the work you do, then a real piece of your own work. Each module takes ${fluentModuleRange} minutes, and each before the last ends with five questions.`,
       finale: {
         tag: "The final task",
-        title: "Your real task",
-        text: "Module 9: one complete piece of work on your own desk, from brief to checked output, with the prompt saved to your playbook and ten questions to finish.",
+        title: fluentFinishTitle,
+        text: "The last module: one real piece of your own work, from brief to checked result, then the final assessment.",
       },
     },
     how: {
-      h2: ["Twenty minutes at a time, ", "on the tasks you already do."],
+      h2: ["One short module at a time, ", "on the tasks you already do."],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {
@@ -340,23 +346,23 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
           text: "A short page in plain English, with examples of what a good prompt carries and what changes when it does.",
           cap: "Learn: one idea at a time",
           file: "how-learn",
-          alt: "An AI Fluent Learn page: eight things a prompt can say, from role and reader to task and format, each with an example.",
+          alt: "An AI Fluent Learn page: four jobs an AI tool does well with long files, each with what it is good for.",
         },
         {
           id: "practise",
           label: "Practise on real work",
-          text: "Brief the tool on a realistic task in Copilot, Word, Excel, Outlook or Teams. Each send is scored on the rubric the moment you send it.",
-          cap: "Practise: a real task, scored as you send",
+          text: "Your AI gives an answer with mistakes in it. You check it against the papers it was given, find what is wrong and put it right.",
+          cap: "Practise: find what is wrong, put it right",
           file: "how-practise",
-          alt: "An AI Fluent practice in a copy of Excel: the month-end aged debtors sheet and the brief from the finance director.",
+          alt: "An AI Fluent practice in a copy of Copilot: a complaints log with the one complaint the summary left out highlighted, and the coach confirming it was found.",
         },
         {
           id: "prove",
           label: "Prove it",
-          text: "Five questions at the end of every module, each answered with the reason. Four right and the module is done.",
+          text: "Five questions at the end of each module, each answered with the reason; four right and the module is done. The last module ends with the final assessment: ten questions, eight to pass.",
           cap: "Prove: five questions, each with its reason",
           file: "how-prove",
-          alt: "An AI Fluent Prove question on fixing the prompt rather than the output.",
+          alt: "An AI Fluent Prove question: a summary says all 40 returns were checked but the sheet has 43 rows; the right answer is chosen, with the reason.",
         },
         {
           id: "keep",
@@ -364,14 +370,14 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
           text: "Save the prompts that worked to your own playbook, private to you, and find them again on your course home.",
           cap: "Your course home and your playbook",
           file: "how-home",
-          alt: "The AI Fluent course home: a progress ring, the nine modules with the finished ones ticked, and the prompt playbook.",
+          alt: "The AI Fluent course home: Module 4 ready to resume, a progress ring at 30 per cent, the core modules with the finished ones ticked, and one prompt saved to the playbook.",
         },
       ],
     },
     included: [
-      ["All nine modules and the final task", "Prompting, the five workflows, checking, and a real task on your own desk."],
+      [`All ${fluentModuleCount} modules and the final task`, `The ${fluentCoreWord} core modules, at least ${fluentPickWord} you pick by the work you do, and a real piece of your own work.`],
       ["Practice on real-looking work", "Copilot, ChatGPT, Gemini and Claude, with Word, Excel, Outlook and Teams."],
-      ["Scored as you go", "Every send marked on the rubric, with what to change."],
+      ["Checked as you go", "Each practice marks what you got right and what you missed."],
       ["Your prompt playbook", "The prompts that worked, saved and private to you."],
       ["Nothing to install", "Any laptop or desktop with a web browser."],
     ],
@@ -387,14 +393,14 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
       {
         q: "What happens to what I type in the practice?",
-        a: "The course runs entirely on invented clients, colleagues and messages. Practice chats are never stored: the course keeps your progress and scores, and a prompt only if you save it to your own playbook, which is private to you.",
+        a: `Most of the course runs on invented companies, people and messages. What you type reaches the AI model in three places: the practices in Module 1, ${fluentTitle(101)}, and Module 2, ${fluentTitle(102)}, where you write to the AI about practice material, and the last module, where you write a request for a piece of your own work, with square brackets in place of real details, like [client name]. Before a send reaches the model, our server checks it and stops one that looks like it holds a real email address, mobile number, National Insurance number, sort code, account number or card number. It cannot spot every kind of personal data, so keep to the practice material. We do not store your practice chats: the course keeps your progress and scores, your tool and the modules you picked, your notes, and a prompt only if you save it to your own playbook, which is private to you.`,
       },
       FAQ_FIRM,
       FAQ_PRICE,
     ],
     close: {
       h2: ["Ready to get more ", "from AI?"],
-      text: "Nine short modules, real tasks to practise on and a playbook you keep.",
+      text: `${fluentModuleCount} short modules in all, real tasks to practise on and a playbook you keep.`,
     },
   },
 

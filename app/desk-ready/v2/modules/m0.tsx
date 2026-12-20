@@ -151,8 +151,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "You click a folder once and nothing opens. Why?",
           options: [
-            { text: "The folder is broken", why: "Nothing is wrong with it. It just needs opening." },
             { text: "One click only selects it", correct: true, why: "Selecting is one click. Opening is a double-click, or a click and then Enter." },
+            { text: "The folder is broken", why: "Nothing is wrong with it. It just needs opening." },
             { text: "The mouse needs charging", why: "If the pointer moves, the mouse is working fine." },
           ],
         },
@@ -160,8 +160,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "The mouse reaches the edge of the desk. What do you do?",
           options: [
-            { text: "Lift it and put it back in the middle", correct: true, why: "The pointer stays put while the mouse is in the air, so you can carry on." },
             { text: "Push everything on the desk out of the way", why: "You would run out of desk again soon after." },
+            { text: "Lift it and put it back in the middle", correct: true, why: "The pointer stays put while the mouse is in the air, so you can carry on." },
             { text: "Shake the mouse to reset the pointer", why: "Shaking it only moves the pointer about." },
           ],
         },
@@ -212,8 +212,8 @@ const m0: ModuleDefV2 = {
           q: "How do you type one capital letter?",
           options: [
             { text: "Press Caps Lock, then the letter", why: "Caps Lock leaves every letter after it in capitals, until you turn it off." },
-            { text: "Hold Shift and press the letter", correct: true, why: "Shift gives one capital, then you are back to small letters." },
             { text: "Press the letter twice", why: "That just types the letter twice." },
+            { text: "Hold Shift and press the letter", correct: true, why: "Shift gives one capital, then you are back to small letters." },
           ],
         },
         {
@@ -232,8 +232,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "Where is @ on most UK keyboards?",
           options: [
-            { text: "Shift and the ' key, next to Enter", correct: true, why: "That is the UK layout." },
             { text: "Shift and the number 2, at the top", why: "That is where it is on American keyboards, which trips people up." },
+            { text: "Shift and the ' key, next to Enter", correct: true, why: "That is the UK layout." },
             { text: "On its own key, by the space bar", why: "There is no @ key of its own on a UK keyboard." },
           ],
         },
@@ -293,8 +293,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "You minimised File Explorer. Where has it gone?",
           options: [
-            { text: "It has been closed and lost", why: "Minimise only hides it. Nothing is lost." },
             { text: "It is on the taskbar, still open", correct: true, why: "Click it on the taskbar to bring it back." },
+            { text: "It has been closed and lost", why: "Minimise only hides it. Nothing is lost." },
             { text: "It has moved to the desktop", why: "It is not on the desktop, just tucked away on the taskbar." },
           ],
         },
@@ -302,9 +302,9 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "Notepad is hidden behind File Explorer. How do you get to it?",
           options: [
-            { text: "Click Notepad on the taskbar", correct: true, why: "The taskbar brings any open program to the front." },
             { text: "Close File Explorer first, then look for it", why: "There is no need to close anything." },
             { text: "Restart the computer and open it again", why: "Far too much: one click does it." },
+            { text: "Click Notepad on the taskbar", correct: true, why: "The taskbar brings any open program to the front." },
           ],
         },
       ],
@@ -413,8 +413,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "Which file name will you find most easily next month?",
           options: [
-            { text: "Untitled", why: "Every new Notepad file starts as Untitled, so you will have lots of them." },
             { text: "Timesheet 14-11-2026", correct: true, why: "It says what it is and when." },
+            { text: "Untitled", why: "Every new Notepad file starts as Untitled, so you will have lots of them." },
             { text: "new new FINAL (2)", why: "It says nothing about what it is or when, and \"final\" rarely is." },
           ],
         },
@@ -428,9 +428,9 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "You type invoice 4420 in the search box, all in small letters. What happens?",
           options: [
-            { text: "It finds Invoice 4420", correct: true, why: "Search does not mind small or capital letters. A file's name, though, must be typed exactly when you save it." },
             { text: "Nothing, because the I should be a capital", why: "Search is the one place capitals do not matter." },
             { text: "It shows an error message", why: "There is nothing wrong with searching in small letters." },
+            { text: "It finds Invoice 4420", correct: true, why: "Search does not mind small or capital letters. A file's name, though, must be typed exactly when you save it." },
           ],
         },
       ],
@@ -471,8 +471,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "What matters most when you are learning to type?",
           options: [
-            { text: "Typing as fast as you can", why: "Speed with mistakes means fixing them afterwards, which is slower." },
             { text: "Getting it right", correct: true, why: "Accuracy first. Speed follows with practice." },
+            { text: "Typing as fast as you can", why: "Speed with mistakes means fixing them afterwards, which is slower." },
             { text: "Looking at your fingers", why: "Try to look at the screen. It feels slow at first but pays off." },
           ],
         },
@@ -480,8 +480,8 @@ const m0: ModuleDefV2 = {
           kind: "choice",
           q: "Where do your fingers rest?",
           options: [
-            { text: "On the home keys: A S D F and J K L ;", correct: true, why: "The bumps on F and J help you find them without looking." },
             { text: "On the space bar, thumbs on the edge", why: "Only your thumbs rest on the space bar." },
+            { text: "On the home keys: A S D F and J K L ;", correct: true, why: "The bumps on F and J help you find them without looking." },
             { text: "Anywhere comfortable, it does not matter", why: "The home keys give every finger a short reach." },
           ],
         },
@@ -490,8 +490,8 @@ const m0: ModuleDefV2 = {
           q: "What is a good way to improve your typing?",
           options: [
             { text: "One long session a month", why: "Long gaps let the habit fade." },
-            { text: "Only typing when you have to", why: "Practice is what builds the speed." },
             { text: "A few minutes every day", correct: true, why: "Little and often builds speed fastest." },
+            { text: "Only typing when you have to", why: "Practice is what builds the speed." },
           ],
         },
       ],

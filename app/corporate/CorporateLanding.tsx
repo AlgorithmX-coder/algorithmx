@@ -8,6 +8,8 @@ import Footer from "@/app/components/landing-v2/Footer";
 import ProofBand from "@/app/components/ProofBand";
 import { FadeUp } from "@/app/components/landing-v2/utilities";
 import { sectionMark, sectionMarkBare } from "@/app/components/sectionMark";
+import { clearedLength, clearedModuleCount } from "@/app/ai-cleared/salesFacts";
+import { FLUENT_SALES, FluentCoreWord, fluentLeastLength, fluentModuleCount, fluentPickWord } from "@/app/ai-fluent/salesFacts";
 import CorporateBrand from "./CorporateBrand";
 import EnquiryForm from "./EnquiryForm";
 import HeroVideo from "./HeroVideo";
@@ -112,7 +114,7 @@ const COURSES: ReadonlyArray<{ id: string; name: string; tag: string; who: strin
     name: "AI Cleared",
     tag: "Use AI safely",
     who: "Every member of staff",
-    time: "5 modules, about 90 minutes",
+    time: `${clearedModuleCount} modules, ${clearedLength}`,
     accent: "#0a7085",
     intro: "Teaches your whole firm to use Copilot, ChatGPT, Gemini and Claude without leaking a client, a colleague or a bank detail. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
     items: [
@@ -129,17 +131,17 @@ const COURSES: ReadonlyArray<{ id: string; name: string; tag: string; who: strin
     name: "AI Fluent",
     tag: "Get real work out of AI",
     who: "Everyone who uses AI at work",
-    time: "9 modules, about 3 hours",
+    time: `${fluentModuleCount} short modules, ${fluentLeastLength}`,
     accent: "#5744c9",
-    intro: "The course that turns a member of staff into the person the team asks. Prompting that works, the tools used properly, and a track built around their own job across eight role desks, practised on invented data with the same grader running underneath.",
+    intro: `${FluentCoreWord} core modules everyone takes, on asking, giving the tool the right material, checking and handing over a whole job. Then each person picks at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work they do, and finishes on a real piece of their own work. Everything before the finish is practised on invented data.`,
     items: [
-      { text: "Prompting that works: role, task, format, constraints, and iterating instead of starting again" },
+      { text: "The core: what your AI can do now, ask, look and fix, and give it the right material" },
       { text: "Your tools, properly: Copilot in Word, Excel, Outlook and Teams; ChatGPT, Gemini and Claude" },
-      { text: "The five workflows: summarise, draft, analyse, research, automate" },
-      { text: "Verification as a two-minute habit before anything reaches a client" },
-      { text: "A role track that ends in a real task: finance, legal, HR, sales, support, operations, IT or leadership" },
+      { text: "Checking as a habit, and handing over a whole job" },
+      { text: `At least ${fluentPickWord} more from ${FLUENT_SALES.choosable}, picked by the work they do, such as Write, read and reply or Numbers, money and buying` },
+      { text: "A finish on a real piece of their own work, then the final assessment" },
     ],
-    outcome: "A personal prompt playbook to keep, and work done faster on the tools you already pay for.",
+    outcome: "A personal prompt playbook to keep, for the tools your company already uses.",
   },
   {
     id: "awareness",
@@ -208,7 +210,7 @@ const INCIDENTS = [
 const STEPS = [
   { n: "01", colour: "#0a7085", title: "Buy your seats", text: "Choose how many people and pay by card. Your admin invite lands within a minute, ready to use the same day." },
   { n: "02", colour: "#5744c9", title: "Invite your people", text: "Paste their email addresses or share one team link, and everyone starts the same day. It runs in the browser, so there is nothing to install." },
-  { n: "03", colour: "#0e7a45", title: "Staff learn in sittings", text: "Short modules that save on every screen, on any of the three courses, in any order. A job title picker gives each person scenarios from their own desk." },
+  { n: "03", colour: "#0e7a45", title: "Staff learn in sittings", text: "Short modules that save on every screen, on any of the three courses, in any order. On AI Cleared, a job title picker gives each person scenarios from their own desk. On AI Fluent, each person picks modules by the work they do. Cyber Awareness is the same for everyone." },
   { n: "04", colour: "#8a5400", title: "You see the register", text: "Your team register shows who has a seat, who has started, and how far each person has got on every course, ready to download." },
 ];
 

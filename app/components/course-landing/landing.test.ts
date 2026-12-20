@@ -2,13 +2,19 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { describe, expect, it } from "vitest";
 import { MODULE_LIST } from "@/app/ai-cleared/manifests";
-import { FLUENT_MODULE_LIST } from "@/app/ai-fluent/manifests";
 import { AWARENESS_MODULE_LIST } from "@/app/cyber-awareness/manifests";
 import { consumerCourse } from "@/app/lib/consumerCatalogue";
 import { LANDING, LANDING_SLUGS, withPrice } from "./landingContent";
 import { fillForLanding, landingModules } from "./landingModules";
+import { CLEARED_SALES } from "@/app/ai-cleared/salesFacts";
+import { fluentCoreModules } from "@/app/ai-fluent/salesFacts";
 
-const LISTS = { "ai-cleared": MODULE_LIST, "ai-fluent": FLUENT_MODULE_LIST, "cyber-awareness": AWARENESS_MODULE_LIST } as const;
+/* AI Cleared's landing lists the modules its sales pages quote
+ * (salesFacts.ts), which can trail the course until new modules go live. */
+const CLEARED_SHOWN = CLEARED_SALES.shown.map((n) => MODULE_LIST.find((m) => m.n === n)!);
+/* AI Fluent's landing lists the core everyone takes (salesFacts.ts) */
+const FLUENT_CORE = fluentCoreModules.map((m) => ({ n: m.n, title: m.title, minutes: m.minutes, available: true }));
+const LISTS = { "ai-cleared": CLEARED_SHOWN, "ai-fluent": FLUENT_CORE, "cyber-awareness": AWARENESS_MODULE_LIST } as const;
 
 /* Every string in a value, however deep. */
 function strings(v: unknown): string[] {
@@ -19,7 +25,7 @@ function strings(v: unknown): string[] {
 }
 
 describe("landing modules", () => {
-  it.each(LANDING_SLUGS)("%s lists exactly the course's own modules, in order", (slug) => {
+  it.each(LANDING_SLUGS)("%s lists exactly the course's own modules (for AI Cleared, the ones on sale), in order", (slug) => {
     const mods = landingModules(slug);
     expect(mods.map((m) => [m.n, m.title, m.minutes, m.available])).toEqual(LISTS[slug].map((m) => [m.n, m.title, m.minutes, m.available]));
   });

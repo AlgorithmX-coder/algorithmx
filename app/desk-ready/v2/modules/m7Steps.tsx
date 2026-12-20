@@ -189,7 +189,7 @@ export const WRONG_DO: DoIt = {
     {
       kind: "sim",
       id: "m7-wrong-zero",
-      say: "One order is ten times bigger than any other. Find it, check it against its order form on your desk, and put the right value in.",
+      say: "One order looks too high. Find it, check it against its order form on your desk, and put the right value in.",
       hints: ["Every other order is under £600. Look down column E for the one far bigger than the rest.", "E3, order 4502, says £1,080.00; its order form says £108.00. Click E3, type 108 and press Enter."],
       didIt: "I clicked E3 and typed 108, from order form 4502.",
       done: "£108.00, as the order form says. An extra 0 made it look like Bright Cafe's biggest week ever.",
@@ -452,6 +452,7 @@ const ANSWER_WANT = {
     { re: /1,?729\.6/, say: `£1,729.60 is the week before (the ${WEEK_BEFORE} tab). Daniel asked about last week: £1,820.75.` },
     { re: /\b(monday|tuesday|wednesday|thursday)\b[^.]*\bbest\b|\bbest\b[^.]*\b(monday|tuesday|wednesday|thursday)\b/i, say: "Check the day: Friday took the most, £723.68 (the tallest bar)." },
   ],
+  near: { word: /\bfriday\b/, value: BEST_DAY, others: [WEEK_TOTAL], say: "Check the figure next to Friday: Friday took £723.68, as K3 shows. Use that figure, or leave it out." },
   example: ANSWER,
 };
 
@@ -596,6 +597,7 @@ export const SEND_DO: DoIt = {
           { re: /\bfriday\b/i, need: "name the best day, Friday" },
         ],
         wrong: [{ re: OLD_TOTAL, say: "That still has the old total, £1,820.75. With order 4511 at £521.00 the week is £1,829.75: change the number in your line." }],
+        near: { word: /\bfriday\b/, value: BEST_DAY_FIXED, others: [WEEK_TOTAL_FIXED], say: `Check the figure next to Friday: with order 4511 at £521.00, Friday took £${BEST_DAY_FIXED.toFixed(2)}, as K3 now shows. Use that figure, or leave it out.` },
         example: NEW_ANSWER,
       }),
     },
@@ -636,6 +638,8 @@ export const SEND_DO: DoIt = {
         figure: NEW_TOTAL,
         figureSay: "the total, £1,829.75,",
         stale: { re: OLD_TOTAL, say: "That gives £1,820.75, last week's total before Kent Bakery's correction. With order 4511 at £521.00 it is £1,829.75: send the new figure." },
+        /* the week's total, the corrected order and its number may sit on Friday's line too */
+        near: { word: /\bfriday\b/, value: BEST_DAY_FIXED, others: [WEEK_TOTAL_FIXED, LATE_FIX, 4511], say: `Check the figure next to Friday: with order 4511 at £521.00, Friday took £${BEST_DAY_FIXED.toFixed(2)}, as K3 now shows. Use that figure in your reply, or leave it out.` },
       }),
     },
   ],

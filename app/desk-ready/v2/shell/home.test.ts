@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { carryOn, finishedCount, lessonsDone, nextUp, whereIn, whereInFirst, withDone } from "./home";
+import { carryOn, finishedCount, lessonsDone, lockedBy, moduleLink, nextUp, statusOf, whereIn, whereInFirst, withDone, type Status } from "./home";
+import { isV2 } from "./catalogue";
+import { MODULES } from "../modules";
 import { ALL_MODULES } from "../../syllabus";
 
 const m0 = { id: "m0", lessons: Array.from({ length: 6 }, (_, i) => ({ title: `L${i + 1}` })) };
@@ -78,5 +80,99 @@ describe("finished anywhere counts as finished", () => {
   });
   it("the place to reopen is kept", () => {
     expect(withDone({ beat: 3, reached: 5 }, true, count)).toEqual({ beat: 3, reached: count - 1 });
+  });
+});
+
+/* Modules open in order (UAT 18 Dec): the one before must be finished,
+ * unless the learner has already started or finished this one. */
+describe("modules open in order", () => {
+  const order = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13"];
+  const learner = (st: Record<string, Status>) => (id: string): Status => st[id] ?? "new";
+
+  it("a fresh learner: only Module 0 is open", () => {
+    const st = learner({});
+    expect(lockedBy(order, "m0", st)).toBeNull();
+    expect(lockedBy(order, "m1", st)).toBe("m0");
+    expect(lockedBy(order, "m13", st)).toBe("m12");
+  });
+
+  it("a learner part way: finished modules, the one in progress and the next after a finished one are open", () => {
+    const st = learner({ m0: "done", m1: "done", m2: "started" });
+    expect(order.filter((id) => !lockedBy(order, id, st))).toEqual(["m0", "m1", "m2"]);
+    expect(lockedBy(order, "m3", st)).toBe("m2");
+    const next = learner({ m0: "done", m1: "done", m2: "done" });
+    expect(lockedBy(order, "m3", next)).toBeNull();
+    expect(lockedBy(order, "m4", next)).toBe("m3");
+  });
+
+  it("a learner who went out of order keeps every module they started or finished", () => {
+    const st = learner({ m0: "done", m1: "started", m5: "started", m13: "done" });
+    expect(lockedBy(order, "m5", st)).toBeNull();
+    expect(lockedBy(order, "m13", st)).toBeNull();
+    expect(lockedBy(order, "m1", st)).toBeNull();
+    expect(lockedBy(order, "m2", st)).toBe("m1");
+    expect(lockedBy(order, "m6", st)).toBe("m5");
+    expect(lockedBy(order, "m12", st)).toBe("m11");
+  });
+
+  it("Carry on never opens a locked module", () => {
+    const m2 = { id: "m2", lessons: m1.lessons };
+    /* last looked at m2 (before this rule) without starting it, Module 0 not finished */
+    expect(carryOn([m0, m1, m2], { m0: { beat: 3, reached: 3 } }, "m2")).toBe("m0");
+    /* Module 0 finished: Module 1 is next, not the locked Module 2 */
+    expect(carryOn([m0, m1, m2], { m0: { beat: 0, reached: 20 } }, "m2")).toBe("m1");
+    /* a module started out of order is still where Carry on goes */
+    expect(carryOn([m0, m1, m2], { m2: { beat: 4, reached: 4 } }, "m2")).toBe("m2");
+  });
+});
+
+/* The final task's scorecard links into modules (UAT 18 Dec): a link into a
+ * module that is still locked must not lead to "Finish Module N first". */
+describe("scorecard links into modules", () => {
+  const order = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13"];
+  const learner = (st: Record<string, Status>) => (id: string): Status => st[id] ?? "new";
+
+  it("an open module is linked as it is", () => {
+    const st = learner({ m0: "done", m1: "done", m2: "started" });
+    expect(moduleLink(order, "m2", st)).toEqual({ open: true });
+    expect(moduleLink(order, "m1", st)).toEqual({ open: true });
+    expect(moduleLink(order, "m0", learner({}))).toEqual({ open: true });
+  });
+
+  it("a locked module says which module opens it and points at the one to carry on with", () => {
+    const st = learner({ m0: "done", m1: "done", m2: "started" });
+    /* the module straight after the one in progress */
+    expect(moduleLink(order, "m3", st)).toEqual({ open: false, after: "m2", goTo: "m2" });
+    /* further on: opens after Module 5, but Module 2 is where to carry on */
+    expect(moduleLink(order, "m6", st)).toEqual({ open: false, after: "m5", goTo: "m2" });
+    /* a fresh learner is sent to Module 0 */
+    expect(moduleLink(order, "m11", learner({}))).toEqual({ open: false, after: "m10", goTo: "m0" });
+  });
+
+  it("never points at a locked module, and follows a learner who went out of order", () => {
+    const st = learner({ m0: "done", m1: "started", m5: "started", m13: "done" });
+    expect(moduleLink(order, "m13", st)).toEqual({ open: true });
+    expect(moduleLink(order, "m5", st)).toEqual({ open: true });
+    /* m8 opens after m7: the nearest open, unfinished module before it is m5 */
+    expect(moduleLink(order, "m8", st)).toEqual({ open: false, after: "m7", goTo: "m5" });
+    for (const id of order) {
+      const l = moduleLink(order, id, st);
+      if (!l.open) expect(lockedBy(order, l.goTo, st)).toBeNull();
+    }
+  });
+
+  it("works a module's status out the way the module page does", () => {
+    expect(statusOf(5, none, false)).toBe("new");
+    expect(statusOf(5, { beat: 4, reached: 6 }, false)).toBe("started");
+    /* 5 lessons: 2 + 15 + 1 beats, so the wrap up is beat 17 */
+    expect(statusOf(5, { beat: 0, reached: 17 }, false)).toBe("done");
+    /* finished on another device: done, whatever this browser has */
+    expect(statusOf(5, none, true)).toBe("done");
+  });
+
+  it("the course outline's lesson counts match the modules, so the scorecard's sums are right", () => {
+    for (const m of ALL_MODULES) {
+      if (isV2(m.id)) expect(m.topics.length, m.id).toBe(MODULES[m.id].lessons.length);
+    }
   });
 });

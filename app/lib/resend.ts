@@ -188,8 +188,17 @@ export function passwordResetTemplate(args: {
  * On the bright ground, like the rest of the front door. Nothing the person
  * typed is in it: anybody can type anybody's address into the form, so this
  * email must never carry words a stranger chose. */
-export function signupCodeTemplate(args: { code: string; expiryMinutes: number }): { subject: string; html: string; text: string } {
-  const { code, expiryMinutes } = args;
+export function signupCodeTemplate(args: { code: string; expiryMinutes: number; existing?: boolean }): { subject: string; html: string; text: string } {
+  const { code, expiryMinutes, existing = false } = args;
+  /* An address with an account already: the code adds the course to it and
+     sets the password just typed, so the email says both, and says what to
+     do if it was not them. */
+  const lead = existing
+    ? "Type this code into the sign-up page to add the course to your AlgorithmX account. The password you just chose will become your password."
+    : "Type this code into the sign-up page to finish creating your AlgorithmX account.";
+  const ignore = existing
+    ? "Did not ask for this? Ignore this email. Nothing changes and your password stays the same."
+    : "Did not sign up? Ignore this email and no account will be created.";
   const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
   const subject = `${code} is your AlgorithmX code`;
   const text = [
@@ -197,11 +206,11 @@ export function signupCodeTemplate(args: { code: string; expiryMinutes: number }
     "",
     `Your code is ${code}`,
     "",
-    `Type it into the sign-up page to finish creating your AlgorithmX account. It works for ${expiryMinutes} minutes.`,
+    `${lead} It works for ${expiryMinutes} minutes.`,
     "",
     "We will never ask you for this code by phone or message. Do not share it with anyone.",
     "",
-    "Did not sign up? Ignore this email and no account will be created.",
+    ignore,
     "",
     "AlgorithmX",
   ].join("\n");
@@ -218,10 +227,10 @@ export function signupCodeTemplate(args: { code: string; expiryMinutes: number }
     <tr><td style="height:5px;line-height:5px;font-size:0;border-radius:20px 20px 0 0;background:#0a9cc0;background-image:linear-gradient(90deg,#0a9cc0 0%,#7c5cff 52%,#e01fb8 100%)">&nbsp;</td></tr>
     <tr><td style="background:#ffffff;border:1px solid #c9d2e0;border-top:0;border-radius:0 0 20px 20px;padding:34px 34px 28px">
       <h1 style="margin:0 0 12px;font:700 27px/1.15 'Space Grotesk',${FONT};letter-spacing:-.5px;color:#0b1020">Confirm your email</h1>
-      <p style="margin:0 0 22px;font:400 16px/1.6 ${FONT};color:#2b3346">Type this code into the sign-up page to finish creating your AlgorithmX account.</p>
+      <p style="margin:0 0 22px;font:400 16px/1.6 ${FONT};color:#2b3346">${lead}</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr><td align="center" style="background:#effbfd;border:1px solid #bfe3ea;border-radius:14px;padding:22px 12px;font:700 38px/1 ${MONO};letter-spacing:6px;color:#075464">${spaced}</td></tr></table>
       <p style="margin:0 0 14px;font:400 15px/1.6 ${FONT};color:#2b3346">It works for <b>${expiryMinutes} minutes</b>. We will never ask you for it by phone or message, so do not share it with anyone.</p>
-      <p style="margin:0;font:400 14px/1.6 ${FONT};color:#4f5a6c">Did not sign up? Ignore this email and no account will be created.</p>
+      <p style="margin:0;font:400 14px/1.6 ${FONT};color:#4f5a6c">${ignore}</p>
     </td></tr>
     <tr><td style="padding:18px 6px 0;font:400 12.5px/1.6 ${FONT};color:#5b6578">AlgorithmX &middot; <a href="https://algorithmx.io" style="color:#0a7085">algorithmx.io</a></td></tr>
   </table>

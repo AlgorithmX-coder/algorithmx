@@ -3,8 +3,9 @@
 import "@/app/corporate-v2/inbox/inbox.css";
 import "./fluent-loop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { TOOL_LABEL, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
+import { TOOL_LABEL, practisesOf, resolveTrack, type LoopPractise } from "@/app/ai-cleared/engine/types";
 import { VERDICT_COLOUR } from "@/app/ai-cleared/engine/tokens";
+import { ownWorkSaveLine, unbracketedRealData } from "@/app/ai-cleared/engine/rules";
 import { VERDICT_LINE, type GradeResult } from "@/app/ai-cleared/engine/grading";
 import { FLUENT_LABEL, verdictTitle } from "@/app/ai-fluent/engine/grading";
 import { GradeBody } from "./GradeBody";
@@ -12,6 +13,7 @@ import type { PracticeCoach, PracticeProps } from "@/app/corporate-v2/player/pra
 import { postJson } from "@/app/corporate-v2/player/progress";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
+import type { StopNote } from "@/app/corporate-v2/tools/types";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { WordMark, WordSurface, type WordCopilotProps } from "@/app/corporate-v2/surfaces/word";
 import { ExcelSurface, GBP0, type XlCell, type XlCopilotMode, type XlCopilotProps, type XlSheet } from "@/app/corporate-v2/surfaces/excel/Excel";
@@ -22,6 +24,8 @@ import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { docPdf, downloadsUrl } from "@/app/corporate-v2/modules/cleared-m4/doc";
 import { ExcelMark } from "@/app/desk-ready/v2/win11/excel/xlIcons";
 import {
+  accountLine,
+  OWN_WORK_SAVE_NOTE,
   addressOf,
   adjustText,
   bestIndex,
@@ -34,10 +38,12 @@ import {
   mailOf,
   materialApp,
   minutesOf,
+  nearestScrollTop,
   newChatLine,
   nextLabel,
   notesOf,
   placeOf,
+  PLAYBOOK_LEAD,
   scoredOn,
   sendTurnOf,
   sheetOf,
@@ -91,6 +97,9 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const notes = useMemo(() => (material ? notesOf(material) : []), [material]);
   const pack = useMemo(() => resolveTrack(manifest, track).block.dataPack, [manifest, track]);
   const N = loop.turns.length;
+  /* another practice follows this one (a loop then a spot): the last Next
+   * goes there, not to Prove */
+  const more = useMemo(() => index < practisesOf(resolveTrack(manifest, track).block).length - 1, [index, manifest, track]);
 
   const engine = useLoop({ loop, index, module: manifest.n, track, tool, firmName: firm.name, live, pack, recordAttempt });
   const { st } = engine;
@@ -123,6 +132,11 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const sendTurn = sendTurnOf(step, N, st.turns.length);
   const waitNew = sendTurn > 0 && waitsForNewChat({ followUp: loop.followUp, turn: sendTurn, sent: st.turns.length, chatLength: st.messages.length, hasNewChat });
   const canSend = !!draft.trim() && !st.busy && sendTurn >= 0 && !waitNew;
+  /* Why the last send was stopped, drawn right above the composer the
+     learner pressed send in, in every tool and Office app (the coach keeps
+     its own copy). `n` counts the stops, so each one is announced and the
+     text box gets the focus back. */
+  const stopNote = !st.busy && st.status.startsWith("Stopped") ? { text: st.status, n: st.stops } : undefined;
 
   const send = useCallback(
     async (text?: string) => {
@@ -172,10 +186,12 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const pbRef = useRef(pb);
   pbRef.current = pb;
   const [pbSaved, setPbSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  /* own work: a real detail outside [square brackets] is not saved */
+  const [pbStop, setPbStop] = useState("");
   const toPlaybook = () => {
     if (!loop.playbook) return;
     if (!pb) {
-      const b = bestIndex(st.grades);
+      const b = bestIndex(st.grades.map((g, i) => (loop.turns[i]?.asSent ? { score: -1 } : g)));
       setPb({ prompt: st.turns[b] ?? st.turns[st.turns.length - 1] ?? "", whenToUse: fill(loop.playbook.whenToUse), check: fill(loop.playbook.check) });
     }
     setStep(N);
@@ -183,6 +199,12 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   const savePlaybook = async () => {
     const d = pbRef.current;
     if (!d || !loop.playbook) return;
+    const real = loop.bracketCheck ? [d.prompt, d.whenToUse, d.check].map((t) => unbracketedRealData(t)).find(Boolean) : null;
+    if (real) {
+      setPbStop(ownWorkSaveLine(real));
+      return;
+    }
+    setPbStop("");
     setPbSaved("saving");
     if (!live) {
       setPbSaved("saved");
@@ -190,6 +212,11 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     }
     try {
       const r = await postJson("/api/ai-fluent/playbook", { module: manifest.n, workflow: loop.playbook.workflow, tool, prompt: d.prompt, whenToUse: d.whenToUse, check: d.check });
+      if (r.status === 422) {
+        setPbStop(((await r.json().catch(() => ({}))) as { error?: string }).error ?? OWN_WORK_SAVE_NOTE);
+        setPbSaved("idle");
+        return;
+      }
       setPbSaved(r.ok ? "saved" : "failed");
     } catch {
       setPbSaved("failed");
@@ -224,8 +251,8 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               Attached in {toolName}: {material.title} · {material.kind}
             </p>
           )}
-          <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp)}</p>
-          <p className="fll-p fll-muted">You are in {toolName} on the account your company gave you, so work details can go in. Health, pay, bank details and client secrets wait for a yes from your company.</p>
+          <p className="fll-p fll-muted">{introLine(N, toolName, loop.followUp, manifest.n >= 100)}</p>
+          <p className="fll-p fll-muted">{accountLine(toolName, loop.bracketCheck)}</p>
         </>
       ),
       back: onBack,
@@ -243,7 +270,12 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
       guide: turnGuide(t, { id: `${manifest.n}:${index}:${step}`, turn: step, followUp: loop.followUp, hasNewChat, tool, inApp: place.inApp, fill }),
       children: (
         <>
-          {t.rubric && <p className="fll-scored">{scoredOn(t.rubric.requires)}</p>}
+          {t.rubric && !t.asSent && <p className="fll-scored">{scoredOn(t.rubric.requires)}</p>}
+          {t.asSent && sentHere && !st.busy && !leak && (
+            <p className="fll-p fll-assent">
+              <b>Sent as asked.</b> {fill(t.asSent)}
+            </p>
+          )}
           {!sentHere && t.placeholder && <p className="fll-eg">{fill(t.placeholder)}</p>}
           {stopped && <p className="fll-stop">{stopped}</p>}
           {st.allowance && <p className="fll-stop">{st.allowance}</p>}
@@ -265,12 +297,12 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               />
             ),
           }
-        : sentHere && g
+        : sentHere && g && !t.asSent
           ? { tone: g.verdict === "fluent" ? "ok" : g.verdict === "nearly" ? "warn" : "crit", title: verdictTitle(g), body: <GradeBody grade={g} send={step + 1} /> }
           : null,
-      hint: st.busy ? st.status : sentHere ? (g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? newChatLine(tool, place.inApp) : "Press send in the composer.",
+      hint: st.busy ? st.status : sentHere ? (t.asSent ? "Not scored: this send was meant to be thin." : g ? `${FLUENT_LABEL[g.verdict]} on this send.` : "") : waitNew ? newChatLine(tool, place.inApp) : "Press send in the composer.",
       back: step === 0 ? () => setStep(-1) : () => setStep(step - 1),
-      next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
+      next: sentHere && !st.busy ? { label: nextLabel(step, N, !!loop.playbook, more), onClick: step < N - 1 ? () => goTurn(step + 1) : loop.playbook ? toPlaybook : finish } : undefined,
     };
   } else {
     coach = {
@@ -283,7 +315,8 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
               {pbSaved === "saving" ? "Saving…" : "Save to my playbook"}
             </button>
           )}
-          <p className="fll-p fll-muted">{pbSaved === "saved" ? "Saved to your playbook." : pbSaved === "failed" ? "Could not save just now; you can add it from the playbook page later." : "Optional. Skip if you would rather not keep it."}</p>
+          {pbStop && pbSaved !== "saved" && <p className="fll-stop">{pbStop}</p>}
+          <p className="fll-p fll-muted">{pbSaved === "saved" ? "Saved to your playbook, on your account. You can remove it from the playbook page." : pbSaved === "failed" ? "Could not save just now; you can add it from the playbook page later." : `Optional. Saving keeps this prompt and its two lines on your account, so you can print them later; practice chats are never stored.${loop.bracketCheck ? ` ${OWN_WORK_SAVE_NOTE}` : ""}`}</p>
         </>
       ),
       back: () => setStep(N - 1),
@@ -291,7 +324,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
     };
   }
 
-  const coachKey = JSON.stringify({ step, n: st.turns.length, g: st.grades.length, busy: st.busy, status: st.status, leak: st.leak?.prompt, al: st.allowance, waitNew, pbSaved, best, tool, empty: !pb?.prompt.trim() });
+  const coachKey = JSON.stringify({ step, n: st.turns.length, g: st.grades.length, busy: st.busy, status: st.status, leak: st.leak?.prompt, al: st.allowance, waitNew, pbSaved, pbStop, best, tool, empty: !pb?.prompt.trim() });
   const coachRef = useRef(coach);
   coachRef.current = coach;
   useEffect(() => {
@@ -300,6 +333,21 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
   useEffect(() => {
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
   }, [step]);
+  /* A stop line lands below the coach's fold: the coach's own scroll area
+     brings it into view, and the page never moves. */
+  useEffect(() => {
+    if (!st.stops) return;
+    const id = window.setTimeout(() => {
+      const box = document.querySelector<HTMLElement>(".cv2-coach-scroll");
+      const line = box?.querySelector<HTMLElement>(".fll-stop");
+      if (!box || !line) return;
+      const b = box.getBoundingClientRect();
+      const r = line.getBoundingClientRect();
+      const top = nearestScrollTop({ scrollTop: box.scrollTop, height: box.clientHeight, top: r.top - b.top + box.scrollTop, size: r.height });
+      if (top !== box.scrollTop) box.scrollTo({ top, behavior: "smooth" });
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [st.stops]);
   /* a verdict lands below the coach's fold on a laptop */
   const verdictAt = `${st.grades.length}:${st.leak?.prompt ?? ""}`;
   useEffect(() => {
@@ -315,7 +363,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
         <div className="cvp-page-in">
           <div className="cvp-eyebrow">Practise · your playbook</div>
           <h1 className="cvp-h1">Keep the prompt that worked.</h1>
-          <p className="cvp-lead">Your best-scoring prompt from this practice, with one line on when to use it and the check that goes with it. Edit anything, then save it to your playbook. It is yours: your admin sees only that it exists.</p>
+          <p className="cvp-lead">{PLAYBOOK_LEAD}</p>
           <div className="fll-pbform">
             <label>
               <span className="cv2-label">The prompt</span>
@@ -359,6 +407,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
           suggestions: WORD_SUGGESTIONS,
           onSuggestion: (s) => setDraft(s),
           onNewChat: engine.newChat,
+          stop: stopNote,
         }
       : null;
     appEl = <WordSurface key="word" fileName={file?.name ?? ""} status="Saved" sensitivity="General" autoSave blocks={wordBlocks(material)} copilot={copilot} />;
@@ -381,6 +430,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
           onNewChat: engine.newChat,
           mode: xlMode,
           onMode: setXlMode,
+          stop: stopNote,
         }
       : undefined;
     appEl = <ExcelSurface key="excel" fileName={file?.name ?? ""} user={learnerName} status="Saved" sheets={[sheet]} active={0} tool={place.inApp ? "copilot" : undefined} copilot={copilot} />;
@@ -399,7 +449,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
             ? undefined
             : olDraftMode
               ? {
-                  draft: olBox ? olDraft({ busy: st.busy, pendingEmpty: !!lastReply?.pending && !lastReply.text, prompt: lastUser?.text ?? draft, draft, reply: lastReply?.text, showDraft: !!lastReply && !olPrompt, first: st.messages.length === 0 }) : null,
+                  draft: olBox ? olDraft({ busy: st.busy, pendingEmpty: !!lastReply?.pending && !lastReply.text, prompt: lastUser?.text ?? draft, draft, reply: lastReply?.text, showDraft: !!lastReply && !olPrompt, first: st.messages.length === 0, stop: stopNote }) : null,
                   draftHandlers: {
                     onOpen: () => {
                       setReplyOpen(true);
@@ -435,6 +485,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                         canSend,
                         suggestions: st.messages.length ? undefined : PANE_SUGGESTIONS,
                         onSuggestion: (x) => setDraft(x),
+                        stop: stopNote,
                       }
                     : null,
                   onPane: (o) => {
@@ -481,6 +532,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 canSend,
                 suggestions: RECAP_QUESTIONS,
                 onSuggestion: (s) => setDraft(s),
+                stop: stopNote,
               }
             : null
         }
@@ -512,6 +564,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 tier="enterprise"
                 firmName={firmName}
                 learnerName={learnerName}
+                recents={manifest.sim?.recents}
                 messages={toolMsgs}
                 draft={draft}
                 onDraftChange={setDraft}
@@ -521,6 +574,7 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
                 attachment={file && st.messages.length === 0 ? { title: file.name, kind: file.kind } : undefined}
                 webSearch={!!loop.webMode}
                 composerNote={waitNew ? newChatLine(tool, false) : undefined}
+                composerStop={stopNote}
               />
             </div>
           )}
@@ -552,10 +606,10 @@ function Loop({ practise: loop, index, manifest, track, firm, firmName, learnerN
 
 /** Draft with Copilot's stage from the conversation: writing, the draft
  * (streaming in), or the prompt box. */
-function olDraft(p: { busy: boolean; pendingEmpty: boolean; prompt: string; draft: string; reply?: string; showDraft: boolean; first: boolean }): CopilotDraft {
+function olDraft(p: { busy: boolean; pendingEmpty: boolean; prompt: string; draft: string; reply?: string; showDraft: boolean; first: boolean; stop?: StopNote }): CopilotDraft {
   if (p.busy && (p.pendingEmpty || !p.reply)) return { stage: "generating", prompt: p.prompt };
-  if (p.showDraft && p.reply) return { stage: "draft", prompt: p.prompt, body: draftParagraphs(p.reply), refine: p.draft };
-  return { stage: "prompt", prompt: p.draft, suggestions: p.first && !p.draft ? DRAFT_SUGGESTIONS : undefined };
+  if (p.showDraft && p.reply) return { stage: "draft", prompt: p.prompt, body: draftParagraphs(p.reply), refine: p.draft, stop: p.stop };
+  return { stage: "prompt", prompt: p.draft, suggestions: p.first && !p.draft ? DRAFT_SUGGESTIONS : undefined, stop: p.stop };
 }
 
 function OutlookPane({ material, me, domain, now, inApp, replyOpen, kept, copilot }: {

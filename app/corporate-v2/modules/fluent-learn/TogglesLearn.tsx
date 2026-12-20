@@ -22,7 +22,7 @@ export { toggleRecipe } from "./logic";
  * sentences. Continue waits until each switch has been flipped once, as in
  * the live player. */
 
-export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCoach }: SoftwareLearnProps<"toggles">) {
+export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCoach, sim }: SoftwareLearnProps<"toggles">) {
   const recipe = useMemo(() => toggleRecipe(screen), [screen]);
   const [on, setOn] = useState<boolean[]>(() => screen.toggles.map(() => false));
   const [touched, setTouched] = useState<boolean[]>(() => screen.toggles.map(() => false));
@@ -59,16 +59,16 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
   if (!recipe) return null;
   return (
     <div className="fln" data-learn="toggles" data-tool={tool} data-on={on.map((v) => (v ? "1" : "0")).join("")}>
-      <Prompt recipe={recipe} on={on} tool={tool} learnerName={learnerName} firmName={firm.name} t={t} />
+      <Prompt recipe={recipe} on={on} tool={tool} learnerName={learnerName} firmName={sim?.company ?? firm.name} recents={sim?.recents} t={t} />
     </div>
   );
 }
 
-function Prompt({ recipe, on, tool, learnerName, firmName, t }: { recipe: ToggleRecipe; on: boolean[]; tool: SoftwareLearnProps<"toggles">["tool"]; learnerName: string; firmName: string; t: (s: string) => string }) {
+function Prompt({ recipe, on, tool, learnerName, firmName, recents, t }: { recipe: ToggleRecipe; on: boolean[]; tool: SoftwareLearnProps<"toggles">["tool"]; learnerName: string; firmName: string; recents?: string[]; t: (s: string) => string }) {
   const inOutlook = recipe.office === "outlook" && tool === "copilot";
   const text = t(promptFor(recipe, on, { pasteThread: !inOutlook }));
   const attachment = recipe.material ? attachmentOf(recipe.material) : undefined;
-  const edge = <ToolInEdge tool={tool} tier="enterprise" firmName={firmName} learnerName={learnerName} messages={[]} draft={inOutlook ? "" : text} attachment={inOutlook ? undefined : attachment} />;
+  const edge = <ToolInEdge tool={tool} tier="enterprise" firmName={firmName} recents={recents} learnerName={learnerName} messages={[]} draft={inOutlook ? "" : text} attachment={inOutlook ? undefined : attachment} />;
   return <Screen office={recipe.office} start={inOutlook ? "outlook" : "edge"} edge={edge} app={recipe.thread && <InOutlook recipe={recipe} on={on} prompt={text} copilot={inOutlook} learnerName={learnerName} firmName={firmName} />} />;
 }
 

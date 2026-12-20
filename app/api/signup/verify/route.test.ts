@@ -25,7 +25,7 @@ vi.mock("@/app/lib/launchSwitch", () => ({
 import { POST } from "./route";
 
 const verify = (body: unknown = { id: "p1", code: "123456" }) => POST(new Request("http://x/api/signup/verify", { method: "POST", body: JSON.stringify(body) }));
-const created = (course: string | null) => m.finishSignup.mockResolvedValue({ ok: true, userId: "u1", course });
+const created = (course: string | null, existing = false) => m.finishSignup.mockResolvedValue({ ok: true, userId: "u1", course, existing });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -50,6 +50,14 @@ describe("/api/signup/verify", () => {
     created("ai-cleared");
     expect((await verify()).status).toBe(201);
     expect(m.grantEntitlement).not.toHaveBeenCalled();
+  });
+
+  it("an address that had an account: the course is added to it", async () => {
+    created("desk-ready", true);
+    const res = await verify();
+    expect(res.status).toBe(201);
+    expect((await res.json()).message).toBe("Course added");
+    expect(m.grantEntitlement).toHaveBeenCalledWith("u1", "desk-ready", "MANUAL");
   });
 
   it("a grant that fails does not fail the sign-up", async () => {

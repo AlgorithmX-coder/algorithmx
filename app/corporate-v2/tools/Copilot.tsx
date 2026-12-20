@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, usePopover } from "./shared";
+import { ComposerNote, ComposerStop, Md, copyText, initials, sendKeys, useAutoGrow, useFlash, useFollow, useMultiline, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, SHARE_NOTE, STOP_NOTE, Sentences, UPGRADE_NOTE, VOICE_NOTE, opensText, recentText, showSearch, usePrefs, useSim, useToolExtras } from "./extras";
 import { COP_PREFS, CopAccountMenu, CopRefs, CopSettings, CopTemporaryHero, copCite } from "./CopilotExtras";
 import "./copilot.css";
@@ -46,21 +46,24 @@ function NewChatIcon() {
 }
 
 export default function Copilot(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote, composerStop } = props;
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(COP_PREFS);
   const [mode, setMode] = useState(0);
-  const [rail, setRail] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(rootRef);
+  const [rail, setRail] = useRail(narrow);
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
+  const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
   /* Once the draft wraps, or a file or web search is on, the tall layout:
      the text across the top, + and send on one row beneath it. */
   const multi = useMultiline(ta, draft, 24);
   const tall = multi || !!attachment || !!webSearch;
-  useAutoGrow(ta, draft, 200, tall);
+  useAutoGrow(ta, draft, 200, tall, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -137,7 +140,7 @@ export default function Copilot(props: ToolProps) {
   );
 
   return (
-    <div className="cop" data-theme={shownTheme} data-rail={rail ? "open" : "closed"}>
+    <div className="cop" data-theme={shownTheme} ref={rootRef} data-narrow={narrow ? "true" : undefined} data-rail={rail ? "open" : "closed"}>
       <aside className="cop-rail">
         <div className="cop-rail-head">
           {rail && <span className="cop-word">Copilot</span>}
@@ -188,9 +191,10 @@ export default function Copilot(props: ToolProps) {
         {empty ? (
           <div className="cop-hero" data-grow-room>
             <div className="cop-stack">
-              {x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}
+              <div className="tool-give" data-grow-give="2">{x.temporary ? <CopTemporaryHero /> : <h1>Hi, what can I help you with?</h1>}</div>
+              {stopEl}
               {composer}
-              <div className="cop-chips">
+              <div className="cop-chips" data-grow-give="1">
                 {chips.map((c) => <button type="button" key={c} className="cop-chip" onClick={() => sim.say(`In the real app, this suggests prompts for ${c.toLowerCase()}.`)}>{c}</button>)}
                 <button type="button" className="cop-ib dots" aria-label="More prompts" onClick={() => sim.say("In the real app, this shows more prompt ideas.")}><D n="more" /></button>
               </div>
@@ -238,6 +242,7 @@ export default function Copilot(props: ToolProps) {
             </div>
             <div className="cop-dock">
               {composerNote && <ComposerNote text={composerNote} />}
+              {stopEl}
               {composer}
               <div className="cop-disc">{work ? "AI-generated content may be incorrect" : "Copilot may make mistakes"}</div>
             </div>

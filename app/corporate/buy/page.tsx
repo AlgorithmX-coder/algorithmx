@@ -20,8 +20,8 @@ import { CORP_FOOT_LEFT, CORP_FOOT_RIGHT, CorpIntro, CorpPriceCard, CorpTracksCa
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Buy Cyber Secured seats | AlgorithmX for firms",
-  description: "Buy Cyber Secured for your firm by card. One seat per person, per year, opening AI Cleared, AI Fluent and Cyber Awareness. Your admin invite arrives the moment payment clears.",
+  title: "Buy Cyber Secured seats | AlgorithmX for companies",
+  description: "Buy Cyber Secured for your company by card. One seat per person, per year, opening AI Cleared, AI Fluent and Cyber Awareness. Your admin invite arrives the moment payment clears.",
 };
 
 export default async function BuyPage({ searchParams }: { searchParams: Promise<{ seats?: string }> }) {
@@ -40,7 +40,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
             <CorpIntro />
             <section className="odk-card odk-closed" data-rise>
               <b>Card checkout is not switched on yet.</b>
-              <span className="odk-note">Use the enquiry form and we will set your firm up by hand and invoice you. Same seats, same price, one working day.</span>
+              <span className="odk-note">Use the enquiry form and we will set your company up by hand and invoice you. Same seats, same price, one working day.</span>
               <Link href="/corporate#enquiry" className="odk-btn primary">Go to the enquiry form<ArrowIcon /></Link>
             </section>
           </div>

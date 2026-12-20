@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { ToolProps } from "./types";
 import { D } from "./drawn";
-import { ComposerNote, Md, copyText, sendKeys, timeGreeting, useAutoGrow, useFlash, useFollow, usePopover } from "./shared";
+import { ComposerNote, ComposerStop, Md, copyText, sendKeys, timeGreeting, useAutoGrow, useFlash, useFollow, useNarrow, usePopover, useRail } from "./shared";
 import { ATTACH_NOTE, RETRY_NOTE, STOP_NOTE, Sentences, VOICE_NOTE, opensText, recentText, showSearch, showShare, usePrefs, useSim, useToolExtras } from "./extras";
 import { CLD_PREFS, CldAccountMenu, CldIncognitoHero, CldSettings, cldCite } from "./ClaudeExtras";
 import "./claude.css";
@@ -42,11 +42,13 @@ function ChatToggleIcon() {
 }
 
 export default function Claude(props: ToolProps) {
-  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote } = props;
+  const { firmName, learnerName, tier = "enterprise", messages, draft, onDraftChange, onSend, canSend, onNewChat, attachment, recents = RECENTS, theme = "light", tierDetail, webSearch, onOpenCitation, onPickSentence, composerNote, composerStop } = props;
   const x = useToolExtras(props);
   const sim = useSim();
   const [prefs, setPref] = usePrefs(CLD_PREFS);
-  const [rail, setRail] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(rootRef);
+  const [rail, setRail] = useRail(narrow);
   const [recentsOpen, setRecentsOpen] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
   const [effort, setEffort] = useState("Medium");
@@ -54,8 +56,9 @@ export default function Claude(props: ToolProps) {
   const picker = usePopover();
   const plus = usePopover();
   const ta = useRef<HTMLTextAreaElement>(null);
+  const stopEl = <ComposerStop note={composerStop} focus={ta} />;
   const log = useRef<HTMLDivElement>(null);
-  useAutoGrow(ta, draft, 220);
+  useAutoGrow(ta, draft, 220, undefined, composerStop?.n);
   useFollow(log, messages);
   const [copied, flash] = useFlash();
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
@@ -159,7 +162,7 @@ export default function Claude(props: ToolProps) {
   );
 
   return (
-    <div className="cld" data-theme={shownTheme} data-rail={rail ? "open" : "closed"}>
+    <div className="cld" data-theme={shownTheme} ref={rootRef} data-narrow={narrow ? "true" : undefined} data-rail={rail ? "open" : "closed"}>
       <aside className="cld-rail">
         <div className="cld-rail-head">
           <button type="button" className="cld-ib pane" aria-label={rail ? "Close sidebar" : "Open sidebar"} onClick={() => setRail((r) => !r)}><D n="sidebar" /></button>
@@ -217,7 +220,8 @@ export default function Claude(props: ToolProps) {
         )}
         {empty ? (
           <div className="cld-hero" data-grow-room>
-            {x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}
+            <div className="tool-give" data-grow-give="2">{x.temporary ? <CldIncognitoHero /> : <h1><Spark className="cld-spark" /><span suppressHydrationWarning>{timeGreeting()}, {first}</span></h1>}</div>
+            {stopEl}
             {composer}
           </div>
         ) : (
@@ -266,6 +270,7 @@ export default function Claude(props: ToolProps) {
             </div>
             <div className="cld-dock">
               {composerNote && <ComposerNote text={composerNote} />}
+              {stopEl}
               {composer}
               <div className="cld-disc">Claude can make mistakes. Please double-check responses.</div>
             </div>

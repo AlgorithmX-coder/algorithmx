@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { CORE_MODULES, FINISH_MODULE } from "@/app/ai-fluent/library/catalogue";
+import { readFileSync } from "node:fs";
+import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
+
+/* The result screen says "That completes the course" only on the pass
+ * that completed it; a replay after completion says the module is on the
+ * learner's record. */
+
+const FOUR = [201, 202, 203, 204];
+
+describe("libraryCompletion", () => {
+  it("the pass that completes the course", () => {
+    expect(libraryCompletion([...CORE_MODULES, FINISH_MODULE, 201, 202, 203], 204, true)).toEqual({ courseDone: true, completedNow: true });
+    expect(libraryCompletion([...CORE_MODULES, ...FOUR], FINISH_MODULE, true)).toEqual({ courseDone: true, completedNow: true });
+  });
+
+  it("a module replayed after the course was complete", () => {
+    const done = [...CORE_MODULES, FINISH_MODULE, ...FOUR];
+    expect(libraryCompletion(done, 202, true)).toEqual({ courseDone: true, completedNow: false });
+    expect(libraryCompletion(done, FINISH_MODULE, true)).toEqual({ courseDone: true, completedNow: false });
+    /* an extra module passed after completion */
+    expect(libraryCompletion(done, 205, true)).toEqual({ courseDone: true, completedNow: false });
+  });
+
+  it("a pass that leaves the course open, and a fail", () => {
+    expect(libraryCompletion([...CORE_MODULES, 201], 202, true)).toEqual({ courseDone: false, completedNow: false });
+    expect(libraryCompletion([...CORE_MODULES, FINISH_MODULE, 201, 202, 203], 204, false)).toEqual({ courseDone: false, completedNow: false });
+  });
+});
+
+describe("the result screen's wording", () => {
+  const base = { passed: true, library: true, completedNow: false, isFinal: false, courseDone: false, addon: false, doneWord: "done" };
+
+  it("the stamp says Course complete on the pass that completes the library, whichever module it is", () => {
+    expect(resultStamp({ ...base, completedNow: true, courseDone: true })).toBe("Course complete");
+    expect(resultStamp({ ...base, completedNow: true, courseDone: true, isFinal: true })).toBe("Course complete");
+  });
+
+  it("a replay after the course is complete says the module is done, the finish included", () => {
+    expect(resultStamp({ ...base, courseDone: true })).toBe("Module done");
+    expect(resultStamp({ ...base, courseDone: true, isFinal: true })).toBe("Module done");
+  });
+
+  it("edition 1 and the other courses: the final module, once every module is done", () => {
+    const other = { ...base, library: false };
+    expect(resultStamp({ ...other, isFinal: true, courseDone: true })).toBe("Course complete");
+    expect(resultStamp({ ...other, isFinal: false, courseDone: true })).toBe("Module done");
+    expect(resultStamp({ ...other, doneWord: "cleared" })).toBe("Module cleared");
+    expect(resultStamp({ ...other, passed: false, doneWord: "cleared" })).toBe("Not yet cleared");
+  });
+
+  it("one sentence on both paths, said only on the completing pass", () => {
+    expect(COMPLETES_LINE).toBe("That completes the course, and it is on your record.");
+    const src = readFileSync("app/corporate-v2/player/Player.tsx", "utf8").split(/\r?\n/);
+    const uses = src.map((l, i) => [l, i] as const).filter(([l]) => l.includes("COMPLETES_LINE") && !l.includes("import"));
+    expect(uses.length).toBe(2);
+    for (const [l, i] of uses) expect(src.slice(Math.max(0, i - 2), i + 1).join("\n"), l).toMatch(/completedNow/);
+    expect(src.filter((l) => l.includes("That completes the course"))).toEqual([]);
+  });
+
+  it("the library's progress line names no track", () => {
+    const src = readFileSync("app/corporate-v2/player/Player.tsx", "utf8");
+    expect(src).toContain('modules{course === "cyber-awareness" || library ? "" :');
+  });
+});

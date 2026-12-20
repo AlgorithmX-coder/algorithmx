@@ -148,3 +148,11 @@
 @media (prefers-reduced-motion: reduce) { .gpt-think { animation: none; } }
 .gpt-md ol { list-style: decimal; }
 .gpt-md ul { list-style: disc; }
+
+/* Phone-narrow (data-narrow, from useNarrow): the rail starts closed, as
+ * the real app hides its side menu on a phone; opened, it lies over the
+ * chat instead of squeezing it. */
+.gpt[data-narrow] { position: relative; }
+.gpt[data-narrow][data-rail="open"] { grid-template-columns: 52px minmax(0, 1fr); }
+.gpt[data-narrow][data-rail="open"] > main { grid-column: 2; }
+.gpt[data-narrow][data-rail="open"] > aside { position: absolute; top: 0; bottom: 0; left: 0; width: min(260px, 86%); z-index: 30; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22); }

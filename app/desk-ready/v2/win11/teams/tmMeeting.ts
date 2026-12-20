@@ -14,8 +14,9 @@ export type Want =
   /** Jordan says a line out loud (the Talk button), with the microphone on.
    *  With `weaker`, Jordan chooses between two answers: the weaker one is
    *  said, gets `reply` from the asker, and the ask waits for the stronger
-   *  (`first`: the weaker one is shown first). */
-  | { kind: "speak"; line: string; weaker?: { line: string; reply: string; first?: boolean } }
+   *  (`first`: the weaker one is shown first). `more`: other weaker
+   *  answers, shown after those two, each with its own reply. */
+  | { kind: "speak"; line: string; weaker?: { line: string; reply: string; first?: boolean; more?: { line: string; reply: string }[] } }
   /** Jordan turns the microphone on or off. */
   | { kind: "mic"; on: boolean }
   /** Jordan shares a window whose title includes `match`. */
@@ -262,10 +263,11 @@ export function react(run: MeetingRun, act: Act, now: number, scripts: Record<st
   }
   if (!ask) return run;
   const w = ask.want;
-  if (w.kind === "speak" && act.kind === "speak" && !act.muted && w.weaker && act.line === w.weaker.line) {
-    // The weaker answer: said, then the asker asks for more, and waits.
-    const r1 = say(run, ME_ADDR, w.weaker.line, now);
-    return { ...say(r1, c!.who, w.weaker.reply, now, { aside: true }), cueAt: now, nudged: true };
+  const weak = w.kind === "speak" && act.kind === "speak" && !act.muted && w.weaker ? [w.weaker, ...(w.weaker.more ?? [])].find((x) => x.line === act.line) : undefined;
+  if (weak) {
+    // A weaker answer: said, then the asker asks for more, and waits.
+    const r1 = say(run, ME_ADDR, weak.line, now);
+    return { ...say(r1, c!.who, weak.reply, now, { aside: true }), cueAt: now, nudged: true };
   }
   const met =
     (w.kind === "speak" && act.kind === "speak" && !act.muted) ||

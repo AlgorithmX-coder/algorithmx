@@ -2,7 +2,28 @@
  * verbatim from the page this one replaces (CorporateLanding.tsx and the
  * components it imports), in page order. Generated from the landing lab's
  * corporate-content.js on 2026-11-21; nothing here is invented. Conditions
- * (checkoutLive variants) are applied by the component, not here. */
+ * (checkoutLive variants) are applied by the component, not here. AI
+ * Cleared's module count and length come from app/ai-cleared/salesFacts.ts. */
+
+import { clearedLength, clearedModuleCount, clearedSalesModules } from "@/app/ai-cleared/salesFacts";
+import { FLUENT_SALES, FluentCoreWord, fluentLeastLength, fluentModuleCount, fluentPickWord } from "@/app/ai-fluent/salesFacts";
+import { FINISH_MODULE, LIBRARY, WORK_GROUPS } from "@/app/ai-fluent/library/catalogue";
+
+/* What each AI Cleared module covers, keyed by the course's own title. The
+ * card lists the modules the sales pages list (salesFacts), in their order,
+ * so a module added to the course appears here by name even before its line
+ * is written (owner 2026-12-18: the cards fell behind the revised modules). */
+const CLEARED_CARD_LINE: Record<string, string> = {
+  "What happens to what you type": "the four tiers of any AI tool, what each does with your data, and how to tell a work account from a personal one",
+  "The paste test": "four data classes, three questions before every send, and which account each can go into",
+  "Get the answer without the data": "five ways to get the result on a personal account, or when the detail is too sensitive for any",
+  "Trust but verify": "invented facts, figures and citations, instructions hidden in a document, and Copilot surfacing the wrong files",
+  "When AI acts for you": "what a tool may do on its own, what it must ask you first, how to read an approval card, and how to stop it",
+  "Meetings, voices and fakes": "AI note-takers and permission, checking AI minutes against what was said, fake calls and the call-back rule",
+  "Shadow AI and when to ask": "the AI that reads work data without anyone deciding, and what to do the moment something goes wrong",
+};
+const clearedCardModules = clearedSalesModules.map(({ title }) => (CLEARED_CARD_LINE[title] ? `${title}: ${CLEARED_CARD_LINE[title]}` : title));
+const fluentFinishName = LIBRARY.find((m) => m.n === FINISH_MODULE)?.title ?? "Your own job";
 
 export const AXC = {
   nav: {
@@ -67,10 +88,10 @@ export const AXC = {
   },
   hero: {
     eyebrow: "// Cyber Secured · One seat, three courses",
-    headline: "Attacks change daily. We have your firm covered.",
+    headline: "Attacks change daily. Train your staff to stop them.",
     headlineParts: {
       plain: "Attacks change daily. ",
-      gradient: "We have your firm covered."
+      gradient: "Train your staff to stop them."
     },
     lede: "Cyber Secured is one seat per person that opens three courses from day one: AI Cleared to use AI tools safely, AI Fluent to get real work out of them, and Cyber Awareness to spot the attacks aimed at staff. Built on real, reported incidents, with every completion on your team register.",
     ledeBold: [
@@ -239,6 +260,8 @@ export const AXC = {
     },
     liveBadge: "Live now",
     footPrice: "Included in every seat",
+    /* Each card links to that course's own landing page (owner 2026-12-18). */
+    visitLabel: "Visit landing page",
     footCta: {
       label: "Get in touch",
       href: "#enquiry",
@@ -253,40 +276,37 @@ export const AXC = {
         id: "cleared",
         name: "AI Cleared",
         tag: "Use AI safely",
+        landing: "/ai-cleared",
         who: "Every member of staff",
-        time: "5 modules, about 90 minutes",
+        time: `${clearedModuleCount} modules, ${clearedLength}`,
         accent: "#0a7085",
         intro: "Teaches your whole company to use Copilot, ChatGPT, Gemini and Claude with work data in the right account, and to get the answer when the data cannot go in. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
-        modules: [
-          "What happens to what you type: the four tiers of any AI tool and what each does with your data",
-          "The paste test: four data classes, three questions before every send, and which account each can go into",
-          "Get the answer without the data: five ways to get the result on a personal account, or when the detail is too sensitive for any",
-          "Trust but verify: AI hallucination (invented facts, figures and citations), hidden instructions, Copilot surfacing the wrong files",
-          "Shadow AI, and what to do the moment something goes wrong"
-        ],
+        modules: clearedCardModules,
         outcome: "Staff who check before they paste, and know who to tell the moment something goes wrong."
       },
       {
         id: "fluent",
         name: "AI Fluent",
         tag: "Get real work out of AI",
+        landing: "/ai-fluent",
         who: "Everyone who uses AI at work",
-        time: "9 modules, about 3 hours",
+        time: `${fluentModuleCount} short modules, ${fluentLeastLength}`,
         accent: "#5744c9",
-        intro: "The course that turns a member of staff into the person the team asks. Prompting that works, the tools used properly, and a track built around their own job across eight role desks, practised on invented data with the same grader running underneath.",
+        intro: `${FluentCoreWord} core modules everyone takes, on asking, giving the tool the right material, checking and handing over a whole job. Then each person picks at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work they do, and finishes on a real piece of their own work. Everything before the finish is practised on invented data.`,
         modules: [
-          "Prompting that works: role, task, format, constraints, and iterating instead of starting again",
-          "Your tools, properly: Copilot in Word, Excel, Outlook and Teams; ChatGPT, Gemini and Claude",
-          "The five workflows: summarise, draft, analyse, research, automate",
-          "Verification as a two-minute habit before anything reaches a client",
-          "A role track that ends in a real task: finance, legal, HR, sales, support, operations, IT or leadership"
+          "The core: what your AI can do now; ask, look, fix; and give it the right material",
+          "The rest of the core: check it, then hand over a whole job",
+          `At least ${fluentPickWord} more from ${FLUENT_SALES.choosable}, picked by the task in hand from ${WORK_GROUPS.length} groups, such as Write, read and reply or Numbers, money and buying`,
+          "Practised in the AI tool your company uses: Copilot, ChatGPT, Gemini or Claude",
+          `${fluentFinishName}: a finish on a real piece of their own work, then the final assessment`
         ],
-        outcome: "A personal prompt playbook to keep, and work done faster on the tools you already pay for."
+        outcome: "A personal prompt playbook to keep, for the tools your company already uses."
       },
       {
         id: "awareness",
         name: "Cyber Awareness",
         tag: "Spot the attack",
+        landing: "/cyber-awareness",
         who: "Every member of staff",
         time: "8 modules, about 2 hours",
         accent: "#0e7a45",
@@ -412,7 +432,7 @@ export const AXC = {
         n: "03",
         colour: "#0e7a45",
         title: "Staff learn in sittings",
-        text: "Short modules that save on every screen, on any of the three courses, in any order. A job title picker gives each person scenarios from their own desk."
+        text: "Short modules that save on every screen, on any of the three courses, in any order. On AI Cleared, a job title picker gives each person scenarios from their own desk. On AI Fluent, each person picks modules by the work they do. Cyber Awareness is the same for everyone."
       },
       {
         n: "04",

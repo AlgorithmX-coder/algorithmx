@@ -126,6 +126,12 @@ describe("fulfilConsumerSession", () => {
     });
   });
 
+  it("makes a new individual AI Fluent enrolment on edition 2 now the library switch is on", async () => {
+    await fulfilConsumerSession(paid({ amount_total: 2900 }, { slug: "ai-fluent" }));
+    const row = db.enrolment.createMany.mock.calls[0][0].data[0];
+    expect(row).toEqual({ userId: "u1", productId: "p-ai-fluent", orgId: "org-house", track: "GENERAL", edition: 2 });
+  });
+
   it("leaves a firm enrolment exactly as it is", async () => {
     db.enrolment.findUnique.mockResolvedValue({ id: "e-firm" });
     await fulfilConsumerSession(paid({}, { slug: "ai-fluent" }));

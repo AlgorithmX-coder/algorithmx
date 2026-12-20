@@ -10,7 +10,7 @@
 
 import "./teams.css";
 import { useEffect, useRef, useState } from "react";
-import { FIRM, LEARNER, byApp, hostOf, initials, type Msg } from "./data";
+import { FIRM, LEARNER, byApp, hostOf, initials, type Learner, type Msg } from "./data";
 import { WinCaps } from "./Desktop";
 import { AppIcon, Emoji, Fl, WordFile } from "./icons";
 import { avatarColour } from "./Outlook";
@@ -34,6 +34,7 @@ export function Teams({
   onOpen,
   onReport,
   onLink,
+  me = LEARNER,
 }: {
   view: TeamsView;
   setView: (v: TeamsView) => void;
@@ -42,12 +43,16 @@ export function Teams({
   onOpen: (i: number) => void;
   onReport: (i: number) => void;
   onLink: (i: number, href: string) => void;
+  /** The learner signed in (inbox/data.ts learnerOf). */
+  me?: Learner;
 }) {
   const chats = byApp("teams").sort((a, b) => b.time.localeCompare(a.time));
   const open = chats.find((m) => m.i === view.open) ?? null;
   const [status, setStatus] = useState<string | null>(null);
+  /* A window as narrow as a phone shows one pane at a time (teams.css):
+   * the open chat with a back arrow to the list, or the list. */
   return (
-    <div className="ibt">
+    <div className="ibt" data-show={open ? "chat" : "list"}>
       <div className="ibt-titlebar">
         <span className="ibt-tb-nav" aria-hidden="true">
           <Fl n="arrow_forward_20_regular" s={16} style={{ transform: "scaleX(-1)" }} />
@@ -64,7 +69,7 @@ export function Teams({
           <span className="ibt-me" data-sim-label="Your profile">
             <span className="ibt-me-org">{FIRM.name}</span>
             <span className="ibt-av" style={{ width: 28, height: 28, background: "#5b5fc7", fontSize: 11 }}>
-              {initials(LEARNER.name)}
+              {initials(me.name)}
               <i className="ibt-presence" />
             </span>
           </span>
@@ -125,7 +130,7 @@ export function Teams({
         </section>
         <section className="ibt-conv" aria-label="Conversation">
           {open ? (
-            <Conversation key={open.i} m={open} reported={!!reported[open.i]} onReport={() => onReport(open.i)} onLink={(href) => onLink(open.i, href)} onStatus={setStatus} />
+            <Conversation key={open.i} m={open} onBack={() => setView({ open: null })} reported={!!reported[open.i]} onReport={() => onReport(open.i)} onLink={(href) => onLink(open.i, href)} onStatus={setStatus} />
           ) : (
             <div className="ibt-conv-empty">
               <AppIcon app="teams" s={64} />
@@ -197,7 +202,21 @@ function ProfileCard({ m, onEnter, onLeave }: { m: Msg; onEnter: () => void; onL
   );
 }
 
-function Conversation({ m, reported, onReport, onLink, onStatus }: { m: Msg; reported: boolean; onReport: () => void; onLink: (href: string) => void; onStatus: (s: string | null) => void }) {
+function Conversation({
+  m,
+  onBack,
+  reported,
+  onReport,
+  onLink,
+  onStatus,
+}: {
+  m: Msg;
+  onBack: () => void;
+  reported: boolean;
+  onReport: () => void;
+  onLink: (href: string) => void;
+  onStatus: (s: string | null) => void;
+}) {
   const [card, setCard] = useState<null | "head" | "msg">(null);
   const [menu, setMenu] = useState(false);
   const [dialog, setDialog] = useState(false);
@@ -236,13 +255,24 @@ function Conversation({ m, reported, onReport, onLink, onStatus }: { m: Msg; rep
     leaveT.current = setTimeout(() => setCard(null), 400);
   };
   const keep = () => leaveT.current && clearTimeout(leaveT.current);
+  /* A tap or click opens the card at once and keeps it: on a touch screen
+   * the pointer leaves before the click, and that pending close must not
+   * land after it. */
+  const click = (where: "head" | "msg") => () => {
+    if (hoverT.current) clearTimeout(hoverT.current);
+    if (leaveT.current) clearTimeout(leaveT.current);
+    setCard(where);
+  };
 
   return (
     <>
       <header className="ibt-conv-head">
+        <button type="button" className="ibt-ibtn ibt-back" title="Back to Chat" aria-label="Back to Chat" onClick={onBack}>
+          <Fl n="arrow_forward_20_regular" s={20} style={{ transform: "scaleX(-1)" }} />
+        </button>
         <Av m={m} s={32} presence={!m.external} />
         <span className="ibt-name-wrap">
-          <button type="button" className="ibt-name ibt-name-head" onPointerEnter={enter("head")} onPointerLeave={leave} onClick={() => setCard("head")}>
+          <button type="button" className="ibt-name ibt-name-head" onPointerEnter={enter("head")} onPointerLeave={leave} onClick={click("head")}>
             {m.from}
           </button>
           {card === "head" && <ProfileCard m={m} onEnter={keep} onLeave={leave} />}
@@ -281,7 +311,7 @@ function Conversation({ m, reported, onReport, onLink, onStatus }: { m: Msg; rep
           <div className="ibt-msg-col">
             <div className="ibt-msg-meta">
               <span className="ibt-name-wrap">
-                <button type="button" className="ibt-name" onPointerEnter={enter("msg")} onPointerLeave={leave} onClick={() => setCard("msg")}>
+                <button type="button" className="ibt-name" onPointerEnter={enter("msg")} onPointerLeave={leave} onClick={click("msg")}>
                   {m.from}
                 </button>
                 {card === "msg" && <ProfileCard m={m} onEnter={keep} onLeave={leave} />}

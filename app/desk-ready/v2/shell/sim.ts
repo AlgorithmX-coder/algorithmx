@@ -17,6 +17,7 @@ import type { WebState } from "../win11/web/webState";
 import type { CopilotState } from "../win11/copilot/cpState";
 import type { ScreenWin } from "../win11/screen";
 import type { DocView } from "../win11/word/state";
+import type { SendCheck } from "../win11/types";
 
 /* The simulator's agreed interface, copied here so this file compiles
  * before the simulator exists. */
@@ -48,6 +49,12 @@ export interface SimHandle {
   reset(): void;
   /** Put back what a step needs (Put this step back to the start). */
   restore(needs: Needs): void;
+  /** While set, only the reply rules it names may answer an email sent
+   *  in Outlook. Null: any rule may. */
+  answerOnly?(only: (() => string[]) | null): void;
+  /** While set, Outlook asks before an email goes: a reason keeps it back
+   *  with the draft still open. Null clears it. */
+  holdSend?(check: SendCheck | null): void;
 }
 /** The simulator seed: its file system, what is open at the start
  *  ("notepad", "notepad:Documents/Note.txt", "explorer:Documents"), and any
@@ -205,10 +212,12 @@ export interface StepCtx {
 /** pass: the step is done. pending: not yet, optionally with a gentle
  *  nudge. fail: the learner did something that does not count, and
  *  `reason` says exactly why. */
-export type CheckResult = { status: "pass"; note?: string } | { status: "pending"; nudge?: string } | { status: "fail"; reason: string };
+export type CheckResult = { status: "pass"; note?: string } | { status: "pending"; nudge?: string; clear?: boolean } | { status: "fail"; reason: string };
 
 export const pass = (note?: string): CheckResult => ({ status: "pass", note });
 export const pending = (nudge?: string): CheckResult => ({ status: "pending", nudge });
+/** Not yet, and nothing to say: a nudge still on screen from before is out of date. */
+export const quiet = (): CheckResult => ({ status: "pending", clear: true });
 export const fail = (reason: string): CheckResult => ({ status: "fail", reason });
 
 /** The text in an app's box after the last change, from the events. */

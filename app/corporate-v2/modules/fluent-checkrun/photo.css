@@ -1,0 +1,75 @@
+/* A photo of handwriting in the check-it practice (Photo.tsx). Prefix
+ * fck-ph-. A whiteboard on a dark wall, slightly tilted, as a phone photo
+ * of one looks. The handwriting face is Caveat (Open Font Licence, no
+ * reserved font name), self-hosted; its licence sits beside the file.
+ * The file is one weight (600), cut down to printable Basic Latin plus
+ * the pound sign, curly quotes and apostrophes, the en dash and the
+ * ellipsis, so it stays light on a phone. A board line needing another
+ * character falls back to the next face in the list. */
+
+@font-face {
+  font-family: "FckHand";
+  src: url("/fonts/caveat/Caveat-600-latin.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+.fck-ph { margin: 0; min-width: 0; }
+.fck-ph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.fck-ph-zoom { padding: 6px 12px; border: 1px solid #c9c9ce; border-radius: 999px; background: #fff; font: 600 12.5px var(--cv2-sans); color: #1d1d1f; cursor: pointer; }
+.fck-ph-zoom[aria-pressed="true"] { border-color: #1d1d1f; }
+.fck-ph-zoom:focus-visible, .fck-ph-l:focus-visible { outline: 2px solid var(--cv2-accent); outline-offset: 2px; }
+.fck-ph-tip { font-size: 12px; color: #6b6b72; }
+
+/* the photo: a wall behind the board, and the board a little turned */
+.fck-ph-box { container-type: inline-size; overflow: auto; border-radius: 10px; padding: 16px 12px 20px; background: radial-gradient(120% 90% at 30% 20%, #5b6068 0%, #3d4148 55%, #2c2f35 100%); }
+.fck-ph-board {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7em 0.9em 1.5em;
+  transform: rotate(-1.3deg);
+  border: 6px solid #c3c8cf;
+  border-radius: 4px;
+  background:
+    radial-gradient(70% 45% at 78% 6%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #fbfbfa 0%, #f1f2f0 55%, #dfe1df 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px #9aa0a8, inset 0 -18px 30px rgba(60, 64, 70, 0.12);
+  font-family: "FckHand", "Segoe Print", "Bradley Hand", cursive;
+  /* sized by the photo's own width, so the phone frame and a phone read the same */
+  font-size: clamp(15px, 6.4cqi, 28px);
+  line-height: 1.25;
+}
+.fck-ph[data-zoom="1"] .fck-ph-board { width: 250%; font-size: clamp(36px, 16cqi, 70px); }
+/* the old ghosting of wiped boards, very faint */
+.fck-ph-board::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(-8deg, rgba(120, 128, 140, 0.035) 0 14px, rgba(255, 255, 255, 0) 14px 40px); }
+.fck-ph-tray { position: absolute; left: 6%; right: 6%; bottom: -14px; height: 8px; border-radius: 0 0 4px 4px; background: #aab0b8; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35); }
+
+.fck-ph-lines { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.05em; }
+.fck-ph-l { display: block; margin: 0; padding: 0.04em 0.3em; border: 2px solid transparent; border-radius: 8px; background: transparent; font: inherit; font-weight: 600; text-align: left; white-space: pre-wrap; }
+button.fck-ph-l { cursor: pointer; }
+button.fck-ph-l:hover:not(:disabled) { background: rgba(60, 110, 220, 0.08); border-color: rgba(60, 110, 220, 0.3); }
+button.fck-ph-l:disabled { cursor: default; }
+.fck-ph-l[data-ink="black"] { color: #1f2430; }
+.fck-ph-l[data-ink="blue"] { color: #1d4fb8; }
+.fck-ph-l[data-ink="red"] { color: #c0262d; }
+.fck-ph-l[data-ink="green"] { color: #17733b; }
+.fck-ph-l[data-state="right"] { border-color: rgba(14, 122, 69, 0.75); background: rgba(14, 122, 69, 0.1); }
+.fck-ph-l[data-state="wrong"] { border-color: rgba(166, 58, 8, 0.7); background: rgba(166, 58, 8, 0.08); }
+.fck-ph-l[data-state="mark"] { border-color: #d99a2b; background: rgba(255, 216, 120, 0.25); }
+
+/* the corner note: small, faint, a little crooked */
+.fck-ph-corner { position: absolute; right: 0.6em; bottom: 0.15em; transform: rotate(3deg); }
+.fck-ph-l[data-corner="1"] { font-size: 0.6em; font-weight: 500; opacity: 0.85; }
+
+/* a seven that passes for a one at a glance */
+.fck-ph-7 { display: inline-block; width: 0.4em; height: 0.66em; margin: 0 0.02em; vertical-align: -0.02em; overflow: visible; }
+.fck-ph-7 path { fill: none; stroke-linecap: round; }
+.fck-ph-7-stem { stroke: currentColor; stroke-width: 10; }
+.fck-ph-7-top { stroke-width: 7; }
+
+/* a rubbed-out patch: a grey wipe over the ghost of a word */
+.fck-ph-smear { position: relative; display: inline-block; width: 4.2em; height: 1em; margin: 0 0.15em; vertical-align: -0.15em; }
+.fck-ph-smear::before { content: ""; position: absolute; inset: -0.15em -0.4em; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 118, 130, 0.42), rgba(150, 156, 166, 0.22) 60%, rgba(255, 255, 255, 0)); filter: blur(3px); transform: rotate(-5deg); }
+.fck-ph-ghost { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(2.2px); opacity: 0.6; }
+.fck-ph-ghost path { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; }

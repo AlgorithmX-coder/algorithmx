@@ -13,6 +13,10 @@ import { parseSnapshot, resumeUnit, type CorpSnapshot, type ResumeFrom } from "@
 import { prisma } from "@/app/lib/prisma";
 import { unwrapState } from "@/app/lib/resumePoint";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
+import { editionOf, isModuleInEdition } from "@/app/ai-fluent/library/editions";
+import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
+import { libraryPreview } from "@/app/lib/fluentLibrary";
+import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
 
 /* The player's own snapshot for this module (exact screen, Prove attempt
  * part way), or null. A failed read only loses the refinement: the
@@ -38,7 +42,7 @@ export async function liveModulePage({
   course,
   raw,
   getModule,
-  list,
+  list: givenList,
 }: {
   course: CourseSlug;
   raw: string;
@@ -56,6 +60,23 @@ export async function liveModulePage({
 
   const [entitled, enrolment, savedTool] = await Promise.all([hasEntitlement(userId, course), getEnrolment(userId, course), getAiTool(userId)]);
   if (!entitled || !enrolment) redirect(home);
+
+  /* AI Fluent has two editions (app/ai-fluent/library/editions.ts): a
+   * module outside the learner's edition is not theirs to open, and an
+   * edition 2 course map is the core, what they ticked and the finish.
+   * Edition 1 gets exactly the list it always had. */
+  let list = givenList;
+  if (course === "ai-fluent") {
+    const edition = editionOf(enrolment.edition);
+    /* an edition 1 row never begun moves to the library before a module of
+       the nine can open (and save progress), and they go to the picker */
+    if (edition === 1 && (await upgradeUntouchedFluent(enrolment.id, enrolment))) redirect("/ai-fluent/start");
+    const preview = libraryPreview();
+    if (!isModuleInEdition(edition, n, preview)) redirect(home);
+    /* the same map as the course home (begun modules only), plus the one
+     * being opened */
+    if (edition === 2) list = learnerMap(enrolment.picks, enrolment.modules, preview, n);
+  }
 
   const firm = firmViewOf(enrolment);
   /* The rules panel: the firm admin's own AI rules when they have set them,

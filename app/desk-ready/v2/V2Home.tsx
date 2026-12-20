@@ -13,7 +13,7 @@ import { MODULES } from "./modules";
 import { COURSE_HOME, V2_READY, isV2, moduleHref } from "./shell/catalogue";
 import { L, accentFor } from "./shell/tokens";
 import { KEY, PC_STORE, clearKeys, readNum, readStr } from "./shell/store";
-import { FINAL_DONE, finishedCount, nextUp, whereIn, whereInFirst, withDone, type Saved, type Where } from "./shell/home";
+import { FINAL_DONE, finishedCount, lockedBy, nextUp, whereIn, whereInFirst, withDone, type Saved, type Where } from "./shell/home";
 import { buildBeats } from "./shell/beats";
 import { finalStop, firstStop, partStop, railGradient, railReach, ringArc, screenFor, shortLabel, type StopState } from "./shell/homeRoute";
 import HomeLaptop from "./shell/HomeLaptop";
@@ -41,6 +41,9 @@ const firstVersion = PARTS.flatMap((p) => p.modules).filter((m) => !isV2(m.id));
 const TOTAL = PARTS.reduce((n, p) => n + p.modules.length, 0);
 const FIN = PARTS.length;
 const RING_R = 42;
+/* every module in course order: each opens once the one before is finished */
+const ORDER = PARTS.flatMap((p) => p.modules.map((m) => m.id));
+const numberOf = (id: string) => PARTS.flatMap((p) => p.modules).find((m) => m.id === id)?.number ?? 0;
 const partOf = (id: string) => PARTS.findIndex((p) => p.modules.some((m) => m.id === id));
 /* The Parts' own colours, then the final task's ink. */
 const STOP_COLOURS = [...PARTS.map((_, i) => accentFor(i).a), L.ink];
@@ -59,6 +62,14 @@ function TickIcon({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="dr2-ico">
       <path d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+function LockIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="dr2-ico">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
     </svg>
   );
 }
@@ -291,6 +302,29 @@ export default function V2Home() {
   const modCard = (s: DeskModule) => {
     const w = where?.[s.id];
     const here = !!next && next.kind !== "final" && next.id === s.id;
+    /* modules open in order: say plainly which one to finish first */
+    const lock = where ? lockedBy(ORDER, s.id, (id) => where[id].status) : null;
+    if (lock)
+      return (
+        <article key={s.id} className="dr2h-mod" data-st="locked">
+          <div className="dr2h-mod-top">
+            <span className="dr2h-num" aria-hidden>
+              <LockIcon />
+            </span>
+            <div>
+              <div className="dr2h-lab">Module {s.number}</div>
+              <h4 className="dr2h-mod-h">{s.title}</h4>
+            </div>
+          </div>
+          <p className="dr2h-promise">{s.promise}</p>
+          <div className="dr2h-foot">
+            <span className="dr2h-lock-note">Finish Module {numberOf(lock)} first</span>
+            <span className="dr2h-lock-pill">
+              <LockIcon size={16} /> Locked
+            </span>
+          </div>
+        </article>
+      );
     const st = w?.status === "done" ? "done" : w?.status === "started" || here ? "now" : "new";
     const verb = w?.status === "done" ? "Go again" : w?.status === "started" ? "Carry on" : "Start";
     const status = !w ? "" : w.status === "done" ? "Finished" : w.status === "started" ? shortLabel(w.label) : `${lessonCount(s.id)} short lessons`;

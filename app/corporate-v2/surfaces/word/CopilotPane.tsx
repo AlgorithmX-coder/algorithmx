@@ -11,8 +11,8 @@
  * the ... menu). Citation chips and the reply's action row follow
  * Microsoft 365 Copilot's; their exact look in Word is not captured. */
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Md } from "@/app/corporate-v2/tools/shared";
+import { useEffect, useRef, useState } from "react";
+import { ComposerStop, Md, useAutoGrow } from "@/app/corporate-v2/tools/shared";
 import { CopilotMark, WaveGlyph, WordMark, Wx } from "./icons";
 import type { WordCopilotMessage, WordCopilotProps, WordRef } from "./types";
 
@@ -67,16 +67,13 @@ export function CopilotPane({ c, fileName, onClose, onCite }: { c: WordCopilotPr
     if (el) el.scrollTop = el.scrollHeight;
   }, [c.messages.length, last?.text.length, last?.pending]);
 
-  useLayoutEffect(() => {
-    const el = ta.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(140, el.scrollHeight)}px`;
-    el.style.overflowY = el.scrollHeight > 140 ? "auto" : "hidden";
-  }, [c.draft]);
+  /* grows with the text to 140px, then scrolls; measured again when the
+     pane draws a new composer (an empty chat, then a thread) */
+  useAutoGrow(ta, c.draft, 140);
 
   const composer = (
     <div className="wdx-cp-compose-wrap">
+      <ComposerStop note={c.stop} focus={ta} />
       <div className="wdx-cp-modewrap" ref={modeRef}>
         <button type="button" className="wdx-cp-mode" aria-haspopup="menu" aria-expanded={modeMenu} onClick={() => setModeMenu(!modeMenu)}>
           {MODES[mode].label}

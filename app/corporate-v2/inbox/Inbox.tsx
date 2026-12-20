@@ -8,16 +8,17 @@
  * verdicts, the tells, the result) lives in the coach strip. */
 
 import "./inbox.css";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Coach, Workstation, type Verdict } from "@/app/corporate-v2/shell/Workstation";
-import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, fillFirm, hostOf, isDone, outcome, score, summaryLine, type AppId, type Msg, type Picks } from "./data";
+import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, fillFirm, hostOf, isDone, learnerOf, outcome, score, summaryLine, type AppId, type Msg, type Picks } from "./data";
 import { Desktop, type DeskApp } from "./Desktop";
 import { AppIcon } from "./icons";
 import { Outlook, type Folder, type OutlookView } from "./Outlook";
 import { Phone, type PhoneView } from "./Phone";
 import { Teams, type TeamsView } from "./Teams";
 import { DECOR_SELECTOR, isCurrent, noteFor } from "./simNotes";
+import { useDeskSwitch } from "./deskSide";
 
 type Report = "phishing" | "junk" | "teams" | "sms";
 
@@ -26,12 +27,12 @@ const START = "/dev/corporate-v2";
 const HOW: Record<AppId, (m: Msg) => ReactNode> = {
   outlook: () => (
     <>
-      Look behind it first: hover over the sender&rsquo;s name, and over any link or button. If it is phishing, report it the way you would for real: <span className="ibc-ctl">Report</span>, then <span className="ibc-ctl">Report phishing</span>.
+      Look behind it first: tap or hover over the sender&rsquo;s name, and hover over any link or button (on a phone, press and hold it). If it is phishing, report it the way you would for real: <span className="ibc-ctl">Report</span>, then <span className="ibc-ctl">Report phishing</span>.
     </>
   ),
   teams: () => (
     <>
-      Look behind it first: hover over the name, and over any link. If it is phishing, report it the way you would for real: hover over the message, select <span className="ibc-ctl">More options (...)</span>, then <span className="ibc-ctl">Report this message</span>.
+      Look behind it first: tap or hover over the name, and hover over any link (on a phone, press and hold it). If it is phishing, report it the way you would for real: tap or hover over the message, select <span className="ibc-ctl">More options (...)</span>, then <span className="ibc-ctl">Report this message</span>.
     </>
   ),
   phone: (m) =>
@@ -48,7 +49,8 @@ const WHAT: Record<AppId, string> = { outlook: "Email", teams: "Teams message", 
 
 /* onDone: when the inbox runs inside the course player, the result's
  * button hands control back instead of going to the showpiece start. */
-export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitHref?: string } = {}) {
+export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () => void; exitHref?: string; learnerName?: string } = {}) {
+  const me = useMemo(() => learnerOf(learnerName), [learnerName]);
   const router = useRouter();
   const [picks, setPicks] = useState<Picks>({});
   const [read, setRead] = useState<Record<number, true>>({});
@@ -320,6 +322,11 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
     </>
   );
 
+  /* A narrow screen shows the computer or the iPhone, one at a time
+   * (inbox/deskSide.tsx); the message open decides which, and
+   * unread messages put a dot on their side. */
+  const sides = useDeskSwitch(focus !== null && MSGS[focus].app === "phone" ? "phone" : "computer", focus ?? -1, { phone: byApp("phone").some((x) => !read[x.i]), computer: badges.outlook + badges.teams > 0 });
+
   return (
     <Workstation
       course="CYBER AWARENESS"
@@ -342,7 +349,8 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
         </Coach>
       }
     >
-      <div className="ibx-screen" onClick={onScreenClick}>
+      <div className="ibx-screen" data-side={sides.side} onClick={onScreenClick}>
+        {sides.sw}
         {note && <div key={note.id} className="ibx-note" role="status" style={{ left: note.x, top: note.y }}>{note.text}</div>}
         <div className="ibx-monitor" ref={monitor}>
           <Desktop app={desk} onApp={setDesk} badges={badges}>
@@ -356,9 +364,10 @@ export default function Inbox({ onDone, exitHref }: { onDone?: () => void; exitH
                 onOpen={opened}
                 onReport={(i, how) => report(i, how)}
                 onLink={link}
+                me={me}
               />
             ) : (
-              <Teams view={tm} setView={setTm} read={read} reported={reported} onOpen={opened} onReport={(i) => report(i, "teams")} onLink={link} />
+              <Teams view={tm} setView={setTm} read={read} reported={reported} onOpen={opened} onReport={(i) => report(i, "teams")} onLink={link} me={me} />
             )}
           </Desktop>
         </div>

@@ -6,7 +6,7 @@
 import { findByPath, getNode, isInBin, knownFolderId, pathOf, type SimFs } from "../fs";
 import { applyShare, linkRoleOf, placeOf, scopeOf, sharingOf } from "../cloud";
 import type { WmAction } from "../wm";
-import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookSettings, OutlookState, Recipient, RecipientField, SettingsSection, SimState, Toast } from "../types";
+import type { ComposeState, EventInput, FileDialog, OutlookPrompt, OutlookSettings, OutlookState, Recipient, RecipientField, SendCheck, SendPreview, SettingsSection, SimState, Toast } from "../types";
 import {
   F,
   ME,
@@ -138,6 +138,20 @@ export type MailController = ReturnType<typeof createMailController>;
 export function createMailController(b: MailBase) {
   const { get, set, emit, now } = b;
   const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Set by a lesson step (SimHandle.holdSend): asked before an email goes. */
+  let sendCheck: SendCheck | null = null;
+  /** Drafts kept back at Send in this session: the step's own wrong email. */
+  const heldIds = new Set<string>();
+  function holdSend(check: SendCheck | null) {
+    sendCheck = check;
+  }
+  /** Set by a lesson step (SimHandle.answerOnly): the ids of the reply rules
+   *  that may answer an email sent now. A colleague from another step or
+   *  module stays quiet, however closely the email matches their rule. */
+  let answers: (() => string[]) | null = null;
+  function answerOnly(only: (() => string[]) | null) {
+    answers = only;
+  }
 
   /* ----- state helpers ----- */
 
@@ -586,6 +600,7 @@ export function createMailController(b: MailBase) {
       dirty: false,
       input: { to: "", cc: "", bcc: "" },
       suggest: null,
+      ...(d.draft?.held ? { held: true } : {}),
     };
     patch(winId, (x) => ({ ...x, compose: c, ribbon: "message" }));
     emit({ type: "composeStarted", mode: c.mode, sourceId: c.sourceId, draftId: c.id });
@@ -615,7 +630,7 @@ export function createMailController(b: MailBase) {
       forwardOf: c.mode === "forward" ? src?.id ?? c.sourceId : undefined,
       external: false,
       focused: true,
-      draft: { mode: c.mode, sourceId: c.sourceId, savedAt: now() },
+      draft: { mode: c.mode, sourceId: c.sourceId, savedAt: now(), ...(c.held ? { held: true } : {}) },
     };
   }
 
@@ -910,10 +925,38 @@ export function createMailController(b: MailBase) {
       });
       return;
     }
+    const m = draftMessage(c);
+    const preview: SendPreview = {
+      id: m.id,
+      mode: c.mode,
+      to: m.to.map((p) => p.address),
+      cc: m.cc.map((p) => p.address),
+      bcc: m.bcc.map((p) => p.address),
+      subject: m.subject,
+      body: m.body,
+      ownBody: m.ownBody ?? "",
+      attachments: m.attachments.map((a) => a.name),
+      files: m.attachments.map((a) => ({ name: a.name, path: a.path ?? "", kind: a.cloud ? "link" : "copy", ...(a.cloud ? { access: a.cloud.access } : {}) })),
+      ...(m.inReplyTo ? { inReplyTo: m.inReplyTo } : {}),
+      ...(m.forwardOf ? { forwardOf: m.forwardOf } : {}),
+    };
+    // A step that teaches putting it right before it goes keeps it back:
+    // the draft stays open, just as it was, and the step says what to change.
+    const held = sendCheck?.(preview);
+    if (held) {
+      heldIds.add(c.id);
+      // Marked on the draft as well, so it is still known after a reload.
+      patchCompose(winId, (x) => (x.id === c.id ? { ...x, held: true } : x));
+      // Saved to Drafts the usual way: "Draft saved at" shows, as it does
+      // for any save (no step's check reads draftSaved).
+      saveDraft(winId);
+      emit({ type: "sendHeld", draftId: c.id, reason: held });
+      return;
+    }
+    heldIds.delete(c.id);
     const t = saveTimers.get(c.id);
     if (t) clearTimeout(t);
     saveTimers.delete(c.id);
-    const m = draftMessage(c);
     // A link attached from OneDrive or the library: sending it shares the file
     // with the recipients, or makes the company-wide link, as the chip said.
     const links = m.attachments.filter((a) => a.cloud && a.path);
@@ -946,22 +989,8 @@ export function createMailController(b: MailBase) {
         }
       }
     }
-    mailDo({ type: "send", message: m, now: now() });
-    emit({
-      type: "mailSent",
-      id: m.id,
-      mode: c.mode,
-      to: m.to.map((p) => p.address),
-      cc: m.cc.map((p) => p.address),
-      bcc: m.bcc.map((p) => p.address),
-      subject: m.subject,
-      body: m.body,
-      ownBody: m.ownBody ?? "",
-      attachments: m.attachments.map((a) => a.name),
-      files: m.attachments.map((a) => ({ name: a.name, path: a.path ?? "", kind: a.cloud ? "link" : "copy", ...(a.cloud ? { access: a.cloud.access } : {}) })),
-      ...(m.inReplyTo ? { inReplyTo: m.inReplyTo } : {}),
-      ...(m.forwardOf ? { forwardOf: m.forwardOf } : {}),
-    });
+    mailDo({ type: "send", message: m, now: now(), ...(answers ? { only: answers() } : {}) });
+    emit({ type: "mailSent", ...preview });
     finishCompose(winId);
   }
 
@@ -996,6 +1025,26 @@ export function createMailController(b: MailBase) {
         { id: "cancel", label: "Cancel" },
       ],
     });
+  }
+
+  /** "Put this step back" (and "Do it for me", which puts a wrong go back
+   *  first): a draft that Send kept back goes, from its window and from
+   *  Drafts, so no stray copy of the wrong email is left behind. */
+  function dropHeld() {
+    // Ones held before a reload carry the mark on the window or the draft.
+    for (const w of get().wm.wins) {
+      const c = olOf(w.id)?.compose;
+      if (c?.held) heldIds.add(c.id);
+    }
+    for (const x of get().mail.messages) if (x.folder === F.drafts && x.draft?.held) heldIds.add(x.id);
+    for (const id of heldIds) {
+      for (const w of get().wm.wins) if (olOf(w.id)?.compose?.id === id) discard(w.id, false);
+      const t = saveTimers.get(id);
+      if (t) clearTimeout(t);
+      saveTimers.delete(id);
+      if (get().mail.messages.some((x) => x.id === id && x.folder === F.drafts)) mailDo({ type: "discardDraft", id });
+    }
+    heldIds.clear();
   }
 
   /** Open the message being written in its own window. */
@@ -1277,7 +1326,10 @@ export function createMailController(b: MailBase) {
     saveAttachment,
     attachmentFile,
     attachmentSaved,
+    answerOnly,
     send,
+    holdSend,
+    dropHeld,
     discard,
     popOut,
     closingComposeWindow,

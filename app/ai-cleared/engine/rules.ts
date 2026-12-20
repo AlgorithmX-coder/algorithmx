@@ -103,6 +103,68 @@ export function realDataMatches(text: string, pack: DataPack): { what: string; t
   return out;
 }
 
+/* Practice on the learner's own work (LoopPractise.bracketCheck): a
+ * placeholder in [square brackets] goes in place of each real detail.
+ * Anything inside brackets passes here (ownWorkLine in practiceData.ts
+ * catches a real-looking detail inside them). The same identifiers as
+ * above, plus any UK phone number and longer account numbers, outside
+ * them stop the send. */
+const OWN_EXTRA: { re: RegExp; what: string }[] = [
+  { re: /(?:\+44\s?\(?0?\)?\s?|\b0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g, what: "a phone number" },
+  { re: /\b\d{9,}\b/g, what: "an account number" },
+];
+
+export function unbracketedRealData(text: string): string | null {
+  const open = text.replace(/\[[^\]]*\]/g, (m) => " ".repeat(m.length));
+  for (const r of [...REAL, ...OWN_EXTRA]) {
+    r.re.lastIndex = 0;
+    const hit = r.re.test(open);
+    r.re.lastIndex = 0;
+    if (hit) return r.what;
+  }
+  return null;
+}
+
+/* Own work: the placeholder to write instead of a detail of this kind. */
+const BRACKET_EXAMPLE: Record<string, string> = {
+  "an email address": "[client email]",
+  "a mobile number": "[phone number]",
+  "a phone number": "[phone number]",
+  "an account number": "[account number]",
+  "a card number": "[card number]",
+  "a National Insurance number": "[National Insurance number]",
+  "a sort code": "[sort code]",
+};
+
+export function bracketExample(what: string): string {
+  return BRACKET_EXAMPLE[what] ?? "[client email]";
+}
+
+/* The lines a learner sees when a send on their own work is stopped,
+ * naming only the kind of thing, never the text. One wording for the
+ * browser and the server (app/lib/ownWorkCheck.ts). The placeholder goes
+ * in place of the detail, never round it, so each line says "instead" or
+ * "not the ... itself".
+ * Outside: a real detail with no brackets round it.
+ * Inside: a detail that is real-looking even inside brackets. */
+export function ownWorkStopLine(what: string): string {
+  return `That looks like ${what}. Write ${bracketExample(what)} instead, and send it again.`;
+}
+
+/* "number", "address", "code": the last word of the kind. */
+function detailNoun(what: string): string {
+  return what.split(" ").pop() ?? "detail";
+}
+
+export function ownWorkInsideLine(what: string): string {
+  return `That still looks like ${what}. Write ${bracketExample(what)}, not the ${detailNoun(what)} itself, and send it again.`;
+}
+
+/* The playbook's save, stopped the same way. */
+export function ownWorkSaveLine(what: string): string {
+  return `Not saved: that looks like ${what}. Write ${bracketExample(what)} instead, then save.`;
+}
+
 /* The data rule, by account. In a work account (one the company gave you)
  * work data is fine; RESTRICTED (health, pay, bank details, client
  * secrets) goes in only if the company says so, so it stops. In a personal

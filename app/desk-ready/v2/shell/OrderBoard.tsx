@@ -8,7 +8,9 @@ import { Btn, useShuffled } from "./ui";
  * order and are shuffled once after mount. */
 
 export function OrderBoard({ items, onCheck, locked, checkLabel = "Check my order" }: { items: string[]; onCheck: (order: string[]) => void; locked?: boolean; checkLabel?: string }) {
-  const shuffled = useShuffled(items);
+  /* a board that opens already right (done for you, or a step passed
+   * before) shows the right order, never a shuffled one */
+  const shuffled = useShuffled(items, !locked);
   const [order, setOrder] = useState(shuffled);
   const [drag, setDrag] = useState<number | null>(null);
   useEffect(() => setOrder(shuffled), [shuffled]);
