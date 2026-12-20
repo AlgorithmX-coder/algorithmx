@@ -42,6 +42,12 @@ export function resumeSeed(seed: SimSeed | undefined): SimSeed | undefined {
   return { ...seed, ...(open ? { open } : {}), closeExcel: false, closeWord: false, closeEdge: false, needs: seed.needs && { ...seed.needs, files: seed.needs.files?.map((f) => ({ ...f, fresh: false })), clear: undefined, remind: undefined, web: resumeWeb(seed.needs.web), copilot: resumeCopilot(seed.needs.copilot), ...(teams ? { teams } : {}) } };
 }
 
+/** The step a learner comes back to: the first not done yet, or the last. */
+export function resumeAt(passed: readonly boolean[]): number {
+  const next = passed.findIndex((v) => !v);
+  return next < 0 ? passed.length - 1 : next;
+}
+
 export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
   const steps = lesson.doIt.steps;
   const [at, setAt] = useState(0);
@@ -69,14 +75,15 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
    * step the learner was on (the practice computer itself is remembered
    * by the simulator under desk2:pc). */
   const doneKey = KEY.doIt(lesson.id);
+  const restored = useRef(false);
   useEffect(() => {
+    restored.current = true;
     const saved = readList(doneKey);
     if (saved.length !== steps.length) return;
     const p = saved.map((v) => v === "1");
     passedRef.current = p;
     setPassed(p);
-    const next = p.findIndex((v) => !v);
-    setAt(next < 0 ? steps.length - 1 : next);
+    setAt(resumeAt(p));
   }, [doneKey, steps.length]);
   const savePassed = useCallback((p: boolean[]) => writeList(doneKey, p.map((v) => (v ? "1" : "0"))), [doneKey]);
 
@@ -189,13 +196,22 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
   /** Asked by Outlook as an email goes: only this step's own colleagues
    *  may write back to it. */
   const answers = useCallback(() => stepAnswers(steps, atRef.current), [steps]);
+  /** Which step a colleague's answer was set off on, so a reload of that
+   *  step lets it pop up as usual. The simulator can start before the saved
+   *  steps are read back: then it is the step the learner is put back on. */
+  const stepMark = useCallback(() => {
+    const saved = restored.current ? [] : readList(doneKey);
+    const i = saved.length === steps.length ? resumeAt(saved.map((v) => v === "1")) : atRef.current;
+    return `${lesson.id}/${steps[i]?.id ?? i}`;
+  }, [lesson.id, steps, doneKey]);
   const takeHandle = useCallback(
     (h: SimHandle | null) => {
       handle.current = h;
       h?.holdSend?.(sendCheck);
       h?.answerOnly?.(answers);
+      h?.stepMark?.(stepMark);
     },
-    [sendCheck, answers],
+    [sendCheck, answers, stepMark],
   );
 
   const settle = useCallback(

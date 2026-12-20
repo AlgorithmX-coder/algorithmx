@@ -7,6 +7,7 @@
 import { MAIL_PEOPLE as P } from "../seed";
 import { ME, type Person } from "../outlook/mail";
 import { storyShift } from "../outlook/storyTimes";
+import { splitPending, unchanged } from "../stepMark";
 import type { MeetingRun } from "./tmMeeting";
 
 export type Presence = "available" | "busy" | "dnd" | "brb" | "away" | "offline" | "meeting";
@@ -142,6 +143,8 @@ export interface TPending {
   channelId?: string;
   postId?: string;
   msg: TMessage;
+  /** The lesson step it was sent on (see stepMark.ts). */
+  step?: string;
 }
 
 /** A voicemail left on Jordan's desk phone (Teams Phone). There is no
@@ -488,15 +491,17 @@ function deliver(t: TeamsState, list: TPending[], time: (p: TPending) => number)
  * straight in its chat, unread but with no pop-up, as if it came in between
  * the steps. It is dated when it was due, or now if that is later than now,
  * but never before the message it answers. An answer to this step's own
- * message (the page reloaded mid-step) keeps coming as it would.
- * `own`: the ids of the chat rules this step brings. */
-export function settleTeamsPending(t: TeamsState, now: number, own: readonly string[]): TeamsState {
+ * message (the page reloaded mid-step) keeps coming as it would, and so
+ * does one marked with this step (`step`, see stepMark.ts), with its
+ * pop-up, even when the reload started the step's clock again after it was
+ * sent. `own`: the ids of the chat rules this step brings. */
+export function settleTeamsPending(t: TeamsState, now: number, own: readonly string[], step?: string): TeamsState {
   if (!t.pending.length) return t;
   const sentAt = (p: TPending) => p.dueAt - (t.rules.find((r) => r.id === p.ruleId)?.delayMs ?? 0);
-  const keep = t.pending.filter((p) => own.includes(p.ruleId) && sentAt(p) <= now);
-  if (keep.length === t.pending.length) return t;
+  const { keep, settle } = splitPending(t.pending, sentAt, now, own, step);
+  if (unchanged(t.pending, keep)) return t;
   const has = (id: string) => t.chats.some((c) => c.messages.some((m) => m.id === id)) || t.teams.some((tm) => tm.channels.some((c) => c.posts.some((x) => x.replies.some((m) => m.id === id))));
-  const arrived = t.pending.filter((p) => !keep.includes(p) && !has(p.msg.id));
+  const arrived = settle.filter((p) => !has(p.msg.id));
   return deliver({ ...t, pending: keep }, arrived, (p) => Math.max(sentAt(p), Math.min(p.dueAt, now))).teams;
 }
 

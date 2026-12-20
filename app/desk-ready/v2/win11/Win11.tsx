@@ -120,7 +120,10 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     events.current.push(ev);
     if (handleObj.current) onEventRef.current?.(ev as unknown as SimEvent, handleObj.current);
   }, []);
-  const ctl = useMemo(() => createController(get, set, emit, () => Date.now() + (state.current?.clockOffset ?? 0)), [get, set, emit]);
+  /* The lesson step the learner is on (SimHandle.stepMark): an answer a send
+   * sets off remembers it, so a reload of that step lets it come as usual. */
+  const stepMark = useRef<(() => string) | null>(null);
+  const ctl = useMemo(() => createController(get, set, emit, () => Date.now() + (state.current?.clockOffset ?? 0), () => stepMark.current?.()), [get, set, emit]);
 
   /* ----- scaling ----- */
 
@@ -201,10 +204,12 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             const pc = needs ? ensure({ fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 }, needs, Date.now()) : { fs: data.fs, mail, teams: teams0, web: web0, copilot: cp0 };
             // Answers still on their way from another step come in now, quietly,
             // and every email is dated before this step's clock (see storyTimes).
+            // One sent on this same step (a reload) keeps coming (see stepMark.ts).
             const now = Date.now() + state.current.clockOffset;
-            const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id)), now) : pc.mail;
+            const mark = stepMark.current?.();
+            const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id), mark), now) : pc.mail;
             // Teams answers on their way from another step, the same way.
-            const settled = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id)) : pc.teams;
+            const settled = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id), mark) : pc.teams;
             // On a step with a story clock, every Teams message is dated before it.
             const teamsNow = settled && needs && seedRef.current.clock ? teamsStoryTimes(settled, now) : settled;
             set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: teamsNow ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
@@ -722,6 +727,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
         if (needs.teams?.meeting) ctl.teams.restoreMeeting();
         setTick((n) => n + 1);
         persist();
+      },
+      stepMark: (mark) => {
+        stepMark.current = mark;
       },
       answerOnly: (only) => ctl.mail.answerOnly(only),
       holdSend: (check) => ctl.mail.holdSend(check),
