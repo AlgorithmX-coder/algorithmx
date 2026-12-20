@@ -105,6 +105,67 @@
   }
 }
 
+/* ---------- the iPhone tucked away on a wide screen ----------
+   deskSide.tsx PhoneDock: a handle between the desk and the iPhone; tucked,
+   a slim "Phone" tab in the iPhone's place. Wide screens only: a narrow
+   screen has the two-way switch above. */
+.ibx-dock {
+  display: none;
+}
+.ibx-screen > .ibx-dock {
+  order: 1;
+  flex: none;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 16px;
+  height: 64px;
+  margin: 0 -8px;
+  padding: 0;
+  border: 1px solid rgba(20, 22, 29, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--cv2-muted, #5b6070);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(20, 22, 29, 0.1);
+}
+.ibx-dock:hover {
+  color: var(--cv2-ink, #14161d);
+  background: #fff;
+}
+.ibx-dock:focus-visible {
+  outline: 2px solid var(--cv2-accent, #3b5bdb);
+  outline-offset: 2px;
+}
+.ibx-screen > .ibx-dock[data-tucked] {
+  width: 40px;
+  height: 132px;
+  margin: 0;
+  border-radius: 12px;
+  font: 600 12.5px/1 var(--cv2-sans, system-ui, sans-serif);
+  color: var(--cv2-ink, #14161d);
+}
+.ibx-dock-word {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.02em;
+}
+.ibx-screen > .ibx-phone {
+  order: 2;
+}
+@container ibx (min-width: 601px) {
+  .ibx-screen:has(> .ibx-dock[data-tucked]) > .ibx-phone {
+    display: none;
+  }
+}
+@container ibx (max-width: 600px) {
+  .ibx-screen > .ibx-dock {
+    display: none;
+  }
+}
+
 /* coach additions */
 .ibc-p {
   margin: 0;
