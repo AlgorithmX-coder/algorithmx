@@ -589,6 +589,8 @@ export interface SimHandle {
    * email back with the draft still open (a step that teaches putting it
    * right before it goes). Null clears it. */
   holdSend(check: SendCheck | null): void;
+  /** Clears every draft Send kept back (from its window and from Drafts). */
+  dropHeld(): void;
 }
 
 export interface Win11Seed {

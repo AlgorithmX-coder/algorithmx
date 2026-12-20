@@ -8,6 +8,8 @@ import type { CfLook } from "../win11/excel/workbook";
 import { ADDR } from "./m1Checks";
 import { BEST_DAY, M7_DO, M7_SIM_STEPS, OVER_250, SALES_PATH, WEEK_TOTAL, WEEK_TOTAL_FIXED } from "./m7Steps";
 import { kit, type Kit } from "./xlTestKit";
+import { findByPath } from "../win11/fs";
+import type { SendPreview } from "../win11/types";
 
 /* Module 7's strict checks, run against the REAL practice Excel (headless):
  * the careless attempts the brief lists are refused with a kind, specific
@@ -287,5 +289,147 @@ describe("lesson 5: sending the answer", () => {
     const k4 = start("m7-send-read");
     k4.save();
     expectFail(judge("m7-send-reply", reply(k4, "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.")), /not up to date/, /4511/);
+  });
+});
+
+/* ── UAT 18 Dec: a reply the check refuses is kept back, not sent ── */
+
+describe("lesson 5: Send keeps a wrong reply to Daniel back, draft open", () => {
+  const add = (k: Kit, e: Record<string, unknown>) => k.log.push({ t: k.log.length + 1, ...e } as SimEvent);
+  const ready = () => {
+    const k = start("m7-send-read");
+    k.type("E12", "521").type("J7", "Last week we took £1,829.75, and Friday was the best day with £732.68.");
+    k.save();
+    add(k, { type: "attachmentAdded", name: "Weekly sales 23-11-2026.xlsx", path: SALES_PATH, draftId: "d1", via: "computer" });
+    return k;
+  };
+  const draft = (body: string, attachments = ["Weekly sales 23-11-2026.xlsx"]): SendPreview =>
+    ({ id: "d1", mode: "reply", inReplyTo: "m7-daniel-sales", to: [ADDR.daniel], cc: [], bcc: [], subject: "RE: Last week's sales", body, ownBody: body, attachments }) as unknown as SendPreview;
+  const hold = (k: Kit, body: string, attachments?: string[]) => step("m7-send-reply").holdSend!(k.ctx(), draft(body, attachments));
+  const friday = /Check the figure next to Friday: with order 4511 at £521\.00, Friday took £732\.68/;
+
+  it("the reply step holds", () => {
+    expect(step("m7-send-reply").holdSend).toBeTypeOf("function");
+  });
+  it("the tester's cases: the old week total, or Friday's old £723.68, is not sent, saying what to change", () => {
+    const old = hold(ready(), "Hi Daniel,\nLast week we took £1,820.75, and Friday was the best day with £723.68.\nThe sheet is attached.\nThanks,\nJordan");
+    expect(old).toMatch(/^Not sent yet\. That gives £1,820\.75, last week's total before Kent Bakery's correction/);
+    expect(old).toMatch(/change the figure in your reply, then press Send\.$/);
+    expect(old).not.toMatch(/Discard/);
+    const fri = hold(ready(), "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day with £723.68.\nThe sheet is attached.\nThanks,\nJordan");
+    expect(fri).toMatch(/^Not sent yet\. /);
+    expect(fri).toMatch(friday);
+    /* the step says the same while the draft waits */
+    const k = ready();
+    add(k, { type: "sendHeld", draftId: "d1", reason: fri });
+    expectFail(judge("m7-send-reply", k), /^Not sent yet\./, friday);
+  });
+  it("the right reply goes, with Friday's figure or with none", () => {
+    expect(hold(ready(), "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day with £732.68.\nThe updated sheet is attached, with order 4511 corrected.\nThanks,\nJordan")).toBeNull();
+    expect(hold(ready(), "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.\nThanks,\nJordan")).toBeNull();
+  });
+  it("an obviously wrong reply is held too: no sheet, the answer buried, the wrong button", () => {
+    const body = "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.";
+    expect(hold(ready(), body, [])).toBe("Not sent yet. Nothing is attached yet. Attach Weekly sales 23-11-2026, from Documents > Sales, then press Send.");
+    expect(hold(ready(), "Hi Daniel,\nI've had a look at the sheet as you asked.\nLast week we took £1,829.75, and Friday was the best day.")).toMatch(/^Not sent yet\. The answer is in there, but not first/);
+    const all = { ...draft(body), mode: "replyAll", cc: [ADDR.priya] } as unknown as SendPreview;
+    expect(step("m7-send-reply").holdSend!(ready().ctx(), all)).toMatch(/^Not sent yet\..*Press Discard on this one first\.$/);
+  });
+  it("the sheet attached before the save is held, and passes once attached again", () => {
+    const k = start("m7-send-read");
+    k.type("E12", "521").type("J7", "Last week we took £1,829.75, and Friday was the best day with £732.68.");
+    add(k, { type: "attachmentAdded", name: "Weekly sales 23-11-2026.xlsx", path: SALES_PATH, draftId: "d1", via: "computer" });
+    const body = "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.";
+    expect(hold(k, body)).toMatch(/^Not sent yet\. Your email is right, but the sheet attached is the copy on disk.*press Ctrl\+S\. Then take the sheet off this email/);
+    k.save();
+    expect(hold(k, body)).toMatch(/^Not sent yet\. The sheet went on this email before your last save.*take the sheet off this email \(the small x on it\), attach it again/);
+    add(k, { type: "attachmentRemoved", name: "Weekly sales 23-11-2026.xlsx", draftId: "d1" });
+    add(k, { type: "attachmentAdded", name: "Weekly sales 23-11-2026.xlsx", path: SALES_PATH, draftId: "d1", via: "computer" });
+    expect(hold(k, body)).toBeNull();
+    add(k, { type: "mailSent", ...(draft(body) as object) });
+    expectPass(judge("m7-send-reply", k));
+  });
+});
+
+describe("lesson 5 in the practice Outlook: a wrong reply is not sent; Daniel answers the right one once", () => {
+  function play() {
+    const k = start("m7-send-read");
+    const s = step("m7-send-reply");
+    k.ctl.mail.holdSend((d) => s.holdSend!(k.ctx(), d));
+    k.type("E12", "521").type("J7", "Last week we took £1,829.75, and Friday was the best day with £732.68.");
+    k.save();
+    const w = k.ctl.mail.mainId() ?? k.ctl.mail.open();
+    k.ctl.mail.compose(w, "reply", "m7-daniel-sales");
+    k.ctl.mail.attachNode(w, findByPath(k.get().fs, SALES_PATH)!.id);
+    const compose = () => (k.get().apps[w] as { compose: { id: string; held?: boolean } | null }).compose;
+    const write = (body: string) => {
+      k.ctl.mail.updateCompose(w, { ownBody: "" });
+      k.ctl.mail.typeBody(w, body);
+    };
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const daniel = () => k.get().mail.pending.filter((p) => p.ruleId === "r-m7-daniel-sales").length;
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const sent = () => k.get().mail.messages.filter((m) => m.folder === "sent" && m.subject === "RE: Last week's sales");
+    return { k, s, w, compose, write, sends, daniel, drafts, sent };
+  }
+  const WRONG = "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day with £723.68.\nThe sheet is attached.\nThanks,\nJordan";
+  const RIGHT = "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day with £732.68.\nThe sheet is attached.\nThanks,\nJordan";
+
+  it("the tester's case: Friday's old figure is held, draft open, nothing in Sent Items; put right, it goes and Daniel answers once", () => {
+    const p = play();
+    p.write(WRONG);
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.sent()).toHaveLength(0);
+    expect(p.daniel()).toBe(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.k.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/^Not sent yet\. Check the figure next to Friday/);
+    expectFail(p.s.check(p.k.ctx()), /^Not sent yet/);
+    p.write(RIGHT);
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expectPass(p.s.check(p.k.ctx()));
+    expect(p.daniel()).toBe(1);
+    expect(p.sent()).toHaveLength(1);
+    expect(p.drafts()).toHaveLength(0);
+  });
+  it("the old week total is held the same way", () => {
+    const p = play();
+    p.write("Hi Daniel,\nLast week we took £1,820.75, and Friday was the best day.\nThanks,\nJordan");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.daniel()).toBe(0);
+    expect(p.k.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/before Kent Bakery's correction/);
+  });
+  it("the right reply first time simply goes, with or without Friday's figure", () => {
+    for (const body of [RIGHT, "Hi Daniel,\nLast week we took £1,829.75, and Friday was the best day.\nThanks,\nJordan"]) {
+      const p = play();
+      p.write(body);
+      p.k.ctl.mail.send(p.w);
+      expect(p.k.log.some((e) => e.type === "sendHeld")).toBe(false);
+      expect(p.sends()).toBe(1);
+      expectPass(p.s.check(p.k.ctx()));
+      expect(p.daniel()).toBe(1);
+    }
+  });
+  it("Put back, and Do it for me, clear a held reply: no spare copy in Drafts", () => {
+    /* held, still open in its window */
+    const p = play();
+    p.write(WRONG);
+    p.k.ctl.mail.send(p.w);
+    expect(p.drafts()).toHaveLength(1);
+    p.k.ctl.mail.dropHeld();
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    /* held, then parked in Drafts by opening another email */
+    const q = play();
+    q.write(WRONG);
+    q.k.ctl.mail.send(q.w);
+    q.k.ctl.mail.compose(q.w, "new");
+    expect(q.drafts()).toHaveLength(1);
+    q.k.ctl.mail.dropHeld();
+    expect(q.drafts()).toHaveLength(0);
+    expect(q.sent()).toHaveLength(0);
   });
 });
