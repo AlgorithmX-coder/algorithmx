@@ -3,7 +3,7 @@ import { auth } from "@/app/lib/auth";
 import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
 import { certCopyFor, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
-import { accreditationLine, accreditationsFor } from "@/app/lib/accreditation";
+import { accreditationShown, accreditationsFor } from "@/app/lib/accreditation";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
 import { courseNoteFor } from "../engine/courseNote";
 import { editionOf } from "@/app/ai-fluent/library/editions";
@@ -77,7 +77,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
         : "Valid for twelve months from the day it was issued. The course no longer issues new certificates; every module you finish stays on your record."}
       download={`/api/ai-cleared/certificate?course=${course}`}
       emailPost={{ url: "/api/ai-cleared/certificate", body: { course } }}
-      accreditation={accreditationsFor(course).map(accreditationLine)}
+      accreditation={accreditationsFor(course).map(accreditationShown)}
       foot={[courseNoteFor(library)]}
       ask={{ label: "Questions about your seat:", address: "admissions@algorithmx.co.uk" }}
       fine={[copy.fine, "AlgorithmX · algorithmx.io · admissions@algorithmx.co.uk"]}

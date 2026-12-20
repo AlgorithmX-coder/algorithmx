@@ -67,7 +67,8 @@ describe("/api/ai-cleared/certificate GET", () => {
     expect(text).toContain("2 December 2026");
     expect(String(m.created[0].serial)).toMatch(/^AXW-/);
     expect(text).toContain(String(m.created[0].serial));
-    expect(text).not.toMatch(/accredit|CPD|YLEA/i);
+    expect(text).toContain("CPD26-803");
+    expect(text).not.toContain("CPD26-126");
   });
 
   it("an individual learner's certificate names no firm", async () => {
