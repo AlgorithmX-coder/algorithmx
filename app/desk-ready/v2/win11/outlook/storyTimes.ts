@@ -15,8 +15,15 @@ const MIN = 60_000;
 export function storyTimes(mail: MailState, now: number): MailState {
   const late = mail.messages.filter((m) => m.time > now);
   if (!late.length) return mail;
-  const lo = Math.min(...late.map((m) => m.time));
-  const hi = Math.max(...late.map((m) => m.time));
+  const when = storyShift(late.map((m) => m.time), now);
+  return { ...mail, messages: mail.messages.map((m) => (m.time > now ? { ...m, time: when(m.time) } : m)) };
+}
+
+/** Where storyTimes moves the times in `late` (each after `now`) to. Teams
+ *  messages follow the same rule (teams/tmState.ts teamsStoryTimes). */
+export function storyShift(late: readonly number[], now: number): (t: number) => number {
+  const lo = Math.min(...late);
+  const hi = Math.max(...late);
   const end = now - MIN;
   const d = new Date(now);
   const open = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8, 0).getTime();
@@ -24,8 +31,7 @@ export function storyTimes(mail: MailState, now: number): MailState {
   /* the latest lands a minute before now; none before 8am if there is room */
   const start = Math.max(end - span, open < end ? open : -Infinity);
   const k = span > 0 ? (end - start) / span : 0;
-  const when = (t: number) => Math.round((start + (t - lo) * k) / 1000) * 1000;
-  return { ...mail, messages: mail.messages.map((m) => (m.time > now ? { ...m, time: when(m.time) } : m)) };
+  return (t: number) => Math.round((start + (t - lo) * k) / 1000) * 1000;
 }
 
 /* A colleague's answer still on its way when the learner moves on belongs
