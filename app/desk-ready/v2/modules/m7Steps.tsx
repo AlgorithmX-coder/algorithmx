@@ -24,7 +24,7 @@ import { LOG, LOG_PATH, num, typed } from "./m6Steps";
 import { orderPaper, type OrderFormData } from "./paperDocs";
 import { cellAt, sheetOf, type Want } from "./xlChecks";
 import { mathsStep, savedStep, type FormulaWant } from "./xlMaths";
-import { answerMailStep, cfStep, chartMoveStep, chartStep, chartTitleStep, sentenceStep, type CfWant, type ChartWant } from "./m7Checks";
+import { answerMailHold, answerMailStep, cfStep, chartMoveStep, chartStep, chartTitleStep, sentenceStep, type AnswerMail, type CfWant, type ChartWant } from "./m7Checks";
 import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
 
 const need = (path: string, wb: Workbook): FileNeed => ({ path, content: writeWorkbook(wb), fresh: true });
@@ -547,6 +547,34 @@ export function salesDiskWrong(disk: { sheets: { name: string; cells: Record<str
   return null;
 }
 
+/** The reply to Daniel: judged once it goes, and kept back at Send while it is wrong. */
+const REPLY_DANIEL: AnswerMail = {
+  path: SALES_PATH,
+  spec: {
+    mode: "reply",
+    source: { id: "m7-daniel-sales", desc: "Daniel's email, Last week's sales", sender: ADDR.daniel },
+    want: { to: [ADDR.daniel] },
+    attach: { base: "Weekly sales 23-11-2026", where: "Documents > Sales" },
+    body: {
+      says: [
+        { re: NEW_TOTAL, need: "give last week's total, £1,829.75" },
+        { re: /\bfriday\b/i, need: "say Friday was the best day" },
+      ],
+      example: `Hi Daniel, ${NEW_ANSWER}`,
+    },
+  },
+  diskWrong: (d) => salesDiskWrong(d as never),
+  figure: NEW_TOTAL,
+  figureSay: "the total, £1,829.75,",
+  stale: {
+    re: OLD_TOTAL,
+    say: "That gives £1,820.75, last week's total before Kent Bakery's correction. With order 4511 at £521.00 it is £1,829.75: send the new figure.",
+    heldSay: "That gives £1,820.75, last week's total before Kent Bakery's correction. With order 4511 at £521.00 it is £1,829.75: change the figure in your reply, then press Send.",
+  },
+  /* the week's total, the corrected order and its number may sit on Friday's line too */
+  near: { word: /\bfriday\b/, value: BEST_DAY_FIXED, others: [WEEK_TOTAL_FIXED, LATE_FIX, 4511], say: `Check the figure next to Friday: with order 4511 at £521.00, Friday took £${BEST_DAY_FIXED.toFixed(2)}, as K3 now shows. Use that figure in your reply, or leave it out.` },
+};
+
 export const SEND_DO: DoIt = {
   format: "Send the answer",
   intro: "Daniel has emailed: one order has changed, and he wants the answer, and the sheet, by email. Put the number right, check your answer still is, then reply with the answer in the first line.",
@@ -619,28 +647,8 @@ export const SEND_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: answerMailStep({
-        path: SALES_PATH,
-        spec: {
-          mode: "reply",
-          source: { id: "m7-daniel-sales", desc: "Daniel's email, Last week's sales", sender: ADDR.daniel },
-          want: { to: [ADDR.daniel] },
-          attach: { base: "Weekly sales 23-11-2026", where: "Documents > Sales" },
-          body: {
-            says: [
-              { re: NEW_TOTAL, need: "give last week's total, £1,829.75" },
-              { re: /\bfriday\b/i, need: "say Friday was the best day" },
-            ],
-            example: `Hi Daniel, ${NEW_ANSWER}`,
-          },
-        },
-        diskWrong: (d) => salesDiskWrong(d as never),
-        figure: NEW_TOTAL,
-        figureSay: "the total, £1,829.75,",
-        stale: { re: OLD_TOTAL, say: "That gives £1,820.75, last week's total before Kent Bakery's correction. With order 4511 at £521.00 it is £1,829.75: send the new figure." },
-        /* the week's total, the corrected order and its number may sit on Friday's line too */
-        near: { word: /\bfriday\b/, value: BEST_DAY_FIXED, others: [WEEK_TOTAL_FIXED, LATE_FIX, 4511], say: `Check the figure next to Friday: with order 4511 at £521.00, Friday took £${BEST_DAY_FIXED.toFixed(2)}, as K3 now shows. Use that figure in your reply, or leave it out.` },
-      }),
+      check: answerMailStep(REPLY_DANIEL),
+      holdSend: answerMailHold(REPLY_DANIEL),
     },
   ],
 };
