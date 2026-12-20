@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyTeams, chatWith, mentionsIn, myPresence, northfieldTeams, settleTeamsPending, suggestPeople, teamsReducer, type ChatRule, type TeamsState } from "./tmState";
+import { applyTeams, chatWith, findChannel, mentionsIn, myPresence, northfieldTeams, settleTeamsPending, sortedChats, suggestPeople, teamsReducer, teamsStoryTimes, type ChatRule, type TeamsState } from "./tmState";
 import { ensureTeams, meetingChatId, restoreTeams } from "./teamsNeeds";
 import { MAIL_PEOPLE as P } from "../seed";
 
@@ -164,5 +164,63 @@ describe("Teams answers on their way when a step starts", () => {
     const t = settleTeamsPending(twice, at(16, 0), []);
     expect(sarah(t).messages.filter((m) => m.id === p.msg.id)).toHaveLength(1);
     expect(t.pending).toHaveLength(0);
+  });
+});
+
+/* UAT 18 Dec follow-up: every step of Module 3 Lesson 4 starts at 15:10, so
+ * Jordan's question sent at 15:12 on the first step showed "15:12" on the
+ * next one, after its clock. */
+describe("Teams messages follow the step's clock", () => {
+  const at = (h: number, m: number, s = 0) => new Date(2026, 11, 21, h, m, s).getTime();
+  const hm = (t: number) => new Date(t).toTimeString().slice(0, 5);
+  const SARAH: ChatRule = { id: "r-sarah", when: { chat: P.sarah.address }, delayMs: 4000, once: false, reply: { from: P.sarah.address, text: "Yes, it's working again." } };
+  const DEL: ChatRule = { id: "r-del", when: { channel: "ch-deliveries" }, delayMs: 5000, once: false, reply: { from: P.sarah.address, text: "Thanks Jordan." } };
+  const start = (): TeamsState => ({ ...northfieldTeams(at(15, 10)), rules: [SARAH, DEL] });
+  const send = (t: TeamsState, who: string, text: string, now: number) => applyTeams(t, { type: "send", chatId: chatWith(t, who)!.id, text, now }).teams;
+  const tick = (t: TeamsState, now: number) => applyTeams(t, { type: "tick", now }).teams;
+  const chat = (t: TeamsState, who: string) => chatWith(t, who)!;
+  const all = (t: TeamsState) => [...t.chats.flatMap((c) => c.messages), ...t.teams.flatMap((tm) => tm.channels.flatMap((c) => c.posts.flatMap((p) => [p, ...p.replies])))].map((m) => m.time);
+  const inOrder = (times: number[]) => times.every((x, i) => i === 0 || x >= times[i - 1]);
+
+  it("the tester's case: asked at 15:12 on one step, the next step at 15:10 shows it (and Sarah's answer) before 15:10, in order", () => {
+    const played = tick(send(start(), P.sarah.address, "Is the printer fixed?", at(15, 12, 6)), at(15, 12, 10));
+    const t = teamsStoryTimes(played, at(15, 10));
+    const [before, ask, answer] = chat(t, P.sarah.address).messages.slice(-3);
+    expect(ask.text).toMatch(/printer/);
+    expect(answer.text).toMatch(/working again/);
+    expect([hm(ask.time), hm(answer.time)]).toEqual(["15:08", "15:09"]);
+    expect(answer.time).toBeGreaterThanOrEqual(ask.time); // the answer stays after the question
+    expect(ask.time).toBeGreaterThanOrEqual(before.time);
+    expect(Math.max(...all(t))).toBeLessThan(at(15, 10));
+    expect(chat(t, P.sarah.address).unread).toBe(chat(played, P.sarah.address).unread);
+  });
+  it("a chat keeps its order: a late message never goes above one already before now", () => {
+    let t = applyTeams(start(), { type: "send", chatId: "chat-daniel", text: "On it.", now: at(15, 8) }).teams;
+    t = send(t, P.daniel.address, "Done, all four sent.", at(15, 12)); // later in the step
+    t = send(t, P.emma.address, "Is Thursday OK?", at(19, 0)); // a step on the real clock, that evening
+    const s = teamsStoryTimes(t, at(15, 10));
+    const daniel = chat(s, P.daniel.address).messages.map((m) => m.time);
+    expect(inOrder(daniel)).toBe(true);
+    expect(daniel.at(-1)).toBeGreaterThanOrEqual(at(15, 8));
+    expect(hm(chat(s, P.emma.address).messages.at(-1)!.time)).toBe("15:09");
+    expect(Math.max(...all(s))).toBeLessThan(at(15, 10));
+    // the chat list stays in the same order, newest first
+    expect(sortedChats(s).map((c) => c.id)).toEqual(sortedChats(t).map((c) => c.id));
+  });
+  it("a channel post and its answer move back together, the answer under the post, posts in order", () => {
+    let t = applyTeams(start(), { type: "post", channelId: "ch-deliveries", text: "Harlow's van comes on Thursdays by 9am.", now: at(15, 13) }).teams;
+    t = tick(t, at(15, 13, 5));
+    const s = teamsStoryTimes(t, at(15, 10));
+    const posts = findChannel(s, "ch-deliveries")!.posts;
+    const post = posts.at(-1)!;
+    expect(post.replies.at(-1)!.text).toBe("Thanks Jordan.");
+    expect(post.replies.every((r) => r.time >= post.time)).toBe(true);
+    expect(inOrder(posts.map((p) => p.time))).toBe(true);
+    expect(Math.max(...all(s))).toBeLessThan(at(15, 10));
+    expect(findChannel(s, "ch-general")).toBe(findChannel(t, "ch-general")); // a channel with nothing late is not touched
+  });
+  it("a step on the real clock (later than every message) leaves Teams exactly as it is", () => {
+    const t = tick(send(start(), P.sarah.address, "Is the printer fixed?", at(15, 12, 6)), at(15, 12, 10));
+    expect(teamsStoryTimes(t, at(20, 30))).toBe(t);
   });
 });

@@ -29,7 +29,7 @@ import { performTeams, TEAMS_ACTIONS } from "./teams/perform";
 import { performShare, SHARE_ACTIONS } from "./sharePerform";
 import { Teams, PresenterBar, ScreenShareFrame } from "./teams/TeamsApp";
 import { teamsView } from "./teams/view";
-import { settleTeamsPending, type TeamsState } from "./teams/tmState";
+import { settleTeamsPending, teamsStoryTimes, type TeamsState } from "./teams/tmState";
 import { F, folderName, unreadInbox, type MailState } from "./outlook/mail";
 import { SimCtx, useSim, type SimCtxValue } from "./ctx";
 import { DragGhost } from "./Dnd";
@@ -89,7 +89,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, seedRef.current.needs, Date.now()) : st;
     // A lesson step's emails all come before its clock (see storyTimes).
     const mail = seedRef.current.needs ? storyTimes(pc.mail, Date.now() + st.clockOffset) : pc.mail;
-    state.current = { ...st, fs: pc.fs, mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(seedRef.current.needs, st.clip) };
+    // And on a step with a story clock, every Teams message too (see teamsStoryTimes).
+    const teams = seedRef.current.needs && seedRef.current.clock ? teamsStoryTimes(pc.teams ?? st.teams, Date.now() + st.clockOffset) : (pc.teams ?? st.teams);
+    state.current = { ...st, fs: pc.fs, mail, teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(seedRef.current.needs, st.clip) };
   }
   const events = useRef<Win11Event[]>([]);
   const auto = useRef(false);
@@ -202,7 +204,9 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             const now = Date.now() + state.current.clockOffset;
             const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id)), now) : pc.mail;
             // Teams answers on their way from another step, the same way.
-            const teamsNow = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id)) : pc.teams;
+            const settled = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id)) : pc.teams;
+            // On a step with a story clock, every Teams message is dated before it.
+            const teamsNow = settled && needs && seedRef.current.clock ? teamsStoryTimes(settled, now) : settled;
             set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: teamsNow ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose

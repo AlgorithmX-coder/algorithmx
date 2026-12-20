@@ -6,6 +6,7 @@
 
 import { MAIL_PEOPLE as P } from "../seed";
 import { ME, type Person } from "../outlook/mail";
+import { storyShift } from "../outlook/storyTimes";
 import type { MeetingRun } from "./tmMeeting";
 
 export type Presence = "available" | "busy" | "dnd" | "brb" | "away" | "offline" | "meeting";
@@ -497,6 +498,42 @@ export function settleTeamsPending(t: TeamsState, now: number, own: readonly str
   const has = (id: string) => t.chats.some((c) => c.messages.some((m) => m.id === id)) || t.teams.some((tm) => tm.channels.some((c) => c.posts.some((x) => x.replies.some((m) => m.id === id))));
   const arrived = t.pending.filter((p) => !keep.includes(p) && !has(p.msg.id));
   return deliver({ ...t, pending: keep }, arrived, (p) => Math.max(sentAt(p), Math.min(p.dueAt, now))).teams;
+}
+
+/* The Teams side of Outlook's storyTimes. Messages keep the time they were
+ * sent at, by whatever clock was running then, and a step's story clock
+ * starts again (every step of Module 3 Lesson 4 is at 15:10): a message
+ * sent at 15:12 on one step showed "15:12" on the next, after its "now".
+ * So when a step with a story clock starts, every chat message, channel
+ * post and reply dated after now is moved back to just before it, the way
+ * storyTimes moves emails. In a chat or channel that had one, each message
+ * is then kept no earlier than the one before it, and each reply no
+ * earlier than its post, so nothing changes places. Anything dated before
+ * now is left as it is. */
+export function teamsStoryTimes(t: TeamsState, now: number): TeamsState {
+  const late: number[] = [];
+  for (const c of t.chats) for (const m of c.messages) if (m.time > now) late.push(m.time);
+  for (const tm of t.teams) for (const c of tm.channels) for (const p of c.posts) for (const m of [p, ...p.replies]) if (m.time > now) late.push(m.time);
+  if (!late.length) return t;
+  const shift = storyShift(late, now);
+  /* in order, each no earlier than the one before it (or `floor`) */
+  const inOrder = <M extends TMessage>(list: M[], floor = -Infinity): M[] => {
+    let prev = floor;
+    return list.map((m) => {
+      const time = Math.max(m.time > now ? shift(m.time) : m.time, prev);
+      prev = time;
+      return time === m.time ? m : { ...m, time };
+    });
+  };
+  const isLate = (m: TMessage) => m.time > now;
+  return {
+    ...t,
+    chats: t.chats.map((c) => (c.messages.some(isLate) ? { ...c, messages: inOrder(c.messages) } : c)),
+    teams: t.teams.map((tm) => ({
+      ...tm,
+      channels: tm.channels.map((c) => (c.posts.some((p) => isLate(p) || p.replies.some(isLate)) ? { ...c, posts: inOrder(c.posts).map((p) => ({ ...p, replies: inOrder(p.replies, p.time) })) } : c)),
+    })),
+  };
 }
 
 export function teamsReducer(t: TeamsState, a: TeamsAction): TeamsState {
