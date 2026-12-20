@@ -725,6 +725,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
       },
       answerOnly: (only) => ctl.mail.answerOnly(only),
       holdSend: (check) => ctl.mail.holdSend(check),
+      dropHeld: () => ctl.mail.dropHeld(),
     }),
     [pulse, performImpl, storeKey, applyOpen, seed?.fs, seed?.mail, persist, ctl],
   );

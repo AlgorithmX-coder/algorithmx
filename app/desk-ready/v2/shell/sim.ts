@@ -55,6 +55,8 @@ export interface SimHandle {
   /** While set, Outlook asks before an email goes: a reason keeps it back
    *  with the draft still open. Null clears it. */
   holdSend?(check: SendCheck | null): void;
+  /** Clears every draft Send kept back (from its window and from Drafts). */
+  dropHeld?(): void;
 }
 /** The simulator seed: its file system, what is open at the start
  *  ("notepad", "notepad:Documents/Note.txt", "explorer:Documents"), and any

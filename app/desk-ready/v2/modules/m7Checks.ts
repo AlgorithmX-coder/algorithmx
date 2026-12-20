@@ -13,7 +13,8 @@
 import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
 import type { SheetOut, WorkbookOut } from "../win11/excel/workbook";
 import { parseRange, rangeText, type Range } from "../win11/excel/addr";
-import { andList, of as mailOf, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { andList, asSent, heldSay, lastHeld, of as mailOf, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { baseName, cellAt, changedCells, diskBook, evs, of, openBook, sheetOf, strayReason } from "./xlChecks";
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -265,7 +266,7 @@ export interface AnswerMail {
   figure: RegExp;
   figureSay: string;
   /** An old figure, with why it is wrong. */
-  stale?: { re: RegExp; say: string };
+  stale?: { re: RegExp; say: string; heldSay?: string };
   /** A figure given next to a word in the email (Friday's takings) must be the right one. Each line is read on its own. */
   near?: NearWant;
 }
@@ -283,33 +284,62 @@ export function firstLineReason(own: string, a: AnswerMail): string | null {
   return null;
 }
 
+/** Why the reply would be refused, or null. `sentAt`: where it went in the
+ *  events (or, held, the end of them). `held`: Send is keeping it back, the
+ *  draft still open, so the reason says how to put it right where it is. */
+function answerReason(ctx: StepCtx, sent: Sent, a: AnswerMail, sentAt: number, held = false): string | null {
+  const fileName = a.path.split("/").pop()!;
+  const own = sent.ownBody ?? "";
+  if (a.stale && a.stale.re.test(own) && !a.figure.test(own)) return held ? (a.stale.heldSay ?? a.stale.say) : a.stale.say;
+  if (a.near && own.split(/\r?\n/).some((l) => wrongNear(l.replace(/\s+/g, " ").trim(), a.near!))) return a.near.say;
+  const r = sentReason(ctx, sent, a.spec, held);
+  if (r) return r;
+  const fl = firstLineReason(own, a);
+  if (fl) return fl;
+  const all = evs(ctx);
+  /* the copy that went is the last one attached before Send */
+  let attachedAt = -1;
+  for (let i = 0; i < sentAt && i < all.length; i++) {
+    const e = all[i];
+    if (e.type === "attachmentAdded" && baseName(e.name) === baseName(fileName)) attachedAt = i;
+  }
+  const savedAfter = all.some((e, i) => e.type === "workbookSaved" && e.path === a.path && attachedAt >= 0 && i > attachedAt && i < sentAt);
+  const again = "take the sheet off this email (the small x on it), attach it again from Documents > Sales, and press Send.";
+  if (savedAfter) return held ? `The sheet went on this email before your last save, so it is the old copy. Now it is saved, ${again}` : "The sheet went on the email before your last save, so Daniel got the old copy. Attach it again now it is saved, and send it again.";
+  const disk = diskBook(ctx.fs, a.path);
+  const wrong = a.diskWrong(disk);
+  if (wrong) {
+    const book = openBook(ctx, a.path);
+    const fixedInWindow = book && !a.diskWrong(book);
+    if (held) return fixedInWindow ? `Your email is right, but the sheet attached is the copy on disk, and your changes are not saved: ${wrong} In Excel, press Ctrl+S. Then ${again}` : `The sheet attached is not up to date: ${wrong} Put it right in Excel and press Ctrl+S. Then ${again}`;
+    return fixedInWindow ? `Your email is right, but the sheet attached is the copy on disk, and your changes were not saved: ${wrong} In Excel, press Ctrl+S, then send it again with the saved sheet attached.` : `The sheet you sent is not up to date: ${wrong}`;
+  }
+  return null;
+}
+
 /** "Reply with the answer first, the saved sheet attached, and send it." */
 export function answerMailStep(a: AnswerMail) {
-  const fileName = a.path.split("/").pop()!;
   return (ctx: StepCtx): CheckResult => {
     const sends = mailOf(ctx, "mailSent");
     const last: Sent | undefined = sends[sends.length - 1];
-    if (!last) return pending();
-    const own = last.ownBody ?? "";
-    if (a.stale && a.stale.re.test(own) && !a.figure.test(own)) return fail(a.stale.say);
-    if (a.near && own.split(/\r?\n/).some((l) => wrongNear(l.replace(/\s+/g, " ").trim(), a.near!))) return fail(a.near.say);
-    const r = sentReason(ctx, last, a.spec);
-    if (r) return fail(r);
-    const fl = firstLineReason(own, a);
-    if (fl) return fail(fl);
-    const all = evs(ctx);
-    const attachedAt = all.findIndex((e) => e.type === "attachmentAdded" && baseName(e.name) === baseName(fileName));
-    const sentAt = all.lastIndexOf(last as never);
-    const savedAfter = all.some((e, i) => e.type === "workbookSaved" && e.path === a.path && attachedAt >= 0 && i > attachedAt && i < sentAt);
-    if (savedAfter) return fail("The sheet went on the email before your last save, so Daniel got the old copy. Attach it again now it is saved, and send it again.");
-    const disk = diskBook(ctx.fs, a.path);
-    const wrong = a.diskWrong(disk);
-    if (wrong) {
-      const book = openBook(ctx, a.path);
-      const fixedInWindow = book && !a.diskWrong(book);
-      return fail(fixedInWindow ? `Your email is right, but the sheet attached is the copy on disk, and your changes were not saved: ${wrong} In Excel, press Ctrl+S, then send it again with the saved sheet attached.` : `The sheet you sent is not up to date: ${wrong}`);
+    if (!last) {
+      /* Send was pressed and the step kept it back (answerMailHold): say why */
+      const held = lastHeld(ctx);
+      return held ? fail(held) : pending();
     }
-    return pass();
+    const r = answerReason(ctx, last, a, evs(ctx).lastIndexOf(last as never));
+    return r ? fail(r) : pass();
+  };
+}
+
+/** For the reply step's holdSend: a reply that would be refused is kept
+ *  back when Send is pressed, draft open, saying what to change (as
+ *  composeHold does in Module 1). Nothing wrong goes, so Daniel answers
+ *  once, after the reply that passes. */
+export function answerMailHold(a: AnswerMail) {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const r = answerReason(ctx, asSent(draft), a, evs(ctx).length, true);
+    return r ? heldSay(a.spec, draft, r) : null;
   };
 }
 

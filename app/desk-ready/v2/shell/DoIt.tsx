@@ -268,6 +268,10 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
       events.current = [];
       raw.current = [];
     }
+    /* A wrong email Send kept back is this step's own wrong go: it goes
+     * first, so no spare copy is left in Drafts (a step later in its run
+     * is not put back above). */
+    if ((step as SimStep).holdSend) h.dropHeld?.();
     const startedAt = at;
     busyRef.current = true;
     setBusy(true);
