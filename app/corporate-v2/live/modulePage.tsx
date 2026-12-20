@@ -73,9 +73,11 @@ export async function liveModulePage({
     if (edition === 1 && (await upgradeUntouchedFluent(enrolment.id, enrolment))) redirect("/ai-fluent/start");
     const preview = libraryPreview();
     if (!isModuleInEdition(edition, n, preview)) redirect(home);
-    /* the same map as the course home (begun modules only), plus the one
-     * being opened */
-    if (edition === 2) list = learnerMap(enrolment.picks, enrolment.modules, preview, n);
+    /* the same map as the course home (the core, what they ticked, the
+     * finish), plus the one being opened: a module they have not ticked
+     * still opens by its address and numbers itself in the place it would
+     * take */
+    if (edition === 2) list = learnerMap(enrolment.picks, preview, n);
   }
 
   const firm = firmViewOf(enrolment);
@@ -108,6 +110,7 @@ export async function liveModulePage({
       accountTool={accountTool}
       learnerName={firstNameOf(enrolment.user.name, enrolment.user.email, enrolment.user.preferredName)}
       courseMap={courseMap}
+      passedModules={enrolment.modules.filter((m) => m.completedAt).map((m) => m.module)}
       resume={resume}
       live
       exitHref={home}

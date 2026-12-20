@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { K } from "@/app/ai-cleared/engine/tokens";
 import type { Tool } from "@/app/ai-cleared/engine/types";
 import { TOOLS } from "@/app/corporate-v2/shell/Workstation";
-import { moduleNotes, type LibraryModule, type WorkGroup } from "../library/catalogue";
+import { MAX_CHOSEN, MIN_CHOSEN_PASSED, moduleNotes, type LibraryModule, type WorkGroup } from "../library/catalogue";
 import { coreMatches, groupsOf, searchModules } from "../library/work";
 import { COPILOT_LABEL_HINT, HOW_TO_TELL, PLANS, RULE_COMPANY, RULE_PERSONAL, UNKNOWN_PLAN, UNSURE, planKey, scopeOf, type Scope } from "../library/plans";
+import { MARK_LABEL, pickLimit, workLead, type ProgressMark } from "./limits";
 import "./library-picker.css";
 
 /* The AI Fluent picker (edition 2), three steps (BUILD-SPEC section 9):
@@ -16,12 +17,16 @@ import "./library-picker.css";
  * led by what the person does ("I send quotes to customers"), and nothing
  * is ticked for them. One search box over the list finds tasks, files and
  * software, and a typed job still finds sensible modules without the
- * screen showing a job. At least four to start. Everything is saved once,
- * at the end, through /api/ai-fluent/plan; the server keeps only what it
- * offers. */
+ * screen showing a job. Four to ten at a time (MIN_CHOSEN_PASSED to
+ * MAX_CHOSEN, limits.ts): at ten an unticked card cannot be ticked. In
+ * edit mode each card says what the learner has done in it ("Done",
+ * "Started"), since unticking takes it off their course home (its progress
+ * is kept for when it comes back). Everything is saved once, at the end,
+ * through /api/ai-fluent/plan; the server keeps only what it offers and
+ * checks the same limits. */
 
 const TOOL_ORDER: Tool[] = ["copilot", "chatgpt", "claude", "gemini"];
-export const MIN_CHOSEN = 4;
+export const MIN_CHOSEN = MIN_CHOSEN_PASSED;
 
 type Step = "tool" | "scope" | "plan" | "work";
 const STEP_NO: Record<Step, number> = { tool: 1, scope: 2, plan: 2, work: 3 };
@@ -35,7 +40,7 @@ function duration(min: number): string {
   return m ? `${h} hr ${m} min` : `${h} hr`;
 }
 
-export default function LibraryPicker({ modules, saved, startAtWork, editing }: { modules: LibraryModule[]; saved: SavedAnswers; startAtWork: boolean; editing: boolean }) {
+export default function LibraryPicker({ modules, saved, startAtWork, editing, marks = {} }: { modules: LibraryModule[]; saved: SavedAnswers; startAtWork: boolean; editing: boolean; marks?: Record<number, ProgressMark> }) {
   const router = useRouter();
   const byN = useMemo(() => new Map(modules.map((m) => [m.n, m])), [modules]);
 
@@ -49,7 +54,9 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
   const [closed, setClosed] = useState<Set<WorkGroup>>(() => new Set());
   const [showChosen, setShowChosen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  /* what went wrong on Save: the server's own plain message, or null for a
+   * connection that failed */
+  const [failed, setFailed] = useState<string | null | false>(false);
   const bar = useRef<HTMLDivElement>(null);
 
   /* The count and Start bar holds at the foot of the screen, so a card
@@ -68,7 +75,8 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
   const choosable = useMemo(() => modules.filter((m) => m.group === "skill" || m.group === "job"), [modules]);
   const groups = useMemo(() => groupsOf(choosable), [choosable]);
   const need = Math.min(MIN_CHOSEN, choosable.length);
-  const short = Math.max(0, need - chosen.size);
+  const limit = pickLimit(chosen.size, choosable.length);
+  const short = limit.short;
   const minutes = [...core, ...finish].reduce((a, m) => a + m.minutes, 0) + [...chosen].reduce((a, n) => a + (byN.get(n)?.minutes ?? 0), 0);
   const searching = query.trim().length >= 2;
   const found = useMemo(() => (searching ? searchModules(query, choosable) : null), [searching, query, choosable]);
@@ -90,11 +98,12 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
     setStep(s);
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
   };
+  /* at the most, an unticked module cannot be ticked (its card says why) */
   const toggle = (n: number) =>
     setChosen((c) => {
       const next = new Set(c);
       if (next.has(n)) next.delete(n);
-      else next.add(n);
+      else if (next.size < MAX_CHOSEN) next.add(n);
       return next;
     });
   const toggleGroup = (g: WorkGroup) =>
@@ -107,7 +116,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
   const toPlanKey = (): string => (scope === "unsure" || !scope ? UNSURE : planKey(scope, plan ?? UNKNOWN_PLAN.id));
 
   const save = async () => {
-    if (!tool || busy || short > 0) return;
+    if (!tool || busy || !limit.canSave) return;
     setBusy(true);
     setFailed(false);
     try {
@@ -116,11 +125,17 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tool, toolPlan: toPlanKey(), picks: [...chosen] }),
       });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) {
+        /* the server's own plain message (a limit, say), when it gave one */
+        const said = r.status === 400 ? await r.json().then((j: { error?: unknown }) => (typeof j.error === "string" ? j.error : null)).catch(() => null) : null;
+        setBusy(false);
+        setFailed(said);
+        return;
+      }
       router.push("/ai-fluent/course");
     } catch {
       setBusy(false);
-      setFailed(true);
+      setFailed(null);
     }
   };
 
@@ -151,9 +166,20 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
   const card = (m: LibraryModule) => {
     const on = chosen.has(m.n);
     const note = moduleNotes(m).join(" ");
+    const mark = marks[m.n];
+    /* at the most: still focusable, so the reason is found, but not tickable */
+    const locked = !on && limit.full;
     return (
       <li key={m.n}>
-        <button type="button" className="lp-card" data-on={on ? "" : undefined} aria-pressed={on} onClick={() => toggle(m.n)}>
+        <button
+          type="button"
+          className="lp-card"
+          data-on={on ? "" : undefined}
+          aria-pressed={on}
+          aria-disabled={locked || undefined}
+          aria-describedby={locked ? "lp-limit" : undefined}
+          onClick={() => toggle(m.n)}
+        >
           <span className="lp-tick" aria-hidden>
             {on ? "✓" : ""}
           </span>
@@ -162,6 +188,11 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
             <small>
               {m.title} · <span className="lp-nw">{m.minutes} min</span>
               {m.phoneFirst ? <i>Phone</i> : null}
+              {mark ? (
+                <i className="lp-mark" data-mark={mark}>
+                  {MARK_LABEL[mark]}
+                </i>
+              ) : null}
             </small>
             {note && <span className="lp-card-note">{note}</span>}
           </span>
@@ -257,7 +288,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
       <>
         {head(
           "What do you do at work?",
-          editing ? "Tick or untick as you like. Anything you have done stays done." : `Tick the things you do. Each one is a short module on that task. Choose at least ${need}, and change them any time.`,
+          workLead(editing, need),
         )}
         <p className="lp-core">
           Everyone also takes {core.length === 1 ? "one short core module" : `${core.length} short core modules`} first, and finishes with one real piece of their own work.
@@ -323,7 +354,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
           })}
         </div>
 
-        <div className="lp-total" ref={bar} data-short={short ? "" : undefined}>
+        <div className="lp-total" ref={bar} data-short={short || limit.over ? "" : undefined}>
           {showChosen && chosenList.length > 0 && (
             <ul className="lp-chosen" aria-label="Your modules">
               {chosenList.map((m) => (
@@ -339,23 +370,29 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing }: 
           <span className="lp-total-row">
             <span role="status" className="lp-total-s">
               <button type="button" className="lp-count" aria-expanded={showChosen} disabled={!chosen.size} onClick={() => setShowChosen((v) => !v)}>
-                <b>{chosen.size} chosen</b>
+                <b>
+                  {chosen.size} of {MAX_CHOSEN} chosen
+                </b>
                 {chosen.size > 0 && <span className="lp-chev" aria-hidden />}
               </button>
               <span className="lp-total-m">{chosen.size ? `about ${duration(minutes)} in all` : `Core and finish: about ${duration(minutes)}`}</span>
-              {short > 0 && <small>Choose {short} more to start.</small>}
+              {limit.line && (
+                <small id="lp-limit" data-tone={limit.short || limit.over ? "short" : "full"}>
+                  {limit.line}
+                </small>
+              )}
             </span>
             <span className="lp-total-go">
               {!startAtWork && back(scope === "unsure" ? "scope" : "plan")}
-              <button type="button" className="lp-btn" disabled={busy || short > 0} onClick={save}>
+              <button type="button" className="lp-btn" disabled={busy || !limit.canSave} onClick={save}>
                 {busy ? "Saving" : editing ? "Save my course" : "Start my course"} <span aria-hidden>&rarr;</span>
               </button>
             </span>
           </span>
         </div>
-        {failed && (
+        {failed !== false && (
           <p className="lp-error" role="alert">
-            That did not save. Check your connection and try again.
+            {failed ?? "That did not save. Check your connection and try again."}
           </p>
         )}
       </>

@@ -53,10 +53,10 @@ export function playbookView(e: { edition?: number | null; picks?: readonly numb
       footer: EDITION_ONE_FOOTER,
     };
   }
-  const list = learnerMap(e.picks ?? [], e.modules, preview);
+  const list = learnerMap(e.picks ?? [], preview);
   const moduleTitles: Record<number, string> = Object.fromEntries(LIBRARY.map((m) => [m.n, m.title]));
-  /* a prompt saved in a module that is not on their map (opened, never
-   * begun) goes under its title alone */
+  /* a prompt saved in a module that is not on their map (not ticked now)
+   * goes under its title alone */
   const moduleLabels: Record<number, string> = Object.fromEntries(LIBRARY.map((m) => [m.n, libraryModuleLabel(m.n, list) ?? m.title]));
   const saver = list.find((m) => savesToPlaybook(m.n));
   const savers = saver ? `${libraryModuleLabel(saver.n, list)}, ${saver.title}` : null;

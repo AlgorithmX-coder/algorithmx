@@ -5,7 +5,7 @@ import { prisma } from "@/app/lib/prisma";
 import { AI_FLUENT_SLUG } from "@/app/lib/aiCleared";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { cleanPicks, editionOf } from "@/app/ai-fluent/library/editions";
-import { libraryFor, MIN_CHOSEN_PASSED } from "@/app/ai-fluent/library/catalogue";
+import { libraryFor, MAX_CHOSEN, MIN_CHOSEN_PASSED } from "@/app/ai-fluent/library/catalogue";
 import { isPlanKey } from "@/app/ai-fluent/library/plans";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 
@@ -15,9 +15,10 @@ import { libraryPreview } from "@/app/lib/fluentLibrary";
  * jobs they ticked. No job and nothing about how they work is collected
  * (BUILD-SPEC section 9). The enrolment comes from the session, never the
  * body. The server keeps only picks it offers (available skills and jobs),
- * needs at least four of them (all of them while fewer are open), and
- * never touches saved progress: unticking a module leaves everything done
- * in it where it was. */
+ * needs at least four of them (all of them while fewer are open) and at
+ * most ten (MAX_CHOSEN), and never touches saved progress: unticking a
+ * module takes it off the course home but leaves everything done in it
+ * where it was, ready for when it is ticked again. */
 
 export const runtime = "nodejs";
 
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
   const picks = cleanPicks(b.picks, preview);
   const open = libraryFor(preview).filter((m) => m.available && (m.group === "skill" || m.group === "job")).length;
   if (picks.length < Math.min(MIN_CHOSEN_PASSED, open) || picks.length === 0) return Response.json({ ok: false, error: "Choose at least four." }, { status: 400 });
+  if (picks.length > MAX_CHOSEN) return Response.json({ ok: false, error: `You can have up to ${MAX_CHOSEN} at a time. Untick ${picks.length - MAX_CHOSEN} to save.` }, { status: 400 });
   await prisma.enrolment.update({
     where: { id: enrolment.id },
     data: { tool: b.tool, toolPlan: b.toolPlan, picks },

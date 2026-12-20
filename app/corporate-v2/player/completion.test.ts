@@ -64,3 +64,20 @@ describe("the result screen's wording", () => {
     expect(src).toContain('modules{course === "cyber-awareness" || library ? "" :');
   });
 });
+
+describe("a passed module the learner has unticked", () => {
+  /* passed: the core, 201 to 204; 203 and 204 are unticked now, so they are
+   * off the course map the player gets, but they still count */
+  const passed = [...CORE_MODULES, ...FOUR];
+  it("still counts towards completion on the finish's result screen", () => {
+    const onMap = [...CORE_MODULES, 201, 202];
+    expect(libraryCompletion(onMap, FINISH_MODULE, true).courseDone).toBe(false);
+    expect(libraryCompletion(passed, FINISH_MODULE, true)).toEqual({ courseDone: true, completedNow: true });
+  });
+  it("the player judges completion from every pass, not just the map, and the live route sends every pass", () => {
+    const src = readFileSync("app/corporate-v2/player/Player.tsx", "utf8").replace(/\r\n/g, "\n");
+    expect(src).toContain("libraryCompletion(passedModules ?? courseMap.filter((m) => m.done).map((m) => m.n), manifest.n, passed)");
+    const page = readFileSync("app/corporate-v2/live/modulePage.tsx", "utf8");
+    expect(page).toContain("passedModules={enrolment.modules.filter((m) => m.completedAt).map((m) => m.module)}");
+  });
+});

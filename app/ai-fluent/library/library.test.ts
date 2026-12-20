@@ -161,18 +161,27 @@ describe("picks", () => {
     const open = new Set(LIBRARY.filter((m) => m.available).map((m) => m.n));
     expect(cleanPicks([201, 320, 326], false)).toEqual([201, 320, 326].filter((x) => open.has(x)));
   });
-  it("lays out the course home: core, ticked and begun together by kind of work, then the finish", () => {
-    const list = courseList(2, [320, 201], [326, 101], true).map((m) => m.n);
-    expect(list).toEqual([...CORE_MODULES, 201, 320, 326, 401]);
+  it("lays out the course home: core, what they ticked by kind of work, then the finish", () => {
+    expect(courseList(2, [320, 201], [], true).map((m) => m.n)).toEqual([...CORE_MODULES, 201, 320, 401]);
   });
-  it("changing picks keeps progress: a passed module unticked stays on the home and still counts", () => {
+  it("adds the module being opened in its place, ticked or not", () => {
+    expect(courseList(2, [320, 201], [326], true).map((m) => m.n)).toEqual([...CORE_MODULES, 201, 320, 326, 401]);
+    expect(courseList(2, [320, 201], [101], true).map((m) => m.n)).toEqual([...CORE_MODULES, 201, 320, 401]);
+  });
+  it("unticking takes a module off the course home, begun or passed: nothing else joins it", () => {
+    const after = courseList(2, [201, 205], [], true).map((m) => m.n);
+    for (const x of [203, 320, 326]) expect(after).not.toContain(x);
+    expect(after).toEqual([...CORE_MODULES, 201, 205, 401]);
+  });
+  it("unticking a passed module never un-completes the course or drops it from the certificate", () => {
+    /* passed: the core, the finish and four chosen; then three of the four are unticked */
     const passed = [...CORE_MODULES, 401, 201, 203, 320, 326];
-    const before = courseList(2, [201, 203, 320, 326], passed, true).map((m) => m.n);
-    const after = courseList(2, [201, 205], passed, true).map((m) => m.n);
-    for (const x of [201, 203, 320, 326]) expect(after).toContain(x);
-    expect(after).toContain(205);
-    expect(before).not.toContain(205);
+    const ticked = [201, 205, 206, 207];
+    expect(courseList(2, ticked, [], true).map((m) => m.n)).not.toContain(320);
+    /* completion and the certificate count every pass, ticked or not */
     expect(editionTwoComplete(passed)).toBe(true);
+    const cert = passedForCertificate(passed).modules.map((m) => m.n);
+    for (const x of [201, 203, 320, 326]) expect(cert).toContain(x);
   });
 });
 

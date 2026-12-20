@@ -33,8 +33,9 @@ const workOrder = (m: LibraryModule) => {
 const summary = (m: LibraryModule): ModuleSummary => ({ n: m.n, title: m.title, minutes: m.minutes, available: m.available });
 
 /* Every module a learner on this edition may open: edition 1's nine, or
- * every available library module (a module they did not tick stays open
- * to them; ticking only shapes their course home). */
+ * every available library module (a module they did not tick still opens
+ * by its address, numbered in the place it would take; ticking shapes
+ * their course home). */
 export function editionModules(edition: Edition, preview: boolean): ModuleSummary[] {
   if (edition === 1) return FLUENT_MODULE_LIST;
   return libraryFor(preview).filter((m) => m.available).map(summary);
@@ -56,18 +57,21 @@ export function cleanPicks(raw: readonly unknown[], preview: boolean): number[] 
 }
 
 /* The modules an edition 2 learner's course home shows, in order: the core,
- * then their modules, then the finish. Their modules are what they ticked
- * and any skill or job they have started or passed without ticking it
- * (unticking never hides progress), together, in the picker's order of
+ * then their modules, then the finish. Their modules are exactly what they
+ * ticked: unticking a module takes it off the course, begun or passed, and
+ * ticking it again brings it back with its saved progress (progress is
+ * never deleted, and every pass still counts: editionTwoComplete,
+ * passedForCertificate). `opening`: modules that join wherever they are
+ * ticked or not (the one the player has open). In the picker's order of
  * kinds of work (WORK_GROUPS), then by number. This order is the one rule
  * behind every "Module n" (learnerMap.ts): the home shows its stages in it
  * and never sorts them again. Edition 1 is the nine. */
-export function courseList(edition: Edition, picks: readonly number[], started: readonly number[], preview: boolean): ModuleSummary[] {
+export function courseList(edition: Edition, picks: readonly number[], opening: readonly number[], preview: boolean): ModuleSummary[] {
   if (edition === 1) return FLUENT_MODULE_LIST;
   const lib = libraryFor(preview);
   const ticked = new Set(picks);
-  const begun = new Set(started);
-  const pick = (m: LibraryModule) => m.available && (m.group === "core" || m.group === "finish" || ticked.has(m.n) || begun.has(m.n));
+  const open = new Set(opening);
+  const pick = (m: LibraryModule) => m.available && (m.group === "core" || m.group === "finish" || ticked.has(m.n) || open.has(m.n));
   const order = (m: LibraryModule) => (m.group === "core" ? 0 : m.group === "finish" ? 2 : 1);
   return lib
     .filter(pick)

@@ -10,6 +10,7 @@ import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
 import Frame from "@/app/ai-cleared/Frame";
 import { LIBRARY_COURSE_NOTE } from "@/app/ai-cleared/engine/courseNote";
 import LibraryPicker from "./LibraryPicker";
+import { progressMarks } from "./limits";
 
 /* /ai-fluent/start: the AI Fluent picker (edition 2, the module library).
  * Three short steps: the tool, whose account and which version, then "What
@@ -50,6 +51,9 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         }}
         startAtWork={answered && step === "work"}
         editing={answered}
+        /* "Done" or "Started" on each module they have progress in, from
+           their saved rows (the saved progress itself is never touched) */
+        marks={progressMarks(enrolment.modules)}
       />
     </Frame>
   );
