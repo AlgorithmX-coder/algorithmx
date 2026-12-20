@@ -13,6 +13,11 @@
 .mss-input::placeholder { color: #666; opacity: 1; }
 .mss-input:hover { border-bottom-color: #323232; }
 .mss-input:focus { border-bottom-color: #0067b8; }
+/* Inside the Windows desk the desk draws a black ring round whatever has
+ * the keyboard; on this field it sat on the text, which starts at the
+ * field edge as Microsoft's does (UAT 12-20: "Password" too close to the
+ * left edge). Microsoft marks the field with its blue underline instead. */
+.ibw .mss-input:focus-visible { outline: none; border-radius: 0; box-shadow: 0 1px 0 #0067b8; }
 .mss-row { margin: 16px 2px 0; font-size: 13px; line-height: 20px; }
 .mss-row + .mss-row { margin-top: 17px; }
 .mss-link { color: #0067b8; text-decoration: none; cursor: pointer; }
