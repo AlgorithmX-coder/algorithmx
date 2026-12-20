@@ -821,6 +821,74 @@
   }
 }
 
+/* ---------- the list and the reading pane: a drag handle between ----------
+   As the real Outlook has (UAT 12-20, Cyber Awareness: "too squashed").
+   The handle fills the 8px gap between the two panes; the width the
+   learner drags to is --olx-list-w (listSplit.ts), never so wide that the
+   reading pane falls under 300px. */
+.olx-split {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 8px;
+  margin: 0 -8px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.olx-split::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 0.12s;
+}
+.olx-split:hover::after,
+.olx-split:active::after {
+  background: var(--ibo-accent);
+}
+.olx-split:focus-visible::after {
+  background: var(--ibo-accent);
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.25);
+}
+.olx .ibo-panes[data-listw] > .ibo-list {
+  width: var(--olx-list-w);
+  max-width: calc(100% - 308px);
+}
+
+/* ---------- a thin reading pane: the sender, then the time ----------
+   Measured on the reading pane itself, so a narrow pane in a wide window
+   counts (UAT 12-20: the date sat over "To:" at about 260px). The
+   message's buttons and time take their own row under the sender, as on
+   a window as narrow as a phone (outlook.css). */
+.olx .ibo-read {
+  container: olxread / inline-size;
+}
+@container olxread (max-width: 440px) {
+  .olx .ibo-card-head {
+    flex-wrap: wrap;
+  }
+  .olx .ibo-card-side {
+    flex: 1 0 100%;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .olx .ibo-card-from {
+    overflow: hidden;
+  }
+  .olx .ibo-card-from .ibo-person {
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 /* ---------- a window as narrow as a phone: one pane at a time ----------
    As Outlook's phone app does: the message list, or the open message or
    reply filling the width with a back arrow to the list. Decided by the
@@ -841,7 +909,11 @@
   .olx .ibo-panes[data-show] > .ibo-list {
     flex: 1 1 auto;
     width: auto;
+    max-width: none;
     min-width: 0;
+  }
+  .olx .olx-split {
+    display: none;
   }
   .olx .ibo-panes[data-show="read"] .olx-back {
     flex: none;

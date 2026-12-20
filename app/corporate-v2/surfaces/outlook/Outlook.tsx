@@ -15,7 +15,7 @@
 import "@/app/corporate-v2/inbox/outlook.css";
 import "./outlook-x.css";
 import "./outlook-copilot.css";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { WinCaps } from "@/app/corporate-v2/inbox/Desktop";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
 import type { ToolId } from "@/app/corporate-v2/shell/Workstation";
@@ -26,6 +26,7 @@ import { Fx } from "./icons";
 import { PeopleFolders, PeopleList, PersonDetails } from "./People";
 import { Reading, ReportItems, type CardState } from "./Reading";
 import { paneInFront } from "./onePane";
+import { useListSplit } from "./listSplit";
 import type { ComposeDraft, ComposeHandlers, MailFolder, MailItem, OutlookCopilot, Person, ReportHow } from "./types";
 
 const FOLDERS: { id: MailFolder; name: string; icon: string }[] = [
@@ -102,6 +103,8 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
   const { me, module, folder = "inbox", items = [], compose } = props;
   const root = useRef<HTMLDivElement>(null);
   const [pane, setPane] = useState(true);
+  const panesRef = useRef<HTMLDivElement>(null);
+  const split = useListSplit(panesRef);
   /* New Outlook folds the folder pane away when its window is narrow. */
   useLayoutEffect(() => {
     const w = root.current?.clientWidth ?? 1200;
@@ -241,7 +244,14 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
             {tabs}
           </div>
           <div className="ibo-ribbon">{ribbon}</div>
-          <div className="ibo-panes" data-pane={pane} data-show={module === "mail" ? front : undefined}>
+          <div
+            ref={panesRef}
+            className="ibo-panes"
+            data-pane={pane}
+            data-show={module === "mail" ? front : undefined}
+            data-listw={module === "mail" && split.width !== null ? "" : undefined}
+            style={module === "mail" && split.width !== null ? ({ "--olx-list-w": `${split.width}px` } as CSSProperties) : undefined}
+          >
             {module === "people" ? (
               <>
                 {pane && <PeopleFolders count={people.length} />}
@@ -268,6 +278,7 @@ export function OutlookSurface(props: OutlookSurfaceProps) {
                   </div>
                 )}
                 <MessageList items={items} folder={folder} folderName={folderName} openId={inline ? null : open?.id ?? null} onOpen={openFromList} />
+                <div className="olx-split" {...split.handle} />
                 <section className="ibo-read" aria-label="Reading pane">
                   {(inline || open) && (
                     <div className="olx-back">
