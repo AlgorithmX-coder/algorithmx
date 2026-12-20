@@ -14,7 +14,7 @@ vi.mock("@/app/lib/auth", () => ({ auth: async () => session.value }));
 
 import { POST } from "@/app/api/ai-fluent/plan/route";
 import { PLANS, RULE_PERSONAL, UNSURE, isPlanKey, planKey, scopeOf } from "../library/plans";
-import { CORE_MODULES, FINISH_MODULE, LIBRARY } from "../library/catalogue";
+import { CORE_MODULES, FINISH_MODULE, LIBRARY, MAX_CHOSEN } from "../library/catalogue";
 import { courseList } from "../library/editions";
 import { fluentHome, libraryStages } from "../home/model";
 
@@ -115,6 +115,23 @@ describe("POST /api/ai-fluent/plan", () => {
     expect(db.enrolment.update.mock.calls[0][0].data.picks).toEqual(built);
   });
 
+  it("takes up to ten at one time and refuses more, in plain words", async () => {
+    const offered = LIBRARY.filter((m) => m.available && (m.group === "skill" || m.group === "job")).map((m) => m.n);
+    expect(MAX_CHOSEN).toBe(10);
+    expect((await POST(req({ ...good, picks: offered.slice(0, 10) }))).status).toBe(200);
+    expect(db.enrolment.update.mock.calls[0][0].data.picks).toHaveLength(10);
+    db.enrolment.update.mockClear();
+    const r = await POST(req({ ...good, picks: offered.slice(0, 12) }));
+    expect(r.status).toBe(400);
+    expect((await r.json()).error).toBe("You can have up to 10 at a time. Untick 2 to save.");
+    expect(db.enrolment.update).not.toHaveBeenCalled();
+  });
+
+  it("counts the limit after cleaning: repeats and modules it does not offer do not use up a place", async () => {
+    const offered = LIBRARY.filter((m) => m.available && (m.group === "skill" || m.group === "job")).map((m) => m.n).slice(0, 10);
+    expect((await POST(req({ ...good, picks: [...offered, offered[0], offered[1], 101, 401, 999] }))).status).toBe(200);
+  });
+
   it("collects no job and nothing about how they work", async () => {
     await POST(req({ ...good, jobTitle: "Nurse", onFeet: true }));
     expect(Object.keys(db.enrolment.update.mock.calls[0][0].data).sort()).toEqual(["picks", "tool", "toolPlan"]);
@@ -139,7 +156,7 @@ describe("POST /api/ai-fluent/plan", () => {
 });
 
 describe("the edition 2 course home", () => {
-  const list = courseList(2, [320, 321, 202, 203], [326], true);
+  const list = courseList(2, [320, 321, 202, 203, 326], [], true);
   const stages = libraryStages(list, CORE_MODULES, FINISH_MODULE);
 
   it("lays the route out as the core, your modules, then your own job", () => {

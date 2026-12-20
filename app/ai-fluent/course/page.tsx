@@ -79,9 +79,9 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   let model;
   if (library) {
     const preview = libraryPreview();
-    /* a module only opened (a Learn row at screen 0) is not progress, so it
-       does not join the route unless it was ticked */
-    const list = learnerMap(enrolment.picks, saved, preview);
+    /* the core, what they ticked and the finish: an unticked module is off
+       the route, begun or passed, and its progress is kept for its return */
+    const list = learnerMap(enrolment.picks, preview);
     model = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), !!enrolment.completedAt, libraryStages(list, CORE_MODULES, FINISH_MODULE));
   } else {
     model = fluentHome(FLUENT_MODULE_LIST, saved, !!enrolment.completedAt);

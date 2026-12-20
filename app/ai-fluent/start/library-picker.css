@@ -89,6 +89,14 @@
 /* Where it was written for, or what it needs: one quiet line (moduleNotes). */
 .lp-card-note { font-size: 12.5px; line-height: 1.35; color: var(--lp-muted); }
 .lp-card-t i { font-style: normal; font-family: var(--lp-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: rgba(10, 112, 133, 0.1); color: #0a7085; vertical-align: 1px; }
+/* What the learner has done in it (edit mode), so unticking is an informed choice. */
+.lp-card-t i.lp-mark[data-mark="done"] { background: rgba(22, 128, 61, 0.12); color: #166534; }
+.lp-card-t i.lp-mark[data-mark="started"] { background: rgba(180, 83, 9, 0.12); color: #92400e; }
+/* At the most chosen: an unticked card stays focusable (the bar says why) but cannot be ticked. */
+.lp-card[aria-disabled="true"] { cursor: not-allowed; background: rgba(255, 255, 255, 0.55); }
+.lp-card[aria-disabled="true"]:hover { border-color: rgba(20, 22, 29, 0.07); box-shadow: none; }
+.lp-card[aria-disabled="true"] .lp-card-t b,
+.lp-card[aria-disabled="true"] .lp-tick { opacity: 0.55; }
 
 /* the count and Start bar, held at the foot of the screen */
 /* The running total is solid, at every width: the headings and cards it
@@ -102,6 +110,7 @@
 .lp-count[aria-expanded="true"] .lp-chev { transform: rotate(45deg) translateY(-2px); }
 .lp-total-m { color: var(--lp-muted); }
 .lp-total small { flex-basis: 100%; color: #a63a08; font-size: 13px; font-weight: 600; }
+.lp-total small[data-tone="full"] { color: var(--lp-body); font-weight: 500; }
 .lp-total-go { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .lp-chosen { list-style: none; margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid rgba(20, 22, 29, 0.08); display: flex; flex-wrap: wrap; gap: 6px; max-height: 40vh; overflow: auto; }
 .lp-chosen li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px; background: rgba(87, 68, 201, 0.1); color: var(--lp-ink); font-size: 13.5px; }

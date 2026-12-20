@@ -75,6 +75,11 @@ export type V2PlayerProps = {
   aiRules?: AiRulesPanel;
   learnerName: string;
   courseMap: CourseMapEntry[];
+  /* AI Fluent library: every module the learner has passed, on their map or
+   * not (a passed module they unticked still counts), so the result screen
+   * judges whether the course is complete by the server's rule
+   * (editionTwoComplete over every pass). Absent: the map's done modules. */
+  passedModules?: readonly number[];
   /* Dev previews: open on the first screen of this phase. */
   initialPhase?: Phase;
   /* The live route's resume point for a module that is not complete: the
@@ -100,7 +105,7 @@ export type V2PlayerProps = {
 
 const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
-export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2", keyCards = [], moduleLabel }: V2PlayerProps) {
+export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, passedModules, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2", keyCards = [], moduleLabel }: V2PlayerProps) {
   const router = useRouter();
   const { block, track: usedTrack } = useMemo(() => resolveTrack(manifest, track), [manifest, track]);
   const practises = useMemo(() => practisesOf(block), [block]);
@@ -592,7 +597,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
      * own rule: the core, the finish and four chosen. A ticked module left
      * open does not hold it back. Every other course: every module done. */
     const library = course === "ai-fluent" && manifest.n >= 100;
-    const libraryDone = libraryCompletion(courseMap.filter((m) => m.done).map((m) => m.n), manifest.n, passed);
+    const libraryDone = libraryCompletion(passedModules ?? courseMap.filter((m) => m.done).map((m) => m.n), manifest.n, passed);
     const courseDone = library ? libraryDone.courseDone : passed && courseMap.filter((m) => m.available).every((m) => m.done || m.n === manifest.n);
     /* this pass is what completed the library course (not a replay after it) */
     const completedNow = library && libraryDone.completedNow;

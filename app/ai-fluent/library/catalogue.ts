@@ -184,6 +184,11 @@ export const isChoosable = (n: number) => CHOOSABLE.includes(n);
  * this many passed from the skills and jobs. */
 export const MIN_CHOSEN_PASSED = 4;
 
+/* The most skills and jobs a learner may have ticked at one time (the
+ * picker and /api/ai-fluent/plan). Choosing is 4 to 10; passing more than
+ * four still counts, and unticking never takes a pass away. */
+export const MAX_CHOSEN = 10;
+
 /* The final assessment draws its questions from these modules only. */
 export const FINAL_DRAWS_FROM: readonly number[] = CORE_MODULES;
 

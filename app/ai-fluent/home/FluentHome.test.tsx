@@ -19,7 +19,7 @@ const PICKS = [201, 202, 203, 204, 205, 206];
 
 function libraryHome(passed: number[], complete: boolean) {
   const saved = passed.map(done);
-  const list = learnerMap(PICKS, saved, false);
+  const list = learnerMap(PICKS, false);
   const model = fluentHome(list, saved, complete, libraryStages(list, CORE_MODULES, FINISH_MODULE));
   return { model, html: render(model, true) };
 }

@@ -93,7 +93,7 @@ describe("the picker while the library switch is off", () => {
   it("offers only the built modules in production, even with the preview flag set", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("FLUENT_LIBRARY_PREVIEW", "1");
-    state.enrolment = { id: "e2", edition: 2, tool: null, toolPlan: null, picks: [] };
+    state.enrolment = { id: "e2", edition: 2, tool: null, toolPlan: null, picks: [], modules: [] };
     await render();
     const shown = (state.pickerProps?.modules ?? []) as { n: number }[];
     expect(shown.map((m) => m.n)).toEqual(LIBRARY.filter((m) => m.available).map((m) => m.n));

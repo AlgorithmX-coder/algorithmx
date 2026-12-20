@@ -40,7 +40,7 @@ export function securedTrackView(t: { slug: CourseSlug; base: string; home: stri
     const complete = !!e.completedAt;
     if (!isTool(e.tool) || !e.toolPlan) return { total, done, complete, next: complete ? null : { href: t.home, label: "Choose your modules" }, last };
     const saved = e.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt }));
-    const list = learnerMap(e.picks ?? [], saved, preview);
+    const list = learnerMap(e.picks ?? [], preview);
     const resume = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), complete).resume;
     return { total, done, complete, next: resume ? { href: `${t.base}/m/${resume.n}`, label: `${libraryModuleLabel(resume.n, list) ?? "Module"}: ${resume.title}` } : null, last };
   }
