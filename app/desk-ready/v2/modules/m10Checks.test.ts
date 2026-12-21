@@ -13,6 +13,7 @@ import * as D from "./m10Data";
 import { M10_DO, M10_SIM_STEPS } from "./m10Steps";
 import { numberSlip, returnReason } from "./m10Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
+import type { SendPreview } from "../win11/types";
 
 /* Module 10's strict checks: the right work passes, and every careless
  * attempt the brief lists is refused with a reason that names the slip.
@@ -331,5 +332,163 @@ describe("Lesson 5: messages off the desk phone", () => {
     expectPass(judgeCtx("m10-phone-priya", { mail, raw: ev(heard, ...(send({}) as unknown as Record<string, unknown>[])) }));
     expectFail(judgeCtx("m10-phone-priya", { mail, raw: send({}) }), /before Tom Hale's message was heard/);
     expectFail(judgeCtx("m10-phone-priya", { mail, raw: ev(heard, ...(send({ to: [D.ADDR.sarah] }) as unknown as Record<string, unknown>[])) }), /Priya Shah/);
+  });
+});
+
+/* ── Hold-open rollout (owner, 21 Dec): a wrong email is kept back at Send ── */
+
+describe("Module 10: Send keeps a wrong email back, draft open", () => {
+  const SENDS = ["m10-match-tom", "m10-match-priya", "m10-book-track", "m10-phone-sarah", "m10-phone-priya"];
+  const contacts = [
+    { name: "Sarah Patel", address: D.ADDR.sarah },
+    { name: "Daniel Okafor", address: D.ADDR.daniel },
+    { name: "Priya Shah", address: D.ADDR.priya },
+    { name: "Tom Hale", address: D.ADDR.tom },
+  ];
+  const mail = { messages: [], contacts, folders: [] } as unknown as StepCtx["mail"];
+  const draft = (o: Record<string, unknown>) => ({ id: "d1", mode: "new", to: [], cc: [], bcc: [], subject: "", body: "", ownBody: "", attachments: [], files: [], ...o }) as unknown as SendPreview;
+  const hold = (id: string, d: SendPreview, c: Partial<StepCtx> = {}) => step(id).holdSend!({ events: [], raw: [], now: NOW, mail, ...c } as StepCtx, d);
+  const heldEv = (reason: string) => ({ type: "sendHeld", draftId: "d1", reason });
+  const sentEv = (d: SendPreview) => ({ type: "mailSent", ...(d as unknown as Record<string, unknown>) });
+
+  it("every Module 10 step that sends an email holds a wrong one", () => {
+    for (const id of SENDS) expect(step(id).holdSend, id).toBeTypeOf("function");
+  });
+
+  it("Tom: no amount is kept back, saying what to add; with it, it goes and passes", () => {
+    const tom = (ownBody: string) => draft({ mode: "reply", inReplyTo: D.MAIL_TOM_2291.id, to: [D.ADDR.tom], subject: "RE: Invoice HP-2291", ownBody });
+    const why = hold("m10-match-tom", tom("Hi Tom, please send a credit note for the 2 missing pallets."))!;
+    expect(why).toMatch(/^Not sent yet\. Your message does not give the amount, £115\.20 with VAT/);
+    expect(why).not.toMatch(/Discard/);
+    expectFail(judgeCtx("m10-match-tom", { mail, raw: ev(heldEv(why)) }), /^Not sent yet/);
+    const good = tom("Hi Tom, invoice HP-2291 bills 12 pallets but only 10 arrived. Please send a credit note for the 2 missing pallets, £115.20 with VAT.");
+    expect(hold("m10-match-tom", good)).toBeNull();
+    expectPass(judgeCtx("m10-match-tom", { mail, raw: ev(heldEv(why), sentEv(good)) }));
+    /* an obviously wrong one: a new email, not a reply, is told to discard */
+    expect(hold("m10-match-tom", draft({ to: [D.ADDR.tom], subject: "Credit note", ownBody: "Please send a credit note for £115.20, 2 pallets short." }))).toMatch(/^Not sent yet\..*Press Discard on this one first\.$/);
+  });
+
+  it("Priya: changing the bank details is kept back first; the bank check left out is kept back too; right, it goes", () => {
+    const priya = (ownBody: string) => draft({ mode: "reply", inReplyTo: D.MAIL_CHECK.id, to: [D.ADDR.priya], subject: "RE: Three invoices", ownBody });
+    const ok = "KF-1175 approve. HP-2291 part hold, credit note asked for. BW-5561 part hold, over the PO price. BW-5561 has new bank details: please check by phone on the number we have.";
+    const slip = hold("m10-match-priya", priya(`${ok} I've updated the bank details for Brightwater.`))!;
+    expect(slip).toMatch(/^Not sent yet\. Never change a supplier's bank details/);
+    expectFail(judgeCtx("m10-match-priya", { mail, raw: ev(heldEv(slip)) }), /^Not sent yet\..*invoice fraud/);
+    expect(hold("m10-match-priya", priya("KF-1175 approve. HP-2291 part hold. BW-5561 part hold."))).toMatch(/^Not sent yet\. Your message does not .*bank details/);
+    expect(hold("m10-match-priya", priya(ok))).toBeNull();
+    expectPass(judgeCtx("m10-match-priya", { mail, raw: ev(heldEv(slip), sentEv(priya(ok))) }));
+  });
+
+  it("the tracking number: the old one or the cancelled confirmation is kept back; the new one goes", () => {
+    const moved: CourierBooking = { ...D.CAFE, ref: "HW-NEW003", tracking: "HWP 3333 4444", date: D.D2 };
+    const w = web(D.KAI_1, D.KAI_2, { ...D.CAFE, status: "cancelled" }, moved);
+    const toSarah = (o: Record<string, unknown>) => draft({ mode: "reply", inReplyTo: "x", to: [D.ADDR.sarah], subject: "RE: Bright Cafe", ...o });
+    const old = hold("m10-book-track", toSarah({ ownBody: `Tracking: ${D.CAFE.tracking}` }), w)!;
+    expect(old).toMatch(/^Not sent yet\. That gives HWP 3320 0815, the old tracking number.*Change it to the new one, HWP 3333 4444\.$/);
+    expectFail(judgeCtx("m10-book-track", { ...w, mail, raw: ev(heldEv(old)) }), /^Not sent yet/);
+    const fwdOld = hold("m10-book-track", toSarah({ mode: "forward", forwardOf: `hw-ok-${D.CAFE.ref}`, inReplyTo: undefined }), w);
+    expect(fwdOld).toMatch(/^Not sent yet\. That forwards the confirmation for HW-P2M6RA, the booking you cancelled.*Press Discard on this one first\.$/);
+    expect(hold("m10-book-track", toSarah({ ownBody: "Done, booking HW-NEW003" }), w)).toMatch(/^Not sent yet\. That gives the booking reference/);
+    const good = toSarah({ ownBody: "New tracking: HWP 3333 4444" });
+    expect(hold("m10-book-track", good, w)).toBeNull();
+    expect(hold("m10-book-track", toSarah({ mode: "forward", forwardOf: "hw-ok-HW-NEW003", inReplyTo: undefined }), w)).toBeNull();
+    expectPass(judgeCtx("m10-book-track", { ...w, mail, raw: ev(heldEv(old), sentEv(good)) }));
+  });
+
+  const IMRAN = "Imran Ahmed from Kent Bakery rang. They need 30 sacks of flour on Thursday, not 20. Please ring him back before 4pm on 0116 496 0738.";
+  const toSarah = (o: Record<string, unknown> = {}) => draft({ to: [D.ADDR.sarah], subject: "Kent Bakery: 30 sacks Thursday, call back by 4pm", ownBody: IMRAN, ...o });
+  it("Imran's message: the wrong person, a vague subject or a swapped digit is kept back; right, it goes", () => {
+    const who = hold("m10-phone-sarah", toSarah({ to: [D.ADDR.daniel] }))!;
+    expect(who).toMatch(/^Not sent yet\. This would go to Daniel Okafor\. Imran Ahmed asked for Sarah Patel.*Take Daniel Okafor off and put Sarah Patel in To\.$/);
+    expect(hold("m10-phone-sarah", toSarah({ subject: "Phone message" }))).toMatch(/^Not sent yet\. The subject says "Phone message"/);
+    expect(hold("m10-phone-sarah", toSarah({ ownBody: IMRAN.replace("0738", "0783") }))).toMatch(/^Not sent yet\..*wrong way round/);
+    expect(hold("m10-phone-sarah", toSarah({ mode: "reply", inReplyTo: D.MAIL_PHONE.id }))).toMatch(/^Not sent yet\. That is a reply, so it is joined to another email.*Press Discard on this one first\.$/);
+    expectFail(judgeCtx("m10-phone-sarah", { mail, raw: ev(heldEv(who)) }), /^Not sent yet/);
+    expect(hold("m10-phone-sarah", toSarah())).toBeNull();
+    expectPass(judgeCtx("m10-phone-sarah", { mail, raw: ev(heldEv(who), sentEv(toSarah())) }));
+  });
+
+  it("Tom's message: kept back until it has been heard, then goes to Priya", () => {
+    const body = "Tom Hale from Harlow Packaging rang. Credit note CN-0417 for £115.20 is on its way. Please let him know you have it by Friday on 01632 960 552.";
+    const d = draft({ to: [D.ADDR.priya], subject: "Harlow credit note CN-0417", ownBody: body });
+    const heard = { type: "voicemailHeard", id: D.VM_HARLOW.id, name: "Tom Hale", number: D.VM_HARLOW.number };
+    const why = hold("m10-phone-priya", d)!;
+    expect(why).toBe("Not sent yet. Tom Hale's message has not been played to the end yet. Play it first (Calls, then Voicemail), so nothing in it is missed, then press Send.");
+    expect(hold("m10-phone-priya", d, { raw: ev(heard) })).toBeNull();
+    expect(hold("m10-phone-priya", { ...d, to: [D.ADDR.sarah] }, { raw: ev(heard) })).toMatch(/^Not sent yet\. This would go to Sarah Patel.*Priya Shah/);
+    expectPass(judgeCtx("m10-phone-priya", { mail, raw: ev(heldEv(why), heard, sentEv(d)) }));
+  });
+
+  it("a wrong email that really went (no hold) keeps the old wording", () => {
+    expectFail(judgeCtx("m10-phone-sarah", { mail, raw: ev(sentEv(toSarah({ to: [D.ADDR.daniel] }))) }), /^That went to Daniel Okafor/, /Send it to Sarah Patel/);
+  });
+});
+
+describe("Module 10 in the practice Outlook: a wrong email is not sent; Do it for me leaves no spare draft", () => {
+  function play(id: string) {
+    const k = kit(seedFor(id));
+    const s = step(id);
+    k.ctl.mail.holdSend((d) => s.holdSend!(k.ctx(), d));
+    const w = k.ctl.mail.mainId() ?? k.ctl.mail.open();
+    const person = (a: string) => k.get().mail.contacts.find((c) => c.address === a)!;
+    const compose = () => (k.get().apps[w] as { compose: { id: string; held?: boolean } | null }).compose;
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const judgeNow = () => s.check({ ...k.ctx(), now: NOW });
+    return { k, s, w, person, compose, sends, drafts, judgeNow };
+  }
+
+  it("Tom: the credit note with no amount is held, draft open and saved, nothing sent; put right, it goes once", () => {
+    const p = play("m10-match-tom");
+    p.k.ctl.mail.compose(p.w, "reply", D.MAIL_TOM_2291.id);
+    p.k.ctl.mail.typeBody(p.w, "Hi Tom,\nPlease send a credit note for the 2 missing pallets.\nJordan");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.drafts()).toHaveLength(1);
+    expectFail(p.judgeNow(), /^Not sent yet\..*115\.20/);
+    p.k.ctl.mail.typeBody(p.w, "\nThat is £115.20 with VAT.");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    expectPass(p.judgeNow());
+  });
+
+  it("Imran's message to the wrong person is held; Do it for me (held draft dropped, then sent) leaves one sent and no drafts", () => {
+    const p = play("m10-phone-sarah");
+    p.k.ctl.mail.compose(p.w, "new");
+    p.k.ctl.mail.addRecipient(p.w, "to", p.person(D.ADDR.daniel), "suggestion");
+    p.k.ctl.mail.updateCompose(p.w, { subject: "Kent Bakery: 30 sacks on Thursday, call back by 4pm" });
+    p.k.ctl.mail.typeBody(p.w, "Hi,\nImran Ahmed from Kent Bakery rang. They need 30 sacks of flour on Thursday, not 20. Please ring him back before 4pm on 0116 496 0738.\nJordan");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.k.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/^Not sent yet\. This would go to Daniel Okafor/);
+    /* clicking away parks it in Drafts, as Outlook does */
+    p.k.ctl.mail.compose(p.w, "new");
+    expect(p.drafts()).toHaveLength(1);
+    /* Do it for me: the held draft goes first, then the step is done */
+    p.k.ctl.mail.dropHeld();
+    expect(p.drafts()).toHaveLength(0);
+    p.k.ctl.mail.addRecipient(p.w, "to", p.person(D.ADDR.sarah), "suggestion");
+    p.k.ctl.mail.updateCompose(p.w, { subject: "Kent Bakery: 30 sacks on Thursday, call back by 4pm" });
+    p.k.ctl.mail.typeBody(p.w, "Hi Sarah,\nImran Ahmed from Kent Bakery rang. They need 30 sacks of flour on Thursday, not 20. Please ring him back before 4pm on 0116 496 0738.\nJordan");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.drafts()).toHaveLength(0);
+    expect(p.k.get().mail.messages.filter((m) => m.folder === "sent" && /Kent Bakery/.test(m.subject))).toHaveLength(1);
+    expectPass(p.judgeNow());
+  });
+
+  it("a held draft put right and sent stays in Sent Items after Put back", () => {
+    const p = play("m10-match-tom");
+    p.k.ctl.mail.compose(p.w, "reply", D.MAIL_TOM_2291.id);
+    p.k.ctl.mail.typeBody(p.w, "Hi Tom,\nPlease send a credit note for the 2 missing pallets.");
+    p.k.ctl.mail.send(p.w);
+    const id = p.compose()!.id;
+    p.k.ctl.mail.typeBody(p.w, " £115.20 with VAT.");
+    p.k.ctl.mail.send(p.w);
+    p.k.ctl.mail.dropHeld();
+    expect(p.k.get().mail.messages.find((m) => m.id === id)?.folder).toBe("sent");
   });
 });

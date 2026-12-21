@@ -21,7 +21,8 @@ import { SERVICES, SIZES } from "../win11/edge/courier/courierData";
 import { clashesFor, dayList, longDay, shortDay, workingDays } from "../win11/web/leave";
 import type { CourierBooking, LeaveRequest } from "../win11/web/webState";
 import type { Voicemail } from "../win11/teams/tmState";
-import { andList, bodyReason, composeStep, recipientsReason, type ComposeSpec, type Say, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { andList, asSent, bodyReason, composeHold, composeStep, lastHeld, recipientsReason, type ComposeSpec, type Say, type Sent } from "./m1Checks";
 import { cellAt, changedCells, dateReason, nice, numberReason, of, openBook, sheetOf, strayReason, textReason } from "./xlChecks";
 import { formulaInfo, near } from "./xlMaths";
 import * as D from "./m10Data";
@@ -726,22 +727,48 @@ export function cafeStep() {
 
 const digits = (s: string) => s.replace(/\D/g, "");
 
+/** Why the email to Sarah would be refused, or null. `held`: Send is
+ *  keeping it back, draft open, so the reason says how to put it right. */
+function trackingReason(ctx: StepCtx, sent: Sent, held = false): string | null {
+  const n = cafeNew(ctx).find((b) => cafeReason(b) === null);
+  if (!n) return "There is no new booking for the samples to send. Go back a step and book them again for the new day first.";
+  const r = recipientsReason(sent, { to: [D.ADDR.sarah] }, ctx.mail?.contacts.map((c) => c.address));
+  if (r) return r;
+  if (sent.mode === "forward" && sent.forwardOf === `hw-ok-${n.ref}`) return null;
+  const text = `${sent.subject} ${sent.ownBody}`;
+  if (sent.mode === "forward" && sent.forwardOf === `hw-ok-${D.CAFE.ref}`) return `That ${held ? "forwards" : "forwarded"} the confirmation for ${D.CAFE.ref}, the booking you cancelled. Forward the one for ${n.ref}, or write the new tracking number in a reply.`;
+  if (digits(text).includes(digits(n.tracking))) return null;
+  if (digits(text).includes(digits(D.CAFE.tracking))) return `That gives ${D.CAFE.tracking}, the old tracking number: that booking is cancelled, so Bright Cafe would track nothing. ${held ? `Change it to the new one, ${n.tracking}.` : `The new one is ${n.tracking}.`}`;
+  if (text.includes(n.ref)) return `That gives the booking reference, ${n.ref}, which is for Hopwell's site. Sarah asked for the tracking number, which Bright Cafe can follow: ${n.tracking}.`;
+  return `Your message does not give the new tracking number. It is on the confirmation page and in Hopwell's email: ${n.tracking}.`;
+}
+
 /** Email Sarah the new tracking number (a reply, or the confirmation forwarded). */
 export function trackingStep() {
   return (ctx: StepCtx): CheckResult => {
     const sent = of(ctx, "mailSent").pop();
-    if (!sent) return pending();
-    const n = cafeNew(ctx).find((b) => cafeReason(b) === null);
-    if (!n) return fail("There is no new booking for the samples to send. Go back a step and book them again for the new day first.");
-    const r = recipientsReason(sent, { to: [D.ADDR.sarah] }, ctx.mail?.contacts.map((c) => c.address));
+    if (!sent) {
+      /* Send was pressed and the step kept it back (trackingHold): say why */
+      const held = lastHeld(ctx);
+      return held ? fail(held) : pending();
+    }
+    const r = trackingReason(ctx, sent);
     if (r) return fail(r);
-    if (sent.mode === "forward" && sent.forwardOf === `hw-ok-${n.ref}`) return pass("Forwarding Hopwell's confirmation sends every detail at once.");
-    const text = `${sent.subject} ${sent.ownBody}`;
-    if (sent.mode === "forward" && sent.forwardOf === `hw-ok-${D.CAFE.ref}`) return fail(`That forwarded the confirmation for ${D.CAFE.ref}, the booking you cancelled. Forward the one for ${n.ref}, or write the new tracking number in a reply.`);
-    if (digits(text).includes(digits(n.tracking))) return pass();
-    if (digits(text).includes(digits(D.CAFE.tracking))) return fail(`That gives ${D.CAFE.tracking}, the old tracking number: that booking is cancelled, so Bright Cafe would track nothing. The new one is ${n.tracking}.`);
-    if (text.includes(n.ref)) return fail(`That gives the booking reference, ${n.ref}, which is for Hopwell's site. Sarah asked for the tracking number, which Bright Cafe can follow: ${n.tracking}.`);
-    return fail(`Your message does not give the new tracking number. It is on the confirmation page and in Hopwell's email: ${n.tracking}.`);
+    const n = cafeNew(ctx).find((b) => cafeReason(b) === null);
+    return n && sent.mode === "forward" && sent.forwardOf === `hw-ok-${n.ref}` ? pass("Forwarding Hopwell's confirmation sends every detail at once.") : pass();
+  };
+}
+
+/** For the tracking step's holdSend: an email the step would refuse is kept
+ *  back when Send is pressed, draft open, saying what to change. */
+export function trackingHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = trackingReason(ctx, s, true);
+    if (!r) return null;
+    /* the cancelled booking's confirmation, forwarded: this draft cannot become the right one */
+    const discard = s.mode === "forward" && s.forwardOf === `hw-ok-${D.CAFE.ref}`;
+    return `Not sent yet. ${r}${discard ? " Press Discard on this one first." : ""}`;
   };
 }
 
@@ -788,31 +815,52 @@ export interface PhoneSpec {
 
 const VAGUE_SUBJECT = /^(re:\s*)?(phone )?(message|call|voicemail|msg|urgent|fyi|hi|hello|phone call|missed call|call back|for you|important)[.!]?$/i;
 
+/** Why the phone message email would be refused, or null. `held`: Send is
+ *  keeping it back, draft open, so the reason says how to put it right. */
+function phoneReason(ctx: StepCtx, sent: Sent, spec: PhoneSpec, held = false): string | null {
+  if (spec.mustHear && !heard(ctx, spec.vm.id)) return held ? `${spec.vm.name}'s message has not been played to the end yet. Play it first (Calls, then Voicemail), so nothing in it is missed, then press Send.` : `That went before ${spec.vm.name}'s message was heard. Play it to the end first (Calls, then Voicemail), so nothing in it is missed, then send it again.`;
+  if (sent.mode !== "new") return `That ${held ? "is" : "was"} a ${sent.mode === "reply" ? "reply" : sent.mode === "replyAll" ? "reply to all" : "forward"}, so it is joined to another email. A phone message is a new email: press New mail.`;
+  const all = [...sent.to, ...sent.cc, ...sent.bcc].map((a) => a.toLowerCase());
+  if (!all.includes(spec.to)) {
+    const other = all[0];
+    const name = ctx.mail?.contacts.find((c) => c.address.toLowerCase() === other)?.name ?? other;
+    const first = spec.toName.split(" ")[0];
+    if (held) return `This would go to ${name}. ${spec.vm.name} asked for ${spec.toName}: the message is ${first}'s to act on. Take ${name} off and put ${spec.toName} in To.`;
+    return `That went to ${name}. ${spec.vm.name} asked for ${spec.toName}: the message is ${first}'s to act on. Send it to ${spec.toName}.`;
+  }
+  const r = recipientsReason(sent, { to: [spec.to] }, ctx.mail?.contacts.map((c) => c.address));
+  if (r) return r;
+  const subj = sent.subject.trim();
+  if (!subj) return `There is no subject. Say who and what, so ${spec.toName.split(" ")[0]} knows before opening it: for example, ${spec.subject.example}.`;
+  if (VAGUE_SUBJECT.test(subj) || !spec.subject.re.every((x) => x.test(subj))) return `The subject says "${subj}". Say who called and what about, so ${spec.toName.split(" ")[0]} knows before opening it: for example, ${spec.subject.example}.`;
+  const num = numberSlip(sent.ownBody, spec.vm.number, spec.vm.name.split(" ")[0]);
+  if (num) return num;
+  return bodyReason(sent.ownBody, spec.says, spec.example);
+}
+
 /** Pass a phone message on by email: to the right person, saying all of it. */
 export function phoneMessageStep(spec: PhoneSpec) {
   return (ctx: StepCtx): CheckResult => {
     const sent = of(ctx, "mailSent").pop();
     if (!sent) {
-      if (spec.mustHear && !heard(ctx, spec.vm.id)) return pending();
-      return pending();
+      /* Send was pressed and the step kept it back (phoneMessageHold): say why */
+      const held = lastHeld(ctx);
+      return held ? fail(held) : pending();
     }
-    if (spec.mustHear && !heard(ctx, spec.vm.id)) return fail(`That went before ${spec.vm.name}'s message was heard. Play it to the end first (Calls, then Voicemail), so nothing in it is missed, then send it again.`);
-    if (sent.mode !== "new") return fail(`That was a ${sent.mode === "reply" ? "reply" : sent.mode === "replyAll" ? "reply to all" : "forward"}, so it is joined to another email. A phone message is a new email: press New mail.`);
-    const all = [...sent.to, ...sent.cc, ...sent.bcc].map((a) => a.toLowerCase());
-    if (!all.includes(spec.to)) {
-      const other = all[0];
-      const name = ctx.mail?.contacts.find((c) => c.address.toLowerCase() === other)?.name ?? other;
-      return fail(`That went to ${name}. ${spec.vm.name} asked for ${spec.toName}: the message is ${spec.toName.split(" ")[0]}'s to act on. Send it to ${spec.toName}.`);
-    }
-    const r = recipientsReason(sent, { to: [spec.to] }, ctx.mail?.contacts.map((c) => c.address));
-    if (r) return fail(r);
-    const subj = sent.subject.trim();
-    if (!subj) return fail(`There is no subject. Say who and what, so ${spec.toName.split(" ")[0]} knows before opening it: for example, ${spec.subject.example}.`);
-    if (VAGUE_SUBJECT.test(subj) || !spec.subject.re.every((x) => x.test(subj))) return fail(`The subject says "${subj}". Say who called and what about, so ${spec.toName.split(" ")[0]} knows before opening it: for example, ${spec.subject.example}.`);
-    const num = numberSlip(sent.ownBody, spec.vm.number, spec.vm.name.split(" ")[0]);
-    if (num) return fail(num);
-    const b = bodyReason(sent.ownBody, spec.says, spec.example);
-    return b ? fail(b) : pass();
+    const r = phoneReason(ctx, sent, spec);
+    return r ? fail(r) : pass();
+  };
+}
+
+/** For a phone message step's holdSend: an email the step would refuse is
+ *  kept back when Send is pressed, draft open, saying what to change. */
+export function phoneMessageHold(spec: PhoneSpec) {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = phoneReason(ctx, s, spec, true);
+    if (!r) return null;
+    /* a reply or a forward: this draft cannot become a new email */
+    return `Not sent yet. ${r}${s.mode !== "new" ? " Press Discard on this one first." : ""}`;
   };
 }
 
@@ -865,5 +913,15 @@ export function priyaSummaryStep() {
     const last = sends[sends.length - 1];
     const slip = last ? bankSlip(last.ownBody) : null;
     return slip ? fail(slip) : base(ctx);
+  };
+}
+
+/** For the Priya summary's holdSend: kept back at Send while the step would
+ *  refuse it, the bank slip named first, as the check does. */
+export function priyaSummaryHold() {
+  const base = composeHold(PRIYA_SUMMARY);
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const slip = bankSlip(draft.ownBody ?? "");
+    return slip ? `Not sent yet. ${slip}` : base(ctx, draft);
   };
 }
