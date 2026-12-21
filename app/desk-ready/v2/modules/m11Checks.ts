@@ -18,7 +18,8 @@ import { BIN, findByPath, isInBin, type FsNode, type SimFs } from "../win11/fs";
 import { F, type Message } from "../win11/outlook/mail";
 import type { PwFacts } from "../win11/web/secure";
 import type { WorkbookOut } from "../win11/excel/workbook";
-import { andList, bodyReason, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { andList, asSent, bodyReason, heldSay, lastHeld, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { accessStep } from "./m9Checks";
 import { baseName, cellAt, diskBook, evs, of, sheetOf } from "./xlChecks";
 import * as D from "./m11Data";
@@ -244,9 +245,27 @@ export function priyaStep() {
     const slip = l2Slip(ctx);
     if (slip) return fail(slip);
     const last = lastOf(of(ctx, "mailSent"));
-    if (!last) return pending();
+    if (!last) {
+      /* Send was pressed and the step kept it back (priyaHold): say why */
+      const held = lastHeld(ctx);
+      return held ? fail(held) : pending();
+    }
     const r = bankSlip(last.ownBody) ?? sentReason(ctx, last, PRIYA_FAKE);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For step 4's holdSend: an email to Priya the step would refuse is kept
+ *  back at Send, draft open, saying what to change. A reply to the scammer
+ *  is not held: "That went to the scammer" is the lesson's own point (a
+ *  reply tells them someone is reading), so it goes, as it would at work. */
+export function priyaHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    if (s.inReplyTo === D.FAKE_HARLOW.id || everyone(s).some((a) => same(a, D.ADDR.fakeTom))) return null;
+    if (s.forwardOf === D.FAKE_HARLOW.id) return "Not sent yet. Write a new email rather than forwarding the fake: forwarding passes on its letter and its phone number, and someone else could act on them. Press Discard on this one first.";
+    const r = bankSlip(s.ownBody) ?? sentReason(ctx, s, PRIYA_FAKE, true);
+    return r ? heldSay(PRIYA_FAKE, draft, r) : null;
   };
 }
 
@@ -324,14 +343,33 @@ export const IT_TELL: ComposeSpec = {
   },
 };
 
+/** A password written into an email. */
+const hasPassword = (t: string) => /password\s*(is|was|:)/i.test(t) || t.includes(D.TEMP_PASSWORD) || t.includes(D.DEMO_PASSWORD);
+
 export function itStep() {
   return (ctx: StepCtx): CheckResult => {
     const last = lastOf(of(ctx, "mailSent"));
-    if (!last) return pending();
-    const t = last.ownBody;
-    if (/password\s*(is|was|:)/i.test(t) || t.includes(D.TEMP_PASSWORD) || t.includes(D.DEMO_PASSWORD)) return fail(`Never put a password in an email, not even to IT: IT never needs it, and an email can be read by anyone it reaches. ${AGAIN}`);
+    if (!last) {
+      /* Send was pressed and the step kept it back (itHold): say why */
+      const held = lastHeld(ctx);
+      return held ? fail(held) : pending();
+    }
+    if (hasPassword(last.ownBody)) return fail(`Never put a password in an email, not even to IT: IT never needs it, and an email can be read by anyone it reaches. ${AGAIN}`);
     const r = sentReason(ctx, last, IT_TELL);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For step 4's holdSend: an email to Ravi that leaves something out is
+ *  kept back at Send, draft open. One with a password in it is not held:
+ *  that refusal is the step's own lesson (an email can be read by anyone it
+ *  reaches), so it goes, as it would at work. */
+export function itHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    if (hasPassword(s.ownBody)) return null;
+    const r = sentReason(ctx, s, IT_TELL, true);
+    return r ? heldSay(IT_TELL, draft, r) : null;
   };
 }
 
@@ -602,8 +640,23 @@ export function sarStep() {
     const sends = of(ctx, "mailSent");
     if (sends.some((e) => e.inReplyTo === D.MAIL_SAR.id || everyone(e).some((a) => same(a, D.ADDR.joan)))) return fail(`Do not answer it yourself: the company must answer, and it cannot wait, so it goes to your manager the same day. ${AGAIN}`);
     const last = lastOf(sends);
-    if (!last) return pending();
+    if (!last) {
+      /* Send was pressed and the step kept it back (sarHold): say why */
+      const held = lastHeld(ctx);
+      return held ? fail(held) : pending();
+    }
     const r = sentReason(ctx, last, SAR_FORWARD);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For step 5's holdSend: an answer to Joan, or a forward to the wrong
+ *  person, is kept back at Send, draft open, saying what to do instead. */
+export function sarHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    if (s.inReplyTo === D.MAIL_SAR.id || everyone(s).some((a) => same(a, D.ADDR.joan))) return "Not sent yet. Do not answer it yourself: the company must answer, and it cannot wait, so it goes to your manager the same day. Press Discard on this one, then forward Joan's email to Daniel.";
+    const r = sentReason(ctx, s, SAR_FORWARD, true);
+    return r ? heldSay(SAR_FORWARD, draft, r) : null;
   };
 }
