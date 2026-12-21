@@ -15,7 +15,8 @@ import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/si
 import { LIB_PATH, ONEDRIVE_ROOT, accessFor, personByAddress, sharingOf, wideLinks, type Role } from "../win11/cloud";
 import { findByPath, isInBin, pathOf, type FsNode, type SimFs } from "../win11/fs";
 import type { CloudAccess } from "../win11/outlook/mail";
-import { andList, modeReason, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { andList, asSent, heldSay, lastHeld, modeReason, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { cellAt, evs, of, sheetOf } from "./xlChecks";
 
 /* ── paths and people ─────────────────────────────────────────────── */
@@ -353,33 +354,43 @@ export function restoreStep(rightNo: number, rightContent: string, wrong: Record
 /* ── Lesson 4: a link or a copy ────────────────────────────────────── */
 
 type SentFile = NonNullable<Sent["files"]>[number];
+type Says = { copyNotLink?: string; linkNotCopy?: string; access?: Partial<Record<CloudAccess, string>>; wrongFile?: Record<string, string>; missing: string };
 export interface SendSpec extends Pick<ComposeSpec, "mode" | "source" | "want"> {
   /** The file that must go, by path. */
   path: string;
   how: "link" | "copy";
   /** For a link: who it must work for. */
   access?: CloudAccess[];
-  /** Why each slip is wrong, in this person's story. */
-  says: { copyNotLink?: string; linkNotCopy?: string; access?: Partial<Record<CloudAccess, string>>; wrongFile?: Record<string, string>; missing: string };
+  /** Why each slip is wrong, in this person's story. `held`: the same,
+   *  worded for an email Send is keeping back, the draft still open. */
+  says: Says & { held?: Partial<Says> };
 }
 
 const fileName = (p: string) => p.split("/").pop() ?? p;
 
-/** Why the files on a sent email are wrong for this person, or null. */
-export function filesReason(files: SentFile[], spec: SendSpec): string | null {
+/** Why the files on a sent email are wrong for this person, or null.
+ *  `held`: Send is keeping it back (sendHold), the draft still open, so
+ *  the reason says how to put it right where it is. */
+export function filesReason(files: SentFile[], spec: SendSpec, held = false): string | null {
   const want = fileName(spec.path);
+  const h = held ? (spec.says.held ?? {}) : undefined;
+  const off = "Take it off (the small x on it), then";
   const hit = files.find((f) => f.path === spec.path) ?? files.find((f) => f.name === want);
   if (!hit) {
-    if (!files.length) return spec.says.missing;
+    if (!files.length) return h ? (h.missing ?? `Nothing is attached yet. Attach ${want}, then press Send.`) : spec.says.missing;
     const other = files.find((f) => spec.says.wrongFile?.[f.name]) ?? files[0];
+    if (h) return h.wrongFile?.[other.name] ?? (spec.says.wrongFile?.[other.name] ? `${spec.says.wrongFile[other.name]} ${off} attach ${want} and press Send.` : `The file on it is ${other.name}, not ${want}. ${off} attach ${want} and press Send.`);
     return spec.says.wrongFile?.[other.name] ?? `The file on it was ${other.name}, not ${want}. ${spec.says.missing}`;
   }
-  if (hit.path !== spec.path) return spec.says.wrongFile?.[hit.path] ?? `That ${want} is the copy in ${nice(hit.path.split("/").slice(0, -1).join("/"))}, not the one in ${nice(spec.path.split("/").slice(0, -1).join("/"))}. ${spec.says.missing}`;
-  if (spec.how === "link" && hit.kind === "copy") return spec.says.copyNotLink ?? "That attached a copy. Attach it from Suggested files, so it goes as a link to the one file.";
-  if (spec.how === "copy" && hit.kind === "link") return spec.says.linkNotCopy ?? "That sent a link. Open the chip's menu and choose Attach as a copy.";
-  if (spec.how === "link" && spec.access && hit.access && !spec.access.includes(hit.access)) return spec.says.access?.[hit.access] ?? "Change who the link works for: open the chip's menu, then Manage access.";
+  if (hit.path !== spec.path) {
+    if (h) return h.wrongFile?.[hit.path] ?? `That ${want} is the copy in ${nice(hit.path.split("/").slice(0, -1).join("/"))}, not the one in ${nice(spec.path.split("/").slice(0, -1).join("/"))}. ${off} attach the one in ${nice(spec.path.split("/").slice(0, -1).join("/"))} and press Send.`;
+    return spec.says.wrongFile?.[hit.path] ?? `That ${want} is the copy in ${nice(hit.path.split("/").slice(0, -1).join("/"))}, not the one in ${nice(spec.path.split("/").slice(0, -1).join("/"))}. ${spec.says.missing}`;
+  }
+  if (spec.how === "link" && hit.kind === "copy") return h ? (h.copyNotLink ?? `This is a copy. ${off} attach it from Suggested files, so it goes as a link to the one file.`) : (spec.says.copyNotLink ?? "That attached a copy. Attach it from Suggested files, so it goes as a link to the one file.");
+  if (spec.how === "copy" && hit.kind === "link") return h ? (h.linkNotCopy ?? "This is a link. Open the chip's menu and choose Attach as a copy, then press Send.") : (spec.says.linkNotCopy ?? "That sent a link. Open the chip's menu and choose Attach as a copy.");
+  if (spec.how === "link" && spec.access && hit.access && !spec.access.includes(hit.access)) return h?.access?.[hit.access] ?? spec.says.access?.[hit.access] ?? "Change who the link works for: open the chip's menu, then Manage access.";
   const extra = files.filter((f) => f !== hit);
-  if (extra.length) return `${extra[0].name} went too. Send only ${want}: remove anything else before you press Send.`;
+  if (extra.length) return h ? `${extra[0].name} is on it too. Send only ${want}: take ${extra[0].name} off (the small x on it), then press Send.` : `${extra[0].name} went too. Send only ${want}: remove anything else before you press Send.`;
   return null;
 }
 
@@ -389,6 +400,9 @@ export function sendStep(spec: SendSpec) {
     const sends = of(ctx, "mailSent");
     const last = sends[sends.length - 1];
     if (!last) {
+      /* Send was pressed and the step kept it back (sendHold): say why */
+      const held = lastHeld(ctx);
+      if (held) return fail(held);
       const s = of(ctx, "composeStarted").pop();
       if (s && spec.source) {
         const r = modeReason(s.mode, spec.mode, spec.source);
@@ -398,6 +412,19 @@ export function sendStep(spec: SendSpec) {
     }
     const r = sentReason(ctx, last, { mode: spec.mode, source: spec.source, want: spec.want }) ?? filesReason(last.files ?? [], spec);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For a send step's holdSend: an email with the wrong file, or the file
+ *  the wrong way, is kept back when Send is pressed, draft open, saying
+ *  what to change (as composeHold does in Module 1). Nothing wrong goes,
+ *  so no link is shared with the wrong people. */
+export function sendHold(spec: SendSpec) {
+  const mail: ComposeSpec = { mode: spec.mode, source: spec.source, want: spec.want };
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = sentReason(ctx, s, mail, true) ?? filesReason(s.files ?? [], spec, true);
+    return r ? heldSay(mail, draft, r) : null;
   };
 }
 

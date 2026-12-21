@@ -496,3 +496,139 @@ describe("Lesson 5: who can see it", () => {
 });
 
 void [R25A, R25B, LIB_DELIV];
+
+/* ── Hold-open rollout 21 Dec: a wrong file, or the wrong way, is kept back ── */
+
+describe("Lesson 4: Send keeps a wrong email back, draft open", () => {
+  const SENDS = ["m9-send-priya", "m9-send-tom", "m9-send-tomr", "m9-send-rita"];
+  /** Answer the step's email with a file, Send held as the lesson holds it. */
+  function play(stepId: string, msgId: string) {
+    const k = start(stepId);
+    const s = step(stepId);
+    k.ctl.mail.holdSend((d) => s.holdSend!(ctxOf(k), d));
+    const w = replyTo(k, msgId);
+    k.ctl.mail.typeBody(w, "Here you are.");
+    const compose = () => ol(k, w).compose;
+    const attach = (path: string, how: "link" | "copy" | "browse", access?: CloudAccess) => {
+      if (how === "browse") k.ctl.mail.attachNode(w, id(k, path));
+      else {
+        k.ctl.mail.attachCloud(w, id(k, path));
+        if (how === "copy") k.ctl.mail.attachAsCopy(w, lastAtt(k, w));
+        else if (access) k.ctl.mail.setCloudAccess(w, lastAtt(k, w), access);
+      }
+    };
+    const off = () => k.ctl.mail.removeAttachment(w, compose()!.attachments[0].id);
+    const send = () => k.ctl.mail.send(w);
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const reason = () => (k.log.filter((e) => e.type === "sendHeld").pop() as { reason?: string } | undefined)?.reason ?? "";
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const sent = () => k.get().mail.messages.filter((m) => m.folder === "sent" && m.inReplyTo === msgId);
+    return { k, s, w, compose, attach, off, send, sends, reason, drafts, sent, judge: () => step(stepId).check(ctxOf(k)) };
+  }
+
+  it("all four send steps hold", () => {
+    for (const s of SENDS) expect(step(s).holdSend, s).toBeTypeOf("function");
+  });
+  it("Priya: an org-wide edit link is held (and shares nothing); set to Recipients can edit it goes and passes", () => {
+    const p = play("m9-send-priya", PRIYA_ASK.id);
+    p.attach(STOCK_LIVE, "link");
+    p.send();
+    expect(p.sends()).toBe(0);
+    expect(p.reason()).toBe("Not sent yet. The link says Anyone in my organisation can edit: anyone at Northfield who got it could change the stock sheet. Priya is the one who needs it: open the chip's menu, Manage access, Recipients can edit.");
+    expect(p.compose()?.held).toBe(true);
+    expect(p.sent()).toHaveLength(0);
+    expect(sharingOf(findByPath(p.k.get().fs, STOCK_LIVE)).people).toHaveLength(0);
+    expect(sharingOf(findByPath(p.k.get().fs, STOCK_LIVE)).links).toHaveLength(0);
+    expectFail(p.judge(), /^Not sent yet\./);
+    p.k.ctl.mail.setCloudAccess(p.w, lastAtt(p.k, p.w), "recipientsEdit");
+    p.send();
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expectPass(p.judge());
+    expect(p.sent()).toHaveLength(1);
+    expect(p.drafts()).toHaveLength(0);
+    expect(sharingOf(findByPath(p.k.get().fs, STOCK_LIVE)).people.map((g) => [g.address, g.role])).toEqual([[WHO.priya, "edit"]]);
+  });
+  it("Priya: a copy, or the old copy on this PC, is held saying to take it off", () => {
+    const p = play("m9-send-priya", PRIYA_ASK.id);
+    p.attach(STOCK_LIVE, "copy");
+    p.send();
+    expect(p.reason()).toMatch(/^Not sent yet\. This is a copy\. .*Take it off \(the small x on it\), then attach/);
+    p.off();
+    p.attach(STOCK_LOCAL, "browse");
+    p.send();
+    expect(p.reason()).toMatch(/^Not sent yet\. That is the old copy .*take it off \(the small x on it\)/);
+    p.send();
+    expect(p.sends()).toBe(0);
+  });
+  it("Tom Hale: a link is held; made a copy it goes and passes", () => {
+    const p = play("m9-send-tom", TOM_ASK.id);
+    p.attach(HARLOW_PDF, "link", "recipientsView");
+    p.send();
+    expect(p.sends()).toBe(0);
+    expect(p.reason()).toMatch(/^Not sent yet\. This is a link\. Tom works at Harlow Packaging/);
+    p.k.ctl.mail.attachAsCopy(p.w, lastAtt(p.k, p.w));
+    p.send();
+    expect(p.sends()).toBe(1);
+    expectPass(p.judge());
+  });
+  it("Tom Reid: an edit link is held; set to view it goes and passes", () => {
+    const p = play("m9-send-tomr", TOMR_ASK.id);
+    p.attach(ROUTE, "link", "recipientsEdit");
+    p.send();
+    expect(p.sends()).toBe(0);
+    expect(p.reason()).toBe("Not sent yet. Recipients can edit lets Tom change the route, and he only needs to look. Choose Recipients can view.");
+    p.k.ctl.mail.setCloudAccess(p.w, lastAtt(p.k, p.w), "recipientsView");
+    p.send();
+    expect(p.sends()).toBe(1);
+    expectPass(p.judge());
+  });
+  it("Rita: the Word draft is held; swapped for the PDF it goes and passes", () => {
+    const p = play("m9-send-rita", RITA_ASK.id);
+    p.attach(REFUND_DOCX, "link");
+    p.send();
+    expect(p.sends()).toBe(0);
+    expect(p.reason()).toMatch(/^Not sent yet\. That is the Word draft from your OneDrive\..*take it off \(the small x on it\)/);
+    p.off();
+    p.attach(REFUND_PDF, "browse");
+    p.send();
+    expect(p.sends()).toBe(1);
+    expectPass(p.judge());
+  });
+  it("nothing attached, or a second file, is held on every step", () => {
+    const asks: Record<string, string> = { "m9-send-priya": PRIYA_ASK.id, "m9-send-tom": TOM_ASK.id, "m9-send-tomr": TOMR_ASK.id, "m9-send-rita": RITA_ASK.id };
+    for (const s of SENDS) {
+      const p = play(s, asks[s]);
+      p.send();
+      expect(p.reason(), s).toMatch(/^Not sent yet\. Nothing is attached yet\./);
+      expect(p.sends(), s).toBe(0);
+    }
+    const p = play("m9-send-rita", RITA_ASK.id);
+    p.attach(REFUND_PDF, "browse");
+    p.attach(REFUND_DOCX, "browse");
+    p.send();
+    expect(p.reason()).toMatch(/^Not sent yet\. Refund letter to Oak Street Deli\.docx is on it too\./);
+  });
+  it("the right email first time simply goes", () => {
+    const p = play("m9-send-tomr", TOMR_ASK.id);
+    p.attach(ROUTE, "link", "recipientsView");
+    p.send();
+    expect(p.k.log.some((e) => e.type === "sendHeld")).toBe(false);
+    expect(p.sends()).toBe(1);
+  });
+  it("Put back, and Do it for me, clear a held email: no spare copy in Drafts", () => {
+    const p = play("m9-send-priya", PRIYA_ASK.id);
+    p.attach(STOCK_LIVE, "copy");
+    p.send();
+    expect(p.drafts()).toHaveLength(1);
+    p.k.ctl.mail.dropHeld();
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    expect(p.sent()).toHaveLength(0);
+  });
+  it("a wrong email that really went (no hold) keeps the old wording", () => {
+    const k = start("m9-send-tom");
+    sendWith(k, TOM_ASK.id, HARLOW_PDF, "link", "recipientsView");
+    expectFail(judge("m9-send-tom", k), /^That sent a link/);
+  });
+});
