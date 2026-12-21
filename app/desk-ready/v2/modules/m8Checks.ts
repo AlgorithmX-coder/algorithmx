@@ -19,7 +19,8 @@ import { readPdf } from "../win11/word/file";
 import type { DocView } from "../win11/word/state";
 import { docFromFile } from "../win11/word/wdController";
 import { HR_HOLIDAY } from "../win11/edge/edgeController";
-import { ADDR, composeStep, type ComposeSpec, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { ADDR, asSent, composeStep, heldSay, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { evs, of } from "./xlChecks";
 
 /* ── small helpers ─────────────────────────────────────────────────── */
@@ -583,16 +584,46 @@ export function pdfViewStep() {
   };
 }
 
-/** What Imran receives must be the fixed PDF, never the Word file. */
-export function pdfMailExtra(ctx: StepCtx, sent: Sent): string | null {
+/** The PDF as it is on an email still being written (held at Send). A
+ *  file goes on an email as a copy of it then: so the copy in the draft's
+ *  last save, when that came after the PDF went on (or the PDF went on
+ *  before this step's events, a reload), else the file on disk. */
+function heldPdf(ctx: StepCtx, sent: Sent): string | undefined {
+  const name = fileName(PRICES_PDF);
+  const all = evs(ctx);
+  let added = -1;
+  let saved = -1;
+  all.forEach((e, i) => {
+    if (e.type === "attachmentAdded" && e.draftId === sent.id && e.name === name) added = i;
+    if (e.type === "draftSaved" && e.id === sent.id) saved = i;
+  });
+  if (added < 0 || saved > added) {
+    const att = ctx.mail?.messages.find((m) => m.id === sent.id)?.attachments.find((a) => a.name === name);
+    if (att) return att.content;
+  }
+  const path = sent.files?.find((f) => f.name === name)?.path || PRICES_PDF;
+  const n = ctx.fs ? findByPath(ctx.fs as SimFs, path) : undefined;
+  return n?.kind === "file" ? n.content : undefined;
+}
+
+/** What Imran receives must be the fixed PDF, never the Word file. `held`:
+ *  Send is keeping it back (pdfMailHold), the draft still open, so the
+ *  reason says how to put it right where it is. */
+export function pdfMailExtra(ctx: StepCtx, sent: Sent, held = false): string | null {
   const names = sent.attachments;
   if (names.some((n) => /\.docx$/i.test(n)) && !names.some((n) => n === fileName(PRICES_PDF)))
-    return "That sent the Word file (.docx). Imran could change it by mistake, and it may look different on his computer: a customer gets the PDF. Write it again and attach Kent Bakery price list 2027.pdf, from Documents > Letters.";
-  if (names.some((n) => /\.docx$/i.test(n))) return "The Word file went too. Send the PDF on its own: a customer never needs the .docx.";
-  const msg = ctx.mail?.messages.find((m) => m.id === sent.id);
-  const att = msg?.attachments.find((a) => a.name === fileName(PRICES_PDF));
-  const pdf = att ? readPdf(att.content) : null;
-  if (pdf && !fixedPrice(docOut(pdf.doc).text)) return "The PDF you sent still says Janury: it was made before the fix. Make the PDF again from the fixed letter (File, Export, Create PDF/XPS), replace the old one, and send Imran the new one.";
+    return held
+      ? "That is the Word file (.docx). Imran could change it by mistake, and it may look different on his computer: a customer gets the PDF. Take it off (the small x on it), then attach Kent Bakery price list 2027.pdf, from Documents > Letters, and press Send."
+      : "That sent the Word file (.docx). Imran could change it by mistake, and it may look different on his computer: a customer gets the PDF. Write it again and attach Kent Bakery price list 2027.pdf, from Documents > Letters.";
+  if (names.some((n) => /\.docx$/i.test(n))) return held ? "The Word file is on it too. Take the .docx off (the small x on it), so the PDF goes on its own: a customer never needs the .docx. Then press Send." : "The Word file went too. Send the PDF on its own: a customer never needs the .docx.";
+  let content: string | undefined;
+  if (held) content = heldPdf(ctx, sent);
+  else content = ctx.mail?.messages.find((m) => m.id === sent.id)?.attachments.find((a) => a.name === fileName(PRICES_PDF))?.content;
+  const pdf = content ? readPdf(content) : null;
+  if (pdf && !fixedPrice(docOut(pdf.doc).text))
+    return held
+      ? "The PDF on this email still says Janury: it was made before the fix. Take it off (the small x on it), make the PDF again from the fixed letter (File, Export, Create PDF/XPS), replace the old one, then attach the new one and press Send."
+      : "The PDF you sent still says Janury: it was made before the fix. Make the PDF again from the fixed letter (File, Export, Create PDF/XPS), replace the old one, and send Imran the new one.";
   return null;
 }
 
@@ -603,7 +634,18 @@ export const PRICES_MAIL: ComposeSpec = {
   subject: { re: /price|2027/i, say: "Say what it is about, for example Your prices for 2027." },
   body: { says: [{ re: /attach/i, need: "say the price list is attached" }], example: "Dear Mr Ahmed, Please find attached your price list for 2027. Kind regards, Jordan Miles" },
 };
-export const pdfMailStep = () => composeStep(PRICES_MAIL, pdfMailExtra);
+export const pdfMailStep = () => composeStep(PRICES_MAIL, (ctx, sent) => pdfMailExtra(ctx, sent));
+
+/** For the email step's holdSend: an email that would be refused (the Word
+ *  file, the old PDF, no subject) is kept back when Send is pressed, draft
+ *  open, saying what to change (as composeHold does in Module 1). */
+export const pdfMailHold =
+  () =>
+  (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = sentReason(ctx, s, PRICES_MAIL, true) ?? pdfMailExtra(ctx, s, true);
+    return r ? heldSay(PRICES_MAIL, draft, r) : null;
+  };
 
 /* ── Lesson 5: a form, a PDF, and HR's website ─────────────────────── */
 

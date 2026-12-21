@@ -46,6 +46,7 @@ import {
   longDate,
   nameSaveStep,
   pdfMadeStep,
+  pdfMailHold,
   pdfMailStep,
   pdfViewStep,
   priceFixStep,
@@ -392,6 +393,7 @@ export const PDF_DO: DoIt = {
       ],
       commit: "auto",
       check: pdfMailStep(),
+      holdSend: pdfMailHold(),
     },
   ],
 };
