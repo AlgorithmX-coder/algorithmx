@@ -178,6 +178,7 @@ export const BANK_DO: DoIt = {
       ],
       commit: "auto",
       check: C.priyaStep(),
+      holdSend: C.priyaHold(),
     },
   ],
 };
@@ -270,6 +271,7 @@ export const SIGNIN_DO: DoIt = {
       ],
       commit: "auto",
       check: C.itStep(),
+      holdSend: C.itHold(),
     },
     {
       kind: "sim",
@@ -502,6 +504,7 @@ export const DATA_DO: DoIt = {
       ],
       commit: "auto",
       check: C.sarStep(),
+      holdSend: C.sarHold(),
     },
   ],
 };

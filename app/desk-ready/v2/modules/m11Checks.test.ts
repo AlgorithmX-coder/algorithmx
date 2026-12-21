@@ -15,6 +15,7 @@ import * as D from "./m11Data";
 import { M11_DO, M11_SIM_STEPS } from "./m11Steps";
 import { pwReason } from "./m11Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
+import type { SendPreview } from "../win11/types";
 
 /* Module 11's strict checks: the safe choice passes, and every careless
  * choice the brief lists is refused with a reason that names it. The
@@ -330,5 +331,122 @@ describe("Lesson 5: customer details", () => {
     expectPass(judge("m11-data-sar", { raw: ev(sent({ mode: "forward", forwardOf: D.MAIL_SAR.id, to: [D.ADDR.daniel], ownBody: "Daniel, this came in today." })) }));
     expectFail(judge("m11-data-sar", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_SAR.id, to: [D.ADDR.joan], ownBody: "Dear Joan, we hold your address." })) }), /Do not answer it yourself/, /cannot wait/);
     expectFail(judge("m11-data-sar", {}, moveTo(D.MAIL_SAR.id, F.deleted)), /cannot wait/);
+  });
+});
+
+/* ── Hold-open rollout (owner, 21 Dec): a wrong email is kept back at Send ── */
+
+describe("Module 11: Send keeps a wrong email back, except the step's own lesson", () => {
+  const draft = (o: Parameters<typeof sent>[0]) => {
+    const { type: _t, ...rest } = sent(o);
+    return rest as unknown as SendPreview;
+  };
+  const hold = (id: string, d: SendPreview, c: Partial<StepCtx> = {}) => step(id).holdSend!(ctxFor(id, c), d);
+  const heldEv = (reason: string) => ({ type: "sendHeld", draftId: "d1", reason });
+  const sentEv = (d: SendPreview) => ({ type: "mailSent", ...(d as unknown as Record<string, unknown>) });
+
+  it("the three steps hold; the teaching steps of Lessons 4 and 5 still do not", () => {
+    for (const id of ["m11-bank-priya", "m11-pw-tell", "m11-data-sar"]) expect(step(id).holdSend, id).toBeTypeOf("function");
+    for (const id of ["m11-send-rota", "m11-send-lunch", "m11-send-bcc", "m11-send-oops", "m11-data-ask"]) expect(step(id).holdSend, id).toBeUndefined();
+  });
+
+  const GOOD_PRIYA = "Hi Priya, an email came today pretending to be from Tom at Harlow, saying they have new bank details and asking us to pay HP-2291 today. I rang Tom on the number on our Supplier list and he said they have not changed their bank details. Jordan";
+  it("Priya: leaving out how it was checked is kept back; put right, it goes and passes", () => {
+    const why = hold("m11-bank-priya", draft({ to: [D.ADDR.priya], subject: "Harlow", ownBody: "Hi Priya, Harlow's new bank details email is a fake, they have not changed them. Jordan" }))!;
+    expect(why).toMatch(/^Not sent yet\. Your message does not say how you checked it/);
+    expect(why).not.toMatch(/Discard/);
+    expectFail(judge("m11-bank-priya", { raw: ev(heldEv(why)) }), /^Not sent yet/);
+    const good = draft({ to: [D.ADDR.priya], subject: "Fake Harlow email", ownBody: GOOD_PRIYA });
+    expect(hold("m11-bank-priya", good)).toBeNull();
+    expectPass(judge("m11-bank-priya", { raw: ev(heldEv(why), sentEv(good)) }));
+  });
+  it("Priya: changed bank details are kept back; the fake forwarded is kept back and told to discard", () => {
+    expect(hold("m11-bank-priya", draft({ to: [D.ADDR.priya], subject: "Harlow", ownBody: "Hi Priya, I've updated the bank details for Harlow as they asked." }))).toMatch(/^Not sent yet\. Never change a supplier's bank details/);
+    expect(hold("m11-bank-priya", draft({ mode: "forward", forwardOf: D.FAKE_HARLOW.id, to: [D.ADDR.priya], ownBody: GOOD_PRIYA }))).toMatch(/^Not sent yet\. Write a new email rather than forwarding the fake.*Press Discard on this one first\.$/);
+    expect(hold("m11-bank-priya", draft({ to: [D.ADDR.daniel], subject: "Harlow", ownBody: GOOD_PRIYA }))).toMatch(/^Not sent yet\./);
+  });
+  it("Priya: a reply to the scammer is not held: it goes, and the step says it went to the scammer", () => {
+    const toFake = draft({ mode: "reply", inReplyTo: D.FAKE_HARLOW.id, to: [D.ADDR.fakeTom], subject: "RE: x", ownBody: "Is this real?" });
+    expect(hold("m11-bank-priya", toFake)).toBeNull();
+    expectFail(judge("m11-bank-priya", { raw: ev(sentEv(toFake)) }), /the scammer/, /Put this step back/);
+  });
+
+  const RAVI_OK = "Hi Ravi, at 10:42 my phone asked me to approve a sign-in I didn't make. I chose No, it's not me. Jordan";
+  it("Ravi: no time is kept back; put right, it goes and passes", () => {
+    const why = hold("m11-pw-tell", draft({ to: [D.ADDR.ravi], subject: "Sign-in", ownBody: "Hi Ravi, my phone asked me to approve a sign-in I didn't make. I chose No. Jordan" }))!;
+    expect(why).toMatch(/^Not sent yet\. Your message does not say when it came/);
+    expectFail(judge("m11-pw-tell", { raw: ev(heldEv(why)) }), /^Not sent yet/);
+    const good = draft({ to: [D.ADDR.ravi], subject: "Sign-in I didn't make", ownBody: RAVI_OK });
+    expect(hold("m11-pw-tell", good)).toBeNull();
+    expectPass(judge("m11-pw-tell", { raw: ev(heldEv(why), sentEv(good)) }));
+    expect(hold("m11-pw-tell", draft({ mode: "reply", inReplyTo: "x", to: [D.ADDR.ravi], subject: "RE: x", ownBody: RAVI_OK }))).toMatch(/^Not sent yet\..*New mail.*Press Discard on this one first\.$/);
+  });
+  it("Ravi: a password in the email is not held: that is the step's own lesson, so it goes and is refused", () => {
+    const pw = draft({ to: [D.ADDR.ravi], subject: "Sign-in", ownBody: `Hi Ravi, at 10:42 a sign-in request came, I said no. My password is ${D.DEMO_PASSWORD}` });
+    expect(hold("m11-pw-tell", pw)).toBeNull();
+    expectFail(judge("m11-pw-tell", { raw: ev(sentEv(pw)) }), /Never put a password in an email/, /Put this step back/);
+  });
+
+  it("Joan's request: an answer to Joan is kept back, saying to forward it to Daniel; forwarded to Daniel, it goes", () => {
+    const toJoan = draft({ mode: "reply", inReplyTo: D.MAIL_SAR.id, to: [D.ADDR.joan], subject: "RE: x", ownBody: "Dear Joan, we hold your address." });
+    const why = hold("m11-data-sar", toJoan)!;
+    expect(why).toBe("Not sent yet. Do not answer it yourself: the company must answer, and it cannot wait, so it goes to your manager the same day. Press Discard on this one, then forward Joan's email to Daniel.");
+    expectFail(judge("m11-data-sar", { raw: ev(heldEv(why)) }), /^Not sent yet/);
+    expect(hold("m11-data-sar", draft({ mode: "forward", forwardOf: D.MAIL_SAR.id, to: [D.ADDR.sarah], ownBody: "FYI" }))).toMatch(/^Not sent yet\./);
+    const good = draft({ mode: "forward", forwardOf: D.MAIL_SAR.id, to: [D.ADDR.daniel], ownBody: "Daniel, this came in today." });
+    expect(hold("m11-data-sar", good)).toBeNull();
+    expectPass(judge("m11-data-sar", { raw: ev(heldEv(why), sentEv(good)) }));
+  });
+  it("a wrong email that really went (no hold) keeps the old wording", () => {
+    expectFail(judge("m11-data-sar", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_SAR.id, to: [D.ADDR.joan], ownBody: "Dear Joan" })) }), /^Do not answer it yourself.*Put this step back/);
+  });
+});
+
+describe("Module 11 in the practice Outlook: a wrong email is not sent; Do it for me leaves no spare draft", () => {
+  function play(id: string) {
+    const k = lessonKit(id);
+    const s = step(id);
+    k.ctl.mail.holdSend((d) => s.holdSend!(k.ctx(), d));
+    const w = k.ctl.mail.mainId() ?? k.ctl.mail.open();
+    const person = (a: string) => k.get().mail.contacts.find((c) => c.address === a)!;
+    const compose = () => (k.get().apps[w] as { compose: { id: string; held?: boolean } | null }).compose;
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const judgeNow = () => s.check({ ...k.ctx(), now: NOW });
+    return { k, s, w, person, compose, sends, drafts, judgeNow };
+  }
+  it("Ravi: no time is held, draft saved, nothing sent; put right, it goes once", () => {
+    const p = play("m11-pw-tell");
+    p.k.ctl.mail.compose(p.w, "new");
+    p.k.ctl.mail.addRecipient(p.w, "to", p.person(D.ADDR.ravi), "suggestion");
+    p.k.ctl.mail.updateCompose(p.w, { subject: "Sign-in request I did not make" });
+    p.k.ctl.mail.typeBody(p.w, "Hi Ravi,\nMy phone asked me to approve a sign-in I did not make. I chose No, it's not me.\nJordan");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.drafts()).toHaveLength(1);
+    expectFail(p.judgeNow(), /^Not sent yet\..*when it came/);
+    p.k.ctl.mail.typeBody(p.w, "\nIt came just now.");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.drafts()).toHaveLength(0);
+    expectPass(p.judgeNow());
+  });
+  it("Joan: an answer to her is held; Do it for me (held draft dropped, then forwarded) leaves one sent and no drafts", () => {
+    const p = play("m11-data-sar");
+    p.k.ctl.mail.compose(p.w, "reply", D.MAIL_SAR.id);
+    p.k.ctl.mail.typeBody(p.w, "Dear Joan,\nWe hold your name and address.\nJordan");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.drafts()).toHaveLength(1);
+    p.k.ctl.mail.dropHeld();
+    expect(p.drafts()).toHaveLength(0);
+    p.k.ctl.mail.compose(p.w, "forward", D.MAIL_SAR.id);
+    p.k.ctl.mail.addRecipient(p.w, "to", p.person(D.ADDR.daniel), "suggestion");
+    p.k.ctl.mail.typeBody(p.w, "Hi Daniel, this came in today.");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.drafts()).toHaveLength(0);
+    expectPass(p.judgeNow());
   });
 });
