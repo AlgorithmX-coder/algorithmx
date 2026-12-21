@@ -68,9 +68,11 @@ import {
   renameStep,
   restoreStep,
   searchStep,
+  sendHold,
   sendStep,
   sortStep,
   type NameSpec,
+  type SendSpec,
 } from "./m9Checks";
 
 const at = (y: number, mo: number, d: number, h = 9, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
@@ -471,6 +473,88 @@ const L4_FILES: FileNeed[] = [
 const L4_NEEDS = (m: ReturnType<typeof msg>): Needs => ({ folders: [LIB_STOCK, LIB_DELIV, OD_DRAFTS, LETTERS], files: L4_FILES, messages: [m], contacts: [{ ...RITA, lastUsed: NOW - 86_400_000, detail: "Oak Street Deli" }, { ...TOM_REID, lastUsed: NOW - 3 * 86_400_000, detail: "Delivery Driver" }] });
 const replySay = (who: string) => `Open ${who}'s email in Outlook and press Reply.`;
 
+/* Each email: judged once it goes, and kept back at Send while it is wrong. */
+const SEND_PRIYA: SendSpec = {
+  mode: "reply",
+  source: { id: PRIYA_ASK.id, desc: "Priya's email", sender: WHO.priya },
+  want: { to: [WHO.priya] },
+  path: STOCK_LIVE,
+  how: "link",
+  access: ["recipientsEdit"],
+  says: {
+    missing: `Nothing went with it. Reply again, and attach ${STOCK_NAME} from Suggested files.`,
+    copyNotLink: `That attached a copy. Priya's prices would go into her copy, and the team's sheet would never get them. Attach ${STOCK_NAME} from Suggested files, so it goes as a link.`,
+    access: {
+      orgEdit: "The link said Anyone in my organisation can edit: anyone at Northfield who got it could change the stock sheet. Priya is the one who needs it: open the chip's menu, Manage access, Recipients can edit.",
+      orgView: "The link let anyone at Northfield read it, and Priya could not put her prices in. Open the chip's menu, Manage access, Recipients can edit.",
+      recipientsView: "Recipients can view means Priya can read it but cannot put her prices in. Choose Recipients can edit.",
+    },
+    wrongFile: { [STOCK_LOCAL]: `That was the old copy of ${STOCK_NAME} on this PC, attached as a copy. Priya needs the team's one: attach it from Suggested files.`, "2026-12-03 Harlow stock.pdf": "That PDF has only Harlow's rows, and nobody can type prices into a PDF. Send the stock sheet itself, as a link." },
+    held: {
+      missing: `Nothing is attached yet. Attach ${STOCK_NAME} from Suggested files, then press Send.`,
+      copyNotLink: `This is a copy. Priya's prices would go into her copy, and the team's sheet would never get them. Take it off (the small x on it), then attach ${STOCK_NAME} from Suggested files, so it goes as a link.`,
+      access: {
+        orgEdit: "The link says Anyone in my organisation can edit: anyone at Northfield who got it could change the stock sheet. Priya is the one who needs it: open the chip's menu, Manage access, Recipients can edit.",
+        orgView: "The link lets anyone at Northfield read it, and Priya could not put her prices in. Open the chip's menu, Manage access, Recipients can edit.",
+      },
+      wrongFile: { [STOCK_LOCAL]: `That is the old copy of ${STOCK_NAME} on this PC, attached as a copy. Priya needs the team's one: take it off (the small x on it), then attach it from Suggested files.`, "2026-12-03 Harlow stock.pdf": `That PDF has only Harlow's rows, and nobody can type prices into a PDF. Take it off (the small x on it), then attach ${STOCK_NAME} from Suggested files, as a link.` },
+    },
+  },
+};
+const SEND_TOM: SendSpec = {
+  mode: "reply",
+  source: { id: TOM_ASK.id, desc: "Tom's email", sender: WHO.tomHale },
+  want: { to: [WHO.tomHale] },
+  path: HARLOW_PDF,
+  how: "copy",
+  says: {
+    missing: "Nothing went with it. Reply again and attach 2026-12-03 Harlow stock.pdf as a copy.",
+    linkNotCopy: "That sent a link. Tom works at Harlow Packaging, outside Northfield: a link to our files will not open for him. On the chip's menu choose Attach as a copy.",
+    wrongFile: { [STOCK_NAME]: "That is the whole stock sheet, with every supplier's numbers in it. Tom only gets Harlow's: 2026-12-03 Harlow stock.pdf, as a copy." },
+    held: {
+      missing: "Nothing is attached yet. Attach 2026-12-03 Harlow stock.pdf, choose Attach as a copy on the chip's menu, then press Send.",
+      linkNotCopy: "This is a link. Tom works at Harlow Packaging, outside Northfield: a link to our files will not open for him. On the chip's menu choose Attach as a copy.",
+      wrongFile: { [STOCK_NAME]: "That is the whole stock sheet, with every supplier's numbers in it. Tom only gets Harlow's: take it off (the small x on it), then attach 2026-12-03 Harlow stock.pdf, as a copy." },
+    },
+  },
+};
+const SEND_TOMR: SendSpec = {
+  mode: "reply",
+  source: { id: TOMR_ASK.id, desc: "Tom Reid's email", sender: WHO.tomReid },
+  want: { to: [WHO.tomReid] },
+  path: ROUTE,
+  how: "link",
+  access: ["recipientsView"],
+  says: {
+    missing: "Nothing went with it. Reply again and attach 2026-12-07 Delivery route.xlsx from Suggested files.",
+    copyNotLink: "That attached a copy, which would not change when Daniel changes the route. Attach it from Suggested files, so Tom always sees the latest.",
+    access: {
+      recipientsEdit: "Recipients can edit lets Tom change the route, and he only needs to look. Choose Recipients can view.",
+      orgEdit: "Anyone in my organisation can edit lets anyone at Northfield change the route. Choose Recipients can view.",
+      orgView: "That lets anyone at Northfield open it. Only Tom needs it: choose Recipients can view.",
+    },
+    held: {
+      missing: "Nothing is attached yet. Attach 2026-12-07 Delivery route.xlsx from Suggested files, then press Send.",
+      copyNotLink: "This is a copy, which would not change when Daniel changes the route. Take it off (the small x on it), then attach it from Suggested files, so Tom always sees the latest.",
+    },
+  },
+};
+const SEND_RITA: SendSpec = {
+  mode: "reply",
+  source: { id: RITA_ASK.id, desc: "Rita's email", sender: WHO.rita },
+  want: { to: [WHO.rita] },
+  path: REFUND_PDF,
+  how: "copy",
+  says: {
+    missing: "Nothing went with it. Reply again and attach the refund letter PDF from Documents > Letters.",
+    wrongFile: { "Refund letter to Oak Street Deli.docx": "That is the Word draft from your OneDrive. A customer gets the finished letter as a PDF, attached: 2026-12-03 Refund letter to Oak Street Deli.pdf in Documents > Letters." },
+    held: {
+      missing: "Nothing is attached yet. Attach the refund letter PDF from Documents > Letters, then press Send.",
+      wrongFile: { "Refund letter to Oak Street Deli.docx": "That is the Word draft from your OneDrive. A customer gets the finished letter as a PDF, attached: take it off (the small x on it), then attach 2026-12-03 Refund letter to Oak Street Deli.pdf from Documents > Letters." },
+    },
+  },
+};
+
 export const SEND_DO: DoIt = {
   format: "A link or a copy",
   intro: "Four people have asked for a file. A colleague who works on the file gets a link to the one file; someone outside Northfield, or anything that must stay as it was sent, gets a copy. Answer each email the right way.",
@@ -493,24 +577,8 @@ export const SEND_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: sendStep({
-        mode: "reply",
-        source: { id: PRIYA_ASK.id, desc: "Priya's email", sender: WHO.priya },
-        want: { to: [WHO.priya] },
-        path: STOCK_LIVE,
-        how: "link",
-        access: ["recipientsEdit"],
-        says: {
-          missing: `Nothing went with it. Reply again, and attach ${STOCK_NAME} from Suggested files.`,
-          copyNotLink: `That attached a copy. Priya's prices would go into her copy, and the team's sheet would never get them. Attach ${STOCK_NAME} from Suggested files, so it goes as a link.`,
-          access: {
-            orgEdit: "The link said Anyone in my organisation can edit: anyone at Northfield who got it could change the stock sheet. Priya is the one who needs it: open the chip's menu, Manage access, Recipients can edit.",
-            orgView: "The link let anyone at Northfield read it, and Priya could not put her prices in. Open the chip's menu, Manage access, Recipients can edit.",
-            recipientsView: "Recipients can view means Priya can read it but cannot put her prices in. Choose Recipients can edit.",
-          },
-          wrongFile: { [STOCK_LOCAL]: `That was the old copy of ${STOCK_NAME} on this PC, attached as a copy. Priya needs the team's one: attach it from Suggested files.`, "2026-12-03 Harlow stock.pdf": "That PDF has only Harlow's rows, and nobody can type prices into a PDF. Send the stock sheet itself, as a link." },
-        },
-      }),
+      check: sendStep(SEND_PRIYA),
+      holdSend: sendHold(SEND_PRIYA),
     },
     {
       kind: "sim",
@@ -530,18 +598,8 @@ export const SEND_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: sendStep({
-        mode: "reply",
-        source: { id: TOM_ASK.id, desc: "Tom's email", sender: WHO.tomHale },
-        want: { to: [WHO.tomHale] },
-        path: HARLOW_PDF,
-        how: "copy",
-        says: {
-          missing: "Nothing went with it. Reply again and attach 2026-12-03 Harlow stock.pdf as a copy.",
-          linkNotCopy: "That sent a link. Tom works at Harlow Packaging, outside Northfield: a link to our files will not open for him. On the chip's menu choose Attach as a copy.",
-          wrongFile: { [STOCK_NAME]: "That is the whole stock sheet, with every supplier's numbers in it. Tom only gets Harlow's: 2026-12-03 Harlow stock.pdf, as a copy." },
-        },
-      }),
+      check: sendStep(SEND_TOM),
+      holdSend: sendHold(SEND_TOM),
     },
     {
       kind: "sim",
@@ -561,23 +619,8 @@ export const SEND_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: sendStep({
-        mode: "reply",
-        source: { id: TOMR_ASK.id, desc: "Tom Reid's email", sender: WHO.tomReid },
-        want: { to: [WHO.tomReid] },
-        path: ROUTE,
-        how: "link",
-        access: ["recipientsView"],
-        says: {
-          missing: "Nothing went with it. Reply again and attach 2026-12-07 Delivery route.xlsx from Suggested files.",
-          copyNotLink: "That attached a copy, which would not change when Daniel changes the route. Attach it from Suggested files, so Tom always sees the latest.",
-          access: {
-            recipientsEdit: "Recipients can edit lets Tom change the route, and he only needs to look. Choose Recipients can view.",
-            orgEdit: "Anyone in my organisation can edit lets anyone at Northfield change the route. Choose Recipients can view.",
-            orgView: "That lets anyone at Northfield open it. Only Tom needs it: choose Recipients can view.",
-          },
-        },
-      }),
+      check: sendStep(SEND_TOMR),
+      holdSend: sendHold(SEND_TOMR),
     },
     {
       kind: "sim",
@@ -596,17 +639,8 @@ export const SEND_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: sendStep({
-        mode: "reply",
-        source: { id: RITA_ASK.id, desc: "Rita's email", sender: WHO.rita },
-        want: { to: [WHO.rita] },
-        path: REFUND_PDF,
-        how: "copy",
-        says: {
-          missing: "Nothing went with it. Reply again and attach the refund letter PDF from Documents > Letters.",
-          wrongFile: { "Refund letter to Oak Street Deli.docx": "That is the Word draft from your OneDrive. A customer gets the finished letter as a PDF, attached: 2026-12-03 Refund letter to Oak Street Deli.pdf in Documents > Letters." },
-        },
-      }),
+      check: sendStep(SEND_RITA),
+      holdSend: sendHold(SEND_RITA),
     },
   ],
 };
