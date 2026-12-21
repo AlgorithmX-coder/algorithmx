@@ -289,3 +289,6 @@
 
 @media (max-width:1280px){.kv1 .cxp-cap-l{display:none}.kv1 .cxp-cap{justify-content:center;padding-left:5px}}
 @media (max-width:640px){.kv1 .cxp-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.kv1 .cxp-tool{justify-content:center}}
+/* Phones: the four steps one under another. Two columns left each step a
+   171px column with a word or two per line. */
+@media (max-width:640px){.kv1 .steps{grid-template-columns:1fr}}

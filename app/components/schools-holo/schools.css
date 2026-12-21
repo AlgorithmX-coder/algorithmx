@@ -543,3 +543,6 @@
 @media (max-width:980px){.sv1 .ctiles{grid-template-columns:1fr}.sv1 .ctile{flex-direction:row}.sv1 .ctile .cart{width:38%;height:auto;min-height:160px;flex:0 0 auto}}
 @media (max-width:640px){.sv1 .nav .loginPill{padding:10px 12px;letter-spacing:.12em}.sv1 .nav .loginPill svg{display:none}.sv1 .ctaPill{padding:10px 12px;letter-spacing:.12em}.sv1 .ctile{flex-direction:column}.sv1 .ctile .cart{width:auto;height:140px;min-height:0}.sv1 .picker{padding:14px}.sv1 .pswitch .pl{font-size:15px}.sv1 .pswitch button{padding:12px 6px}.sv1 .pswitch .py{font-size:8px;letter-spacing:.08em}}
 @media (prefers-reduced-motion: reduce){.sv1 *,.sv1 *::before,.sv1 *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+/* Phones: Primary, Secondary and College as three rows, name left and ages
+   right, instead of three squeezed columns with 8px age lines. */
+@media (max-width:640px){.sv1 .pswitch{grid-template-columns:1fr}.sv1 .pswitch button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;text-align:left}.sv1 .pswitch .pl{font-size:17px;flex:none}.sv1 .pswitch .py{font-size:9.5px;letter-spacing:.1em;text-align:right;line-height:1.35}}
