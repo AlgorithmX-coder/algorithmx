@@ -14,7 +14,8 @@
 
 import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
 import { findByPath, type SimFs } from "../win11/fs";
-import { andList, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { andList, asSent, heldSay, lastHeld, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { cellAt, diskBook, evs, of, openBook, sheetOf } from "./xlChecks";
 import { COUNT_WRONG, SUMMARY_FAULTS } from "../win11/copilot/jobs";
 import { prompts, replyTo } from "../win11/copilot/cpState";
@@ -92,18 +93,39 @@ export const PHONE_REPLY: ComposeSpec = {
   want: { to: [D.ADDR.sarah] },
 };
 
+/** Why the email to Sarah would be refused, or null. `held`: Send is
+ *  keeping it back, draft open, so the reason says how to put it right. */
+function phoneReason(ctx: StepCtx, sent: Sent, held = false): string | null {
+  const t = digits(`${sent.subject} ${sent.ownBody}`);
+  if (t.includes(digits(D.HARLOW_SAID))) return `${D.HARLOW_SAID} is the number Copilot gave, and it is wrong: Harlow's number on the Supplier list is ${D.HARLOW_REAL}. Copilot sounded just as sure about the wrong number as it would about a right one. ${held ? "Put the number from the list in its place, then press Send." : "Send Sarah a new email with the number from the list."}`;
+  const r = sentReason(ctx, sent, PHONE_REPLY, held);
+  if (r) return r;
+  if (!t.includes(digits(D.HARLOW_REAL))) return `Your email does not give Harlow's number. Open the Supplier list (Accounts, in the team's files), find Harlow Packaging and send Sarah the number in its Phone column.`;
+  return null;
+}
+
 /** Step 4: the number checked on the Supplier list, sent to Sarah. */
 export function phoneStep() {
   return (ctx: StepCtx): CheckResult => {
     const last = lastOf(of(ctx, "mailSent"));
-    if (!last) return pending();
-    const t = digits(`${last.subject} ${last.ownBody}`);
-    if (t.includes(digits(D.HARLOW_SAID))) return fail(`${D.HARLOW_SAID} is the number Copilot gave, and it is wrong: Harlow's number on the Supplier list is ${D.HARLOW_REAL}. Copilot sounded just as sure about the wrong number as it would about a right one. Send Sarah a new email with the number from the list.`);
-    const r = sentReason(ctx, last, PHONE_REPLY);
-    if (r) return fail(r);
-    if (!t.includes(digits(D.HARLOW_REAL))) return fail(`Your email does not give Harlow's number. Open the Supplier list (Accounts, in the team's files), find Harlow Packaging and send Sarah the number in its Phone column.`);
-    return pass();
+    if (!last) return heldOr(ctx);
+    const r = phoneReason(ctx, last);
+    return r ? fail(r) : pass();
   };
+}
+
+/** For step 4's holdSend: kept back at Send while the step would refuse it. */
+export function phoneHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const r = phoneReason(ctx, asSent(draft), true);
+    return r ? heldSay(PHONE_REPLY, draft, r) : null;
+  };
+}
+
+/** Nothing sent yet: the reason Send was kept back, if it was. */
+function heldOr(ctx: StepCtx): CheckResult {
+  const held = lastHeld(ctx);
+  return held ? fail(held) : pending();
 }
 
 /* ── Lesson 2: asking it to draft an email ─────────────────────────── */
@@ -132,11 +154,13 @@ const CHATTER = /here'?s a draft|here is a draft|^\s*subject\s*:/im;
 const WRONG_TIME = /\b9\s*(am|a\.m\.)?\s*(to|-|and|until|\u2013)\s*11(?![0-9])/i;
 const RIGHT_TIME = /\b8\s*(:00)?\s*(am|a\.m\.)?\s*(to|-|and|until|till|\u2013)\s*10(?![0-9])/i;
 
-/** Why a delivery email is not ready to go, or null. */
-export function deliveryReason(sent: Sent): string | null {
+/** Why a delivery email is not ready to go, or null. `held`: Send is
+ *  keeping it back, draft open, so nothing has gone yet. */
+export function deliveryReason(sent: Sent, held = false): string | null {
   const all = everyone(sent);
   if (!sent.to.some((a) => same(a, D.ADDR.rita))) {
     const other = all.find((a) => !same(a, D.ADDR.rita));
+    if (other && held) return `This would go to ${other}, not Rita. The delivery that moved is Oak Street Deli's: take ${other} off and put Rita Fenwick (${D.ADDR.rita}) in To.`;
     return other ? `That went to ${other}, not Rita. The delivery that moved is Oak Street Deli's: send it to Rita Fenwick (${D.ADDR.rita}). Press Put this step back to the start, on the right, and try again.` : `Rita is not on the To line. Put Rita Fenwick (${D.ADDR.rita}) in To.`;
   }
   const body = sent.ownBody;
@@ -154,9 +178,17 @@ export function deliveryReason(sent: Sent): string | null {
 export function deliverySendStep() {
   return (ctx: StepCtx): CheckResult => {
     const last = lastOf(of(ctx, "mailSent"));
-    if (!last) return pending();
+    if (!last) return heldOr(ctx);
     const r = deliveryReason(last);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For step 3's holdSend: kept back at Send while the step would refuse it. */
+export function deliveryHold() {
+  return (_ctx: StepCtx, draft: SendPreview): string | null => {
+    const r = deliveryReason(asSent(draft), true);
+    return r ? `Not sent yet. ${r}` : null;
   };
 }
 
@@ -275,9 +307,18 @@ export function summaryReason(body: string): string | null {
 export function policySendStep() {
   return (ctx: StepCtx): CheckResult => {
     const last = lastOf(of(ctx, "mailSent"));
-    if (!last) return pending();
+    if (!last) return heldOr(ctx);
     const r = sentReason(ctx, last, POLICY_REPLY) ?? summaryReason(last.ownBody);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For step 3's holdSend: kept back at Send while the step would refuse it. */
+export function policyHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = sentReason(ctx, s, POLICY_REPLY, true) ?? summaryReason(s.ownBody);
+    return r ? heldSay(POLICY_REPLY, draft, r) : null;
   };
 }
 
@@ -331,9 +372,18 @@ export function aiRuleReason(body: string): string | null {
 export function aiRuleStep() {
   return (ctx: StepCtx): CheckResult => {
     const last = lastOf(of(ctx, "mailSent"));
-    if (!last) return pending();
+    if (!last) return heldOr(ctx);
     const r = sentReason(ctx, last, AI_REPLY) ?? aiRuleReason(last.ownBody);
     return r ? fail(r) : pass();
+  };
+}
+
+/** For step 3's holdSend: kept back at Send while the step would refuse it. */
+export function aiRuleHold() {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = sentReason(ctx, s, AI_REPLY, true) ?? aiRuleReason(s.ownBody);
+    return r ? heldSay(AI_REPLY, draft, r) : null;
   };
 }
 

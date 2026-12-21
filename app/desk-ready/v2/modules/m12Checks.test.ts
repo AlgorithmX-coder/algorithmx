@@ -11,6 +11,7 @@ import { M12_DO, M12_SIM_STEPS } from "./m12Steps";
 import { aiRuleReason, deliveryReason, rulesReason, summaryReason } from "./m12Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
 import type { Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
 
 /* Module 12's checks: the careful way passes, every careless way the brief
  * names is refused with a reason that names it, and a vague prompt is
@@ -237,5 +238,104 @@ describe("after a reload", () => {
     const v = lesson("m12-meet-notes");
     v.ask("tidy my notes please");
     expectPending(v.judge({ raw: [] }));
+  });
+});
+
+/* ── Hold-open rollout (owner, 21 Dec): a wrong email is kept back at Send ── */
+
+describe("Module 12: Send keeps a wrong email back, draft open", () => {
+  const SENDS = ["m12-meet-check", "m12-draft-send", "m12-check-send", "m12-never-which"];
+  const draft = (o: Partial<Sent>) => {
+    const { type: _t, t: _n, ...rest } = sent(o) as Sent & { t?: number };
+    return rest as unknown as SendPreview;
+  };
+  const hold = (id: string, d: SendPreview) => {
+    const l = lesson(id);
+    return step(id).holdSend!({ ...l.ctx(), events: [], now: NOW }, d);
+  };
+  const judgeEv = (id: string, ...es: object[]) => lesson(id).judge({ raw: ev(...es) });
+  const heldEv = (reason: string) => ({ type: "sendHeld", draftId: "d1", reason });
+  const sentEv = (d: SendPreview) => ({ type: "mailSent", ...(d as unknown as Record<string, unknown>) });
+
+  it("every Module 12 step that sends an email holds a wrong one", () => {
+    for (const id of SENDS) expect(step(id).holdSend, id).toBeTypeOf("function");
+  });
+
+  it("Harlow's number: Copilot's number is kept back, saying to put the list's in; with it, it goes and passes", () => {
+    const reply = (ownBody: string) => draft({ mode: "reply", inReplyTo: D.MAIL_PHONE.id, to: [D.ADDR.sarah], subject: "RE: x", ownBody });
+    const why = hold("m12-meet-check", reply(`Hi Sarah, it's ${D.HARLOW_SAID}. Jordan`))!;
+    expect(why).toMatch(/^Not sent yet\. .* is the number Copilot gave, and it is wrong.*Put the number from the list in its place, then press Send\.$/);
+    expectFail(judgeEv("m12-meet-check", heldEv(why)), /^Not sent yet/);
+    expect(hold("m12-meet-check", reply("Hi Sarah, I'll find it. Jordan"))).toMatch(/^Not sent yet\. Your email does not give Harlow's number/);
+    const good = reply(`Hi Sarah, it's ${D.HARLOW_REAL}. Jordan`);
+    expect(hold("m12-meet-check", good)).toBeNull();
+    expectPass(judgeEv("m12-meet-check", heldEv(why), sentEv(good)));
+  });
+
+  const RITA = { to: [D.ADDR.rita], subject: "Change to your delivery day" };
+  const GOOD = `Hi Rita,\n\nYour delivery has moved from ${D.DELIVERY.was} to ${D.DELIVERY.now}. It will arrive between ${D.DELIVERY.time}.\n\nSorry for any inconvenience.\n\nKind regards,\nJordan`;
+  it("Rita: a gap, the wrong time or Copilot's chatter is kept back; put right, it goes and passes", () => {
+    const why = hold("m12-draft-send", draft({ ...RITA, ownBody: GOOD.replace("Jordan", "[Your Name]") }))!;
+    expect(why).toMatch(/^Not sent yet\. The email still has "\[Your Name\]" in it/);
+    expectFail(judgeEv("m12-draft-send", heldEv(why)), /^Not sent yet/);
+    expect(hold("m12-draft-send", draft({ ...RITA, ownBody: GOOD.replace(D.DELIVERY.time, D.DELIVERY.wrongTime) }))).toMatch(/^Not sent yet\. Check the time/);
+    expect(hold("m12-draft-send", draft({ ...RITA, ownBody: "Here's a draft you can use:\n\n" + GOOD }))).toMatch(/^Not sent yet\. The email still starts with Copilot's own words/);
+    expect(hold("m12-draft-send", draft({ to: [D.ADDR.danielPrice], subject: "x", ownBody: GOOD }))).toMatch(/^Not sent yet\. This would go to .*, not Rita\..*put Rita Fenwick .* in To\.$/);
+    const good = draft({ ...RITA, ownBody: GOOD });
+    expect(hold("m12-draft-send", good)).toBeNull();
+    expectPass(judgeEv("m12-draft-send", heldEv(why), sentEv(good)));
+  });
+
+  const POLICY = "Hi Daniel,\n- Unopened goods back within 14 days.\n- Damaged goods reported within 48 hours.\n- Other returns: £12.50 per order.\n- Chilled and frozen goods cannot be returned.\nJordan";
+  it("the summary to Daniel: Copilot's unchecked summary is kept back; corrected, it goes and passes", () => {
+    const reply = (ownBody: string) => draft({ mode: "reply", inReplyTo: D.MAIL_POLICY.id, to: [D.ADDR.daniel], subject: "RE: x", ownBody });
+    const why = hold("m12-check-send", reply("Returns cost £25. You get a 10% voucher."))!;
+    expect(why).toMatch(/^Not sent yet\. That is Copilot's summary as it came, unchecked/);
+    expectFail(judgeEv("m12-check-send", heldEv(why)), /^Not sent yet/);
+    expect(hold("m12-check-send", reply(POLICY.replace("£12.50", "£25")))).toMatch(/^Not sent yet\. The summary says the collection charge is/);
+    const good = reply(POLICY);
+    expect(hold("m12-check-send", good)).toBeNull();
+    expectPass(judgeEv("m12-check-send", heldEv(why), sentEv(good)));
+  });
+
+  it("Sarah: a reply that leaves out the work Copilot is kept back; put right, it goes and passes", () => {
+    const reply = (ownBody: string, mode = "reply") => draft({ mode, inReplyTo: mode === "reply" ? D.MAIL_AI.id : undefined, to: [D.ADDR.sarah], subject: "RE: x", ownBody });
+    const why = hold("m12-never-which", reply(`Hi Sarah, ${D.FREE_SITE} is fine for that. Jordan`))!;
+    expect(why).toMatch(/^Not sent yet\. Your reply sounds as if/);
+    expectFail(judgeEv("m12-never-which", heldEv(why)), /^Not sent yet/);
+    expect(hold("m12-never-which", reply("Hi Sarah, please stop using that site. Use the work Copilot with the green shield. Jordan", "new"))).toMatch(/^Not sent yet\..*Press Discard on this one first\.$/);
+    const good = reply(`Hi Sarah, please stop using ${D.FREE_SITE}. Use the work Copilot instead, the one with the green shield. Jordan`);
+    expect(hold("m12-never-which", good)).toBeNull();
+    expectPass(judgeEv("m12-never-which", heldEv(why), sentEv(good)));
+  });
+
+  it("a wrong email that really went (no hold) keeps the old wording", () => {
+    expect(deliveryReason(sent({ to: [D.ADDR.danielPrice], subject: "x", ownBody: GOOD }))).toMatch(/^That went to .*Put this step back/);
+  });
+});
+
+describe("Module 12 in the practice Outlook: a wrong email is not sent; Do it for me leaves no spare draft", () => {
+  it("Harlow's number: Copilot's is held, draft saved, nothing sent; put right it goes once; a held one is cleared by Do it for me", () => {
+    const l = lesson("m12-meet-check");
+    const s = step("m12-meet-check");
+    l.ctl.mail.holdSend((d) => s.holdSend!({ ...l.ctx(), events: [], now: NOW }, d));
+    const w = l.ctl.mail.mainId() ?? l.ctl.mail.open();
+    const sends = () => l.log.filter((e) => e.type === "mailSent").length;
+    const drafts = () => l.get().mail.messages.filter((m) => m.folder === "drafts");
+    l.ctl.mail.compose(w, "reply", D.MAIL_PHONE.id);
+    l.ctl.mail.typeBody(w, `Hi Sarah, Harlow's number is ${D.HARLOW_SAID}. Jordan`);
+    l.ctl.mail.send(w);
+    expect(sends()).toBe(0);
+    expect(drafts()).toHaveLength(1);
+    expectFail(l.judge(), /^Not sent yet\..*number Copilot gave/);
+    /* Do it for me: the held draft goes first, then the right one is sent */
+    l.ctl.mail.dropHeld();
+    expect(drafts()).toHaveLength(0);
+    l.ctl.mail.compose(w, "reply", D.MAIL_PHONE.id);
+    l.ctl.mail.typeBody(w, `Hi Sarah, Harlow's number is ${D.HARLOW_REAL}. I checked it on our Supplier list. Jordan`);
+    l.ctl.mail.send(w);
+    expect(sends()).toBe(1);
+    expect(drafts()).toHaveLength(0);
+    expectPass(l.judge());
   });
 });

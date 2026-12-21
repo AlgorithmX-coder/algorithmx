@@ -101,6 +101,7 @@ export const GOOD_BAD_DO: DoIt = {
       ],
       commit: "auto",
       check: C.phoneStep(),
+      holdSend: C.phoneHold(),
     },
   ],
 };
@@ -163,6 +164,7 @@ export const DRAFT_DO: DoIt = {
       ],
       commit: "auto",
       check: C.deliverySendStep(),
+      holdSend: C.deliveryHold(),
     },
   ],
 };
@@ -292,6 +294,7 @@ export const CHECK_DO: DoIt = {
       ],
       commit: "auto",
       check: C.policySendStep(),
+      holdSend: C.policyHold(),
     },
   ],
 };
@@ -359,6 +362,7 @@ export const NEVER_DO: DoIt = {
       ],
       commit: "auto",
       check: C.aiRuleStep(),
+      holdSend: C.aiRuleHold(),
     },
     {
       kind: "sim",
