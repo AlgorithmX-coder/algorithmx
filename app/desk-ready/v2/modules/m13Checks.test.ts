@@ -16,6 +16,7 @@ import * as D from "./m13Data";
 import { M13_DO, M13_SIM_STEPS } from "./m13Steps";
 import { NOW, kit, type Kit } from "./xlTestKit";
 import { EV as M3_EV } from "./m3Steps";
+import type { SendPreview } from "../win11/types";
 
 /* Module 13's strict checks: the right work passes, and every careless
  * attempt the brief names is refused by name, with how to put it right.
@@ -371,5 +372,78 @@ describe("UAT 18 Dec: the interview", () => {
     const busy = [...Object.values(M3_EV).filter((e) => !e.cancelled), { title: "Harlow deliveries planning", start: M3_EV.harlow.start + 3_600_000, end: M3_EV.harlow.start + 5_400_000 }];
     for (const e of busy) expect(I.start >= e.end || I.end <= e.start, `${e.title} clashes`).toBe(true);
     expect(I.start - 15 * 60_000).toBeGreaterThanOrEqual(M3_EV.harlow.end);
+  });
+});
+
+/* ── Hold-open rollout 21 Dec: a wrong thank-you is kept back, not sent ── */
+
+describe("Lesson 5: Send keeps a wrong thank-you back, draft open", () => {
+  const OWN = "Dear Neil, thank you for today's interview for the Office Administrator job. Jordan";
+  const draft = (x: Partial<SendPreview> = {}): SendPreview => ({ id: "d1", mode: "new", to: [NEIL], cc: [], bcc: [], subject: "Thank you for the interview", body: OWN, ownBody: OWN, attachments: [], ...x });
+  const hold = (d: SendPreview) => step("m13-int-thanks").holdSend!(evCtx([]), d);
+
+  it("the thank-you step holds", () => {
+    expect(step("m13-int-thanks").holdSend).toBeTypeOf("function");
+  });
+  it("the wrong person, no thanks, no subject, nothing said about the job or no name: kept back with what to change", () => {
+    expect(hold(draft({ to: ["daniel.okafor@northfieldsupplies.example"] }))).toBe("Not sent yet. This would go to daniel.okafor@northfieldsupplies.example. Your thank-you goes to Neil Barton, who interviewed you: take daniel.okafor@northfieldsupplies.example off and put Neil Barton in To, then press Send.");
+    expect(hold(draft({ subject: "Today", ownBody: "Dear Neil, it was good to meet you at the interview. Jordan" }))).toMatch(/^Not sent yet\. Your email doesn't say thank you/);
+    expect(hold(draft({ subject: "" }))).toBe("Not sent yet. Give it a subject, such as Thank you for the interview.");
+    expect(hold(draft({ ownBody: "Dear Neil, thank you. Jordan", body: "" }))).toMatch(/^Not sent yet\. Say what you're thanking him for/);
+    expect(hold(draft({ ownBody: "Dear Neil, thank you for today's interview.", body: "" }))).toBe("Not sent yet. End it with your name, Jordan.");
+  });
+  it("the right thank-you goes at once", () => {
+    expect(hold(draft())).toBeNull();
+  });
+  it("while a draft is held the step says why; once the right one goes it passes", () => {
+    const why = hold(draft({ subject: "" }))!;
+    expectFail(run("m13-int-thanks", [ev("sendHeld", { draftId: "d1", reason: why })]), /^Not sent yet\. Give it a subject/);
+    expectPass(run("m13-int-thanks", [ev("sendHeld", { draftId: "d1", reason: why }), ev("mailSent", { ...draft() })]));
+  });
+  it("a wrong thank-you that really went (no hold) keeps the old wording", () => {
+    expectFail(run("m13-int-thanks", [ev("mailSent", { ...draft({ to: ["daniel.okafor@northfieldsupplies.example"] }) })]), /^That went to/);
+  });
+});
+
+describe("Lesson 5 in the practice Outlook: a wrong thank-you is not sent", () => {
+  function play() {
+    const k = start("m13-int-thanks");
+    const s = step("m13-int-thanks");
+    k.ctl.mail.holdSend((d) => s.holdSend!(ctxOf(k), d));
+    const w = k.ctl.mail.mainId() ?? k.ctl.mail.open();
+    k.ctl.mail.compose(w, "new");
+    k.ctl.mail.addRecipient(w, "to", k.get().mail.contacts.find((c) => c.address === NEIL) ?? { name: "Neil Barton", address: NEIL }, "suggestion");
+    k.ctl.mail.updateCompose(w, { subject: "Thank you for the interview" });
+    const compose = () => (k.get().apps[w] as { compose: { id: string; held?: boolean } | null }).compose;
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const sent = () => k.get().mail.messages.filter((m) => m.folder === "sent" && m.subject === "Thank you for the interview");
+    return { k, s, w, compose, sends, drafts, sent };
+  }
+  it("no name at the end is held, draft open, nothing in Sent Items; signed, it goes and passes", () => {
+    const p = play();
+    p.k.ctl.mail.typeBody(p.w, "Dear Neil, thank you for interviewing me this afternoon for the Office Administrator job.");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.sent()).toHaveLength(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.drafts()).toHaveLength(1);
+    expectFail(p.s.check(ctxOf(p.k)), /^Not sent yet\. End it with your name/);
+    p.k.ctl.mail.typeBody(p.w, "\nKind regards,\nJordan Miles");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expectPass(p.s.check(ctxOf(p.k)));
+    expect(p.sent()).toHaveLength(1);
+    expect(p.drafts()).toHaveLength(0);
+  });
+  it("Put back, and Do it for me, clear a held thank-you: no spare copy in Drafts", () => {
+    const p = play();
+    p.k.ctl.mail.typeBody(p.w, "Dear Neil, thank you.");
+    p.k.ctl.mail.send(p.w);
+    p.k.ctl.mail.dropHeld();
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    expect(p.sent()).toHaveLength(0);
   });
 });

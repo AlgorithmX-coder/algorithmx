@@ -590,6 +590,7 @@ export const INTERVIEW_DO: DoIt = {
       ],
       commit: "auto",
       check: C.thanksStep,
+      holdSend: C.thanksHold,
     },
   ],
 };

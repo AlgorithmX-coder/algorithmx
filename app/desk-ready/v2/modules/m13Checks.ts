@@ -23,6 +23,8 @@ import { diskDoc, diskPdf } from "./m8Checks";
 import { tuples } from "./m5Checks";
 import type { WorkbookOut } from "../win11/excel/workbook";
 import type { WorkbookView } from "../win11/excel/state";
+import type { SendPreview } from "../win11/types";
+import { lastHeld } from "./m1Checks";
 import * as D from "./m13Data";
 
 type E = SimEvent & Record<string, unknown>;
@@ -587,13 +589,36 @@ export function lastThenLeaveStep(ctx: StepCtx): CheckResult {
 /** A thank-you email to Neil, the same day. */
 export function thanksStep(ctx: StepCtx): CheckResult {
   const m = lastOf(ctx, "mailSent");
-  if (!m) return pending();
+  if (!m) {
+    /* Send was pressed and the step kept it back (thanksHold): say why */
+    const held = lastHeld(ctx);
+    return held ? fail(held) : pending();
+  }
+  const r = thanksReason(m);
+  return r ? fail(r) : pass();
+}
+
+/** Why the thank-you is not right yet, or null. `held`: Send is keeping
+ *  it back (thanksHold), the draft still open. */
+function thanksReason(m: Record<string, unknown>, held = false): string | null {
   const to = [...((m.to as string[]) ?? []), ...((m.cc as string[]) ?? [])].map(low);
-  if (!to.includes(NEIL)) return fail(`That went to ${andList((m.to as string[]) ?? [])}. Send your thank-you to Neil Barton, who interviewed you.`);
+  if (!to.includes(NEIL)) {
+    const who = andList((m.to as string[]) ?? []);
+    if (held) return `This would go to ${who || "nobody yet"}. Your thank-you goes to Neil Barton, who interviewed you: ${who ? `take ${who} off and ` : ""}put Neil Barton in To, then press Send.`;
+    return `That went to ${who}. Send your thank-you to Neil Barton, who interviewed you.`;
+  }
   const body = str(m.ownBody) || str(m.body);
-  if (!/thank/i.test(`${str(m.subject)} ${body}`)) return fail("Your email doesn't say thank you. A short thank-you the same day is what people remember: thank Neil for the interview.");
-  if (!str(m.subject).trim()) return fail("Give it a subject, such as Thank you for the interview.");
-  if (!/interview|office administrator|the job|the role|today|this afternoon/i.test(body)) return fail("Say what you're thanking him for: today's interview for the Office Administrator job.");
-  if (!/jordan/i.test(body)) return fail("End it with your name, Jordan.");
-  return pass();
+  if (!/thank/i.test(`${str(m.subject)} ${body}`)) return "Your email doesn't say thank you. A short thank-you the same day is what people remember: thank Neil for the interview.";
+  if (!str(m.subject).trim()) return "Give it a subject, such as Thank you for the interview.";
+  if (!/interview|office administrator|the job|the role|today|this afternoon/i.test(body)) return "Say what you're thanking him for: today's interview for the Office Administrator job.";
+  if (!/jordan/i.test(body)) return "End it with your name, Jordan.";
+  return null;
+}
+
+/** For the thank-you step's holdSend: an email that would be refused is
+ *  kept back when Send is pressed, draft open, saying what to change (as
+ *  composeHold does in Module 1). */
+export function thanksHold(_ctx: StepCtx, draft: SendPreview): string | null {
+  const r = thanksReason(draft as unknown as Record<string, unknown>, true);
+  return r ? `Not sent yet. ${r}` : null;
 }
