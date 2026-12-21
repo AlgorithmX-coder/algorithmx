@@ -863,6 +863,11 @@ export default function Nav({ centre, cta, aside, showTelemetry = true, showSite
           :global(.lv2-nav-cta) {
             padding: 11px 9px !important;
           }
+          /* The teal pill (Desk Ready's price button) ended a pixel past
+             a 375px screen. Its padding is inline, hence !important. */
+          :global(.lv2-nav-cta-teal) {
+            padding: 0 14px !important;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
