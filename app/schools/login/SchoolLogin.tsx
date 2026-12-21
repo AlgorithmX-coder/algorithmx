@@ -8,6 +8,7 @@ import { SchoolLockup } from "@/app/components/school-house/SchoolHouse";
 import { switchDeviceOwner } from "@/app/lib/deviceOwner";
 import PicturePassword from "./PicturePassword";
 import { CodeKeysArt, NetworkArt } from "./DoorArt";
+import { typedCode } from "./typedCode";
 import "./school-login.css";
 
 /**
@@ -59,7 +60,7 @@ const NEXT = (
 );
 
 export default function SchoolLogin({ initialCode = null }: { initialCode?: string | null }) {
-  const [code, setCode] = useState(initialCode ? initialCode.toUpperCase() : "");
+  const [code, setCode] = useState(initialCode ? typedCode(initialCode) : "");
   const [msg, setMsg] = useState<null | { kind: "warn" | "info"; text: string }>(null);
 
   /* The three steps a child goes through: the code off their card, their own
@@ -76,9 +77,9 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
      link /c/ABCD-EFG that a teacher puts on the board, which arrives as
      ?class= and runs this on arrival so the child never types at all. */
   const findClass = useCallback(async (raw: string) => {
-    const c = raw.trim().toUpperCase();
+    const c = typedCode(raw);
     if (!CODE_RE.test(c)) {
-      setMsg({ kind: "warn", text: "Type the code exactly as it is on your card, like OAK-4." });
+      setMsg({ kind: "warn", text: "Type the code exactly as it is on your card, like ABCD-EFG." });
       return;
     }
     setBusy(true);
@@ -233,14 +234,13 @@ export default function SchoolLogin({ initialCode = null }: { initialCode?: stri
                       className="sl-code"
                       value={code}
                       onChange={(e) => {
-                        setCode(e.target.value.toUpperCase());
+                        setCode(typedCode(e.target.value));
                         if (msg) setMsg(null);
                       }}
-                      placeholder="OAK-4"
+                      placeholder="ABCD-EFG"
                       autoComplete="off"
                       autoCapitalize="characters"
                       spellCheck={false}
-                      maxLength={13}
                       aria-describedby={msg ? "sxa-class-msg" : undefined}
                     />
                     <button type="submit" className="sl-go gold" disabled={busy} aria-busy={busy}>
