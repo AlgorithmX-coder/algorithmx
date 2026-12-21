@@ -13,6 +13,8 @@
 import { fail, pass, pending, type CheckResult, type SimEvent, type StepCtx } from "../shell/sim";
 import type { HarlowDays } from "../win11/teams/scripts";
 import { workdayName } from "../win11/outlook/cal";
+import type { SendPreview } from "../win11/types";
+import { lastHeld } from "./m1Checks";
 
 /** A day as people write it: its weekday (Wed, Weds, Wednesday), its date
  *  (9 December, 9th Dec, 9/12), and "tomorrow" when that is what it is. */
@@ -438,30 +440,55 @@ export function actionReason(body: string, a: ActionSpec): string | null {
   return `Keep ${a.whoSay}'s action on one line: who, what and by when together, like "${a.whoSay.split(" ")[0]}: ${a.whatSay} ${a.bySay}".`;
 }
 
+/** Why the actions email is not right yet, or null when it is. `held`:
+ *  Send is keeping it back (actionsEmailHold), the draft still open, so
+ *  the reason says how to put it right where it is. */
+export function actionsReason(sent: Record<string, unknown>, w: ActionsWant, held = false): string | null {
+  const to = [...arr(sent.to), ...arr(sent.cc)];
+  const bcc = arr(sent.bcc);
+  const missing = w.people.filter((p) => !has(to, p));
+  const who = missing.map(nameOf).join(" and ");
+  if (missing.length) return `${who} ${missing.length > 1 ? "have actions but are" : "has an action but is"} not on it. Everyone with an action needs it in writing: ${held ? `add ${who} in To, then press Send.` : `send it again with ${who} in To.`}`;
+  const wrong = [...to, ...bcc].filter((a) => !has(w.people, a) && !has(w.allowed, a));
+  if (wrong.length) {
+    const why = wrong.some((a) => low(a) === ADDR3.tom) ? " Tom works for Harlow and has no action here; these are Northfield's own actions." : wrong.some((a) => low(a) === ADDR3.allStaff) ? " All Staff is the whole company; only the people with actions need it." : "";
+    const them = wrong.map(nameOf).join(" and ");
+    if (held) return `It would go to ${them} as well.${why} Take ${wrong.length > 1 ? "them" : them} off, so it goes to just the people with actions (Daniel on Cc is fine), then press Send.`;
+    return `It went to ${them} as well.${why} Send it to just the people with actions (Daniel on Cc is fine).`;
+  }
+  if (!w.subject.test(str(sent.subject))) return `Name the meeting in the subject, like "${w.subjectSay}", so anyone can find it later.`;
+  const body = str(sent.ownBody) || str(sent.body);
+  for (const a of w.actions) {
+    const r = actionReason(body, a);
+    if (r) return r;
+  }
+  return null;
+}
+
 export function actionsEmailStep(w: ActionsWant) {
   return (ctx: StepCtx): CheckResult => {
     const sent = lastOf(ctx, "mailSent");
     if (!sent) {
+      /* Send was pressed and the step kept it back (actionsEmailHold): say why */
+      const held = lastHeld(ctx);
+      if (held) return fail(held);
       const chat = of(ctx, "chatSent").find((e) => /bay|payment|rota|action/i.test(str(e.text)));
       if (chat) return fail("You sent the actions in a Teams chat. Actions need a record people can find later, so email them from Outlook.");
       return pending();
     }
-    const to = [...arr(sent.to), ...arr(sent.cc)];
-    const bcc = arr(sent.bcc);
-    const missing = w.people.filter((p) => !has(to, p));
-    if (missing.length) return fail(`${missing.map(nameOf).join(" and ")} ${missing.length > 1 ? "have actions but are" : "has an action but is"} not on it. Everyone with an action needs it in writing: send it again with ${missing.map(nameOf).join(" and ")} in To.`);
-    const wrong = [...to, ...bcc].filter((a) => !has(w.people, a) && !has(w.allowed, a));
-    if (wrong.length) {
-      const why = wrong.some((a) => low(a) === ADDR3.tom) ? " Tom works for Harlow and has no action here; these are Northfield's own actions." : wrong.some((a) => low(a) === ADDR3.allStaff) ? " All Staff is the whole company; only the people with actions need it." : "";
-      return fail(`It went to ${wrong.map(nameOf).join(" and ")} as well.${why} Send it to just the people with actions (Daniel on Cc is fine).`);
-    }
-    if (!w.subject.test(str(sent.subject))) return fail(`Name the meeting in the subject, like "${w.subjectSay}", so anyone can find it later.`);
-    const body = str(sent.ownBody) || str(sent.body);
-    for (const a of w.actions) {
-      const r = actionReason(body, a);
-      if (r) return fail(r);
-    }
-    return pass();
+    const r = actionsReason(sent, w);
+    return r ? fail(r) : pass();
+  };
+}
+
+/** For the actions step's holdSend: an email that would be refused is kept
+ *  back when Send is pressed, draft open, saying what to change (as
+ *  composeHold does in Module 1). Nothing wrong goes, so Sarah answers
+ *  once, after the email that passes. */
+export function actionsEmailHold(w: ActionsWant) {
+  return (_ctx: StepCtx, draft: SendPreview): string | null => {
+    const r = actionsReason(draft as unknown as Record<string, unknown>, w, true);
+    return r ? `Not sent yet. ${r}` : null;
   };
 }
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { CheckResult, SimEvent, StepCtx } from "../shell/sim";
 import { ensure } from "../win11/ensure";
+import { createController, freshState } from "../win11/controller";
+import type { EventInput, SendPreview, SimState } from "../win11/types";
 import { northfieldFs, northfieldMail } from "../win11/seed";
 import { at } from "../win11/outlook/cal";
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
@@ -274,5 +276,126 @@ describe("Lesson 5: the actions", () => {
   it("telling Daniel in chat passes; an email to him is refused", () => {
     for (const text of ["Done, I've emailed the actions round.", "Actions sent!", "All sorted, they've gone out"]) expect(run("m3-act-tell", [ev("chatSent", { kind: "one", to: [ADDR3.daniel], text })]).status).toBe("pass");
     expect(why(run("m3-act-tell", [ev("mailSent", { to: [ADDR3.daniel], cc: [], subject: "Done", ownBody: "Done" })]))).toMatch(/chat, not an email/);
+  });
+});
+
+/* ── Hold-open rollout 21 Dec: a wrong actions email is kept back, not sent ── */
+
+describe("Lesson 5: Send keeps a wrong actions email back, draft open", () => {
+  const S = ADDR3.sarah;
+  const P = ADDR3.priya;
+  const draft = (to: string[], subject: string, own: string, cc: string[] = []): SendPreview => ({ id: "d1", mode: "new", to, cc, bcc: [], subject, body: own, ownBody: own, attachments: [] });
+  const hold = (d: SendPreview) => step("m3-act-email").holdSend!(ctx([]), d);
+  const own = `Hi both,\nSarah: clear bay C by ${SW}\nPriya: set Harlow up on the payment system by ${PW}\nMe: update the delivery rota by ${TW}\nJordan`;
+
+  it("the actions step holds; the teaching step in lesson 4 still does not", () => {
+    expect(step("m3-act-email").holdSend).toBeTypeOf("function");
+    expect(step("m3-chat-credit").holdSend).toBeUndefined();
+  });
+  it("a wrong email is kept back, saying what to change in the draft", () => {
+    expect(hold(draft([S], "Harlow actions", own))).toBe("Not sent yet. Priya has an action but is not on it. Everyone with an action needs it in writing: add Priya in To, then press Send.");
+    expect(hold(draft([S, P, ADDR3.tom], "Harlow actions", own))).toMatch(/^Not sent yet\. It would go to Tom as well\. Tom works for Harlow.*Take Tom off, so it goes to just the people with actions \(Daniel on Cc is fine\), then press Send\.$/);
+    expect(hold(draft([S, P], "Actions", own))).toMatch(/^Not sent yet\. Name the meeting in the subject/);
+    expect(hold(draft([S, P], "Harlow actions", own.replace(`payment system by ${PW}`, "payment system soon")))).toContain(`Not sent yet. Priya's action has no date. Add when it is due: by ${DAYS.name.priyaBy}`);
+    expect(hold(draft([], "", ""))).toMatch(/^Not sent yet\. Sarah and Priya have actions but are not on it/);
+  });
+  it("the right email goes, Daniel on Cc or not", () => {
+    expect(hold(draft([S, P], "Actions from the Harlow Packaging visit", own))).toBeNull();
+    expect(hold(draft([S, P], "Harlow call: actions", own, [ADDR3.daniel]))).toBeNull();
+  });
+  it("while a draft is held the step says why; once the right one goes it passes", () => {
+    const why = hold(draft([S], "Harlow actions", own))!;
+    expect(why).toMatch(/^Not sent yet/);
+    expect(run("m3-act-email", [ev("sendHeld", { draftId: "d1", reason: why })])).toEqual({ status: "fail", reason: why });
+    expect(run("m3-act-email", [ev("sendHeld", { draftId: "d1", reason: why }), ev("mailSent", { ...draft([S, P], "Harlow actions", own) })]).status).toBe("pass");
+  });
+  it("a wrong email that really went (no hold) keeps the old wording", () => {
+    expect(why(run("m3-act-email", [ev("mailSent", { ...draft([S], "Harlow actions", own) })]))).toMatch(/send it again with Priya in To\.$/);
+  });
+});
+
+describe("Lesson 5 in the practice Outlook: a wrong actions email is not sent; Sarah answers the right one once", () => {
+  function play() {
+    const s0 = step("m3-act-email");
+    let st: SimState = freshState({ fs: northfieldFs(), open: [], desktopIcons: [] });
+    const pc = ensure({ fs: st.fs, mail: st.mail, teams: st.teams }, s0.seed!.needs!, NOW);
+    st = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams };
+    const log: SimEvent[] = [];
+    const clock = { now: NOW };
+    const ctl = createController(
+      () => st,
+      (fn) => {
+        st = fn(st);
+      },
+      (e: EventInput) => log.push({ t: log.length + 1, ...(e as object) } as SimEvent),
+      () => clock.now,
+    );
+    ctl.mail.holdSend((d) => s0.holdSend!({ events: [], raw: log, mail: st.mail }, d));
+    const w = ctl.mail.open();
+    ctl.mail.compose(w, "new");
+    const person = (a: string) => st.mail.contacts.find((c) => c.address === a)!;
+    ctl.mail.addRecipient(w, "to", person(ADDR3.sarah), "suggestion");
+    ctl.mail.updateCompose(w, { subject: "Actions from the Harlow Packaging visit" });
+    ctl.mail.typeBody(w, `Hi both,\nSarah: clear bay C by ${SW}\nPriya: set Harlow up on the payment system by ${PW}\nMe: update the delivery rota by ${TW}\nJordan`);
+    return {
+      s0,
+      ctl,
+      w,
+      log,
+      person,
+      st: () => st,
+      sends: () => log.filter((e) => e.type === "mailSent").length,
+      compose: () => (st.apps[w] as { compose: { id: string; held?: boolean } | null }).compose,
+      drafts: () => st.mail.messages.filter((m) => m.folder === "drafts"),
+      sent: () => st.mail.messages.filter((m) => m.folder === "sent" && /harlow/i.test(m.subject)),
+      sarah: () => st.mail.messages.filter((m) => m.folder === "inbox" && m.from.address === ADDR3.sarah && /harlow/i.test(m.subject)).length + st.mail.pending.filter((p) => p.ruleId === "r-m3-sarah-actions").length,
+      later: () => {
+        clock.now += 60_000;
+        ctl.mail.tick();
+      },
+    };
+  }
+
+  it("Priya left off is held, draft open, nothing in Sent Items; with her added it goes and Sarah answers once", () => {
+    const p = play();
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.sent()).toHaveLength(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.drafts()).toHaveLength(1);
+    p.later();
+    expect(p.sarah()).toBe(0);
+    expect(p.log.find((e) => e.type === "sendHeld")?.reason).toMatch(/^Not sent yet\. Priya has an action/);
+    expect(p.s0.check({ events: [], raw: p.log }).status).toBe("fail");
+    p.ctl.mail.addRecipient(p.w, "to", p.person(ADDR3.priya), "suggestion");
+    p.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expect(p.s0.check({ events: [], raw: p.log }).status).toBe("pass");
+    expect(p.sent()).toHaveLength(1);
+    expect(p.drafts()).toHaveLength(0);
+    p.later();
+    expect(p.sarah()).toBe(1);
+  });
+  it("the right email first time simply goes", () => {
+    const p = play();
+    p.ctl.mail.addRecipient(p.w, "to", p.person(ADDR3.priya), "suggestion");
+    p.ctl.mail.send(p.w);
+    expect(p.log.some((e) => e.type === "sendHeld")).toBe(false);
+    expect(p.sends()).toBe(1);
+  });
+  it("Put back, and Do it for me, clear a held draft: no spare copy in Drafts, nothing sent", () => {
+    const p = play();
+    p.ctl.mail.send(p.w);
+    p.ctl.mail.dropHeld();
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    const q = play();
+    q.ctl.mail.send(q.w);
+    q.ctl.mail.compose(q.w, "new");
+    expect(q.drafts()).toHaveLength(1);
+    q.ctl.mail.dropHeld();
+    expect(q.drafts()).toHaveLength(0);
+    expect(q.sent()).toHaveLength(0);
   });
 });

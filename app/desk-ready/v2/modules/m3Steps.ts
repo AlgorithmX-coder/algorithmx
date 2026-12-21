@@ -22,6 +22,7 @@ import { meetingChatId } from "../win11/teams/teamsNeeds";
 import type { ChatRule, TeamsNeeds } from "../win11/teams/tmState";
 import {
   ADDR3,
+  actionsEmailHold,
   actionsEmailStep,
   askThenLeaveStep,
   bookStep,
@@ -494,6 +495,7 @@ export const ACTIONS_DO: DoIt = {
       ],
       commit: "auto",
       check: actionsEmailStep(ACTIONS_WANT),
+      holdSend: actionsEmailHold(ACTIONS_WANT),
     },
     {
       kind: "sim",
