@@ -6,7 +6,8 @@
 
 import { type CheckResult, type StepCtx, fail, pass, pending, quiet } from "../shell/sim";
 import type { SheetOut, WorkbookOut } from "../win11/excel/workbook";
-import { composeStep, type ComposeSpec, type Sent } from "./m1Checks";
+import type { SendPreview } from "../win11/types";
+import { asSent, composeStep, heldSay, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { baseName, cellAt, changedCells, diskBook, evs, nice, of, openBook, saveReason, sheetOf, strayReason, wantReason, type Want } from "./xlChecks";
 
 /* ── a list of records, one row each ───────────────────────────────── */
@@ -339,22 +340,48 @@ export function checkedReason(disk: WorkbookOut | null, spec: CheckedSpec): stri
   return null;
 }
 
+/** Why the checked file on the email is not the saved, corrected one, or
+ *  null. `held`: Send is keeping it back (sendCheckedHold), the draft still
+ *  open, so the reason says how to put it right where it is. */
+function checkedFileReason(ctx: StepCtx, sent: Sent, spec: CheckedSpec, held = false): string | null {
+  const fileName = spec.path.split("/").pop()!;
+  const bad = checkedReason(diskBook(ctx.fs, spec.path), spec);
+  const all = evs(ctx);
+  /* the copy that goes is the last one attached before Send (held: Send is now) */
+  const sentAt = held ? all.length : all.indexOf(sent as never);
+  let attachedAt = -1;
+  for (let i = 0; i < sentAt && i < all.length; i++) {
+    const e = all[i];
+    if (e.type === "attachmentAdded" && baseName(e.name) === baseName(fileName)) attachedAt = i;
+  }
+  const savedAfter = all.some((e, i) => e.type === "workbookSaved" && e.path === spec.path && i > attachedAt && attachedAt >= 0 && sentAt > i);
+  const where = nice(spec.path.split("/").slice(0, -1).join("/"));
+  const again = `take the file off this email (the small x on it), attach it again from ${where}, and press Send.`;
+  if (savedAfter) return held ? `The file went on this email before your last save, so it is the old copy. Now it is saved, ${again}` : `The file went on the email before your last save, so Daniel got the old copy. Attach it again now it is saved, and send it again.`;
+  if (bad) {
+    const book = openBook(ctx, spec.path);
+    const fixedInWindow = book && !checkedReason(book, spec);
+    if (held) return fixedInWindow ? `The file attached is the copy on disk, which still has the mistakes: your fixes are not saved. In Excel, press Ctrl+S. Then ${again}` : `${bad} Put it right in Excel and press Ctrl+S. Then ${again}`;
+    return fixedInWindow ? `Daniel got the copy on disk, which still has the mistakes: your fixes were not saved. In Excel, press Ctrl+S. Then send it again with the saved file attached.` : bad;
+  }
+  return null;
+}
+
 /** "Save it, then email it to Daniel with the file attached." */
 export function sendCheckedStep(spec: CheckedSpec, mail: ComposeSpec) {
-  const fileName = spec.path.split("/").pop()!;
-  const extra = (ctx: StepCtx, sent: Sent): string | null => {
-    const bad = checkedReason(diskBook(ctx.fs, spec.path), spec);
-    const all = evs(ctx);
-    const attachedAt = all.findIndex((e) => e.type === "attachmentAdded" && baseName(e.name) === baseName(fileName));
-    const savedAfter = all.some((e, i) => e.type === "workbookSaved" && e.path === spec.path && i > attachedAt && attachedAt >= 0 && all.indexOf(sent as never) > i);
-    if (savedAfter) return `The file went on the email before your last save, so Daniel got the old copy. Attach it again now it is saved, and send it again.`;
-    if (bad) {
-      const book = openBook(ctx, spec.path);
-      const fixedInWindow = book && !checkedReason(book, spec);
-      return fixedInWindow ? `Daniel got the copy on disk, which still has the mistakes: your fixes were not saved. In Excel, press Ctrl+S. Then send it again with the saved file attached.` : bad;
-    }
-    return null;
+  return composeStep(mail, (ctx, sent) => checkedFileReason(ctx, sent, spec));
+}
+
+/** For the send step's holdSend: an email that would be refused (the
+ *  wrong file, or the sheet not saved before it went on) is kept back when
+ *  Send is pressed, draft open, saying what to change (as composeHold does
+ *  in Module 1). Nothing wrong goes, so Daniel answers once, after the
+ *  email that passes. */
+export function sendCheckedHold(spec: CheckedSpec, mail: ComposeSpec) {
+  return (ctx: StepCtx, draft: SendPreview): string | null => {
+    const s = asSent(draft);
+    const r = sentReason(ctx, s, mail, true) ?? checkedFileReason(ctx, s, spec, true);
+    return r ? heldSay(mail, draft, r) : null;
   };
-  return composeStep(mail, extra);
 }
 

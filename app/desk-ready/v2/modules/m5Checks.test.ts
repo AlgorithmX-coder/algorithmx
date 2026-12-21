@@ -6,6 +6,8 @@ import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { ADDR } from "./m1Checks";
 import { CHECK_PATH, LOG_PATH, M5_DO, M5_SIM_STEPS, TODAY_PATH } from "./m5Steps";
 import { kit, type Kit } from "./xlTestKit";
+import { findByPath } from "../win11/fs";
+import type { SendPreview } from "../win11/types";
 
 /* Module 5's strict checks, run against the REAL practice Excel (headless).
  * Includes the tester's exact slips on the delivery sheet: a date and a
@@ -346,5 +348,131 @@ describe("lesson 5: check it against the paper", () => {
     k = start("m5-check-spell");
     sent(k);
     expectFail(judge("m5-check-send", k), /still has a mistake/);
+  });
+});
+
+/* ── Hold-open rollout 21 Dec: a wrong email to Daniel is kept back, not sent ── */
+
+describe("lesson 5: Send keeps a wrong email to Daniel back, draft open", () => {
+  const add = (k: Kit, e: Record<string, unknown>) => k.log.push({ t: k.log.length + 1, ...e } as SimEvent);
+  const fixAll = (k: Kit) => {
+    k.f2("B2", "Brightline Supplies").type("D3", "4").type("A4", "10/11/2026");
+    k.ctl.excel.selectRows(k.xl(), 5, 5);
+    k.ctl.excel.remove(k.xl(), "row");
+    return k;
+  };
+  const attach = (k: Kit) => add(k, { type: "attachmentAdded", name: "Deliveries 10 to 11 November.xlsx", path: CHECK_PATH, draftId: "d1", via: "computer" });
+  const draft = (x: Partial<SendPreview> = {}): SendPreview => ({ id: "d1", mode: "new", to: [ADDR.daniel], cc: [], bcc: [], subject: "Deliveries checked", body: "", ownBody: "Hi Daniel, the checked sheet is attached.", attachments: ["Deliveries 10 to 11 November.xlsx"], ...x });
+  const hold = (k: Kit, d = draft()) => step("m5-check-send").holdSend!(k.ctx(), d);
+
+  it("the send step holds", () => {
+    expect(step("m5-check-send").holdSend).toBeTypeOf("function");
+  });
+  it("fixes not saved: kept back, saying to save, then take the file off and attach it again", () => {
+    const k = fixAll(start("m5-check-spell"));
+    attach(k);
+    expect(hold(k)).toBe("Not sent yet. The file attached is the copy on disk, which still has the mistakes: your fixes are not saved. In Excel, press Ctrl+S. Then take the file off this email (the small x on it), attach it again from Documents > Deliveries, and press Send.");
+    k.save();
+    expect(hold(k)).toBe("Not sent yet. The file went on this email before your last save, so it is the old copy. Now it is saved, take the file off this email (the small x on it), attach it again from Documents > Deliveries, and press Send.");
+    add(k, { type: "attachmentRemoved", name: "Deliveries 10 to 11 November.xlsx", draftId: "d1" });
+    attach(k);
+    expect(hold(k)).toBeNull();
+    add(k, { type: "mailSent", ...draft() });
+    expectPass(judge("m5-check-send", k));
+  });
+  it("an obviously wrong email is held too: nothing attached, no subject, the wrong person", () => {
+    const k = fixAll(start("m5-check-spell"));
+    k.save();
+    attach(k);
+    expect(hold(k, draft({ attachments: [] }))).toBe("Not sent yet. Nothing is attached yet. Attach Deliveries 10 to 11 November, from Documents > Deliveries, then press Send.");
+    expect(hold(k, draft({ subject: "" }))).toMatch(/^Not sent yet\. There is no subject/);
+    expect(hold(k, draft({ to: [ADDR.priya] }))).toMatch(/^Not sent yet\./);
+  });
+  it("the saved, checked sheet goes at once", () => {
+    const k = fixAll(start("m5-check-spell"));
+    k.save();
+    attach(k);
+    expect(hold(k)).toBeNull();
+  });
+  it("while a draft is held the step says why; a wrong email that really went keeps the old wording", () => {
+    const k = fixAll(start("m5-check-spell"));
+    attach(k);
+    const why = hold(k)!;
+    add(k, { type: "sendHeld", draftId: "d1", reason: why });
+    expectFail(judge("m5-check-send", k), /^Not sent yet\./);
+    const j = fixAll(start("m5-check-spell"));
+    attach(j);
+    add(j, { type: "mailSent", ...draft() });
+    expectFail(judge("m5-check-send", j), /^Daniel got the copy on disk/);
+  });
+});
+
+describe("lesson 5 in the practice Outlook: a wrong email is not sent; Daniel answers the right one once", () => {
+  function play() {
+    const k = fixAll2(start("m5-check-spell"));
+    const s = step("m5-check-send");
+    k.ctl.mail.holdSend((d) => s.holdSend!(k.ctx(), d));
+    const w = k.ctl.mail.mainId() ?? k.ctl.mail.open();
+    k.ctl.mail.compose(w, "new");
+    k.ctl.mail.addRecipient(w, "to", k.get().mail.contacts.find((c) => c.address === ADDR.daniel)!, "suggestion");
+    k.ctl.mail.updateCompose(w, { subject: "Deliveries checked" });
+    k.ctl.mail.typeBody(w, "Hi Daniel, the checked sheet is attached.");
+    const compose = () => (k.get().apps[w] as { compose: { id: string; held?: boolean; attachments: { id: string }[] } | null }).compose;
+    const attach = () => k.ctl.mail.attachNode(w, findByPath(k.get().fs, CHECK_PATH)!.id);
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const daniel = () => k.get().mail.pending.filter((p) => p.ruleId === "r-m5-daniel-checked").length;
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const sent = () => k.get().mail.messages.filter((m) => m.folder === "sent" && m.subject === "Deliveries checked");
+    return { k, s, w, compose, attach, sends, daniel, drafts, sent };
+  }
+  function fixAll2(k: Kit) {
+    k.f2("B2", "Brightline Supplies").type("D3", "4").type("A4", "10/11/2026");
+    k.ctl.excel.selectRows(k.xl(), 5, 5);
+    k.ctl.excel.remove(k.xl(), "row");
+    return k;
+  }
+
+  it("attached before saving: held, draft open, nothing in Sent Items; saved and attached again, it goes and Daniel answers once", () => {
+    const p = play();
+    p.attach();
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.sent()).toHaveLength(0);
+    expect(p.daniel()).toBe(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.drafts()).toHaveLength(1);
+    expectFail(p.s.check(p.k.ctx()), /^Not sent yet/);
+    p.k.save();
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.k.log.filter((e) => e.type === "sendHeld").pop()?.reason).toMatch(/before your last save/);
+    p.k.ctl.mail.removeAttachment(p.w, p.compose()!.attachments[0].id);
+    p.attach();
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expectPass(p.s.check(p.k.ctx()));
+    expect(p.daniel()).toBe(1);
+    expect(p.sent()).toHaveLength(1);
+    expect(p.drafts()).toHaveLength(0);
+  });
+  it("saved first, the right email simply goes", () => {
+    const p = play();
+    p.k.save();
+    p.attach();
+    p.k.ctl.mail.send(p.w);
+    expect(p.k.log.some((e) => e.type === "sendHeld")).toBe(false);
+    expect(p.sends()).toBe(1);
+    expectPass(p.s.check(p.k.ctx()));
+    expect(p.daniel()).toBe(1);
+  });
+  it("Put back, and Do it for me, clear a held email: no spare copy in Drafts", () => {
+    const p = play();
+    p.attach();
+    p.k.ctl.mail.send(p.w);
+    p.k.ctl.mail.dropHeld();
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    expect(p.sent()).toHaveLength(0);
   });
 });
