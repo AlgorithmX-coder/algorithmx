@@ -13,6 +13,7 @@ import { ARRIVE, AFTER, FORM, FORM_PDF, GOODS, H1S, PRICES, PRICES_PDF, TEMPLATE
 import { HR_HOLIDAY } from "../win11/edge/edgeController";
 import { ADDR } from "./m1Checks";
 import { NOW, kit, type Kit } from "./xlTestKit";
+import type { SendPreview } from "../win11/types";
 
 /* Module 8's strict checks, run against the REAL practice Word (headless):
  * every careless attempt the brief lists is refused with a kind, specific
@@ -507,5 +508,102 @@ describe("Lesson 5: a form, a PDF, and HR's website", () => {
   it("uploading the Word file is refused", () => {
     const k = upload(pdfTo(holidayDone(detailsDone(start("m8-form-details"))), "Documents", "Holiday request Jordan Miles"), FORM);
     expectFail(judge("m8-form-upload", k), /uploaded the Word form/, /Upload another/);
+  });
+});
+
+/* ── Hold-open rollout 21 Dec: a wrong email to Imran is kept back, not sent ── */
+
+describe("Lesson 4: Send keeps a wrong email to Imran back, draft open", () => {
+  const draft = (files: string[], x: Partial<SendPreview> = {}): SendPreview => {
+    const own = "Dear Mr Ahmed, Please find attached your price list for 2027. Kind regards, Jordan Miles";
+    return { id: "d9", mode: "new", to: [ADDR.imran], cc: [], bcc: [], subject: "Your prices for 2027", body: own, ownBody: own, attachments: files.map((p) => p.split("/").pop()!), files: files.map((p) => ({ name: p.split("/").pop()!, path: p, kind: "copy" as const })), ...x };
+  };
+  const hold = (k: Kit, d: SendPreview) => step("m8-pdf-mail").holdSend!(ctxOf(k), d);
+  const fresh = () => pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027");
+
+  it("the email step holds", () => {
+    expect(step("m8-pdf-mail").holdSend).toBeTypeOf("function");
+  });
+  it("the Word file, or the Word file as well, is kept back, saying to take it off", () => {
+    expect(hold(fresh(), draft([PRICES]))).toBe("Not sent yet. That is the Word file (.docx). Imran could change it by mistake, and it may look different on his computer: a customer gets the PDF. Take it off (the small x on it), then attach Kent Bakery price list 2027.pdf, from Documents > Letters, and press Send.");
+    expect(hold(fresh(), draft([PRICES_PDF, PRICES]))).toBe("Not sent yet. The Word file is on it too. Take the .docx off (the small x on it), so the PDF goes on its own: a customer never needs the .docx. Then press Send.");
+  });
+  it("the PDF made before the fix is kept back", () => {
+    expect(hold(priceFixed(start("m8-pdf-fix")), draft([PRICES_PDF]))).toMatch(/^Not sent yet\. The PDF on this email still says Janury.*attach the new one and press Send\.$/);
+  });
+  it("an obviously wrong email is held too: nothing attached, no subject, a reply to Daniel", () => {
+    expect(hold(fresh(), draft([]))).toBe("Not sent yet. Nothing is attached yet. Attach Kent Bakery price list 2027, from Documents > Letters, then press Send.");
+    expect(hold(fresh(), draft([PRICES_PDF], { subject: "" }))).toMatch(/^Not sent yet\. There is no subject/);
+    expect(hold(fresh(), draft([PRICES_PDF], { mode: "reply", inReplyTo: "m8-daniel-prices" }))).toMatch(/^Not sent yet\..*Press Discard on this one first\.$/);
+  });
+  it("the fresh PDF goes at once", () => {
+    expect(hold(fresh(), draft([PRICES_PDF]))).toBeNull();
+  });
+  it("while a draft is held the step says why; a wrong email that really went keeps the old wording", () => {
+    const k = fresh();
+    const why = hold(k, draft([PRICES]))!;
+    add(k, { type: "sendHeld", draftId: "d9", reason: why });
+    expectFail(judge("m8-pdf-mail", k), /^Not sent yet\./);
+    expectFail(mailed(fresh(), [PRICES]), /^That sent the Word file/);
+  });
+});
+
+describe("Lesson 4 in the practice Outlook: a wrong email is not sent", () => {
+  function play(k: Kit) {
+    const s = step("m8-pdf-mail");
+    k.ctl.mail.holdSend((d) => s.holdSend!(ctxOf(k), d));
+    const w = k.ctl.mail.mainId() ?? k.ctl.mail.open();
+    k.ctl.mail.compose(w, "new");
+    k.ctl.mail.addRecipient(w, "to", k.get().mail.contacts.find((c) => c.address === ADDR.imran)!, "suggestion");
+    k.ctl.mail.updateCompose(w, { subject: "Your prices for 2027" });
+    k.ctl.mail.typeBody(w, "Dear Mr Ahmed, Please find attached your price list for 2027. Kind regards, Jordan Miles");
+    const compose = () => (k.get().apps[w] as { compose: { id: string; held?: boolean; attachments: { id: string; name: string }[] } | null }).compose;
+    const attach = (path: string) => k.ctl.mail.attachNode(w, findByPath(k.get().fs, path)!.id);
+    const sends = () => k.log.filter((e) => e.type === "mailSent").length;
+    const drafts = () => k.get().mail.messages.filter((m) => m.folder === "drafts");
+    const sent = () => k.get().mail.messages.filter((m) => m.folder === "sent" && m.subject === "Your prices for 2027");
+    return { k, s, w, compose, attach, sends, drafts, sent };
+  }
+
+  it("the Word file is held, draft open, nothing in Sent Items; swapped for the PDF it goes and passes", () => {
+    const p = play(pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027"));
+    p.attach(PRICES);
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.sent()).toHaveLength(0);
+    expect(p.compose()?.held).toBe(true);
+    expect(p.drafts()).toHaveLength(1);
+    p.k.ctl.mail.removeAttachment(p.w, p.compose()!.attachments[0].id);
+    p.attach(PRICES_PDF);
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expectPass(judge("m8-pdf-mail", p.k));
+    expect(p.sent()).toHaveLength(1);
+    expect(p.drafts()).toHaveLength(0);
+  });
+  it("the old PDF stays held until a fresh one is attached, even once the fresh PDF is made", () => {
+    const p = play(priceFixed(start("m8-pdf-fix")));
+    p.attach(PRICES_PDF);
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    pdfTo(p.k, "Documents/Letters", "Kent Bakery price list 2027");
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(0);
+    expect(p.k.log.filter((e) => e.type === "sendHeld").pop()?.reason).toMatch(/still says Janury/);
+    p.k.ctl.mail.removeAttachment(p.w, p.compose()!.attachments[0].id);
+    p.attach(PRICES_PDF);
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expectPass(judge("m8-pdf-mail", p.k));
+  });
+  it("Put back, and Do it for me, clear a held email: no spare copy in Drafts", () => {
+    const p = play(pdfTo(priceFixed(start("m8-pdf-fix")), "Documents/Letters", "Kent Bakery price list 2027"));
+    p.attach(PRICES);
+    p.k.ctl.mail.send(p.w);
+    p.k.ctl.mail.dropHeld();
+    expect(p.compose()).toBeNull();
+    expect(p.drafts()).toHaveLength(0);
+    expect(p.sent()).toHaveLength(0);
   });
 });
