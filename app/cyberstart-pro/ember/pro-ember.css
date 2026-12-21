@@ -310,6 +310,7 @@
 /* the pause control: stops the strip, the cursors and the typed terminals */
 .pr9a .pr9a-pause{position:fixed;left:16px;bottom:16px;z-index:30;width:38px;height:38px;padding:0;border:1px solid #e2d4c4;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -14px rgba(60,28,8,.5)}
 .pr9a .pr9a-pause svg{display:block;width:12px;height:12px}
+@media (max-width:640px){.pr9a .pr9a-pause{transition:translate .3s cubic-bezier(.2,.8,.2,1)}html[data-axb-away] .pr9a .pr9a-pause{translate:0 calc(100% + 32px);pointer-events:none}}
 .pr9a[data-still] *,.pr9a[data-still] *::before,.pr9a[data-still] *::after{animation-play-state:paused!important}
 
 @media (prefers-reduced-motion:reduce){

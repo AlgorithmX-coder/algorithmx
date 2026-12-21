@@ -37,6 +37,11 @@
 
 @media (max-width: 640px) {
   .axb { font-size: 13px; padding: 0 15px 0 11px; }
+  /* Phones: out of the way while the visitor reads down the page (see
+     BackStep.tsx). `translate`, not `transform`, so the entrance
+     animation's held end state cannot pin it in place. */
+  .axb { transition: border-color 0.2s, box-shadow 0.2s, color 0.2s, translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  html[data-axb-away] .axb { translate: 0 calc(100% + 32px); pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .axb { animation: none; }

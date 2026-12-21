@@ -256,6 +256,7 @@ html:has(.cx9){scroll-behavior:smooth}
 
 .cx9 .cx9-pause{position:fixed;left:16px;bottom:16px;z-index:30;width:38px;height:38px;border:1px solid var(--line2);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .cx9 .cx9-pause svg{width:12px;height:12px}
+@media (max-width:640px){.cx9 .cx9-pause{transition:translate .3s cubic-bezier(.2,.8,.2,1)}html[data-axb-away] .cx9 .cx9-pause{translate:0 calc(100% + 32px);pointer-events:none}}
 .cx9[data-still] *,.cx9[data-still] *::before,.cx9[data-still] *::after{animation-play-state:paused!important}
 .cx9 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
