@@ -25,7 +25,7 @@ import { writePaper, type PaperDoc } from "../win11/edge/paper";
 import { longDay } from "../win11/web/leave";
 import { STORY_DAY } from "./xlChecks";
 import { savedStep } from "./xlMaths";
-import { composeStep } from "./m1Checks";
+import { composeHold, composeStep } from "./m1Checks";
 import * as D from "./m10Data";
 import {
   CLAIM_ROW2,
@@ -46,14 +46,18 @@ import {
   invoiceInEdgeStep,
   listenStep,
   overtimeSpec,
+  phoneMessageHold,
   phoneMessageStep,
   poOpenStep,
+  priyaSummaryHold,
   priyaSummaryStep,
   returnStep,
   rowsStep,
   sideBySideStep,
   tabWindowStep,
+  trackingHold,
   trackingStep,
+  type PhoneSpec,
 } from "./m10Checks";
 
 const at = (y: number, mo: number, d: number, h = 9, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
@@ -259,6 +263,7 @@ export const MATCH_DO: DoIt = {
       ],
       commit: "auto",
       check: composeStep(TOM_CREDIT),
+      holdSend: composeHold(TOM_CREDIT),
     },
     {
       kind: "sim",
@@ -276,6 +281,7 @@ export const MATCH_DO: DoIt = {
       ],
       commit: "auto",
       check: priyaSummaryStep(),
+      holdSend: priyaSummaryHold(),
     },
   ],
 };
@@ -479,6 +485,7 @@ export const BOOK_DO: DoIt = {
       ],
       commit: "auto",
       check: trackingStep(),
+      holdSend: trackingHold(),
     },
   ],
 };
@@ -486,6 +493,37 @@ export const BOOK_DO: DoIt = {
 /* ── 5. Phone message into an email ────────────────────────────────── */
 
 const L5_NEEDS: Needs = { messages: [D.MAIL_PHONE], teams: { voicemails: [D.VM_KENT, D.VM_HARLOW], calls: D.CALLS } };
+
+/* Each phone message email: judged once it goes, and kept back at Send while it is wrong. */
+const PHONE_SARAH: PhoneSpec = {
+  vm: D.VM_KENT,
+  to: D.ADDR.sarah,
+  toName: "Sarah Patel",
+  subject: { re: [/kent|imran/i, /flour|sack|deliver|order|call|ring|thursday/i], example: "Kent Bakery: 30 sacks on Thursday, call back by 4pm" },
+  says: [
+    { re: /imran/i, need: "say who called (Imran Ahmed)" },
+    { re: /kent bakery/i, need: "say where he is from (Kent Bakery)" },
+    { re: /\b30\b|thirty/i, need: "say what he wants (30 sacks, not 20)" },
+    { re: /sack|flour/i, need: "say what it is (sacks of flour)" },
+    { re: /\b(4|four)\s*(pm|p\.m\.|o'?clock)|\b16[:.]00\b|\bfour\b/i, need: "say by when (before 4 o'clock today)" },
+  ],
+  example: "Imran Ahmed from Kent Bakery rang. They need 30 sacks of flour on Thursday, not 20. Please ring him back before 4pm today on 0116 496 0738.",
+};
+const PHONE_PRIYA: PhoneSpec = {
+  vm: D.VM_HARLOW,
+  to: D.ADDR.priya,
+  toName: "Priya Shah",
+  mustHear: true,
+  subject: { re: [/harlow|tom/i, /credit|CN-?0417|2291|invoice/i], example: "Harlow credit note CN-0417 for HP-2291" },
+  says: [
+    { re: /tom/i, need: "say who called (Tom Hale)" },
+    { re: /harlow/i, need: "say where he is from (Harlow Packaging)" },
+    { re: /credit/i, need: "say what it is about (credit note CN-0417)" },
+    { re: /115\.20/, need: "give the amount, 115.20" },
+    { re: /friday/i, need: "say by when (by Friday)" },
+  ],
+  example: "Tom Hale from Harlow Packaging rang. Credit note CN-0417 for £115.20 against HP-2291 is on its way by email. Please let him know you have it by Friday on 01632 960 552.",
+};
 
 export const PHONE_DO: DoIt = {
   format: "Messages off the desk phone",
@@ -524,20 +562,8 @@ export const PHONE_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: phoneMessageStep({
-        vm: D.VM_KENT,
-        to: D.ADDR.sarah,
-        toName: "Sarah Patel",
-        subject: { re: [/kent|imran/i, /flour|sack|deliver|order|call|ring|thursday/i], example: "Kent Bakery: 30 sacks on Thursday, call back by 4pm" },
-        says: [
-          { re: /imran/i, need: "say who called (Imran Ahmed)" },
-          { re: /kent bakery/i, need: "say where he is from (Kent Bakery)" },
-          { re: /\b30\b|thirty/i, need: "say what he wants (30 sacks, not 20)" },
-          { re: /sack|flour/i, need: "say what it is (sacks of flour)" },
-          { re: /\b(4|four)\s*(pm|p\.m\.|o'?clock)|\b16[:.]00\b|\bfour\b/i, need: "say by when (before 4 o'clock today)" },
-        ],
-        example: "Imran Ahmed from Kent Bakery rang. They need 30 sacks of flour on Thursday, not 20. Please ring him back before 4pm today on 0116 496 0738.",
-      }),
+      check: phoneMessageStep(PHONE_SARAH),
+      holdSend: phoneMessageHold(PHONE_SARAH),
     },
     {
       kind: "sim",
@@ -557,21 +583,8 @@ export const PHONE_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: phoneMessageStep({
-        vm: D.VM_HARLOW,
-        to: D.ADDR.priya,
-        toName: "Priya Shah",
-        mustHear: true,
-        subject: { re: [/harlow|tom/i, /credit|CN-?0417|2291|invoice/i], example: "Harlow credit note CN-0417 for HP-2291" },
-        says: [
-          { re: /tom/i, need: "say who called (Tom Hale)" },
-          { re: /harlow/i, need: "say where he is from (Harlow Packaging)" },
-          { re: /credit/i, need: "say what it is about (credit note CN-0417)" },
-          { re: /115\.20/, need: "give the amount, 115.20" },
-          { re: /friday/i, need: "say by when (by Friday)" },
-        ],
-        example: "Tom Hale from Harlow Packaging rang. Credit note CN-0417 for £115.20 against HP-2291 is on its way by email. Please let him know you have it by Friday on 01632 960 552.",
-      }),
+      check: phoneMessageStep(PHONE_PRIYA),
+      holdSend: phoneMessageHold(PHONE_PRIYA),
     },
   ],
 };
