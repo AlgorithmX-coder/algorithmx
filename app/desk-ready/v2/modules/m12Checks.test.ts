@@ -299,7 +299,7 @@ describe("Module 12: Send keeps a wrong email back, draft open", () => {
   });
 
   it("Sarah: a reply that leaves out the work Copilot is kept back; put right, it goes and passes", () => {
-    const reply = (ownBody: string, mode = "reply") => draft({ mode, inReplyTo: mode === "reply" ? D.MAIL_AI.id : undefined, to: [D.ADDR.sarah], subject: "RE: x", ownBody });
+    const reply = (ownBody: string, mode: SendPreview["mode"] = "reply") => draft({ mode, inReplyTo: mode === "reply" ? D.MAIL_AI.id : undefined, to: [D.ADDR.sarah], subject: "RE: x", ownBody });
     const why = hold("m12-never-which", reply(`Hi Sarah, ${D.FREE_SITE} is fine for that. Jordan`))!;
     expect(why).toMatch(/^Not sent yet\. Your reply sounds as if/);
     expectFail(judgeEv("m12-never-which", heldEv(why)), /^Not sent yet/);
