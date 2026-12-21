@@ -189,6 +189,10 @@ export default async function ClassPage({
             <Link href={`/schools/classes/${id}/cards`} className="sp-btn" data-kind="ghost">Login cards</Link>
           )}
           <Link href={`/schools/classes/${id}/report`} className="sp-btn" data-kind="ghost">Report</Link>
+          {/* UAT 12-21: the handover panel sits under the whole roster, so a
+              teacher with thirty pupils never scrolled far enough to see it.
+              This is the way to it from the top of the page. */}
+          <a href="#hand-over" className="sp-btn" data-kind="ghost">Hand over</a>
         </div>
       </header>
 
@@ -526,14 +530,30 @@ export default async function ClassPage({
         </section>
       )}
 
-      {colleagues.length > 0 && (
-        <section className="sp-panel">
-          <div className="moveall">
-            <h4>Hand this {w.group} to a colleague</h4>
+      {/* Always shown, so a teacher can find it before they need it. With
+          nobody else on the staff yet it says how to add someone instead of
+          vanishing, which is what read as "there is no handover" in UAT. */}
+      <section className="sp-panel" id="hand-over">
+        <div className="moveall">
+          <h4>Hand this {w.group} to a colleague</h4>
+          {colleagues.length > 0 ? (
             <p>
               The {w.people}, their work and the {w.group} code stay exactly as they are. Only who
               runs it changes{school.isHead ? "" : `, and you will no longer be able to open it`}.
             </p>
+          ) : (
+            <p>
+              Once a colleague has their own account at {school.orgName}, choose them here and they
+              run this {w.group} from then on. The {w.people}, their work and the {w.group} code stay
+              exactly as they are.{" "}
+              {school.isHead ? (
+                <Link href="/schools/overview#sxh-staff-h">Add a colleague with your staff link</Link>
+              ) : (
+                <>Ask whoever holds your licence to add them.</>
+              )}
+            </p>
+          )}
+          {colleagues.length > 0 && (
             <ReviewForm
               action={handOverClassAction}
               fields={{ classId: id }}
@@ -554,9 +574,9 @@ export default async function ClassPage({
               yes="Yes, hand it over"
               busy="Handing over…"
             />
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       {!archived && (
         <section className="sp-panel" data-tone="err" data-span="">
