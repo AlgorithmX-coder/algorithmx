@@ -19,7 +19,7 @@ import type { ReplyRule } from "../win11/outlook/mail";
 import { ADDR, type ComposeSpec } from "./m1Checks";
 import { out } from "./m4Steps";
 import { cellsStep, STORY_DAY, type Want } from "./xlChecks";
-import { boldStep, clearFilterStep, dedupeStep, filterStep, freezeStep, saveRowsStep, sendCheckedStep, sortStep, typedRowsStep, widenStep, type Col, type Rec, type RowsSpec } from "./m5Checks";
+import { boldStep, clearFilterStep, dedupeStep, filterStep, freezeStep, saveRowsStep, sendCheckedHold, sendCheckedStep, sortStep, typedRowsStep, widenStep, type CheckedSpec, type Col, type Rec, type RowsSpec } from "./m5Checks";
 import { notePaper, type DeliveryNoteData } from "./paperDocs";
 
 
@@ -395,6 +395,8 @@ const SEND: ComposeSpec = {
   attach: { base: "Deliveries 10 to 11 November", where: "Documents > Deliveries" },
   body: { says: [{ re: /\b(attach|attached|attaching|here|enclosed|checked|corrected)/i, need: "say the checked sheet is attached" }], example: "Hi Daniel, I've checked the deliveries against the notes. The corrected sheet is attached." },
 };
+/** The checked sheet as it must go: judged once it goes, and kept back at Send while it is wrong. */
+const CHECKED: CheckedSpec = { path: CHECK_PATH, sheet: "Sheet1", start: CHECK_OUT, wants: FIXED, keyCol: "C", keys: ["4417", "4420", "4425", "4431"], cols: ["A", "B", "C", "D"] };
 
 export const CHECK_DO: DoIt = {
   format: "Check it against the paper",
@@ -473,7 +475,8 @@ export const CHECK_DO: DoIt = {
         { action: "sendMail" },
       ],
       commit: "auto",
-      check: sendCheckedStep({ path: CHECK_PATH, sheet: "Sheet1", start: CHECK_OUT, wants: FIXED, keyCol: "C", keys: ["4417", "4420", "4425", "4431"], cols: ["A", "B", "C", "D"] }, SEND),
+      check: sendCheckedStep(CHECKED, SEND),
+      holdSend: sendCheckedHold(CHECKED, SEND),
     },
   ],
 };
