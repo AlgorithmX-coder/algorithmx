@@ -31,6 +31,7 @@ import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
 import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
 import { pageToTop } from "./pageTop";
+import { quickRefInProve } from "./quickRef";
 import { useLearnerTool } from "./tool";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
@@ -376,6 +377,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} selfEmployed={manifest.selfEmployed} />
     </>
   );
+  /* Prove items: no quick reference on Cyber Awareness (quickRef.ts) */
+  const proveRules = quickRefInProve(course) ? rules : undefined;
 
   const fluentNotes = course === "ai-fluent";
   const moduleTitles = useMemo(() => Object.fromEntries(courseMap.map((m) => [m.n, m.title])), [courseMap]);
@@ -516,7 +519,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* the draw lands straight after mount */
     where = `${modPre}${isFinal ? "Final assessment" : "Prove"}`;
     left = <article className="cvp-page" aria-busy="true" />;
-    coach = <Coach eyebrow={isFinal ? "Final assessment" : "Prove"} title={manifest.title} rules={rules} />;
+    coach = <Coach eyebrow={isFinal ? "Final assessment" : "Prove"} title={manifest.title} rules={proveRules} />;
   } else if (screen.kind === "prove") {
     const q = proveSet[screen.i];
     const picked = proveAnswers[screen.i];
@@ -563,7 +566,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
                 { ...verdict, quiet: true }
             : null
         }
-        rules={rules}
+        rules={proveRules}
         hint="One pick. You will see the answer straight away."
         next={{ label: last ? "See my result" : "Next item", onClick: next, disabled: picked === null }}
       >
