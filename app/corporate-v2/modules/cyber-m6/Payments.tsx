@@ -425,6 +425,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
         <span className="cv2-label">
           Checks you can make · {takenCount} of {rq.checks.length} taken
         </span>
+        {rq.checks.some((_, ci) => /Ledgerwell/.test(WHERE[`${i}:${ci}`] ?? "")) && <p className="pm6-where">Ledgerwell, the finance system, opens in Edge: press the Edge icon in the taskbar.</p>}
         <ul>
           {rq.checks.map((c, ci) => {
             const on = taken(i, ci);
