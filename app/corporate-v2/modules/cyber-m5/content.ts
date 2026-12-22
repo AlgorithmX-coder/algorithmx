@@ -235,7 +235,7 @@ export const pdfHasBoxes = (item: OutboxItem) => hasBoxes(partOf(item, "file")?.
 
 /* ---------- OneDrive ---------- */
 
-export type ShareModel = { itemName: string; itemKind: "file" | "folder"; state: ShareState; directory: { name: string; email: string; external?: boolean }[]; expiryChoices: string[] };
+export type ShareModel = { itemName: string; itemKind: "file" | "folder"; state: ShareState; directory: { name: string; email: string; external?: boolean }[] };
 
 export function shareOf(item: OutboxItem, ctx: Ctx, fixed: boolean): ShareModel {
   const folder = /[(]folder[)]/i.test(item.title);
@@ -250,22 +250,11 @@ export function shareOf(item: OutboxItem, ctx: Ctx, fixed: boolean): ShareModel 
   const people = one
     ? [{ name: one.name ?? one.address, email: one.address, external: !!withLine?.external }]
     : namesIn(get("with")).map((n) => ({ name: n, email: addressFor(n, ctx.domain), external: false }));
-  const friday = ctx.now ? weekdayIn(get("ends") || "Friday", ctx.now) : null;
   const ends = get("ends");
   const expires = ends && !/^never$/i.test(ends.trim()) && ctx.now ? (() => {
     const d = weekdayIn(ends, ctx.now!);
     return d ? longDate(d) : null;
   })() : null;
-  /* GUESS: the dates Link settings offers: the coming Friday, the one
-   * after, and the end of the month. */
-  const choices: string[] = [];
-  if (friday && ctx.now) {
-    choices.push(longDate(friday));
-    const next = new Date(friday);
-    next.setDate(next.getDate() + 7);
-    choices.push(longDate(next));
-    choices.push(longDate(new Date(ctx.now.getFullYear(), ctx.now.getMonth() + 1, 0)));
-  }
   return {
     itemName,
     itemKind: folder ? "folder" : "file",
@@ -274,7 +263,6 @@ export function shareOf(item: OutboxItem, ctx: Ctx, fixed: boolean): ShareModel 
       link: { audience: audienceIn(get("access")), role: role === "no-download" ? "view" : role, expires },
     },
     directory: people,
-    expiryChoices: [...new Set(choices)],
   };
 }
 
