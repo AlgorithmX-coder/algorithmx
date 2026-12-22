@@ -45,7 +45,7 @@ import AiRulesBlock from "./AiRulesBlock";
 import Drawer, { DrawerButton } from "./drawer/Drawer";
 import NotesPanel from "@/app/ai-fluent/notes/NotesPanel";
 import SaveCardButton from "@/app/ai-fluent/notes/SaveCardButton";
-import { cardNoteSaved, NOTE_SAVED } from "@/app/ai-fluent/notes/notes";
+import { cardNoteSaved, hasNotes, NOTE_SAVED, NOTES_EMPTY_LEARN, savesEveryLearnScreen } from "@/app/ai-fluent/notes/notes";
 import { useNotes } from "@/app/ai-fluent/notes/useNotes";
 import { learnScreenText, learnScreenTitle } from "@/app/ai-fluent/notes/cardText";
 import KeyCardDrawer from "./keycard/KeyCardDrawer";
@@ -179,7 +179,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
    * Practise and the result, never on Prove (saved key cards are not read
    * during the assessment). Not modal; the screen underneath is never
    * unmounted. */
-  const notes = useNotes(live);
+  const notes = useNotes(live, undefined, hasNotes(course) ? course : "ai-fluent");
   const [notesOpen, setNotesOpen] = useState(false);
   const notesBtn = useRef<HTMLButtonElement>(null);
   const closeNotes = useCallback(() => setNotesOpen(false), []);
@@ -205,7 +205,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const closeCard = useCallback(() => setCardOpen(false), []);
   /* the list is read once, so a card saved on an earlier visit shows Saved */
   const { load: loadNotes } = notes;
-  const wantsList = live && course === "ai-fluent" && keyCards.length > 0;
+  const wantsList = live && ((course === "ai-fluent" && keyCards.length > 0) || savesEveryLearnScreen(course));
   useEffect(() => {
     if (wantsList) loadNotes();
   }, [wantsList, loadNotes]);
@@ -377,7 +377,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     </>
   );
 
-  const fluentNotes = course === "ai-fluent";
+  /* Notes: AI Fluent, and Cyber Awareness (UAT 12-22; notes.ts hasNotes) */
+  const fluentNotes = hasNotes(course);
   const moduleTitles = useMemo(() => Object.fromEntries(courseMap.map((m) => [m.n, m.title])), [courseMap]);
   /* the Key card: on Learn and Practise only, never on Prove */
   const cardShown = keyCards.length > 0 && keyCardShown(screen.phase);
@@ -427,7 +428,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const setSt = (patch: LearnState) => setLearnState((all) => ({ ...all, [screen.i]: { ...(all[screen.i] ?? {}), ...patch } }));
     const v = learnView({ L, part: screen.part, parts: screen.parts, firm, names, t, st, setSt, next, learnerName, tool, coach: learnCoach, setCoach: setLearnCoach, sim: manifest.sim });
     /* AI Fluent: a key-card Learn screen can be kept as a note */
-    const saveCard = keyCards.length > 0 && manifest.keyCards?.includes(screen.i) ? saveCardButton(L, manifest.n, manifest.title) : null;
+    /* Cyber Awareness: any Learn screen but the intro (no key cards there) */
+    const saveCard = (keyCards.length > 0 && manifest.keyCards?.includes(screen.i)) || (savesEveryLearnScreen(course) && L.kind !== "intro") ? saveCardButton(L, manifest.n, manifest.title) : null;
     where = `${modPre}Learn ${learnAt} of ${learnScreens.length}`;
     left = v.page;
     coach = (
@@ -772,7 +774,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             )}
             {notesShown && notesOpen && (
               <Drawer name="notes" label="Notes" eyebrow={courseDef.brand} modal={false} onClose={closeNotes} returnFocus={notesBtn}>
-                <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} />
+                <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} empty={savesEveryLearnScreen(course) ? NOTES_EMPTY_LEARN : undefined} />
               </Drawer>
             )}
             {fluentNotes && (
