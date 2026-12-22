@@ -43,8 +43,8 @@ const svg = (s: string) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`;
 const OD_ICON = svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4.2 13h8.3a3 3 0 0 0 .4-6 4 4 0 0 0-7.6-.9A3.5 3.5 0 0 0 4.2 13z' fill='#0f6cbd'/></svg>");
 
 /* How to look closer at a line on the real screen. The words of each look
- * ("Show who this is", "Check for hidden tabs") are the manifest's; these
- * say where on the screen that is done. */
+ * ("Show who this is", "Open it and check every tab") are the manifest's;
+ * these say where on the screen that is done, never what is wrong. */
 const LOOK_HOW: Record<Look, string> = {
   pill: "Click the name in the To line.",
   more: "Click the + count in the To line.",
@@ -53,6 +53,10 @@ const LOOK_HOW: Record<Look, string> = {
   select: "Open the attachment, then select the words across a black box.",
   audience: "Click who the link works for, under File link settings.",
 };
+
+/* Every workbook gets the same how, with or without a hidden tab, so the
+ * hint never tells which one has one (UAT 12-22). */
+const howFor = (p: OutboxItem["parts"][number], how: Look): Look => (p.id === "file" && how === "open" && /[.]xlsx?\b/i.test(p.value) ? "unhide" : how);
 
 function lookOf(item: OutboxItem, id: string): Look | null {
   const p = partOf(item, id);
@@ -369,7 +373,7 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
                 </span>
                 {seen ? (
                   <>
-                    <span className="cm5-look-v">{fill(p.look!.found)}</span>
+                    <span className="cm5-look-v">{fill(after ? p.look!.found : p.look!.seen ?? p.look!.found)}</span>
                     {p.look!.table && after && (
                       <table className="cm5-table">
                         <thead>
@@ -385,7 +389,7 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
                     {p.id === "file" && copied[i] && how === "select" && <q className="cm5-copied">{copied[i]}</q>}
                   </>
                 ) : (
-                  how && <span className="cm5-look-how">{LOOK_HOW[how]}</span>
+                  how && <span className="cm5-look-how">{LOOK_HOW[howFor(p, how)]}</span>
                 )}
               </li>
             );

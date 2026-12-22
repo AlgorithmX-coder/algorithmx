@@ -1348,8 +1348,11 @@ export interface OutboxPart {
    * brackets]] sits under a black box, until the part is looked at closely. */
   preview?: string;
   /* Looking closer: the button's words, what you find, and a table when
-   * what you find is a sheet. */
-  look?: { action: string; found: string; table?: { columns: string[]; rows: string[][] } };
+   * what you find is a sheet. `seen`, when given, is what looking shows
+   * before the learner decides: plain facts, no verdict ("Rowan Tate,
+   * director of Tate Joinery", not "the right Rowan"); `found` is shown
+   * once they have decided. */
+  look?: { action: string; found: string; seen?: string; table?: { columns: string[]; rows: string[][] } };
   /* What the part reads once the item has been put right. */
   fixed?: string;
 }
