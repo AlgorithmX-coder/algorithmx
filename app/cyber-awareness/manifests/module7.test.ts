@@ -108,6 +108,24 @@ describe("Cyber Awareness module 7", () => {
     }
   });
 
+  it("only refers, in its feedback, to what was said on that route through the call (UAT 22 Dec)", () => {
+    const w = week();
+    for (const c of w.calls) {
+      const walk = (turn: number, said: string, picks: string[]): void =>
+        c.turns[turn].options.forEach((o) => {
+          const heard = `${said} ${o.say} ${o.reply ?? ""} ${o.then ?? ""}`;
+          const where = `${c.time} ${c.caller}: ${[...picks, o.label].join(" > ")}`;
+          /* nothing is said about anger, a threat to lock the account or a dodged question unless it happened */
+          expect(o.why, where).not.toMatch(/\banger\b|\bangry\b/i);
+          if (/threat to lock/i.test(o.why)) expect(heard, where).toMatch(/lock your account/);
+          if (/dodged question|question he could not answer/i.test(o.why)) expect(picks.join(" "), where).toMatch(/Ask something|challenge phrase/);
+          if (/I'll remember who held it up/.test(o.why)) expect(o.reply, where).toMatch(/I'll remember who held it up/);
+          if (o.next !== undefined) walk(o.next, heard, [...picks, o.label]);
+        });
+      walk(0, c.opening.join(" "), []);
+    }
+  });
+
   /* UAT 12-22: the right answer said "as he advised", but the question
    * never said he had advised anything. */
   it("Prove: the IT manager's call says what he advised", () => {

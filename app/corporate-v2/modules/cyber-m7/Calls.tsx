@@ -308,7 +308,9 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
         </>
       );
     } else {
-      const opts = openTurn === null ? [] : coachOptionsAt(call, openTurn);
+      /* Cyber Awareness offers every response as a choice, so the best one
+       * named in the feedback is always on the list (UAT 22 Dec). */
+      const opts = openTurn === null ? [] : coachOptionsAt(call, openTurn, manifest.course === "cyber-awareness");
       if (canAct) task = call.kind === "voice" ? "Choose what you do, or end the call with the red End button." : "Choose what you do, or end the call with Leave.";
       else if (openTurn !== null) task = "Read what the caller says. Your choices come up when they finish.";
       body = (
