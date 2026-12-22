@@ -113,7 +113,7 @@ export function itemCount(L: LearnScreen, firm: FirmView): number {
  * about 2,500). Still never more than four to a screen. */
 export const CARD_BUDGET = 2450;
 export function cardWeight(c: LearnCard): number {
-  return 60 + c.title.length + c.body.length + (c.detail?.length ?? 0) + 110 * ((c.sources?.length ?? 0) + (c.link ? 1 : 0));
+  return 60 + c.title.length + c.body.length + (c.summary ? 10 + c.summary.length : 0) + (c.detail?.length ?? 0) + 110 * ((c.sources?.length ?? 0) + (c.link ? 1 : 0));
 }
 export function screenWeight(L: LearnScreen, firm: FirmView): number {
   if (L.kind !== "cards" || softwareKind(L)) return 0;
