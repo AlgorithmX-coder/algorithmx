@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_7 } from "@/app/cyber-awareness/manifests/module7";
 import { callDate, clockOf, coachOptionsAt, datedClock, displayName, framing, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
+import { ringingTask } from "./logic";
 
 const CALLS = (Object.values(AWARENESS_MODULE_7.tracks)[0]!.practise as CallsPractise).calls;
 const byCaller = (name: string, genuine?: boolean) => CALLS.findIndex((c) => c.caller === name && (genuine === undefined || c.genuine === genuine));
@@ -105,6 +106,15 @@ describe("the captions", () => {
     const { lines, ends } = scriptOf(c, walkCall(c, [0, 0])); // give him the code: no reply
     expect(lines.length).toBe(5);
     expect(ends).toEqual([4, 5]);
+  });
+});
+
+describe("while a call rings (UAT 22 Dec item 38)", () => {
+  it("asks for the call to be answered once Decline, Message or Remind Me is pressed", () => {
+    expect(ringingTask(false)).toMatch(/^Answer the call\./);
+    expect(ringingTask(true)).toMatch(/^Answer this one to practise\./);
+    expect(ringingTask(true)).toMatch(/declining and then ringing back on a number you look up yourself is a safe move/);
+    expect(ringingTask(true)).not.toMatch(/\u2014|firm/);
   });
 });
 

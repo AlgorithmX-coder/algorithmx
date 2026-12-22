@@ -83,6 +83,17 @@ export function coachOptionsAt(call: IncomingCall, turn: number): number[] {
   return (call.turns[turn]?.options ?? []).map((_, i) => i).filter((i) => i !== h);
 }
 
+/* ---------- while it rings ---------- */
+
+/* The coach's one task while a call rings. Decline, Message and Remind Me
+ * (Teams: Decline) do not skip the call, because the call is the practice:
+ * once one is pressed, the coach asks for this one to be answered. */
+export function ringingTask(declined: boolean): string {
+  return declined
+    ? "Answer this one to practise. In real life, declining and then ringing back on a number you look up yourself is a safe move too."
+    : "Answer the call. Nothing plays out loud: what is said appears as captions on the call.";
+}
+
 /* ---------- what the screen shows ---------- */
 
 const PHONE_NO = /^[0-9][0-9 ]{6,}$/;

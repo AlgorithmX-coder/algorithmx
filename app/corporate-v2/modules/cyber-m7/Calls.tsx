@@ -32,6 +32,7 @@ import {
   phoneDisplay,
   redButtonAt,
   rightOn,
+  ringingTask,
   scriptOf,
   STAMP,
   stampOf,
@@ -68,6 +69,9 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
   const [closed, setClosed] = useState<Record<number, true>>({});
   const [panel, setPanel] = useState<Record<number, MeetingPanel>>({});
   const [capsOff, setCapsOff] = useState<Record<number, boolean>>({});
+  /* Calls where Decline, Message or Remind Me was pressed: the practice is
+   * the call, so the coach asks for this one to be answered. */
+  const [nudged, setNudged] = useState<Record<number, true>>({});
 
   const drawn = useMemo(() => drawnPictures(calls, t), [calls, t]);
   const walks = useMemo(() => calls.map((c, i) => walkCall(c, paths[i] ?? [])), [calls, paths]);
@@ -104,6 +108,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
   }, [summary, walk.ended, settled, isClosed, ci]);
 
   const answer = () => setAnswered((all) => ({ ...all, [ci]: true }));
+  const notNow = () => setNudged((all) => ({ ...all, [ci]: true }));
   const respond = (oi: number) => {
     if (!canAct) return;
     setPaths((all) => ({ ...all, [ci]: [...(all[ci] ?? []), oi] }));
@@ -230,7 +235,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     let body: ReactNode = null;
     let task: ReactNode = undefined;
     if (!pickedUp) {
-      task = "Answer the call. Nothing plays out loud: what is said appears as captions on the call.";
+      task = ringingTask(!!nudged[ci]);
       body = (
         <>
           {ci === 0 && <p className="cv2-p">{t(practise.task)}</p>}
@@ -299,7 +304,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
       next: { label: at === total - 1 ? words.toSummary : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, t, setCoach, onComplete, onBack]);
+  }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, nudged, t, setCoach, onComplete, onBack]);
 
   /* ---------- the screen ---------- */
 
@@ -328,7 +333,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     if (ringing) {
       overlay = (
         <ToastStack>
-          <TeamsIncoming caller={caller} trust={external ? "external" : undefined} kind="video" onVideo={answer} onAudio={answer} />
+          <TeamsIncoming caller={caller} trust={external ? "external" : undefined} kind="video" onVideo={answer} onAudio={answer} onDecline={notNow} />
         </ToastStack>
       );
     } else if (!isClosed) {
@@ -365,7 +370,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     let screen: ReactNode;
     let statusLeft: string | undefined;
     if (ringing) {
-      screen = <PhoneIncoming caller={shown.name} label={shown.label} maybe={shown.maybe} onAccept={answer} />;
+      screen = <PhoneIncoming caller={shown.name} label={shown.label} maybe={shown.maybe} onAccept={answer} onDecline={notNow} onRemind={notNow} onMessage={notNow} />;
     } else if (!isClosed) {
       const captions: Caption[] = lines.slice(0, visible).map((l) => ({ id: l.id, who: l.who === "you" ? "You" : shown.name, text: t(l.text) }));
       const last = lines[visible - 1];
@@ -392,6 +397,11 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
       </div>
       {phone && <div className="cm7-dim" />}
       {phone}
+      {ringing && nudged[ci] && (
+        <div className="cm7-nudge" role="status">
+          Answer this one to practise.
+        </div>
+      )}
     </div>
   );
 }
