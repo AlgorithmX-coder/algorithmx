@@ -74,7 +74,7 @@ const BLOCK: TrackBlock = {
         ],
         details: [
           { text: "About 09:35: clicked a link in an email titled \"Mailbox almost full\"", useful: true, why: "When, and which email: IT can find the same message in every other inbox and pull it." },
-          { text: "The fake email, forwarded to the whole team as a warning", useful: false, why: "Forwarding it hands the live link to more people. Let IT warn everyone, and pull the email for you." },
+          { text: "The fake email, forwarded to the whole team as a warning", useful: false, harmful: true, why: "Forwarding it hands the live link to more people. Let IT warn everyone, and pull the email for you." },
           { text: "Typed my password and my authenticator code into the page", useful: true, why: "What you typed decides what IT does: with the code as well, they treat the account as taken over, not just at risk." },
           { text: "The page was on mailbox-quota-help.example", useful: true, why: "The address lets IT block the site for everyone at {{firm.name}}." },
           { text: "A long apology, and a promise it will never happen again", useful: false, why: "There is nothing to apologise for: reporting is the right thing. The facts help; the apology only slows the report down." },
@@ -99,8 +99,8 @@ const BLOCK: TrackBlock = {
           },
           {
             label: "Unplug the laptop and switch it off",
-            grade: "ok",
-            why: "Not harmful, but only do it if IT asks. Switching off can lose what IT needs to see, and the danger here is your account, which lives online, not only the laptop.",
+            grade: "wrong",
+            why: "Do not pull the plug or switch off on your own: it can lose what IT needs to see, and the danger here is your account, which lives online, not only the laptop. Disconnect only if IT asks you to.",
           },
         ],
         model: {
@@ -154,7 +154,7 @@ const BLOCK: TrackBlock = {
         ],
         details: [
           { text: "The client contact list: 240 names, emails and phone numbers", useful: true, why: "What went, and how much of it: that decides how serious the breach is." },
-          { text: "A copy of the list, attached so {{firm.contact}} can see it", useful: false, why: "That sends the personal data again. Say where the list is saved instead; {{firm.contact}} can open it there." },
+          { text: "A copy of the list, attached so {{firm.contact}} can see it", useful: false, harmful: true, why: "That sends the personal data again. Say where the list is saved instead; {{firm.contact}} can open it there." },
           { text: "Sent at 11:14 to sam.patel@hartwellgroup.example", useful: true, why: "When, and the exact address: the firm can reach the right people at the other firm, and knows when the clock started." },
           { text: "Whose fault it is that the address filled itself in", useful: false, why: "Nobody is being blamed, you included. What went, where and when is all the report needs." },
           { text: "No reply yet, and I have not recalled or deleted anything", useful: true, why: "What you have and have not done since, so nobody acts on a wrong guess." },
@@ -288,7 +288,7 @@ const BLOCK: TrackBlock = {
             why: "IT can lock or wipe the laptop and sign it out of everything, but only once they know. Every hour it is missing is an hour someone else could try to get in. Module 4's rule.",
           },
           {
-            label: "Email IT from your phone, then call lost property",
+            label: "Email IT from your phone",
             desc: "And hope someone reads it tonight",
             grade: "ok",
             why: "Reported, which matters most. But an email may sit unread until the morning. Ring, so a person knows now.",
@@ -301,11 +301,11 @@ const BLOCK: TrackBlock = {
           },
         ],
         details: [
-          { text: "Work laptop LT-0417, last seen boarding the 17:52, missed at 18:20", useful: true, why: "What, where and when: IT finds the right device in seconds, and lost property knows which train." },
-          { text: "My laptop password, so IT can sign in and check it", useful: false, why: "Never put a password in any report, to anyone. IT does not need it to lock or wipe the laptop." },
+          { text: "Work laptop LT-0417, last seen boarding the 17:52, missed at 18:20", useful: true, why: "What, where and when: IT finds the right device in seconds, and knows how long it has been missing." },
+          { text: "My laptop password, so IT can sign in and check it", useful: false, harmful: true, why: "Never put a password in any report, to anyone. IT does not need it to lock or wipe the laptop." },
           { text: "Screen lock on, but signed in to email and the client folders", useful: true, why: "What it can reach decides how urgent the lock is, and which passwords IT resets." },
           { text: "Whose fault it is that the rack was so far from the seat", useful: false, why: "Nobody is blamed. Facts only, and quickly." },
-          { text: "I am ringing the train company's lost property next", useful: true, why: "What you are doing about it, so IT knows to expect a reference and nobody rings twice." },
+          { text: "I have not done anything else about it yet", useful: true, why: "What you have done since, so IT knows where things stand and nobody acts on a wrong guess." },
         ],
         meanwhile: [
           {
@@ -334,7 +334,7 @@ const BLOCK: TrackBlock = {
           via: "by phone, at 18:27",
           lines: [
             "\"My work laptop, LT-0417, is missing. I last saw it boarding the 17:52 and noticed at 18:20.\"",
-            "\"The screen lock was on, but it's signed in to my email and the client folders. I'm ringing lost property next.\"",
+            "\"The screen lock was on, but it's signed in to my email and the client folders. I haven't done anything else yet.\"",
           ],
         },
         after: [
@@ -352,45 +352,45 @@ const BLOCK: TrackBlock = {
       kind: "choose",
       stem: "Ten minutes ago you typed your work password into a page that, you now realise, was fake. Nothing odd has happened since, and it is nearly lunchtime. What do you do next?",
       options: [
-        "Change your password after lunch and keep it to yourself.",
-        "Report it now: ring {{firm.contact}} and say what you typed.",
         "Forward the fake email to the team so nobody else falls for it.",
+        "Email {{firm.contact}} about it after lunch, once you have changed it.",
+        "Report it now: ring {{firm.contact}} and say what you typed.",
       ],
-      answer: 1,
-      why: "Minutes matter: a stolen password can be used straight away, and only IT can see and end a sign-in that is already open. A change after lunch may come too late, and forwarding the email spreads the trap. Ring, so the report cannot be read by whoever may be in your mailbox.",
+      answer: 2,
+      why: "Minutes matter: a stolen password can be used straight away, and only IT can see and end a sign-in that is already open. After lunch may come too late, and an email about it can be read by whoever may now be in your mailbox, so ring. Forwarding the fake email spreads the trap.",
     },
     {
       kind: "choose",
       stem: "A caller claiming to be from your IT company asked for the code your authenticator shows. You refused and hung up, and gave nothing away. What do you do next?",
       options: [
+        "Let {{firm.contact}} know, with the time, number and request.",
         "Nothing more, since you gave nothing away and the call is over.",
-        "Ring the number back to find out who it really was.",
-        "Report it to {{firm.contact}}, with the time, number and request.",
+        "Ring the number back first, then report it to {{firm.contact}}.",
       ],
-      answer: 2,
-      why: "A near miss is worth reporting. You saw one call, but {{firm.contact}} may see a pattern, and can warn the next person he rings. Ringing back is investigating it yourself, and tells him your number is live.",
+      answer: 0,
+      why: "A near miss is worth reporting. You saw one call, but {{firm.contact}} may see a pattern, and can warn the next person he rings. Ringing back first is investigating it yourself, and tells him your number is live: report it, and leave the looking to IT.",
     },
     {
       kind: "choose",
       stem: "This morning you paid a supplier's new bank details. An hour ago the real supplier rang: they never changed them. What do you do next?",
       options: [
-        "Ring your bank now on its official number, and tell {{firm.contact}}.",
         "Email the new account and ask for the money back before it moves.",
-        "Wait until the end of the day, in case the supplier is mistaken.",
+        "Ring your bank now on its official number, and tell {{firm.contact}}.",
+        "Tell {{firm.contact}} now, and leave it to them to ring the bank later.",
       ],
-      answer: 0,
-      why: "Money paid to a criminal is moved on fast, so the bank needs to know at once: ring the number on its website or on your card, never one from the message. Emailing the account reaches the criminal. Then {{firm.contact}} can find out how the details were changed.",
+      answer: 1,
+      why: "Money paid to a criminal is moved on fast, so the bank needs to know at once: ring the number on its website or on your card, never one from the message. Leaving the bank until later loses the hours that count, and emailing the account reaches the criminal. Then {{firm.contact}} can find out how the details were changed.",
     },
     {
       kind: "choose",
       stem: "You emailed a client list to the wrong person outside the firm. A colleague says you must report it to the ICO yourself, within 72 hours. What do you do next?",
       options: [
-        "Fill in the ICO's breach report form yourself, tonight.",
-        "Report it to {{firm.contact}} now; the firm decides on the ICO.",
         "Wait to see whether the client complains before saying anything.",
+        "Fill in the ICO's breach report form tonight, and copy in {{firm.contact}}.",
+        "Report it to {{firm.contact}} now; the firm decides on the ICO.",
       ],
-      answer: 1,
-      why: "The duty to report a breach to the ICO sits with the firm, which has to assess the risk first. Your part is to tell {{firm.contact}} fast, with what went, to whom and when, so the firm has as much of its 72 hours as possible. Waiting for a complaint wastes them.",
+      answer: 2,
+      why: "The duty to report a breach to the ICO sits with the firm, which has to assess the risk first: a report from you, copied in or not, is not yours to send. Your part is to tell {{firm.contact}} fast, with what went, to whom and when, so the firm has as much of its 72 hours as possible. Waiting for a complaint wastes them.",
     },
     {
       kind: "choose",
@@ -518,7 +518,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           title: "Tell {{firm.contact}} first",
           tag: "Who",
           tint: "ok",
-          body: "They are the people who can act on it. Tell them before anyone else.",
+          body: "They are the people who can act on it. Tell them before anyone else, unless money has moved: then ring your bank first.",
           detail: "If your company gives you a report button in your mail app or a service desk route, use it for a suspicious email. Anything you clicked, typed, sent, paid or lost goes to {{firm.contact}} straight away as well. Out of hours, use the route your company has given you, tonight, not tomorrow.",
         },
         {
@@ -552,11 +552,11 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           detail: "Switching off can lose what IT needs to see, and when an account is at risk, the danger lives online, not only on the laptop. If IT asks you to disconnect, do exactly what they say.",
         },
         {
-          title: "Money moved? Ring the bank now",
+          title: "Money moved? Ring the bank first",
           tag: "Straight away",
           tint: "crit",
-          body: "Use the number on the bank's website or on your card. Not a number from the message.",
-          detail: "The NCSC's advice is to contact your bank directly, using its official website or phone number, and to tell your IT department or person as soon as you can. If you have lost money, tell your bank and report it as a crime: the next screen has where. Then tell {{firm.contact}}.",
+          body: "Use the number on the bank's website or on your card. Not a number from the message. Then tell {{firm.contact}}.",
+          detail: "The NCSC's advice is to contact your bank directly, using its official website or phone number, and to tell your IT department or person as soon as you can. The bank comes first because only the bank can try to stop the money before it is moved on. If you have lost money, report it as a crime too: the next screen has where.",
           sources: [SOURCES.ncscBpf, SOURCES.ncscWhatToDo],
         },
       ],

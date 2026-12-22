@@ -111,7 +111,6 @@ export default function WebSurfacesGallery({ initial }: { initial: SurfaceState 
         orgName={D.FIRM}
         initial={board ? D.SHARE_BOARD : D.SHARE_CONTRACTS}
         directory={D.DIRECTORY}
-        expiryChoices={D.EXPIRY_CHOICES}
         initialView={s === "share-settings" ? "link-settings" : "share"}
         initialMenu={s === "share-audience" ? "audience" : s === "share-role" ? "link-role" : null}
         onChange={(st) => setLog(`audience ${st.link.audience}, link ${st.link.role}, expires ${st.link.expires ?? "never"}; ${st.people.map((p) => `${p.name} ${p.role}`).join(", ")}`)}

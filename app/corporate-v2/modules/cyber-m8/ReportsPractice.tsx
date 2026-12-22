@@ -41,6 +41,7 @@ import {
   CHIP_STATE,
   EMPTY_REPORT,
   HABIT,
+  afterOf,
   STAMP,
   bestOf,
   callRoute,
@@ -51,6 +52,7 @@ import {
   dayLine,
   dayScore,
   detailsCheck,
+  gapsOf,
   headline,
   linesOf,
   reportTime,
@@ -301,14 +303,23 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
               const v = s.verdicts[i];
               const best = bestOf(x.route);
               const last = x.after[x.after.length - 1];
+              /* UAT 12-22: "Best" only when the route was not the best,
+               * and what else fell short, so a gap is never unexplained */
+              const routeBest = dr.route !== undefined && x.route[dr.route].grade === "best";
               return (
-                <li key={i} data-state={v === "wrong" ? "wrong" : "right"}>
+                <li key={i} data-state={v ?? "wrong"}>
                   <span className="cm8-log-time">{clockOf(x.time)}</span>
                   <span className="cm8-log-body">
                     <b>{t(x.title)}</b>
                     {last && <small>{`${last.time} · ${t(last.text)}`}</small>}
                     <span>You: <b>{dr.route !== undefined ? t(x.route[dr.route].label) : "-"}</b></span>
-                    {v !== "right" && best && <span>Best: <b>{t(best.label)}</b></span>}
+                    {v !== "right" && !routeBest && best && <span>Best: <b>{t(best.label)}</b></span>}
+                    {v !== "right" &&
+                      gapsOf(x, dr, t).map((g, gi) => (
+                        <span key={gi}>
+                          {g.k}: <b>{g.text}</b>
+                        </span>
+                      ))}
                   </span>
                 </li>
               );
@@ -383,6 +394,14 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
           : channel === "teams"
             ? <>That is your report. Press <span className="cm8-ctl">Send</span> in Teams.</>
             : <>That is your report. Press <span className="cm8-ctl">Send</span> in Outlook.</>;
+    /* UAT 12-22: the send step is also said under step 3, where the
+     * learner is looking, not only in the task at the top of the coach. */
+    const sendNext =
+      stage === "send" && !nudge ? (
+        <p className="cv2-task cm8-next" data-latest="true" role="status">
+          {task} <span className="cm8-ctl">{at === total - 1 ? "See your day" : "Next incident"}</span> is ready after that.
+        </p>
+      ) : null;
 
     const step1 =
       stage === "route" ? (
@@ -485,7 +504,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
         <div className="cm8-after">
           <span className="cv2-label">What happens next</span>
           <ol>
-            {inc.after.map((a, ai) => (
+            {afterOf(inc, channel).map((a, ai) => (
               <li key={ai}>
                 <span className="cm8-clock">{a.time}</span>
                 <p>{t(a.text)}</p>
@@ -524,6 +543,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
               Finish the three steps here first, then {channel === "call" ? "end the call" : "send it"}.
             </div>
           )}
+          {sendNext}
           {result}
           {dayList}
         </>
@@ -553,7 +573,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
     if (!focus) return;
     const id = window.setTimeout(() => {
       const el = document.querySelector(".cv2-coach [data-latest='true']");
-      if (el && latestRef.current !== "route") el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (el && latestRef.current !== "route") el.scrollIntoView({ block: latestRef.current === "send" ? "end" : "nearest", behavior: "smooth" });
     }, 90);
     return () => window.clearTimeout(id);
   }, [focus]);

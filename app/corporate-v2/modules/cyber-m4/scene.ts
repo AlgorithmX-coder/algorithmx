@@ -75,3 +75,15 @@ export function thingOf(f: FlatSpot, sp: ScenePractise): Thing | null {
 export function spotOfThing(flat: FlatSpot[], sp: ScenePractise, thing: Thing): number | null {
   return flat.find((f) => thingOf(f, sp) === thing)?.g ?? null;
 }
+
+/* The pop-up notices on the laptop (Leah's Teams message, the Windows
+ * restart) go away once their spot has a call and the learner has moved
+ * on, as a real toast would. Coming back to the spot brings it back. */
+export const TOAST_THINGS: readonly Thing[] = ["chat", "restart"];
+
+export function settledToasts(flat: FlatSpot[], sp: ScenePractise, calls: Calls, open: number | null): Thing[] {
+  return TOAST_THINGS.filter((t) => {
+    const g = spotOfThing(flat, sp, t);
+    return g !== null && !!calls[g] && open !== g;
+  });
+}

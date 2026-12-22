@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { MAX_NOTE_BODY, MAX_NOTES, NOTES_FULL, plainText, type NoteRow, type NoteSource } from "./notes";
+import { MAX_NOTE_BODY, MAX_NOTES, NOTES_FULL, notesUrl, plainText, type NoteRow, type NoteSource, type NotesCourse } from "./notes";
 
 /* The learner's notes on the client: the player's Notes drawer and the
  * Playbook page. Live, every change goes to /api/ai-fluent/notes and the
  * list follows what the server returns. In a dev preview (not live)
  * nothing is sent: notes live in this page only. */
 
-const URL = "/api/ai-fluent/notes";
 const NOT_SAVED = "That did not save. Check your connection and try again.";
 
 export type NewNote = { body: string; title?: string | null; module?: number | null; source?: NoteSource };
@@ -24,9 +23,9 @@ export type NotesStore = {
   remove: (id: string) => Promise<boolean>;
 };
 
-async function send(method: string, body?: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
+async function send(url: string, method: string, body?: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
   try {
-    const res = await fetch(URL, { method, headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const res = await fetch(url, { method, headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     return { ok: res.ok, data };
   } catch {
@@ -34,7 +33,9 @@ async function send(method: string, body?: unknown): Promise<{ ok: boolean; data
   }
 }
 
-export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
+/* course: whose notes (notes.ts NOTES_COURSES); AI Fluent unless named. */
+export function useNotes(live: boolean, initial?: NoteRow[], course: NotesCourse = "ai-fluent"): NotesStore {
+  const url = notesUrl(course);
   const [notes, setNotes] = useState<NoteRow[] | null>(initial ?? (live ? null : []));
   const [error, setError] = useState<string | null>(null);
   const loading = useRef(false);
@@ -43,14 +44,14 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
   const load = useCallback(() => {
     if (!live || loading.current || notes !== null) return;
     loading.current = true;
-    void send("GET").then(({ ok, data }) => {
+    void send(url, "GET").then(({ ok, data }) => {
       loading.current = false;
       if (ok && Array.isArray(data.notes)) {
         setNotes(data.notes as NoteRow[]);
         setError(null);
       } else setError("Your notes did not load. Close this and open it again.");
     });
-  }, [live, notes]);
+  }, [live, notes, url]);
 
   const create = useCallback(
     async (n: NewNote): Promise<{ note: NoteRow | null; error: string | null }> => {
@@ -70,7 +71,7 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
         setError(null);
         return { note: row, error: null };
       }
-      const { ok, data } = await send("POST", { ...n, body });
+      const { ok, data } = await send(url, "POST", { ...n, body });
       if (!ok || !data.note) {
         const why = typeof data.error === "string" && data.error === NOTES_FULL ? NOTES_FULL : NOT_SAVED;
         setError(why);
@@ -82,7 +83,7 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
       setError(null);
       return { note: row, error: null };
     },
-    [live, notes],
+    [live, notes, url],
   );
 
   const update = useCallback(
@@ -93,7 +94,7 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
         setNotes((all) => (all ?? []).map((x) => (x.id === id ? { ...x, body, updatedAt: new Date().toISOString() } : x)));
         return true;
       }
-      const { ok, data } = await send("PATCH", { id, body });
+      const { ok, data } = await send(url, "PATCH", { id, body });
       if (!ok || !data.note) {
         setError(NOT_SAVED);
         return false;
@@ -103,13 +104,13 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
       setError(null);
       return true;
     },
-    [live],
+    [live, url],
   );
 
   const remove = useCallback(
     async (id: string): Promise<boolean> => {
       if (live) {
-        const { ok } = await send("DELETE", { id });
+        const { ok } = await send(url, "DELETE", { id });
         if (!ok) {
           setError("That did not delete. Check your connection and try again.");
           return false;
@@ -119,7 +120,7 @@ export function useNotes(live: boolean, initial?: NoteRow[]): NotesStore {
       setError(null);
       return true;
     },
-    [live],
+    [live, url],
   );
 
   return { notes, error, load, create, update, remove };

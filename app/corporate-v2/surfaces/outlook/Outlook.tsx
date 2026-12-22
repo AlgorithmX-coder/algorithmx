@@ -545,7 +545,7 @@ function HomeRibbon({
 function MessageRibbon({ end }: { end?: ReactNode }) {
   return (
     <>
-      <span className="ibo-rb olx-split" data-k="paste" title="Paste">
+      <span className="ibo-rb olx-paste" data-k="paste" title="Paste">
         <span className="ibo-rb-ico">
           <Fx n="clipboard_paste_20_regular" s={20} />
         </span>

@@ -6,7 +6,7 @@
  * (app/desk-ready/v2/win11), resized to the real pixels on screen. */
 
 import "./desktop.css";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AppIcon, Caption, ExplorerIcon, Fl, Wallpaper, WindowsLogo } from "./icons";
 
 export type DeskApp = "outlook" | "teams";
@@ -109,17 +109,48 @@ export function Desktop({
 }
 
 /** A maximised Windows 11 window: the app draws its own title bar and the
- * caption buttons sit at its right end. */
-export function WinCaps() {
+ * caption buttons sit at its right end. Drawn only, unless the caller
+ * passes onMinimise or onClose: then that button works (UAT 12-22). */
+export function WinCaps({ onMinimise, onClose }: { onMinimise?: () => void; onClose?: () => void } = {}) {
+  const live = (label: string, fn?: () => void) =>
+    fn
+      ? {
+          role: "button",
+          tabIndex: 0,
+          "aria-label": label,
+          title: label,
+          onClick: fn,
+          onKeyDown: (e: KeyboardEvent<HTMLSpanElement>) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fn();
+            }
+          },
+        }
+      : { "aria-hidden": true, "data-sim-label": label };
+  if (!onMinimise && !onClose)
+    return (
+      <div className="ibw-caps" aria-hidden="true">
+        <span className="ibw-cap" data-sim-label="Minimise">
+          <Caption.min />
+        </span>
+        <span className="ibw-cap" data-sim-label="Maximise">
+          <Caption.restore />
+        </span>
+        <span className="ibw-cap" data-cap="close" data-sim-label="Close">
+          <Caption.close />
+        </span>
+      </div>
+    );
   return (
-    <div className="ibw-caps" aria-hidden="true">
-      <span className="ibw-cap" data-sim-label="Minimise">
+    <div className="ibw-caps">
+      <span className="ibw-cap" {...live("Minimise", onMinimise)}>
         <Caption.min />
       </span>
-      <span className="ibw-cap" data-sim-label="Maximise">
+      <span className="ibw-cap" aria-hidden="true" data-sim-label="Maximise">
         <Caption.restore />
       </span>
-      <span className="ibw-cap" data-cap="close" data-sim-label="Close">
+      <span className="ibw-cap" data-cap="close" {...live("Close", onClose)}>
         <Caption.close />
       </span>
     </div>

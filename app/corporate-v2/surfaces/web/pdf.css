@@ -34,6 +34,8 @@
 .pdx-hid .pdx-hit { color: #fff; }
 
 .pdx-lh { padding-bottom: 1.4em; margin-bottom: 1.6em; border-bottom: 0.17em solid #1d3557; color: #555; }
+.pdx-lh-mark { margin-bottom: 0.55em; line-height: 0; }
+.pdx-lh-mark img { display: inline-block; height: 3.4em; width: auto; }
 .pdx-lh-name { font-family: Georgia, "Times New Roman", serif; font-size: 1.75em; line-height: 1.25; color: #1d3557; margin-bottom: 0.2em; }
 .pdx-title { margin: 0 0 0.9em; font-size: 1.6em; line-height: 1.25; font-weight: 700; color: #1d3557; letter-spacing: 0.02em; }
 .pdx-h { margin: 1.3em 0 0.45em; font-size: 1em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #1d3557; }
