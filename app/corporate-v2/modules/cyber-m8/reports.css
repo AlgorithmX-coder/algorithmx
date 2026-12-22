@@ -429,6 +429,10 @@
 .cm8-log li[data-state="right"] {
   border-color: rgba(14, 122, 69, 0.3);
 }
+.cm8-log li[data-state="safe"] {
+  border-color: #d9a441;
+  background: var(--cv2-warn-soft);
+}
 .cm8-log li[data-state="wrong"] {
   border-color: rgba(166, 58, 8, 0.35);
   background: var(--cv2-crit-soft);

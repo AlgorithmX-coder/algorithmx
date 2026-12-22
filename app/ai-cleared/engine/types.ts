@@ -1522,6 +1522,9 @@ export interface ReportDetail {
   text: string;
   /* Useful to whoever acts on the report; false = noise, or harmful to send. */
   useful: boolean;
+  /* Harmful to send (a password, the live link, the personal data again):
+   * putting it in the report makes the report wrong, not just gappy. */
+  harmful?: boolean;
   why: string;
 }
 export interface ReportIncident {

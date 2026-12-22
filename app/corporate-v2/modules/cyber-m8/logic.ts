@@ -22,11 +22,13 @@ export type ReportGrade = "right" | "safe" | "wrong";
 
 /* ClearedPlayer.tsx line 203: right (the best route and the best move
  * meanwhile, every useful detail and none of the noise), safe (nothing
- * wrong, but a gap), or wrong (a route or a move that does harm). */
+ * wrong, but a gap), or wrong (a route, a move or a detail that does harm:
+ * a password in the report is wrong, never "safe", UAT 12-22). */
 export function reportVerdict(inc: ReportIncident, d: ReportDraft): ReportGrade {
   const route = d.route === undefined ? undefined : inc.route[d.route];
   const mean = d.meanwhile === undefined ? undefined : inc.meanwhile[d.meanwhile];
   if (!route || !mean || route.grade === "wrong" || mean.grade === "wrong") return "wrong";
+  if (d.details.some((i) => inc.details[i]?.harmful)) return "wrong";
   const exact = inc.details.every((x, i) => x.useful === d.details.includes(i));
   return route.grade === "best" && mean.grade === "best" && exact ? "right" : "safe";
 }
@@ -71,11 +73,32 @@ export function dayScore(rp: ReportsPractise, drafts: Record<number, ReportDraft
     sent: verdicts.filter((v) => v !== null).length,
     right: verdicts.filter((v) => v === "right").length,
     safe: verdicts.filter((v) => v === "safe").length,
+    wrong: verdicts.filter((v) => v === "wrong").length,
     total: rp.incidents.length,
   };
 }
-export function dayLine(s: { right: number; safe: number; total: number }): string {
-  return `${s.right} of ${s.total} reported right${s.safe ? `, and ${s.safe} safely but with a gap` : ""}.`;
+/* "3 of 4 reported right, and 1 not quite right." A report with a mistake
+ * is never counted as safe (UAT 12-22). */
+export function dayLine(s: { right: number; safe: number; wrong?: number; total: number }): string {
+  const rest = [s.safe ? `${s.safe} safely but with a gap` : "", s.wrong ? `${s.wrong} not quite right` : ""].filter(Boolean);
+  const tail = rest.length === 2 ? `, ${rest[0]}, and ${rest[1]}` : rest.length ? `, and ${rest[0]}` : "";
+  return `${s.right} of ${s.total} reported right${tail}.`;
+}
+
+/* The day's log: what fell short on one report, step by step, so a report
+ * that took the best route but missed elsewhere says where (UAT 12-22).
+ * The route's "Best" line is the screen's own; these are the rest: each
+ * detail that does not belong or was missed (in step 2's words), and the
+ * move while you waited if it was not the best. */
+export function gapsOf(inc: ReportIncident, d: ReportDraft, t: (s: string) => string = (s) => s): { k: string; text: string }[] {
+  const out: { k: string; text: string }[] = [];
+  inc.details.forEach((x, i) => {
+    const st = chipState(inc, d, i);
+    if (st === "wrong" || st === "missed") out.push({ k: CHIP_STATE[st], text: t(x.text) });
+  });
+  const mean = d.meanwhile === undefined ? undefined : inc.meanwhile[d.meanwhile];
+  if (mean && mean.grade !== "best") out.push({ k: "While you waited", text: `${t(mean.label)}. Best: ${t(bestOf(inc.meanwhile)?.label ?? "")}.` });
+  return out;
 }
 
 /* ---------- the real channel ---------- */

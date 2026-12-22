@@ -74,7 +74,7 @@ const BLOCK: TrackBlock = {
         ],
         details: [
           { text: "About 09:35: clicked a link in an email titled \"Mailbox almost full\"", useful: true, why: "When, and which email: IT can find the same message in every other inbox and pull it." },
-          { text: "The fake email, forwarded to the whole team as a warning", useful: false, why: "Forwarding it hands the live link to more people. Let IT warn everyone, and pull the email for you." },
+          { text: "The fake email, forwarded to the whole team as a warning", useful: false, harmful: true, why: "Forwarding it hands the live link to more people. Let IT warn everyone, and pull the email for you." },
           { text: "Typed my password and my authenticator code into the page", useful: true, why: "What you typed decides what IT does: with the code as well, they treat the account as taken over, not just at risk." },
           { text: "The page was on mailbox-quota-help.example", useful: true, why: "The address lets IT block the site for everyone at {{firm.name}}." },
           { text: "A long apology, and a promise it will never happen again", useful: false, why: "There is nothing to apologise for: reporting is the right thing. The facts help; the apology only slows the report down." },
@@ -154,7 +154,7 @@ const BLOCK: TrackBlock = {
         ],
         details: [
           { text: "The client contact list: 240 names, emails and phone numbers", useful: true, why: "What went, and how much of it: that decides how serious the breach is." },
-          { text: "A copy of the list, attached so {{firm.contact}} can see it", useful: false, why: "That sends the personal data again. Say where the list is saved instead; {{firm.contact}} can open it there." },
+          { text: "A copy of the list, attached so {{firm.contact}} can see it", useful: false, harmful: true, why: "That sends the personal data again. Say where the list is saved instead; {{firm.contact}} can open it there." },
           { text: "Sent at 11:14 to sam.patel@hartwellgroup.example", useful: true, why: "When, and the exact address: the firm can reach the right people at the other firm, and knows when the clock started." },
           { text: "Whose fault it is that the address filled itself in", useful: false, why: "Nobody is being blamed, you included. What went, where and when is all the report needs." },
           { text: "No reply yet, and I have not recalled or deleted anything", useful: true, why: "What you have and have not done since, so nobody acts on a wrong guess." },
@@ -288,7 +288,7 @@ const BLOCK: TrackBlock = {
             why: "IT can lock or wipe the laptop and sign it out of everything, but only once they know. Every hour it is missing is an hour someone else could try to get in. Module 4's rule.",
           },
           {
-            label: "Email IT from your phone, then call lost property",
+            label: "Email IT from your phone",
             desc: "And hope someone reads it tonight",
             grade: "ok",
             why: "Reported, which matters most. But an email may sit unread until the morning. Ring, so a person knows now.",
@@ -301,11 +301,11 @@ const BLOCK: TrackBlock = {
           },
         ],
         details: [
-          { text: "Work laptop LT-0417, last seen boarding the 17:52, missed at 18:20", useful: true, why: "What, where and when: IT finds the right device in seconds, and lost property knows which train." },
-          { text: "My laptop password, so IT can sign in and check it", useful: false, why: "Never put a password in any report, to anyone. IT does not need it to lock or wipe the laptop." },
+          { text: "Work laptop LT-0417, last seen boarding the 17:52, missed at 18:20", useful: true, why: "What, where and when: IT finds the right device in seconds, and knows how long it has been missing." },
+          { text: "My laptop password, so IT can sign in and check it", useful: false, harmful: true, why: "Never put a password in any report, to anyone. IT does not need it to lock or wipe the laptop." },
           { text: "Screen lock on, but signed in to email and the client folders", useful: true, why: "What it can reach decides how urgent the lock is, and which passwords IT resets." },
           { text: "Whose fault it is that the rack was so far from the seat", useful: false, why: "Nobody is blamed. Facts only, and quickly." },
-          { text: "I am ringing the train company's lost property next", useful: true, why: "What you are doing about it, so IT knows to expect a reference and nobody rings twice." },
+          { text: "I have not done anything else about it yet", useful: true, why: "What you have done since, so IT knows where things stand and nobody acts on a wrong guess." },
         ],
         meanwhile: [
           {
@@ -334,7 +334,7 @@ const BLOCK: TrackBlock = {
           via: "by phone, at 18:27",
           lines: [
             "\"My work laptop, LT-0417, is missing. I last saw it boarding the 17:52 and noticed at 18:20.\"",
-            "\"The screen lock was on, but it's signed in to my email and the client folders. I'm ringing lost property next.\"",
+            "\"The screen lock was on, but it's signed in to my email and the client folders. I haven't done anything else yet.\"",
           ],
         },
         after: [

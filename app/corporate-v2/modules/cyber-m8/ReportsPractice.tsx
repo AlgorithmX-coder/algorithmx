@@ -52,6 +52,7 @@ import {
   dayLine,
   dayScore,
   detailsCheck,
+  gapsOf,
   headline,
   linesOf,
   reportTime,
@@ -302,14 +303,23 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
               const v = s.verdicts[i];
               const best = bestOf(x.route);
               const last = x.after[x.after.length - 1];
+              /* UAT 12-22: "Best" only when the route was not the best,
+               * and what else fell short, so a gap is never unexplained */
+              const routeBest = dr.route !== undefined && x.route[dr.route].grade === "best";
               return (
-                <li key={i} data-state={v === "wrong" ? "wrong" : "right"}>
+                <li key={i} data-state={v ?? "wrong"}>
                   <span className="cm8-log-time">{clockOf(x.time)}</span>
                   <span className="cm8-log-body">
                     <b>{t(x.title)}</b>
                     {last && <small>{`${last.time} · ${t(last.text)}`}</small>}
                     <span>You: <b>{dr.route !== undefined ? t(x.route[dr.route].label) : "-"}</b></span>
-                    {v !== "right" && best && <span>Best: <b>{t(best.label)}</b></span>}
+                    {v !== "right" && !routeBest && best && <span>Best: <b>{t(best.label)}</b></span>}
+                    {v !== "right" &&
+                      gapsOf(x, dr, t).map((g, gi) => (
+                        <span key={gi}>
+                          {g.k}: <b>{g.text}</b>
+                        </span>
+                      ))}
                   </span>
                 </li>
               );
