@@ -15,8 +15,10 @@ import "./calls.css";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
+import { WinCaps } from "@/app/corporate-v2/inbox/Desktop";
 import { IPhone, IncomingCall as PhoneIncoming, InCall, LockScreen, type Caption } from "@/app/corporate-v2/surfaces/phone";
 import { IncomingCall as TeamsIncoming } from "@/app/corporate-v2/surfaces/teamscall/IncomingCall";
+import { Avatar } from "@/app/corporate-v2/surfaces/teamscall/parts";
 import { Meeting, type CallPerson, type CaptionLine, type MeetingPanel } from "@/app/corporate-v2/surfaces/teamscall/Meeting";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
 import { ToastStack } from "@/app/corporate-v2/surfaces/windows/Toast";
@@ -68,6 +70,10 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const [closed, setClosed] = useState<Record<number, true>>({});
   const [panel, setPanel] = useState<Record<number, MeetingPanel>>({});
   const [capsOff, setCapsOff] = useState<Record<number, boolean>>({});
+  /* Cyber Awareness: calls you ended yourself with End or Leave, and Teams'
+   * "You left" windows you have closed. */
+  const [hungUp, setHungUp] = useState<Record<number, true>>({});
+  const [dismissed, setDismissed] = useState<Record<number, true>>({});
 
   const drawn = useMemo(() => drawnPictures(calls, t), [calls, t]);
   const walks = useMemo(() => calls.map((c, i) => walkCall(c, paths[i] ?? [])), [calls, paths]);
@@ -86,6 +92,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const canAct = pickedUp && openTurn !== null && visible >= lines.length;
   const lastPick = [...walk.steps].reverse().find((s) => s.pick);
   const isClosed = !!closed[ci];
+  const leftCall = !!hungUp[ci];
 
   /* Captions come up one line at a time. */
   useEffect(() => {
@@ -99,9 +106,10 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
    * on the screen too. */
   useEffect(() => {
     if (summary || !walk.ended || !settled || isClosed) return;
-    const id = window.setTimeout(() => setClosed((all) => ({ ...all, [ci]: true })), 300);
+    /* A call you ended yourself holds "Call Ended" a moment first, as iOS does. */
+    const id = window.setTimeout(() => setClosed((all) => ({ ...all, [ci]: true })), leftCall ? 1600 : 300);
     return () => window.clearTimeout(id);
-  }, [summary, walk.ended, settled, isClosed, ci]);
+  }, [summary, walk.ended, settled, isClosed, ci, leftCall]);
 
   const answer = () => setAnswered((all) => ({ ...all, [ci]: true }));
   const respond = (oi: number) => {
@@ -113,10 +121,20 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const redButton = () => {
     /* Cyber Awareness: End and Leave work whenever the call is open, as on a
      * real phone (UAT 22 Dec); elsewhere once the choices are up. */
-    const open = manifest.course === "cyber-awareness" ? pickedUp : canAct;
+    const awareness = manifest.course === "cyber-awareness";
+    const open = awareness ? pickedUp : canAct;
     if (!open || openTurn === null) return;
     const oi = redButtonAt(call, openTurn);
     if (oi === null) return;
+    if (awareness) {
+      /* The call ends on the press, as in the real apps: your last words and
+       * the reply show in the coach, not on a call that is still open. */
+      const said = lines.length + 1 + (call.turns[openTurn].options[oi].reply ? 1 : 0);
+      setPaths((all) => ({ ...all, [ci]: [...(all[ci] ?? []), oi] }));
+      setTicks((all) => ({ ...all, [ci]: said + 1 }));
+      setHungUp((all) => ({ ...all, [ci]: true }));
+      return;
+    }
     /* as respond, without waiting for the choices */
     setPaths((all) => ({ ...all, [ci]: [...(all[ci] ?? []), oi] }));
     setTicks((all) => ({ ...all, [ci]: Math.max(all[ci] ?? 0, lines.length + 1) }));
@@ -226,6 +244,22 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
         {t(step.pick.why)}
       </div>
     ) : null;
+    /* A call you ended yourself: what was said as it ended, since the
+     * screen no longer shows it. */
+    const lastWords =
+      leftCall && step?.pick ? (
+        <div className="cm7-last">
+          <div className="cv2-label">{call.kind === "voice" ? "As you ended the call" : "As you left the call"}</div>
+          <p>
+            <b>You:</b> &ldquo;{t(step.pick.say)}&rdquo;
+          </p>
+          {step.pick.reply && (
+            <p>
+              <b>{t(call.caller)}:</b> &ldquo;{t(step.pick.reply)}&rdquo;
+            </p>
+          )}
+        </div>
+      ) : null;
     const then = step?.pick?.then ? (
       <div className="cm7-then">
         <div className="cv2-label">What happens</div>
@@ -249,6 +283,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
       body = (
         <>
           {context}
+          {lastWords}
           {verdict}
           {then}
           {ended && (
@@ -305,7 +340,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
       next: { label: at === total - 1 ? words.toSummary : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, t, setCoach, onComplete, onBack]);
+  }, [summary, at, ci, pickedUp, walks, replyIn, leftCall, canAct, openTurn, t, setCoach, onComplete, onBack]);
 
   /* ---------- the screen ---------- */
 
@@ -337,6 +372,24 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
           <TeamsIncoming caller={caller} trust={external ? "external" : undefined} kind="video" onVideo={answer} onAudio={answer} />
         </ToastStack>
       );
+    } else if (leftCall) {
+      if (!dismissed[ci])
+        windowEl = (
+          <div className="tmc cm7-left">
+            <div className="tmc-titlebar">
+              <span className="tmc-title">{caller}</span>
+              <WinCaps />
+            </div>
+            <div className="cm7-left-body" role="status">
+              <Avatar name={caller} s={64} />
+              <h3>You left the call</h3>
+              <p>{caller}</p>
+              <button type="button" onClick={() => setDismissed((all) => ({ ...all, [ci]: true }))}>
+                Dismiss
+              </button>
+            </div>
+          </div>
+        );
     } else if (!isClosed) {
       const lastWho = lines[visible - 1]?.who;
       const people: CallPerson[] = names.map((name, i) => ({
@@ -375,7 +428,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
     } else if (!isClosed) {
       const captions: Caption[] = lines.slice(0, visible).map((l) => ({ id: l.id, who: l.who === "you" ? "You" : shown.name, text: t(l.text) }));
       const last = lines[visible - 1];
-      screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} />;
+      screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} ended={leftCall} />;
     } else {
       statusLeft = "EE";
       screen = <LockScreen date={dated ? dated.lock : (LOCK_DATE[day] ?? LOCK_DATE.Fri)} time={clock.time} notifications={[]} />;

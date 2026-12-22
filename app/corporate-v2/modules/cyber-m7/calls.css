@@ -154,6 +154,57 @@
   color: var(--cv2-ink);
 }
 
+/* What was said as you ended the call yourself (Cyber Awareness). */
+.cm7-last {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cm7-last p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--cv2-ink);
+}
+
+/* Teams after Leave: the call window shows you have left. */
+.cm7-left-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+.cm7-left-body h3 {
+  margin: 10px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #242424;
+}
+.cm7-left-body p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tmc-text3);
+}
+.cm7-left-body button {
+  margin-top: 14px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  background: #fff;
+  color: #242424;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cm7-left-body button:hover {
+  background: #f5f5f5;
+}
+
 .cm7-opts {
   display: flex;
   flex-direction: column;
