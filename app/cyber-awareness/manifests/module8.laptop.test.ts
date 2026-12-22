@@ -15,6 +15,13 @@ describe("Module 8 practice: the laptop's details do not give step 3 away", () =
     for (const x of laptop.details) expect(`${x.text} ${x.why}`, x.text).not.toMatch(/lost property/i);
   });
 
+  it("offers no step 1 answer that does the step 3 move (ringing lost property)", () => {
+    for (const r of laptop.route) expect(`${r.label} ${r.desc ?? ""}`, r.label).not.toMatch(/(call|ring)\w* lost property/i);
+    const email = laptop.route.find((r) => r.label === "Email IT from your phone")!;
+    expect(email.grade, "same marking as before").toBe("ok");
+    expect(email.why).toMatch(/an email may sit unread until the morning/);
+  });
+
   it("still makes ringing lost property the best move while you wait", () => {
     const best = laptop.meanwhile.find((o) => o.grade === "best")!;
     expect(best.label).toMatch(/^Ring lost property/);

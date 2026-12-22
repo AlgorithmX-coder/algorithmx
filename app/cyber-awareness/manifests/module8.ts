@@ -288,7 +288,7 @@ const BLOCK: TrackBlock = {
             why: "IT can lock or wipe the laptop and sign it out of everything, but only once they know. Every hour it is missing is an hour someone else could try to get in. Module 4's rule.",
           },
           {
-            label: "Email IT from your phone, then call lost property",
+            label: "Email IT from your phone",
             desc: "And hope someone reads it tonight",
             grade: "ok",
             why: "Reported, which matters most. But an email may sit unread until the morning. Ring, so a person knows now.",
