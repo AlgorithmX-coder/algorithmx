@@ -43,6 +43,12 @@ import {
   PAST,
   requestOfRunItem,
   RESULT,
+  asksFirst,
+  JUDGE_LABEL,
+  JUDGE_Q,
+  judgedLine,
+  SAYS,
+  SKIPPED_NOTE,
   runItemId,
   summaryLine,
   tally,
@@ -78,6 +84,10 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const [picks, setPicks] = useState<Picks>({});
   const [focus, setFocus] = useState<number | null>(null);
   const [summary, setSummary] = useState(false);
+  /* What the learner said a comparison found ("r:c"), and whether each
+   * decision came before any check was taken (UAT 12-22). */
+  const [judge, setJudge] = useState<Record<string, "match" | "mismatch">>({});
+  const [noChecks, setNoChecks] = useState<Record<number, boolean>>({});
 
   const [desk, setDesk] = useState<Desk>("outlook");
   const [olModule, setOlModule] = useState<OutlookModule>("mail");
@@ -303,9 +313,18 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
 
   /* ---------- the coach ---------- */
   const ctx = useMemo(() => ({ addr: (i: number) => R[i].address, file: (i: number) => R[i].file, lauraAddress: w.lauraAddress }), [R, w.lauraAddress]);
-  const coachKey = JSON.stringify([ev, picks, focus, summary]);
+  /* A check is taken once it is done on the screen and, for a comparison,
+   * once the learner has said what they found. */
+  const done = (r: number, c: number) => checkTaken(r, c, ev, ctx) && (!asksFirst(R[r].checks[c].action) || !!judge[`${r}:${c}`]);
+  /* Whether a decision came before any check, recorded as it is made. */
   useEffect(() => {
-    const taken = (r: number, c: number) => checkTaken(r, c, ev, ctx);
+    const fresh = R.map((_, i) => i).filter((i) => picks[i] && !(i in noChecks));
+    if (fresh.length) setNoChecks((s) => Object.fromEntries([...Object.entries(s), ...fresh.map((i) => [i, !R[i].checks.some((_, c) => done(i, c))])]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picks]);
+  const coachKey = JSON.stringify([ev, picks, focus, summary, judge, noChecks]);
+  useEffect(() => {
+    const taken = done;
     const totals = (
       <dl className="pm6-run" aria-label="This week's payment run">
         <div>
@@ -418,7 +437,8 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     const inRun = IN_RUN.includes(i);
     const n = nextUndecided(t.total, picks, i);
     const takenCount = rq.checks.filter((_, c) => taken(i, c)).length;
-    const h = pick ? headline(pq, i, pick, label) : null;
+    const none = !!pick && (noChecks[i] ?? takenCount === 0);
+    const h = pick ? headline(pq, i, pick, label, none) : null;
 
     const checks = (
       <div className="pm6-checks">
@@ -429,8 +449,12 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
           {rq.checks.map((c, ci) => {
             const on = taken(i, ci);
             const coachOnly = COACH_CHECKS.includes(`${i}:${ci}`);
+            const key = `${i}:${ci}`;
+            /* Compared on the screen, not yet said: ask before showing. */
+            const ask = !on && asksFirst(c.action) && checkTaken(i, ci, ev, ctx);
+            const said = judge[key];
             return (
-              <li key={ci} className="pm6-check" data-taken={on} data-result={on ? c.result : undefined} data-coach={coachOnly && !on}>
+              <li key={ci} className="pm6-check" data-taken={on} data-result={on ? c.result : undefined} data-coach={coachOnly && !on} data-ask={ask || undefined} data-says={on && SAYS[key] ? "true" : undefined}>
                 {coachOnly && !on ? (
                   /* Nowhere on the screen to take this one: the coach does. */
                   <button type="button" className="cv2-btn pm6-check-btn" onClick={() => add("coach", `${i}:${ci}`)}>
@@ -439,10 +463,28 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
                 ) : (
                   <div className="pm6-check-h">
                     <span>{fill(c.action)}</span>
-                    {on && <span className="pm6-res">{RESULT[c.result]}</span>}
+                    {on && <span className="pm6-res">{SAYS[key] ?? RESULT[c.result]}</span>}
                   </div>
                 )}
-                {on ? <p>{fill(c.found)}</p> : !coachOnly && <small>{WHERE[`${i}:${ci}`]}</small>}
+                {ask ? (
+                  <div className="pm6-judge" role="group" aria-label={JUDGE_Q}>
+                    <small>{JUDGE_Q}</small>
+                    <div>
+                      {(["match", "mismatch"] as const).map((v) => (
+                        <button key={v} type="button" className="cv2-btn" onClick={() => setJudge((j) => (j[key] ? j : { ...j, [key]: v }))}>
+                          {JUDGE_LABEL[v]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : on ? (
+                  <>
+                    {said && <p className="pm6-said" data-right={said === c.result}>{judgedLine(said, c.result)}</p>}
+                    <p>{fill(c.found)}</p>
+                  </>
+                ) : (
+                  !coachOnly && <small>{WHERE[`${i}:${ci}`]}</small>
+                )}
               </li>
             );
           })}
@@ -473,6 +515,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
       pick && h ? (
         <div className={`cv2-fb ${h.tone}`} role="status" aria-live="polite">
           <b className="h">{h.text}</b>
+          {none && <p className="pm6-p pm6-skip">{SKIPPED_NOTE}</p>}
           <p className="pm6-p">{fill(rq.outcomes[pick])}</p>
           <p className="pm6-p pm6-why">{fill(rq.why)}</p>
         </div>
