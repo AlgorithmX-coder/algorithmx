@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LEARNER, byApp, initials, type Learner, type Msg } from "./data";
 import { WinCaps } from "./Desktop";
 import { AppIcon, Fl, PdfFile } from "./icons";
+import { useFlyout } from "./flyout";
 
 export type Folder = "inbox" | "deleted" | "junk";
 export type OutlookView = { folder: Folder; open: number | null; pane: boolean };
@@ -605,6 +606,9 @@ function Reading({
 
 function MoreMenu({ onReport }: { onReport: (how: "phishing" | "junk") => void }) {
   const [sub, setSub] = useState(false);
+  /* Report's submenu is placed beside the menu, whole and on top of the
+   * email list, not clipped by the reading pane (flyout.ts). */
+  const flyout = useFlyout(sub);
   return (
     <div className="ibo-menu ibo-menu-right" role="menu">
       <span className="ibo-mi" aria-disabled="true">
@@ -633,7 +637,7 @@ function MoreMenu({ onReport }: { onReport: (how: "phishing" | "junk") => void }
         Flag
       </span>
       <i className="ibo-mi-sep" />
-      <span className="ibo-mi-wrap" onPointerEnter={() => setSub(true)} onPointerLeave={() => setSub(false)}>
+      <span className="ibo-mi-wrap" ref={flyout.row} onPointerEnter={() => setSub(true)} onPointerLeave={() => setSub(false)}>
         <button type="button" role="menuitem" className="ibo-mi" aria-haspopup="menu" aria-expanded={sub} onClick={() => setSub(!sub)}>
           <span className="ibo-red">
             <Fl n="shield_error_20_regular" s={20} />
@@ -642,7 +646,7 @@ function MoreMenu({ onReport }: { onReport: (how: "phishing" | "junk") => void }
           <Fl n="chevron_right_12_regular" s={12} className="ibo-mi-chev" />
         </button>
         {sub && (
-          <div className="ibo-menu ibo-submenu" role="menu">
+          <div className="ibo-menu ibo-submenu" role="menu" ref={flyout.fly} style={flyout.style}>
             <button type="button" role="menuitem" className="ibo-mi" onClick={() => onReport("phishing")}>
               <span className="ibo-red">
                 <Fl n="shield_error_20_regular" s={20} />

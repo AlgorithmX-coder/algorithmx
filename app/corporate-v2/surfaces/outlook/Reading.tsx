@@ -14,6 +14,7 @@ import { AttachmentChip, Av } from "./bits";
 import { ContactCard } from "./ContactCard";
 import { SummarizeButton, SummaryCard } from "./Copilot";
 import { Fx } from "./icons";
+import { useFlyout } from "@/app/corporate-v2/inbox/flyout";
 import type { MailItem, MailLink, OutlookCopilot, Person, Recipient, ReportHow } from "./types";
 
 export type CardState = { address: string; full: boolean } | null;
@@ -274,6 +275,9 @@ export function Reading({
  * Report opens its own submenu. */
 export function MoreMenu({ onReport }: { onReport: (how: ReportHow) => void }) {
   const [sub, setSub] = useState(false);
+  /* Report's submenu is placed beside the menu, whole and on top of the
+   * email list, not clipped by the reading pane (inbox/flyout.ts). */
+  const flyout = useFlyout(sub);
   return (
     <div className="ibo-menu ibo-menu-right" role="menu">
       <span className="ibo-mi" aria-disabled="true">
@@ -302,7 +306,7 @@ export function MoreMenu({ onReport }: { onReport: (how: ReportHow) => void }) {
         Flag
       </span>
       <i className="ibo-mi-sep" />
-      <span className="ibo-mi-wrap" onPointerEnter={() => setSub(true)} onPointerLeave={() => setSub(false)}>
+      <span className="ibo-mi-wrap" ref={flyout.row} onPointerEnter={() => setSub(true)} onPointerLeave={() => setSub(false)}>
         <button type="button" role="menuitem" className="ibo-mi" aria-haspopup="menu" aria-expanded={sub} onClick={() => setSub(!sub)}>
           <span className="ibo-red">
             <Fx n="shield_error_20_regular" s={20} />
@@ -311,7 +315,7 @@ export function MoreMenu({ onReport }: { onReport: (how: ReportHow) => void }) {
           <Fx n="chevron_right_12_regular" s={12} className="ibo-mi-chev" />
         </button>
         {sub && (
-          <div className="ibo-menu ibo-submenu" role="menu">
+          <div className="ibo-menu ibo-submenu" role="menu" ref={flyout.fly} style={flyout.style}>
             <ReportItems onReport={onReport} />
           </div>
         )}
