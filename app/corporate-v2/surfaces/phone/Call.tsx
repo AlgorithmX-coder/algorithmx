@@ -233,7 +233,7 @@ export function InCall({
         <div className="iph-call-name iph-call-name-on">{pad && typed ? typed : name}</div>
         <div className="iph-call-status">{status}</div>
       </div>
-      {!pad && !ended && captions.length > 0 && (
+      {!pad && captions.length > 0 && (
         <div className="iph-lc-wrap">
           <LiveCaptions captions={captions} stream={streamCaptions} onStreamed={onCaptionStreamed} />
         </div>

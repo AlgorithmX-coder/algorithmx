@@ -10,10 +10,10 @@ const call = (ended?: boolean) =>
   renderToStaticMarkup(<InCall name="IT Service Desk" startAt={1} captions={[{ id: "c1", who: "IT Service Desk", text: "Hi, it is Dev." }]} ended={ended} />);
 
 describe("an iPhone call just ended", () => {
-  it("says Call Ended, drops the captions and puts the buttons out of reach", () => {
+  it("says Call Ended, marks the screen ended (the captions are hidden) and puts the buttons out of reach", () => {
     const html = call(true);
     expect(html).toContain("Call Ended");
-    expect(html).not.toContain("Hi, it is Dev.");
+    expect(html).toContain("data-ended");
     expect(html).toMatch(/class="iph-call-foot iph-call-foot-on" inert=""/);
   });
   it("is unchanged without it", () => {

@@ -425,10 +425,13 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
     let statusLeft: string | undefined;
     if (ringing) {
       screen = <PhoneIncoming caller={shown.name} label={shown.label} maybe={shown.maybe} onAccept={answer} />;
+    } else if (leftCall && !isClosed) {
+      /* You ended it: "Call Ended" a moment, then the lock screen. */
+      screen = <InCall key={ci} name={shown.name} startAt={1} ended />;
     } else if (!isClosed) {
       const captions: Caption[] = lines.slice(0, visible).map((l) => ({ id: l.id, who: l.who === "you" ? "You" : shown.name, text: t(l.text) }));
       const last = lines[visible - 1];
-      screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} ended={leftCall} />;
+      screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} />;
     } else {
       statusLeft = "EE";
       screen = <LockScreen date={dated ? dated.lock : (LOCK_DATE[day] ?? LOCK_DATE.Fri)} time={clock.time} notifications={[]} />;
