@@ -26,11 +26,11 @@ import { OutlookSurface, type ComposeHandlers, type MailFolder, type MailItem, t
 import { ExcelSurface, type XlSheet } from "@/app/corporate-v2/surfaces/excel/Excel";
 import { OneDriveFiles, PdfViewer, ShareDialog, type ShareState } from "@/app/corporate-v2/surfaces/web";
 import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
+import { applyLine, fixInDialog, shareCopyPick } from "./logic";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
 import { ExcelMark } from "@/app/desk-ready/v2/win11/excel/xlIcons";
 import { attachmentOf, draftItem, draftOf, hiddenIndex, oneDriveFiles, pdfHasBoxes, pdfOf, sentItem, shareOf, workbookOf, type Ctx } from "./content";
 import { addressFor, bestLabel, countIn, domainOf, headlineFor, outboxVerdict, partOf, pickLabel, shareChange, TONE, type OutboxPick } from "./logic";
-import { applyLine, fixInDialog, shareCopyPick } from "./logic";
 
 type Desk = "outlook" | "edge" | "excel";
 
