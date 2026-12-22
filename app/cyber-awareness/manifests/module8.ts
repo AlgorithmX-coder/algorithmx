@@ -472,7 +472,8 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           tag: "A reported case",
           tint: "warn",
           body: "Your report may be the first sign that an attack has got past the filters.",
-          detail: "The NCSC describes a firm of around 4,000 staff that received 1,800 malicious emails posing as an urgent invoice. Filters stopped 1,750. Of the 50 that reached inboxes, 25 were reported, some of them after a click, and those reports were the first sign the attack had got through. 14 were clicked; 13 failed on up-to-date devices, and the one infected device was seized, investigated and cleaned within a few hours.",
+          summary: "50 of 1,800 phish got past the filters; staff reports caught them.",
+          detail: "The NCSC describes an organisation of about 4,000 staff that got 1,800 malicious emails posing as an urgent invoice. Of the 50 that reached inboxes, 25 were reported, some after a click: the first sign of the attack. 14 were clicked; 13 failed on up-to-date devices, and the one infected device was seized, investigated and cleaned within a few hours.",
           sources: [SOURCES.ncscPhishing],
         },
         {

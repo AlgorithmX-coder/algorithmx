@@ -290,7 +290,8 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           tag: "UK Finance",
           tint: "crit",
           body: "£41.3m lost to invoice and mandate scams in a single year.",
-          detail: "UK Finance's Annual Fraud Report 2026 counts 2,305 invoice and mandate scam cases in 2025, with £41.3m lost: criminals posing as a supplier, a builder or a conveyancing solicitor and claiming the bank details have changed, often by intercepting emails or getting into an email account. 68% of those losses, £28m, came from business accounts, where large genuine payments are routine and a fake one is harder to spot. CEO fraud, where the criminal poses as a senior person, cost £5.6m, with the highest average loss of any scam type: just over £28,000 a case.",
+          summary: "2,305 cases; 68% from business accounts; CEO fraud costliest per case.",
+          detail: "UK Finance's Annual Fraud Report 2026 counts 2,305 invoice and mandate scam cases in 2025: criminals posing as a supplier, a builder or a conveyancing solicitor and claiming the bank details have changed, often by intercepting emails or getting into an email account. Of the £41.3m lost, 68% (£28m) came from business accounts, where large genuine payments are routine and a fake one is harder to spot. CEO fraud cost £5.6m, the highest average loss of any scam type: just over £28,000 a case.",
           sources: [SOURCES.ukf2026],
         },
         {
@@ -392,7 +393,8 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           tag: "Every change",
           tint: "ok",
           body: "Any new or changed bank details, checked by phone on a number from before the request.",
-          detail: "The National Crime Agency's advice to firms in March 2026: check for any change to invoice or bank details, or pressure to pay urgently; verify by calling the genuine supplier on a number you have used before; and never transfer money until you are sure the details are right. It quoted Report Fraud figures: £3.9m lost to invoice fraud in September 2025 alone, from 83 cases, more than £47,000 each on average. The NCSC likewise advises checking important email requests through a second type of communication, such as a phone call.",
+          summary: "Call a known number first: invoice fraud took £3.9m in one month.",
+          detail: "The National Crime Agency's advice to businesses in March 2026: watch for any change to invoice or bank details, or pressure to pay urgently; verify by calling the genuine supplier on a number you have used before; and never transfer money until you are sure the details are right. It quoted Report Fraud figures: £3.9m lost to invoice fraud in September 2025 alone, from 83 cases, over £47,000 each on average. The NCSC also advises checking important email requests another way, such as a phone call.",
           sources: [SOURCES.nca, SOURCES.ncscPhishing],
         },
         {

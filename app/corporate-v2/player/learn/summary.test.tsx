@@ -68,8 +68,9 @@ describe("Cyber Awareness summaries", () => {
     }
   });
 
-  it("include every real case the first modules report", () => {
+  it("include every long real case the course reports", () => {
     const titles = summed.map(({ c }) => c.title);
     for (const want of ["Marks & Spencer, 2025", "Arup, 2024", "Uber, 2022", "The British Library, 2023", "Synnovis, 2024"]) expect(titles).toContain(want);
+    for (const want of ["Police Service of Northern Ireland, 2023", "Central YMCA, 2024", "UK losses, 2025", "WPP, 2024", "Ferrari, 2024", "One phish, many inboxes"]) expect(titles).toContain(want);
   });
 });
