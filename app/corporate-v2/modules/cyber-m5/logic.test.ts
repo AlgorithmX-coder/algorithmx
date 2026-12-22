@@ -146,6 +146,20 @@ describe("what the apps show", () => {
     expect(workbookOf(items[0], false).filter((s) => s.hidden)).toHaveLength(0);
   });
 
+  it("fills the Lindell budget under Income and Outgoings, with totals that add up (UAT 12-22)", () => {
+    const [budget, ...rest] = workbookOf(items[0], false);
+    expect(rest).toHaveLength(0);
+    const rows = budget.rows.map((r) => r.map((c) => (typeof c === "string" ? c : c.v ?? c.n)));
+    const at = (label: string) => rows.findIndex((r) => r[0] === label);
+    const sum = (from: number, to: number) => rows.slice(from, to).reduce((a, r) => a + Number(r[1] ?? 0), 0);
+    const inc = at("Income"), tInc = at("Total income"), out = at("Outgoings"), tOut = at("Total outgoings");
+    expect(tInc - inc).toBeGreaterThan(2);
+    expect(tOut - out).toBeGreaterThan(4);
+    expect(rows[tInc][1]).toBe(sum(inc + 1, tInc));
+    expect(rows[tOut][1]).toBe(sum(out + 1, tOut));
+    expect(rows[at("Left over")][1]).toBe(Number(rows[tInc][1]) - Number(rows[tOut][1]));
+  });
+
   it("draws the boxes over the manifest's words, and removes the words once fixed", () => {
     const text = (fixed: boolean) =>
       pdfOf(items[4], ctx, fixed)[0].blocks.flatMap((b) => (b.t === "p" ? [b.text] : [])).join(" ");

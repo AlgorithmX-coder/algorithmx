@@ -625,6 +625,11 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
         onActivate={setSheet}
         onUnhide={onUnhide}
         onHide={onHide}
+        onMinimise={() => setDesk("outlook")}
+        onClose={() => {
+          setDesk("outlook");
+          setBook(null);
+        }}
       />
     );
   } else if (desk === "edge") {
