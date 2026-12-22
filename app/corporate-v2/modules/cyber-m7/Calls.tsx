@@ -64,16 +64,16 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const [at, setAt] = useState(0);
   const [answered, setAnswered] = useState<Record<number, true>>({});
   const [paths, setPaths] = useState<Record<number, number[]>>({});
+  /* Cyber Awareness: calls you ended yourself with End or Leave, and Teams'
+   * "You left" windows you have closed. */
+  const [hungUp, setHungUp] = useState<Record<number, true>>({});
+  const [dismissed, setDismissed] = useState<Record<number, true>>({});
   /* How far through each call's captions the screen has got: lines shown,
    * plus one once the newest has had time to be read. */
   const [ticks, setTicks] = useState<Record<number, number>>({});
   const [closed, setClosed] = useState<Record<number, true>>({});
   const [panel, setPanel] = useState<Record<number, MeetingPanel>>({});
   const [capsOff, setCapsOff] = useState<Record<number, boolean>>({});
-  /* Cyber Awareness: calls you ended yourself with End or Leave, and Teams'
-   * "You left" windows you have closed. */
-  const [hungUp, setHungUp] = useState<Record<number, true>>({});
-  const [dismissed, setDismissed] = useState<Record<number, true>>({});
 
   const drawn = useMemo(() => drawnPictures(calls, t), [calls, t]);
   const walks = useMemo(() => calls.map((c, i) => walkCall(c, paths[i] ?? [])), [calls, paths]);
@@ -340,7 +340,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
       next: { label: at === total - 1 ? words.toSummary : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summary, at, ci, pickedUp, walks, replyIn, leftCall, canAct, openTurn, t, setCoach, onComplete, onBack]);
+  }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, t, setCoach, onComplete, onBack]);
 
   /* ---------- the screen ---------- */
 
