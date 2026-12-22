@@ -311,7 +311,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
       columns: 2,
       cards: [
         {
-          title: "\"We've changed banks\"",
+          title: "“We've changed banks”",
           tint: "crit",
           body: "A supplier's email or letter: please pay our invoices to this new account.",
           detail: "This is mandate or invoice redirection fraud. The invoice is often real and expected; only the bank details are new. Take Five, the UK Finance campaign, advises querying any change to a company's payment details and confirming them with the company directly before you pay.",
@@ -334,7 +334,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           title: "A real mailbox, taken over",
           tint: "crit",
           body: "The address is genuine, because the account is.",
-          detail: "If a supplier's or a colleague's mailbox has been broken into, the fraud comes from their real address, in their style, on their letterhead. In a case reported in March 2020, a gang jailed at Southwark Crown Court had used malware to steal email logins, watched the accounts for large payments, then sent spoofed emails telling victims where to pay. Police linked 235 frauds between 2014 and 2019 to them, in a scheme reported to be worth around £10m, paid into about 100 UK accounts. No address check catches this; only a call to a number you already hold does.",
+          detail: "If a supplier's or a colleague's mailbox has been broken into, the fraud comes from their real address, in their style, on their letterhead. In a case reported in March 2020, a gang jailed at Southwark Crown Court had stolen email logins, watched for large payments, then told victims where to pay: 235 frauds, in a scheme reported to be worth around £10m. No address check catches this; only a call to a number you already hold does.",
           sources: [SOURCES.lawGazette, SOURCES.todaysConveyancer],
         },
         {
@@ -378,6 +378,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
         ],
       },
       revealLabel: "Show the check",
+      prompt: "What would you do instead? Decide, then press Show the check.",
       note: "Saying \"I will call you back on the number we have\" is always allowed, to a supplier or to a director. A genuine request survives the call.",
     },
     {

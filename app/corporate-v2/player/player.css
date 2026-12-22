@@ -133,6 +133,9 @@
     radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, #5744c9 9%, transparent), transparent 75%),
     linear-gradient(150deg, color-mix(in srgb, var(--cv2-accent) 8%, #fff), color-mix(in srgb, #5744c9 7%, #fff));
 }
+/* the slot with a question in it (a manifest prompt), centred in the fill */
+.cvp-tl-wait[data-ask="true"] { display: grid; place-items: center; padding: 18px 22px; }
+.cvp-tl-ask { margin: 0; max-width: 30ch; text-align: center; font: 600 16px/1.4 var(--cv2-display); color: var(--cv2-ink); }
 @media (prefers-reduced-motion: reduce) { .cvp-tl[data-tone="after"] { animation: none; } }
 
 /* ---- contact ---- */
