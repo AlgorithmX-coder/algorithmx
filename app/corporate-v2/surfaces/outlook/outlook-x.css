@@ -52,8 +52,11 @@
   color: var(--ibo-text3);
 }
 
-/* ---------- Message ribbon ---------- */
-.olx-split {
+/* ---------- Message ribbon ----------
+   Paste is olx-paste, not olx-split: olx-split is the drag handle between
+   the list and the reading pane (8px wide, -8px margins, hidden on a
+   phone), which squashed Paste under the font box (UAT 12-22). */
+.olx-paste {
   gap: 2px;
   padding: 0 6px;
 }
@@ -913,6 +916,10 @@
     min-width: 0;
   }
   .olx .olx-split {
+    display: none;
+  }
+  /* Paste gives its room to the formatting buttons, as before (UAT 12-22) */
+  .olx .olx-paste {
     display: none;
   }
   .olx .ibo-panes[data-show="read"] .olx-back {

@@ -24,6 +24,13 @@ describe("the CSS", () => {
     const at = x.indexOf("@container olxmain (max-width: 540px)");
     expect(x.slice(at, at + 900)).toMatch(/\.olx \.olx-split \{\s*display: none;/);
   });
+  it("keeps the handle's class off the Message ribbon's Paste button (UAT 12-22)", () => {
+    const tsx = readFileSync("app/corporate-v2/surfaces/outlook/Outlook.tsx", "utf8");
+    const paste = tsx.match(/<span className="([^"]*)" data-k="paste"/);
+    expect(paste?.[1].split(" ")).toContain("olx-paste");
+    expect(paste?.[1].split(" ")).not.toContain("olx-split");
+    expect(x).toMatch(/\.olx-paste \{\s*gap: 2px;/);
+  });
   it("stacks the message header on a thin reading pane", () => {
     expect(x).toMatch(/\.olx \.ibo-read \{\s*container: olxread \/ inline-size;/);
     expect(x).toMatch(/@container olxread \(max-width: 440px\)/);
