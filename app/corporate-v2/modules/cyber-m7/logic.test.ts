@@ -59,6 +59,32 @@ describe("the red button", () => {
     );
   });
 
+  it("in Cyber Awareness offers every response, so the best one is always a choice (UAT 22 Dec items 40, 42, 44, 45)", () => {
+    CALLS.forEach((c) =>
+      c.turns.forEach((tn, ti) => {
+        const opts = coachOptionsAt(c, ti, true);
+        expect(opts).toEqual(tn.options.map((_, i) => i));
+        /* the best response the verdict names is on the list */
+        const best = tn.options.findIndex((o) => o.grade === "best");
+        expect(opts).toContain(best);
+        /* and the red button still gives the hang-up */
+        const h = hangUpAt(c, ti);
+        if (h !== null) expect(opts).toContain(h);
+      }),
+    );
+    const labels = (name: string, ti: number) => {
+      const c = CALLS[byCaller(name, name === "Helen Ashworth" ? false : undefined)];
+      return coachOptionsAt(c, ti, true).map((i) => c.turns[ti].options[i].label);
+    };
+    /* the tester's cases */
+    expect(labels("Dev Sharma", 0)).toContain("Call the service desk back");
+    expect(labels("Dev Sharma", 1)).toContain("Hang up and ring the desk yourself");
+    expect(labels("Helen Ashworth", 1)).toContain("End the call and ring Helen's usual number");
+    expect(labels("Marcus Reid", 0)).toContain("Ring his usual mobile");
+    expect(labels("Marcus Reid", 1)).toContain("Hang up and ring his usual mobile");
+    expect(labels("Grace Mensah", 0)).toEqual(["Refuse and report a fake", "Call the service desk back", "Do it while she waits"]);
+  });
+
   it("never stands for a wrong hang-up (the genuine Helen's 'Hang up and report a deepfake')", () => {
     const c = CALLS[REAL_HELEN];
     const oi = redButtonAt(c, 0)!;

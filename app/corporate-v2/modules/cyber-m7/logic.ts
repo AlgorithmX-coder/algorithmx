@@ -77,9 +77,12 @@ export function redButtonAt(call: IncomingCall, turn: number): number | null {
 }
 
 /* The responses offered in the coach at a turn: every one, in manifest
- * order, except the one given with the red button. */
-export function coachOptionsAt(call: IncomingCall, turn: number): number[] {
-  const h = hangUpAt(call, turn);
+ * order, except the one given with the red button. With everyChoice
+ * (Cyber Awareness: the best answer is always one of the choices, UAT 22
+ * Dec), every one, the red button's included; the red button still gives
+ * it too. */
+export function coachOptionsAt(call: IncomingCall, turn: number, everyChoice = false): number[] {
+  const h = everyChoice ? null : hangUpAt(call, turn);
   return (call.turns[turn]?.options ?? []).map((_, i) => i).filter((i) => i !== h);
 }
 

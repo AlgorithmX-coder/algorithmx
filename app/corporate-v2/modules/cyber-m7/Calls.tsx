@@ -56,7 +56,7 @@ type Props = PracticeProps<CallsPractise> & {
   pictures?: CallerPictures;
 };
 
-export default function CallsPractice({ practise, learnerName, fill: t, setCoach, onComplete, onBack, pictures }: Props) {
+export default function CallsPractice({ practise, manifest, learnerName, fill: t, setCoach, onComplete, onBack, pictures }: Props) {
   const calls = practise.calls;
   const total = calls.length;
   const [at, setAt] = useState(0);
@@ -259,7 +259,9 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
         </>
       );
     } else {
-      const opts = openTurn === null ? [] : coachOptionsAt(call, openTurn);
+      /* Cyber Awareness offers every response as a choice, so the best one
+       * named in the feedback is always on the list (UAT 22 Dec). */
+      const opts = openTurn === null ? [] : coachOptionsAt(call, openTurn, manifest.course === "cyber-awareness");
       if (canAct) task = call.kind === "voice" ? "Choose what you do, or end the call with the red End button." : "Choose what you do, or end the call with Leave.";
       body = (
         <>

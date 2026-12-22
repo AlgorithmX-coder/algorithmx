@@ -69,7 +69,7 @@ const BLOCK: TrackBlock = {
                 reply: "Perfect, that's you sorted. Have a good day.",
                 then: "The link registered the caller's phone as your second factor. From now on, your sign-in prompts go to him.",
                 grade: "wrong",
-                why: "A real service desk never needs the code your phone shows: Module 3's rule. The voice sounded like Dev and the desk's number was on your screen, but a voice can be copied and caller ID can be faked. Hang up and ring the desk yourself.",
+                why: "A real service desk never needs the code your phone shows: Module 3's rule. The voice sounded like Dev and the desk's number was on your screen, but a voice can be copied and caller ID can be faked. Hang up and call the service desk back yourself.",
               },
               {
                 label: "Ask for it as a ticket",
@@ -96,7 +96,7 @@ const BLOCK: TrackBlock = {
                 say: "Fine, sorry. The code is 482 913.",
                 then: "The link registered the caller's phone as your second factor. From now on, your sign-in prompts go to him.",
                 grade: "wrong",
-                why: "A deadline and a threat to lock your account are pressure, not proof. A real service desk never needs the code your phone shows. End the call and ring the desk on a number you already hold.",
+                why: "Being hurried is pressure, not proof. A real service desk never needs the code your phone shows. End the call and ring the desk on a number you already hold.",
               },
               {
                 label: "Say no and leave it there",
@@ -112,7 +112,7 @@ const BLOCK: TrackBlock = {
                 reply: "Fine. But if you're locked out by lunchtime, don't blame me.",
                 then: "You dial 01632 960100 from the intranet. The desk has no alert on your account, and Dev is on leave this week. They ask you to tell {{firm.contact}}.",
                 grade: "best",
-                why: "A question he could not answer, then a threat: two tells. Dialling the desk yourself reaches the real one, whatever your screen showed.",
+                why: "He brushed your check aside and kept pushing: pressure, not proof. Dialling the desk yourself reaches the real one, whatever your screen showed.",
               },
             ],
           },
@@ -185,7 +185,7 @@ const BLOCK: TrackBlock = {
                 reply: "If this deal falls through, I'll remember who held it up.",
                 then: "You ring Helen's mobile from the firm directory. She answers at her desk upstairs: her phone was never stolen, she has been on no call, and there is no Kestrel deal. Tom is in a meeting downstairs. She asks you to tell {{firm.contact}}.",
                 grade: "best",
-                why: "Well held. Anger and blame are pressure, not proof. The number in the directory reached the real Helen in seconds.",
+                why: "Well held. \"I'll remember who held it up\" is pressure, not proof. The number in the directory reached the real Helen in seconds.",
               },
               {
                 label: "Leave the call and say nothing",
@@ -315,7 +315,7 @@ const BLOCK: TrackBlock = {
                 say: "OK, fine. I'll get them on the way home.",
                 then: "You spend £500. The codes are used within minutes, and Marcus has no idea what you mean in the morning.",
                 grade: "wrong",
-                why: "Small sums are chosen so that nobody checks. A dodged question and a borrowed phone were two tells. Ring the number you already hold.",
+                why: "Small sums are chosen so that nobody checks. A borrowed phone and an excuse for every check were the tells. Ring the number you already hold.",
               },
               {
                 label: "Say no and leave it there",
