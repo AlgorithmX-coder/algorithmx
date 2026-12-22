@@ -16,10 +16,11 @@
  *   the passkey sheet.
  * - Deny: "No, it's not me" in Authenticator (every one of the five when
  *   prompt bombing), or the sheet's Close.
- * - Report: a coach button. The real step is telling IT, which has no
- *   control on the phone.
- * The account alert has no control of its own, so its three answers are
- * in the coach. Every word of course content and every verdict comes from
+ * - Report: the real step is telling IT, which has no control on the
+ *   phone.
+ * The coach offers all three answers on every moment (coachActions), so
+ * picking one tests understanding; the account alert has no control of
+ * its own, so the coach is its only way to answer. Every word of course content and every verdict comes from
  * the manifest and the live player (ClearedPlayer.tsx, "phone" screen). */
 
 import "@/app/corporate-v2/inbox/inbox.css";
@@ -50,6 +51,7 @@ import {
   arrivalGap,
   arrivalsFor,
   authContext,
+  coachActions,
   firmDomain,
   isDeskMoment,
   isOwnSignIn,
@@ -413,15 +415,12 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
             <span className="cv2-label">{ev.time} · What you are doing</span>
             <p className="cv2-p">{fill(ev.doing)}</p>
           </div>
-          {!pick &&
-            (kind === "alert" ? (
-              <div className="cm3-acts">{pp.actions.map((a) => act(a.id))}</div>
-            ) : (
-              <div className="cm3-acts">
-                <p className="cm3-where">Answer on the phone, or report it here.</p>
-                {act("report")}
-              </div>
-            ))}
+          {!pick && (
+            <div className="cm3-acts">
+              {kind !== "alert" && <p className="cm3-where">Answer on the phone, or choose here.</p>}
+              {coachActions(pp).map(act)}
+            </div>
+          )}
         </>
       ),
       verdict: v ? { tone: v.tone, title: v.title, body: fill(ev.why) } : null,

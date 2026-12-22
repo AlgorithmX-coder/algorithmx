@@ -5,6 +5,7 @@ import {
   allPicked,
   arrivalsFor,
   authContext,
+  coachActions,
   firmDomain,
   isDeskMoment,
   isOwnSignIn,
@@ -111,5 +112,26 @@ describe("marking, in the live player's words", () => {
   it("number matching shows two digits", () => {
     expect(matchNumber(() => 0)).toBe("10");
     expect(matchNumber(() => 0.999)).toBe("99");
+  });
+});
+
+/* Tester, 22 Dec: every prompt offered only "Report it" in the coach, so
+ * the right answer was the only answer. Every moment now offers all three. */
+describe("the coach's answers", () => {
+  it("offers Approve, Deny and Report on every moment, report or not", () => {
+    expect(coachActions(pp)).toEqual(["approve", "deny", "report"]);
+    for (const e of pp.events) {
+      expect(coachActions(pp).length, e.time).toBeGreaterThanOrEqual(3);
+      for (const a of e.accept) expect(coachActions(pp), `${e.time}: the right answer is offered`).toContain(a);
+      expect(coachActions(pp).some((a) => !e.accept.includes(a)), `${e.time}: a wrong answer is offered too`).toBe(true);
+    }
+  });
+  it("still marks each answer as before", () => {
+    expect(verdictTitle(pp, ev("10:08"), "report").title).toBe("Correct.");
+    expect(verdictTitle(pp, ev("10:08"), "approve").tone).toBe("crit");
+    expect(verdictTitle(pp, ev("10:08"), "deny").tone).toBe("crit");
+    expect(verdictTitle(pp, ev("09:03"), "approve").title).toBe("Correct.");
+    expect(verdictTitle(pp, ev("09:03"), "report").tone).toBe("crit");
+    expect(verdictTitle(pp, ev("13:30"), "report").title).toMatch(/^That works too/);
   });
 });
