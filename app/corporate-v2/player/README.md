@@ -65,7 +65,7 @@ The player keeps the rest: the screen's heading as the coach title, the lead and
 
 ## Prove
 
-Every question, option and pass mark as written. The draw and the option shuffle are the live player's (`prove.ts`). The draw is random, so it happens after mount: the server and first client render share the authored order and Prove items stay hidden until drawn (no hydration mismatch for a learner who resumes on Prove). A `choose` item with a `sim` shows that tool at full size (`app/corporate-v2/tools`, in `BrowserFrame`, the sim's tool and tier) with the question in the coach. Without a `sim`, the question is a calm page and the options are in the coach. The result screen is worded exactly as the live player's.
+Every question, option and pass mark as written. The draw and the option shuffle are the live player's (`prove.ts`). On Cyber Awareness the shuffle also spreads the right answers over the letters, so no letter can pass on its own (`spreadsAnswers` in `resume.ts`). The draw is random, so it happens after mount: the server and first client render share the authored order and Prove items stay hidden until drawn (no hydration mismatch for a learner who resumes on Prove). A `choose` item with a `sim` shows that tool at full size (`app/corporate-v2/tools`, in `BrowserFrame`, the sim's tool and tier) with the question in the coach. Without a `sim`, the question is a calm page and the options are in the coach. The result screen is worded exactly as the live player's.
 
 ## The practice contract
 
