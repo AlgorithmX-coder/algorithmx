@@ -99,8 +99,8 @@ const BLOCK: TrackBlock = {
           },
           {
             label: "Unplug the laptop and switch it off",
-            grade: "ok",
-            why: "Not harmful, but only do it if IT asks. Switching off can lose what IT needs to see, and the danger here is your account, which lives online, not only the laptop.",
+            grade: "wrong",
+            why: "Do not pull the plug or switch off on your own: it can lose what IT needs to see, and the danger here is your account, which lives online, not only the laptop. Disconnect only if IT asks you to.",
           },
         ],
         model: {
