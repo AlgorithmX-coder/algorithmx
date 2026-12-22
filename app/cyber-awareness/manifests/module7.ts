@@ -17,9 +17,10 @@ import { everyDesk } from "./everyDesk";
  * Every figure and case is taken from the published pages linked on its
  * card, checked on 9 November 2026, and phrased as reported. Every person,
  * firm and number in the practice and the scenarios is invented: addresses
- * end in .example and phone numbers sit in Ofcom's drama ranges. Callers
- * are drawn (initials and shapes), never filmed or generated, and nothing
- * is heard: every call is a transcript. */
+ * end in .example and phone numbers sit in Ofcom's drama ranges. The faces
+ * on the video calls are pictures made for the course, of nobody real
+ * (cyber-m7/pictures.tsx), and nothing is heard: every call is a
+ * transcript. */
 
 const SOURCES = {
   starling: { label: "Starling Bank, 18 September 2024: Safe Phrases campaign, with its survey of 3,010 UK adults", href: "https://www.starlingbank.com/news/starling-bank-launches-safe-phrases-campaign" },
@@ -456,7 +457,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
       eyebrow: "Module 7 of 8 · about 15 minutes",
       heading: "It sounds like her. It looks like her. It may not be her.",
       lead: "AI lets criminals copy a voice, a face, a document or a writing style, quickly and cheaply. This module shows what has changed, why you cannot rely on spotting a fake by looking or listening, and the checks that work whatever the fake looks like. It is Module 6's call-back, against a harder test.",
-      note: "The cases come from published reports, linked on each card. Every person, firm and number in the practice is invented, and every caller is drawn, never filmed: nothing in this module is a real or generated face or voice.",
+      note: "The cases come from published reports, linked on each card. Every person, company and number in the practice is invented. The faces on the video calls are pictures made for this course and show nobody real, and nothing is heard: every call is shown as captions.",
       cta: "Show me what has changed",
     },
     {
@@ -498,7 +499,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           title: "Fake candidates",
           tint: "crit",
           body: "A remote hire, or a contractor, who is not who they say they are.",
-          detail: "US authorities report that North Korean IT workers used stolen and fake identities to get remote jobs at more than 100 US companies, and the FBI says some have used AI and face-swapping in video interviews. The security firm KnowBe4 reported in July 2024 that it hired one after four video interviews and a background check that passed on a stolen identity. His photo was an AI-altered stock image, and his new work laptop immediately started loading malware. KnowBe4 says no data was lost.",
+          detail: "US authorities report that North Korean IT workers used stolen and fake identities to get remote jobs at more than 100 US companies, some using AI face-swapping in video interviews. KnowBe4, a security company, hired one in 2024 after four video interviews. His new laptop started loading malware at once; KnowBe4 says no data was lost.",
           sources: [SOURCES.dojItWorkers, SOURCES.fbiItWorkers, SOURCES.knowbe4],
         },
         {
@@ -509,7 +510,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           sources: [SOURCES.fbiGenAi],
         },
       ],
-      note: "Using AI tools safely yourself is what AI Cleared covers. This module is the other side: AI in an attacker's hands.",
+      note: "Using AI tools safely yourself is covered in AI Cleared, our separate AI course. This module is the other side: AI in an attacker's hands.",
     },
     {
       kind: "cards",

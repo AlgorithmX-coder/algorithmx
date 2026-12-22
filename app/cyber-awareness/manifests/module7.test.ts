@@ -170,6 +170,17 @@ describe("Cyber Awareness module 7", () => {
     expect(allText.match(/Arup/g)?.length ?? 0, "Arup in one line at most").toBeLessThanOrEqual(1);
   });
 
+  it("says the video callers are pictures made for the course, and what AI Cleared is (UAT 22 Dec)", () => {
+    const intro = m7.learn[0];
+    expect(intro.kind).toBe("intro");
+    if (intro.kind !== "intro") return;
+    /* Helen and Tom are photos, so Learn 1 must not say every caller is drawn. */
+    expect(intro.note).not.toMatch(/drawn|never filmed|generated face/i);
+    expect(intro.note).toMatch(/pictures made for this course/);
+    const six = m7.learn.find((l) => l.kind === "cards" && /cheap to fake/.test(l.heading));
+    expect(six?.kind === "cards" && six.note).toMatch(/AI Cleared, our separate AI course/);
+  });
+
   it("keeps everything invented clearly fictional", () => {
     /* Outside the source links, every domain a learner reads is invented. */
     const readable = strings(JSON.parse(JSON.stringify(m7, (k, v) => (k === "sources" ? undefined : v)))).join("\n");
