@@ -71,7 +71,7 @@ const BLOCK: TrackBlock = {
         kind: "email",
         title: "Opening hours over the holidays",
         meant: "Tell all 40 of your clients when the office closes and reopens over the holidays.",
-        cls: "I",
+        cls: "P",
         parts: [
           {
             id: "to",

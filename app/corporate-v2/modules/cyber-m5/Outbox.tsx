@@ -29,7 +29,7 @@ import { PDF_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { AppIcon } from "@/app/corporate-v2/inbox/icons";
 import { ExcelMark } from "@/app/desk-ready/v2/win11/excel/xlIcons";
 import { attachmentOf, draftItem, draftOf, hiddenIndex, oneDriveFiles, pdfHasBoxes, pdfOf, sentItem, shareOf, workbookOf, type Ctx } from "./content";
-import { addressFor, bestLabel, countIn, domainOf, headlineFor, outboxVerdict, partOf, pickLabel, shareChange, TONE, type OutboxPick } from "./logic";
+import { addressFor, bestLabel, countIn, domainOf, headlineFor, listMark, outboxVerdict, partOf, pickLabel, shareChange, TONE, type OutboxPick } from "./logic";
 
 type Desk = "outlook" | "edge" | "excel";
 
@@ -306,7 +306,7 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
             </div>
             <ul className="cv2-list">
               {rows.map(({ it, i }) => (
-                <li key={i} className={picks[i] ? "done" : focus === i && !summary ? "now" : ""}>
+                <li key={i} className={listMark(it, picks[i], focus === i && !summary)}>
                   <button type="button" className="ibc-row" onClick={() => show(i)}>
                     <span className="ibc-row-from">{fill(it.title)}</span>
                     <span className="ibc-row-time">{i + 1}</span>

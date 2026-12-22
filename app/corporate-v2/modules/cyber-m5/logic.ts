@@ -49,6 +49,14 @@ export function headlineFor(item: OutboxItem, verdict: OutboxVerdict, label: (id
 /* The coach's tone for each verdict (the shell's ok / warn / crit). */
 export const TONE: Record<OutboxVerdict, "ok" | "warn" | "crit"> = { right: "ok", held: "warn", part: "warn", sent: "crit" };
 
+/** An item's mark in the coach's list (the shell's cv2-list classes): a
+ * tick once called right, a cross once called any other way (UAT 12-22: a
+ * wrong call showed the same green tick), the ring while it is open. */
+export function listMark(item: OutboxItem, pick: OutboxPick | undefined, open: boolean): "done" | "done miss" | "now" | "" {
+  if (pick) return outboxVerdict(item, pick) === "right" ? "done" : "done miss";
+  return open ? "now" : "";
+}
+
 /* ---------- reading the manifest's values ---------- */
 
 /** "Sam Whitlock <sam.whitlock@harbourlets.example>" to its parts. */
