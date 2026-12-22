@@ -70,6 +70,9 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const [dismissed, setDismissed] = useState<Record<number, true>>({});
   const [answered, setAnswered] = useState<Record<number, true>>({});
   const [paths, setPaths] = useState<Record<number, number[]>>({});
+  /* Video calls answered with Accept with audio: an audio call, so nobody's
+   * camera shows. */
+  const [audioOnly, setAudioOnly] = useState<Record<number, true>>({});
   /* How far through each call's captions the screen has got: lines shown,
    * plus one once the newest has had time to be read. */
   const [ticks, setTicks] = useState<Record<number, number>>({});
@@ -148,6 +151,10 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
     setTicks((all) => ({ ...all, [ci]: Math.max(all[ci] ?? 0, lines.length + 1) }));
   };
   const go = (i: number) => setAt(Math.max(0, Math.min(total, i)));
+  const answerAudio = () => {
+    setAudioOnly((all) => ({ ...all, [ci]: true }));
+    answer();
+  };
 
   /* ---------- the coach ---------- */
 
@@ -380,7 +387,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
     if (ringing) {
       overlay = (
         <ToastStack>
-          <TeamsIncoming caller={caller} trust={external ? "external" : undefined} kind="video" onVideo={answer} onAudio={answer} onDecline={notNow} />
+          <TeamsIncoming caller={caller} trust={external ? "external" : undefined} kind="video" onVideo={answer} onAudio={answerAudio} onDecline={notNow} />
         </ToastStack>
       );
     } else if (leftCall) {
@@ -407,7 +414,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
         id: `p${i}`,
         name,
         trust: external ? "external" : undefined,
-        camera: true,
+        camera: !audioOnly[ci],
         art: (pictures ?? {})[pictureKey(ci, name)] ?? drawn[pictureKey(ci, name)],
         muted: i > 0,
         speaking: i === 0 && lastWho === "them" && !settled,
