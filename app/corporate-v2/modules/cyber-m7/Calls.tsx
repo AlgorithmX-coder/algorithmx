@@ -56,7 +56,7 @@ type Props = PracticeProps<CallsPractise> & {
   pictures?: CallerPictures;
 };
 
-export default function CallsPractice({ practise, learnerName, fill: t, setCoach, onComplete, onBack, pictures }: Props) {
+export default function CallsPractice({ practise, manifest, learnerName, fill: t, setCoach, onComplete, onBack, pictures }: Props) {
   const calls = practise.calls;
   const total = calls.length;
   const [at, setAt] = useState(0);
@@ -111,9 +111,15 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     setTicks((all) => ({ ...all, [ci]: Math.max(all[ci] ?? 0, lines.length + 1) }));
   };
   const redButton = () => {
-    if (!canAct || openTurn === null) return;
+    /* Cyber Awareness: End and Leave work whenever the call is open, as on a
+     * real phone (UAT 22 Dec); elsewhere once the choices are up. */
+    const open = manifest.course === "cyber-awareness" ? pickedUp : canAct;
+    if (!open || openTurn === null) return;
     const oi = redButtonAt(call, openTurn);
-    if (oi !== null) respond(oi);
+    if (oi === null) return;
+    /* as respond, without waiting for the choices */
+    setPaths((all) => ({ ...all, [ci]: [...(all[ci] ?? []), oi] }));
+    setTicks((all) => ({ ...all, [ci]: Math.max(all[ci] ?? 0, lines.length + 1) }));
   };
   const go = (i: number) => setAt(Math.max(0, Math.min(total, i)));
 
