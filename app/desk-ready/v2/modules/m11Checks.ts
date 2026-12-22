@@ -19,7 +19,7 @@ import { F, type Message } from "../win11/outlook/mail";
 import type { PwFacts } from "../win11/web/secure";
 import type { WorkbookOut } from "../win11/excel/workbook";
 import type { SendPreview } from "../win11/types";
-import { andList, asSent, bodyReason, heldSay, lastHeld, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
+import { andList, asSent, bodyReason, heldSay, lastHeld, sentReason, type ComposeSpec, type Say, type SaysReason, type Sent } from "./m1Checks";
 import { accessStep } from "./m9Checks";
 import { baseName, cellAt, diskBook, evs, of, sheetOf } from "./xlChecks";
 import * as D from "./m11Data";
@@ -36,6 +36,36 @@ const everyone = (s: Sent) => [...s.to, ...s.cc, ...s.bcc];
 const fsOf = (ctx: StepCtx) => ctx.fs as SimFs | undefined;
 
 const AGAIN = "Press Put this step back to the start, on the right, and try again.";
+
+/** One thing a message must say: what it is called ("how you checked it")
+ *  and how to put it in, as a sentence. */
+interface Part {
+  what: string;
+  tell: string;
+}
+
+/** "A, B or C". */
+function orList(xs: string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`;
+}
+
+/** When a message leaves out more than one thing, the usual "does not say
+ *  A: x and say B: y" runs together. Name what is missing in one sentence,
+ *  then how to put each in, a sentence each. `parts` match `says` one for
+ *  one; a join puts two that are both missing into one. One thing missing
+ *  keeps the usual wording. */
+function several(says: Say[], verb: string, parts: Part[], joins: (Part & { of: [number, number] })[] = []): SaysReason {
+  return (missing, example) => {
+    if (missing.length < 2) return null;
+    let gone: (Part & { at: number })[] = missing.map((m) => ({ ...parts[says.indexOf(m)], at: says.indexOf(m) }));
+    for (const j of joins) {
+      if (!j.of.every((i) => gone.some((g) => g.at === i))) continue;
+      const first = gone.findIndex((g) => g.at === j.of[0]);
+      gone = gone.flatMap((g, i) => (i === first ? [{ what: j.what, tell: j.tell, at: g.at }] : j.of.includes(g.at) ? [] : [g]));
+    }
+    return `Your message does not ${verb} ${orList(gone.map((g) => g.what))}. ${gone.map((g) => g.tell).join(" ")} Add ${gone.length > 1 ? "them" : "it"}, for example: ${example}`;
+  };
+}
 
 /* ── Lesson 1: spotting a scam email ───────────────────────────────── */
 
@@ -219,17 +249,30 @@ export function reportFakeStep() {
 }
 
 /** Step 4: tell Priya what came, how you checked it, and what Tom said. */
+const PRIYA_SAYS: Say[] = [
+  { re: /bank/i, need: "say what arrived: an email asking us to pay Harlow into new bank details" },
+  { re: /\b(rang|rung|phoned|called|calling|spoke|spoken|phone call|on the phone)\b/i, need: "say how you checked it: you rang Tom" },
+  { re: /supplier list|our (own )?(list|records)|on file|(number|details) we (already )?(have|hold|had)|(usual|known|normal|existing) number|number (on|from) (our|the) (list|records|supplier)/i, need: "say which number you rang: the one on our Supplier list, not the one in the email" },
+  { re: /(n[o']t|never|haven't|hasn't|have not|has not)\b[^.]*\b(change|changed|sent|send|from (him|them|harlow))|\bsame\b|\bfake\b|\bscam|\bfraud|\bphishing|not genuine|not real/i, need: "say what Tom told you: Harlow have not changed their bank details" },
+];
+
 export const PRIYA_FAKE: ComposeSpec = {
   mode: "new",
   want: { to: [D.ADDR.priya] },
   subject: { re: /\S/, say: "Give it a subject, like Fake Harlow bank details email." },
   body: {
-    says: [
-      { re: /bank/i, need: "say what arrived: an email asking us to pay Harlow into new bank details" },
-      { re: /\b(rang|rung|phoned|called|calling|spoke|spoken|phone call|on the phone)\b/i, need: "say how you checked it: you rang Tom" },
-      { re: /supplier list|our (own )?(list|records)|on file|(number|details) we (already )?(have|hold|had)|(usual|known|normal|existing) number|number (on|from) (our|the) (list|records|supplier)/i, need: "say which number you rang: the one on our Supplier list, not the one in the email" },
-      { re: /(n[o']t|never|haven't|hasn't|have not|has not)\b[^.]*\b(change|changed|sent|send|from (him|them|harlow))|\bsame\b|\bfake\b|\bscam|\bfraud|\bphishing|not genuine|not real/i, need: "say what Tom told you: Harlow have not changed their bank details" },
-    ],
+    says: PRIYA_SAYS,
+    reason: several(
+      PRIYA_SAYS,
+      "say",
+      [
+        { what: "what arrived", tell: "Say that an email came asking us to pay Harlow into new bank details." },
+        { what: "how you checked it", tell: "Say that you rang Tom." },
+        { what: "which number you rang", tell: "Say which number you rang: the one on our Supplier list, not the one in the email." },
+        { what: "what Tom told you", tell: "Say that Tom told you Harlow have not changed their bank details." },
+      ],
+      [{ of: [1, 2], what: "how you checked it", tell: "Say that you rang Tom, and on which number: the one on our Supplier list, not the one in the email." }],
+    ),
     example: "Hi Priya, an email came today, made to look like it was from Tom Hale at Harlow, saying they have new bank details and asking us to pay HP-2291 today. The address is harlow-packaging.example, not theirs. I rang Tom on the number on our Supplier list, and he said they have not changed their bank details. I have not changed anything, and I've reported the email. Thanks, Jordan",
   },
 };
@@ -328,17 +371,24 @@ export function unexpectedStep() {
   };
 }
 
+const IT_SAYS: Say[] = [
+  { re: /sign[- ]?in|log ?in|request|prompt|notification|approv|authenticat/i, need: "say what happened: a sign-in request came to your phone that you did not make" },
+  { re: /\bno\b|denied|declined|rejected|refused|did ?n[o']t approve|not me/i, need: "say what you did: chose No, it's not me" },
+  { re: /\b([01]?[0-9]|2[0-3])[:.][0-5][0-9]\b|\b[0-9]{1,2} ?(am|pm)\b|just now|minutes? ago|a moment ago|this (morning|afternoon|evening)/i, need: "say when it came, so IT can find it (the time on the clock, like 10:42)" },
+];
+
 /** Step 4: tell Ravi in IT what came, what you did, and when. */
 export const IT_TELL: ComposeSpec = {
   mode: "new",
   want: { to: [D.ADDR.ravi] },
   subject: { re: /\S/, say: "Give it a subject, like Sign-in request I didn't make." },
   body: {
-    says: [
-      { re: /sign[- ]?in|log ?in|request|prompt|notification|approv|authenticat/i, need: "say what happened: a sign-in request came to your phone that you did not make" },
-      { re: /\bno\b|denied|declined|rejected|refused|did ?n[o']t approve|not me/i, need: "say what you did: chose No, it's not me" },
-      { re: /\b([01]?[0-9]|2[0-3])[:.][0-5][0-9]\b|\b[0-9]{1,2} ?(am|pm)\b|just now|minutes? ago|a moment ago|this (morning|afternoon|evening)/i, need: "say when it came, so IT can find it (the time on the clock, like 10:42)" },
-    ],
+    says: IT_SAYS,
+    reason: several(IT_SAYS, "say", [
+      { what: "what happened", tell: "Say that a sign-in request you did not make came to your phone." },
+      { what: "what you did", tell: "Say that you chose No, it's not me." },
+      { what: "when it came", tell: "Give the time it came, like 10:42 on the clock, so IT can find it." },
+    ]),
     example: "Hi Ravi, at 10:42 today my phone asked me to approve a sign-in to my Northfield account, but I was not signing in to anything. I chose No, it's not me. Can you check my account? Thanks, Jordan",
   },
 };
@@ -444,6 +494,15 @@ const CUSTOMERS = [D.ADDR.imran, D.ADDR.danielPrice, D.ADDR.rita];
 const CUSTOMER_NAME: Record<string, string> = { [D.ADDR.imran]: "Imran", [D.ADDR.danielPrice]: "Daniel Price", [D.ADDR.rita]: "Rita" };
 const isInternalAddr = (a: string) => low(a).endsWith("@northfieldsupplies.example");
 
+const BCC_SAYS: Say[] = [
+  { re: /\b23(rd)?\b/i, need: "give the last delivery before Christmas: Wednesday 23 December" },
+  { re: /\b4(th)?\s*(of\s*)?jan|monday,?\s*4|\b4\/0?1\b/i, need: "give the first delivery after: Monday 4 January" },
+];
+const BCC_REASON = several(BCC_SAYS, "give", [
+  { what: "the last delivery before Christmas", tell: "The last delivery before Christmas is on Wednesday 23 December." },
+  { what: "the first one after", tell: "The first one after Christmas is on Monday 4 January." },
+]);
+
 /** Step 4: one email to the three customers, all in Bcc. */
 export function bccStep() {
   return (ctx: StepCtx): CheckResult => {
@@ -456,28 +515,28 @@ export function bccStep() {
     const stray = [...last.to, ...last.cc, ...last.bcc].filter((a) => !isInternalAddr(a) && !CUSTOMERS.some((c) => same(a, c)));
     if (stray.length) return fail(`${andList(stray)} is not one of the three customers. ${AGAIN}`);
     if (!last.subject.trim()) return fail("There is no subject. Give it one, like Christmas delivery days, then send it again.");
-    const b = bodyReason(
-      last.ownBody,
-      [
-        { re: /\b23(rd)?\b/i, need: "give the last delivery before Christmas: Wednesday 23 December" },
-        { re: /\b4(th)?\s*(of\s*)?jan|monday,?\s*4|\b4\/0?1\b/i, need: "give the first delivery after: Monday 4 January" },
-      ],
-      "Hello, our last delivery before Christmas is on Wednesday 23 December, and our first after Christmas is on Monday 4 January. Thank you for your custom this year. Jordan, Northfield Supplies",
-    );
+    const b = bodyReason(last.ownBody, BCC_SAYS, "Hello, our last delivery before Christmas is on Wednesday 23 December, and our first after Christmas is on Monday 4 January. Thank you for your custom this year. Jordan, Northfield Supplies", BCC_REASON);
     return b ? fail(b) : pass();
   };
 }
+
+const OOPS_SAYS: Say[] = [
+  { re: /statement|kent/i, need: "say what went: Kent Bakery's November statement" },
+  { re: /daniel price|bright caf|wrong (person|customer|address|daniel)/i, need: "say who it went to: Daniel Price at Bright Cafe" },
+  { re: /yesterday|16[:.]20|4[:.]20|4 ?pm|monday|tuesday|wednesday|thursday|friday|saturday|sunday/i, need: "say when you sent it: yesterday at 16:20" },
+];
 
 export const OOPS_TELL: ComposeSpec = {
   mode: ["forward", "new"],
   source: { id: D.MAIL_OOPS.id, desc: "the email you sent yesterday to Daniel Price", sender: D.ADDR.me },
   want: { to: [D.ADDR.daniel] },
   body: {
-    says: [
-      { re: /statement|kent/i, need: "say what went: Kent Bakery's November statement" },
-      { re: /daniel price|bright caf|wrong (person|customer|address|daniel)/i, need: "say who it went to: Daniel Price at Bright Cafe" },
-      { re: /yesterday|16[:.]20|4[:.]20|4 ?pm|monday|tuesday|wednesday|thursday|friday|saturday|sunday/i, need: "say when you sent it: yesterday at 16:20" },
-    ],
+    says: OOPS_SAYS,
+    reason: several(OOPS_SAYS, "say", [
+      { what: "what went", tell: "Say that it was Kent Bakery's November statement." },
+      { what: "who it went to", tell: "Say that it went to Daniel Price at Bright Cafe." },
+      { what: "when you sent it", tell: "Say that you sent it yesterday at 16:20." },
+    ]),
     example: "Hi Daniel, I need to tell you about a mistake. Yesterday at 16:20 I sent Kent Bakery's November statement to Daniel Price at Bright Cafe instead of Imran at Kent Bakery. It has Kent Bakery's balance and address on it. I'm sorry. What should I do next? Jordan",
   },
 };

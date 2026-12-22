@@ -450,3 +450,35 @@ describe("Module 11 in the practice Outlook: a wrong email is not sent; Do it fo
     expectPass(p.judgeNow());
   });
 });
+
+/* ── UAT 22 Dec: when more than one thing is missing, the nudge reads as plain sentences ── */
+
+describe("Module 11: a message that leaves out several things says so in plain sentences", () => {
+  const draft = (ownBody: string, o: Partial<SendPreview> = {}) => ({ id: "d1", mode: "new", to: [D.ADDR.priya], cc: [], bcc: [], subject: "Fake Harlow email", body: ownBody, ownBody, attachments: [], ...o }) as SendPreview;
+  const hold = (id: string, d: SendPreview) => step(id).holdSend!(ctxFor(id, {}), d);
+  const PRIYA_EX = /Add it, for example: Hi Priya, an email came today/;
+
+  it("the tester's case: no ringing and no number reads as one point, how you checked it", () => {
+    const why = hold("m11-bank-priya", draft("Hi Priya,\nHarlow's new bank details email is a fake: they have not changed their bank details.\nJordan"))!;
+    expect(why).toMatch(/^Not sent yet\. Your message does not say how you checked it\. Say that you rang Tom, and on which number: the one on our Supplier list, not the one in the email\. Add it, for example: Hi Priya,/);
+    expect(why).not.toMatch(/ and say /);
+  });
+  it("one thing missing keeps the wording it had", () => {
+    expect(hold("m11-bank-priya", draft("Hi Priya, Harlow's bank details email is a fake. I rang Tom. Jordan"))).toMatch(/^Not sent yet\. Your message does not say which number you rang: the one on our Supplier list, not the one in the email\. Add it, for example:/);
+    expect(hold("m11-bank-priya", draft("Hi Priya, Harlow's bank details email is a fake. I used the number on our Supplier list. Jordan"))).toMatch(/^Not sent yet\. Your message does not say how you checked it: you rang Tom\. Add it, for example:/);
+    expect(hold("m11-bank-priya", draft("Hi Priya, Harlow's bank details email came. I rang Tom on the number on our Supplier list. Jordan"))).toMatch(/^Not sent yet\. Your message does not say what Tom told you: Harlow have not changed their bank details\. Add it, for example:/);
+  });
+  it("several things missing: named in one sentence, then a sentence for each", () => {
+    expect(hold("m11-bank-priya", draft("Hi Priya, I rang Tom on the number on our Supplier list. Jordan"))).toMatch(/^Not sent yet\. Your message does not say what arrived or what Tom told you\. Say that an email came asking us to pay Harlow into new bank details\. Say that Tom told you Harlow have not changed their bank details\. Add them, for example:/);
+    expect(hold("m11-bank-priya", draft("Hi Priya, a bank details email came. I used the number on our Supplier list. Jordan"))).toMatch(/^Not sent yet\. Your message does not say how you checked it or what Tom told you\. Say that you rang Tom\. Say that Tom told you/);
+    expect(hold("m11-bank-priya", draft("Hi Priya, see below. Jordan"))).toMatch(/^Not sent yet\. Your message does not say what arrived, how you checked it or what Tom told you\. Say that an email came asking us to pay Harlow into new bank details\. Say that you rang Tom, and on which number: the one on our Supplier list, not the one in the email\. Say that Tom told you Harlow have not changed their bank details\. Add them, for example:/);
+    expect(hold("m11-pw-tell", draft("Hi Ravi, something odd happened. Jordan", { to: [D.ADDR.ravi], subject: "Odd" }))).toMatch(/^Not sent yet\. Your message does not say what happened, what you did or when it came\. Say that a sign-in request you did not make came to your phone\. Say that you chose No, it's not me\. Give the time it came, like 10:42 on the clock, so IT can find it\. Add them, for example: Hi Ravi/);
+    expectFail(judge("m11-send-oops", { raw: ev(sent({ to: [D.ADDR.daniel], subject: "Oops", ownBody: "Hi Daniel, I sent something to the wrong person. Jordan" })) }), /^Your message does not say what went or when you sent it\. Say that it was Kent Bakery's November statement\. Say that you sent it yesterday at 16:20\. Add them, for example: Hi Daniel/);
+    expectFail(judge("m11-send-bcc", { raw: ev(sent({ to: [D.ADDR.me], bcc: [D.ADDR.imran, D.ADDR.danielPrice, D.ADDR.rita], subject: "Christmas", ownBody: "Hello, merry Christmas. Jordan" })) }), /^Your message does not give the last delivery before Christmas or the first one after\. The last delivery before Christmas is on Wednesday 23 December\. The first one after Christmas is on Monday 4 January\. Add them, for example: Hello/);
+  });
+  it("a message that says it all still goes, and an empty one is still refused", () => {
+    expect(hold("m11-bank-priya", draft("Hi Priya, an email came asking us to pay Harlow into new bank details. I rang Tom on the number on our Supplier list and he said they have not changed their bank details. Jordan"))).toBeNull();
+    expect(hold("m11-bank-priya", draft(""))).toMatch(/^Not sent yet\. Your message is empty/);
+    expect(PRIYA_EX.test(hold("m11-bank-priya", draft("Hi Priya, a bank details email came, it's a fake. Jordan"))!)).toBe(true);
+  });
+});
