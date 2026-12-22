@@ -168,7 +168,7 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
       kind: "intro",
       eyebrow: "Module 1 of 8 · about 15 minutes",
       heading: "Most attacks are let in, not broken in.",
-      lead: "Most cyber attacks on firms do not start with clever code. They start with a person: an email that looks right, a call that sounds right, a message that feels urgent. The technology holds; someone is talked past it. Attacks change every week, but they all need that moment. This module is about spotting it, and the one habit that beats it.",
+      lead: "Most cyber attacks on a business do not start with clever code. They start with a person: an email that looks right, a call that sounds right, a message that feels urgent. Attacks change every week, but they all need that moment. This module is about spotting it, and the one habit that beats it.",
       note: "Every case in this module is real and was reported in the press. The sources are linked, so you can read them yourself.",
       cta: "Show me the cases",
     },
