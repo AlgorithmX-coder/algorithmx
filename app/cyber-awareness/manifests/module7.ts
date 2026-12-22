@@ -158,7 +158,7 @@ const BLOCK: TrackBlock = {
                 reply: "Thank you. Tom will send them now. Keep this to yourself.",
                 then: "£48,000 goes to an account criminals control. The real Helen finds out the next morning.",
                 grade: "wrong",
-                why: "Her face, her voice and Tom on the call felt like proof, but all three can be faked, and secrecy plus urgency is Module 6's stop sign. Nothing on a call proves who is on it. A check the caller cannot control does.",
+                why: "Her name, her voice and Tom on the call felt like proof, but all three can be faked, and secrecy plus urgency is Module 6's stop sign. Nothing on a call proves who is on it. A check the caller cannot control does.",
               },
               {
                 label: "Say you'll call her back",
@@ -198,7 +198,7 @@ const BLOCK: TrackBlock = {
           },
         ],
         genuine: false,
-        truth: "It was not Helen, and it was not Tom. Both pictures and Helen's voice were made from videos of them online. The real Helen had her phone all along, and there is no Kestrel deal.",
+        truth: "It was not Helen, and it was not Tom. Both were copied from videos of them online. The real Helen had her phone all along, and there is no Kestrel deal.",
       },
       {
         kind: "video",
@@ -244,13 +244,13 @@ const BLOCK: TrackBlock = {
                 reply: "What? Hang on, it's me...",
                 then: "You hang up. {{firm.contact}} checks with Helen, who was genuine. The bid goes in late, after an hour of confusion.",
                 grade: "wrong",
-                why: "Assuming a call is fake is as much a guess as assuming it is real. The frozen picture proved nothing either way. Verify instead: a real Helen is happy to be checked, and the work goes ahead.",
+                why: "Assuming a call is fake is as much a guess as assuming it is real. Her freezing Wi-Fi proved nothing either way. Verify instead: a real Helen is happy to be checked, and the work goes ahead.",
               },
             ],
           },
         ],
         genuine: true,
-        truth: "It really was Helen. The frozen picture was the hotel Wi-Fi. A genuine caller passes the check in a minute, which is why checking costs a real colleague almost nothing.",
+        truth: "It really was Helen, on hotel Wi-Fi that kept freezing. A genuine caller passes the check in a minute, which is why checking costs a real colleague almost nothing.",
       },
       {
         kind: "voice",

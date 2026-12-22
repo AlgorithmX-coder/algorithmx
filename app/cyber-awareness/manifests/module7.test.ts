@@ -141,6 +141,13 @@ describe("Cyber Awareness module 7", () => {
     expect(positions.size, "authored answers sit in more than one place").toBeGreaterThan(1);
   });
 
+  it("words video-call feedback so it holds when the call is answered as audio (UAT 22 Dec item 43)", () => {
+    /* Accept with audio shows nobody's camera, so a verdict cannot lean on a face or a picture. */
+    for (const c of week().calls.filter((x) => x.kind === "video")) {
+      for (const tn of c.turns) for (const o of tn.options) expect(o.why, `${c.time} ${c.caller} · ${o.label}`).not.toMatch(/\b(face|picture)s?\b/i);
+    }
+  });
+
   it("cites every real figure and case", () => {
     const cards = m7.learn.flatMap((l) => (l.kind === "cards" ? l.cards ?? [] : []));
     const cited = cards.filter((c) => c.sources);
