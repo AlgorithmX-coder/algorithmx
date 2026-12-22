@@ -9,7 +9,7 @@ import Player from "@/app/corporate-v2/player/Player";
 import { getAiTool } from "@/app/lib/aiTool";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { aiRulesPanelForOrg } from "@/app/lib/firmAiRulesStore";
-import { parseSnapshot, resumeUnit, type CorpSnapshot, type ResumeFrom } from "@/app/corporate-v2/player/resume";
+import { parseSnapshot, resumesSavedPlace, resumeUnit, type CorpSnapshot, type ResumeFrom } from "@/app/corporate-v2/player/resume";
 import { prisma } from "@/app/lib/prisma";
 import { unwrapState } from "@/app/lib/resumePoint";
 import { keyCardSets } from "@/app/corporate-v2/player/keycard/keyCards";
@@ -96,9 +96,10 @@ export async function liveModulePage({
   /* AI Fluent's Key card: this module's, then those of the earlier modules
    * the learner has reached (a progress row) or completed. */
   const keyCards = course === "ai-fluent" ? keyCardSets(manifest, list, getModule, enrolment.modules.map((m) => m.module)) : [];
-  /* A module not yet complete resumes on the exact screen; a complete one
-   * opens at the start, as before. */
-  const resume: ResumeFrom | undefined = mine && !mine.completedAt ? { phase: DB_TO_PHASE[mine.phase], legacy: mine.screen, snap: await snapshotFor(userId, course, n) } : undefined;
+  /* A module not yet complete resumes on the exact screen; so does a
+   * complete one part way through being gone through again. A complete one
+   * whose last run reached its result opens at the start (resume.ts). */
+  const resume: ResumeFrom | undefined = mine && resumesSavedPlace(!!mine.completedAt, DB_TO_PHASE[mine.phase]) ? { phase: DB_TO_PHASE[mine.phase], legacy: mine.screen, snap: await snapshotFor(userId, course, n) } : undefined;
 
   return (
     <Player
