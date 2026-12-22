@@ -62,12 +62,12 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const calls = practise.calls;
   const total = calls.length;
   const [at, setAt] = useState(0);
-  const [answered, setAnswered] = useState<Record<number, true>>({});
-  const [paths, setPaths] = useState<Record<number, number[]>>({});
   /* Cyber Awareness: calls you ended yourself with End or Leave, and Teams'
    * "You left" windows you have closed. */
   const [hungUp, setHungUp] = useState<Record<number, true>>({});
   const [dismissed, setDismissed] = useState<Record<number, true>>({});
+  const [answered, setAnswered] = useState<Record<number, true>>({});
+  const [paths, setPaths] = useState<Record<number, number[]>>({});
   /* How far through each call's captions the screen has got: lines shown,
    * plus one once the newest has had time to be read. */
   const [ticks, setTicks] = useState<Record<number, number>>({});
@@ -425,9 +425,6 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
     let statusLeft: string | undefined;
     if (ringing) {
       screen = <PhoneIncoming caller={shown.name} label={shown.label} maybe={shown.maybe} onAccept={answer} />;
-    } else if (leftCall && !isClosed) {
-      /* You ended it: "Call Ended" a moment, then the lock screen. */
-      screen = <InCall key={ci} name={shown.name} startAt={1} ended />;
     } else if (!isClosed) {
       const captions: Caption[] = lines.slice(0, visible).map((l) => ({ id: l.id, who: l.who === "you" ? "You" : shown.name, text: t(l.text) }));
       const last = lines[visible - 1];
@@ -436,6 +433,8 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
       statusLeft = "EE";
       screen = <LockScreen date={dated ? dated.lock : (LOCK_DATE[day] ?? LOCK_DATE.Fri)} time={clock.time} notifications={[]} />;
     }
+    /* You ended it: "Call Ended" a moment, then the lock screen. */
+    if (leftCall && !isClosed) screen = <InCall key={ci} name={shown.name} startAt={1} ended />;
     phone = (
       <div className="cm7-phone">
         <IPhone time={clock.time} tone="light" statusLeft={statusLeft} buzz={ringing ? ci + 1 : 0} label="iPhone">
