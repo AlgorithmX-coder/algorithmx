@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ScenePractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_4 } from "@/app/cyber-awareness/manifests/module4";
 import { DOWNLOAD, POPUP, chatOf, firmDomain, firmInitials, laptopDates, shortFirm } from "./laptopData";
-import { LAPTOP_THINGS, flatten, hintOf, isRight, nextLabel, nextUncalled, spotOfThing, tally, thingOf, verdictOf, type Calls } from "./scene";
+import { LAPTOP_THINGS, flatten, hintOf, isRight, nextLabel, nextUncalled, settledToasts, spotOfThing, tally, thingOf, verdictOf, type Calls } from "./scene";
 
 const SP = Object.values(AWARENESS_MODULE_4.tracks)[0]!.practise as ScenePractise;
 const flat = flatten(SP);
@@ -89,5 +89,26 @@ describe("the laptop's details", () => {
     expect(firmInitials("Marlow Fenwick LLP")).toBe("MF");
     expect(firmDomain("Marlow Fenwick LLP")).toBe("marlowfenwick.example");
     expect(shortFirm("your firm")).toBe("your firm");
+  });
+});
+
+describe("the laptop toasts", () => {
+  const chatG = spotOfThing(flat, SP, "chat")!;
+  const restartG = spotOfThing(flat, SP, "restart")!;
+
+  it("stay up until their spot is answered", () => {
+    expect(settledToasts(flat, SP, {}, null)).toEqual([]);
+    expect(settledToasts(flat, SP, {}, chatG + 1)).toEqual([]);
+  });
+
+  it("stay up while the learner is still on the answered spot", () => {
+    expect(settledToasts(flat, SP, { [chatG]: "risk" }, chatG)).toEqual([]);
+  });
+
+  it("go away once the learner moves on, and come back on a return", () => {
+    const calls: Calls = { [chatG]: "risk", [restartG]: "fine" };
+    expect(settledToasts(flat, SP, calls, 0)).toEqual(["chat", "restart"]);
+    expect(settledToasts(flat, SP, calls, restartG)).toEqual(["chat"]);
+    expect(settledToasts(flat, SP, calls, chatG)).toEqual(["restart"]);
   });
 });

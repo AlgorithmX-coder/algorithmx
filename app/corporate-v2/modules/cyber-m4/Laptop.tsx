@@ -47,9 +47,12 @@ export type LaptopProps = {
   show: { thing: Thing; n: number } | null;
   /* The learner clicked one of the six things on the screen. */
   onThing: (t: Thing) => void;
+  /* Toasts whose question is answered and left behind: they go away, as
+   * a real notification does. The crosses still close them too. */
+  gone?: readonly Thing[];
 };
 
-export default function Laptop({ firmName, learnerName, chat, show, onThing }: LaptopProps) {
+export default function Laptop({ firmName, learnerName, chat, show, onThing, gone = [] }: LaptopProps) {
   const [front, setFront] = useState<Front>("edge");
   const [settingsRunning, setSettingsRunning] = useState(false);
   const [portalPage, setPortalPage] = useState<PortalPage>("home");
@@ -183,13 +186,15 @@ export default function Laptop({ firmName, learnerName, chat, show, onThing }: L
     );
   }
 
-  const shown = (toasts.chat ? 1 : 0) + (toasts.restart ? 1 : 0);
+  const chatUp = toasts.chat && !gone.includes("chat");
+  const restartUp = toasts.restart && !gone.includes("restart") && !!dates.deadline;
+  const shown = (chatUp ? 1 : 0) + (restartUp ? 1 : 0);
   /* The tray's flyout opens over the same corner: the toasts step aside
    * while it is open and come back when it closes. */
   const overlay =
     shown > 0 && !vpnOpen ? (
       <ToastStack>
-        {toasts.chat && (
+        {chatUp && (
           <WinToast
             app={{ name: "Microsoft Teams", icon: <AppIcon app="teams" s={16} /> }}
             avatar={<Avatar name={chat.name} s={48} />}
@@ -199,7 +204,7 @@ export default function Laptop({ firmName, learnerName, chat, show, onThing }: L
             onDismiss={() => setToasts((t) => ({ ...t, chat: false }))}
           />
         )}
-        {toasts.restart && dates.deadline && (
+        {restartUp && (
           <RestartToast
             deadline={dates.deadline}
             onOpen={openSettings}
