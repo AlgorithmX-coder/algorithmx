@@ -96,31 +96,108 @@ export const byApp = (app: AppId) => MSGS.filter((m) => m.app === app);
 
 export type Pick = {
   call: "phish" | "fine";
-  /** The tell the learner named (phish only, or a missed phish). */
-  tell?: string;
+  /** The tells the learner has picked so far (phish only, or a missed phish). */
+  tells?: string[];
+  /** Set once a full set of picks had a wrong tell in it. */
+  missed?: boolean;
 };
 export type Picks = Record<number, Pick>;
 
 export const tellLabel = (id: string) => TELLS.find((t) => t.id === id)?.label ?? id;
 
-/** Has this message been fully dealt with (a call, and a tell for a phish)? */
+/** How many tells give this message away, so how many the learner picks. */
+export const needOf = (m: Msg) => m.tells?.length ?? 0;
+
+const pickedOf = (p: Pick | undefined) => p?.tells ?? [];
+
+/** Every tell that gives this phish away is picked, and nothing else. */
+export function isNamed(m: Msg, p: Pick | undefined): boolean {
+  const got = pickedOf(p);
+  return m.phish && got.length === needOf(m) && got.every((t) => (m.tells ?? []).includes(t));
+}
+
+/** Has this message been fully dealt with (a call, and every tell named
+ * for a phish; the learner picks them all, with hints, until right)? */
 export function isDone(m: Msg, p: Pick | undefined): boolean {
   if (!p) return false;
-  return m.phish ? !!p.tell : true;
+  return m.phish ? isNamed(m, p) : true;
+}
+
+/** A tap on a tell chip: picks or unpicks it, up to the number of tells
+ * the phish has. With a full set that has a wrong one in it, a tap on
+ * another chip swaps it in for the first wrong one. A full set with a
+ * wrong tell in it is remembered (`missed`) for the result. Nothing
+ * changes once every tell is named. */
+export function toggleTell(m: Msg, p: Pick, id: string): Pick {
+  if (!m.phish || isNamed(m, p)) return p;
+  const right = m.tells ?? [];
+  const got = pickedOf(p);
+  let next: string[];
+  if (got.includes(id)) next = got.filter((t) => t !== id);
+  else if (got.length < needOf(m)) next = [...got, id];
+  else {
+    const wrong = got.findIndex((t) => !right.includes(t));
+    if (wrong < 0) return p;
+    next = got.map((t, i) => (i === wrong ? id : t));
+  }
+  const missed = !!p.missed || (next.length === needOf(m) && !next.every((t) => right.includes(t)));
+  return { ...p, tells: next, ...(missed ? { missed } : {}) };
+}
+
+/** A chip's state, marked only once a full set is picked, so the learner
+ * sees which of their picks are right and which to swap. */
+export function tellState(m: Msg, p: Pick, id: string): "" | "right" | "wrong" {
+  const got = pickedOf(p);
+  if (!got.includes(id) || got.length < needOf(m)) return "";
+  return (m.tells ?? []).includes(id) ? "right" : "wrong";
+}
+
+const WORDS = ["none", "one", "two", "three", "four", "five"];
+const word = (n: number) => WORDS[n] ?? String(n);
+
+/** The question over the tells, saying how many to pick. */
+export function tellAsk(m: Msg, p: Pick): string {
+  const need = needOf(m);
+  if (isNamed(m, p)) return need > 1 ? "The tells" : "The tell";
+  const many = need > 1;
+  const ask = p.call === "phish" ? "What gave it away?" : many ? "Which tells give it away?" : "Which tell gives it away?";
+  return `${ask} Pick ${word(need)}.`;
+}
+
+/** The line under the chips while the tells are still being picked: how
+ * many are left, or which picks to swap, with a nudge towards one still
+ * missing that does not name it. Null when there is nothing to say. */
+export function tellNudge(m: Msg, p: Pick): string | null {
+  const need = needOf(m);
+  const got = pickedOf(p);
+  if (!m.phish || isNamed(m, p) || got.length === 0) return null;
+  if (got.length < need) return `${got.length} of ${need} picked. Pick ${word(need - got.length)} more.`;
+  const right = m.tells ?? [];
+  const tell = TELLS.find((t) => t.id === right.find((r) => !got.includes(r)));
+  const hint = tell ? (tell.hint ?? tell.desc) : "";
+  const wrong = got.filter((t) => !right.includes(t)).length;
+  const lead = need === 1 ? "Not that one. Pick another." : `${need - wrong} of ${need} right. Swap the ${wrong === 1 ? "one" : "ones"} in red for another.`;
+  return hint ? `${lead} ${hint}` : lead;
 }
 
 export type Outcome = { tone: "ok" | "warn" | "crit"; title: string };
 
-/** The verdict headline, in the live player's own words. */
+/** The verdict headline, in the live player's own words. A phish has one
+ * once every tell is named. */
 export function outcome(m: Msg, p: Pick): Outcome | null {
   if (!m.phish) {
     return p.call === "fine" ? { tone: "ok", title: "Right, this one is genuine." } : { tone: "ok", title: "This one is genuine. Flagging it cost nothing." };
   }
-  if (!p.tell) return null;
-  const right = (m.tells ?? []).includes(p.tell);
-  if (right && p.call === "phish") return { tone: "ok", title: "Correct." };
-  if (right) return { tone: "warn", title: "Right tell, though it got past you first." };
-  return { tone: p.call === "phish" ? "warn" : "crit", title: `Not quite. The main tell: ${tellLabel((m.tells ?? [])[0])}.` };
+  if (!isNamed(m, p)) return null;
+  if (p.call === "phish") return { tone: "ok", title: "Correct." };
+  return { tone: "warn", title: `Right ${needOf(m) > 1 ? "tells" : "tell"}, though it got past you first.` };
+}
+
+/** The call's own verdict on a phish, before its tells are named: right
+ * when it was reported, as a right call on a genuine message is. */
+export function callVerdict(m: Msg, p: Pick): Outcome | null {
+  if (!m.phish || isNamed(m, p)) return null;
+  return p.call === "phish" ? { tone: "ok", title: "Right, this one is phishing." } : { tone: "crit", title: "This one is phishing." };
 }
 
 export type Score = {
@@ -130,6 +207,7 @@ export type Score = {
   caught: number;
   flaggedGenuine: number;
   clearedGenuine: number;
+  /** Phishes whose tells were all named first time. */
   tellsRight: number;
   /** Calls that were right: phish reported, genuine cleared. */
   rightCalls: number;
@@ -141,7 +219,8 @@ export function score(picks: Picks): Score {
   const caught = phishes.filter((m) => picks[m.i]?.call === "phish").length;
   const flaggedGenuine = MSGS.filter((m) => !m.phish && picks[m.i]?.call === "phish").length;
   const clearedGenuine = MSGS.filter((m) => !m.phish && picks[m.i]?.call === "fine").length;
-  const tellsRight = phishes.filter((m) => !!picks[m.i]?.tell && (m.tells ?? []).includes(picks[m.i]!.tell!)).length;
+  /* Tells named right first time: every tell, with no wrong set on the way. */
+  const tellsRight = phishes.filter((m) => isNamed(m, picks[m.i]) && !picks[m.i]?.missed).length;
   return {
     sorted,
     done: MSGS.every((m) => isDone(m, picks[m.i])),
