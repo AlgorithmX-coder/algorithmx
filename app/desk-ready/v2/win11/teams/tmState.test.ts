@@ -224,3 +224,54 @@ describe("Teams messages follow the step's clock", () => {
     expect(teamsStoryTimes(t, at(20, 30))).toBe(t);
   });
 });
+
+/* UAT 22 Dec: #1610 only moved Teams times on steps with a story clock. A
+ * step on the real clock (Module 4 onwards), opened on a real date earlier
+ * than Module 3's practice day, still showed Module 3's messages dated in
+ * the future. Win11 now runs teamsStoryTimes on every step, as Outlook's
+ * storyTimes does, so these are the times the learner sees. */
+describe("Teams on a step that runs on the real clock", () => {
+  const on = (d: number, h: number, m: number, s = 0) => new Date(2026, 11, d, h, m, s).getTime();
+  const REAL = on(18, 10, 30); // a Module 4 step, opened on Friday 18 December at 10:30
+  const SARAH: ChatRule = { id: "r-sarah", when: { chat: P.sarah.address }, delayMs: 4000, once: false, reply: { from: P.sarah.address, text: "Yes, it's working again." } };
+  const DEL: ChatRule = { id: "r-del", when: { channel: "ch-deliveries" }, delayMs: 5000, once: false, reply: { from: P.sarah.address, text: "Thanks Jordan." } };
+  const all = (t: TeamsState) => [...t.chats.flatMap((c) => c.messages), ...t.teams.flatMap((tm) => tm.channels.flatMap((c) => c.posts.flatMap((p) => [p, ...p.replies])))];
+  const inOrder = (times: number[]) => times.every((x, i) => i === 0 || x >= times[i - 1]);
+  /** The computer as Module 3 Lesson 4 left it: its chats from before, then
+   *  a question to Sarah and a post in Deliveries on the practice day, 21 December. */
+  function afterModule3(): TeamsState {
+    let t: TeamsState = { ...northfieldTeams(on(17, 9, 0)), rules: [SARAH, DEL] };
+    t = applyTeams(t, { type: "send", chatId: chatWith(t, P.sarah.address)!.id, text: "Is the printer fixed?", now: on(21, 15, 12, 6) }).teams;
+    t = applyTeams(t, { type: "tick", now: on(21, 15, 12, 10) }).teams;
+    t = applyTeams(t, { type: "post", channelId: "ch-deliveries", text: "Harlow's van comes on Thursdays by 9am.", now: on(21, 15, 13) }).teams;
+    return applyTeams(t, { type: "tick", now: on(21, 15, 13, 5) }).teams;
+  }
+
+  it("the tester's case: Module 3's messages, dated after the real clock, move back before it, in order", () => {
+    const t = afterModule3();
+    expect(all(t).filter((m) => m.time > REAL).length).toBeGreaterThan(0); // future dates, as the tester saw
+    const s = teamsStoryTimes(t, REAL);
+    expect(Math.max(...all(s).map((m) => m.time))).toBeLessThan(REAL);
+    const sarah = chatWith(s, P.sarah.address)!.messages;
+    expect(inOrder(sarah.map((m) => m.time))).toBe(true);
+    const [ask, answer] = sarah.slice(-2);
+    expect(ask.text).toMatch(/printer/);
+    expect(answer.text).toMatch(/working again/);
+    expect(answer.time).toBeGreaterThanOrEqual(ask.time);
+    expect(new Date(ask.time).toDateString()).toBe(new Date(REAL).toDateString()); // today, not the 21st
+    const posts = findChannel(s, "ch-deliveries")!.posts;
+    expect(inOrder(posts.map((p) => p.time))).toBe(true);
+    expect(posts.at(-1)!.replies.at(-1)!.text).toBe("Thanks Jordan.");
+    expect(posts.every((p) => p.replies.every((r) => r.time >= p.time))).toBe(true);
+    expect(sortedChats(s).map((c) => c.id)).toEqual(sortedChats(t).map((c) => c.id));
+  });
+  it("messages already before the real clock keep their time", () => {
+    const t = afterModule3();
+    const s = teamsStoryTimes(t, REAL);
+    const before = new Map(all(t).filter((m) => m.time <= REAL).map((m) => [m.id, m.time]));
+    expect(before.size).toBeGreaterThan(0);
+    for (const m of all(s)) if (before.has(m.id)) expect(m.time, m.text).toBe(before.get(m.id));
+    const past = northfieldTeams(on(17, 9, 0));
+    expect(teamsStoryTimes(past, REAL)).toBe(past); // nothing late: left exactly as it is
+  });
+});

@@ -509,12 +509,14 @@ export function settleTeamsPending(t: TeamsState, now: number, own: readonly str
  * sent at, by whatever clock was running then, and a step's story clock
  * starts again (every step of Module 3 Lesson 4 is at 15:10): a message
  * sent at 15:12 on one step showed "15:12" on the next, after its "now".
- * So when a step with a story clock starts, every chat message, channel
- * post and reply dated after now is moved back to just before it, the way
- * storyTimes moves emails. In a chat or channel that had one, each message
- * is then kept no earlier than the one before it, and each reply no
- * earlier than its post, so nothing changes places. Anything dated before
- * now is left as it is. */
+ * So when a step starts, every chat message, channel post and reply dated
+ * after now is moved back to just before it, the way storyTimes moves
+ * emails. That is on every step, not only one with a story clock: a step on
+ * the real clock, opened on a real date earlier than Module 3's practice
+ * day, showed Module 3's messages dated in the future (UAT 22 Dec). In a
+ * chat or channel that had one, each message is then kept no earlier than
+ * the one before it, and each reply no earlier than its post, so nothing
+ * changes places. Anything dated before now is left as it is. */
 export function teamsStoryTimes(t: TeamsState, now: number): TeamsState {
   const late: number[] = [];
   for (const c of t.chats) for (const m of c.messages) if (m.time > now) late.push(m.time);

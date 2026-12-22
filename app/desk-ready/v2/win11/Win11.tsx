@@ -89,8 +89,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, seedRef.current.needs, Date.now()) : st;
     // A lesson step's emails all come before its clock (see storyTimes).
     const mail = seedRef.current.needs ? storyTimes(pc.mail, Date.now() + st.clockOffset) : pc.mail;
-    // And on a step with a story clock, every Teams message too (see teamsStoryTimes).
-    const teams = seedRef.current.needs && seedRef.current.clock ? teamsStoryTimes(pc.teams ?? st.teams, Date.now() + st.clockOffset) : (pc.teams ?? st.teams);
+    // And every Teams message too, whether the step runs on a story clock or the real one (see teamsStoryTimes).
+    const teams = teamsStoryTimes(pc.teams ?? st.teams, Date.now() + st.clockOffset);
     state.current = { ...st, fs: pc.fs, mail, teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(seedRef.current.needs, st.clip) };
   }
   const events = useRef<Win11Event[]>([]);
@@ -210,8 +210,8 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
             const mailNow = needs ? storyTimes(settlePending(pc.mail, now, (needs.rules ?? []).map((r) => r.id), mark), now) : pc.mail;
             // Teams answers on their way from another step, the same way.
             const settled = needs && pc.teams ? settleTeamsPending(pc.teams, now, (needs.teams?.rules ?? []).map((r) => r.id), mark) : pc.teams;
-            // On a step with a story clock, every Teams message is dated before it.
-            const teamsNow = settled && needs && seedRef.current.clock ? teamsStoryTimes(settled, now) : settled;
+            // Every Teams message is dated before this step's clock, story or real.
+            const teamsNow = settled ? teamsStoryTimes(settled, now) : settled;
             set((s) => ({ ...s, fs: pc.fs, mail: mailNow, teams: teamsNow ?? teams0, web: pc.web ?? web0, copilot: pc.copilot ?? cp0, desktop: { ...s.desktop, positions: data.positions ?? {} } }));
             // Workbooks that were open come back, unsaved changes and all:
             // not when the step asks for a clear desk, and never one whose
