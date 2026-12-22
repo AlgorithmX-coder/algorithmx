@@ -9,6 +9,7 @@
 import type { OutboxItem } from "@/app/ai-cleared/engine/types";
 import type { ComposeDraft, MailAttachment, MailItem, Recipient } from "@/app/corporate-v2/surfaces/outlook";
 import type { XlSheet } from "@/app/corporate-v2/surfaces/excel/Excel";
+import { GBP0 } from "@/app/corporate-v2/surfaces/excel/sheet";
 import type { PdfPage, ShareState } from "@/app/corporate-v2/surfaces/web";
 import {
   addressFor,
@@ -137,8 +138,36 @@ const SHEET_CELLS: Record<string, XlSheet[]> = {
     { name: "Summary", widths: [240, 100], rows: [[{ v: "Tate Joinery: workshop project", b: true }], [], ["Cost summary"]] },
     { name: "Costs", widths: [180, 100], rows: [[{ v: "Item", b: true }, { v: "Cost", b: true }]] },
   ],
+  /* GUESS: a believable month for a family of four (UAT 12-22: the sheet
+   * was empty under its headings). The figures teach nothing; the item is
+   * about who it goes to. */
   "lindell": [
-    { name: "Budget", widths: [220, 100], rows: [[{ v: "Lindell family: draft budget", b: true }], [], [{ v: "Income", b: true }], [], [{ v: "Outgoings", b: true }]] },
+    {
+      name: "Budget",
+      widths: [220, 100],
+      rows: [
+        [{ v: "Lindell family: draft budget", b: true }, { v: "Per month", b: true, align: "right" }],
+        [],
+        [{ v: "Income", b: true }],
+        ["Salary, Martin (after tax)", { n: 2640, fmt: GBP0 }],
+        ["Salary, Ruth (after tax)", { n: 1990, fmt: GBP0 }],
+        ["Child Benefit", { n: 180, fmt: GBP0 }],
+        [{ v: "Total income", b: true }, { n: 4810, fmt: GBP0, f: "=SUM(B4:B6)", b: true }],
+        [],
+        [{ v: "Outgoings", b: true }],
+        ["Mortgage", { n: 1450, fmt: GBP0 }],
+        ["Council tax", { n: 215, fmt: GBP0 }],
+        ["Gas and electricity", { n: 190, fmt: GBP0 }],
+        ["Food and household", { n: 720, fmt: GBP0 }],
+        ["Childcare", { n: 640, fmt: GBP0 }],
+        ["Car and fuel", { n: 310, fmt: GBP0 }],
+        ["Phone and broadband", { n: 85, fmt: GBP0 }],
+        ["Insurance", { n: 95, fmt: GBP0 }],
+        [{ v: "Total outgoings", b: true }, { n: 3705, fmt: GBP0, f: "=SUM(B10:B17)", b: true }],
+        [],
+        [{ v: "Left over", b: true }, { n: 1105, fmt: GBP0, f: "=B7-B18", b: true }],
+      ],
+    },
   ],
 };
 
