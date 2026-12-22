@@ -143,6 +143,10 @@ export interface LearnCard {
   detail?: string;
   tag?: string;
   tint?: DataClass | "ok" | "warn" | "crit";
+  /* A one-sentence "In short" line for a long card (a real case, a
+   * report), written by hand, never generated. The v2 player shows it
+   * above the detail; a card without one looks as before. */
+  summary?: string;
   sim?: SimRef;
   /* An outbound page, opened in a new tab. */
   link?: { label: string; href: string };

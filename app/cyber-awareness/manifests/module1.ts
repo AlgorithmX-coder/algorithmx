@@ -185,7 +185,7 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
           tag: "GOV.UK",
           tint: "I",
           body: "Phishing is the most common way in.",
-          detail: "In the UK government's Cyber Security Breaches Survey 2025, 43% of businesses reported a breach or attack in the past year. Of those, 85% had been hit by phishing: a message built to get a person to click, sign in or pay. It was the most common type of attack in the survey.",
+          detail: "In the UK government's Cyber Security Breaches Survey 2025, 43% of businesses reported a breach or attack in the past year. Of those, 85% were hit by phishing, the most common type: a message built to get a person to click, sign in or pay.",
           sources: [SOURCES.survey],
         },
         {
@@ -193,7 +193,8 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
           tag: "Retail · UK",
           tint: "crit",
           body: "Someone pretending to be staff, a help desk that believed them, then ransomware.",
-          detail: "Attackers got into M&S's systems on 17 April 2025. Its chairman told MPs the way in was \"sophisticated impersonation\" involving a third party, and it was reported that IT help desk staff had been tricked into resetting passwords. A ransomware attack followed, which the DragonForce gang claimed. M&S estimated a £300m hit to operating profit. The NCSC's advice to firms afterwards: check how your help desk confirms who is calling before it resets a password.",
+          summary: "Fake staff reportedly got passwords reset. Estimated profit hit: £300m.",
+          detail: "Attackers got in on 17 April 2025. M&S's chairman told MPs the way in was \"sophisticated impersonation\" involving a third party; help desk staff were reportedly tricked into resetting passwords. DragonForce claimed the ransomware that followed. NCSC advice: check how your help desk confirms who is calling before a reset.",
           sources: [SOURCES.msChair, SOURCES.msCost, SOURCES.msHelpDesk, SOURCES.ncsc],
         },
         {
@@ -201,7 +202,8 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
           tag: "Engineering",
           tint: "crit",
           body: "A video call where the chief financial officer, and everyone else on it, was reportedly a deepfake.",
-          detail: "A member of staff in Arup's Hong Kong office got a message said to be from the firm's chief financial officer, about a confidential transaction. A video call followed with the \"CFO\" and other colleagues, reported to be AI-generated fakes. The employee made 15 transfers, about US$25m (HK$200m), and found out only after checking with the UK head office. Arup confirmed that fake voices and images were used.",
+          summary: "Deepfakes on a video call got an employee to send about US$25m.",
+          detail: "A Hong Kong employee got a message, supposedly from Arup's CFO, about a confidential transaction. On the follow-up video call, the \"CFO\" and colleagues were reportedly AI-generated fakes. The 15 transfers came to HK$200m; only a check with the UK head office exposed it. Arup confirmed fake voices and images were used.",
           sources: [SOURCES.arupFortune, SOURCES.arupCfoDive],
         },
       ],
