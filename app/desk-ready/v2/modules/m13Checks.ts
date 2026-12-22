@@ -24,6 +24,7 @@ import { tuples } from "./m5Checks";
 import type { WorkbookOut } from "../win11/excel/workbook";
 import type { WorkbookView } from "../win11/excel/state";
 import type { SendPreview } from "../win11/types";
+import { RULE } from "../win11/outlook/olController";
 import { lastHeld } from "./m1Checks";
 import * as D from "./m13Data";
 
@@ -611,8 +612,16 @@ function thanksReason(m: Record<string, unknown>, held = false): string | null {
   if (!/thank/i.test(`${str(m.subject)} ${body}`)) return "Your email doesn't say thank you. A short thank-you the same day is what people remember: thank Neil for the interview.";
   if (!str(m.subject).trim()) return "Give it a subject, such as Thank you for the interview.";
   if (!/interview|office administrator|the job|the role|today|this afternoon/i.test(body)) return "Say what you're thanking him for: today's interview for the Office Administrator job.";
-  if (!/jordan/i.test(body)) return "End it with your name, Jordan.";
+  if (!/jordan/i.test(body) && !/jordan/i.test(written(m))) return "End it with your name, Jordan.";
   return null;
+}
+
+/** The email as it goes: what was typed and the signature under it, but
+ *  not a quoted original. A signature with Jordan Miles in it signs it. */
+function written(m: Record<string, unknown>): string {
+  const all = str(m.body);
+  const q = all.indexOf(RULE);
+  return q >= 0 ? all.slice(0, q) : all;
 }
 
 /** For the thank-you step's holdSend: an email that would be refused is
