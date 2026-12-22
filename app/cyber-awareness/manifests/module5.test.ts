@@ -118,7 +118,8 @@ describe("Cyber Awareness module 5", () => {
       expect(q.kind).toBe("choose");
       if (q.kind !== "choose") continue;
       expect(q.stem).toMatch(/What do you do next\?$/);
-      expect(q.options.length).toBe(3);
+      /* four options each (UAT 12-22) */
+      expect(q.options.length).toBe(4);
       expect(q.answer).toBeGreaterThanOrEqual(0);
       expect(q.answer).toBeLessThan(q.options.length);
       expect(q.why.length, "every reveal explains").toBeGreaterThan(60);
@@ -136,6 +137,34 @@ describe("Cyber Awareness module 5", () => {
       for (const [i, o] of q.options.entries()) if (i !== q.answer) expect(o.toLowerCase(), `"${key}" names one option only`).not.toContain(key);
     }
     expect(positions.size, "authored answers sit in more than one place").toBeGreaterThan(1);
+  });
+
+  /* UAT 12-22: in every item the right answer was the one that said "tell
+   * your manager or IT", so you could pass without reading. */
+  it("Prove cannot be passed by picking the option that names the contact, or by position", () => {
+    const { prove } = resolveTrack(m5, "general").block;
+    const items = prove.flatMap((q) => (q.kind === "choose" ? [q] : []));
+    const names = (o: string) => o.includes("{{firm.contact}}");
+    /* the right answer does not name the contact in every item */
+    expect(items.filter((q) => names(q.options[q.answer])).length).toBeLessThan(m5.passMark);
+    /* and a wrong option names the contact in most of them */
+    expect(items.filter((q) => q.options.some((o, i) => i !== q.answer && names(o))).length).toBeGreaterThanOrEqual(4);
+    /* authored positions spread over A, B, C and D, none holding the pass mark */
+    expect(new Set(items.map((q) => q.answer)).size).toBe(4);
+    for (let p = 0; p < 4; p++) expect(items.filter((q) => q.answer === p).length).toBeLessThan(m5.passMark);
+  });
+
+  it("the tester's scenario: picking the manager or IT option fails, the right answers pass, wrong ones fail", () => {
+    const { prove } = resolveTrack(m5, "general").block;
+    const items = prove.flatMap((q) => (q.kind === "choose" ? [q] : []));
+    const firm = { ...DEFAULT_FIRM, contactName: "your manager or IT team" };
+    const t = (s: string) => fill(s, { firm, tool: "copilot", track: "general" });
+    const score = (pick: (q: (typeof items)[number]) => number) => items.filter((q) => pick(q) === q.answer).length;
+    /* the option that reads "your manager or IT", the first one if two do, the last one if two do */
+    expect(score((q) => q.options.findIndex((o) => /manager or IT/.test(t(o))))).toBeLessThan(m5.passMark);
+    expect(score((q) => q.options.findLastIndex((o) => /manager or IT/.test(t(o))))).toBeLessThan(m5.passMark);
+    expect(score((q) => q.answer)).toBe(items.length);
+    expect(score((q) => (q.answer + 1) % q.options.length)).toBe(0);
   });
 
   it("cites every real figure and case, and keeps everything invented clearly fictional", () => {
