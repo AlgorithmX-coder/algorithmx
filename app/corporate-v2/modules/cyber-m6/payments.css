@@ -156,6 +156,52 @@
   white-space: normal;
   font-size: 12.5px;
 }
+/* A comparison of bank details asks the learner before it shows what it
+ * found (UAT 12-22: opening the supplier page said MATCHES by itself). */
+.pm6-check[data-ask="true"] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--cv2-accent) 40%, var(--cv2-line));
+}
+.pm6-judge {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pm6-check .pm6-judge small {
+  margin: 0;
+  color: var(--cv2-ink);
+  font-size: 12px;
+}
+.pm6-judge div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pm6-judge .cv2-btn {
+  height: auto;
+  min-height: 30px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+.pm6-check p.pm6-said {
+  font-weight: 600;
+  color: var(--cv2-ok);
+}
+.pm6-check p.pm6-said[data-right="false"] {
+  color: var(--cv2-crit);
+}
+/* "Proves nothing": grey, never the green of a match (UAT 12-22). */
+.pm6-check[data-says="true"] {
+  border-color: var(--cv2-line);
+}
+.pm6-check[data-says="true"] .pm6-res {
+  background: #eceef1;
+  color: var(--cv2-muted);
+}
+.pm6-skip {
+  font-weight: 500;
+}
 
 .pm6-decide {
   display: flex;
