@@ -72,6 +72,13 @@
   flex-direction: column;
   gap: 8px;
 }
+/* Where Ledgerwell is (UAT 12-22: the coach named it but never said it
+ * opens from Edge in the taskbar). */
+.pm6-where {
+  margin: -2px 0 0;
+  font-size: 12px;
+  color: var(--cv2-muted);
+}
 .pm6-checks ul {
   list-style: none;
   margin: 0;
