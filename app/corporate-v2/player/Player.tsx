@@ -33,6 +33,7 @@ import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
 import { pageToTop } from "./pageTop";
 import { quickRefInProve } from "./quickRef";
 import { useLearnerTool } from "./tool";
+import { PHASE_ORDER, phaseMark } from "./phaseMark";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import { chipFor, modelNoteFor } from "./practice/disclosure";
@@ -103,8 +104,6 @@ export type V2PlayerProps = {
    * library's course route can pass its own label here. */
   moduleLabel?: string | null;
 };
-
-const PHASE_ORDER: Phase[] = ["learn", "practise", "prove", "done"];
 
 export default function Player({ manifest, track, firm, firmTool, accountTool, aiRules = GENERIC_AI_RULES_PANEL, learnerName, courseMap, passedModules, initialPhase, resume, live, exitHref, pickerHref = "/dev/corporate-v2", keyCards = [], moduleLabel }: V2PlayerProps) {
   const router = useRouter();
@@ -334,7 +333,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   ) : null;
 
   /* ---- the coach's fixed parts ---- */
-  const phaseIdx = PHASE_ORDER.indexOf(screen.phase);
+  /* the ticks: a result that did not pass leaves Prove in hand (phaseMark.ts) */
+  const phaseIdx = phaseMark(screen.phase, passed);
   const learnScreens = screens.filter((s) => s.phase === "learn");
   const learnAt = screens.indexOf(screen) + 1;
   const phases = [
