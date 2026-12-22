@@ -172,6 +172,32 @@ describe("Cyber Awareness module 7", () => {
     expect(positions.size, "authored answers sit in more than one place").toBeGreaterThan(1);
   });
 
+  /* UAT 12-22: "ring" was in three right answers and no wrong one, so
+   * picking the option that rings passed often. Wrong options ring a
+   * number too, and are wrong for a reason the Learn cards give (the
+   * number it came from, checking after acting, a number the caller gave,
+   * ringing again after the check worked). */
+  it("Prove: ringing a number is not the tell", () => {
+    const { prove } = resolveTrack(m7, "general").block;
+    const items = prove.flatMap((q) => (q.kind === "choose" ? [q] : []));
+    const rings = (o: string) => /\b(ring|call)\b|\bnumber\b/i.test(o);
+    /* wherever the right answer rings, a wrong option does too; and a
+     * wrong option rings in every item */
+    for (const q of items) expect(q.options.some((o, i) => i !== q.answer && rings(o)), q.stem.slice(0, 40)).toBe(true);
+    /* picking the first, or the last, option that rings never passes */
+    const score = (pick: (q: (typeof items)[number]) => number) => items.filter((q) => pick(q) === q.answer).length;
+    expect(score((q) => q.options.findIndex(rings))).toBeLessThan(m7.passMark);
+    expect(score((q) => q.options.findLastIndex(rings))).toBeLessThan(m7.passMark);
+    /* nor does picking a "before ..." option */
+    expect(score((q) => q.options.findIndex((o) => /\bbefore\b/.test(o)))).toBeLessThan(m7.passMark);
+    /* the right answers pass, an obviously wrong pick on each fails */
+    expect(score((q) => q.answer)).toBe(items.length);
+    expect(score((q) => (q.answer + 1) % q.options.length)).toBe(0);
+    /* authored positions spread over A, B and C, none right in more than two */
+    expect(new Set(items.map((q) => q.answer)).size).toBe(3);
+    for (let p = 0; p < 3; p++) expect(items.filter((q) => q.answer === p).length).toBeLessThanOrEqual(2);
+  });
+
   it("words video-call feedback so it holds when the call is answered as audio (UAT 22 Dec item 43)", () => {
     /* Accept with audio shows nobody's camera, so a verdict cannot lean on a face or a picture. */
     for (const c of week().calls.filter((x) => x.kind === "video")) {
