@@ -518,7 +518,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           title: "Tell {{firm.contact}} first",
           tag: "Who",
           tint: "ok",
-          body: "They are the people who can act on it. Tell them before anyone else.",
+          body: "They are the people who can act on it. Tell them before anyone else, unless money has moved: then ring your bank first.",
           detail: "If your company gives you a report button in your mail app or a service desk route, use it for a suspicious email. Anything you clicked, typed, sent, paid or lost goes to {{firm.contact}} straight away as well. Out of hours, use the route your company has given you, tonight, not tomorrow.",
         },
         {
@@ -552,11 +552,11 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
           detail: "Switching off can lose what IT needs to see, and when an account is at risk, the danger lives online, not only on the laptop. If IT asks you to disconnect, do exactly what they say.",
         },
         {
-          title: "Money moved? Ring the bank now",
+          title: "Money moved? Ring the bank first",
           tag: "Straight away",
           tint: "crit",
-          body: "Use the number on the bank's website or on your card. Not a number from the message.",
-          detail: "The NCSC's advice is to contact your bank directly, using its official website or phone number, and to tell your IT department or person as soon as you can. If you have lost money, tell your bank and report it as a crime: the next screen has where. Then tell {{firm.contact}}.",
+          body: "Use the number on the bank's website or on your card. Not a number from the message. Then tell {{firm.contact}}.",
+          detail: "The NCSC's advice is to contact your bank directly, using its official website or phone number, and to tell your IT department or person as soon as you can. The bank comes first because only the bank can try to stop the money before it is moved on. If you have lost money, report it as a crime too: the next screen has where.",
           sources: [SOURCES.ncscBpf, SOURCES.ncscWhatToDo],
         },
       ],
