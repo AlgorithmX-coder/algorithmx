@@ -1370,6 +1370,15 @@
 .iph-call-foot-on {
   bottom: 30px;
 }
+/* Just ended: the captions go and the buttons grey out while "Call Ended"
+ * shows. */
+.iph-call[data-ended] .iph-lc-wrap {
+  display: none;
+}
+.iph-call[data-ended] .iph-call-foot {
+  opacity: 0.35;
+  transition: opacity 0.25s ease;
+}
 .iph-call-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

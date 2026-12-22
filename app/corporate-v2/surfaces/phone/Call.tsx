@@ -225,6 +225,7 @@ export function InCall({
   expandableCaptions = false,
   onEnd,
   onKey,
+  ended = false,
 }: {
   name: string;
   /** The number's label, "mobile" or "work": "calling mobile…". */
@@ -244,6 +245,10 @@ export function InCall({
   onEnd?: () => void;
   /** A key pressed on the in-call keypad. */
   onKey?: (k: string) => void;
+  /** The call has just been ended: "Call Ended" in place of the clock,
+   * the captions gone and the buttons greyed, as iOS holds the screen for a
+   * moment before it closes. */
+  ended?: boolean;
 }) {
   const [sec, setSec] = useState(startAt);
   const [mute, setMute] = useState(false);
@@ -252,16 +257,16 @@ export function InCall({
   const [typed, setTyped] = useState("");
   const [bigCaptions, setBigCaptions] = useState(false);
   useEffect(() => {
-    if (!connected) return;
+    if (!connected || ended) return;
     setSec(startAt);
     const id = setInterval(() => setSec((s) => s + 1), 1000);
     return () => clearInterval(id);
-  }, [connected, startAt]);
+  }, [connected, startAt, ended]);
 
-  const status = connected ? callClock(sec) : label ? `calling ${label}…` : "calling…";
+  const status = ended ? "Call Ended" : connected ? callClock(sec) : label ? `calling ${label}…` : "calling…";
 
   return (
-    <div className="iph-call iph-call-on">
+    <div className="iph-call iph-call-on" data-ended={ended || undefined}>
       <div className="iph-call-bg" />
       <div className="iph-call-top iph-call-top-on">
         {!pad && <Monogram text={monogram(name)} s={42} dark />}
@@ -279,7 +284,7 @@ export function InCall({
           />
         </div>
       )}
-      <div className="iph-call-foot iph-call-foot-on">
+      <div className="iph-call-foot iph-call-foot-on" inert={ended || undefined}>
         {pad ? (
           <div className="iph-incallpad">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((k) => (

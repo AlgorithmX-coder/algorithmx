@@ -198,6 +198,13 @@ describe("Cyber Awareness module 7", () => {
     expect(callers).not.toMatch(/Mark Read|Vigna|WPP|Ferrari|Arup|Martin Lewis/);
   });
 
+  it("never says Tom agreed or nodded: he only ever sits muted (UAT 22 Dec item 48)", () => {
+    const helen = week().calls.find((c) => c.others?.some((o) => o.startsWith("Tom")))!;
+    const words = helen.turns.flatMap((tn) => tn.options.flatMap((o) => [o.label, o.say, o.reply ?? "", o.then ?? "", o.why]));
+    for (const w of words) expect(w).not.toMatch(/Tom agreed|Tom's happy|nod/i);
+    expect(helen.turns.flatMap((tn) => tn.options.map((o) => o.label))).toContain("Approve it, since Helen says Tom signed it off");
+  });
+
   it("stays in its lane: safe AI use, payments and reporting get a pointer at most", () => {
     expect(allText).toMatch(/AI Cleared/);
     expect(allText).toMatch(/Module 6/);
