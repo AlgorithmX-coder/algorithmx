@@ -17,6 +17,8 @@ import { M13_DO, M13_SIM_STEPS } from "./m13Steps";
 import { NOW, kit, type Kit } from "./xlTestKit";
 import { EV as M3_EV } from "./m3Steps";
 import type { SendPreview } from "../win11/types";
+import { RULE, composeHtml } from "../win11/outlook/olController";
+import { SIGNATURE } from "../win11/outlook/mail";
 
 /* Module 13's strict checks: the right work passes, and every careless
  * attempt the brief names is refused by name, with how to put it right.
@@ -392,6 +394,23 @@ describe("Lesson 5: Send keeps a wrong thank-you back, draft open", () => {
     expect(hold(draft({ ownBody: "Dear Neil, thank you. Jordan", body: "" }))).toMatch(/^Not sent yet\. Say what you're thanking him for/);
     expect(hold(draft({ ownBody: "Dear Neil, thank you for today's interview.", body: "" }))).toBe("Not sent yet. End it with your name, Jordan.");
   });
+  it("UAT 22 Dec: the signature counts as signing it with your name; no name anywhere is still held", () => {
+    const own = "Dear Neil, thank you for today's interview for the Office Administrator job.";
+    const signedBody = `${own}\n\n${SIGNATURE}`;
+    /* signature only, nothing typed after the message */
+    expect(hold(draft({ ownBody: own, body: signedBody }))).toBeNull();
+    expectPass(run("m13-int-thanks", [ev("mailSent", { ...draft({ ownBody: own, body: signedBody }) })]));
+    /* a typed sign-off, signature taken out */
+    expect(hold(draft({ ownBody: `${own}\nKind regards,\nJordan`, body: `${own}\nKind regards,\nJordan` }))).toBeNull();
+    /* no name anywhere: signature taken out and no sign-off */
+    expect(hold(draft({ ownBody: own, body: own }))).toBe("Not sent yet. End it with your name, Jordan.");
+    expectFail(run("m13-int-thanks", [ev("mailSent", { ...draft({ ownBody: own, body: own }) })]), /^End it with your name, Jordan\.$/);
+    /* "Jordan" only in a quoted original below the line does not sign it */
+    expect(hold(draft({ ownBody: own, body: `${own}\n\n${RULE}\nDear Jordan, thanks for coming in.` }))).toBe("Not sent yet. End it with your name, Jordan.");
+    /* the other requirements still apply with a signature */
+    expect(hold(draft({ ownBody: "Dear Neil, thank you.", body: `Dear Neil, thank you.\n\n${SIGNATURE}` }))).toMatch(/^Not sent yet\. Say what you're thanking him for/);
+    expect(hold(draft({ subject: "", ownBody: own, body: signedBody }))).toBe("Not sent yet. Give it a subject, such as Thank you for the interview.");
+  });
   it("the right thank-you goes at once", () => {
     expect(hold(draft())).toBeNull();
   });
@@ -420,22 +439,34 @@ describe("Lesson 5 in the practice Outlook: a wrong thank-you is not sent", () =
     const sent = () => k.get().mail.messages.filter((m) => m.folder === "sent" && m.subject === "Thank you for the interview");
     return { k, s, w, compose, sends, drafts, sent };
   }
-  it("no name at the end is held, draft open, nothing in Sent Items; signed, it goes and passes", () => {
+  /* What the editor reports when the signature block has been deleted: just what was typed */
+  const typeNoSig = (p: ReturnType<typeof play>, own: string) => p.k.ctl.mail.updateCompose(p.w, { ownBody: own, body: own, html: composeHtml(own, "", "") });
+  it("no name anywhere (signature taken out, no sign-off) is held, draft open, nothing in Sent Items; signed, it goes and passes", () => {
     const p = play();
-    p.k.ctl.mail.typeBody(p.w, "Dear Neil, thank you for interviewing me this afternoon for the Office Administrator job.");
+    typeNoSig(p, "Dear Neil, thank you for interviewing me this afternoon for the Office Administrator job.");
     p.k.ctl.mail.send(p.w);
     expect(p.sends()).toBe(0);
     expect(p.sent()).toHaveLength(0);
     expect(p.compose()?.held).toBe(true);
     expect(p.drafts()).toHaveLength(1);
     expectFail(p.s.check(ctxOf(p.k)), /^Not sent yet\. End it with your name/);
-    p.k.ctl.mail.typeBody(p.w, "\nKind regards,\nJordan Miles");
+    typeNoSig(p, "Dear Neil, thank you for interviewing me this afternoon for the Office Administrator job.\nKind regards,\nJordan Miles");
     p.k.ctl.mail.send(p.w);
     expect(p.sends()).toBe(1);
     expect(p.compose()).toBeNull();
     expectPass(p.s.check(ctxOf(p.k)));
     expect(p.sent()).toHaveLength(1);
     expect(p.drafts()).toHaveLength(0);
+  });
+  it("UAT 22 Dec: the signature Outlook adds (Jordan Miles) signs it, with no name typed", () => {
+    const p = play();
+    p.k.ctl.mail.typeBody(p.w, "Dear Neil, thank you for interviewing me this afternoon for the Office Administrator job.");
+    expect(p.compose()).not.toBeNull();
+    p.k.ctl.mail.send(p.w);
+    expect(p.sends()).toBe(1);
+    expect(p.compose()).toBeNull();
+    expectPass(p.s.check(ctxOf(p.k)));
+    expect(p.sent()).toHaveLength(1);
   });
   it("Put back, and Do it for me, clear a held thank-you: no spare copy in Drafts", () => {
     const p = play();
