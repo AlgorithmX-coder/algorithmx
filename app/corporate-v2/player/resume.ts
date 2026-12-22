@@ -229,6 +229,17 @@ export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, a
   return at;
 }
 
+/* Whether the live route takes a returning learner back to their saved
+ * place in a module (the ModuleProgress row and the snapshot), or opens it
+ * at the start. A module not yet complete: always back to the place. A
+ * complete one being gone through again: back to the place too, so a
+ * refresh part way through no longer loses the run (UAT 12-22: a refresh
+ * on Prove 3 of 5 sent the learner to Learn 1). Once that run reaches its
+ * result (phase "done"), the module opens at the start again, as before. */
+export function resumesSavedPlace(completed: boolean, phase: Phase): boolean {
+  return !completed || phase !== "done";
+}
+
 /* The saved Prove attempt worth restoring for this row, if any. A row in
  * Prove takes a snapshot made in Prove; a finished attempt that did not
  * pass also takes one made on its last item (that save can trail the
