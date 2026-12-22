@@ -233,6 +233,9 @@ export type LearnScreen =
       before: { label: string; steps: string[] };
       after: { label: string; steps: string[] };
       revealLabel: string;
+      /* Asked inside the second side until it is revealed, so the slot
+       * never looks unloaded. Without it the slot stays a plain fill. */
+      prompt?: string;
       note: string;
     }
   | {
