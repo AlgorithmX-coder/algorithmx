@@ -139,6 +139,27 @@ describe("Cyber Awareness module 8", () => {
     expect(positions.size, "authored answers sit in more than one place").toBeGreaterThan(1);
   });
 
+  /* UAT 12-22: in items 1 to 4 the right answer was the only option that
+   * said "your manager or IT team". Wrong options may name the contact
+   * too, and are wrong for a reason the Learn cards give. */
+  it("Prove: naming the contact is not the tell", () => {
+    const { prove } = resolveTrack(m8, "general").block;
+    const items = prove.flatMap((q) => (q.kind === "choose" ? [q] : []));
+    const names = (o: string) => o.includes("{{firm.contact}}");
+    /* wherever the right answer names the contact, a wrong option does too */
+    for (const q of items) if (names(q.options[q.answer])) expect(q.options.some((o, i) => i !== q.answer && names(o)), q.stem.slice(0, 40)).toBe(true);
+    /* picking the first, or the last, option that names the contact never passes */
+    const score = (pick: (q: (typeof items)[number]) => number) => items.filter((q) => pick(q) === q.answer).length;
+    expect(score((q) => q.options.findIndex(names))).toBeLessThan(m8.passMark);
+    expect(score((q) => q.options.findLastIndex(names))).toBeLessThan(m8.passMark);
+    /* the right answers pass, an obviously wrong pick on each fails */
+    expect(score((q) => q.answer)).toBe(items.length);
+    expect(score((q) => (q.answer + 1) % q.options.length)).toBe(0);
+    /* authored positions spread over A, B and C, none holding the pass mark */
+    expect(new Set(items.map((q) => q.answer)).size).toBe(3);
+    for (let p = 0; p < 3; p++) expect(items.filter((q) => q.answer === p).length).toBeLessThan(m8.passMark);
+  });
+
   it("cites every real figure, case and service", () => {
     const cards = m8.learn.flatMap((l) => (l.kind === "cards" ? l.cards ?? [] : []));
     const cited = cards.filter((c) => c.sources);
