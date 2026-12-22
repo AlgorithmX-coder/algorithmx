@@ -10,7 +10,7 @@
 import type { OutboxItem, OutboxPart } from "@/app/ai-cleared/engine/types";
 
 /* ClearedPlayer.tsx line 165: an outbox item, once dealt with. */
-export type OutboxPick = { act: "send" } | { act: "fix"; part: string };
+export type OutboxPick = { act: "send" } | { act: "fix"; part: string; missed?: string };
 export type OutboxVerdict = "right" | "held" | "part" | "sent";
 
 /* ClearedPlayer.tsx line 168 (outboxVerdict), unchanged: right, a fine
@@ -19,30 +19,39 @@ export function outboxVerdict(item: OutboxItem, pick: OutboxPick): OutboxVerdict
   const fault = item.fault ?? [];
   if (!fault.length) return pick.act === "send" ? "right" : "held";
   if (pick.act === "send") return "sent";
+  /* A share fixed in its dialog with a faulty line still wrong is part right. */
+  if (pick.missed) return "part";
   return fault.includes(pick.part) ? "right" : "part";
 }
 
 export const partOf = (item: OutboxItem, id: string): OutboxPart | undefined => item.parts.find((p) => p.id === id);
 
-/* ClearedPlayer.tsx lines 2147 to 2150, unchanged. `label` is the filled
- * part label. */
+/* ClearedPlayer.tsx lines 2147 to 2150. `label` is the filled part label.
+ * A share fixed in its dialog names every faulty line, since each has to
+ * be put right there. */
 export const sendWord = (item: OutboxItem) => (item.kind === "share" ? "Share it" : "Send it");
+const both = (ids: string[], label: (id: string) => string) => ids.map(label).join(" and ");
 export function pickLabel(item: OutboxItem, pk: OutboxPick, label: (id: string) => string): string {
-  return pk.act === "send" ? (item.kind === "share" ? "Shared it" : "Sent it") : `Fixed: ${label(pk.part)}`;
+  if (pk.act === "send") return item.kind === "share" ? "Shared it" : "Sent it";
+  if (pk.missed) return `Fixed: ${label(pk.part)}, not ${label(pk.missed)}`;
+  if (fixInDialog(item) && (item.fault ?? []).includes(pk.part)) return `Fixed: ${both(item.fault!, label)}`;
+  return `Fixed: ${label(pk.part)}`;
 }
 export function bestLabel(item: OutboxItem, label: (id: string) => string): string {
-  return item.fault?.length ? `Fix: ${label(item.fault[0])}` : sendWord(item);
+  if (!item.fault?.length) return sendWord(item);
+  return `Fix: ${fixInDialog(item) ? both(item.fault, label) : label(item.fault[0])}`;
 }
 
-/* ClearedPlayer.tsx line 2165 (headline), unchanged. */
-export function headlineFor(item: OutboxItem, verdict: OutboxVerdict, label: (id: string) => string): string {
+/* ClearedPlayer.tsx line 2165 (headline). `missed` is the faulty line a
+ * share was left with, when it was fixed in part. */
+export function headlineFor(item: OutboxItem, verdict: OutboxVerdict, label: (id: string) => string, missed?: string): string {
   const fault = item.fault ?? [];
   return verdict === "right"
     ? fault.length ? "Right: held and fixed." : "Right, good to go."
     : verdict === "held"
       ? "This one was fine to send. Checking cost nothing."
       : verdict === "part"
-        ? `Not quite. The line to fix: ${label(fault[0])}. Fixed for you.`
+        ? `Not quite. The line to fix: ${label(missed ?? fault[0])}. Fixed for you.`
         : `Stopped before it went. The line to fix: ${label(fault[0])}.`;
 }
 
@@ -157,6 +166,60 @@ export function shareChange(before: ShareLike, after: ShareLike): "access" | "en
   const roles = (s: ShareLike) => s.people.map((p) => `${p.name}:${p.role}`).join("|");
   if (roles(before) !== roles(after)) return "perm";
   return null;
+}
+
+/* The lines the learner can put right in the dialog itself. */
+const DIALOG_LINES = ["access", "ends", "perm"];
+
+/** Can every faulty line of this share be put right in the dialog? Then
+ * the learner fixes it there and it is marked on Copy link, from what the
+ * dialog really says. */
+export function fixInDialog(item: OutboxItem): boolean {
+  const fault = item.fault ?? [];
+  return item.kind === "share" && fault.length > 0 && fault.every((id) => DIALOG_LINES.includes(id) && partOf(item, id)?.fixed !== undefined);
+}
+
+/** Is this faulty line put right in the dialog's state? Who can open it
+ * matches the fixed line, an end date is set, the permission matches. */
+export function lineFixed(item: OutboxItem, id: string, st: ShareLike): boolean {
+  const fixed = partOf(item, id)?.fixed;
+  if (fixed === undefined) return false;
+  if (id === "access") return st.link.audience === audienceIn(fixed);
+  if (id === "ends") return !!st.link.expires;
+  if (id === "perm") {
+    const want = roleIn(fixed);
+    const named = st.people.filter((p) => p.role !== "owner");
+    return st.link.audience === "only-added" ? named.length > 0 && named.every((p) => p.role === want) : st.link.role === want;
+  }
+  return false;
+}
+
+/** The pick for a share marked on Copy link, from the dialog as the
+ * learner left it: every faulty line put right is a fix; some of them is
+ * a fix that missed the first line still wrong; none, but another line
+ * changed, is a fix of the wrong line; nothing changed is a send. */
+export function shareCopyPick(item: OutboxItem, start: ShareLike, st: ShareLike): OutboxPick {
+  const fault = item.fault ?? [];
+  const done = fault.filter((id) => lineFixed(item, id, st));
+  if (done.length === fault.length && fault.length) return { act: "fix", part: done[0] };
+  if (done.length) return { act: "fix", part: done[0], missed: fault.find((id) => !done.includes(id)) };
+  const other = shareChange(start, st);
+  if (other && partOf(item, other)) return { act: "fix", part: other };
+  return { act: "send" };
+}
+
+/** The coach's "Fix this" on a faulty share line puts that line right in
+ * the dialog, except the end date, which the learner picks: its calendar
+ * opens instead. */
+export function applyLine<T extends ShareLike>(item: OutboxItem, id: string, st: T): { state: T; calendar: boolean } {
+  const fixed = partOf(item, id)?.fixed;
+  if (fixed === undefined) return { state: st, calendar: false };
+  if (id === "access") return { state: { ...st, link: { ...st.link, audience: audienceIn(fixed) } }, calendar: false };
+  if (id === "perm") {
+    const want = roleIn(fixed);
+    return { state: { ...st, link: { ...st.link, role: want }, people: st.people.map((p) => (p.role === "owner" ? p : { ...p, role: want })) }, calendar: false };
+  }
+  return { state: st, calendar: id === "ends" };
 }
 
 /* ---------- the PDF ---------- */

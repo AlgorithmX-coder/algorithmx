@@ -69,7 +69,7 @@ describe("marking, as the live player marks it", () => {
     expect(pickLabel(items[3], { act: "send" }, label(3))).toBe("Shared it");
     expect(pickLabel(items[0], { act: "fix", part: "to" }, label(0))).toBe("Fixed: To");
     expect(bestLabel(items[6], label(6))).toBe("Share it");
-    expect(bestLabel(items[3], label(3))).toBe("Fix: Who can open it");
+    expect(bestLabel(items[3], label(3))).toBe("Fix: Who can open it and Access ends");
   });
 });
 
