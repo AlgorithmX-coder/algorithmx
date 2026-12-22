@@ -525,7 +525,8 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           tag: "Advertising",
           tint: "warn",
           body: "A fake chief executive in a Teams meeting, with a cloned voice.",
-          detail: "The Guardian reported in May 2024 that fraudsters set up a WhatsApp account with a publicly available photo of WPP's chief executive, Mark Read, and used it to arrange a Microsoft Teams meeting that appeared to be with him and another senior executive. In the meeting they used a voice clone and YouTube footage, and typed as Read in the chat. They asked an agency leader to set up a new business, to get money and personal details. It failed. Read's warning to staff: \"Just because the account has my photo doesn't mean it's me.\"",
+          summary: "A public photo, a cloned voice and YouTube footage. The attempt failed.",
+          detail: "The Guardian reported in May 2024 that fraudsters used a WhatsApp account with a public photo of WPP's chief executive, Mark Read, to set up a Teams meeting with \"him\" and another executive. With a voice clone, YouTube footage and messages typed as Read, they asked an agency leader to set up a new business, for money and personal details. Read's warning: \"Just because the account has my photo doesn't mean it's me.\"",
           sources: [SOURCES.guardianWpp],
         },
         {
@@ -533,7 +534,8 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           tag: "Motor industry",
           tint: "ok",
           body: "One personal question ended a call in the chief executive's copied voice.",
-          detail: "Bloomberg reported in July 2024 that a Ferrari executive got WhatsApp messages about a big confidential acquisition, from a number and profile picture that were not the chief executive's usual ones. A call followed in a convincing copy of Benedetto Vigna's voice, about a currency-hedge transaction. The executive noticed a slightly mechanical tone and asked which book Vigna had recommended to him a few days before. The call ended abruptly. Ferrari declined to comment.",
+          summary: "An odd number, a mechanical voice, one question: the call ended.",
+          detail: "Bloomberg reported in July 2024 that a Ferrari executive got WhatsApp messages about a big confidential acquisition, from an unfamiliar number and photo. Then came a call in a convincing copy of chief executive Benedetto Vigna's voice, about a currency-hedge deal. Hearing a slightly mechanical tone, the executive asked which book Vigna had recommended days before, and the call ended abruptly. Ferrari declined to comment.",
           sources: [SOURCES.fortuneFerrari],
         },
         {
