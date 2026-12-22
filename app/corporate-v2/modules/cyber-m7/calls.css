@@ -39,6 +39,11 @@
   -webkit-backdrop-filter: blur(3px);
   pointer-events: none;
 }
+/* The call's Live Captions use the room above the buttons, so a long line
+ * is on screen whole while it is said; the expand button shows them all. */
+.cm7 .iph-lc-text {
+  max-height: 128px;
+}
 /* The phone fits the space above the 48px taskbar with 20px clear above
  * and below it. The IPhone zooms to its container's width, and the
  * handset is 0.4615 as wide as it is tall. */

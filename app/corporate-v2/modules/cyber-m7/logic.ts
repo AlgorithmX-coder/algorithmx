@@ -140,6 +140,13 @@ export function holdFor(line: Line): number {
   return line.text.split(/\s+/).filter(Boolean).length * 240 + 900;
 }
 
+/* The caller has finished: every line is on screen and the last has been
+ * held for holdFor, so it has been read in full. `tick` counts lines shown,
+ * plus one once the newest has had its time. Your choices wait for this. */
+export function callerDone(tick: number, lineCount: number): boolean {
+  return tick > lineCount;
+}
+
 /* ---------- the week ---------- */
 
 const DAYS: Record<string, string> = { Mon: "30/11/2026", Tue: "01/12/2026", Wed: "02/12/2026", Thu: "03/12/2026", Fri: "04/12/2026" };
