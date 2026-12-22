@@ -1193,6 +1193,8 @@ export interface PressureLever {
   id: string;
   label: string;
   desc: string;
+  /* Optional nudge shown when a learner misses this button, without naming it. */
+  hint?: string;
 }
 export interface Moment {
   time: string;
