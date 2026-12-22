@@ -238,7 +238,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           tag: "The one that stops a firm",
           tint: "crit",
           body: "It locks up your files and systems, and the criminals demand money to give them back.",
-          detail: "The NCSC describes ransomware as malware that stops you getting to your computer or the data on it: the data might be stolen, deleted or encrypted, and attackers also threaten to publish it if they are not paid. Its guidance says law enforcement does not encourage paying, and there is no guarantee that paying brings anything back. For a firm, that can mean no email, no files and no client systems.",
+          detail: "The NCSC describes ransomware as malware that locks you out of your computer or its data: the data may be stolen, deleted or encrypted, and attackers threaten to publish it unless paid. Law enforcement does not encourage paying, it says, and paying is no guarantee of getting anything back. For a business, that can mean no email, no files and no client systems.",
           sources: [SOURCES.ncscMalware],
         },
         {
@@ -289,7 +289,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Attachments and downloads",
           tint: "warn",
           body: "A file you were not expecting, or a download from a site you do not know.",
-          detail: "Most malware still arrives as a file someone opens. Module 2 covered the tells in the message; here the rule is about the file. If you did not expect it, do not open it until you have checked with the sender through a channel you already trust. And never install a program you downloaded yourself at work: that is IT's job.",
+          detail: "Most malware still arrives as a file someone opens. If you did not expect it, do not open it until you have checked with the sender through a channel you already trust. And never install a program you downloaded yourself at work: that is IT's job.",
         },
         {
           title: "Fake update pop-ups",
@@ -323,7 +323,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Remote access left open",
           tint: "crit",
           body: "A way into the network from outside, meant for IT or a supplier, without enough protection.",
-          detail: "The NCSC lists exposed remote access services, and remote access devices that have not been patched, among the ways ransomware gets in. At the British Library, the review points to a remote access server for partners and IT staff that had no multi-factor authentication, the second step from Module 3. If you use remote access, use it only as IT set it up, and tell IT about any you know is no longer needed.",
+          detail: "The NCSC lists exposed remote access services, and unpatched remote access devices, among the ways ransomware gets in. At the British Library, the review points to a remote access server for partners and IT staff with no multi-factor authentication, the second step from Module 3. Use remote access only as IT set it up, and tell IT about any you know is no longer needed.",
           sources: [SOURCES.ncscMalware, SOURCES.blReview],
         },
       ],
@@ -347,7 +347,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Install updates promptly",
           tint: "crit",
           body: "When your laptop or phone asks to restart for updates, do it that day.",
-          detail: "Updates fix bugs that criminals could use to break in, as the NCSC puts it, so a postponed update is a door left open. Cyber Essentials expects the most serious fixes to be installed within 14 days of release, yet the Cyber Security Breaches Survey 2025 found only 32% of businesses had a policy to apply security updates within 14 days. Turn on automatic updates where you can, and stop pressing Later.",
+          detail: "Updates fix bugs that criminals could use to break in, as the NCSC puts it, so a postponed update is a door left open. Cyber Essentials expects the most serious fixes to be installed within 14 days of release, yet the Cyber Security Breaches Survey 2025 found only 32% of businesses had a policy to do that. Turn on automatic updates where you can, and stop pressing Later.",
           sources: [SOURCES.ncscDevices, SOURCES.ncscUpdates, SOURCES.cyberEssentials, SOURCES.survey],
         },
         {
@@ -383,7 +383,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Public Wi-Fi",
           tint: "crit",
           body: "In a café, hotel or station, you cannot tell who runs the network.",
-          detail: "The NCSC warns that on public Wi-Fi, others on the same network may be able to intercept your data, and that criminals set up fake hotspots with the same name as the real one or one very like it. Its advice is to use public Wi-Fi only for browsing, and a VPN, or your phone's own mobile connection, for anything to do with work. At work, use your company's VPN, or your phone's hotspot if your company says so.",
+          detail: "The NCSC warns that others on public Wi-Fi may be able to intercept your data, and that criminals set up fake hotspots with the real one's name, or one very like it. Its advice: public Wi-Fi only for browsing, and a VPN or your phone's own mobile connection for anything to do with work. At work, use your company's VPN, or your phone's hotspot if your company says so.",
           sources: [SOURCES.ncscConnecting, SOURCES.ncscSmallBusiness],
         },
         {
@@ -403,7 +403,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
           title: "Lost or stolen",
           tint: "crit",
           body: "Tell IT straight away. Speed matters more than anything else.",
-          detail: "A lost laptop or phone can still be signed in to your email and files. The NCSC advises firms to set devices up so they can be tracked, locked or wiped from afar, but IT can only do that once they know. Tell {{firm.contact}} the moment you realise, even if you think it might turn up. Module 8 covers how to report.",
+          detail: "A lost laptop or phone can still be signed in to your email and files. The NCSC advises setting devices up so they can be tracked, locked or wiped from afar, but IT can only do that once they know. Tell {{firm.contact}} the moment you realise, even if you think it might turn up. Module 8 covers how to report.",
           sources: [SOURCES.ncscSmallBusiness],
         },
       ],

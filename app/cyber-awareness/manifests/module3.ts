@@ -213,7 +213,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "Credential stuffing",
           tint: "crit",
           body: "A site you signed up to years ago is breached, and your email and password end up on a list.",
-          detail: "Criminals then try that same email and password on other services, automatically and at scale; this is called credential stuffing. As the NCSC puts it, if you reuse a password, a hacker can try it on your other accounts and potentially get into them too. If your work password was ever your password anywhere else, a breach at a site you have forgotten about is a way into your work account.",
+          detail: "Criminals then try that email and password on other services, automatically and at scale: this is credential stuffing. As the NCSC puts it, if you reuse a password, a hacker can try it on your other accounts and potentially get into them too. If your work password was ever used anywhere else, a breach at a site you have forgotten about is a way into your work account.",
           sources: [SOURCES.ncscManagers],
         },
         {
@@ -246,7 +246,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "NCSC",
           tint: "ok",
           body: "Three words that mean nothing together make a password that is long and still easy to remember.",
-          detail: "The NCSC's advice is that a password made from three random words is strong enough to keep criminals out but easy enough for you to remember, and it says that is still better than forcing arbitrary complexity rules. Pick words with no link to you: not your pet, your team or your street. And never use a password you have seen written down as an example, anywhere.",
+          detail: "The NCSC says three random words make a password strong enough to keep criminals out and easy enough to remember, and that this is still better than forcing arbitrary complexity rules. Pick words with no link to you: not your pet, your team or your street. Never use a password you have seen written down as an example, anywhere.",
           sources: [SOURCES.ncscWords, SOURCES.ncscWordsLogic],
         },
         {
@@ -305,7 +305,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "The evidence",
           tint: "crit",
           body: "Most account takeovers stop at the second step.",
-          detail: "A Microsoft study published in 2023 found that, across the accounts it studied, MFA reduced the risk of compromise by 99.22%, and by 98.56% where the password had already leaked. Yet the UK's Cyber Security Breaches Survey 2025 found only 40% of businesses had any two-factor authentication in place. If you are offered it at work, or for your personal email, turn it on.",
+          detail: "A Microsoft study published in 2023 found that, across the accounts it studied, MFA cut the risk of compromise by 99.22%, and by 98.56% where the password had already leaked. Yet the UK's Cyber Security Breaches Survey 2025 found only 40% of businesses had any two-factor authentication. Offered it at work, or for your personal email? Turn it on.",
           sources: [SOURCES.microsoftMfa, SOURCES.survey, SOURCES.ncsc2sv],
         },
       ],
@@ -354,7 +354,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "NCSC, April 2026",
           tint: "ok",
           body: "A key kept on your own device, unlocked with your fingerprint, face or PIN, instead of a password.",
-          detail: "You approve the sign-in on your device; there is no password to type or remember. In April 2026 the NCSC said passkeys should now be the first choice of login wherever they are offered, and that they are at least as secure as, and generally more secure than, the strongest password with 2-step verification. Where a service does not offer passkeys, its advice is a password manager plus 2-step verification.",
+          detail: "You approve the sign-in on your device: no password to type or remember. In April 2026 the NCSC said passkeys should now be the first choice of login wherever they are offered, and are at least as secure as, and generally more secure than, the strongest password with 2-step verification. Where there is no passkey, its advice is a password manager plus 2-step verification.",
           sources: [SOURCES.ncscPasskeys, SOURCES.ncscManagers],
         },
         {
@@ -362,7 +362,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tag: "Tied to the real site",
           tint: "ok",
           body: "A passkey only works on the website or app it was made for.",
-          detail: "Google's developer guidance explains that the browser and operating system make sure a passkey can only be used with the site that created it. A perfect copy of your sign-in page lives at a different address, so there is no passkey to offer it, and nothing you could type in by mistake. The NCSC says passkeys cannot be intercepted, reused or guessed the way passwords can.",
+          detail: "Google's developer guidance explains that the browser and operating system only let a passkey be used with the site that created it. A perfect copy of your sign-in page lives at a different address, so there is no passkey to offer it and nothing to type in by mistake. The NCSC says passkeys cannot be intercepted, reused or guessed the way passwords can.",
           sources: [SOURCES.googlePasskeys, SOURCES.ncscPasskeys],
         },
       ],
@@ -387,7 +387,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           title: "Shared mailboxes, done properly",
           tint: "warn",
           body: "The team inbox should open with your own login, not one password passed round.",
-          detail: "Work email can give several people access to one team inbox, each opening it with their own login. In Microsoft 365, for example, a shared mailbox is opened through each person's own account, and Microsoft's guidance is that nobody signs in to the shared mailbox directly. Nobody needs a shared password and the second step stays on. If your team passes a password round today, ask {{firm.contact}} to set it up properly.",
+          detail: "Work email can let several people open one team inbox, each with their own login. In Microsoft 365, for example, a shared mailbox opens through each person's own account, and Microsoft's guidance is that nobody signs in to it directly. So there is no shared password, and the second step stays on. If your team passes a password round today, ask {{firm.contact}} to set it up properly.",
           sources: [SOURCES.msShared],
         },
         {
