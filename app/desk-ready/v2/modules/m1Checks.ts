@@ -183,14 +183,18 @@ export interface Say {
   need: string;
 }
 
-/** Null when the message says everything asked for, otherwise why not. */
-export function bodyReason(own: string, says: Say[], example: string): string | null {
+/** Null when the message says everything asked for, otherwise why not.
+ *  `reason`: a step's own wording for what is missing (null: the usual). */
+export function bodyReason(own: string, says: Say[], example: string, reason?: SaysReason): string | null {
   const text = own.replace(/\s+/g, " ").trim();
   if (!text) return `Your message is empty. Write a line, for example: ${example}`;
   const missing = says.filter((s) => !s.re.test(text));
   if (!missing.length) return null;
-  return `Your message does not ${andList(missing.map((m) => m.need))}. Add it, for example: ${example}`;
+  return reason?.(missing, example) ?? `Your message does not ${andList(missing.map((m) => m.need))}. Add it, for example: ${example}`;
 }
+
+/** A step's own wording for the things a message leaves out, or null for the usual. */
+export type SaysReason = (missing: Say[], example: string) => string | null;
 
 /* ── the right button ──────────────────────────────────────────────── */
 
@@ -224,7 +228,7 @@ export interface ComposeSpec {
   /** The step teaches the suggestion list: hand-typed names are refused. */
   suggestions?: boolean;
   subject?: { re: RegExp; say: string };
-  body?: { says: Say[]; example: string };
+  body?: { says: Say[]; example: string; reason?: SaysReason };
   attach?: {
     /** The file that must be on it, without its ending ("Timesheet 23-11-2026"). */
     base: string;
@@ -275,7 +279,7 @@ export function sentReason(ctx: StepCtx, sent: Sent, spec: ComposeSpec, held = f
   }
   if (spec.subject && !spec.subject.re.test(sent.subject)) return sent.subject.trim() ? `The subject says "${sent.subject.trim()}". ${spec.subject.say}` : `There is no subject. ${spec.subject.say}`;
   if (spec.body) {
-    const b = bodyReason(sent.ownBody, spec.body.says, spec.body.example);
+    const b = bodyReason(sent.ownBody, spec.body.says, spec.body.example, spec.body.reason);
     if (b) return b;
   }
   return null;
