@@ -50,6 +50,24 @@
   z-index: 2;
   width: min(420px, calc((100cqh - 48px - 40px) * 0.4615));
 }
+/* Decline, Message or Remind Me pressed while a call rings: the call is
+ * the practice, so a note on the screen asks for it to be answered. */
+.cm7-nudge {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100% - 28px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--cv2-ink, #14161c);
+  color: #fff;
+  font: 600 13px var(--cv2-sans, system-ui, sans-serif);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  animation: cm7-in 0.25s ease-out;
+}
 
 /* A drawn caller picture in a Teams video tile. */
 .cm7-art {
