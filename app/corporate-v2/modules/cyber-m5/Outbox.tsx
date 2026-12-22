@@ -198,8 +198,8 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
         return;
       }
       if (p.kind === "more") {
-        /* The +N on a folded line points at that line rather than listing
-         * addresses the manifest only counts (the line stays folded). */
+        /* The +N on a folded line opens the whole list, as Outlook does
+         * (UAT 12-22), and points at that line. */
         const id = fieldPart(p.field);
         if (lookOf(items[i], id) === "more" && !picks[i]) look(i, id);
         point(i, id);
@@ -678,7 +678,7 @@ export default function Outbox({ practise, firm, firmName, learnerName, fill, se
       </div>
     );
   } else {
-    const compose = draftOpen !== null && folder === "drafts" ? { draft: draftOf(items[draftOpen], ctx, fixedOn(draftOpen)), where: "inline" as const, collapseAfter: 3, expandMore: false } : null;
+    const compose = draftOpen !== null && folder === "drafts" ? { draft: draftOf(items[draftOpen], ctx, fixedOn(draftOpen)), where: "inline" as const, collapseAfter: 3, expandMore: true } : null;
     win = (
       <div className="cm5-fill">
         <OutlookSurface

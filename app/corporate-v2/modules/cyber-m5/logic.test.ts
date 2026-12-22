@@ -122,6 +122,10 @@ describe("what the apps show", () => {
     const c = clientsOf(items[1]);
     expect(c).toHaveLength(40);
     expect(c.slice(0, 3).map((r) => r.address)).toEqual(["info@ashdownbakery.example", "accounts@birchlanedental.example", "hello@moxleyflorists.example"]);
+    /* The +37 opens the whole list (UAT 12-22): forty different, invented addresses. */
+    expect(new Set(c.map((r) => r.address)).size).toBe(40);
+    for (const r of c) expect(r.address).toMatch(/^[a-z]+@[a-z]+\.example$/);
+    expect(c.map((r) => r.address).join(" ")).not.toMatch(/client\d+@/);
     const d = draftOf(items[1], ctx, false);
     expect(d.to).toHaveLength(40);
     expect(d.bcc).toHaveLength(0);
