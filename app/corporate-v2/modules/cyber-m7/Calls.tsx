@@ -40,6 +40,7 @@ import {
   walkCall,
 } from "./logic";
 import { drawnPictures, pictureKey, videoPeople, type CallerPictures } from "./pictures";
+import { callerDone } from "./logic";
 
 const KIND = { voice: "Voice call", video: "Video call" } as const;
 const TONE = { best: "ok", ok: "warn", wrong: "crit" } as const;
@@ -83,11 +84,13 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
   const { lines, ends } = useMemo(() => scriptOf(call, walk), [call, walk]);
   const tick = ticks[ci] ?? 0;
   const visible = Math.min(tick, lines.length);
-  const settled = tick > lines.length;
+  const settled = callerDone(tick, lines.length);
   /* Your last line and its reply are on the screen. */
   const replyIn = !ends.length || visible >= ends[ends.length - 1];
   const openTurn = walk.ended ? null : walk.steps[walk.steps.length - 1].turn;
-  const canAct = pickedUp && openTurn !== null && visible >= lines.length;
+  /* Your choices come up once the caller has finished speaking: the last
+   * line has been on screen long enough to be read in full. */
+  const canAct = pickedUp && openTurn !== null && settled;
   const lastPick = [...walk.steps].reverse().find((s) => s.pick);
   const isClosed = !!closed[ci];
 
@@ -266,6 +269,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     } else {
       const opts = openTurn === null ? [] : coachOptionsAt(call, openTurn);
       if (canAct) task = call.kind === "voice" ? "Choose what you do, or end the call with the red End button." : "Choose what you do, or end the call with Leave.";
+      else if (openTurn !== null) task = "Read what the caller says. Your choices come up when they finish.";
       body = (
         <>
           {context}
@@ -374,7 +378,7 @@ export default function CallsPractice({ practise, learnerName, fill: t, setCoach
     } else if (!isClosed) {
       const captions: Caption[] = lines.slice(0, visible).map((l) => ({ id: l.id, who: l.who === "you" ? "You" : shown.name, text: t(l.text) }));
       const last = lines[visible - 1];
-      screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} onEnd={redButton} />;
+      screen = <InCall key={ci} name={shown.name} startAt={1} captions={captions} streamCaptions={last?.who === "them"} expandableCaptions onEnd={redButton} />;
     } else {
       statusLeft = "EE";
       screen = <LockScreen date={dated ? dated.lock : (LOCK_DATE[day] ?? LOCK_DATE.Fri)} time={clock.time} notifications={[]} />;

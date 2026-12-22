@@ -147,16 +147,33 @@ function useStream(text: string, on: boolean, per: number, onDone?: () => void) 
   return words.slice(0, n).join(" ");
 }
 
-export function LiveCaptions({ captions, stream = true, msPerWord = 240, onStreamed }: { captions: Caption[]; stream?: boolean; msPerWord?: number; onStreamed?: () => void }) {
+export function LiveCaptions({
+  captions,
+  stream = true,
+  msPerWord = 240,
+  onStreamed,
+  expanded = false,
+  onExpand,
+}: {
+  captions: Caption[];
+  stream?: boolean;
+  msPerWord?: number;
+  onStreamed?: () => void;
+  /** Showing every line at full height (the expand button pressed). */
+  expanded?: boolean;
+  /** Given: the expand button works and calls this with the new state.
+   * Absent: the window's buttons are drawn only, as before. */
+  onExpand?: (expanded: boolean) => void;
+}) {
   const last = captions[captions.length - 1];
   const shown = useStream(last?.text ?? "", stream && !!last, msPerWord, onStreamed);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight });
-  }, [shown, captions.length]);
+  }, [shown, captions.length, expanded]);
   if (!captions.length) return null;
   return (
-    <div className="iph-lc" role="log" aria-label="Live Captions" aria-live="polite">
+    <div className="iph-lc" role="log" aria-label="Live Captions" aria-live="polite" data-expanded={expanded}>
       <div className="iph-lc-text" ref={box}>
         {captions.map((c, i) => {
           const isLast = i === captions.length - 1;
@@ -169,12 +186,30 @@ export function LiveCaptions({ captions, stream = true, msPerWord = 240, onStrea
           );
         })}
       </div>
-      <div className="iph-lc-btns" aria-hidden="true">
-        <Glyph.minimize s={13} />
-        <Glyph.pause s={12} />
-        <Glyph.mic s={13} />
-        <Glyph.expand s={12} />
-      </div>
+      {onExpand ? (
+        <div className="iph-lc-btns">
+          <Glyph.minimize s={13} />
+          <Glyph.pause s={12} />
+          <Glyph.mic s={13} />
+          <button
+            type="button"
+            className="iph-lc-btn"
+            aria-pressed={expanded}
+            aria-label={expanded ? "Show fewer captions" : "Show all captions"}
+            title={expanded ? "Show fewer captions" : "Show all captions"}
+            onClick={() => onExpand(!expanded)}
+          >
+            <Glyph.expand s={12} />
+          </button>
+        </div>
+      ) : (
+        <div className="iph-lc-btns" aria-hidden="true">
+          <Glyph.minimize s={13} />
+          <Glyph.pause s={12} />
+          <Glyph.mic s={13} />
+          <Glyph.expand s={12} />
+        </div>
+      )}
     </div>
   );
 }
@@ -187,6 +222,7 @@ export function InCall({
   captions = [],
   streamCaptions = true,
   onCaptionStreamed,
+  expandableCaptions = false,
   onEnd,
   onKey,
 }: {
@@ -202,6 +238,9 @@ export function InCall({
   captions?: Caption[];
   streamCaptions?: boolean;
   onCaptionStreamed?: () => void;
+  /** The captions window's expand button works: it shows every line, over
+   * the top row of buttons, down to the End row. Off: drawn only, as before. */
+  expandableCaptions?: boolean;
   onEnd?: () => void;
   /** A key pressed on the in-call keypad. */
   onKey?: (k: string) => void;
@@ -211,6 +250,7 @@ export function InCall({
   const [speaker, setSpeaker] = useState(false);
   const [pad, setPad] = useState(false);
   const [typed, setTyped] = useState("");
+  const [bigCaptions, setBigCaptions] = useState(false);
   useEffect(() => {
     if (!connected) return;
     setSec(startAt);
@@ -229,8 +269,14 @@ export function InCall({
         <div className="iph-call-status">{status}</div>
       </div>
       {!pad && captions.length > 0 && (
-        <div className="iph-lc-wrap">
-          <LiveCaptions captions={captions} stream={streamCaptions} onStreamed={onCaptionStreamed} />
+        <div className="iph-lc-wrap" data-expanded={expandableCaptions && bigCaptions}>
+          <LiveCaptions
+            captions={captions}
+            stream={streamCaptions}
+            onStreamed={onCaptionStreamed}
+            expanded={expandableCaptions && bigCaptions}
+            onExpand={expandableCaptions ? setBigCaptions : undefined}
+          />
         </div>
       )}
       <div className="iph-call-foot iph-call-foot-on">
