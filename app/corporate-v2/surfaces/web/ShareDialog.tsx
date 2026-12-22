@@ -129,7 +129,9 @@ function ExpiryCalendar({ value, onPick, onClear, onClose }: { value: string | n
   });
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    box.current?.scrollIntoView({ block: "nearest" });
+    /* Scroll it into view only inside a dialog that scrolls, never the page behind. */
+    const dlg = box.current?.closest(".shr-dlg");
+    if (dlg && getComputedStyle(dlg).overflowY !== "visible") box.current?.scrollIntoView({ block: "nearest" });
     box.current?.querySelector<HTMLButtonElement>("button[aria-pressed='true'], button.today")?.focus({ preventScroll: true });
   }, []);
   const title = new Date(at.y, at.m, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });

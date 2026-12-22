@@ -122,7 +122,8 @@
 .shr-date > span { flex: 1; min-width: 0; color: #242424; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shr-date > span.ph { color: #707070; }
 .shr-date[aria-expanded="true"] { border-bottom: 2px solid #0f6cbd; }
-.shr-cal { width: 260px; padding: 8px 10px 6px; border-radius: 6px; background: #fff; box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14); }
+/* scroll-margin keeps it clear of the dialog's pinned button row when it scrolls into view */
+.shr-cal { width: 260px; padding: 8px 10px 6px; border-radius: 6px; background: #fff; box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14); scroll-margin: 8px 0 80px; }
 .shr-cal-head { display: flex; align-items: center; gap: 2px; padding: 0 0 4px 4px; }
 .shr-cal-title { flex: 1; font-weight: 600; }
 .shr-ib.sm { width: 28px; height: 28px; }
