@@ -17,7 +17,7 @@ import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import Cafe from "./Cafe";
 import Laptop from "./Laptop";
 import { chatOf } from "./laptopData";
-import { flatten, hintOf, nextLabel, nextUncalled, spotOfThing, tally, thingOf, verdictOf, type Call, type Calls, type Thing } from "./scene";
+import { flatten, hintOf, nextLabel, nextUncalled, settledToasts, spotOfThing, tally, thingOf, verdictOf, type Call, type Calls, type Thing } from "./scene";
 
 export default function ScenePractice({ practise: sp, fill, setCoach, onComplete, firmName, learnerName }: PracticeProps<ScenePractise>) {
   const flat = useMemo(() => flatten(sp), [sp]);
@@ -49,6 +49,7 @@ export default function ScenePractice({ practise: sp, fill, setCoach, onComplete
     },
     [flat, sp, openSpot],
   );
+  const gone = useMemo(() => settledToasts(flat, sp, calls, open), [flat, sp, calls, open]);
   const choose = useCallback((g: number, c: Call) => setCalls((cs) => (cs[g] ? cs : { ...cs, [g]: c })), []);
 
   /* A new spot or a new call starts the coach at the top. */
@@ -158,7 +159,7 @@ export default function ScenePractice({ practise: sp, fill, setCoach, onComplete
       {sp.views.map((v, vi) => (
         <div key={vi} className="cm4-place" data-on={vi === view} aria-hidden={vi !== view}>
           {v.art === "laptop" ? (
-            <Laptop firmName={firmName} learnerName={learnerName} chat={chat} show={show} onThing={onThing} />
+            <Laptop firmName={firmName} learnerName={learnerName} chat={chat} show={show} onThing={onThing} gone={gone} />
           ) : (
             <Cafe
               view={v}

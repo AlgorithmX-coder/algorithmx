@@ -106,6 +106,17 @@ export function callTarget(dialled: string): { req: number; check: number } | nu
   return null;
 }
 
+/* What each number on file says when it answers, by request (UAT 12-22:
+ * the call showed only the timer). In the person's own words, from the
+ * manifest's "found" text for the call. NEW words, listed in the report. */
+export const CALL_REPLY: Record<number, { who: string; text: string }> = {
+  1: { who: "Helen Ashworth", text: "Helen here, between meetings. No, I haven't asked anyone for a payment, and I've never heard of Quillmere. Please don't pay it, and tell {{firm.contact}}." },
+  2: { who: "Raj Patel", text: "Brightwell Catering, Raj speaking. Yes, invoice BC-2207 is ours, and that is our new account. Thanks for checking with us." },
+  3: { who: "Sian Morgan", text: "Hamlin Interiors, Sian speaking. No, we haven't changed banks. And the final instalment isn't due until the snagging list is signed off next month." },
+  4: { who: "Dina Ashby", text: "Ashby & Rowe, Dina speaking. We haven't changed banks, and I sent no such letter. I think our mailbox has been broken into. Could you forward that email to our IT team?" },
+  5: { who: "Laura Benn", text: "Laura here, between meetings. No, that text wasn't from me. Please tell {{firm.contact}} so others can be warned." },
+};
+
 /* ---------- checks ---------- */
 
 type Ctx = {
@@ -158,6 +169,26 @@ export function checkTaken(r: number, c: number, e: Evidence, x: Ctx): boolean {
 
 /** Checks with nowhere real to take them: the coach offers a button. */
 export const COACH_CHECKS = ["5:1"];
+
+/* UAT 12-22: opening the supplier page completed a comparison and said
+ * MATCHES before the learner had compared anything. A comparison of bank
+ * details asks the learner first; the answer shows once they have said. */
+/** Does this check ask the learner what they found before it shows? */
+export const asksFirst = (action: string) => /^Compare the bank details\b/i.test(action.trim());
+export const JUDGE_Q = "Do the bank details match the supplier record?";
+export const JUDGE_LABEL = { match: "They match", mismatch: "They do not match" } as const;
+/** The line over a comparison's finding once the learner has answered. */
+export function judgedLine(said: "match" | "mismatch", result: "match" | "mismatch" | "info"): string {
+  return `You said ${said === "match" ? "they match" : "they do not match"}: ${said === result ? "right" : "not quite"}.`;
+}
+
+/* UAT 12-22: the letter on Ashby & Rowe's request said MATCHES in green,
+ * as if a convincing letter made it safe. What a check proves goes in its
+ * badge where the result's own word would mislead. */
+export const SAYS: Record<string, string> = { "4:1": "Proves nothing" };
+
+/* UAT 12-22: paying with none of the checks taken still said "Correct.". */
+export const SKIPPED_NOTE = "Next time, take the checks before you decide: they are what tell a genuine request from a fraud.";
 
 /** Where each check is taken, in a line. Course wording for the coach. */
 export const WHERE: Record<string, string> = {
@@ -218,10 +249,12 @@ export function tally(pq: PaymentsPractise, picks: Picks) {
   };
 }
 
-/** The verdict's headline, as the live player words it. */
-export function headline(pq: PaymentsPractise, i: number, pick: PaymentDecision, label: (d: PaymentDecision) => string): { text: string; tone: "ok" | "warn" | "crit" } {
+/** The verdict's headline, as the live player words it; a right decision
+ * made with none of the checks taken is not a plain "Correct.". */
+export function headline(pq: PaymentsPractise, i: number, pick: PaymentDecision, label: (d: PaymentDecision) => string, skipped = false): { text: string; tone: "ok" | "warn" | "crit" } {
   const rq = pq.requests[i];
   if (!rq.accept.includes(pick)) return { text: `Not quite. Best: ${label(rq.accept[0])}.`, tone: "crit" };
+  if (skipped) return { text: "Right decision, but you took none of the checks.", tone: "warn" };
   if (pick === rq.accept[0]) return { text: "Correct.", tone: "ok" };
   return { text: `That works too. Best: ${label(rq.accept[0])}.`, tone: "warn" };
 }

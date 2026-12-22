@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CallsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_7 } from "@/app/cyber-awareness/manifests/module7";
 import { callDate, clockOf, coachOptionsAt, datedClock, displayName, framing, hangUpAt, headline, phoneDisplay, redButtonAt, rightOn, scriptOf, stampOf, teamsExternal, walkCall } from "./logic";
+import { ringingTask } from "./logic";
 
 const CALLS = (Object.values(AWARENESS_MODULE_7.tracks)[0]!.practise as CallsPractise).calls;
 const byCaller = (name: string, genuine?: boolean) => CALLS.findIndex((c) => c.caller === name && (genuine === undefined || c.genuine === genuine));
@@ -26,6 +27,7 @@ describe("the red button", () => {
     expect(found).toEqual([
       "Call the service desk back",
       "Hang up and ring the desk yourself",
+      "Say you'll call her back",
       "End the call and ring Helen's usual number",
       "Call her back on her mobile",
       "Ring his usual mobile",
@@ -38,14 +40,14 @@ describe("the red button", () => {
     CALLS.forEach((c) => c.turns.forEach((_, ti) => expect(redButtonAt(c, ti)).not.toBeNull()));
   });
 
-  it("says you will call back where the best move keeps the call going (fake Helen, first turn)", () => {
+  it("ends the call at every turn, so Leave leaves on the first press (fake Helen, first turn: UAT 22 Dec item 48)", () => {
     const c = CALLS[FAKE_HELEN];
-    expect(hangUpAt(c, 0)).toBeNull();
     const oi = redButtonAt(c, 0)!;
+    expect(hangUpAt(c, 0)).toBe(oi);
     expect(c.turns[0].options[oi].label).toBe("Say you'll call her back");
-    expect(c.turns[0].options[oi].next).toBe(1);
-    // and it stays a coach choice there too
-    expect(coachOptionsAt(c, 0)).toContain(oi);
+    expect(c.turns[0].options[oi].next).toBeUndefined();
+    expect(walkCall(c, [oi]).ended).toBe(true);
+    CALLS.forEach((cl) => cl.turns.forEach((_, ti) => expect(cl.turns[ti].options[redButtonAt(cl, ti)!].next, `${cl.caller} turn ${ti}`).toBeUndefined()));
   });
 
   it("is not repeated in the coach where it ends the call", () => {
@@ -105,6 +107,15 @@ describe("the captions", () => {
     const { lines, ends } = scriptOf(c, walkCall(c, [0, 0])); // give him the code: no reply
     expect(lines.length).toBe(5);
     expect(ends).toEqual([4, 5]);
+  });
+});
+
+describe("while a call rings (UAT 22 Dec item 38)", () => {
+  it("asks for the call to be answered once Decline, Message or Remind Me is pressed", () => {
+    expect(ringingTask(false)).toMatch(/^Answer the call\./);
+    expect(ringingTask(true)).toMatch(/^Answer this one to practise\./);
+    expect(ringingTask(true)).toMatch(/declining and then ringing back on a number you look up yourself is a safe move/);
+    expect(ringingTask(true)).not.toMatch(/\u2014|firm/);
   });
 });
 

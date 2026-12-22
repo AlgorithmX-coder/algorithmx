@@ -981,6 +981,20 @@
   box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.1);
   margin-bottom: 5px;
 }
+/* after Block: WhatsApp's own notice at the foot of the chat, tappable to
+   unblock */
+.iph-wa-blocked {
+  margin: 8px 0 0 !important;
+  max-width: 90%;
+  padding: 4px 10px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  line-height: 1.35;
+  text-align: center !important;
+  color: rgba(60, 60, 67, 0.85) !important;
+  cursor: pointer;
+}
 .iph-wa-e2e {
   align-self: center;
   max-width: 94%;
@@ -1355,6 +1369,15 @@
 }
 .iph-call-foot-on {
   bottom: 30px;
+}
+/* Just ended: the captions go and the buttons grey out while "Call Ended"
+ * shows. */
+.iph-call[data-ended] .iph-lc-wrap {
+  display: none;
+}
+.iph-call[data-ended] .iph-call-foot {
+  opacity: 0.35;
+  transition: opacity 0.25s ease;
 }
 .iph-call-grid {
   display: grid;

@@ -9,6 +9,7 @@
 import type { OutboxItem } from "@/app/ai-cleared/engine/types";
 import type { ComposeDraft, MailAttachment, MailItem, Recipient } from "@/app/corporate-v2/surfaces/outlook";
 import type { XlSheet } from "@/app/corporate-v2/surfaces/excel/Excel";
+import { GBP0 } from "@/app/corporate-v2/surfaces/excel/sheet";
 import type { PdfPage, ShareState } from "@/app/corporate-v2/surfaces/web";
 import {
   addressFor,
@@ -51,15 +52,30 @@ function sizeOf(name: string): string {
 
 /* ---------- Outlook ---------- */
 
+/* GUESS: the clients behind "and 37 more". The manifest names three and
+ * counts the rest; the +37 on the folded To line opens the whole list
+ * (UAT 12-22), so each needs a believable invented address. */
+const MORE_CLIENTS = [
+  "office@alderleygarage.example", "hello@bramblecafe.example", "accounts@castlegatedental.example", "info@dovecotenurseries.example",
+  "admin@elmfieldvets.example", "hello@fernbankyoga.example", "office@greyfriarsbuilders.example", "info@hartwellprinting.example",
+  "accounts@ivybridgeopticians.example", "hello@juniperflowers.example", "office@kingsmeadlettings.example", "info@larkhillbakery.example",
+  "accounts@millbrookjoinery.example", "hello@northgatecycles.example", "office@oakleafphysio.example", "info@pennywellpharmacy.example",
+  "accounts@quarrysidestone.example", "hello@riversidetearooms.example", "office@saltmarshsurveyors.example", "info@thornburyelectrical.example",
+  "accounts@upperdalefarm.example", "hello@valleyviewcare.example", "office@westcomberoofing.example", "info@yarrowdesign.example",
+  "accounts@ashgrovemotors.example", "hello@beaconhairstudio.example", "office@cobbleyardbrewery.example", "info@driftwoodframes.example",
+  "accounts@eastleighplumbing.example", "hello@foxgloveinteriors.example", "office@goldcrestcleaning.example", "info@harbourlightsdeli.example",
+  "accounts@ironbridgeautos.example", "hello@kestrelphotography.example", "office@lindenlodge.example", "info@meadowsweetcatering.example",
+  "accounts@nettlecombeestates.example",
+];
+
 /** The client list behind a "40 clients: ..." line. The three addresses
- * the manifest names come first; the rest are counted, never shown (the
- * line folds after three and the +37 does not open). */
+ * the manifest names come first, then the invented rest, one each. */
 export function clientsOf(item: OutboxItem): Recipient[] {
   const p = item.parts.find((x) => countIn(x.value) > 0);
   if (!p) return [];
   const named = addressesIn(p.look?.found ?? "");
   const n = countIn(p.value);
-  return Array.from({ length: n }, (_, k) => ({ id: `c${k}`, address: named[k] ?? `client${k + 1}@clients.invalid`, external: true }));
+  return Array.from({ length: n }, (_, k) => ({ id: `c${k}`, address: named[k] ?? MORE_CLIENTS[k - named.length] ?? `client${k + 1}@clients.example`, external: true }));
 }
 
 function recipientsIn(item: OutboxItem, v: string, ctx: Ctx, external?: boolean): Recipient[] {
@@ -137,8 +153,36 @@ const SHEET_CELLS: Record<string, XlSheet[]> = {
     { name: "Summary", widths: [240, 100], rows: [[{ v: "Tate Joinery: workshop project", b: true }], [], ["Cost summary"]] },
     { name: "Costs", widths: [180, 100], rows: [[{ v: "Item", b: true }, { v: "Cost", b: true }]] },
   ],
+  /* GUESS: a believable month for a family of four (UAT 12-22: the sheet
+   * was empty under its headings). The figures teach nothing; the item is
+   * about who it goes to. */
   "lindell": [
-    { name: "Budget", widths: [220, 100], rows: [[{ v: "Lindell family: draft budget", b: true }], [], [{ v: "Income", b: true }], [], [{ v: "Outgoings", b: true }]] },
+    {
+      name: "Budget",
+      widths: [220, 100],
+      rows: [
+        [{ v: "Lindell family: draft budget", b: true }, { v: "Per month", b: true, align: "right" }],
+        [],
+        [{ v: "Income", b: true }],
+        ["Salary, Martin (after tax)", { n: 2640, fmt: GBP0 }],
+        ["Salary, Ruth (after tax)", { n: 1990, fmt: GBP0 }],
+        ["Child Benefit", { n: 180, fmt: GBP0 }],
+        [{ v: "Total income", b: true }, { n: 4810, fmt: GBP0, f: "=SUM(B4:B6)", b: true }],
+        [],
+        [{ v: "Outgoings", b: true }],
+        ["Mortgage", { n: 1450, fmt: GBP0 }],
+        ["Council tax", { n: 215, fmt: GBP0 }],
+        ["Gas and electricity", { n: 190, fmt: GBP0 }],
+        ["Food and household", { n: 720, fmt: GBP0 }],
+        ["Childcare", { n: 640, fmt: GBP0 }],
+        ["Car and fuel", { n: 310, fmt: GBP0 }],
+        ["Phone and broadband", { n: 85, fmt: GBP0 }],
+        ["Insurance", { n: 95, fmt: GBP0 }],
+        [{ v: "Total outgoings", b: true }, { n: 3705, fmt: GBP0, f: "=SUM(B10:B17)", b: true }],
+        [],
+        [{ v: "Left over", b: true }, { n: 1105, fmt: GBP0, f: "=B7-B18", b: true }],
+      ],
+    },
   ],
 };
 
@@ -235,7 +279,7 @@ export const pdfHasBoxes = (item: OutboxItem) => hasBoxes(partOf(item, "file")?.
 
 /* ---------- OneDrive ---------- */
 
-export type ShareModel = { itemName: string; itemKind: "file" | "folder"; state: ShareState; directory: { name: string; email: string; external?: boolean }[]; expiryChoices: string[] };
+export type ShareModel = { itemName: string; itemKind: "file" | "folder"; state: ShareState; directory: { name: string; email: string; external?: boolean }[] };
 
 export function shareOf(item: OutboxItem, ctx: Ctx, fixed: boolean): ShareModel {
   const folder = /[(]folder[)]/i.test(item.title);
@@ -250,22 +294,11 @@ export function shareOf(item: OutboxItem, ctx: Ctx, fixed: boolean): ShareModel 
   const people = one
     ? [{ name: one.name ?? one.address, email: one.address, external: !!withLine?.external }]
     : namesIn(get("with")).map((n) => ({ name: n, email: addressFor(n, ctx.domain), external: false }));
-  const friday = ctx.now ? weekdayIn(get("ends") || "Friday", ctx.now) : null;
   const ends = get("ends");
   const expires = ends && !/^never$/i.test(ends.trim()) && ctx.now ? (() => {
     const d = weekdayIn(ends, ctx.now!);
     return d ? longDate(d) : null;
   })() : null;
-  /* GUESS: the dates Link settings offers: the coming Friday, the one
-   * after, and the end of the month. */
-  const choices: string[] = [];
-  if (friday && ctx.now) {
-    choices.push(longDate(friday));
-    const next = new Date(friday);
-    next.setDate(next.getDate() + 7);
-    choices.push(longDate(next));
-    choices.push(longDate(new Date(ctx.now.getFullYear(), ctx.now.getMonth() + 1, 0)));
-  }
   return {
     itemName,
     itemKind: folder ? "folder" : "file",
@@ -274,7 +307,6 @@ export function shareOf(item: OutboxItem, ctx: Ctx, fixed: boolean): ShareModel 
       link: { audience: audienceIn(get("access")), role: role === "no-download" ? "view" : role, expires },
     },
     directory: people,
-    expiryChoices: [...new Set(choices)],
   };
 }
 

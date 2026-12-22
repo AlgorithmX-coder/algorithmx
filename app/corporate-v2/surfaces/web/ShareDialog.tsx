@@ -10,7 +10,8 @@ import "./share.css";
  * Add people, the list of who has access with External badges, File link
  * settings with its audience picker, Other sharing links, Copy link and
  * Close. Plus the Link settings panel (audience, permission, expiry date,
- * password), reached from the dialog's settings button. Everything shown
+ * password), reached from the dialog's settings button. The expiry date is
+ * picked on a calendar, as SharePoint's date picker does. Everything shown
  * comes from props; the learner's changes come back through onChange. */
 
 export type ShareRole = "edit" | "review" | "view" | "no-download";
@@ -29,7 +30,7 @@ export type ShareLink = {
   audience: ShareAudience;
   /** For anyone and organisation links. */
   role: ShareRole;
-  /** Display text of the expiry date, or null for none. */
+  /** Display text of the expiry date ("Friday, 11 December 2026"), or null for none. */
   expires: string | null;
   password?: boolean;
 };
@@ -53,8 +54,8 @@ export type ShareDialogProps = {
   initialMenu?: "audience" | "link-role" | null;
   /** People already typed into Add people when the dialog opens on "add". */
   initialAdding?: { name: string; email: string; external?: boolean }[];
-  /** Expiry dates the Link settings date box offers, display text. */
-  expiryChoices?: string[];
+  /** Open Link settings with the expiry calendar showing. */
+  initialCalendar?: boolean;
   onChange?: (s: ShareState) => void;
   onCopyLink?: (s: ShareState) => void;
   onShare?: (s: ShareState, message: string) => void;
@@ -89,6 +90,88 @@ function Avatar({ p, i }: { p: { name: string; color?: string; external?: boolea
   return <span className="shr-av" style={{ background: p.color ?? AV_COLOURS[i % AV_COLOURS.length] }}>{initials(p.name)}</span>;
 }
 
+/** "Friday, 11 December 2026", as SharePoint prints a date in English (United Kingdom). */
+export function expiryText(d: Date): string {
+  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^(\w+) /, "$1, ");
+}
+
+/** An expiry's display text back to its date, or null. */
+export function expiryDate(text: string | null): Date | null {
+  if (!text) return null;
+  const d = new Date(text.replace(/^\w+,\s*/, ""));
+  return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+/** The days a month view shows, Monday first, as whole weeks: null for the
+ * blanks before the 1st and after the last day. */
+export function monthGrid(year: number, month: number): (Date | null)[] {
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(year, month + 1, 0).getDate();
+  const cells: (Date | null)[] = Array.from({ length: lead }, () => null);
+  for (let d = 1; d <= days; d++) cells.push(new Date(year, month, d));
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}
+
+const sameDay = (a: Date | null, b: Date | null) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/* SharePoint's expiry date picker: the month, Monday first, past days off. */
+function ExpiryCalendar({ value, onPick, onClear, onClose }: { value: string | null; onPick: (d: Date) => void; onClear: () => void; onClose: () => void }) {
+  const [today] = useState(() => {
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  });
+  const chosen = expiryDate(value);
+  const [at, setAt] = useState(() => {
+    const d = chosen ?? today;
+    return { y: d.getFullYear(), m: d.getMonth() };
+  });
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    /* Scroll it into view only inside a dialog that scrolls, never the page behind. */
+    const dlg = box.current?.closest(".shr-dlg");
+    if (dlg && getComputedStyle(dlg).overflowY !== "visible") box.current?.scrollIntoView({ block: "nearest" });
+    box.current?.querySelector<HTMLButtonElement>("button[aria-pressed='true'], button.today")?.focus({ preventScroll: true });
+  }, []);
+  const title = new Date(at.y, at.m, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const step = (k: number) => setAt(({ y, m }) => ({ y: m + k < 0 ? y - 1 : m + k > 11 ? y + 1 : y, m: (m + k + 12) % 12 }));
+  const atStart = at.y === today.getFullYear() && at.m === today.getMonth();
+  return (
+    <div ref={box} className="shr-cal" role="dialog" aria-label="Choose an expiration date" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
+      <div className="shr-cal-head">
+        <span className="shr-cal-title" aria-live="polite">{title}</span>
+        <button type="button" className="shr-ib sm" aria-label="Previous month" disabled={atStart} onClick={() => step(-1)}><Ic n="chevron_left_16_regular" s={14} /></button>
+        <button type="button" className="shr-ib sm" aria-label="Next month" onClick={() => step(1)}><Ic n="chevron_right_16_regular" s={14} /></button>
+      </div>
+      <div className="shr-cal-grid" role="grid">
+        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d} className="shr-cal-wd" aria-hidden>{d}</span>)}
+        {monthGrid(at.y, at.m).map((d, k) =>
+          d ? (
+            <button
+              key={k}
+              type="button"
+              className={`shr-cal-d${sameDay(d, today) ? " today" : ""}`}
+              aria-pressed={sameDay(d, chosen)}
+              aria-label={expiryText(d)}
+              disabled={d.getTime() < today.getTime()}
+              onClick={() => onPick(d)}
+            >
+              {d.getDate()}
+            </button>
+          ) : (
+            <span key={k} />
+          ),
+        )}
+      </div>
+      <div className="shr-cal-foot">
+        <button type="button" className="shr-cal-link" onClick={() => setAt({ y: today.getFullYear(), m: today.getMonth() })}>Go to today</button>
+        <button type="button" className="shr-cal-link" onClick={onClear}>No expiration</button>
+      </div>
+    </div>
+  );
+}
+
 function Info() {
   return <span className="shr-info" aria-hidden><Ic n="info_16_regular" s={14} /></span>;
 }
@@ -104,7 +187,7 @@ export default function ShareDialog({
   initialView = "share",
   initialMenu = null,
   initialAdding = [],
-  expiryChoices = [],
+  initialCalendar = false,
   onChange,
   onCopyLink,
   onShare,
@@ -122,6 +205,7 @@ export default function ShareDialog({
   const [notify, setNotify] = useState(true);
   const [draft, setDraft] = useState<ShareLink>(initial.link);
   const [copied, setCopied] = useState(false);
+  const [calOpen, setCalOpen] = useState(initialCalendar);
   const addInput = useRef<HTMLInputElement>(null);
 
   const roles: ShareRole[] = reviewable ? ["edit", "review", "view", "no-download"] : ["edit", "view", "no-download"];
@@ -344,7 +428,7 @@ export default function ShareDialog({
 
         {view === "link-settings" && (
           <>
-            {header("Link settings", () => setView("share"), false)}
+            {header("Link settings", () => { setView("share"); setCalOpen(false); }, false)}
             <div className="shr-lab">Share the link with</div>
             <div className="shr-opts" role="radiogroup">
               {(["anyone", "organisation", "only-added"] as ShareAudience[]).map((a) => (
@@ -367,16 +451,21 @@ export default function ShareDialog({
                 </button>
                 {menu === "link-role" && roleMenu(draft.role, (r) => setDraft({ ...draft, role: r }))}
               </span>
-              <label className="shr-field">
-                <span>Set expiration date</span>
-                <span className="shr-input">
-                  <select value={draft.expires ?? ""} onChange={(e) => setDraft({ ...draft, expires: e.target.value || null })} aria-label="Expiration date">
-                    <option value="">No expiration</option>
-                    {[...new Set([...(draft.expires ? [draft.expires] : []), ...expiryChoices])].map((d) => <option key={d} value={d}>{d}</option>)}
-                  </select>
+              <div className="shr-field">
+                <span id="shr-exp-lab">Set expiration date</span>
+                <button type="button" className="shr-input shr-date" aria-labelledby="shr-exp-lab" aria-expanded={calOpen} onClick={() => setCalOpen((v) => !v)}>
+                  <span className={draft.expires ? "" : "ph"}>{draft.expires ?? "No expiration"}</span>
                   <Ic n="calendar_20_regular" s={18} />
-                </span>
-              </label>
+                </button>
+                {calOpen && (
+                  <ExpiryCalendar
+                    value={draft.expires}
+                    onPick={(d) => { setDraft({ ...draft, expires: expiryText(d) }); setCalOpen(false); }}
+                    onClear={() => { setDraft({ ...draft, expires: null }); setCalOpen(false); }}
+                    onClose={() => setCalOpen(false)}
+                  />
+                )}
+              </div>
               <label className="shr-field">
                 <span>Set password</span>
                 <span className="shr-input">
@@ -386,8 +475,8 @@ export default function ShareDialog({
               </label>
             </div>
             <div className="shr-foot">
-              <button type="button" className="shr-btn sec plain" onClick={() => setView("share")}>Cancel</button>
-              <button type="button" className="shr-btn pri" onClick={() => { update({ ...state, link: draft }); setView("share"); }}>Apply</button>
+              <button type="button" className="shr-btn sec plain" onClick={() => { setView("share"); setCalOpen(false); }}>Cancel</button>
+              <button type="button" className="shr-btn pri" onClick={() => { update({ ...state, link: draft }); setView("share"); setCalOpen(false); }}>Apply</button>
             </div>
           </>
         )}

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { PaymentsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_6 } from "@/app/cyber-awareness/manifests/module6";
 import { buildWorld, domainOf } from "./data";
-import { arrivesOnPhone, bankParts, callTarget, checkTaken, digits, headline, isCyberM6Payments, NO_EVIDENCE, nextUndecided, NUM, paragraphs, summaryLine, tally, type Evidence } from "./logic";
+import { arrivesOnPhone, asksFirst, bankParts, callTarget, checkTaken, digits, headline, isCyberM6Payments, judgedLine, NO_EVIDENCE, nextUndecided, NUM, paragraphs, SAYS, SKIPPED_NOTE, summaryLine, tally, type Evidence } from "./logic";
 
 const block = AWARENESS_MODULE_6.tracks.general!.practise;
 const pq = (Array.isArray(block) ? block[0] : block) as PaymentsPractise;
@@ -114,5 +114,35 @@ describe("cyber m6 payments: the side a request arrives on", () => {
     expect(s).toContain("const smsAt = R.findIndex(arrivesOnPhone);");
     expect(s).toMatch(/useDeskSwitch\(focus !== null && R\[focus\] && arrivesOnPhone\(R\[focus\]\) \? "phone" : "computer"/);
     expect(s).not.toMatch(/setFocus\(5\)|i === 5\b/);
+  });
+});
+
+/* UAT 12-22, Module 6 practice: a decision with no checks said "Correct.";
+ * opening the supplier page said MATCHES before any comparing; the
+ * convincing letter said MATCHES in green, with no logo on it. */
+describe("cyber m6 payments: honest about the checks", () => {
+  it("does not call a decision with none of the checks taken a plain Correct", () => {
+    /* The tester: Orchard Lane approved with 0 of 3 checks taken. */
+    expect(headline(pq, 0, "pay", label, true)).toEqual({ text: "Right decision, but you took none of the checks.", tone: "warn" });
+    /* Checks taken, right decision: still Correct. */
+    expect(headline(pq, 0, "pay", label, false)).toEqual({ text: "Correct.", tone: "ok" });
+    /* A wrong decision is still wrong, checks or none. */
+    expect(headline(pq, 1, "pay", label, true)).toEqual({ text: "Not quite. Best: Report.", tone: "crit" });
+    expect(SKIPPED_NOTE).toMatch(/take the checks before you decide/);
+  });
+  it("asks first only on the bank-detail comparisons", () => {
+    const asking = pq.requests.flatMap((r, i) => r.checks.map((c, ci) => (asksFirst(c.action) ? `${i}:${ci}` : "")).filter(Boolean));
+    expect(asking).toEqual(["0:1", "2:0", "4:2"]);
+    expect(judgedLine("match", "match")).toBe("You said they match: right.");
+    expect(judgedLine("match", "mismatch")).toBe("You said they match: not quite.");
+    expect(judgedLine("mismatch", "mismatch")).toBe("You said they do not match: right.");
+  });
+  it("says the letter proves nothing, and draws the logo it mentions", () => {
+    expect(pq.requests[4].checks[1].action).toBe("Open the letter");
+    expect(SAYS["4:1"]).toBe("Proves nothing");
+    expect(pq.requests[4].checks[1].found).toMatch(/usual logo/);
+    const w = buildWorld(pq, { firmName: "Marlow Fenwick LLP", learnerName: "Hannah", contactName: "Priya Nair" });
+    const head = w.pdfs[pq.requests[4].file!][0].blocks[0];
+    expect(head.t === "letterhead" && head.logo).toMatch(/^data:image\/svg\+xml/);
   });
 });

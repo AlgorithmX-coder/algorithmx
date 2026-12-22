@@ -233,6 +233,9 @@ export type LearnScreen =
       before: { label: string; steps: string[] };
       after: { label: string; steps: string[] };
       revealLabel: string;
+      /* Asked inside the second side until it is revealed, so the slot
+       * never looks unloaded. Without it the slot stays a plain fill. */
+      prompt?: string;
       note: string;
     }
   | {
@@ -1348,8 +1351,11 @@ export interface OutboxPart {
    * brackets]] sits under a black box, until the part is looked at closely. */
   preview?: string;
   /* Looking closer: the button's words, what you find, and a table when
-   * what you find is a sheet. */
-  look?: { action: string; found: string; table?: { columns: string[]; rows: string[][] } };
+   * what you find is a sheet. `seen`, when given, is what looking shows
+   * before the learner decides: plain facts, no verdict ("Rowan Tate,
+   * director of Tate Joinery", not "the right Rowan"); `found` is shown
+   * once they have decided. */
+  look?: { action: string; found: string; seen?: string; table?: { columns: string[]; rows: string[][] } };
   /* What the part reads once the item has been put right. */
   fixed?: string;
 }
@@ -1516,6 +1522,9 @@ export interface ReportDetail {
   text: string;
   /* Useful to whoever acts on the report; false = noise, or harmful to send. */
   useful: boolean;
+  /* Harmful to send (a password, the live link, the personal data again):
+   * putting it in the report makes the report wrong, not just gappy. */
+  harmful?: boolean;
   why: string;
 }
 export interface ReportIncident {

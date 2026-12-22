@@ -108,6 +108,19 @@ describe("Cyber Awareness module 7", () => {
     }
   });
 
+  /* UAT 12-22: the right answer said "as he advised", but the question
+   * never said he had advised anything. */
+  it("Prove: the IT manager's call says what he advised", () => {
+    const { prove } = resolveTrack(m7, "general").block;
+    const q = prove.find((p) => p.kind === "choose" && p.stem.startsWith("Your IT manager rings"));
+    expect(q && q.kind === "choose").toBe(true);
+    if (!q || q.kind !== "choose") return;
+    expect(q.options[q.answer]).toMatch(/Reset your password through the usual portal, as he advised\./);
+    expect(q.stem).toMatch(/he advises you to reset your password through the usual portal/);
+    /* he advises it before the call back, so the check covers the advice */
+    expect(q.stem.indexOf("advises")).toBeLessThan(q.stem.indexOf("call back"));
+  });
+
   it("proves with five choose items, explained, with no answer tell", () => {
     const { prove } = resolveTrack(m7, "general").block;
     expect(prove.length).toBe(5);
@@ -157,6 +170,17 @@ describe("Cyber Awareness module 7", () => {
     expect(allText.match(/Arup/g)?.length ?? 0, "Arup in one line at most").toBeLessThanOrEqual(1);
   });
 
+  it("says the video callers are pictures made for the course, and what AI Cleared is (UAT 22 Dec)", () => {
+    const intro = m7.learn[0];
+    expect(intro.kind).toBe("intro");
+    if (intro.kind !== "intro") return;
+    /* Helen and Tom are photos, so Learn 1 must not say every caller is drawn. */
+    expect(intro.note).not.toMatch(/drawn|never filmed|generated face/i);
+    expect(intro.note).toMatch(/pictures made for this course/);
+    const six = m7.learn.find((l) => l.kind === "cards" && /cheap to fake/.test(l.heading));
+    expect(six?.kind === "cards" && six.note).toMatch(/AI Cleared, our separate AI course/);
+  });
+
   it("keeps everything invented clearly fictional", () => {
     /* Outside the source links, every domain a learner reads is invented. */
     const readable = strings(JSON.parse(JSON.stringify(m7, (k, v) => (k === "sources" ? undefined : v)))).join("\n");
@@ -172,6 +196,13 @@ describe("Cyber Awareness module 7", () => {
     /* Nobody real is the caller in the practice: real names appear only in the cited cases. */
     const callers = strings(week().calls.map((c) => [c.caller, c.role, c.shown, c.others ?? [], c.opening])).join("\n");
     expect(callers).not.toMatch(/Mark Read|Vigna|WPP|Ferrari|Arup|Martin Lewis/);
+  });
+
+  it("never says Tom agreed or nodded: he only ever sits muted (UAT 22 Dec item 48)", () => {
+    const helen = week().calls.find((c) => c.others?.some((o) => o.startsWith("Tom")))!;
+    const words = helen.turns.flatMap((tn) => tn.options.flatMap((o) => [o.label, o.say, o.reply ?? "", o.then ?? "", o.why]));
+    for (const w of words) expect(w).not.toMatch(/Tom agreed|Tom's happy|nod/i);
+    expect(helen.turns.flatMap((tn) => tn.options.map((o) => o.label))).toContain("Approve it, since Helen says Tom signed it off");
   });
 
   it("stays in its lane: safe AI use, payments and reporting get a pointer at most", () => {

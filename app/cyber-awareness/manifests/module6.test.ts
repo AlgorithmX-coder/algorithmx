@@ -148,6 +148,16 @@ describe("Cyber Awareness module 6", () => {
     expect(allText.match(/\bvoices?\b/gi)?.length ?? 0, "voice cloning is Module 7's").toBeLessThanOrEqual(1);
   });
 
+  /* UAT 12-22: a straight quote opening a card title drew as a closing
+   * one in the heading font; the check's empty side looked unloaded. */
+  it("opens quoted card titles with an opening quote, and asks before the check is shown", () => {
+    const titles = m6.learn.flatMap((l) => (l.kind === "cards" ? (l.cards ?? []).map((c) => c.title) : []));
+    for (const t of titles) expect(t, t).not.toMatch(/^"/);
+    expect(titles).toContain("“We've changed banks”");
+    const tl = m6.learn.find((l) => l.kind === "timeline");
+    expect(tl?.kind === "timeline" && tl.prompt).toMatch(/^What would you do instead\?/);
+  });
+
   it("keeps the house rules", () => {
     expect(allText.includes(String.fromCharCode(0x2014)), "no em-dash").toBe(false);
     expect(allText, "no emoji").not.toMatch(/\p{Extended_Pictographic}/u);

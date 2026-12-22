@@ -17,9 +17,10 @@ import { everyDesk } from "./everyDesk";
  * Every figure and case is taken from the published pages linked on its
  * card, checked on 9 November 2026, and phrased as reported. Every person,
  * firm and number in the practice and the scenarios is invented: addresses
- * end in .example and phone numbers sit in Ofcom's drama ranges. Callers
- * are drawn (initials and shapes), never filmed or generated, and nothing
- * is heard: every call is a transcript. */
+ * end in .example and phone numbers sit in Ofcom's drama ranges. The faces
+ * on the video calls are pictures made for the course, of nobody real
+ * (cyber-m7/pictures.tsx), and nothing is heard: every call is a
+ * transcript. */
 
 const SOURCES = {
   starling: { label: "Starling Bank, 18 September 2024: Safe Phrases campaign, with its survey of 3,010 UK adults", href: "https://www.starlingbank.com/news/starling-bank-launches-safe-phrases-campaign" },
@@ -147,7 +148,7 @@ const BLOCK: TrackBlock = {
                 label: "Ask the challenge phrase",
                 say: "Before I approve anything, Helen: what's our challenge phrase?",
                 reply: "Honestly, now? I'm driving, I haven't got time for games. Tom, tell her it's fine.",
-                then: "Tom's picture nods. His microphone stays muted.",
+                then: "Tom says nothing. His microphone stays muted.",
                 grade: "best",
                 why: "Exactly the right ask for an unusual request. The real Helen would say the phrase in two seconds. This one dodged it and passed you to someone who will not speak.",
                 next: 1,
@@ -164,20 +165,20 @@ const BLOCK: TrackBlock = {
                 label: "Say you'll call her back",
                 say: "I'll call you back on your usual mobile in two minutes.",
                 reply: "My phone was stolen, that's why I'm on this account. Please, just stay on the call. We're running out of time.",
+                then: "You end the call anyway and ring Helen's mobile from the directory. She answers at her desk upstairs: her phone was never stolen, she has been on no call, and there is no Kestrel deal. She asks you to tell {{firm.contact}}.",
                 grade: "best",
-                why: "Note the ready-made excuse: a stolen phone is the story that stops you ringing the real number. That is exactly why you ring it.",
-                next: 1,
+                why: "Note the ready-made excuse: a stolen phone is the story that stops you ringing the real number. That is exactly why you ring it, and the real Helen answered in seconds.",
               },
             ],
           },
           {
             options: [
               {
-                label: "Approve it, since Tom agreed",
-                say: "OK. If Tom's happy, I'll approve it.",
-                then: "£48,000 goes to an account criminals control. Tom never said a word: his picture nodded, and stayed muted.",
+                label: "Approve it, since Helen says Tom signed it off",
+                say: "OK. If Tom has signed it off, I'll approve it.",
+                then: "£48,000 goes to an account criminals control. Tom never said a word on the call: only Helen said he had signed it off.",
                 grade: "wrong",
-                why: "Tom never spoke. A silent, nodding colleague is no more proof than a talking one, because a whole meeting can be faked. Secrecy plus urgency is the stop sign.",
+                why: "You only had Helen's word for it: Tom never spoke, and his microphone stayed muted. A silent colleague on a call is no proof, because a whole meeting can be faked. Secrecy plus urgency is the stop sign.",
               },
               {
                 label: "End the call and ring Helen's usual number",
@@ -402,7 +403,7 @@ const BLOCK: TrackBlock = {
     },
     {
       kind: "choose",
-      stem: "Your IT manager rings: your account was in a breach alert. You say you will call back on the service desk number, and he says \"Good, please do.\" The desk puts you through to him. What do you do next?",
+      stem: "Your IT manager rings: your account was in a breach alert, and he advises you to reset your password through the usual portal. You say you will call back on the service desk number, and he says \"Good, please do.\" The desk puts you through to him. What do you do next?",
       options: [
         "Hang up again, since any voice on the phone could be a copy.",
         "Reset your password through the usual portal, as he advised.",
@@ -456,7 +457,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
       eyebrow: "Module 7 of 8 · about 15 minutes",
       heading: "It sounds like her. It looks like her. It may not be her.",
       lead: "AI lets criminals copy a voice, a face, a document or a writing style, quickly and cheaply. This module shows what has changed, why you cannot rely on spotting a fake by looking or listening, and the checks that work whatever the fake looks like. It is Module 6's call-back, against a harder test.",
-      note: "The cases come from published reports, linked on each card. Every person, firm and number in the practice is invented, and every caller is drawn, never filmed: nothing in this module is a real or generated face or voice.",
+      note: "The cases come from published reports, linked on each card. Every person, company and number in the practice is invented. The faces on the video calls are pictures made for this course and show nobody real, and nothing is heard: every call is shown as captions.",
       cta: "Show me what has changed",
     },
     {
@@ -498,7 +499,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           title: "Fake candidates",
           tint: "crit",
           body: "A remote hire, or a contractor, who is not who they say they are.",
-          detail: "US authorities report that North Korean IT workers used stolen and fake identities to get remote jobs at more than 100 US companies, and the FBI says some have used AI and face-swapping in video interviews. The security firm KnowBe4 reported in July 2024 that it hired one after four video interviews and a background check that passed on a stolen identity. His photo was an AI-altered stock image, and his new work laptop immediately started loading malware. KnowBe4 says no data was lost.",
+          detail: "US authorities report that North Korean IT workers used stolen and fake identities to get remote jobs at more than 100 US companies, some using AI face-swapping in video interviews. KnowBe4, a security company, hired one in 2024 after four video interviews. His new laptop started loading malware at once; KnowBe4 says no data was lost.",
           sources: [SOURCES.dojItWorkers, SOURCES.fbiItWorkers, SOURCES.knowbe4],
         },
         {
@@ -509,7 +510,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           sources: [SOURCES.fbiGenAi],
         },
       ],
-      note: "Using AI tools safely yourself is what AI Cleared covers. This module is the other side: AI in an attacker's hands.",
+      note: "Using AI tools safely yourself is covered in AI Cleared, our separate AI course. This module is the other side: AI in an attacker's hands.",
     },
     {
       kind: "cards",

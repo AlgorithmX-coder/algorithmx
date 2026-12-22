@@ -69,7 +69,7 @@ describe("marking, as the live player marks it", () => {
     expect(pickLabel(items[3], { act: "send" }, label(3))).toBe("Shared it");
     expect(pickLabel(items[0], { act: "fix", part: "to" }, label(0))).toBe("Fixed: To");
     expect(bestLabel(items[6], label(6))).toBe("Share it");
-    expect(bestLabel(items[3], label(3))).toBe("Fix: Who can open it");
+    expect(bestLabel(items[3], label(3))).toBe("Fix: Who can open it and Access ends");
   });
 });
 
@@ -122,6 +122,10 @@ describe("what the apps show", () => {
     const c = clientsOf(items[1]);
     expect(c).toHaveLength(40);
     expect(c.slice(0, 3).map((r) => r.address)).toEqual(["info@ashdownbakery.example", "accounts@birchlanedental.example", "hello@moxleyflorists.example"]);
+    /* The +37 opens the whole list (UAT 12-22): forty different, invented addresses. */
+    expect(new Set(c.map((r) => r.address)).size).toBe(40);
+    for (const r of c) expect(r.address).toMatch(/^[a-z]+@[a-z]+\.example$/);
+    expect(c.map((r) => r.address).join(" ")).not.toMatch(/client\d+@/);
     const d = draftOf(items[1], ctx, false);
     expect(d.to).toHaveLength(40);
     expect(d.bcc).toHaveLength(0);
@@ -140,6 +144,20 @@ describe("what the apps show", () => {
     expect(fx.map((s) => s.name)).toEqual(["Summary", "Costs"]);
     expect(attachmentOf(items[2], true)?.name).toBe("Tate costs for client.xlsx");
     expect(workbookOf(items[0], false).filter((s) => s.hidden)).toHaveLength(0);
+  });
+
+  it("fills the Lindell budget under Income and Outgoings, with totals that add up (UAT 12-22)", () => {
+    const [budget, ...rest] = workbookOf(items[0], false);
+    expect(rest).toHaveLength(0);
+    const rows = budget.rows.map((r) => r.map((c) => (typeof c === "string" ? c : c.v ?? c.n)));
+    const at = (label: string) => rows.findIndex((r) => r[0] === label);
+    const sum = (from: number, to: number) => rows.slice(from, to).reduce((a, r) => a + Number(r[1] ?? 0), 0);
+    const inc = at("Income"), tInc = at("Total income"), out = at("Outgoings"), tOut = at("Total outgoings");
+    expect(tInc - inc).toBeGreaterThan(2);
+    expect(tOut - out).toBeGreaterThan(4);
+    expect(rows[tInc][1]).toBe(sum(inc + 1, tInc));
+    expect(rows[tOut][1]).toBe(sum(out + 1, tOut));
+    expect(rows[at("Left over")][1]).toBe(Number(rows[tInc][1]) - Number(rows[tOut][1]));
   });
 
   it("draws the boxes over the manifest's words, and removes the words once fixed", () => {
