@@ -172,8 +172,12 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const decide = useCallback(
     (i: number, d: PaymentDecision) => {
       setPicks((p) => (p[i] ? p : { ...p, [i]: d }));
-      if (IN_RUN.includes(i) && d === "report") {
-        setRun((r) => ({ ...r, items: r.items.map((x) => (x.id === runItemId(i) && x.status === "Pending approval" ? { ...x, status: "Held" } : x)) }));
+      /* Pay, Hold and Report are the coach's buttons on every request (UAT
+       * 12-22); on a request in this week's run, the choice shows there
+       * too, as Ledgerwell's own Approve or Hold. */
+      if (IN_RUN.includes(i)) {
+        const status = d === "pay" ? ("Approved" as const) : ("Held" as const);
+        setRun((r) => ({ ...r, items: r.items.map((x) => (x.id === runItemId(i) && x.status === "Pending approval" ? { ...x, status } : x)) }));
       }
       setFocus(i);
       setSummary(false);
@@ -501,10 +505,10 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
       </div>
     );
 
-    const coachDecisions = pq.decisions.filter((d) => !inRun || d.id === "report");
+    const coachDecisions = pq.decisions;
     const decisions = (
       <div className="pm6-decide" role="group" aria-label="Your decision on this request">
-        {inRun && !pick && <p className="pm6-runline">To pay it, select it in this week&rsquo;s payment run in Ledgerwell and choose Approve. To stop it, choose Hold.</p>}
+        {inRun && !pick && <p className="pm6-runline">Decide here, or in this week&rsquo;s payment run in Ledgerwell: Approve to pay it, Hold to stop it.</p>}
         <div className="pm6-acts" data-n={coachDecisions.length}>
           {coachDecisions.map((d) => {
             const s = !pick ? "" : rq.accept.includes(d.id) ? "right" : d.id === pick ? "wrong" : "";
@@ -533,7 +537,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     setCoach({
       eyebrow: `${fill(rq.channel)} · ${rq.when}`,
       title: fill(rq.from),
-      task: pick ? undefined : inRun ? "Take the checks you need on the screen, then decide." : "Take the checks you need on the screen, then decide here.",
+      task: pick ? undefined : "Take the checks you need on the screen, then decide here.",
       children: (
         <>
           <div className="pm6-slip">
