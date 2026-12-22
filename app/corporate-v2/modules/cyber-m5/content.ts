@@ -51,15 +51,30 @@ function sizeOf(name: string): string {
 
 /* ---------- Outlook ---------- */
 
+/* GUESS: the clients behind "and 37 more". The manifest names three and
+ * counts the rest; the +37 on the folded To line opens the whole list
+ * (UAT 12-22), so each needs a believable invented address. */
+const MORE_CLIENTS = [
+  "office@alderleygarage.example", "hello@bramblecafe.example", "accounts@castlegatedental.example", "info@dovecotenurseries.example",
+  "admin@elmfieldvets.example", "hello@fernbankyoga.example", "office@greyfriarsbuilders.example", "info@hartwellprinting.example",
+  "accounts@ivybridgeopticians.example", "hello@juniperflowers.example", "office@kingsmeadlettings.example", "info@larkhillbakery.example",
+  "accounts@millbrookjoinery.example", "hello@northgatecycles.example", "office@oakleafphysio.example", "info@pennywellpharmacy.example",
+  "accounts@quarrysidestone.example", "hello@riversidetearooms.example", "office@saltmarshsurveyors.example", "info@thornburyelectrical.example",
+  "accounts@upperdalefarm.example", "hello@valleyviewcare.example", "office@westcomberoofing.example", "info@yarrowdesign.example",
+  "accounts@ashgrovemotors.example", "hello@beaconhairstudio.example", "office@cobbleyardbrewery.example", "info@driftwoodframes.example",
+  "accounts@eastleighplumbing.example", "hello@foxgloveinteriors.example", "office@goldcrestcleaning.example", "info@harbourlightsdeli.example",
+  "accounts@ironbridgeautos.example", "hello@kestrelphotography.example", "office@lindenlodge.example", "info@meadowsweetcatering.example",
+  "accounts@nettlecombeestates.example",
+];
+
 /** The client list behind a "40 clients: ..." line. The three addresses
- * the manifest names come first; the rest are counted, never shown (the
- * line folds after three and the +37 does not open). */
+ * the manifest names come first, then the invented rest, one each. */
 export function clientsOf(item: OutboxItem): Recipient[] {
   const p = item.parts.find((x) => countIn(x.value) > 0);
   if (!p) return [];
   const named = addressesIn(p.look?.found ?? "");
   const n = countIn(p.value);
-  return Array.from({ length: n }, (_, k) => ({ id: `c${k}`, address: named[k] ?? `client${k + 1}@clients.invalid`, external: true }));
+  return Array.from({ length: n }, (_, k) => ({ id: `c${k}`, address: named[k] ?? MORE_CLIENTS[k - named.length] ?? `client${k + 1}@clients.example`, external: true }));
 }
 
 function recipientsIn(item: OutboxItem, v: string, ctx: Ctx, external?: boolean): Recipient[] {
