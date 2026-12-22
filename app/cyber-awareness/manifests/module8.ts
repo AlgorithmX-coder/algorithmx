@@ -301,11 +301,11 @@ const BLOCK: TrackBlock = {
           },
         ],
         details: [
-          { text: "Work laptop LT-0417, last seen boarding the 17:52, missed at 18:20", useful: true, why: "What, where and when: IT finds the right device in seconds, and lost property knows which train." },
+          { text: "Work laptop LT-0417, last seen boarding the 17:52, missed at 18:20", useful: true, why: "What, where and when: IT finds the right device in seconds, and knows how long it has been missing." },
           { text: "My laptop password, so IT can sign in and check it", useful: false, why: "Never put a password in any report, to anyone. IT does not need it to lock or wipe the laptop." },
           { text: "Screen lock on, but signed in to email and the client folders", useful: true, why: "What it can reach decides how urgent the lock is, and which passwords IT resets." },
           { text: "Whose fault it is that the rack was so far from the seat", useful: false, why: "Nobody is blamed. Facts only, and quickly." },
-          { text: "I am ringing the train company's lost property next", useful: true, why: "What you are doing about it, so IT knows to expect a reference and nobody rings twice." },
+          { text: "I have not done anything else about it yet", useful: true, why: "What you have done since, so IT knows where things stand and nobody acts on a wrong guess." },
         ],
         meanwhile: [
           {
@@ -334,7 +334,7 @@ const BLOCK: TrackBlock = {
           via: "by phone, at 18:27",
           lines: [
             "\"My work laptop, LT-0417, is missing. I last saw it boarding the 17:52 and noticed at 18:20.\"",
-            "\"The screen lock was on, but it's signed in to my email and the client folders. I'm ringing lost property next.\"",
+            "\"The screen lock was on, but it's signed in to my email and the client folders. I haven't done anything else yet.\"",
           ],
         },
         after: [
