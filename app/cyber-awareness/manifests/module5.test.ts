@@ -88,6 +88,26 @@ describe("Cyber Awareness module 5", () => {
     expect(allText).toMatch(/AI Cleared's ground: work data goes only into an AI account your company gave you, never a personal one\./);
   });
 
+  it("asks the quick check with all four classes, and names one contact (UAT 12-22)", () => {
+    const tiles = m5.learn.find((l) => l.kind === "tiles");
+    const check = tiles && tiles.kind === "tiles" ? tiles.check : undefined;
+    expect(check?.options).toEqual(["P", "I", "C", "R"]);
+    expect(check?.options).toContain(check?.answer);
+    /* The last Learn screen's heading names the same person its cards and the dock do. */
+    const last = m5.learn[m5.learn.length - 1];
+    expect(last.kind === "cards" && last.heading).toMatch(/^Tell \{\{firm\.contact\}\} straight away\./);
+    expect(last.kind === "cards" ? last.cards?.map((c) => c.detail).join(" ") : "").toMatch(/\{\{firm\.contact\}\}/);
+    for (const l of m5.learn) expect("heading" in l ? l.heading : "").not.toMatch(/data protection contact/);
+  });
+
+  it("opens a quote in a heading font the right way round (UAT 12-22)", () => {
+    /* Space Grotesk draws a straight " like a closing quote, so a title
+     * that opens with a quote uses the curly pair. */
+    const titles = m5.learn.flatMap((l) => (l.kind === "cards" ? (l.cards ?? []).map((c) => c.title) : []));
+    for (const t of titles) expect(t, t).not.toMatch(/^["']/);
+    expect(titles).toContain("“It’s only internal”");
+  });
+
   it("proves with five choose items, explained, with no answer tell", () => {
     const { prove } = resolveTrack(m5, "general").block;
     expect(prove.length).toBe(5);
