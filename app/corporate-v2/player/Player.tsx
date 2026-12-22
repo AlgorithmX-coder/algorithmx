@@ -31,8 +31,8 @@ import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
 import { createSaveQueue, type SaveQueue } from "@/app/lib/saveQueue";
 import { pageToTop } from "./pageTop";
-import { PHASE_ORDER, phaseMark } from "./phaseMark";
 import { useLearnerTool } from "./tool";
+import { PHASE_ORDER, phaseMark } from "./phaseMark";
 import { learnView, type LearnCoach, type LearnState } from "./learn/Learn";
 import { practiceEntry } from "./practice/registry";
 import { chipFor, modelNoteFor } from "./practice/disclosure";
