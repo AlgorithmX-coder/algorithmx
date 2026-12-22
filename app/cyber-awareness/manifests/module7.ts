@@ -471,7 +471,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           title: "Cloned voices",
           tint: "crit",
           body: "A few seconds of someone talking, from a video online, can be enough to copy their voice.",
-          detail: "Starling Bank says a voice can be copied from as little as three seconds of audio, easily taken from a video someone has posted online. In a survey it commissioned in August 2024, 28% of UK adults said they had been targeted by an AI voice-cloning scam in the past year, and 46% had never heard of such scams. Anyone who speaks at events or posts videos has given away the raw material.",
+          detail: "Starling Bank says a voice can be copied from as little as three seconds of audio, easily taken from a video posted online. In a survey it commissioned in August 2024, 28% of UK adults said an AI voice-cloning scam had targeted them in the past year, and 46% had never heard of such scams. Anyone who speaks at events or posts videos has given away the raw material.",
           sources: [SOURCES.starling],
         },
         {
@@ -583,7 +583,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           tag: "The strongest check",
           tint: "ok",
           body: "End the call, then ring the person on the number in the directory, not the one that called you.",
-          detail: "The NCSC advises checking important requests through a second type of communication, such as a phone call or in person. Police Scotland's advice on voice cloning is the same: call the person on their usual number to check it is really them. Dial it yourself; never call back the number on the screen, or one the caller gives you. A real colleague will not mind.",
+          detail: "The NCSC advises checking important requests another way, such as a phone call or in person. Police Scotland says the same about voice cloning: call the person on their usual number to check it is really them. Dial it yourself; never call back the number on the screen, or one the caller gives you. A real colleague will not mind.",
           sources: [SOURCES.ncscPhishing, SOURCES.policeScotland],
         },
         {
@@ -591,7 +591,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           tag: "For unusual requests",
           tint: "ok",
           body: "A word or phrase only the real people know, set up face to face before anyone needs it.",
-          detail: "The FBI advises families to create a secret word or phrase to verify each other, and Starling Bank's campaign suggests a safe phrase agreed with close family and friends. At work it suits the requests that should never come out of the blue: a payment, an MFA reset, access for someone new. Agree it in person, never write it in email or chat, and ask {{firm.contact}} whether your company has one.",
+          detail: "The FBI advises families to agree a secret word or phrase to verify each other, and Starling Bank suggests a safe phrase shared with close family and friends. At work it suits requests that should never come out of the blue: a payment, an MFA reset, access for someone new. Agree it in person, never in email or chat, and ask {{firm.contact}} whether your company has one.",
           sources: [SOURCES.fbiGenAi, SOURCES.starling],
         },
         {
