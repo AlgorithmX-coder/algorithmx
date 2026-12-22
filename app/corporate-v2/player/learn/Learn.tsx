@@ -117,9 +117,14 @@ export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string;
         </div>
         <p className="cvp-card-body">{t(c.body)}</p>
       </div>
-      {(c.detail || c.link || c.sources) && (
+      {(c.summary || c.detail || c.link || c.sources) && (
         <div className="cvp-card-more">
-          {c.detail && <p className="cvp-card-detail">{t(c.detail)}</p>}
+          {c.summary && (
+            <p className="cvp-card-sum">
+              <span className="cvp-card-sum-h">In short</span> {t(c.summary)}
+            </p>
+          )}
+          {c.detail &&<p className="cvp-card-detail">{t(c.detail)}</p>}
           {c.link && (
             <a className="cvp-link" href={c.link.href} target="_blank" rel="noopener noreferrer">
               {c.link.label} <span aria-hidden>↗</span>
