@@ -28,14 +28,14 @@ const SOURCES = {
 const BLOCK: TrackBlock = {
   practise: {
     kind: "inbox",
-    task: "Your inbox at {{firm.name}}, late morning: emails, texts and Teams messages. Mark each one Phishing or Looks fine, and for every phish, name the tell that gives it away.",
+    task: "Your inbox at {{firm.name}}, late morning: emails, texts and Teams messages. Mark each one Phishing or Looks fine, and for every phish, name the tells that give it away.",
     scene: "Look behind each one first. Hover over a sender or a link to see what is really there; on a phone, tap a sender, and press and hold a link. Nothing here opens, and flagging a genuine message costs nothing.",
     tells: [
-      { id: "sender", label: "Real sender is wrong", desc: "The address, number or account behind the name is not who it claims to be." },
-      { id: "lookalike", label: "Lookalike address", desc: "A web address made to look right: a swapped letter, an extra word or hyphen, a different ending." },
-      { id: "link", label: "Link goes elsewhere", desc: "The words say one place; hovering, or pressing and holding, shows another." },
-      { id: "share", label: "Unexpected file or share", desc: "A document, or a \"shared with you\" notice, that you were not expecting." },
-      { id: "process", label: "Skips the normal process", desc: "Asks you to do it a different way from usual: a new site, an outside account, just this once." },
+      { id: "sender", label: "Real sender is wrong", desc: "The address, number or account behind the name is not who it claims to be.", hint: "Look at the address, number or account behind the name." },
+      { id: "lookalike", label: "Lookalike address", desc: "A web address made to look right: a swapped letter, an extra word or hyphen, a different ending.", hint: "Read the web address slowly, letter by letter." },
+      { id: "link", label: "Link goes elsewhere", desc: "The words say one place; hovering, or pressing and holding, shows another.", hint: "Hover over the link or button and see where it really goes." },
+      { id: "share", label: "Unexpected file or share", desc: "A document, or a \"shared with you\" notice, that you were not expecting.", hint: "Ask yourself whether you were expecting this." },
+      { id: "process", label: "Skips the normal process", desc: "Asks you to do it a different way from usual: a new site, an outside account, just this once.", hint: "Ask yourself whether this is how it normally happens." },
     ],
     messages: [
       {

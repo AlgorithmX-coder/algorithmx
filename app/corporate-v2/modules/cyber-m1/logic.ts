@@ -21,48 +21,102 @@ export function appOf(m: Moment): App {
 
 export const isTarget = (m: Moment) => !!m.levers?.length;
 
-/** "Something is off" or "This one is fine", then a button for a moment
- * that presses one. */
-export type Pick = { call: "off" | "fine"; lever?: string };
+/** "Something is off" or "This one is fine", then, for a moment that
+ * presses buttons, the ones picked so far. */
+export type Pick = { call: "off" | "fine"; levers?: string[] };
 export type Picks = Record<number, Pick>;
 
-/** Has this moment been dealt with: a call, and a button named where one
- * was pressed (the live player needs the button named for every target). */
+/** How many buttons this moment presses, so how many the learner picks. */
+export const needOf = (m: Moment) => m.levers?.length ?? 0;
+
+const pickedOf = (p: Pick | undefined) => p?.levers ?? [];
+
+/** Every button this moment presses is picked, and nothing else. */
+export function isNamed(m: Moment, p: Pick | undefined): boolean {
+  const got = pickedOf(p);
+  return isTarget(m) && got.length === needOf(m) && got.every((l) => (m.levers ?? []).includes(l));
+}
+
+/** Has this moment been dealt with: a call, and every button named where
+ * some were pressed (the learner picks them all, with hints, until right). */
 export function isDone(m: Moment, p: Pick | undefined): boolean {
   if (!p) return false;
-  return isTarget(m) ? !!p.lever : true;
+  return isTarget(m) ? isNamed(m, p) : true;
+}
+
+/** A tap on a button chip: picks or unpicks it, up to the number the
+ * moment presses. With a full set that has a wrong one in it, a tap on
+ * another chip swaps it in for the first wrong one. Nothing changes once
+ * every button is named. */
+export function toggleLever(m: Moment, p: Pick, id: string): Pick {
+  if (!isTarget(m) || isNamed(m, p)) return p;
+  const right = m.levers ?? [];
+  const got = pickedOf(p);
+  if (got.includes(id)) return { ...p, levers: got.filter((l) => l !== id) };
+  if (got.length < needOf(m)) return { ...p, levers: [...got, id] };
+  const wrong = got.findIndex((l) => !right.includes(l));
+  if (wrong < 0) return p;
+  return { ...p, levers: got.map((l, i) => (i === wrong ? id : l)) };
+}
+
+/** A chip's state, marked only once a full set is picked, so the learner
+ * sees which of their picks are right and which to swap. */
+export function leverState(m: Moment, p: Pick, id: string): "" | "right" | "wrong" {
+  const got = pickedOf(p);
+  if (!got.includes(id) || got.length < needOf(m)) return "";
+  return (m.levers ?? []).includes(id) ? "right" : "wrong";
+}
+
+const WORDS = ["none", "one", "two", "three", "four", "five"];
+const word = (n: number) => WORDS[n] ?? String(n);
+
+/** The line under the chips while the buttons are still being picked: how
+ * many are left, or which picks to swap, with a nudge towards one still
+ * missing that does not name it. Null when there is nothing to say. */
+export function leverNudge(mp: MomentsPractise, m: Moment, p: Pick): string | null {
+  const need = needOf(m);
+  const got = pickedOf(p);
+  if (!isTarget(m) || isNamed(m, p) || got.length === 0) return null;
+  if (got.length < need) return `${got.length} of ${need} picked. Pick ${word(need - got.length)} more.`;
+  const right = m.levers ?? [];
+  const lever = mp.levers.find((l) => l.id === right.find((r) => !got.includes(r)));
+  const hint = lever ? (lever.hint ?? lever.desc) : "";
+  const wrong = got.filter((l) => !right.includes(l)).length;
+  const lead = need === 1 ? "Not that one. Pick another." : `${need - wrong} of ${need} right. Swap the ${wrong === 1 ? "one" : "ones"} in red for another.`;
+  return hint ? `${lead} ${hint}` : lead;
 }
 
 export type Tone = "ok" | "warn" | "crit";
 export type Outcome = { tone: Tone; title: string; why: boolean };
 
 /** The verdict headline, in the live player's words: "Nothing to flag
- * here." for an ordinary moment flagged, "Correct." or "Not quite." once a
- * button is named. Null while a target still waits for its button. */
+ * here." for an ordinary moment flagged, "Correct." once every button is
+ * named. A target called fine is "Not quite." until its buttons are named.
+ * Null while a flagged target still waits for its buttons. */
 export function outcome(m: Moment, p: Pick): Outcome | null {
   if (!isTarget(m)) {
     return p.call === "off" ? { tone: "ok", title: "Nothing to flag here.", why: true } : { tone: "ok", title: "Correct.", why: true };
   }
-  if (!p.lever) return p.call === "fine" ? { tone: "crit", title: "Not quite.", why: false } : null;
-  const right = (m.levers ?? []).includes(p.lever);
-  if (p.call === "off") return right ? { tone: "ok", title: "Correct.", why: true } : { tone: "warn", title: "Not quite.", why: true };
-  return right ? { tone: "warn", title: "Correct.", why: true } : { tone: "crit", title: "Not quite.", why: true };
+  if (!isNamed(m, p)) return p.call === "fine" ? { tone: "crit", title: "Not quite.", why: false } : null;
+  return p.call === "off" ? { tone: "ok", title: "Correct.", why: true } : { tone: "warn", title: "Correct.", why: true };
 }
 
-/** The question over the five buttons, as the live player asks it. */
-export function leverAsk(p: Pick): string {
-  if (p.lever) return "The pressure button";
-  return p.call === "off" ? "Good catch. Which pressure button is it pressing?" : "Which pressure button is it pressing?";
+/** The question over the five buttons, saying how many to pick. */
+export function leverAsk(m: Moment, p: Pick): string {
+  const need = needOf(m);
+  if (isNamed(m, p)) return need > 1 ? "The pressure buttons" : "The pressure button";
+  const ask = need > 1 ? `Which pressure buttons is it pressing? Pick ${word(need)}.` : "Which pressure button is it pressing? Pick one.";
+  return p.call === "off" ? `Good catch. ${ask}` : ask;
 }
 
 export type Tally = { targets: number; found: number; named: number; falseAlarms: number; done: boolean };
 
 export function tally(mp: MomentsPractise, picks: Picks): Tally {
   const targets = mp.moments.flatMap((m, i) => (isTarget(m) ? [i] : []));
-  /* Found = flagged, as in the live player. A target called fine and then
-   * named counts once its button is named. */
-  const found = targets.filter((i) => picks[i]?.call === "off" || !!picks[i]?.lever).length;
-  const named = targets.filter((i) => picks[i]?.lever).length;
+  /* Found = flagged, as in the live player. A target called fine counts
+   * once a button is picked for it. */
+  const found = targets.filter((i) => picks[i]?.call === "off" || pickedOf(picks[i]).length > 0).length;
+  const named = targets.filter((i) => isNamed(mp.moments[i], picks[i])).length;
   const falseAlarms = mp.moments.filter((m, i) => !isTarget(m) && picks[i]?.call === "off").length;
   return { targets: targets.length, found, named, falseAlarms, done: named === targets.length };
 }

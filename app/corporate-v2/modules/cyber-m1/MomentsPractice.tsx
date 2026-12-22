@@ -38,9 +38,13 @@ import {
   domainOf,
   hintOf,
   isDone,
+  isNamed,
   isTarget,
   leverAsk,
+  leverNudge,
+  leverState,
   outcome,
+  toggleLever,
   previewAfterSubject,
   splitButton,
   splitDept,
@@ -215,7 +219,7 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
   }, [call?.state]);
 
   const call0 = (k: number, c: Pick["call"]) => setPicks((ps) => (ps[k] ? ps : { ...ps, [k]: { call: c } }));
-  const lever = (k: number, id: string) => setPicks((ps) => (ps[k] && !ps[k].lever ? { ...ps, [k]: { ...ps[k], lever: id } } : ps));
+  const lever = (k: number, id: string) => setPicks((ps) => (ps[k] ? { ...ps, [k]: toggleLever(mp.moments[k], ps[k], id) } : ps));
 
   const t = tally(mp, picks);
 
@@ -243,7 +247,9 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
   };
 
   /* ---------- the coach ---------- */
-  const stage = `${at}:${focus}:${focus !== null ? JSON.stringify(picks[focus] ?? null) : ""}`;
+  /* A new moment, a new call or a finished set of buttons starts the coach
+   * at the top; picking the buttons one by one does not. */
+  const stage = `${at}:${focus}:${focus !== null ? `${picks[focus]?.call ?? ""}:${isDone(mp.moments[focus], picks[focus])}` : ""}`;
   useEffect(() => {
     document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
   }, [stage]);
@@ -331,19 +337,25 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
         </ul>
       ) : null;
 
+    const nudge = p ? leverNudge(mp, m, p) : null;
     const chips = p && isTarget(m) && (
-      <div className="ibc-tells">
-        <span className="cv2-label">{leverAsk(p)}</span>
+      <div className="ibc-tells cm1-tells">
+        <span className="cv2-label">{leverAsk(m, p)}</span>
         <div className="ibc-chips">
           {mp.levers.map((l) => {
-            const st = !p.lever ? "" : (m.levers ?? []).includes(l.id) ? "right" : l.id === p.lever ? "wrong" : "";
+            const on = !!p.levers?.includes(l.id);
             return (
-              <button key={l.id} type="button" className="ibc-chip" data-state={st} data-picked={p.lever === l.id} title={fill(l.desc)} disabled={!!p.lever} onClick={() => lever(k, l.id)}>
+              <button key={l.id} type="button" className="ibc-chip" data-state={leverState(m, p, l.id)} data-picked={on} aria-pressed={on} title={fill(l.desc)} disabled={isNamed(m, p)} onClick={() => lever(k, l.id)}>
                 {l.label}
               </button>
             );
           })}
         </div>
+        {nudge && (
+          <p className="ibc-p cm1-nudge" role="status" aria-live="polite">
+            {nudge}
+          </p>
+        )}
       </div>
     );
 
@@ -368,7 +380,7 @@ export default function MomentsPractice({ practise: mp, manifest, fill, setCoach
       );
     } else {
       const o = outcome(m, p);
-      if (o) verdict = { tone: o.tone, title: o.title, body: o.why ? <><p className="ibc-p">{fill(m.why)}</p>{p.lever ? behind : null}</> : undefined };
+      if (o) verdict = { tone: o.tone, title: o.title, body: o.why ? <><p className="ibc-p">{fill(m.why)}</p>{isNamed(m, p) ? behind : null}</> : undefined };
       body = (
         <>
           {chips}

@@ -11,7 +11,7 @@ import "./inbox.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Coach, Workstation, type Verdict } from "@/app/corporate-v2/shell/Workstation";
-import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, fillFirm, hostOf, isDone, learnerOf, outcome, score, summaryLine, type AppId, type Msg, type Picks } from "./data";
+import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, callVerdict, fillFirm, hostOf, isDone, isNamed, learnerOf, outcome, score, summaryLine, tellAsk, tellNudge, tellState, toggleTell, type AppId, type Msg, type Pick, type Picks } from "./data";
 import { Desktop, type DeskApp } from "./Desktop";
 import { AppIcon } from "./icons";
 import { Outlook, type Folder, type OutlookView } from "./Outlook";
@@ -116,7 +116,7 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
     setFocus(i);
     setShowResult(false);
   };
-  const tell = (i: number, id: string) => setPicks((p) => (p[i] && !p[i].tell ? { ...p, [i]: { ...p[i], tell: id } } : p));
+  const tell = (i: number, id: string) => setPicks((p) => (p[i] ? { ...p, [i]: toggleTell(MSGS[i], p[i], id) } : p));
 
   /* Open a message in its own app, as the coach list does. */
   const show = (i: number) => {
@@ -135,8 +135,9 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
 
   /* The result waits for the learner: the last message sorted shows its
    * own verdict first, as every other one does, then "See the result". */
-  /* A new message, a new call or the result starts the coach at the top. */
-  const stage = `${focus}:${focus !== null ? JSON.stringify(picks[focus] ?? null) : ""}:${showResult}`;
+  /* A new message, a new call, every tell named or the result starts the
+   * coach at the top; picking tells one by one does not. */
+  const stage = `${focus}:${focus !== null ? `${picks[focus]?.call ?? ""}:${isDone(MSGS[focus], picks[focus])}` : ""}:${showResult}`;
   useEffect(() => {
     const el = document.querySelector(".cv2-coach-scroll");
     if (el) el.scrollTop = 0;
@@ -178,7 +179,7 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
         <>
           <p className="ibc-p">{summaryLine(s)}</p>
           <p className="ibc-p">
-            You named a right tell on {s.tellsRight} of {s.phishes} phishes.
+            You named every tell first time on {s.tellsRight} of {s.phishes} phishes.
           </p>
           {phishClicks > 0 && (
             <p className="ibc-p">
@@ -231,11 +232,12 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
           </div>
         </>
       );
-    } else if (m.phish && !p.tell) {
+    } else if (m.phish && !isNamed(m, p)) {
       task = undefined;
-      if (p.call === "fine") {
-        verdict = { tone: "crit", title: "This one is phishing.", body: behind };
-      }
+      /* The call is marked straight away, right or wrong, as it is for a
+       * genuine message; the tells come next. */
+      const cv = callVerdict(m, p);
+      if (cv) verdict = { tone: cv.tone, title: cv.title, body: p.call === "fine" ? behind : undefined };
       body = (
         <>
           {p.call === "phish" && (
@@ -244,7 +246,7 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
             </p>
           )}
           {clickNote}
-          <Tells m={m} pick={p} onTell={(id) => tell(m.i, id)} ask={p.call === "phish" ? "What gave it away?" : "Which tell gives it away?"} />
+          <Tells m={m} pick={p} onTell={(id) => tell(m.i, id)} />
         </>
       );
     } else {
@@ -267,7 +269,7 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
               ? `You reported it${m.app === "outlook" && reported[m.i] === "junk" ? " as junk. For a phish, Report phishing sends it to the people who protect the firm" : ""}.`
               : "You marked it fine."}
           </p>
-          {m.phish && <Tells m={m} pick={p} onTell={() => {}} ask="The tell" />}
+          {m.phish && <Tells m={m} pick={p} onTell={() => {}} />}
           {clickNote}
         </>
       );
@@ -378,21 +380,30 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
   );
 }
 
-function Tells({ m, pick, onTell, ask }: { m: Msg; pick: { call: "phish" | "fine"; tell?: string }; onTell: (id: string) => void; ask: string }) {
-  const accepted = m.tells ?? [];
+/* The tells, picked one by one: the question says how many, nothing is
+ * picked for the learner, and a full set with a wrong one is marked and
+ * nudged until every tell is named. */
+function Tells({ m, pick, onTell }: { m: Msg; pick: Pick; onTell: (id: string) => void }) {
+  const named = isNamed(m, pick);
+  const nudge = tellNudge(m, pick);
   return (
     <div className="ibc-tells">
-      <span className="cv2-label">{ask}</span>
+      <span className="cv2-label">{tellAsk(m, pick)}</span>
       <div className="ibc-chips">
         {TELLS.map((t) => {
-          const st = !pick.tell ? "" : accepted.includes(t.id) ? "right" : t.id === pick.tell ? "wrong" : "";
+          const on = !!pick.tells?.includes(t.id);
           return (
-            <button key={t.id} type="button" className="ibc-chip" data-state={st} data-picked={pick.tell === t.id} title={t.desc} disabled={!!pick.tell} onClick={() => onTell(t.id)}>
+            <button key={t.id} type="button" className="ibc-chip" data-state={tellState(m, pick, t.id)} data-picked={on} aria-pressed={on} title={t.desc} disabled={named} onClick={() => onTell(t.id)}>
               {t.label}
             </button>
           );
         })}
       </div>
+      {nudge && (
+        <p className="ibc-nudge" role="status" aria-live="polite">
+          {nudge}
+        </p>
+      )}
     </div>
   );
 }

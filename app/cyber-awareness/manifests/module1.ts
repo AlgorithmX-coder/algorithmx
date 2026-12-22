@@ -29,11 +29,11 @@ const BLOCK: TrackBlock = {
     task: "A normal Tuesday morning at {{firm.name}}. Three times, someone is working on you. Flag those three moments and name the pressure button each one presses.",
     scene: "Read it the way you would live it, top to bottom. Flag anything that feels like pressure; an ordinary moment flagged costs nothing.",
     levers: [
-      { id: "urgency", label: "Urgency", desc: "A deadline that leaves no time to check." },
-      { id: "authority", label: "Authority", desc: "Rank borrowed to switch off doubt: the boss, IT, the bank." },
-      { id: "fear", label: "Fear", desc: "A threat of trouble that makes you act to make it go away." },
-      { id: "helpfulness", label: "Helpfulness", desc: "Your wish to help someone who seems stuck." },
-      { id: "curiosity", label: "Curiosity", desc: "Something tempting to open or look at." },
+      { id: "urgency", label: "Urgency", desc: "A deadline that leaves no time to check.", hint: "Look at how long it gives you to act." },
+      { id: "authority", label: "Authority", desc: "Rank borrowed to switch off doubt: the boss, IT, the bank.", hint: "Look at who it says it is." },
+      { id: "fear", label: "Fear", desc: "A threat of trouble that makes you act to make it go away.", hint: "Look at what it says will happen if you do nothing." },
+      { id: "helpfulness", label: "Helpfulness", desc: "Your wish to help someone who seems stuck.", hint: "Look at whether it counts on you wanting to help someone." },
+      { id: "curiosity", label: "Curiosity", desc: "Something tempting to open or look at.", hint: "Look at whether it tempts you to open or look at something." },
     ],
     moments: [
       {
