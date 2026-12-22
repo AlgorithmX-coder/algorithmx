@@ -108,6 +108,19 @@ describe("Cyber Awareness module 7", () => {
     }
   });
 
+  /* UAT 12-22: the right answer said "as he advised", but the question
+   * never said he had advised anything. */
+  it("Prove: the IT manager's call says what he advised", () => {
+    const { prove } = resolveTrack(m7, "general").block;
+    const q = prove.find((p) => p.kind === "choose" && p.stem.startsWith("Your IT manager rings"));
+    expect(q && q.kind === "choose").toBe(true);
+    if (!q || q.kind !== "choose") return;
+    expect(q.options[q.answer]).toMatch(/Reset your password through the usual portal, as he advised\./);
+    expect(q.stem).toMatch(/he advises you to reset your password through the usual portal/);
+    /* he advises it before the call back, so the check covers the advice */
+    expect(q.stem.indexOf("advises")).toBeLessThan(q.stem.indexOf("call back"));
+  });
+
   it("proves with five choose items, explained, with no answer tell", () => {
     const { prove } = resolveTrack(m7, "general").block;
     expect(prove.length).toBe(5);
