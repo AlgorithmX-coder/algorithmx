@@ -41,6 +41,7 @@ import {
   CHIP_STATE,
   EMPTY_REPORT,
   HABIT,
+  afterOf,
   STAMP,
   bestOf,
   callRoute,
@@ -493,7 +494,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
         <div className="cm8-after">
           <span className="cv2-label">What happens next</span>
           <ol>
-            {inc.after.map((a, ai) => (
+            {afterOf(inc, channel).map((a, ai) => (
               <li key={ai}>
                 <span className="cm8-clock">{a.time}</span>
                 <p>{t(a.text)}</p>

@@ -113,6 +113,20 @@ export function channelFor(inc: ReportIncident, d: ReportDraft): Channel | null 
 export function reportTime(inc: ReportIncident): string {
   return inc.after[0]?.time ?? inc.time.replace(/^\w+ /, "");
 }
+/* What happens next, by the clock, as the learner reported it (UAT
+ * 12-22): the first line says how the report was made. It is the
+ * manifest's own line when the report went the model's way; otherwise it
+ * names the channel actually used ("You email ..." after the email route,
+ * "You ring ..." after ringing from the iPhone instead of Teams). */
+const REPORTED: Record<Channel, string> = {
+  call: "You ring {{firm.contact}}.",
+  email: "You email {{firm.contact}}.",
+  teams: "You message {{firm.contact}} on Teams.",
+};
+export function afterOf(inc: ReportIncident, channel: Channel | null): ReportIncident["after"] {
+  if (!channel || !inc.after.length || channel === channelOfVia(inc.model.via)) return inc.after;
+  return [{ ...inc.after[0], text: REPORTED[channel] }, ...inc.after.slice(1)];
+}
 /* "Thu 09:40" -> "09:40". */
 export function clockOf(time: string): string {
   return time.replace(/^\D+/, "");
