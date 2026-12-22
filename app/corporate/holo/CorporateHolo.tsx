@@ -264,7 +264,7 @@ export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?:
             <div><Link className="brand" href="/"><CubeMark size={22} color="#5f8dff" strokeWidth={1.8} code />{FO.brand}</Link><p className="tag">{FO.tagline}</p></div>
             {FO.columns.map((c) => <div key={c.label}><h4>{c.label}</h4><ul>{c.links.map((l) => <li key={l.name}><A href={l.href}>{l.name}</A></li>)}</ul></div>)}
           </div>
-          <div className="legal"><a href={`mailto:${FO.email}`}>{FO.email}</a><span>{FO.legal}</span></div>
+          <div className="legal"><span className="mails">{FO.emails.map((e) => <span key={e.address}>{e.label}: <a href={`mailto:${e.address}`}>{e.address}</a></span>)}</span><span>{FO.legal}</span></div>
         </div>
       </footer>
     </div>

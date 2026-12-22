@@ -220,7 +220,8 @@ export const AXS = {
         links: [
           { name: "For Schools", href: "/schools" },
           { name: "Corporate training", href: "/corporate" },
-          { name: "Contact", href: "mailto:support@algorithmx.co.uk" },
+          { name: "Admissions", href: "mailto:admissions@algorithmx.co.uk" },
+          { name: "Technical support", href: "mailto:support@algorithmx.co.uk" },
           { name: "Terms", href: "/terms" },
           { name: "Privacy", href: "/privacy" },
         ],
@@ -228,7 +229,11 @@ export const AXS = {
       },
     ],
     bottom: {
-      email: { label: "support@algorithmx.co.uk", href: "mailto:support@algorithmx.co.uk" },
+      /* Admissions takes school enquiries; support is for technical help. */
+      emails: [
+        { label: "Admissions", address: "admissions@algorithmx.co.uk" },
+        { label: "Technical support", address: "support@algorithmx.co.uk" },
+      ],
       copyright: "© 2026 AlgorithmX Limited. Company 17266946, registered in England and Wales. Registered office: 301b Uppingham Road, Leicester LE5 4DG.",
     },
   },

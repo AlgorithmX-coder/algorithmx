@@ -280,6 +280,7 @@
 .kv1 footer li a:hover{color:var(--teal)}
 .kv1 footer .legal{display:flex;justify-content:space-between;gap:30px;padding:20px 0 30px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--faint);flex-wrap:wrap}
 .kv1 footer .legal a{color:var(--muted)}
+.kv1 footer .legal .mails{display:flex;flex-wrap:wrap;gap:6px 22px}
 /* responsive */
 @media (max-width:1180px){.kv1 .pillars{grid-template-columns:repeat(2,1fr)}.kv1 .steps{grid-template-columns:repeat(2,1fr)}.kv1 .steps::before{display:none}.kv1 .step .node{position:static;margin:0 0 14px}.kv1 .ccards,.kv1 .dossiers{grid-template-columns:1fr}.kv1 .power{padding-top:110px}}
 @media (max-width:1240px){.kv1 .chips{display:none}}

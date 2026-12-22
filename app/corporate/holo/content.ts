@@ -779,13 +779,21 @@ export const AXC = {
             href: "/schools"
           },
           {
-            name: "Contact",
+            name: "Admissions",
             href: "mailto:admissions@algorithmx.co.uk"
+          },
+          {
+            name: "Technical support",
+            href: "mailto:support@algorithmx.co.uk"
           }
         ]
       }
     ],
-    email: "admissions@algorithmx.co.uk",
+    /* Admissions takes firm enquiries; support is for technical help. */
+    emails: [
+      { label: "Admissions", address: "admissions@algorithmx.co.uk" },
+      { label: "Technical support", address: "support@algorithmx.co.uk" }
+    ],
     legal: "© 2026 AlgorithmX Limited. Company 17266946, registered in England and Wales. Registered office: 301b Uppingham Road, Leicester LE5 4DG."
   }
 } as const;
