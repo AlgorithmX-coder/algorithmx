@@ -8,9 +8,11 @@
  * and microphone. A sender who is not in your contacts shows as their
  * number in international format, with the name they gave themselves after
  * a tilde, and WhatsApp's safety tools (Block, Add; Report) per its help
- * centre ("How to block and report someone"). */
+ * centre ("How to block and report someone"). Once blocked, the chat says
+ * so as WhatsApp does ("You blocked this contact. Tap to unblock.") and
+ * Block becomes Unblock. */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Glyph, NoContact } from "./icons";
 import { waNumber } from "./logic";
 
@@ -25,6 +27,8 @@ export function WhatsAppChat({
   backCount,
   onBack,
   onBlock,
+  onUnblock,
+  blocked,
   onReport,
   onAdd,
   onCall,
@@ -41,11 +45,31 @@ export function WhatsAppChat({
   backCount?: number;
   onBack?: () => void;
   onBlock?: () => void;
+  onUnblock?: () => void;
+  /** Whether the sender is blocked, for a practice that keeps it while the
+   * chat is closed. Left out, the chat keeps it itself. */
+  blocked?: boolean;
   onReport?: () => void;
   onAdd?: () => void;
   onCall?: (number: string) => void;
 }) {
   const [sheet, setSheet] = useState<null | "safety" | "block" | "report">(null);
+  const [ownBlocked, setOwnBlocked] = useState(false);
+  const isBlocked = blocked ?? ownBlocked;
+  const block = () => {
+    setOwnBlocked(true);
+    onBlock?.();
+  };
+  const unblock = () => {
+    setOwnBlocked(false);
+    onUnblock?.();
+  };
+  /* the notice lands at the foot of the chat: bring it into view */
+  const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scroll.current;
+    if (isBlocked && el) el.scrollTop = el.scrollHeight;
+  }, [isBlocked]);
   const title = saved && name ? name : waNumber(number);
   return (
     <div className="iph-wa">
@@ -68,7 +92,7 @@ export function WhatsAppChat({
       </div>
 
       <div className="iph-wa-body">
-        <div className="iph-wa-scroll">
+        <div className="iph-wa-scroll" ref={scroll}>
           <span className="iph-wa-chip">{dateLabel}</span>
           <div className="iph-wa-e2e">
             <Glyph.lock s={8} /> Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. <b>Learn more</b>
@@ -100,14 +124,25 @@ export function WhatsAppChat({
               </div>
             );
           })}
+          {isBlocked && (
+            <button type="button" className="iph-wa-chip iph-wa-blocked" onClick={unblock}>
+              You blocked this contact. Tap to unblock.
+            </button>
+          )}
         </div>
       </div>
 
       {!saved && (
         <div className="iph-wa-unknown">
-          <button type="button" className="iph-wa-red" onClick={() => setSheet("block")}>
-            Block
-          </button>
+          {isBlocked ? (
+            <button type="button" onClick={unblock}>
+              Unblock
+            </button>
+          ) : (
+            <button type="button" className="iph-wa-red" onClick={() => setSheet("block")}>
+              Block
+            </button>
+          )}
           <button type="button" onClick={() => onAdd?.()}>
             Add
           </button>
@@ -146,6 +181,7 @@ export function WhatsAppChat({
                   className="iph-wa-red"
                   onClick={() => {
                     setSheet(null);
+                    block();
                     onReport?.();
                   }}
                 >
@@ -156,7 +192,7 @@ export function WhatsAppChat({
                   className="iph-wa-red"
                   onClick={() => {
                     setSheet(null);
-                    onBlock?.();
+                    block();
                   }}
                 >
                   Block
@@ -171,6 +207,7 @@ export function WhatsAppChat({
                   className="iph-wa-red"
                   onClick={() => {
                     setSheet(null);
+                    block();
                     onReport?.();
                   }}
                 >

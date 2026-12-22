@@ -102,6 +102,8 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
   const [number, setNumber] = useState("");
   const [toastShut, setToastShut] = useState(false);
   const [wamShut, setWamShut] = useState(false);
+  /* the WhatsApp sender blocked in this moment, kept while the chat is shut */
+  const [waBlocked, setWaBlocked] = useState(false);
   const [teamsOpen, setTeamsOpen] = useState(false);
   const [dates, setDates] = useState({ lock: "", desk: "" });
 
@@ -178,6 +180,7 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
     setBanner(null);
     setToastShut(false);
     setWamShut(false);
+    setWaBlocked(false);
     setTeamsOpen(false);
     setNumber(matchNumber());
   }, []);
@@ -268,6 +271,9 @@ export default function PhonePractice({ practise: pp, manifest, firmName, learne
         name={sender.number ? sender.name : undefined}
         messages={[{ id: "m1", from: "them", time: ev.time, text: fill(ev.message.text) }]}
         onBack={() => setView("lock")}
+        blocked={waBlocked}
+        onBlock={() => setWaBlocked(true)}
+        onUnblock={() => setWaBlocked(false)}
       />
     );
   } else if (view === "safari") {
