@@ -383,6 +383,14 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
           : channel === "teams"
             ? <>That is your report. Press <span className="cm8-ctl">Send</span> in Teams.</>
             : <>That is your report. Press <span className="cm8-ctl">Send</span> in Outlook.</>;
+    /* UAT 12-22: the send step is also said under step 3, where the
+     * learner is looking, not only in the task at the top of the coach. */
+    const sendNext =
+      stage === "send" && !nudge ? (
+        <p className="cv2-task cm8-next" data-latest="true" role="status">
+          {task} <span className="cm8-ctl">{at === total - 1 ? "See your day" : "Next incident"}</span> is ready after that.
+        </p>
+      ) : null;
 
     const step1 =
       stage === "route" ? (
@@ -524,6 +532,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
               Finish the three steps here first, then {channel === "call" ? "end the call" : "send it"}.
             </div>
           )}
+          {sendNext}
           {result}
           {dayList}
         </>
@@ -553,7 +562,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
     if (!focus) return;
     const id = window.setTimeout(() => {
       const el = document.querySelector(".cv2-coach [data-latest='true']");
-      if (el && latestRef.current !== "route") el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (el && latestRef.current !== "route") el.scrollIntoView({ block: latestRef.current === "send" ? "end" : "nearest", behavior: "smooth" });
     }, 90);
     return () => window.clearTimeout(id);
   }, [focus]);
