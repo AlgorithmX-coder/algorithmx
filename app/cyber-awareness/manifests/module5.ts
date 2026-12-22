@@ -312,7 +312,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           sources: [SOURCES.icoSpecial],
         },
         {
-          title: "\"It's only internal\"",
+          title: "“It’s only internal”",
           tag: "Not a reason",
           tint: "warn",
           body: "Data does not become safe because it stays inside the company.",
@@ -334,7 +334,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
       check: {
         question: "Quick check. Which class is this?",
         snippet: "A spreadsheet of staff sickness absence, with the reason for each one.",
-        options: ["I", "C", "R"],
+        options: ["P", "I", "C", "R"],
         answer: "R",
         why: "Health information about named people is special category data, so it belongs in the highest class, {{class.R}}. That name is on the label of every file in the practice later.",
       },
@@ -503,7 +503,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · when it goes wrong, or someone asks",
-      heading: "Tell your data protection contact straight away. Tap each.",
+      heading: "Tell {{firm.contact}} straight away. Tap each.",
       reveal: true,
       columns: 1,
       cards: [
