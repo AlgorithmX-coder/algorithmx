@@ -133,9 +133,8 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
     }
   };
 
-  useEffect(() => {
-    if (s.done) setShowResult(true);
-  }, [s.done]);
+  /* The result waits for the learner: the last message sorted shows its
+   * own verdict first, as every other one does, then "See the result". */
   /* A new message, a new call, every tell named or the result starts the
    * coach at the top; picking tells one by one does not. */
   const stage = `${focus}:${focus !== null ? `${picks[focus]?.call ?? ""}:${isDone(MSGS[focus], picks[focus])}` : ""}:${showResult}`;
