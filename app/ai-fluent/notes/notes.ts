@@ -30,6 +30,25 @@ export const NOTES_FULL = `You have ${MAX_NOTES} notes, the most you can keep. D
 export const NOTES_EMPTY = "Nothing saved yet. Write a note, or press Save to my notes on any key card.";
 export const NOTE_SAVED = "Saved to your notes.";
 
+/* The courses with notes: AI Fluent, and Cyber Awareness (UAT 12-22, the
+ * same Notes drawer and Save to my notes). Each course's notes belong to
+ * its own enrolment. Cyber Awareness has no key cards, so there Save to my
+ * notes is on every Learn screen but the first. */
+export const NOTES_COURSES = ["ai-fluent", "cyber-awareness"] as const;
+export type NotesCourse = (typeof NOTES_COURSES)[number];
+export function hasNotes(course: string): course is NotesCourse {
+  return (NOTES_COURSES as readonly string[]).includes(course);
+}
+export function savesEveryLearnScreen(course: string): boolean {
+  return course === "cyber-awareness";
+}
+export const NOTES_EMPTY_LEARN = "Nothing saved yet. Write a note, or press Save to my notes on any Learn screen.";
+/* The notes API for a course: AI Fluent's address as before, the others
+ * name their course. */
+export function notesUrl(course: NotesCourse): string {
+  return course === "ai-fluent" ? "/api/ai-fluent/notes" : `/api/ai-fluent/notes?course=${course}`;
+}
+
 /* A key card is one note: the same module and card title, saved from a
  * card, is the same card (the API and the player both check this). */
 export function cardNoteSaved(notes: Pick<NoteRow, "module" | "title" | "source">[], module: number, title: string): boolean {

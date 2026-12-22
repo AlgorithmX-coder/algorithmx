@@ -45,7 +45,7 @@ beforeEach(() => {
 
 describe("signed out", () => {
   it.each([
-    ["GET", () => GET()],
+    ["GET", () => GET(req("GET"))],
     ["POST", () => POST(req("POST", { body: "x" }))],
     ["PATCH", () => PATCH(req("PATCH", { id: "n1", body: "x" }))],
     ["DELETE", () => DELETE(req("DELETE", { id: "n1" }))],
@@ -60,7 +60,7 @@ describe("signed out", () => {
 
 describe("reading", () => {
   it("lists only the signed-in learner's notes on their own AI Fluent enrolment, newest first", async () => {
-    const res = await GET();
+    const res = await GET(req("GET"));
     expect(res.status).toBe(200);
     expect(m.enrolment).toHaveBeenCalledWith({ where: { userId: "u1", product: { slug: "ai-fluent" } }, select: { id: true } });
     expect(m.findMany.mock.calls[0][0]).toMatchObject({ where: { userId: "u1", enrolmentId: "e1" }, orderBy: { createdAt: "desc" }, take: MAX_NOTES });
@@ -70,7 +70,7 @@ describe("reading", () => {
 
   it("no AI Fluent enrolment: refused", async () => {
     m.enrolment.mockResolvedValue(null);
-    expect((await GET()).status).toBe(403);
+    expect((await GET(req("GET"))).status).toBe(403);
     expect(m.findMany).not.toHaveBeenCalled();
   });
 });
@@ -194,5 +194,56 @@ describe("editing and deleting", () => {
   it("rejects a delete without an id", async () => {
     expect((await DELETE(req("DELETE", {}))).status).toBe(400);
     expect(m.deleteMany).not.toHaveBeenCalled();
+  });
+});
+
+/* UAT 12-22: Cyber Awareness has notes too, on its own enrolment. */
+describe("Cyber Awareness notes (?course=cyber-awareness)", () => {
+  const caReq = (method: string, body?: unknown, course = "cyber-awareness") =>
+    new Request(`http://x/api/ai-fluent/notes?course=${course}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }) as never;
+
+  it("lists the learner's notes on their Cyber Awareness enrolment only", async () => {
+    m.enrolment.mockResolvedValue({ id: "e-ca" });
+    const res = await GET(caReq("GET"));
+    expect(res.status).toBe(200);
+    expect(m.enrolment).toHaveBeenCalledWith({ where: { userId: "u1", product: { slug: "cyber-awareness" } }, select: { id: true } });
+    expect(m.findMany.mock.calls[0][0]).toMatchObject({ where: { userId: "u1", enrolmentId: "e-ca" } });
+  });
+
+  it("saves a Learn screen on the Cyber Awareness enrolment, for one of its eight modules", async () => {
+    m.enrolment.mockResolvedValue({ id: "e-ca" });
+    m.findFirst.mockResolvedValue(null);
+    const res = await POST(caReq("POST", { body: "Read the whole name and address.", title: "Sending and sharing safely", module: 5, source: "card" }));
+    expect(res.status).toBe(200);
+    expect(m.enrolment).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "u1", product: { slug: "cyber-awareness" } } }));
+    expect(m.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "u1", enrolmentId: "e-ca", source: "card", module: 5, title: "Sending and sharing safely" } }));
+    expect(m.create.mock.calls[0][0].data).toEqual({ userId: "u1", enrolmentId: "e-ca", module: 5, title: "Sending and sharing safely", body: "Read the whole name and address.", source: "card" });
+  });
+
+  it("a module the course does not have is refused", async () => {
+    m.enrolment.mockResolvedValue({ id: "e-ca" });
+    expect((await POST(caReq("POST", { body: "ok", module: 9 }))).status).toBe(400);
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("no Cyber Awareness enrolment: refused", async () => {
+    m.enrolment.mockResolvedValue(null);
+    expect((await GET(caReq("GET"))).status).toBe(403);
+    expect((await POST(caReq("POST", { body: "x" }))).status).toBe(403);
+    expect(m.findMany).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("a course without notes is refused, and nothing is read or written", async () => {
+    expect((await GET(caReq("GET", undefined, "ai-cleared"))).status).toBe(400);
+    expect((await POST(caReq("POST", { body: "x" }, "ai-cleared"))).status).toBe(400);
+    expect(m.enrolment).not.toHaveBeenCalled();
+    expect(m.findMany).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("AI Fluent is unchanged: no course named reads AI Fluent's", async () => {
+    await GET(req("GET"));
+    expect(m.enrolment).toHaveBeenCalledWith({ where: { userId: "u1", product: { slug: "ai-fluent" } }, select: { id: true } });
   });
 });
