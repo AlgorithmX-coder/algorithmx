@@ -83,6 +83,17 @@ export function coachOptionsAt(call: IncomingCall, turn: number): number[] {
   return (call.turns[turn]?.options ?? []).map((_, i) => i).filter((i) => i !== h);
 }
 
+/* ---------- while it rings ---------- */
+
+/* The coach's one task while a call rings. Decline, Message and Remind Me
+ * (Teams: Decline) do not skip the call, because the call is the practice:
+ * once one is pressed, the coach asks for this one to be answered. */
+export function ringingTask(declined: boolean): string {
+  return declined
+    ? "Answer this one to practise. In real life, declining and then ringing back on a number you look up yourself is a safe move too."
+    : "Answer the call. Nothing plays out loud: what is said appears as captions on the call.";
+}
+
 /* ---------- what the screen shows ---------- */
 
 const PHONE_NO = /^[0-9][0-9 ]{6,}$/;
@@ -138,6 +149,13 @@ export function scriptOf(call: IncomingCall, walk: Walk): { lines: Line[]; ends:
 export function holdFor(line: Line): number {
   if (line.who === "you") return 700;
   return line.text.split(/\s+/).filter(Boolean).length * 240 + 900;
+}
+
+/* The caller has finished: every line is on screen and the last has been
+ * held for holdFor, so it has been read in full. `tick` counts lines shown,
+ * plus one once the newest has had its time. Your choices wait for this. */
+export function callerDone(tick: number, lineCount: number): boolean {
+  return tick > lineCount;
 }
 
 /* ---------- the week ---------- */

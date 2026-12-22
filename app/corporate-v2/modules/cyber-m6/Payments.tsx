@@ -31,6 +31,7 @@ import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { buildWorld, TODAY } from "./data";
 import {
   arrivesOnPhone,
+  CALL_REPLY,
   callTarget,
   checkTaken,
   COACH_CHECKS,
@@ -43,6 +44,12 @@ import {
   PAST,
   requestOfRunItem,
   RESULT,
+  asksFirst,
+  JUDGE_LABEL,
+  JUDGE_Q,
+  judgedLine,
+  SAYS,
+  SKIPPED_NOTE,
   runItemId,
   summaryLine,
   tally,
@@ -78,6 +85,10 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const [picks, setPicks] = useState<Picks>({});
   const [focus, setFocus] = useState<number | null>(null);
   const [summary, setSummary] = useState(false);
+  /* What the learner said a comparison found ("r:c"), and whether each
+   * decision came before any check was taken (UAT 12-22). */
+  const [judge, setJudge] = useState<Record<string, "match" | "mismatch">>({});
+  const [noChecks, setNoChecks] = useState<Record<number, boolean>>({});
 
   const [desk, setDesk] = useState<Desk>("outlook");
   const [olModule, setOlModule] = useState<OutlookModule>("mail");
@@ -98,6 +109,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
 
   const [ph, setPh] = useState<PhoneScreen>({ app: "home" });
   const phoneN = useRef(0);
+  const [smsReported, setSmsReported] = useState(false);
 
   /* ---------- evidence ---------- */
   const add = useCallback((k: "mail" | "suppliers" | "orders" | "searches" | "pdfs" | "people" | "phoneContacts" | "calls" | "coach", v: string) => {
@@ -161,8 +173,12 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   const decide = useCallback(
     (i: number, d: PaymentDecision) => {
       setPicks((p) => (p[i] ? p : { ...p, [i]: d }));
-      if (IN_RUN.includes(i) && d === "report") {
-        setRun((r) => ({ ...r, items: r.items.map((x) => (x.id === runItemId(i) && x.status === "Pending approval" ? { ...x, status: "Held" } : x)) }));
+      /* Pay, Hold and Report are the coach's buttons on every request (UAT
+       * 12-22); on a request in this week's run, the choice shows there
+       * too, as Ledgerwell's own Approve or Hold. */
+      if (IN_RUN.includes(i)) {
+        const status = d === "pay" ? ("Approved" as const) : ("Held" as const);
+        setRun((r) => ({ ...r, items: r.items.map((x) => (x.id === runItemId(i) && x.status === "Pending approval" ? { ...x, status } : x)) }));
       }
       setFocus(i);
       setSummary(false);
@@ -216,6 +232,11 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [callKey]);
+  /* A call ends when the learner moves on to another request (UAT 12-22:
+   * the call to Helen ran on into Brightwell). */
+  useEffect(() => {
+    setPh((p) => (p.app === "call" ? { app: "home" } : p));
+  }, [focus]);
 
   const dialFromDesk = (number: string) => {
     sides.bring("phone");
@@ -247,18 +268,28 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   } else if (ph.app === "messages") {
     phoneScreen = (
       <Messages
-        threads={[{ ...w.sms, unread: !ev.sms }]}
+        threads={smsReported ? [] : [{ ...w.sms, unread: !ev.sms }]}
         open={ph.open}
         onOpen={() => openSms()}
         onBack={() => setPh({ app: "messages", open: null })}
         onCall={(n) => startCall(n)}
+        /* "Delete and Report Spam" is the Report decision, as Outlook's
+         * Report is for an email (UAT 12-22: it did nothing). The text
+         * leaves Messages, as it does for real. */
+        onReport={() => {
+          setSmsReported(true);
+          setPh({ app: "messages", open: null });
+          decide(smsAt, "report");
+        }}
       />
     );
   } else if (ph.app === "phone") {
     phoneScreen = <PhoneApp key={ph.n} contacts={w.phoneContacts} me={learnerName} initialTab="keypad" initialDigits={ph.digits} onCall={(n) => startCall(n)} />;
   } else {
     tone = "light";
-    phoneScreen = <InCall key={ph.n} name={ph.name} label={ph.label} connected={ph.connected} onEnd={() => { phoneN.current += 1; setPh({ app: "phone", n: phoneN.current }); }} />;
+    /* Once answered, what the person says shows as Live Captions. */
+    const reply = ph.connected ? CALL_REPLY[callTarget(ph.number)?.req ?? -1] : undefined;
+    phoneScreen = <InCall key={ph.n} name={ph.name} label={ph.label} connected={ph.connected} captions={reply ? [{ id: `r${ph.n}`, who: reply.who, text: fill(reply.text) }] : []} onEnd={() => { phoneN.current += 1; setPh({ app: "phone", n: phoneN.current }); }} />;
   }
 
   /* ---------- Edge ---------- */
@@ -303,9 +334,18 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
 
   /* ---------- the coach ---------- */
   const ctx = useMemo(() => ({ addr: (i: number) => R[i].address, file: (i: number) => R[i].file, lauraAddress: w.lauraAddress }), [R, w.lauraAddress]);
-  const coachKey = JSON.stringify([ev, picks, focus, summary]);
+  /* A check is taken once it is done on the screen and, for a comparison,
+   * once the learner has said what they found. */
+  const done = (r: number, c: number) => checkTaken(r, c, ev, ctx) && (!asksFirst(R[r].checks[c].action) || !!judge[`${r}:${c}`]);
+  /* Whether a decision came before any check, recorded as it is made. */
   useEffect(() => {
-    const taken = (r: number, c: number) => checkTaken(r, c, ev, ctx);
+    const fresh = R.map((_, i) => i).filter((i) => picks[i] && !(i in noChecks));
+    if (fresh.length) setNoChecks((s) => Object.fromEntries([...Object.entries(s), ...fresh.map((i) => [i, !R[i].checks.some((_, c) => done(i, c))])]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picks]);
+  const coachKey = JSON.stringify([ev, picks, focus, summary, judge, noChecks]);
+  useEffect(() => {
+    const taken = done;
     const totals = (
       <dl className="pm6-run" aria-label="This week's payment run">
         <div>
@@ -418,19 +458,25 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     const inRun = IN_RUN.includes(i);
     const n = nextUndecided(t.total, picks, i);
     const takenCount = rq.checks.filter((_, c) => taken(i, c)).length;
-    const h = pick ? headline(pq, i, pick, label) : null;
+    const none = !!pick && (noChecks[i] ?? takenCount === 0);
+    const h = pick ? headline(pq, i, pick, label, none) : null;
 
     const checks = (
       <div className="pm6-checks">
         <span className="cv2-label">
           Checks you can make · {takenCount} of {rq.checks.length} taken
         </span>
+        {rq.checks.some((_, ci) => /Ledgerwell/.test(WHERE[`${i}:${ci}`] ?? "")) && <p className="pm6-where">Ledgerwell, the finance system, opens in Edge: press the Edge icon in the taskbar.</p>}
         <ul>
           {rq.checks.map((c, ci) => {
             const on = taken(i, ci);
             const coachOnly = COACH_CHECKS.includes(`${i}:${ci}`);
+            const key = `${i}:${ci}`;
+            /* Compared on the screen, not yet said: ask before showing. */
+            const ask = !on && asksFirst(c.action) && checkTaken(i, ci, ev, ctx);
+            const said = judge[key];
             return (
-              <li key={ci} className="pm6-check" data-taken={on} data-result={on ? c.result : undefined} data-coach={coachOnly && !on}>
+              <li key={ci} className="pm6-check" data-taken={on} data-result={on ? c.result : undefined} data-coach={coachOnly && !on} data-ask={ask || undefined} data-says={on && SAYS[key] ? "true" : undefined}>
                 {coachOnly && !on ? (
                   /* Nowhere on the screen to take this one: the coach does. */
                   <button type="button" className="cv2-btn pm6-check-btn" onClick={() => add("coach", `${i}:${ci}`)}>
@@ -439,10 +485,28 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
                 ) : (
                   <div className="pm6-check-h">
                     <span>{fill(c.action)}</span>
-                    {on && <span className="pm6-res">{RESULT[c.result]}</span>}
+                    {on && <span className="pm6-res">{SAYS[key] ?? RESULT[c.result]}</span>}
                   </div>
                 )}
-                {on ? <p>{fill(c.found)}</p> : !coachOnly && <small>{WHERE[`${i}:${ci}`]}</small>}
+                {ask ? (
+                  <div className="pm6-judge" role="group" aria-label={JUDGE_Q}>
+                    <small>{JUDGE_Q}</small>
+                    <div>
+                      {(["match", "mismatch"] as const).map((v) => (
+                        <button key={v} type="button" className="cv2-btn" onClick={() => setJudge((j) => (j[key] ? j : { ...j, [key]: v }))}>
+                          {JUDGE_LABEL[v]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : on ? (
+                  <>
+                    {said && <p className="pm6-said" data-right={said === c.result}>{judgedLine(said, c.result)}</p>}
+                    <p>{fill(c.found)}</p>
+                  </>
+                ) : (
+                  !coachOnly && <small>{WHERE[`${i}:${ci}`]}</small>
+                )}
               </li>
             );
           })}
@@ -450,10 +514,10 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
       </div>
     );
 
-    const coachDecisions = pq.decisions.filter((d) => !inRun || d.id === "report");
+    const coachDecisions = pq.decisions;
     const decisions = (
       <div className="pm6-decide" role="group" aria-label="Your decision on this request">
-        {inRun && !pick && <p className="pm6-runline">To pay it, select it in this week&rsquo;s payment run in Ledgerwell and choose Approve. To stop it, choose Hold.</p>}
+        {inRun && !pick && <p className="pm6-runline">Decide here, or in this week&rsquo;s payment run in Ledgerwell: Approve to pay it, Hold to stop it.</p>}
         <div className="pm6-acts" data-n={coachDecisions.length}>
           {coachDecisions.map((d) => {
             const s = !pick ? "" : rq.accept.includes(d.id) ? "right" : d.id === pick ? "wrong" : "";
@@ -473,6 +537,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
       pick && h ? (
         <div className={`cv2-fb ${h.tone}`} role="status" aria-live="polite">
           <b className="h">{h.text}</b>
+          {none && <p className="pm6-p pm6-skip">{SKIPPED_NOTE}</p>}
           <p className="pm6-p">{fill(rq.outcomes[pick])}</p>
           <p className="pm6-p pm6-why">{fill(rq.why)}</p>
         </div>
@@ -481,7 +546,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     setCoach({
       eyebrow: `${fill(rq.channel)} · ${rq.when}`,
       title: fill(rq.from),
-      task: pick ? undefined : inRun ? "Take the checks you need on the screen, then decide." : "Take the checks you need on the screen, then decide here.",
+      task: pick ? undefined : "Take the checks you need on the screen, then decide here.",
       children: (
         <>
           <div className="pm6-slip">

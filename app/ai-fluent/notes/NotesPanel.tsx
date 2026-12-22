@@ -9,7 +9,7 @@ import "./notes.css";
 /* What the player's Notes drawer holds: a box to write a note, then every
  * note on this course (NotesList). */
 
-export default function NotesPanel({ store, module, moduleTitles, onSaved }: { store: NotesStore; module: number; moduleTitles: Record<number, string>; onSaved: () => void }) {
+export default function NotesPanel({ store, module, moduleTitles, onSaved, empty = NOTES_EMPTY }: { store: NotesStore; module: number; moduleTitles: Record<number, string>; onSaved: () => void; empty?: string }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -82,7 +82,7 @@ export default function NotesPanel({ store, module, moduleTitles, onSaved }: { s
       {store.notes === null ? (
         !store.error && <p className="fn-quiet">Loading your notes</p>
       ) : store.notes.length === 0 ? (
-        <p className="fn-empty">{NOTES_EMPTY}</p>
+        <p className="fn-empty">{empty}</p>
       ) : (
         <NotesList notes={store.notes} moduleTitles={moduleTitles} onUpdate={store.update} onRemove={remove} />
       )}

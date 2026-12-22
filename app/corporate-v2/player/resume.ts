@@ -50,6 +50,38 @@ export function unlike(perm: number[], prev: readonly number[] | undefined): num
   return [...perm.slice(1), perm[0]];
 }
 
+/* Cyber Awareness (UAT 12-22): with the options shuffled freely, the right
+ * answer could land on the same letter often enough to pass on its own
+ * (Module 6: C for the first four items, pass mark 4). On that course the
+ * shuffle is drawn again until no letter holds the right answer in more
+ * than its fair share of the choose items (five items of three or four
+ * options: at most two), and never in as many as the pass mark. Each item
+ * is still shuffled at random. AI Cleared and AI Fluent shuffle as before. */
+export function spreadsAnswers(manifest: ModuleManifest): boolean {
+  return manifest.course === "cyber-awareness" && !!manifest.shuffleOptions;
+}
+
+/* The most items any one letter may hold the right answer in. */
+export function letterLimit(items: ProveItem[], passMark: number): number {
+  const choose = items.flatMap((q) => (q.kind === "choose" ? [q] : []));
+  if (!choose.length) return passMark - 1;
+  const fewest = Math.min(...choose.map((q) => q.options.length));
+  return Math.max(1, Math.min(passMark - 1, Math.ceil(choose.length / fewest)));
+}
+
+/* How many items the busiest letter holds the right answer in, with these
+ * option orders (undefined: the authored order). */
+export function topLetterCount(items: ProveItem[], orders: (number[] | undefined)[]): number {
+  const count = new Map<number, number>();
+  items.forEach((q, k) => {
+    if (q.kind !== "choose") return;
+    const o = orders[k];
+    const at = o ? o.indexOf(q.answer) : q.answer;
+    count.set(at, (count.get(at) ?? 0) + 1);
+  });
+  return Math.max(0, ...count.values());
+}
+
 /* The same draw as prove.ts drawProve (drawFinal, then the option shuffle
  * when the manifest asks for it), kept as references so it can be saved.
  *
@@ -75,11 +107,24 @@ export function drawProveRefs(manifest: ModuleManifest, trackProve: ProveItem[],
     );
     drawn = order.map((k) => drawn[k]);
   }
-  const refs = drawn.map<ProveRef>((q) => {
+  const orderFor = (q: ProveItem) => (manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? unlike(shuffle(q.options.map((_, k) => k)), lastOrder.get(q)) : undefined);
+  let orders = drawn.map(orderFor);
+  /* Cyber Awareness: the right answers spread over the letters (spreadsAnswers) */
+  if (spreadsAnswers(manifest)) {
+    const limit = letterLimit(drawn, manifest.passMark);
+    let best = { orders, top: topLetterCount(drawn, orders) };
+    for (let tries = 0; tries < 200 && best.top > limit; tries++) {
+      const next = drawn.map(orderFor);
+      const top = topLetterCount(drawn, next);
+      if (top < best.top) best = { orders: next, top };
+    }
+    orders = best.orders;
+  }
+  const refs = drawn.map<ProveRef>((q, k) => {
     const t = trackProve.indexOf(q);
     const s = t >= 0 ? "t" : "b";
     const i = t >= 0 ? t : bank.indexOf(q);
-    const o = manifest.shuffleOptions && q.kind === "choose" && !q.fixedOrder ? unlike(shuffle(q.options.map((_, k) => k)), lastOrder.get(q)) : undefined;
+    const o = orders[k];
     return o ? { s, i, o, h: itemPrint(q) } : { s, i, h: itemPrint(q) };
   });
   return { refs, items: refs.map((r, k) => withOrder(drawn[k], r.o)) };
@@ -227,6 +272,17 @@ export function resumeIndex(screens: V2Screen[], from: ResumeFrom | undefined, a
     if (s.phase === from.phase && s.legacy === snap.legacy && s.legacy === screens[at].legacy) return snap.at;
   }
   return at;
+}
+
+/* Whether the live route takes a returning learner back to their saved
+ * place in a module (the ModuleProgress row and the snapshot), or opens it
+ * at the start. A module not yet complete: always back to the place. A
+ * complete one being gone through again: back to the place too, so a
+ * refresh part way through no longer loses the run (UAT 12-22: a refresh
+ * on Prove 3 of 5 sent the learner to Learn 1). Once that run reaches its
+ * result (phase "done"), the module opens at the start again, as before. */
+export function resumesSavedPlace(completed: boolean, phase: Phase): boolean {
+  return !completed || phase !== "done";
 }
 
 /* The saved Prove attempt worth restoring for this row, if any. A row in

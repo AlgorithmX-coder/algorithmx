@@ -44,6 +44,9 @@ export type ExcelSurfaceProps = {
   /** OK in the Unhide dialog, with the sheets chosen (indexes). */
   onUnhide?: (indexes: number[]) => void;
   onHide?: (i: number) => void;
+  /** The title bar's Minimise and Close buttons. Drawn only, unless given. */
+  onMinimise?: () => void;
+  onClose?: () => void;
   /** After the name: "Saved to this PC", "Saved". */
   status?: string;
   /** The tab menu or the Unhide dialog open from the start (for review). */
@@ -218,7 +221,7 @@ export function ExcelSurface(p: ExcelSurfaceProps) {
             </span>
           </div>
           <span className="xlx-caps">
-            <WinCaps />
+            <WinCaps onMinimise={p.onMinimise} onClose={p.onClose} />
           </span>
         </div>
         <div className="xl">

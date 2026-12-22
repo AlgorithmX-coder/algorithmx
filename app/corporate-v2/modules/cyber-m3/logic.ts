@@ -123,6 +123,14 @@ export function verdictTitle(pp: PhonePractise, ev: PhoneEvent, pick: PhoneActio
   return { tone: "ok", title: `That works too. Best: ${label(ev.accept[0])}.` };
 }
 
+/** The answers the coach offers for a moment: every one of the
+ * practice's actions (Approve, Deny, Report), whether or not the right
+ * answer is to report, so the choice tests what the learner understood.
+ * The phone's own controls still answer too. */
+export function coachActions(pp: PhonePractise): PhoneAction[] {
+  return pp.actions.map((a) => a.id);
+}
+
 export function isRight(ev: PhoneEvent, pick: PhoneAction | undefined): boolean {
   return !!pick && ev.accept.includes(pick);
 }

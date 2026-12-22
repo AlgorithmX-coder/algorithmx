@@ -308,7 +308,15 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
           <Page eyebrow={eyebrow} heading={t(L.heading)} lead={L.lead ? t(L.lead) : undefined} note={shown ? t(L.note) : undefined} wide>
             <div className="cvp-tls" data-shown={shown ? "true" : "false"}>
               <Line label={L.before.label} steps={L.before.steps} tone="before" />
-              {shown ? <Line label={L.after.label} steps={L.after.steps} tone="after" /> : <div className="cvp-tl-wait" aria-hidden />}
+              {shown ? (
+                <Line label={L.after.label} steps={L.after.steps} tone="after" />
+              ) : L.prompt ? (
+                <div className="cvp-tl-wait" data-ask="true">
+                  <p className="cvp-tl-ask">{t(L.prompt)}</p>
+                </div>
+              ) : (
+                <div className="cvp-tl-wait" aria-hidden />
+              )}
             </div>
           </Page>
         ),

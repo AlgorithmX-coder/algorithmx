@@ -35,7 +35,7 @@ describe("Module 8 reports: marking (the live player's)", () => {
   it("calls a report right only with the best route, the best move and exactly the useful details", () => {
     for (const inc of rp.incidents) {
       expect(reportVerdict(inc, perfect(inc))).toBe("right");
-      const extra = inc.details.findIndex((x) => !x.useful);
+      const extra = inc.details.findIndex((x) => !x.useful && !x.harmful);
       expect(reportVerdict(inc, { ...perfect(inc), details: [...useful(inc), extra] })).toBe("safe");
       const ok = inc.route.findIndex((o) => o.grade === "ok");
       expect(reportVerdict(inc, { ...perfect(inc), route: ok })).toBe("safe");

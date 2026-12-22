@@ -18,7 +18,7 @@ import "./pdf.css";
  * Content is props only; the viewer knows nothing about any course. */
 
 export type PdfBlock =
-  | { t: "letterhead"; name: string; lines?: string[]; align?: "left" | "right" }
+  | { t: "letterhead"; name: string; lines?: string[]; align?: "left" | "right"; /** A logo image (a URL or data URL) above the name. */ logo?: string }
   | { t: "title"; text: string }
   | { t: "h"; text: string }
   | { t: "p"; text: string; align?: "left" | "right" | "center" }
@@ -205,6 +205,12 @@ export default function PdfViewer({ fileName, pages, onCopy, onSelectionChange, 
       case "letterhead":
         return (
           <header key={i} className="pdx-lh" style={{ textAlign: b.align ?? "left" }}>
+            {b.logo && (
+              <div className="pdx-lh-mark">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={b.logo} alt="" />
+              </div>
+            )}
             <div className="pdx-lh-name">{rich(b.name)}</div>
             {b.lines?.map((l, j) => <div key={j}>{rich(l)}</div>)}
           </header>

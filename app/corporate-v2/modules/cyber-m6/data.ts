@@ -33,6 +33,11 @@ const ARRIVED: Record<number, { time: string; when: string; group: string }> = {
 
 const strip = (s: string) => s.replace(/\s*\(example details\)/i, "");
 
+/* Ashby & Rowe's logo on their letterhead: a monogram, drawn here. */
+export const ASHBY_LOGO = `data:image/svg+xml;utf8,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='0' y='0' width='64' height='64' rx='12' fill='#2f5d50'/><path d='M12 50 L32 12 L52 50' fill='none' stroke='#e9f2ee' stroke-width='5' stroke-linejoin='round'/><path d='M21 38 H43' stroke='#e9f2ee' stroke-width='4'/></svg>",
+)}`;
+
 /** The firm's mail domain, from its name: "Marlow Fenwick LLP" gives
  * marlowfenwick.example, as the approved inbox has it. */
 export function domainOf(firmName: string): string {
@@ -262,7 +267,9 @@ export function buildWorld(pq: PaymentsPractise, o: { firmName: string; learnerN
       {
         font: "serif",
         blocks: [
-          { t: "letterhead", name: payeeOf(4), lines: [R[4].address], align: "right" },
+          /* NEW: the "usual logo" the manifest's letter check names (UAT
+           * 12-22: the letter had none). */
+          { t: "letterhead", name: payeeOf(4), lines: [R[4].address], align: "right", logo: ASHBY_LOGO },
           { t: "gap", size: 1.2 },
           { t: "title", text: "Change of bank details" },
           { t: "p", text: "Dear customer," },

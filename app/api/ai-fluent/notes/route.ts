@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
-import { MAX_NOTES, NOTES_FULL, toNoteRow } from "@/app/ai-fluent/notes/notes";
+import { hasNotes, MAX_NOTES, NOTES_FULL, toNoteRow, type NotesCourse } from "@/app/ai-fluent/notes/notes";
 import { CreateNote, RemoveNote, UpdateNote } from "@/app/ai-fluent/notes/schemas";
 import { fluentEdition } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
@@ -13,7 +13,11 @@ import { moduleAllowed } from "@/app/lib/fluentLibrary";
  * The learner's own notes on AI Fluent (UAT 12-14). Signed in only, and
  * every query names the signed-in learner, so a note is only ever read,
  * changed or deleted by the person who wrote it. Plain text, capped in
- * size and number (notes.ts). */
+ * size and number (notes.ts).
+ *
+ * ?course=cyber-awareness reads and saves the learner's Cyber Awareness
+ * notes instead (UAT 12-22), on that enrolment; without it, AI Fluent's,
+ * as before. A note is changed or deleted by its id and its writer alone. */
 
 const COLUMNS = { id: true, module: true, title: true, body: true, source: true, createdAt: true, updatedAt: true } as const;
 
@@ -22,10 +26,24 @@ async function learner() {
   return session?.user?.id ?? null;
 }
 
-/* The learner's AI Fluent enrolment: notes belong to it as well as to them. */
-async function fluentEnrolmentId(userId: string): Promise<string | null> {
-  const e = await prisma.enrolment.findFirst({ where: { userId, product: { slug: "ai-fluent" } }, select: { id: true } });
+/* Whose notes: the course named, AI Fluent when none is; null for a
+ * course without notes. */
+function notesCourse(req: Request): NotesCourse | null {
+  const c = new URL(req.url).searchParams.get("course");
+  if (c === null) return "ai-fluent";
+  return hasNotes(c) ? c : null;
+}
+
+/* The learner's enrolment on that course: notes belong to it as well as to them. */
+async function courseEnrolmentId(userId: string, course: NotesCourse): Promise<string | null> {
+  const e = await prisma.enrolment.findFirst({ where: { userId, product: { slug: course } }, select: { id: true } });
   return e?.id ?? null;
+}
+
+/* The enrolment and its edition, for the module check (only AI Fluent has editions). */
+async function courseEdition(userId: string, course: NotesCourse): Promise<{ id: string | null; edition: number }> {
+  if (course === "ai-fluent") return fluentEdition(userId);
+  return { id: await courseEnrolmentId(userId, course), edition: 1 };
 }
 
 const signIn = () => Response.json({ error: "Sign in first." }, { status: 401 });
@@ -33,10 +51,12 @@ const bad = () => Response.json({ error: "Bad request." }, { status: 400 });
 const noEnrolment = () => Response.json({ error: "No enrolment." }, { status: 403 });
 const notFound = () => Response.json({ error: "Not found." }, { status: 404 });
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const userId = await learner();
   if (!userId) return signIn();
-  const enrolmentId = await fluentEnrolmentId(userId);
+  const course = notesCourse(req);
+  if (!course) return bad();
+  const enrolmentId = await courseEnrolmentId(userId, course);
   if (!enrolmentId) return noEnrolment();
   const rows = await prisma.fluentNote.findMany({ where: { userId, enrolmentId }, orderBy: { createdAt: "desc" }, take: MAX_NOTES, select: COLUMNS });
   return Response.json({ notes: rows.map(toNoteRow) });
@@ -45,13 +65,15 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const userId = await learner();
   if (!userId) return signIn();
+  const course = notesCourse(req);
+  if (!course) return bad();
   const parsed = CreateNote.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return bad();
-  const { id: enrolmentId, edition } = await fluentEdition(userId);
+  const { id: enrolmentId, edition } = await courseEdition(userId, course);
   if (!enrolmentId) return noEnrolment();
   const b = parsed.data;
-  /* A note on a module only for a module in the learner's edition. */
-  if (b.module != null && !moduleAllowed("ai-fluent", edition, b.module)) return bad();
+  /* A note on a module only for a module of the course (on AI Fluent, of the learner's edition). */
+  if (b.module != null && !moduleAllowed(course, edition, b.module)) return bad();
   /* a key card is kept once: saving it again returns the note already there */
   if (b.source === "card" && b.title) {
     const same = await prisma.fluentNote.findFirst({ where: { userId, enrolmentId, source: "card", module: b.module ?? null, title: b.title }, select: COLUMNS });
