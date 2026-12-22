@@ -1224,6 +1224,8 @@ export interface InboxTell {
   id: string;
   label: string;
   desc: string;
+  /* Optional nudge shown when a learner misses this tell, without naming it. */
+  hint?: string;
 }
 export interface InboxMessage {
   channel: "email" | "sms" | "teams";
