@@ -823,6 +823,38 @@
     font-size: 27px !important;
   }
 }
+/* A thin contact pane (UAT 12-22, Cyber Awareness Module 6: squashed, and
+ * the numbers to call cut off on a 1280 by 800 window): a smaller photo,
+ * the contact information straight under the name, the actions after it. */
+@container olxread (max-width: 440px) {
+  .olx-pd {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 12px;
+  }
+  .olx-pd-top {
+    gap: 14px;
+  }
+  .olx-pd-top .ibo-av {
+    width: 56px !important;
+    height: 56px !important;
+    font-size: 21px !important;
+  }
+  .olx-pd-who h1 {
+    font-size: 20px;
+  }
+  .olx-pd-acts {
+    order: 1;
+    margin: 2px 0 0;
+  }
+  .olx-pd-card {
+    margin: 14px 0 12px;
+    padding: 10px 14px 8px;
+  }
+  .olx-pd-row {
+    padding: 5px 0;
+  }
+}
 
 /* ---------- the list and the reading pane: a drag handle between ----------
    As the real Outlook has (UAT 12-20, Cyber Awareness: "too squashed").
