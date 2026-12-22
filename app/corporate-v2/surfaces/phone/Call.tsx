@@ -222,7 +222,7 @@ export function InCall({
   captions = [],
   streamCaptions = true,
   onCaptionStreamed,
-  expandableCaptions = false,
+  expandableCaptions = true,
   onEnd,
   onKey,
 }: {
@@ -239,7 +239,8 @@ export function InCall({
   streamCaptions?: boolean;
   onCaptionStreamed?: () => void;
   /** The captions window's expand button works: it shows every line, over
-   * the top row of buttons, down to the End row. Off: drawn only, as before. */
+   * the top row of buttons, down to the End row. On unless a screen turns it
+   * off, so the button is never drawn dead (UAT 22 Dec). Off: drawn only. */
   expandableCaptions?: boolean;
   onEnd?: () => void;
   /** A key pressed on the in-call keypad. */
