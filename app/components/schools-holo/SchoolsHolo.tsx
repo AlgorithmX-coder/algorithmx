@@ -396,7 +396,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
             <div><Link className="fbrand" href="/" aria-label="AlgorithmX"><BrandCube size={22} /><span>ALGORITHM<b>X</b></span></Link><p className="tag">{FO.lede}</p></div>
             {FO.columns.map((c) => <div key={c.label}><h4>{c.label}</h4><ul>{c.links.map((l) => <li key={l.name}><a href={l.href}>{l.name}</a></li>)}</ul>{c.note ? <div className="note">{c.note}</div> : null}</div>)}
           </div>
-          <div className="legal"><a href={FO.bottom.email.href}>{FO.bottom.email.label}</a><span>{FO.bottom.copyright}</span></div>
+          <div className="legal"><span className="mails">{FO.bottom.emails.map((e) => <span key={e.address}>{e.label}: <a href={`mailto:${e.address}`}>{e.address}</a></span>)}</span><span>{FO.bottom.copyright}</span></div>
         </div>
       </footer>
     </div>

@@ -329,6 +329,7 @@
 .sv1 footer .note{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);margin-top:12px}
 .sv1 footer .legal{display:flex;justify-content:space-between;gap:30px;padding:20px 0 30px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--faint);flex-wrap:wrap}
 .sv1 footer .legal a{color:var(--muted)}
+.sv1 footer .legal .mails{display:flex;flex-wrap:wrap;gap:6px 22px}
 /* lightbox (portalled to body) */
 .sv1-lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:40px;background:rgba(11,16,32,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:sv-lbIn .25s ease both}
 @keyframes sv-lbIn{from{opacity:0}to{opacity:1}}
