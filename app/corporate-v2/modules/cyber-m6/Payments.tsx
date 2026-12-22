@@ -109,6 +109,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
 
   const [ph, setPh] = useState<PhoneScreen>({ app: "home" });
   const phoneN = useRef(0);
+  const [smsReported, setSmsReported] = useState(false);
 
   /* ---------- evidence ---------- */
   const add = useCallback((k: "mail" | "suppliers" | "orders" | "searches" | "pdfs" | "people" | "phoneContacts" | "calls" | "coach", v: string) => {
@@ -267,11 +268,19 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   } else if (ph.app === "messages") {
     phoneScreen = (
       <Messages
-        threads={[{ ...w.sms, unread: !ev.sms }]}
+        threads={smsReported ? [] : [{ ...w.sms, unread: !ev.sms }]}
         open={ph.open}
         onOpen={() => openSms()}
         onBack={() => setPh({ app: "messages", open: null })}
         onCall={(n) => startCall(n)}
+        /* "Delete and Report Spam" is the Report decision, as Outlook's
+         * Report is for an email (UAT 12-22: it did nothing). The text
+         * leaves Messages, as it does for real. */
+        onReport={() => {
+          setSmsReported(true);
+          setPh({ app: "messages", open: null });
+          decide(smsAt, "report");
+        }}
       />
     );
   } else if (ph.app === "phone") {
