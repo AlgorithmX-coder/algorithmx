@@ -106,6 +106,17 @@ export function callTarget(dialled: string): { req: number; check: number } | nu
   return null;
 }
 
+/* What each number on file says when it answers, by request (UAT 12-22:
+ * the call showed only the timer). In the person's own words, from the
+ * manifest's "found" text for the call. NEW words, listed in the report. */
+export const CALL_REPLY: Record<number, { who: string; text: string }> = {
+  1: { who: "Helen Ashworth", text: "Helen here, between meetings. No, I haven't asked anyone for a payment, and I've never heard of Quillmere. Please don't pay it, and tell {{firm.contact}}." },
+  2: { who: "Raj Patel", text: "Brightwell Catering, Raj speaking. Yes, invoice BC-2207 is ours, and that is our new account. Thanks for checking with us." },
+  3: { who: "Sian Morgan", text: "Hamlin Interiors, Sian speaking. No, we haven't changed banks. And the final instalment isn't due until the snagging list is signed off next month." },
+  4: { who: "Dina Ashby", text: "Ashby & Rowe, Dina speaking. We haven't changed banks, and I sent no such letter. I think our mailbox has been broken into. Could you forward that email to our IT team?" },
+  5: { who: "Laura Benn", text: "Laura here, between meetings. No, that text wasn't from me. Please tell {{firm.contact}} so others can be warned." },
+};
+
 /* ---------- checks ---------- */
 
 type Ctx = {

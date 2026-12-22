@@ -31,6 +31,7 @@ import { useDeskSwitch } from "@/app/corporate-v2/inbox/deskSide";
 import { buildWorld, TODAY } from "./data";
 import {
   arrivesOnPhone,
+  CALL_REPLY,
   callTarget,
   checkTaken,
   COACH_CHECKS,
@@ -216,6 +217,11 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [callKey]);
+  /* A call ends when the learner moves on to another request (UAT 12-22:
+   * the call to Helen ran on into Brightwell). */
+  useEffect(() => {
+    setPh((p) => (p.app === "call" ? { app: "home" } : p));
+  }, [focus]);
 
   const dialFromDesk = (number: string) => {
     sides.bring("phone");
@@ -258,7 +264,9 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
     phoneScreen = <PhoneApp key={ph.n} contacts={w.phoneContacts} me={learnerName} initialTab="keypad" initialDigits={ph.digits} onCall={(n) => startCall(n)} />;
   } else {
     tone = "light";
-    phoneScreen = <InCall key={ph.n} name={ph.name} label={ph.label} connected={ph.connected} onEnd={() => { phoneN.current += 1; setPh({ app: "phone", n: phoneN.current }); }} />;
+    /* Once answered, what the person says shows as Live Captions. */
+    const reply = ph.connected ? CALL_REPLY[callTarget(ph.number)?.req ?? -1] : undefined;
+    phoneScreen = <InCall key={ph.n} name={ph.name} label={ph.label} connected={ph.connected} captions={reply ? [{ id: `r${ph.n}`, who: reply.who, text: fill(reply.text) }] : []} onEnd={() => { phoneN.current += 1; setPh({ app: "phone", n: phoneN.current }); }} />;
   }
 
   /* ---------- Edge ---------- */
