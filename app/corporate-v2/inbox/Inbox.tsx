@@ -133,9 +133,8 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
     }
   };
 
-  useEffect(() => {
-    if (s.done) setShowResult(true);
-  }, [s.done]);
+  /* The result waits for the learner: the last message sorted shows its
+   * own verdict first, as every other one does, then "See the result". */
   /* A new message, a new call or the result starts the coach at the top. */
   const stage = `${focus}:${focus !== null ? JSON.stringify(picks[focus] ?? null) : ""}:${showResult}`;
   useEffect(() => {
