@@ -402,7 +402,7 @@ const BLOCK: TrackBlock = {
     },
     {
       kind: "choose",
-      stem: "Your IT manager rings: your account was in a breach alert. You say you will call back on the service desk number, and he says \"Good, please do.\" The desk puts you through to him. What do you do next?",
+      stem: "Your IT manager rings: your account was in a breach alert, and he advises you to reset your password through the usual portal. You say you will call back on the service desk number, and he says \"Good, please do.\" The desk puts you through to him. What do you do next?",
       options: [
         "Hang up again, since any voice on the phone could be a copy.",
         "Reset your password through the usual portal, as he advised.",
