@@ -29,6 +29,30 @@ describe("the PDF viewer on a phone", () => {
     expect(narrow).toMatch(/\.pdx-doc \{ width: auto;/);
     expect(narrow).toMatch(/\.pdx-sheet \{ width: auto; min-width: 0;/);
   });
+
+  /* Cyber Awareness Module 6: Edge beside the phone is about 600px wide, so
+   * a fixed 640px page ran past its right edge and the letterhead was cut
+   * off. The page now fits the window, text and all, and the toolbar keeps
+   * every button on one row. */
+  it("fits the page to a window narrower than the page, scaling its text with it", () => {
+    const css = src("app/corporate-v2/surfaces/web/pdf.css");
+    const sheet = css.match(/\n\.pdx-sheet \{[^}]*\}/)?.[0] ?? "";
+    expect(sheet).toContain("--pdx-w: calc(var(--pdx-z) * min(640px, 100cqw - 44px));");
+    expect(sheet).toContain("width: var(--pdx-w);");
+    expect(sheet).toContain("font-size: calc(var(--pdx-w) * 11.5 / 640);");
+    expect(sheet).toContain("min-height: calc(var(--pdx-w) * 905 / 640);");
+    expect(css).toMatch(/\.pdx-sheet\.serif \{[^}]*font-size: calc\(var\(--pdx-w\) \* 12\.5 \/ 640\);/);
+    expect(css).toMatch(/\.pdx \{ position: relative; container-type: inline-size; \}/);
+  });
+
+  it("keeps the toolbar on one row in a window a little wider than a phone", () => {
+    const css = src("app/corporate-v2/surfaces/web/pdf.css");
+    const at = css.indexOf("@container (min-width: 561px) and (max-width: 669px)");
+    expect(at).toBeGreaterThan(-1);
+    const mid = css.slice(at, css.indexOf("}\n}", at) + 3);
+    expect(mid).toContain(".pdx .pdfv-tool { gap: 0; font-size: 0; }");
+    expect(mid).toContain(".pdx .pdfv-page { white-space: nowrap; }");
+  });
 });
 
 describe("the AI tools' Settings and account menu on a phone", () => {
