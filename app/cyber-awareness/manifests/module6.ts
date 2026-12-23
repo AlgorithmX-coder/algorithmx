@@ -195,21 +195,21 @@ const BLOCK: TrackBlock = {
       options: [
         "Pay it, since the email came from the solicitor's usual address.",
         "Call the solicitor on the number from their letters, not the email.",
-        "Reply to the email and ask them to confirm the new details first.",
+        "Ring the number at the bottom of the email, and pay once they confirm.",
       ],
       answer: 1,
-      why: "Completion day is exactly when this is tried: the SRA calls it Friday afternoon fraud. A real address proves nothing if the mailbox has been broken into, and a reply goes to whoever is reading it. Call on a number you had before this email arrived, and do not pay until you have.",
+      why: "Completion day is exactly when this is tried: the SRA calls it Friday afternoon fraud. A real address proves nothing if the mailbox has been broken into, and a number in that email reaches whoever wrote it. Call on a number you had before this email arrived, and do not pay until you have.",
     },
     {
       kind: "choose",
       stem: "Your finance director messages: \"The second approver is off sick and this supplier must be paid today. Release it on your approval alone, just this once.\" What do you do next?",
       options: [
-        "Release it alone, since the finance director has asked you to.",
+        "Ring her on her known number, and release it alone if it is her.",
         "Release it, and get the approver to sign it off when they are back.",
         "Ask who stands in as second approver, and wait for that sign-off.",
       ],
       answer: 2,
-      why: "Dual approval only protects the firm if it happens every time, and \"just this once\" is the phrase attackers rely on. A sign-off after the money has gone checks nothing. A real finance director can wait for the stand-in the process names; a genuine payment survives the process.",
+      why: "Dual approval only protects the firm if it happens every time, and \"just this once\" is the phrase attackers rely on. A call to check it is really her does not replace the second person, and a sign-off after the money has gone checks nothing. A real finance director can wait for the stand-in the process names; a genuine payment survives the process.",
     },
     {
       kind: "choose",
@@ -217,10 +217,10 @@ const BLOCK: TrackBlock = {
       options: [
         "Call your bank and tell {{firm.contact}} now: when, how much, where.",
         "Email the receiving bank yourself and ask for the money to be returned.",
-        "Check through the email trail first, then tell your manager this week.",
+        "Check the email trail first, then call your bank and {{firm.contact}} tomorrow.",
       ],
       answer: 0,
-      why: "Money paid to a criminal is moved on fast, so every hour counts. Your bank can try to stop or recover it, but only once it knows, and {{firm.contact}} can check whose mailbox was compromised. Nobody is blamed for reporting; the harm comes from the hours nobody knew. Module 8 covers reporting in full.",
+      why: "Money paid to a criminal is moved on fast, so every hour counts, and tomorrow may be too late. Your bank can try to stop or recover it, but only once it knows, and {{firm.contact}} can check whose mailbox was compromised. Nobody is blamed for reporting; the harm comes from the hours nobody knew. Module 8 covers reporting in full.",
     },
     {
       kind: "choose",
@@ -237,12 +237,12 @@ const BLOCK: TrackBlock = {
       kind: "choose",
       stem: "You work in HR. An email from a colleague's real work account asks you to change her salary payments to a new bank account before payroll runs tomorrow. What do you do next?",
       options: [
-        "Change it, since the request came from her own work email account.",
+        "Change it now so payroll runs, then ring her known number to check.",
         "Reply to her email and ask her to confirm the new account number.",
         "Check with her in person, or on her known number, before changing it.",
       ],
       answer: 2,
-      why: "Payroll diversion is the same trick aimed at salaries: change the account, and her pay goes to a criminal. Her real account proves little if it has been taken over, and a reply may be answered by whoever is in it. Check face to face or on a number you already hold, then follow the firm's process for the change.",
+      why: "Payroll diversion is the same trick aimed at salaries: change the account, and her pay goes to a criminal. Her real account proves little if it has been taken over, and a reply may be answered by whoever is in it. Check face to face or on a number you already hold before the change, not after: once payroll runs, her pay has gone. Then follow the firm's process for the change.",
     },
   ],
 };

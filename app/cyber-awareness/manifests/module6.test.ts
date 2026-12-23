@@ -108,6 +108,31 @@ describe("Cyber Awareness module 6", () => {
     expect(positions.size, "authored answers sit in more than one place").toBeGreaterThan(1);
   });
 
+  /* UAT 12-22: calling a number you already hold was in most right answers
+   * and almost no wrong ones, so picking the option that calls passed.
+   * Wrong options call or ring too, and are wrong for a reason the Learn
+   * cards give (a number from the message, checking too late, a call in
+   * place of the second person). */
+  it("Prove: calling a number is not the tell", () => {
+    const { prove } = resolveTrack(m6, "general").block;
+    const items = prove.flatMap((q) => (q.kind === "choose" ? [q] : []));
+    const calls = (o: string) => /\b(call|ring)\b|\bnumber\b/i.test(o);
+    /* wherever the right answer calls, a wrong option does too */
+    for (const q of items) if (calls(q.options[q.answer])) expect(q.options.some((o, i) => i !== q.answer && calls(o)), q.stem.slice(0, 40)).toBe(true);
+    /* and a wrong option calls in every item, the one with no call in its right answer included */
+    for (const q of items) expect(q.options.some((o, i) => i !== q.answer && calls(o)), q.stem.slice(0, 40)).toBe(true);
+    /* picking the first, or the last, option that calls never passes */
+    const score = (pick: (q: (typeof items)[number]) => number) => items.filter((q) => pick(q) === q.answer).length;
+    expect(score((q) => q.options.findIndex(calls))).toBeLessThan(m6.passMark);
+    expect(score((q) => q.options.findLastIndex(calls))).toBeLessThan(m6.passMark);
+    /* the right answers pass, an obviously wrong pick on each fails */
+    expect(score((q) => q.answer)).toBe(items.length);
+    expect(score((q) => (q.answer + 1) % q.options.length)).toBe(0);
+    /* authored positions spread over A, B and C, none right in more than two */
+    expect(new Set(items.map((q) => q.answer)).size).toBe(3);
+    for (let p = 0; p < 3; p++) expect(items.filter((q) => q.answer === p).length).toBeLessThanOrEqual(2);
+  });
+
   it("cites every real figure and case", () => {
     const cards = m6.learn.flatMap((l) => (l.kind === "cards" ? l.cards ?? [] : []));
     const cited = cards.filter((c) => c.sources);
