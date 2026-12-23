@@ -92,6 +92,32 @@ describe("Cyber Awareness module 3", () => {
     expect(positions.size, "authored answers sit in more than one place").toBeGreaterThan(1);
   });
 
+  /* UAT 12-22: in items 2 to 5 the right answer was the only option that
+   * named IT, so always picking it passed. Wrong options name IT too, and
+   * are wrong for a reason the Learn cards give. */
+  it("Prove: naming IT is not the tell", () => {
+    const { prove } = resolveTrack(m3, "general").block;
+    const items = prove.flatMap((q) => (q.kind === "choose" ? [q] : []));
+    const names = (o: string) => /\bIT\b|\{\{firm\.contact\}\}/.test(o);
+    /* wherever the right answer names IT, a wrong option does too */
+    for (const q of items) if (names(q.options[q.answer])) expect(q.options.some((o, i) => i !== q.answer && names(o)), q.stem.slice(0, 40)).toBe(true);
+    /* picking the first, or the last, option that names IT never passes */
+    const score = (pick: (q: (typeof items)[number]) => number) => items.filter((q) => pick(q) === q.answer).length;
+    expect(score((q) => q.options.findIndex(names))).toBeLessThan(m3.passMark);
+    expect(score((q) => q.options.findLastIndex(names))).toBeLessThan(m3.passMark);
+    /* the right answers pass, an obviously wrong pick on each fails */
+    expect(score((q) => q.answer)).toBe(items.length);
+    expect(score((q) => (q.answer + 1) % q.options.length)).toBe(0);
+    /* authored positions spread over A, B and C, none right in more than two */
+    expect(new Set(items.map((q) => q.answer)).size).toBe(3);
+    for (let p = 0; p < 3; p++) expect(items.filter((q) => q.answer === p).length).toBeLessThanOrEqual(2);
+    /* the e2e finds the right option by its opening words: no other option has them */
+    for (const q of items) {
+      const key = q.options[q.answer].split("{{")[0].slice(0, 30).toLowerCase();
+      for (const [i, o] of q.options.entries()) if (i !== q.answer) expect(o.toLowerCase(), `"${key}" names one option only`).not.toContain(key);
+    }
+  });
+
   it("cites every real figure, and keeps everything invented clearly fictional", () => {
     const cited = m3.learn.flatMap((l) => (l.kind === "cards" ? l.cards ?? [] : [])).filter((c) => c.sources);
     expect(cited.length).toBeGreaterThanOrEqual(12);
