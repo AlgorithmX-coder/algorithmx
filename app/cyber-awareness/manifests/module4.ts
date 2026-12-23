@@ -144,10 +144,10 @@ const BLOCK: TrackBlock = {
       options: [
         "Close it without enabling anything, and send it to IT to check.",
         "Enable the content, since the supplier is one the firm works with.",
-        "Enable it, then run a virus scan straight afterwards to be safe.",
+        "Enable it, then ask IT to scan the laptop straight away to be safe.",
       ],
       answer: 0,
-      why: "Microsoft says macros are a common way for criminals to deliver malware and ransomware, which is why Office now blocks them in files from the internet. A real invoice almost never needs them, and the supplier's account may have been taken over. Leave them off and let IT look at the file. A scan afterwards is too late: the macro has already run.",
+      why: "Microsoft says macros are a common way for criminals to deliver malware and ransomware, which is why Office now blocks them in files from the internet. A real invoice almost never needs them, and the supplier's account may have been taken over. Leave them off and let IT look at the file. A scan afterwards, even by IT, is too late: the macro has already run.",
     },
     {
       kind: "choose",
@@ -164,23 +164,23 @@ const BLOCK: TrackBlock = {
       kind: "choose",
       stem: "At a hotel for a client meeting, you need to send a draft tonight. The hotel Wi-Fi asks only for your room number, and the firm's VPN will not connect on it. What do you do next?",
       options: [
-        "Send it on the hotel Wi-Fi anyway, as it asked for your room number.",
+        "Send it on the hotel Wi-Fi, and tell IT in the morning that you had to.",
         "Send it from your personal email instead, which needs no VPN at all.",
         "Use your phone's hotspot if the firm allows it, or else ask IT for help.",
       ],
       answer: 2,
-      why: "Anyone else staying can join the same hotel Wi-Fi, and you cannot easily tell who runs it. The NCSC's advice is to use your phone's mobile connection or a VPN for work, not a public hotspot. Sending client work from a personal account takes it outside the firm's protection altogether. If neither works, the draft can wait for IT.",
+      why: "Anyone else staying can join the same hotel Wi-Fi, and you cannot easily tell who runs it. The NCSC's advice is to use your phone's mobile connection or a VPN for work, not a public hotspot; telling IT the next day cannot undo what was sent. Sending client work from a personal account takes it outside the firm's protection altogether. If neither works, the draft can wait for IT.",
     },
     {
       kind: "choose",
       stem: "You would like to read work email on your own tablet at weekends. The email app on it lets you add your work account in two minutes. What do you do next?",
       options: [
-        "Add it yourself, since the tablet is yours and the app is the official one.",
+        "Add it yourself now, as the app is official, and tell IT afterwards.",
         "Check the firm's rules on personal devices, and ask IT before adding it.",
         "Set up a rule that forwards your work email to your personal address.",
       ],
       answer: 1,
-      why: "Work data on a personal device is still the firm's data, and many firms have rules for it: a PIN, updates, a way to remove work data if the tablet is lost. Cyber Essentials counts personal devices that reach work email as part of the firm's systems. Ask {{firm.contact}} first. Forwarding work email to a personal address moves client data out of the firm altogether.",
+      why: "Work data on a personal device is still the firm's data, and many firms have rules for it: a PIN, updates, a way to remove work data if the tablet is lost. Cyber Essentials counts personal devices that reach work email as part of the firm's systems. Ask {{firm.contact}} first, not afterwards, when work data is already on the tablet. Forwarding work email to a personal address moves client data out of the firm altogether.",
     },
     {
       kind: "choose",
@@ -188,10 +188,10 @@ const BLOCK: TrackBlock = {
       options: [
         "Turn it down, and ask IT for the approved app or a proper licence.",
         "Install it, but only on your own laptop rather than on a work one.",
-        "Install it, as the team uses it and the firm would only buy it anyway.",
+        "Install it for now, and ask IT for a proper licence when you can.",
       ],
       answer: 0,
-      why: "Cracked software is a favourite hiding place for malware, and it never gets the security updates the real one does. Cyber Essentials expects software on devices used for work to be licensed and supported. If you need the tool, IT can get you a proper copy. Your own laptop is no safer, and it is still a way into anything you use it for.",
+      why: "Cracked software is a favourite hiding place for malware, and it never gets the security updates the real one does. Installing it first lets any malware in, and a proper licence later does not take it back out. Cyber Essentials expects software on devices used for work to be licensed and supported. If you need the tool, IT can get you a proper copy. Your own laptop is no safer, and it is still a way into anything you use it for.",
     },
   ],
 };
