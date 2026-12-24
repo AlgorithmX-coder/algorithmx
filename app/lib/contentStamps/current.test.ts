@@ -30,7 +30,7 @@ describe("content stamps are current", async () => {
       const hashes = src.hashes();
       expect(Object.keys(hashes).length).toBeGreaterThan(0);
       const bad = outOfDate(readStamps(src.file), hashes);
-      expect(bad, `Lesson content changed in ${src.file}: ${bad.join(", ")}. Run \`npm run content:stamps\` and commit app/lib/contentStamps/${src.file}.json.`).toEqual([]);
+      expect(bad, `Lesson content changed in ${src.file}: ${bad.join(", ")}. Run \`npm run content:stamps\` and commit app/lib/contentStamps/${src.file}.json (anyone part way through that lesson then starts it again; use \`npm run content:stamps -- --keep-times\` only when learners will see no difference).`).toEqual([]);
     }, 60_000);
   }
 
