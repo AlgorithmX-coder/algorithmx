@@ -8,7 +8,10 @@ import heroesStamps from "@/app/lib/contentStamps/cyber-heroes.json";
  * updatedAt is when it was last written. A week whose content changed
  * after that has screens that may have moved, so the place is out of
  * date: the child starts the week again from the top. Stars, XP and the
- * week's completion are kept; only the place goes. */
+ * week's completion are kept; only the place goes.
+ *
+ * Any bulk write to Progress (a backfill, a migration touching every row)
+ * bumps updatedAt and silently cancels a restart still due for those rows. */
 
 const STAMPS = heroesStamps as StampFile;
 
