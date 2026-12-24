@@ -48,6 +48,13 @@ export type PracticeProps<P extends Practise = Practise> = {
   practise: P;
   /* Its index among the module's practices (a module can have several). */
   index: number;
+  /* Only for a practice whose registry entry sets `keeps` (Cyber Awareness
+   * Module 6's payments): what it last handed to `keep`, held by the player
+   * by this practice's index for the life of the page, so stepping Back to
+   * a Learn screen and on again finds the practice as it was left.
+   * Undefined the first time, and after a page load. */
+  kept?: unknown;
+  keep?: (state: unknown) => void;
   manifest: ModuleManifest;
   /* The desk the block was resolved for (resolveTrack). */
   track: Track;
@@ -85,6 +92,10 @@ export type PracticeEntry = {
    * showpiece, until it takes an `embedded` prop). The player then renders
    * it alone, without its own shell around it. */
   ownsShell?: (practise: Practise) => boolean;
+  /* True for a practice that keeps its own work across Back (PracticeProps
+   * kept / keep). Every other practice gets neither and mounts fresh, as
+   * before. */
+  keeps?: boolean;
   /* False while the kind has no v2 component (it shows the placeholder). */
   built: (practise: Practise) => boolean;
 };

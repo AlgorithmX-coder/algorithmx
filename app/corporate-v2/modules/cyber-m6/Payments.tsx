@@ -41,6 +41,7 @@ import {
   IN_RUN,
   NO_EVIDENCE,
   nextUndecided,
+  startFrom,
   PAST,
   requestOfRunItem,
   RESULT,
@@ -70,7 +71,33 @@ type PhoneScreen =
   | { app: "phone"; digits?: string; n: number }
   | { app: "call"; number: string; name: string; label?: string; connected: boolean; n: number };
 
-export default function Payments({ practise, firm, firmName, learnerName, fill, setCoach, onComplete }: PracticeProps) {
+/* Everything the practice holds, handed to the player to keep while the
+ * learner steps Back to the Learn screens and on again (UAT 12-24). */
+type Kept = {
+  ev: Evidence;
+  picks: Picks;
+  focus: number | null;
+  summary: boolean;
+  judge: Record<string, "match" | "mismatch">;
+  noChecks: Record<number, boolean>;
+  desk: Desk;
+  olModule: OutlookModule;
+  olFolder: MailFolder;
+  olReported: Record<string, ReportHow>;
+  openId: string | null;
+  read: Record<string, true>;
+  query: string;
+  selected: string | null;
+  tabs: string[];
+  tab: string;
+  finView: FinView;
+  run: FinRun;
+  ph: PhoneScreen;
+  smsReported: boolean;
+  phoneN: number;
+};
+
+export default function Payments({ practise, firm, firmName, learnerName, fill, setCoach, onComplete, kept, keep }: PracticeProps) {
   const pq = practise as PaymentsPractise;
   const R = pq.requests;
   /* The request that arrives as a text on the iPhone. */
@@ -81,35 +108,65 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
   );
   const slug = w.me.address.split("@")[1].replace(/\.example$/, "");
 
-  const [ev, setEv] = useState<Evidence>(NO_EVIDENCE);
-  const [picks, setPicks] = useState<Picks>({});
-  const [focus, setFocus] = useState<number | null>(null);
-  const [summary, setSummary] = useState(false);
+  /* Back to the Learn screens and on again: the week as it was left. */
+  const [start] = useState(() =>
+    startFrom<Kept>(kept, () => ({
+      ev: NO_EVIDENCE,
+      picks: {},
+      focus: null,
+      summary: false,
+      judge: {},
+      noChecks: {},
+      desk: "outlook",
+      olModule: "mail",
+      olFolder: "inbox",
+      olReported: {},
+      openId: null,
+      read: {},
+      query: "",
+      selected: null,
+      tabs: ["fin"],
+      tab: "fin",
+      finView: { page: "run" },
+      run: w.run,
+      ph: { app: "home" },
+      smsReported: false,
+      phoneN: 0,
+    })),
+  );
+  const [ev, setEv] = useState<Evidence>(start.ev);
+  const [picks, setPicks] = useState<Picks>(start.picks);
+  const [focus, setFocus] = useState<number | null>(start.focus);
+  const [summary, setSummary] = useState(start.summary);
   /* What the learner said a comparison found ("r:c"), and whether each
    * decision came before any check was taken (UAT 12-22). */
-  const [judge, setJudge] = useState<Record<string, "match" | "mismatch">>({});
-  const [noChecks, setNoChecks] = useState<Record<number, boolean>>({});
+  const [judge, setJudge] = useState<Record<string, "match" | "mismatch">>(start.judge);
+  const [noChecks, setNoChecks] = useState<Record<number, boolean>>(start.noChecks);
 
-  const [desk, setDesk] = useState<Desk>("outlook");
-  const [olModule, setOlModule] = useState<OutlookModule>("mail");
+  const [desk, setDesk] = useState<Desk>(start.desk);
+  const [olModule, setOlModule] = useState<OutlookModule>(start.olModule);
   /* Emails reported with Outlook's Report menu leave the Inbox, as they do
    * for real: Report phishing to Deleted Items, Report junk to Junk Email. */
-  const [olFolder, setOlFolder] = useState<MailFolder>("inbox");
-  const [olReported, setOlReported] = useState<Record<string, ReportHow>>({});
+  const [olFolder, setOlFolder] = useState<MailFolder>(start.olFolder);
+  const [olReported, setOlReported] = useState<Record<string, ReportHow>>(start.olReported);
   const folderOfMail = useCallback((id: string): MailFolder => (olReported[id] === "phishing" ? "deleted" : olReported[id] === "junk" ? "junk" : "inbox"), [olReported]);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [read, setRead] = useState<Record<string, true>>({});
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(start.openId);
+  const [read, setRead] = useState<Record<string, true>>(start.read);
+  const [query, setQuery] = useState(start.query);
+  const [selected, setSelected] = useState<string | null>(start.selected);
 
-  const [tabs, setTabs] = useState<string[]>(["fin"]);
-  const [tab, setTab] = useState("fin");
-  const [finView, setFinView] = useState<FinView>({ page: "run" });
-  const [run, setRun] = useState<FinRun>(w.run);
+  const [tabs, setTabs] = useState<string[]>(start.tabs);
+  const [tab, setTab] = useState(start.tab);
+  const [finView, setFinView] = useState<FinView>(start.finView);
+  const [run, setRun] = useState<FinRun>(start.run);
 
-  const [ph, setPh] = useState<PhoneScreen>({ app: "home" });
-  const phoneN = useRef(0);
-  const [smsReported, setSmsReported] = useState(false);
+  const [ph, setPh] = useState<PhoneScreen>(start.ph);
+  const phoneN = useRef(start.phoneN);
+  const [smsReported, setSmsReported] = useState(start.smsReported);
+  /* Handed to the player after every change, so Back keeps it. */
+  useEffect(() => {
+    keep?.({ ev, picks, focus, summary, judge, noChecks, desk, olModule, olFolder, olReported, openId, read, query, selected, tabs, tab, finView, run, ph, smsReported, phoneN: phoneN.current } satisfies Kept);
+  });
 
   /* ---------- evidence ---------- */
   const add = useCallback((k: "mail" | "suppliers" | "orders" | "searches" | "pdfs" | "people" | "phoneContacts" | "calls" | "coach", v: string) => {
