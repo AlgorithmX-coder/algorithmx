@@ -16,11 +16,10 @@
 .fck-checks b { font-size: 13px; color: var(--cv2-ink); }
 .fck-checks p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--cv2-body); }
 .fck-checks strong { color: var(--cv2-ink); }
-.fck-mark { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: var(--cv2-warn); position: relative; }
-.fck-checks li[data-tone="ok"] .fck-mark { background: var(--cv2-ok); }
-.fck-checks li[data-tone="crit"] .fck-mark { background: var(--cv2-crit); }
-.fck-checks li[data-tone="ok"] .fck-mark::after { content: ""; position: absolute; left: 5px; top: 2.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.fck-checks li:not([data-tone="ok"]) .fck-mark::after { content: ""; position: absolute; left: 7px; top: 3.5px; width: 2px; height: 9px; background: linear-gradient(#fff 0 5.5px, transparent 5.5px 7px, #fff 7px); }
+/* The mark is one drawing, centred in its circle at any zoom (UAT 12-24). */
+.fck-mark { flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: var(--cv2-warn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M8 4.5v4.2M8 11.5v.01'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
+.fck-checks li[data-tone="ok"] .fck-mark { background-color: var(--cv2-ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 8.3l2.3 2.3 4.6-4.9'/%3E%3C/svg%3E"); }
+.fck-checks li[data-tone="crit"] .fck-mark { background-color: var(--cv2-crit); }
 
 /* ---------- the app ---------- */
 .fck-app { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: #f7f7f8; color: #1d1d1f; font: 14px/1.45 var(--cv2-sans); }
