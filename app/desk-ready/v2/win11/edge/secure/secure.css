@@ -199,3 +199,8 @@
 .w11 .sec-caught p {
   margin: 0 0 10px;
 }
+
+/* Password boxes drawn as dots, so the browser does not offer to save them (SecurePages.tsx) */
+.w11 input[data-secret] {
+  -webkit-text-security: disc;
+}

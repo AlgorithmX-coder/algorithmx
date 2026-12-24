@@ -20,6 +20,14 @@ const NfMark = ({ size = 28 }: { size?: number }) => (
   </svg>
 );
 
+/* A real password box makes the learner's own Chrome or Edge offer to save
+ * what was typed ("Save password?"), over the lesson, with the practice
+ * site's address as the username. These boxes are ordinary text boxes
+ * drawn as dots instead, which browsers leave alone. A browser that cannot
+ * draw the dots gets a real password box. */
+const DOTS = typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("-webkit-text-security", "disc");
+const secret = DOTS ? ({ type: "text", "data-secret": "", autoCapitalize: "off", autoCorrect: "off", spellCheck: false, "data-lpignore": "true", "data-1p-ignore": "true", "data-form-type": "other" } as const) : ({ type: "password" } as const);
+
 const keys = (submit: () => void) => (e: React.KeyboardEvent) => {
   e.stopPropagation();
   if (e.key === "Enter") submit();
@@ -47,7 +55,7 @@ export function HrSignIn({ id }: { id: string }) {
             <label className="sec-label" htmlFor={`${id}-pw`}>
               Password
             </label>
-            <input id={`${id}-pw`} className="sec-input" type="password" autoComplete="off" data-sim="hr.signin.password" value={x.password} onChange={(e) => sc.setField(id, "password", e.target.value)} onKeyDown={keys(() => sc.submitPassword(id))} />
+            <input id={`${id}-pw`} className="sec-input" {...secret} autoComplete="off" data-sim="hr.signin.password" value={x.password} onChange={(e) => sc.setField(id, "password", e.target.value)} onKeyDown={keys(() => sc.submitPassword(id))} />
             {x.error && (
               <p className="sec-error" role="alert" data-sim="hr.signin.error">
                 {x.error}
@@ -70,15 +78,15 @@ export function HrSignIn({ id }: { id: string }) {
             <label className="sec-label" htmlFor={`${id}-cur`}>
               Current password
             </label>
-            <input id={`${id}-cur`} className="sec-input" type="password" autoComplete="off" data-sim="hr.change.current" value={x.current} onChange={(e) => sc.setField(id, "current", e.target.value)} onKeyDown={keys(() => sc.submitChange(id))} />
+            <input id={`${id}-cur`} className="sec-input" {...secret} autoComplete="off" data-sim="hr.change.current" value={x.current} onChange={(e) => sc.setField(id, "current", e.target.value)} onKeyDown={keys(() => sc.submitChange(id))} />
             <label className="sec-label" htmlFor={`${id}-new`}>
               New password
             </label>
-            <input id={`${id}-new`} className="sec-input" type="password" autoComplete="off" data-sim="hr.change.next" value={x.next} onChange={(e) => sc.setField(id, "next", e.target.value)} onKeyDown={keys(() => sc.submitChange(id))} />
+            <input id={`${id}-new`} className="sec-input" {...secret} autoComplete="off" data-sim="hr.change.next" value={x.next} onChange={(e) => sc.setField(id, "next", e.target.value)} onKeyDown={keys(() => sc.submitChange(id))} />
             <label className="sec-label" htmlFor={`${id}-again`}>
               Confirm new password
             </label>
-            <input id={`${id}-again`} className="sec-input" type="password" autoComplete="off" data-sim="hr.change.confirm" value={x.confirm} onChange={(e) => sc.setField(id, "confirm", e.target.value)} onKeyDown={keys(() => sc.submitChange(id))} />
+            <input id={`${id}-again`} className="sec-input" {...secret} autoComplete="off" data-sim="hr.change.confirm" value={x.confirm} onChange={(e) => sc.setField(id, "confirm", e.target.value)} onKeyDown={keys(() => sc.submitChange(id))} />
             {x.error && (
               <p className="sec-error" role="alert" data-sim="hr.change.error">
                 {x.error}
@@ -178,7 +186,7 @@ export function FakeSignIn({ id, tab }: { id: string; tab: EdgeTab }) {
           </>
         ) : (
           <>
-            <input className="sec-fake-input" type="password" placeholder="Password" autoComplete="off" data-sim="fake.password" onChange={() => sc.fakeTyped(id, "password")} onKeyDown={keys(() => sc.fakeSubmit(id))} />
+            <input className="sec-fake-input" {...secret} placeholder="Password" autoComplete="off" data-sim="fake.password" onChange={() => sc.fakeTyped(id, "password")} onKeyDown={keys(() => sc.fakeSubmit(id))} />
             <div className="sec-row">
               <span />
               <button type="button" className="sec-fake-btn" data-sim="fake.signin" onClick={() => sc.fakeSubmit(id)}>
