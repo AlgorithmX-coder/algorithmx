@@ -17,6 +17,7 @@ import {
   knownFolderId,
   listFolder,
   pathOf,
+  searchEverywhere,
   searchFolder,
   sortNodes,
   typeName,
@@ -240,15 +241,22 @@ export function tabItems(s: SimState, ex: ExplorerState, tab: ExplorerTab): FsNo
   const loc = tab.history[tab.index];
   const fs = s.fs;
   let items: FsNode[];
+  // Search from Home looks through the whole computer, as Windows does.
+  if (homeSearch(loc, tab.search)) return sortNodes(searchEverywhere(fs, tab.search), ex.sort.key, ex.sort.dir);
   if (loc === "bin") items = binItems(fs);
   else if (loc === "home") items = recentFiles(fs, 12);
   else if (loc === "gallery") items = Object.values(fs.nodes).filter((n) => ["jpg", "jpeg", "png"].includes(extOf(n.name)) && !isInBin(fs, n.id));
   else if (loc === "thispc") items = childrenOf(fs, ROOT);
   else items = tab.search ? searchFolder(fs, loc, tab.search) : childrenOf(fs, loc);
-  if (loc === "home" && tab.search) items = items.filter((n) => n.name.toLowerCase().includes(tab.search.toLowerCase()));
   if (loc === "home") return items;
   if (loc === "thispc") return items.filter((n) => n.name === "Local Disk (C:)");
   return sortNodes(items, ex.sort.key, ex.sort.dir);
+}
+
+/** Home and This PC have no folder of their own to search: a search there
+ * shows results from the whole computer in the details list. */
+export function homeSearch(loc: string, search: string): boolean {
+  return (loc === "home" || loc === "thispc") && !!search.trim();
 }
 
 export function recentFiles(fs: SimFs, n: number): FsNode[] {

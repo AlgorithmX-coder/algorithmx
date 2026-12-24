@@ -6,8 +6,9 @@
  * Recycle Bin, Home, Gallery and This PC. */
 
 import { useEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { fmtDate, locTitle, recentFiles, resolveLoc, tabItems, type Controller } from "./controller";
-import { useSim } from "./ctx";
+import { fmtDate, homeSearch, locTitle, recentFiles, resolveLoc, tabItems, type Controller } from "./controller";
+import { trackDrag, useSim } from "./ctx";
+import { dragNameWidth, fitNameWidth, withNameWidth } from "./exColumns";
 import { beginFileDrag } from "./Dnd";
 import { RenameBox, winPath } from "./Desktop";
 import { Frame } from "./Frame";
@@ -83,12 +84,15 @@ export function Explorer({ win }: { win: Win }) {
   const [editing, setEditing] = useState(false);
   const [homeTab, setHomeTab] = useState<"recent" | "fav" | "shared">("recent");
   const [pcOpen, setPcOpen] = useState(false);
+  /** The Name column's width once the learner has resized it (null: as Windows lays it out). */
+  const [nameW, setNameW] = useState<number | null>(null);
   if (!ex || ex.kind !== "explorer") return null;
   const tab = ex.tabs[ex.active];
   const loc = tab.history[tab.index];
   const fs = s.fs;
   const isFolder = !["home", "gallery", "thispc", "bin"].includes(loc);
   const items = tabItems(s, ex, tab);
+  const searching = homeSearch(loc, tab.search);
   const sel = tab.selection;
   const selNodes = sel.map((i) => getNode(fs, i)).filter(Boolean) as FsNode[];
   const canPaste = isFolder && s.clip?.kind === "files";
@@ -495,9 +499,9 @@ export function Explorer({ win }: { win: Win }) {
           }}
           onContextMenu={bgMenu}
         >
-          {loc === "home" ? (
+          {loc === "home" && !searching ? (
             <HomeView win={win} homeTab={homeTab} setHomeTab={setHomeTab} sel={sel} onItemDown={onItemDown} onItemMenu={itemMenu} />
-          ) : loc === "thispc" ? (
+          ) : loc === "thispc" && !searching ? (
             <div className="w11-scroll">
               <div className="w11-section-h">{Ico.chevronDown(10)} Devices and drives</div>
               {items.map((n) => (
@@ -562,6 +566,8 @@ export function Explorer({ win }: { win: Win }) {
               dropAttr={dropAttr}
               isCut={isCut}
               dropOver={dropOver ?? null}
+              nameW={nameW}
+              setNameW={setNameW}
             />
           )}
         </div>
@@ -570,7 +576,7 @@ export function Explorer({ win }: { win: Win }) {
 
       <div className="w11-status" data-sim="explorer.status">
         <span>
-          {loc === "home" ? `${KNOWN_FOLDERS.length + recentFiles(fs, 12).length} items` : `${items.length} ${items.length === 1 ? "item" : "items"}`}
+          {loc === "home" && !searching ? `${KNOWN_FOLDERS.length + recentFiles(fs, 12).length} items` : `${items.length} ${items.length === 1 ? "item" : "items"}`}
         </span>
         {sel.length > 0 && (
           <span>
@@ -844,6 +850,8 @@ function FolderView({
   dropAttr,
   isCut,
   dropOver,
+  nameW,
+  setNameW,
 }: {
   ex: ExplorerState;
   win: Win;
@@ -858,10 +866,14 @@ function FolderView({
   dropAttr: (n: FsNode) => string | undefined;
   isCut: (n: FsNode) => boolean;
   dropOver: string | null;
+  nameW: number | null;
+  setNameW: (w: number) => void;
 }) {
-  const { ctl, s } = useSim();
+  const { ctl, s, scale } = useSim();
   const fs = s.fs;
   const inBin = loc === "bin";
+  const head = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   // Redraw while a file shows the "syncing" arrows, so they turn to a tick.
   const [, tick] = useState(0);
   useEffect(() => {
@@ -920,13 +932,34 @@ function FolderView({
     );
   }
   const cloud = !inBin && inCloud(fs, loc);
-  const cols = inBin ? BIN_COLS : cloud ? CLOUD_COLS : COLS;
+  const cols = withNameWidth(inBin ? BIN_COLS : cloud ? CLOUD_COLS : COLS, nameW);
   const now = ctl.now();
+  /* Once the Name column is resized the columns keep their widths, and the
+   * list scrolls sideways if they are wider than the window, as in Windows. */
+  const wide = nameW != null;
   return (
     <>
-      <div className="w11-details-head" style={{ gridTemplateColumns: cols }}>
+      <div ref={head} className="w11-details-head" style={{ gridTemplateColumns: cols, ...(wide ? { width: "max-content", minWidth: "100%" } : {}) }}>
         <button className="w11-col" data-sim="explorer.col.name" onClick={() => ctl.setSort(win.id, "name")}>
           Name{arrow("name")}
+          <span
+            className="w11-col-grip"
+            data-sim="explorer.col.resize"
+            title="Drag to make the Name column wider. Double-click to fit the longest name."
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              e.stopPropagation();
+              e.preventDefault();
+              const start = (e.currentTarget.parentElement as HTMLElement).offsetWidth;
+              trackDrag(e, scale, (dx) => setNameW(dragNameWidth(start, dx)), (dx) => setNameW(dragNameWidth(start, dx)));
+            }}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              const names = list.current?.querySelectorAll<HTMLElement>(".w11-cell-name > span") ?? [];
+              setNameW(fitNameWidth([...names].map((x) => x.scrollWidth)));
+            }}
+          />
         </button>
         {inBin ? (
           <>
@@ -956,12 +989,21 @@ function FolderView({
           </>
         )}
       </div>
-      <div className="w11-scroll" data-sim="explorer.list">
+      <div
+        ref={list}
+        className="w11-scroll"
+        data-sim="explorer.list"
+        style={wide ? { overflowX: "auto" } : undefined}
+        onScroll={(e) => {
+          const x = e.currentTarget.scrollLeft;
+          if (head.current) head.current.style.transform = x ? `translateX(${-x}px)` : "";
+        }}
+      >
         {items.map((n) => (
           <div
             key={n.id}
             className="w11-row"
-            style={{ gridTemplateColumns: cols }}
+            style={{ gridTemplateColumns: cols, ...(wide ? { width: "max-content", minWidth: "calc(100% - 28px)" } : {}) }}
             data-sim={`explorer.item.${n.name}`}
             data-selected={sel.includes(n.id)}
             data-cut={isCut(n)}
