@@ -6,6 +6,7 @@ import {
   upsertProgress,
 } from "@/app/lib/progressService";
 import { parseSaveBody } from "@/app/lib/heroesSave";
+import { heroesWeekChangedSince } from "@/app/lib/heroesContentChanged";
 
 /**
  * /api/heroes-progress: where the Cyber Heroes lesson saves.
@@ -22,7 +23,12 @@ import { parseSaveBody } from "@/app/lib/heroesSave";
  *       max-merged, so a repeat or an older save can never lower anything)
  *       and answers with the week's saved place. The lesson's opening call
  *       is the same POST with zeros: it makes the row if there is none and
- *       reads back where the child got to.
+ *       reads back where the child got to. One exception to the merge: when
+ *       the week's content changed after the row was last saved
+ *       (heroesContentChanged.ts), the stored screen is out of date and the
+ *       incoming one replaces it, so the opening call answers screen 0 and
+ *       the child starts the week from the top. Stars, XP and completion
+ *       are kept.
  * DELETE ?week=N  "Start this week again": wipes that week's save only.
  */
 
@@ -71,6 +77,8 @@ export async function POST(request: Request) {
     completed: save.completed,
     // The child was resolved from this session's own profiles just above.
     skipOwnershipCheck: true,
+    // A week changed since its place was saved starts from the top.
+    placeOutdated: (savedAt) => heroesWeekChangedSince(save.week, savedAt),
   });
   if (!result.ok) {
     const status = result.error.kind === "invalid_stars" ? 400 : 404;

@@ -35,6 +35,14 @@ export type UpsertProgressInput = {
   completed?: boolean;
   /** Set true ONLY by callers that already verified ownership. */
   skipOwnershipCheck?: boolean;
+  /**
+   * True when the stored row's saved place is out of date: the week's
+   * content changed after `savedAt` (the row's updatedAt), so its screen
+   * number may now point at a different screen. The stored screen is then
+   * not merged: the incoming one replaces it. Stars, XP and completion are
+   * max-merged as always.
+   */
+  placeOutdated?: (savedAt: Date) => boolean;
 };
 
 export type ProgressServiceError =
@@ -103,10 +111,10 @@ export async function upsertProgress(
         week,
       },
     },
-    select: { stars: true, screen: true, xp: true, completedAt: true },
+    select: { stars: true, screen: true, xp: true, completedAt: true, updatedAt: true },
   });
 
-  const nextScreen = existing ? Math.max(existing.screen, screen) : screen;
+  const nextScreen = mergeScreen(existing, screen, input.placeOutdated);
   const nextStars = existing ? Math.max(existing.stars, stars) : stars;
   const nextXp = Math.max(existing?.xp ?? 0, incomingXp);
   const nextCompletedAt = existing?.completedAt
@@ -142,6 +150,23 @@ export async function upsertProgress(
   });
 
   return { ok: true, row };
+}
+
+/**
+ * The screen a save leaves on the row: the higher of the stored and the
+ * incoming one, so an older or repeated save never lowers it; but when the
+ * stored place is out of date (`placeOutdated`: the week changed since it
+ * was saved) the incoming screen replaces it, so a child restarted by a
+ * content change is not sent back to their old screen number next time.
+ */
+export function mergeScreen(
+  existing: { screen: number; updatedAt: Date } | null,
+  incoming: number,
+  placeOutdated?: (savedAt: Date) => boolean,
+): number {
+  if (!existing) return incoming;
+  if (placeOutdated?.(existing.updatedAt)) return incoming;
+  return Math.max(existing.screen, incoming);
 }
 
 /**

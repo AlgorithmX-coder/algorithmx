@@ -10,6 +10,7 @@ import PlayDashboardAmbientOnMount from "@/app/components/PlayDashboardAmbientOn
 import { BADGE_CATALOGUE } from "@/app/lib/badges-data";
 import { heroColour, inkOn } from "@/app/lib/heroColours";
 import { carryOnScreenNumber, hasResumablePlace } from "@/app/lib/heroesSave";
+import { heroesSavedScreen } from "@/app/lib/heroesContentChanged";
 
 const PRODUCT_SLUG = "cyber-heroes";
 
@@ -39,7 +40,7 @@ export default async function DashboardPage() {
   const progressRows = product
     ? await prisma.progress.findMany({
         where: { childProfileId: activeChild.id, productId: product.id },
-        select: { week: true, screen: true, stars: true, completedAt: true },
+        select: { week: true, screen: true, stars: true, completedAt: true, updatedAt: true },
       })
     : [];
 
@@ -96,7 +97,9 @@ export default async function DashboardPage() {
   const weeks: WeekItem[] = courseContents.map((cc) => {
     const p = progressByWeek.get(cc.week);
     const isCompleted = !!p?.completedAt;
-    const isInProgress = !!p && hasResumablePlace({ screen: p.screen, completed: isCompleted });
+    // The place as the lesson will honour it: none when the week changed since.
+    const savedScreen = p ? heroesSavedScreen(p) : 0;
+    const isInProgress = !!p && hasResumablePlace({ screen: savedScreen, completed: isCompleted });
     const isCurrent = cc.week === nextWeek;
     const state: WeekState = isCompleted
       ? "completed"
@@ -113,7 +116,7 @@ export default async function DashboardPage() {
       state,
       stars: p?.stars ?? 0,
       // The screen Carry on lands on, counted from 1.
-      screen: isInProgress && p ? carryOnScreenNumber(p.screen) : null,
+      screen: isInProgress ? carryOnScreenNumber(savedScreen) : null,
       href: `/lesson/${cc.week}`,
     };
   });
