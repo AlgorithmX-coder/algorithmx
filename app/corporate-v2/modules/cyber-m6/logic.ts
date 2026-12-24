@@ -46,6 +46,17 @@ export function arrivesOnPhone(rq: { channel: string }): boolean {
 
 export const NO_EVIDENCE: Evidence = { mail: [], cards: {}, suppliers: [], orders: [], run: false, searches: [], pdfs: [], people: [], phoneContacts: [], calls: [], sms: false, coach: [] };
 
+/** Where the practice starts (UAT 12-24: Back to the Learn screens wiped
+ * the payment decisions). What it handed the player to keep, if anything:
+ * the decisions, the checks and the screens exactly as they were left. A
+ * call that was ringing or connected is not picked up again: the iPhone is
+ * back on its home screen. Otherwise, a fresh start. */
+export function startFrom<T extends { ph: { app: string } }>(kept: unknown, fresh: () => T): T {
+  if (!kept || typeof kept !== "object" || !("ph" in kept)) return fresh();
+  const k = kept as T;
+  return k.ph.app === "call" ? { ...k, ph: { app: "home" } } : k;
+}
+
 /** Digits only, with +44 turned back into 0, so any way of writing a
  * number compares equal. */
 export function digits(n: string): string {
