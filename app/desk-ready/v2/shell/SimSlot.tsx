@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentType, type Ref } from "react
 import type { SimEvent, SimHandle, SimSeed } from "./sim";
 import { Btn } from "./ui";
 import { SMALL_KEY, readSession, screenMode, writeSession } from "./screenMode";
+import type { OfficeContent } from "../win11/officeStamp";
 
 /* The thin adapter that mounts the Windows 11 simulator
  * (app/desk-ready/v2/win11, built separately). It loads the simulator on the
@@ -19,6 +20,7 @@ import { SMALL_KEY, readSession, screenMode, writeSession } from "./screenMode";
 type Win11Props = {
   seed?: SimSeed;
   storageKey?: string;
+  office?: OfficeContent;
   onEvent?: (e: SimEvent, h: SimHandle) => void;
   handleRef?: Ref<SimHandle>;
   fit?: "contain" | "width";
@@ -48,6 +50,7 @@ export function SimSlot({
   fill,
   onReady,
   storageKey,
+  office,
 }: {
   seed?: SimSeed;
   onEvent?: (e: SimEvent, h: SimHandle) => void;
@@ -63,6 +66,9 @@ export function SimSlot({
   /** The remembered computer ("pc" gives desk2:pc). Left out for the idle
    *  Welcome preview, so it never touches the learner's computer. */
   storageKey?: string;
+  /** What the remembered computer is checked against: content changed
+   *  since it was saved gives a fresh computer (win11/officeStamp.ts). */
+  office?: OfficeContent;
 }) {
   const [sim, setSim] = useState<Loaded>(cache);
   const box = useRef<HTMLDivElement>(null);
@@ -159,7 +165,7 @@ export function SimSlot({
         <div className="dr2-simview" data-view={peek ? "peek" : pan ? "pan" : "full"} inert={peek} aria-hidden={peek ? true : undefined}>
           <div className="dr2-simview-in">
             {sim && sim !== "missing" && w > 0 ? (
-              <sim.Win11 seed={seed} storageKey={storageKey} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
+              <sim.Win11 seed={seed} storageKey={storageKey} office={office} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
             ) : (
               <div className="dr2-simscreen" style={{ width: "100%", aspectRatio: "16 / 9" }}>
                 <SimPlaceholder loading={sim === null} />
@@ -186,7 +192,7 @@ export function SimSlot({
     <div ref={box} className="dr2-simslot" data-idle={idle ? "" : undefined}>
       <div className="dr2-simscreen" style={{ width: screenW || "100%", height: h || undefined, aspectRatio: h ? undefined : "16 / 9" }}>
         {sim && sim !== "missing" && w > 0 ? (
-          <sim.Win11 seed={seed} storageKey={storageKey} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
+          <sim.Win11 seed={seed} storageKey={storageKey} office={office} onEvent={onEvent} handleRef={handleRef} fit={phone ? "width" : "contain"} />
         ) : (
           <SimPlaceholder loading={sim === null} />
         )}

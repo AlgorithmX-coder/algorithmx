@@ -18,6 +18,7 @@ import { markDone, parseDone, readDoneRaw, saveLast, savePlace, useDone, whenSyn
 import { moduleDoneId } from "../../deskCourse";
 import { lockedBy, whereIn, withDone } from "./home";
 import { moduleHref } from "./catalogue";
+import type { OfficeContent } from "../win11/officeStamp";
 
 /* The Desk Ready v2 module shell: written once, used by every module.
  * Header with "Back to all modules", the segmented progress bar grouped by
@@ -49,7 +50,7 @@ function statusHere(m: ModuleDefV2, done: readonly string[]) {
 
 const NONE: ModuleDefV2[] = [];
 
-export default function Shell({ mod, earlier = NONE }: { mod: ModuleDefV2; earlier?: ModuleDefV2[] }) {
+export default function Shell({ mod, earlier = NONE, office }: { mod: ModuleDefV2; earlier?: ModuleDefV2[]; office?: OfficeContent }) {
   const beats = useMemo(() => buildBeats(mod.lessons.length), [mod.lessons.length]);
   const groups = useMemo(() => groupBeats(beats, mod.lessons.map((l) => l.short)), [beats, mod.lessons]);
   const [ready, setReady] = useState(false);
@@ -241,7 +242,7 @@ export default function Shell({ mod, earlier = NONE }: { mod: ModuleDefV2; earli
         {ready && beat.kind === "welcome" && <Welcome mod={mod} onStart={next} />}
         {ready && beat.kind === "brief" && <Brief mod={mod} onStart={next} />}
         {ready && beat.kind === "learn" && <Learn key={at} lesson={mod.lessons[beat.lesson]} index={beat.lesson} total={mod.lessons.length} glossary={mod.glossary} onNext={next} />}
-        {ready && beat.kind === "do" && <DoIt key={at} lesson={mod.lessons[beat.lesson]} index={beat.lesson} total={mod.lessons.length} onNext={next} />}
+        {ready && beat.kind === "do" && <DoIt key={at} lesson={mod.lessons[beat.lesson]} index={beat.lesson} total={mod.lessons.length} office={office} onNext={next} />}
         {ready && beat.kind === "check" && <QuickCheck key={at} lesson={mod.lessons[beat.lesson]} index={beat.lesson} total={mod.lessons.length} onNext={next} isLast={beat.lesson === mod.lessons.length - 1} />}
         {ready && beat.kind === "wrap" && <WrapUp mod={mod} onAgain={() => go(0)} />}
       </main>

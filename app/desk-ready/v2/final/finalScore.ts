@@ -4,8 +4,9 @@
  * unit-tested; the storage wrappers never throw. */
 
 import type { SimEvent } from "../shell/sim";
-import { JOBS, PASS_MARK } from "./finalData";
+import { JOBS, PASS_MARK, finalSeed } from "./finalData";
 import type { JobMark } from "./finalChecks";
+import { stampOf, type OfficeContent } from "../win11/officeStamp";
 
 /** The practice computer for the final, kept apart from the course's own
  *  (the simulator stores it under desk2:final). */
@@ -16,6 +17,13 @@ export const FKEY = {
   events: "desk2:final:events",
   best: "desk2:final:best",
 } as const;
+
+/** What the final's practice computer is checked against: the morning's
+ *  own content (its files, emails, chats and websites). When it has
+ *  changed since a morning in progress was saved, "Carry on" starts a
+ *  fresh morning instead, the best result kept (win11/officeStamp.ts). */
+let office: OfficeContent | null = null;
+export const finalOffice = (): OfficeContent => (office ??= { at: FINAL_PC, scopes: { [FINAL_PC]: stampOf(finalSeed(true).needs) } });
 
 export type Phase = "brief" | "work" | "score";
 

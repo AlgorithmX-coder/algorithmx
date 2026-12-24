@@ -16,6 +16,7 @@ import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
 import { difmEnd, showNext } from "./difm";
 import { asksForSave, isSaveKey, KEEP_TO_SELF } from "./saveKey";
+import type { OfficeContent } from "../win11/officeStamp";
 
 /* Do it (spec section 6): the hands-on frame around the Windows 11
  * simulator, laid out so the simulated screen gets as much room as the
@@ -48,7 +49,7 @@ export function resumeAt(passed: readonly boolean[]): number {
   return next < 0 ? passed.length - 1 : next;
 }
 
-export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: number; total: number; onNext: () => void }) {
+export function DoIt({ lesson, index, total, office, onNext }: { lesson: Lesson; index: number; total: number; office?: OfficeContent; onNext: () => void }) {
   const steps = lesson.doIt.steps;
   const [at, setAt] = useState(0);
   const atRef = useRef(at);
@@ -391,6 +392,7 @@ export function DoIt({ lesson, index, total, onNext }: { lesson: Lesson; index: 
               key={`seed-${seedAt}-${simKey}`}
               seed={seed}
               storageKey={PC}
+              office={office}
               fill
               onEvent={(e, h) => {
                 handle.current = h;
