@@ -1,13 +1,15 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { courseSignInUrl, type ConsumerCourseSlug } from "@/app/lib/courseAccess";
-import { accreditationShown, accreditationsFor } from "@/app/lib/accreditation";
-import { COURSE_CERTIFICATES, COURSE_CERTIFICATE_COPY, courseCertificateFor, type CourseCertificateKey } from "@/app/lib/courseCertificate";
+import { accreditationsFor } from "@/app/lib/accreditation";
+import { sheetAccreditation } from "@/app/lib/nightCertificate";
+import { COURSE_CERTIFICATES, COURSE_CERTIFICATE_COPY, courseCertificateFor, courseCertificateSheet, type CourseCertificateKey } from "@/app/lib/courseCertificate";
 import LightTable, { type LightTableLook } from "@/app/ai-cleared/certificate/LightTable";
 
 /* The certificate page for Cyber Explorers, Cyber Ops and Desk Ready: the
- * shared "Light Table" in the course's own night palette, with the PDF and
- * the email copy. Everything on it is the database's (courseCertificate.ts);
+ * shared "Light Table" in the course's own night palette, carrying the
+ * Night foil certificate from the same sheet the PDF draws
+ * (courseCertificateSheet), with the PDF and the email copy. Everything on it is the database's (courseCertificate.ts);
  * the certificate is made on the first visit once the server holds the
  * whole course finished, and anyone without one goes back to the course
  * home. Cyber Pro keeps its own page (app/pro/certificate). */
@@ -48,6 +50,7 @@ export default async function CourseCertificateScreen({ course }: { course: Excl
   if (!grant.ok) redirect(def.home);
 
   const copy = COURSE_CERTIFICATE_COPY[course];
+  const sheet = courseCertificateSheet(grant);
   return (
     <LightTable
       look={screen.look}
@@ -58,19 +61,17 @@ export default async function CourseCertificateScreen({ course }: { course: Excl
       holder={grant.holder}
       firm={null}
       email={grant.email}
-      facts={copy.facts(grant)}
+      facts={sheet.facts}
       serial={grant.serial}
       valid
-      completed={`has completed ${def.name}. ${copy.summary}`}
-      chips={copy.chips}
+      sheet={{ ...sheet, accreditation: sheetAccreditation(accreditationsFor(def.sheet)) }}
       lead={screen.lead}
       note="The certificate stays on your account, so you can download it again at any time."
       download={`/api/course-certificate?course=${course}`}
       emailPost={{ url: "/api/course-certificate", body: { course } }}
-      accreditation={accreditationsFor(def.sheet).map(accreditationShown)}
       foot={[screen.foot]}
       ask={{ label: "Questions about your certificate:", address: "support@algorithmx.co.uk" }}
-      fine={[copy.fine, "AlgorithmX · algorithmx.io"]}
+      fine={[copy.fine]}
     />
   );
 }

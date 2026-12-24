@@ -56,12 +56,14 @@ describe("the certificate link", () => {
    * repository evidences either agreement. Until it does, it stays off.
    */
   it("makes no accreditation claim we cannot evidence", () => {
-    const src = readFileSync("app/api/certificate/route.ts", "utf8");
-    const printed = src.match(/doc\.text\((["`])[^"`]*\1/g)?.join("\n") ?? "";
-    expect(printed).not.toMatch(/CyberFirst/i);
-    expect(printed).not.toMatch(/ASDAN/i);
-    /* And the footer names a domain we own. */
-    expect(printed).not.toMatch(/algorithmx\.com/);
+    /* the code that builds the certificate, comments taken out (one of
+       them tells this story) */
+    const code = ["app/api/certificate/route.ts", "app/lib/certificateSheet.ts", "app/lib/certificates.ts"]
+      .map((f) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""))
+      .join("\n");
+    expect(code).not.toMatch(/CyberFirst/i);
+    expect(code).not.toMatch(/ASDAN/i);
+    expect(code).not.toMatch(/algorithmx\.com/);
   });
 });
 

@@ -1,11 +1,8 @@
 import { NextRequest } from "next/server";
-import { jsPDF } from "jspdf";
-import { MILESTONES } from "@/app/lib/certificates";
+import { HEROES_WEEKS, MILESTONES } from "@/app/lib/certificates";
 import { auth } from "@/app/lib/auth";
-import { CERTIFICATE_PAPER_JPEG, FREDOKA_SEMIBOLD_TTF } from "@/app/lib/certificatePaper";
 import { certificateFor } from "@/app/lib/certificateAccess";
-import { accreditationsFor } from "@/app/lib/accreditation";
-import { drawAccreditation } from "@/app/lib/certificateSheet";
+import { renderCertificatePdf, type CertificateSheet } from "@/app/lib/certificateSheet";
 
 /**
  * The Cyber Heroes milestone certificate, as a PDF.
@@ -73,81 +70,29 @@ export async function GET(req: NextRequest) {
     });
   }
   const childName = earned.childName;
-  const completedDate = earned.completedDate;
 
-  // Landscape A4: 297mm x 210mm
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  const W = 297;
-  const H = 210;
+  /* The Night foil certificate (certificateSheet.ts), in Cyber Heroes'
+     dress: the week's picture and gold medal, the rank, and the YLEA seal,
+     on all four milestones (owner, 2026-12-23; it used to be week 20
+     only). A milestone has no serial: nothing is stored when one is
+     earned, and a number printed here would be one nobody could look up.
 
-  /* The paper: the art, the lockup, the frame and the words that never
-     change, drawn once (app/lib/certificatePaper.ts). What is this child's
-     own goes on top, in the course's own face. */
-  doc.addImage(CERTIFICATE_PAPER_JPEG, "JPEG", 0, 0, W, H, undefined, "FAST");
-  doc.addFileToVFS("Fredoka-SemiBold.ttf", FREDOKA_SEMIBOLD_TTF);
-  doc.addFont("Fredoka-SemiBold.ttf", "Fredoka", "normal");
-  doc.setFont("Fredoka", "normal");
-  const CX = 215.5;
-  /* Never smaller than 24 point, and a name too long even for that wraps. */
-  const fit = (text: string, size: number, room: number, least: number) => {
-    doc.setFontSize(size);
-    const wide = doc.getTextWidth(text);
-    doc.setFontSize(wide > room ? Math.max(least, (size * room) / wide) : size);
+     There used to be a line here, "Aligned with CyberFirst & ASDAN
+     frameworks": a claim about two third parties that nothing in this
+     repository evidences. It stays out. */
+  const sheet: CertificateSheet = {
+    course: "cyber-heroes",
+    holder: childName,
+    courseName: "Cyber Heroes",
+    heroes: { week: milestone.week, rank: milestone.title },
+    summary: `${milestone.description}.`,
+    facts: [
+      ...(earned.completedDate ? [{ label: "Completed", value: earned.completedDate }] : []),
+      { label: "Weeks", value: `${milestone.week} of ${HEROES_WEEKS}` },
+    ],
   };
 
-  doc.setTextColor("#8a5400");
-  fit(childName, 50, 120, 24);
-  const nameLines: string[] = doc.splitTextToSize(childName, 122);
-  doc.text(nameLines, CX, nameLines.length > 1 ? 93 : 100, { align: "center", lineHeightFactor: 1.02 });
-
-  doc.setTextColor("#0b1020");
-  fit(milestone.title, 34, 120, 20);
-  doc.text(milestone.title, CX, 133, { align: "center" });
-
-  doc.setFontSize(13);
-  doc.setTextColor("#6b5a3c");
-  doc.text(doc.splitTextToSize(milestone.description, 108), CX, 144, { align: "center", lineHeightFactor: 1.35 });
-
-  /* This line used to read "Aligned with CyberFirst & ASDAN frameworks".
-     CyberFirst is the NCSC's programme and ASDAN is an awarding
-     organisation, so that is a claim about two third parties printed on a
-     document handed to a child and shown to their parents. Nothing in this
-     repository evidences either agreement, and the certificate was until
-     now effectively unreachable, so the claim had never been made in
-     public. Wiring the certificate up would have published it.
-
-     Saying less is the only safe direction for a claim like that, so it
-     says what we can stand behind: which course it is and how many weeks
-     it took. If the agreements exist, put the line back. */
-  doc.setFontSize(11);
-  doc.setTextColor("#8a5400");
-  if (completedDate) doc.text(`Date: ${completedDate}`, 146, 190);
-  doc.text(`${milestone.week} of 20 weeks`, 283, 190, { align: "right" });
-  doc.setFontSize(10);
-  doc.setTextColor("#6b5a3c");
-  doc.setDrawColor("#e8c88d");
-  doc.setLineWidth(0.4);
-  doc.line(CX - 30, 178, CX + 30, 178);
-  doc.text("Programme Director", CX, 183.5, { align: "center" });
-  doc.text("algorithmx.io", CX, 190, { align: "center" });
-
-  /* The accreditation slot (app/lib/accreditation.ts), on the week 20
-     certificate only: that one is the course completed, the others are
-     milestones on the way. The line, and the YLEA seal on the right above
-     the week count. Nothing at all while the switch is off. */
-  if (milestone.week === 20) {
-    drawAccreditation(doc, accreditationsFor("cyber-heroes"), { x: CX, y: 166, colour: "#8a5400", align: "center", size: 10, logosRight: 283, logosTop: 158 });
-  }
-
-  // PDF metadata
-  doc.setProperties({
-    title: `${childName} - ${milestone.title} Certificate`,
-    subject: `Cyber Heroes - Week ${weekNumber} milestone`,
-    creator: "AlgorithmX",
-    author: "AlgorithmX",
-  });
-
-  const pdfBuffer = Buffer.from(doc.output("arraybuffer"));
+  const pdfBuffer = Buffer.from(renderCertificatePdf(sheet));
   const filename = `${sanitizeFilename(childName)}-${sanitizeFilename(milestone.title)}-Certificate.pdf`;
 
   return new Response(pdfBuffer, {

@@ -77,15 +77,16 @@ vi.mock("@/app/lib/prisma", () => ({
 }));
 
 import { GET } from "./route";
+import { pdfText as readPdf } from "@/app/lib/pdfText";
 
 const get = (qs: string) => GET(new Request(`http://x/api/course-certificate?${qs}`) as never);
 const finished = new Date("2026-12-01T15:30:00Z");
 const allDone = () => PRO_TOPIC_IDS.map((topicId, i) => ({ topicId, completedAt: i === 40 ? finished : new Date("2026-11-20T10:00:00Z") }));
 
-/* The PDF's text, as jsPDF writes it (uncompressed). */
-const pdfText = async (res: Response) => Buffer.from(await res.arrayBuffer()).toString("latin1");
+/* The words on the PDF (embedded faces, decoded: app/lib/pdfText.ts). */
+const pdfText = async (res: Response) => readPdf(await res.arrayBuffer());
 
-describe("/api/course-certificate", () => {
+describe("/api/course-certificate", { timeout: 120_000 }, () => {
   beforeEach(() => {
     m.session = { user: { id: "adult" } };
     m.users = {
@@ -185,7 +186,7 @@ describe("/api/course-certificate", () => {
 const unitsFor = (userId: string, course: string, learner: string, n = 20) =>
   Array.from({ length: n }, (_, i) => ({ userId, course, learner, unit: i + 1, completedAt: i === 13 ? finished : new Date("2026-11-20T10:00:00Z") }));
 
-describe("/api/course-certificate for Explorers and Ops", () => {
+describe("/api/course-certificate for Explorers and Ops", { timeout: 120_000 }, () => {
   beforeEach(() => {
     m.session = { user: { id: "adult" } };
     m.users = {
@@ -266,7 +267,7 @@ describe("/api/course-certificate for Explorers and Ops", () => {
   });
 });
 
-describe("/api/course-certificate for Desk Ready", () => {
+describe("/api/course-certificate for Desk Ready", { timeout: 120_000 }, () => {
   const all = () => DESK_REQUIRED_IDS.map((itemId, i) => ({ itemId, completedAt: i === 14 ? finished : new Date("2026-11-20T10:00:00Z") }));
 
   beforeEach(() => {

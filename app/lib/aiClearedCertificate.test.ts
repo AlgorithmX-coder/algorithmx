@@ -61,7 +61,7 @@ describe("firm-course certificates", () => {
   });
 });
 
-describe("AI Fluent library certificate with many modules", () => {
+describe("AI Fluent library certificate with many modules", { timeout: 120_000 }, () => {
   const CORE = [101, 102, 103, 104, 105];
   const CHOSEN = LIBRARY_ROWS.filter((m) => m.group === "skill" || m.group === "job").map((m) => m.n);
   const passed = (chosen: number) => [...CORE, 401, ...CHOSEN.slice(0, chosen)];

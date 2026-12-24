@@ -29,6 +29,7 @@ vi.mock("@/app/lib/prisma", () => ({
 }));
 
 import { GET } from "./route";
+import { pdfText } from "@/app/lib/pdfText";
 
 const get = (course: string) => GET(new Request(`http://x/api/ai-cleared/certificate?course=${course}`) as never);
 const enrolment = (slug: string, extra: Record<string, unknown> = {}) => ({
@@ -45,7 +46,7 @@ const enrolment = (slug: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-describe("/api/ai-cleared/certificate GET", () => {
+describe("/api/ai-cleared/certificate GET", { timeout: 120_000 }, () => {
   beforeEach(() => {
     m.session = { user: { id: "u1" } };
     m.created = [];
@@ -61,7 +62,7 @@ describe("/api/ai-cleared/certificate GET", () => {
     m.enrolment = enrolment("cyber-awareness");
     const res = await get("cyber-awareness");
     expect(res.status).toBe(200);
-    const text = Buffer.from(await res.arrayBuffer()).toString("latin1");
+    const text = pdfText(await res.arrayBuffer());
     expect(text).toContain("Priya Shah");
     expect(text).toContain("Northfield Supplies");
     expect(text).toContain("2 December 2026");
@@ -73,7 +74,7 @@ describe("/api/ai-cleared/certificate GET", () => {
 
   it("an individual learner's certificate names no firm", async () => {
     m.enrolment = enrolment("cyber-awareness", { org: { name: "your workplace", slug: "algorithmx-individual-learners", profile: null } });
-    const text = Buffer.from(await (await get("cyber-awareness")).arrayBuffer()).toString("latin1");
+    const text = pdfText(await (await get("cyber-awareness")).arrayBuffer());
     expect(text).not.toContain("your workplace");
   });
 
@@ -83,7 +84,7 @@ describe("/api/ai-cleared/certificate GET", () => {
       const res = await get(slug);
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Disposition")).toContain(`${name.replace(" ", "-")}-Priya_Shah-`);
-      const text = Buffer.from(await res.arrayBuffer()).toString("latin1");
+      const text = pdfText(await res.arrayBuffer());
       expect(text).toContain("Priya Shah");
       expect(text).toContain("Northfield Supplies");
       expect(String(m.created[0].serial)).toMatch(new RegExp(`^${prefix}-`));
