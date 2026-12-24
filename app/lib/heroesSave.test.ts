@@ -4,6 +4,7 @@ import {
   classifyStatus,
   createSaveQueue,
   hasResumablePlace,
+  isFinishedStep,
   mergeSaves,
   parseSaveBody,
   type HeroesSave,
@@ -67,6 +68,19 @@ describe("classifyStatus", () => {
     expect(classifyStatus(401)).toBe("drop");
     expect(classifyStatus(404)).toBe("drop");
     expect(classifyStatus(400)).toBe("drop");
+  });
+});
+
+describe("isFinishedStep", () => {
+  const save = (o: Partial<HeroesSave>): HeroesSave => ({ week: 1, screen: 0, stars: 0, xp: 0, completed: false, ...o });
+  it("is false for the opening call, every value zero", () => {
+    expect(isFinishedStep(save({}))).toBe(false);
+  });
+  it("is true for a finished screen (the first screen carries stars), a boss or the week", () => {
+    expect(isFinishedStep(save({ stars: 3 }))).toBe(true);
+    expect(isFinishedStep(save({ screen: 4 }))).toBe(true);
+    expect(isFinishedStep(save({ xp: 20 }))).toBe(true);
+    expect(isFinishedStep(save({ completed: true }))).toBe(true);
   });
 });
 

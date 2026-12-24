@@ -5,7 +5,8 @@ import {
   resolveActiveChildProfileId,
   upsertProgress,
 } from "@/app/lib/progressService";
-import { parseSaveBody } from "@/app/lib/heroesSave";
+import { isFinishedStep, parseSaveBody } from "@/app/lib/heroesSave";
+import { recordLearningDay } from "@/app/lib/learningDays";
 import { heroesWeekChangedSince } from "@/app/lib/heroesContentChanged";
 
 /**
@@ -84,6 +85,10 @@ export async function POST(request: Request) {
     const status = result.error.kind === "invalid_stars" ? 400 : 404;
     return NextResponse.json({ error: result.error.kind }, { status, headers: NO_STORE });
   }
+
+  // A finished screen, boss or week counts today for the weekly streak,
+  // against this child. Opening a week (the all-zero call) does not.
+  if (isFinishedStep(save)) await recordLearningDay(who.userId, "heroes", who.childProfileId);
 
   const row = result.row;
   return NextResponse.json(

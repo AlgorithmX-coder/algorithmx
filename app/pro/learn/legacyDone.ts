@@ -26,7 +26,9 @@ export function importLegacyDone(): Promise<void> {
         const res = await fetch("/api/pro/progress", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ moduleId, topicIds }),
+          // legacy: finished before the account save, so not counted as
+          // learning today for the weekly streak.
+          body: JSON.stringify({ moduleId, topicIds, legacy: true }),
         });
         const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
         if (!res.ok || !data?.ok) continue;

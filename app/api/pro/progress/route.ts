@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { getDoneTopics, markTopicsDone, proAccountTag, resetModuleProgress } from "@/app/lib/proProgress";
+import { recordLearningDay } from "@/app/lib/learningDays";
 
 /* Cyber Pro course progress: the topics each learner has finished, on their
  * account (the module they are part-way through is in ResumePoint).
@@ -24,6 +25,9 @@ export const runtime = "nodejs";
 const Post = z.object({
   moduleId: z.string().min(1).max(64),
   topicIds: z.array(z.string().min(1).max(64)).min(1).max(50),
+  /** Topics finished long ago in this browser, being copied up
+   *  (learn/legacyDone.ts): not learning done today. */
+  legacy: z.boolean().optional(),
 });
 
 const Del = z.object({ moduleId: z.string().min(1).max(64) });
@@ -44,6 +48,8 @@ export async function POST(req: NextRequest) {
   const parsed = Post.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, account }, { status: 400 });
   const ok = await markTopicsDone(session.user.id, parsed.data.moduleId, parsed.data.topicIds);
+  // A finished topic is a real step, so today counts for the weekly streak.
+  if (ok && !parsed.data.legacy) await recordLearningDay(session.user.id, "pro");
   return Response.json({ ok, account }, { status: ok ? 200 : 500 });
 }
 

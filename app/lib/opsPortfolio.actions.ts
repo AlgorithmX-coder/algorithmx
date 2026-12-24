@@ -29,6 +29,7 @@ import { phaseOfState } from "@/app/operators/range/opsResume";
 import { unwrapState } from "@/app/lib/resumePoint";
 import { resumePlaceChangedSince } from "@/app/lib/resumePointStamps";
 import { listFinishes, mergeOps, recordFinish, type OpsFindingDetail } from "@/app/lib/courseFinish";
+import { recordLearningDay } from "@/app/lib/learningDays";
 
 const PRODUCT_SLUG = "cyberstart";
 
@@ -103,6 +104,9 @@ export async function fileEngagement(input: FileEngagementInput): Promise<FileEn
     //    with its reputation and finding. The certificate counts only these
     //    server records (courseCompletion.ts).
     await recordFinish(userId, "ops", week, childProfileId ?? "", { xp: rep, detail });
+    // A filed module is learning done now: this week counts for the weekly
+    // streak (never throws).
+    await recordLearningDay(userId, "ops", childProfileId ?? "");
 
     // 2. A learner with a ChildProfile keeps the older rows too, as before.
     if (childProfileId) {

@@ -10,14 +10,17 @@
  *
  * Everything shown comes from page.tsx, which reads it exactly as before:
  * the weeks and their progress, stars and screen, the counts, the Raccoon's
- * power and the course facts. Nothing here is sample data, and there is no
- * streak tile because no streak is stored.
+ * power and the course facts. Nothing here is sample data. The weekly
+ * streak under the rank ladder is the child's own weeks learned
+ * (app/lib/learningDays.ts); the dev preview leaves it out.
  */
 
 import Link from "next/link";
 import HeroesShell, { CertIcon, Chevrons, Icon, KidChip, OutIcon, StarIcon, TrophyIcon } from "@/app/components/heroes-portal/HeroesShell";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
 import { WEEK_ART_WEEKS, weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
+import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
+import type { WeeklyStreak as Streak } from "@/app/lib/weeklyStreak";
 
 export type WeekState = "completed" | "inProgress" | "current" | "available";
 
@@ -49,6 +52,8 @@ interface DashboardViewProps {
   medals?: { src: string; alt: string }[];
   heroCtaHref: string;
   onLogout?: () => void | Promise<void>;
+  /** The child's weekly streak; null or left out shows none. */
+  streak?: Streak | null;
 }
 
 const RANKS = ["Cyber Cadet", "Cyber Guardian", "Cyber Defender", "Certified Cyber Hero"];
@@ -97,6 +102,7 @@ export default function DashboardView({
   medals = [],
   heroCtaHref,
   onLogout,
+  streak = null,
 }: DashboardViewProps) {
   const allDone = completedCount >= totalWeeks && totalWeeks > 0;
   /* The week the big card points at, worked out first so its words and its
@@ -179,6 +185,7 @@ export default function DashboardView({
                 )}
               </p>
             </div>
+            {streak ? <div data-rise><WeeklyStreak streak={streak} look="heroes" /></div> : null}
           </div>
 
           {upWeek ? (

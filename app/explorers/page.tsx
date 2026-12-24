@@ -46,7 +46,9 @@ import { MONO } from "./engine/tokens";
 import type { MissionManifest } from "./engine/types";
 import { XP_RULES } from "./engine/types";
 import { getExplorersRank, EXPLORERS_RANKS, type ExplorersRankInfo } from "./engine/rank";
-import { getStreak, recordDailyActivity } from "./engine/streak";
+import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
+import { getMyWeeklyStreak } from "@/app/lib/weeklyStreak.actions";
+import type { WeeklyStreak as Streak } from "@/app/lib/weeklyStreak";
 import { RankUpMoment } from "./engine/RankUpMoment";
 import { ClearanceUpMoment } from "./engine/ClearanceUpMoment";
 import { blockBonusXP, hasBlockBonus, awardBlockBonus } from "./engine/blockBonus";
@@ -258,7 +260,9 @@ export default function ExplorersPage() {
   const accountRef = useRef<ExplorersProgress | null>(null);
   const [resumeUnits, setResumeUnits] = useState<string[]>([]);
   const [bonusXp, setBonusXp] = useState(0);
-  const [streak, setStreak] = useState(0);
+  // The weekly streak, from the account (LearningDay): null until read, and
+  // when it cannot be read (then the ID card simply shows none).
+  const [weekly, setWeekly] = useState<Streak | null>(null);
   const [rankUp, setRankUp] = useState<{ from: ExplorersRankInfo; to: ExplorersRankInfo } | null>(null);
   // Blocks whose clearance-upgrade moment has already fired — read from
   // localStorage in an effect (never in the initializer: this component's
@@ -317,18 +321,18 @@ export default function ExplorersPage() {
     setLocalCases(local);
     const bonus = blockBonusXP();
     setBonusXp(bonus);
-    setStreak(getStreak().count);
+    // The weekly streak is counted on the server as the learner plays (every
+    // saved step), so coming back to the board just reads it again.
+    getMyWeeklyStreak("explorers").then(setWeekly).catch(() => {});
     // Real new progress since the last visit (not just reopening the board)
-    // is what counts a day toward the streak and can trigger a rank-up. Only
-    // this account's own browser copy counts (all of it before the account
-    // is known, as before).
+    // can trigger a rank-up. Only this account's own browser copy counts (all
+    // of it before the account is known, as before).
     const acc = accountRef.current;
     const mine = acc?.ok ? ownedBy(local, acc.account, legacyOwnerHere()) : local;
     const xp = mine.reduce((n, c) => n + c.xp, 0) + bonus;
     try {
       const lastKnown = Number(localStorage.getItem("explorers:lastKnownXP") ?? 0);
       if (xp > lastKnown) {
-        setStreak(recordDailyActivity().count);
         const before = getExplorersRank(lastKnown).current;
         const after = getExplorersRank(xp).current;
         if (after.name !== before.name) setRankUp({ from: before, to: after });
@@ -612,7 +616,7 @@ export default function ExplorersPage() {
   /* The first screen (landing lab round 6, homes-a explorers v1): a RESUME
    * plate for the next case, the big CONTINUE, the Watchlist and a 20-case
    * tape, with the Agent ID card beside it. Every value is the agent's own
-   * (status, XP, streak, rank); nothing here is sample data. */
+   * (status, XP, weeks of learning, rank); nothing here is sample data. */
   const nb = nextCase ? blockStats[nextCase.block - 1] : null;
   const nextAccent = nextCase ? MISSION_INTROS[nextCase.id]?.theme.accent ?? nb?.color ?? AMBER : AMBER;
   const lastClosed = nextIdx > 0 && status[CASES[nextIdx - 1].id] === "CLOSED" ? CASES[nextIdx - 1] : null;
@@ -756,10 +760,8 @@ export default function ExplorersPage() {
                   <div className="ch6-stats">
                     <div className="ch6-stat" style={{ "--sc": "var(--green)" } as CSSVars}><b>{closedCount}<small>/{CASES.length}</small></b><span>CASES</span></div>
                     <div className="ch6-stat" style={{ "--sc": "var(--amber)" } as CSSVars}><b>{totalXp}</b><span>XP</span></div>
-                    {streak > 0 && (
-                      <div className="ch6-stat" style={{ "--sc": "#FF8A3D" } as CSSVars}><b><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4 1-7 1-10z" /></svg>{streak}d</b><span>STREAK</span></div>
-                    )}
                   </div>
+                  {weekly && <WeeklyStreak streak={weekly} look="explorers" />}
                   {earnedBadges.length > 0 && (
                     <div className="ch6-prev">
                       <div className="pl">Previous ranks</div>

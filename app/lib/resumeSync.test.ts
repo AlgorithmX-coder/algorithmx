@@ -166,6 +166,18 @@ describe("resume sync: reading", () => {
     expect(acct.row?.state).toEqual({ step: 4 });
   });
 
+  it("marks the carried-over save as legacy, and the learner's own next move as not (the weekly streak counts only moves)", async () => {
+    const acct = fakeAccount(null);
+    const sync = makeSync(acct, { legacy: () => ({ state: { step: 4 }, label: "old" }) });
+    await sync.load();
+    await flush();
+    expect(acct.writes.map((w) => w.legacy)).toEqual([true]);
+    sync.save({ step: 5 });
+    await flush();
+    expect(acct.writes.map((w) => w.legacy)).toEqual([true, undefined]);
+    expect(acct.row?.state).toEqual({ step: 5 });
+  });
+
   it("an account save out of date (the unit changed since) starts the unit fresh, and never brings back an older browser copy", async () => {
     const acct = fakeAccount(null);
     let dropped = false;
