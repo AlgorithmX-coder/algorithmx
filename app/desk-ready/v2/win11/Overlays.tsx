@@ -3,7 +3,7 @@
 /* Things that float: context menus, message boxes, Quick Settings, the
  * calendar, Alt+Tab, Task View, and the lock / sleep / shut down screens. */
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { APP_NAMES } from "./controller";
 import { trackDrag, useSim } from "./ctx";
 import { AppGlyph, Avatar, Caption, FileGlyph, Ico, NotepadGlyph } from "./icons";
@@ -72,6 +72,10 @@ const MENU_ICONS: Record<string, () => ReactNode> = {
 
 /* ---------- context menu ---------- */
 
+/** The choices the keyboard can land on, and the keys that move between them. */
+const MENU_KEYS = ".w11-menu-ico:not(:disabled), .w11-mi:not(:disabled)";
+const MENU_MOVES = ["ArrowDown", "ArrowUp", "Home", "End"];
+
 function MenuList({ items, onRun, name }: { items: MenuItem[]; onRun: (item: MenuItem) => void; name: string }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
@@ -131,6 +135,16 @@ export function MenuLayer() {
     if (y + h > SCREEN_H - 52) y = Math.max(4, m.dropdown ? SCREEN_H - 52 - h : y - h);
     setPos({ x, y });
   }, [m]);
+  /* A menu dropped from a button takes the keyboard, as in Windows: Tab
+   * and the arrow keys move through its choices, and Enter picks one. Not
+   * when the keyboard is in a text box (typing carries on there). */
+  useEffect(() => {
+    const el = ref.current;
+    if (!m?.dropdown || !pos || !el || el.contains(document.activeElement)) return;
+    const a = document.activeElement as HTMLElement | null;
+    if (a && (a.matches("input, textarea, select") || a.isContentEditable)) return;
+    el.querySelector<HTMLElement>(MENU_KEYS)?.focus({ preventScroll: true });
+  }, [m, pos]);
   if (!m) return null;
   const run = (it: MenuItem) => {
     if ("sep" in it) return;
@@ -146,6 +160,20 @@ export function MenuLayer() {
       style={{ left: pos?.x ?? m.x, top: pos?.y ?? m.y, visibility: pos ? "visible" : "hidden" }}
       onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
+      onBlur={(e) => {
+        // The keyboard moved on to something else (Tab past the last choice): the menu closes.
+        const to = e.relatedTarget as Node | null;
+        if (to && !e.currentTarget.contains(to)) ctl.closeMenu();
+      }}
+      onKeyDown={(e) => {
+        const i = MENU_MOVES.indexOf(e.key);
+        if (i < 0) return;
+        const all = [...e.currentTarget.querySelectorAll<HTMLElement>(MENU_KEYS)].filter((x) => !x.closest(".w11-sub"));
+        const at = all.indexOf(document.activeElement as HTMLElement);
+        const next = i === 0 ? at + 1 : i === 1 ? (at < 0 ? all.length - 1 : at - 1) : i === 2 ? 0 : all.length - 1;
+        all[(next + all.length) % all.length]?.focus({ preventScroll: true });
+        e.preventDefault();
+      }}
     >
       {m.iconRow && (
         <div className="w11-menu-icons">

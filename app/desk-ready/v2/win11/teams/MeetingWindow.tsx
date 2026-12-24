@@ -17,7 +17,7 @@ import type { TeamsWinState } from "../types";
 import type { Win } from "../wm";
 import { avatarColour, initials, ME } from "../outlook/mail";
 import { calOf, hm } from "../outlook/cal";
-import { currentAsk, speaking, type MeetingRun } from "./tmMeeting";
+import { captionLines, currentAsk, speaking, type MeetingRun } from "./tmMeeting";
 import { SCRIPTS } from "./scripts";
 import { callPeople, galleryGrid } from "./stageLayout";
 import { nameOf, personOf, TEAMS_PEOPLE, type TeamsPerson } from "./tmState";
@@ -558,8 +558,7 @@ function Stage({ run, winId }: { run: MeetingRun; winId: string }) {
   const who = speaking(run, now, SCRIPTS);
   const ask = currentAsk(run, SCRIPTS);
   const meTalking = !!run.talkingAt && now - run.talkingAt < 4500;
-  const lines = run.said.filter((x) => !x.chat).slice(-2);
-  const recent = lines.filter((x) => now - x.at < 12_000);
+  const recent = captionLines(run, now, SCRIPTS);
   const speakerFirst = run.view === "speaker" && who && who !== ME.address ? [who, ...people.filter((p) => p !== who)] : people;
   const grid = galleryGrid(people.length);
   // With a panel open or the Talk card showing, the strip is narrower: just the latest line.

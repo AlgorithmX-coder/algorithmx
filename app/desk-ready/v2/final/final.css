@@ -153,6 +153,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* On a short screen the jobs, an open hint and Finish do not all fit:
+     the rail scrolls rather than cutting them off, and Finish stays in
+     reach at the bottom (UAT 24 Dec). */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .dr2f-rail-head {
   padding: 10px 14px;
@@ -242,9 +247,7 @@
   color: #fff;
 }
 .dr2f-hint {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  flex: 1 0 auto;
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--dr2-card);
@@ -266,6 +269,11 @@
 }
 .dr2f-finish {
   flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--dr2-page);
+  box-shadow: 0 -8px 0 var(--dr2-page);
 }
 .dr2f-rail[data-confirm] .dr2f-hint {
   display: none;
