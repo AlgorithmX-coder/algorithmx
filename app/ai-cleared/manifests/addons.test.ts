@@ -251,3 +251,15 @@ describe("AI Cleared add-ons", () => {
     expect(labels.some((l) => /special category data/.test(l) && !/under review/.test(l))).toBe(true);
   });
 });
+
+describe("AI Cleared add-ons: feedback that survives shuffling (UAT 24 Dec, row 42)", () => {
+  it("never points at an answer by its place, since the options are shuffled", () => {
+    for (const a of addons) {
+      if (!a.shuffleOptions) continue;
+      for (const q of a.tracks.general!.prove) {
+        if (q.kind !== "choose" || q.fixedOrder) continue;
+        expect(q.why, `${a.title}: ${q.stem}`).not.toMatch(/\b(the|only the) (first|second|third)\b/i);
+      }
+    }
+  });
+});

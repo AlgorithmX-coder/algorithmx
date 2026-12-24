@@ -60,7 +60,7 @@ const PROVE: ProveItem[] = [
     stem: "Which of these belongs in an AI shortlist note?",
     options: ["Four years of monthly payroll for 280 staff.", "Graduated in 1996, so likely nearer retirement.", "A career gap, which may mean young children."],
     answer: 0,
-    why: "Only the first is about the job. The second judges a person on age, a protected characteristic, and the third is a guess about their family life. Neither belongs in the note.",
+    why: "Only the four years of payroll is about the job. Graduating in 1996 judges a person on age, a protected characteristic, and the career gap is a guess about their family life. Neither belongs in the note.",
   },
   {
     kind: "choose",
