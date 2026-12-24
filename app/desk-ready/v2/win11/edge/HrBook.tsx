@@ -134,10 +134,10 @@ export function HrBook({ id, tab }: { id: string; tab: EdgeTab }) {
             <h2>Your request</h2>
             {sent ? (
               <div className="hrb-sent" data-sim="hr.book.sent">
-                <b>Request {sent.id} sent</b>
+                <b>Request {sent.id} sent for review</b>
                 <span>
                   {shortDay(sent.from)}
-                  {sent.to !== sent.from ? ` to ${shortDay(sent.to)}` : ""}, {sent.days} {sent.days === 1 ? "day" : "days"}. Daniel Okafor will approve it here, and you will get an email.
+                  {sent.to !== sent.from ? ` to ${shortDay(sent.to)}` : ""}, {sent.days} {sent.days === 1 ? "day" : "days"}. Daniel Okafor will look at it here, and you will get an email when he has.
                 </span>
               </div>
             ) : (

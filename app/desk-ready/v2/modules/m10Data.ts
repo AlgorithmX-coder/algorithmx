@@ -14,6 +14,7 @@ import { buildBook } from "../win11/excel/books";
 import { writeWorkbook } from "../win11/excel/file";
 import { MAIL_PEOPLE } from "../win11/seed";
 import { msg, type Message } from "../win11/outlook/mail";
+import { practiceDay } from "../win11/outlook/cal";
 import { writePaper, type BankDetails, type PaperDoc, type PaperParty } from "../win11/edge/paper";
 import type { CourierBooking } from "../win11/web/webState";
 import type { TeamLeave } from "../win11/web/webState";
@@ -281,6 +282,8 @@ export const D1 = nextWorking(TODAY);
 export const D2 = nextWorking(D1);
 export const D1_SAYS = longDay(D1);
 export const D2_SAYS = longDay(D2);
+/** The day after D2: when samples collected on D2, next day, arrive. */
+export const D3_SAYS = longDay(nextWorking(D2));
 export const D1_SHORT = shortDay(D1);
 export const D2_SHORT = shortDay(D2);
 
@@ -301,12 +304,22 @@ export const RETURN = { collect: "Goods in", deliver: "Brightwater Cups", postco
 
 /* ── Lesson 5: the desk phone ──────────────────────────────────────── */
 
+/* The lesson runs on its own clock, early afternoon (the step seed's clock),
+ * so Imran's "before 4 o'clock today" is always still ahead. The phone's
+ * calls and Sarah's email are timed from it, never from the real time. */
+export const L5_CLOCK = "14:10";
+const L5_NOW = (() => {
+  const d = new Date(practiceDay(NOW));
+  const [h, m] = L5_CLOCK.split(":").map(Number);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime();
+})();
+
 export const VM_KENT: Voicemail = {
   id: "vm-kent-bakery",
   name: "Imran Ahmed",
   company: "Kent Bakery",
   number: "0116 496 0738",
-  at: NOW - 18 * 60_000,
+  at: L5_NOW - 18 * 60_000,
   seconds: 27,
   heard: false,
   lines: [
@@ -322,7 +335,7 @@ export const VM_HARLOW: Voicemail = {
   name: "Tom Hale",
   company: "Harlow Packaging",
   number: "01632 960 552",
-  at: NOW - 6 * 60_000,
+  at: L5_NOW - 6 * 60_000,
   seconds: 25,
   heard: false,
   lines: [
@@ -334,10 +347,10 @@ export const VM_HARLOW: Voicemail = {
   ],
 };
 export const CALLS: CallRecord[] = [
-  { id: "call-sarah-am", name: "Sarah Patel", company: "Warehouse, ext 412", number: "412", at: NOW - 3.2 * 3_600_000, way: "out", seconds: 48 },
-  { id: "call-kentflour", name: "Kent Flour Mills", company: "Kent Flour Mills", number: "01632 960 870", at: NOW - 2.6 * 3_600_000, way: "in", seconds: 131 },
-  { id: "call-missed-kent", name: "Imran Ahmed", company: "Kent Bakery", number: "0116 496 0738", at: NOW - 19 * 60_000, way: "missed", seconds: 0 },
-  { id: "call-missed-tom", name: "Tom Hale", company: "Harlow Packaging", number: "01632 960 552", at: NOW - 7 * 60_000, way: "missed", seconds: 0 },
+  { id: "call-sarah-am", name: "Sarah Patel", company: "Warehouse, ext 412", number: "412", at: L5_NOW - 3.2 * 3_600_000, way: "out", seconds: 48 },
+  { id: "call-kentflour", name: "Kent Flour Mills", company: "Kent Flour Mills", number: "01632 960 870", at: L5_NOW - 2.6 * 3_600_000, way: "in", seconds: 131 },
+  { id: "call-missed-kent", name: "Imran Ahmed", company: "Kent Bakery", number: "0116 496 0738", at: L5_NOW - 19 * 60_000, way: "missed", seconds: 0 },
+  { id: "call-missed-tom", name: "Tom Hale", company: "Harlow Packaging", number: "01632 960 552", at: L5_NOW - 7 * 60_000, way: "missed", seconds: 0 },
 ];
 
 /* ── emails ────────────────────────────────────────────────────────── */
@@ -418,14 +431,14 @@ export const MAIL_CAFE: Message = msg({
   from: P.sarah,
   subject: "Bright Cafe samples: new day",
   time: NOW - 12 * 60_000,
-  body: `Hi Jordan,\n\nBright Cafe are closed on ${D1_SAYS} for a refit, so the samples can't go then. Can you move the collection (${CAFE.ref}) to ${D2_SAYS}? Everything else the same. Send me the new tracking number when it's done, so I can tell them.\n\nThanks,\nSarah\n\n${SIG.sarah}`,
+  body: `Hi Jordan,\n\nBright Cafe are closed on ${D2_SAYS} for a refit, and that is the day the samples are due to arrive. Can you move the collection (${CAFE.ref}) to ${D2_SAYS}, so they arrive on ${D3_SAYS}? Everything else the same. Send me the new tracking number when it's done, so I can tell them.\n\nThanks,\nSarah\n\n${SIG.sarah}`,
 });
 
 export const MAIL_PHONE: Message = msg({
   id: "m10-sarah-floor",
   from: P.sarah,
   subject: "On the floor this afternoon",
-  time: NOW - 2.5 * 3_600_000,
+  time: L5_NOW - 2.5 * 3_600_000,
   unread: false,
   body: `Hi,\n\nI'm on the warehouse floor doing the stock count all afternoon, so my calls come through to your desk phone. If anyone leaves a message for me, email it to me: I'll see it on my phone.\n\nThanks,\nSarah\n\n${SIG.sarah}`,
 });

@@ -74,7 +74,10 @@ export function createCourierController(b: CourierBase) {
   };
 
   function setField<K extends FormField>(id: string, field: K, value: CourierForm[K]) {
+    const had = view(id)?.errors ?? [];
     patchView(id, (c) => ({ ...c, form: { ...c.form, [field]: value }, errors: c.errors.filter((x) => x.field !== field) }));
+    /* the lesson stops showing an error the page no longer shows */
+    if (had.some((x) => x.field === field)) emit({ type: "courierFormFixed", left: had.find((x) => x.field !== field)?.message ?? null });
   }
 
   /** Deliver an email from Hopwell to Jordan's Inbox, a moment later. */

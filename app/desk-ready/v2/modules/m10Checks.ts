@@ -13,7 +13,7 @@
  * only one may be live. A phone message must say who, from where, the
  * number to ring, what they want and by when, to the person it is for. */
 
-import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
+import { type CheckResult, type StepCtx, fail, pass, pending, quiet } from "../shell/sim";
 import type { CellOut, SheetOut, WorkbookOut } from "../win11/excel/workbook";
 import { pathFromUrl } from "../win11/edge/edgeController";
 import { money, pence } from "../win11/edge/paper";
@@ -23,7 +23,7 @@ import type { CourierBooking, LeaveRequest } from "../win11/web/webState";
 import type { Voicemail } from "../win11/teams/tmState";
 import type { SendPreview } from "../win11/types";
 import { andList, asSent, bodyReason, composeHold, composeStep, lastHeld, recipientsReason, type ComposeSpec, type Say, type Sent } from "./m1Checks";
-import { cellAt, changedCells, dateReason, nice, numberReason, of, openBook, sheetOf, strayReason, textReason } from "./xlChecks";
+import { cellAt, changedCells, dateReason, evs, nice, numberReason, of, openBook, sheetOf, strayReason, textReason } from "./xlChecks";
 import { formulaInfo, near } from "./xlMaths";
 import * as D from "./m10Data";
 
@@ -385,7 +385,14 @@ export function colFillStep(spec: ColFillSpec) {
     const stray = changedCells(book, spec.start, [...own, ...(spec.allow ?? [])]);
     const last = spec.rows[spec.rows.length - 1];
     const over = stray.filter((s) => s.addr.replace(/\d+/, "") === spec.col && Number(s.addr.replace(/[A-Z]+/, "")) > last);
-    if (over.length) return fail(`${andList(over.map((s) => s.addr))} ${over.length > 1 ? "have" : "has"} been changed too: ${over[0].addr === `${spec.col}${last + 1}` ? "that is the Total row, which adds the days up by itself" : "there is no day on that row"}. The days end at row ${last}, ${spec.lastWhat}. Press Ctrl+Z, then fill down only as far as row ${last}.`);
+    if (over.length) {
+      /* Undo is gone after a reload, so also say how to put each cell back by hand */
+      const back = over.map((s) => {
+        const was = cellAt(sheetOf(spec.start, spec.sheet), s.addr)?.raw;
+        return was ? `click ${s.addr} and type ${was} back in` : `click ${s.addr} and press Delete`;
+      });
+      return fail(`${andList(over.map((s) => s.addr))} ${over.length > 1 ? "have" : "has"} been changed too: ${over[0].addr === `${spec.col}${last + 1}` ? "that is the Total row, which adds the days up by itself" : "there is no day on that row"}. The days end at row ${last}, ${spec.lastWhat}. Press Ctrl+Z and fill down only as far as row ${last}, or ${andList(back)}.`);
+    }
     if (stray.length && (edits.length || filled.length)) return fail(strayReason(book, spec.start, stray));
     const empty: number[] = [];
     const typed: number[] = [];
@@ -432,7 +439,7 @@ export function colFillStep(spec: ColFillSpec) {
     if (typed.length) return fail(`${andList(typed.map((r) => `${spec.col}${r}`))} ${typed.length > 1 ? "have numbers" : "has a number"} typed in. Work it out with a formula, so it stays right if a time changes: put ${spec.model} in ${spec.col}${first}, then fill it down.`);
     if (bad.length) return fail(bad[0].why);
     if (empty.length === spec.rows.length) return pending();
-    if (empty.length === spec.rows.length - 1 && empty[0] === first + 1) return pending(`${spec.col}${first} is right. Now fill it down to row ${last}, ${spec.lastWhat}: drag the small square at the corner of ${spec.col}${first}, or double-click it.`);
+    if (empty.length === spec.rows.length - 1 && empty[0] === first + 1) return pending(`${spec.col}${first} is right. Now fill it down to row ${last}, ${spec.lastWhat}: drag the small square at the corner of ${spec.col}${first} down to ${spec.col}${last}.`);
     if (empty.length) return filled.length ? fail(`${andList(empty.map((r) => `${spec.col}${r}`))} ${empty.length > 1 ? "are" : "is"} still empty: the fill stopped short. Drag the small square at the corner of ${spec.col}${first} down to row ${last}, ${spec.lastWhat}.`) : pending();
     if (!filled.length && edits.filter((e) => e.addr.startsWith(spec.col)).length > 2) return pass(`Right on every day. Next time, fill it down: one drag instead of ${spec.rows.length} formulas.`);
     return pass(spec.note);
@@ -508,14 +515,14 @@ export function leaveReason(r: LeaveRequest, ctx: StepCtx): string | null {
   if (clash.length) {
     const c = clash[0];
     const off = team.find((t) => t.who === c.who);
-    return `Your request for ${span(r)} clashes with ${c.who}, who is off on ${dayList(c.days)}${off && off.status !== "approved" ? " (asked for already)" : ""}. Only one of the office team can be off at a time. Cancel it under My requests, then ask for ${want}.`;
+    return `Your request for ${span(r)} clashes with ${c.who}, who is off on ${dayList(c.days)}${off && off.status !== "approved" ? " (asked for already)" : ""}. Only one of the office team can be off at a time. Cancel it under Your requests, then ask for ${want}.`;
   }
   const balance = web?.balance ?? D.HOL_BALANCE;
-  if (r.days > balance) return `That is ${r.days} days, and you have ${balance} left this year. Cancel it under My requests, then ask for 3 days: ${want}.`;
+  if (r.days > balance) return `That is ${r.days} days, and you have ${balance} left this year. Cancel it under Your requests, then ask for 3 days: ${want}.`;
   if (r.from !== D.HOL_FROM || r.to !== D.HOL_TO) {
     const days = workingDays(r.from, r.to).length;
-    if (days !== 3) return `That is ${days} day${days === 1 ? "" : "s"} (${span(r)}). Daniel said three days in a row. Cancel it under My requests, then ask for ${want}.`;
-    return `You asked for ${span(r)}. Daniel said the week of ${longDay(D.HOL_MON)}, and Kai is off on the Monday and Tuesday, so the three days that are free are ${want}. Cancel it under My requests, then ask for those.`;
+    if (days !== 3) return `That is ${days} day${days === 1 ? "" : "s"} (${span(r)}). Daniel said three days in a row. Cancel it under Your requests, then ask for ${want}.`;
+    return `You asked for ${span(r)}. Daniel said the week of ${longDay(D.HOL_MON)}, and Kai is off on the Monday and Tuesday, so the three days that are free are ${want}. Cancel it under Your requests, then ask for those.`;
   }
   return null;
 }
@@ -531,8 +538,8 @@ export function holidayStep() {
     }
     const right = reqs.filter((r) => leaveReason(r, ctx) === null);
     const wrong = reqs.filter((r) => leaveReason(r, ctx) !== null);
-    if (right.length > 1) return fail(`You have asked for ${span(right[0])} ${right.length} times. Emma in HR would have to sort out ${right.length} requests for the same days: cancel the extra under My requests.`);
-    if (right.length === 1 && wrong.length) return fail(`Your request for ${span(wrong[0])} is still live as well. ${leaveReason(wrong[0], ctx)!.replace(/ Cancel it under My requests, then ask for.*$/, "")} Cancel it under My requests, so only ${span(right[0])} is left.`);
+    if (right.length > 1) return fail(`You have asked for ${span(right[0])} ${right.length} times. Emma in HR would have to sort out ${right.length} requests for the same days: cancel the extra under Your requests.`);
+    if (right.length === 1 && wrong.length) return fail(`Your request for ${span(wrong[0])} is still live as well. ${leaveReason(wrong[0], ctx)!.replace(/ Cancel it under Your requests, then ask for.*$/, "")} Cancel it under Your requests, so only ${span(right[0])} is left.`);
     if (right.length === 1) return pass();
     return fail(leaveReason(wrong[wrong.length - 1], ctx)!);
   };
@@ -661,8 +668,11 @@ export function returnStep() {
     if (s) return fail(s);
     const live = mine(ctx).filter(booked);
     if (!of(ctx, "courierBooked").length && !live.length) {
-      const err = of(ctx, "courierFormError").pop();
-      return err ? pending(err.message) : pending();
+      /* the page's own list of problems: one fixed since goes from here too */
+      const err = evs(ctx).filter((e) => e.type === "courierFormError" || e.type === "courierFormFixed").pop();
+      if (!err) return pending();
+      if (err.type === "courierFormError") return pending(err.message);
+      return err.type === "courierFormFixed" && err.left ? pending(err.left) : quiet();
     }
     const right = live.filter((b) => returnReason(b) === null);
     const wrong = live.filter((b) => returnReason(b) !== null);
@@ -697,7 +707,7 @@ const cafeNew = (ctx: StepCtx) => mine(ctx).filter((b) => booked(b) && b.deliver
 /** Why a rebooking of the samples is not the same job on the new day, or null. */
 export function cafeReason(b: CourierBooking): string | null {
   const c = D.CAFE;
-  if (b.date !== D.D2) return b.date === D.D1 ? `${b.ref} is still for ${D.D1_SAYS}, when Bright Cafe are closed. Sarah asked for ${D.D2_SAYS}.` : `${b.ref} is for ${shortDay(b.date)}. Sarah asked for ${D.D2_SAYS}.`;
+  if (b.date !== D.D2) return b.date === D.D1 ? `${b.ref} is still collected on ${D.D1_SAYS}, so it would arrive on ${D.D2_SAYS}, when Bright Cafe are closed. Sarah asked for a collection on ${D.D2_SAYS}.` : `${b.ref} is for ${shortDay(b.date)}. Sarah asked for ${D.D2_SAYS}.`;
   if (b.collect.name !== c.collect.name) return `${b.ref} is collected from ${b.collect.name.replace(/^Northfield Supplies, /, "")}. The samples are at Reception, as before: everything else stays the same.`;
   if (b.parcels !== c.parcels || b.weightKg !== c.weightKg) return `${b.ref} is ${b.parcels} x ${b.weightKg} kg. The samples are 1 parcel of 4 kg, as before: everything else stays the same.`;
   if (b.size !== c.size) return `${b.ref} is ${sizeOf(b.size)?.label}. The samples were Small: everything else stays the same.`;

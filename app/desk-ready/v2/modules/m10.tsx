@@ -408,7 +408,9 @@ const m10: ModuleDefV2 = {
           kind: "order",
           q: "Put a phone message in a sensible order for the email.",
           items: ["Who rang, and from where", "What they want", "By when", "The number to ring back"],
-          why: "Who and what first, so the reader knows if it is urgent; then how to answer.",
+          /* the order the Do it steps say it in is just as good */
+          also: [["Who rang, and from where", "The number to ring back", "What they want", "By when"]],
+          why: "Who rang comes first, so the reader knows who it is from, then what they want and by when. The number to ring back can go straight after who rang, or at the end.",
         },
         {
           kind: "choice",
