@@ -75,6 +75,13 @@ export type PracticeProps<P extends Practise = Practise> = {
   onBack: () => void;
   /* Where the shell's Course link and a finished showpiece go. */
   exitHref: string;
+  /* Only for a practice that draws its own shell (registry ownsShell: the
+   * Module 2 inbox): the player's top-bar buttons (Notes, Key card) for its
+   * Workstation's `actions`, and their drawers and save toast for its
+   * `overlay`. Every other practice gets neither: the player's own shell
+   * carries them. */
+  actions?: ReactNode;
+  overlay?: ReactNode;
 };
 
 export type PracticeComponent<P extends Practise = Practise> = ComponentType<PracticeProps<P>>;

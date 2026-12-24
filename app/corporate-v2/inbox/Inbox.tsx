@@ -48,8 +48,11 @@ const HOW: Record<AppId, (m: Msg) => ReactNode> = {
 const WHAT: Record<AppId, string> = { outlook: "Email", teams: "Teams message", phone: "Text" };
 
 /* onDone: when the inbox runs inside the course player, the result's
- * button hands control back instead of going to the showpiece start. */
-export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () => void; exitHref?: string; learnerName?: string } = {}) {
+ * button hands control back instead of going to the showpiece start.
+ * actions and overlay: the player's top-bar buttons (Notes) and their
+ * drawers, in the same places as on every other module (UAT 12-24). The
+ * standalone showpiece has neither. */
+export default function Inbox({ onDone, exitHref, learnerName, actions, overlay }: { onDone?: () => void; exitHref?: string; learnerName?: string; actions?: ReactNode; overlay?: ReactNode } = {}) {
   const me = useMemo(() => learnerOf(learnerName), [learnerName]);
   const router = useRouter();
   const [picks, setPicks] = useState<Picks>({});
@@ -337,6 +340,8 @@ export default function Inbox({ onDone, exitHref, learnerName }: { onDone?: () =
       at={MSGS.filter((x) => isDone(x, picks[x.i])).length}
       exitHref={exitHref ?? START}
       resizable
+      actions={actions}
+      overlay={overlay}
       coach={
         <Coach eyebrow={eyebrow} title={title} task={task} rules={rules} hint={`${MSGS.filter((x) => isDone(x, picks[x.i])).length} of ${MSGS.length} sorted`} next={next}>
           {verdict && (

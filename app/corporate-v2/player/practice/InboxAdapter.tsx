@@ -12,7 +12,8 @@ import type { PracticeProps } from "./types";
  * manifest and draws its own Workstation and coach, so the player renders
  * it alone (registry: ownsShell). Its result button ("Continue to Prove",
  * shown only once all eight are sorted with a tell named for every phish)
- * calls onDone, and its Course link goes to the player's exit. */
+ * calls onDone, and its Course link goes to the player's exit. The
+ * player's top-bar buttons (Notes) and their drawers go into its shell. */
 
 const M2_PRACTISE = (() => {
   const block = AWARENESS_MODULE_2.tracks.general ?? Object.values(AWARENESS_MODULE_2.tracks)[0];
@@ -25,10 +26,10 @@ export function isShowpieceInbox(pr: Practise): boolean {
   return pr === M2_PRACTISE || JSON.stringify(pr.messages) === JSON.stringify(M2_PRACTISE.messages);
 }
 
-export default function InboxAdapter({ onComplete, exitHref, learnerName }: PracticeProps<InboxPractise>) {
+export default function InboxAdapter({ onComplete, exitHref, learnerName, actions, overlay }: PracticeProps<InboxPractise>) {
   return (
     <div className="cvp-contents">
-      <Inbox onDone={() => onComplete({})} exitHref={exitHref} learnerName={learnerName} />
+      <Inbox onDone={() => onComplete({})} exitHref={exitHref} learnerName={learnerName} actions={actions} overlay={overlay} />
     </div>
   );
 }
