@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { T } from "./tokens";
 import type { LabProps } from "./types";
 import SyntaxHelp from "./SyntaxHelp";
+import { TYPE_MS, usePrefersReducedMotion } from "./motion";
 import { complete, promptFor, run, saveFile, type Machine, type NanoOpen } from "./linuxSim";
 import {
   firstTenMinutes, lockingTheDoor, readingTheDiary, tickTasks, whatIsRunning, whoTouchesWhat,
@@ -56,6 +57,7 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
   const [wrong, setWrong] = useState<Record<string, number[]>>({});
   const [nano, setNano] = useState<(NanoOpen & { text: string; msg: string; dirty: boolean; warned: boolean }) | null>(null);
   const fired = useRef(false);
+  const reduced = usePrefersReducedMotion();
 
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -112,6 +114,7 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
     const m0 = machineRef.current;
     const { machine: m, result } = run(m0, raw);
     commitMachine(m);
+    stopTyping();
     setInput("");
     setHistIdx(null);
     if (result.clear) {
@@ -124,6 +127,7 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") stopTyping();
     const hist = machineRef.current.history;
     if (e.key === "ArrowUp") {
       if (!hist.length) return;
@@ -168,10 +172,24 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
     setHints(hintsRef.current);
   };
 
+  /* "Type it for me" types the command into the box where the learner can
+   * watch it (instantly under reduced motion). It never presses Enter: running
+   * it stays the learner's own step. Typing in the box stops it. */
+  const typing = useRef<number | null>(null);
+  const stopTyping = () => { if (typing.current) { window.clearInterval(typing.current); typing.current = null; } };
+  useEffect(() => stopTyping, []);
   const typeIt = (line: string) => {
-    setInput(line);
+    stopTyping();
     setHistIdx(null);
     focusInput();
+    if (reduced) { setInput(line); return; }
+    let k = 0;
+    setInput("");
+    typing.current = window.setInterval(() => {
+      k += 1;
+      setInput(line.slice(0, k));
+      if (k >= line.length) stopTyping();
+    }, TYPE_MS);
   };
 
   const answer = (t: LinuxTask, choice: number) => {
@@ -317,6 +335,7 @@ export default function LinuxTerminalLab({ scenario, onDidTry }: LabProps & { sc
                   className="lxt-input"
                   value={input}
                   onChange={(e) => {
+                    stopTyping();
                     setInput(e.target.value);
                     setHistIdx(null);
                   }}
