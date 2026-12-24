@@ -48,7 +48,8 @@ export default function FluentHome({
    * modules. Absent on edition 1, which stays as it was. */
   library?: { changeHref: string };
   /* AI Fluent edition 3: finished the earlier course (nine modules) before
-   * moving to the library. Their certificate from it stays in reach. */
+   * moving to the library. Their certificate from it stays in reach, and
+   * once the library is finished too, the library's has the main card. */
   earlierCertificate?: boolean;
 }) {
   const c = COURSES["ai-fluent"];
@@ -201,12 +202,12 @@ export default function FluentHome({
         <aside className="fh-side">
           <FluentToolCard tool={tool} href={FLUENT_TOOL_CHANGE} />
 
-          {earlierCertificate && mood !== "complete" && (
+          {earlierCertificate && (
             <div className="fh-box" data-kind="earlier">
-              <span className="fh-lab">Your certificate</span>
+              <span className="fh-lab">{mood === "complete" ? `${c.name} (earlier course)` : "Your certificate"}</span>
               <h4>You finished the earlier course</h4>
-              <p>Your certificate from it is still yours, with the same date and serial number. The modules on this page are new, and open to you too.</p>
-              <p className="fh-more"><Link href={`${c.base}/certificate`} className="fh-linkish">Open your certificate</Link></p>
+              <p>Your certificate from it is still yours, with the same date and serial number.{mood === "complete" ? "" : " The modules on this page are new, and open to you too."}</p>
+              <p className="fh-more"><Link href={`${c.base}/certificate?c=earlier`} className="fh-linkish">{mood === "complete" ? "Open your earlier certificate" : "Open your certificate"}</Link></p>
             </div>
           )}
 

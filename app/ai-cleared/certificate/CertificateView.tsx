@@ -9,6 +9,7 @@ import { sheetAccreditation } from "@/app/lib/nightCertificate";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
 import { courseNoteFor } from "../engine/courseNote";
 import { certificateEditionOf } from "@/app/ai-fluent/library/editions";
+import { libraryCertificateFor, librarySheet } from "@/app/lib/fluentLibraryCertificate";
 import LightTable, { type LightTableLook } from "./LightTable";
 
 const LOOK: Record<CertifiedCourseSlug, LightTableLook> = { "ai-cleared": "cleared", "ai-fluent": "fluent", "cyber-awareness": "awareness" };
@@ -23,8 +24,13 @@ const LOOK: Record<CertifiedCourseSlug, LightTableLook> = { "ai-cleared": "clear
  * The page is the round 6 "Light Table" (LightTable.tsx) with the Night
  * foil certificate on it, drawn from the same sheet as the PDF
  * (sheetForEnrolment); the gates, the lookups and the facts are the
- * database's. */
-export default async function CertificateView({ course }: { course: CertifiedCourseSlug }) {
+ * database's.
+ *
+ * AI Fluent edition 3 (finished the earlier course, moved to the library)
+ * can hold two: the earlier course's, and the library's once that is
+ * finished too (fluentLibraryCertificate.ts). Both are offered, each by
+ * its label; the library's shows unless `which` is "earlier". */
+export default async function CertificateView({ course, which }: { course: CertifiedCourseSlug; which?: string }) {
   const c = COURSES[course];
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${c.base}/certificate`)}`);
@@ -38,6 +44,45 @@ export default async function CertificateView({ course }: { course: CertifiedCou
    * the course, where completion is shown module by module. */
   const issued = await issueCertificate(enrolment.id);
   if (!issued.ok) redirect(c.home);
+
+  const libraryCert = course === "ai-fluent" ? await libraryCertificateFor({ userId: session.user.id, edition: enrolment.edition, modules: enrolment.modules }) : null;
+  const earlierAsked = which === "earlier";
+  const switcher = libraryCert
+    ? [
+        { label: c.name, href: `${c.base}/certificate`, current: !earlierAsked },
+        { label: `${c.name} (earlier course)`, href: `${c.base}/certificate?c=earlier`, current: earlierAsked },
+      ]
+    : undefined;
+  if (libraryCert && !earlierAsked) {
+    const libFirm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
+    const libSheet = librarySheet(enrolment, holder, libraryCert);
+    const libCopy = certCopyFor("ai-fluent", { edition: 2, completedAt: libraryCert.completedAt, issuedAt: libraryCert.issuedAt, modules: enrolment.modules });
+    return (
+      <LightTable
+        look={LOOK[course]}
+        name={c.name}
+        brand={c.brand}
+        doneName={c.doneName}
+        base={c.home}
+        holder={holder}
+        firm={libFirm}
+        email={enrolment.user.email}
+        facts={libSheet.facts}
+        serial={libraryCert.serial}
+        valid={libraryCert.expiresAt > new Date()}
+        sheet={{ ...libSheet, accreditation: sheetAccreditation(accreditationsFor(course)) }}
+        listed={libSheet.listed?.items}
+        lead="The core, your chosen modules and the final assessment, all passed. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
+        note={`Valid for twelve months from the day it was issued.${libFirm ? " Every module you finished is on your record." : ""}`}
+        download={`/api/ai-cleared/certificate?course=${course}&c=library`}
+        emailPost={{ url: "/api/ai-cleared/certificate", body: { course, c: "library" } }}
+        foot={[courseNoteFor(true)]}
+        ask={{ label: "Questions about your seat:", address: "admissions@algorithmx.co.uk" }}
+        fine={[libCopy.fine]}
+        switcher={switcher}
+      />
+    );
+  }
 
   const valid = issued.expiresAt > new Date();
   /* Each course's own rule (certCopyFor): AI Fluent's edition 2 names the
@@ -77,6 +122,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       foot={[courseNoteFor(library)]}
       ask={{ label: "Questions about your seat:", address: "admissions@algorithmx.co.uk" }}
       fine={[copy.fine]}
+      switcher={switcher}
     />
   );
 }

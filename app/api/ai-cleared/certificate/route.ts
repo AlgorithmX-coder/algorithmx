@@ -7,6 +7,7 @@ import { renderCertificatePdf } from "@/app/lib/certificateSheet";
 import { enrolmentHolder, sheetForEnrolment } from "@/app/lib/enrolmentCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
+import { libraryCertificateFor, librarySheet } from "@/app/lib/fluentLibraryCertificate";
 
 /* GET  /api/ai-cleared/certificate?course=   the PDF, for the signed-in holder
  * POST /api/ai-cleared/certificate            the holder's certificate and, with
@@ -15,7 +16,9 @@ import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/cours
  * paper. Every course issues a certificate once the server has recorded
  * the enrolment complete (owner, 2026-12-08). Anyone without one is told
  * so. The paper is the Night foil certificate (certificateSheet.ts), from
- * the same sheet the certificate screen shows (enrolmentCertificate.ts). */
+ * the same sheet the certificate screen shows (enrolmentCertificate.ts).
+ * `c=library` (AI Fluent only): the learner's second certificate, the
+ * library's, for edition 3 (fluentLibraryCertificate.ts). */
 
 /* What a learner with no certificate is told, by either verb. */
 function noCertificate(reason: "not-complete" | "not-found" | "not-issued") {
@@ -38,10 +41,38 @@ function courseOf(v: unknown): CertifiedCourseSlug {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
-  const body = (await req.json().catch(() => ({}))) as { email?: boolean; course?: string };
+  const body = (await req.json().catch(() => ({}))) as { email?: boolean; course?: string; c?: string };
   const course = courseOf(body.course);
   const enrolment = await getEnrolment(session.user.id, course);
   if (!enrolment) return Response.json({ error: "No enrolment." }, { status: 403 });
+
+  if (course === "ai-fluent" && body.c === "library") {
+    const lib = await libraryCertificateFor({ userId: session.user.id, edition: enrolment.edition, modules: enrolment.modules });
+    if (!lib) return noCertificate("not-complete");
+    let emailed = false;
+    let emailError: string | undefined;
+    if (body.email && enrolment.user.email) {
+      try {
+        await emailCertificate({
+          to: enrolment.user.email,
+          holder: enrolmentHolder(enrolment),
+          firm: isIndividualLearnersOrg(enrolment.org) ? "" : enrolment.org.name,
+          serial: lib.serial,
+          expiresAt: lib.expiresAt,
+          origin: originOf(req),
+          course,
+          /* the library's words */
+          edition: 2,
+        });
+        emailed = true;
+      } catch (err) {
+        console.error("[ai-cleared/certificate] library email failed", err instanceof Error ? err.message : err);
+        await opsAlert({ what: "A certificate email did not send", detail: { serial: lib.serial, to: enrolment.user.email, firm: enrolment.org.name, course }, error: err });
+        emailError = "The email could not be sent just now. The download still works.";
+      }
+    }
+    return Response.json({ ok: true, serial: lib.serial, issuedAt: lib.issuedAt, expiresAt: lib.expiresAt, score: lib.score, emailed, emailError });
+  }
 
   const issued = await issueCertificate(enrolment.id);
   if (!issued.ok) return noCertificate(issued.reason);
@@ -73,21 +104,32 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
-  const course = courseOf(new URL(req.url).searchParams.get("course"));
+  const params = new URL(req.url).searchParams;
+  const course = courseOf(params.get("course"));
   const enrolment = await getEnrolment(session.user.id, course);
   if (!enrolment) return Response.json({ error: "No enrolment." }, { status: 403 });
-  const issued = await issueCertificate(enrolment.id);
-  if (!issued.ok) return noCertificate(issued.reason);
 
   const c = COURSES[course];
   const holder = enrolmentHolder(enrolment);
-  const bytes = renderCertificatePdf(sheetForEnrolment(course, enrolment, issued));
+  let bytes: ReturnType<typeof renderCertificatePdf>;
+  let serial: string;
+  if (course === "ai-fluent" && params.get("c") === "library") {
+    const lib = await libraryCertificateFor({ userId: session.user.id, edition: enrolment.edition, modules: enrolment.modules });
+    if (!lib) return noCertificate("not-complete");
+    bytes = renderCertificatePdf(librarySheet(enrolment, holder, lib));
+    serial = lib.serial;
+  } else {
+    const issued = await issueCertificate(enrolment.id);
+    if (!issued.ok) return noCertificate(issued.reason);
+    bytes = renderCertificatePdf(sheetForEnrolment(course, enrolment, issued));
+    serial = issued.serial;
+  }
 
   const safe = holder.replace(/[^a-zA-Z0-9-_]+/g, "_");
   return new Response(bytes, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${c.name.replace(/\s+/g, "-")}-${safe}-${issued.serial}.pdf"`,
+      "Content-Disposition": `attachment; filename="${c.name.replace(/\s+/g, "-")}-${safe}-${serial}.pdf"`,
       "Cache-Control": "no-store",
     },
   });

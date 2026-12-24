@@ -7,6 +7,7 @@ import { FIRM_THRESHOLD, newInviteToken, seatsLeft, sendAdminWelcome } from "@/a
 import { checkFirmSeats } from "@/app/lib/firmSeats";
 import { modulesProgress } from "@/app/lib/courseProgress";
 import { certificateEditionOf } from "@/app/ai-fluent/library/editions";
+import { libraryCertificateBySerial } from "@/app/lib/fluentLibraryCertificate";
 import { CLEARED_FIVE_MODULES, clearedEdition } from "@/app/lib/aiClearedCertificate";
 import { COURSES, courseByKey, corporateCourse, courseOfSerial, isCourseSlug, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
@@ -253,7 +254,14 @@ export async function lookup(q: string): Promise<LookupHit[]> {
   if (!s) return [];
   if (/^AX[CFW]-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(s)) {
     const c = await prisma.certificate.findUnique({ where: { serial: s.toUpperCase() }, include: { org: true, enrolment: { include: { user: true, modules: true, product: { select: { slug: true } } } } } });
-    if (!c) return [];
+    if (!c) {
+      /* AI Fluent's second certificate, the library's, for a learner who
+         finished the earlier course first (fluentLibraryCertificate.ts) */
+      const lib = await libraryCertificateBySerial(s.toUpperCase());
+      if (!lib) return [];
+      const e = lib.enrolment;
+      return [{ kind: "certificate", course: "ai-fluent", name: e.user.name, email: e.user.email, firm: e.org.name, firmSlug: e.org.slug, serial: lib.cert.serial, score: lib.cert.score, issuedAt: lib.cert.issuedAt.toISOString(), expiresAt: lib.cert.expiresAt.toISOString(), status: "cleared", modulesDone: modulesProgress("ai-fluent", 2, e.modules).total }];
+    }
     const course = courseOfSerial(c.serial)?.slug ?? (c.enrolment.product.slug === "ai-fluent" ? "ai-fluent" : "ai-cleared");
     /* An AI Cleared certificate earned on the five modules says five (clearedEdition).
        An AI Fluent one counts the modules of the course it was earned on:
