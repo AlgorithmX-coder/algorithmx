@@ -7,12 +7,15 @@ const m = vi.hoisted(() => ({
   seats: [] as unknown[],
   enrolments: [] as unknown[],
   certificate: null as unknown,
+  courseCertificate: null as unknown,
+  fluentEnrolment: null as unknown,
 }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     seat: { findMany: vi.fn(async () => m.seats) },
-    enrolment: { findMany: vi.fn(async () => m.enrolments) },
+    enrolment: { findMany: vi.fn(async () => m.enrolments), findFirst: vi.fn(async () => m.fluentEnrolment) },
     certificate: { findUnique: vi.fn(async () => m.certificate) },
+    courseCertificate: { findUnique: vi.fn(async () => m.courseCertificate) },
   },
 }));
 
@@ -49,6 +52,8 @@ beforeEach(() => {
   m.seats = [];
   m.enrolments = [];
   m.certificate = null;
+  m.courseCertificate = null;
+  m.fluentEnrolment = null;
 });
 
 const lines = (hits: Awaited<ReturnType<typeof lookup>>) => hits.map((h) => lookupCourseLine(h));
@@ -140,5 +145,19 @@ describe("staff lookup by certificate serial", () => {
     };
     const [hit] = await lookup("AXF-EEEE-FFFF");
     expect(hit).toMatchObject({ kind: "certificate", course: "ai-fluent", serial: "AXF-EEEE-FFFF", modulesDone: 9 });
+  });
+
+  it("finds an AI Fluent library certificate (the second one, for edition 3)", async () => {
+    m.courseCertificate = { serial: "AXF-LLLL-MMMM", course: "ai-fluent-library", userId: "u1", completedAt: day, issuedAt: day };
+    m.fluentEnrolment = { org: ORG, user: { name: "Sam Taylor", email: EMAIL }, modules: [{ module: 401, completedAt: day, proveScore: 4, proveTotal: 5 }] };
+    const [hit] = await lookup("axf-llll-mmmm");
+    expect(hit).toMatchObject({ kind: "certificate", course: "ai-fluent", serial: "AXF-LLLL-MMMM", firm: "Example Ltd", score: 80, status: "cleared", modulesDone: 10 });
+    expect(hit.expiresAt).toBe(new Date("2027-12-01T10:00:00Z").toISOString());
+  });
+
+  it("an unknown serial, or another course's certificate under that serial, finds nothing", async () => {
+    expect(await lookup("AXF-NONE-0000")).toEqual([]);
+    m.courseCertificate = { serial: "AXF-PPPP-QQQQ", course: "pro", userId: "u1", completedAt: day, issuedAt: day };
+    expect(await lookup("AXF-PPPP-QQQQ")).toEqual([]);
   });
 });

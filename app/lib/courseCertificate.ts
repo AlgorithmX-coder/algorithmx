@@ -31,6 +31,10 @@ import type { CertificateSheet } from "@/app/lib/nightCertificate";
  * earned, gets the same refusal, so the answer never says whether a pupil
  * exists. Server only. */
 
+/* The table also holds one key this file never reads: "ai-fluent-library",
+ * AI Fluent's second certificate for a learner who finished the earlier
+ * course (fluentLibraryCertificate.ts). Everything here asks for its own
+ * keys only, so the two never meet. */
 export type CourseCertificateKey = "pro" | "explorers" | "ops" | "desk-ready";
 
 export interface CourseCertificateDef {

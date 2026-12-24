@@ -78,6 +78,10 @@ export interface LightTableProps {
   ask: { label: string; address: string };
   /** The small print, under the certificate. */
   fine: string[];
+  /** A learner with more than one certificate for this course (AI Fluent:
+   *  the earlier course's and the library's): each by its label, the one
+   *  shown marked current. Absent for everyone else. */
+  switcher?: { label: string; href: string; current: boolean }[];
 }
 
 /* ── marks ── */
@@ -183,6 +187,11 @@ export default function LightTable(p: LightTableProps) {
 
       <main className="lt-main lt-wrap">
         <div className="lt-col">
+          {p.switcher?.length ? (
+            <nav className="lt-switch lt-rise" style={{ "--d": ".2s" } as React.CSSProperties} aria-label="Your certificates">
+              {p.switcher.map((s) => (s.current ? <span key={s.href} aria-current="page">{s.label}</span> : <Link key={s.href} href={s.href}>{s.label}</Link>))}
+            </nav>
+          ) : null}
           <span className="lt-eyebrow lt-rise"><i aria-hidden="true" />{p.valid ? "Course complete" : "Certificate expired"}</span>
           <h1 className="lt-h1 lt-rise" style={{ "--d": ".26s" } as React.CSSProperties}>You are <span className="acc">{p.doneName}</span>, {p.holder}.</h1>
           <p className="lt-lead lt-rise" style={{ "--d": ".32s" } as React.CSSProperties}>{p.lead}</p>
