@@ -8,7 +8,7 @@ import { accreditationsFor } from "@/app/lib/accreditation";
 import { sheetAccreditation } from "@/app/lib/nightCertificate";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
 import { courseNoteFor } from "../engine/courseNote";
-import { editionOf } from "@/app/ai-fluent/library/editions";
+import { certificateEditionOf } from "@/app/ai-fluent/library/editions";
 import LightTable, { type LightTableLook } from "./LightTable";
 
 const LOOK: Record<CertifiedCourseSlug, LightTableLook> = { "ai-cleared": "cleared", "ai-fluent": "fluent", "cyber-awareness": "awareness" };
@@ -44,7 +44,8 @@ export default async function CertificateView({ course }: { course: CertifiedCou
    * modules passed, AI Cleared says five or seven by what was done by the
    * completion date, everything else the course's own words. */
   const copy = certCopyFor(course, { edition: enrolment.edition, completedAt: enrolment.completedAt, issuedAt: issued.issuedAt, modules: enrolment.modules });
-  const library = course === "ai-fluent" && editionOf(enrolment.edition) === 2;
+  /* a library certificate; edition 3 keeps the earlier course's */
+  const library = course === "ai-fluent" && certificateEditionOf(enrolment.edition) === 2;
   const firm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
   /* the certificate, exactly as the PDF draws it, and its facts in the card */
   const sheet = sheetForEnrolment(course, enrolment, issued);

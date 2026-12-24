@@ -15,7 +15,13 @@ const AI_FLUENT_SLUG = "ai-fluent";
  * server: the database checks every one of these in the same statement,
  * so it cannot touch a row with any progress, and a row already moved
  * (edition 2) is never matched again. No script, no bulk change: one
- * learner's own row, when they open the course. */
+ * learner's own row, when they open the course.
+ *
+ * Since 2026-12-24 no edition 1 rows remain: the unfinished moved to
+ * edition 2 and the finished or certified to edition 3 (the library, with
+ * the earlier course's certificate) by data migration (switch.ts). This
+ * stays as the guard for any edition 1 row that might still appear; it
+ * only ever matches edition 1, so it never touches 2 or 3. */
 
 export type FluentStartState = {
   edition: number | null | undefined;

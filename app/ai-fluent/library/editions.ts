@@ -4,21 +4,44 @@ import { FINISH_MODULE, LIBRARY, WORK_GROUPS, editionTwoComplete, isChoosable, l
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
 
 /* AI Fluent's two editions. Edition 1 is the nine-module course, exactly
- * as it was. Since 2026-12-24 only finished or certified enrolments are on
- * it: every unfinished edition 1 enrolment was moved to edition 2 that day
- * (switch.ts), keeping its old rows for modules 1 to 9, which never count
- * in edition 2. Edition 2 is the library: the five core modules, the skills and
- * jobs the learner ticks, and the finish. The enrolment carries its
+ * as it was. Edition 2 is the library: the five core modules, the skills
+ * and jobs the learner ticks, and the finish. The enrolment carries its
  * edition (Enrolment.edition); the server reads it and decides what a
  * learner may open and what counts. Plain functions, so the routes, the
- * pages and the tests share them. */
+ * pages and the tests share them.
+ *
+ * On 2026-12-24 (owner: course updates reach every existing account) every
+ * edition 1 enrolment moved to the library, keeping its old rows for
+ * modules 1 to 9, which never count in the library (switch.ts):
+ *  - unfinished ones to 2;
+ *  - finished or certified ones to 3, "the library, with a certificate
+ *    from the earlier course". 3 is the library in every way (editionOf
+ *    gives 2) except the certificate's words, which stay the nine
+ *    modules' (certificateEditionOf gives 1). Their completion date and
+ *    final score stand as they were.
+ * No edition 1 rows remain; 1 stays for any odd or missing value. Nothing
+ * writes 3 but that migration. */
 
 export type Edition = 1 | 2;
 
-/* Anything that is not 2 is edition 1, so a missing or odd value can only
- * ever give the course a learner already had. */
+/* The edition a learner's course is: what they may open and what counts.
+ * 2 and 3 are the library. Anything else is edition 1, so a missing or
+ * odd value can only ever give the course a learner already had. */
 export function editionOf(v: number | null | undefined): Edition {
+  return v === 2 || v === 3 ? 2 : 1;
+}
+
+/* The edition a certificate's words follow. 3 was certified (or finished)
+ * on the nine modules before it moved to the library, so its certificate
+ * keeps the nine modules' words: 1. Only 2 is a library certificate. */
+export function certificateEditionOf(v: number | null | undefined): Edition {
   return v === 2 ? 2 : 1;
+}
+
+/* A learner moved to the library after finishing the earlier course (3):
+ * their earlier certificate stays theirs, and the course home says so. */
+export function hasEarlierCourseCertificate(v: number | null | undefined): boolean {
+  return v === 3;
 }
 
 /* The module that carries the final assessment and gives the final score. */
