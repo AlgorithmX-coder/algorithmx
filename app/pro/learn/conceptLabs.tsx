@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { T } from "./tokens";
 import type { LabProps } from "./types";
+import StuckHelp, { type StuckText } from "./StuckHelp";
 
 /* One-shot shuffle for activity option/item order. Called inside a useState
  * initializer so each mount scrambles exactly once and the order stays stable
@@ -276,8 +277,17 @@ export function MindsetScenarioLab({ onDidTry }: LabProps) {
 
 /* ---- OrderGame: put the items in the right order (up/down, no drag) ---- */
 type OrderItem = { label: string; note: string };
+type OrderLabDef = { prompt: string; items: OrderItem[]; doneNote?: string; stuck?: StuckText };
 
-function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defence in depth: layer after layer." }: LabProps & { items: OrderItem[]; prompt: string; doneNote?: string }) {
+/** How many cards sit in their right place. `order` lists item indexes top to bottom; `items` is the right order. */
+export function orderCorrectCount(order: number[]): number {
+  return order.filter((idx, pos) => idx === pos).length;
+}
+/** The worked answer for an order lab: the cards' labels in the order the lab marks as right. */
+export const orderAnswer = (items: OrderItem[]) => items.map((it) => it.label);
+const ORDER_APPLY = "Use the arrows to put the cards in this order, then press Check the order.";
+
+function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defence in depth: layer after layer.", stuck }: LabProps & OrderLabDef) {
   // `items` is the correct order; start from a fixed scramble (reversed) so
   // SSR and the client agree (no random on first render).
   const [order, setOrder] = useState<number[]>(() => items.map((_, i) => items.length - 1 - i));
@@ -291,7 +301,7 @@ function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defen
     setOrder(next);
     setChecked(false);
   };
-  const correctCount = order.filter((idx, pos) => idx === pos).length;
+  const correctCount = orderCorrectCount(order);
   /* Gate progress on getting the order right and checking it, not the first
    * move. */
   useEffect(() => { if (checked && correctCount === items.length) onDidTry({ correct: items.length, total: items.length }); }, [checked, correctCount, items.length, onDidTry]);
@@ -327,27 +337,45 @@ function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defen
         <button onClick={() => setChecked(true)} style={{ fontFamily: T.display, fontSize: 13.5, fontWeight: 700, color: "#fff", background: `linear-gradient(135deg, ${T.primary}, ${T.cyan})`, border: "none", borderRadius: 9, padding: "10px 20px", cursor: "pointer" }}>Check the order</button>
         {checked && <span style={{ fontSize: 13.5, color: correctCount === items.length ? T.green : T.muted }}>{correctCount === items.length ? doneNote : `${correctCount} of ${items.length} in the right place. Use the arrows and check again.`}</span>}
       </div>
+      {/* Help for a stuck learner. It only shows text: the score above is untouched. */}
+      {stuck && !(checked && correctCount === items.length) && <StuckHelp text={stuck} answer={orderAnswer(items)} apply={ORDER_APPLY} />}
     </div>
   );
 }
 
-export function DefenceOrderLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry} prompt="An attacker on the internet wants your customer database. Defence in depth means layers. Put these defences in the order the attacker would have to beat them, from the outside in." items={[
+export const DEFENCE_ORDER_LAB: OrderLabDef = {
+  prompt: "An attacker on the internet wants your customer database. Defence in depth means layers. Put these defences in the order the attacker would have to beat them, from the outside in.",
+  items: [
     { label: "Firewall at the edge", note: "Blocks unwanted traffic before it reaches anything inside." },
     { label: "Network segmentation", note: "Even once inside, the attacker cannot freely reach the servers." },
     { label: "A hardened server", note: "No spare software or open doors left to exploit." },
     { label: "Least-privilege access", note: "A stolen account can touch very little." },
     { label: "Encrypted data", note: "Even a stolen copy of the database is unreadable." },
-  ]} />;
+  ],
+  stuck: {
+    nudge: "Read the task again: the attacker starts out on the internet. Which of these would they meet first, and which would still stand once everything else had failed?",
+    hint: "The note on each card tells you how deep it sits. The firewall works before traffic reaches anything inside, so it comes first. Encrypted data protects even a stolen copy of the database, so it comes last. In between, go from the network, to the server, to what one account can touch.",
+    why: "If one layer fails, the next one still stands. That is defence in depth, from the outside in.",
+  },
+};
+export function DefenceOrderLab({ onDidTry }: LabProps) {
+  return <OrderGame onDidTry={onDidTry} {...DEFENCE_ORDER_LAB} />;
 }
 
 /* ---- ComposeGame: assemble a risk from a threat and a weakness ---- */
 type ComposeCase = { outcome: string; threat: string; weakness: string; why: string };
+type ComposeLabDef = { prompt: string; threats: string[]; weaknesses: string[]; cases: ComposeCase[]; stuck?: StuckText };
 
-function ComposeGame({ threats, weaknesses, cases, prompt, onDidTry }: LabProps & { threats: string[]; weaknesses: string[]; cases: ComposeCase[]; prompt: string }) {
+/** Whether one risk has been assembled from its right threat and weakness. */
+export const composeCaseRight = (c: ComposeCase, p: { t?: string; w?: string } | undefined) => !!p && p.t === c.threat && p.w === c.weakness;
+/** The worked answer for a compose lab: each risk's threat and weakness, in the order the risks are shown. */
+export const composeAnswer = (cases: ComposeCase[]) => cases.map((c) => `Threat: ${c.threat}. Weakness: ${c.weakness}.`);
+const COMPOSE_APPLY = "One line per risk, top to bottom. Pick this threat and weakness for each.";
+
+function ComposeGame({ threats, weaknesses, cases, prompt, onDidTry, stuck }: LabProps & ComposeLabDef) {
   const [picks, setPicks] = useState<Record<number, { t?: string; w?: string }>>({});
   /* Gate progress on assembling every risk correctly, not the first pick. */
-  const allCorrect = cases.every((c, i) => { const p = picks[i]; return !!p && p.t === c.threat && p.w === c.weakness; });
+  const allCorrect = cases.every((c, i) => composeCaseRight(c, picks[i]));
   useEffect(() => { if (allCorrect) onDidTry({ correct: cases.length, total: cases.length }); }, [allCorrect, cases.length, onDidTry]);
 
   const chip = (label: string, sel: string | undefined, correct: string, both: boolean, accent: string, onClick: () => void, locked: boolean) => {
@@ -365,7 +393,7 @@ function ComposeGame({ threats, weaknesses, cases, prompt, onDidTry }: LabProps 
         {cases.map((c, i) => {
           const p = picks[i] ?? {};
           const both = !!(p.t && p.w);
-          const correct = both && p.t === c.threat && p.w === c.weakness;
+          const correct = both && composeCaseRight(c, p);
           const setV = (key: "t" | "w", v: string) => { if (!correct) setPicks((prev) => ({ ...prev, [i]: { ...prev[i], [key]: v } })); };
           return (
             <div key={i} style={{ background: T.panel, border: `1px solid ${both ? (correct ? `${T.green}66` : `${T.red}66`) : T.edge}`, borderRadius: 12, padding: "14px 16px" }}>
@@ -383,20 +411,29 @@ function ComposeGame({ threats, weaknesses, cases, prompt, onDidTry }: LabProps 
           );
         })}
       </div>
+      {/* Help for a stuck learner. It only shows text: the score is untouched. */}
+      {stuck && !allCorrect && <StuckHelp text={stuck} answer={composeAnswer(cases)} apply={COMPOSE_APPLY} />}
     </div>
   );
 }
 
+export const RISK_BUILDER_LAB: ComposeLabDef = {
+  prompt: "Every risk is a threat meeting a weakness. For each one below, pick the threat, then the weakness that lets it happen.",
+  threats: ["A ransomware gang", "A credential-stuffing crew", "A careless insider"],
+  weaknesses: ["Servers missing a security update", "Staff who reuse passwords", "No offline backups"],
+  cases: [
+    { outcome: "Attackers log straight into staff accounts using passwords leaked from other websites.", threat: "A credential-stuffing crew", weakness: "Staff who reuse passwords", why: "The crew tries leaked email-and-password pairs everywhere, and reuse means one old leak unlocks your accounts too." },
+    { outcome: "A known flaw is exploited weeks after a fix was already available.", threat: "A ransomware gang", weakness: "Servers missing a security update", why: "The gang scans the internet for unpatched systems; a fix you have but never applied is an open door." },
+    { outcome: "One careless click deletes critical files, and there is no clean copy to restore.", threat: "A careless insider", weakness: "No offline backups", why: "Mistakes happen; with no offline backup there is simply nothing to recover to." },
+  ],
+  stuck: {
+    nudge: "A threat is who or what could cause harm. A weakness is what they use. For each risk, ask who did it, then what let them.",
+    hint: "Each risk has a clue. Passwords leaked from other websites point to reuse. A flaw exploited after a fix was available points to a missing update. No clean copy to restore points to backups.",
+    why: "A risk is a threat meeting a weakness: who or what could cause harm, and the weakness they use.",
+  },
+};
 export function RiskBuilderLab({ onDidTry }: LabProps) {
-  return <ComposeGame onDidTry={onDidTry}
-    prompt="Every risk is a threat meeting a weakness. For each one below, pick the threat, then the weakness that lets it happen."
-    threats={["A ransomware gang", "A credential-stuffing crew", "A careless insider"]}
-    weaknesses={["Servers missing a security update", "Staff who reuse passwords", "No offline backups"]}
-    cases={[
-      { outcome: "Attackers log straight into staff accounts using passwords leaked from other websites.", threat: "A credential-stuffing crew", weakness: "Staff who reuse passwords", why: "The crew tries leaked email-and-password pairs everywhere, and reuse means one old leak unlocks your accounts too." },
-      { outcome: "A known flaw is exploited weeks after a fix was already available.", threat: "A ransomware gang", weakness: "Servers missing a security update", why: "The gang scans the internet for unpatched systems; a fix you have but never applied is an open door." },
-      { outcome: "One careless click deletes critical files, and there is no clean copy to restore.", threat: "A careless insider", weakness: "No offline backups", why: "Mistakes happen; with no offline backup there is simply nothing to recover to." },
-    ]} />;
+  return <ComposeGame onDidTry={onDidTry} {...RISK_BUILDER_LAB} />;
 }
 
 /* ---- MatchGame: tap an item, then tap the category it belongs to ---- */
@@ -462,17 +499,24 @@ function MatchGame({ categories, items, prompt, onDidTry }: LabProps & { categor
 
 /* ---- Module 2 labs: how the internet actually works ---- */
 
+export const JOURNEY_ORDER_LAB: OrderLabDef = {
+  prompt: "You tap send on a message. Put the journey in the order it really happens, from your hand to the far server.",
+  doneNote: "Perfect. Every email, page and video makes exactly this trip, usually in well under a second.",
+  items: [
+    { label: "Your device chops the message into packets", note: "Each packet carries a piece of the data plus the address it is going to." },
+    { label: "Your router passes them to your internet provider", note: "The first hop out of your home or office network." },
+    { label: "Routers across the internet pass them hop by hop", note: "Each router reads the destination address and forwards the packet onwards. Networks share their routes with each other so every router knows a way." },
+    { label: "The destination network delivers them to the server", note: "The packets arrive, possibly by different paths and out of order." },
+    { label: "The server reassembles the packets and replies", note: "The reply makes the same kind of journey straight back to you." },
+  ],
+  stuck: {
+    nudge: "Follow one message from your hand outwards. What has to happen to it before it can leave your device at all?",
+    hint: "Your phone talks to your router, your router talks to your internet provider, and your provider talks to the rest of the world. So the message is chopped into packets first, and the server putting the packets back together comes last.",
+    why: "Data travels as packets, handed on hop by hop from your network to the far one, and the far end collects the pieces and reassembles them.",
+  },
+};
 export function JourneyOrderLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="You tap send on a message. Put the journey in the order it really happens, from your hand to the far server."
-    doneNote="Perfect. Every email, page and video makes exactly this trip, usually in well under a second."
-    items={[
-      { label: "Your device chops the message into packets", note: "Each packet carries a piece of the data plus the address it is going to." },
-      { label: "Your router passes them to your internet provider", note: "The first hop out of your home or office network." },
-      { label: "Routers across the internet pass them hop by hop", note: "Each router reads the destination address and forwards the packet onwards. Networks share their routes with each other so every router knows a way." },
-      { label: "The destination network delivers them to the server", note: "The packets arrive, possibly by different paths and out of order." },
-      { label: "The server reassembles the packets and replies", note: "The reply makes the same kind of journey straight back to you." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...JOURNEY_ORDER_LAB} />;
 }
 
 export function DnsScenarioLab({ onDidTry }: LabProps) {
@@ -630,17 +674,24 @@ export function ScopeConsentLab({ onDidTry }: LabProps) {
     ]} />;
 }
 
+export const DISCLOSURE_ORDER_LAB: OrderLabDef = {
+  prompt: "You have found a serious flaw in a service you use (and were authorised to probe, or found by accident without crossing the line). Responsible disclosure has an order. Put the steps in the right sequence.",
+  doneNote: "That is coordinated, responsible disclosure: report privately, give them a fair chance to fix, then go public to protect everyone else. It is the path that helps users and keeps you on the right side of the law.",
+  items: [
+    { label: "Stop and document, do not dig further", note: "Record what you found with the minimum proof. Do not access more data than it takes to confirm the flaw." },
+    { label: "Report it privately to the organisation", note: "Use their security contact or a security.txt / vulnerability-disclosure channel. Give them the details and how to reproduce it." },
+    { label: "Give them reasonable time to fix it", note: "Agree a timeline. Standard practice is a fixed window (often around 90 days) before any public mention." },
+    { label: "Confirm the fix is in place", note: "Check they have actually remediated, and agree what, if anything, can be said publicly." },
+    { label: "Publish responsibly, if at all", note: "Only after the fix, with details that help others learn without handing attackers a weapon, and never customer data." },
+  ],
+  stuck: {
+    nudge: "Think about what you must not do the moment you find the flaw, and who should hear about it before anyone else does.",
+    hint: "The sequence starts with stop and document, then a private report to the organisation. Publishing, if it happens at all, is the very last step, after the fix is confirmed.",
+    why: "Give the people who can fix it a fair, private chance to do so before anything becomes public, and never make the problem worse while you report it.",
+  },
+};
 export function DisclosureOrderLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="You have found a serious flaw in a service you use (and were authorised to probe, or found by accident without crossing the line). Responsible disclosure has an order. Put the steps in the right sequence."
-    doneNote="That is coordinated, responsible disclosure: report privately, give them a fair chance to fix, then go public to protect everyone else. It is the path that helps users and keeps you on the right side of the law."
-    items={[
-      { label: "Stop and document, do not dig further", note: "Record what you found with the minimum proof. Do not access more data than it takes to confirm the flaw." },
-      { label: "Report it privately to the organisation", note: "Use their security contact or a security.txt / vulnerability-disclosure channel. Give them the details and how to reproduce it." },
-      { label: "Give them reasonable time to fix it", note: "Agree a timeline. Standard practice is a fixed window (often around 90 days) before any public mention." },
-      { label: "Confirm the fix is in place", note: "Check they have actually remediated, and agree what, if anything, can be said publicly." },
-      { label: "Publish responsibly, if at all", note: "Only after the fix, with details that help others learn without handing attackers a weapon, and never customer data." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...DISCLOSURE_ORDER_LAB} />;
 }
 
 /* ---- Module 6 labs: who the attackers are & how they operate ---- */
@@ -683,18 +734,25 @@ export function CrimeEconomyLab({ onDidTry }: LabProps) {
     ]} />;
 }
 
+export const KILL_CHAIN_ORDER_LAB: OrderLabDef = {
+  prompt: "Most intrusions follow a recognisable lifecycle, often called the kill chain. Understanding the order is what lets defenders break it early. Put the stages in sequence, from the attacker's first move to their goal.",
+  doneNote: "That is the attack lifecycle. The defender's insight: you do not have to stop every stage, you just have to break the chain at any one of them before the final goal.",
+  items: [
+    { label: "Reconnaissance", note: "Research the target: people, systems, exposed information. The quiet homework before any attack." },
+    { label: "Delivery", note: "Get the attack to the target, typically a phishing email, a malicious link, or an exposed service." },
+    { label: "Exploitation", note: "The weakness is triggered: a user clicks, or a vulnerability is used, and the attacker gains a foothold." },
+    { label: "Installation", note: "The attacker establishes persistence, a way back in that survives reboots and closed sessions." },
+    { label: "Command and control", note: "The compromised machine phones home, so the attacker can direct it remotely." },
+    { label: "Actions on objectives", note: "The goal itself: steal data, deploy ransomware, or move deeper into the network." },
+  ],
+  stuck: {
+    nudge: "Start with the attacker's quiet homework, before they have touched the target at all, and end with the goal the whole effort was building towards.",
+    hint: "Reconnaissance comes first and actions on objectives comes last. In between, the attack has to reach the target, trigger the weakness, set up a way to stay, then be steered remotely.",
+    why: "Each stage needs the one before it. The attacker has to succeed at every stage, but the defender only has to break the chain at one.",
+  },
+};
 export function KillChainOrderLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="Most intrusions follow a recognisable lifecycle, often called the kill chain. Understanding the order is what lets defenders break it early. Put the stages in sequence, from the attacker's first move to their goal."
-    doneNote="That is the attack lifecycle. The defender's insight: you do not have to stop every stage, you just have to break the chain at any one of them before the final goal."
-    items={[
-      { label: "Reconnaissance", note: "Research the target: people, systems, exposed information. The quiet homework before any attack." },
-      { label: "Delivery", note: "Get the attack to the target, typically a phishing email, a malicious link, or an exposed service." },
-      { label: "Exploitation", note: "The weakness is triggered: a user clicks, or a vulnerability is used, and the attacker gains a foothold." },
-      { label: "Installation", note: "The attacker establishes persistence, a way back in that survives reboots and closed sessions." },
-      { label: "Command and control", note: "The compromised machine phones home, so the attacker can direct it remotely." },
-      { label: "Actions on objectives", note: "The goal itself: steal data, deploy ransomware, or move deeper into the network." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...KILL_CHAIN_ORDER_LAB} />;
 }
 
 const OSINT_EXPOSURE: Cat[] = [
@@ -1093,16 +1151,23 @@ export function VulnReportLab({ onDidTry }: LabProps) {
     ]} />;
 }
 
+export const PRIORITY_ORDER_LAB: OrderLabDef = {
+  prompt: "You cannot patch everything at once, so you prioritise. Rank these four vulnerabilities from fix-first to fix-last, weighing severity, exposure, and whether they are actually being exploited.",
+  doneNote: "That is risk-based prioritisation: a flaw that is severe, internet-facing, and actively exploited beats a severe one that is isolated and not exploited. Exposure and real-world exploitation, not the raw score alone, decide what you fix first.",
+  items: [
+    { label: "Critical flaw, internet-facing server, actively exploited right now", note: "Severe, exposed, and being used in real attacks: the textbook fix-this-first emergency." },
+    { label: "Critical flaw, internet-facing, no known exploitation yet", note: "Severe and exposed, so still urgent, but slightly less than one already being exploited." },
+    { label: "High flaw, internal-only system behind segmentation", note: "Serious, but exposure is limited by not being reachable from outside. Important, not an emergency." },
+    { label: "Medium flaw, isolated test machine, not exploited", note: "Low exposure and lower severity: real, but it waits behind the others." },
+  ],
+  stuck: {
+    nudge: "Weigh three things for each flaw: how severe it is, how exposed the system is, and whether attackers are using it right now.",
+    hint: "Exploitation is often the strongest signal of all, and internet-facing beats isolated-internal for urgency. So the critical, internet-facing flaw being exploited right now goes first, and the medium flaw on the isolated test machine goes last.",
+    why: "Severity, exposure and real-world exploitation together decide what you fix first, not the raw score alone.",
+  },
+};
 export function PriorityOrderLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="You cannot patch everything at once, so you prioritise. Rank these four vulnerabilities from fix-first to fix-last, weighing severity, exposure, and whether they are actually being exploited."
-    doneNote="That is risk-based prioritisation: a flaw that is severe, internet-facing, and actively exploited beats a severe one that is isolated and not exploited. Exposure and real-world exploitation, not the raw score alone, decide what you fix first."
-    items={[
-      { label: "Critical flaw, internet-facing server, actively exploited right now", note: "Severe, exposed, and being used in real attacks: the textbook fix-this-first emergency." },
-      { label: "Critical flaw, internet-facing, no known exploitation yet", note: "Severe and exposed, so still urgent, but slightly less than one already being exploited." },
-      { label: "High flaw, internal-only system behind segmentation", note: "Serious, but exposure is limited by not being reachable from outside. Important, not an emergency." },
-      { label: "Medium flaw, isolated test machine, not exploited", note: "Low exposure and lower severity: real, but it waits behind the others." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...PRIORITY_ORDER_LAB} />;
 }
 
 const EOL_APPROACH: Cat[] = [
@@ -1486,18 +1551,25 @@ export function TuningLab({ onDidTry }: LabProps) {
 
 /* ---- Module 16 labs: incident response & digital forensics ---- */
 
+export const IR_LIFECYCLE_LAB: OrderLabDef = {
+  prompt: "Incident response follows a recognised lifecycle (often remembered as prepare, identify, contain, eradicate, recover, learn). Put the stages in order.",
+  doneNote: "That is the incident-response lifecycle. Note that preparation comes first (before any incident) and lessons-learned comes last (feeding back into preparation): it is a cycle, not a one-off.",
+  items: [
+    { label: "Preparation", note: "Before anything happens: plans, tools, training and contacts ready, so you are not improvising under pressure." },
+    { label: "Identification", note: "Detect and confirm that an incident is really happening, and understand its scope." },
+    { label: "Containment", note: "Limit the damage and stop the spread, buying time without destroying evidence." },
+    { label: "Eradication", note: "Remove the threat fully: the malware, the attacker's access, the root cause." },
+    { label: "Recovery", note: "Restore systems to normal, safely, and confirm the threat is really gone." },
+    { label: "Lessons learned", note: "Review what happened and improve, feeding back into preparation for next time." },
+  ],
+  stuck: {
+    nudge: "Read the task again: it gives you the stages as a phrase you can remember.",
+    hint: "Response begins with preparation, before any incident, and ends with lessons learned. In between: confirm an incident is really happening, limit the damage, remove the threat fully, then restore to normal.",
+    why: "Preparation comes first and lessons learned comes last, feeding back into preparation. It is a cycle, not a one-off.",
+  },
+};
 export function IrLifecycleLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="Incident response follows a recognised lifecycle (often remembered as prepare, identify, contain, eradicate, recover, learn). Put the stages in order."
-    doneNote="That is the incident-response lifecycle. Note that preparation comes first (before any incident) and lessons-learned comes last (feeding back into preparation): it is a cycle, not a one-off."
-    items={[
-      { label: "Preparation", note: "Before anything happens: plans, tools, training and contacts ready, so you are not improvising under pressure." },
-      { label: "Identification", note: "Detect and confirm that an incident is really happening, and understand its scope." },
-      { label: "Containment", note: "Limit the damage and stop the spread, buying time without destroying evidence." },
-      { label: "Eradication", note: "Remove the threat fully: the malware, the attacker's access, the root cause." },
-      { label: "Recovery", note: "Restore systems to normal, safely, and confirm the threat is really gone." },
-      { label: "Lessons learned", note: "Review what happened and improve, feeding back into preparation for next time." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...IR_LIFECYCLE_LAB} />;
 }
 
 const CONTAIN_ERAD: Cat[] = [
@@ -1534,18 +1606,25 @@ export function EvidenceLab({ onDidTry }: LabProps) {
     ]} />;
 }
 
+export const TIMELINE_ORDER_LAB: OrderLabDef = {
+  prompt: "Reconstructing the timeline is the heart of an investigation. From these pieces of evidence, put the attack in the order it happened.",
+  doneNote: "That is an incident timeline: the attack reconstructed in order from evidence. Building it is how an investigator understands what happened, how far it went, and how to stop it recurring.",
+  items: [
+    { label: "A phishing email is opened, giving the first foothold", note: "The entry point: where and how the attacker got in." },
+    { label: "Malware installs and sets itself to persist", note: "The attacker secures their foothold so it survives reboots." },
+    { label: "The attacker moves to other systems using stolen credentials", note: "Lateral movement toward the valuable data." },
+    { label: "Sensitive data is gathered and staged for theft", note: "The attacker collects what they came for." },
+    { label: "The data is exfiltrated to an external server", note: "The goal achieved: data leaves the organisation." },
+    { label: "The SOC detects the activity and response begins", note: "Detection and the start of containment: where the timeline, for now, ends." },
+  ],
+  stuck: {
+    nudge: "A timeline answers: how did they get in, what did they do first, how did they move, what did they take, and when was it detected?",
+    hint: "The entry point comes first: the phishing email that was opened. The SOC detecting the activity comes last, where the timeline, for now, ends. In between, the attacker secures the foothold, moves to other systems, gathers the data, then sends it out.",
+    why: "An incident timeline is the attack reconstructed in order from evidence, from the first foothold to the moment it was detected.",
+  },
+};
 export function TimelineOrderLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="Reconstructing the timeline is the heart of an investigation. From these pieces of evidence, put the attack in the order it happened."
-    doneNote="That is an incident timeline: the attack reconstructed in order from evidence. Building it is how an investigator understands what happened, how far it went, and how to stop it recurring."
-    items={[
-      { label: "A phishing email is opened, giving the first foothold", note: "The entry point: where and how the attacker got in." },
-      { label: "Malware installs and sets itself to persist", note: "The attacker secures their foothold so it survives reboots." },
-      { label: "The attacker moves to other systems using stolen credentials", note: "Lateral movement toward the valuable data." },
-      { label: "Sensitive data is gathered and staged for theft", note: "The attacker collects what they came for." },
-      { label: "The data is exfiltrated to an external server", note: "The goal achieved: data leaves the organisation." },
-      { label: "The SOC detects the activity and response begins", note: "Detection and the start of containment: where the timeline, for now, ends." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...TIMELINE_ORDER_LAB} />;
 }
 
 export function IncidentReportLab({ onDidTry }: LabProps) {
@@ -1780,16 +1859,23 @@ export function CyberRoleLab({ onDidTry }: LabProps) {
     ]} />;
 }
 
+export const CERT_ROADMAP_LAB: OrderLabDef = {
+  prompt: "Certifications have a typical progression for a beginner. Put these in a sensible order, from foundational first to specialised later.",
+  doneNote: "That is a sensible cert path: a foundational cert to start, Security+ as the widely-recognised entry standard, then a specialism, and advanced certs later (often employer-funded). The order matters: build the base before chasing prestige names.",
+  items: [
+    { label: "A foundational entry cert (e.g. ISC2 CC)", note: "A beginner-friendly first certification to establish the basics and show commitment." },
+    { label: "CompTIA Security+", note: "The widely-recognised baseline entry cert in the UK; the one most often asked for in junior roles." },
+    { label: "A first specialism (e.g. a blue-team or cloud cert)", note: "Once you have the base and a direction, a cert aligned to your chosen path (SOC, GRC, cloud)." },
+    { label: "An advanced / prestige cert, later", note: "Harder, expensive certs that carry weight with experience, and are often employer-funded. Not a starting point." },
+  ],
+  stuck: {
+    nudge: "Build the base before chasing prestige names. Which of these would a complete beginner take first?",
+    hint: "The path is foundation, then the recognised entry standard, then specialise, then advanced. Security+ is the widely-recognised entry standard, and the advanced, prestige cert comes later.",
+    why: "Foundation, then the recognised entry standard, then specialise, then advanced, is the path that matches how hiring actually works.",
+  },
+};
 export function CertRoadmapLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="Certifications have a typical progression for a beginner. Put these in a sensible order, from foundational first to specialised later."
-    doneNote="That is a sensible cert path: a foundational cert to start, Security+ as the widely-recognised entry standard, then a specialism, and advanced certs later (often employer-funded). The order matters: build the base before chasing prestige names."
-    items={[
-      { label: "A foundational entry cert (e.g. ISC2 CC)", note: "A beginner-friendly first certification to establish the basics and show commitment." },
-      { label: "CompTIA Security+", note: "The widely-recognised baseline entry cert in the UK; the one most often asked for in junior roles." },
-      { label: "A first specialism (e.g. a blue-team or cloud cert)", note: "Once you have the base and a direction, a cert aligned to your chosen path (SOC, GRC, cloud)." },
-      { label: "An advanced / prestige cert, later", note: "Harder, expensive certs that carry weight with experience, and are often employer-funded. Not a starting point." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...CERT_ROADMAP_LAB} />;
 }
 
 const MARKET_MYTH: Cat[] = [
@@ -2048,17 +2134,24 @@ export function LogSearchLab({ onDidTry }: LabProps) {
     ]} />;
 }
 
+export const CORRELATE_LAB: OrderLabDef = {
+  prompt: "Correlation means connecting separate log entries into one story. From these log events (across different logs), put the attack in the order it happened.",
+  doneNote: "That is correlation: separate entries from different logs, connected by time and logic into a single clear story. Turning scattered log lines into an attack narrative is the heart of a SIEM investigation.",
+  items: [
+    { label: "Firewall log: a scan of many ports from one external IP", note: "Reconnaissance: the attacker probes what is exposed." },
+    { label: "Auth log: hundreds of failed logins from that same IP", note: "A brute-force attempt against an account." },
+    { label: "Auth log: one successful login from that IP", note: "The brute force worked, or a credential was valid: a foothold." },
+    { label: "Web/system log: unusual commands run under that account", note: "The attacker acts with the access they gained." },
+    { label: "DNS + firewall log: the machine contacts an unknown external server", note: "Command-and-control or data leaving: the attacker's goal in motion." },
+  ],
+  stuck: {
+    nudge: "Every entry involves the same external IP. For each one, ask what the attacker had to do before they could do it.",
+    hint: "The scan comes first: the attacker probes what is exposed. The machine contacting an unknown external server comes last: that is the goal in motion. In between, the failed logins come before the one that worked, and the commands come after it.",
+    why: "Linked by time and the shared IP, separate entries from different logs tell one story: a scan, then failed logins, then a success, then unusual commands, then data leaving.",
+  },
+};
 export function CorrelateLab({ onDidTry }: LabProps) {
-  return <OrderGame onDidTry={onDidTry}
-    prompt="Correlation means connecting separate log entries into one story. From these log events (across different logs), put the attack in the order it happened."
-    doneNote="That is correlation: separate entries from different logs, connected by time and logic into a single clear story. Turning scattered log lines into an attack narrative is the heart of a SIEM investigation."
-    items={[
-      { label: "Firewall log: a scan of many ports from one external IP", note: "Reconnaissance: the attacker probes what is exposed." },
-      { label: "Auth log: hundreds of failed logins from that same IP", note: "A brute-force attempt against an account." },
-      { label: "Auth log: one successful login from that IP", note: "The brute force worked, or a credential was valid: a foothold." },
-      { label: "Web/system log: unusual commands run under that account", note: "The attacker acts with the access they gained." },
-      { label: "DNS + firewall log: the machine contacts an unknown external server", note: "Command-and-control or data leaving: the attacker's goal in motion." },
-    ]} />;
+  return <OrderGame onDidTry={onDidTry} {...CORRELATE_LAB} />;
 }
 
 const FINDING: Cat[] = [
@@ -2077,3 +2170,18 @@ export function FindingWriteupLab({ onDidTry }: LabProps) {
       { text: "Blame aimed at a named colleague.", cat: "out", why: "Findings are factual and blameless (recall Module 16); focus on what happened and the fix, not who to blame." },
     ]} />;
 }
+
+/* Every lab that can hold a learner up until it is right, with its Stuck? help.
+ * Exported for the tests, which prove that following each worked answer passes. */
+export const STUCK_LABS = {
+  DefenceOrderLab: { engine: "order", def: DEFENCE_ORDER_LAB },
+  JourneyOrderLab: { engine: "order", def: JOURNEY_ORDER_LAB },
+  DisclosureOrderLab: { engine: "order", def: DISCLOSURE_ORDER_LAB },
+  KillChainOrderLab: { engine: "order", def: KILL_CHAIN_ORDER_LAB },
+  PriorityOrderLab: { engine: "order", def: PRIORITY_ORDER_LAB },
+  CorrelateLab: { engine: "order", def: CORRELATE_LAB },
+  IrLifecycleLab: { engine: "order", def: IR_LIFECYCLE_LAB },
+  TimelineOrderLab: { engine: "order", def: TIMELINE_ORDER_LAB },
+  CertRoadmapLab: { engine: "order", def: CERT_ROADMAP_LAB },
+  RiskBuilderLab: { engine: "compose", def: RISK_BUILDER_LAB },
+} as const;
