@@ -67,8 +67,12 @@ export function stableStringify(v: unknown, path = "$"): string {
 /* The stamps file brought up to date with freshly computed hashes. A
  * lesson whose hash moved, or that is new, gets changedAt = `at`; one that
  * no longer exists is dropped; the rest are kept as they were. Keys follow
- * the order of `hashes`, so the file reads in lesson order. */
-export function updateStamps(old: StampFile, hashes: Record<string, string>, at: string): { next: StampFile; changed: string[]; added: string[]; removed: string[] } {
+ * the order of `hashes`, so the file reads in lesson order.
+ *
+ * keepTimes: the hashes moved but nothing a learner sees did (a refactor,
+ * a comment in a code-defined lesson): take the new hashes and keep each
+ * changed lesson's changedAt, so nobody restarts. */
+export function updateStamps(old: StampFile, hashes: Record<string, string>, at: string, keepTimes = false): { next: StampFile; changed: string[]; added: string[]; removed: string[] } {
   const next: StampFile = {};
   const changed: string[] = [];
   const added: string[] = [];
@@ -79,7 +83,7 @@ export function updateStamps(old: StampFile, hashes: Record<string, string>, at:
       next[unit] = { hash, changedAt: at };
     } else if (prev.hash !== hash) {
       changed.push(unit);
-      next[unit] = { hash, changedAt: at };
+      next[unit] = { hash, changedAt: keepTimes ? prev.changedAt : at };
     } else {
       next[unit] = { hash: prev.hash, changedAt: prev.changedAt };
     }

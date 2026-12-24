@@ -8,6 +8,12 @@
  *   npm run content:stamps -- --check say what is out of date, change nothing
  *   npm run content:stamps -- --at=2026-12-01T00:00:00.000Z
  *                                     use that time instead of now
+ *   npm run content:stamps -- --keep-times
+ *                                     take the new hashes but keep each
+ *                                     lesson's changedAt: ONLY for an edit
+ *                                     learners cannot see (a refactor or a
+ *                                     comment in a code-defined lesson), so
+ *                                     nobody is restarted for it
  *
  * Run it after editing any lesson's content, and commit the JSON it writes
  * with the edit. The stamps test fails until you do. */
@@ -19,6 +25,7 @@ import { updateStamps, type StampSource } from "../app/lib/contentStamps/stamps"
 function main() {
   const args = process.argv.slice(2);
   const check = args.includes("--check");
+  const keepTimes = args.includes("--keep-times");
   const atArg = args.find((a) => a.startsWith("--at="))?.slice("--at=".length);
   const at = atArg ? new Date(atArg).toISOString() : new Date().toISOString();
   let dirty = 0;
@@ -27,7 +34,7 @@ function main() {
     const { STAMP_SOURCES } = require(mod) as { STAMP_SOURCES: StampSource[] };
     for (const src of STAMP_SOURCES) {
       const old = readStamps(src.file);
-      const { next, changed, added, removed } = updateStamps(old, src.hashes(), at);
+      const { next, changed, added, removed } = updateStamps(old, src.hashes(), at, keepTimes);
       const moved = changed.length + added.length + removed.length;
       const where = `${src.file}.json (${path.basename(mod)})`;
       if (!moved) {
@@ -40,7 +47,7 @@ function main() {
         console.log(`${where}: OUT OF DATE: ${parts}`);
       } else {
         writeStamps(src.file, next);
-        console.log(`${where}: ${parts} (changedAt ${at})`);
+        console.log(`${where}: ${parts} (${keepTimes ? "changedAt kept" : `changedAt ${at}`})`);
       }
     }
   }

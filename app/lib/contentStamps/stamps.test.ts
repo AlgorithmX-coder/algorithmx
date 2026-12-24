@@ -105,6 +105,12 @@ describe("updateStamps", () => {
     expect(removed).toEqual(["m9"]);
   });
 
+  it("keepTimes takes the new hash but keeps changedAt, so nobody restarts", () => {
+    const { next, changed } = updateStamps(old, { m1: "h1", m2: "h2b", m9: "h9" }, now, true);
+    expect(next.m2).toEqual({ hash: "h2b", changedAt: FIRST_STAMP_AT });
+    expect(changed).toEqual(["m2"]);
+  });
+
   it("changes nothing when nothing changed", () => {
     const { next, changed, added, removed } = updateStamps(old, { m1: "h1", m2: "h2", m9: "h9" }, now);
     expect(next).toEqual(old);
