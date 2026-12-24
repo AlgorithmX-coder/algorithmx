@@ -17,7 +17,8 @@
     "seed": "tsx prisma/seed.ts",
     "seed:ai-cleared": "tsx prisma/seedAiCleared.ts",
     "eval:ai-cleared": "tsx scripts/ai-cleared-eval.ts",
-    "check:vendors": "tsx scripts/vendor-check.ts"
+    "check:vendors": "tsx scripts/vendor-check.ts",
+    "content:stamps": "tsx scripts/content-stamps.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -17,6 +17,7 @@ import { editionOf, isModuleInEdition } from "@/app/ai-fluent/library/editions";
 import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
+import { moduleChangedSince } from "./contentChanged";
 
 /* The player's own snapshot for this module (exact screen, Prove attempt
  * part way), or null. A failed read only loses the refinement: the
@@ -98,8 +99,10 @@ export async function liveModulePage({
   const keyCards = course === "ai-fluent" ? keyCardSets(manifest, list, getModule, enrolment.modules.map((m) => m.module)) : [];
   /* A module not yet complete resumes on the exact screen; so does a
    * complete one part way through being gone through again. A complete one
-   * whose last run reached its result opens at the start (resume.ts). */
-  const resume: ResumeFrom | undefined = mine && resumesSavedPlace(!!mine.completedAt, DB_TO_PHASE[mine.phase]) ? { phase: DB_TO_PHASE[mine.phase], legacy: mine.screen, snap: await snapshotFor(userId, course, n) } : undefined;
+   * whose last run reached its result opens at the start (resume.ts). A
+   * module whose content changed after the place was saved opens at the
+   * start too (contentChanged.ts); its ticks and scores stay. */
+  const resume: ResumeFrom | undefined = mine && resumesSavedPlace(!!mine.completedAt, DB_TO_PHASE[mine.phase]) && !moduleChangedSince(course, n, mine.updatedAt) ? { phase: DB_TO_PHASE[mine.phase], legacy: mine.screen, snap: await snapshotFor(userId, course, n) } : undefined;
 
   return (
     <Player
