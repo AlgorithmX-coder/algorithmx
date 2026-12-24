@@ -16,6 +16,7 @@ import { AX } from "./content";
 import { accreditationForHref, chipLabel } from "@/app/lib/courseAccreditation";
 import { ICONS, countUp, reveal, scramble, sparkPath } from "./fx";
 import "./home.css";
+import "./clean.css";
 
 /* The Hologram Deck homepage (owner's pick from the ten-design landing lab,
  * 2026-11-21, with their notes applied). Same copy and section order as the
@@ -134,6 +135,8 @@ export default function HomeHolo() {
     return () => stops.forEach((s) => s());
   }, []);
 
+  /* the cleaner look (owner 12-24): a kicker drops its "// " code prefix, the roadmap line its "> ... _" prompt */
+  const kk = (t: string) => t.replace(/^\/\/\s*/, "");
   const A = AX.accreditations, S = AX.stats, ST = AX.streams, C = ST.cyber, W = ST.workplace, R = ST.roadmap, T = AX.toolkit;
   const icons: Array<keyof typeof ICONS> = ["bolt", "search", "target", "terminal"];
   const firmIcons: Array<keyof typeof ICONS> = ["bolt", "shield", "search"];
@@ -142,26 +145,26 @@ export default function HomeHolo() {
   const logos = T.logos.map((l) => <span className="logo" key={l.name}><img src={l.src} alt={l.name} className={INK.has(l.name) ? "ink" : ""} /><span>{l.name.toUpperCase()}</span></span>);
 
   return (
-    <div className="hv4" ref={rootRef}>
+    <div className="hv4 clean" ref={rootRef}>
       <div className="atmo" aria-hidden="true"><div className="pool c" /><div className="pool v" /><div className="floor" /></div>
       <HoloNav />
       <main>
         <HoloHero />
 
         <section className="s wrap" id="accreditations">
-          <div data-reveal><span className="kicker"><i />{A.kicker}</span></div>
+          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{kk(A.kicker)}</span></div>
           <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p></article>)}</div>
         </section>
 
         <section className="s wrap" id="the-state-of-play">
-          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{S.kicker}</span></div>
+          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{kk(S.kicker)}</span></div>
           <div className="stats-grid">{S.items.map((s, i) => <article className="glass stat" key={s.value} data-reveal style={{ "--d": `${i * 0.12}s`, "--c": s.accent } as React.CSSProperties}><div className="dots"><i /><i /><i /><i /></div><div className="v" data-count={s.value}>{s.value}</div><div className="l">{s.label}</div><div className="mid"><Spark pts={s.spark} color={s.accent} /><div className="chip"><b>{s.chip[0]}</b>{s.chip[1]}</div></div><div className="src">{s.source}</div></article>)}</div>
           <p className="closing" data-reveal>{S.closing.lead}<b>{S.closing.brand}</b>{S.closing.tail}</p>
         </section>
 
         <section className="s wrap" id="subjects">
           <div className="crs" data-reveal>
-            <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
+            <div><span className="kicker"><i />{kk(ST.kicker)}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
           </div>
           <article className="dossier" data-reveal id="cyberPanel"><Brackets />
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
@@ -176,7 +179,7 @@ export default function HomeHolo() {
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <div className="road" id="roadmap">
-            <div data-reveal><span className="kicker"><i />{R.kicker}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>
+            <div data-reveal><span className="kicker"><i />{kk(R.kicker)}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>
             <div className="vaults">{R.cards.map((c, i) => (
               <article className="vault" key={c.accent} data-reveal style={{ "--a": c.accent, "--d": `${i * 0.09}s` } as React.CSSProperties}>
                 <span className="vbrk tl" /><span className="vbrk tr" /><span className="vbrk bl" /><span className="vbrk br" />
@@ -185,7 +188,7 @@ export default function HomeHolo() {
                 <div className="vtitle" data-scramble="12" />
                 <div className="redact"><i style={{ width: "82%" }} /><i style={{ width: "58%" }} /><i style={{ width: "70%" }} /></div>
                 <div className="vcipher" data-scramble="24" />
-                <div className="vfoot"><span className="lab">{R.label}</span><span className="ln">{R.line}</span></div>
+                <div className="vfoot"><span className="lab">{R.label}</span><span className="ln">{R.line.replace(/^>\s*/, "").replace(/_$/, "")}</span></div>
                 <div className="cl">{R.classified}</div>
               </article>
             ))}</div>
@@ -193,7 +196,7 @@ export default function HomeHolo() {
         </section>
 
         <section className="s wrap" id="testimonials">
-          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{T.kicker}</span><h2 className="t">{T.title}</h2></div>
+          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{kk(T.kicker)}</span><h2 className="t">{T.title}</h2></div>
           <div className="tool-sub" data-reveal>{T.sub}</div>
           <div className="marq" data-reveal><div className="track">{logos}{logos.map((l, i) => <span className="logo" key={`dup-${i}`} aria-hidden="true">{l.props.children}</span>)}</div></div>
         </section>
