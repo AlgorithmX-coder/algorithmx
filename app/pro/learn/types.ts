@@ -25,6 +25,27 @@ export interface LearnCard {
    * read, so the idea is shown and done, not only described. The engine
    * maps the id to a component in learnVisuals.tsx. */
   visual?: LearnVisual;
+  /* A short terminal session shown under the idea's text: only commands the
+   * text already teaches. An output is shown only when it is exactly what a
+   * simulator in this repo prints (studyPanels.test.ts checks it), otherwise
+   * the command stands alone. */
+  terminal?: TerminalSession;
+  /* Code that is not a shell command (SQL, a settings file), shown as a
+   * panel with one Copy button. Each line is word for word from the idea's
+   * text or from the lab it belongs to (studyPanels.test.ts checks it). */
+  code?: CodeSample;
+}
+
+export interface TerminalSession {
+  /* The window's title, such as "analyst@web01: ~". */
+  title?: string;
+  lines: { cmd: string; out?: string[] }[];
+}
+
+export interface CodeSample {
+  /* The language or file name, such as "SQL" or "/etc/ssh/sshd_config". */
+  title: string;
+  lines: string[];
 }
 
 /* The interactive / diagram visuals the Learn engine can render inline.

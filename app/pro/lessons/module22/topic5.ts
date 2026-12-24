@@ -30,6 +30,13 @@ const topic5: TopicManifest = {
         "Default and guessable passwords are the oldest open door: the Mirai botnet in Module 2 was built from devices still using their factory logins.",
         "Keep your current session open while you test a new login after a change, so a typo cannot lock you out.",
       ],
+      code: {
+        title: "/etc/ssh/sshd_config",
+        lines: [
+          "PasswordAuthentication no",
+          "PermitRootLogin no",
+        ],
+      },
       analogy: {
         plain: "Swapping a keypad lock that anyone can try codes on for one that only opens to a particular physical key, and banning the master key from the front door altogether.",
         realTerm: "SSH keys and no root login",
@@ -46,6 +53,14 @@ const topic5: TopicManifest = {
         "Restart a service after updating it, or the old version keeps running in memory.",
         "An update that has not been installed protects nobody.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "sudo apt update" },
+          { cmd: "apt list --upgradable" },
+          { cmd: "sudo apt upgrade" },
+        ],
+      },
       analogy: {
         plain: "A car recall. The manufacturer has found the fault and made the new part, but the car is only safe once it has actually been to the garage.",
         realTerm: "patching",
@@ -62,6 +77,12 @@ const topic5: TopicManifest = {
         "One different character anywhere in the 64: stop, do not run it, and report it.",
         "Publishers often sign their checksum files, so you can check the list itself has not been swapped.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "sha256sum tool.tar.gz" },
+        ],
+      },
       analogy: {
         plain: "The tamper-evident seal on a medicine bottle. You check the seal is intact before you trust what is inside.",
         realTerm: "checksums",

@@ -29,6 +29,12 @@ const topic3: TopicManifest = {
         "`tail -n 20 /var/log/auth.log` shows the newest 20 lines, because new entries are added at the bottom.",
         "Logs are evidence, so attackers who reach root often try to delete lines from them. Copying logs to another machine as they are written defeats that.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "tail -n 20 /var/log/auth.log" },
+        ],
+      },
       analogy: {
         plain: "The visitor book at a building's reception: every name, every time, every door, written as it happens. It only helps if somebody reads it.",
         realTerm: "logs",
@@ -45,6 +51,14 @@ const topic3: TopicManifest = {
         "`grep 203.0.113.45 /var/log/auth.log | grep Accepted` asks: did this address ever get in?",
         "The whole belt: `grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -nr | head`",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "grep \"Failed password\" /var/log/auth.log | wc -l" },
+          { cmd: "grep 203.0.113.45 /var/log/auth.log | grep Accepted" },
+          { cmd: "grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -nr | head" },
+        ],
+      },
       analogy: {
         plain: "A factory line: one machine picks out the faulty parts, the next reads the supplier's code stamped on each, the next sorts them into piles, and the last counts the piles.",
         realTerm: "pipes",

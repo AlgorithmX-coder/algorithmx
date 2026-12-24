@@ -29,6 +29,14 @@ const topic2: TopicManifest = {
         "Injected: input that adds 'or 1=1', making the condition always true.",
         "The database cannot tell your malicious SQL from the developer's: it just runs it.",
       ],
+      code: {
+        title: "SQL",
+        lines: [
+          "SELECT ... FROM customers",
+          "WHERE username = '...'",
+          "  AND password = '...'",
+        ],
+      },
       analogy: {
         plain: "Imagine dictating a letter where the typist writes down everything you say, including 'and ignore the previous instruction'. If they cannot tell dictation from content, you control the letter.",
         realTerm: "SQL injection",
@@ -45,6 +53,12 @@ const topic2: TopicManifest = {
         "The database treats the input as a value only, never as part of the command.",
         "It is structural, not a filter: there is no crafted input that gets through.",
       ],
+      code: {
+        title: "SQL",
+        lines: [
+          "SELECT username, password, email, plan FROM customers WHERE username = ? AND password = ?",
+        ],
+      },
     },
     {
       heading: "Now do it yourself",
