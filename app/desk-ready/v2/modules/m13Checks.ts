@@ -549,7 +549,7 @@ export function helloMuteStep(ctx: StepCtx): CheckResult {
 /** Answer question `n` (0, 1, 2) with the stronger answer, unmuted. */
 export function answerStep(n: number) {
   const q = INTERVIEW_QS[n];
-  const more: readonly { line: string; why: string }[] = "more" in q ? q.more : [];
+  const more: readonly { line: string; why: string }[] = q.more;
   return (ctx: StepCtx): CheckResult => {
     const said = of(ctx, "meetingSpoke").filter((e) => e.line === q.strong || e.line === q.weak || more.some((m) => m.line === e.line));
     const last = said.slice(-1)[0];
@@ -557,8 +557,7 @@ export function answerStep(n: number) {
     if (last.muted) return fail("You answered while muted, so Neil heard nothing. Press Mic at the top to unmute, then choose your answer again.");
     const other = more.find((m) => m.line === last.line);
     if (other) return fail(other.why);
-    if (last.line === q.weak && "weakWhy" in q) return fail(q.weakWhy);
-    if (last.line === q.weak) return fail("That answer only says you're good at it, with nothing to show it. Interviewers want a real example and how it turned out. Choose the other answer.");
+    if (last.line === q.weak) return fail(q.weakWhy);
     return pass();
   };
 }

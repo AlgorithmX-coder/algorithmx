@@ -12,11 +12,11 @@
 
 export type Want =
   /** Jordan says a line out loud (the Talk button), with the microphone on.
-   *  With `weaker`, Jordan chooses between two answers: the weaker one is
-   *  said, gets `reply` from the asker, and the ask waits for the stronger
-   *  (`first`: the weaker one is shown first). `more`: other weaker
-   *  answers, shown after those two, each with its own reply. */
-  | { kind: "speak"; line: string; weaker?: { line: string; reply: string; first?: boolean; more?: { line: string; reply: string }[] } }
+   *  With `weaker`, Jordan chooses between answers: a weaker one is said,
+   *  gets its `reply` from the asker, and the ask waits for the stronger.
+   *  `more`: other weaker answers, each with its own reply. `at`: where the
+   *  stronger answer sits among them all on screen (talkOptions). */
+  | { kind: "speak"; line: string; weaker?: { line: string; reply: string; at?: number; more?: { line: string; reply: string }[] } }
   /** Jordan turns the microphone on or off. */
   | { kind: "mic"; on: boolean }
   /** Jordan shares a window whose title includes `match`. */
@@ -171,6 +171,16 @@ export function currentAsk(run: MeetingRun, scripts: Record<string, MeetingScrip
   if (run.stage !== "in") return undefined;
   const c = cueOf(run, scripts);
   return c?.ask && run.entered ? c.ask : undefined;
+}
+
+/** The answers on offer for a spoken ask, in the order they show: the
+ *  weaker ones in the order written, with the stronger one put in at `at`
+ *  (first when not given), so it is not always in the same place. */
+export function talkOptions(w: { line: string; weaker?: { line: string; at?: number; more?: { line: string }[] } }): string[] {
+  if (!w.weaker) return [w.line];
+  const others = [w.weaker.line, ...(w.weaker.more ?? []).map((x) => x.line)];
+  const at = Math.max(0, Math.min(w.weaker.at ?? 0, others.length));
+  return [...others.slice(0, at), w.line, ...others.slice(at)];
 }
 
 /** Is the part finished (every cue said and answered)? */

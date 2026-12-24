@@ -2832,7 +2832,7 @@
   min-width: 44px;
 }
 
-/* Two answers to choose from (an interview question): a taller strip. */
+/* Answers to choose from (an interview question): a taller strip. */
 .w11 .tm-bottom:has(.tm-talk2) {
   height: 158px;
 }
@@ -2844,7 +2844,7 @@
   grid-template-columns: 1fr;
   gap: 3px;
 }
-/* Four answers (the last interview question): taller still, and it scrolls if need be. */
+/* Four answers (every interview question): taller still, and it scrolls if need be. */
 .w11 .tm-bottom:has(.tm-talk-opt:nth-child(5)) {
   height: 218px;
 }
