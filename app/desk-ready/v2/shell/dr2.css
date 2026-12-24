@@ -3426,6 +3426,15 @@
   font-weight: 700;
   color: var(--h-ink2);
 }
+/* why the lock, when a later module is already open */
+.dr2h-foot .dr2h-lock-note .dr2h-lock-why {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--h-ink3);
+}
 .dr2h-foot .dr2h-lock-pill {
   flex: none;
   display: inline-flex;

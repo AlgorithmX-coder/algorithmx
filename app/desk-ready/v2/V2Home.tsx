@@ -318,7 +318,10 @@ export default function V2Home() {
           </div>
           <p className="dr2h-promise">{s.promise}</p>
           <div className="dr2h-foot">
-            <span className="dr2h-lock-note">Finish Module {numberOf(lock)} first</span>
+            <span className="dr2h-lock-note">
+              Finish Module {numberOf(lock)} first
+              <span className="dr2h-lock-why">Modules open in order. A module you have already started stays open.</span>
+            </span>
             <span className="dr2h-lock-pill">
               <LockIcon size={16} /> Locked
             </span>
