@@ -20,7 +20,7 @@ describe("the practice Copilot's answers", () => {
   it("a prompt with every part gets the good draft, with its planted wrong time", () => {
     const a = answer(["m12-delivery"], "Write a short, friendly email to Rita at Oak Street Deli: her delivery moves to Friday 11 December, 8am to 10am. Say sorry.", [], []);
     expect(a.quality).toBe("good");
-    expect(a.text).toMatch(/9am to 11am/);
+    expect(a.text).toMatch(/between 9am and 11am/);
     expect(a.text).toMatch(/\[Your Name\]/);
   });
   it("an off-task prompt gets the polite fixed reply naming the lesson's jobs", () => {

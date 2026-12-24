@@ -166,7 +166,11 @@ export function wmReducer(s: WmState, a: WmAction): WmState {
       if (!w) return s;
       if (a.side === "none") return raise(patch(s, a.id, { maximised: false, snap: undefined, bounds: w.unsnapped ?? w.bounds, unsnapped: undefined }), a.id);
       const before = w.snap ? w.unsnapped ?? w.bounds : w.bounds;
-      return raise(patch(s, a.id, { maximised: false, minimised: false, snap: a.side, unsnapped: before, bounds: snapBounds(a.side) }), a.id);
+      const snapped = patch(s, a.id, { maximised: false, minimised: false, snap: a.side, unsnapped: before, bounds: snapBounds(a.side) });
+      /* the window already filling the other half comes up with it, as a
+       * pair: nothing opened in between (File Explorer) is left over either */
+      const other = s.wins.find((x) => x.id !== a.id && !x.minimised && x.snap === (a.side === "left" ? "right" : "left"));
+      return raise(other ? raise(snapped, other.id) : snapped, a.id);
     }
     case "restore": {
       const w = s.wins.find((x) => x.id === a.id);

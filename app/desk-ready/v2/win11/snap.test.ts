@@ -89,3 +89,20 @@ describe("two documents side by side", () => {
     expect(screenOf(k.get())[0].snap).toBeUndefined();
   });
 });
+
+describe("snapping beside a window already on the other half (UAT 24 Dec)", () => {
+  const top = (s: WmState) => [...s.wins].sort((a, b) => b.z - a.z).map((w) => w.id);
+  it("brings the pair to the front together, above a window opened in between", () => {
+    /* Copilot left, File Explorer opened over it, Word snapped right */
+    const s = run(open("copilot"), { type: "snap", id: "copilot", side: "left" }, open("explorer"), open("word"), { type: "snap", id: "word", side: "right" });
+    expect(top(s).slice(0, 2)).toEqual(["word", "copilot"]);
+    expect(s.focus).toBe("word");
+  });
+  it("leaves the others alone when nothing is on the other half", () => {
+    const s = run(open("a"), open("b"), { type: "snap", id: "b", side: "right" });
+    expect(top(s)).toEqual(["b", "a"]);
+    const m = run(open("a"), { type: "snap", id: "a", side: "left" }, { type: "minimise", id: "a" }, open("x"), open("b"), { type: "snap", id: "b", side: "right" });
+    expect(m.wins.find((w) => w.id === "a")!.minimised).toBe(true);
+    expect(top(m)[0]).toBe("b");
+  });
+});
