@@ -6,6 +6,7 @@ import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
 import LessonNotes from "./LessonNotes";
 import LessonTestMe from "./LessonTestMe";
+import { KindChip, STAGE_KIND } from "./stageKinds";
 import { moduleOfTopic } from "./quizPool";
 import type { TopicSave, TutorMsg } from "./proSave";
 import {
@@ -142,6 +143,7 @@ function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, o
                     <>
                       <TickDot state={state} />
                       <span className="pro-toc-stage"><b>{s.label}</b><small>{s.sub}</small></span>
+                      <KindChip kind={STAGE_KIND[s.key]} />
                     </>
                   );
                   return (
@@ -695,7 +697,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
         .pro-head-btn, .pro-home { display: inline-flex; align-items: center; gap: 7px; font-family: ${T.mono}; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: ${T.muted}; background: transparent; border: 1px solid ${T.edge}; border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; white-space: nowrap; }
         .pro-head-btn:hover, .pro-home:hover { color: ${T.ink}; border-color: ${T.primary}; }
         @media (max-width: 559px) { .pro-home-word { display: none; } .pro-home, .pro-head-btn { padding: 6px 8px; gap: 5px; } }
-        .pro-topbar { flex-basis: 100%; flex-wrap: wrap; }
+        .pro-topbar { flex-basis: 100%; flex-wrap: wrap; gap: 6px 10px; }
 
         /* ---- the module's contents: rail (desktop) and sheet (phone) ---- */
         @media (min-width: 940px) { .pro-contents-btn { display: none !important; } }
@@ -845,14 +847,21 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
             </div>
             {inLesson && (
               <div className="pro-topbar">
-                {STAGES.map((s, i) => {
-                  const idx = STAGE_ORDER.indexOf(phase as (typeof STAGE_ORDER)[number]);
-                  return (
-                    <span key={s.key} style={{ fontFamily: T.mono, fontSize: 10.5, fontWeight: 600, letterSpacing: "0.1em", color: i === idx ? T.cyan : i < idx ? T.green : T.faint }}>
-                      {s.label.toUpperCase()}{i < STAGES.length - 1 ? " ·" : ""}
-                    </span>
-                  );
-                })}
+                {/* the stages in their two kinds: [Theory] LEARN · SEE  [Interactive] TRY · CHECK */}
+                {(["theory", "interactive"] as const).map((kind) => (
+                  <span key={kind} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <KindChip kind={kind} compact />
+                    {STAGES.filter((s) => STAGE_KIND[s.key] === kind).map((s, j) => {
+                      const i = STAGE_ORDER.indexOf(s.key);
+                      const idx = STAGE_ORDER.indexOf(phase as (typeof STAGE_ORDER)[number]);
+                      return (
+                        <span key={s.key} style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 600, letterSpacing: "0.06em", color: i === idx ? T.cyan : i < idx ? T.green : T.faint }}>
+                          {s.label.toUpperCase()}{j === 0 ? " ·" : ""}
+                        </span>
+                      );
+                    })}
+                  </span>
+                ))}
               </div>
             )}
           </header>
@@ -879,7 +888,10 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
                 <ol className="pro-steps-row">
                   {STAGES.map((s, i) => (
                     <li key={s.key} className="pro-stepcard">
-                      <span className="pro-step-mark"><StageIcon kind={s.key} /></span>
+                      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                        <span className="pro-step-mark"><StageIcon kind={s.key} /></span>
+                        <KindChip kind={STAGE_KIND[s.key]} />
+                      </div>
                       <div className="pro-step-head">
                         <span className="pro-step-n">{i + 1}</span>
                         <span className="pro-step-label">{s.label}</span>
