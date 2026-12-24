@@ -17,6 +17,9 @@ import NewClass from "./NewClass";
 import { AccreditedStrip } from "@/app/components/accreditation/AccreditedStrip";
 import SchoolNav from "../SchoolNav";
 import { wordsFor } from "../words";
+import SchoolTour from "./SchoolTour";
+import { schoolTourAccount } from "./tourAccount";
+import { classesTourAutoStarts } from "./tours";
 
 /**
  * A teacher's classes.
@@ -86,6 +89,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
             {onTrial && <b>&nbsp;&middot; Trial &middot; ends {trialEnds}</b>}
           </span>
           <h1>Your <span className="acc">{w.groups}</span></h1>
+          {/* The first-visit tour, and the button that replays it. */}
+          <SchoolTour account={schoolTourAccount(session.user.id)} w={w} autoStart={classesTourAutoStarts(classes.length, archived.length)} />
         </div>
         <div className="sp-licence">
           {SP_CORNERS}
