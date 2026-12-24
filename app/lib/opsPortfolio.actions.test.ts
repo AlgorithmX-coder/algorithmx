@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   auth: vi.fn(),
   upsertProgress: vi.fn(),
   resolveChild: vi.fn(),
+  recordDay: vi.fn(),
   opsFindingUpsert: vi.fn(),
   opsResumeDelete: vi.fn(),
   db: null as unknown as ReturnType<typeof import("./courseFinishTestDb").memoryCourseFinish>,
@@ -22,6 +23,7 @@ vi.mock("@/app/lib/progressService", () => ({
   upsertProgress: m.upsertProgress,
   resolveActiveChildProfileId: m.resolveChild,
 }));
+vi.mock("@/app/lib/learningDays", () => ({ recordLearningDay: m.recordDay }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     get courseUnitCompletion() {
@@ -70,6 +72,7 @@ describe("Cyber Ops filing on the account", () => {
     ]);
     expect(m.upsertProgress).not.toHaveBeenCalled();
     expect(m.opsFindingUpsert).not.toHaveBeenCalled();
+    expect(m.recordDay).toHaveBeenCalledWith("family-1", "ops", "");
   });
 
   it("the portfolio reads it back: modules cleared, reputation, findings", async () => {
@@ -108,6 +111,8 @@ describe("Cyber Ops filing on the account", () => {
       }),
     );
     expect(m.opsResumeDelete).toHaveBeenCalledWith({ where: { childProfileId: "child-1", week: 4 } });
+    // the pupil's own week, on their own account and child profile
+    expect(m.recordDay).toHaveBeenCalledWith("pupil-1", "ops", "child-1");
     // The account copy is kept against the child, the learner the certificate counts.
     expect(m.db.rows).toMatchObject([{ userId: "pupil-1", course: "ops", learner: "child-1", unit: 4, xp: 90 }]);
   });

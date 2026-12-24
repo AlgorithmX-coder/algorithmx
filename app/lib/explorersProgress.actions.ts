@@ -23,6 +23,7 @@ import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
 import { isFinishUnit, listFinishes, mergeExplorers, recordFinish } from "@/app/lib/courseFinish";
+import { recordLearningDay } from "@/app/lib/learningDays";
 
 const SLUG = "cyberexplorers";
 /** No case awards more than this (a full case runs 300-500 XP). */
@@ -71,6 +72,10 @@ export async function saveExplorersProgress(
     //    (it needs the case's CourseContent row). The certificate counts
     //    only these server records (courseCompletion.ts).
     if (opts.completed) await recordFinish(userId, "explorers", caseNumber, childProfileId ?? "", { xp });
+    // Real progress saved by the learner on this account: this week counts
+    // for their weekly streak (never throws). Not in importExplorersFinishes,
+    // which only carries over finishes made before.
+    await recordLearningDay(userId, "explorers", childProfileId ?? "");
 
     // 2. A learner with a ChildProfile (a school pupil) keeps the Progress row
     //    their class reports read. Its own failure (e.g. a week's content not

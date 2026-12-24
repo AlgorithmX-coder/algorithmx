@@ -112,7 +112,7 @@ export function useResumePoint<S>(course: ResumeCourse, unit: string, opts: UseR
       unit,
       sid: sid(),
       read: () => getResumePoint(course, unit),
-      write: (o) => saveResumePoint(o.course, o.unit, o.state, o.label, o.at, o.sid),
+      write: (o) => saveResumePoint(o.course, o.unit, o.state, o.label, o.at, o.sid, o.legacy),
       clear: () => clearResumePoint(course, unit),
       local: { read: () => readLocal<S>(key), write: (snap) => writeLocal(key, snap) },
       legacy: () => optsRef.current.legacy?.() ?? null,
@@ -140,7 +140,7 @@ export function useResumePoint<S>(course: ResumeCourse, unit: string, opts: UseR
         writeLocal(localResumeKey(last.course, last.unit), { state: last.state, label: last.label });
         return;
       }
-      const body = JSON.stringify({ course: last.course, unit: last.unit, state: last.state, label: last.label, at: last.at, sid: last.sid });
+      const body = JSON.stringify({ course: last.course, unit: last.unit, state: last.state, label: last.label, at: last.at, sid: last.sid, ...(last.legacy ? { legacy: true } : {}) });
       if (body.length > KEEPALIVE_MAX) return;
       try {
         void fetch("/api/resume-point", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body }).catch(() => undefined);

@@ -24,7 +24,10 @@ import { cleanLabel, type ResumeCourse } from "./resumePoint";
 
 export type ResumeSnapshot<S> = { state: S; label: string | null };
 
-export type Outgoing = { course: ResumeCourse; unit: string; state: unknown; label: string | null; at: number; sid: string };
+/** legacy: a place carried over from an older save (the browser copy or an
+ *  older table), not a move the learner just made, so it does not count as
+ *  learning (the weekly streak). */
+export type Outgoing = { course: ResumeCourse; unit: string; state: unknown; label: string | null; at: number; sid: string; legacy?: true };
 
 /** stale: there was a save, but the unit changed since it was made, so it
  *  reads as none (resumePoint.actions.ts getResumePoint). */
@@ -186,7 +189,7 @@ export function createResumeSync<S>(d: ResumeSyncDeps<S>): ResumeSync<S> {
             return { point: null, readOk: true };
           }
           const old = d.legacy?.() ?? null;
-          if (old) queue.push(out(old.state, old.label));
+          if (old) queue.push({ ...out(old.state, old.label), legacy: true });
           d.dropLegacy?.();
           return { point: old, readOk: true };
         }

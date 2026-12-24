@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   childId: "child-1" as string | null,
   upsertProgress: vi.fn(),
   resetWeekProgress: vi.fn(),
+  recordLearningDay: vi.fn(),
 }));
 
 vi.mock("@/app/lib/auth", () => ({
@@ -20,6 +21,8 @@ vi.mock("@/app/lib/progressService", () => ({
   upsertProgress: m.upsertProgress,
   resetWeekProgress: m.resetWeekProgress,
 }));
+
+vi.mock("@/app/lib/learningDays", () => ({ recordLearningDay: m.recordLearningDay }));
 
 import { DELETE, POST } from "./route";
 import heroesStamps from "@/app/lib/contentStamps/cyber-heroes.json";
@@ -70,6 +73,25 @@ describe("/api/heroes-progress", () => {
     m.userId = null;
     expect((await post({ week: 1, screen: 1 })).status).toBe(401);
     expect(m.upsertProgress).not.toHaveBeenCalled();
+  });
+
+  it("counts today for the weekly streak when a screen, boss or week is finished", async () => {
+    await post({ week: 1, screen: 0, stars: 3, xp: 10, completed: false }); // first screen finished
+    await post({ week: 1, screen: 0, stars: 2, xp: 0, completed: true }); // boss won
+    expect(m.recordLearningDay).toHaveBeenCalledTimes(2);
+    expect(m.recordLearningDay).toHaveBeenCalledWith("family-1", "heroes", "child-1");
+  });
+
+  it("does not count opening a week (the all-zero call)", async () => {
+    await post({ week: 4, screen: 0, stars: 0, xp: 0, completed: false });
+    expect(m.upsertProgress).toHaveBeenCalled();
+    expect(m.recordLearningDay).not.toHaveBeenCalled();
+  });
+
+  it("does not count a save that failed", async () => {
+    m.upsertProgress.mockResolvedValue({ ok: false, error: { kind: "course_content_not_found" } });
+    await post({ week: 1, screen: 5, stars: 3, xp: 50 });
+    expect(m.recordLearningDay).not.toHaveBeenCalled();
   });
 
   it("a week with no content row answers 404 so the lesson stops retrying it", async () => {

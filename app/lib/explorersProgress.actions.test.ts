@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   auth: vi.fn(),
   upsertProgress: vi.fn(),
   resolveChild: vi.fn(),
+  recordDay: vi.fn(),
   db: null as unknown as ReturnType<typeof import("./courseFinishTestDb").memoryCourseFinish>,
   progressRows: [] as { week: number; screen: number; xp: number; completedAt: Date | null }[],
 }));
@@ -19,6 +20,7 @@ vi.mock("@/app/lib/progressService", () => ({
   upsertProgress: m.upsertProgress,
   resolveActiveChildProfileId: m.resolveChild,
 }));
+vi.mock("@/app/lib/learningDays", () => ({ recordLearningDay: m.recordDay }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     get courseUnitCompletion() {
@@ -46,6 +48,8 @@ describe("Explorers progress on the account", () => {
     expect(res).toEqual({ ok: true });
     expect(m.db.rows).toMatchObject([{ userId: "family-1", course: "explorers", learner: "", unit: 3, xp: 420 }]);
     expect(m.upsertProgress).not.toHaveBeenCalled();
+    // and this week counts for the account holder's weekly streak
+    expect(m.recordDay).toHaveBeenCalledWith("family-1", "explorers", "");
   });
 
   it("reads it back on any device: the case is finished, with its XP", async () => {
@@ -77,6 +81,8 @@ describe("Explorers progress on the account", () => {
       expect.objectContaining({ userId: "pupil-1", childProfileId: "child-1", productSlug: "cyberexplorers", week: 6, completed: true, xp: 100 }),
     );
     expect(m.db.rows).toMatchObject([{ userId: "pupil-1", learner: "child-1", unit: 6 }]);
+    // the pupil's own week, on their own account and child profile
+    expect(m.recordDay).toHaveBeenCalledWith("pupil-1", "explorers", "child-1");
   });
 
   it("a pupil's older Progress rows still count when read", async () => {
@@ -111,6 +117,8 @@ describe("Explorers progress on the account", () => {
       [2, 1000],
     ]);
     expect(Object.keys(p.byCase).sort()).toEqual(["1", "2"]);
+    // carrying older finishes over is not learning done now
+    expect(m.recordDay).not.toHaveBeenCalled();
   });
 
   it("never throws: a database failure reports not saved", async () => {

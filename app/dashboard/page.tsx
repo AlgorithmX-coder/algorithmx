@@ -11,6 +11,7 @@ import { BADGE_CATALOGUE } from "@/app/lib/badges-data";
 import { heroColour, inkOn } from "@/app/lib/heroColours";
 import { carryOnScreenNumber, hasResumablePlace } from "@/app/lib/heroesSave";
 import { heroesSavedScreen } from "@/app/lib/heroesContentChanged";
+import { readWeeklyStreak } from "@/app/lib/learningDays";
 
 const PRODUCT_SLUG = "cyber-heroes";
 
@@ -127,6 +128,10 @@ export default async function DashboardPage() {
    * it - not the top of a multi-product company site they then have to
    * navigate back down. The route comes from the shared landing map rather
    * than a literal, so it cannot drift from the card that links there. */
+  /* The weekly streak is this child's own: the days they finished a screen,
+   * keyed on their child profile (app/lib/learningDays.ts). */
+  const streak = await readWeeklyStreak(userId, "heroes", activeChild.id);
+
   async function handleLogout() {
     "use server";
     const { signOut } = await import("@/app/lib/auth");
@@ -150,6 +155,7 @@ export default async function DashboardPage() {
       product={product ? { name: product.name, ageRange: product.ageRange, weeksCount: product.weeksCount, duration: product.duration } : null}
       weeks={weeks}
       heroCtaHref={`/lesson/${nextWeek ?? 1}`}
+      streak={streak}
       onLogout={handleLogout}
       />
     </>

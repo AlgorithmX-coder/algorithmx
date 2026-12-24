@@ -11,6 +11,8 @@ import { unitForModuleN } from "./learn/proSave";
 import { isProCourseFinished, moduleTopicIds } from "./learn/proCourse";
 import GuidedTour, { useFirstVisitTour } from "./learn/GuidedTour";
 import { HOME_TOUR } from "./learn/tours";
+import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
+import type { WeeklyStreak as Streak } from "@/app/lib/weeklyStreak";
 
 /* The Cyber Pro course hub: every module, grouped into the four acts, with a
  * clear route into the ones that are built.
@@ -77,7 +79,7 @@ const ACTS: Act[] = [
 const TOTAL = 106;
 const MILESTONES: { at: number; label: string }[] = [
   { at: 0, label: "Begin your climb to job-ready" },
-  { at: 1, label: "You have started. Keep the streak." },
+  { at: 1, label: "You have started" },
   { at: 20, label: "Building your foundations" },
   { at: 45, label: "Starting to think like an analyst" },
   { at: 70, label: "Nearly job-ready" },
@@ -105,7 +107,10 @@ function Pill({ status }: { status: Status }) {
   return <span className={`hb6-pill ${status === "soon" ? "soon" : "live"}`}>{label}</span>;
 }
 
-export default function CourseHub() {
+/* streak: the learner's weekly streak, read on the server by page.tsx from
+ * the days they finished a topic (app/lib/learningDays.ts). Null when it
+ * could not be read, and then nothing is shown. */
+export default function CourseHub({ streak = null }: { streak?: Streak | null }) {
   const allMods = ACTS.flatMap((a) => a.modules);
   const built = allMods.filter((m) => m.href).length;
 
@@ -217,6 +222,7 @@ export default function CourseHub() {
                 <div className="hb6-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Readiness"><i style={{ "--w": `${pct}%` } as React.CSSProperties} /></div>
               </div>
             )}
+            {streak && <WeeklyStreak streak={streak} look="pro" />}
             <div className="hb6-next">
               {nextMod ? (
                 <>

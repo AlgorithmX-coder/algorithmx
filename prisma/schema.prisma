@@ -64,6 +64,7 @@ model User {
   resumePoints        ResumePoint[]
   courseCertificates  CourseCertificate[]
   courseUnitCompletions CourseUnitCompletion[]
+  learningDays        LearningDay[]
 }
 
 model Account {
@@ -1365,4 +1366,24 @@ model ResumePoint {
 
   @@unique([userId, course, unit])
   @@index([userId])
+}
+
+/// One row per learner per course per UK calendar day on which they finished
+/// a real step (a screen, a topic, a beat), for the weekly streak
+/// (app/lib/weeklyStreak.ts). Date only: no time, no detail of what was done.
+/// Written best-effort where progress is already saved, so a failure here
+/// never stops a save. Same learner key as CourseUnitCompletion.
+model LearningDay {
+  id      String   @id @default(cuid())
+  userId  String
+  /// "heroes" | "explorers" | "ops" | "pro" (checked in learningDays.ts).
+  course  String
+  /// The ChildProfile id, or "" for the account holder.
+  learner String   @default("")
+  /// The calendar day in Europe/London.
+  day     DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, course, learner, day])
 }

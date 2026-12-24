@@ -9,6 +9,9 @@ import { OPS_RANKS } from "@/app/lib/opsRank";
 import CourseHomeShell, { CourseHomePause } from "@/app/components/course-home/CourseHomeShell";
 import CourseSignOut from "@/app/components/CourseSignOut";
 import { CourseHomeLockup, OpsMark } from "@/app/components/course-home/marks";
+import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
+import { readWeeklyStreak } from "@/app/lib/learningDays";
+import { learnerOn } from "@/app/lib/courseCompletion";
 
 export const metadata: Metadata = {
   title: "Cyber Ops · Portfolio",
@@ -43,7 +46,14 @@ export default async function OperatorsPortfolioPage() {
 
   /* certified: all twenty modules finished by the server's records
      (courseCertificate.ts), so the certificate is offered here */
-  const [p, resumes, certified] = await Promise.all([getPortfolio(), getOpsResumes(), certificateAvailable(userId, "ops").catch(() => false)]);
+  /* streak: the weeks this learner (learnerOn, as Ops records them) did
+     some learning on the range; null when it could not be read. */
+  const [p, resumes, certified, streak] = await Promise.all([
+    getPortfolio(),
+    getOpsResumes(),
+    certificateAvailable(userId, "ops").catch(() => false),
+    learnerOn(userId).then((learner) => readWeeklyStreak(userId, "ops", learner)).catch(() => null),
+  ]);
   const findings = p?.findings ?? [];
   const rank = p?.rank;
   const rankName = rank?.rank ?? "Recruit";
@@ -149,6 +159,7 @@ export default async function OperatorsPortfolioPage() {
                     <div className="bt" role="img" aria-label={rank.label}><i /></div>
                   </div>
                 ) : null}
+                {streak && <WeeklyStreak streak={streak} look="ops" />}
                 {latest && (
                   <a className="ch6-latest" href="#findings" style={{ "--sv": SEV_COLOR[latest.severity] } as V} aria-label={`Latest finding filed, M-${pad(latest.module)}: ${latest.title}. Read it in your findings.`}>
                     <span className="ll">Latest finding filed <span className="m">M-{pad(latest.module)}</span></span>
