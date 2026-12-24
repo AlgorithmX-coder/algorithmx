@@ -26,7 +26,9 @@ export type ResumeSnapshot<S> = { state: S; label: string | null };
 
 export type Outgoing = { course: ResumeCourse; unit: string; state: unknown; label: string | null; at: number; sid: string };
 
-export type ResumeRead = { signedIn: boolean; point: { state: unknown; label: string | null } | null; failed?: boolean };
+/** stale: there was a save, but the unit changed since it was made, so it
+ *  reads as none (resumePoint.actions.ts getResumePoint). */
+export type ResumeRead = { signedIn: boolean; point: { state: unknown; label: string | null } | null; failed?: boolean; stale?: boolean };
 export type ResumeWrite = { signedIn: boolean; ok: boolean; failed?: boolean };
 export type ResumeClear = { signedIn: boolean; failed?: boolean };
 
@@ -177,6 +179,12 @@ export function createResumeSync<S>(d: ResumeSyncDeps<S>): ResumeSync<S> {
           if (clearedWhileReading) return { point: null, readOk: true };
           if (!r.signedIn) return { point: d.local.read() ?? d.legacy?.() ?? null, readOk: true };
           if (r.point) return { point: { state: r.point.state as S, label: r.point.label }, readOk: true };
+          if (r.stale) {
+            // The account's place is out of date (the unit changed since). An
+            // older browser copy is older still: never bring it back instead.
+            d.dropLegacy?.();
+            return { point: null, readOk: true };
+          }
           const old = d.legacy?.() ?? null;
           if (old) queue.push(out(old.state, old.label));
           d.dropLegacy?.();

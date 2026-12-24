@@ -20,12 +20,17 @@ import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { isResumeCourse, isResumeUnit, unwrapState, type ResumeCourse } from "@/app/lib/resumePoint";
 import { writeResumePoint } from "@/app/lib/resumePoint.server";
+import { resumePlaceChangedSince } from "@/app/lib/resumePointStamps";
 
 export type ResumePointRead = {
   signedIn: boolean;
   point: { state: unknown; label: string | null; updatedAt: string } | null;
   /** True when the save could not be read: NOT the same as having none. */
   failed?: boolean;
+  /** True when there was a save but the unit's content changed after it was
+   *  made (resumePointStamps.ts): it is reported as none, and the course must
+   *  not bring back an older browser copy in its place either. */
+  stale?: boolean;
 };
 
 /** The signed-in user's id, null when signed out. Throws if the session could not be read. */
@@ -50,6 +55,7 @@ export async function getResumePoint(course: ResumeCourse, unit: string): Promis
       where: { userId_course_unit: { userId: uid, course, unit } },
       select: { state: true, label: true, updatedAt: true },
     });
+    if (row && resumePlaceChangedSince(course, unit, row.updatedAt)) return { signedIn: true, point: null, stale: true };
     return { signedIn: true, point: row ? { state: unwrapState(row.state).state, label: row.label, updatedAt: row.updatedAt.toISOString() } : null };
   } catch (e) {
     console.error("[resumePoint] read failed", e);
@@ -58,7 +64,8 @@ export async function getResumePoint(course: ResumeCourse, unit: string): Promis
 }
 
 /** Every unit the learner has part-done in one course, newest first, for a
- *  course hub's "carry on" card. */
+ *  course hub's "carry on" card. A save older than its unit's last content
+ *  change is left out: that unit starts again from the top. */
 export async function listResumePoints(course: ResumeCourse): Promise<{ unit: string; label: string | null; updatedAt: string }[]> {
   try {
     const uid = await userId();
@@ -68,7 +75,7 @@ export async function listResumePoints(course: ResumeCourse): Promise<{ unit: st
       orderBy: { updatedAt: "desc" },
       select: { unit: true, label: true, updatedAt: true },
     });
-    return rows.map((r) => ({ unit: r.unit, label: r.label, updatedAt: r.updatedAt.toISOString() }));
+    return rows.filter((r) => !resumePlaceChangedSince(course, r.unit, r.updatedAt)).map((r) => ({ unit: r.unit, label: r.label, updatedAt: r.updatedAt.toISOString() }));
   } catch (e) {
     console.error("[resumePoint] list failed", e);
     return [];

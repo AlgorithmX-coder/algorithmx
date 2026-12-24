@@ -27,6 +27,7 @@ import { rankFor, type RankStatus } from "@/app/lib/opsRank";
 import type { OpsSeverity } from "@prisma/client";
 import { phaseOfState } from "@/app/operators/range/opsResume";
 import { unwrapState } from "@/app/lib/resumePoint";
+import { resumePlaceChangedSince } from "@/app/lib/resumePointStamps";
 import { listFinishes, mergeOps, recordFinish, type OpsFindingDetail } from "@/app/lib/courseFinish";
 
 const PRODUCT_SLUG = "cyberstart";
@@ -216,7 +217,8 @@ export async function getPortfolio(): Promise<OpsPortfolio | null> {
 // copied across.
 // ---------------------------------------------------------------------------
 
-/** The old beat-only save for one module (null if none / not resumable).
+/** The old beat-only save for one module (null if none / not resumable, or
+ *  older than the module's last content change, resumePointStamps.ts).
  *  Read once by the play route as the fallback described above. */
 export async function getOpsResume(module: number): Promise<{ beat: string; callsign: string | null } | null> {
   const session = await auth();
@@ -229,9 +231,10 @@ export async function getOpsResume(module: number): Promise<{ beat: string; call
 
   const row = await prisma.opsResume.findUnique({
     where: { childProfileId_week: { childProfileId, week: module } },
-    select: { beat: true, callsign: true },
+    select: { beat: true, callsign: true, updatedAt: true },
   });
   if (!row || !RESUMABLE_BEATS.has(row.beat)) return null;
+  if (resumePlaceChangedSince("ops", String(module), row.updatedAt)) return null;
   return { beat: row.beat, callsign: row.callsign };
 }
 
@@ -261,10 +264,12 @@ export async function getOpsResumes(): Promise<{ module: number; beat: string; l
 
   const points = await prisma.resumePoint.findMany({
     where: { userId, course: "ops" },
-    select: { unit: true, state: true, label: true },
+    select: { unit: true, state: true, label: true, updatedAt: true },
     orderBy: { updatedAt: "desc" },
   });
   for (const p of points) {
+    // A module changed since its place was saved starts from the top: no card.
+    if (resumePlaceChangedSince("ops", p.unit, p.updatedAt)) continue;
     const moduleNo = Number(p.unit);
     const beat = phaseOfState(unwrapState(p.state).state);
     if (!Number.isInteger(moduleNo) || moduleNo < 1 || moduleNo > 20 || !beat || seen.has(moduleNo)) continue;
@@ -276,11 +281,12 @@ export async function getOpsResumes(): Promise<{ module: number; beat: string; l
   if (childProfileId) {
     const rows = await prisma.opsResume.findMany({
       where: { childProfileId },
-      select: { week: true, beat: true },
+      select: { week: true, beat: true, updatedAt: true },
       orderBy: { week: "asc" },
     });
     for (const r of rows) {
       if (!RESUMABLE_BEATS.has(r.beat) || seen.has(r.week)) continue;
+      if (resumePlaceChangedSince("ops", String(r.week), r.updatedAt)) continue;
       seen.add(r.week);
       out.push({ module: r.week, beat: r.beat, label: null });
     }

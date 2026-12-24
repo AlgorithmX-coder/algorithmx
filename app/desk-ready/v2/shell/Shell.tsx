@@ -4,7 +4,8 @@ import "./dr2.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ModuleDefV2 } from "./types";
 import { accentFor } from "./tokens";
-import { buildBeats, groupBeats, lessonLinkBeat, resumeBeat, beatName } from "./beats";
+import { buildBeats, groupBeats, lessonLinkBeat, beatName } from "./beats";
+import { openingBeat } from "./contentChanged";
 import { KEY, readNum } from "./store";
 import { Welcome } from "./Welcome";
 import { Brief } from "./Brief";
@@ -83,9 +84,10 @@ export default function Shell({ mod, earlier = NONE }: { mod: ModuleDefV2; earli
       const finished = done.includes(moduleDoneId(mod.id));
       const stored = readNum(KEY.reached(mod.id));
       const r = finished ? Math.max(stored ?? 0, beats.length - 1) : stored;
-      /* a link back from the final task's scorecard opens that lesson */
+      /* a link back from the final task's scorecard opens that lesson; a
+       * module changed since its place was saved opens at the start */
       const link = lessonLinkBeat(window.location.search, beats);
-      const b = link ?? resumeBeat(readNum(KEY.beat(mod.id)), r, beats.length);
+      const b = link ?? openingBeat(mod.id, readNum(KEY.beat(mod.id)), r, beats.length, readNum(KEY.at(mod.id)));
       setAt(b);
       setReached(Math.max(b, r ?? 0));
       if (link !== null) savePlace(mod.id, b, Math.max(b, r ?? 0));
