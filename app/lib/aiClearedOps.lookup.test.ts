@@ -127,4 +127,18 @@ describe("staff lookup by certificate serial", () => {
     expect(hit).toMatchObject({ kind: "certificate", course: "cyber-awareness", serial: "AXW-CCCC-DDDD", status: "cleared" });
     expect(lookupCourseLine(hit)).toBe("Cyber Awareness · Aware");
   });
+
+  it("counts an earlier-course AI Fluent certificate on edition 3 as the nine modules", async () => {
+    const nine = Array.from({ length: 9 }, (_, i) => ({ module: i + 1, completedAt: day }));
+    m.certificate = {
+      serial: "AXF-EEEE-FFFF",
+      score: 92,
+      issuedAt: day,
+      expiresAt: later,
+      org: ORG,
+      enrolment: { user: { name: "Sam Taylor", email: EMAIL }, product: { slug: "ai-fluent" }, edition: 3, completedAt: day, modules: nine },
+    };
+    const [hit] = await lookup("AXF-EEEE-FFFF");
+    expect(hit).toMatchObject({ kind: "certificate", course: "ai-fluent", serial: "AXF-EEEE-FFFF", modulesDone: 9 });
+  });
 });
