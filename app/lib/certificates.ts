@@ -31,6 +31,9 @@ export const MILESTONES = [
 
 export type Milestone = (typeof MILESTONES)[number];
 
+/** How many weeks Cyber Heroes has: the certificate says "5 of 20". */
+export const HEROES_WEEKS = 20;
+
 /**
  * Where to get a milestone certificate.
  *

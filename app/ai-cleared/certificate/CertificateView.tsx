@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
-import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
-import { certCopyFor, fmtDate, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { getEnrolment } from "@/app/lib/aiCleared";
+import { certCopyFor, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { enrolmentHolder, sheetForEnrolment } from "@/app/lib/enrolmentCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
-import { accreditationShown, accreditationsFor } from "@/app/lib/accreditation";
+import { accreditationsFor } from "@/app/lib/accreditation";
+import { sheetAccreditation } from "@/app/lib/nightCertificate";
 import { COURSES, type CertifiedCourseSlug } from "../engine/courses";
 import { courseNoteFor } from "../engine/courseNote";
 import { editionOf } from "@/app/ai-fluent/library/editions";
-import { TRACK_LABEL } from "../engine/types";
 import LightTable, { type LightTableLook } from "./LightTable";
 
 const LOOK: Record<CertifiedCourseSlug, LightTableLook> = { "ai-cleared": "cleared", "ai-fluent": "fluent", "cyber-awareness": "awareness" };
@@ -19,8 +20,10 @@ const LOOK: Record<CertifiedCourseSlug, LightTableLook> = { "ai-cleared": "clear
  * result screen link here once the course is complete. Anyone without a
  * certificate goes back to their course.
  *
- * The page is the round 6 "Light Table" (LightTable.tsx); the gates, the
- * lookups and the facts are the database's. */
+ * The page is the round 6 "Light Table" (LightTable.tsx) with the Night
+ * foil certificate on it, drawn from the same sheet as the PDF
+ * (sheetForEnrolment); the gates, the lookups and the facts are the
+ * database's. */
 export default async function CertificateView({ course }: { course: CertifiedCourseSlug }) {
   const c = COURSES[course];
   const session = await auth();
@@ -28,7 +31,7 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   const enrolment = await getEnrolment(session.user.id, course);
   if (!enrolment) redirect(c.home);
 
-  const holder = enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email);
+  const holder = enrolmentHolder(enrolment);
 
   /* Made on the first visit once the course is complete, or found if made
    * before. Without one there is nothing to show: back to
@@ -43,14 +46,8 @@ export default async function CertificateView({ course }: { course: CertifiedCou
   const copy = certCopyFor(course, { edition: enrolment.edition, completedAt: enrolment.completedAt, issuedAt: issued.issuedAt, modules: enrolment.modules });
   const library = course === "ai-fluent" && editionOf(enrolment.edition) === 2;
   const firm = isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name;
-  const facts = [
-    /* the library (AI Fluent edition 2) has no desks; it gives the study time instead */
-    ...(c.deskPractice && !library ? [{ label: "Track", value: TRACK_LABEL[DB_TO_TRACK[enrolment.track]] }] : []),
-    ...(library ? [{ label: "Study time", value: copy.length }] : []),
-    { label: "Completed", value: fmtDate(enrolment.completedAt ?? issued.issuedAt) },
-    { label: "Valid until", value: fmtDate(issued.expiresAt) },
-    { label: "Serial", value: issued.serial },
-  ];
+  /* the certificate, exactly as the PDF draws it, and its facts in the card */
+  const sheet = sheetForEnrolment(course, enrolment, issued);
   return (
     <LightTable
       look={LOOK[course]}
@@ -61,12 +58,11 @@ export default async function CertificateView({ course }: { course: CertifiedCou
       holder={holder}
       firm={firm}
       email={enrolment.user.email}
-      facts={facts}
+      facts={sheet.facts}
       serial={issued.serial}
       valid={valid}
-      completed={copy.completed}
-      chips={copy.chips}
-      listed={copy.listed}
+      sheet={{ ...sheet, accreditation: sheetAccreditation(accreditationsFor(course)) }}
+      listed={sheet.listed?.items}
       lead={library
         ? "The core, your chosen modules and the final assessment, all passed. Your certificate carries your name, the day you finished and its own serial number, and it is yours to download."
         : c.certificate
@@ -77,10 +73,9 @@ export default async function CertificateView({ course }: { course: CertifiedCou
         : "Valid for twelve months from the day it was issued. The course no longer issues new certificates; every module you finish stays on your record."}
       download={`/api/ai-cleared/certificate?course=${course}`}
       emailPost={{ url: "/api/ai-cleared/certificate", body: { course } }}
-      accreditation={accreditationsFor(course).map(accreditationShown)}
       foot={[courseNoteFor(library)]}
       ask={{ label: "Questions about your seat:", address: "admissions@algorithmx.co.uk" }}
-      fine={[copy.fine, "AlgorithmX · algorithmx.io · admissions@algorithmx.co.uk"]}
+      fine={[copy.fine]}
     />
   );
 }

@@ -2,10 +2,11 @@ import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
-import type { CertificateSheet } from "@/app/lib/certificateSheet";
+import type { CertificateSheet } from "@/app/lib/nightCertificate";
 import { editionOf, passedForCertificate } from "@/app/ai-fluent/library/editions";
 import { FINISH_MODULE, isChoosable } from "@/app/ai-fluent/library/catalogue";
 import { MODULE_LIST } from "@/app/ai-cleared/manifests";
+import { FLUENT_MODULE_LIST } from "@/app/ai-fluent/manifests";
 
 /* Certificates for the firm courses: one per enrolment once the course is
  * complete, valid for 12 months (owner decision 2026-09-28), each with a
@@ -40,9 +41,19 @@ export interface CertCopy {
   fine: string;
   chips: string[];
   chipColours: string[];
+  /** How many modules this certificate's holder passed, and out of how
+   *  many; `of` is null on AI Fluent edition 2, where the learner chooses
+   *  how many to take (modulesFact). */
+  modules: { passed: number; of: number | null };
   /** AI Fluent edition 2 past what the paper holds: every module passed, in
    *  catalogue order, listed beside the certificate and on the PDF's second page. */
   listed?: string[];
+}
+
+/** The "Modules" fact: "7 of 7", or on AI Fluent edition 2 "10 passed". */
+export function modulesFact(copy: Pick<CertCopy, "modules">): string {
+  const { passed, of } = copy.modules;
+  return of == null ? `${passed} passed` : `${passed} of ${of}`;
 }
 export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
   "ai-cleared": {
@@ -55,6 +66,8 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
     fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"],
     chipColours: ["#4f8fa6", "#0a7085", "#8a5400", "#a63a08"],
+    /* every module of today's list (clearedEdition decides it was done) */
+    modules: { passed: MODULE_LIST.length, of: MODULE_LIST.length },
   },
   "ai-fluent": {
     tagline: "Getting real work out of AI, for staff who hold AI Cleared",
@@ -65,6 +78,8 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
     fine: "Content reviewed quarterly and within weeks of a major change to any tool. Renewal is on the refreshed content.",
     chips: ["SUMMARISE", "DRAFT", "ANALYSE", "RESEARCH", "AUTOMATE"],
     chipColours: ["#4b3fc0", "#4b3fc0", "#4b3fc0", "#4b3fc0", "#4b3fc0"],
+    /* edition 1: the nine-module course, every module passed */
+    modules: { passed: FLUENT_MODULE_LIST.length, of: FLUENT_MODULE_LIST.length },
   },
   "cyber-awareness": {
     tagline: "Everyday cyber security for every member of staff",
@@ -75,6 +90,7 @@ export const CERT_COPY: Record<CertifiedCourseSlug, CertCopy> = {
     fine: "Content reviewed quarterly and within weeks of a major change in the threats it covers. Renewal is on the refreshed content.",
     chips: ["PHISHING", "PASSWORDS", "DEVICES", "DATA", "FRAUD", "DEEPFAKES", "REPORTING"],
     chipColours: ["#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f", "#a5117f"],
+    modules: { passed: COURSES["cyber-awareness"].modules, of: COURSES["cyber-awareness"].modules },
   },
 };
 
@@ -139,6 +155,9 @@ export function fluentLibraryCertCopy(passed: readonly number[]): CertCopy {
     ...(over ? { listed: modules.map((m) => m.title) } : {}),
     summary,
     length: studyTime(minutes),
+    /* the core, the modules they chose and the finish: every one passed by
+       the completion date (certCopyFor filters by it) */
+    modules: { passed: modules.length, of: null },
     chips: [...groups.map((g) => `${g.count} ${g.count === 1 ? g.one : g.many}`), ...(fin ? ["FINISH"] : [])],
     chipColours: [...groups.map(() => "#4b3fc0"), ...(fin ? ["#4b3fc0"] : [])],
   };
@@ -165,10 +184,11 @@ export const CLEARED_FIVE: CertCopy = {
   pdfBody: "has completed AI Cleared: the modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and passed the final assessment.",
   summary: "The modules on what happens to what you type, the paste test, getting the answer without the data, trust but verify, and shadow AI, and the final assessment passed.",
   length: "1.5 hours",
+  modules: { passed: 5, of: 5 },
 };
 
 /* How many modules the five-module wording covers. */
-export const CLEARED_FIVE_MODULES = 5;
+export const CLEARED_FIVE_MODULES = CLEARED_FIVE.modules.passed;
 
 export const EDITION_GRACE_MS = 10 * 60 * 1000;
 
@@ -205,7 +225,8 @@ export function certCopyFor(course: CertifiedCourseSlug, args: { edition?: numbe
   return CERT_COPY[course];
 }
 
-/** The paper for a firm-course certificate (certificateSheet.ts). The date
+/** The certificate for a company course, on paper and on screen (both
+ *  draw this sheet: certificateSheet.ts, NightCertificate.tsx). The date
  *  is the day the course was completed; a certificate made before that was
  *  recorded falls back to its issue date. `copy` is the words for this
  *  enrolment (certCopyFor); left out, the course's own. */
@@ -231,6 +252,7 @@ export function enrolmentCertificateSheet(args: {
     ...(args.track ? [{ label: "Track", value: args.track }] : []),
     { label: "Completed", value: fmtDate(args.completedAt ?? args.issuedAt) },
     { label: "Course length", value: copy.length },
+    { label: "Modules", value: modulesFact(copy) },
     { label: "Valid until", value: fmtDate(args.expiresAt) },
     { label: "Serial", value: args.serial },
   ];
@@ -241,9 +263,8 @@ export function enrolmentCertificateSheet(args: {
     courseName: c.name,
     summary: copy.summary,
     ...(copy.listed ? { listed: { heading: `Every module passed (${copy.listed.length})`, items: copy.listed } } : {}),
-    chips: copy.chips.map((label, i) => ({ label, colour: copy.chipColours[i] })),
+    chips: copy.chips,
     facts,
-    fine: [copy.fine, "AlgorithmX  ·  algorithmx.io  ·  admissions@algorithmx.co.uk"],
   };
 }
 

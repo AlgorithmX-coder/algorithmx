@@ -1,13 +1,12 @@
 import { NextRequest } from "next/server";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { auth } from "@/app/lib/auth";
-import { getEnrolment, firstNameOf, DB_TO_TRACK } from "@/app/lib/aiCleared";
-import { editionOf } from "@/app/ai-fluent/library/editions";
-import { emailCertificate, enrolmentCertificateSheet, issueCertificate } from "@/app/lib/aiClearedCertificate";
+import { getEnrolment } from "@/app/lib/aiCleared";
+import { emailCertificate, issueCertificate } from "@/app/lib/aiClearedCertificate";
 import { renderCertificatePdf } from "@/app/lib/certificateSheet";
+import { enrolmentHolder, sheetForEnrolment } from "@/app/lib/enrolmentCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
-import { TRACK_LABEL } from "@/app/ai-cleared/engine/types";
 
 /* GET  /api/ai-cleared/certificate?course=   the PDF, for the signed-in holder
  * POST /api/ai-cleared/certificate            the holder's certificate and, with
@@ -15,7 +14,8 @@ import { TRACK_LABEL } from "@/app/ai-cleared/engine/types";
  * The firm courses: the course picks the enrolment and the words on the
  * paper. Every course issues a certificate once the server has recorded
  * the enrolment complete (owner, 2026-12-08). Anyone without one is told
- * so. The paper is the shared template (certificateSheet.ts). */
+ * so. The paper is the Night foil certificate (certificateSheet.ts), from
+ * the same sheet the certificate screen shows (enrolmentCertificate.ts). */
 
 /* What a learner with no certificate is told, by either verb. */
 function noCertificate(reason: "not-complete" | "not-found" | "not-issued") {
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     try {
       await emailCertificate({
         to: enrolment.user.email,
-        holder: enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email),
+        holder: enrolmentHolder(enrolment),
         firm: isIndividualLearnersOrg(enrolment.org) ? "" : enrolment.org.name,
         serial: issued.serial,
         expiresAt: issued.expiresAt,
@@ -80,24 +80,8 @@ export async function GET(req: NextRequest) {
   if (!issued.ok) return noCertificate(issued.reason);
 
   const c = COURSES[course];
-  const holder = enrolment.user.name?.trim() || firstNameOf(enrolment.user.name, enrolment.user.email);
-  const bytes = renderCertificatePdf(
-    enrolmentCertificateSheet({
-      course,
-      holder,
-      /* an individual learner has no firm to name */
-      firm: isIndividualLearnersOrg(enrolment.org) ? null : enrolment.org.name,
-      /* the library (AI Fluent edition 2) has no desks */
-      track: c.deskPractice && !(course === "ai-fluent" && editionOf(enrolment.edition) === 2) ? TRACK_LABEL[DB_TO_TRACK[enrolment.track]] : null,
-      completedAt: enrolment.completedAt,
-      issuedAt: issued.issuedAt,
-      expiresAt: issued.expiresAt,
-      serial: issued.serial,
-      /* the words: each course's own rule (certCopyFor) */
-      edition: enrolment.edition,
-      modules: enrolment.modules,
-    }),
-  );
+  const holder = enrolmentHolder(enrolment);
+  const bytes = renderCertificatePdf(sheetForEnrolment(course, enrolment, issued));
 
   const safe = holder.replace(/[^a-zA-Z0-9-_]+/g, "_");
   return new Response(bytes, {

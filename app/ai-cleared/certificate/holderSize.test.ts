@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { holderSize } from "./holderSize";
 
 /* A long name ran under the seal beside it on the on-screen certificate.
- * The name's box now stops short of the seal and a long name steps down a
- * size (light-table.css, .holder). */
-const css = readFileSync("app/ai-cleared/certificate/light-table.css", "utf8").replace(/\r\n/g, "\n");
+ * The name's box stops short of the seal and a long name steps down a size
+ * (the Night foil certificate, night-certificate.css, .nfc-name). */
+const css = readFileSync("app/components/certificate/night-certificate.css", "utf8").replace(/\r\n/g, "\n");
 
 describe("the holder's name beside the seal", () => {
   it("keeps the full size for an ordinary name", () => {
@@ -25,10 +25,12 @@ describe("the holder's name beside the seal", () => {
     expect(holderSize(decomposed)).toBe(holderSize(composed));
   });
   it("stops the name's box short of the seal, and sizes each step", () => {
-    expect(css).toContain(".lt-sheet .lt-seal{position:absolute;right:1.2cqw;top:10.5cqw;width:12cqw;height:12cqw}");
-    expect(css).toContain(".lt-sheet .holder{max-width:calc(100% - 15cqw);overflow-wrap:anywhere;text-wrap:balance}");
-    for (const s of ["m", "l", "xl"]) expect(css).toMatch(new RegExp(`\\.holder\\[data-size="${s}"\\]\\{font-size:`));
-    const tsx = readFileSync("app/ai-cleared/certificate/LightTable.tsx", "utf8");
-    expect(tsx).toContain('<div className="holder" data-size={holderSize(p.holder)}>{p.holder}</div>');
+    /* the text column ends 300 units from the right, the seal box starts 262 in */
+    expect(css).toContain(".nfc-in{position:absolute;inset:calc(18 * var(--u));padding:calc(44 * var(--u)) calc(300 * var(--u))");
+    expect(css).toContain(".nfc-sealbox{position:absolute;right:calc(62 * var(--u));top:calc(150 * var(--u));width:calc(200 * var(--u))");
+    expect(css).toMatch(/\.nfc-name\{[^}]*overflow-wrap:anywhere/);
+    for (const s of ["m", "l", "xl"]) expect(css).toMatch(new RegExp(`\\.nfc-name\\[data-size="${s}"\\]\\{font-size:`));
+    const tsx = readFileSync("app/components/certificate/NightCertificate.tsx", "utf8");
+    expect(tsx).toContain('data-size={heroes ? undefined : holderSize(sheet.holder)}');
   });
 });

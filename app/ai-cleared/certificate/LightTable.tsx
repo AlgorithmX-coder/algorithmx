@@ -2,20 +2,20 @@
 
 /**
  * The certificate page's "Light Table" (landing lab round 6, family certs,
- * v1, 2026-11-23): the issued A4 landscape sheet lit on the course's night
- * table, the actions in a column beside it. The facts on it are the live
- * ones CertificateView reads (holder, firm, track, dates, serial, the
- * CERT_COPY line and chips); the download is the live PDF route,
- * untouched; "Email me a copy" posts exactly as before. There is no locked
- * state (the server sends anyone without a certificate back to the
- * course) and no verify URL anywhere.
+ * v1, 2026-11-23): the issued certificate lit on the course's night table,
+ * the actions in a column beside it. The certificate itself is the Night
+ * foil certificate (owner approved, 2026-12-23,
+ * app/components/certificate/NightCertificate.tsx), drawn from the very
+ * sheet the PDF route draws, so the screen and the download match. The
+ * download is the live PDF route; "Email me a copy" posts exactly as
+ * before. There is no locked state (the server sends anyone without a
+ * certificate back to the course) and no verify URL anywhere.
  *
- * Shared by every course whose certificate is the shared template
- * (app/lib/certificateSheet.ts): AI Cleared, AI Fluent and Cyber Awareness
- * (CertificateView.tsx) and Cyber Pro (app/pro/certificate). Each brings its
- * own facts, words, download and email; `look` picks the course's night
- * palette and mark. The accreditation lines come from the same config as
- * the PDF's and are empty while its switch is off.
+ * Shared by every course with a certificate page: AI Cleared, AI Fluent and
+ * Cyber Awareness (CertificateView.tsx), Cyber Pro (app/pro/certificate),
+ * and Cyber Explorers, Cyber Ops and Desk Ready (CourseCertificateScreen).
+ * Each brings its own sheet, facts, download and email; `look` picks the
+ * page's night palette and mark.
  *
  * Reveal and pause state live on data attributes on the root. Print shows
  * only the sheet, A4 landscape (light-table.css).
@@ -28,13 +28,12 @@ import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import AwarenessRadar from "@/app/components/course-marks/AwarenessRadar";
 import { ExplorersMark, OpsMark } from "@/app/components/course-home/marks";
 import { DeskTile } from "@/app/desk-ready/DeskLogo";
-import type { AccreditationShown } from "@/app/lib/accreditation";
+import NightCertificate from "@/app/components/certificate/NightCertificate";
+import type { ScreenSheet } from "@/app/lib/nightCertificate";
 import { useEffect, useState } from "react";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./light-table.css";
-import { holderSize } from "./holderSize";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--lt-fraunces", display: "swap", axes: ["opsz"] });
 const inter = Inter({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-inter", display: "swap" });
 const jet = JetBrains_Mono({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--lt-jet", display: "swap" });
 
@@ -57,14 +56,14 @@ export interface LightTableProps {
   firm: string | null;
   /** Where "Email me a copy" sends it; null hides the button. */
   email: string | null;
-  /** The facts on the sheet and in the card, the serial last. */
+  /** The facts in the card beside the certificate, the serial last. */
   facts: LightTableFact[];
   serial: string;
   valid: boolean;
-  completed: string;
-  chips: string[];
-  /** More modules than the paper names: every one, listed beside it and
-   *  printed on a second page. */
+  /** The certificate: the same sheet the PDF draws. */
+  sheet: ScreenSheet;
+  /** More modules than the certificate names: every one, listed beside it
+   *  and printed on a second page. */
   listed?: string[];
   /** The line under the heading, and the note under the card. */
   lead: string;
@@ -73,13 +72,11 @@ export interface LightTableProps {
   download: string;
   /** The POST that emails the copy. */
   emailPost: { url: string; body: Record<string, unknown> };
-  /** The accreditation lines and seals (empty while the switch is off). */
-  accreditation: AccreditationShown[];
   /** The footer's words. */
   foot: string[];
   /** "Questions about your seat: " and the address to write to. */
   ask: { label: string; address: string };
-  /** Fine print at the foot of the sheet. */
+  /** The small print, under the certificate. */
   fine: string[];
 }
 
@@ -108,32 +105,6 @@ const MARK: Record<LightTableLook, React.ReactNode> = {
   ops: <OpsMark size={26} />,
   desk: <DeskTile size={30} />,
 };
-/* the AlgorithmX cube as a solid blue mark, for paper */
-const CUBE = (
-  <svg viewBox="0 0 32 32" aria-hidden="true">
-    <polygon points="16,3 28,9.5 16,16 4,9.5" fill="#6d8fff" /><polygon points="4,9.5 16,16 16,29 4,22.5" fill="#1b3fe6" /><polygon points="28,9.5 16,16 16,29 28,22.5" fill="#3f66ff" />
-    <text x="16" y="19.2" textAnchor="middle" fontFamily="ui-monospace,Menlo,monospace" fontSize="7.4" fontWeight="700" fill="#fff">&lt;/&gt;</text>
-  </svg>
-);
-const CUBE_WHITE = (
-  <svg viewBox="0 0 32 32" aria-hidden="true">
-    <g fill="none" stroke="#fff" strokeWidth="1.9" strokeLinejoin="round"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" /><path d="M4 9.5 16 16l12-6.5M16 16v13" /></g>
-    <text x="16" y="13.6" textAnchor="middle" fontFamily="ui-monospace,Menlo,monospace" fontSize="6.6" fontWeight="700" fill="#fff">&lt;/&gt;</text>
-  </svg>
-);
-const GUIL = (
-  <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth=".7" aria-hidden="true">
-    {Array.from({ length: 12 }, (_, i) => <ellipse key={i} cx="100" cy="100" rx="88" ry="34" transform={`rotate(${i * 15} 100 100)`} />)}
-    <circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="60" />
-  </svg>
-);
-const SIG = (
-  <svg viewBox="0 0 150 46" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 34c8-20 16-30 20-28 4 3-6 24-2 26s12-18 18-20c5-2 2 14 6 16s10-16 16-18c6-1 4 12 8 14 5 2 12-14 18-14 7 0 2 12 8 14 5 1 14-12 22-10 6 1 6 12 12 12s8-6 12-8" />
-    <path d="M4 40c30 2 70-4 142-8" strokeWidth="1" />
-  </svg>
-);
-
 type EmailState = "idle" | "sending" | "sent" | "failed";
 
 export default function LightTable(p: LightTableProps) {
@@ -181,12 +152,11 @@ export default function LightTable(p: LightTableProps) {
   const key = p.look;
   const [brandPlain, brandAcc] = [p.brand.replace(/\s*\S+$/, ""), p.brand.split(" ").pop() ?? ""];
   const corners = <><i className="lt-corner tl" aria-hidden="true" /><i className="lt-corner tr" aria-hidden="true" /><i className="lt-corner bl" aria-hidden="true" /><i className="lt-corner br" aria-hidden="true" /></>;
-  const chipCode = (c: string) => (p.look === "cleared" ? c.charAt(0) : undefined);
   const mailLabel = mail === "idle" ? "Email me a copy" : mail === "sending" ? "Sending…" : mail === "sent" ? "Sent to your inbox" : "Could not send, try again";
 
   return (
     <div
-      className={`lt ${fraunces.variable} ${inter.variable} ${jet.variable}`}
+      className={`lt ${inter.variable} ${jet.variable}`}
       data-course={key}
       data-valid={p.valid ? "" : undefined}
       data-in={shown ? "" : undefined}
@@ -252,48 +222,9 @@ export default function LightTable(p: LightTableProps) {
 
         <div className="lt-stage">
           <div className="lt-sheetwrap">
-            <article className="lt-sheet" aria-label={`Your ${p.name} certificate`}>
-              <div className="frame" aria-hidden="true" />
-              <div className="rule" aria-hidden="true" />
-              <div className="guil" aria-hidden="true">{GUIL}</div>
-              <div className="lt-in">
-                <div className="top">
-                  <span className="mark">{CUBE}<span className="word">ALGORITHM<b>X</b></span></span>
-                  <span className="brand">{p.brand}</span>
-                </div>
-                <div className="title">Certificate of completion</div>
-                <div className="certifies">This certifies that</div>
-                <div className="holder" data-size={holderSize(p.holder)}>{p.holder}</div>
-                {p.firm && <div className="of">of {p.firm}</div>}
-                <p className="body">{p.completed}</p>
-                <div className="chips">{p.chips.map((c) => <span key={c} className="chip" data-c={chipCode(c)}>{c}</span>)}</div>
-                <div className="foot">
-                  <div className="factcol">
-                    <dl className="facts" style={{ "--n": p.facts.length } as React.CSSProperties}>
-                      {p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd className={f.label === "Serial" ? "serial" : undefined}>{f.value}</dd></div>)}
-                    </dl>
-                    {p.accreditation.length > 0 && (
-                      <div className="accred">{p.accreditation.map((a) => <span key={a.line}>{a.seal && <img className="accred-seal" src={a.seal} alt={a.alt} />}{a.line}</span>)}</div>
-                    )}
-                  </div>
-                  <div className="sign">
-                    <div className="sigblock"><div className="sig">{SIG}</div><div className="sigline"><b>Programme Director</b>AlgorithmX</div></div>
-                    <div className="lt-seal" aria-hidden="true">
-                      <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
-                        <defs><path id={`lt-ring-${key}`} d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" /></defs>
-                        <text fontFamily="var(--font-geist-mono),'JetBrains Mono',ui-monospace,monospace" fontSize="7.2" fontWeight="700" letterSpacing="1.9" fill="rgba(255,255,255,.92)">
-                          <textPath href={`#lt-ring-${key}`}>{`ALGORITHMX · ${p.brand} · ALGORITHMX · ${p.brand} ·`}</textPath>
-                        </text>
-                      </svg>
-                      <span className="cube">{CUBE_WHITE}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="fine">{p.fine.map((f) => <span key={f}>{f}</span>)}</div>
-              </div>
-              <div className="sweep" aria-hidden="true" />
-            </article>
+            <NightCertificate sheet={p.sheet} />
           </div>
+          {p.fine.length > 0 && <p className="lt-fine">{p.fine.join(" ")}</p>}
           {p.listed?.length ? (
             <section className="lt-listed lt-rise" style={{ "--d": ".6s" } as React.CSSProperties} aria-label="Every module passed">
               <p className="lab">Every module passed ({p.listed.length})</p>

@@ -7,7 +7,7 @@ import { deskCourseFinished, unitCourseFinished } from "@/app/lib/courseCompleti
 import { UNIT_COURSES } from "@/app/lib/unitCourses";
 import { DESK_MODULE_COUNT } from "@/app/desk-ready/deskCourse";
 import type { CertificateCourse } from "@/app/lib/accreditation";
-import type { CertificateSheet } from "@/app/lib/certificateSheet";
+import type { CertificateSheet } from "@/app/lib/nightCertificate";
 
 /* Certificates of completion for the courses a person finishes on their own
  * account (Cyber Pro, Cyber Explorers, Cyber Ops and Desk Ready), as
@@ -225,11 +225,10 @@ export const DESK_SUMMARY = `All ${DESK_MODULE_COUNT} modules on the practice co
 export const DESK_CHIPS = ["GETTING COMFORTABLE", "EMAIL", "SPREADSHEETS", "DOCUMENTS", "THE OFFICE", "THE JOB"];
 
 /** What each course says on its paper and its screen. */
-export const COURSE_CERTIFICATE_COPY: Record<CourseCertificateKey, { summary: string; chips: string[]; accent: string; facts: (g: { completedAt: Date; serial: string }) => { label: string; value: string }[]; fine: string }> = {
+export const COURSE_CERTIFICATE_COPY: Record<CourseCertificateKey, { summary: string; chips: string[]; facts: (g: { completedAt: Date; serial: string }) => { label: string; value: string }[]; fine: string }> = {
   pro: {
     summary: PRO_SUMMARY,
     chips: PRO_CHIPS,
-    accent: "#b4470f",
     facts: (g) => [
       { label: "Completed", value: fmtDate(g.completedAt) },
       { label: "Course length", value: hoursLabel(PRO_TOPIC_MINUTES) },
@@ -241,7 +240,6 @@ export const COURSE_CERTIFICATE_COPY: Record<CourseCertificateKey, { summary: st
   explorers: {
     summary: EXPLORERS_SUMMARY,
     chips: EXPLORERS_CHIPS,
-    accent: "#0a6675",
     facts: (g) => [
       { label: "Completed", value: fmtDate(g.completedAt) },
       { label: "Cases closed", value: `${EXPLORERS_CASES} of ${EXPLORERS_CASES}` },
@@ -252,7 +250,6 @@ export const COURSE_CERTIFICATE_COPY: Record<CourseCertificateKey, { summary: st
   ops: {
     summary: OPS_SUMMARY,
     chips: OPS_CHIPS,
-    accent: "#5744c9",
     facts: (g) => [
       { label: "Completed", value: fmtDate(g.completedAt) },
       { label: "Modules", value: `${OPS_MODULES} of ${OPS_MODULES}` },
@@ -263,7 +260,6 @@ export const COURSE_CERTIFICATE_COPY: Record<CourseCertificateKey, { summary: st
   "desk-ready": {
     summary: DESK_SUMMARY,
     chips: DESK_CHIPS,
-    accent: "#3a6ee0",
     facts: (g) => [
       { label: "Completed", value: fmtDate(g.completedAt) },
       { label: "Modules", value: `${DESK_MODULE_COUNT} of ${DESK_MODULE_COUNT}` },
@@ -274,7 +270,8 @@ export const COURSE_CERTIFICATE_COPY: Record<CourseCertificateKey, { summary: st
   },
 };
 
-/** The paper for a granted certificate. */
+/** The certificate for a granted course, on paper and on screen (both
+ *  draw this sheet: certificateSheet.ts, NightCertificate.tsx). */
 export function courseCertificateSheet(g: Extract<CourseCertificateGrant, { ok: true }>): CertificateSheet {
   const def = COURSE_CERTIFICATES[g.course];
   const copy = COURSE_CERTIFICATE_COPY[g.course];
@@ -283,8 +280,7 @@ export function courseCertificateSheet(g: Extract<CourseCertificateGrant, { ok: 
     holder: g.holder,
     courseName: def.name,
     summary: copy.summary,
-    chips: copy.chips.map((label) => ({ label, colour: copy.accent })),
+    chips: copy.chips,
     facts: copy.facts(g),
-    fine: [copy.fine, "AlgorithmX  ·  algorithmx.io"],
   };
 }

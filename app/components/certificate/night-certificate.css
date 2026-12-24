@@ -1,0 +1,71 @@
+/* The "Night foil" certificate on screen (NightCertificate.tsx), scoped
+ * under .nfc. A port of the owner-approved mock-up (2026-12-23): every
+ * size is a number of design units on a 1123 x 794 page, times --u, which
+ * is the box's width over 1123, so the certificate scales with its box and
+ * keeps A4's shape. The PDF (app/lib/certificateSheet.ts) uses the same
+ * numbers. State lives on data attributes: data-kind (std, heroes),
+ * data-many (six facts), and data-size on the name. */
+
+.nfc{container-type:inline-size;width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nfc-page{--u:calc(100cqw / 1123);position:relative;width:100%;aspect-ratio:1123/794;overflow:hidden;color:#fff;
+  font-family:var(--nfc-grotesk),"Space Grotesk",system-ui,sans-serif;text-align:left;
+  background:radial-gradient(ellipse at 18% 10%,color-mix(in srgb,var(--a) 38%,#0b1226) 0,#0a1022 42%,#050812 100%)}
+.nfc-page img{display:block;max-width:none}
+.nfc-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) calc(1 * var(--u)),transparent calc(1.2 * var(--u)));background-size:calc(22 * var(--u)) calc(22 * var(--u));
+  -webkit-mask-image:linear-gradient(120deg,transparent 30%,#000);mask-image:linear-gradient(120deg,transparent 30%,#000);pointer-events:none}
+.nfc-foil{position:absolute;inset:calc(16 * var(--u));border-radius:calc(14 * var(--u));padding:max(1px,calc(2 * var(--u)));pointer-events:none;
+  background:linear-gradient(120deg,#39e6ff,#7b6cff 35%,#ff7ad9 62%,#ffc86b 82%,#39e6ff);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.nfc-art{position:absolute;right:0;top:0;height:100%;width:58%;object-fit:cover;object-position:30% 50%;opacity:.9;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 45%,#000 80%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 45%,#000 80%)}
+
+.nfc-in{position:absolute;inset:calc(18 * var(--u));padding:calc(44 * var(--u)) calc(300 * var(--u)) calc(40 * var(--u)) calc(58 * var(--u));display:flex;flex-direction:column}
+.nfc-top{display:flex;align-items:center;justify-content:space-between;margin-right:calc(-240 * var(--u))}
+.nfc-lock{width:calc(var(--lw) * var(--u));height:auto}
+.nfc-eyebrow{font:600 calc(11.5 * var(--u)) var(--nfc-mono),"JetBrains Mono",ui-monospace,monospace;letter-spacing:.34em;text-transform:uppercase;color:#8fe9ff}
+.nfc-pre{margin-top:auto;font-size:calc(17 * var(--u));color:#aab6d3}
+.nfc-name{margin-top:calc(4 * var(--u));font-weight:700;font-size:calc(62 * var(--u));line-height:1.04;letter-spacing:-.02em;overflow-wrap:anywhere}
+.nfc-name[data-size="m"]{font-size:calc(50 * var(--u))}
+.nfc-name[data-size="l"]{font-size:calc(42 * var(--u))}
+.nfc-name[data-size="xl"]{font-size:calc(34 * var(--u))}
+.nfc-rule{width:calc(360 * var(--u));height:calc(3 * var(--u));min-height:1px;border-radius:calc(3 * var(--u));margin-top:calc(14 * var(--u));background:linear-gradient(90deg,#39e6ff,#7b6cff,#ff7ad9,#ffc86b)}
+.nfc-of{margin-top:calc(12 * var(--u));font-weight:500;font-size:calc(17 * var(--u));color:#aab6d3;overflow-wrap:anywhere}
+.nfc-did{margin-top:calc(20 * var(--u));font-size:calc(18 * var(--u));color:#c9d3ea}
+.nfc-did strong{font-weight:700;color:#fff;font-size:calc(25 * var(--u));margin-left:calc(4 * var(--u))}
+.nfc-sum{margin:calc(10 * var(--u)) 0 0;font-size:calc(14 * var(--u));line-height:1.55;color:#b9c4dc;max-width:calc(620 * var(--u))}
+.nfc-chips{display:flex;flex-wrap:wrap;gap:calc(7 * var(--u));margin-top:calc(14 * var(--u))}
+.nfc-chips span{font:600 calc(10 * var(--u)) var(--nfc-mono),"JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:calc(5 * var(--u)) calc(10 * var(--u));border-radius:calc(6 * var(--u));border:max(.5px,calc(1 * var(--u))) solid rgba(143,233,255,.4);color:#8fe9ff}
+
+.nfc-foot{margin-top:auto;margin-right:calc(-240 * var(--u));display:flex;justify-content:space-between;align-items:flex-end}
+.nfc-facts{display:flex;gap:calc(24 * var(--u));margin:0}
+.nfc-facts dt{font:400 calc(9.5 * var(--u)) var(--nfc-mono),"JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#7f8cab;margin:0 0 calc(4 * var(--u))}
+.nfc-facts dd{margin:0;font-weight:600;font-size:calc(14.5 * var(--u));white-space:nowrap}
+.nfc[data-many] .nfc-facts{gap:calc(14 * var(--u))}
+.nfc[data-many] .nfc-facts dd{font-size:calc(13.9 * var(--u))}
+.nfc-sig{flex:none;width:calc(230 * var(--u));font-size:calc(11.5 * var(--u));color:#aab6d3}
+.nfc-sigmark{width:calc(188.75 * var(--u));height:calc(60.25 * var(--u));margin:0 0 calc(3.5 * var(--u)) calc(-4.81 * var(--u))}
+.nfc-sig span{display:block;height:max(1px,calc(1 * var(--u)));background:rgba(255,255,255,.45)}
+.nfc-sig b{display:block;margin-top:calc(6 * var(--u));font-weight:600;font-size:calc(12.5 * var(--u));color:#fff}
+
+.nfc-sealbox{position:absolute;right:calc(62 * var(--u));top:calc(150 * var(--u));width:calc(200 * var(--u));text-align:center}
+.nfc-disc{width:calc(176 * var(--u));height:calc(176 * var(--u));margin:0 auto;border-radius:50%;background:#fff;display:grid;place-items:center;
+  box-shadow:0 0 0 calc(3 * var(--u)) rgba(255,255,255,.14),0 0 calc(60 * var(--u)) color-mix(in srgb,var(--a) 70%,#39e6ff)}
+.nfc-disc img{width:calc(156 * var(--u));height:calc(156 * var(--u))}
+.nfc-sl{margin-top:calc(12 * var(--u));font-weight:500;font-size:calc(11 * var(--u));color:#dfe6f7}
+.nfc-pm{margin:calc(22 * var(--u)) auto 0;height:calc(50 * var(--u));width:auto;border-radius:calc(6 * var(--u))}
+
+/* Cyber Heroes: the week's picture behind, the medal and the seal bottom
+   right, the signature straight after the facts */
+.nfc[data-kind="heroes"] .nfc-in{padding-right:calc(420 * var(--u))}
+.nfc[data-kind="heroes"] .nfc-top{margin-right:calc(-360 * var(--u));flex-direction:column;align-items:flex-start;gap:calc(16 * var(--u))}
+.nfc[data-kind="heroes"] .nfc-foot{margin-right:calc(-360 * var(--u));justify-content:flex-start;gap:calc(44 * var(--u))}
+.nfc[data-kind="heroes"] .nfc-facts{gap:calc(22 * var(--u))}
+.nfc[data-kind="heroes"] .nfc-name{font-family:var(--nfc-fredoka),Fredoka,system-ui,sans-serif;font-size:calc(60 * var(--u));line-height:1.08;letter-spacing:0;color:#ffe9b0}
+.nfc[data-kind="heroes"] .nfc-sum{max-width:calc(440 * var(--u));text-shadow:0 1px 8px #050812}
+.nfc[data-kind="heroes"] .nfc-sig{text-shadow:0 1px 6px #050812}
+.nfc[data-kind="heroes"] .nfc-sealbox{top:auto;bottom:calc(66 * var(--u));right:calc(54 * var(--u));width:calc(330 * var(--u));display:grid;grid-template-columns:calc(150 * var(--u)) calc(150 * var(--u));gap:calc(6 * var(--u)) calc(20 * var(--u));align-items:center}
+.nfc[data-kind="heroes"] .nfc-medal{height:calc(158 * var(--u));width:auto;justify-self:center;filter:drop-shadow(0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.6))}
+.nfc[data-kind="heroes"] .nfc-disc{width:calc(140 * var(--u));height:calc(140 * var(--u))}
+.nfc[data-kind="heroes"] .nfc-disc img{width:calc(124 * var(--u));height:calc(124 * var(--u))}
+.nfc[data-kind="heroes"] .nfc-sl{grid-column:1/3;margin:0;background:rgba(5,8,18,.7);padding:calc(5 * var(--u)) calc(8 * var(--u));border-radius:calc(6 * var(--u))}

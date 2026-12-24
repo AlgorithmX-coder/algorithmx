@@ -16,8 +16,8 @@
  * the course numbers on the official seals; one per scheme.
  *
  * Pure data and pure functions: no Prisma, no jsPDF, no React, so the PDF
- * template (certificateSheet.ts) and the on-screen certificate
- * (LightTable.tsx) read the same answer. */
+ * (certificateSheet.ts) and the on-screen certificate (sheetAccreditation
+ * in nightCertificate.ts) read the same answer. */
 
 import { CPD_SEAL_PNG, SEAL_PX, YLEA_SEAL_PNG } from "./accreditationSeals";
 
@@ -51,6 +51,8 @@ export interface AccreditationScheme {
   awardedBy: string;
   /** The scheme's logo, once there is one to use. */
   logo: AccreditationLogo | null;
+  /** Which seal the on-screen certificate shows (public/certificates/night). */
+  seal: "cpd" | "ylea";
 }
 
 /* The two schemes (owner, 2026-12-08: "both by CPD"). */
@@ -59,12 +61,14 @@ const YOUTH = (reference: string): AccreditationScheme => ({
   reference,
   awardedBy: "CPD",
   logo: { png: YLEA_SEAL_PNG, w: SEAL_PX, h: SEAL_PX },
+  seal: "ylea",
 });
 const CPD = (reference: string): AccreditationScheme => ({
   scheme: "CPD accredited",
   reference,
   awardedBy: "CPD",
   logo: { png: CPD_SEAL_PNG, w: SEAL_PX, h: SEAL_PX },
+  seal: "cpd",
 });
 
 /** Which schemes each course is in. At most two are ever printed. */
@@ -91,18 +95,6 @@ export function accreditationsFor(
 ): AccreditationScheme[] {
   if (!live) return [];
   return [...(table[course] ?? [])].slice(0, MAX_ACCREDITATIONS);
-}
-
-/** What the on-screen certificate shows for one scheme: the line and its seal. */
-export interface AccreditationShown {
-  line: string;
-  /** The seal as a PNG data URL, or null for a scheme without one. */
-  seal: string | null;
-  alt: string;
-}
-
-export function accreditationShown(a: AccreditationScheme): AccreditationShown {
-  return { line: accreditationLine(a), seal: a.logo?.png ?? null, alt: `${a.scheme} seal, ${a.reference}` };
 }
 
 /** The printed line for one scheme. */
