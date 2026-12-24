@@ -7,6 +7,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
 import { proDoneSync } from "./topicDoneSync";
 import ProCertificateCta from "./ProCertificateCta";
+import { KindCounts } from "./stageKinds";
 import {
   emptyModuleSave,
   fitSave,
@@ -534,6 +535,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
                         <span className="pro-week-sep" />
                         <span>1 lab</span>
                       </div>
+                      <div style={{ marginTop: 9 }}><KindCounts /></div>
                     </div>
                   </button>
                 </li>

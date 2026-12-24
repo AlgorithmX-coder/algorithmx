@@ -47,3 +47,22 @@ describe("Contents", () => {
     expect(html(module01.topics[0], "intro", { contents })).not.toContain('class="pro-head-btn pro-contents-btn"');
   });
 });
+
+describe("Theory and Interactive labels", () => {
+  const contents = module01.topics.map((t) => ({ title: t.title, done: false, started: false }));
+  it("label Learn and See as theory, Try and Check as interactive", async () => {
+    const { STAGE_KIND } = await import("./stageKinds");
+    expect(STAGE_KIND).toEqual({ learn: "theory", see: "theory", try: "interactive", check: "interactive" });
+  });
+  it("appear on the intro's four step cards", () => {
+    const out = html(module01.topics[0], "intro");
+    expect(out.match(/data-kind="theory"/g)?.length).toBe(2);
+    expect(out.match(/data-kind="interactive"/g)?.length).toBe(2);
+  });
+  it("appear beside each stage in the contents and in the phone strip", () => {
+    const out = html(module01.topics[0], "learn", { contents });
+    /* contents: 2 + 2; phone strip: 1 + 1 */
+    expect(out.match(/data-kind="theory"/g)?.length).toBe(3);
+    expect(out.match(/data-kind="interactive"/g)?.length).toBe(3);
+  });
+});

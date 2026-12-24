@@ -27,6 +27,16 @@ export const T = Object.freeze({
   red: "#ff6b7f",
   redSoft: "rgba(255,107,127,0.12)",
 
+  /* the Theory and Interactive stage labels: light text on a strong tint,
+     with a bright edge, so they read on the page and on panels (text at
+     least 8.6:1 on its chip; edge at least 6.4:1 on the panel) */
+  theoryInk: "#e4dcff",
+  theoryFill: "rgba(139,109,255,0.30)",
+  theoryEdge: "#a58cff",
+  doInk: "#c8f8de",
+  doFill: "rgba(72,209,138,0.24)",
+  doEdge: "#5fe09c",
+
   display: "var(--font-pro-display), 'Chakra Petch', system-ui, sans-serif",
   sans: "var(--font-pro-sans), 'Nunito', system-ui, sans-serif",
   mono: "var(--font-pro-mono), 'IBM Plex Mono', ui-monospace, Consolas, monospace",
