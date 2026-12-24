@@ -105,6 +105,35 @@ describe("updateStamps", () => {
     expect(removed).toEqual(["m9"]);
   });
 
+  it("keepTimes takes the new hash but keeps changedAt, so nobody restarts", () => {
+    const { next, changed } = updateStamps(old, { m1: "h1", m2: "h2b", m9: "h9" }, now, true);
+    expect(next.m2).toEqual({ hash: "h2b", changedAt: FIRST_STAMP_AT });
+    expect(changed).toEqual(["m2"]);
+  });
+
+  it("against main: a re-run just before merging moves a changed lesson's time up to now, and only that lesson's", () => {
+    const main = old;
+    const branch = { ...old, m2: { hash: "h2b", changedAt: "2026-12-20T09:00:00.000Z" } };
+    const { next, changed } = updateStamps(main, { m1: "h1", m2: "h2b", m9: "h9" }, now, false, branch);
+    expect(next.m2).toEqual({ hash: "h2b", changedAt: now });
+    expect(next.m1).toEqual(main.m1);
+    expect(next.m9).toEqual(main.m9);
+    expect(changed).toEqual(["m2"]);
+  });
+
+  it("against main: a lesson changed back to main's content takes main's stamp again", () => {
+    const branch = { ...old, m2: { hash: "h2b", changedAt: "2026-12-20T09:00:00.000Z" } };
+    const { next, changed } = updateStamps(old, { m1: "h1", m2: "h2", m9: "h9" }, now, false, branch);
+    expect(next).toEqual(old);
+    expect(changed).toEqual([]);
+  });
+
+  it("against main with keepTimes: the branch's time is kept", () => {
+    const branch = { ...old, m2: { hash: "h2b", changedAt: "2026-12-20T09:00:00.000Z" } };
+    const { next } = updateStamps(old, { m1: "h1", m2: "h2c", m9: "h9" }, now, true, branch);
+    expect(next.m2).toEqual({ hash: "h2c", changedAt: "2026-12-20T09:00:00.000Z" });
+  });
+
   it("changes nothing when nothing changed", () => {
     const { next, changed, added, removed } = updateStamps(old, { m1: "h1", m2: "h2", m9: "h9" }, now);
     expect(next).toEqual(old);
