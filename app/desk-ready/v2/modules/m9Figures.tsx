@@ -400,7 +400,8 @@ function LinkPicture() {
 }
 const LINK_PARTS: FigPart[] = [
   { k: "link", n: 1, name: "A link", what: "The cloud on the icon means a link to the one file in OneDrive or the team's library. Changes go into that file.", at: [36, 104], side: "left", box: [20, 82, 250, 44] },
-  { k: "who", n: 2, name: "Who it works for", what: "Under the name: Recipients can edit, or can view, or anyone in the organisation. Read it before you press Send.", at: [140, 118], side: "top", box: [58, 104, 150, 18] },
+  /* in from the left along the gap under the chip, so the line crosses no words */
+  { k: "who", n: 2, name: "Who it works for", what: "Under the name: Recipients can edit, or can view, or anyone in the organisation. Read it before you press Send.", at: [110, 122], side: "left", box: [58, 104, 150, 18], via: [[110, 131]] },
   { k: "menu", n: 3, name: "The chip's menu", what: "Manage access changes who it works for; Attach as a copy sends the file itself instead.", at: [20, 184], side: "left", box: [20, 136, 250, 96] },
   { k: "copy", n: 4, name: "A copy", what: "No cloud, and a size: the file itself goes. Theirs to keep, and it never changes when ours does.", at: [600, 104], side: "right", box: [290, 82, 250, 44] },
   { k: "tip", n: 5, name: "The red warning", what: "Someone outside Northfield cannot open our links. Attach a copy for them instead.", at: [620, 166], side: "right", box: [290, 140, 330, 52] },

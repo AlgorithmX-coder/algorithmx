@@ -211,6 +211,11 @@ const KB_PARTS: FigPart[] = Object.entries(KB_INFO).map(([k, v]) => {
     return { k, ...v, at: centre(f), box: [a.x, a.y, semi.x + semi.w - a.x, a.h] };
   }
   const p = keyOf(k);
+  /* Enter sits right of @: its line runs in along the gap under Enter, then up into @ */
+  if (k === "at") {
+    const part: FigPart = { k, ...v, at: centre(p), box: boxOf(p), route: "elbow", via: [[p.x + p.w / 2, p.y + p.h + 3]] };
+    return part;
+  }
   return { k, ...v, at: centre(p), box: boxOf(p) };
 });
 
