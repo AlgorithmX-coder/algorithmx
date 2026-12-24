@@ -1,0 +1,129 @@
+/* The school portal's first-visit tour on /schools/classes (SchoolTour.tsx,
+ * the shared tour in app/components/guided-tour). Drawn in the portal's own
+ * light house (school-portal.css): white card on the line colour, Space
+ * Grotesk heading, mono step count in the portal teal, the teal pill button.
+ *
+ * The tour is put on document.body, outside the .sp root, so it sits above
+ * the floating capsule; the portal's tokens are repeated here rather than
+ * inherited. Everything is scoped under .sxt. State: [data-side] on the card
+ * says which side of its target it stands. */
+
+.sxt {
+  --sxt-ink: #0b1020;
+  --sxt-body: #2b3346;
+  --sxt-line: #dde3ee;
+  --sxt-line2: #c9d2e0;
+  --sxt-acc: #0a7085;
+  --sxt-acc-rgb: 10, 112, 133;
+  --sxt-dim: rgba(11, 16, 32, 0.52);
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+.sxt *,
+.sxt *::before,
+.sxt *::after { box-sizing: border-box; }
+.sxt-catch { position: fixed; inset: 0; pointer-events: auto; }
+.sxt-dim { position: fixed; inset: 0; background: var(--sxt-dim); }
+
+/* The bright window over the part being pointed at; the rest is dimmed by its shadow. */
+.sxt-spot {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 200vmax var(--sxt-dim), 0 0 0 5px rgba(0, 229, 255, 0.28), 0 0 28px rgba(0, 229, 255, 0.45);
+  outline: 2px solid #0a9cc0;
+  outline-offset: 0;
+  transition: left 0.28s ease, top 0.28s ease, width 0.28s ease, height 0.28s ease;
+  animation: sxt-fade 0.2s ease both;
+}
+
+.sxt-card {
+  position: fixed;
+  pointer-events: auto;
+  width: min(360px, calc(100vw - 24px));
+  padding: 18px 20px 16px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--sxt-line2);
+  box-shadow: 0 30px 70px -28px rgba(20, 30, 60, 0.55), 0 2px 6px rgba(20, 30, 60, 0.08), inset 0 1px 0 #fff;
+  color: var(--sxt-body);
+  font: 15px/1.55 var(--sxt-sans, "Inter"), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  animation: sxt-fade 0.2s ease both;
+}
+/* the portal's lit cyan seam along the top edge of a panel */
+.sxt-card::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.95) 35%, rgba(124, 92, 255, 0.8) 65%, transparent);
+  pointer-events: none;
+}
+.sxt-count {
+  margin-bottom: 8px;
+  font: 700 11px/1.4 var(--sxt-mono, "JetBrains Mono"), ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sxt-acc);
+}
+.sxt-count::before { content: "// "; letter-spacing: 0.1em; }
+.sxt-title {
+  margin: 0 0 6px;
+  font: 700 21px/1.2 var(--sxt-disp, "Space Grotesk"), "Inter", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  color: var(--sxt-ink);
+  text-wrap: balance;
+}
+.sxt-body { margin: 0 0 16px; font-size: 15px; line-height: 1.55; color: var(--sxt-body); }
+.sxt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sxt-nav { display: inline-flex; gap: 8px; }
+.sxt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font: 600 14.5px var(--sxt-sans, "Inter"), system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #0a7085 0%, #086072 55%, #075464 100%);
+  box-shadow: 0 12px 28px -12px rgba(var(--sxt-acc-rgb), 0.6), 0 0 0 1px rgba(var(--sxt-acc-rgb), 0.4);
+  white-space: nowrap;
+}
+.sxt-btn:hover { box-shadow: 0 14px 32px -12px rgba(var(--sxt-acc-rgb), 0.7), 0 0 0 1px rgba(var(--sxt-acc-rgb), 0.6), 0 0 22px rgba(0, 229, 255, 0.25); }
+.sxt-btn.ghost { color: var(--sxt-ink); background: #fff; box-shadow: inset 0 0 0 1px var(--sxt-line2); }
+.sxt-btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--sxt-acc); }
+.sxt-skip {
+  min-height: 40px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 600 14px var(--sxt-sans, "Inter"), system-ui, sans-serif;
+  color: var(--sxt-acc);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--sxt-acc-rgb), 0.35);
+  text-underline-offset: 3px;
+}
+.sxt-skip:hover { text-decoration-color: currentColor; }
+/* The heading takes focus so each card is read out; it is not a control, so no ring. */
+.sxt .sxt-title:focus,
+.sxt .sxt-title:focus-visible { outline: none; }
+.sxt .sxt-btn:focus-visible,
+.sxt .sxt-skip:focus-visible { outline: 2px solid var(--sxt-acc); outline-offset: 3px; border-radius: 999px; }
+
+@keyframes sxt-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Reduced motion: a simple fade only; the bright window jumps rather than glides. */
+@media (prefers-reduced-motion: reduce) { .sxt-spot { transition: none; } }
+
+/* The "Show me around" button under the page title: the portal's own ghost
+   button (.sp-btn[data-kind="ghost"]), with a small route mark. */
+.sp .sxt-replay { margin-top: 2px; }
+.sp .sxt-replay svg { width: 16px; height: 16px; flex: none; color: var(--acc); }
