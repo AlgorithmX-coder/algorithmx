@@ -139,7 +139,7 @@ const m11: ModuleDefV2 = {
           q: "An email from \"Daniel Okafor\" asks you to buy gift cards. Which of these tells you who really sent it?",
           picture: (p) => <SenderSpot {...p} />,
           spots: [
-            { id: "addr", label: "Address", correct: true, why: "The address cannot hide where it came from: a free email service, not Northfield." },
+            { id: "addr", label: "Address", correct: true, why: "The free email address is a warning sign. Check with Daniel using a number you already know." },
             { id: "name", label: "Name", why: "Anyone can type any name." },
             { id: "subject", label: "Subject", why: "The subject says what they want you to think." },
             { id: "sig", label: "Signed", why: "Anyone can sign with any name." },

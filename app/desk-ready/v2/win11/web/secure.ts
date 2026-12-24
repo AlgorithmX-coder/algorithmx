@@ -8,6 +8,8 @@ export interface PwFacts {
   length: number;
   /** Words found (split on spaces, hyphens, digits, capitals). */
   words: number;
+  /** How many of those words are different (any capitals): "apple apple apple" has 1. Left out on facts saved before it was counted. */
+  distinct?: number;
   /** Has the person's own name in it. */
   name: boolean;
   /** Has the company's name in it. */
@@ -35,11 +37,19 @@ const SEASONS = /spring|summer|autumn|winter|christmas|xmas/;
 
 /** Count the words in a password made of words: "Kettle Cactus Rowing", "kettle-cactus-rowing", "KettleCactusRowing". */
 export function wordsIn(pw: string): number {
-  const parts = pw
+  return wordList(pw).length;
+}
+
+/** How many different words: "Apple apple APPLE" is one word, three times. */
+export function distinctWordsIn(pw: string): number {
+  return new Set(wordList(pw).map((w) => w.toLowerCase())).size;
+}
+
+function wordList(pw: string): string[] {
+  return pw
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .split(/[^A-Za-z]+/)
     .filter((w) => w.length >= 3);
-  return parts.length;
 }
 
 export function pwFacts(pw: string, who: { first: string; last: string; company: string[] }, old?: string): PwFacts {
@@ -48,6 +58,7 @@ export function pwFacts(pw: string, who: { first: string; last: string; company:
   return {
     length: pw.length,
     words: wordsIn(pw),
+    distinct: distinctWordsIn(pw),
     name: [who.first, who.last].some((n) => n && plain.includes(n.toLowerCase())),
     company: who.company.some((c) => c && plain.includes(c.toLowerCase())),
     passwordWord: plain.includes("password") || plain.includes("passwd"),
