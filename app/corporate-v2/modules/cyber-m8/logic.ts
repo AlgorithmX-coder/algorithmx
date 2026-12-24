@@ -33,6 +33,15 @@ export function reportVerdict(inc: ReportIncident, d: ReportDraft): ReportGrade 
   return route.grade === "best" && mean.grade === "best" && exact ? "right" : "safe";
 }
 
+/** An incident's mark in the coach's day list (the shell's cv2-list
+ * classes), as Module 5's outbox list has it: a tick once reported right, a
+ * cross once sent any other way (UAT 12-24: a wrong report showed the same
+ * green tick), the ring on the open one. */
+export function dayMark(inc: ReportIncident, d: ReportDraft | undefined, open: boolean): "done" | "done miss" | "now" | "" {
+  if (d?.sent) return reportVerdict(inc, d) === "right" ? "done" : "done miss";
+  return open ? "now" : "";
+}
+
 /* ClearedPlayer.tsx line 2673. */
 export const STAMP: Record<ReportGrade, string> = { right: "Reported right", safe: "Reported, with gaps", wrong: "Not quite" };
 

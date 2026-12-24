@@ -50,6 +50,7 @@ import {
   chipState,
   clockOf,
   dayLine,
+  dayMark,
   dayScore,
   detailsCheck,
   gapsOf,
@@ -273,7 +274,7 @@ export default function ReportsPractice({ practise, fill: t, firm, learnerName, 
           {rp.incidents.map((x, i) => {
             const sent = !!drafts[i]?.sent;
             return (
-              <li key={i} className={sent ? "done" : i === at ? "now" : ""}>
+              <li key={i} className={dayMark(x, drafts[i], i === at)}>
                 <button type="button" className="cm8-day-row" disabled={!sent || i === at} onClick={() => goTo(i)}>
                   <span className="cm8-day-time">{clockOf(x.time)}</span>
                   <span>{t(x.title)}</span>
