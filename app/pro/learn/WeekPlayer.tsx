@@ -196,6 +196,8 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   // Finished topics from the account, after copying any old browser-only ones,
   // plus any finished here that the account has not confirmed yet (they are
   // sent again now: topicDoneSync.ts).
+  /* The opaque account tag, so the first-visit tour is remembered per account on this device. */
+  const [account, setAccount] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -204,6 +206,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
       if (!live) return;
       const sync = proDoneSync();
       if (progress) sync.setAccount(progress.account);
+      setAccount(progress?.account ?? null);
       const onAccount = (progress?.done ?? []).filter((id) => week.topics.some((t) => t.id === id));
       onAccount.forEach((id) => posted.current.add(id));
       const ids = new Set([...onAccount, ...sync.pending(week.id).filter((id) => week.topics.some((t) => t.id === id))]);
@@ -372,6 +375,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
           else setActive(null);
         }}
         onExit={() => setActive(null)}
+        tourAccount={account}
         /* the contents list: every topic of the module, any of which can be opened, as on the module page */
         contents={week.topics.map((t) => ({ title: t.title, done: doneIds.includes(t.id), started: startedIds.includes(t.id) }))}
         onOpenTopic={setActive}

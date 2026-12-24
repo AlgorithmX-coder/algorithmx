@@ -1,0 +1,100 @@
+/* Cyber Pro first-visit tour (GuidedTour.tsx). Everything is scoped under
+ * .pro-tour so it cannot reach the page around it. */
+
+.pro-tour { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.pro-tour-catch { position: fixed; inset: 0; pointer-events: auto; }
+.pro-tour-dim { position: fixed; inset: 0; background: rgba(4, 3, 10, 0.66); }
+
+/* The bright window over the part being pointed at; everything else is dimmed by its shadow. */
+.pro-tour-spot {
+  position: fixed;
+  border-radius: 12px;
+  box-shadow: 0 0 0 200vmax rgba(4, 3, 10, 0.66);
+  outline: 2px solid #35d6f0;
+  outline-offset: 0;
+  transition: left 0.28s ease, top 0.28s ease, width 0.28s ease, height 0.28s ease;
+  animation: pro-tour-fade 0.2s ease both;
+}
+
+.pro-tour-card {
+  position: fixed;
+  pointer-events: auto;
+  width: min(340px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  background: #16152a;
+  border: 1px solid #3a3766;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  color: #dcdaf1;
+  font-family: var(--font-pro-sans), "Nunito", system-ui, sans-serif;
+  animation: pro-tour-fade 0.2s ease both;
+}
+.pro-tour-count {
+  font-family: var(--font-pro-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #35d6f0;
+  margin-bottom: 6px;
+}
+.pro-tour-title {
+  margin: 0 0 6px;
+  font-family: var(--font-pro-display), "Chakra Petch", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f3f2fb;
+  outline: none;
+}
+.pro-tour-body { margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; }
+.pro-tour-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pro-tour-nav { display: inline-flex; gap: 8px; }
+.pro-tour-btn {
+  font-family: var(--font-pro-display), "Chakra Petch", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #8b6dff, #35d6f0);
+  border: none;
+  border-radius: 9px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.pro-tour-btn.ghost { color: #dcdaf1; background: transparent; border: 1px solid #3a3766; }
+.pro-tour-skip {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b4afd4;
+  background: transparent;
+  border: none;
+  padding: 6px 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* The heading takes focus so each card is read out; it is not a control, so no ring (beats the course home shell's own :focus-visible). */
+.pro-tour .pro-tour-title:focus, .pro-tour .pro-tour-title:focus-visible { outline: none; }
+.pro-tour .pro-tour-btn:focus-visible, .pro-tour .pro-tour-skip:focus-visible { outline: 2px solid #35d6f0; outline-offset: 2px; }
+
+@keyframes pro-tour-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Reduced motion: a simple fade only; the bright window jumps rather than glides. */
+@media (prefers-reduced-motion: reduce) { .pro-tour-spot { transition: none; } }
+
+/* The quiet "Show me around" link on the course home that replays the tour. */
+.pro-tour-replay {
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--hb6-muted, #b4afd4);
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  opacity: 0.9;
+}
+.pro-tour-replay:hover { opacity: 1; }
+.pro-tour-replay:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

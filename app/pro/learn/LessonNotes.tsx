@@ -138,7 +138,7 @@ export default function LessonNotes({ notebookKey, title, leftSlot }: { notebook
 
       {/* floating action dock: an optional sibling action (e.g. Test me) sits
           to the left of the notes open/close toggle */}
-      <div style={{ position: "fixed", right: 18, bottom: 18, zIndex: 55, display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="pro-dock" style={{ position: "fixed", right: 18, bottom: 18, zIndex: 55, display: "flex", alignItems: "center", gap: 10 }}>
         {leftSlot}
         <button
           onClick={() => setOpen((o) => !o)}
