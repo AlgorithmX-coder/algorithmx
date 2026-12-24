@@ -165,6 +165,26 @@ describe("resume sync: reading", () => {
     expect(dropped).toBe(true);
     expect(acct.row?.state).toEqual({ step: 4 });
   });
+
+  it("an account save out of date (the unit changed since) starts the unit fresh, and never brings back an older browser copy", async () => {
+    const acct = fakeAccount(null);
+    let dropped = false;
+    const sync = makeSync(acct, {
+      read: async () => ({ signedIn: true, point: null, stale: true }),
+      legacy: () => ({ state: { step: 4 }, label: "old" }),
+      dropLegacy: () => void (dropped = true),
+    });
+    const r = await sync.load();
+    await flush();
+    expect(r).toEqual({ point: null, readOk: true });
+    expect(dropped).toBe(true);
+    expect(acct.writes).toEqual([]);
+    // the fresh start saves normally from here on
+    expect(sync.mode()).toBe("open");
+    sync.save({ step: 1 });
+    await flush();
+    expect(acct.row?.state).toEqual({ step: 1 });
+  });
 });
 
 describe("resume sync: writing", () => {
