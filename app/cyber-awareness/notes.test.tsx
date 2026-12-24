@@ -43,6 +43,18 @@ describe("Cyber Awareness notes", () => {
     expect(render(5, phase)).toContain(">Notes</button>");
   });
 
+  /* UAT 12-24: Module 2's practice, the inbox, draws its own shell, and its
+   * top bar had no Notes. */
+  it("has Notes in the top bar, before Course, on every module's Practise, the Module 2 inbox included", { timeout: 60_000 }, () => {
+    for (const m of AWARENESS_MODULE_LIST) {
+      const html = render(m.n, "practise");
+      expect(html.match(/>Notes<\/button>/g), `Module ${m.n}`).toHaveLength(1);
+      const top = html.slice(html.indexOf('class="cv2-top"'), html.indexOf('class="cv2-body"'));
+      expect(top.indexOf(">Notes</button>"), `Module ${m.n}`).toBeGreaterThan(-1);
+      expect(top.indexOf(">Notes</button>"), `Module ${m.n}`).toBeLessThan(top.indexOf('class="cv2-exit"'));
+    }
+  });
+
   it("Prove has no Notes", () => {
     expect(render(5, "prove")).not.toContain("Notes</button>");
   });

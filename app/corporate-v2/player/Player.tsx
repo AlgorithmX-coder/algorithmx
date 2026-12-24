@@ -423,6 +423,68 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     );
   };
 
+  /* The top bar's Key card and Notes buttons, and their drawers (with the
+   * save toast). Built once here: the main shell below gets them, and so
+   * does a practice that draws its own shell (Module 2's inbox, UAT 12-24:
+   * its top bar had no Notes). */
+  const actions =
+    cardShown || notesShown ? (
+      <>
+        {cardShown && (
+          <DrawerButton
+            label="Key card"
+            open={cardOpen}
+            onClick={() => {
+              setNotesOpen(false);
+              setCardOpen(true);
+            }}
+            btnRef={cardBtn}
+            icon={
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M5 6.5h6M5 9.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            }
+          />
+        )}
+        {notesShown && (
+          <DrawerButton
+            label="Notes"
+            open={notesOpen}
+            onClick={() => {
+              setCardOpen(false);
+              setNotesOpen((o) => !o);
+            }}
+            btnRef={notesBtn}
+            icon={
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3.5 2.5h6l3 3v8h-9z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M5.5 8h5M5.5 10.5h3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            }
+          />
+        )}
+      </>
+    ) : undefined;
+  const overlay =
+    fluentNotes || cardShown ? (
+      <>
+        {cardShown && cardOpen && (
+          <KeyCardDrawer sets={keyCards} t={t} firm={firm} onClose={closeCard} returnFocus={cardBtn} saveButton={fluentNotes ? (L, set) => saveCardButton(L, set.n, set.title) : undefined} />
+        )}
+        {notesShown && notesOpen && (
+          <Drawer name="notes" label="Notes" eyebrow={courseDef.brand} modal={false} onClose={closeNotes} returnFocus={notesBtn}>
+            <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} empty={savesEveryLearnScreen(course) ? NOTES_EMPTY_LEARN : undefined} />
+          </Drawer>
+        )}
+        {fluentNotes && (
+          <div className="fn-toast" role="status" aria-live="polite">
+            {toast}
+          </div>
+        )}
+      </>
+    ) : undefined;
+
   /* The top bar chip. Off the practice steps: the module's (moduleChip.ts),
    * so a module that sends to a model never says "nothing is sent" there.
    * Each practice step sets its own. */
@@ -506,7 +568,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     if (entry.ownsShell?.(pr))
       return (
         <>
-          <Comp key={cur} {...props} />
+          <Comp key={cur} {...props} actions={actions} overlay={overlay} />
           {saveNote}
         </>
       );
@@ -744,65 +806,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       exitHref={exit}
       coach={coach}
       resizable
-      actions={
-        cardShown || notesShown ? (
-          <>
-            {cardShown && (
-              <DrawerButton
-                label="Key card"
-                open={cardOpen}
-                onClick={() => {
-                  setNotesOpen(false);
-                  setCardOpen(true);
-                }}
-                btnRef={cardBtn}
-                icon={
-                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                    <path d="M5 6.5h6M5 9.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                }
-              />
-            )}
-            {notesShown && (
-              <DrawerButton
-                label="Notes"
-                open={notesOpen}
-                onClick={() => {
-                  setCardOpen(false);
-                  setNotesOpen((o) => !o);
-                }}
-                btnRef={notesBtn}
-                icon={
-                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M3.5 2.5h6l3 3v8h-9z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                    <path d="M5.5 8h5M5.5 10.5h3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                }
-              />
-            )}
-          </>
-        ) : undefined
-      }
-      overlay={
-        fluentNotes || cardShown ? (
-          <>
-            {cardShown && cardOpen && (
-              <KeyCardDrawer sets={keyCards} t={t} firm={firm} onClose={closeCard} returnFocus={cardBtn} saveButton={fluentNotes ? (L, set) => saveCardButton(L, set.n, set.title) : undefined} />
-            )}
-            {notesShown && notesOpen && (
-              <Drawer name="notes" label="Notes" eyebrow={courseDef.brand} modal={false} onClose={closeNotes} returnFocus={notesBtn}>
-                <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} empty={savesEveryLearnScreen(course) ? NOTES_EMPTY_LEARN : undefined} />
-              </Drawer>
-            )}
-            {fluentNotes && (
-              <div className="fn-toast" role="status" aria-live="polite">
-                {toast}
-              </div>
-            )}
-          </>
-        ) : undefined
-      }
+      actions={actions}
+      overlay={overlay}
     >
       <div className="cvp-screen" key={cur}>
         {left}
