@@ -31,6 +31,9 @@ export interface FigPart {
    *  the gutter level with the first point (sides) or straight above or
    *  below it (top and bottom), then runs through each in turn. */
   via?: [number, number][];
+  /** This part's own way in, when it differs from the figure's (an elbow
+   *  along a gap in a picture whose other lines come in straight). */
+  route?: "straight" | "elbow";
 }
 
 const GUT_WIDE = { side: 176, top: 46 };
@@ -196,12 +199,12 @@ export function Figure({
       const ps = parts.filter((p) => p.side === s);
       if (!ps.length) continue;
       if (s === "left" || s === "right") {
-        const ys = spread(ps.map((p) => (route === "elbow" && p.via?.length ? p.via[0][1] : p.at[1]) + padT), MIN_GAP_SIDE, padT + 14, padT + height - 14);
+        const ys = spread(ps.map((p) => ((p.route ?? route) === "elbow" && p.via?.length ? p.via[0][1] : p.at[1]) + padT), MIN_GAP_SIDE, padT + 14, padT + height - 14);
         ps.forEach((p, i) => out.push({ ...p, lx: s === "left" ? padL - 10 : padL + width + 10, ly: ys[i], ax: p.at[0] + padL, ay: p.at[1] + padT }));
       } else {
         const min = tight ? 32 : 150;
         const edge = tight ? 16 : 64;
-        const xs = spread(ps.map((p) => (route === "elbow" && p.via?.length ? p.via[0][0] : p.at[0]) + padL), min, padL + edge, padL + width - edge);
+        const xs = spread(ps.map((p) => ((p.route ?? route) === "elbow" && p.via?.length ? p.via[0][0] : p.at[0]) + padL), min, padL + edge, padL + width - edge);
         ps.forEach((p, i) => out.push({ ...p, lx: xs[i], ly: s === "top" ? padT - 12 : padT + height + 12, ax: p.at[0] + padL, ay: p.at[1] + padT }));
       }
     }
@@ -245,7 +248,7 @@ export function Figure({
               /* the line leaves the label on the side facing the picture,
                * and its tip stops a little short of the part */
               const box: [number, number, number, number] = [p.box[0] + padL, p.box[1] + padT, p.box[2], p.box[3]];
-              const pts = withTipGap(leaderPoints(p, route, { x0: padL, y0: padT, x1: padL + width, y1: padT + height }), box)
+              const pts = withTipGap(leaderPoints(p, p.route ?? route, { x0: padL, y0: padT, x1: padL + width, y1: padT + height }), box)
                 .map(([x, y]) => `${x},${y}`)
                 .join(" ");
               return (

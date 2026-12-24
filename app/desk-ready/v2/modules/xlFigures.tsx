@@ -52,6 +52,9 @@ export interface SheetSetup {
   widths: number[];
   /** The selected cell [row, column], zero-based in the picture. */
   sel: [number, number];
+  /** Where a "cell" spot or arrow sits when it is not the selected cell
+   *  [row, column], so a quick check's picture does not give its answer away. */
+  spotAt?: [number, number];
   /** What the formula bar shows (default: the selected cell's text). */
   formula?: string;
   /** Filter arrows on row 1. */
@@ -434,7 +437,10 @@ function partGeometry(s: SheetSetup, k: SheetPartKey): Geo {
       return { at: [W - 6, HEAD_Y + 10], box: [GX, HEAD_Y, gridRight - GX, HEAD_H], side: "right" };
     case "numbers":
       return { at: [4, rowY(sr) + 10], box: [4, rowY(0), RH, ROWS * ROW_H], side: "left" };
-    case "cell":
+    case "cell": {
+      const [cr, cc] = s.spotAt ?? s.sel;
+      return { at: [colX(s, cc) + colW(s, cc) + 1, rowY(cr) + ROW_H - 1], box: [colX(s, cc), rowY(cr), colW(s, cc), ROW_H], side: "right" };
+    }
     case "fillHandle":
       return { at: [cx + colW(s, sc) + 1, rowY(sr) + ROW_H - 1], box: [cx, rowY(sr), colW(s, sc), ROW_H], side: "right" };
     case "row":

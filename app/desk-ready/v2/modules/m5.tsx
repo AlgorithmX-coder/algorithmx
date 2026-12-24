@@ -226,7 +226,7 @@ const m5: ModuleDefV2 = {
         {
           kind: "spot",
           q: "A delivery note says Qty delivered: 10. Which column does the 10 go in?",
-          picture: (p) => <SheetSpot {...p} s={{ ...DELIV, rowLit: undefined, sel: [0, 5] }} spots={["cell", "headings", "numbers"]} />,
+          picture: (p) => <SheetSpot {...p} s={{ ...DELIV, rowLit: undefined, sel: [4, 0], spotAt: [4, 5] }} spots={["cell", "headings", "numbers"]} />,
           spots: [
             { id: "cell", label: "under Number received", correct: true, why: "Delivered is what was received: the heading says Number received." },
             { id: "headings", label: "anywhere in row 1", why: "Row 1 holds the headings, not the deliveries. Try another." },
