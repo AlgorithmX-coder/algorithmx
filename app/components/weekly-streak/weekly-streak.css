@@ -1,0 +1,56 @@
+/* The weekly streak (WeeklyStreak.tsx). Everything is scoped under .wks and
+ * reads its colours and fonts from the course shell around it: --hb6-* on
+ * Cyber Pro's Night Console, --hlm-* on the Cyber Heroes Lit Map. State is
+ * on data attributes: data-look, data-state (new | quiet | on), and per day
+ * data-active, data-today, data-future. */
+
+.wks{
+  --wks-dot:32px;
+  min-width:0;
+}
+.wks[data-look="pro"]{
+  --wks-acc:var(--hb6-acc);--wks-acc-rgb:var(--hb6-acc-rgb);--wks-on:var(--hb6-on-acc);
+  --wks-ink:var(--hb6-ink);--wks-text:var(--hb6-muted);--wks-hi:var(--hb6-acc-text);
+  --wks-ring:var(--hb6-line2);--wks-fill:var(--hb6-field);
+  padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--hb6-line);
+}
+.wks[data-look="heroes"]{
+  --wks-dot:34px;
+  --wks-acc:var(--hlm-acc);--wks-acc-rgb:var(--hlm-acc-rgb);--wks-on:var(--hlm-on-acc);
+  --wks-ink:var(--hlm-ink);--wks-text:var(--hlm-body);--wks-hi:var(--hlm-acc2);
+  --wks-ring:var(--hlm-line2);--wks-fill:var(--hlm-field);
+  margin-top:20px;max-width:470px;padding:14px 16px 14px;
+  border-radius:var(--hlm-r3);background:var(--hlm-panel);border:1px solid var(--hlm-line);
+}
+
+.wks .wks-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+.wks .wks-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.wks[data-look="pro"] .wks-title{font-family:var(--hb6-label-font);font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--wks-hi)}
+.wks[data-look="heroes"] .wks-title{font-family:var(--hlm-disp);font-size:18px;font-weight:600;line-height:1.2;color:var(--wks-ink)}
+.wks .wks-badge{display:inline-flex;align-items:center;min-height:26px;padding:0 11px;border-radius:999px;white-space:nowrap;
+  color:var(--wks-hi);background:rgba(var(--wks-acc-rgb),.12);border:1px solid rgba(var(--wks-acc-rgb),.45)}
+.wks[data-look="pro"] .wks-badge{font-family:var(--hb6-mono);font-size:11.5px;font-weight:600}
+.wks[data-look="heroes"] .wks-badge{font-size:14px;font-weight:800}
+
+.wks .wks-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wks .wks-days li{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.wks .wks-dot{display:grid;place-items:center;width:var(--wks-dot);height:var(--wks-dot);border-radius:50%;
+  border:2px solid var(--wks-ring);background:var(--wks-fill);color:var(--wks-on)}
+.wks li[data-future] .wks-dot{border-style:dashed}
+.wks li[data-active] .wks-dot{border-color:var(--wks-acc);background:var(--wks-acc);box-shadow:0 0 12px rgba(var(--wks-acc-rgb),.45)}
+.wks li[data-today] .wks-dot{outline:2px solid var(--wks-ink);outline-offset:3px}
+.wks .wks-day{font-size:11px;line-height:1;white-space:nowrap;color:var(--wks-text)}
+.wks[data-look="pro"] .wks-day{font-family:var(--hb6-mono);letter-spacing:.02em}
+.wks[data-look="heroes"] .wks-day{font-size:12px;font-weight:700}
+.wks li[data-today] .wks-day{color:var(--wks-ink);font-weight:800}
+
+.wks .wks-line{margin:12px 0 0}
+.wks[data-look="pro"] .wks-line{font-size:14px;line-height:1.45;color:var(--wks-text)}
+.wks[data-look="pro"][data-state="on"] .wks-line{font-family:var(--hb6-disp);font-size:16px;font-weight:700;color:var(--wks-ink)}
+.wks[data-look="heroes"] .wks-line{font-size:15px;line-height:1.4;font-weight:700;color:var(--wks-text)}
+
+@media (max-width:380px){
+  .wks{--wks-dot:28px}
+  .wks[data-look="heroes"]{--wks-dot:30px;padding:12px}
+}
