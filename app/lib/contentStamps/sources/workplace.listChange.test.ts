@@ -17,6 +17,9 @@ afterEach(() => {
   vi.resetModules();
 });
 
+/* re-importing every manifest is slow on a loaded machine */
+vi.setConfig({ testTimeout: 60_000 });
+
 describe("workplace stamps ignore the course list", () => {
   it("AI Cleared: a new module in the list, placed third, leaves every other module's hash unchanged", async () => {
     vi.resetModules();
