@@ -30,7 +30,6 @@ import {
   resetWeekProgress,
 } from "@/app/lib/progressService";
 import { heroesSavedScreen } from "@/app/lib/heroesContentChanged";
-import { recordLearningDay } from "@/app/lib/learningDays";
 
 /** Slug of the only product whose lesson player this hook currently drives. */
 const PRODUCT_SLUG = "cyber-heroes";
@@ -175,7 +174,7 @@ export async function saveScreenResult(input: ScreenResultInput): Promise<void> 
   const childProfileId = await resolveActiveChildProfileId(userId);
   if (!childProfileId) return; // no child = nothing to write; never throw
 
-  const saved = await upsertProgress({
+  await upsertProgress({
     userId,
     childProfileId,
     productSlug: PRODUCT_SLUG,
@@ -187,8 +186,6 @@ export async function saveScreenResult(input: ScreenResultInput): Promise<void> 
     xp: clampInt(input.weekXpSoFar ?? 0, 0, 1_000_000, 0),
     skipOwnershipCheck: true,
   });
-  // A finished screen is a real step, so today counts for the weekly streak.
-  if (saved.ok) await recordLearningDay(userId, "heroes", childProfileId);
 }
 
 /**
@@ -216,7 +213,7 @@ export async function saveBossResult(input: BossResultInput): Promise<void> {
   const week = await weekFromAttemptId(input.attemptId, childProfileId);
   const stars = input.won ? (input.wrongCount === 0 ? 3 : 2) : 1;
 
-  const saved = await upsertProgress({
+  await upsertProgress({
     userId,
     childProfileId,
     productSlug: PRODUCT_SLUG,
@@ -226,7 +223,6 @@ export async function saveBossResult(input: BossResultInput): Promise<void> {
     completed: input.won,
     skipOwnershipCheck: true,
   });
-  if (saved.ok) await recordLearningDay(userId, "heroes", childProfileId);
 }
 
 /**
@@ -246,7 +242,7 @@ export async function completeAttempt(
   const week = await weekFromAttemptId(input.attemptId, childProfileId);
   const finalScreenIndex = clampInt(input.finalScreenIndex, 0, 200, 0);
 
-  const saved = await upsertProgress({
+  await upsertProgress({
     userId,
     childProfileId,
     productSlug: PRODUCT_SLUG,
@@ -257,7 +253,6 @@ export async function completeAttempt(
     completed: true,
     skipOwnershipCheck: true,
   });
-  if (saved.ok) await recordLearningDay(userId, "heroes", childProfileId);
 }
 
 /* ─────────────── progression snapshot (server → client hydrate) ─────────────── */

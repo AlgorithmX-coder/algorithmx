@@ -192,3 +192,14 @@ export function parseSaveBody(body: unknown): HeroesSave | null {
     completed: b.completed === true,
   };
 }
+
+/**
+ * True when a save records a finished step (a screen, a boss result, the
+ * week), so the day counts for the weekly streak. The lesson's opening call,
+ * and the one after "Start this week again", is the same POST with every
+ * value zero: opening a week is not learning yet. A finished screen always
+ * carries at least one star, so finishing the very first screen counts.
+ */
+export function isFinishedStep(save: HeroesSave): boolean {
+  return save.screen > 0 || save.stars > 0 || save.xp > 0 || save.completed;
+}

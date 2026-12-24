@@ -1,91 +1,120 @@
 import { describe, it, expect } from "vitest";
 import { weeklyStreak } from "@/app/lib/weeklyStreak";
-import { streakCopy, weeksBadge, type StreakLook } from "./streakCopy";
+import { streakCopy, weeksInARowLabel, weeksLearnedLabel, type StreakLook } from "./streakCopy";
 
-const NOW = new Date("2026-12-24T10:00:00Z"); // Thursday
+const NOW = new Date("2026-12-24T10:00:00Z"); // Thursday; this week began Monday 21 December
 const STATES = {
   brandNew: weeklyStreak([], NOW),
-  threeAndTwo: weeklyStreak(["2026-12-15", "2026-12-21", "2026-12-23", "2026-12-24"], NOW),
-  back: weeklyStreak(["2026-11-30", "2026-12-03", "2026-12-07", "2026-12-24"], NOW),
-  away: weeklyStreak(["2026-12-07"], NOW),
+  firstWeekDone: weeklyStreak(["2026-12-22"], NOW),
+  // Heroes: five weeks learned, with a two-week holiday in the middle
+  fiveWithHoliday: weeklyStreak(["2026-11-04", "2026-11-17", "2026-11-25", "2026-12-15", "2026-12-23"], NOW),
+  // Pro: three weeks in a row, this week done
+  threeInARow: weeklyStreak(["2026-12-09", "2026-12-16", "2026-12-23"], NOW),
+  // learnt before, missed last week, nothing yet this week
+  backNotDone: weeklyStreak(["2026-11-25", "2026-12-02", "2026-12-09"], NOW),
+  // the same learner once this week is done
+  backDone: weeklyStreak(["2026-11-25", "2026-12-02", "2026-12-09", "2026-12-24"], NOW),
+  // Monday morning, last week done, nothing yet this week
   monday: weeklyStreak(["2026-12-08", "2026-12-15"], new Date("2026-12-21T07:00:00Z")),
 };
 const LOOKS: StreakLook[] = ["pro", "heroes"];
 
-describe("weeksBadge", () => {
-  it("hides the number until there is a run", () => {
-    expect(weeksBadge(0)).toBeNull();
-    expect(weeksBadge(1)).toBe("1 week in a row");
-    expect(weeksBadge(2)).toBe("2 weeks in a row");
+describe("labels", () => {
+  it("hide the number until it is at least 1", () => {
+    expect(weeksLearnedLabel(0)).toBeNull();
+    expect(weeksLearnedLabel(1)).toBe("1 week learned");
+    expect(weeksLearnedLabel(5)).toBe("5 weeks learned");
+    expect(weeksInARowLabel(0)).toBeNull();
+    expect(weeksInARowLabel(1)).toBe("1 week in a row");
+    expect(weeksInARowLabel(3)).toBe("3 weeks in a row");
   });
 });
 
-describe("streakCopy, Cyber Pro", () => {
-  it("invites a brand-new learner, with no zero", () => {
-    const c = streakCopy(STATES.brandNew, "pro");
-    expect(c).toEqual({
-      title: "Your learning week",
-      line: "Finish a topic on any day and that day lights up here.",
+describe("Cyber Heroes", () => {
+  const c = (k: keyof typeof STATES) => streakCopy(STATES[k], "heroes");
+
+  it("invites a brand-new child, with no zero", () => {
+    expect(c("brandNew")).toEqual({
+      title: "My learning weeks",
       badge: null,
-      sentence: "Your learning week. Finish a topic on any day and that day lights up here.",
+      line: "Play your first mission and this week lights up!",
+      sentence: "My learning weeks. Play your first mission and this week lights up!",
     });
   });
 
-  it("reads as one sentence with days and weeks", () => {
-    const c = streakCopy(STATES.threeAndTwo, "pro");
-    expect(c.line).toBe("3 days this week");
-    expect(c.badge).toBe("2 weeks in a row");
-    expect(c.sentence).toBe("3 days this week, 2 weeks in a row.");
+  it("tells a child their first week is done", () => {
+    expect(c("firstWeekDone")).toEqual({
+      title: "1 week learned",
+      badge: null,
+      line: "This week is done. See you next week!",
+      sentence: "1 week learned. This week is done. See you next week!",
+    });
+  });
+
+  it("counts every week learned, holidays and all", () => {
+    expect(c("fiveWithHoliday").sentence).toBe("5 weeks learned. This week is done. See you next week!");
+  });
+
+  it("keeps the count after a missed week and says nothing about it", () => {
+    expect(c("backNotDone")).toEqual({
+      title: "3 weeks learned",
+      badge: null,
+      line: "This week's mission is ready when you are.",
+      sentence: "3 weeks learned. This week's mission is ready when you are.",
+    });
+    expect(c("backDone").title).toBe("4 weeks learned");
+  });
+
+  it("never says in a row", () => {
+    for (const s of Object.values(STATES)) expect(Object.values(streakCopy(s, "heroes")).join(" ")).not.toMatch(/in a row/);
+  });
+});
+
+describe("Cyber Pro", () => {
+  const c = (k: keyof typeof STATES) => streakCopy(STATES[k], "pro");
+
+  it("invites a brand-new learner, with no zero", () => {
+    expect(c("brandNew")).toEqual({
+      title: "Your learning weeks",
+      badge: null,
+      line: "Finish your first topic and this week lights up.",
+      sentence: "Your learning weeks. Finish your first topic and this week lights up.",
+    });
+  });
+
+  it("says this week is done once it is", () => {
+    expect(c("firstWeekDone")).toEqual({
+      title: "Your learning weeks",
+      badge: "1 week in a row",
+      line: "This week is done.",
+      sentence: "1 week in a row. This week is done.",
+    });
+    expect(c("threeInARow").sentence).toBe("3 weeks in a row. This week is done.");
+  });
+
+  it("holds the run through this week", () => {
+    expect(c("monday").sentence).toBe("2 weeks in a row. Finish a topic this week and it lights up.");
   });
 
   it("starts again quietly after a missed week", () => {
-    const c = streakCopy(STATES.back, "pro");
-    expect(c.sentence).toBe("1 day this week, 1 week in a row.");
-  });
-
-  it("keeps last week's run on a Monday morning", () => {
-    expect(streakCopy(STATES.monday, "pro").sentence).toBe("A new week, 2 weeks in a row so far. Finish a topic and today lights up.");
-  });
-});
-
-describe("streakCopy, Cyber Heroes", () => {
-  it("invites a brand-new child", () => {
-    expect(streakCopy(STATES.brandNew, "heroes")).toEqual({
-      title: "My hero week",
-      line: "Play any mission and today lights up!",
+    expect(c("backNotDone")).toEqual({
+      title: "Your learning weeks",
       badge: null,
-      sentence: "My hero week. Play any mission and today lights up!",
+      line: "Finish a topic this week and it lights up.",
+      sentence: "Your learning weeks. Finish a topic this week and it lights up.",
     });
-  });
-
-  it("praises the week", () => {
-    const c = streakCopy(STATES.threeAndTwo, "heroes");
-    expect(c.title).toBe("My hero week");
-    expect(c.line).toBe("You learnt on 3 days this week!");
-    expect(c.sentence).toBe("3 days this week, 2 weeks in a row.");
-  });
-
-  it("welcomes a child back, and says nothing about the week they missed", () => {
-    const c = streakCopy(STATES.back, "heroes");
-    expect(c.title).toBe("Great to see you, Cyber Hero!");
-    expect(c.sentence).toBe("Great to see you, Cyber Hero! 1 day this week, 1 week in a row.");
-  });
-
-  it("shows a child who is away a fresh week, with no number", () => {
-    const c = streakCopy(STATES.away, "heroes");
-    expect(c.badge).toBeNull();
-    expect(c.line).toBe("A brand new week! Play any mission and today lights up.");
+    expect(c("backDone").sentence).toBe("1 week in a row. This week is done.");
   });
 });
 
 describe("every state, every look", () => {
   for (const look of LOOKS) {
     for (const [name, s] of Object.entries(STATES)) {
-      it(`${look} ${name}: no pressure, no zero, no em-dash`, () => {
+      it(`${look} ${name}: no pressure, no zero, no days, no em-dash`, () => {
         const text = Object.values(streakCopy(s, look)).filter(Boolean).join(" ");
         expect(text).not.toMatch(/\u2014|\u2013/);
         expect(text).not.toMatch(/\b0\b/);
-        expect(text.toLowerCase()).not.toMatch(/\b(lose|lost|losing|break|broke|broken|miss|missed|hurry|last chance|streak|free)\b/);
+        expect(text.toLowerCase()).not.toMatch(/\b(days?|daily|today|lose|lost|losing|break|broke|broken|miss|missed|hurry|last chance|streak|free)\b/);
       });
     }
   }

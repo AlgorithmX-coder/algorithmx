@@ -11,7 +11,7 @@
  * Everything shown comes from page.tsx, which reads it exactly as before:
  * the weeks and their progress, stars and screen, the counts, the Raccoon's
  * power and the course facts. Nothing here is sample data. The weekly
- * streak under the rank ladder is the child's own learning days
+ * streak under the rank ladder is the child's own weeks learned
  * (app/lib/learningDays.ts); the dev preview leaves it out.
  */
 

@@ -50,7 +50,8 @@ describe("readWeeklyStreak", () => {
     ]);
     const s = await readWeeklyStreak("u1", "heroes", "child1", new Date("2026-12-24T10:00:00Z"));
     expect(db.learningDay.findMany).toHaveBeenCalledWith({ where: { userId: "u1", course: "heroes", learner: "child1" }, select: { day: true } });
-    expect(s?.daysThisWeek).toBe(1);
+    expect(s?.thisWeekDone).toBe(true);
+    expect(s?.weeksLearned).toBe(2);
     expect(s?.weeksInARow).toBe(2);
   });
 

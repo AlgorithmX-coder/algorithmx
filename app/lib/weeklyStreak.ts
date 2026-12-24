@@ -2,15 +2,22 @@
  * Heroes, Cyber Explorers, Cyber Ops, Cyber Pro). Pure: no database, no
  * clock of its own, so the tests can pin "now" to any moment.
  *
- * The rules (design brief, 2026-12-24):
+ * These courses are built to be done once a week (a school lesson a week,
+ * or a learner who can only log on once a week), so everything here is
+ * counted in weeks. The days a learner finished something are recorded
+ * (LearningDay) only to tell which weeks had learning in them.
+ *
+ * The rules (owner, 2026-12-24):
  *   - A day is a calendar day in the UK (Europe/London), so learning at
  *     half past midnight in summer counts for the day the learner sees on
  *     their clock, not the UTC one.
- *   - A week runs Monday to Sunday.
- *   - "Weeks in a row" counts back through consecutive weeks with at least
- *     one active day. It starts from this week when this week has one, and
- *     otherwise from last week, so the number does not drop to nothing on a
- *     Monday morning before the learner has had a chance to start.
+ *   - A week runs Monday to Sunday, and is lit when it has at least one
+ *     active day.
+ *   - "Weeks learned" (the children's courses) is every lit week, ever. It
+ *     only goes up, so a school holiday costs a child nothing.
+ *   - "Weeks in a row" (Cyber Pro) counts back through consecutive lit
+ *     weeks. It starts from this week when this week is lit, and otherwise
+ *     from last week, so the number holds until this week has ended.
  *
  * Days are handled as "YYYY-MM-DD" keys. Once an instant has been turned
  * into a UK key, every other step is plain calendar arithmetic on whole days
@@ -19,7 +26,11 @@
 
 export const STREAK_TIME_ZONE = "Europe/London";
 
+/** How many weeks the display shows, this week included. */
+export const STREAK_WEEKS_SHOWN = 6;
+
 const DAY_MS = 86_400_000;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 const ukParts = new Intl.DateTimeFormat("en-GB", {
   timeZone: STREAK_TIME_ZONE,
@@ -68,31 +79,30 @@ export function dateToDayKey(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-export const WEEKDAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+/** A day key as a short label, "7 Dec". */
+export function shortDate(key: string): string {
+  const [, m, d] = key.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}
 
-export interface StreakDay {
-  key: string;
-  /** 0 for Monday to 6 for Sunday. */
-  index: number;
+export interface StreakWeek {
+  /** The week's Monday, as a day key. */
+  monday: string;
+  /** At least one active day in this week. */
   active: boolean;
-  today: boolean;
-  /** Later this week than today. */
-  future: boolean;
+  /** The current week (the last one). */
+  thisWeek: boolean;
 }
 
 export interface WeeklyStreak {
-  /** Monday to Sunday of the current UK week. */
-  days: StreakDay[];
-  /** Active days so far this week. */
-  daysThisWeek: number;
-  /** Consecutive weeks with learning, as described at the top of this file. */
+  /** The last STREAK_WEEKS_SHOWN weeks, oldest first, this week last. */
+  weeks: StreakWeek[];
+  /** This week has at least one active day. */
+  thisWeekDone: boolean;
+  /** Every week with learning in it, ever. Only goes up. */
+  weeksLearned: number;
+  /** Consecutive lit weeks, as described at the top of this file. */
   weeksInARow: number;
-  /** Any active day at all has been recorded. False for a brand-new learner. */
-  everActive: boolean;
-  /** This week is active, last week was not, and there was learning before
-   *  that: the learner has come back after a break. */
-  welcomeBack: boolean;
 }
 
 /**
@@ -104,35 +114,25 @@ export function weeklyStreak(activeDays: Iterable<string>, now: Date): WeeklyStr
   const today = dayNumber(ukDayKey(now)) as number;
   const thisMonday = mondayOf(today);
 
-  const days = new Set<number>();
-  const weeks = new Set<number>();
+  const lit = new Set<number>();
   for (const key of activeDays) {
     const n = dayNumber(key);
     if (n === null || n > today) continue;
-    days.add(n);
-    weeks.add(mondayOf(n));
+    lit.add(mondayOf(n));
   }
 
-  const week: StreakDay[] = WEEKDAY_SHORT.map((_, i) => {
-    const n = thisMonday + i;
-    return { key: keyOf(n), index: i, active: days.has(n), today: n === today, future: n > today };
-  });
+  const weeks: StreakWeek[] = [];
+  for (let i = STREAK_WEEKS_SHOWN - 1; i >= 0; i--) {
+    const monday = thisMonday - 7 * i;
+    weeks.push({ monday: keyOf(monday), active: lit.has(monday), thisWeek: i === 0 });
+  }
 
-  let start = weeks.has(thisMonday) ? thisMonday : thisMonday - 7;
+  let start = lit.has(thisMonday) ? thisMonday : thisMonday - 7;
   let weeksInARow = 0;
-  while (weeks.has(start)) {
+  while (lit.has(start)) {
     weeksInARow++;
     start -= 7;
   }
 
-  let earlier = false;
-  for (const w of weeks) if (w < thisMonday - 7) { earlier = true; break; }
-
-  return {
-    days: week,
-    daysThisWeek: week.filter((d) => d.active).length,
-    weeksInARow,
-    everActive: days.size > 0,
-    welcomeBack: weeks.has(thisMonday) && !weeks.has(thisMonday - 7) && earlier,
-  };
+  return { weeks, thisWeekDone: lit.has(thisMonday), weeksLearned: lit.size, weeksInARow };
 }
