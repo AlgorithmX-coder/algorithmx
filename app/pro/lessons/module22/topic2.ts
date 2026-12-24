@@ -26,7 +26,7 @@ const topic2: TopicManifest = {
       examples: [
         "Services usually run as their own limited accounts, such as www-data for the web server, so a flaw in the website does not hand over the whole machine.",
         "`/etc/passwd` lists every account. `/etc/shadow` holds their scrambled passwords, and only root can read it.",
-        "`id` might print `groups=1000(analyst),27(sudo)`. Being in the sudo group is what lets an account borrow root.",
+        "`id` might print `groups=1000(analyst),4(adm),27(sudo)`. Being in the sudo group is what lets an account borrow root.",
       ],
       terminal: {
         title: "analyst@web01: ~",
