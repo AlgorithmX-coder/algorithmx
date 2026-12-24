@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState } from "react";
+import { Children, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BrandCube from "@/app/components/BrandCube";
 import CourseLockup, { COURSE_HREF } from "@/app/components/CourseLockup";
@@ -19,6 +19,7 @@ import { COURSES, COURSE_ORDER, STAGES, STAGE_ORDER, firstCourse, isCourse, isSt
 import NetworkField from "./NetworkField";
 
 import "./schools.css";
+import "./clean.css";
 
 /* Hologram Campus, the /schools page (owner's pick from the twenty-concept
  * landing lab round 2, 2026-11-21: "push it live"). The live homepage's
@@ -39,7 +40,8 @@ function Icon({ name, size = 16, sw = 2 }: { name: IconName; size?: number; sw?:
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
 }
 
-const Pill = ({ children }: { children: React.ReactNode }) => <span className="pill">{children}</span>;
+/* the cleaner look (owner 12-24): a section label drops its "// " code prefix */
+const Pill = ({ children }: { children: React.ReactNode }) => <span className="pill">{Children.map(children, (c) => (typeof c === "string" ? c.replace(/^\/\/\s*/, "") : c))}</span>;
 
 function Grad({ h, span }: { h: string; span: string }) {
   const [a, b, c] = splitHeadline(h, span);
@@ -220,7 +222,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
   const STEP_ICONS: IconName[] = ["key", "users", "play", "report"];
 
   return (
-    <div className="sv1" ref={rootRef}>
+    <div className="sv1 clean" ref={rootRef}>
       {/* Owner 2026-12-07: the square grid goes; the ground is a live
           network of drifting, linking points (picked from three options). */}
       <div className="atmo" data-bg="network" aria-hidden="true">
@@ -360,7 +362,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
             </article>
           ))}</div>
           <div className="marksBand glass" data-reveal>
-            <span className="lab">{CL.marks.label}</span>
+            <span className="lab">{CL.marks.label.replace(/^\/\/\s*/, "")}</span>
             {CL.marks.courses.map((c) => <a className="cmark" key={c.id} href={COURSE_HREF[c.id]} style={{ "--c": c.accent } as React.CSSProperties}><CourseLockup id={c.id} size={0.78} tone="sand" /><span className="ages">{c.ages}</span></a>)}
           </div>
         </section>

@@ -1,0 +1,54 @@
+/* The cleaner look for /schools (owner 12-24, the same pass as the homepage's
+ * home-holo/clean.css). Calmer labels, less "hacker" decoration, even spacing.
+ * Content, links and behaviour are untouched; the hero, the header and the
+ * product screens (teacher console, curriculum map, course screens) are left
+ * exactly as they are. Everything is scoped to .sv1.clean. */
+
+/* the network backdrop, quieter */
+.sv1.clean .atmo{opacity:.55}
+
+/* even section rhythm */
+.sv1.clean section.s{padding:clamp(52px,5.5vw,80px) 0}
+
+/* section labels: plain coloured text with a small dot, no dark pill, no "// " */
+.sv1.clean .pill{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--teal);background:none;padding:0;border-radius:0;box-shadow:none;margin-bottom:16px;gap:10px}
+.sv1.clean .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.sv1.clean #accreditations .band > .pill{display:flex;justify-content:center}
+
+/* small labels in the page's own font, not the typewriter face */
+.sv1.clean .mark .accSub,
+.sv1.clean .fchip,
+.sv1.clean .st,
+.sv1.clean .pswitch .py,
+.sv1.clean .ctile .cy,
+.sv1.clean .ctile .sel,
+.sv1.clean .ctileWrap .visit,
+.sv1.clean .tablist [role=tab] .n,
+.sv1.clean .fullsz,
+.sv1.clean .step .node,
+.sv1.clean .step .sn,
+.sv1.clean .pillar .prail,
+.sv1.clean .marksBand .lab,
+.sv1.clean .cmark .ages,
+.sv1.clean .reclist li .n,
+.sv1.clean .faq-item .n,
+.sv1.clean .field label,.sv1.clean .field .lab,
+.sv1.clean .success .eyeb,
+.sv1.clean footer h4,.sv1.clean footer .note,.sv1.clean footer .legal{font-family:var(--sans);letter-spacing:.06em}
+
+/* "Which ages": no floating atom and power wires above the picker, no gap where they were */
+.sv1.clean .power{padding-top:0}
+.sv1.clean .power .src,.sv1.clean .power .wires{display:none}
+.sv1.clean .ctile .scan{display:none}
+
+/* no corner brackets on the picker or the classroom cards */
+.sv1.clean .picker > .corner,.sv1.clean .pillar .corner{display:none}
+
+/* footer: no spinning cube */
+.sv1.clean footer .bigcube{display:none}
+
+/* phone: a centred label that wraps keeps its dot on the first line */
+@media (max-width:640px){
+  .sv1.clean #accreditations .band > .pill{display:block;text-align:center;line-height:1.5}
+  .sv1.clean #accreditations .band > .pill::before{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
+}
