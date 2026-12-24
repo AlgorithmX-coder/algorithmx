@@ -125,6 +125,8 @@ function Rail({ phase, learnIdx, learnCount, onGo }: { phase: LessonPhase; learn
   );
 }
 
+const HomeIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3.5 11 12 4l8.5 7" /><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" /></svg>;
+
 /* --- inline diagrams (SVG, theme-driven) --- */
 function Diagram({ kind }: { kind: NonNullable<LearnCard["diagram"]> }) {
   if (kind === "hash-oneway") {
@@ -576,6 +578,12 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
           .pro-rail { display: block; width: 208px; flex-shrink: 0; }
           .pro-topbar { display: none; }
         }
+        /* the header's own links: Course home, at every width and stage */
+        .pro-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+        .pro-head-btn, .pro-home { display: inline-flex; align-items: center; gap: 7px; font-family: ${T.mono}; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: ${T.muted}; background: transparent; border: 1px solid ${T.edge}; border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+        .pro-head-btn:hover, .pro-home:hover { color: ${T.ink}; border-color: ${T.primary}; }
+        @media (max-width: 559px) { .pro-home-word { display: none; } .pro-home, .pro-head-btn { padding: 6px 8px; gap: 5px; } }
+        .pro-topbar { flex-basis: 100%; flex-wrap: wrap; }
 
         /* ---- intro ---- */
         .pro-intro { padding-top: 40px; }
@@ -653,7 +661,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
 
         <div className="pro-main">
           {/* header */}
-          <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "6px 0 18px", borderBottom: `1px solid ${T.edge}`, flexWrap: "wrap" }}>
+          <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "6px 0 18px", borderBottom: `1px solid ${T.edge}`, flexWrap: "wrap" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", minWidth: 0 }}>
               {embedded && onExit ? (
                 <button onClick={onExit} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: T.mono, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", color: T.muted }}>
@@ -672,6 +680,14 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
               {embedded && (
                 <span style={{ fontFamily: T.mono, fontSize: 11, fontWeight: 700, color: T.cyan, background: T.cyanSoft, border: `1px solid ${T.cyan}44`, borderRadius: 6, padding: "2px 9px" }}>Topic {(topicIndex as number) + 1} / {topicCount}</span>
               )}
+            </div>
+            <div className="pro-head-actions">
+              {/* a full page load: the place is already saved on every change
+                  (onSave runs in a layout effect), and the shared save sends it
+                  once more as the page hides */}
+              <a href="/pro/course" className="pro-home" aria-label="Course home">
+                <HomeIcon /><span className="pro-home-word" aria-hidden>Course home</span>
+              </a>
             </div>
             {inLesson && (
               <div className="pro-topbar">
