@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { libraryModuleLabel } from "./moduleLabel";
 import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
+import { earlierNoteTitles } from "@/app/ai-fluent/library/earlierCourse";
 import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
@@ -382,7 +383,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
 
   /* Notes: AI Fluent, and Cyber Awareness (UAT 12-22; notes.ts hasNotes) */
   const fluentNotes = hasNotes(course);
-  const moduleTitles = useMemo(() => Object.fromEntries(courseMap.map((m) => [m.n, m.title])), [courseMap]);
+  /* on the AI Fluent library, notes kept from the nine modules say they are
+     from the earlier course (earlierCourse.ts) */
+  const earlierNotes = course === "ai-fluent" && manifest.n >= 100;
+  const moduleTitles = useMemo(() => ({ ...(earlierNotes ? earlierNoteTitles() : {}), ...Object.fromEntries(courseMap.map((m) => [m.n, m.title])) }), [courseMap, earlierNotes]);
   /* the Key card: on Learn and Practise only, never on Prove */
   const cardShown = keyCards.length > 0 && keyCardShown(screen.phase);
   /* Notes: everywhere but Prove */

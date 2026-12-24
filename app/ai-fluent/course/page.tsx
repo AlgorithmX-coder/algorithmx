@@ -8,12 +8,11 @@ import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "../manifests";
 import FluentHome from "../home/FluentHome";
 import { fluentHome, libraryStages } from "../home/model";
-import { editionOf } from "../library/editions";
+import { editionOf, needsPicker } from "../library/editions";
 import { learnerMap } from "../library/learnerMap";
 import { CORE_MODULES, FINISH_MODULE } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
-import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { courseHomeTool, FLUENT_TOOL_PICKER } from "../toolGate";
@@ -67,7 +66,9 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
      go to the picker. A learner who has begun stays on the nine modules. */
   if (editionOf(enrolment.edition) === 1 && (await upgradeUntouchedFluent(enrolment.id, enrolment))) redirect("/ai-fluent/start");
   const library = editionOf(enrolment.edition) === 2;
-  if (library && (!isTool(enrolment.tool) || !enrolment.toolPlan)) redirect("/ai-fluent/start");
+  /* tool, version and modules not all chosen (a learner moved from edition
+     1 on 2026-12-24 has none of the last two): the picker first */
+  if (needsPicker(enrolment)) redirect("/ai-fluent/start");
 
   const tool = courseHomeTool(enrolment.tool, (await searchParams).tool);
   if (!tool) redirect(FLUENT_TOOL_PICKER);
