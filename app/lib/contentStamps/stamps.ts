@@ -13,6 +13,18 @@
  * when a stored hash is out of date, so a content edit cannot ship
  * without its stamp.
  *
+ * WORKFLOW. changedAt is when the script ran, not when the change went
+ * live: a learner who saves a place in the lesson between the two keeps
+ * that (old-content) place. So run `npm run content:stamps` again as the
+ * LAST commit before merging any content PR (after `git fetch`). The
+ * script compares against origin/main: every lesson whose content differs
+ * from main gets changedAt = now on each run, so that last run moves the
+ * time up to the merge; lessons the PR did not touch keep main's stamp.
+ *
+ * Anything that bulk-writes the saved-place rows (ModuleProgress,
+ * Progress, ResumePoint, OpsResume) moves their updatedAt and silently
+ * cancels a restart still due for those rows.
+ *
  * Pure: no Node, no React, no database. Safe on the server and the client. */
 
 export type ContentStamp = { hash: string; changedAt: string };
@@ -64,31 +76,40 @@ export function stableStringify(v: unknown, path = "$"): string {
   throw new Error(`stableStringify: ${path} is a ${t}, not plain data (hash the source text instead)`);
 }
 
-/* The stamps file brought up to date with freshly computed hashes. A
- * lesson whose hash moved, or that is new, gets changedAt = `at`; one that
- * no longer exists is dropped; the rest are kept as they were. Keys follow
- * the order of `hashes`, so the file reads in lesson order.
+/* The stamps file brought up to date with freshly computed hashes.
+ *
+ * `base` is the stamps file as it is on main (or, when main has none,
+ * the file on this branch). A lesson whose hash matches base keeps base's
+ * stamp; one whose hash differs from base, or that base does not have,
+ * gets changedAt = `at`, on every run, so the last run before merging
+ * sets the time. One that no longer exists is dropped. Keys follow the
+ * order of `hashes`, so the file reads in lesson order.
  *
  * keepTimes: the hashes moved but nothing a learner sees did (a refactor,
  * a comment in a code-defined lesson): take the new hashes and keep each
- * changed lesson's changedAt, so nobody restarts. */
-export function updateStamps(old: StampFile, hashes: Record<string, string>, at: string, keepTimes = false): { next: StampFile; changed: string[]; added: string[]; removed: string[] } {
+ * changed lesson's changedAt (this branch's, else base's), so nobody
+ * restarts. `current` is this branch's file (defaults to base). */
+export function updateStamps(
+  base: StampFile,
+  hashes: Record<string, string>,
+  at: string,
+  keepTimes = false,
+  current: StampFile = base,
+): { next: StampFile; changed: string[]; added: string[]; removed: string[] } {
   const next: StampFile = {};
   const changed: string[] = [];
   const added: string[] = [];
   for (const [unit, hash] of Object.entries(hashes)) {
-    const prev = old[unit];
-    if (!prev) {
-      added.push(unit);
-      next[unit] = { hash, changedAt: at };
-    } else if (prev.hash !== hash) {
-      changed.push(unit);
-      next[unit] = { hash, changedAt: keepTimes ? prev.changedAt : at };
-    } else {
-      next[unit] = { hash: prev.hash, changedAt: prev.changedAt };
+    const was = base[unit];
+    if (was && was.hash === hash) {
+      next[unit] = { hash: was.hash, changedAt: was.changedAt };
+      continue;
     }
+    (was ? changed : added).push(unit);
+    const kept = current[unit]?.changedAt ?? was?.changedAt;
+    next[unit] = { hash, changedAt: keepTimes && kept ? kept : at };
   }
-  const removed = Object.keys(old).filter((u) => !(u in hashes));
+  const removed = [...new Set([...Object.keys(base), ...Object.keys(current)])].filter((u) => !(u in hashes));
   return { next, changed, added, removed };
 }
 
