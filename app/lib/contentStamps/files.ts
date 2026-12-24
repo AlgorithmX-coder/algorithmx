@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -35,6 +36,17 @@ export function readStamps(file: string): StampFile {
   const p = stampsPath(file);
   if (!fs.existsSync(p)) return {};
   return JSON.parse(fs.readFileSync(p, "utf8")) as StampFile;
+}
+
+/* A stamps file as it is at a git ref (origin/main), or null when the ref
+ * or the file is not there (a course whose stamps this branch adds). */
+export function readStampsAt(ref: string, file: string): StampFile | null {
+  try {
+    const text = execFileSync("git", ["show", `${ref}:app/lib/contentStamps/${file}.json`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return JSON.parse(text) as StampFile;
+  } catch {
+    return null;
+  }
 }
 
 export function writeStamps(file: string, stamps: StampFile): void {
