@@ -147,7 +147,7 @@ const BLOCK: TrackBlock = {
               {
                 label: "Ask the challenge phrase",
                 say: "Before I approve anything, Helen: what's our challenge phrase?",
-                reply: "Honestly, now? I'm driving, I haven't got time for games. Tom, tell her it's fine.",
+                reply: "Honestly, now? I'm driving, I haven't got time for games. Tom, tell them it's fine.",
                 then: "Tom says nothing. His microphone stays muted.",
                 grade: "best",
                 why: "Exactly the right ask for an unusual request. The real Helen would say the phrase in two seconds. This one dodged it and passed you to someone who will not speak.",
