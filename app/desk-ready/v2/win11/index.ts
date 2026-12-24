@@ -6,6 +6,7 @@
 
 export { Win11, type Win11Props } from "./Win11";
 export { northfieldFs } from "./seed";
+export { savedOfficeIsStale } from "./office";
 export type { SimEvent, SimHandle, Win11Event, Win11Seed, SimState } from "./types";
 export type { SimFs, FsNode, FsAction, FsResult, SortKey, ClashChoice } from "./fs";
 export {

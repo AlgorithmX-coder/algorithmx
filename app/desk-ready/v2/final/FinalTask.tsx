@@ -15,7 +15,7 @@ import { ALL_MODULES } from "../../syllabus";
 import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { JOBS, PASS_MARK, finalSeed, lessonHref, type LessonRef } from "./finalData";
 import { markAll, type JobMark } from "./finalChecks";
-import { FINAL_PC, FKEY, addEvent, attemptOf, clearMorning, clockOf, keepBest, loadBest, loadEvents, loadRun, newRun, saveBest, saveEvents, saveRun, type Attempt, type Run } from "./finalScore";
+import { FINAL_PC, FKEY, addEvent, attemptOf, clearMorning, clockOf, finalOffice, keepBest, loadBest, loadEvents, loadRun, newRun, saveBest, saveEvents, saveRun, type Attempt, type Run } from "./finalScore";
 
 /* The final task, "Monday morning at the desk". No steps: Daniel's email
  * lists nine jobs, done in any order on the practice computer, then
@@ -84,8 +84,8 @@ export default function FinalTask() {
     });
   }, []);
 
-  /** Start the morning: a fresh one, or carry on the one in progress. */
-  const begin = (fresh: boolean) => {
+  /** Open the morning: fresh, or the one saved. */
+  const start = (fresh: boolean) => {
     let first = fresh;
     try {
       first = fresh || !window.localStorage.getItem(FKEY.pc);
@@ -96,6 +96,18 @@ export default function FinalTask() {
     setSeedFirst(first);
     setMount((m) => m + 1);
     update((r) => (fresh ? { ...newRun(r.phase === "score" || r.marks ? r.attempt + 1 : r.attempt), phase: "work" } : { ...r, phase: "work" }));
+  };
+  /** Start the morning: a fresh one, or carry on the one in progress.
+   *  A morning whose content has changed since it was saved (or one saved
+   *  before that was checked) starts fresh instead, on the same attempt,
+   *  the best result kept: its old computer and events would not match the
+   *  jobs as they are now. */
+  const begin = (fresh: boolean) => {
+    if (fresh) return start(true);
+    void import("../win11")
+      .then((m) => m.savedOfficeIsStale(FINAL_PC, finalSeed(true), finalOffice()))
+      .catch(() => false)
+      .then((stale) => start(stale));
   };
 
   /* a reload in the middle of the morning carries straight on */
@@ -277,7 +289,7 @@ function Work({ run, first, update, onFinish }: { run: Run; first: boolean; upda
   return (
     <main className="dr2f-work">
       <div className="dr2f-stage">
-        <SimSlot seed={seed} storageKey={FINAL_PC} fill onEvent={onEvent} handleRef={(h: SimHandle | null) => void (handle.current = h)} />
+        <SimSlot seed={seed} storageKey={FINAL_PC} office={finalOffice()} fill onEvent={onEvent} handleRef={(h: SimHandle | null) => void (handle.current = h)} />
       </div>
       <aside className="dr2f-rail" aria-label="This morning's jobs" data-confirm={confirm ? "" : undefined}>
         <div className="dr2f-rail-head">

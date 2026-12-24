@@ -51,6 +51,8 @@ import { SCREEN_H, SCREEN_W } from "./wm";
 import { Frame } from "./Frame";
 import { readPaper } from "./edge/paper";
 import { PaperPhoto } from "./edge/PaperView";
+import { baseStampOf, buildSeed } from "./office";
+import { nextStamp, takeSaved, type OfficeContent, type OfficeStamp } from "./officeStamp";
 
 /** The wallpaper never changes: draw it once. */
 const WallpaperOnce = memo(Wallpaper);
@@ -59,6 +61,10 @@ export interface Win11Props {
   seed?: Partial<Win11Seed>;
   /** Persists the file system under desk2:<storageKey>. */
   storageKey?: string;
+  /** The content the remembered computer is checked against: when any of
+   * it has changed since the computer was saved, the simulator starts a
+   * fresh one from the new content (officeStamp.ts). */
+  office?: OfficeContent;
   onEvent?: (e: SimEvent, h: SimHandle) => void;
   handleRef?: Ref<SimHandle>;
   /** contain: fit inside the parent's width and height. width: fill the
@@ -78,14 +84,24 @@ interface Ghost {
   press: boolean;
 }
 
-export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }: Win11Props) {
+export function Win11({ seed, storageKey, office, onEvent, handleRef, fit = "contain" }: Win11Props) {
   // Built once: useRef(value) would work the value out again on every render,
   // and the seeded computer (with its workbooks) is not cheap to build.
   const seedRef = useRef<Win11Seed>(null as unknown as Win11Seed);
-  if (!seedRef.current) seedRef.current = { fs: seed?.fs ?? northfieldFs(), open: seed?.open ?? [], desktopIcons: seed?.desktopIcons ?? [], mail: seed?.mail, needs: seed?.needs, closeExcel: seed?.closeExcel, closeWord: seed?.closeWord, closeEdge: seed?.closeEdge, maximise: seed?.maximise, clock: seed?.clock };
+  if (!seedRef.current) seedRef.current = buildSeed(seed);
   const state = useRef<SimState>(null as unknown as SimState);
+  /* The stamp of what this computer was built from (officeStamp.ts): the
+   * seeded computer underneath, and the content checked against, both as
+   * they were when the simulator started. */
+  const baseStamp = useRef("");
+  const officeAt = useRef(office);
+  const stamp = useRef<OfficeStamp | null>(null);
   if (!state.current) {
     const st = freshState(seedRef.current);
+    if (storageKey) {
+      baseStamp.current = baseStampOf(st);
+      stamp.current = nextStamp(null, baseStamp.current, officeAt.current);
+    }
     const pc = seedRef.current.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, seedRef.current.needs, Date.now()) : st;
     // A lesson step's emails all come before its clock (see storyTimes).
     const mail = seedRef.current.needs ? storyTimes(pc.mail, Date.now() + st.clockOffset) : pc.mail;
@@ -192,10 +208,14 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
     seededOnce.current = true;
     if (storeKey) {
       try {
-        const raw = window.localStorage.getItem(storeKey);
-        if (raw) {
-          const data = JSON.parse(raw) as { v: number; fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState; web?: unknown; copilot?: unknown };
-          if (data?.v === 1 && data.fs?.nodes?.root) {
+        /* A computer whose content has changed since it was saved (or one
+         * saved before stamps) is put away here, and the fresh one already
+         * built from the new content carries on. Progress is kept elsewhere. */
+        const saved = takeSaved<{ fs: SimFs; positions?: SimState["desktop"]["positions"]; mail?: MailState; xl?: ExcelSnap[]; wd?: WordSnap[]; ed?: { urls: string[]; active: number }[]; teams?: TeamsState; web?: unknown; copilot?: unknown }>(window.localStorage, storeKey, baseStamp.current, officeAt.current);
+        if (saved) {
+          const data = saved.data;
+          if (data.fs?.nodes?.root) {
+            stamp.current = saved.stamp;
             const mail = data.mail?.v === 1 && Array.isArray(data.mail.messages) ? data.mail : state.current.mail;
             const teams0 = data.teams?.v === 1 && Array.isArray(data.teams.chats) ? data.teams : state.current.teams;
             const needs = seedRef.current.needs;
@@ -247,7 +267,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
   const persist = useCallback(() => {
     if (!storeKey) return;
     try {
-      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), web: state.current.web, copilot: state.current.copilot, teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
+      window.localStorage.setItem(storeKey, JSON.stringify({ v: 1, stamp: stamp.current, fs: state.current.fs, positions: state.current.desktop.positions, mail: state.current.mail, xl: ctl.excel.snapshot(), wd: ctl.word.snapshot(), ed: ctl.edge.snapshot(), web: state.current.web, copilot: state.current.copilot, teams: { ...state.current.teams, meeting: state.current.teams.meeting && { ...state.current.teams.meeting, reactions: [] } } }));
     } catch {
       /* storage full or blocked */
     }
@@ -688,6 +708,7 @@ export function Win11({ seed, storageKey, onEvent, handleRef, fit = "contain" }:
           }
         }
         const fresh = { ...seedRef.current, fs: seed?.fs ?? northfieldFs(), mail: seedMail(seed?.mail) };
+        if (storeKey) stamp.current = nextStamp(null, baseStamp.current, officeAt.current);
         const st = freshState(fresh);
         const pc = fresh.needs ? ensure({ fs: st.fs, mail: st.mail, teams: st.teams, web: st.web, copilot: st.copilot }, fresh.needs, Date.now()) : st;
         state.current = { ...st, fs: pc.fs, mail: pc.mail, teams: pc.teams ?? st.teams, web: pc.web ?? st.web, copilot: pc.copilot ?? st.copilot, clip: clipFor(fresh.needs, st.clip) };
