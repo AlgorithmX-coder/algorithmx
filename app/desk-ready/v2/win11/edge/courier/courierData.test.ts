@@ -118,6 +118,20 @@ describe("the site in Edge", () => {
   const fill = (k: ReturnType<typeof kit>, id: string, f: CourierForm) => {
     for (const [key, v] of Object.entries(f)) k.ctl.edge.courier.setField(id, key as keyof CourierForm, v as never);
   };
+  it("UAT 24 Dec: filling in a field the page complained about says so, with what is still missing", () => {
+    const k = kit();
+    const id = k.ctl.edge.open(HW_BOOK);
+    k.ctl.edge.courier.submit(id);
+    k.ctl.edge.courier.setField(id, "collect", good.collect);
+    expect(k.log.filter((e) => e.type === "courierFormFixed").pop()).toMatchObject({ left: "Choose where the parcels are going." });
+    expect(k.ctl.edge.courier.view(id)?.errors.some((e) => e.field === "collect")).toBe(false);
+    /* a field with nothing to fix says nothing */
+    const n = k.log.length;
+    k.ctl.edge.courier.setField(id, "collect", good.collect);
+    expect(k.log.length).toBe(n);
+    fill(k, id, good);
+    expect(k.log.filter((e) => e.type === "courierFormFixed").pop()).toMatchObject({ left: null });
+  });
   it("books, emails the confirmation, cancels and books again", () => {
     const k = kit();
     const id = k.ctl.edge.open(HW_BOOK);

@@ -455,7 +455,7 @@ export const BOOK_DO: DoIt = {
     {
       kind: "sim",
       id: "m10-book-move",
-      say: `Bright Cafe are closed on ${D.D1_SAYS}. A booking cannot be changed, so move it: in My bookings cancel ${D.CAFE.ref}, then press Book again beside it, choose ${D.D2_SAYS} and book it. Everything else stays the same.`,
+      say: `Bright Cafe are closed on ${D.D2_SAYS}, the day the samples are due to arrive. A booking cannot be changed, so move it: in My bookings cancel ${D.CAFE.ref}, then press Book again beside it, choose ${D.D2_SAYS} and book it. Everything else stays the same.`,
       hints: ["Book again fills the form from the old booking, so only the date needs choosing. Cancel the old one too, or a van still comes on the old day.", `Cancel beside ${D.CAFE.ref}, Yes, cancel it. Then Book again beside it, choose ${D.D2_SHORT} and press Book collection.`],
       didIt: `I cancelled ${D.CAFE.ref}, pressed Book again, chose ${D.D2_SHORT} and booked it.`,
       done: "Moved: the old booking is cancelled and the new one is for the right day.",
@@ -536,7 +536,7 @@ export const PHONE_DO: DoIt = {
       hints: ["Voicemail lists every message with who left it and when. The transcript fills in line by line, and you can play it again.", "Calls on the left of Teams, the Voicemail tab, click Imran Ahmed, then press Play."],
       didIt: "I opened Calls, then Voicemail, and played Imran Ahmed's message.",
       done: "Heard it all: who, the number, what he wants and by when.",
-      seed: { open: ["outlook", "teams"], maximise: true, closeExcel: true, closeEdge: true, needs: L5_NEEDS },
+      seed: { open: ["outlook", "teams"], maximise: true, clock: D.L5_CLOCK, closeExcel: true, closeEdge: true, needs: L5_NEEDS },
       showMe: "teams.rail.calls",
       perform: [
         { action: "openCalls", arg: "voicemail" },

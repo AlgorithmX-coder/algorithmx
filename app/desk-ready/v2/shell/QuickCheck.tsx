@@ -131,7 +131,7 @@ function OrderQ({ q, onSolved }: { q: Extract<QuickQuestion, { kind: "order" }>;
         items={q.items}
         locked={state === "right"}
         onCheck={(got) => {
-          const bad = orderMistake(q.items, got, q.free);
+          const bad = orderMistake(q.items, got, q.free, q.also);
           if (bad < 0) {
             setState("right");
             onSolved();

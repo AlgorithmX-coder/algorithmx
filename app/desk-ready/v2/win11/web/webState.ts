@@ -146,6 +146,8 @@ export type WebEvent =
   | { type: "courierBooked"; ref: string; tracking: string; booking: CourierBooking }
   | { type: "courierCancelled"; ref: string }
   | { type: "courierFormError"; message: string }
+  /* an error the form showed went as its field was filled in: `left` is the first one still showing */
+  | { type: "courierFormFixed"; left: string | null }
   | { type: "leaveRequested"; request: LeaveRequest }
   | { type: "leaveCancelled"; id: string }
   | { type: "leaveFormError"; message: string }

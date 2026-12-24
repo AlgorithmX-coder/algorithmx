@@ -2293,6 +2293,18 @@
   background: #202020;
   color: #fff;
 }
+/* white minimise, maximise and close on the dark title bar, as Photos has them */
+.w11 .w11-photos-bar .w11-cap,
+.w11 .w11-win[data-focused="false"] .w11-photos-bar .w11-cap {
+  color: #fff;
+}
+.w11 .w11-photos-bar .w11-cap:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.w11 .w11-photos-bar .w11-cap[data-cap="close"]:hover {
+  background: #c42b1c;
+}
 .w11 .w11-photos-body {
   height: 100%;
   display: flex;

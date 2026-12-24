@@ -215,6 +215,24 @@ describe("Lesson 3: hours, holiday and expenses", () => {
     expectFail(judge("m10-admin-over", fill(k(), "G", "=F2-7.5")), /short day/);
     expectFail(judge("m10-admin-over", fill(k(), "G", "=MAX(0,(D2-C2)*24-7.5)")), /break still in/);
   });
+  it("UAT 24 Dec: the fill tip says drag, and filling into the Total row says how to put it back without Undo", () => {
+    const one = ts();
+    one.type("F2", "=(D2-C2)*24-E2/60");
+    const tip = judge("m10-admin-hours", one);
+    expectPending(tip);
+    expect(text(tip)).toMatch(/drag the small square at the corner of F2 down to F6/);
+    expect(text(tip)).not.toMatch(/double-click/);
+    /* the tester's double-click: G2 filled on into G7, the Total */
+    const over = fill(ts(), "F", "=(D2-C2)*24-E2/60");
+    over.type("G2", "=MAX(0,F2-7.5)");
+    over.click("G2");
+    over.ctl.excel.fillTo(over.xl(), { r0: 1, c0: 6, r1: 6, c1: 6 }, "drag");
+    expectFail(judge("m10-admin-over", over), /G7 has been changed too/, /Ctrl\+Z/, /click G7 and type =SUM\(G2:G6\) back in/);
+    /* putting the total back by hand (Undo is gone after a reload) is enough */
+    over.type("G7", "=SUM(G2:G6)");
+    over.save();
+    expectPass(judge("m10-admin-over", over));
+  });
   const leaveCtx = (reqs: Partial<LeaveRequest>[]): Partial<StepCtx> => ({ web: { ...emptyWeb(), balance: D.HOL_BALANCE, teamLeave: D.TEAM_LEAVE, leave: reqs.map((r, i) => ({ id: `HOL-${i}`, from: D.HOL_FROM, to: D.HOL_TO, days: 3, note: "", status: "pending", sentAt: 1, ...r })) } as WebState });
   it("holiday: three free days pass; a clash, too many days, or one left live are refused", () => {
     expectPass(judgeCtx("m10-admin-holiday", leaveCtx([{}])));
@@ -223,6 +241,10 @@ describe("Lesson 3: hours, holiday and expenses", () => {
     expectFail(judgeCtx("m10-admin-holiday", leaveCtx([{ from: D.HOL_FROM, to: fri2, days: 6 }])), /clashes|6 days/);
     expectFail(judgeCtx("m10-admin-holiday", leaveCtx([{ from: D.HOL_FROM, to: D.HOL_TO, days: 3 }, { from: D.HOL_MON, to: D.HOL_MON, days: 1 }])), /still live/);
     expect(text(judgeCtx("m10-admin-holiday", leaveCtx([{ days: 4 }])))).toMatch(/you have 3 left/);
+    /* UAT 24 Dec: named as the page names it */
+    const clash = text(judgeCtx("m10-admin-holiday", leaveCtx([{ from: D.HOL_MON, to: D.HOL_FROM, days: 3 }])));
+    expect(clash).toMatch(/under Your requests/);
+    expect(clash).not.toMatch(/My requests/);
   });
   const claim = () => open("m10-admin-claim", D.EXPENSES);
   it("expenses: the train and the parking, with the parking's VAT", () => {
@@ -262,6 +284,19 @@ describe("Lesson 4: the courier", () => {
     const wrongDay = { ...RET, date: D.D2 };
     expectFail(judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS, wrongDay), raw: ev(booked(wrongDay)) }), /cannot be changed/);
   });
+  it("UAT 24 Dec: a form error fixed on the page goes from the lesson too", () => {
+    const err = (m: string) => ({ type: "courierFormError", message: m });
+    const fixed = (left: string | null) => ({ type: "courierFormFixed", left });
+    expect(text(judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS), raw: ev(err("Choose where we collect from.")) }))).toMatch(/collect from/);
+    const next = judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS), raw: ev(err("Choose where we collect from."), fixed("Choose a service.")) });
+    expect(text(next)).toBe("Choose a service.");
+    const all = judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS), raw: ev(err("Choose where we collect from."), fixed("Choose a service."), fixed(null)) });
+    expect(all).toEqual({ status: "pending", clear: true });
+    /* a new try with something missing says so again */
+    expect(text(judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS), raw: ev(fixed(null), err("Enter your reference.")) }))).toMatch(/reference/);
+    /* and a wrong booking is still refused */
+    expectFail(judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS, { ...RET, weightKg: 24 }), raw: ev(fixed(null), booked({ ...RET, weightKg: 24 })) }), /both boxes together/);
+  });
   it("a duplicate left live is refused", () => {
     const twice = { ...RET, ref: "HW-NEW002" };
     expectFail(judgeCtx("m10-book-return", { ...web(...D.SEEDED_BOOKINGS, RET, twice), raw: ev(booked(RET), booked(twice)) }), /charge twice/);
@@ -273,12 +308,18 @@ describe("Lesson 4: the courier", () => {
     expectFail(judgeCtx("m10-book-dup", web(k1x, D.KAI_2, D.CAFE)), /Tom already has/);
     expectFail(judgeCtx("m10-book-dup", { ...web(D.KAI_1, k2x, { ...D.CAFE, status: "cancelled" }), raw: ev({ type: "courierCancelled", ref: D.CAFE.ref }) }), /Bright Cafe/);
   });
+  it("UAT 24 Dec: Bright Cafe are closed the day the samples would arrive, not the day they leave", () => {
+    expect(D.MAIL_CAFE.body).toContain(`closed on ${D.D2_SAYS}`);
+    expect(D.MAIL_CAFE.body).toContain(`so they arrive on ${D.D3_SAYS}`);
+    expect(D.MAIL_CAFE.body).not.toContain(`closed on ${D.D1_SAYS}`);
+    expect(step("m10-book-move").say).toContain(`closed on ${D.D2_SAYS}`);
+  });
   it("moving the samples: rebooked for the next day, the old one cancelled", () => {
     const moved: CourierBooking = { ...D.CAFE, ref: "HW-NEW003", tracking: "HWP 3333 4444", date: D.D2 };
     const old = { ...D.CAFE, status: "cancelled" as const };
     expectPass(judgeCtx("m10-book-move", web(D.KAI_1, D.KAI_2, old, moved)));
     expectFail(judgeCtx("m10-book-move", web(D.KAI_1, D.KAI_2, D.CAFE, moved)), /still live too/);
-    expectFail(judgeCtx("m10-book-move", web(D.KAI_1, D.KAI_2, old, { ...moved, date: D.D1 })), /closed/);
+    expectFail(judgeCtx("m10-book-move", web(D.KAI_1, D.KAI_2, old, { ...moved, date: D.D1 })), /arrive on .* when Bright Cafe are closed/);
     expectFail(judgeCtx("m10-book-move", web(D.KAI_1, D.KAI_2, old, { ...moved, service: "economy" })), /Next day/);
     expectPending(judgeCtx("m10-book-move", web(D.KAI_1, D.KAI_2, old)));
   });
@@ -297,6 +338,20 @@ describe("Lesson 4: the courier", () => {
 /* ── Lesson 5 ──────────────────────────────────────────────────────── */
 
 describe("Lesson 5: messages off the desk phone", () => {
+  it("UAT 24 Dec: the lesson's clock is early afternoon, so 'before 4 o'clock today' is still ahead", () => {
+    const seed = seedFor("m10-phone-listen");
+    expect(seed.clock).toBe(D.L5_CLOCK);
+    const [h, m] = D.L5_CLOCK.split(":").map(Number);
+    expect(h * 60 + m).toBeLessThan(16 * 60 - 60);
+    expect(D.VM_KENT.lines.some((l) => /before 4 o'clock today/.test(l.text))).toBe(true);
+    /* the calls, voicemails and Sarah's email all come before the lesson's clock, on the same day */
+    const clock = new Date(D.VM_KENT.at + 18 * 60_000);
+    expect([clock.getHours(), clock.getMinutes()]).toEqual([h, m]);
+    for (const t of [D.VM_KENT.at, D.VM_HARLOW.at, D.MAIL_PHONE.time, ...D.CALLS.map((c) => c.at)]) {
+      expect(t).toBeLessThan(clock.getTime());
+      expect(new Date(t).toDateString()).toBe(clock.toDateString());
+    }
+  });
   it("the voicemail has to be played to the end", () => {
     expectPending(judgeCtx("m10-phone-listen", { raw: ev({ type: "voicemailPlayed", id: D.VM_KENT.id, name: "Imran Ahmed", number: D.VM_KENT.number }) }));
     expectPass(judgeCtx("m10-phone-listen", { raw: ev({ type: "voicemailHeard", id: D.VM_KENT.id, name: "Imran Ahmed", number: D.VM_KENT.number }) }));
