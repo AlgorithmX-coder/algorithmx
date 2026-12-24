@@ -9,6 +9,8 @@ import { fetchProgressWithRetry, importLegacyDone } from "./learn/legacyDone";
 import { proDoneSync } from "./learn/topicDoneSync";
 import { unitForModuleN } from "./learn/proSave";
 import { isProCourseFinished, moduleTopicIds } from "./learn/proCourse";
+import GuidedTour, { useFirstVisitTour } from "./learn/GuidedTour";
+import { HOME_TOUR } from "./learn/tours";
 
 /* The Cyber Pro course hub: every module, grouped into the four acts, with a
  * clear route into the ones that are built.
@@ -112,6 +114,7 @@ export default function CourseHub() {
   // read, so nothing flashes.
   const [doneTopics, setDoneTopics] = useState<Set<string> | null>(null);
   const [savedUnits, setSavedUnits] = useState<string[]>([]);
+  const [account, setAccount] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -122,6 +125,7 @@ export default function CourseHub() {
       // count as done here, and are sent again now (learn/topicDoneSync.ts).
       const sync = proDoneSync();
       if (progress) sync.setAccount(progress.account);
+      setAccount(progress?.account ?? null);
       setDoneTopics(new Set([...(progress?.done ?? []), ...sync.pending()]));
       setSavedUnits(saves.map((r) => r.unit));
     })();
@@ -155,6 +159,8 @@ export default function CourseHub() {
   const nextIds = nextMod ? moduleTopicIds(nextMod.n) : [];
   const nextDone = nextIds.filter((id) => topics.has(id)).length;
   const firstOpen = nextIds.findIndex((id) => !topics.has(id));
+
+  const tour = useFirstVisitTour("home", account, doneTopics !== null);
 
   const pct = Math.max(0, Math.min(100, Math.round((topics.size / TOTAL) * 100)));
 
@@ -193,6 +199,7 @@ export default function CourseHub() {
             <div className="hb6-row hb6-rise" style={{ "--i": 4 } as React.CSSProperties}>
               <a className="hb6-sec" href="/pro/testme"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10.5 14.2 12.7 12 19l-2.2-6.3L3.5 10.5 9.8 8.3z" /></svg>Test me</a>
               <span className="hb6-note">or pick any open module below.</span>
+              <button type="button" className="pro-tour-replay" onClick={tour.replay}>Show me around</button>
             </div>
           </div>
           <aside className="hb6-console hb6-rise" style={{ "--i": 2 } as React.CSSProperties} aria-label="Where you are and what is next">
@@ -290,6 +297,7 @@ export default function CourseHub() {
           </section>
         ))}
       </main>
+      {tour.open && <GuidedTour steps={HOME_TOUR} label="A quick tour of the course home" onClose={tour.close} />}
     </NightHomeShell>
   );
 }

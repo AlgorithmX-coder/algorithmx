@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { T } from "./tokens";
 import type { LabProps } from "./types";
+import StuckHelp, { type StuckHints } from "./StuckHelp";
 
 /* One-shot shuffle for activity option/item order. Called inside a useState
  * initializer so each mount scrambles exactly once and the order stays stable
@@ -277,7 +278,7 @@ export function MindsetScenarioLab({ onDidTry }: LabProps) {
 /* ---- OrderGame: put the items in the right order (up/down, no drag) ---- */
 type OrderItem = { label: string; note: string };
 
-function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defence in depth: layer after layer." }: LabProps & { items: OrderItem[]; prompt: string; doneNote?: string }) {
+function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defence in depth: layer after layer.", stuck }: LabProps & { items: OrderItem[]; prompt: string; doneNote?: string; stuck?: StuckHints }) {
   // `items` is the correct order; start from a fixed scramble (reversed) so
   // SSR and the client agree (no random on first render).
   const [order, setOrder] = useState<number[]>(() => items.map((_, i) => items.length - 1 - i));
@@ -327,6 +328,7 @@ function OrderGame({ items, prompt, onDidTry, doneNote = "Perfect. That is defen
         <button onClick={() => setChecked(true)} style={{ fontFamily: T.display, fontSize: 13.5, fontWeight: 700, color: "#fff", background: `linear-gradient(135deg, ${T.primary}, ${T.cyan})`, border: "none", borderRadius: 9, padding: "10px 20px", cursor: "pointer" }}>Check the order</button>
         {checked && <span style={{ fontSize: 13.5, color: correctCount === items.length ? T.green : T.muted }}>{correctCount === items.length ? doneNote : `${correctCount} of ${items.length} in the right place. Use the arrows and check again.`}</span>}
       </div>
+      {stuck && !(checked && correctCount === items.length) && <StuckHelp hints={stuck} />}
     </div>
   );
 }
@@ -338,8 +340,18 @@ export function DefenceOrderLab({ onDidTry }: LabProps) {
     { label: "A hardened server", note: "No spare software or open doors left to exploit." },
     { label: "Least-privilege access", note: "A stolen account can touch very little." },
     { label: "Encrypted data", note: "Even a stolen copy of the database is unreadable." },
-  ]} />;
+  ]} stuck={DEFENCE_ORDER_STUCK} />;
 }
+
+/* Help for DefenceOrderLab, written only from the lab's own cards and the
+ * topic's Learn idea on defence in depth (module01/topic4). */
+export const DEFENCE_ORDER_STUCK: StuckHints = {
+  nudge: "Read the task again: the attacker starts out on the internet. Which of these would they meet first, and which would still stand once everything else had failed?",
+  hint: "The note on each card tells you how deep it sits. The firewall works before traffic reaches anything inside, so it comes first. Encrypted data protects even a stolen copy of the database, so it comes last. In between, go from the network, to the server, to what one account can touch.",
+  answer: ["Firewall at the edge", "Network segmentation", "A hardened server", "Least-privilege access", "Encrypted data"],
+  why: "If one layer fails, the next one still stands. That is defence in depth, from the outside in.",
+  apply: "Use the arrows to put the cards in this order, then press Check the order.",
+};
 
 /* ---- ComposeGame: assemble a risk from a threat and a weakness ---- */
 type ComposeCase = { outcome: string; threat: string; weakness: string; why: string };

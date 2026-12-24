@@ -6,6 +6,8 @@ import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
 import LessonNotes from "./LessonNotes";
 import LessonTestMe from "./LessonTestMe";
+import GuidedTour, { useFirstVisitTour } from "./GuidedTour";
+import { TOPIC_TOUR } from "./tours";
 import { KindChip, STAGE_KIND } from "./stageKinds";
 import { CodeBlock, TerminalBlock } from "./TerminalPanel";
 import { moduleOfTopic } from "./quizPool";
@@ -520,7 +522,7 @@ function renderGlossaryOnly(text: string, glossary: GlossaryEntry[] | undefined,
 /* When a lesson runs as one topic inside a week, the player takes a few
  * extra props: a topic counter for the header, and callbacks to finish
  * the topic (advance the week) or jump back to the week overview. */
-export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed, contents, onOpenTopic }: {
+export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed, contents, onOpenTopic, tourAccount }: {
   lesson: LessonManifest;
   topicIndex?: number; // 0-based position within the week
   topicCount?: number; // total topics in the week
@@ -537,6 +539,8 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
   contents?: ContentsTopic[];
   /** Open another topic of the module from the contents list. */
   onOpenTopic?: (i: number) => void;
+  /** The signed-in account's tag, for remembering the first-visit tour on this device. */
+  tourAccount?: string | null;
 }) {
   const embedded = typeof topicIndex === "number" && typeof topicCount === "number";
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -615,6 +619,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
     [lesson.id, lesson.check.quiz],
   );
   const inLesson = phase !== "intro" && phase !== "done";
+  const tour = useFirstVisitTour("topic", tourAccount ?? null, phase === "learn" && !sheetOpen);
   /* Notes are kept per MODULE, so they build up across its five topics. The
    * topic id is like "m1t3" (or "w1t3" for module 3); strip the topic suffix. */
   const notebookKey = lesson.id.replace(/t\d+$/, "");
@@ -1215,6 +1220,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
           leftSlot={moduleN !== null ? <LessonTestMe moduleN={moduleN} /> : undefined}
         />
       )}
+      {tour.open && <GuidedTour steps={TOPIC_TOUR} label="A quick tour of a topic" onClose={tour.close} />}
     </div>
   );
 }
