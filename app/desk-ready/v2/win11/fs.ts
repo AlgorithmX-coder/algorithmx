@@ -293,6 +293,13 @@ export function searchFolder(fs: SimFs, folderId: string, query: string): FsNode
   return descendantsOf(fs, folderId).filter((n) => n.name.toLowerCase().includes(q));
 }
 
+/** Searching from Home or This PC: every file and folder on the computer,
+ * but not what is in the Recycle Bin. */
+export function searchEverywhere(fs: SimFs, query: string): FsNode[] {
+  if (!query.trim()) return [];
+  return searchFolder(fs, ROOT, query).filter((n) => n.id !== BIN && !isInBin(fs, n.id));
+}
+
 /** The next free name in a folder: "New folder", "New folder (2)" ... */
 export function uniqueName(fs: SimFs, parent: string, wanted: string, style: "number" | "copy" = "number"): string {
   const taken = new Set(childrenOf(fs, parent).map((n) => n.name.toLowerCase()));

@@ -1191,7 +1191,11 @@
   flex: none;
   border-right: 1px solid #e5e5e5;
   padding: 6px 6px;
-  overflow: hidden;
+  /* A long folder list scrolls, as in Windows (UAT 24 Dec). */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8a8a8a transparent;
 }
 .w11 .w11-navitem {
   width: 100%;
@@ -1274,6 +1278,28 @@
 .w11 .w11-col:hover {
   background: #e5f3ff;
   border-right-color: #e5e5e5;
+}
+/* The Name column's right edge: drag to resize, double-click to fit. */
+.w11-col-grip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: -5px;
+  width: 9px;
+  z-index: 1;
+  cursor: col-resize;
+}
+.w11-col-grip::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e5e5e5;
+}
+.w11-col-grip:hover::after {
+  background: #8a8a8a;
 }
 .w11-col-arrow {
   position: absolute;

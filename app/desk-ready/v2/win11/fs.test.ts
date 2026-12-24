@@ -9,6 +9,7 @@ import {
   listFolder,
   nameError,
   pathOf,
+  searchEverywhere,
   searchFolder,
   sortNodes,
   typeName,
@@ -195,5 +196,22 @@ describe("search and sort", () => {
     expect(files[0].name).toBe("Customer contacts.xlsx");
     const byDate = sortNodes(items, "modified", "desc").filter((n) => n.kind === "file");
     expect(byDate[0].name).toBe("Phone messages.txt");
+  });
+});
+
+describe("searching from Home (UAT 24 Dec)", () => {
+  it("finds files anywhere on the computer, but not in the Recycle Bin", () => {
+    const { fs, id } = docs();
+    const all = searchEverywhere(fs, "timesheet").map((n) => n.name);
+    expect(all.length).toBeGreaterThan(0);
+    expect(all).toEqual(searchFolder(fs, "root", "timesheet").map((n) => n.name));
+    const victim = searchFolder(fs, id("Documents"), "timesheet").find((n) => n.kind === "file")!;
+    const del = applyFs(fs, { type: "delete", ids: [victim.id], now: NOW });
+    expect(del.ok).toBe(true);
+    expect(searchEverywhere(del.fs, "timesheet").map((n) => n.id)).not.toContain(victim.id);
+  });
+
+  it("an empty search finds nothing (Home shows its usual page)", () => {
+    expect(searchEverywhere(docs().fs, "  ")).toEqual([]);
   });
 });
