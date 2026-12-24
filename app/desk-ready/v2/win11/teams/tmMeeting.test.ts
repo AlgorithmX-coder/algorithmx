@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { currentAsk, fullTranscript, leavingEarly, lineMs, newRun, react, startPart, tick, NUDGE_AFTER, type MeetingRun } from "./tmMeeting";
-import { HARLOW_SCRIPT, INTERVIEW_QS, INTERVIEW_SCRIPT, SCRIPTS } from "./scripts";
+import { captionLines, currentAsk, fullTranscript, leavingEarly, lineMs, newRun, react, startPart, tick, CAPTION_MS, NUDGE_AFTER, type MeetingRun } from "./tmMeeting";
+import { HARLOW_SCRIPT, INTERVIEW_QS, INTERVIEW_SCRIPT, MONDAY_PART, MONDAY_SCRIPT, SCRIPTS } from "./scripts";
 import { MAIL_PEOPLE as P } from "../seed";
 
 const T0 = 1_000_000;
@@ -107,5 +107,35 @@ describe("the interview's last question (UAT 18 Dec)", () => {
     const ok = react(at, { kind: "speak", muted: false, line: q.strong }, T0 + 1000, SCRIPTS);
     expect(ok.said[ok.said.length - 1].text).toBe(q.strong);
     expect(untilAsk(ok, T0 + 1000).run.said.some((x) => /let you know by Friday/.test(x.text))).toBe(true);
+  });
+});
+
+describe("captions while the meeting waits on Jordan (UAT 24 Dec)", () => {
+  const monday = (): MeetingRun => startPart({ ...newRun("e-monday", "Monday catch-up", MONDAY_SCRIPT), stage: "in", camera: false, mic: true, joinedAt: T0 }, MONDAY_PART, T0);
+
+  it("keeps Emma's request up long after it was said, until Jordan shares", () => {
+    const { run, t } = untilAsk(monday(), T0);
+    expect(currentAsk(run, SCRIPTS)?.id).toBe("share-rota");
+    const asked = run.said[run.said.length - 1];
+    expect(captionLines(run, t, SCRIPTS).map((x) => x.text)).toContain(asked.text);
+    // the tester's minute later, before the nudge: the request is still showing
+    const later = tick(run, t + 40_000, SCRIPTS);
+    expect(captionLines(later, t + 40_000, SCRIPTS).map((x) => x.text)).toEqual([asked.text]);
+  });
+
+  it("shows the nudge once it is said, and keeps that up instead", () => {
+    const { run, t } = untilAsk(monday(), T0);
+    const nudged = tick(run, t + 60_000, SCRIPTS);
+    const last = nudged.said[nudged.said.length - 1];
+    expect(last.aside).toBe(true);
+    expect(captionLines(nudged, t + 120_000, SCRIPTS).map((x) => x.text)).toEqual([last.text]);
+  });
+
+  it("with nothing being waited on, old lines still fade as before", () => {
+    const { run, t } = untilAsk(monday(), T0);
+    const shared = react(run, { kind: "share", share: { kind: "window", title: "Rota 2026 - Excel", app: "excel", sound: false } }, t, SCRIPTS);
+    expect(currentAsk(shared, SCRIPTS)).toBeUndefined();
+    const quiet = { ...shared, said: shared.said.map((x) => ({ ...x, at: t - CAPTION_MS - 1 })) };
+    expect(captionLines(quiet, t, SCRIPTS)).toEqual([]);
   });
 });

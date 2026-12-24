@@ -402,6 +402,8 @@ export function Win11({ seed, storageKey, office, onEvent, handleRef, fit = "con
         ctl.stopRename();
         return;
       }
+      // The keyboard is in an open menu: its keys are the menu's (Enter picks the choice).
+      if (st.menu && el?.closest?.(".w11-menu")) return;
       {
         const ow = st.wm.wins.find((w) => w.id === st.wm.focus && !w.minimised);
         if (ow?.app === "outlook" && !st.dialogs.length && !st.fileDialog && !st.start.open && !st.menu) {

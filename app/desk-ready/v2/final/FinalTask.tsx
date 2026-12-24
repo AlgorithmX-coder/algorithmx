@@ -285,6 +285,19 @@ function Work({ run, first, update, onFinish }: { run: Run; first: boolean; upda
 
   const hintJob = JOBS.find((j) => j.id === hintFor);
   const hintNo = JOBS.findIndex((j) => j.id === hintFor) + 1;
+  /* On a short screen an opened hint can sit below the jobs, out of sight:
+   * the rail scrolls it up into view, above Finish (UAT 24 Dec). */
+  const hintBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const h = hintBox.current;
+    const rail = h?.parentElement;
+    if (!hintFor || !h || !rail) return;
+    const fin = rail.querySelector<HTMLElement>(".dr2f-finish");
+    const rr = rail.getBoundingClientRect();
+    const hr = h.getBoundingClientRect();
+    const over = hr.bottom - (rr.bottom - (fin?.offsetHeight ?? 0) - 8);
+    if (over > 0) rail.scrollTop += Math.min(over, hr.top - rr.top);
+  }, [hintFor]);
 
   return (
     <main className="dr2f-work">
@@ -312,7 +325,7 @@ function Work({ run, first, update, onFinish }: { run: Run; first: boolean; upda
             );
           })}
         </ol>
-        <div className="dr2f-hint" aria-live="polite">
+        <div className="dr2f-hint" aria-live="polite" ref={hintBox}>
           {hintJob ? (
             <>
               <span className="dr2f-hint-k">Hint for job {hintNo}</span>

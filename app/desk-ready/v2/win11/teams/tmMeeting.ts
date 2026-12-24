@@ -320,3 +320,18 @@ export function speaking(run: MeetingRun, now: number, scripts: Record<string, M
   const dur = s ? Math.min(7000, 2600 + last.text.length * 45) : 4000;
   return now - last.at < dur ? last.who : null;
 }
+
+/** How long a caption stays in the strip after it is said. */
+export const CAPTION_MS = 12_000;
+
+/** The captions under the gallery: the last one or two lines said in the
+ * past few seconds. While the meeting is waiting on Jordan, the line that
+ * asked (or the nudge after it) stays up, so someone who looked away can
+ * still read what they are being asked for, rather than an empty strip
+ * (UAT 24 Dec). */
+export function captionLines(run: MeetingRun, now: number, scripts: Record<string, MeetingScript>): Said[] {
+  const lines = run.said.filter((x) => !x.chat).slice(-2);
+  const recent = lines.filter((x) => now - x.at < CAPTION_MS);
+  if (recent.length || !currentAsk(run, scripts)) return recent;
+  return lines.slice(-1);
+}
