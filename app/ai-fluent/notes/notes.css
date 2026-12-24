@@ -47,7 +47,9 @@
 .fn-toast:empty { display: none; }
 
 /* the Save to my notes button on a Learn screen's coach */
-.fn-save { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+/* flex: none so a full coach panel cannot squash it; roomier than a plain
+ * cv2-btn (UAT 12-24). */
+.cv2-btn.fn-save { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; }
 .fn-save svg { width: 14px; height: 14px; color: var(--fn-accent, var(--cv2-accent)); }
 
 @media print {
