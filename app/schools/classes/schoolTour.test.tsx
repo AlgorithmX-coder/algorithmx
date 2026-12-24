@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import GuidedTour, { tourSeenKey } from "@/app/components/guided-tour/GuidedTour";
+import GuidedTour, { tourAutoStarts, tourSeenKey } from "@/app/components/guided-tour/GuidedTour";
 import { tourSeenKey as proTourSeenKey } from "@/app/pro/learn/GuidedTour";
 import { ORGANISATION_WORDS, SCHOOL_WORDS } from "../words";
-import { classesTour } from "./tours";
+import { classesTour, classesTourAutoStarts } from "./tours";
 import { schoolTourAccount } from "./tourAccount";
 
 /* The school portal's first-visit tour of /schools/classes. */
@@ -33,6 +33,19 @@ describe("the classes tour", () => {
     for (const s of classesTour(SCHOOL_WORDS)) {
       if (s.target.some((t) => t.includes(".sp-card"))) expect(s.target.length).toBeGreaterThan(1);
     }
+  });
+
+  it("starts by itself only for a teacher with no class yet", () => {
+    // a new teacher: nothing on the page yet
+    expect(classesTourAutoStarts(0, 0)).toBe(true);
+    // a teacher who already has classes, or only last year’s, is never interrupted
+    expect(classesTourAutoStarts(2, 0)).toBe(false);
+    expect(classesTourAutoStarts(0, 1)).toBe(false);
+    expect(classesTourAutoStarts(3, 4)).toBe(false);
+    // and through the shared rule: a new teacher once per device, never a teacher with classes
+    expect(tourAutoStarts(false, "tag", true, classesTourAutoStarts(0, 0))).toBe(true);
+    expect(tourAutoStarts(true, "tag", true, classesTourAutoStarts(0, 0))).toBe(false);
+    expect(tourAutoStarts(false, "tag", true, classesTourAutoStarts(1, 0))).toBe(false);
   });
 
   it("speaks a youth organisation's words", () => {

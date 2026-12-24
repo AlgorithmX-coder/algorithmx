@@ -13,9 +13,11 @@ import "./school-tour.css";
  * button that replays it.
  *
  * The shared tour (app/components/guided-tour) in the portal's own look
- * (school-tour.css, prefix sxt). It starts by itself the first time this
- * adult opens the page on this device, and never again: closing it, skipping
- * it or leaving the page part-way all count as seen. "Seen" is kept on this
+ * (school-tour.css, prefix sxt). It starts by itself only for an adult whose
+ * page has no class yet (`autoStart`, decided on the server), the first time
+ * they open it on this device, and never again: closing it, skipping it or
+ * leaving the page part-way all count as seen. Everyone else uses the
+ * "Show me around" button. "Seen" is kept on this
  * device under `school:tour:classes:<tag>`, the tag an opaque hash of the
  * account made on the server, the same way Cyber Pro keeps its own.
  *
@@ -32,11 +34,11 @@ const TOUR = "classes";
 
 const noSubscribe = () => () => {};
 
-export default function SchoolTour({ account, w }: { account: string; w: SchoolWords }) {
+export default function SchoolTour({ account, w, autoStart }: { account: string; w: SchoolWords; autoStart: boolean }) {
   /* True once the page is running in the browser, so the server and the
      first paint agree (nothing is open until then). */
   const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const tour = useFirstVisitTour(NS, TOUR, account, ready);
+  const tour = useFirstVisitTour(NS, TOUR, account, ready, autoStart);
   const steps = useMemo(() => classesTour(w), [w]);
 
   return (

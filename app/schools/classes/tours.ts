@@ -9,6 +9,14 @@ import type { SchoolWords } from "../words";
  * class card also names the part of the make-a-class panel that says the
  * same thing; the first one on screen is used. Words come from words.ts, so a
  * youth organisation reads groups and young people. */
+/** Whether the tour starts by itself: only for an adult whose page has no
+ *  class at all yet, live or last year's. Everyone else is never interrupted
+ *  and has "Show me around" instead. Decided on the server from the lists the
+ *  page has already loaded. */
+export function classesTourAutoStarts(liveClasses: number, archivedClasses: number): boolean {
+  return liveClasses === 0 && archivedClasses === 0;
+}
+
 export function classesTour(w: SchoolWords): TourStep[] {
   return [
     {
