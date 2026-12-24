@@ -7,6 +7,7 @@ import TutorChat, { looksBulleted } from "./TutorChat";
 import LessonNotes from "./LessonNotes";
 import LessonTestMe from "./LessonTestMe";
 import { KindChip, STAGE_KIND } from "./stageKinds";
+import { CodeBlock, TerminalBlock } from "./TerminalPanel";
 import { moduleOfTopic } from "./quizPool";
 import type { TopicSave, TutorMsg } from "./proSave";
 import {
@@ -939,6 +940,8 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
                 <div style={{ fontFamily: T.mono, fontSize: 11, color: T.muted, marginBottom: 10 }}>Idea {learnIdx + 1} of {lesson.learn.length}</div>
                 <h2 style={{ fontFamily: T.display, fontSize: 25, fontWeight: 700, lineHeight: 1.25, margin: "0 0 16px", color: T.ink }}>{card.heading}</h2>
                 {card.body.map((p, i) => <p key={i} style={{ fontSize: 16.5, lineHeight: 1.75, color: T.body, maxWidth: "62ch" }}>{renderWithGlossary(p, lesson.glossary, seen, `l${learnIdx}b${i}`)}</p>)}
+                {card.terminal && <TerminalBlock session={card.terminal} />}
+                {card.code && <CodeBlock sample={card.code} />}
                 {card.examples && card.examples.length > 0 && (
                   <div style={{ margin: "6px 0 6px", maxWidth: "62ch", display: "flex", flexDirection: "column", gap: 9 }}>
                     <div style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: T.cyan }}>A few examples</div>

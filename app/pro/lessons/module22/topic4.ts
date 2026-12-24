@@ -29,6 +29,13 @@ const topic4: TopicManifest = {
         "A process at 97% CPU for hours, on a machine that serves a small website, deserves a closer look.",
         "`kill 4242` stops process 4242. Check with `ps aux` that it has really gone.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "ps aux" },
+          { cmd: "kill 4242" },
+        ],
+      },
       analogy: {
         plain: "A recipe book on a shelf is a program; a cook actually making the recipe is a process. Every cook wears a name badge (the owner) and has a number on the rota (the PID).",
         realTerm: "processes",
@@ -45,6 +52,21 @@ const topic4: TopicManifest = {
         "Port 23 is Telnet, which sends passwords across the network as plain text. It should be stopped and disabled.",
         "`sudo systemctl stop telnet`, then `sudo systemctl disable telnet`, closes it now and keeps it closed after a reboot.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "systemctl status ssh", out: [
+            "● ssh.service - OpenBSD Secure Shell server",
+            "     Loaded: loaded (/usr/lib/systemd/system/ssh.service; enabled; preset: enabled)",
+            "     Active: active (running) since Fri 2026-12-18 22:12:03 GMT; 11h ago",
+            "   Main PID: 600 (sshd)",
+            "      Tasks: 1",
+          ] },
+          { cmd: "sudo ss -tulpn" },
+          { cmd: "sudo systemctl stop telnet" },
+          { cmd: "sudo systemctl disable telnet" },
+        ],
+      },
       analogy: {
         plain: "Services are the staff who are always on shift, and ports are the doors each one stands behind. Closing a door properly means sending that person home today (stop) and taking them off the rota (disable).",
         realTerm: "services and ports",

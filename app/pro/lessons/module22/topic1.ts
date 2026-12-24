@@ -43,6 +43,25 @@ const topic1: TopicManifest = {
         "`ls -la` shows hidden files (their names start with a dot), with each one's permissions, owner and size.",
         "`cat /etc/os-release` prints a short settings file that says which Linux this machine runs.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "pwd", out: [
+            "/home/analyst",
+          ] },
+          { cmd: "ls -la", out: [
+            "total 28",
+            "drwxr-x--- 3 analyst  analyst    4096 Dec 19 09:14 .",
+            "drwxr-xr-x 3 root     root       4096 Dec 19 09:14 ..",
+            "-rw------- 1 analyst  analyst       0 Dec 19 09:14 .bash_history",
+            "-rw-r--r-- 1 analyst  analyst      56 Dec 19 09:14 .bashrc",
+            "-rw-r--r-- 1 analyst  analyst     545 Dec 18 17:41 handover.txt",
+            "-rw-r--r-- 1 analyst  analyst      35 Dec 19 09:14 .profile",
+            "-rw-r--r-- 1 analyst  analyst      28 Dec 19 09:14 .selected_editor",
+            "drwx------ 2 analyst  analyst    4096 Dec 19 09:14 .ssh",
+          ] },
+        ],
+      },
       analogy: {
         plain: "Clicking is pointing at pictures on a menu. The shell is speaking to a very literal waiter who brings exactly what you said, instantly, even if you named the wrong table.",
         realTerm: "the shell",
@@ -60,6 +79,17 @@ const topic1: TopicManifest = {
         "`/var/log/auth.log` records every attempt to log in, whether it worked or not.",
         "A program running from `/tmp` is one of the classic signs that something has broken in.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "hostname", out: [
+            "web01",
+          ] },
+          { cmd: "pwd", out: [
+            "/home/analyst",
+          ] },
+        ],
+      },
       analogy: {
         plain: "A building with one entrance and a floor plan everyone shares. The post room (/var/log) logs every visitor, the plant room (/etc) holds the controls, and the shared corridor (/tmp) is where anyone can leave a box.",
         realTerm: "the file tree",

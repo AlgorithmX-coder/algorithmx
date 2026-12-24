@@ -66,3 +66,21 @@ describe("Theory and Interactive labels", () => {
     expect(out.match(/data-kind="interactive"/g)?.length).toBe(3);
   });
 });
+
+describe("terminal and code panels", () => {
+  const at = (topic: TopicManifest, learnIdx: number) => renderToStaticMarkup(
+    <LessonPlayer lesson={topic} topicIndex={0} topicCount={5} initial={{ phase: "learn", learnIdx, didTry: false, tryScore: null, explainDraft: "", quizAnswers: topic.check.quiz.map(() => null), quizWrong: topic.check.quiz.map(() => []) }} />,
+  );
+  it("render a terminal with a $ prompt and a Copy button per command", () => {
+    const out = at(module22.topics[0], 1);
+    expect(out).toContain('data-kind="terminal"');
+    expect(out.match(/aria-label="Copy the command: /g)?.length).toBe(2);
+  });
+  it("render a code panel with its title and one Copy button", async () => {
+    const module09 = (await import("../lessons/module09")).default;
+    const out = at(module09.topics[1], 1);
+    expect(out).toContain('data-kind="code"');
+    expect(out).toContain('aria-label="Copy the SQL code"');
+    expect(out).not.toContain("Copy the command");
+  });
+});

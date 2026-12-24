@@ -26,8 +26,19 @@ const topic2: TopicManifest = {
       examples: [
         "Services usually run as their own limited accounts, such as www-data for the web server, so a flaw in the website does not hand over the whole machine.",
         "`/etc/passwd` lists every account. `/etc/shadow` holds their scrambled passwords, and only root can read it.",
-        "`id` might print `groups=1000(analyst),27(sudo)`. Being in the sudo group is what lets an account borrow root.",
+        "`id` might print `groups=1000(analyst),4(adm),27(sudo)`. Being in the sudo group is what lets an account borrow root.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "whoami", out: [
+            "analyst",
+          ] },
+          { cmd: "id", out: [
+            "uid=1000(analyst) gid=1000(analyst) groups=1000(analyst),4(adm),27(sudo)",
+          ] },
+        ],
+      },
       analogy: {
         plain: "A hotel. Guests have key cards for their own rooms, housekeeping has a card for the floors it cleans, and the manager has a master key for every door. Nobody carries the master key around while having breakfast.",
         realTerm: "users, groups and root",
@@ -44,6 +55,15 @@ const topic2: TopicManifest = {
         "Each use of sudo is written to `/var/log/auth.log` with the account, the folder and the exact command.",
         "Stopping a service, installing updates and changing system files all need `sudo`.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "cat /etc/shadow", out: [
+            "cat: /etc/shadow: Permission denied",
+          ] },
+          { cmd: "sudo cat /etc/shadow" },
+        ],
+      },
       analogy: {
         plain: "Signing the master key out from reception for one job, with your name and the time written in the book, then handing it straight back.",
         realTerm: "sudo",
@@ -61,6 +81,13 @@ const topic2: TopicManifest = {
         "755: everyone can read and run it, only the owner can change it. Normal for a program.",
         "777: anyone on the machine can change it. On a script that root runs every night, that hands root to anyone.",
       ],
+      terminal: {
+        title: "analyst@web01: ~",
+        lines: [
+          { cmd: "chmod 640 file" },
+          { cmd: "chmod o-w file" },
+        ],
+      },
       analogy: {
         plain: "A shared document with three rows of tick boxes: the author, the team, and the rest of the company. Each row has view, edit and run. Most of the time the bottom row should be mostly empty.",
         realTerm: "file permissions",
