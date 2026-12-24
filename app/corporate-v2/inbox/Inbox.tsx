@@ -11,7 +11,7 @@ import "./inbox.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Coach, Workstation, type Verdict } from "@/app/corporate-v2/shell/Workstation";
-import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, callVerdict, fillFirm, hostOf, isDone, isNamed, learnerOf, outcome, score, summaryLine, tellAsk, tellNudge, tellState, toggleTell, type AppId, type Msg, type Pick, type Picks } from "./data";
+import { APP_NAME, DOCK, FIRM, MSGS, SCENE, TASK, TELLS, byApp, callVerdict, fillFirm, hostOf, isDone, isNamed, learnerOf, listMark, outcome, score, summaryLine, tellAsk, tellNudge, tellState, toggleTell, type AppId, type Msg, type Pick, type Picks } from "./data";
 import { Desktop, type DeskApp } from "./Desktop";
 import { AppIcon } from "./icons";
 import { Outlook, type Folder, type OutlookView } from "./Outlook";
@@ -296,7 +296,7 @@ export default function Inbox({ onDone, exitHref, learnerName, actions, overlay 
           </div>
           <ul className="cv2-list">
             {byApp(g).map((x) => (
-              <li key={x.i} className={isDone(x, picks[x.i]) ? "done" : focus === x.i && !showResult ? "now" : ""}>
+              <li key={x.i} className={listMark(x, picks[x.i], focus === x.i && !showResult)}>
                 <button type="button" className="ibc-row" onClick={() => show(x.i)}>
                   <span className="ibc-row-from">{x.from}</span>
                   <span className="ibc-row-time">{x.time}</span>

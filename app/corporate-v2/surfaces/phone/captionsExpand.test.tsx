@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { InCall } from "./Call";
 
@@ -17,5 +18,24 @@ describe("the Live Captions expand button", () => {
     const html = renderToStaticMarkup(<InCall name="07700 900259" captions={caps} expandableCaptions={false} />);
     expect(html).not.toContain("Show all captions");
     expect(html).toContain('class="iph-lc-btns" aria-hidden="true"');
+  });
+});
+
+/* Tester, 24 Dec (Module 7): expanded, the captions window sat over the
+ * call buttons and they showed through it. Expanded, it is solid; the
+ * small window keeps its see-through look. */
+describe("the expanded Live Captions window", () => {
+  const css = readFileSync("app/corporate-v2/surfaces/phone/phone.css", "utf8").replace(/\r\n/g, "\n");
+  const rule = (sel: string) => css.match(new RegExp(`(?:^|\\n)${sel.replace(/[.[\]"=]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  it("is solid, in the same dark, with nothing blurred through", () => {
+    const expanded = rule('.iph-lc-wrap[data-expanded="true"] .iph-lc');
+    expect(expanded).toMatch(/background: rgb\(28, 28, 30\);/);
+    expect(expanded).toMatch(/(^|\n)\s*backdrop-filter: none;/);
+    expect(expanded).toMatch(/-webkit-backdrop-filter: none;/);
+  });
+  it("leaves the small window as it was", () => {
+    const small = rule(".iph-lc");
+    expect(small).toMatch(/background: rgba\(28, 28, 30, 0\.86\);/);
+    expect(small).toMatch(/backdrop-filter: blur\(18px\);/);
   });
 });

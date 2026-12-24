@@ -1462,11 +1462,16 @@
   display: flex;
   flex-direction: column;
 }
+/* Expanded, the window covers the call buttons: the same dark, solid, so
+ * nothing behind it shows through (UAT 12-24). Collapsed is unchanged. */
 .iph-lc-wrap[data-expanded="true"] .iph-lc {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  background: rgb(28, 28, 30);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .iph-lc-wrap[data-expanded="true"] .iph-lc-text {
   flex: 1;

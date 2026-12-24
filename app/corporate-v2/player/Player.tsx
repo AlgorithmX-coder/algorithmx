@@ -172,6 +172,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const screen = screens[Math.min(cur, screens.length - 1)];
 
   const [learnState, setLearnState] = useState<Record<number, LearnState>>({});
+  /* What a practice that keeps its work (registry `keeps`) last handed
+   * back, by its index, for the life of the page (UAT 12-24: Back to Learn
+   * wiped Module 6's payment decisions). Nothing else reads it. */
+  const [kept] = useState(() => new Map<number, unknown>());
   const [practiceCoach, setPracticeCoach] = useState<PracticeCoach | null>(null);
   const [learnCoach, setLearnCoach] = useState<LearnCoach | null>(null);
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
@@ -554,6 +558,13 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       onBack: back,
       exitHref: exit,
     };
+    if (entry.keeps) {
+      const p = screen.p;
+      props.kept = kept.get(p);
+      props.keep = (s) => {
+        kept.set(p, s);
+      };
+    }
     if (entry.ownsShell?.(pr))
       return (
         <>

@@ -53,7 +53,7 @@ export const PRACTICES: Record<Practise["kind"], PracticeEntry> = {
   phone: { component: CyberM3Phone as PracticeComponent, built: () => true },
   scene: { component: ScenePractice as PracticeComponent, built: () => true },
   outbox: { component: CyberM5Outbox as PracticeComponent, built: () => true },
-  payments: { component: CyberM6Payments as PracticeComponent, built: isCyberM6Payments },
+  payments: { component: CyberM6Payments as PracticeComponent, built: isCyberM6Payments, keeps: true },
   calls: { component: CyberM7Calls as PracticeComponent, built: () => true },
   reports: { component: CyberM8Reports as PracticeComponent, built: () => true },
   /* AI Cleared */

@@ -335,8 +335,8 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           title: "A real mailbox, taken over",
           tint: "crit",
           body: "The address is genuine, because the account is.",
-          detail: "If a supplier's or a colleague's mailbox has been broken into, the fraud comes from their real address, in their style, on their letterhead. In a case reported in March 2020, a gang jailed at Southwark Crown Court had stolen email logins, watched for large payments, then told victims where to pay: 235 frauds, in a scheme reported to be worth around £10m. No address check catches this; only a call to a number you already hold does.",
-          sources: [SOURCES.lawGazette, SOURCES.todaysConveyancer],
+          detail: "If a supplier's or a colleague's mailbox has been broken into, the fraud comes from their real address. A gang jailed at Southwark Crown Court in 2020 had stolen email logins, watched for large payments, then told victims where to pay: 235 frauds. No address check catches this; only a call to a number you already hold does.",
+          sources: [SOURCES.lawGazette],
         },
         {
           title: "Gift cards",

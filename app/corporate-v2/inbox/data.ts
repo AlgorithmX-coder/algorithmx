@@ -123,6 +123,16 @@ export function isDone(m: Msg, p: Pick | undefined): boolean {
   return m.phish ? isNamed(m, p) : true;
 }
 
+/** A message's mark in the coach's list (the shell's cv2-list classes), as
+ * Module 5's outbox list has it: a tick once sorted with the right call, a
+ * cross once sorted with any other (UAT 12-24: a wrong call showed the same
+ * green tick), the ring on the open one. The right call is the result's:
+ * a phish reported, a genuine message marked fine. */
+export function listMark(m: Msg, p: Pick | undefined, open: boolean): "done" | "done miss" | "now" | "" {
+  if (p && isDone(m, p)) return p.call === (m.phish ? "phish" : "fine") ? "done" : "done miss";
+  return open ? "now" : "";
+}
+
 /** A tap on a tell chip: picks or unpicks it, up to the number of tells
  * the phish has. With a full set that has a wrong one in it, a tap on
  * another chip swaps it in for the first wrong one. A full set with a
