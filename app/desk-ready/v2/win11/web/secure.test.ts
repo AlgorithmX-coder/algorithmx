@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerMfa, newMatchNumber, pwFacts, pwPrint, siteRefuses, wordsIn, type MfaPrompt } from "./secure";
+import { answerMfa, distinctWordsIn, newMatchNumber, pwFacts, pwPrint, siteRefuses, wordsIn, type MfaPrompt } from "./secure";
 import { ensureWeb, emptyWeb, readWeb, restoreWeb, resumeWeb } from "./webState";
 import { ensure } from "../ensure";
 import { northfieldFs, northfieldMail } from "../seed";
@@ -13,6 +13,13 @@ describe("password facts", () => {
     expect(wordsIn("KettleCactusRowing")).toBe(3);
     expect(wordsIn("kettle7cactus!rowing")).toBe(3);
   });
+  it("counts a word used more than once once (any capitals)", () => {
+    expect(distinctWordsIn("apple apple apple")).toBe(1);
+    expect(distinctWordsIn("Apple APPLE pear")).toBe(2);
+    expect(distinctWordsIn("AppleApplePear")).toBe(2);
+    expect(distinctWordsIn("Kettle Cactus Rowing")).toBe(3);
+    expect(pwFacts("apple apple apple", ME).distinct).toBe(1);
+  });
   it("finds a name, the company, the word password, a season or a year, and reuse", () => {
     expect(pwFacts("Jordan123!", ME).name).toBe(true);
     expect(pwFacts("NorthField#1", ME).company).toBe(true);
@@ -23,7 +30,7 @@ describe("password facts", () => {
   });
   it("finds nothing wrong with three random words", () => {
     const f = pwFacts("Kettle Cactus Rowing", ME, "Desk-Start-48");
-    expect(f).toEqual({ length: 20, words: 3, name: false, company: false, passwordWord: false, seasonYear: false, reused: false });
+    expect(f).toEqual({ length: 20, words: 3, distinct: 3, name: false, company: false, passwordWord: false, seasonYear: false, reused: false });
   });
   it("keeps a fingerprint, never the password, and the same password gives the same print", () => {
     expect(pwPrint("Kettle Cactus Rowing")).toBe(pwPrint("Kettle Cactus Rowing"));

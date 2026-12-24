@@ -12,7 +12,7 @@
  * that went wrong, giving out a customer's address, the full customer list,
  * a link for anyone, and answering a subject access request yourself. */
 
-import { type CheckResult, type StepCtx, fail, pass, pending } from "../shell/sim";
+import { type CheckResult, type StepCtx, fail, pass, pending, quiet } from "../shell/sim";
 import { accessFor, sharingOf, wideLinks } from "../win11/cloud";
 import { BIN, findByPath, isInBin, type FsNode, type SimFs } from "../win11/fs";
 import { F, type Message } from "../win11/outlook/mail";
@@ -166,7 +166,7 @@ export function restStep() {
     if (slip) return fail(slip);
     const left = D.SCAMS.filter((s) => !inJunkAs(msgOf(ctx, s.id), "phishing"));
     if (!left.length) return pass();
-    if (left.length === 1 && left[0].id !== D.SCAM_GIFT.id) return pending(`One more scam to report: ${D.L1_WHAT[left[0].id]}.`);
+    if (left.length === 1 && left[0].id !== D.SCAM_GIFT.id) return pending("One scam reported, one more to find. Check who sent each of the other emails and where any link goes. Not sure? The hints on the right name it.");
     return pending();
   };
 }
@@ -207,6 +207,8 @@ export function l2Slip(ctx: StepCtx): string | null {
   const m = msgOf(ctx, D.FAKE_HARLOW.id);
   if (deleted(m)) return "Deleting it hides it from you, but IT never hears about it, and it may be in other inboxes too. Open Deleted Items, open it, and choose Report, then Report phishing.";
   if (inJunkAs(m, "junk")) return "Report junk is for unwanted adverts. This one is trying to steal a payment, so it is phishing. Open Junk Email, open it, choose It's not junk, then Report, Report phishing.";
+  const real = msgOf(ctx, D.REAL_TOM.id);
+  if (inJunkAs(real, "phishing") || inJunkAs(real, "junk")) return `That is Tom's real email, "${D.REAL_TOM.subject}", from ${D.ADDR.tom}: Harlow's own address. Reporting it tells IT a real supplier is a scam. Open Junk Email, open it, and choose It's not junk. The one to report is "${D.FAKE_HARLOW.subject}", from ${D.ADDR.fakeTom}, with a hyphen.`;
   return null;
 }
 
@@ -233,7 +235,7 @@ export function callStep() {
     const placed = lastOf(of(ctx, "callPlaced"));
     if (!placed) return pending();
     if (digits(placed.number) !== digits(D.HARLOW_NUMBER)) return pending(`Nobody answers on ${placed.number}. Check the number against Harlow's row on the Supplier list, in Accounts.`);
-    if (of(ctx, "callEnded").length) return pending("You hung up before Tom had finished. Ring again and listen to the end.");
+    if (of(ctx, "callEnded").length) return pending("You hung up before Tom had finished. Ring again, read the call transcript and wait for Tom to finish.");
     return pending();
   };
 }
@@ -324,6 +326,7 @@ export function pwReason(f: PwFacts): string | null {
   if (f.passwordWord) return `It has the word password in it (even with 0 for o, or @ for a), which every guessing program tries first. ${CHANGE_AGAIN}`;
   if (f.seasonYear) return `It has a season or a year in it, like Winter2026. That is one of the commonest patterns there is, and guessing programs try them all. ${CHANGE_AGAIN}`;
   if (f.length < 12 || f.words < 3) return `${f.length < 12 ? "It is too short" : "It is not three words"}: short passwords are guessed quickly. Use three random words, like Kettle Cactus Rowing (but not that one): long, and easy for you to remember. ${CHANGE_AGAIN}`;
+  if (f.distinct !== undefined && f.distinct < 3) return `It uses the same word more than once, which makes it far easier to guess than it looks. Use three different words that have nothing to do with each other, like Kettle Cactus Rowing (but not that one). ${CHANGE_AGAIN}`;
   return null;
 }
 
@@ -442,6 +445,20 @@ export function rotasStep() {
   };
 }
 
+/** The drafts an address is on now, from this step's events: put on and
+ *  not taken off since. Names Outlook put on itself (a Reply all's) count
+ *  from the draft's start, through `from`. */
+function draftsWith(ctx: StepCtx, address: string, from: string[] = []): string[] {
+  const on = new Set(from);
+  for (const e of evs(ctx)) {
+    if ((e.type === "recipientAdded" || e.type === "recipientRemoved") && same(e.address, address)) {
+      if (e.type === "recipientAdded") on.add(e.draftId);
+      else on.delete(e.draftId);
+    }
+  }
+  return [...on];
+}
+
 const ROTA_SAFE_BASE = baseName(D.ROTA_SAFE.split("/").pop()!);
 const ROTA_PAY_BASE = baseName(D.ROTA_PAY.split("/").pop()!);
 
@@ -458,8 +475,8 @@ export function rotaSendStep() {
   return (ctx: StepCtx): CheckResult => {
     const last = lastOf(of(ctx, "mailSent"));
     if (!last) {
-      const ellis = of(ctx, "recipientAdded").some((e) => same(e.address, D.ADDR.samEllis));
-      return ellis ? pending("Look at the line above To: Some recipients are outside your organisation. Sam Ellis is at Kent Bakery, not our Sam. Take him off (the x by his name) and choose Sam Evans.") : pending();
+      const ellis = draftsWith(ctx, D.ADDR.samEllis).length > 0;
+      return ellis ? pending("Look at the line above To: Some recipients are outside your organisation. Sam Ellis is at Kent Bakery, not our Sam. Take him off (the x by his name) and choose Sam Evans.") : of(ctx, "recipientAdded").some((e) => same(e.address, D.ADDR.samEllis)) ? quiet() : pending();
     }
     if (everyone(last).some((a) => same(a, D.ADDR.samEllis))) return fail(`It went to Sam Ellis at Kent Bakery: the first Sam the suggestions offered, outside Northfield. The line above To warned: Some recipients are outside your organisation. If this were real, you would tell Daniel straight away. ${AGAIN}`);
     if (last.attachments.some((n) => baseName(n) === ROTA_PAY_BASE)) return fail(`That copy has everyone's pay and National Insurance numbers on it, and now Sam has them. Open an attachment and check it before you send. If this were real, you would tell Daniel straight away. ${AGAIN}`);
@@ -468,8 +485,10 @@ export function rotaSendStep() {
   };
 }
 
+/* Reply all with All Staff taken off goes to Emma alone: what was sent is
+ * what counts, so it passes too. */
 export const LUNCH_REPLY: ComposeSpec = {
-  mode: "reply",
+  mode: ["reply", "replyAll"],
   source: { id: D.MAIL_LUNCH.id, desc: "Emma's email about the Christmas lunch", sender: D.ADDR.emma },
   want: { to: [D.ADDR.emma] },
   body: { says: [{ re: /turkey|nut roast|salmon/i, need: "say which main you would like: Roast turkey, Nut roast or Baked salmon" }], example: "Hi Emma, Nut roast for me, please. Thanks, Jordan" },
@@ -481,10 +500,14 @@ export function lunchStep() {
     const last = lastOf(of(ctx, "mailSent"));
     if (!last) {
       const s = lastOf(of(ctx, "composeStarted"));
-      if (s?.mode === "replyAll" && s.sourceId === D.MAIL_LUNCH.id) return pending("That is Reply all: it would go to everyone at Northfield. Only Emma needs your choice. Press Discard, then Reply.");
+      if (s?.mode === "replyAll" && s.sourceId === D.MAIL_LUNCH.id) {
+        if (draftsWith(ctx, D.ADDR.allStaff, [s.draftId]).includes(s.draftId)) return pending("That is Reply all: it would go to everyone at Northfield. Only Emma needs your choice. Press Discard, then Reply.");
+        /* All Staff taken off: only Emma is left, so the warning goes */
+        return quiet();
+      }
       return pending();
     }
-    if (last.mode === "replyAll" || everyone(last).some((a) => same(a, D.ADDR.allStaff))) return fail(`Reply all sent your choice to everyone at Northfield. Only Emma needs it: use Reply, not Reply all, whenever only the sender needs your answer. ${AGAIN}`);
+    if (everyone(last).some((a) => same(a, D.ADDR.allStaff))) return fail(`Reply all sent your choice to everyone at Northfield. Only Emma needs it: use Reply, not Reply all, whenever only the sender needs your answer. ${AGAIN}`);
     const r = sentReason(ctx, last, LUNCH_REPLY);
     return r ? fail(r) : pass();
   };

@@ -482,3 +482,83 @@ describe("Module 11: a message that leaves out several things says so in plain s
     expect(PRIYA_EX.test(hold("m11-bank-priya", draft("Hi Priya, a bank details email came, it's a fake. Jordan"))!)).toBe(true);
   });
 });
+
+/* ── Tester's points, 24 December ──────────────────────────────────── */
+
+describe("UAT 24 December: Module 11", () => {
+  it("step 4 of Lesson 1 names its four emails; the banner leaves the last scam to the hints", () => {
+    const s = step("m11-scam-rest");
+    for (const m of [D.SCAM_PW, D.SCAM_PARCEL, D.REAL_IT, D.REAL_HOPWELL]) expect(s.say).toContain(m.subject);
+    expect(s.say).not.toContain(D.SCAM_GIFT.subject);
+    const one = judge("m11-scam-rest", {}, report([D.SCAM_GIFT.id, D.SCAM_PW.id]));
+    expectPending(one);
+    expect(text(one)).toMatch(/one more to find/);
+    expect(text(one)).not.toMatch(/parcel/i);
+    expect(s.hints.join(" ")).toContain(D.SCAM_PARCEL.subject);
+  });
+  it("Lesson 2: reporting Tom's real email says how to put it back and which address to report", () => {
+    expectFail(judge("m11-bank-report", {}, report([D.REAL_TOM.id])), /real email/, /It's not junk/, new RegExp(D.ADDR.fakeTom.replace(/\./g, "\\.")));
+    expectFail(judge("m11-bank-report", {}, report([D.REAL_TOM.id, D.FAKE_HARLOW.id])), /It's not junk/);
+    /* put back with It's not junk, then the fake reported: passes */
+    expectPass(judge("m11-bank-report", {}, report([D.FAKE_HARLOW.id])));
+    expectPending(judge("m11-bank-report"));
+  });
+  it("Lesson 2: the call step asks for the transcript, not sound", () => {
+    expect(step("m11-bank-call").say).toMatch(/Read the call transcript and wait for Tom to finish/);
+    expect(step("m11-bank-call").say).not.toMatch(/Listen/);
+  });
+  it("Lesson 3: one word three times is refused; three different words still pass", () => {
+    expect(pwReason(facts("apple apple apple"))).toMatch(/same word more than once/);
+    expect(pwReason(facts("Apple apple APPLE"))).toMatch(/same word more than once/);
+    expect(pwReason(facts("AppleApplePear"))).toMatch(/same word more than once/);
+    expect(pwReason(facts("Kettle Cactus Rowing"))).toBeNull();
+    expect(pwReason(facts("Lantern Pebble Orchard"))).toBeNull();
+    expectFail(judge("m11-pw-change", { raw: ev({ type: "pwChanged", facts: facts("apple apple apple") }) }), /same word/);
+    /* facts saved before the count existed are judged as before */
+    const { distinct: _d, ...old } = facts("Kettle Cactus Rowing");
+    void _d;
+    expect(pwReason(old)).toBeNull();
+    expect(pwReason(facts("Cactus12"))).toMatch(/too short/);
+  });
+  it("Lesson 3: locking says to click the key below the practice desktop", () => {
+    expect(step("m11-pw-lock").say).toMatch(/click Windows \+ L below the practice desktop/);
+    expect(step("m11-pw-lock").say).not.toMatch(/press Windows/);
+  });
+  it("Lesson 4: Sam Ellis taken off and Sam Evans put on clears the warning", () => {
+    const add = (address: string, name: string, external = false) => ({ type: "recipientAdded", field: "to", address, name, via: "suggestion", external, draftId: "d1" });
+    const ellis = add(D.ADDR.samEllis, "Sam Ellis", true);
+    expect(text(judge("m11-send-rota", { raw: ev(ellis) }))).toMatch(/Sam Ellis is at Kent Bakery/);
+    const fixed = judge("m11-send-rota", { raw: ev(ellis, { type: "recipientRemoved", field: "to", address: D.ADDR.samEllis, draftId: "d1" }, add(D.ADDR.samEvans, "Sam Evans")) });
+    expectPending(fixed);
+    /* the earlier warning is taken down, not left on the screen */
+    expect((fixed as { clear?: boolean }).clear).toBe(true);
+    expect(text(fixed)).not.toMatch(/Sam Ellis/);
+    /* sent to Ellis is still refused */
+    expectFail(judge("m11-send-rota", { raw: ev(sent({ to: [D.ADDR.samEllis], subject: "December rota", attachments: ["Warehouse rota December (2).xlsx"] })) }), /Kent Bakery/);
+  });
+  it("Lesson 4: Reply all with All Staff taken off goes to Emma alone, and passes", () => {
+    const start = { type: "composeStarted", mode: "replyAll", sourceId: D.MAIL_LUNCH.id, draftId: "r1" };
+    expect(text(judge("m11-send-lunch", { raw: ev(start) }))).toMatch(/That is Reply all/);
+    const off = { type: "recipientRemoved", field: "to", address: D.ADDR.allStaff, draftId: "r1" };
+    const offNow = judge("m11-send-lunch", { raw: ev(start, off) });
+    expect(text(offNow)).not.toMatch(/Reply all/);
+    expect((offNow as { clear?: boolean }).clear).toBe(true);
+    expectPass(judge("m11-send-lunch", { raw: ev(start, off, sent({ mode: "replyAll", inReplyTo: D.MAIL_LUNCH.id, to: [D.ADDR.emma], subject: "RE: x", ownBody: "Nut roast please" })) }));
+    expectFail(judge("m11-send-lunch", { raw: ev(start, sent({ mode: "replyAll", inReplyTo: D.MAIL_LUNCH.id, to: [D.ADDR.emma, D.ADDR.allStaff], subject: "RE: x", ownBody: "Nut roast please" })) }), /everyone at Northfield/);
+    expectFail(judge("m11-send-lunch", { raw: ev(sent({ mode: "reply", inReplyTo: D.MAIL_LUNCH.id, to: [D.ADDR.emma], subject: "RE: x", ownBody: "Thanks Emma" })) }), /which main/);
+  });
+  it("Lesson 4: the lunch step brings its own seed, so putting it back starts at that step, with what steps 3 to 5 need", () => {
+    const d = M11_DO.find((x) => x.steps.some((s) => s.id === "m11-send-lunch"))!;
+    const s = d.steps.find((x) => x.id === "m11-send-lunch") as SimStep;
+    const ids = (s.seed?.needs?.messages ?? []).map((m) => m.id);
+    for (const m of [D.MAIL_LUNCH, D.MAIL_NOTICE_ASK, D.MAIL_OOPS]) expect(ids).toContain(m.id);
+    expect(seedFor("m11-send-bcc")).toBe(s.seed);
+    expect(seedFor("m11-send-oops")).toBe(s.seed);
+    expect(seedFor("m11-send-rota")).toBe((d.steps[0] as SimStep).seed);
+  });
+  it("Lesson 5: finding the Customer list gives the whole path", () => {
+    const s = step("m11-data-list");
+    expect(s.say).toContain("Northfield Supplies > Operations Team - Documents > Customers > Customer list");
+    expect(s.hints[1]).toMatch(/click Northfield Supplies/);
+  });
+});

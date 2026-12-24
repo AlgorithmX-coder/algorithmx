@@ -85,7 +85,7 @@ export const SCAM_DO: DoIt = {
     {
       kind: "sim",
       id: "m11-scam-rest",
-      say: "Four left. Two are scams and two are real, though they sound alarming. For each one, check who really sent it and where any link goes. Report the two scams as phishing, and leave the real ones where they are.",
+      say: `Four of this morning's emails are left: "${D.SCAM_PW.subject}", "${D.REAL_IT.subject}", "${D.SCAM_PARCEL.subject}" and "${D.REAL_HOPWELL.subject}". Two are scams and two are real. Check who sent each one and where any link goes, then report the two scams as phishing and leave the real ones alone.`,
       hints: ["Real emails can sound urgent too. What gives a scam away is a sender's address that is not who it claims, a link to somewhere else, or a request for money, a password or secrecy.", `The scams are "${D.SCAM_PW.subject}" (it goes to ${D.FAKE_HOST}) and "${D.SCAM_PARCEL.subject}" (couriers never ask for a fee by email). Ravi's email and Hopwell's are real.`],
       didIt: `I reported "${D.SCAM_PW.subject}" and "${D.SCAM_PARCEL.subject}" as phishing, and left Ravi's and Hopwell's emails alone.`,
       done: "Three scams reported, two real emails left alone. Alarming is not the same as fake.",
@@ -134,7 +134,7 @@ export const BANK_DO: DoIt = {
     {
       kind: "sim",
       id: "m11-bank-call",
-      say: "Never use the number in the email. In File Explorer, open Accounts > Supplier list (in the team's files) and find Harlow's number. Ring it from Teams: Calls on the left, type the number, Call. Listen until Tom has finished.",
+      say: "Never use the number in the email. In File Explorer, open Accounts > Supplier list (in the team's files) and find Harlow's number. Ring it from Teams: Calls on the left, type the number, Call. Read the call transcript and wait for Tom to finish.",
       hints: ["If the email is fake, so is its phone number, and the person who answers will say the new details are right. The number you already had is the only safe one.", `File Explorer: Northfield Supplies > Operations Team - Documents > Accounts > Supplier list. Harlow's number is ${D.HARLOW_NUMBER}. In Teams choose Calls, type it in the box and choose Call.`],
       didIt: `I opened the Supplier list, found Harlow's number (${D.HARLOW_NUMBER}) and rang it from Teams. Tom said nothing has changed.`,
       done: "Tom has not changed anything. The email is a fake.",
@@ -210,8 +210,8 @@ export const SIGNIN_DO: DoIt = {
     {
       kind: "sim",
       id: "m11-pw-change",
-      say: "Sign in to Northfield HR with the temporary password on IT's slip. The site will make you choose a new one: make it three random words, your own.",
-      hints: ["Three random words are long, easy for you to remember and very hard to guess. Not your name, not Northfield, not the word password, not a season or a year, and nothing you have used before.", `Type ${D.TEMP_PASSWORD} and choose Sign in. On the next page type ${D.TEMP_PASSWORD} as your current password, then three random words with spaces (like ${D.DEMO_PASSWORD}, but your own) in both new boxes, and choose Change password.`],
+      say: "Sign in to Northfield HR with the temporary password on IT's slip. The site will make you choose a new one: make it three unrelated words of your own, each one different.",
+      hints: ["Three random words are long, easy for you to remember and very hard to guess. Not your name, not Northfield, not the word password, not a season or a year, and nothing you have used before.", `Type ${D.TEMP_PASSWORD} and choose Sign in. On the next page type ${D.TEMP_PASSWORD} as your current password, then three unrelated words with spaces (like ${D.DEMO_PASSWORD}, but your own) in both new boxes, and choose Change password.`],
       didIt: `I signed in with ${D.TEMP_PASSWORD} and changed it to ${D.DEMO_PASSWORD}: three random words.`,
       done: "Three random words: long, memorable, and very hard to guess.",
       seed: { open: ["outlook", `edge:${HR_SIGNIN}`], maximise: true, closeExcel: true, closeEdge: true, closeWord: true, needs: L3_NEEDS },
@@ -276,9 +276,9 @@ export const SIGNIN_DO: DoIt = {
     {
       kind: "sim",
       id: "m11-pw-lock",
-      say: "You are off to make a coffee. Lock your computer before you walk away: press Windows + L.",
-      hints: ["An unlocked computer lets anyone passing read your email or send one as you. Locking takes a second, and your work stays as it was.", "Hold the Windows key and press L (or the Windows + L key at the bottom of the screen)."],
-      didIt: "I pressed Windows + L to lock the computer.",
+      say: "You are off to make a coffee. Lock your computer before you walk away: click Windows + L below the practice desktop.",
+      hints: ["An unlocked computer lets anyone passing read your email or send one as you. Locking takes a second, and your work stays as it was.", "Click the Windows + L key in the row below the practice desktop. Pressing the real keys here would lock your own computer instead. At work, you hold the Windows key and press L."],
+      didIt: "I clicked Windows + L below the practice desktop to lock the computer.",
       done: "Locked. Windows + L, every time you stand up.",
       showMe: "keys.lock",
       keyNote: "Windows + L",
@@ -300,6 +300,8 @@ const L4_NEEDS: Needs = {
   messages: [D.MAIL_OOPS, D.MAIL_LUNCH, D.MAIL_NOTICE_ASK, D.MAIL_ROTA],
   contacts: D.CONTACTS,
 };
+/* Steps 3 to 5 (lunch, Bcc, the email that went wrong) need only these: step 3 brings them, so putting one of those steps back starts again at step 3, not at the rotas in step 1. */
+const L4_MAIL_NEEDS: Needs = { messages: [D.MAIL_OOPS, D.MAIL_LUNCH, D.MAIL_NOTICE_ASK], contacts: D.CONTACTS };
 
 export const SEND_DO: DoIt = {
   format: "Four emails, four traps",
@@ -348,6 +350,7 @@ export const SEND_DO: DoIt = {
       hints: ["Reply all sends your answer to everyone the email went to: here, the whole company. Only Emma needs your choice.", "Open Emma's email and press Reply. Type, for example: Nut roast for me, please. Send."],
       didIt: "I replied to Emma only: Nut roast for me, please.",
       done: "Just Emma. Reply all is for when everyone needs your answer.",
+      seed: { open: ["outlook"], maximise: true, closeExcel: true, closeEdge: true, closeWord: true, needs: L4_MAIL_NEEDS },
       showMe: `outlook.msg.${D.MAIL_LUNCH.id}`,
       perform: [
         { action: "openMail", arg: D.MAIL_LUNCH.id },
@@ -445,8 +448,8 @@ export const DATA_DO: DoIt = {
     {
       kind: "sim",
       id: "m11-data-list",
-      say: `Tom Reid needs a delivery list. In File Explorer open Customers > Customer list (in the team's files). Save a copy first: File, Save As (F12), in Customers, named ${D.DELIVERY_NAME}. Then delete the Phone, Date of birth and Notes columns (D to F) and press Ctrl+S.`,
-      hints: ["Give each person only what they need for the job. A driver needs where and when, not phone numbers, birthdays or notes. Save As first, so the office's list keeps every column.", `Open the Customer list, press F12, choose Customers, type ${D.DELIVERY_NAME}, Save. Click the D column letter, Shift+click F, right-click, Delete. Then Ctrl+S.`],
+      say: `Tom Reid needs a delivery list. In File Explorer, open Northfield Supplies > Operations Team - Documents > Customers > Customer list. Save a copy first: File, Save As (F12), in Customers, named ${D.DELIVERY_NAME}. Then delete the Phone, Date of birth and Notes columns (D to F) and press Ctrl+S.`,
+      hints: ["Give each person only what they need for the job. A driver needs where and when, not phone numbers, birthdays or notes. Save As first, so the office's list keeps every column.", `Open File Explorer from the taskbar. On the left, click Northfield Supplies. Double-click Operations Team - Documents, then Customers, then Customer list: it opens in Excel. Press F12, choose Customers, type ${D.DELIVERY_NAME}, Save. Click the D column letter, Shift+click F, right-click, Delete. Then Ctrl+S.`],
       didIt: `I saved the Customer list as ${D.DELIVERY_NAME}, deleted Phone, Date of birth and Notes, and saved.`,
       done: "Names, addresses, postcodes and slots: only what Tom needs.",
       showMe: "taskbar.explorer",
