@@ -1,0 +1,68 @@
+/* The cleaner look (owner 12-24): a clean-up pass on the homepage, scoped to
+ * .hv4.clean. Content, links and behaviour are untouched; the hero and the
+ * header are left exactly as they are (owner likes them). What changes:
+ *  - small labels: the wide-tracked typewriter caps become calm sans caps;
+ *  - section kickers: plain eyebrows, no glowing pill;
+ *  - background: no moving grid floor, a fainter circuit;
+ *  - stats: no blurred blobs or dot rows;
+ *  - course panels: no telemetry line, corner brackets or power wires;
+ *  - roadmap: no scrambled characters, scan beam or "// CLASSIFIED";
+ *  - footer: no spinning cube; even spacing between sections. */
+
+/* background */
+.hv4.clean .atmo .floor{display:none}
+.hv4.clean .atmo{opacity:.45}
+
+/* rhythm: even, slightly tighter gaps between sections */
+.hv4.clean section.s{padding:clamp(56px,6vw,84px) 0}
+.hv4.clean .closing{margin-top:44px}
+
+/* section kickers: a plain eyebrow */
+.hv4.clean .kicker{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.08em;padding:0;border:0;border-radius:0;background:none;box-shadow:none;margin-bottom:16px}
+.hv4.clean .kicker i{width:6px;height:6px;box-shadow:none}
+
+/* accreditation cards */
+.hv4.clean .acc-card .accSub{font-family:var(--sans);font-size:11px;letter-spacing:.06em}
+
+/* stats */
+.hv4.clean .stat::after,.hv4.clean .stat .dots{display:none}
+.hv4.clean .stat .chip{font-family:var(--sans);font-size:11.5px;letter-spacing:.02em}
+.hv4.clean .stat .src{font-family:var(--sans);font-size:11px;letter-spacing:.03em}
+
+/* course panels */
+.hv4.clean .dossier .hud,.hv4.clean .dossier .brk{display:none}
+.hv4.clean .dossier .ages{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.08em}
+.hv4.clean .dossier .badge2{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.05em}
+.hv4.clean .panesWrap{padding-top:34px}
+.hv4.clean .panesWrap .wires,.hv4.clean .panesWrap .srcCube,.hv4.clean .pane-card .pdot{display:none}
+.hv4.clean .pane-card .agePill{font-family:var(--sans);font-size:11px;letter-spacing:.05em;box-shadow:none}
+.hv4.clean .pane-card .verb{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.05em}
+.hv4.clean .pane-card .accChip{font-family:var(--sans);font-size:10.5px;letter-spacing:.04em}
+.hv4.clean .pane-card ul li span{font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.05em}
+.hv4.clean .pane-card .more,.hv4.clean .pane-card .n{font-family:var(--sans);letter-spacing:.06em}
+.hv4.clean .pane-card .live{font-family:var(--sans);font-weight:700;letter-spacing:.06em;box-shadow:none}
+
+/* roadmap */
+.hv4.clean .vault .vscan,.hv4.clean .vault .vbrk,.hv4.clean .vault .vtitle,.hv4.clean .vault .vcipher,.hv4.clean .vault .cl{display:none}
+.hv4.clean .vault{min-height:250px}
+.hv4.clean .vault::before{box-shadow:none}
+.hv4.clean .vault .vlock{animation:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 55%,transparent)}
+.hv4.clean .vault .redact{margin-top:26px}
+.hv4.clean .redact i::after{display:none}
+.hv4.clean .vault .lab{font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.06em}
+.hv4.clean .vault .ln{font-family:var(--sans);font-size:12.5px;letter-spacing:.02em}
+
+/* toolkit */
+.hv4.clean .tool-sub{font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.08em}
+.hv4.clean .logo span{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.04em}
+
+/* footer */
+.hv4.clean footer .bigcube{display:none}
+.hv4.clean footer h4{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.08em}
+.hv4.clean footer .note,.hv4.clean footer .legal{font-family:var(--sans);font-size:12px;letter-spacing:0}
+
+/* phones: a kicker that wraps keeps its dot on the first line */
+@media (max-width:640px){
+  .hv4.clean .kicker{display:inline-block;line-height:1.5}
+  .hv4.clean .kicker i{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
+}
