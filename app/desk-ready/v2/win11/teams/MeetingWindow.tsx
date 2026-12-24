@@ -17,7 +17,7 @@ import type { TeamsWinState } from "../types";
 import type { Win } from "../wm";
 import { avatarColour, initials, ME } from "../outlook/mail";
 import { calOf, hm } from "../outlook/cal";
-import { captionLines, currentAsk, speaking, type MeetingRun } from "./tmMeeting";
+import { captionLines, currentAsk, speaking, talkOptions, type MeetingRun } from "./tmMeeting";
 import { SCRIPTS } from "./scripts";
 import { callPeople, galleryGrid } from "./stageLayout";
 import { nameOf, personOf, TEAMS_PEOPLE, type TeamsPerson } from "./tmState";
@@ -592,7 +592,7 @@ function Stage({ run, winId }: { run: MeetingRun; winId: string }) {
           {ask?.want.kind === "speak" && ask.want.weaker && (
             <div className="tm-talk tm-talk2" data-sim="meeting.talkbox">
               <span className="tm-talk-k">Your turn to speak: choose your answer</span>
-              {[...(ask.want.weaker.first ? [ask.want.weaker.line, ask.want.line] : [ask.want.line, ask.want.weaker.line]), ...(ask.want.weaker.more ?? []).map((x) => x.line)].map((line, i) => (
+              {talkOptions(ask.want).map((line, i) => (
                 <span key={i} className="tm-talk-opt">
                   <span className="tm-talk-line">{"“"}{line}{"”"}</span>
                   <button className="tm-btn" data-primary="true" data-sim={ask.want.kind === "speak" && line === ask.want.line ? "meeting.talk" : "meeting.talkWeak"} onClick={() => t.talk(line)}>

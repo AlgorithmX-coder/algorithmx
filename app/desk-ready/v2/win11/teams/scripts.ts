@@ -123,7 +123,9 @@ export const INTERVIEW_SCRIPT = "interview";
 export const NEIL = "neil.barton@marloweproperty.example";
 
 /** The three questions, each with a stronger answer (a real example and a
- *  result) and a weaker one (a claim with nothing behind it). */
+ *  result) and three weaker ones, each weak for its own reason. `strongAt`
+ *  is where the stronger answer sits among the four on screen, so it is not
+ *  always in the same place. */
 export const INTERVIEW_QS = [
   {
     id: "q-customer",
@@ -131,7 +133,23 @@ export const INTERVIEW_QS = [
     strong: "At Coopers, a customer's order arrived with items missing and she was upset. I listened, said sorry, refunded the missing items there and then, and booked a delivery for the next morning. She wrote in to thank my manager.",
     weak: "I'm a real people person, so I'm always good with customers. I just stay calm and polite.",
     reply: "Could you give me a real example, Jordan? A time it actually happened, and how it turned out.",
-    weakFirst: true,
+    strongAt: 2,
+    /** Why the step does not accept `weak`. */
+    weakWhy: "That only says you're good with customers, with nothing to show it. Neil asked for a real example: a time it happened, and how it turned out. Choose the answer that gives one.",
+    /** More answers to choose from, each weaker than `strong`, with Neil's
+     *  reply and why the step does not accept it. */
+    more: [
+      {
+        line: "At Coopers, a customer shouted at me about a late order. It wasn't my fault, the drivers were always late, so I told her to take it up with them.",
+        reply: "I see. And what did you do to help her, Jordan? How did it turn out?",
+        why: "That blames someone else, and the customer got no help. Neil wants to hear what you did to put it right, and how it turned out. Choose the answer that does.",
+      },
+      {
+        line: "There was a customer at Coopers once who wasn't happy about something. I sorted it out in the end.",
+        reply: "Thank you. Can you tell me a bit more? What was wrong, what did you do, and how did it turn out?",
+        why: "That's a real time, but it doesn't say what was wrong, what you did or how it ended, so Neil can't picture it. Choose the answer that tells him all three.",
+      },
+    ],
   },
   {
     id: "q-busy",
@@ -139,7 +157,20 @@ export const INTERVIEW_QS = [
     strong: "I keep one list and check it twice a day. On my placement at Northfield I logged about 12 deliveries a day in Excel and flagged the late ones, and none were missed in the whole placement.",
     weak: "I'm very organised, so I never forget anything.",
     reply: "Everyone says they're organised. Can you tell me how you actually do it, with an example?",
-    weakFirst: false,
+    strongAt: 3,
+    weakWhy: "Everyone says they're organised, so it tells Neil nothing. He wants to hear how you do it, with a real example. Choose the answer that shows it.",
+    more: [
+      {
+        line: "On my placement at Northfield I learned to use Excel, and I really enjoyed it.",
+        reply: "That's good to hear. But how do you keep track of lots of jobs at once? Can you give me an example?",
+        why: "That's about Excel, not about how you keep track of lots of jobs. Answer the question Neil asked: how you do it, with an example. Choose the answer that does.",
+      },
+      {
+        line: "Honestly, I just do whatever is shouting loudest. Coopers was chaos, so I'm used to rushing about.",
+        reply: "It sounds busy! But how do you make sure nothing gets missed? Can you tell me how you do it?",
+        why: "That says you rush from job to job, and it speaks badly of your old job. Neil wants a way of working that stops jobs being missed, and how it went. Choose the answer that does.",
+      },
+    ],
   },
   {
     id: "q-why",
@@ -147,11 +178,8 @@ export const INTERVIEW_QS = [
     strong: "I enjoyed the office work on my placement most of all: by the end I was running the delivery log. Your advert asks for customer care and Excel, and I've done both every day.",
     weak: "I need a job, and your office is near my house.",
     reply: "That's honest! But what is it about this job, and this kind of work, that suits you?",
-    weakFirst: true,
-    /** Why the step does not accept `weak` (the general reason otherwise). */
+    strongAt: 1,
     weakWhy: "That's honest, but it says why you need a job, not why this one suits you. Neil wants to hear what you did on your placement and how it fits the advert. Choose the answer that says so.",
-    /** More answers to choose from, each weaker than `strong`, with Neil's
-     *  reply and why the step does not accept it. */
     more: [
       {
         line: "It looks like a nice, steady job, and I'm keen to get back into work.",
@@ -170,7 +198,7 @@ export const INTERVIEW_QS = [
 export function interviewScript(): MeetingScript {
   const ask = (x: (typeof INTERVIEW_QS)[number]) => ({
     id: x.id,
-    want: { kind: "speak" as const, line: x.strong, weaker: { line: x.weak, reply: x.reply, first: x.weakFirst, ...("more" in x ? { more: x.more.map(({ line, reply }) => ({ line, reply })) } : {}) } },
+    want: { kind: "speak" as const, line: x.strong, weaker: { line: x.weak, reply: x.reply, at: x.strongAt, more: x.more.map(({ line, reply }) => ({ line, reply })) } },
     nudge: "Take your time, Jordan. Unmute if you need to, then choose your answer.",
     nudgeAfter: 40_000,
   });
