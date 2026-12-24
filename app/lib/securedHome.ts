@@ -1,9 +1,8 @@
 import { moduleListFor } from "@/app/lib/courseModules";
 import { modulesProgress } from "@/app/lib/courseProgress";
-import { editionOf } from "@/app/ai-fluent/library/editions";
+import { editionOf, needsPicker } from "@/app/ai-fluent/library/editions";
 import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
 import { fluentHome, type SavedModule } from "@/app/ai-fluent/home/model";
-import { isTool } from "@/app/corporate-v2/player/toolChoice";
 import { libraryModuleLabel } from "@/app/corporate-v2/player/moduleLabel";
 import type { CourseSlug } from "@/app/ai-cleared/engine/courses";
 
@@ -38,7 +37,7 @@ export function securedTrackView(t: { slug: CourseSlug; base: string; home: stri
   if (t.slug === "ai-fluent" && (editionOf(e.edition) === 2 || e.untouched)) {
     const { done, total } = modulesProgress("ai-fluent", 2, e.modules);
     const complete = !!e.completedAt;
-    if (!isTool(e.tool) || !e.toolPlan) return { total, done, complete, next: complete ? null : { href: t.home, label: "Choose your modules" }, last };
+    if (needsPicker({ ...e, edition: 2 })) return { total, done, complete, next: complete ? null : { href: t.home, label: "Choose your modules" }, last };
     const saved = e.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt }));
     const list = learnerMap(e.picks ?? [], preview);
     const resume = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), complete).resume;

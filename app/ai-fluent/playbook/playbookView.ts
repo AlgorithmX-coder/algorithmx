@@ -3,6 +3,7 @@ import { practisesOf } from "@/app/ai-cleared/engine/types";
 import { FLUENT_MODULE_LIST, getFluentModule } from "@/app/ai-fluent/manifests";
 import { LIBRARY } from "@/app/ai-fluent/library/catalogue";
 import { editionOf } from "@/app/ai-fluent/library/editions";
+import { earlierNoteTitles, earlierPromptLabels } from "@/app/ai-fluent/library/earlierCourse";
 import { learnerMap } from "@/app/ai-fluent/library/learnerMap";
 import type { SavedModule } from "@/app/ai-fluent/home/model";
 import { libraryModuleLabel } from "@/app/corporate-v2/player/moduleLabel";
@@ -54,10 +55,12 @@ export function playbookView(e: { edition?: number | null; picks?: readonly numb
     };
   }
   const list = learnerMap(e.picks ?? [], preview);
-  const moduleTitles: Record<number, string> = Object.fromEntries(LIBRARY.map((m) => [m.n, m.title]));
+  /* a learner moved from the nine modules keeps what they saved there,
+   * marked as from the earlier course (earlierCourse.ts) */
+  const moduleTitles: Record<number, string> = { ...earlierNoteTitles(), ...Object.fromEntries(LIBRARY.map((m) => [m.n, m.title])) };
   /* a prompt saved in a module that is not on their map (not ticked now)
    * goes under its title alone */
-  const moduleLabels: Record<number, string> = Object.fromEntries(LIBRARY.map((m) => [m.n, libraryModuleLabel(m.n, list) ?? m.title]));
+  const moduleLabels: Record<number, string> = { ...earlierPromptLabels(), ...Object.fromEntries(LIBRARY.map((m) => [m.n, libraryModuleLabel(m.n, list) ?? m.title])) };
   const saver = list.find((m) => savesToPlaybook(m.n));
   const savers = saver ? `${libraryModuleLabel(saver.n, list)}, ${saver.title}` : null;
   return {

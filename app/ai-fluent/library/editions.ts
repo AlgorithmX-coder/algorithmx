@@ -1,10 +1,13 @@
 import type { ModuleSummary } from "@/app/ai-cleared/manifests";
 import { FLUENT_MODULE_LIST } from "../manifests";
 import { FINISH_MODULE, LIBRARY, WORK_GROUPS, editionTwoComplete, isChoosable, libraryFor, libraryModule, type LibraryModule } from "./catalogue";
+import { isTool } from "@/app/corporate-v2/player/toolChoice";
 
 /* AI Fluent's two editions. Edition 1 is the nine-module course, exactly
- * as it was: every enrolment made before the library is on it, and stays
- * on it. Edition 2 is the library: the five core modules, the skills and
+ * as it was. Since 2026-12-24 only finished or certified enrolments are on
+ * it: every unfinished edition 1 enrolment was moved to edition 2 that day
+ * (switch.ts), keeping its old rows for modules 1 to 9, which never count
+ * in edition 2. Edition 2 is the library: the five core modules, the skills and
  * jobs the learner ticks, and the finish. The enrolment carries its
  * edition (Enrolment.edition); the server reads it and decides what a
  * learner may open and what counts. Plain functions, so the routes, the
@@ -77,6 +80,15 @@ export function courseList(edition: Edition, picks: readonly number[], opening: 
     .filter(pick)
     .sort((a, b) => order(a) - order(b) || workOrder(a) - workOrder(b) || a.n - b.n)
     .map(summary);
+}
+
+/* Whether an edition 2 learner goes to the picker (/ai-fluent/start)
+ * before their course home: their tool, its version or their modules are
+ * not chosen yet. A learner moved from edition 1 has a tool but no version
+ * and no modules, so they choose first. Edition 1 has no picker. */
+export function needsPicker(e: { edition: number | null | undefined; tool?: string | null; toolPlan?: string | null; picks?: readonly number[] | null }): boolean {
+  if (editionOf(e.edition) !== 2) return false;
+  return !isTool(e.tool) || !e.toolPlan || (e.picks ?? []).length === 0;
 }
 
 /* Edition 2's completion rule lives with the catalogue (client-safe, so
