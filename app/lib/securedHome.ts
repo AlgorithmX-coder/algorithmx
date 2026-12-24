@@ -15,7 +15,10 @@ import type { CourseSlug } from "@/app/ai-cleared/engine/courses";
  * core, their picks and the finish), named by its place in their map.
  * Before they have chosen their tool and modules, Continue goes to the
  * course home, where the picker is. Every other enrolment, AI Fluent
- * edition 1 included, is worked out exactly as it always was. */
+ * edition 1 included, is worked out exactly as it always was.
+ * AI Fluent edition 3 (moved to the library after finishing the earlier
+ * course) is the library here too, and stays Finished by its earlier
+ * completion date; its course home keeps the certificate in reach. */
 
 export type HomeEnrolment = {
   completedAt: Date | null;

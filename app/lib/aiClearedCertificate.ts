@@ -3,7 +3,7 @@ import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { CertificateSheet } from "@/app/lib/nightCertificate";
-import { editionOf, passedForCertificate } from "@/app/ai-fluent/library/editions";
+import { certificateEditionOf, passedForCertificate } from "@/app/ai-fluent/library/editions";
 import { FINISH_MODULE, isChoosable } from "@/app/ai-fluent/library/catalogue";
 import { MODULE_LIST } from "@/app/ai-cleared/manifests";
 import { FLUENT_MODULE_LIST } from "@/app/ai-fluent/manifests";
@@ -211,10 +211,12 @@ export function clearedEdition(args: { completedAt: Date | null; issuedAt: Date;
  *  - AI Cleared says seven topics and "2 hours" or five and "1.5 hours"
  *    by what was done by the completion date (clearedEdition).
  *  - Everything else, AI Fluent edition 1 included, the course's own words.
+ *    So is AI Fluent edition 3 (moved to the library after finishing the
+ *    nine): its certificate keeps the nine's words (certificateEditionOf).
  * A certificate read with no date at all is read as of now. */
 export function certCopyFor(course: CertifiedCourseSlug, args: { edition?: number | null; completedAt?: Date | null; issuedAt?: Date; modules: readonly { module: number; completedAt: Date | null }[] }): CertCopy {
   if (course === "ai-fluent") {
-    if (editionOf(args.edition) !== 2) return CERT_COPY["ai-fluent"];
+    if (certificateEditionOf(args.edition) !== 2) return CERT_COPY["ai-fluent"];
     const by = args.completedAt?.getTime();
     return fluentLibraryCertCopy(args.modules.filter((m) => m.completedAt && (by == null || m.completedAt.getTime() <= by)).map((m) => m.module));
   }
@@ -327,7 +329,7 @@ export async function emailCertificate(args: { to: string; holder: string; firm:
     doneName: course.doneName,
     holder: args.holder,
     where,
-    completed: slug === "ai-fluent" && editionOf(args.edition) === 2 ? `You completed ${course.name}${where}: the core modules, the modules you chose, and the final assessment` : undefined,
+    completed: slug === "ai-fluent" && certificateEditionOf(args.edition) === 2 ? `You completed ${course.name}${where}: the core modules, the modules you chose, and the final assessment` : undefined,
     serial: args.serial,
     validUntil: args.expiresAt,
     page: `${args.origin}${course.base}/certificate`,

@@ -1,7 +1,7 @@
 import { DB_TO_TRACK, firstNameOf, type EnrolmentWithOrg } from "@/app/lib/aiCleared";
 import { enrolmentCertificateSheet } from "@/app/lib/aiClearedCertificate";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
-import { editionOf } from "@/app/ai-fluent/library/editions";
+import { certificateEditionOf } from "@/app/ai-fluent/library/editions";
 import { COURSES, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import { TRACK_LABEL } from "@/app/ai-cleared/engine/types";
 import type { CertificateSheet } from "@/app/lib/nightCertificate";
@@ -22,7 +22,8 @@ export function sheetForEnrolment(
   enrolment: Pick<EnrolmentWithOrg, "user" | "org" | "track" | "completedAt" | "edition" | "modules">,
   issued: { serial: string; issuedAt: Date; expiresAt: Date },
 ): CertificateSheet {
-  const library = course === "ai-fluent" && editionOf(enrolment.edition) === 2;
+  /* a library certificate; edition 3 keeps the earlier course's, desk and all */
+  const library = course === "ai-fluent" && certificateEditionOf(enrolment.edition) === 2;
   return enrolmentCertificateSheet({
     course,
     holder: enrolmentHolder(enrolment),

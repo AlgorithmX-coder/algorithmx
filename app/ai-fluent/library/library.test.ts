@@ -93,9 +93,10 @@ describe("the catalogue", () => {
 });
 
 describe("the two editions", () => {
-  it("reads anything but 2 as edition 1", () => {
+  it("reads 2 and 3 (the library, with an earlier certificate) as 2, anything else as edition 1", () => {
     expect(editionOf(2)).toBe(2);
-    for (const v of [1, 0, 3, null, undefined, NaN]) expect(editionOf(v as number)).toBe(1);
+    expect(editionOf(3)).toBe(2);
+    for (const v of [1, 0, 4, null, undefined, NaN]) expect(editionOf(v as number)).toBe(1);
   });
 
   it("keeps edition 1 exactly the nine modules, its final on Module 9", () => {

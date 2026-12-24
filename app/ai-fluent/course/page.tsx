@@ -8,7 +8,7 @@ import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { FLUENT_MODULE_LIST } from "../manifests";
 import FluentHome from "../home/FluentHome";
 import { fluentHome, libraryStages } from "../home/model";
-import { editionOf, needsPicker } from "../library/editions";
+import { editionOf, editionTwoComplete, hasEarlierCourseCertificate, needsPicker } from "../library/editions";
 import { learnerMap } from "../library/learnerMap";
 import { CORE_MODULES, FINISH_MODULE } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
@@ -77,13 +77,19 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
   const saved = enrolment.modules.map((m) => ({ module: m.module, phase: m.phase, screen: m.screen, completedAt: m.completedAt }));
   /* Design A, "The Route" (owner pick 2026-12-09): the modules on a path in
      three stages, worked out from the saved progress in ./home/model.ts. */
+  /* Edition 3: moved to the library after finishing the earlier course
+     (nine modules). Its completion date stays the earlier course's, so the
+     home goes by the library's own rule instead, and keeps their earlier
+     certificate in reach. */
+  const earlier = hasEarlierCourseCertificate(enrolment.edition);
   let model;
   if (library) {
     const preview = libraryPreview();
     /* the core, what they ticked and the finish: an unticked module is off
        the route, begun or passed, and its progress is kept for its return */
     const list = learnerMap(enrolment.picks, preview);
-    model = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), !!enrolment.completedAt, libraryStages(list, CORE_MODULES, FINISH_MODULE));
+    const complete = earlier ? editionTwoComplete(saved.filter((m) => m.completedAt).map((m) => m.module)) : !!enrolment.completedAt;
+    model = fluentHome(list, saved.filter((m) => list.some((x) => x.n === m.module)), complete, libraryStages(list, CORE_MODULES, FINISH_MODULE));
   } else {
     model = fluentHome(FLUENT_MODULE_LIST, saved, !!enrolment.completedAt);
   }
@@ -99,6 +105,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
       playbookCount={playbookCount}
       tool={tool}
       library={library ? { changeHref: "/ai-fluent/start?step=work" } : undefined}
+      earlierCertificate={earlier && !!enrolment.completedAt}
     />
   );
 }

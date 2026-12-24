@@ -34,6 +34,7 @@ export default function FluentHome({
   playbookCount,
   tool,
   library,
+  earlierCertificate,
 }: {
   model: HomeModel;
   learnerName: string;
@@ -46,6 +47,9 @@ export default function FluentHome({
   /* AI Fluent edition 2, the module library: where to change their
    * modules. Absent on edition 1, which stays as it was. */
   library?: { changeHref: string };
+  /* AI Fluent edition 3: finished the earlier course (nine modules) before
+   * moving to the library. Their certificate from it stays in reach. */
+  earlierCertificate?: boolean;
 }) {
   const c = COURSES["ai-fluent"];
   const { mood, resume } = model;
@@ -196,6 +200,15 @@ export default function FluentHome({
 
         <aside className="fh-side">
           <FluentToolCard tool={tool} href={FLUENT_TOOL_CHANGE} />
+
+          {earlierCertificate && mood !== "complete" && (
+            <div className="fh-box" data-kind="earlier">
+              <span className="fh-lab">Your certificate</span>
+              <h4>You finished the earlier course</h4>
+              <p>Your certificate from it is still yours, with the same date and serial number. The modules on this page are new, and open to you too.</p>
+              <p className="fh-more"><Link href={`${c.base}/certificate`} className="fh-linkish">Open your certificate</Link></p>
+            </div>
+          )}
 
           <div className="fh-box">
             <span className="fh-lab">Progress</span>

@@ -55,7 +55,8 @@ describe("the register and the lookup use it", () => {
   it("the staff lookup", () => {
     const s = src("aiClearedOps.ts");
     expect(s.match(/modulesProgress\(course, e\.edition, e\.modules\)\.done/g)).toHaveLength(2);
-    expect(s).toContain("modulesProgress(course, c.enrolment.edition, c.enrolment.modules).total");
+    /* a certificate's count follows the course it was earned on (edition 3: the nine) */
+    expect(s).toContain("modulesProgress(course, certificateEditionOf(c.enrolment.edition), c.enrolment.modules).total");
     expect(s).not.toMatch(/countsToCourse/);
   });
 });

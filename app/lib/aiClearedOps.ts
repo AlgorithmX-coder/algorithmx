@@ -6,6 +6,7 @@ import { AI_CLEARED_SLUG, AI_FLUENT_SLUG, FIRM_ORG } from "@/app/lib/aiCleared";
 import { FIRM_THRESHOLD, newInviteToken, seatsLeft, sendAdminWelcome } from "@/app/lib/aiClearedAdmin";
 import { checkFirmSeats } from "@/app/lib/firmSeats";
 import { modulesProgress } from "@/app/lib/courseProgress";
+import { certificateEditionOf } from "@/app/ai-fluent/library/editions";
 import { CLEARED_FIVE_MODULES, clearedEdition } from "@/app/lib/aiClearedCertificate";
 import { COURSES, courseByKey, corporateCourse, courseOfSerial, isCourseSlug, type CourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { OrgPlan } from "@prisma/client";
@@ -254,11 +255,13 @@ export async function lookup(q: string): Promise<LookupHit[]> {
     const c = await prisma.certificate.findUnique({ where: { serial: s.toUpperCase() }, include: { org: true, enrolment: { include: { user: true, modules: true, product: { select: { slug: true } } } } } });
     if (!c) return [];
     const course = courseOfSerial(c.serial)?.slug ?? (c.enrolment.product.slug === "ai-fluent" ? "ai-fluent" : "ai-cleared");
-    /* An AI Cleared certificate earned on the five modules says five (clearedEdition). */
+    /* An AI Cleared certificate earned on the five modules says five (clearedEdition).
+       An AI Fluent one counts the modules of the course it was earned on:
+       edition 3 earned it on the nine (certificateEditionOf). */
     const total =
       course === "ai-cleared" && clearedEdition({ completedAt: c.enrolment.completedAt, issuedAt: c.issuedAt, modules: c.enrolment.modules }) === "five"
         ? CLEARED_FIVE_MODULES
-        : modulesProgress(course, c.enrolment.edition, c.enrolment.modules).total;
+        : modulesProgress(course, certificateEditionOf(c.enrolment.edition), c.enrolment.modules).total;
     return [{ kind: "certificate", course, name: c.enrolment.user.name, email: c.enrolment.user.email, firm: c.org.name, firmSlug: c.org.slug, serial: c.serial, score: c.score, issuedAt: c.issuedAt.toISOString(), expiresAt: c.expiresAt.toISOString(), status: "cleared", modulesDone: total }];
   }
   const email = normaliseEmail(s);
